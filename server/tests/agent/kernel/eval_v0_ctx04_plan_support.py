@@ -67,7 +67,7 @@ def native_plan(work):
     before = read()
     assert before["plan"] is None
     payload = proposal_payload(work.project_id, before["revision"])
-    forecast = calculate(PlanProposePayload.model_validate(payload))
+    forecast = calculate(PlanProposePayload.model_validate(payload).schedule)
     assert_forecast({row["key"]: row for row in forecast["tasks"]})
     propose = cmd(setup, "work.plan.propose", payload)
     propose["source_read_set"] = before["required_source_read_set"]
