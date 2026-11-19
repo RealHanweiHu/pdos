@@ -145,7 +145,12 @@ def test_history_reduction_satisfying_focus_never_triggers_tool_cleanup():
     _, budget = fit_messages(route(), "fixed", [], original,
                              compact_tool=lambda *args: called.append(args), allow_envelope=True)
     assert budget["reductions"][0]["kind"] == "history_answer_preview"
-    assert not budget["cleanup"]["triggered"] and called == []
+    # The record covers the whole batch (D591): the history cut is the batch, it
+    # freed the minimum, and the tool pass never ran.
+    cleanup = budget["cleanup"]
+    assert cleanup["triggered"] and cleanup["applied"] and called == []
+    assert cleanup["reason"] == "minimum_reached" and cleanup["replaced_results"] == 0
+    assert cleanup["cache_invalidation_from_message"] == 0
 
 
 def test_previous_reduction_notices_survive_later_object_directory_reduction():

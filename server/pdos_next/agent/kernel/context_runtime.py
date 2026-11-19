@@ -14,6 +14,14 @@ PROTECTED_FIELDS = frozenset({
     "evidence", "evidence_rows", "citation_id", "citation_ids", "requires_human",
     "prepared_event_id", "event_id", "skill", "content_hash", "field_path",
 })
+# One reduction batch frees at least this share of the focus budget F, so that the
+# calls after it do not have to rewrite earlier messages again (context §6.4/§8).
+# Envelope reductions and the tool pass count toward the same amount (D591).
+MINIMUM_SHARE = .2
+
+
+def minimum_tokens(focus):
+    return math.ceil(focus * MINIMUM_SHARE)
 
 
 def encoded(value):
@@ -41,25 +49,36 @@ def protected_result(name, value):
     return protected(value)
 
 
-def cleanup_tools(messages, *, measure, compact_tool, decorate=None, compact_fragment=None):
+def cleanup_tools(messages, *, measure, compact_tool, decorate=None, compact_fragment=None,
+                  batch_before=None):
     """Plan a whole >=20%F pass, then commit together or leave input untouched.
 
     measure(messages) is the admission meter, including placeholder metadata.
     decorate(candidate,reductions) adds the model-visible reduction explanation
     before measuring. The full ledger and verification tool_results are not inputs.
+
+    batch_before is the meter before the first reduction of the batch this pass
+    belongs to. fit_messages reduces the envelope first: what that freed counts
+    toward the same minimum, and the pass also runs when the batch is back within
+    focus but has not freed the minimum yet. Token fields then describe the batch.
     """
     original = deepcopy(messages)
-    before = measure(original)
-    threshold = math.ceil(before["focus"] * .2)
+    entered = measure(original)
+    before = batch_before or entered
+    threshold = minimum_tokens(before["focus"])
+    carried = before["admission_tokens"] - entered["admission_tokens"]
     status = {
         "triggered": before["over_focus"], "applied": False,
         "minimum_tokens": threshold, "before_tokens": before["admission_tokens"],
-        "after_tokens": before["admission_tokens"], "saved_tokens": 0,
-        "candidate_saved_tokens": 0, "eligible_results": 0, "protected_results": 0,
+        "after_tokens": entered["admission_tokens"], "saved_tokens": carried,
+        "candidate_saved_tokens": carried, "eligible_results": 0, "protected_results": 0,
         "retained_latest_results": 0, "replaced_results": 0,
         "cache_invalidation_from_message": None, "reason": "within_focus",
     }
     if not before["over_focus"]:
+        return original, [], status
+    if not entered["over_focus"] and carried >= threshold:
+        status["reason"] = "minimum_reached"
         return original, [], status
     status["reason"] = "no_eligible_results"
     if compact_tool is None and compact_fragment is None:
@@ -128,8 +147,11 @@ def cleanup_tools(messages, *, measure, compact_tool, decorate=None, compact_fra
     if reductions and saved >= threshold:
         status.update(applied=True, reason="minimum_reached", saved_tokens=saved,
                       replaced_results=len(reductions),
+                      # decorate() lists the reductions in the first message, so with
+                      # an envelope the provider cache is invalid from message 0.
                       cache_invalidation_from_message=min(
-                          index for index in indices if candidate[index] != original[index]
+                          index for index, message in enumerate(candidate)
+                          if message != original[index]
                       ), after_tokens=current["admission_tokens"])
         return candidate, reductions, status
     if reductions:
