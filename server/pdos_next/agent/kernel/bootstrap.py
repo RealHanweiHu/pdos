@@ -384,11 +384,11 @@ class Bootstrap:
                         }
                 value["conversation"] = frozen
         if scope.isolation == "main":
-            from .work_state import frozen as frozen_state
+            from .work_state import sent as sent_state
 
             with self.store.transaction(scope, lock=True) as (session, current):
                 if current.trigger == "conversation":
-                    value["work_state"] = frozen_state(
+                    value["work_state"] = sent_state(
                         session, current, self.commands.context(scope)
                     )
         return value

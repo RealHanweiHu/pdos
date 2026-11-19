@@ -4,10 +4,11 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.kernel.models import AgentEvent, AgentRun
 from pdos_next.agent.kernel.persistence import KernelStore
 from pdos_next.agent.kernel.work_state import PAGE_MATERIAL_BOUNDARY
 from pdos_next.agent.memory import constraints, policy
@@ -46,6 +47,20 @@ def frozen(setup, run_id):
     return Bootstrap(setup.engine).project_context(scope(setup, run_id), "继续")["work_state"]
 
 
+def recorded(setup, run_id):
+    """The state the server froze on the Run, including its own idle bookkeeping."""
+    with Session(setup.admin) as session:
+        return session.get(AgentRun, run_id).versions["work_state"]
+
+
+def model_context(setup, run_id):
+    """What the model is sent: the raw context after the skill context contract."""
+    from pdos_next.agent.kernel.host import BoundHost
+
+    owner = Bootstrap(setup.engine)
+    return BoundHost(owner.store, owner.adapters()).context(scope(setup, run_id), "继续")
+
+
 def later(monkeypatch, days):
     real = policy.idle
 
@@ -63,8 +78,10 @@ def test_idle_work_state_is_not_carried_and_one_click_restore_brings_it_back(set
     later(monkeypatch, 31)
     second, _ = start(setup, continue_from_run_id=str(first), goal="继续比较")
     value = frozen(setup, second)
-    assert value["constraints"] == [] and value["stale"]["idle_days"] >= 30
-    assert value["stale"]["limit_days"] == 30 and "一键恢复" in value["notes"][0]
+    assert value["constraints"] == [] and "一键恢复" in value["notes"][0]
+    assert "stale" not in value
+    stale = recorded(setup, second)["stale"]
+    assert stale["idle_days"] >= 30 and stale["limit_days"] == 30
     assert read(setup, session_id)["stale"]["parked"] is False
     finish(setup, second)
     # Not restored during the Run: the idle state stays parked, never silently carried.
@@ -77,6 +94,28 @@ def test_idle_work_state_is_not_carried_and_one_click_restore_brings_it_back(set
     assert "stale" not in restored
     third, _ = start(setup, continue_from_run_id=str(second), goal="再继续")
     assert [item["text"] for item in frozen(setup, third)["constraints"]] == ["只看 B2 版本"]
+
+
+def test_a_follow_up_after_the_idle_limit_still_runs(setup, monkeypatch):
+    # D616: the idle marker is server bookkeeping. Sent to the model it is outside the
+    # context contract, and the whole Run was refused before any model call.
+    first, started = start(setup, goal=GOAL)
+    finish(setup, first, {"constraints": [{"run_id": str(first), "text": "只看 B2 版本"}]})
+    later(monkeypatch, 31)
+    second, _ = start(setup, continue_from_run_id=str(first), goal="继续比较")
+    sent = model_context(setup, second)["work_state"]
+    assert "stale" not in sent and sent["constraints"] == []
+    assert "已闲置" in sent["notes"][0] and "一键恢复" in sent["notes"][0]
+    with Session(setup.admin) as session:
+        events = [event.body for event in session.scalars(
+            select(AgentEvent).where(AgentEvent.run_id == second))]
+    assert recorded(setup, second)["stale"]["limit_days"] == 30
+    assert [(body["status"], body["omitted"], body["issues"]) for body in events
+            if body["type"] == "context_projected"] == [("projected", [], [])]
+    # The Run was not restored, so the idle state stays parked for the carry panel.
+    finish(setup, second)
+    monkeypatch.undo()
+    assert read(setup, started["session_id"])["stale"]["parked"] is True
 
 
 def test_tenant_administrator_sets_the_idle_limit_and_others_cannot(setup, monkeypatch):
@@ -97,7 +136,8 @@ def test_tenant_administrator_sets_the_idle_limit_and_others_cannot(setup, monke
     finish(setup, first, {"constraints": [{"run_id": str(first), "text": "只看 B2 版本"}]})
     later(monkeypatch, 8)
     second, _ = start(setup, continue_from_run_id=str(first), goal="继续")
-    assert frozen(setup, second)["stale"]["limit_days"] == 7
+    frozen(setup, second)
+    assert recorded(setup, second)["stale"]["limit_days"] == 7
 
 
 def test_owner_adds_a_constraint_as_themself(setup):
