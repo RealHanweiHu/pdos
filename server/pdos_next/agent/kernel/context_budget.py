@@ -181,6 +181,19 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
     The input/checkpoint remains intact. A trusted host signs any derived server
     envelope before egress. Full results used by domain verification never pass
     through this function.
+
+    One overflow is one batch (D591). The graph checkpoints what was admitted, so a
+    batch that stopped as soon as the call fitted would rewrite the first message
+    again on the next call and the provider cache would be invalid from message 0
+    each time. Background memory, history and older tool results are therefore
+    reduced until the call fits and the batch has freed context_runtime.MINIMUM_SHARE
+    of F, or they have no more to give. The constraint zone of personal notes and
+    the current object's details are only cut while the call still does not fit.
+
+    cleanup["cache_invalidation_from_message"] is the first admitted message this
+    batch rewrote: 0 whenever the envelope changed, including when a tool cleanup
+    lists its reductions there. It indexes the admitted messages; the order sent is
+    in the prefix outline (context_layout).
     """
     result = deepcopy(messages)
     reductions = []
@@ -198,19 +211,32 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
     def over():
         return measured()["over_focus"]
 
-    if not over():
-        return result, {**measured(), "reductions": reductions, "cleanup": {
+    before = measured()
+    if not before["over_focus"]:
+        return result, {**before, "reductions": reductions, "cleanup": {
             "triggered": False, "applied": False, "reason": "within_focus",
         }}
+    from .context_runtime import cleanup_tools, minimum_tokens
+
+    minimum = minimum_tokens(before["focus"])
+
+    def owed():
+        """Why the batch must go on: the call does not fit, or the minimum is not freed."""
+        current = measured()
+        if current["over_focus"]:
+            return "over"
+        freed = before["admission_tokens"] - current["admission_tokens"]
+        return "minimum" if freed < minimum else None
+
     context = envelope.get("context", {})
-    if isinstance(context, dict) and isinstance(context.get("memory"), dict) and over():
+    if isinstance(context, dict) and isinstance(context.get("memory"), dict) and owed():
         # Memory design §8: the background zone (episode catalog) is cut first.
         context.pop("memory")
         reductions.append({"kind": "memory_background", "field": "memory",
                            "read_more": {"tool": "memory.search", "arguments": {}}})
         commit_envelope()
     notes = context.get("personal_memory") if isinstance(context, dict) else None
-    if isinstance(notes, dict) and notes.get("background") and over():
+    if isinstance(notes, dict) and notes.get("background") and owed():
         # §8: background-zone notes go with the catalog, before any other step.
         notes["omitted"] = notes.get("omitted", 0) + len(notes["background"])
         notes["background"] = []
@@ -218,7 +244,7 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
                            "read_more": {"tool": "memory.search",
                                          "arguments": {"kinds": ["note"]}}})
         commit_envelope()
-    if isinstance(context, dict) and isinstance(context.get("scope_recent"), dict) and over():
+    if isinstance(context, dict) and isinstance(context.get("scope_recent"), dict) and owed():
         # §8 第 1 步: 范围近况 goes with the episode catalog (background zone first).
         context.pop("scope_recent")
         reductions.append({"kind": "memory_background", "field": "scope_recent",
@@ -226,7 +252,7 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
                                          "arguments": {"kinds": ["scope_note"]}}})
         commit_envelope()
     team = context.get("team_memory") if isinstance(context, dict) else None
-    if isinstance(team, dict) and team.get("background") and over():
+    if isinstance(team, dict) and team.get("background") and owed():
         team["omitted"] = team.get("omitted", 0) + len(team["background"])
         team["background"] = []
         reductions.append({"kind": "memory_background", "field": "team_memory.background",
@@ -239,12 +265,14 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
         ("history_answer_preview", range(min(3, len(conversation.get("turns", [])))), 120),
     ):
         for index in indices:
-            if not over():
+            need = owed()
+            if not need:
                 break
             turn = conversation["turns"][index]
             outcome = turn.get("historical_outcome")
             if not isinstance(outcome, dict) or len(outcome.get("summary", "")) <= limit:
                 continue
+            untouched, tokens = dict(outcome), measured()["admission_tokens"]
             outcome["summary"] = outcome["summary"][:limit]
             outcome["truncated"] = True
             reduction = {"kind": phase, "field": f"conversation.turns[{index}].historical_outcome",
@@ -254,7 +282,13 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
                          }}
             reductions.append(reduction)
             commit_envelope()
-    from .context_runtime import cleanup_tools
+            if need == "minimum" and measured()["admission_tokens"] >= tokens:
+                # Once the call fits, a cut whose notice costs more than it frees
+                # (a summary barely over the limit) only loses content: undo it.
+                outcome.clear()
+                outcome.update(untouched)
+                reductions.pop()
+                commit_envelope()
 
     def decorate(candidate, tool_reductions):
         if envelope:
@@ -269,6 +303,7 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
             route, system, tools, candidate, output_schema, calibration=calibration,
             floor=floor,
         ), compact_tool=compact_tool, decorate=decorate, compact_fragment=compact_fragment,
+        batch_before=before,
     )
     reductions.extend(tool_reductions)
     if envelope:
@@ -304,6 +339,16 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
                                "read_more": read_more})
             commit_envelope()
     value = {**measured(), "reductions": reductions, "cleanup": cleanup}
+    # The record covers the whole batch, not only the tool pass.
+    rewritten = next((index for index, message in enumerate(result)
+                      if message != messages[index]), None)
+    cleanup.update(
+        applied=rewritten is not None, after_tokens=value["admission_tokens"],
+        saved_tokens=before["admission_tokens"] - value["admission_tokens"],
+        cache_invalidation_from_message=rewritten,
+    )
+    if cleanup["applied"] and cleanup["saved_tokens"] >= minimum:
+        cleanup["reason"] = "minimum_reached"
     if value["over_focus"]:
         missing = required_items(system, tools, result, output_schema)
         # Include every still-carried segment that could not be removed safely.
