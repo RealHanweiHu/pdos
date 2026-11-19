@@ -593,6 +593,16 @@ def frozen(session, run, ctx):
     return value
 
 
+def sent(session, run, ctx):
+    """The frozen state as the model reads it.
+
+    ``stale`` is the server's own record that an idle state was parked: record_finish
+    and the carry panel read it from the Run. The model gets the same fact as a note,
+    and the field is not in the skill context contract (D616).
+    """
+    return {key: item for key, item in frozen(session, run, ctx).items() if key != "stale"}
+
+
 def _covered(session, run, body):
     """A session ID alone must not import another run's private/customer classification."""
     origins = {
