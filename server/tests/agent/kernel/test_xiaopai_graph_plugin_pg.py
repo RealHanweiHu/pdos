@@ -65,6 +65,34 @@ def test_partial_when_the_run_budget_cannot_cover_a_model_request(setup, monkeyp
     assert saved.state == "partial" and saved.result["status"] == "partial"
 
 
+def test_an_answer_written_as_plain_text_on_the_last_turn_reaches_the_saved_result(
+        setup, monkeypatch):
+    # D617 on the path production runs: the last turn's reply has text and no
+    # final-answer form. The text is saved, marked unverified, with no further request.
+    from pdos_next.agent.kernel import graph
+    from pdos_next.agent.kernel.types import ModelTurn
+    from pdos_next.providers.types import ProviderUsage
+
+    answer = "核对结论：没有查到 A12 项目的试产不良率数据。"
+    stack = prepare(setup, monkeypatch, [ModelTurn(text=answer, usage=ProviderUsage(20, 10))])
+    budget = graph.Budget
+    monkeypatch.setattr(graph, "Budget", lambda: budget(model_turns=1))
+
+    async def body(context):
+        run_id = await context.start()
+        result = await context.result(run_id)
+        history, = await context.histories(run_id)
+        return run_id, result, history
+
+    run_id, result, history = serve(stack, body)
+    assert result == {"run_id": str(run_id), "status": "partial"} and stack.client.calls == 1
+    assert harness.scheduled(history)[-3:] == [
+        "xiaopai.model", "xiaopai.verify", "xiaopai.finalize"]
+    saved = harness.row(setup, run_id).result
+    assert saved["summary"] == answer + graph.UNVERIFIED
+    assert saved["unfinished"] == ["最终结构或引用尚未核对"] and saved["questions"] == []
+
+
 def test_cancelled_while_the_model_is_answering_stops_without_another_request(
     setup, monkeypatch
 ):

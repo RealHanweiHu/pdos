@@ -167,3 +167,45 @@ def test_isolated_children_keep_the_old_behaviour():
     broken = Host([asking(""), asking("")])
     result = run(broken, Budget(validation_retries=1), isolation="research")
     assert result["output"]["summary"] == WITHHELD
+
+
+ANSWER = "核对结论：没有查到 A12 项目的试产不良率数据。已检索当前品类的试产与测试记录，返回 0 条。"
+
+
+def test_an_answer_written_as_plain_text_on_the_last_turn_is_kept_marked_unverified():
+    # D617: no final-answer call, the answer is the reply's text, and no turn is left to
+    # ask for the registered form. It used to be dropped for "运行预算已用完".
+    host = Host([read(), ModelTurn(text=ANSWER)])
+    result = run(host, Budget(model_turns=2))
+    output = result["output"]
+    assert len(host.prefixes) == 2  # No further model call.
+    assert output["status"] == "partial"
+    assert output["summary"] == ANSWER + UNVERIFIED
+    assert output["questions"] == [] and len(output["result"]["actions"]) == 1
+    assert output["unfinished"] == ["最终结构或引用尚未核对"]
+
+
+def test_plain_text_beside_a_call_on_the_last_turn_is_not_taken_as_the_answer():
+    # Text sent with a tool call introduces the call; the call is not run and the text
+    # answers nothing.
+    aside = ModelTurn(text="我再查一下制造文档。", calls=read("ignored").calls)
+    result = run(Host([aside]), Budget(model_turns=1))
+    assert result["output"]["summary"].startswith("运行预算已用完")
+
+
+def test_plain_text_before_the_last_turn_still_gets_another_turn():
+    host = Host([ModelTurn(text="我先想一下从哪里查。"), final()])
+    result = run(host, Budget(model_turns=3))
+    assert result["output"]["status"] == "completed" and len(host.prefixes) == 2
+    assert UNVERIFIED not in result["output"]["summary"]
+
+
+def test_an_empty_reply_on_the_last_turn_keeps_the_budget_message():
+    result = run(Host([ModelTurn(text="  \n")]), Budget(model_turns=1))
+    assert result["output"]["summary"].startswith("运行预算已用完")
+
+
+def test_a_child_task_does_not_keep_plain_text_as_its_result():
+    # Isolated subgraphs return data to the main graph, not an answer to a person.
+    result = run(Host([ModelTurn(text=ANSWER)]), Budget(model_turns=1), isolation="research")
+    assert UNVERIFIED not in result["output"]["summary"]
