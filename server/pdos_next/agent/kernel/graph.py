@@ -397,6 +397,13 @@ class AgentKernel:
             output = turn.structured or {}
             if last and not calls and output.get("status") == "needs_input":
                 output = without_questions(output)
+            if (main and not calls and not output and turn.text.strip()
+                    and state["turns"] + 1 >= budget.model_turns):
+                # D617: the model answered in the reply's text instead of the final-answer
+                # form, and no turn is left to ask for it. The text goes to verify as a
+                # result without the registered structure, which keeps it under P122:
+                # the summary is kept and marked unverified. It used to be dropped.
+                output = {"summary": turn.text}
             return {
                 "messages": hooks.dehydrate(scope, [*admitted_messages, assistant]),
                 "calls": calls,
