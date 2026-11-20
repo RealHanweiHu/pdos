@@ -44,7 +44,8 @@ from .models import MemoryCandidate, MemoryCandidateDecision, MemoryProposalVoid
 # Prompt versions whose output contract defines ``memory_candidates`` and that passed
 # Prompt A/B. A version listed here opens the path only for Runs that use it: 1.1.0
 # passed on 2026-11-14 (docs/reports/evidence/pdos-next-memory-proposal-20261113) and
-# takes effect only once it is activated by a named reviewer; the active 1.0.0 stays closed.
+# has been the active prompt since 2026-11-20 UTC (prompt_packages/registry.json); a
+# rollback to 1.0.0 closes the path again.
 # 1.2.0-layout-draft is 1.1.0 plus message layout 2 (kernel/wire_layout.py); it keeps the
 # same memory_candidates contract and is still a draft awaiting its own Prompt A/B.
 MEMORY_CANDIDATE_PROMPT_VERSIONS = frozenset({"1.1.0", "1.2.0-layout-draft"})

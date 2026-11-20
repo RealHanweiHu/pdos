@@ -22,7 +22,8 @@ def test_active_prompt_is_independent_code_and_composes_the_same_skill_directory
     catalog = PromptCatalog()
     active = catalog.active
     system, identity = active.compose([{"key": "synthetic", "purpose": "Synthetic only"}])
-    assert active.key == "xiaopai.main" and active.version == "1.0.0"
+    # Pinned on purpose: activating another version has to show up in review here.
+    assert active.key == "xiaopai.main" and active.version == "1.1.0"
     assert active.content.startswith("You are 小Pai, the single PDOS assistant.")
     expected_directory = '[{"key": "synthetic", "purpose": "Synthetic only"}]'
     assert system == active.content + "\nSkill directory:\n" + expected_directory
@@ -48,18 +49,19 @@ def test_unregistered_draft_does_not_break_or_change_the_active_prompt(tmp_path)
     assert registered.content.endswith("Synthetic draft instruction.\n")
     assert PromptCatalog(package).active.content == original.content
     patch = diff(package, original.version, registered.version)
-    assert "--- xiaopai.main@1.0.0" in patch
+    assert f"--- xiaopai.main@{original.version}" in patch
     assert "+++ xiaopai.main@1.0.1-draft" in patch
     assert "+Synthetic draft instruction." in patch
 
 
 def test_kernel_can_evaluate_a_registered_version_without_changing_the_default(tmp_path):
     package = copy_package(tmp_path)
-    create_draft(package, "1.0.1-draft", source="1.0.0")
+    active = PromptCatalog(package).active_version
+    create_draft(package, "1.0.1-draft", source=active)
     candidate = PromptCatalog(package).version("1.0.1-draft")
     control = AgentKernel(None, default_registry())
     evaluation = AgentKernel(None, default_registry(), prompt=candidate)
-    assert control.prompt.version == "1.0.0"
+    assert control.prompt.version == active
     assert evaluation.prompt.version == "1.0.1-draft"
     assert evaluation.system == control.system
     assert evaluation.prompt_identity["version"] == "1.0.1-draft"
@@ -77,6 +79,7 @@ def test_prompt_registry_rejects_path_escape_and_active_content_edits(tmp_path):
 
     package = copy_package(tmp_path / "second")
     active = PromptCatalog(package).active
-    (package / "versions/1.0.0.md").write_text(active.content + "Unregistered active edit.\n")
+    (package / f"versions/{active.version}.md").write_text(
+        active.content + "Unregistered active edit.\n")
     with pytest.raises(ValueError, match="not registered"):
-        assert PromptCatalog(package).active.version == "1.0.0"
+        _ = PromptCatalog(package).active

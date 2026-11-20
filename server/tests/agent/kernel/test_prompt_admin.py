@@ -49,6 +49,11 @@ def report(directory, candidate, status="passed"):
     }
 
 
+def recorded(directory):
+    """The history the package already carries; the tests add to a copy of the real one."""
+    return len(json.loads((directory / "registry.json").read_text())["history"])
+
+
 def activate_report(directory, candidate, value):
     return activate(
         directory, candidate.version, expected_active=PromptCatalog(directory).active_version,
@@ -59,6 +64,7 @@ def activate_report(directory, candidate, value):
 
 def test_draft_activation_and_rollback_preserve_content_and_history(tmp_path):
     directory = package(tmp_path)
+    before = recorded(directory)
     original = PromptCatalog(directory).active
     draft = create_draft(directory, "1.0.1-draft", source=original.version)
     path = directory / "versions/1.0.1-draft.md"
@@ -80,8 +86,8 @@ def test_draft_activation_and_rollback_preserve_content_and_history(tmp_path):
     )
     assert restored.content == original.content
     data = json.loads((directory / "registry.json").read_text())
-    assert [item["kind"] for item in data["history"]] == ["activate", "rollback"]
-    assert data["history"][0]["quality_status"] == "not_scored"
+    assert [item["kind"] for item in data["history"][before:]] == ["activate", "rollback"]
+    assert data["history"][before]["quality_status"] == "not_scored"
     # Only the two versions this test moved; the package may hold other registered drafts.
     assert {item["version"]: item["status"] for item in data["versions"]
             if item["version"] in {original.version, candidate.version}} == {
@@ -121,13 +127,14 @@ def test_activation_binds_exact_candidate_baseline_system_and_sources(tmp_path):
     with pytest.raises(ValueError, match="exact prompt"):
         activate_report(directory, candidate, value)
     value = report(directory, candidate)
+    active = PromptCatalog(directory).active_version
     with pytest.raises(ValueError, match="stale"):
         activate(
-            directory, candidate.version, expected_active="1.0.0", evaluation=value,
+            directory, candidate.version, expected_active=active, evaluation=value,
             reviewer="Synthetic Reviewer",
             current_sources={**value["inputs"]["source_sha256"], "new.py": "1" * 64},
         )
-    assert PromptCatalog(directory).active.version == "1.0.0"
+    assert PromptCatalog(directory).active.version == active
 
 
 def test_tampered_candidate_cannot_be_activated_or_change_registry(tmp_path):
@@ -159,11 +166,12 @@ def test_concurrent_activation_cannot_lose_history_or_replace_expected_active(tm
     directory = package(tmp_path)
     candidate = create_draft(directory, "1.0.1-draft", source="1.0.0")
     value = report(directory, candidate)
+    before, active = recorded(directory), PromptCatalog(directory).active_version
 
     def attempt():
         try:
             activate(
-                directory, candidate.version, expected_active="1.0.0", evaluation=value,
+                directory, candidate.version, expected_active=active, evaluation=value,
                 reviewer="Synthetic Reviewer",
                 current_sources=value["inputs"]["source_sha256"],
             )
@@ -175,7 +183,7 @@ def test_concurrent_activation_cannot_lose_history_or_replace_expected_active(tm
         results = list(executor.map(lambda _: attempt(), range(2)))
     assert sorted(results) == [False, True]
     data = json.loads((directory / "registry.json").read_text())
-    assert data["active"] == candidate.version and len(data["history"]) == 1
+    assert data["active"] == candidate.version and len(data["history"]) == before + 1
 
 
 def test_evaluation_source_fingerprint_rejects_stale_code(tmp_path):
