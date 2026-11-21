@@ -6,7 +6,7 @@ the lists change only by code review, and each change is re-measured on the
 labelled replay set (``docs/evaluations/xiaopai-memory-v0/proposal-triggers.json``,
 ``tools/xiaopai_memory_proposal_replay.py``).
 
-Four fixed lists:
+Five fixed lists:
 
 * ``remember``: 面向小Pai 今后行为的明确说法 ("记住……", "以后都……", "以后给我……",
   "每次都……"). Ordinary statements such as "我一般……" or "我习惯……" are not in
@@ -18,6 +18,11 @@ Four fixed lists:
   proposal must quote at least two of these from different Runs of the Session.
 * ``discussion``: "这只是讨论，不算决定". Voids the Session's pending candidates and
   keeps what was said so far from being proposed again.
+* ``retraction``: the owner taking a proposal back ("不用记了", "别记了", "这条不用
+  记下来"). Voids the same way as ``discussion`` (D532), but says nothing about
+  decisions, so unconfirmed task constraints are left alone. Talk about business
+  records ("不用记录到 BOM 里"), a question, someone else's words ("老王说不用
+  记了") or the owner's own habit ("我自己不用记这些") does not count.
 
 The lists are a necessary condition, never a sufficient one: the model must
 still propose and the owner must still confirm.
@@ -25,7 +30,7 @@ still propose and the owner must still confirm.
 
 import re
 
-VERSION = "memory-proposal-triggers/v3"
+VERSION = "memory-proposal-triggers/v4"
 
 _STOP = "，。；！？,.;!?\n"
 _FULL_STOP = "。；！？.;!?\n"
@@ -92,6 +97,35 @@ DISCUSSION = tuple(re.compile(pattern) for pattern in (
     r"(?:别|不要|请勿)" + _CLAUSE + r"{0,12}?(?:当成?|当作|记成|记录为|算作)" + _DECISION,
 ))
 
+_NOT = r"(?:不用|不必|不要|别|甭|无需|不需要|没必要|用不着|不许)"
+_FILL = r"(?:再|先|去|急着|着急|特意|专门|刻意|帮我|给我|替我|往下|继续|你)*"
+# 记 as "keep it in mind for later", not 记录到某处 / 记成 / 记错 / 记得 / 记账 / 记恨.
+_KEEP = (r"(?:记录(?:下来)?(?!到|在|进|入|成|为|于|表|单|本|仪|员)"
+         r"|记(?:住|下来|下|一下|着|起来)?"
+         r"(?!录|账|入|到|在|进|成|作|为|分|功|名|者|得|性|号|事|恨|仇|挂|错|混|反|忆|载|叙"
+         r"|那么|这么|太))")
+RETRACTION = tuple(re.compile(pattern) for pattern in (
+    _NOT + _FILL + r"(?:把" + _CLAUSE + r"{1,16}?)?" + _KEEP,
+    r"(?<!还)不记了",
+    _NOT + _CLAUSE + r"{0,8}?(?:存|放|加|写|留|收|进|入)" + _CLAUSE + r"{0,6}?记忆",
+    _NOT + _FILL + r"(?:往|向|在|到)" + _CLAUSE + r"{0,4}?记忆",
+    r"(?:取消|撤回|撤销|收回|作废)" + _CLAUSE + r"{0,8}?(?:记忆|记住)",
+))
+# 存 / 保存 / 保留 are everyday words for files and samples, so they count only when the
+# clause also points at what was said or at the card (see ``retraction``).
+STORED = re.compile(_NOT + _FILL + r"(?:保存|保留|留着|存)(?!到|在|进|入|档|货|储|量|样|底)")
+_SAID_THING = re.compile(r"刚才|刚刚|上面|前面|我说的|偏好|习惯|口径|叫法|卡片|记忆|[这那][句]")
+_BARE_OBJECT = re.compile(r"^[这那][条个句些](?:你)?(?:就|先|也|都|还是)*$")
+# Someone else's instruction being reported. “刚才说的那条” is a noun phrase, not a report.
+_SAID = r"(?:说|讲|让|叫|要求|告诉|觉得|认为|表示|建议|希望|通知|交代|提醒)"
+_REPORTED = re.compile(r"(?<![我你没])" + _SAID + r"(?!的|过的|到的|起的|明)")
+_REPORTED_LEAD = re.compile(r"(?<![我你没])" + _SAID + r"(?:了|过)?[，,：:]\s*$")
+# The owner or a third party describing what they themselves need not memorise.
+_OWN_HABIT = re.compile(
+    r"(?:我|咱|我们|咱们|他|她|他们|她们|大家|客户|对方|同事|团队)"
+    r"(?:自己|个人|本人|这边|那边|平时|一般|也|都|就|可以|现在|其实|根本|完全|已经|倒是)*$"
+)
+
 
 def _spans(patterns, text):
     for pattern in patterns:
@@ -141,3 +175,21 @@ def correction(quote):
 
 def discussion(message):
     return any(True for _match in _spans(DISCUSSION, message))
+
+
+def retraction(message):
+    """True when the owner's own words take back what 小Pai was about to remember."""
+    for match in _spans((*RETRACTION, STORED), message):
+        earlier, sentence = _around(message, match.start(), match.end(), _FULL_STOP)
+        if _QUESTION.search(sentence):
+            continue  # Asking whether to keep it is not taking it back.
+        before, clause = _around(message, match.start(), match.end(), _STOP)
+        if match.re is STORED and not (
+                _SAID_THING.search(clause) or _BARE_OBJECT.search(before)):
+            continue
+        lead = earlier[:len(earlier) - len(before)]
+        if (_REPORTED.search(before) or _REPORTED_LEAD.search(lead)
+                or _OWN_HABIT.search(before)):
+            continue
+        return True
+    return False
