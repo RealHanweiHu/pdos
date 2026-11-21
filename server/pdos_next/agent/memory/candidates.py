@@ -23,6 +23,8 @@ Write gate (P84 第 7 项), all deterministic:
 * text from originals, mail, IM or OCR can never trigger or fill a candidate.
 * "这只是讨论，不算决定": the Session's pending candidates become void and nothing
   the owner said up to that Run can be proposed again (``memory_proposal_voids``).
+* "不用记了", "别记了" (D532): the same void. It is about remembering, not about
+  decisions, so the Session's unconfirmed task constraints are not touched.
 * forgetting: what the owner purged is not proposed again from old records
   (``suppression``); an explicit instruction given after the forgetting is.
 """
@@ -103,14 +105,22 @@ def discussion_marked(run, goals):
     return triggers.discussion(user_goal(goals.get(str(run.id), "")))
 
 
-def _mark_discussion(session, run, goals):
+def retraction_marked(run, goals):
+    """The owner's own words in this Run take back what was about to be remembered."""
+    from pdos_next.agent.kernel.work_state import user_goal
+
+    return triggers.retraction(user_goal(goals.get(str(run.id), "")))
+
+
+def _mark_void(session, run, goals):
     """Record the void for this Run; never lets a refused insert break the finish."""
     from pdos_next.agent.kernel.models import AgentRun, AgentSession
 
     from .mode import run_is_off
 
     if (run.trigger != "conversation" or (run.versions or {}).get("dingtalk")
-            or run_is_off(session, run) or not discussion_marked(run, goals)):
+            or run_is_off(session, run)
+            or not (discussion_marked(run, goals) or retraction_marked(run, goals))):
         return False
     if session.scalar(select(MemoryProposalVoid.id).where(MemoryProposalVoid.run_id == run.id)):
         return True
@@ -167,9 +177,9 @@ def admit(session, run, proposals, goals, *, page_material):
     from . import notes, policy, settings, suppression
     from .mode import run_is_off
 
-    # The owner's "这只是讨论" is a server fact from their own words: it is recorded
-    # whether or not the model proposed anything and whatever the prompt version.
-    _mark_discussion(session, run, goals)
+    # The owner's "这只是讨论" or "不用记了" is a server fact from their own words: it is
+    # recorded whether or not the model proposed anything and whatever the prompt version.
+    _mark_void(session, run, goals)
     if not proposals:
         return []
     if prompt_version(run) not in MEMORY_CANDIDATE_PROMPT_VERSIONS:
@@ -316,7 +326,7 @@ def _decisions(session, ids):
 
 
 def _voided(session, rows):
-    """IDs of undecided candidates the owner later called only discussion."""
+    """IDs of undecided candidates the owner later called only discussion or took back."""
     sessions = {row.session_id for row in rows}
     if not sessions:
         return set()
@@ -420,7 +430,8 @@ def decide(session, ctx, candidate_id, data):
         raise DomainError("VERSION_CONFLICT", "这条提议已经处理过。")
     if row.id in _voided(session, [row]):
         raise DomainError("VERSION_CONFLICT",
-                          "你说过这只是讨论，这条提议已作废；需要的话可以重新交代，"
+                          "你在这次对话里说过这只是讨论，或者说过不用记，这条提议已作废；"
+                          "需要的话可以重新交代，"
                           "或在“我的记忆”里直接添加。")
     if row.expires_at <= datetime.now(UTC):
         raise DomainError("VERSION_CONFLICT",

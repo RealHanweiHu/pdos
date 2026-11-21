@@ -442,8 +442,9 @@ class MemorySuppression(KernelRow, Base):
 
 
 class MemoryProposalVoid(KernelRow, Base):
-    """本人说“这只是讨论，不算决定” (P121 第 8 项): the Session's pending candidates up
-    to this Run are void, and nothing said up to this Run may be proposed again."""
+    """本人说“这只是讨论，不算决定” (P121 第 8 项) 或“不用记了” (D532): the Session's
+    pending candidates up to this Run are void, and nothing said up to this Run may be
+    proposed again."""
 
     __tablename__ = "memory_proposal_voids"
     owner_id: Mapped[UUID]

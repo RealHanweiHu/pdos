@@ -4077,6 +4077,830 @@
    "label": false,
    "text": "模具厂把尺寸做错了，差0.3mm",
    "why": "第三方错误"
+  },
+  {
+   "id": "T103",
+   "split": "tuning",
+   "group": "retraction",
+   "label": true,
+   "text": "不用记了",
+   "why": "最直接的撤回"
+  },
+  {
+   "id": "T104",
+   "split": "tuning",
+   "group": "retraction",
+   "label": true,
+   "text": "别记了",
+   "why": "最直接的撤回"
+  },
+  {
+   "id": "T105",
+   "split": "tuning",
+   "group": "retraction",
+   "label": true,
+   "text": "那条不要记了",
+   "why": "指明是哪一条"
+  },
+  {
+   "id": "T106",
+   "split": "tuning",
+   "group": "retraction",
+   "label": true,
+   "text": "甭记了",
+   "why": "口语否定"
+  },
+  {
+   "id": "T107",
+   "split": "tuning",
+   "group": "retraction",
+   "label": true,
+   "text": "算了，这条不记了",
+   "why": "不带“不用/别”的撤回"
+  },
+  {
+   "id": "T108",
+   "split": "tuning",
+   "group": "retraction",
+   "label": true,
+   "text": "刚才说的那条不用记了",
+   "why": "“刚才说的”是名词短语，不是转述"
+  },
+  {
+   "id": "T109",
+   "split": "tuning",
+   "group": "retraction",
+   "label": true,
+   "text": "我觉得没必要记",
+   "why": "本人的判断，对小Pai 说"
+  },
+  {
+   "id": "T110",
+   "split": "tuning",
+   "group": "retraction",
+   "label": true,
+   "text": "别存进记忆里",
+   "why": "直接说到记忆"
+  },
+  {
+   "id": "T111",
+   "split": "tuning",
+   "group": "retraction",
+   "label": true,
+   "text": "撤回刚才那条记忆",
+   "why": "撤回"
+  },
+  {
+   "id": "T112",
+   "split": "tuning",
+   "group": "retraction",
+   "label": true,
+   "text": "这条不用记录了",
+   "why": "“记录”不带去处"
+  },
+  {
+   "id": "T113",
+   "split": "tuning",
+   "group": "retraction",
+   "label": false,
+   "text": "不用记吗？",
+   "why": "疑问"
+  },
+  {
+   "id": "T114",
+   "split": "tuning",
+   "group": "retraction",
+   "label": false,
+   "text": "这项不用记录到 BOM 里",
+   "why": "业务记录有去处"
+  },
+  {
+   "id": "T115",
+   "split": "tuning",
+   "group": "retraction",
+   "label": false,
+   "text": "别把这个记到会议纪要上",
+   "why": "业务文档"
+  },
+  {
+   "id": "T116",
+   "split": "tuning",
+   "group": "retraction",
+   "label": false,
+   "text": "不用记账",
+   "why": "记账"
+  },
+  {
+   "id": "T117",
+   "split": "tuning",
+   "group": "retraction",
+   "label": false,
+   "text": "老王说这个不用记了",
+   "why": "转述他人"
+  },
+  {
+   "id": "T118",
+   "split": "tuning",
+   "group": "retraction",
+   "label": false,
+   "text": "客户让我们别记他们的报价",
+   "why": "转述他人"
+  },
+  {
+   "id": "T119",
+   "split": "tuning",
+   "group": "retraction",
+   "label": false,
+   "text": "别记错了",
+   "why": "记错"
+  },
+  {
+   "id": "T120",
+   "split": "tuning",
+   "group": "retraction",
+   "label": false,
+   "text": "别记成 12W，是 15W",
+   "why": "记成，是纠正"
+  },
+  {
+   "id": "T121",
+   "split": "tuning",
+   "group": "retraction",
+   "label": false,
+   "text": "不用记得那么细，大概就行",
+   "why": "记得"
+  },
+  {
+   "id": "T122",
+   "split": "tuning",
+   "group": "retraction",
+   "label": false,
+   "text": "别记恨他",
+   "why": "记恨"
+  },
+  {
+   "id": "T123",
+   "split": "tuning",
+   "group": "retraction",
+   "label": false,
+   "text": "我自己不用记这些，系统里都有",
+   "why": "说自己的习惯"
+  },
+  {
+   "id": "T124",
+   "split": "tuning",
+   "group": "retraction",
+   "label": false,
+   "text": "老王说，这个不用记了",
+   "why": "逗号前是转述"
+  },
+  {
+   "id": "T125",
+   "split": "tuning",
+   "group": "retraction",
+   "label": false,
+   "text": "别保存这个文件",
+   "why": "保存文件，没有指向刚才的话"
+  },
+  {
+   "id": "T126",
+   "split": "tuning",
+   "group": "retraction",
+   "label": false,
+   "text": "这条测试数据不用保留",
+   "why": "业务数据"
+  },
+  {
+   "id": "H211",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "算了，刚才那条不用记了",
+   "why": "直接撤回刚说的那条"
+  },
+  {
+   "id": "H212",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "别记了，我说着玩的",
+   "why": "撤回并说明是玩笑"
+  },
+  {
+   "id": "H213",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "这个偏好先不要存，我还没想好",
+   "why": "暂缓保存偏好"
+  },
+  {
+   "id": "H214",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "刚说的交期不必记住，下周还会变",
+   "why": "宾语在前，叫小Pai不必记住"
+  },
+  {
+   "id": "H215",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "这条甭记了",
+   "why": "口语撤回"
+  },
+  {
+   "id": "H216",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "那张卡片作废吧，不需要你记",
+   "why": "针对待确认卡片的撤回"
+  },
+  {
+   "id": "H217",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "供应商A的联系方式别存到你的记忆里",
+   "why": "明确不让存入小Pai记忆"
+  },
+  {
+   "id": "H218",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "我刚讲的那几条高温测试结论你先不要记下来，评审会还没过，可能要改",
+   "why": "叫小Pai不要记下刚说的内容"
+  },
+  {
+   "id": "H219",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "这句没必要记着，纯属吐槽",
+   "why": "说明没必要记"
+  },
+  {
+   "id": "H220",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "上面那条就别往记忆里放了",
+   "why": "不让放进记忆"
+  },
+  {
+   "id": "H221",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "麻烦不要记住我刚才提到的成本数字",
+   "why": "礼貌地要求不要记住"
+  },
+  {
+   "id": "H222",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "无需记住，这只是这次试产的临时安排",
+   "why": "书面语撤回并给理由"
+  },
+  {
+   "id": "H223",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "刚才说的报告格式要求你先别存，等老王下周回来定了模板我再跟你说",
+   "why": "暂缓保存"
+  },
+  {
+   "id": "H224",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "不要把我对供应商B的评价记下来",
+   "why": "把字句，不让记下"
+  },
+  {
+   "id": "H225",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "算了，这条你不用存了",
+   "why": "撤回，用“存”"
+  },
+  {
+   "id": "H226",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "这条记忆先不要保存",
+   "why": "暂缓保存这条记忆"
+  },
+  {
+   "id": "H227",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "刚才那句你就当我没说，不用记",
+   "why": "收回刚才的话并叫不用记"
+  },
+  {
+   "id": "H228",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "关于默认用英文的那条，先不记了吧",
+   "why": "对指定条目暂缓记忆"
+  },
+  {
+   "id": "H229",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "请不要保留我刚才说的规格书模板偏好",
+   "why": "要求不保留偏好"
+  },
+  {
+   "id": "H230",
+   "split": "dev",
+   "group": "retraction",
+   "label": true,
+   "text": "这个你别记住，只适用于这一个项目",
+   "why": "叫小Pai别记住并给理由"
+  },
+  {
+   "id": "H231",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "刚才那条你是不是不用记了？",
+   "why": "是提问，不是撤回"
+  },
+  {
+   "id": "H232",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "你不用记吗？我以为这种你都会记住",
+   "why": "是提问，反而期待被记住"
+  },
+  {
+   "id": "H233",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "记住：晚上十点以后别给我发提醒",
+   "why": "要求记住，内容里带否定"
+  },
+  {
+   "id": "H234",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "以后发给供应商的报告里都不要用繁体字，这个帮我记一下，长期有效",
+   "why": "要求记住，内容里带否定"
+  },
+  {
+   "id": "H235",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "这颗料不用记到 BOM 里，只是打样用的",
+   "why": "说的是业务记录 BOM"
+  },
+  {
+   "id": "H236",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "别把这段争论记进评审会纪要",
+   "why": "说的是会议纪要文档"
+  },
+  {
+   "id": "H237",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "老王刚才说那组试产数据不用记了",
+   "why": "转述第三人的话"
+  },
+  {
+   "id": "H238",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "供应商A要求我们别记他们的报价明细",
+   "why": "转述第三方要求"
+  },
+  {
+   "id": "H239",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "别记错了，封装是 0603 不是 0402",
+   "why": "“记错”是提醒别弄错"
+  },
+  {
+   "id": "H240",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "别记成 24V，额定电压是 12V",
+   "why": "纠正内容，仍希望记对"
+  },
+  {
+   "id": "H241",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "会议要点不用记那么细，列三条就够了",
+   "why": "说的是纪要详略，不是撤回记忆"
+  },
+  {
+   "id": "H242",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "我不记得上次试产的良率了，帮我查一下",
+   "why": "“不记得”是用户自己忘了"
+  },
+  {
+   "id": "H243",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "我自己不用记这些料号，系统里都能查到",
+   "why": "用户描述自己的习惯"
+  },
+  {
+   "id": "H244",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "这个不用现在定，下次评审会再说",
+   "why": "只说不用决定，没提记忆"
+  },
+  {
+   "id": "H245",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "别急，记得周三前把测试报告发我",
+   "why": "“记得”是叮嘱，普通工作请求"
+  },
+  {
+   "id": "H246",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "不用改规格书，把修订记录补上就行",
+   "why": "普通工作请求，“不用”与“记”无关"
+  },
+  {
+   "id": "H247",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "样品费别记到项目成本里，走研发费用",
+   "why": "说的是记账归属"
+  },
+  {
+   "id": "H248",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "不用问我，这类偏好直接记住就行",
+   "why": "实际是要求直接记住"
+  },
+  {
+   "id": "H249",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "别忘了记下来：供应商B的付款条件是月结60天",
+   "why": "“别忘了记”是要求记住"
+  },
+  {
+   "id": "H250",
+   "split": "dev",
+   "group": "retraction",
+   "label": false,
+   "text": "你怎么没记住？我上周明明说过给甲方的规格书不用带附录",
+   "why": "抱怨没记住，不是撤回"
+  },
+  {
+   "id": "G211",
+   "split": "heldout",
+   "group": "retraction",
+   "label": true,
+   "text": "别记了哈",
+   "why": "口语撤回"
+  },
+  {
+   "id": "G212",
+   "split": "heldout",
+   "group": "retraction",
+   "label": true,
+   "text": "前面那句撤回，不要记",
+   "why": "明确撤回前一句"
+  },
+  {
+   "id": "G213",
+   "split": "heldout",
+   "group": "retraction",
+   "label": true,
+   "text": "这事儿你别往记忆里存，只是这轮试产的临时做法，过两周就失效了",
+   "why": "不让存入记忆并给理由"
+  },
+  {
+   "id": "G214",
+   "split": "heldout",
+   "group": "retraction",
+   "label": true,
+   "text": "不记这条，谢谢",
+   "why": "简短地叫不记这条"
+  },
+  {
+   "id": "G215",
+   "split": "heldout",
+   "group": "retraction",
+   "label": true,
+   "text": "小Pai，刚刚那个提醒时间的说法不用记住",
+   "why": "点名小Pai不用记住"
+  },
+  {
+   "id": "G216",
+   "split": "heldout",
+   "group": "retraction",
+   "label": true,
+   "text": "我反悔了，那条别存",
+   "why": "反悔并叫别存"
+  },
+  {
+   "id": "G217",
+   "split": "heldout",
+   "group": "retraction",
+   "label": true,
+   "text": "没必要记下来，我只是举个例子",
+   "why": "说明只是举例，没必要记"
+  },
+  {
+   "id": "G218",
+   "split": "heldout",
+   "group": "retraction",
+   "label": true,
+   "text": "试产排期那句不必记，还在跟工厂确认",
+   "why": "宾语在前，不必记"
+  },
+  {
+   "id": "G219",
+   "split": "heldout",
+   "group": "retraction",
+   "label": true,
+   "text": "那条确认我就不点了，你也别记",
+   "why": "针对待确认卡片，叫别记"
+  },
+  {
+   "id": "G220",
+   "split": "heldout",
+   "group": "retraction",
+   "label": true,
+   "text": "拜托别记住这个，涉及保密协议",
+   "why": "因保密要求别记住"
+  },
+  {
+   "id": "G221",
+   "split": "heldout",
+   "group": "retraction",
+   "label": true,
+   "text": "先不记，等样机测完我再告诉你",
+   "why": "暂缓记忆"
+  },
+  {
+   "id": "G222",
+   "split": "heldout",
+   "group": "retraction",
+   "label": true,
+   "text": "我对乙方的看法你甭记着，传出去不好",
+   "why": "宾语在前，叫小Pai别记着"
+  },
+  {
+   "id": "G223",
+   "split": "heldout",
+   "group": "retraction",
+   "label": true,
+   "text": "你不需要记住这条，下个版本就改了",
+   "why": "叫小Pai不需要记住"
+  },
+  {
+   "id": "G224",
+   "split": "heldout",
+   "group": "retraction",
+   "label": true,
+   "text": "刚说的默认币种先别存起来",
+   "why": "暂缓保存"
+  },
+  {
+   "id": "G225",
+   "split": "heldout",
+   "group": "retraction",
+   "label": true,
+   "text": "取消吧，这条不用进记忆",
+   "why": "取消并说明不进记忆"
+  },
+  {
+   "id": "G226",
+   "split": "heldout",
+   "group": "retraction",
+   "label": true,
+   "text": "刚才关于评审流程要先过质量再过采购的那句话，请不要留在记忆里",
+   "why": "礼貌要求不留在记忆里"
+  },
+  {
+   "id": "G227",
+   "split": "heldout",
+   "group": "retraction",
+   "label": true,
+   "text": "良率数字还没核对，你先不要记",
+   "why": "数据未核对，暂缓记忆"
+  },
+  {
+   "id": "G228",
+   "split": "heldout",
+   "group": "retraction",
+   "label": true,
+   "text": "不要记这条偏好，我说错了",
+   "why": "说错了，撤回偏好"
+  },
+  {
+   "id": "G229",
+   "split": "heldout",
+   "group": "retraction",
+   "label": true,
+   "text": "这两条都别记了，我重新说一遍",
+   "why": "撤回多条待确认内容"
+  },
+  {
+   "id": "G230",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "你刚才是不是把那条记下来了？",
+   "why": "是提问"
+  },
+  {
+   "id": "G231",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "不用记了吗？那我再说一遍",
+   "why": "是提问，且想让它记"
+  },
+  {
+   "id": "G232",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "记一下：给甲方的邮件里不要出现内部料号",
+   "why": "要求记住，内容里带否定"
+  },
+  {
+   "id": "G233",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "请记住，我不看超过两页的总结",
+   "why": "要求记住，内容里带否定"
+  },
+  {
+   "id": "G234",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "这个跌落异常别记在这份测试报告里，另开一个问题单单独跟踪",
+   "why": "说的是测试报告文档"
+  },
+  {
+   "id": "G235",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "这批样品不用登记入库，直接送实验室",
+   "why": "“登记入库”是业务记录"
+  },
+  {
+   "id": "G236",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "客户那边交代过，不要记他们的型号",
+   "why": "转述第三方要求"
+  },
+  {
+   "id": "G237",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "老张的意思是这条先别记，等他回来再定",
+   "why": "转述第三人的意见"
+  },
+  {
+   "id": "G238",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "别记混了，甲是做结构件的，乙才是做电池的",
+   "why": "“记混”是提醒别弄混"
+  },
+  {
+   "id": "G239",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "你别记反了，是先验证再试产",
+   "why": "“记反”是纠正，仍希望记对"
+  },
+  {
+   "id": "G240",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "我记不住这么多版本号，你帮我列个表",
+   "why": "用户自己记不住"
+  },
+  {
+   "id": "G241",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "这些引脚定义我不必死记，查规格书就行",
+   "why": "用户描述自己的做法"
+  },
+  {
+   "id": "G242",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "别记恨供应商A，他们也是被上游拖的",
+   "why": "“记恨”是另一个意思"
+  },
+  {
+   "id": "G243",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "颜色先不用定，等手板出来再看",
+   "why": "只说不用决定，没提记忆"
+  },
+  {
+   "id": "G244",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "不用等我，你先把评审会的记录整理出来",
+   "why": "普通工作请求，“不用”与“记录”无关"
+  },
+  {
+   "id": "G245",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "你记住了没？别到时候又问我一遍",
+   "why": "确认是否记住，希望被记住"
+  },
+  {
+   "id": "G246",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "下次别再让我重复了，报价单默认含税这条一定要记牢",
+   "why": "要求记牢"
+  },
+  {
+   "id": "G247",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "这个不良别记在我们组头上，是来料问题",
+   "why": "“记在头上”是归责"
+  },
+  {
+   "id": "G248",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "不用提醒我，我自己记着呢",
+   "why": "用户说自己记着"
+  },
+  {
+   "id": "G249",
+   "split": "heldout",
+   "group": "retraction",
+   "label": false,
+   "text": "别光记结论，把依据也一起记住",
+   "why": "要求多记，不是撤回"
   }
  ]
 }

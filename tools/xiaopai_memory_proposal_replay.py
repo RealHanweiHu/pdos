@@ -48,6 +48,8 @@ RULES = {
     # v1 accepted any two quotes as "corrections" and had no discussion rule.
     "correction": {"v1": lambda _text: True, "v2": triggers.correction},
     "discussion": {"v1": None, "v2": triggers.discussion},
+    # D532. "Open" here means the message voids the Session's pending proposals.
+    "retraction": {"v1": None, "v2": triggers.retraction},
 }
 
 
@@ -95,7 +97,8 @@ def _cell(value):
 def markdown(result, cases):
     texts = {item["id"]: item["text"] for item in cases["items"]}
     names = {"remember": "对话提议（记住、以后……）", "alias": "个人叫法",
-             "correction": "纠正（主动提议的引用）", "discussion": "“这只是讨论，不算决定”"}
+             "correction": "纠正（主动提议的引用）", "discussion": "“这只是讨论，不算决定”",
+             "retraction": "撤回（“不用记了”“别记了”，命中即作废待确认的提议）"}
     splits = {"tuning": "调参集（规则作者自己写的）",
               "dev": "开发集（独立写的第一份留出集，看过一次后并入调参）",
               "heldout": "留出集（独立写的第二份，规则冻结后只测一次）"}
