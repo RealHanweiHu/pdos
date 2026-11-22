@@ -12,6 +12,13 @@ input::placeholder, textarea::placeholder { color: var(--text-subtle); opacity: 
 input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
 label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 12px; }
 label > input, label > textarea, label > select { display: block; margin-top: 5px; }
+/* The element defaults above are unlayered, so they beat Tailwind utilities: a checkbox or radio was stretched to a full-width text box, and a label asking for flex or grid stayed block. */
+input[type="checkbox"], input[type="radio"] { width: 16px; height: 16px; flex: none; margin: 0; padding: 0; border-radius: 4px; accent-color: var(--primary); }
+input[type="radio"] { border-radius: 50%; }
+label > input[type="checkbox"], label > input[type="radio"] { display: inline-block; margin-top: 0; vertical-align: -3px; }
+label.flex { display: flex; }
+label.inline-flex { display: inline-flex; }
+label.grid { display: grid; }
 .panel { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 20px; min-width: 0; }
 .subtle { color: var(--text-subtle); font-size: 12px; }
 .source-line { display: flex; width: 100%; text-align: left; gap: 14px; padding: 8px; border-radius: 4px; overflow-wrap: anywhere; }
