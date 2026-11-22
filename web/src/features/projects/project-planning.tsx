@@ -53,7 +53,7 @@ export function ProjectPlanning(props: Props) {
   return <ProjectPanel key={`${props.principalId}:${props.product.id}:${props.projectId ?? ""}`} {...props}/>;
 }
 
-function ProjectPanel({ compact = false, product, projectId = "", principalId, api, onSaved }: Props) {
+function ProjectPanel({ compact = false, product, categoryId, projectId = "", principalId, api, onSaved }: Props) {
   const storageKey = planningStorageKey(principalId, product.id, projectId);
   const [draft, setDraft] = useState(() => ({ ...blankProjectDraft(product.purpose), projectId }));
   const [projects, setProjects] = useState<Project[]>([]);
@@ -225,10 +225,17 @@ function ProjectPanel({ compact = false, product, projectId = "", principalId, a
   const showEditor = !!pending || (editorOpen ?? false);
   return <section className="min-w-0 space-y-5" aria-label="项目与计划">
     {npiError && <p role="alert" className="text-sm">{npiError}</p>}
+    {npi && !npi.framework && !projects[0]?.plan && <section className="space-y-2 rounded-lg border border-border p-3 text-sm" aria-label="项目适用框架" role="status">
+      <h3 className="font-semibold">本项目没有固定 NPI 框架</h3>
+      <p>立项批准时本品类还没有发布 NPI 框架，所以小Pai 不会为这个项目自动生成计划，任务也只能引用已登记的项目文件。现在可以用“编辑计划候选”手工编排计划。</p>
+      {categoryId && <p className="subtle">之后立项的项目要自动生成计划，请管理员先在<a className="underline" href={`/?area=settings&category=${categoryId}`}>设置 → NPI 框架</a>发布一版。</p>}
+    </section>}
     {npi?.framework && <section className="space-y-2 rounded-lg border border-border p-3 text-sm" aria-label="项目适用框架">
       <h3 className="font-semibold">{npi.framework.project_type === "derivative" ? "派生" : "新品"}框架 · v{npi.framework.revision} · {npi.path === "light" ? "轻量路径" : "完整路径"}</h3>
       {!projects[0]?.plan && <p>{npi.generation?.candidate ? "小Pai 已准备可核对的计划"
         : npi.generation?.state === "failed" ? "首版计划生成失败"
+        // A run that ended (partial/completed) without a candidate produced no plan; "待补充" read as progress.
+        : npi.generation && ["partial", "completed"].includes(npi.generation.state) ? "小Pai 这次没有生成出可核对的计划。可以重新受理，或用下方“编辑计划候选”手工编排。"
         : npi.generation ? `首版计划生成进度：${({queued:"排队中",running:"生成中",partial:"待补充",completed:"已结束",cancelled:"已取消"} as Record<string,string>)[npi.generation.state] ?? "待核对"}`
         : "等待首版计划受理"}</p>}
       {npi.generation?.retry_available && <Button size="sm" variant="outline" disabled={!editable} onClick={() => void retryNpi()}>重新受理首版计划</Button>}

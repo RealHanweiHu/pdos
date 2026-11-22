@@ -144,7 +144,8 @@
 .taskCount { font-size:11px; color:var(--text-subtle); white-space:nowrap; }
 .toolbar { gap:8px; }
 .toolbar .search { margin-left:auto; border:1px solid var(--border); border-radius:7px; padding-inline:9px; height:30px; max-width:176px; }
-.toolbar select { width:auto; max-width:156px; height:30px; font-size:11px; }
+/* Filters sit one level down in .taskFilters, so the direct-child rule above no longer reaches them and the page-wide 9px padding clipped their text. */
+.toolbar select { width:auto; max-width:156px; height:30px; padding:0 8px; border-radius:6px; font-size:11px; }
 .taskColumns { background:transparent; color:var(--text-subtle); font-weight:400; }
 .moreTools { position:relative; flex-shrink:0; }
 .moreTools > summary { display:flex; align-items:center; cursor:pointer; min-height:30px; padding:0 7px; font-size:11px; color:var(--text-subtle); list-style:none; }

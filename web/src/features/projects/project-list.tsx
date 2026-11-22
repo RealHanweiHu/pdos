@@ -64,6 +64,9 @@ export function ProjectList({ api, principalId = "", onOpenProject, onOpenPlan =
     {error && <div className="workspace-read-error" role="alert"><p>{error}</p>{retry}</div>}
     {!current && <p className="subtle" role="status">正在读取项目…</p>}
     {!!portfolio?.readErrors.length && <div className="workspace-read-error" role="status">{portfolio.readErrors.map(item => <p key={item.path}>部分范围暂不可读：{item.message}</p>)}{retry}</div>}
-    {portfolio && !source.length && !portfolio.readErrors.length && <p className="workspace-empty" role="status">暂无可见项目。立项通过后，项目会出现在这里。</p>}
+    {portfolio && !source.length && !portfolio.readErrors.length && <div className="workspace-empty" role="status">
+      <p>{onStartProposal ? "还没有项目。提案通过 G0 立项评审后，项目会自动出现在这里。" : "还没有你可见的项目。加入项目团队后，项目会出现在这里；需要加入时请联系项目负责人或管理员。"}</p>
+      {onStartProposal && <Button variant="outline" onClick={onStartProposal}>去立项提案</Button>}
+    </div>}
   </ProjectDirectoryView>;
 }
