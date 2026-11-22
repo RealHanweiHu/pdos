@@ -418,7 +418,7 @@ export function MyWork({
         <p className={styles.asOf}>
           资料读取于{" "}
           <time dateTime={portfolio.asOf}>
-            {new Date(portfolio.asOf).toLocaleString()}
+            {new Date(portfolio.asOf).toLocaleString("zh-CN")}
           </time>
         </p>
       )}

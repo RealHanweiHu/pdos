@@ -98,7 +98,7 @@ function ScopedCategoryMatrix({ categoryId, api, onOpenProduct }: Props) {
       {data.groups.length === 0 && <p className={styles.notice}>{data.coverage.visible_products + data.coverage.visible_competitors === 0 ? "当前品类的可见范围内尚无型号或竞品记录。" : "当前没有同时具备可读细分与价格依据的落格记录。"}</p>}
       {data.unplaced.length > 0 && <section className={styles.unplaced} aria-label="未落格记录"><header><h3>未落格记录</h3><p>保留原价格与缺失原因，补齐依据后可重新读取。</p></header>{data.unplaced.map((item, index) => <div className={styles.unplacedRow} key={`${item.subject.type}:${item.subject.id}:${index}`}><Placement item={item} onOpenProduct={onOpenProduct}/><div className={styles.unplacedReasons}><p>细分：{item.fixed_segment ? `${item.fixed_segment.label ?? "名称不可读"} · 固定 v${item.fixed_segment.version}` : "未登记关联"}</p><ul>{item.reasons.map(reason => <li key={reason}>{reasonLabels[reason] ?? reason}</li>)}</ul>{item.fixed_segment && <div className={styles.segmentSource}><ProposalSourceInspector sources={item.fixed_segment.source_refs} label="细分来源"/></div>}</div></div>)}</section>}
       {data.limitations.length > 0 && <ul className={styles.limitations}>{data.limitations.map(item => <li key={item}>{limitationLabels[item] ?? item}</li>)}</ul>}
-      <p className={styles.asOf}>资料读取于 {data.as_of ? <time dateTime={data.as_of}>{new Date(data.as_of).toLocaleString()}</time> : "时间未提供"}</p>
+      <p className={styles.asOf}>资料读取于 {data.as_of ? <time dateTime={data.as_of}>{new Date(data.as_of).toLocaleString("zh-CN")}</time> : "时间未提供"}</p>
     </>}
   </div>;
 }

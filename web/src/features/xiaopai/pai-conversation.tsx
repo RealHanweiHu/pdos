@@ -64,7 +64,7 @@ export function PaiMessage({ from, children }: { from: "user" | "pai"; children:
 
 /** A presentation record has no original Run status, creation clock or actions. */
 export function PaiHiddenResponse({ run }: { run: { hidden_message: string; recorded_at: string } }) {
-  return <div role="status"><p className={styles.response}>{run.hidden_message}</p><p className="text-xs text-muted-foreground">记录时间：<time dateTime={run.recorded_at} title={run.recorded_at}>{new Date(run.recorded_at).toLocaleString()}</time></p></div>;
+  return <div role="status"><p className={styles.response}>{run.hidden_message}</p><p className="text-xs text-muted-foreground">记录时间：<time dateTime={run.recorded_at} title={run.recorded_at}>{new Date(run.recorded_at).toLocaleString("zh-CN")}</time></p></div>;
 }
 
 /** The conversation shows the answer; execution diagnostics stay in its disclosure. */

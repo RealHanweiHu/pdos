@@ -69,7 +69,7 @@ function ScopedProposalVoices({ categoryId, proposalId, document, reader = readP
       {data.entries.map(entry => <Voice key={`${entry.knowledge_id}:${entry.version}`} entry={entry}/>)}
       {data.entries.length === 0 && <p className={styles.notice}>{data.unavailable.length > 0 ? "未取得可读的声音记录；部分知识引用当前无法核对。" : "本案没有明确的声音引用。"}</p>}
       {data.unavailable.length > 0 && <section className={styles.unavailable} aria-label="无法核对的知识引用"><h3>无法核对的知识引用</h3>{data.unavailable.map((item, index) => <article key={`${item.reference.id}:${item.reference.version}:${index}`}><p><span>知识引用</span><code>{item.reference.id ?? "编号未提供"}</code><span>{item.reference.version === undefined ? "版本未提供" : `v${item.reference.version}`}</span></p><ul>{item.reasons.map(reason => <li key={reason}>{reasonLabels[reason] ?? reason}</li>)}</ul></article>)}</section>}
-      <p className={styles.asOf}>资料读取于 <time dateTime={data.as_of}>{new Date(data.as_of).toLocaleString()}</time></p>
+      <p className={styles.asOf}>资料读取于 <time dateTime={data.as_of}>{new Date(data.as_of).toLocaleString("zh-CN")}</time></p>
     </>}
   </section>;
 }

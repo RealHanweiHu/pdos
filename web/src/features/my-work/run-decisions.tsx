@@ -82,7 +82,7 @@ function RunCard({ api, item, focusEvent, onOpenRun, onChanged }: { api: RunDeci
   return <article ref={card} tabIndex={-1} className={styles.card} data-focused={focusEvent !== undefined || undefined} aria-label={`小Pai 运行：${runTitle(item.goal)}`}>
     <header className={styles.heading}>
       <Sparkle size={15} aria-hidden="true"/>
-      <div><h3 title={item.goal}>{runTitle(item.goal)}</h3><p>{item.category?.name ?? "个人对话"} · <time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString()}</time></p></div>
+      <div><h3 title={item.goal}>{runTitle(item.goal)}</h3><p>{item.category?.name ?? "个人对话"} · <time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString("zh-CN")}</time></p></div>
       <Button size="xs" variant="ghost" onClick={() => onOpenRun(item.run_id, categoryId)}>在对话中查看<ArrowUpRight size={12}/></Button>
     </header>
     {item.questions.length > 0 && <section className={styles.block} aria-label="待答问题">

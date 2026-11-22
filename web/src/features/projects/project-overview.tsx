@@ -150,6 +150,6 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
         </Section>
       </aside>
     </div>
-    <details className={own.rules}><summary>概览的计算规则</summary><ul>{data.rules.map(rule => <li key={rule.id}><code>{rule.id}@{rule.version}</code> {rule.text}</li>)}</ul><p>读取于 <time dateTime={data.as_of}>{new Date(data.as_of).toLocaleString()}</time></p></details>
+    <details className={own.rules}><summary>概览的计算规则</summary><ul>{data.rules.map(rule => <li key={rule.id}><code>{rule.id}@{rule.version}</code> {rule.text}</li>)}</ul><p>读取于 <time dateTime={data.as_of}>{new Date(data.as_of).toLocaleString("zh-CN")}</time></p></details>
   </div>;
 }

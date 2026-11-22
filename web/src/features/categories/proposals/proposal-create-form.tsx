@@ -127,7 +127,7 @@ export function ProposalCreateForm({ categoryId, principalId, api, onCreated }: 
       <p className="break-words">{String(preview.command.payload.title)} · {entryKinds[preview.command.payload.entry_kind as EntryKind] ?? "未知来源"}</p>
       {!!preview.command.payload.brief && <p className="whitespace-pre-wrap break-words text-sm">{String(preview.command.payload.brief)}</p>}
       <p className="text-sm text-muted-foreground">新提案默认私有，只有你可见。方案、规格与来源可在提案页继续补充，也可以之后让小Pai补全。</p>
-      {preview.expires_at && <p className="text-xs text-muted-foreground">确认有效期至 {new Date(preview.expires_at).toLocaleString()}，提交时再次核对权限。</p>}
+      {preview.expires_at && <p className="text-xs text-muted-foreground">确认有效期至 {new Date(preview.expires_at).toLocaleString("zh-CN")}，提交时再次核对权限。</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="button" disabled={busy} onClick={() => void create()}>本人确认并创建提案</Button>
         <Button type="button" variant="ghost" disabled={busy} onClick={() => { setPreview(null); setError(""); }}>返回修改</Button>

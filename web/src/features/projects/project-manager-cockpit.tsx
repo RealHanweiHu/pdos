@@ -65,7 +65,7 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
     <details className={s.rules}><summary>比较口径与计算规则</summary>
       <p>跨项目按当前阶段的出口条件比较（每项一个规则结果），不按任务、任务数或完成比例比较；框架出口成果待阶段节点建成后接入。驾驶舱只下钻，不提供改期或改分配。</p>
       <ul>{data.rules.map(rule => <li key={rule.id}><code>{rule.id}@{rule.version}</code> {rule.text}</li>)}</ul>
-      <p>读取于 <time dateTime={data.as_of}>{new Date(data.as_of).toLocaleString()}</time></p>
+      <p>读取于 <time dateTime={data.as_of}>{new Date(data.as_of).toLocaleString("zh-CN")}</time></p>
     </details>
   </section>;
 }
