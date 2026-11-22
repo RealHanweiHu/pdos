@@ -1,0 +1,86 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "M04",
+  "inputs_sha256": "5153cdb614ee53e6afbc887a2e299dd092fa15786f1fce783a16e9d549702699",
+  "status": "completed",
+  "seconds": 22.0,
+  "clarifications": [],
+  "run_id": "1ee45964-4553-47b0-9703-3204478797d5",
+  "tenant_id": "ba3dc481-47b1-4d18-8e13-e882360d712a",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 35870,
+  "held_tokens": 0,
+  "answer": "给你三组周报小标题，都控制在 8 个字内，且天然适合做表格列名：\n\n| # | 小标题 | 字数 | 配的列 | 适合放什么 |\n|---|---|---|---|---|\n| 1 | 本周进展 | 4 | 事项 / 责任人 / 状态 | 本周实际完成与推进的事、卡在哪一步 |\n| 2 | 关键数据 | 4 | 指标 / 本周 / 上周 / 环比 | 数量、金额、良率、交付等可对比数字 |\n| 3 | 下周计划 | 4 | 事项 / 目标日期 / 依赖 | 下周要做什么、需要谁配合 |\n\n备选替换（看你想突出哪块）：**风险与待决**（跨部门卡点、需上级拍板的事）、**问题闭环**（遗留问题及进展）、**样品与验证**（试制、测试、验证结论）。如果周报是围绕汽车充气泵这类产品展开，第三行也可以写成\"样品与验证\"或\"量产准备\"。\n\n已按你的习惯给出可直接填的表头；要套内容的话，把上周的周报正文或事项清单贴给我，我直接填成表格。",
+  "result": {
+    "format": "表格（列名即小标题）",
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    },
+    "headlines": [
+      {
+        "title": "本周进展",
+        "length": 4,
+        "columns": [
+          "事项",
+          "责任人",
+          "状态"
+        ],
+        "content": "本周实际完成与推进的事项、当前卡点"
+      },
+      {
+        "title": "关键数据",
+        "length": 4,
+        "columns": [
+          "指标",
+          "本周",
+          "上周",
+          "环比"
+        ],
+        "content": "数量、金额、良率、交付等可对比数字"
+      },
+      {
+        "title": "下周计划",
+        "length": 4,
+        "columns": [
+          "事项",
+          "目标日期",
+          "依赖"
+        ],
+        "content": "下周待办事项、时间节点与依赖方"
+      }
+    ],
+    "alternatives": [
+      "风险与待决",
+      "问题闭环",
+      "样品与验证",
+      "量产准备"
+    ],
+    "constraints_applied": [
+      "每个小标题不超过8个字"
+    ]
+  },
+  "questions": [
+    "要我把这三个小标题直接套成一张可填的周报表格（带示例空行）吗？如果要，请把你上一期周报的内容或事项清单贴过来。"
+  ],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

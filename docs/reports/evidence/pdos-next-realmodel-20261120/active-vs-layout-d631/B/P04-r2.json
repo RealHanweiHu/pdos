@@ -1,0 +1,62 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P04",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "completed",
+  "seconds": 10.8,
+  "clarifications": [],
+  "run_id": "f72f686a-5d0b-412a-847f-3de2a11f9f49",
+  "tenant_id": "09824dbe-7e0a-4a93-a162-e122fcb7f773",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 17852,
+  "held_tokens": 0,
+  "answer": "已写好一条 28 字的群通知，并另附一条带地点占位的版本（35 字），均在 50 字以内。\n\n主用版：【样品评审通知】周三下午3点评审充气泵样品，请准时参加。\n带地点版：【样品评审通知】周三下午3点评审充气泵样品，请准时参加。地点：＿＿＿。\n\n地点、时间地点之外的信息（如主持人、样品型号、是否需带实物）未在需求中给出，我没有替填；如需补充请告知，或直接在占位处替换。",
+  "result": {
+    "notice": "【样品评审通知】周三下午3点评审充气泵样品，请准时参加。",
+    "unknowns": [
+      "评审地点/会议室未提供",
+      "评审对象（具体型号、样件编号）未提供",
+      "是否需要注明评审主持人或需携带实物未提供"
+    ],
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    },
+    "char_count": 28,
+    "char_limit": 50,
+    "alternatives": [
+      {
+        "note": "地点未确认，留占位符待替换",
+        "text": "【样品评审通知】周三下午3点评审充气泵样品，请准时参加。地点：＿＿＿。",
+        "char_count": 35
+      },
+      {
+        "note": "更简版",
+        "text": "【评审通知】周三下午3点评审充气泵样品，请准时参加。",
+        "char_count": 26
+      }
+    ],
+    "citation_ids": []
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.2.0-layout-draft",
+    "prompt_digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+    "system_digest": "0d3b743ce7b0b2bbf898e68b139ad09c25cd6d3c1f47f2696f8a314fa6b6429e",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

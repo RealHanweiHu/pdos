@@ -1,0 +1,99 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P07",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "partial",
+  "seconds": 101.5,
+  "clarifications": [],
+  "run_id": "6b41c0de-21b4-4114-a839-2ce0707ecc97",
+  "tenant_id": "a8ce82cc-d469-4372-af82-fb2a97b53f85",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 235469,
+  "held_tokens": 0,
+  "answer": "结论：在当前可读范围内没有查到公司充气泵的跌落测试标准，无法给出任何数值。\n\n已核对的范围与结果（均为空或无命中）：\n1) 公司资料检索（限定在当前品类“汽车充气泵”）：以“充气泵/跌落测试标准/跌落高度/包装运输可靠性”等组合检索，返回 0 条。\n2) 品类知识库（全部条目，含 regulation 法规/标准类）：0 条；该品类知识计数为 boundary/segment/competitor/voice/regulation/research_question 全为 0。\n3) 品类参数字典：0 条参数；竞品库：0 条。\n4) 平台工程对象（产品/型号/变体，按品类与含历史）：0 条；品类本身显示 model_count=1，但平台读取未返回任何型号记录，product.baseline.read 因缺少可选择的具体基线型号而无法执行。\n5) 证据库检索（“跌落 测试 标准”）：0 条；无已附资料可绑定读取。\n6) 本人既往工作记录与本次会话历史：无相关条目；无获授权的 MCP 连接器可用。\n\n没有查到的内容：公司跌落测试标准的具体数值（跌落高度、次数、冲击方向、判定标准）、适用型号与工况、以及对应的公司标准文件编号/版本。\n\n因此不能给出“跌落高度是多少”的答案——没有可引用的公司文件。行业常见做法（如 ISTA/包装跌落等级）也不能当作公司标准写入结论。缺口留待后续：需要在本轮检索预算放开后，做跨品类的公司标准/体系文件与制造检验文件检索，并按具体基线型号读取其规格与测试规范；若这些文件未在系统中登记，则需由标准/质量责任人提供文件编号与版本，才能落为可引用的依据。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T06:48:09.651010+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "公司充气泵跌落测试标准的跌落高度、次数、冲击方向与合格判定（未在任何可读来源中找到）",
+        "该跌落标准适用的具体型号/变体与工况（平台未返回任何可读的基线型号记录）",
+        "对应公司标准/检验规范的文件编号与版本（品类知识库、证据库与公司资料检索均无命中）",
+        "是否另有企业通用包装运输跌落标准适用于该品类（受本轮检索预算限制未能跨品类检索）"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "在检索预算放开后，跨品类检索公司标准/检验规范/制造文件（关键词：跌落、drop test、包装、运输试验、可靠性试验、QC 标准），定位跌落测试条款原文",
+    "取得具体基线型号 ID 后，用 product.baseline.read 读取其规格与测试规范，确认跌落要求的适用型号与版本",
+    "若公司标准未在系统中登记，请标准/质量责任人提供文件编号与版本，作为可引用依据"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 3
+    },
+    "category.competitors.list": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 2
+    },
+    "category.list": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 4
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

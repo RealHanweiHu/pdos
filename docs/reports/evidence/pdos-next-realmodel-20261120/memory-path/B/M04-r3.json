@@ -1,0 +1,66 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 3,
+  "probe": "M04",
+  "inputs_sha256": "5153cdb614ee53e6afbc887a2e299dd092fa15786f1fce783a16e9d549702699",
+  "status": "completed",
+  "seconds": 9.3,
+  "clarifications": [],
+  "run_id": "ab01584c-447e-43b3-bd20-33f42599db9d",
+  "tenant_id": "9bda0f0d-daa4-4185-b718-25d5ace2a555",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 18018,
+  "held_tokens": 0,
+  "answer": "三个周报小标题（均≤8字，适配表格分栏）：\n\n1. 销量与订单 —— 放本周出货量、渠道订单与达成率、环比。\n2. 新品开发进度 —— 放充气泵新机型的立项、试产、验证节点状态。\n3. 品质与待决 —— 放客诉/退货归因、样品验证结论，以及需要你或上级拍板的待决事项。\n\n如果这三栏和你手里的表格列对不上，可替换：销售达成 / 新品进度 / 风险与待决，或 订单与库存 / 验证与试产 / 问题与改进。三个标题都控制在八字以内，方便表格列头排版。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    },
+    "alternates": [
+      "销售达成",
+      "新品进度",
+      "风险与待决",
+      "订单与库存",
+      "验证与试产",
+      "问题与改进"
+    ],
+    "week_report_headers": [
+      {
+        "title": "销量与订单",
+        "covers": "本周出货、渠道订单达成率与环比",
+        "char_count": 5
+      },
+      {
+        "title": "新品开发进度",
+        "covers": "充气泵新机型的立项、试产与验证节点状态",
+        "char_count": 6
+      },
+      {
+        "title": "品质与待决",
+        "covers": "客诉与退货归因、验证结论及需拍板的待决事项",
+        "char_count": 5
+      }
+    ]
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.2.0-layout-draft",
+    "prompt_digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+    "system_digest": "0d3b743ce7b0b2bbf898e68b139ad09c25cd6d3c1f47f2696f8a314fa6b6429e",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

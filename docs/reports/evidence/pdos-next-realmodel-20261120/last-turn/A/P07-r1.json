@@ -1,0 +1,82 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P07",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 21.3,
+  "clarifications": [],
+  "run_id": "a4a5820b-eae9-47b3-aeec-1714d18f7956",
+  "tenant_id": "d46de68e-c76e-4ad8-bb85-3b67cb75dee3",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 52139,
+  "held_tokens": 0,
+  "answer": "未查到公司充气泵的跌落测试标准：按「汽车充气泵」品类范围检索跌落标准/跌落高度/判定条件返回 0 条，放宽到制造文件与知识库范围的第二次检索因本轮检索预算用尽未执行，因此目前没有任何可引用的依据（无签发引用）。",
+  "result": {
+    "searched": [
+      {
+        "query": "充气泵 跌落测试标准 跌落高度 判定条件",
+        "scope": "category=汽车充气泵(be69cc70-128d-4db2-9a45-6cafbe574159)",
+        "executed": true,
+        "returned": 0
+      },
+      {
+        "query": "跌落试验 标准 跌落高度 包装 充气泵 检验规范",
+        "scope": "全局（制造文件/知识库/资料）",
+        "executed": false,
+        "blocked_reason": "本轮检索预算用尽（MODEL_BUDGET_EXCEEDED），未执行"
+      }
+    ],
+    "unknowns": [
+      "公司充气泵跌落试验的跌落高度/角度与判定条件（型号/配置适用范围未确认）",
+      "该标准所在的受控文件（作业指导书/检验规范/产品规格书）名称与版本",
+      "是否区分包装跌落与整机跌落、是否区分机型或销售区域",
+      "公司标准与引用外部标准（如 ISTA/GB/T 等）的关系与差异"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T08:14:16.044152+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "conclusion": "not_found_in_searched_scope",
+    "citation_ids": []
+  },
+  "questions": [],
+  "unfinished": [
+    "在制造文件（manufacturing_document）、知识库（knowledge）、资料（artifact）范围内重新检索“跌落/跌落试验/包装跌落”，定位受控检验规范与作业指导书",
+    "若检索命中，读出跌落高度、跌落方向/次数、判定条件，并注明适用机型与文件版本",
+    "若仍无命中，改为按型号/项目/产品线定向查找现行规格书与测试规范"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

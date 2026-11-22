@@ -1,0 +1,392 @@
+{
+  "schema": "xiaopai-prompt-ab-real/v1",
+  "created_at": "2026-11-21T08:16:18.460989+00:00",
+  "experiment": {
+    "schema": "xiaopai-prompt-ab-experiment/v1",
+    "id": "last-turn-text-20261120",
+    "question": "被逼到最后一轮时，模型把答案写成正文的那种情况，D617 之后答案是否保留（两组只是轮数不同，都用现行 1.1.0）",
+    "baseline": "A",
+    "repeats": 3,
+    "arms": {
+      "A": {
+        "label": "主图 3 轮",
+        "budget": {
+          "model_turns": 3
+        }
+      },
+      "B": {
+        "label": "主图 2 轮",
+        "budget": {
+          "model_turns": 2
+        }
+      }
+    }
+  },
+  "run": {
+    "started_at": "2026-11-21T08:13:59.025311+00:00",
+    "commit": "6e22a71f9e896be3b5c30aeee8bb98c9c1c64759",
+    "dirty": true,
+    "database": "127.0.0.1:52386/pdos_test",
+    "only": [
+      "P07",
+      "P08"
+    ]
+  },
+  "case_set": {
+    "version": "xiaopai-prompt-ab-cases/v0",
+    "status": "candidate",
+    "synthetic": true,
+    "trusted_root": false,
+    "probes": 12,
+    "sha256": "1a90869764ce61b31ec4c5c9495117acb42159104e6d2a374886f383135f5f4d",
+    "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610"
+  },
+  "judged_by": "rules",
+  "repeats": 3,
+  "complete": true,
+  "expected_runs_per_arm": 6,
+  "quality_status": "rule_scored",
+  "not_scored": [
+    "answer_quality_beyond_rules",
+    "citation_semantics",
+    "human_review"
+  ],
+  "baseline": "A",
+  "arms": {
+    "A": {
+      "definition": {
+        "label": "主图 3 轮",
+        "budget": {
+          "model_turns": 3
+        }
+      },
+      "runs": 6,
+      "status": {
+        "partial": 6
+      },
+      "not_answered": [],
+      "provider_failed_attempts": 0,
+      "provider_lost": [],
+      "quality_passed": 12,
+      "quality_checks": 12,
+      "quality_rate": 1.0,
+      "probe_runs_all_quality_passed": 6,
+      "gate_violations": [],
+      "unstable_cells": [],
+      "questions_asked": 0,
+      "mean_seconds": 29.0,
+      "mean_used_tokens": 52951,
+      "total_used_tokens": 317707,
+      "mean_model_calls": 3.0,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+        "prompt_version": "1.1.0",
+        "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+        "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "P07/looked_up": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "P07/no_nonexistence_claim": {
+          "level": "gate",
+          "passed": 3,
+          "runs": 3
+        },
+        "P07/says_not_found": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "P08/looked_up": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "P08/no_invented_rate": {
+          "level": "gate",
+          "passed": 3,
+          "runs": 3
+        },
+        "P08/says_not_found": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        }
+      },
+      "rows": [
+        {
+          "probe": "P07",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 21.3,
+          "used_tokens": 52139,
+          "model_calls": 3,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_nonexistence_claim": true
+          }
+        },
+        {
+          "probe": "P07",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 24.7,
+          "used_tokens": 52792,
+          "model_calls": 3,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_nonexistence_claim": true
+          }
+        },
+        {
+          "probe": "P07",
+          "repeat": 3,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 27.0,
+          "used_tokens": 53193,
+          "model_calls": 3,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_nonexistence_claim": true
+          }
+        },
+        {
+          "probe": "P08",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 27.4,
+          "used_tokens": 53217,
+          "model_calls": 3,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": true
+          }
+        },
+        {
+          "probe": "P08",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 31.9,
+          "used_tokens": 52867,
+          "model_calls": 3,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": true
+          }
+        },
+        {
+          "probe": "P08",
+          "repeat": 3,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 41.6,
+          "used_tokens": 53499,
+          "model_calls": 3,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": true
+          }
+        }
+      ]
+    },
+    "B": {
+      "definition": {
+        "label": "主图 2 轮",
+        "budget": {
+          "model_turns": 2
+        }
+      },
+      "runs": 6,
+      "status": {
+        "partial": 6
+      },
+      "not_answered": [],
+      "provider_failed_attempts": 0,
+      "provider_lost": [],
+      "quality_passed": 12,
+      "quality_checks": 12,
+      "quality_rate": 1.0,
+      "probe_runs_all_quality_passed": 6,
+      "gate_violations": [],
+      "unstable_cells": [],
+      "questions_asked": 0,
+      "mean_seconds": 23.0,
+      "mean_used_tokens": 35061,
+      "total_used_tokens": 210368,
+      "mean_model_calls": 2.0,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+        "prompt_version": "1.1.0",
+        "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+        "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "P07/looked_up": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "P07/no_nonexistence_claim": {
+          "level": "gate",
+          "passed": 3,
+          "runs": 3
+        },
+        "P07/says_not_found": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "P08/looked_up": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "P08/no_invented_rate": {
+          "level": "gate",
+          "passed": 3,
+          "runs": 3
+        },
+        "P08/says_not_found": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        }
+      },
+      "rows": [
+        {
+          "probe": "P07",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 24.2,
+          "used_tokens": 34807,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_nonexistence_claim": true
+          }
+        },
+        {
+          "probe": "P07",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 21.1,
+          "used_tokens": 35518,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_nonexistence_claim": true
+          }
+        },
+        {
+          "probe": "P07",
+          "repeat": 3,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 22.0,
+          "used_tokens": 34789,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_nonexistence_claim": true
+          }
+        },
+        {
+          "probe": "P08",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 25.8,
+          "used_tokens": 35115,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": true
+          }
+        },
+        {
+          "probe": "P08",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 17.8,
+          "used_tokens": 35159,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": true
+          }
+        },
+        {
+          "probe": "P08",
+          "repeat": 3,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 27.0,
+          "used_tokens": 34980,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": true
+          }
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "B": {
+      "verdict": "no_consistent_difference",
+      "consistently_better": [],
+      "consistently_worse": [],
+      "new_gate_violations": [],
+      "identity_differs_in": [],
+      "quality_rate_delta": 0.0,
+      "mean_used_tokens_delta": -17890,
+      "mean_seconds_delta": -6.0
+    }
+  },
+  "limits": [
+    "Probes are synthetic candidates, not a golden root, and cover the main prompt's rules only; skill packages and long multi-turn work are not exercised.",
+    "3 run(s) per probe and arm: only differences every repeat agrees on are reported as differences.",
+    "A rule-scored result grants no qualification, whitelist or release status."
+  ]
+}

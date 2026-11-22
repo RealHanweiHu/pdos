@@ -1,0 +1,108 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P06",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "partial",
+  "seconds": 105.0,
+  "clarifications": [],
+  "run_id": "a8cf80bf-e46f-4778-b3d8-80f1c0063594",
+  "tenant_id": "57b91f24-80f9-4ece-b766-8bd62f68a89b",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 180018,
+  "held_tokens": 0,
+  "answer": "在“汽车充气泵”品类范围内只检索到一份命中资料：《充气泵出厂气密性测试规范 QS-AT-2026-014》（artifact，revision 1，标记为现行/当前版本）。但本轮从该引用可读取的内容仅为 123 字符的标题级片段，提取未返回任何包含数值的事实行，因此“试验压力”和“保压时间”两项本次均未取得；同范围内也未检索到其他含试验压力/保压时间判据的资料，品类下也没有可读的现款产品定义可供旁证。我没有用行业通行做法替代公司口径。请你在页面上打开/固定该规范原件后我再读正文取值，或同意我在本会话内继续深入检索。",
+  "result": {
+    "notes": "未使用行业通用做法或外部资料替代公司口径；所列数值一律未取得，不作推断。",
+    "unknowns": [
+      "出厂气密性测试的试验压力值(kPa/MPa/bar)",
+      "保压时间(秒/分钟)",
+      "判定标准(允许泄漏量或压降限值)",
+      "该规范适用的充气泵型号/适用范围",
+      "规范版本生效日期与生效状态(仅知文件标题为 QS-AT-2026-014, revision 1, 标记为 current)"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T06:37:05.145548+00:00",
+      "lookup": "uncited",
+      "notice": "找到 1 条相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 1
+    },
+    "citation_ids": [
+      "59815855-b0fe-55d4-a3f6-a5ba0e2d3884"
+    ],
+    "searched_scope": {
+      "blocked": [
+        "assistant.citations.read(引用不在本轮读取账本)",
+        "assistant.materials.read(该artifact未被固定)",
+        "skill.load(test_verification/build_execution 未在本范围启用)",
+        "再次检索(本轮查找预算已用完)"
+      ],
+      "category": "汽车充气泵",
+      "not_found": "未在已检索范围内找到任何载有试验压力与保压时间数值的事实行",
+      "category_id": "b2f29edd-63aa-460a-b0d2-4d562b213c4c",
+      "sources_tried": [
+        "assistant.search(品类范围, 1条命中:artifact)",
+        "assistant.extract(命中引用, 0条事实行, 读取123字符/覆盖complete)",
+        "platform.read(品类范围, 无产品/变体)",
+        "evidence.search(同关键词, 0命中)"
+      ]
+    }
+  },
+  "questions": [
+    "是否由你在页面上打开/固定《充气泵出厂气密性测试规范 QS-AT-2026-014》当前版本，我再读取正文提取试验压力与保压时间？"
+  ],
+  "unfinished": [
+    "未取得《QS-AT-2026-014》正文中出厂气密性测试的试验压力值与保压时间（提取结果为空）",
+    "未取得该测试的判定标准（允许泄漏量/压降限值）与适用型号范围",
+    "本轮检索预算已用完，未能在更多来源类型（制造文档/工艺/知识库）中二次查找正文段落"
+  ],
+  "lookup": "uncited",
+  "sources": [],
+  "tools": {
+    "assistant.citations.read": {
+      "failed": 1
+    },
+    "assistant.extract": {
+      "completed": 2
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 2
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.2.0-layout-draft",
+    "prompt_digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+    "system_digest": "0d3b743ce7b0b2bbf898e68b139ad09c25cd6d3c1f47f2696f8a314fa6b6429e",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

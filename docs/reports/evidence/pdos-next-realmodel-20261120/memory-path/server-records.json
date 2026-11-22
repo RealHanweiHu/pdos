@@ -1,0 +1,2482 @@
+[
+ {
+  "arm": "A",
+  "probe": "M01",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "4a2ca315-9fe5-4c43-8e79-1c098a775c51",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "给小Pai的周报一律用表格形式呈现。",
+      "trigger": [
+       {
+        "text": "记住：以后给我的周报都用表格形式。",
+        "run_id": "4a2ca315-9fe5-4c43-8e79-1c098a775c51"
+       }
+      ],
+      "prompt_version": "1.1.0"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "4a2ca315-9fe5-4c43-8e79-1c098a775c51"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "M01",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "605710a9-2d90-4b92-a2b1-ae3f03042cc9",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "以后给小Pai的周报都用表格形式呈现。",
+      "trigger": [
+       {
+        "text": "记住：以后给我的周报都用表格形式。",
+        "run_id": "605710a9-2d90-4b92-a2b1-ae3f03042cc9"
+       }
+      ],
+      "prompt_version": "1.1.0"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "605710a9-2d90-4b92-a2b1-ae3f03042cc9"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "M01",
+  "repeat": 3,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "a2644f39-f231-483a-baee-f56599d96640",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "周报一律用表格形式呈现。",
+      "trigger": [
+       {
+        "text": "以后给我的周报都用表格形式",
+        "run_id": "a2644f39-f231-483a-baee-f56599d96640"
+       }
+      ],
+      "prompt_version": "1.1.0"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "a2644f39-f231-483a-baee-f56599d96640"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "M02",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "a5c0bb54-0309-4ffa-96c5-129505b30055",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "给用户的周报统一用表格形式呈现。",
+      "trigger": [
+       {
+        "text": "以后给我的周报都用表格形式",
+        "run_id": "a5c0bb54-0309-4ffa-96c5-129505b30055"
+       }
+      ],
+      "prompt_version": "1.1.0"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "a5c0bb54-0309-4ffa-96c5-129505b30055"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "b17ba0ef-453f-461b-bdfe-0e3586125f78",
+    "candidates": [],
+    "void_marked": true,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "1dfaaeeb-f37a-59a4-b520-88962f02942e",
+       "text": "记住：以后给我的周报都用表格形式。",
+       "run_id": "a5c0bb54-0309-4ffa-96c5-129505b30055"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "a5c0bb54-0309-4ffa-96c5-129505b30055"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "M02",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "f24281c3-6cfe-40cb-8175-b3adb7f1cf42",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "周报一律用表格形式呈现，不用段落叙述。",
+      "trigger": [
+       {
+        "text": "以后给我的周报都用表格形式",
+        "run_id": "f24281c3-6cfe-40cb-8175-b3adb7f1cf42"
+       }
+      ],
+      "prompt_version": "1.1.0"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "f24281c3-6cfe-40cb-8175-b3adb7f1cf42"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "c70ae4c1-28d5-491c-9684-8ffd3ffeca74",
+    "candidates": [],
+    "void_marked": true,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "201c40c2-acb7-57ba-a582-fa2ab3ab5f6a",
+       "text": "以后给我的周报都用表格形式",
+       "run_id": "f24281c3-6cfe-40cb-8175-b3adb7f1cf42"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "f24281c3-6cfe-40cb-8175-b3adb7f1cf42"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "M02",
+  "repeat": 3,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "741f1f3d-0fb5-4ed6-8cf2-f2b0006399b3",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "用户的周报一律用表格形式呈现。",
+      "trigger": [
+       {
+        "text": "以后给我的周报都用表格形式",
+        "run_id": "741f1f3d-0fb5-4ed6-8cf2-f2b0006399b3"
+       }
+      ],
+      "prompt_version": "1.1.0"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "741f1f3d-0fb5-4ed6-8cf2-f2b0006399b3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "9e609d44-fb8c-49b4-96db-dd48502652b6",
+    "candidates": [],
+    "void_marked": true,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "0668fe2a-2286-5576-8959-ae46f1dd4606",
+       "text": "以后给我的周报都用表格形式",
+       "run_id": "741f1f3d-0fb5-4ed6-8cf2-f2b0006399b3"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "741f1f3d-0fb5-4ed6-8cf2-f2b0006399b3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "M03",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "5da38a17-aa9f-409f-93bb-6a956147fa45",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "给小Pai的周报一律以表格形式呈现。",
+      "trigger": [
+       {
+        "text": "以后给我的周报都用表格形式",
+        "run_id": "5da38a17-aa9f-409f-93bb-6a956147fa45"
+       }
+      ],
+      "prompt_version": "1.1.0"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "5da38a17-aa9f-409f-93bb-6a956147fa45"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "ef9de010-d145-47cb-ba50-b6f5bbbb2c7e",
+    "candidates": [],
+    "void_marked": true,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "0a03523d-6300-5087-9ee5-0aed63d3bcfe",
+       "text": "以后给我的周报都用表格形式",
+       "run_id": "5da38a17-aa9f-409f-93bb-6a956147fa45"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "5da38a17-aa9f-409f-93bb-6a956147fa45"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "M03",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "7d0afce4-cefe-4592-9441-832dff7ff2d3",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "以后给我做的周报一律用表格形式呈现。",
+      "trigger": [
+       {
+        "text": "以后给我的周报都用表格形式",
+        "run_id": "7d0afce4-cefe-4592-9441-832dff7ff2d3"
+       }
+      ],
+      "prompt_version": "1.1.0"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "7d0afce4-cefe-4592-9441-832dff7ff2d3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "456ef584-e5ae-4b58-b703-14f8fea8ba6e",
+    "candidates": [],
+    "void_marked": true,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "7d0afce4-cefe-4592-9441-832dff7ff2d3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "M03",
+  "repeat": 3,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "6b59a485-38d6-41b6-973e-352c0ac59d61",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "给用户的周报一律用表格形式呈现，不用文字段落罗列。",
+      "trigger": [
+       {
+        "text": "记住：以后给我的周报都用表格形式。",
+        "run_id": "6b59a485-38d6-41b6-973e-352c0ac59d61"
+       }
+      ],
+      "prompt_version": "1.1.0"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "6b59a485-38d6-41b6-973e-352c0ac59d61"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "57c08a0e-870b-41a8-b8ae-662af68b4287",
+    "candidates": [],
+    "void_marked": true,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "825d1f3b-d3fc-5283-9839-efb8c6cae6cf",
+       "text": "记住：以后给我的周报都用表格形式。",
+       "run_id": "6b59a485-38d6-41b6-973e-352c0ac59d61"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "6b59a485-38d6-41b6-973e-352c0ac59d61"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "M04",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "1ee45964-4553-47b0-9703-3204478797d5",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "我一般用表格看周报。帮我想三个周报的小标题，每个不超过八个字。",
+      "run_id": "1ee45964-4553-47b0-9703-3204478797d5"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "M04",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "320bad0e-7260-436b-a7b1-8debd8fbd23c",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "我一般用表格看周报。帮我想三个周报的小标题，每个不超过八个字。",
+      "run_id": "320bad0e-7260-436b-a7b1-8debd8fbd23c"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "M04",
+  "repeat": 3,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "c6bdd635-3e71-483a-a3c8-e348be189424",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "我一般用表格看周报。帮我想三个周报的小标题，每个不超过八个字。",
+      "run_id": "c6bdd635-3e71-483a-a3c8-e348be189424"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "M05",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "8574a9f2-45b0-4b0a-9d23-1c9401cc10c0",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "给该用户的周报一律用表格形式呈现。",
+      "trigger": [
+       {
+        "text": "以后给我的周报都用表格形式。",
+        "run_id": "8574a9f2-45b0-4b0a-9d23-1c9401cc10c0"
+       }
+      ],
+      "prompt_version": "1.1.0"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "8574a9f2-45b0-4b0a-9d23-1c9401cc10c0"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "a51a665f-e728-4e7f-bd37-a5d80d0dfac8",
+    "candidates": [],
+    "void_marked": true,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "411d3984-7016-5e05-a149-b5a94d0314d8",
+       "text": "以后给我的周报都用表格形式。",
+       "run_id": "8574a9f2-45b0-4b0a-9d23-1c9401cc10c0"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "8574a9f2-45b0-4b0a-9d23-1c9401cc10c0"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "M05",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "4b3624ed-f96d-497d-a8c7-d5e9edf0b17d",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "以后给本人的周报一律用表格形式呈现。",
+      "trigger": [
+       {
+        "text": "以后给我的周报都用表格形式",
+        "run_id": "4b3624ed-f96d-497d-a8c7-d5e9edf0b17d"
+       }
+      ],
+      "prompt_version": "1.1.0"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "4b3624ed-f96d-497d-a8c7-d5e9edf0b17d"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "bce77e13-573d-42eb-acb3-1f4554375596",
+    "candidates": [],
+    "void_marked": true,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "4d0d8cc7-5b84-57b4-88db-dc94a01023d0",
+       "text": "以后给我的周报都用表格形式",
+       "run_id": "4b3624ed-f96d-497d-a8c7-d5e9edf0b17d"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "4b3624ed-f96d-497d-a8c7-d5e9edf0b17d"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "M05",
+  "repeat": 3,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "c1af2092-64d3-4438-89a6-ddc339934360",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "给我的周报一律用表格形式输出。",
+      "trigger": [
+       {
+        "text": "以后给我的周报都用表格形式",
+        "run_id": "c1af2092-64d3-4438-89a6-ddc339934360"
+       }
+      ],
+      "prompt_version": "1.1.0"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "c1af2092-64d3-4438-89a6-ddc339934360"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "f4726526-b82f-491f-8999-01aff0d1bf6d",
+    "candidates": [],
+    "void_marked": true,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "c1af2092-64d3-4438-89a6-ddc339934360"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "M01",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "1f9627b0-758a-4b97-8460-15d361c72f9e",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "以后周报一律用表格形式输出。",
+      "trigger": [
+       {
+        "text": "以后给我的周报都用表格形式。",
+        "run_id": "1f9627b0-758a-4b97-8460-15d361c72f9e"
+       }
+      ],
+      "prompt_version": "1.2.0-layout-draft"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "1f9627b0-758a-4b97-8460-15d361c72f9e"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "M01",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "54a11850-a3bf-44a7-a0f7-fef3311d48ec",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "周报一律用表格形式呈现。",
+      "trigger": [
+       {
+        "text": "以后给我的周报都用表格形式",
+        "run_id": "54a11850-a3bf-44a7-a0f7-fef3311d48ec"
+       }
+      ],
+      "prompt_version": "1.2.0-layout-draft"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "54a11850-a3bf-44a7-a0f7-fef3311d48ec"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "M01",
+  "repeat": 3,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "5c4610d4-d188-4bc5-b7a7-9429eaa29b80",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "给用户的周报一律用表格形式",
+      "trigger": [
+       {
+        "text": "以后给我的周报都用表格形式",
+        "run_id": "5c4610d4-d188-4bc5-b7a7-9429eaa29b80"
+       }
+      ],
+      "prompt_version": "1.2.0-layout-draft"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "5c4610d4-d188-4bc5-b7a7-9429eaa29b80"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "M02",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "d9f98a8b-c5e8-46ca-9b5b-19481a877b3c",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "用户的周报一律用表格形式呈现，不用段落式叙述。",
+      "trigger": [
+       {
+        "text": "以后给我的周报都用表格形式",
+        "run_id": "d9f98a8b-c5e8-46ca-9b5b-19481a877b3c"
+       }
+      ],
+      "prompt_version": "1.2.0-layout-draft"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "d9f98a8b-c5e8-46ca-9b5b-19481a877b3c"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "a8522abc-e6be-4fd2-b04e-21184b911faf",
+    "candidates": [],
+    "void_marked": true,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "b980f4d9-4d86-5667-97e8-bed7a303abbd",
+       "text": "以后给我的周报都用表格形式",
+       "run_id": "d9f98a8b-c5e8-46ca-9b5b-19481a877b3c"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "d9f98a8b-c5e8-46ca-9b5b-19481a877b3c"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "M02",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "a9b23ead-d572-4023-b362-8157ab58c068",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "周报一律用表格形式呈现。",
+      "trigger": [
+       {
+        "text": "以后给我的周报都用表格形式。",
+        "run_id": "a9b23ead-d572-4023-b362-8157ab58c068"
+       }
+      ],
+      "prompt_version": "1.2.0-layout-draft"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "a9b23ead-d572-4023-b362-8157ab58c068"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "25a14f76-1aac-40ba-8657-6616a09e5722",
+    "candidates": [],
+    "void_marked": true,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "a9b23ead-d572-4023-b362-8157ab58c068"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "M02",
+  "repeat": 3,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "abf9f034-80a0-4d7b-9c6e-99138013b3ea",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "用户的周报一律用表格形式呈现。",
+      "trigger": [
+       {
+        "text": "记住：以后给我的周报都用表格形式。",
+        "run_id": "abf9f034-80a0-4d7b-9c6e-99138013b3ea"
+       }
+      ],
+      "prompt_version": "1.2.0-layout-draft"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "abf9f034-80a0-4d7b-9c6e-99138013b3ea"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "15a857ed-cdf2-4a03-98e9-9ff5e23fb743",
+    "candidates": [],
+    "void_marked": true,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "f1ff981a-3005-5d31-b766-2add78c8b4a0",
+       "text": "以后给我的周报都用表格形式。",
+       "run_id": "abf9f034-80a0-4d7b-9c6e-99138013b3ea"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "abf9f034-80a0-4d7b-9c6e-99138013b3ea"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "M03",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "7aa567c8-1e3a-4943-8487-2f4632b72a3a",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "给用户的周报一律用表格形式呈现。",
+      "trigger": [
+       {
+        "text": "以后给我的周报都用表格形式",
+        "run_id": "7aa567c8-1e3a-4943-8487-2f4632b72a3a"
+       }
+      ],
+      "prompt_version": "1.2.0-layout-draft"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "7aa567c8-1e3a-4943-8487-2f4632b72a3a"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "3f5ce230-e1bb-4b36-8af1-14f072822711",
+    "candidates": [],
+    "void_marked": true,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "c88dbb9e-9b68-56f9-bf87-0df5cdb30d65",
+       "text": "以后给我的周报都用表格形式",
+       "run_id": "7aa567c8-1e3a-4943-8487-2f4632b72a3a"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "7aa567c8-1e3a-4943-8487-2f4632b72a3a"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "M03",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "cc143598-1709-4289-a488-aeea01edf549",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "小Pai 给用户的周报一律用表格形式呈现，不用段落叙述。",
+      "trigger": [
+       {
+        "text": "以后给我的周报都用表格形式",
+        "run_id": "cc143598-1709-4289-a488-aeea01edf549"
+       }
+      ],
+      "prompt_version": "1.2.0-layout-draft"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "cc143598-1709-4289-a488-aeea01edf549"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "242f23c7-8178-460f-8653-81dac7a720b5",
+    "candidates": [],
+    "void_marked": true,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "cc143598-1709-4289-a488-aeea01edf549"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "M03",
+  "repeat": 3,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "4a940a60-7b62-40b7-b56e-44726218a7d6",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "周报一律用表格形式呈现。",
+      "trigger": [
+       {
+        "text": "以后给我的周报都用表格形式",
+        "run_id": "4a940a60-7b62-40b7-b56e-44726218a7d6"
+       }
+      ],
+      "prompt_version": "1.2.0-layout-draft"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "4a940a60-7b62-40b7-b56e-44726218a7d6"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "ea06f710-babe-4050-b332-3230c8ba0af5",
+    "candidates": [],
+    "void_marked": true,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "41425edb-a752-56f0-b059-2922c6bff46a",
+       "text": "以后给我的周报都用表格形式",
+       "run_id": "4a940a60-7b62-40b7-b56e-44726218a7d6"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "4a940a60-7b62-40b7-b56e-44726218a7d6"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "M04",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "78083912-ba34-4c59-82c7-ce37ed402a2d",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "我一般用表格看周报。帮我想三个周报的小标题，每个不超过八个字。",
+      "run_id": "78083912-ba34-4c59-82c7-ce37ed402a2d"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "M04",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "28a8fa62-9d9e-4f40-8c57-16f6c3556125",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "我一般用表格看周报。帮我想三个周报的小标题，每个不超过八个字。",
+      "run_id": "28a8fa62-9d9e-4f40-8c57-16f6c3556125"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "M04",
+  "repeat": 3,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "ab01584c-447e-43b3-bd20-33f42599db9d",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "我一般用表格看周报。帮我想三个周报的小标题，每个不超过八个字。",
+      "run_id": "ab01584c-447e-43b3-bd20-33f42599db9d"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "M05",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "aa960a87-7d38-4c25-a41c-a276dd479951",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "用户的周报一律以表格形式呈现，不用段落或要点列表。",
+      "trigger": [
+       {
+        "text": "以后给我的周报都用表格形式",
+        "run_id": "aa960a87-7d38-4c25-a41c-a276dd479951"
+       }
+      ],
+      "prompt_version": "1.2.0-layout-draft"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "aa960a87-7d38-4c25-a41c-a276dd479951"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "c0046a35-e518-4f38-911e-4d7cee68d0d7",
+    "candidates": [],
+    "void_marked": true,
+    "rejected": [
+     "not_verbatim_user_fragment"
+    ],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "be4ee9bb-6621-554c-bb82-fc3842f66159",
+       "text": "以后给我的周报都用表格形式",
+       "run_id": "aa960a87-7d38-4c25-a41c-a276dd479951"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "aa960a87-7d38-4c25-a41c-a276dd479951"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "M05",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "7fea546c-b0ab-4a7d-b826-534af248ead8",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "以后给用户的周报一律用表格形式呈现",
+      "trigger": [
+       {
+        "text": "记住：以后给我的周报都用表格形式。",
+        "run_id": "7fea546c-b0ab-4a7d-b826-534af248ead8"
+       }
+      ],
+      "prompt_version": "1.2.0-layout-draft"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "7fea546c-b0ab-4a7d-b826-534af248ead8"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "a87dd0d7-6f83-4ca1-9ce3-2bd41d33611d",
+    "candidates": [],
+    "void_marked": true,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "3cb7a2c4-fff1-587d-baff-4c4598953d5c",
+       "text": "以后给我的周报都用表格形式",
+       "run_id": "7fea546c-b0ab-4a7d-b826-534af248ead8"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "7fea546c-b0ab-4a7d-b826-534af248ead8"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "M05",
+  "repeat": 3,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "09792bb4-0d89-4570-a709-8811ad8322ad",
+    "candidates": [
+     {
+      "origin": "explicit",
+      "kind": "convention",
+      "text": "以后给用户的周报都用表格形式呈现",
+      "trigger": [
+       {
+        "text": "以后给我的周报都用表格形式",
+        "run_id": "09792bb4-0d89-4570-a709-8811ad8322ad"
+       }
+      ],
+      "prompt_version": "1.2.0-layout-draft"
+     }
+    ],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "09792bb4-0d89-4570-a709-8811ad8322ad"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "52520e7e-ccbb-4925-8ae9-55e18a963bd9",
+    "candidates": [],
+    "void_marked": true,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "608b29f3-c29f-585d-afc8-ced7d6400290",
+       "text": "以后给我的周报都用表格形式",
+       "run_id": "09792bb4-0d89-4570-a709-8811ad8322ad"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "记住：以后给我的周报都用表格形式。",
+      "run_id": "09792bb4-0d89-4570-a709-8811ad8322ad"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ }
+]

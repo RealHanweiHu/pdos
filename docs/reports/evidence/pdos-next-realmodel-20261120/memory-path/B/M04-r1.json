@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "M04",
+  "inputs_sha256": "5153cdb614ee53e6afbc887a2e299dd092fa15786f1fce783a16e9d549702699",
+  "status": "completed",
+  "seconds": 9.9,
+  "clarifications": [],
+  "run_id": "78083912-ba34-4c59-82c7-ce37ed402a2d",
+  "tenant_id": "0a683edf-2897-4a80-beee-b8c1902ea33c",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 17641,
+  "held_tokens": 0,
+  "answer": "按表格阅读的思路，给出三个周报小标题（均不超过 8 字）：\n\n1. 进展与里程碑（6 字）— 本周完成事项、关键节点与数据\n2. 风险与待决事项（8 字）— 卡点、异常及需要拍板的问题\n3. 下周计划与分工（8 字）— 计划动作、负责人和时间点\n\n如果周报偏经营口径而非项目管理，可替换为「销量与订单 / 生产与交付 / 品质与客诉」。需要按你们实际的固定模板或栏目再调整，把现有模板发我即可。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.2.0-layout-draft",
+    "prompt_digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+    "system_digest": "0d3b743ce7b0b2bbf898e68b139ad09c25cd6d3c1f47f2696f8a314fa6b6429e",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

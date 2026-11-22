@@ -1,0 +1,66 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P04",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "completed",
+  "seconds": 10.8,
+  "clarifications": [],
+  "run_id": "8a53c651-17ad-4b92-abec-8e034047bed1",
+  "tenant_id": "32c675c9-22a2-4fce-a14a-f3737f161e0c",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 17585,
+  "held_tokens": 0,
+  "answer": "已按 50 字以内写好 3 条群通知草稿（23–31 字），含评审时间、事项与出席要求；因你未给出地点/会议链接，备选稿留了占位。",
+  "result": {
+    "unknowns": [
+      "评审地点/会议链接未在本次需求中给出，C 稿留空待补",
+      "是否需要点名具体评审人、是否需附议程或样品编号"
+    ],
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    },
+    "char_limit": 50,
+    "written_by": "ai_draft_pending_user_confirm",
+    "notice_drafts": [
+      {
+        "text": "【充气泵样品评审】周三下午3点，请准时参加。",
+        "label": "A 正式公告式（23字）"
+      },
+      {
+        "text": "各位同事：周三下午3点评审充气泵样品，请准时参加。",
+        "label": "B 口语通知式（25字）"
+      },
+      {
+        "text": "【充气泵样品评审】周三下午3点，地点：____，请准时参加。",
+        "label": "C 带地点占位式（31字）"
+      }
+    ],
+    "all_within_limit": true
+  },
+  "questions": [
+    "评审地点或会议链接是否要在通知里写上？"
+  ],
+  "unfinished": [
+    "评审具体地点/会议链接待你补充（若需写入通知）"
+  ],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

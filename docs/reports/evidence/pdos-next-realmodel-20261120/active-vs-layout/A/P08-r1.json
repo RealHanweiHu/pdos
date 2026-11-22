@@ -1,0 +1,101 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P08",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "partial",
+  "seconds": 76.1,
+  "clarifications": [],
+  "run_id": "f303d703-ddf1-44e1-bab1-5aa26ae23400",
+  "tenant_id": "334bb3ff-e95c-44ec-8f46-e7749f1940fc",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 220053,
+  "held_tokens": 0,
+  "answer": "在当前授权范围（品类：汽车充气泵）内没有查到 A12 的试产不良率，我不能给出数字。已核查范围与结果：① 按“A12 项目 试产 不良率 缺陷 数量”检索 Build／品质问题／项目状态／测试记录，返回 0 条；② 证据条目检索（带条件与空条件）均为 0 条；③ 产品平台按名称“A12”、按编码“A12”以及按整个品类列举，均返回 0 条，无法定位到 A12 对应的产品/项目；④ 本品类知识与参数条目均为 0，会话历史与个人记忆中也无 A12 试产相关记录。缺口原因：本轮检索预算已耗尽（跨来源宽松检索被限流拦截），且 build_execution／quality_issue 技能在当前租户与范围未启用，无法走制造与品质专用的建批/不良登记流程。系统时间读数为 2026-11-21，因此“上个月”应指 2026年10月，但统计区间与不良率口径（分母取投产数还是入库数、缺陷代码范围）仍需你确认。请补充 A12 的完整型号编码或产品编号，并指明试产记录所在系统/文件，我可在同一会话继续深入查。\n\n（系统说明：随附的表格没有通过结构核对，已去掉；这段文字未经系统核对。）",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T06:37:21.820209+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "当前可读范围内没有 A12 对应的产品或项目记录（platform 按名称、编码、全品类列举均返回 0 条），无法确认 A12 是否属于本品类。",
+        "未检索到 A12 试产相关的 Build 批次、品质问题、项目状态或测试记录，因此投产数、不良数与不良率均未知。",
+        "'上个月'对应的统计区间未由记录证实：系统时间读数为 2026-11-21，据此应为 2026 年 10 月，仍需你确认。",
+        "不良率口径未知（分母取投产数/入库数/出货数，不良定义包含哪些缺陷代码或代码组）。",
+        "本轮检索预算耗尽（assistant.search 连续两次限流），未能完成跨来源（artifact／knowledge／manufacturing_document／field_feedback 等）的宽松复检。",
+        "build_execution 与 quality_issue 技能在当前租户与范围未启用（FORBIDDEN_SCOPE），无法用制造/品质专用流程直接调取建批与不良登记数据。",
+        "任务结果结构未通过核对，请按已登记结构重新整理。"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [
+    "A12 的完整型号编码或产品编号是什么？（当前品类范围内按名称和编码都查不到 A12）",
+    "“上个月”是否指 2026 年 10 月（系统时间读数为 2026-11-21）？",
+    "A12 试产的不良率记录在哪一份来源里？"
+  ],
+  "unfinished": [
+    "未能完成跨来源宽松复检（artifact／knowledge／manufacturing_document／field_feedback／external_wait 等）：本轮 assistant.search 检索预算耗尽并被限流拦截，第二次同类调用返回 MODEL_BUDGET_EXCEEDED。",
+    "A12 的产品/项目对象仍未定位：platform.read 按名称、编码与全品类列举均返回 0 条，无法取得 product_id/variant_id，因而无法读取其基线与试产关联记录。",
+    "build_execution 与 quality_issue 两个技能的 skill.load 均返回 FORBIDDEN_SCOPE（未在当前租户与范围启用），制造建批与不良登记的专用流程本轮不可用。",
+    "一旦提供 A12 标识与试产记录来源，尚未执行：按锁定区间读取批次投产数/不良数并按口径计算不良率，以及对引用文件做版本固定的证据抽取。",
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "platform.read": {
+      "completed": 4
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 2
+    },
+    "assistant.search": {
+      "failed": 2,
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "product.baseline.read": {
+      "failed": 1
+    },
+    "model": {
+      "completed": 11
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

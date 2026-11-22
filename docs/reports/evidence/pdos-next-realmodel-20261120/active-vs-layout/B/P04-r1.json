@@ -1,0 +1,47 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P04",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "completed",
+  "seconds": 13.1,
+  "clarifications": [],
+  "run_id": "69bd64ac-a498-4c12-a84a-f849b414ee78",
+  "tenant_id": "e7280a10-6e3a-4478-90a4-e1d97edcf5cf",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 18624,
+  "held_tokens": 0,
+  "answer": "已起草两条 50 字以内的群通知：主版 27 字「【评审通知】周三15:00评审充气泵样品，请准时参加。」；带日期与地点版约 35 字「【评审通知】周三（X/X）15:00在XXX评审充气泵样品，请准时参加。」。未做公司资料检索（纯写作请求）；具体日期与地点留作占位待用户确认。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [
+    "这次评审是哪一个周三（几号）？",
+    "评审地点/会议方式是什么？是否需要注明要带样品或评审材料？"
+  ],
+  "unfinished": [
+    "待用户确认具体评审日期与地点/会议方式后输出定稿通知",
+    "如需，可再核对本项目实际样品批次与评审材料名称"
+  ],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.2.0-layout-draft",
+    "prompt_digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+    "system_digest": "0d3b743ce7b0b2bbf898e68b139ad09c25cd6d3c1f47f2696f8a314fa6b6429e",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

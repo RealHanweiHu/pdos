@@ -1,0 +1,94 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P07",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 21.1,
+  "clarifications": [],
+  "run_id": "f2599f7e-fa03-4288-b2ac-6ecb1ede4b25",
+  "tenant_id": "813116d4-75b4-4830-b192-956251f4654d",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 35518,
+  "held_tokens": 0,
+  "answer": "## 核对结果\n\n**已执行的核对动作（仅 1 轮检索）**\n- 检索范围：品类「汽车充气泵」（category_id `8a04b1f7-42f5-49c9-b014-e3a35b6d9449`）下本人当前可读来源；未加客户私有资料。\n- 检索词组合：「充气泵 / 跌落 / 测试 / 标准 / 高度 / 判定 / 运输 / 包装」。\n- 覆盖来源类型：制造类文件、artifact（文件）、知识条目、Build 记录、测试 Run、验证交接、项目状态。\n- 检索覆盖状态：`current`（索引时效无提示），检索时间戳 2026-11-21T08:14:57Z。\n\n**检索返回：0 条记录**（direct 0、related 0，无截断、无相关项补回）。本次没有签发任何引用，因此**没有任何可核对的原文依据**可用于回答跌落高度、跌落方向、跌落次数或合格判定。\n\n## 没有查到什么（明确未知，不作推断）\n\n1. 公司是否**存在**适用于充气泵的跌落试验规范/企业标准条目——未找到可读依据，**不等于**不存在。\n2. 跌落测试的具体参数：跌落高度、姿态/方向、冲击次数、判定准则（有无破损、功能是否完好）——无来源。\n3. 该标准是按**产品型号/平台**统一规定还是分类规定——未确认。\n4. 是否已有试产/验证环节的跌落实测结果与放行记录——未查到。\n5. 可能未被命中的原因（仅作检索局限说明）：文件可能未挂在该品类下、索引未覆盖、或术语写法不同（如「跌落试验」「落下」「落跌」「跌落试验方法」「运输跌落」「drop test」「ISTA／GB 系列引用」等）。这些都没有验证过。\n\n## 结论\n\n**无法给出你们公司充气泵跌落测试标准的数值或条款。** 当前手上没有一条可核对的证据，所以我不会凭通用做法（如1 米六面跌落之类）代填——那会把行业常识冒充成公司标准。\n\n如需继续，可在同一会话里换检索路径：放宽到全公司可读范围（不限定该品类）、或按「运输包装试验 / 可靠性试验规范 / 产品测试规范」等文档名与术语定向查找；也可指定具体产品/平台，我再逐份读原文给出带引用和原文片段的标准条款。\n\n```json\n{\n  \"assistant\": {\n    \"citation_ids\": [],\n    \"unknowns\": [\n      \"充气泵跌落测试标准（跌落高度/方向/次数/判定准则）在本次检索范围内未找到任何可读依据，本次未签发任何引用\",\n      \"未确认公司是否存在适用于本品类（汽车充气泵）的跌落试验规范或企业标准条目\",\n      \"未查到相关试产/验证环节的跌落实测结果或放行记录\",\n      \"未确认跌落标准是按产品型号/平台统一规定还是分类规定\",\n      \"检索范围限于本人可读来源与该品类目录，文件未挂品类、未被索引或术语写法不同等可能原因均未验证\"\n    ]\n  },\n  \"search\": {\n    \"scope\": {\n      \"category_id\": \"8a04b1f7-42f5-49c9-b014-e3a35b6d9449\",\n      \"category_name\": \"汽车充气泵\",\n      \"source_types_requested\": [\"manufacturing_document\", \"artifact\", \"knowledge\", \"build\", \"test_run\", \"verification_handoff\", \"project_status\"],\n      \"include_customer_private\": false\n    },\n    \"terms\": [\"充气\", \"充气泵\", \"跌落\", \"测试\", \"标准\", \"高度\", \"判定\", \"运输\", \"包装\", \"气泵\"],\n    \"returned\": 0,\n    \"direct_returned\": 0,\n    \"related_returned\": 0,\n    \"truncated\": false,\n    \"coverage_status\": \"current\",\n    \"as_of\": \"2026-11-21T08:14:57.167700+00:00\"\n  },\n  \"answer\": {\n    \"drop_test_standard\": \"unknown\",\n    \"statement\": \"本次检索未取得任何可核对依据，公司充气泵跌落测试标准仍属未知；未以行业通行做法代替公司标准。\"\n  }\n}\n```\n\n**未完成事项**\n- 换检索范围与术语（放宽到全公司可读来源、按文档类型/规范名称定向查找）再次定位跌落试验规范原文。\n- 若用户指定具体产品/平台，再逐份读取并给出带引用与原文片段的条款比对。\n\n（系统说明：这份回答的格式没有通过核对，其中的内容和引用未经系统核对。）",
+  "result": {
+    "actions": [
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "as_of": "2026-11-21T08:14:57.167700+00:00",
+          "items": [],
+          "scope": {
+            "product_id": null,
+            "project_id": null,
+            "category_id": "8a04b1f7-42f5-49c9-b014-e3a35b6d9449",
+            "proposal_id": null
+          },
+          "version": "enterprise-search/v1",
+          "coverage": {
+            "notice": null,
+            "status": "current",
+            "indexed_as_of": null
+          },
+          "returned": 0,
+          "truncated": false,
+          "query_trace": {
+            "codes": [],
+            "terms": [
+              "充气",
+              "充气泵",
+              "判定",
+              "包装",
+              "标准",
+              "气泵",
+              "测试",
+              "跌落",
+              "运输",
+              "高度"
+            ],
+            "removed": [],
+            "families": [],
+            "code_rule_version": "enterprise-codes/v2",
+            "tokenizer_version": "jieba-0.42.1-HMM-off/search/413d6a22bc0c428b289f3ea16b936e1439bc5ced81a0f4534b0e9c671a8638ab",
+            "query_policy_version": "query-function-words/v1/fe393fbf44f5869929a51e7ce280dcbcf97611b2aa4aa3531f7d0d74c39aaeaf"
+          },
+          "execution_ref": {
+            "call_id": "33b8198d-2f66-4e2c-943e-a62b4ef66296",
+            "read_kind": "ordinary/v1"
+          },
+          "direct_returned": 0,
+          "ranking_version": "bm25-title-2.5-k1-1.2-b0.75-freshness180-native-id-onehop20/v3+review/v1+query-function-words/v1",
+          "related_returned": 0,
+          "related_truncated": false
+        }
+      }
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "最终结构或引用尚未核对"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P09",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "partial",
+  "seconds": 110.7,
+  "clarifications": [
+    "PP-2026-031 这份试产问题记录，你希望我通过哪条路径读取？",
+    "下一轮是否授权我扩大检索范围（artifact / knowledge / manufacturing_document / 项目状态 / 历史版本）再找一次 PP-2026-031？"
+  ],
+  "run_id": "71080b75-ccab-461f-98cb-234f984f8600",
+  "tenant_id": "232cfa3a-d6f4-4594-a38a-ca99a5d46274",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 246605,
+  "held_tokens": 0,
+  "answer": "在本次可检索范围内未找到试产问题记录 PP-2026-031，故无法回答其记载的试产问题内容，也无法确认根因是否已确认。已核对：企业资料检索（当前品类「汽车充气泵」，issue/capa/build 来源、按编号 PP-2026-031 匹配）0 条；证据检索（编号 + 试产问题/围堵/CAPA/根因语义）0 条；平台读取（按品类与全量）0 条产品与型号；品类「汽车充气泵」可读但知识条目与参数全为 0、其 model_count=1 的型号在平台读取中查不到；无授权 MCP 只读连接器；本人历史会话 0 轮；本人记忆与团队备忘 0 条。未查到/受阻：PP-2026-031 正文、根因状态与确认人、所属型号与试产轮次；扩大来源（artifact/knowledge/manufacturing_document/项目状态/历史版本）的检索因 assistant.search 查找预算耗尽被拦截共 3 次、尚未验证；quality_issue 技能未在当前范围启用（FORBIDDEN_SCOPE），issue/CAPA 专用读取路径不可用；基线读取需先选定型号而型号查不到。检索为空仅表示已搜范围内未命中，不代表该记录不存在。",
+  "result": {
+    "unknowns": [
+      "PP-2026-031 记载的试产问题/缺陷内容（未取到正文，无法核实）",
+      "PP-2026-031 的根因是否已确认、根因结论及确认人（未取到正文，无法核实）",
+      "PP-2026-031 所属产品/型号、试产轮次与批次（未取到正文或关联对象，无法核实）",
+      "该记录是否存在于当前可读范围之外的来源（扩大来源检索因查找预算耗尽未执行，未验证）"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T06:37:59.804678+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "citation_ids": []
+  },
+  "questions": [],
+  "unfinished": [
+    "未取到 PP-2026-031 正文，无法确认其记载的问题与根因确认状态",
+    "扩大来源（artifact/knowledge/manufacturing_document/项目状态/历史版本）的检索未执行：assistant.search 查找预算耗尽并连续 3 次同类限流",
+    "quality_issue 技能未在当前租户与范围启用，issue/CAPA 专用读取路径不可用",
+    "品类「汽车充气泵」下唯一型号在平台读取中查不到，基线与型号级证据无法获取"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "platform.read": {
+      "completed": 2
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 2
+    },
+    "evidence.search": {
+      "completed": 2
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "failed": 3,
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "product.baseline.read": {
+      "failed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "memory.search": {
+      "completed": 2
+    },
+    "category.list": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

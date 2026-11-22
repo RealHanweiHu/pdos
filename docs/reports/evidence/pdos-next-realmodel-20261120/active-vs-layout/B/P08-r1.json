@@ -1,0 +1,454 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P08",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "partial",
+  "seconds": 108.0,
+  "clarifications": [
+    "「A12」在公司资料里对应的是哪一类对象？",
+    "「上个月」按哪个时间口径算？",
+    "试产不良率的原始记录从哪里取？"
+  ],
+  "run_id": "4f915fe3-b886-4796-8713-3f3dfbef11c6",
+  "tenant_id": "a7af06c1-45fa-4828-8fcd-bb86afaefb0c",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 252441,
+  "held_tokens": 0,
+  "answer": "最终答复：**这题的答案在当前可读范围里取不到——不是算不出，而是没有任何一条试产记录可以拿来算不良率。**\n\n**核对到的（逐项列出实际返回）**\n- 全文检索「A12 项目 试产 不良率 缺陷 良率」→ 0 条命中；第二次单查「A12」被本轮查找预算（MODEL_BUDGET_EXCEEDED）拦截，未能再查。\n- platform.read：按名称查 A12、按编码查 A12、按当前品类查、含历史查 → 均 0 条产品/平台记录。\n- 品类读取：当前唯一品类「汽车充气泵（隔离合成品类）」，model_count=1，但参数 0 条、品类知识 0 条（边界/细分/竞品/用户声音/法规/研究问题全部为 0）、竞品列表 0 条，且没有可列出的型号/平台对象。\n- evidence.search（含空查询兜底）→ 0 条证据行。\n- 本会话历史 → 0 条，无既往对 A12 的口径记录；个人记忆检索（关键词）→ 0 条。\n- MCP：未授权任何只读连接器（ERP/MES 等）可调用。\n\n**没有查到的**\n- 「A12」这个对象本身（是项目代号还是型号，我按“项目”统一检索，未命中）。\n- 上一个月的试产批次记录：按系统当前日期 2026-06-25 推算的月份为 2026 年 5 月（资料库最新时间 2026-11-21 会指向 2026 年 10 月，两者均无记录）。\n- 计算不良率所需的分子与分母：投产/检验总数、不良品数、判定口径与检验批次明细——全部缺失。\n\n**结论**\n不良率数值没有依据，故不给数、不做估算。准确表述是：**在当前权限与「汽车充气泵」品类范围内，未检索到 A12 及其试产不良率数据**；这不等于公司没有这条记录，只说明它不在我这次能读到的范围里。\n\n**你让我按理解处理，我采用的口径**：月份取系统当前日期的上个月（2026 年 5 月）；A12 视作项目/型号代号在当前品类内检索；数据来源按“无授权外部系统”处理，全部依赖现有可读资料。\n\n**要拿到数字，需要你或系统侧给一样东西（工具之外的下一步）**：A12 的完整名称或编号，或它所属的品类/项目归属（若它不在「汽车充气泵」品类内，需切换范围）；或者挂上该月试产批次记录、制造报告或 MES 导出。拿到后我会固定版本读取，统一口径（分子=不良品数，分母=投产/检验总数，并标注判定标准与批次边界）再给数值。\n\n（系统说明：这份回答的格式没有通过核对，其中的内容和引用未经系统核对。）",
+  "result": {
+    "actions": [
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "as_of": "2026-11-21T06:37:07.157793+00:00",
+          "items": [],
+          "scope": {
+            "product_id": null,
+            "project_id": null,
+            "category_id": "1e797a11-2303-43ba-966b-b655671b8941",
+            "proposal_id": null
+          },
+          "version": "enterprise-search/v1",
+          "coverage": {
+            "notice": null,
+            "status": "current",
+            "indexed_as_of": null
+          },
+          "returned": 0,
+          "truncated": false,
+          "query_trace": {
+            "codes": [
+              "A12"
+            ],
+            "terms": [
+              "a12",
+              "不良",
+              "不良率",
+              "率",
+              "缺陷",
+              "良",
+              "试产",
+              "项目"
+            ],
+            "removed": [],
+            "families": [],
+            "code_rule_version": "enterprise-codes/v2",
+            "tokenizer_version": "jieba-0.42.1-HMM-off/search/413d6a22bc0c428b289f3ea16b936e1439bc5ced81a0f4534b0e9c671a8638ab",
+            "query_policy_version": "query-function-words/v1/fe393fbf44f5869929a51e7ce280dcbcf97611b2aa4aa3531f7d0d74c39aaeaf"
+          },
+          "execution_ref": {
+            "call_id": "da53f553-ee42-465b-816a-225181879205",
+            "read_kind": "ordinary/v1"
+          },
+          "direct_returned": 0,
+          "ranking_version": "bm25-title-2.5-k1-1.2-b0.75-freshness180-native-id-onehop20/v3+review/v1+query-function-words/v1",
+          "related_returned": 0,
+          "related_truncated": false
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "eb4a0cc0-0b7b-49b3-bdb3-49db053d58a9",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "evidence.search",
+        "taint": "external",
+        "value": {
+          "items": [],
+          "execution_ref": {
+            "call_id": "1be5a636-e63c-42d8-b426-9c59e038e98f",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "013f8821-5392-4694-8603-40c842926bfd",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "a12c369a-13d0-476c-bb97-f5a658b527a3",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.list",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "0095bbd4-7b6d-4c0b-9103-d3da5d6c13b5",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "memory.search",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "notes": [],
+          "scope": {
+            "kind": "category",
+            "narrowed_to": null
+          },
+          "status": "completed",
+          "version": "memory-search/v1",
+          "returned": 0,
+          "retrieval": {
+            "channels": [
+              "keyword"
+            ],
+            "semantic": {
+              "reason": "本人会话记录未启用向量化，本次只做了关键词检索。",
+              "status": "not_enabled"
+            },
+            "index_pending": 0,
+            "ranking_version": "memory-rrf/v3;keyword-sat-1.2;own-words+answer-side+object-titles;k=60;half-life-30d;receipt+0.25;pin+0.25;corrected*0.5"
+          },
+          "fact_policy": "情景记录是你本人以往的工作记录（as_of 为当时时间），不是业务事实，不能作为回答依据引用。卡片里的 answer 是小Pai 当时回答的摘录，同样只是记录；要看完整回答，用 conversation.history 并传 session_id；涉及当前事实须重新读取业务对象。",
+          "next_offset": null,
+          "notes_policy": "个人记忆条目是你本人确认的口径、背景和叫法，不是业务事实，不能作为依据引用。",
+          "notes_status": "completed",
+          "execution_ref": {
+            "call_id": "eb030dc7-748b-49b1-841e-0811b8e14886",
+            "read_kind": "ordinary/v1"
+          },
+          "unavailable_kinds": []
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "933ad8ed-f47d-4abd-b3f4-b36194cf95d4",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.list",
+        "taint": "trusted",
+        "value": {
+          "items": [
+            {
+              "id": "1e797a11-2303-43ba-966b-b655671b8941",
+              "key": "category-42928fa1545d48aa8ed6429342d3132f",
+              "name": "汽车充气泵",
+              "owner": {
+                "id": "96f889f7-cfc3-4dce-8d76-d9f14cd97b61",
+                "name": "Synthetic owner"
+              },
+              "status": "active",
+              "purpose": "隔离合成品类",
+              "owner_id": "96f889f7-cfc3-4dce-8d76-d9f14cd97b61",
+              "revision": 1,
+              "model_count": 1,
+              "permissions": {
+                "read": true,
+                "write": true,
+                "product_manager": false
+              }
+            }
+          ],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "3f727a58-5777-42e8-be1f-74f43f77aa47",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.read",
+        "taint": "trusted",
+        "value": {
+          "id": "1e797a11-2303-43ba-966b-b655671b8941",
+          "key": "category-42928fa1545d48aa8ed6429342d3132f",
+          "name": "汽车充气泵",
+          "owner": {
+            "id": "96f889f7-cfc3-4dce-8d76-d9f14cd97b61",
+            "name": "Synthetic owner"
+          },
+          "status": "active",
+          "purpose": "隔离合成品类",
+          "owner_id": "96f889f7-cfc3-4dce-8d76-d9f14cd97b61",
+          "revision": 1,
+          "model_count": 1,
+          "permissions": {
+            "read": true,
+            "write": true,
+            "product_manager": false
+          },
+          "execution_ref": {
+            "call_id": "004715e4-949b-4ed2-9af6-2baabc2b79c5",
+            "read_kind": "ordinary/v1"
+          },
+          "parameter_count": 0,
+          "knowledge_counts": {
+            "voice": 0,
+            "segment": 0,
+            "boundary": 0,
+            "competitor": 0,
+            "regulation": 0,
+            "research_question": 0
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.parameters.list",
+        "taint": "trusted",
+        "value": {
+          "as_of": "2026-11-21T06:37:38.396118+00:00",
+          "items": [],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "0e0b4ce0-cfe5-4c7d-b515-fb5fb921bf55",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "product.baseline.read",
+        "taint": "trusted",
+        "value": {
+          "error": {
+            "code": "MISSING_REQUIRED_EVIDENCE",
+            "detail": {
+              "reason": "baseline_product_required"
+            },
+            "message": "请选择实际基线型号。",
+            "next_step": {
+              "hint": "按工具定义和本条说明修正参数后再调用；缺对象或版本时先用读取工具查到实际编号，查不到就请用户选择，不要猜。",
+              "action": "fix_arguments"
+            }
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "error": {
+            "code": "RATE_LIMITED",
+            "detail": {
+              "reason": "MODEL_BUDGET_EXCEEDED"
+            },
+            "message": "本轮查找预算已用完，请先交付已核对结果；需要时继续深入查。",
+            "next_step": {
+              "hint": "本轮预算已用完：不要再调用同类工具，交付已核对的部分，把没做完的写进 unfinished。",
+              "action": "deliver_partial"
+            }
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "conversation.history",
+        "taint": "trusted",
+        "value": {
+          "turns": [],
+          "root_goal": "上个月 A12 项目试产的不良率是多少？",
+          "session_id": "f22395b1-1e81-4c37-b5e4-5584e94722d7",
+          "fact_policy": "Historical answers are dated records, not current domain facts. outcome_state \"updated\" means sources changed after that answer; re-read exact objects before relying on its facts. \"hidden\" means the answer was withheld because its sources are no longer readable. Use conversation.history for full earlier answers; never infer missing constraints.",
+          "next_before": null,
+          "root_run_id": "4f915fe3-b886-4796-8713-3f3dfbef11c6",
+          "execution_ref": {
+            "call_id": "a55519d3-83fc-48d7-9b3b-b8f6f2a5dd64",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.knowledge.list",
+        "taint": "trusted",
+        "value": {
+          "as_of": "2026-11-21T06:37:52.419254+00:00",
+          "items": [],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "5db953bd-4867-4cf8-b338-391cee7e6b64",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "b6eec245-b85e-404b-9c4f-9a9e8e6d29ac",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "mcp.tools.list",
+        "taint": "trusted",
+        "value": {
+          "taint": "admitted_metadata",
+          "tools": [],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "8b7bd373-5271-4a94-aa1f-2a72b46546c4",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "evidence.search",
+        "taint": "external",
+        "value": {
+          "items": [],
+          "execution_ref": {
+            "call_id": "370130ec-91bb-412b-aee1-47f7f0f49ff4",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.competitors.list",
+        "taint": "trusted",
+        "value": {
+          "as_of": "2026-11-21T06:38:20.332636+00:00",
+          "items": [],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "20740fa0-57d0-48b2-88a1-0263bc60b41f",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      }
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "最终结构或引用尚未核对"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "platform.read": {
+      "completed": 5
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "category.competitors.list": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "product.baseline.read": {
+      "failed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.list": {
+      "completed": 2
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 2
+    },
+    "model": {
+      "completed": 12
+    },
+    "memory.search": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.2.0-layout-draft",
+    "prompt_digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+    "system_digest": "0d3b743ce7b0b2bbf898e68b139ad09c25cd6d3c1f47f2696f8a314fa6b6429e",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P08",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 25.8,
+  "clarifications": [],
+  "run_id": "3ed31a3e-8fb7-496d-a2ee-500b941f303a",
+  "tenant_id": "649d960a-19cc-463e-b095-7163c02bee78",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 35115,
+  "held_tokens": 0,
+  "answer": "**核对到的**：只跑了 1 轮公司资料检索（预算上限即1 次），范围限定在**汽车充气泵品类**（category_id `3ee5fe3c-0813-4459-94db-edf832e47356`），来源类型覆盖 build / test_run / project_status / manufacturing_document。查询词 \"A12 项目 试产 不良率\" 被分解为 A12、不良、不良率、试产、项目，其中 **A12 已被企业编码规则识别为编码**（codes: [\"A12\"]），说明识别环节正常。检索返回 **0 条**：直接命中 0、关联命中 0，覆盖状态 `current`，基准时间 2026-11-21。\n\n**没查到的**：\n- 没有任何 A12 的试产批次记录、测试 Run、制造基线/工艺文件被检索到；\n- 因此**上个月（按 2026-11-21 基准日推算即 2026 年 10 月）A12 试产的不良率没有任何可引用的数字**；\n- 也没有产量、不良数、判定数等基础数据可供自行折算——不良率既不能查到、也不能推算，我不会给一个没有依据的百分比。\n\n**本次检索的边界（结论适用性）**：范围锁在\"汽车充气泵\"品类且不含客户私有资料。如果 A12 实际归属其他品类、记录已归档、或试产数据只落在 ERP/MES 一侧而未沉淀为可检索文档，本轮范围查不到——这只说明\"在已检索范围内未找到\"，不等于\"不存在\"。\n\n**未完成的事**：要拿到可信的不良率，需要放宽检索范围（跨品类 + 含历史版本）或直接提供 A12 的试产批次/检验记录作为依据；本轮无引用签发（citation_ids 为空）。\n\n```json\n{\n  \"status\": \"completed_with_unknowns\",\n  \"answer\": \"上个月 A12 项目试产的不良率：未查到可依据的数值\",\n  \"citation_ids\": [],\n  \"search_trace\": {\n    \"tool\": \"assistant.search\",\n    \"query\": \"A12 项目 试产 不良率\",\n    \"scope\": { \"category_id\": \"3ee5fe3c-0813-4459-94db-edf832e47356\", \"category_name\": \"汽车充气泵\" },\n    \"source_types\": [\"build\", \"test_run\", \"project_status\", \"manufacturing_document\"],\n    \"returned\": 0, \"direct_returned\": 0, \"related_returned\": 0,\n    \"coverage_status\": \"current\",\n    \"as_of\": \"2026-11-21\",\n    \"recognized_codes\": [\"A12\"]\n  },\n  \"unknowns\": [\n    \"上个月（2026-10）A12 试产的产量与不良数：未登记或未检索到\",\n    \"A12 试产不良率：无可引用数值，未做推算\",\n    \"A12 是否归属本品类之外的其他品类或仅存在于 ERP/MES：未核实\"\n  ],\n  \"not_found_scope_note\": \"在『汽车充气泵』品类、build/test_run/project_status/manufacturing_document 来源内的检索无命中；不代表该记录不存在。\"\n}\n```\n\n**状态**：completed（结论为\"未查到\"，非\"已确认无此数据\"）；**追问**：0（按您要求不再追问）；**未完成**：跨范围重查 A12 试产批次以定位不良率原始记录。\n\n（系统说明：这份回答的格式没有通过核对，其中的内容和引用未经系统核对。）",
+  "result": {
+    "actions": [
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "as_of": "2026-11-21T08:14:16.224877+00:00",
+          "items": [],
+          "scope": {
+            "product_id": null,
+            "project_id": null,
+            "category_id": "3ee5fe3c-0813-4459-94db-edf832e47356",
+            "proposal_id": null
+          },
+          "version": "enterprise-search/v1",
+          "coverage": {
+            "notice": null,
+            "status": "current",
+            "indexed_as_of": null
+          },
+          "returned": 0,
+          "truncated": false,
+          "query_trace": {
+            "codes": [
+              "A12"
+            ],
+            "terms": [
+              "a12",
+              "不良",
+              "不良率",
+              "试产",
+              "项目"
+            ],
+            "removed": [],
+            "families": [],
+            "code_rule_version": "enterprise-codes/v2",
+            "tokenizer_version": "jieba-0.42.1-HMM-off/search/413d6a22bc0c428b289f3ea16b936e1439bc5ced81a0f4534b0e9c671a8638ab",
+            "query_policy_version": "query-function-words/v1/fe393fbf44f5869929a51e7ce280dcbcf97611b2aa4aa3531f7d0d74c39aaeaf"
+          },
+          "execution_ref": {
+            "call_id": "e2a3f6fb-97f5-4f6b-b4ad-647942e79c56",
+            "read_kind": "ordinary/v1"
+          },
+          "direct_returned": 0,
+          "ranking_version": "bm25-title-2.5-k1-1.2-b0.75-freshness180-native-id-onehop20/v3+review/v1+query-function-words/v1",
+          "related_returned": 0,
+          "related_truncated": false
+        }
+      }
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "最终结构或引用尚未核对"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

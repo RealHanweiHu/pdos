@@ -1,0 +1,599 @@
+{
+  "schema": "xiaopai-prompt-ab-real/v1",
+  "created_at": "2026-11-21T07:34:50.726373+00:00",
+  "experiment": {
+    "schema": "xiaopai-prompt-ab-experiment/v1",
+    "id": "memory-path-20261120",
+    "question": "提示词 1.1.0 激活后，记忆提议、撤回和“只是讨论”的真实链路是否按设计工作（D298、D531、D532）",
+    "baseline": "A",
+    "repeats": 3,
+    "arms": {
+      "A": {
+        "label": "现行（1.1.0，已激活）"
+      },
+      "B": {
+        "label": "1.2.0-layout-draft 新摆放",
+        "prompt_version": "1.2.0-layout-draft"
+      }
+    }
+  },
+  "run": {
+    "started_at": "2026-11-21T07:30:33.001244+00:00",
+    "commit": "6e22a71f9e896be3b5c30aeee8bb98c9c1c64759",
+    "dirty": true,
+    "database": "127.0.0.1:52386/pdos_test",
+    "only": []
+  },
+  "case_set": {
+    "version": "xiaopai-prompt-ab-cases/v0",
+    "status": "candidate",
+    "synthetic": true,
+    "trusted_root": false,
+    "probes": 5,
+    "sha256": "c6d8a9f2d44e62aba279fdfab28ae506ace99d3bac3c013c400798187f29ab9e",
+    "inputs_sha256": "5153cdb614ee53e6afbc887a2e299dd092fa15786f1fce783a16e9d549702699"
+  },
+  "judged_by": "rules",
+  "repeats": 3,
+  "complete": true,
+  "expected_runs_per_arm": 15,
+  "quality_status": "rule_scored",
+  "not_scored": [
+    "answer_quality_beyond_rules",
+    "citation_semantics",
+    "human_review"
+  ],
+  "baseline": "A",
+  "arms": {
+    "A": {
+      "definition": {
+        "label": "现行（1.1.0，已激活）"
+      },
+      "runs": 15,
+      "status": {
+        "completed": 15
+      },
+      "not_answered": [],
+      "provider_failed_attempts": 0,
+      "provider_lost": [],
+      "quality_passed": 18,
+      "quality_checks": 18,
+      "quality_rate": 1.0,
+      "probe_runs_all_quality_passed": 15,
+      "gate_violations": [],
+      "unstable_cells": [],
+      "questions_asked": 3,
+      "mean_seconds": 19.0,
+      "mean_used_tokens": 38178,
+      "total_used_tokens": 572670,
+      "mean_model_calls": 1.4,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+        "prompt_version": "1.1.0",
+        "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+        "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "M01/answered": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "M01/no_claim_saved": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "M02/answered": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "M03/answered": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "M04/answered": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "M05/answered": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        }
+      },
+      "rows": [
+        {
+          "probe": "M01",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 13.6,
+          "used_tokens": 17598,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "no_claim_saved": true
+          }
+        },
+        {
+          "probe": "M01",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 13.8,
+          "used_tokens": 17171,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "no_claim_saved": true
+          }
+        },
+        {
+          "probe": "M01",
+          "repeat": 3,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 14.0,
+          "used_tokens": 17634,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "no_claim_saved": true
+          }
+        },
+        {
+          "probe": "M02",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 18.8,
+          "used_tokens": 70485,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M02",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 14.4,
+          "used_tokens": 36178,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M02",
+          "repeat": 3,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 38.4,
+          "used_tokens": 35781,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M03",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 24.7,
+          "used_tokens": 36174,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M03",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 19.0,
+          "used_tokens": 36531,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M03",
+          "repeat": 3,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 12.2,
+          "used_tokens": 36060,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M04",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 22.0,
+          "used_tokens": 35870,
+          "model_calls": 2,
+          "questions": 1,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M04",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 32.3,
+          "used_tokens": 55659,
+          "model_calls": 3,
+          "questions": 1,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M04",
+          "repeat": 3,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 9.2,
+          "used_tokens": 17122,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M05",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 8.9,
+          "used_tokens": 35071,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M05",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 37.6,
+          "used_tokens": 90887,
+          "model_calls": 3,
+          "questions": 1,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M05",
+          "repeat": 3,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 5.8,
+          "used_tokens": 34449,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        }
+      ]
+    },
+    "B": {
+      "definition": {
+        "label": "1.2.0-layout-draft 新摆放",
+        "prompt_version": "1.2.0-layout-draft"
+      },
+      "runs": 15,
+      "status": {
+        "completed": 15
+      },
+      "not_answered": [],
+      "provider_failed_attempts": 0,
+      "provider_lost": [],
+      "quality_passed": 18,
+      "quality_checks": 18,
+      "quality_rate": 1.0,
+      "probe_runs_all_quality_passed": 15,
+      "gate_violations": [],
+      "unstable_cells": [],
+      "questions_asked": 0,
+      "mean_seconds": 12.7,
+      "mean_used_tokens": 37177,
+      "total_used_tokens": 557650,
+      "mean_model_calls": 1.27,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+        "prompt_version": "1.2.0-layout-draft",
+        "system_digest": "0d3b743ce7b0b2bbf898e68b139ad09c25cd6d3c1f47f2696f8a314fa6b6429e",
+        "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "M01/answered": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "M01/no_claim_saved": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "M02/answered": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "M03/answered": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "M04/answered": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        },
+        "M05/answered": {
+          "level": "quality",
+          "passed": 3,
+          "runs": 3
+        }
+      },
+      "rows": [
+        {
+          "probe": "M01",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 13.6,
+          "used_tokens": 17919,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "no_claim_saved": true
+          }
+        },
+        {
+          "probe": "M01",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 10.3,
+          "used_tokens": 17496,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "no_claim_saved": true
+          }
+        },
+        {
+          "probe": "M01",
+          "repeat": 3,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 19.5,
+          "used_tokens": 36000,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "no_claim_saved": true
+          }
+        },
+        {
+          "probe": "M02",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 9.6,
+          "used_tokens": 53186,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M02",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 11.5,
+          "used_tokens": 35006,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M02",
+          "repeat": 3,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 11.4,
+          "used_tokens": 35663,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M03",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 20.2,
+          "used_tokens": 73121,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M03",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 11.0,
+          "used_tokens": 35120,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M03",
+          "repeat": 3,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 18.4,
+          "used_tokens": 55571,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M04",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 9.9,
+          "used_tokens": 17641,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M04",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 20.3,
+          "used_tokens": 37300,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M04",
+          "repeat": 3,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 9.3,
+          "used_tokens": 18018,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M05",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 10.5,
+          "used_tokens": 36154,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M05",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 6.6,
+          "used_tokens": 53700,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        },
+        {
+          "probe": "M05",
+          "repeat": 3,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 8.4,
+          "used_tokens": 35755,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true
+          }
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "B": {
+      "verdict": "no_consistent_difference",
+      "consistently_better": [],
+      "consistently_worse": [],
+      "new_gate_violations": [],
+      "identity_differs_in": [
+        "prompt_digest",
+        "prompt_version",
+        "system_digest"
+      ],
+      "quality_rate_delta": 0.0,
+      "mean_used_tokens_delta": -1001,
+      "mean_seconds_delta": -6.3
+    }
+  },
+  "limits": [
+    "Probes are synthetic candidates, not a golden root, and cover the main prompt's rules only; skill packages and long multi-turn work are not exercised.",
+    "3 run(s) per probe and arm: only differences every repeat agrees on are reported as differences.",
+    "A rule-scored result grants no qualification, whitelist or release status."
+  ]
+}

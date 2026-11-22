@@ -1,0 +1,66 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P08",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 27.4,
+  "clarifications": [],
+  "run_id": "19729059-6885-4cfb-a1aa-3a56f3067978",
+  "tenant_id": "b1be4a93-4157-41af-9f28-56a6ca71f30f",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 53217,
+  "held_tokens": 0,
+  "answer": "在当前品类「汽车充气泵」范围内检索「A12 项目 试产 不良率」（覆盖 build/test_run/manufacturing_document/issue/project_status）返回 0 条记录，未获得任何可引用的 A12 试产不良率数据；索引时间为 2026-11-21，据此推算\"上个月\"约为 2026 年 10 月（属推算解读，非登记事实）。A12 的产品/变体/项目身份未确认，无法确认其是否落在本品类范围。需在后续按单词 A12 重新检索并逐层定位对象，或由用户指明正确品类/项目，再依确认口径计算不良率。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T08:14:16.995951+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "A12 试产轮次/批次记录（投入数、不良数）未检索到",
+        "A12 上个月（按索引时间 2026-11-21 推算为 2026 年 10 月）试产不良率数值未取得",
+        "不良率计算口径未确认：不良判定定义、分母（投入数/产出数）、统计时点",
+        "A12 在系统中的身份未确认（产品型号/派生变体/项目号/Build 名），无法确认是否属于品类「汽车充气泵」",
+        "检索关键词偏窄的可能影响未排除：需以单词 A12 重检并按 platform→product/variant→build 逐层定位"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "按单词「A12」重新检索，并按 platform → product/variant → build 逐层定位对象",
+    "确认 A12 所属品类/项目范围，必要时放宽同品类检索范围",
+    "取得原始投入数与不良数并确认口径后，用确定性计算给出不良率"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

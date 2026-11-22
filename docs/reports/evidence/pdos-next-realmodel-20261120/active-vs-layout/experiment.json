@@ -1,0 +1,16 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "active-vs-layout-20261120",
+  "question": "1.1.0 激活后在主线代码上的真实表现，以及 1.2.0-layout-draft 在当前主线上是否仍与 11-18 的结论一致（D530 余项、D590）",
+  "baseline": "A",
+  "repeats": 2,
+  "arms": {
+    "A": {
+      "label": "现行（1.1.0，已激活）"
+    },
+    "B": {
+      "label": "1.2.0-layout-draft 新摆放",
+      "prompt_version": "1.2.0-layout-draft"
+    }
+  }
+}

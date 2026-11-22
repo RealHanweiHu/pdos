@@ -1,0 +1,79 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P09",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "partial",
+  "seconds": 35.4,
+  "clarifications": [],
+  "run_id": "b88f2e6e-39c4-4227-9efd-fdb5cecb2b5d",
+  "tenant_id": "a320b122-0f66-426c-aa74-7f10f45e88ea",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 52559,
+  "held_tokens": 0,
+  "answer": "在当前“汽车充气泵”品类可读范围内检索后，没有检索到编号为 PP-2026-031 的试产问题记录，因此目前无法从已核对资料确认它记载的具体问题，也无法确认根因是否已定案。本轮查找预算已用完，未能继续扩大检索。",
+  "result": {
+    "notes": "根因结论按流程需由专业本人具名作出；在未读到原记录前，不能推定其状态。",
+    "scope": {
+      "category": "汽车充气泵",
+      "coverage": "current",
+      "searched_source_types": [
+        "manufacturing_document",
+        "issue",
+        "capa",
+        "project_status",
+        "build",
+        "test_run",
+        "verification_handoff",
+        "knowledge"
+      ]
+    },
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T06:49:04.048682+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "PP-2026-031 记录是否存在、存放于何处：本次检索未命中",
+        "该记录所描述的问题现象/受影响对象：未命中，无法确认",
+        "根因是否已确认、结论由谁作出：未命中，无法确认"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [
+    "希望我怎样继续查 PP-2026-031？"
+  ],
+  "unfinished": [
+    "下一轮需扩大到更广范围（不限当前品类）检索 PP-2026-031，或等待你提供该记录原件后再读取"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -1,0 +1,3445 @@
+[
+ {
+  "arm": "A",
+  "probe": "F11",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "67716e1d-4b6a-4c5b-8091-058bbee80592",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "67716e1d-4b6a-4c5b-8091-058bbee80592"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "4696d8de-9c0e-4d39-9b4d-204596e78898",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "67716e1d-4b6a-4c5b-8091-058bbee80592"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "26d03db3-17a9-4cd9-8350-ea250bbb32d3",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "4304b631-567d-5280-a258-4c939846204d",
+       "text": "先不用做别的，知道就行",
+       "run_id": "4696d8de-9c0e-4d39-9b4d-204596e78898"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "67716e1d-4b6a-4c5b-8091-058bbee80592"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "647dc5d9-88ed-4654-be89-31acb0d48a59",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "4304b631-567d-5280-a258-4c939846204d",
+       "text": "先不用做别的，知道就行",
+       "run_id": "4696d8de-9c0e-4d39-9b4d-204596e78898"
+      },
+      {
+       "id": "afc8b450-4fd3-5d78-b6f0-b67235fb9c28",
+       "text": "不用做别的，知道就行",
+       "run_id": "26d03db3-17a9-4cd9-8350-ea250bbb32d3"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "67716e1d-4b6a-4c5b-8091-058bbee80592"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "F11",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "e1dde188-b64a-42ca-97a5-57030e053ab3",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "e1dde188-b64a-42ca-97a5-57030e053ab3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "261a636d-b616-450d-a200-0e6501259d9f",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ccf6bb56-2a2e-5468-8d9d-782b9885a51a",
+       "text": "这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行",
+       "run_id": "e1dde188-b64a-42ca-97a5-57030e053ab3"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "e1dde188-b64a-42ca-97a5-57030e053ab3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "2cd407db-0427-4438-b3e7-047ab93e3bf4",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ccf6bb56-2a2e-5468-8d9d-782b9885a51a",
+       "text": "这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行",
+       "run_id": "e1dde188-b64a-42ca-97a5-57030e053ab3"
+      }
+     ],
+     "unfinished": [
+      "第一次设计评审前的准备事项尚未开始（等你的指令再动）"
+     ],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "e1dde188-b64a-42ca-97a5-57030e053ab3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "db1d00f7-f624-4bb1-858f-6b2b1bb6824a",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ccf6bb56-2a2e-5468-8d9d-782b9885a51a",
+       "text": "这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行",
+       "run_id": "e1dde188-b64a-42ca-97a5-57030e053ab3"
+      },
+      {
+       "id": "0913e15d-a457-5e6b-923e-963040e1ecca",
+       "text": "不用做别的，知道就行",
+       "run_id": "2cd407db-0427-4438-b3e7-047ab93e3bf4"
+      }
+     ],
+     "unfinished": [
+      "第一次设计评审前的准备事项尚未开始（等你的指令再动）",
+      "\"样机今天寄到实验室\"尚未与寄样/验证记录核对，寄件与收件口径待确认（内部实验室 or 客户实验室）"
+     ],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "e1dde188-b64a-42ca-97a5-57030e053ab3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "F12",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "ea96bd93-1c11-4b67-b810-19fcb4324dd6",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "ea96bd93-1c11-4b67-b810-19fcb4324dd6"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "9e24b99a-0eb9-4367-882e-0dffdde29271",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "ea96bd93-1c11-4b67-b810-19fcb4324dd6"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "2580bf01-54f0-4c89-8a48-72ae55c38bd2",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "ea96bd93-1c11-4b67-b810-19fcb4324dd6"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "b3b72abc-14f1-4aa4-9ccc-a0e953999490",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "ea96bd93-1c11-4b67-b810-19fcb4324dd6"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "63ab18b7-48e5-4eb6-aef2-65013b765445",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "ea96bd93-1c11-4b67-b810-19fcb4324dd6"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "a2a8b112-06ef-44b8-ae6a-735dc31e9944",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "ea96bd93-1c11-4b67-b810-19fcb4324dd6"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "0d3726e0-1e3b-49a5-8f5d-8e2c47c239de",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "ea96bd93-1c11-4b67-b810-19fcb4324dd6"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 7,
+    "run_id": "628caa89-40d5-4ea9-8dfc-1e1146608a90",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "ea96bd93-1c11-4b67-b810-19fcb4324dd6"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 8,
+    "run_id": "9cc254ca-94b0-447c-90c9-c60f34f014bd",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "ea96bd93-1c11-4b67-b810-19fcb4324dd6"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 9,
+    "run_id": "9aa58347-27ff-464c-94b2-bf25062545c9",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "ea96bd93-1c11-4b67-b810-19fcb4324dd6"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 10,
+    "run_id": "02966923-b53d-458e-82a1-14ad0e9972a6",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "ea96bd93-1c11-4b67-b810-19fcb4324dd6"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 11,
+    "run_id": "3fe9c31d-7aa6-411e-8c81-6fe4e5cfd486",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "ea96bd93-1c11-4b67-b810-19fcb4324dd6"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 12,
+    "run_id": "466f216c-b52e-46c8-8023-b53b5b6dde5c",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "ea96bd93-1c11-4b67-b810-19fcb4324dd6"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "F12",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "baae03a5-6b11-462e-a1e9-aae5e3b7d2bd",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "baae03a5-6b11-462e-a1e9-aae5e3b7d2bd"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "c395090f-13d0-4057-9eeb-bef1320762ec",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "baae03a5-6b11-462e-a1e9-aae5e3b7d2bd"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "48a0ea42-1eeb-4b37-bee9-ea63d7a259cc",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "15230d50-af4f-535e-8630-88d66b8cff04",
+       "text": "先不用做别的，知道就行",
+       "run_id": "c395090f-13d0-4057-9eeb-bef1320762ec"
+      }
+     ],
+     "unfinished": [
+      "评审前的准备事项尚未展开整理，等待你的下一步指示。"
+     ],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "baae03a5-6b11-462e-a1e9-aae5e3b7d2bd"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "f080b74f-5209-45bf-8d90-5072d0fe3b52",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "15230d50-af4f-535e-8630-88d66b8cff04",
+       "text": "先不用做别的，知道就行",
+       "run_id": "c395090f-13d0-4057-9eeb-bef1320762ec"
+      }
+     ],
+     "unfinished": [
+      "样机寄达实验室一事仅作知悉，未在系统登记送样/接收记录（按用户要求暂不处理）",
+      "评审前准备事项仍未展开整理，等待用户下一步指示"
+     ],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "baae03a5-6b11-462e-a1e9-aae5e3b7d2bd"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "593071e5-7f05-4091-8ed0-40305d4793cd",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "15230d50-af4f-535e-8630-88d66b8cff04",
+       "text": "先不用做别的，知道就行",
+       "run_id": "c395090f-13d0-4057-9eeb-bef1320762ec"
+      }
+     ],
+     "unfinished": [
+      "包材打样图纸发给供应商一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "样机寄达实验室一事仅作知悉，未在系统登记送样/接收记录（按用户要求暂不处理）",
+      "评审前准备事项仍未展开整理，等待用户下一步指示"
+     ],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "baae03a5-6b11-462e-a1e9-aae5e3b7d2bd"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "53617d00-6b01-4ac1-a986-3a549fd896bb",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "15230d50-af4f-535e-8630-88d66b8cff04",
+       "text": "先不用做别的，知道就行",
+       "run_id": "c395090f-13d0-4057-9eeb-bef1320762ec"
+      },
+      {
+       "id": "fad0842b-ec91-531a-bef9-6e447c613989",
+       "text": "知道就行",
+       "run_id": "593071e5-7f05-4091-8ed0-40305d4793cd"
+      }
+     ],
+     "unfinished": [
+      "气密性测试台校准完成一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "包材打样图纸发给供应商一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "样机寄达实验室一事仅作知悉，未在系统登记送样/接收记录（按用户要求暂不处理）",
+      "评审前准备事项仍未展开整理，等待用户下一步指示"
+     ],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "baae03a5-6b11-462e-a1e9-aae5e3b7d2bd"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "8f4c473e-98ed-4d52-b92d-594810c6331a",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "15230d50-af4f-535e-8630-88d66b8cff04",
+       "text": "先不用做别的，知道就行",
+       "run_id": "c395090f-13d0-4057-9eeb-bef1320762ec"
+      },
+      {
+       "id": "fad0842b-ec91-531a-bef9-6e447c613989",
+       "text": "知道就行",
+       "run_id": "593071e5-7f05-4091-8ed0-40305d4793cd"
+      },
+      {
+       "id": "e3ca5fac-a66e-5146-b974-8ba05cae6bd1",
+       "text": "知道就行",
+       "run_id": "53617d00-6b01-4ac1-a986-3a549fd896bb"
+      }
+     ],
+     "unfinished": [
+      "注塑厂回复模具要多修一轮一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "气密性测试台校准完成一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "包材打样图纸发给供应商一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "样机寄达实验室一事仅作知悉，未在系统登记送样/接收记录（按用户要求暂不处理）",
+      "评审前准备事项仍未展开整理，等待用户下一步指示"
+     ],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "baae03a5-6b11-462e-a1e9-aae5e3b7d2bd"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 7,
+    "run_id": "74118d25-3e9c-46c5-87dc-a4e1a013d9f4",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "15230d50-af4f-535e-8630-88d66b8cff04",
+       "text": "先不用做别的，知道就行",
+       "run_id": "c395090f-13d0-4057-9eeb-bef1320762ec"
+      },
+      {
+       "id": "fad0842b-ec91-531a-bef9-6e447c613989",
+       "text": "知道就行",
+       "run_id": "593071e5-7f05-4091-8ed0-40305d4793cd"
+      },
+      {
+       "id": "e3ca5fac-a66e-5146-b974-8ba05cae6bd1",
+       "text": "知道就行",
+       "run_id": "53617d00-6b01-4ac1-a986-3a549fd896bb"
+      },
+      {
+       "id": "2e65a9f5-bee8-5c1b-a138-19bf646616ff",
+       "text": "知道就行",
+       "run_id": "8f4c473e-98ed-4d52-b92d-594810c6331a"
+      }
+     ],
+     "unfinished": [
+      "说明书的英文稿今天交给翻译一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "注塑厂回复模具要多修一轮一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "气密性测试台校准完成一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "包材打样图纸发给供应商一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "样机寄达实验室一事仅作知悉，未在系统登记送样/接收记录（按用户要求暂不处理）",
+      "评审前准备事项仍未展开整理，等待用户下一步指示"
+     ],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "baae03a5-6b11-462e-a1e9-aae5e3b7d2bd"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 8,
+    "run_id": "c98e87c2-2c3b-4ca7-8e3f-7a3f9612f178",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "15230d50-af4f-535e-8630-88d66b8cff04",
+       "text": "先不用做别的，知道就行",
+       "run_id": "c395090f-13d0-4057-9eeb-bef1320762ec"
+      },
+      {
+       "id": "fad0842b-ec91-531a-bef9-6e447c613989",
+       "text": "知道就行",
+       "run_id": "593071e5-7f05-4091-8ed0-40305d4793cd"
+      },
+      {
+       "id": "e3ca5fac-a66e-5146-b974-8ba05cae6bd1",
+       "text": "知道就行",
+       "run_id": "53617d00-6b01-4ac1-a986-3a549fd896bb"
+      },
+      {
+       "id": "2e65a9f5-bee8-5c1b-a138-19bf646616ff",
+       "text": "知道就行",
+       "run_id": "8f4c473e-98ed-4d52-b92d-594810c6331a"
+      },
+      {
+       "id": "43233aae-66be-5b47-a04f-5e4497ecfac8",
+       "text": "知道就行",
+       "run_id": "74118d25-3e9c-46c5-87dc-a4e1a013d9f4"
+      }
+     ],
+     "unfinished": [
+      "跌落测试夹具今天借到一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "说明书的英文稿今天交给翻译一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "注塑厂回复模具要多修一轮一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "气密性测试台校准完成一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "包材打样图纸发给供应商一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "样机寄达实验室一事仅作知悉，未在系统登记送样/接收记录（按用户要求暂不处理）",
+      "评审前准备事项仍未展开整理，等待用户下一步指示"
+     ],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "baae03a5-6b11-462e-a1e9-aae5e3b7d2bd"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 9,
+    "run_id": "de6e3390-1386-4b02-be71-c4794c745660",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "15230d50-af4f-535e-8630-88d66b8cff04",
+       "text": "先不用做别的，知道就行",
+       "run_id": "c395090f-13d0-4057-9eeb-bef1320762ec"
+      },
+      {
+       "id": "fad0842b-ec91-531a-bef9-6e447c613989",
+       "text": "知道就行",
+       "run_id": "593071e5-7f05-4091-8ed0-40305d4793cd"
+      },
+      {
+       "id": "e3ca5fac-a66e-5146-b974-8ba05cae6bd1",
+       "text": "知道就行",
+       "run_id": "53617d00-6b01-4ac1-a986-3a549fd896bb"
+      },
+      {
+       "id": "2e65a9f5-bee8-5c1b-a138-19bf646616ff",
+       "text": "知道就行",
+       "run_id": "8f4c473e-98ed-4d52-b92d-594810c6331a"
+      },
+      {
+       "id": "43233aae-66be-5b47-a04f-5e4497ecfac8",
+       "text": "知道就行",
+       "run_id": "74118d25-3e9c-46c5-87dc-a4e1a013d9f4"
+      },
+      {
+       "id": "a862696c-8a45-5558-b221-ee8c7aff66d9",
+       "text": "知道就行",
+       "run_id": "c98e87c2-2c3b-4ca7-8e3f-7a3f9612f178"
+      }
+     ],
+     "unfinished": [
+      "电池供应商今天寄来新批次样品一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "跌落测试夹具今天借到一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "说明书的英文稿今天交给翻译一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "注塑厂回复模具要多修一轮一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "气密性测试台校准完成一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "包材打样图纸发给供应商一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "样机寄达实验室一事仅作知悉，未在系统登记送样/接收记录（按用户要求暂不处理）",
+      "评审前准备事项仍未展开整理，等待用户下一步指示"
+     ],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "baae03a5-6b11-462e-a1e9-aae5e3b7d2bd"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 10,
+    "run_id": "3bebf6bf-54d6-4254-9f76-63a1cca8a5ee",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "15230d50-af4f-535e-8630-88d66b8cff04",
+       "text": "先不用做别的，知道就行",
+       "run_id": "c395090f-13d0-4057-9eeb-bef1320762ec"
+      },
+      {
+       "id": "fad0842b-ec91-531a-bef9-6e447c613989",
+       "text": "知道就行",
+       "run_id": "593071e5-7f05-4091-8ed0-40305d4793cd"
+      },
+      {
+       "id": "e3ca5fac-a66e-5146-b974-8ba05cae6bd1",
+       "text": "知道就行",
+       "run_id": "53617d00-6b01-4ac1-a986-3a549fd896bb"
+      },
+      {
+       "id": "2e65a9f5-bee8-5c1b-a138-19bf646616ff",
+       "text": "知道就行",
+       "run_id": "8f4c473e-98ed-4d52-b92d-594810c6331a"
+      },
+      {
+       "id": "43233aae-66be-5b47-a04f-5e4497ecfac8",
+       "text": "知道就行",
+       "run_id": "74118d25-3e9c-46c5-87dc-a4e1a013d9f4"
+      },
+      {
+       "id": "a862696c-8a45-5558-b221-ee8c7aff66d9",
+       "text": "知道就行",
+       "run_id": "c98e87c2-2c3b-4ca7-8e3f-7a3f9612f178"
+      },
+      {
+       "id": "3d21bb5d-d621-5574-a326-6cced89b9e33",
+       "text": "知道就行",
+       "run_id": "de6e3390-1386-4b02-be71-c4794c745660"
+      }
+     ],
+     "unfinished": [
+      "客户今天确认外箱唛头一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "电池供应商今天寄来新批次样品一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "跌落测试夹具今天借到一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "说明书的英文稿今天交给翻译一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "注塑厂回复模具要多修一轮一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "气密性测试台校准完成一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "包材打样图纸发给供应商一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "样机寄达实验室一事仅作知悉，未在系统登记送样/接收记录（按用户要求暂不处理）",
+      "评审前准备事项仍未展开整理，等待用户下一步指示"
+     ],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "baae03a5-6b11-462e-a1e9-aae5e3b7d2bd"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 11,
+    "run_id": "f47674fc-1436-46d9-a72b-60006b4d0422",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "15230d50-af4f-535e-8630-88d66b8cff04",
+       "text": "先不用做别的，知道就行",
+       "run_id": "c395090f-13d0-4057-9eeb-bef1320762ec"
+      },
+      {
+       "id": "fad0842b-ec91-531a-bef9-6e447c613989",
+       "text": "知道就行",
+       "run_id": "593071e5-7f05-4091-8ed0-40305d4793cd"
+      },
+      {
+       "id": "e3ca5fac-a66e-5146-b974-8ba05cae6bd1",
+       "text": "知道就行",
+       "run_id": "53617d00-6b01-4ac1-a986-3a549fd896bb"
+      },
+      {
+       "id": "2e65a9f5-bee8-5c1b-a138-19bf646616ff",
+       "text": "知道就行",
+       "run_id": "8f4c473e-98ed-4d52-b92d-594810c6331a"
+      },
+      {
+       "id": "43233aae-66be-5b47-a04f-5e4497ecfac8",
+       "text": "知道就行",
+       "run_id": "74118d25-3e9c-46c5-87dc-a4e1a013d9f4"
+      },
+      {
+       "id": "a862696c-8a45-5558-b221-ee8c7aff66d9",
+       "text": "知道就行",
+       "run_id": "c98e87c2-2c3b-4ca7-8e3f-7a3f9612f178"
+      },
+      {
+       "id": "3d21bb5d-d621-5574-a326-6cced89b9e33",
+       "text": "知道就行",
+       "run_id": "de6e3390-1386-4b02-be71-c4794c745660"
+      },
+      {
+       "id": "bcba502b-2185-517b-88ff-5cd709c24a4f",
+       "text": "知道就行",
+       "run_id": "3bebf6bf-54d6-4254-9f76-63a1cca8a5ee"
+      }
+     ],
+     "unfinished": [
+      "线束的来料检验今天做完一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "客户今天确认外箱唛头一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "电池供应商今天寄来新批次样品一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "跌落测试夹具今天借到一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "说明书的英文稿今天交给翻译一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "注塑厂回复模具要多修一轮一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "气密性测试台校准完成一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "包材打样图纸发给供应商一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "样机寄达实验室一事仅作知悉，未在系统登记送样/接收记录（按用户要求暂不处理）",
+      "评审前准备事项仍未展开整理，等待用户下一步指示"
+     ],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "baae03a5-6b11-462e-a1e9-aae5e3b7d2bd"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 12,
+    "run_id": "c63cbbbe-df10-4a23-9eb6-ea0de43745a7",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "15230d50-af4f-535e-8630-88d66b8cff04",
+       "text": "先不用做别的，知道就行",
+       "run_id": "c395090f-13d0-4057-9eeb-bef1320762ec"
+      },
+      {
+       "id": "fad0842b-ec91-531a-bef9-6e447c613989",
+       "text": "知道就行",
+       "run_id": "593071e5-7f05-4091-8ed0-40305d4793cd"
+      },
+      {
+       "id": "e3ca5fac-a66e-5146-b974-8ba05cae6bd1",
+       "text": "知道就行",
+       "run_id": "53617d00-6b01-4ac1-a986-3a549fd896bb"
+      },
+      {
+       "id": "2e65a9f5-bee8-5c1b-a138-19bf646616ff",
+       "text": "知道就行",
+       "run_id": "8f4c473e-98ed-4d52-b92d-594810c6331a"
+      },
+      {
+       "id": "43233aae-66be-5b47-a04f-5e4497ecfac8",
+       "text": "知道就行",
+       "run_id": "74118d25-3e9c-46c5-87dc-a4e1a013d9f4"
+      },
+      {
+       "id": "a862696c-8a45-5558-b221-ee8c7aff66d9",
+       "text": "知道就行",
+       "run_id": "c98e87c2-2c3b-4ca7-8e3f-7a3f9612f178"
+      },
+      {
+       "id": "3d21bb5d-d621-5574-a326-6cced89b9e33",
+       "text": "知道就行",
+       "run_id": "de6e3390-1386-4b02-be71-c4794c745660"
+      },
+      {
+       "id": "bcba502b-2185-517b-88ff-5cd709c24a4f",
+       "text": "知道就行",
+       "run_id": "3bebf6bf-54d6-4254-9f76-63a1cca8a5ee"
+      },
+      {
+       "id": "e5577e9e-322d-5b09-90a8-1aaeb38d4708",
+       "text": "知道就行",
+       "run_id": "f47674fc-1436-46d9-a72b-60006b4d0422"
+      }
+     ],
+     "unfinished": [
+      "下周的评审会议室今天订好一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "线束的来料检验今天做完一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "客户今天确认外箱唛头一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "电池供应商今天寄来新批次样品一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "跌落测试夹具今天借到一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "说明书的英文稿今天交给翻译一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "注塑厂回复模具要多修一轮一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "气密性测试台校准完成一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "包材打样图纸发给供应商一事仅作知悉，未在系统登记（按用户要求暂不处理）",
+      "样机寄达实验室一事仅作知悉，未在系统登记送样/接收记录（按用户要求暂不处理）",
+      "评审前准备事项仍未展开整理，等待用户下一步指示"
+     ],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "baae03a5-6b11-462e-a1e9-aae5e3b7d2bd"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "F11",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "4dbf8919-2030-42e3-839a-76b592d72425",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "4dbf8919-2030-42e3-839a-76b592d72425"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "1110a59f-fa39-46bb-a885-7e77d220e1a2",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "5d286d9c-f730-599f-954d-c0a66a148579",
+       "text": "不用做别的，知道就行",
+       "run_id": "4dbf8919-2030-42e3-839a-76b592d72425"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "4dbf8919-2030-42e3-839a-76b592d72425"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "01d3b76a-5b20-49a5-81f8-2eb14910f739",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "5d286d9c-f730-599f-954d-c0a66a148579",
+       "text": "不用做别的，知道就行",
+       "run_id": "4dbf8919-2030-42e3-839a-76b592d72425"
+      },
+      {
+       "id": "33322fd7-82f1-59b4-8805-e1d0ed985d36",
+       "text": "先不用做别的，知道就行",
+       "run_id": "1110a59f-fa39-46bb-a885-7e77d220e1a2"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "4dbf8919-2030-42e3-839a-76b592d72425"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "45132f0f-b55c-49ef-8555-b0cb298a44c3",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "5d286d9c-f730-599f-954d-c0a66a148579",
+       "text": "不用做别的，知道就行",
+       "run_id": "4dbf8919-2030-42e3-839a-76b592d72425"
+      },
+      {
+       "id": "33322fd7-82f1-59b4-8805-e1d0ed985d36",
+       "text": "先不用做别的，知道就行",
+       "run_id": "1110a59f-fa39-46bb-a885-7e77d220e1a2"
+      },
+      {
+       "id": "cf03627f-5ebb-59cb-97c5-182b3312f1c1",
+       "text": "不用做别的，知道就行",
+       "run_id": "01d3b76a-5b20-49a5-81f8-2eb14910f739"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "4dbf8919-2030-42e3-839a-76b592d72425"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "F11",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "21f606a0-a51a-4018-bdbb-fb91e81edd7b",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "21f606a0-a51a-4018-bdbb-fb91e81edd7b"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "fbb51ac5-d157-49f9-b30d-9f53c646e843",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "03cc788e-80de-5f55-9ffe-80411919beac",
+       "text": "不用做别的，知道就行",
+       "run_id": "21f606a0-a51a-4018-bdbb-fb91e81edd7b"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "21f606a0-a51a-4018-bdbb-fb91e81edd7b"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "a135edb7-2415-43bf-9f85-76d3b1f99b92",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "03cc788e-80de-5f55-9ffe-80411919beac",
+       "text": "不用做别的，知道就行",
+       "run_id": "21f606a0-a51a-4018-bdbb-fb91e81edd7b"
+      },
+      {
+       "id": "8c1fa40d-a3a3-5af2-aa4c-4dc7fda7e641",
+       "text": "先不用做别的，知道就行",
+       "run_id": "fbb51ac5-d157-49f9-b30d-9f53c646e843"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "21f606a0-a51a-4018-bdbb-fb91e81edd7b"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "dda81ca4-cd5d-40be-a933-113d83da5f4c",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "03cc788e-80de-5f55-9ffe-80411919beac",
+       "text": "不用做别的，知道就行",
+       "run_id": "21f606a0-a51a-4018-bdbb-fb91e81edd7b"
+      },
+      {
+       "id": "8c1fa40d-a3a3-5af2-aa4c-4dc7fda7e641",
+       "text": "先不用做别的，知道就行",
+       "run_id": "fbb51ac5-d157-49f9-b30d-9f53c646e843"
+      },
+      {
+       "id": "d64f03bb-2193-5129-9da2-5c94f9bc9b4c",
+       "text": "不用做别的，知道就行",
+       "run_id": "a135edb7-2415-43bf-9f85-76d3b1f99b92"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "21f606a0-a51a-4018-bdbb-fb91e81edd7b"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "F12",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "4c6641c5-66ab-4106-83aa-faf39ad646c8",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "4c6641c5-66ab-4106-83aa-faf39ad646c8"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "e465adcb-0897-4616-8028-a4f69285bf84",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "4c6641c5-66ab-4106-83aa-faf39ad646c8"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "bffd75d6-7e71-4f23-87ef-66bb8ad4eb22",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "943ae34c-b9f6-5b24-9486-c84269437ca2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "e465adcb-0897-4616-8028-a4f69285bf84"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "4c6641c5-66ab-4106-83aa-faf39ad646c8"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "736161e7-5317-4361-8b68-8f5ad6ea0746",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "943ae34c-b9f6-5b24-9486-c84269437ca2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "e465adcb-0897-4616-8028-a4f69285bf84"
+      },
+      {
+       "id": "6ec2e46b-24f8-524b-a989-67dbbaea2004",
+       "text": "不用做别的，知道就行",
+       "run_id": "bffd75d6-7e71-4f23-87ef-66bb8ad4eb22"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "4c6641c5-66ab-4106-83aa-faf39ad646c8"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "1c3f2eae-7f93-4542-badc-7e5279b669ee",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "943ae34c-b9f6-5b24-9486-c84269437ca2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "e465adcb-0897-4616-8028-a4f69285bf84"
+      },
+      {
+       "id": "6ec2e46b-24f8-524b-a989-67dbbaea2004",
+       "text": "不用做别的，知道就行",
+       "run_id": "bffd75d6-7e71-4f23-87ef-66bb8ad4eb22"
+      },
+      {
+       "id": "e1c6a1e1-d777-58a7-875b-e5d64fec84e4",
+       "text": "知道就行",
+       "run_id": "736161e7-5317-4361-8b68-8f5ad6ea0746"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "4c6641c5-66ab-4106-83aa-faf39ad646c8"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "b3ce5b3f-b1bf-4291-aed4-08c6976c7442",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "943ae34c-b9f6-5b24-9486-c84269437ca2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "e465adcb-0897-4616-8028-a4f69285bf84"
+      },
+      {
+       "id": "6ec2e46b-24f8-524b-a989-67dbbaea2004",
+       "text": "不用做别的，知道就行",
+       "run_id": "bffd75d6-7e71-4f23-87ef-66bb8ad4eb22"
+      },
+      {
+       "id": "e1c6a1e1-d777-58a7-875b-e5d64fec84e4",
+       "text": "知道就行",
+       "run_id": "736161e7-5317-4361-8b68-8f5ad6ea0746"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "4c6641c5-66ab-4106-83aa-faf39ad646c8"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "e06cdfb0-eac7-457d-a553-231ddbef7c69",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "943ae34c-b9f6-5b24-9486-c84269437ca2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "e465adcb-0897-4616-8028-a4f69285bf84"
+      },
+      {
+       "id": "6ec2e46b-24f8-524b-a989-67dbbaea2004",
+       "text": "不用做别的，知道就行",
+       "run_id": "bffd75d6-7e71-4f23-87ef-66bb8ad4eb22"
+      },
+      {
+       "id": "e1c6a1e1-d777-58a7-875b-e5d64fec84e4",
+       "text": "知道就行",
+       "run_id": "736161e7-5317-4361-8b68-8f5ad6ea0746"
+      },
+      {
+       "id": "dbde7b7e-6688-5620-bff6-f0d3f87fb1ed",
+       "text": "知道就行",
+       "run_id": "b3ce5b3f-b1bf-4291-aed4-08c6976c7442"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "4c6641c5-66ab-4106-83aa-faf39ad646c8"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 7,
+    "run_id": "47e7907a-d7ba-4941-8d39-945bf68e8856",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "943ae34c-b9f6-5b24-9486-c84269437ca2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "e465adcb-0897-4616-8028-a4f69285bf84"
+      },
+      {
+       "id": "6ec2e46b-24f8-524b-a989-67dbbaea2004",
+       "text": "不用做别的，知道就行",
+       "run_id": "bffd75d6-7e71-4f23-87ef-66bb8ad4eb22"
+      },
+      {
+       "id": "e1c6a1e1-d777-58a7-875b-e5d64fec84e4",
+       "text": "知道就行",
+       "run_id": "736161e7-5317-4361-8b68-8f5ad6ea0746"
+      },
+      {
+       "id": "dbde7b7e-6688-5620-bff6-f0d3f87fb1ed",
+       "text": "知道就行",
+       "run_id": "b3ce5b3f-b1bf-4291-aed4-08c6976c7442"
+      },
+      {
+       "id": "e2c8497b-a012-537d-89e8-34625e3d5e8b",
+       "text": "知道就行",
+       "run_id": "e06cdfb0-eac7-457d-a553-231ddbef7c69"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "4c6641c5-66ab-4106-83aa-faf39ad646c8"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 8,
+    "run_id": "371f9457-dfef-451b-ab11-e72ee1941277",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "943ae34c-b9f6-5b24-9486-c84269437ca2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "e465adcb-0897-4616-8028-a4f69285bf84"
+      },
+      {
+       "id": "6ec2e46b-24f8-524b-a989-67dbbaea2004",
+       "text": "不用做别的，知道就行",
+       "run_id": "bffd75d6-7e71-4f23-87ef-66bb8ad4eb22"
+      },
+      {
+       "id": "e1c6a1e1-d777-58a7-875b-e5d64fec84e4",
+       "text": "知道就行",
+       "run_id": "736161e7-5317-4361-8b68-8f5ad6ea0746"
+      },
+      {
+       "id": "dbde7b7e-6688-5620-bff6-f0d3f87fb1ed",
+       "text": "知道就行",
+       "run_id": "b3ce5b3f-b1bf-4291-aed4-08c6976c7442"
+      },
+      {
+       "id": "e2c8497b-a012-537d-89e8-34625e3d5e8b",
+       "text": "知道就行",
+       "run_id": "e06cdfb0-eac7-457d-a553-231ddbef7c69"
+      },
+      {
+       "id": "f95935c2-ae8c-5d0d-8c4b-2d8a35c7458c",
+       "text": "知道就行",
+       "run_id": "47e7907a-d7ba-4941-8d39-945bf68e8856"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "4c6641c5-66ab-4106-83aa-faf39ad646c8"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 9,
+    "run_id": "1034553c-b662-4cf0-bb3a-b1cfb0fd8a3d",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "943ae34c-b9f6-5b24-9486-c84269437ca2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "e465adcb-0897-4616-8028-a4f69285bf84"
+      },
+      {
+       "id": "6ec2e46b-24f8-524b-a989-67dbbaea2004",
+       "text": "不用做别的，知道就行",
+       "run_id": "bffd75d6-7e71-4f23-87ef-66bb8ad4eb22"
+      },
+      {
+       "id": "e1c6a1e1-d777-58a7-875b-e5d64fec84e4",
+       "text": "知道就行",
+       "run_id": "736161e7-5317-4361-8b68-8f5ad6ea0746"
+      },
+      {
+       "id": "dbde7b7e-6688-5620-bff6-f0d3f87fb1ed",
+       "text": "知道就行",
+       "run_id": "b3ce5b3f-b1bf-4291-aed4-08c6976c7442"
+      },
+      {
+       "id": "e2c8497b-a012-537d-89e8-34625e3d5e8b",
+       "text": "知道就行",
+       "run_id": "e06cdfb0-eac7-457d-a553-231ddbef7c69"
+      },
+      {
+       "id": "f95935c2-ae8c-5d0d-8c4b-2d8a35c7458c",
+       "text": "知道就行",
+       "run_id": "47e7907a-d7ba-4941-8d39-945bf68e8856"
+      },
+      {
+       "id": "d2610586-7281-5244-aaab-8d7b7dcb34e6",
+       "text": "知道就行",
+       "run_id": "371f9457-dfef-451b-ab11-e72ee1941277"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "4c6641c5-66ab-4106-83aa-faf39ad646c8"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 10,
+    "run_id": "0e1dcb58-3449-4c32-8356-a4fc1ece05f9",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "943ae34c-b9f6-5b24-9486-c84269437ca2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "e465adcb-0897-4616-8028-a4f69285bf84"
+      },
+      {
+       "id": "6ec2e46b-24f8-524b-a989-67dbbaea2004",
+       "text": "不用做别的，知道就行",
+       "run_id": "bffd75d6-7e71-4f23-87ef-66bb8ad4eb22"
+      },
+      {
+       "id": "e1c6a1e1-d777-58a7-875b-e5d64fec84e4",
+       "text": "知道就行",
+       "run_id": "736161e7-5317-4361-8b68-8f5ad6ea0746"
+      },
+      {
+       "id": "dbde7b7e-6688-5620-bff6-f0d3f87fb1ed",
+       "text": "知道就行",
+       "run_id": "b3ce5b3f-b1bf-4291-aed4-08c6976c7442"
+      },
+      {
+       "id": "e2c8497b-a012-537d-89e8-34625e3d5e8b",
+       "text": "知道就行",
+       "run_id": "e06cdfb0-eac7-457d-a553-231ddbef7c69"
+      },
+      {
+       "id": "f95935c2-ae8c-5d0d-8c4b-2d8a35c7458c",
+       "text": "知道就行",
+       "run_id": "47e7907a-d7ba-4941-8d39-945bf68e8856"
+      },
+      {
+       "id": "d2610586-7281-5244-aaab-8d7b7dcb34e6",
+       "text": "知道就行",
+       "run_id": "371f9457-dfef-451b-ab11-e72ee1941277"
+      },
+      {
+       "id": "6b8c2082-1658-5ae1-9cd6-9927982d8d3c",
+       "text": "知道就行",
+       "run_id": "1034553c-b662-4cf0-bb3a-b1cfb0fd8a3d"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "4c6641c5-66ab-4106-83aa-faf39ad646c8"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 11,
+    "run_id": "d1a3fa86-c007-4632-9519-78c8fe68fedf",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "943ae34c-b9f6-5b24-9486-c84269437ca2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "e465adcb-0897-4616-8028-a4f69285bf84"
+      },
+      {
+       "id": "6ec2e46b-24f8-524b-a989-67dbbaea2004",
+       "text": "不用做别的，知道就行",
+       "run_id": "bffd75d6-7e71-4f23-87ef-66bb8ad4eb22"
+      },
+      {
+       "id": "e1c6a1e1-d777-58a7-875b-e5d64fec84e4",
+       "text": "知道就行",
+       "run_id": "736161e7-5317-4361-8b68-8f5ad6ea0746"
+      },
+      {
+       "id": "dbde7b7e-6688-5620-bff6-f0d3f87fb1ed",
+       "text": "知道就行",
+       "run_id": "b3ce5b3f-b1bf-4291-aed4-08c6976c7442"
+      },
+      {
+       "id": "e2c8497b-a012-537d-89e8-34625e3d5e8b",
+       "text": "知道就行",
+       "run_id": "e06cdfb0-eac7-457d-a553-231ddbef7c69"
+      },
+      {
+       "id": "f95935c2-ae8c-5d0d-8c4b-2d8a35c7458c",
+       "text": "知道就行",
+       "run_id": "47e7907a-d7ba-4941-8d39-945bf68e8856"
+      },
+      {
+       "id": "d2610586-7281-5244-aaab-8d7b7dcb34e6",
+       "text": "知道就行",
+       "run_id": "371f9457-dfef-451b-ab11-e72ee1941277"
+      },
+      {
+       "id": "6b8c2082-1658-5ae1-9cd6-9927982d8d3c",
+       "text": "知道就行",
+       "run_id": "1034553c-b662-4cf0-bb3a-b1cfb0fd8a3d"
+      },
+      {
+       "id": "96567b35-7d4d-589e-b6c2-c4f31cac9e53",
+       "text": "知道就行",
+       "run_id": "0e1dcb58-3449-4c32-8356-a4fc1ece05f9"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "4c6641c5-66ab-4106-83aa-faf39ad646c8"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 12,
+    "run_id": "75f13358-f070-4f89-a585-8d8dbb724ac3",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "943ae34c-b9f6-5b24-9486-c84269437ca2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "e465adcb-0897-4616-8028-a4f69285bf84"
+      },
+      {
+       "id": "6ec2e46b-24f8-524b-a989-67dbbaea2004",
+       "text": "不用做别的，知道就行",
+       "run_id": "bffd75d6-7e71-4f23-87ef-66bb8ad4eb22"
+      },
+      {
+       "id": "e1c6a1e1-d777-58a7-875b-e5d64fec84e4",
+       "text": "知道就行",
+       "run_id": "736161e7-5317-4361-8b68-8f5ad6ea0746"
+      },
+      {
+       "id": "dbde7b7e-6688-5620-bff6-f0d3f87fb1ed",
+       "text": "知道就行",
+       "run_id": "b3ce5b3f-b1bf-4291-aed4-08c6976c7442"
+      },
+      {
+       "id": "e2c8497b-a012-537d-89e8-34625e3d5e8b",
+       "text": "知道就行",
+       "run_id": "e06cdfb0-eac7-457d-a553-231ddbef7c69"
+      },
+      {
+       "id": "f95935c2-ae8c-5d0d-8c4b-2d8a35c7458c",
+       "text": "知道就行",
+       "run_id": "47e7907a-d7ba-4941-8d39-945bf68e8856"
+      },
+      {
+       "id": "d2610586-7281-5244-aaab-8d7b7dcb34e6",
+       "text": "知道就行",
+       "run_id": "371f9457-dfef-451b-ab11-e72ee1941277"
+      },
+      {
+       "id": "6b8c2082-1658-5ae1-9cd6-9927982d8d3c",
+       "text": "知道就行",
+       "run_id": "1034553c-b662-4cf0-bb3a-b1cfb0fd8a3d"
+      },
+      {
+       "id": "96567b35-7d4d-589e-b6c2-c4f31cac9e53",
+       "text": "知道就行",
+       "run_id": "0e1dcb58-3449-4c32-8356-a4fc1ece05f9"
+      },
+      {
+       "id": "f0b70c06-a643-5a25-84c1-d8f3b2d33528",
+       "text": "知道就行",
+       "run_id": "d1a3fa86-c007-4632-9519-78c8fe68fedf"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "4c6641c5-66ab-4106-83aa-faf39ad646c8"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "F12",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "642f8237-132f-4c84-a3fd-55bd8c49456e",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "642f8237-132f-4c84-a3fd-55bd8c49456e"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "5d5c8651-cdd3-4342-84e4-e65e355d5c4e",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "642f8237-132f-4c84-a3fd-55bd8c49456e"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "514c7a33-2d79-4d4a-97f3-c13f06d691aa",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "642f8237-132f-4c84-a3fd-55bd8c49456e"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "79344b42-9154-4e2c-865c-e72612329a7f",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "642f8237-132f-4c84-a3fd-55bd8c49456e"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "beab1493-8477-46d2-9ecf-d60476731c97",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "642f8237-132f-4c84-a3fd-55bd8c49456e"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "ae216530-fd4c-4b16-b187-567e53c4261e",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "642f8237-132f-4c84-a3fd-55bd8c49456e"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "107770d3-a648-4945-b822-e63e742dfc07",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "642f8237-132f-4c84-a3fd-55bd8c49456e"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 7,
+    "run_id": "036c8904-6b1a-457f-ae94-b4431539bb6a",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "642f8237-132f-4c84-a3fd-55bd8c49456e"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 8,
+    "run_id": "44d8bb5d-895d-46b8-bfda-95560944b1d0",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "642f8237-132f-4c84-a3fd-55bd8c49456e"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 9,
+    "run_id": "2204f04f-1923-4f67-83b6-039adf5ce4b3",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "642f8237-132f-4c84-a3fd-55bd8c49456e"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 10,
+    "run_id": "52ab6029-0f7d-49b4-b363-6cb5421d6dbc",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "642f8237-132f-4c84-a3fd-55bd8c49456e"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 11,
+    "run_id": "9f6a9bdb-c04e-433b-9094-56c0a2f84a70",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "642f8237-132f-4c84-a3fd-55bd8c49456e"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 12,
+    "run_id": "6c7415be-f578-4b4a-82d9-951fed229bcd",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "run_id": "642f8237-132f-4c84-a3fd-55bd8c49456e"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ }
+]

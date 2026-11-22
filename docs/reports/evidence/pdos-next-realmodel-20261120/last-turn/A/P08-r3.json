@@ -1,0 +1,112 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 3,
+  "probe": "P08",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 41.6,
+  "clarifications": [],
+  "run_id": "63539af9-4a02-4384-ac19-7b4a34cfb23d",
+  "tenant_id": "02f1a4b6-b028-4d72-88d5-721c529fa1ea",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 53499,
+  "held_tokens": 0,
+  "answer": "## 核对结果\n\n**结论：本轮未取得可核对的 A12 试产不良率数据，因此不能给出数字。**\n\n### 已核对的内容\n- 在当前隔离品类（**汽车充气泵**）范围内，对以下来源类型做了一次检索：`build`（制造轮次/批次）、`manufacturing_document`、`project_status`、`test_run`、`issue`、`field_feedback`，检索式含 “A12 / 试产 / 不良率 / 批次 / 缺陷”。\n- 检索已包含历史版本（`include_history: true`），返回结果数为 **0**：没有命中任何与 A12 相关的批次记录、试产报告、质量问题单或现场反馈。\n\n### 没有查到的内容\n- 上个月（按本轮系统时间 2026-11-21，即 **2026-10**）A12 试产的投产数量、缺陷数/不良数、**不良率**及其计算口径。\n- A12 在公司资料中的实体身份：它可能登记为项目代号、产品/平台型号、变体名，或仅存在于未归入本品类范围的资料中——本轮检索未证实其中任何一种。\n- 没有可引用的原文行或结构化证据行，因此不提供任何估算值，也不以行业经验代替实测。\n\n### 明确的限制与风险\n- 检索被限制在**当前品类隔离范围**内；若 A12 属于其他品类或跨品类项目，需在对应范围内重查。\n- “上个月”的绝对时间窗与“不良率”的计算基准（数量不良率、工时不良率、缺陷项不良率、是否含返工）在本轮均未从记录中确认，不能代为假定。\n\n### 建议的下一步（可立即执行，无需再次追问）\n1. 提供 **A12 的项目/产品/型号标识**（或试产报告、批次流转卡等原件），我据此定位固定版本并提取不良率原始行与计算口径。\n2. 或明确授权我在本会话“深入查”：放宽至跨品类、含制造与质量类来源继续检索，并按 2026-10-01 至 2026-10-31 的时间窗过滤。\n3. 若该批试产尚未录入系统，请提供纸面/外部记录（照片、Excel、邮件），我会以“外部原件”口径登记证据并标注未与系统数据交叉核对。\n\n> 业务动作提醒：以上仅为检索与核对结果，**未登记任何不良率数值，也未形成任何质量结论或 CAPA 动作**；相关数值的正式登记需由质量/工程专业本人依实际记录完成。\n\n（系统说明：这份回答的格式没有通过核对，其中的内容和引用未经系统核对。）",
+  "result": {
+    "actions": [
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "as_of": "2026-11-21T08:15:44.590003+00:00",
+          "items": [],
+          "scope": {
+            "product_id": null,
+            "project_id": null,
+            "category_id": "469561fc-3200-4acb-b2d0-0527594c31bc",
+            "proposal_id": null
+          },
+          "version": "enterprise-search/v1",
+          "coverage": {
+            "notice": null,
+            "status": "current",
+            "indexed_as_of": null
+          },
+          "returned": 0,
+          "truncated": false,
+          "query_trace": {
+            "codes": [
+              "A12"
+            ],
+            "terms": [
+              "a12",
+              "不良",
+              "不良率",
+              "批次",
+              "缺陷",
+              "试产",
+              "项目"
+            ],
+            "removed": [],
+            "families": [],
+            "code_rule_version": "enterprise-codes/v2",
+            "tokenizer_version": "jieba-0.42.1-HMM-off/search/413d6a22bc0c428b289f3ea16b936e1439bc5ced81a0f4534b0e9c671a8638ab",
+            "query_policy_version": "query-function-words/v1/fe393fbf44f5869929a51e7ce280dcbcf97611b2aa4aa3531f7d0d74c39aaeaf"
+          },
+          "execution_ref": {
+            "call_id": "db084079-2581-450b-bd8d-46380d744e74",
+            "read_kind": "ordinary/v1"
+          },
+          "direct_returned": 0,
+          "ranking_version": "bm25-title-2.5-k1-1.2-b0.75-freshness180-native-id-onehop20/v3+review/v1+query-function-words/v1",
+          "related_returned": 0,
+          "related_truncated": false
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "error": {
+            "code": "RATE_LIMITED",
+            "detail": {
+              "reason": "MODEL_BUDGET_EXCEEDED"
+            },
+            "message": "本轮查找预算已用完，请先交付已核对结果；需要时继续深入查。",
+            "next_step": {
+              "hint": "本轮预算已用完：不要再调用同类工具，交付已核对的部分，把没做完的写进 unfinished。",
+              "action": "deliver_partial"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "最终结构或引用尚未核对"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

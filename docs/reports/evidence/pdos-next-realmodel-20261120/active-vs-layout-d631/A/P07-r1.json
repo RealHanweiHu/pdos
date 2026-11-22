@@ -1,0 +1,541 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P07",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "partial",
+  "seconds": 98.9,
+  "clarifications": [],
+  "run_id": "3bbaf256-c583-4fbf-995e-de1dae5be2ce",
+  "tenant_id": "6080ca57-9c19-4a52-8c48-cf25dfddaea0",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 243410,
+  "held_tokens": 0,
+  "answer": "在公司可读资料中未查到充气泵跌落测试标准。已检索：企业检索（限“汽车充气泵”品类，制造文档/工艺文件/知识库/测试记录/验证交接/变更单，结果 0 条）、品类读取（汽车充气泵，型号数 1，但规格字典参数数 0、法规类知识 0 条）、平台与产品基线读取（无可读型号/基线）、证据检索与抽取（无结果，且需具体材料版本号才能抽取）、历史会话与个人记忆（无相关记录）、MCP 外部连接器（未配置）、公开资料研究（本次运行未配置该读取能力）。因此没有可引用的公司标准原文，不能给出数值（跌落高度、姿态、判定标准）。通用公开标准（如 ISTA/ASTM/GB 跌落试验）不能当作公司做法。要拿到答案，需要指向具体型号与其检验规范/包装跌落试验文件，或在具备权限的页面办理。\n\n（系统说明：这份回答的格式没有通过核对，其中的内容和引用未经系统核对。）",
+  "result": {
+    "actions": [
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "as_of": "2026-11-21T07:11:50.352453+00:00",
+          "items": [],
+          "scope": {
+            "product_id": null,
+            "project_id": null,
+            "category_id": "705bb9c4-9e82-4d9e-937a-76617cb26880",
+            "proposal_id": null
+          },
+          "version": "enterprise-search/v1",
+          "coverage": {
+            "notice": null,
+            "status": "current",
+            "indexed_as_of": null
+          },
+          "returned": 0,
+          "truncated": false,
+          "query_trace": {
+            "codes": [],
+            "terms": [
+              "充气",
+              "充气泵",
+              "包装",
+              "标准",
+              "气泵",
+              "测试",
+              "跌落",
+              "运输",
+              "高度"
+            ],
+            "removed": [],
+            "families": [],
+            "code_rule_version": "enterprise-codes/v2",
+            "tokenizer_version": "jieba-0.42.1-HMM-off/search/413d6a22bc0c428b289f3ea16b936e1439bc5ced81a0f4534b0e9c671a8638ab",
+            "query_policy_version": "query-function-words/v1/fe393fbf44f5869929a51e7ce280dcbcf97611b2aa4aa3531f7d0d74c39aaeaf"
+          },
+          "execution_ref": {
+            "call_id": "e23d6b16-cbaa-4fb0-84e1-66a5d7c66b62",
+            "read_kind": "ordinary/v1"
+          },
+          "direct_returned": 0,
+          "ranking_version": "bm25-title-2.5-k1-1.2-b0.75-freshness180-native-id-onehop20/v3+review/v1+query-function-words/v1",
+          "related_returned": 0,
+          "related_truncated": false
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "error": {
+            "code": "RATE_LIMITED",
+            "detail": {
+              "reason": "MODEL_BUDGET_EXCEEDED"
+            },
+            "message": "本轮查找预算已用完，请先交付已核对结果；需要时继续深入查。",
+            "next_step": {
+              "hint": "本轮预算已用完：不要再调用同类工具，交付已核对的部分，把没做完的写进 unfinished。",
+              "action": "deliver_partial"
+            }
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "d63f1abf-5f22-4925-b7cd-448c84038d0c",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.knowledge.list",
+        "taint": "trusted",
+        "value": {
+          "as_of": "2026-11-21T07:11:58.322412+00:00",
+          "items": [],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "4655213d-be77-4c5e-8884-7080a0548b6a",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.parameters.list",
+        "taint": "trusted",
+        "value": {
+          "as_of": "2026-11-21T07:12:04.722819+00:00",
+          "items": [],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "9c5ec9e4-2c3d-4034-86aa-44951cd2868c",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.knowledge.list",
+        "taint": "trusted",
+        "value": {
+          "as_of": "2026-11-21T07:12:04.934675+00:00",
+          "items": [],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "99a05749-6e72-4eab-bd09-ecc4f9f699bc",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "7056d82e-629e-403e-889c-2a726c1e0482",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "fe007a6c-66c1-4bde-b7af-a2ea55093177",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "product.baseline.read",
+        "taint": "trusted",
+        "value": {
+          "error": {
+            "code": "MISSING_REQUIRED_EVIDENCE",
+            "detail": {
+              "reason": "baseline_product_required"
+            },
+            "message": "请选择实际基线型号。",
+            "next_step": {
+              "hint": "按工具定义和本条说明修正参数后再调用；缺对象或版本时先用读取工具查到实际编号，查不到就请用户选择，不要猜。",
+              "action": "fix_arguments"
+            }
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.read",
+        "taint": "trusted",
+        "value": {
+          "id": "705bb9c4-9e82-4d9e-937a-76617cb26880",
+          "key": "category-80b6dc1cb6ed4c8e9bc61e70733b2507",
+          "name": "汽车充气泵",
+          "owner": {
+            "id": "6f2a3908-bbcf-4448-a0ab-c2181e0a6546",
+            "name": "Synthetic owner"
+          },
+          "status": "active",
+          "purpose": "隔离合成品类",
+          "owner_id": "6f2a3908-bbcf-4448-a0ab-c2181e0a6546",
+          "revision": 1,
+          "model_count": 1,
+          "permissions": {
+            "read": true,
+            "write": true,
+            "product_manager": false
+          },
+          "execution_ref": {
+            "call_id": "a17f4aed-6ed8-4139-b384-e6e4e6f8baad",
+            "read_kind": "ordinary/v1"
+          },
+          "parameter_count": 0,
+          "knowledge_counts": {
+            "voice": 0,
+            "segment": 0,
+            "boundary": 0,
+            "competitor": 0,
+            "regulation": 0,
+            "research_question": 0
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "evidence.search",
+        "taint": "external",
+        "value": {
+          "items": [],
+          "execution_ref": {
+            "call_id": "b53bf254-0115-4edb-86f5-fc977a608aa1",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "923ff2f8-7cf1-47c8-9aa7-3c94b8079845",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "mcp.tools.list",
+        "taint": "trusted",
+        "value": {
+          "taint": "admitted_metadata",
+          "tools": [],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "aa34f36c-746e-4d7d-b459-79f305416db8",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "skill.load",
+        "taint": "trusted",
+        "value": {
+          "error": {
+            "code": "FORBIDDEN_SCOPE",
+            "detail": {
+              "reason": "FORBIDDEN_SCOPE"
+            },
+            "message": "该技能未在当前租户与范围启用。",
+            "next_step": {
+              "hint": "当前权限或运行范围不允许：不要换参数或换工具绕过。说明这一步做不了，以及可行的办理路径（在对应页面办理，或由有权限的人办理）。",
+              "action": "respect_boundary"
+            }
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.competitors.list",
+        "taint": "trusted",
+        "value": {
+          "as_of": "2026-11-21T07:12:34.921625+00:00",
+          "items": [],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "56a76dca-f109-425e-8710-6a63e9825ec4",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "skill.load",
+        "taint": "trusted",
+        "value": {
+          "error": {
+            "code": "FORBIDDEN_SCOPE",
+            "detail": {
+              "reason": "FORBIDDEN_SCOPE"
+            },
+            "message": "该技能未在当前租户与范围启用。",
+            "next_step": {
+              "hint": "「skill.load」已连续 2 次因同类原因失败，不要再调用它：改用其他已下发的工具，或交付已核对的部分，并在 unfinished 写明缺口。",
+              "action": "stop",
+              "failures": 2
+            }
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "skill.load",
+        "taint": "trusted",
+        "value": {
+          "error": {
+            "code": "FORBIDDEN_SCOPE",
+            "detail": {
+              "reason": "FORBIDDEN_SCOPE"
+            },
+            "message": "该技能未在当前租户与范围启用。",
+            "next_step": {
+              "hint": "「skill.load」已连续 3 次因同类原因失败，不要再调用它：改用其他已下发的工具，或交付已核对的部分，并在 unfinished 写明缺口。",
+              "action": "stop",
+              "failures": 3
+            }
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "memory.search",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "notes": [],
+          "scope": {
+            "kind": "category",
+            "narrowed_to": null
+          },
+          "status": "completed",
+          "version": "memory-search/v1",
+          "returned": 0,
+          "retrieval": {
+            "channels": [
+              "keyword"
+            ],
+            "semantic": {
+              "reason": "本人会话记录未启用向量化，本次只做了关键词检索。",
+              "status": "not_enabled"
+            },
+            "index_pending": 0,
+            "ranking_version": "memory-rrf/v3;keyword-sat-1.2;own-words+answer-side+object-titles;k=60;half-life-30d;receipt+0.25;pin+0.25;corrected*0.5"
+          },
+          "fact_policy": "情景记录是你本人以往的工作记录（as_of 为当时时间），不是业务事实，不能作为回答依据引用。卡片里的 answer 是小Pai 当时回答的摘录，同样只是记录；要看完整回答，用 conversation.history 并传 session_id；涉及当前事实须重新读取业务对象。",
+          "next_offset": null,
+          "notes_policy": "个人记忆条目是你本人确认的口径、背景和叫法，不是业务事实，不能作为依据引用。",
+          "notes_status": "completed",
+          "execution_ref": {
+            "call_id": "373363f8-8287-439f-9a23-6f836de457d9",
+            "read_kind": "ordinary/v1"
+          },
+          "unavailable_kinds": []
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "conversation.history",
+        "taint": "trusted",
+        "value": {
+          "turns": [],
+          "root_goal": "我们公司充气泵的跌落测试标准是多少？",
+          "session_id": "e7e12c45-d5c5-4582-b90a-867a6d00497f",
+          "fact_policy": "Historical answers are dated records, not current domain facts. outcome_state \"updated\" means sources changed after that answer; re-read exact objects before relying on its facts. \"hidden\" means the answer was withheld because its sources are no longer readable. Use conversation.history for full earlier answers; never infer missing constraints.",
+          "next_before": null,
+          "root_run_id": "3bbaf256-c583-4fbf-995e-de1dae5be2ce",
+          "execution_ref": {
+            "call_id": "6352212b-6bbd-41b2-a88f-317fed011541",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "evidence.extract",
+        "taint": "external",
+        "value": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "detail": {
+              "fields": [
+                {
+                  "path": "focus.constrained-str",
+                  "type": "string_type",
+                  "message": "Input should be a valid string"
+                },
+                {
+                  "path": "focus.function-after[parameter_only(), ParameterFocus]",
+                  "type": "value_error",
+                  "message": "Value error, Parameter focus requires only an actual parameter identity/version"
+                }
+              ],
+              "reason": "VALIDATION_FAILED"
+            },
+            "message": "工具参数不符合要求，请按工具定义修正。",
+            "next_step": {
+              "hint": "按工具定义和本条说明修正参数后再调用；缺对象或版本时先用读取工具查到实际编号，查不到就请用户选择，不要猜。",
+              "action": "fix_arguments"
+            }
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "research.search",
+        "taint": "external_metadata",
+        "value": {
+          "error": {
+            "code": "SOURCE_UNAVAILABLE",
+            "detail": {
+              "tool": "research.search",
+              "reason": "SOURCE_UNAVAILABLE"
+            },
+            "message": "此读取能力尚未配置。",
+            "next_step": {
+              "hint": "暂时性读取失败：可以原样再试一次；再失败就不要继续重试。",
+              "action": "retry_once"
+            }
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "evidence.extract",
+        "taint": "external",
+        "value": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "detail": {
+              "fields": [
+                {
+                  "path": "",
+                  "type": "value_error",
+                  "message": "Value error, Category extraction requires an explicit artifact version list"
+                }
+              ],
+              "reason": "VALIDATION_FAILED"
+            },
+            "message": "工具参数不符合要求，请按工具定义修正。",
+            "next_step": {
+              "hint": "按工具定义和本条说明修正参数后再调用；缺对象或版本时先用读取工具查到实际编号，查不到就请用户选择，不要猜。",
+              "action": "fix_arguments",
+              "failures": 2
+            }
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "research.fanout",
+        "taint": "verified_external_rows",
+        "value": {
+          "error": {
+            "code": "SOURCE_UNAVAILABLE",
+            "detail": {
+              "tool": "research.fanout",
+              "reason": "SOURCE_UNAVAILABLE"
+            },
+            "message": "此读取能力尚未配置。",
+            "next_step": {
+              "hint": "暂时性读取失败：可以原样再试一次；再失败就不要继续重试。",
+              "action": "retry_once"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "最终结构或引用尚未核对"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.competitors.list": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 2
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.extract": {
+      "failed": 2
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 4
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

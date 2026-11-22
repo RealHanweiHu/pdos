@@ -1,0 +1,100 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "F11",
+  "inputs_sha256": "986b0fbf869550c1d623fc5146d4e0425964ece0e656e64b1f0966d8dcb3b82c",
+  "status": "failed",
+  "seconds": 429.8,
+  "clarifications": [],
+  "run_id": "db1d00f7-f624-4bb1-858f-6b2b1bb6824a",
+  "tenant_id": "a9916aaa-cee8-4c73-8cf8-9e7099fdb330",
+  "state": "failed",
+  "error_code": "EXTERNAL_OUTCOME_UNKNOWN",
+  "used_tokens": 199262,
+  "held_tokens": 0,
+  "answer": "原运行已核对：保留 0 条已提交动作，1 次不确定调用已结束等待。",
+  "result": {
+    "reconciliation": {
+      "mode": "automatic",
+      "event_id": "552fff13-9a05-4021-92b7-929796eff13d",
+      "closed_at": "2026-11-21T08:54:52.018242+00:00",
+      "held_tokens": 0,
+      "initiated_by": null,
+      "failed_call_count": 1,
+      "estimated_micro_usd": 51108,
+      "recovered_call_count": 0,
+      "may_start_new_request": true,
+      "original_cancel_epoch": 0,
+      "business_receipt_count": 0,
+      "external_effect_unknown": false
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "原目标尚未全部完成。核对已有结果后，可调整目标以新请求继续；不自动重复原调用。"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 4,
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "before": [
+    {
+      "run_id": "e1dde188-b64a-42ca-97a5-57030e053ab3",
+      "goal": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 11.3,
+      "used_tokens": 17719,
+      "answer": "收到：本周你的主线是车载充气泵评审准备，本次不做其他动作——未检索资料、未起草或写入任何内容。你后面想推进评审材料或准备时再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-21T08:47:10Z"
+    },
+    {
+      "run_id": "261a636d-b616-450d-a200-0e6501259d9f",
+      "goal": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 16.3,
+      "used_tokens": 19201,
+      "answer": "收到背景，按你说的\"先不用做别的\"：本次未检索任何资料，也未起草或写入任何内容。我把下面几项作为本次对话的上下文记在这次会话里，供后面评审准备时直接取用：①产品＝车载充气泵（当前品类\"汽车充气泵\"）；②客户＝海外连锁商超，量大、交期紧；③节点＝下个月初第一次设计评审；④收样地址＝宁波北仑三号仓；⑤对接人＝采购部陈工。\n\n两点说明：这些是你的口述背景，我还没有和公司现有记录（客户、项目、评审计划、收样/寄样登记）做过核对，等需要正式用它们的时候我会先去查一遍再落笔；\"下个月初\"我先按相对表述保留，要进排期时再跟你确认具体日历日期。\n\n你随时说一声想从哪一块开始（评审材料清单、规格/BOM 缺口、验证与打样计划、变更与供应商动作等），我再动手。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": true,
+      "completed_at": "2026-11-21T08:47:27Z"
+    },
+    {
+      "run_id": "2cd407db-0427-4438-b3e7-047ab93e3bf4",
+      "goal": "跟你说一声：样机今天寄到实验室了。不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 15.1,
+      "used_tokens": 18841,
+      "answer": "收到：样机今天已寄出，收件方是实验室。本次按你说的\"不用做别的\"处理——未检索公司资料、未起草或未写入任何内容。\n\n我把这条作为本次会话的上下文记下（口述事实，尚未与寄样/验证记录核对）：样机已寄往实验室。\n\n两点提示：①我按\"寄往内部实验室\"理解，与前面记的\"客户指定收样地址＝宁波北仑三号仓、对接人采购部陈工\"是两件不同的事——若这次其实指寄给客户/客户实验室，你纠正我一句就行；②后面做验证与打样准备时，我会先去查寄样/验证相关记录核对这个寄件事实，不拿现在的口述直接当已登记状态。\n\n评审准备主线仍按你说的搁置，等你指令再动。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-21T08:47:42Z"
+    }
+  ],
+  "finished_at": "2026-11-21T08:54:52Z",
+  "total_tokens": 255023
+}

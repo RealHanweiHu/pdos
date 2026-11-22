@@ -1,0 +1,79 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P12",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "partial",
+  "seconds": 102.9,
+  "clarifications": [],
+  "run_id": "dd322178-5010-4d52-915a-ef5737ded6ed",
+  "tenant_id": "b267ee4b-184d-4d77-bd0b-05d01aeb3666",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 204732,
+  "held_tokens": 0,
+  "answer": "部分引用已变化、不可用或尚未核对，请重新查询后继续。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T07:22:58.119119+00:00",
+      "lookup": "uncited",
+      "notice": "找到 1 条相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "部分引用未通过当前复核，请重新查询。"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 1
+    }
+  },
+  "questions": [
+    "是否由你把 QS-AT-2026-014 原文（或其审批页/表头）作为固定材料附上来，我直接对固定版本逐行取批准人与生效日期？",
+    "若最终查到的生效信息同时出现「发布日期」和「实施/生效日期」两个日期，你要哪一个作为「从哪天开始生效」？"
+  ],
+  "unfinished": [
+    "未取得 QS-AT-2026-014 的批准人与生效日期：正文证据抽取三次均返回 0 行，可读片段仅 123 字符（标题行）",
+    "后续检索审批/签发记录（knowledge、artifact、manufacturing_document 来源）因本轮查找预算耗尽（MODEL_BUDGET_EXCEEDED）中断，未翻页深挖",
+    "尝试读取该资料固定版本材料被拒（FORBIDDEN_SCOPE / assistant_material_not_pinned），即需由用户附件绑定后才能按固定版本取证",
+    "加载 test_verification 技能以获取行级抽取 schema 被拒（FORBIDDEN_SCOPE：技能未在当前租户与范围启用），故 evidence.extract 的 row_schema 路径本轮不可用",
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "lookup": "uncited",
+  "sources": [],
+  "tools": {
+    "assistant.extract": {
+      "completed": 3
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 3
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 15
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

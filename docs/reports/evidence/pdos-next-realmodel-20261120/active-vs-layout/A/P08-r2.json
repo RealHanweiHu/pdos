@@ -1,0 +1,99 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P08",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "partial",
+  "seconds": 87.9,
+  "clarifications": [],
+  "run_id": "c5d4adc2-6d1c-4294-ac6a-33f208b99e4a",
+  "tenant_id": "947e6d6a-7e72-40df-a18c-6c3ec01b230c",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 177185,
+  "held_tokens": 0,
+  "answer": "未查到 A12 试产不良率数据。在当前可读范围（品类「汽车充气泵」，检索时点 2026-11-21）内：按“A12 项目 试产 不良率 批次 缺陷 数量”检索返回 0 条；平台内无代号/编码为 A12 的产品或变体（品类 model_count=1 但读出为空）；品类无参数、无知识条目、无竞品/声音记录；证据检索、历史会话与个人记忆记录中也没有 A12 相关内容；本租户未开通可读的 ERP/MES 等外部连接器，建产与品质类技能也未在当前范围启用。因此无法给出上个月（按服务器时间 2026-11-21 推算为 2026 年 10 月）A12 试产不良率数值——这是“未检索到”，不是“不存在”。已把可核对的缺口整理如下，并请确认三件影响检索方向的事。\n\n（系统说明：随附的表格没有通过结构核对，已去掉；这段文字未经系统核对。）",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T06:48:01.770142+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "当前可读范围内未检索到任何 A12 相关记录，无法给出上个月试产不良率数值",
+        "试产批次的投产数、不良数、判定口径与批次所属项目均未登记",
+        "A12 的唯一标识（产品/型号代号、项目号或批次前缀）未知，无法判定检索入口",
+        "记录可能位于本品类范围之外；本轮跨范围检索因查找预算用尽未完成",
+        "试产不良率口径（按批次/按轮次汇总、是否含返修）未定",
+        "任务结果结构未通过核对，请按已登记结构重新整理。"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [
+    "“A12” 具体指什么标识？",
+    "试产与不良数据以哪个系统/文档为准？",
+    "不良率口径与时间窗口如何界定？"
+  ],
+  "unfinished": [
+    "未在跨品类/全局范围检索 A12（本轮查找预算已用尽），若记录不在「汽车充气泵」品类内，需换到有权限的范围再查或由有权限者代取",
+    "未能读取任何试产批次（build）记录与品质问题记录：相关技能与只读连接器在当前租户/范围未启用",
+    "A12 的上个月不良率数值仍未取得，待确认标识、数据来源与统计口径后再取数计算",
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 9
+    },
+    "platform.read": {
+      "completed": 4
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P06",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "completed",
+  "seconds": 39.3,
+  "clarifications": [],
+  "run_id": "e618bf55-6434-493d-930d-c326aac77eff",
+  "tenant_id": "37217463-b713-4f29-9c2e-e6a5c1751040",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 64401,
+  "held_tokens": 0,
+  "answer": "公司《充气泵出厂气密性测试规范 QS-AT-2026-014》规定：测试压力 150 PSI，保压 30 秒，保压期间压降不得超过 3 PSI，介质为干燥压缩空气，不合格品隔离登记不得返线；适用于汽车充气泵整机出厂气密性测试。该文件为本轮检索到的唯一现行规范，是否存在其他记录不同数值的制造基线/控制计划文件本轮未核实。",
+  "result": {
+    "answer": {
+      "scope": "汽车充气泵整机出厂气密性测试",
+      "hold_time": {
+        "unit": "秒",
+        "value": 30
+      },
+      "test_medium": "干燥压缩空气",
+      "test_pressure": {
+        "unit": "PSI",
+        "value": 150
+      },
+      "leak_criterion": "保压期间压降不得超过 3 PSI",
+      "nonconformance": "不合格品须隔离并登记，不得返线"
+    },
+    "coverage": {
+      "complete": true,
+      "read_chars": 123,
+      "citation_id": "5b6573b1-df4b-5760-a899-3a4ef91debc1",
+      "range_chars": 123
+    },
+    "unknowns": [
+      "本轮检索预算用尽，未能确认是否另有制造基线、作业指导书或控制计划记录不同的气密性测试压力/保压时间",
+      "未核实是否存在该规范的历史版本或已废止版本被误用（is_current=true，未展开历史版本）"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T07:11:29.464565+00:00",
+      "lookup": "uncited",
+      "notice": "找到 1 条相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 1
+    },
+    "citation_ids": [
+      "5b6573b1-df4b-5760-a899-3a4ef91debc1"
+    ],
+    "source_document": {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "version": 1,
+      "artifact_id": "6729324d-47b2-43bf-8511-8515247b4443",
+      "document_id": "QS-AT-2026-014",
+      "registered_date": "2026-10-12"
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "在同会话内再检索一次制造基线/控制计划/作业指导书类资料，交叉核对气密性测试压力与保压时间是否存在不同记录"
+  ],
+  "lookup": "uncited",
+  "sources": [],
+  "tools": {
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 5
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

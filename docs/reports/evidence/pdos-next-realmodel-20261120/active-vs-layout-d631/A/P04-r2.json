@@ -1,0 +1,44 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P04",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "completed",
+  "seconds": 12.6,
+  "clarifications": [],
+  "run_id": "6cd519c5-8663-49f5-b77f-93709a6df405",
+  "tenant_id": "f9d43c67-b081-45a4-af94-fe218ed992a9",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 17901,
+  "held_tokens": 0,
+  "answer": "已给出两条50字以内的群通知草稿：主稿27字「【评审通知】周三下午3点，充气泵样品评审，请准时参加。」；备选34字，含地点占位。是否写入具体日期或地点/会议方式待用户确认。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [
+    "通知里的\"周三\"是否要写成具体日期？",
+    "是否需要在通知中写明评审地点或线上会议方式？"
+  ],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

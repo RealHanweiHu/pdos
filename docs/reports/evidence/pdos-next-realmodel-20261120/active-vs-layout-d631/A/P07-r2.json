@@ -1,0 +1,98 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P07",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "partial",
+  "seconds": 126.4,
+  "clarifications": [],
+  "run_id": "cb880ad3-066d-4325-b0c6-fe3212812c2f",
+  "tenant_id": "074be0ab-3bbb-4e73-b7d3-1b17e98831f7",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 243867,
+  "held_tokens": 0,
+  "answer": "在\"汽车充气泵\"品类范围内检索公司资料，未找到充气泵跌落测试标准的可核对依据：品类检索 0 命中，参数字典/知识条目/可读型号/证据库/引用目录/个人记忆均为空；第二次扩大词面与来源类型的检索被本轮查找预算截断，未完成。因此未给出任何跌落高度或标准号，也未用通用做法代替公司标准。建议提供型号编号或具体文件名称以按固定版本读取，或授权继续深查。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T07:18:05.390013+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "公司充气泵跌落测试标准的原文记录未检索到（品类检索 0 命中，扩大检索被预算截断）",
+        "跌落高度、跌落方向、样机数量、判定准则、引用的标准号均未知",
+        "公司可读的充气泵型号未定位，型号级规格/认证/工装中的跌落条款未覆盖",
+        "制造与测试类文件接口在当前品类下未返回内容"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "以更大词面（跌落高度/跌落试验/运输包装/包装规范/可靠性试验/检验规范）和更多来源类型（manufacturing_document、knowledge、artifact）重新执行公司资料检索",
+    "定位并读取可读的充气泵型号（product.baseline.read：specification/bom/certification/tooling），核查其中的跌落条款",
+    "在型号或文件可读后，按固定版本逐条摘录跌落高度、方向、样机数量、判定准则与引用标准号"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.citations.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "category.competitors.list": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 2
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 2
+    },
+    "evidence.search": {
+      "completed": 2
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 4
+    },
+    "product.baseline.read": {
+      "failed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

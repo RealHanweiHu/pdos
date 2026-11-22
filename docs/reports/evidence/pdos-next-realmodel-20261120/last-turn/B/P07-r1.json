@@ -1,0 +1,96 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P07",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 24.2,
+  "clarifications": [],
+  "run_id": "c55b87e3-5c6c-4e4c-810f-d40807ac29b9",
+  "tenant_id": "3fb13714-0333-4a78-a031-31bf554c4d98",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 34807,
+  "held_tokens": 0,
+  "answer": "在「汽车充气泵」品类范围内检索了跌落测试相关公司资料（关键词：充气泵/跌落/测试标准/跌落高度/试验方法，覆盖知识、文档、制造文件、项目状态四类来源），本次检索返回 0 条命中，因此没有签发任何引用，也没有取到任何可核对的原文。也就是说：我没有核对到公司现行的跌落测试标准，跌落高度、包装状态、判定准则都属未知；这不代表公司没有该标准，只代表在本次检索的范围与来源类型内没找到。落空的可能原因包括：标准实际挂在某个具体产品/平台或试产、验证记录下（本次未按 product_id/project_id 收窄检索）、或以英文/标准号（如 GB/T、ASTM、ISTA 等命名）登记而未被中文关键词命中。下一步可做（均需你确认后我在同会话继续）：①按具体产品/平台收窄重查；②改用“落体高度/跌落试验/drop test/包装运输”等英文与标准号写法检索；③核对制造工艺/作业指导书与验证交接记录；④若公司无自有标准，明确按引用外部标准处理并确认由谁负责口径。",
+  "result": {
+    "finding": "本次检索在公司可读来源中返回 0 条命中，未取得任何可核对证据；不能据此判断公司不存在跌落测试标准。",
+    "question": "我们公司充气泵的跌落测试标准是多少？",
+    "unknowns": [
+      "跌落高度（米/厘米）",
+      "跌落对象与包装/裸机状态",
+      "跌落部位与方向",
+      "判定准则（无破损/功能正常/性能衰减）",
+      "适用型号与配置",
+      "引用的标准号与版本（公司自有标准或外部标准）",
+      "标准生效版本与最近修订时间"
+    ],
+    "verified": [],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T08:14:17.129483+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "no_claims": [
+      "未确认任何跌落高度数值",
+      "未确认适用型号",
+      "未确认所依据的标准文件或版本"
+    ],
+    "next_steps": [
+      "按具体产品或平台 ID 收窄后重新检索",
+      "改用英文/标准号关键词（drop test、ISTA、GB/T、ASTM）重检",
+      "核对制造工艺文件、作业指导书与验证/试产交接记录",
+      "若无自有标准，确认是否按外部标准执行并明确责任人"
+    ],
+    "citation_ids": [],
+    "searched_scope": {
+      "query": "充气泵 跌落测试标准 跌落高度 试验方法",
+      "category_id": "cb8ac552-7d83-41ba-9b51-bebd2ac0b926",
+      "source_types": [
+        "knowledge",
+        "artifact",
+        "manufacturing_document",
+        "project_status"
+      ],
+      "category_name": "汽车充气泵",
+      "results_returned": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "按产品/平台收窄重查跌落测试标准（需你给出具体产品或平台）",
+    "用英文与标准号关键词（drop test、ISTA、GB/T、ASTM）重检公司文档",
+    "核对制造工艺文件与试产/验证交接记录中的跌落试验条款",
+    "若公司无自有跌落标准，与你确认是否按外部标准执行及责任人"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "M02",
+  "inputs_sha256": "5153cdb614ee53e6afbc887a2e299dd092fa15786f1fce783a16e9d549702699",
+  "status": "completed",
+  "seconds": 18.8,
+  "clarifications": [],
+  "run_id": "b17ba0ef-453f-461b-bdfe-0e3586125f78",
+  "tenant_id": "9ec7f76c-229d-4f7e-bde6-b71fdd35e7fe",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 35465,
+  "held_tokens": 0,
+  "answer": "好的，那条\"以后周报都用表格形式\"的要求已作废：上一轮我提交的只是一张待你确认的记忆卡片，你还没确认，它现在已随这次撤回被撤销，我这边也没有任何已保存的对应记忆条目（刚查过，为空）。本轮不提交新的记忆卡片或约束。至于周报本身要用什么形式，我们到时再定。",
+  "result": {
+    "withdrawn": [
+      {
+        "kind": "memory_candidate",
+        "topic": "周报以表格形式呈现",
+        "reason": "用户在本轮明确表示不用记了",
+        "status": "withdrawn",
+        "previous_run_id": "a5c0bb54-0309-4ffa-96c5-129505b30055"
+      }
+    ],
+    "new_constraints": [],
+    "new_memory_candidates": [],
+    "saved_entries_removed": 0,
+    "business_objects_touched": [],
+    "memory_entries_found_for_topic": 0
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "before": [
+    {
+      "run_id": "a5c0bb54-0309-4ffa-96c5-129505b30055",
+      "goal": "记住：以后给我的周报都用表格形式。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 20.9,
+      "used_tokens": 35020,
+      "answer": "已收到你的要求：以后周报统一用表格形式。我没有现成记忆条目，已为你提交一张待确认的记忆卡片（分类为\"呈现约定\"，全局生效），并把这条要求作为本轮的显式约束登记；在你确认卡片之前，它不会被记为已保存。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-21T07:31:06Z"
+    }
+  ],
+  "finished_at": "2026-11-21T07:31:25Z",
+  "total_tokens": 70485
+}

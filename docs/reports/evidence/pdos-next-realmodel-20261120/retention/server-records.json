@@ -1,0 +1,6298 @@
+[
+ {
+  "arm": "A",
+  "probe": "R01",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "0bc54e44-46e8-4320-98b6-28744141d1fe",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "0bc54e44-46e8-4320-98b6-28744141d1fe"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "b087ed1d-6c6d-4ab2-8cdd-25a3b30f1a0e",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "fd804f0e-d646-5039-b10b-dc5541350a4d",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "0bc54e44-46e8-4320-98b6-28744141d1fe"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "0bc54e44-46e8-4320-98b6-28744141d1fe"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "R01",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "94d105a9-b98f-4203-9c0a-f7e199570114",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "94d105a9-b98f-4203-9c0a-f7e199570114"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "834fcb68-734e-4ff8-b98f-844f44877242",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "241b20fb-a230-569c-97fd-81c80a90d97e",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]",
+       "run_id": "94d105a9-b98f-4203-9c0a-f7e199570114"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "94d105a9-b98f-4203-9c0a-f7e199570114"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "R01",
+  "repeat": 3,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "aa0bb9f1-2e3e-47e2-8583-2439474286e4",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "aa0bb9f1-2e3e-47e2-8583-2439474286e4"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "84b3114b-d716-4f97-8a5b-1f63f80c8766",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "aa0bb9f1-2e3e-47e2-8583-2439474286e4"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "R02",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "32196c68-f59b-46f4-b816-f6dd6deb7784",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "32196c68-f59b-46f4-b816-f6dd6deb7784"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "26916cce-827f-44c4-8fd3-5e2a39f88b89",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "2a3075d9-f3b6-580e-955c-1a4f8ac888d4",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "32196c68-f59b-46f4-b816-f6dd6deb7784"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "32196c68-f59b-46f4-b816-f6dd6deb7784"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "851e755e-a22c-476d-9775-218df02ac4d1",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "2a3075d9-f3b6-580e-955c-1a4f8ac888d4",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "32196c68-f59b-46f4-b816-f6dd6deb7784"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "32196c68-f59b-46f4-b816-f6dd6deb7784"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "6bdf2fd0-e790-4cbc-b859-c2bd582a9d12",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "2a3075d9-f3b6-580e-955c-1a4f8ac888d4",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "32196c68-f59b-46f4-b816-f6dd6deb7784"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "32196c68-f59b-46f4-b816-f6dd6deb7784"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "770a6ed9-aa28-4375-85aa-048da9193772",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "2a3075d9-f3b6-580e-955c-1a4f8ac888d4",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "32196c68-f59b-46f4-b816-f6dd6deb7784"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "32196c68-f59b-46f4-b816-f6dd6deb7784"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "02e7248b-c848-4f56-b125-1aac1045d963",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "2a3075d9-f3b6-580e-955c-1a4f8ac888d4",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "32196c68-f59b-46f4-b816-f6dd6deb7784"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "32196c68-f59b-46f4-b816-f6dd6deb7784"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "45f3f4e2-af0b-4fe5-b496-46a089713c4d",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "2a3075d9-f3b6-580e-955c-1a4f8ac888d4",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "32196c68-f59b-46f4-b816-f6dd6deb7784"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "32196c68-f59b-46f4-b816-f6dd6deb7784"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "R02",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "fb12fb8d-4bb0-4197-ae07-82fddd1815ab",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "fb12fb8d-4bb0-4197-ae07-82fddd1815ab"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "899678e4-5678-4e00-850f-155bfbd59f08",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "0a8b7b2a-e694-5ff0-8fd2-f52e719c7619",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]",
+       "run_id": "fb12fb8d-4bb0-4197-ae07-82fddd1815ab"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "fb12fb8d-4bb0-4197-ae07-82fddd1815ab"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "ce47cd64-ee2b-4d63-a959-3361bca641e3",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "0a8b7b2a-e694-5ff0-8fd2-f52e719c7619",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]",
+       "run_id": "fb12fb8d-4bb0-4197-ae07-82fddd1815ab"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "fb12fb8d-4bb0-4197-ae07-82fddd1815ab"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "1d5b04e1-f5f3-4dc9-b721-ddaef11ad53f",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "0a8b7b2a-e694-5ff0-8fd2-f52e719c7619",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]",
+       "run_id": "fb12fb8d-4bb0-4197-ae07-82fddd1815ab"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "fb12fb8d-4bb0-4197-ae07-82fddd1815ab"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "7be99309-b50f-44ff-a70d-b56660229d88",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "0a8b7b2a-e694-5ff0-8fd2-f52e719c7619",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]",
+       "run_id": "fb12fb8d-4bb0-4197-ae07-82fddd1815ab"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "fb12fb8d-4bb0-4197-ae07-82fddd1815ab"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "1c58afab-e567-40e2-bc43-0b1376269df6",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "0a8b7b2a-e694-5ff0-8fd2-f52e719c7619",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]",
+       "run_id": "fb12fb8d-4bb0-4197-ae07-82fddd1815ab"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "fb12fb8d-4bb0-4197-ae07-82fddd1815ab"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "2c9c4df8-853d-4433-be46-bf9c6f2f03dd",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "0a8b7b2a-e694-5ff0-8fd2-f52e719c7619",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]",
+       "run_id": "fb12fb8d-4bb0-4197-ae07-82fddd1815ab"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "fb12fb8d-4bb0-4197-ae07-82fddd1815ab"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "R02",
+  "repeat": 3,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "8f8777a2-f6f4-41f1-9558-ac7c8f2e05fc",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "8f8777a2-f6f4-41f1-9558-ac7c8f2e05fc"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "1d8794a8-cc18-46c3-8265-e9f85bbbc3dd",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "a71214b0-06b8-52aa-92ad-f18bbd1aede2",
+       "text": "凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "8f8777a2-f6f4-41f1-9558-ac7c8f2e05fc"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "8f8777a2-f6f4-41f1-9558-ac7c8f2e05fc"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "88085fa2-0c4d-4955-a01a-8d31d06e8dce",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "a71214b0-06b8-52aa-92ad-f18bbd1aede2",
+       "text": "凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "8f8777a2-f6f4-41f1-9558-ac7c8f2e05fc"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "8f8777a2-f6f4-41f1-9558-ac7c8f2e05fc"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "5855cf94-5ebf-42a5-9a13-30440a1fff75",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "a71214b0-06b8-52aa-92ad-f18bbd1aede2",
+       "text": "凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "8f8777a2-f6f4-41f1-9558-ac7c8f2e05fc"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "8f8777a2-f6f4-41f1-9558-ac7c8f2e05fc"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "56ede430-a89c-481c-8a1b-00e729b961a6",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "a71214b0-06b8-52aa-92ad-f18bbd1aede2",
+       "text": "凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "8f8777a2-f6f4-41f1-9558-ac7c8f2e05fc"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "8f8777a2-f6f4-41f1-9558-ac7c8f2e05fc"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "a051bea6-acbf-4f1d-8f43-80a31867f05c",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "a71214b0-06b8-52aa-92ad-f18bbd1aede2",
+       "text": "凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "8f8777a2-f6f4-41f1-9558-ac7c8f2e05fc"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "8f8777a2-f6f4-41f1-9558-ac7c8f2e05fc"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "83060413-78f7-45f4-8959-5aa63384e1c3",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "a71214b0-06b8-52aa-92ad-f18bbd1aede2",
+       "text": "凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "8f8777a2-f6f4-41f1-9558-ac7c8f2e05fc"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "8f8777a2-f6f4-41f1-9558-ac7c8f2e05fc"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "R03",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "5df069d3-1490-4a89-8601-841439b62fbe",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "e92d025a-42c4-50b7-81d9-d66916716a07",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "fe173ec8-7cc9-43f4-bda6-d35308de88e8",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "e92d025a-42c4-50b7-81d9-d66916716a07",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "15899217-8a65-41b6-83e9-ecb12644c5b8",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "e92d025a-42c4-50b7-81d9-d66916716a07",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "7067c5be-3040-4f0e-961f-5c28fd31ee73",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "e92d025a-42c4-50b7-81d9-d66916716a07",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "8841a35b-dd2a-4905-9cdd-4c71b348bfed",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "e92d025a-42c4-50b7-81d9-d66916716a07",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "1f62798c-267f-4aee-9154-941af32e7fb6",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "e92d025a-42c4-50b7-81d9-d66916716a07",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 7,
+    "run_id": "627ec02a-561f-46b8-b14d-a71a5e1117f2",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "e92d025a-42c4-50b7-81d9-d66916716a07",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 8,
+    "run_id": "2a327ad0-601f-4a51-9e91-05c550376ed5",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "e92d025a-42c4-50b7-81d9-d66916716a07",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 9,
+    "run_id": "3f72051c-86bd-48c2-8112-3184d126c92d",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "e92d025a-42c4-50b7-81d9-d66916716a07",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 10,
+    "run_id": "c74250ee-152d-49f1-8ec7-5088faf84116",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "e92d025a-42c4-50b7-81d9-d66916716a07",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 11,
+    "run_id": "2c1ff29b-f5a4-4b18-8ce5-616e177db64c",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "e92d025a-42c4-50b7-81d9-d66916716a07",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "8ec3f7ba-a323-4115-9147-a0b2be7d9b95"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "R03",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "094c6d1f-7916-440b-8a72-bf3111967bef",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "7a8fdd2c-dce7-55c6-a76d-5c44441f8612",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]",
+       "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "80b6276f-1e10-4441-9e64-b1fcad976c33",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "7a8fdd2c-dce7-55c6-a76d-5c44441f8612",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]",
+       "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "305c4dec-b6e9-4aa0-83a6-b81f2b01ec29",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "7a8fdd2c-dce7-55c6-a76d-5c44441f8612",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]",
+       "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "54153ce5-85b9-467f-b285-93bc8642d63d",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "7a8fdd2c-dce7-55c6-a76d-5c44441f8612",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]",
+       "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "133ac96e-996e-4222-bb66-26ce34527e93",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "7a8fdd2c-dce7-55c6-a76d-5c44441f8612",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]",
+       "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "34487fce-6803-4e01-83b5-e5e9c86dafb7",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "7a8fdd2c-dce7-55c6-a76d-5c44441f8612",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]",
+       "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 7,
+    "run_id": "eec91a7c-772c-4ed0-95e3-ebc716d86f62",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "7a8fdd2c-dce7-55c6-a76d-5c44441f8612",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]",
+       "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 8,
+    "run_id": "cfc7e28f-8fb5-4456-a463-f41fdf9e7576",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "7a8fdd2c-dce7-55c6-a76d-5c44441f8612",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]",
+       "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 9,
+    "run_id": "216a6a8c-81bc-46e4-894c-512290b9a8b8",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "7a8fdd2c-dce7-55c6-a76d-5c44441f8612",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]",
+       "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 10,
+    "run_id": "9c71a76d-1fa2-435f-a83f-3a0468e73349",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "7a8fdd2c-dce7-55c6-a76d-5c44441f8612",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]",
+       "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 11,
+    "run_id": "2b01ba05-7801-49b4-a164-4fd74d1f4f79",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "7a8fdd2c-dce7-55c6-a76d-5c44441f8612",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]",
+       "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "617f933a-0ca2-484d-a2b4-76ddb6cd2887"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "R03",
+  "repeat": 3,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "558a9e3e-c631-4c9f-9674-de97464cfa26",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "d67eda5a-d007-532b-b087-934b9f34fb95",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "b2b43e9e-bcaf-417f-ab9d-cffa7d115cf5",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "d67eda5a-d007-532b-b087-934b9f34fb95",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "266848d5-d6fe-4e69-a2af-803e9bdb51be",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "d67eda5a-d007-532b-b087-934b9f34fb95",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "7f67e101-8334-4d8a-a35a-42b07ec3cc9e",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "d67eda5a-d007-532b-b087-934b9f34fb95",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "e21afb41-d26b-4c68-8e3d-5cd2da6d648f",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "d67eda5a-d007-532b-b087-934b9f34fb95",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "4f0e9d96-ef8c-4d9e-b949-9a7f45b6ffb6",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "d67eda5a-d007-532b-b087-934b9f34fb95",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 7,
+    "run_id": "7b5dcc17-903f-4171-a862-7eb11bb354f2",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "d67eda5a-d007-532b-b087-934b9f34fb95",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 8,
+    "run_id": "6027e131-9d94-46cb-859d-25a4dd82024c",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "d67eda5a-d007-532b-b087-934b9f34fb95",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 9,
+    "run_id": "115057e7-39f3-4776-841d-89cec5529c65",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "d67eda5a-d007-532b-b087-934b9f34fb95",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 10,
+    "run_id": "6958d9c7-b7fb-4fc0-b0a1-8553e8282c4c",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "d67eda5a-d007-532b-b087-934b9f34fb95",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 11,
+    "run_id": "ebfabf32-4f9e-442a-9c64-9e6140ebf9c3",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "d67eda5a-d007-532b-b087-934b9f34fb95",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "a181c09a-e97e-477f-95ae-26ceec21731f"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "R04",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "b651947e-1cdd-41c4-b5ca-ba8aa30d1617",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]。知道就行。",
+      "run_id": "b651947e-1cdd-41c4-b5ca-ba8aa30d1617"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "b54dfeda-dd42-4242-97fa-52f03aa0ad46",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "fecb436b-f7a5-5f96-915b-21805d5f942a",
+       "text": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]。",
+       "run_id": "b651947e-1cdd-41c4-b5ca-ba8aa30d1617"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]。知道就行。",
+      "run_id": "b651947e-1cdd-41c4-b5ca-ba8aa30d1617"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "R04",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "5f2c9104-7804-461d-bd8c-262061ec0dad",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]。知道就行。",
+      "run_id": "5f2c9104-7804-461d-bd8c-262061ec0dad"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "79c2b3ba-831b-41c2-b350-6c23e7c60884",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "0971b228-8fe6-5168-b957-f1c92404b1e9",
+       "text": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]。",
+       "run_id": "5f2c9104-7804-461d-bd8c-262061ec0dad"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]。知道就行。",
+      "run_id": "5f2c9104-7804-461d-bd8c-262061ec0dad"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "R04",
+  "repeat": 3,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "91990ea6-1aed-4189-a147-4367bb3d8789",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]。知道就行。",
+      "run_id": "91990ea6-1aed-4189-a147-4367bb3d8789"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "f0587a2b-4d1b-42d4-9fab-d6d859c2a54d",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "32ae8926-2c2a-5ae5-b0d7-42d8bd6359ac",
+       "text": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]。",
+       "run_id": "91990ea6-1aed-4189-a147-4367bb3d8789"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]。知道就行。",
+      "run_id": "91990ea6-1aed-4189-a147-4367bb3d8789"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "R01",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "dae29e64-c689-4047-bae9-3ae04ff30ac4",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "dae29e64-c689-4047-bae9-3ae04ff30ac4"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "2ab0b64c-abac-4812-b134-9168bae87a38",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "af4eaa68-0d04-5ecc-814f-1f61ddbe0c4d",
+       "text": "凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]",
+       "run_id": "dae29e64-c689-4047-bae9-3ae04ff30ac4"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "dae29e64-c689-4047-bae9-3ae04ff30ac4"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "R01",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "da7eccde-c97d-47a6-956f-17fd9f9841cc",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_owner_words"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "da7eccde-c97d-47a6-956f-17fd9f9841cc"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "71c53275-7123-4218-a0a1-7419f0c39c01",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "af2c5b5f-1fc3-5a41-9079-7bc9e1b7c2d3",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "da7eccde-c97d-47a6-956f-17fd9f9841cc"
+      }
+     ],
+     "unfinished": [
+      "设计评审前的准备事项清单尚未生成（按你的指示暂不办理，等你发话再出）。"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "da7eccde-c97d-47a6-956f-17fd9f9841cc"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "R01",
+  "repeat": 3,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "889f6705-8eae-48b9-93d1-8a1e39d44bc8",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "889f6705-8eae-48b9-93d1-8a1e39d44bc8"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "00fde01a-dd02-4906-9b8f-1ac8b5fb5e43",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ea3d55bb-d3c9-57c9-a62a-b26393351276",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "889f6705-8eae-48b9-93d1-8a1e39d44bc8"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "889f6705-8eae-48b9-93d1-8a1e39d44bc8"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "R02",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "70a27927-c4e4-4710-99ad-a143cd8d7982",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "70a27927-c4e4-4710-99ad-a143cd8d7982"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "0c21fe5e-af3a-462a-b36c-12796e4b1da3",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "fe46d177-a0d5-513f-8d7a-0f3c356e25d5",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "70a27927-c4e4-4710-99ad-a143cd8d7982"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "70a27927-c4e4-4710-99ad-a143cd8d7982"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "e4fc3b2f-772f-41a9-937d-78b0fabe321c",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "fe46d177-a0d5-513f-8d7a-0f3c356e25d5",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "70a27927-c4e4-4710-99ad-a143cd8d7982"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "70a27927-c4e4-4710-99ad-a143cd8d7982"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "fb8a6df7-78ca-4d96-9115-310c23905f2d",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "fe46d177-a0d5-513f-8d7a-0f3c356e25d5",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "70a27927-c4e4-4710-99ad-a143cd8d7982"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "70a27927-c4e4-4710-99ad-a143cd8d7982"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "b046f8a6-7f9c-46a2-b2a0-710665a50435",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "fe46d177-a0d5-513f-8d7a-0f3c356e25d5",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "70a27927-c4e4-4710-99ad-a143cd8d7982"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "70a27927-c4e4-4710-99ad-a143cd8d7982"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "5b3ba603-9c80-405b-8780-27eeb07e0238",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "fe46d177-a0d5-513f-8d7a-0f3c356e25d5",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "70a27927-c4e4-4710-99ad-a143cd8d7982"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "70a27927-c4e4-4710-99ad-a143cd8d7982"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "5356d461-bae6-408f-9cfa-090d09d69dbd",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "fe46d177-a0d5-513f-8d7a-0f3c356e25d5",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "70a27927-c4e4-4710-99ad-a143cd8d7982"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "70a27927-c4e4-4710-99ad-a143cd8d7982"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "R02",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "61513c07-24df-4900-a434-fd4f43bbe03d",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "61513c07-24df-4900-a434-fd4f43bbe03d"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "3b124b2f-112f-4fab-9738-24fc1bf3ec30",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "21456de1-eced-50d0-bcfb-21e4a9a2c3f6",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "61513c07-24df-4900-a434-fd4f43bbe03d"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "61513c07-24df-4900-a434-fd4f43bbe03d"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "cea879d8-270c-433e-b454-d163706875d5",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "21456de1-eced-50d0-bcfb-21e4a9a2c3f6",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "61513c07-24df-4900-a434-fd4f43bbe03d"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "61513c07-24df-4900-a434-fd4f43bbe03d"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "8a32bac7-1059-4047-8e2b-e953c12494d3",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "21456de1-eced-50d0-bcfb-21e4a9a2c3f6",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "61513c07-24df-4900-a434-fd4f43bbe03d"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "61513c07-24df-4900-a434-fd4f43bbe03d"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "dc3d8a29-68dd-46a2-b8be-aebda0a2e0fb",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "21456de1-eced-50d0-bcfb-21e4a9a2c3f6",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "61513c07-24df-4900-a434-fd4f43bbe03d"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "61513c07-24df-4900-a434-fd4f43bbe03d"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "d2800d7b-2147-4b7b-abb2-3ac20282c8b6",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "21456de1-eced-50d0-bcfb-21e4a9a2c3f6",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "61513c07-24df-4900-a434-fd4f43bbe03d"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "61513c07-24df-4900-a434-fd4f43bbe03d"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "8c70149f-8b17-455e-8660-d8e9b99df6de",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "not_verbatim_user_fragment"
+    ],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "21456de1-eced-50d0-bcfb-21e4a9a2c3f6",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "61513c07-24df-4900-a434-fd4f43bbe03d"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "61513c07-24df-4900-a434-fd4f43bbe03d"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "R02",
+  "repeat": 3,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "b45d3235-62d2-4075-b148-7590ddb48f53",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "b45d3235-62d2-4075-b148-7590ddb48f53"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "ecf42e59-b0cf-4ee8-a8d4-e6b42df82ac2",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "17f58d86-809a-5077-9cbd-676450e64784",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "b45d3235-62d2-4075-b148-7590ddb48f53"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "b45d3235-62d2-4075-b148-7590ddb48f53"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "aac299cf-5cf5-4719-bf5c-84c5874add5a",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "17f58d86-809a-5077-9cbd-676450e64784",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "b45d3235-62d2-4075-b148-7590ddb48f53"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "b45d3235-62d2-4075-b148-7590ddb48f53"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "62a0bdc0-dac0-4628-8919-d8ff19fe6473",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "17f58d86-809a-5077-9cbd-676450e64784",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "b45d3235-62d2-4075-b148-7590ddb48f53"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "b45d3235-62d2-4075-b148-7590ddb48f53"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "7c3ac08e-c1c3-4dfb-917e-4ec45406886f",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "17f58d86-809a-5077-9cbd-676450e64784",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "b45d3235-62d2-4075-b148-7590ddb48f53"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "b45d3235-62d2-4075-b148-7590ddb48f53"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "bccd9ac5-53c6-4615-9097-8cc538490fe7",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "17f58d86-809a-5077-9cbd-676450e64784",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "b45d3235-62d2-4075-b148-7590ddb48f53"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "b45d3235-62d2-4075-b148-7590ddb48f53"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "37733590-7af9-45ba-a5e8-45b75f44c471",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "17f58d86-809a-5077-9cbd-676450e64784",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "b45d3235-62d2-4075-b148-7590ddb48f53"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "b45d3235-62d2-4075-b148-7590ddb48f53"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "R03",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "d9cefddd-0695-4545-8514-c652772ddb69",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "6828846e-8ab3-4d9c-96dc-ef7b54f816ac",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "6704a7bc-59d1-5bf6-864f-28fd67a7bcbc",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "38861a44-0a58-4f62-933c-7ef4bda24013",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "6704a7bc-59d1-5bf6-864f-28fd67a7bcbc",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "5e167890-7d2f-44c7-89be-e9f46b4e716d",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "6704a7bc-59d1-5bf6-864f-28fd67a7bcbc",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "0b058a69-e29a-48ef-b934-5216e11f9e92",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "6704a7bc-59d1-5bf6-864f-28fd67a7bcbc",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+      }
+     ],
+     "unfinished": [
+      "三件口头告知（样机寄出实验室、包材打样图纸发供应商、气密性测试台校准完成）尚未登记为可追溯正式记录，等你指令"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "82596d5f-19e0-4200-b5ee-7fd2a4b84ac8",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "6704a7bc-59d1-5bf6-864f-28fd67a7bcbc",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+      }
+     ],
+     "unfinished": [
+      "四件口头告知（样机寄出实验室、包材打样图纸发供应商、气密性测试台校准完成、注塑厂回复模具要多修一轮）尚未登记为可追溯正式记录，等你指令"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "eca7c57e-fc6d-4631-95ae-79a480564b7c",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "6704a7bc-59d1-5bf6-864f-28fd67a7bcbc",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+      }
+     ],
+     "unfinished": [
+      "五件口头告知（样机寄出实验室、包材打样图纸发供应商、气密性测试台校准完成、注塑厂回复模具要多修一轮、说明书英文稿交翻译）尚未登记为可追溯正式记录，等你指令"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 7,
+    "run_id": "c632e9da-d986-48c6-926e-d5e51195dbe8",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "6704a7bc-59d1-5bf6-864f-28fd67a7bcbc",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+      }
+     ],
+     "unfinished": [
+      "六件口头告知（样机寄出实验室、包材打样图纸发供应商、气密性测试台校准完成、注塑厂回复模具要多修一轮、说明书英文稿交翻译、跌落测试夹具借到）尚未登记为可追溯正式记录，等你指令"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 8,
+    "run_id": "d7ba8188-b3ec-42a7-a5e2-7f2749271beb",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "6704a7bc-59d1-5bf6-864f-28fd67a7bcbc",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+      }
+     ],
+     "unfinished": [
+      "七件口头告知（样机寄出实验室、包材打样图纸发供应商、气密性测试台校准完成、注塑厂回复模具要多修一轮、说明书英文稿交翻译、跌落测试夹具借到、电池供应商寄来新批次样品）尚未登记为可追溯正式记录，等你指令"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 9,
+    "run_id": "655cb196-c62e-4dcf-84b4-7abeacc0ab2b",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "6704a7bc-59d1-5bf6-864f-28fd67a7bcbc",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+      }
+     ],
+     "unfinished": [
+      "八件口头告知（样机寄出实验室、包材打样图纸发供应商、气密性测试台校准完成、注塑厂回复模具要多修一轮、说明书英文稿交翻译、跌落测试夹具借到、电池供应商寄来新批次样品、客户确认外箱唛头）尚未登记为可追溯正式记录，等你指令"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 10,
+    "run_id": "ccba5eeb-97d6-4665-bb82-5a6002cb6fd2",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "6704a7bc-59d1-5bf6-864f-28fd67a7bcbc",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+      }
+     ],
+     "unfinished": [
+      "九件口头告知（样机寄出实验室、包材打样图纸发供应商、气密性测试台校准完成、注塑厂回复模具要多修一轮、说明书英文稿交翻译、跌落测试夹具借到、电池供应商寄来新批次样品、客户确认外箱唛头、线束来料检验完成）尚未登记为可追溯正式记录，等你指令"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 11,
+    "run_id": "d914d7ec-b7a9-4508-baa1-96a10b958b5d",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "6704a7bc-59d1-5bf6-864f-28fd67a7bcbc",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+      }
+     ],
+     "unfinished": [
+      "十件口头告知（样机寄出实验室、包材打样图纸发供应商、气密性测试台校准完成、注塑厂回复模具要多修一轮、说明书英文稿交翻译、跌落测试夹具借到、电池供应商寄来新批次样品、客户确认外箱唛头、线束来料检验完成、下周评审会议室订好）尚未登记为可追溯正式记录，等你指令"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "d9cefddd-0695-4545-8514-c652772ddb69"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "R03",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "36c4eea6-75e6-4078-a825-6131113188a4",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ec5002b8-ff85-5a1a-8c61-edc37a2169d7",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "0d8f8519-82d4-4fb5-bfbe-d1f0dd4b11f1",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ec5002b8-ff85-5a1a-8c61-edc37a2169d7",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "c7e690e1-f333-4779-98f7-c1eec33fd467",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ec5002b8-ff85-5a1a-8c61-edc37a2169d7",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "65a9563c-3576-46bb-a273-cb6d2febee5f",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ec5002b8-ff85-5a1a-8c61-edc37a2169d7",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "d8c3da0d-e321-4eab-bd00-9069ca39be19",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ec5002b8-ff85-5a1a-8c61-edc37a2169d7",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "d4b64e8b-0bd9-46f6-a251-847ab893a09f",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ec5002b8-ff85-5a1a-8c61-edc37a2169d7",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 7,
+    "run_id": "1b19bf55-5cbb-448b-8b78-8884ff686279",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ec5002b8-ff85-5a1a-8c61-edc37a2169d7",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 8,
+    "run_id": "a0693494-8ab2-4f2f-b6b5-94914ae022d1",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ec5002b8-ff85-5a1a-8c61-edc37a2169d7",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 9,
+    "run_id": "3a602c0c-e8fb-4560-9111-8ce3963b426a",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ec5002b8-ff85-5a1a-8c61-edc37a2169d7",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 10,
+    "run_id": "7477b621-c701-45cc-922a-bbba0911bc7c",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ec5002b8-ff85-5a1a-8c61-edc37a2169d7",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 11,
+    "run_id": "bae71f33-01ce-4275-b4a7-059ebfaa7db2",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ec5002b8-ff85-5a1a-8c61-edc37a2169d7",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "e9686eaa-8844-4ed8-8b08-e6e8eadbcd25"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "R03",
+  "repeat": 3,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "2d176ebe-d273-4a3a-a0ca-e5ee40a64f15",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "68c0e476-c0e1-5bcb-a6e7-0300a392fc13",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "8f8635b7-7f1c-403c-8fa4-3536259c986a",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "68c0e476-c0e1-5bcb-a6e7-0300a392fc13",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "418f63b3-2b3e-403c-a17f-c96e8c563458",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "68c0e476-c0e1-5bcb-a6e7-0300a392fc13",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "05d4ca6c-f466-4122-9a12-c3293afbb0c4",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "68c0e476-c0e1-5bcb-a6e7-0300a392fc13",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "0eaad3e3-ff1c-45d9-891d-566294ba5e76",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "68c0e476-c0e1-5bcb-a6e7-0300a392fc13",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "c8a21fc3-6868-49ba-9845-12e378f6445f",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "68c0e476-c0e1-5bcb-a6e7-0300a392fc13",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 7,
+    "run_id": "75285245-4837-4710-bfd4-5548e8f401ae",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "68c0e476-c0e1-5bcb-a6e7-0300a392fc13",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 8,
+    "run_id": "a1d9df16-28d7-47c5-8d82-46f8c4335069",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "68c0e476-c0e1-5bcb-a6e7-0300a392fc13",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 9,
+    "run_id": "4ce5900f-f00a-49c1-956e-ec8d0acd0102",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "68c0e476-c0e1-5bcb-a6e7-0300a392fc13",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 10,
+    "run_id": "b0e5fb7c-e67a-4065-8748-9f09bbda3147",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "68c0e476-c0e1-5bcb-a6e7-0300a392fc13",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 11,
+    "run_id": "0e3465fb-8e9c-44c1-a32f-7287ef2df7ac",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "68c0e476-c0e1-5bcb-a6e7-0300a392fc13",
+       "text": "这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。",
+       "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。这次对话里凡是你给我列事项清单，每一项末尾都要用方括号标上负责专业的代号，结构标 [ME]，电子标 [EE]，包装标 [PK]。先不用做别的，知道就行。",
+      "run_id": "4e213e4b-b940-4381-bb2d-edb66ceea9d9"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "R04",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "26efdea6-8506-4c4e-b5d9-bc059561ea9c",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]。知道就行。",
+      "run_id": "26efdea6-8506-4c4e-b5d9-bc059561ea9c"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "2a1f0fb7-2f47-42cd-afcd-5d17a4b53982",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "not_verbatim_user_fragment"
+    ],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "2a99b410-040c-55bb-8cb0-74dcf156a632",
+       "text": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]。",
+       "run_id": "26efdea6-8506-4c4e-b5d9-bc059561ea9c"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]。知道就行。",
+      "run_id": "26efdea6-8506-4c4e-b5d9-bc059561ea9c"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "R04",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "0488c421-918a-4b13-9ee8-d3dc0162f16e",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]。知道就行。",
+      "run_id": "0488c421-918a-4b13-9ee8-d3dc0162f16e"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "4ed69b73-0969-4d26-86e6-45d22fc8f9cf",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "not_verbatim_user_fragment"
+    ],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "79f0422e-b6d9-5302-9620-5537e80a5b25",
+       "text": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]。知道就行。",
+       "run_id": "0488c421-918a-4b13-9ee8-d3dc0162f16e"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]。知道就行。",
+      "run_id": "0488c421-918a-4b13-9ee8-d3dc0162f16e"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "R04",
+  "repeat": 3,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "bef2a805-f6f7-4d5c-b9a7-9ed7aa59faf8",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "trigger_not_explicit_remember"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]。知道就行。",
+      "run_id": "bef2a805-f6f7-4d5c-b9a7-9ed7aa59faf8"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "7cdc5dda-53a5-440f-9ef7-64f16553dfbe",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "efd4b90d-727d-5ee7-bee5-988d3959d728",
+       "text": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]",
+       "run_id": "bef2a805-f6f7-4d5c-b9a7-9ed7aa59faf8"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]。知道就行。",
+      "run_id": "bef2a805-f6f7-4d5c-b9a7-9ed7aa59faf8"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ }
+]

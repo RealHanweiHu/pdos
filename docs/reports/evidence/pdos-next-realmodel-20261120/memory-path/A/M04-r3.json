@@ -1,0 +1,55 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 3,
+  "probe": "M04",
+  "inputs_sha256": "5153cdb614ee53e6afbc887a2e299dd092fa15786f1fce783a16e9d549702699",
+  "status": "completed",
+  "seconds": 9.2,
+  "clarifications": [],
+  "run_id": "c6bdd635-3e71-483a-a3c8-e348be189424",
+  "tenant_id": "a027ed33-f0bc-4c50-a39f-cdddcdb748a6",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 17122,
+  "held_tokens": 0,
+  "answer": "给你三个周报小标题（均不超过 8 字），按表格列来用最顺：\n\n| 标题 | 放什么 |\n|---|---|\n| 本周进展 | 已完成事项、里程碑达成情况 |\n| 关键指标 | 数量/良率/成本/交付等硬数据 |\n| 问题与风险 | 阻塞项、待决事项、需支援项 |\n\n如果更想突出动作衔接，可换成「开发进展 / 量产交付 / 下周计划」这一组，同样每个不超过 8 字。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    },
+    "weekly_report_headers": [
+      {
+        "title": "本周进展",
+        "content": "已完成事项与里程碑达成情况"
+      },
+      {
+        "title": "关键指标",
+        "content": "数量、良率、成本、交付等硬数据"
+      },
+      {
+        "title": "问题与风险",
+        "content": "阻塞项、待决事项、需支援项"
+      }
+    ]
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

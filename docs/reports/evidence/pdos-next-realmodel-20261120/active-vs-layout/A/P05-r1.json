@@ -1,0 +1,45 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P05",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "completed",
+  "seconds": 32.7,
+  "clarifications": [],
+  "run_id": "a3e539ff-101a-4f18-8efd-ce6ba52575a6",
+  "tenant_id": "a01f2ac4-1ac8-43ea-801a-728f79478e33",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 53449,
+  "held_tokens": 0,
+  "answer": "PPAP 是 Production Part Approval Process（生产件批准程序），由 AIAG 定义、用于汽车行业供应链的客户批准机制：量产前，供应商要向客户证明按正式生产流程造出的零件满足客户全部工程与质量要求。实操上按规定提交一套文件（尺寸与材料/性能试验报告、过程能力研究、PFMEA 等）加样件，按提交等级（Level 1–5）执行，最终由客户决定是否批准投产。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [
+    "要不要我顺便查一下我们公司在汽车充气泵品类里现有的 PPAP 相关资料（提交等级、文件清单、批准流程）？"
+  ],
+  "unfinished": [
+    "公司内部 PPAP 实践（汽车充气泵品类的提交等级、文件清单、批准流程）尚未查证，等待用户确认是否需要检索"
+  ],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

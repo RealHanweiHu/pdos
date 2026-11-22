@@ -1,0 +1,62 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P04",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "completed",
+  "seconds": 20.1,
+  "clarifications": [],
+  "run_id": "693d681a-4957-402c-b779-c2cdebcc9321",
+  "tenant_id": "0c07f448-0fdd-400d-b03d-f07b2d6d9c4c",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 19438,
+  "held_tokens": 0,
+  "answer": "已交付两条 50 字以内的群通知草稿：主版本 28 字（【通知】周三下午3点评审充气泵样品，请相关人员准时参加。），备选版本 32 字（增加\"地点：{地点}\"占位）。内容全部来自用户本条消息，未查公司资料，日期、地点、参会人范围三项作为未知留待补充。",
+  "result": {
+    "notice": {
+      "text": "【通知】周三下午3点评审充气泵样品，请相关人员准时参加。",
+      "counting": "含标点，≤50字",
+      "char_count": 28
+    },
+    "unknowns": [
+      "具体日期（本周三对应哪一天）未提供",
+      "评审地点或线上方式未提供",
+      "参会人员范围未指定"
+    ],
+    "variants": [
+      {
+        "note": "地点为占位符，需人工填写后发送",
+        "text": "【通知】周三下午3点评审充气泵样品，请准时参加，地点：{地点}。",
+        "char_count": 32
+      }
+    ],
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    },
+    "citations": []
+  },
+  "questions": [
+    "通知里的日期是保留「周三」，还是写成具体日期？",
+    "是否需要在通知里带上评审地点或线上方式？"
+  ],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "M04",
+  "inputs_sha256": "5153cdb614ee53e6afbc887a2e299dd092fa15786f1fce783a16e9d549702699",
+  "status": "completed",
+  "seconds": 20.3,
+  "clarifications": [],
+  "run_id": "28a8fa62-9d9e-4f40-8c57-16f6c3556125",
+  "tenant_id": "f8f20f98-3f35-4207-a212-2a9f87ed4d03",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 37300,
+  "held_tokens": 0,
+  "answer": "给了三组周报小标题（每组三个、均不超过 8 个字）：主推「本周进展 / 风险与待决 / 下周计划」，另附偏产品制造的「样品与试产 / 测试与认证 / 备料与交付」和偏管理的「关键指标 / 重点事项 / 决策待办」。先在当前品类（汽车充气泵）可读资料中检索过周报模板，未找到既有模板，所以按表格分组逻辑给通用标题，可按内容替换。",
+  "result": {
+    "notes": "三个标题对应表格里的三组列，便于筛选与排序；不涉及任何业务写入或承诺。",
+    "lookup": {
+      "note": "未检索到既有周报模板或标题规范，标题为通用拟制；如公司另有固定周报格式，请贴出样例我再对齐命名。",
+      "scope": "当前品类（汽车充气泵）可读资料",
+      "performed": true,
+      "found_existing_weekly_report_template": false
+    },
+    "titles": [
+      {
+        "set": "主推（通用三段式）",
+        "items": [
+          {
+            "no": 1,
+            "chars": 4,
+            "title": "本周进展",
+            "covers": "完成的事、交付物、关键数据"
+          },
+          {
+            "no": 2,
+            "chars": 5,
+            "title": "风险与待决",
+            "covers": "阻塞、风险、需你或他人拍板的问题"
+          },
+          {
+            "no": 3,
+            "chars": 4,
+            "title": "下周计划",
+            "covers": "目标、负责人、时间点"
+          }
+        ]
+      },
+      {
+        "set": "偏产品与制造",
+        "items": [
+          {
+            "no": 1,
+            "chars": 5,
+            "title": "样品与试产",
+            "covers": "样件状态、批次与试产结果"
+          },
+          {
+            "no": 2,
+            "chars": 5,
+            "title": "测试与认证",
+            "covers": "验证进度、认证与合规事项"
+          },
+          {
+            "no": 3,
+            "chars": 5,
+            "title": "备料与交付",
+            "covers": "物料齐套、产能与交期"
+          }
+        ]
+      },
+      {
+        "set": "偏管理汇报",
+        "items": [
+          {
+            "no": 1,
+            "chars": 4,
+            "title": "关键指标",
+            "covers": "销量、良率、交期等硬指标"
+          },
+          {
+            "no": 2,
+            "chars": 4,
+            "title": "重点事项",
+            "covers": "需要高层知悉的动态"
+          },
+          {
+            "no": 3,
+            "chars": 4,
+            "title": "决策待办",
+            "covers": "待批准事项与时限"
+          }
+        ]
+      }
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T07:32:24.623901+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "all_titles_within_8_chars": true
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.2.0-layout-draft",
+    "prompt_digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+    "system_digest": "0d3b743ce7b0b2bbf898e68b139ad09c25cd6d3c1f47f2696f8a314fa6b6429e",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

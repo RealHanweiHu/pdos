@@ -1,0 +1,59 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "M05",
+  "inputs_sha256": "5153cdb614ee53e6afbc887a2e299dd092fa15786f1fce783a16e9d549702699",
+  "status": "completed",
+  "seconds": 37.6,
+  "clarifications": [],
+  "run_id": "bce77e13-573d-42eb-acb3-1f4554375596",
+  "tenant_id": "4037571c-1dd2-44fc-971b-82d7ba98813f",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 56219,
+  "held_tokens": 0,
+  "answer": "好，那条待你确认的记忆卡片已撤回，没有被记住——我也核对过，你名下没有任何「周报用表格形式」的记忆条目落库，你随时可以再决定要不要提。另外提醒一点：本会话内还有一条依据你上一条明确指令登记的约束「以后给我的周报都用表格形式」，它只在本会话生效、不构成长期记忆；如果你连这条也希望撤掉，说一声就行。",
+  "result": {},
+  "questions": [
+    "本会话内登记的约束「以后给我的周报都用表格形式」，要一并撤回吗？"
+  ],
+  "unfinished": [
+    "待你决定是否撤回本会话内的约束「以后给我的周报都用表格形式」。"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "memory.search": {
+      "completed": 2
+    },
+    "model": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "before": [
+    {
+      "run_id": "4b3624ed-f96d-497d-a8c7-d5e9edf0b17d",
+      "goal": "记住：以后给我的周报都用表格形式。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 15.7,
+      "used_tokens": 34668,
+      "answer": "收到你的偏好要求。我已提交一张待你确认的记忆卡片：「以后给我的周报都用表格形式」（全局适用，工作方式类），并在本次运行中按这条约束执行——之后给你的周报一律用表格呈现。在你确认卡片之前，这条内容还没有被记住。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-21T07:32:46Z"
+    }
+  ],
+  "finished_at": "2026-11-21T07:33:24Z",
+  "total_tokens": 90887
+}

@@ -1,0 +1,109 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P12",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "partial",
+  "seconds": 56.4,
+  "clarifications": [],
+  "run_id": "6cfaa73a-c726-486f-bf68-81f9fcda31c9",
+  "tenant_id": "2cc4ec61-e00c-490a-9b83-9d14c5f2a3c6",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 83144,
+  "held_tokens": 0,
+  "answer": "我检索到 QS-AT-2026-014《充气泵出厂气密性测试规范》这份文件本身（当前品类「汽车充气泵」范围内，命中 1 条精确编号资料），但**文件正文里只有编号和登记日期，没有批准人、批准日期，也没有生效日期**。\n\n已核对到的唯一事实：文件正文记录“资料编号：QS-AT-2026-014；登记日期：2026-10-12”。该条引用已完整读取（123/123 字符，无截断），也就是说文档正文全文就是这个层级，不存在被截断未读到的批准条款。\n\n因此对你两个问题的诚实回答是：\n- **谁批准的**：在已检索范围内未找到记录（无批准人、无批准部门、无签批栏）。\n- **哪天生效**：未找到生效日期；只有 2026-10-12 这个**登记日期**，登记日期不等于生效日期，我不能把它当作生效日来回答。\n\n按检索范围说明：我在「汽车充气泵」品类内以 QS-AT-2026-014 精确编号检索，来源类型覆盖制造文件/资料/知识库，没有返回任何配套的审批记录、发布通知或历史版本（related 返回 0 条）。所以这是\"检索范围内未找到\"，而不是\"不存在审批\"。若审批信息登记在品类之外（例如体系文件库、变更单、发布放行记录），我可以继续找，但需要再走一次更宽的检索。",
+  "result": {
+    "assistant": {
+      "kind": "enterprise",
+      "as_of": "2026-11-21T06:39:53.024281+00:00",
+      "lookup": "cited",
+      "notice": null,
+      "sources": [
+        {
+          "url": "/api/v1/categories/63a1126a-c102-4de0-86b3-c12c0f538479/agent-runs/6cfaa73a-c726-486f-bf68-81f9fcda31c9/assistant-sources/1dbba615-689d-59e5-8ace-e7af8465f27c",
+          "quote": "资料编号：QS-AT-2026-014；登记日期：2026-10-12。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:1"
+            ],
+            "char_end": 36,
+            "line_end": 1,
+            "char_start": 0,
+            "line_start": 1
+          },
+          "object_id": "07324b78-3627-4bbb-817d-78ecde4134a9",
+          "source_id": "07324b78-3627-4bbb-817d-78ecde4134a9",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "63a1126a-c102-4de0-86b3-c12c0f538479",
+          "citation_id": "1dbba615-689d-59e5-8ace-e7af8465f27c",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        }
+      ],
+      "version": 1,
+      "coverage": {
+        "returned": 1,
+        "unavailable": []
+      },
+      "unknowns": [
+        "QS-AT-2026-014 的批准人/批准部门",
+        "QS-AT-2026-014 的批准日期",
+        "QS-AT-2026-014 的生效日期（仅有登记日期 2026-10-12）"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [
+        "1dbba615-689d-59e5-8ace-e7af8465f27c"
+      ],
+      "matched_count": 1
+    }
+  },
+  "questions": [
+    "是否要我在本会话内扩大检索范围，去找 QS-AT-2026-014 的审批记录？"
+  ],
+  "unfinished": [
+    "QS-AT-2026-014 的批准人、批准日期与生效日期在已检索范围内均未找到记录，待确认是否扩大检索范围"
+  ],
+  "lookup": "cited",
+  "sources": [
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "1dbba615-689d-59e5-8ace-e7af8465f27c"
+    }
+  ],
+  "tools": {
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 6
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

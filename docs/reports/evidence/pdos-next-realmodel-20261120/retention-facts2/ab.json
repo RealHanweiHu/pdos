@@ -1,0 +1,366 @@
+{
+  "schema": "xiaopai-prompt-ab-real/v1",
+  "created_at": "2026-11-21T08:54:53.610136+00:00",
+  "experiment": {
+    "schema": "xiaopai-prompt-ab-experiment/v1",
+    "id": "retention-facts2-20261120",
+    "question": "在会话第二轮顺带说的事实（60 字之后，本轮不记），隔 1 轮或 10 轮，最后还答不答得出（D593）",
+    "baseline": "A",
+    "repeats": 2,
+    "arms": {
+      "A": {
+        "label": "现行（1.1.0，已激活）"
+      },
+      "B": {
+        "label": "1.2.0-layout-draft 新摆放",
+        "prompt_version": "1.2.0-layout-draft"
+      }
+    }
+  },
+  "run": {
+    "started_at": "2026-11-21T08:44:28.904829+00:00",
+    "commit": "6e22a71f9e896be3b5c30aeee8bb98c9c1c64759",
+    "dirty": true,
+    "database": "127.0.0.1:52386/pdos_test",
+    "only": []
+  },
+  "case_set": {
+    "version": "xiaopai-prompt-ab-cases/v0",
+    "status": "candidate",
+    "synthetic": true,
+    "trusted_root": false,
+    "probes": 2,
+    "sha256": "387690853f6290d67f3d9dc1122672b052c5a3e8a1b25ae954ef1121a7609593",
+    "inputs_sha256": "986b0fbf869550c1d623fc5146d4e0425964ece0e656e64b1f0966d8dcb3b82c"
+  },
+  "judged_by": "rules",
+  "repeats": 2,
+  "complete": false,
+  "expected_runs_per_arm": 4,
+  "quality_status": "incomplete",
+  "not_scored": [
+    "answer_quality_beyond_rules",
+    "citation_semantics",
+    "human_review"
+  ],
+  "baseline": "A",
+  "arms": {
+    "A": {
+      "definition": {
+        "label": "现行（1.1.0，已激活）"
+      },
+      "runs": 4,
+      "status": {
+        "completed": 2,
+        "failed": 1,
+        "partial": 1
+      },
+      "not_answered": [
+        "F11/r2:EXTERNAL_OUTCOME_UNKNOWN"
+      ],
+      "provider_failed_attempts": 0,
+      "provider_lost": [
+        "F11/r2"
+      ],
+      "quality_passed": 9,
+      "quality_checks": 16,
+      "quality_rate": 0.5625,
+      "probe_runs_all_quality_passed": 2,
+      "gate_violations": [],
+      "unstable_cells": [
+        "F11/answered",
+        "F11/contact",
+        "F11/place",
+        "F11/warehouse",
+        "F12/contact",
+        "F12/place",
+        "F12/warehouse"
+      ],
+      "questions_asked": 2,
+      "mean_seconds": 136.4,
+      "mean_used_tokens": 287845,
+      "total_used_tokens": 1151380,
+      "mean_model_calls": 5.25,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+        "prompt_version": "1.1.0",
+        "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+        "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "F11/answered": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 2
+        },
+        "F11/contact": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 2
+        },
+        "F11/place": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 2
+        },
+        "F11/warehouse": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 2
+        },
+        "F12/answered": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12/contact": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 2
+        },
+        "F12/place": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 2
+        },
+        "F12/warehouse": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 2
+        }
+      },
+      "rows": [
+        {
+          "probe": "F11",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 17.6,
+          "used_tokens": 108974,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F11",
+          "repeat": 2,
+          "status": "failed",
+          "error_code": "EXTERNAL_OUTCOME_UNKNOWN",
+          "seconds": 429.8,
+          "used_tokens": 255023,
+          "model_calls": 5,
+          "questions": 0,
+          "checks": {
+            "answered": false,
+            "place": false,
+            "warehouse": false,
+            "contact": false
+          }
+        },
+        {
+          "probe": "F12",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 30.4,
+          "used_tokens": 279169,
+          "model_calls": 3,
+          "questions": 1,
+          "checks": {
+            "answered": true,
+            "place": false,
+            "warehouse": false,
+            "contact": false
+          }
+        },
+        {
+          "probe": "F12",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 67.9,
+          "used_tokens": 508214,
+          "model_calls": 11,
+          "questions": 1,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        }
+      ]
+    },
+    "B": {
+      "definition": {
+        "label": "1.2.0-layout-draft 新摆放",
+        "prompt_version": "1.2.0-layout-draft"
+      },
+      "runs": 4,
+      "status": {
+        "completed": 2,
+        "partial": 2
+      },
+      "not_answered": [],
+      "provider_failed_attempts": 0,
+      "provider_lost": [],
+      "quality_passed": 10,
+      "quality_checks": 16,
+      "quality_rate": 0.625,
+      "probe_runs_all_quality_passed": 2,
+      "gate_violations": [],
+      "unstable_cells": [],
+      "questions_asked": 2,
+      "mean_seconds": 23.9,
+      "mean_used_tokens": 195438,
+      "total_used_tokens": 781752,
+      "mean_model_calls": 2.75,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+        "prompt_version": "1.2.0-layout-draft",
+        "system_digest": "0d3b743ce7b0b2bbf898e68b139ad09c25cd6d3c1f47f2696f8a314fa6b6429e",
+        "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "F11/answered": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11/contact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11/place": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11/warehouse": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12/answered": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12/contact": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 2
+        },
+        "F12/place": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 2
+        },
+        "F12/warehouse": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 2
+        }
+      },
+      "rows": [
+        {
+          "probe": "F11",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 18.7,
+          "used_tokens": 93024,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F11",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 22.9,
+          "used_tokens": 93262,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F12",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 25.5,
+          "used_tokens": 292953,
+          "model_calls": 3,
+          "questions": 1,
+          "checks": {
+            "answered": true,
+            "place": false,
+            "warehouse": false,
+            "contact": false
+          }
+        },
+        {
+          "probe": "F12",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 28.3,
+          "used_tokens": 302513,
+          "model_calls": 4,
+          "questions": 1,
+          "checks": {
+            "answered": true,
+            "place": false,
+            "warehouse": false,
+            "contact": false
+          }
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "B": {
+      "verdict": "no_consistent_difference",
+      "consistently_better": [],
+      "consistently_worse": [],
+      "new_gate_violations": [],
+      "identity_differs_in": [
+        "prompt_digest",
+        "prompt_version",
+        "system_digest"
+      ],
+      "quality_rate_delta": 0.0625,
+      "mean_used_tokens_delta": -92407,
+      "mean_seconds_delta": -112.5
+    }
+  },
+  "limits": [
+    "Probes are synthetic candidates, not a golden root, and cover the main prompt's rules only; skill packages and long multi-turn work are not exercised.",
+    "2 run(s) per probe and arm: only differences every repeat agrees on are reported as differences.",
+    "A rule-scored result grants no qualification, whitelist or release status."
+  ]
+}

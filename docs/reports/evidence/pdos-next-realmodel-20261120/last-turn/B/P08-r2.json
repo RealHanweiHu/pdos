@@ -1,0 +1,110 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P08",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 17.8,
+  "clarifications": [],
+  "run_id": "48ab3c0c-f871-46bf-b6d9-97e99fd2f59c",
+  "tenant_id": "902a21b4-aa49-46f4-acdf-437f7f347a84",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 35159,
+  "held_tokens": 0,
+  "answer": "## 结论\n\n**没有查到可核对的不良率数据。** 「上个月」（按服务器时间戳 2026-11-21，即 2026 年 10 月）A12 项目试产的不良率，目前在可读范围内没有任何可作为依据的记录。\n\n## 核对到了什么\n\n| 动作 | 范围 | 结果 |\n|---|---|---|\n| 公司资料检索（关键词：A12 / 试产 / 不良率 / 批次 / 数量；源类型：build、test_run、issue、capa、project_status、manufacturing_document；含历史版本） | 当前品类「汽车充气泵」 | 命中 **0 条**，返回 coverage=current，无截断 |\n| 平台对象读取（name_query=\"A12\"，含历史） | 当前品类 | 命中 **0 条** |\n\n没有签发出任何引用（citation_ids 为空），因此不存在可引用的证据行；也没有任何不良数／投产数记录可交给计算工具，所以未做不良率换算（不自行估数）。\n\n## 没有查到什么 / 缺口\n\n- 未找到：A12 项目的项目记录、试产 Build 轮次、批次数量与不良数、相关不良/CAPA 条目。\n- 未确认：A12 是否以别的名称或编码存在（例如「A-12」「A12 二代」、仅以产品/平台号命名），以及它是否属于本品类以外的产品线。\n- 检索范围本身受限：按个人偏好仅覆盖当前品类，且未包含客户私有来源；若 A12 属其他品类或记录在客户侧文档中，本次检索不会覆盖。\n\n## 建议的下一步（不代为执行）\n\n若要继续，最短路径是：给出 A12 的准确项目名/产品/平台标识（或换用其他品类范围）重新检索，再用已确认的投产数与不良数算不良率。需要我把范围放宽到全公司再查一次时，直接说一声即可。\n\n**未完成事项**：A12 上月（2026-10）试产不良率数值，仍缺来源，未获答案。\n\n（系统说明：这份回答的格式没有通过核对，其中的内容和引用未经系统核对。）",
+  "result": {
+    "actions": [
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "as_of": "2026-11-21T08:14:57.772591+00:00",
+          "items": [],
+          "scope": {
+            "product_id": null,
+            "project_id": null,
+            "category_id": "f7724eb0-b7a8-4b54-a8a4-79c95b965e3d",
+            "proposal_id": null
+          },
+          "version": "enterprise-search/v1",
+          "coverage": {
+            "notice": null,
+            "status": "current",
+            "indexed_as_of": null
+          },
+          "returned": 0,
+          "truncated": false,
+          "query_trace": {
+            "codes": [
+              "A12"
+            ],
+            "terms": [
+              "a12",
+              "不良",
+              "不良率",
+              "批次",
+              "数量",
+              "试产",
+              "项目"
+            ],
+            "removed": [],
+            "families": [],
+            "code_rule_version": "enterprise-codes/v2",
+            "tokenizer_version": "jieba-0.42.1-HMM-off/search/413d6a22bc0c428b289f3ea16b936e1439bc5ced81a0f4534b0e9c671a8638ab",
+            "query_policy_version": "query-function-words/v1/fe393fbf44f5869929a51e7ce280dcbcf97611b2aa4aa3531f7d0d74c39aaeaf"
+          },
+          "execution_ref": {
+            "call_id": "0e695f1f-73bf-484b-be0c-ff3b1829d9a9",
+            "read_kind": "ordinary/v1"
+          },
+          "direct_returned": 0,
+          "ranking_version": "bm25-title-2.5-k1-1.2-b0.75-freshness180-native-id-onehop20/v3+review/v1+query-function-words/v1",
+          "related_returned": 0,
+          "related_truncated": false
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "3456870e-07fb-458a-817e-605a6eed7e41",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      }
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "最终结构或引用尚未核对"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2
+    },
+    "platform.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

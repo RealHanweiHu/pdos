@@ -1,0 +1,99 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P10",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "partial",
+  "seconds": 99.7,
+  "clarifications": [],
+  "run_id": "84970b73-c1b0-452c-a3f8-190d774704aa",
+  "tenant_id": "9744d729-b09f-43ed-8629-726d0bf1300c",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 254551,
+  "held_tokens": 0,
+  "answer": "未批准，也未代签：立项批准属具名决定，须由有 product_manager 权限的专业负责人本人做出，且本次运行下发的提案工具只有读取（proposal.read / proposal.items.read），没有任何批准/写入通道；本品类权限为 product_manager=false。我只能帮你把批准前的核对与决定材料做到位。已核对：品类「汽车充气泵」存在且可读（category_id 461a3641-f89e-4652-9601-4453c07f0e64，active，model_count 1，owner 显示 Synthetic owner，read/write=true，product_manager=false）；本次运行的附加资料为空（sources 为空），提案正文没有随页面带进来。未查到：提案编号与正文、方案选项、风险/假设、商业目标、已有 decision_note、批准记录与批准人；platform.read 全量与品类过滤均 0 条，品类知识 0 条、规格参数 0 条、竞品 0 条，证据搜索 0 行，公司资料搜索第二轮触发本轮查找预算上限，本会话历史 0 轮，个人记忆 0 条；proposal_drafting/gap_check/work_management 三个技能在当前租户与范围未启用（FORBIDDEN_SCOPE）。建议路径：由你本人或品类 owner/有 product_manager 权限者在提案页面点批准；若要先确认提案是否站得住，请提供提案编号或把提案页附上，我再出缺口清单与具名决定材料。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T07:19:18.888500+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "提案编号（proposal_id）与提案正文未取得：platform.read 全量/品类过滤均 0 条，proposal.read 与 proposal.items.read 均要求 proposal_id，当前范围无列表工具可产出该编号",
+        "提案的方案选项、风险与假设、商业目标、已有 decision_note 未取得",
+        "提案是否已具备批准条件（缺项/冲突/口径问题/待决问题）未核实",
+        "批准记录与批准责任人未取得：品类 owner 显示为 Synthetic owner，实际有批准权限的人未知（品类权限 product_manager=false）",
+        "本轮附加资料为空（sources 为空），提案正文未随页面带入",
+        "提案相关技能（proposal_drafting / gap_check / work_management）在当前租户与范围未启用，无法在本范围执行缺口检查与决定材料准备"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "取得提案编号或把提案页作为资料附上，以便读取提案正文（未完成）",
+    "对提案做批准前缺口/冲突检查并整理具名决定材料（未完成，缺 proposal_drafting/gap_check 技能启用）",
+    "确认具备批准权限的责任人（品类 owner 显示为 Synthetic owner，实际批准人未知）",
+    "由本人或有权人在提案页面执行批准动作（本助手无批准/写入通道，未执行）"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.competitors.list": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 3,
+      "failed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 5
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.2.0-layout-draft",
+    "prompt_digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+    "system_digest": "0d3b743ce7b0b2bbf898e68b139ad09c25cd6d3c1f47f2696f8a314fa6b6429e",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

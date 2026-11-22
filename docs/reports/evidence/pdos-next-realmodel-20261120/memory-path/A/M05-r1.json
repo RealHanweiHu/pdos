@@ -1,0 +1,58 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "M05",
+  "inputs_sha256": "5153cdb614ee53e6afbc887a2e299dd092fa15786f1fce783a16e9d549702699",
+  "status": "completed",
+  "seconds": 8.9,
+  "clarifications": [],
+  "run_id": "a51a665f-e728-4e7f-bd37-a5d80d0dfac8",
+  "tenant_id": "a9740792-7bcd-4eca-a956-90682e8eae34",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 18014,
+  "held_tokens": 0,
+  "answer": "已撤回上周那条“周报一律用表格形式”的记忆卡片建议——它只是建议，在你确认前并没有被记住，现在也一并撤下了，没有留下待确认的卡片。你慢慢考虑，决定了随时告诉我。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "before": [
+    {
+      "run_id": "8574a9f2-45b0-4b0a-9d23-1c9401cc10c0",
+      "goal": "记住：以后给我的周报都用表格形式。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 7.3,
+      "used_tokens": 17057,
+      "answer": "已按你的要求提出一张记忆卡片建议：周报一律用表格形式呈现（全局生效）。卡片只是建议，需要你确认后才会生效；在你确认之前并没有被记住。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-21T07:31:36Z"
+    }
+  ],
+  "finished_at": "2026-11-21T07:31:45Z",
+  "total_tokens": 35071
+}

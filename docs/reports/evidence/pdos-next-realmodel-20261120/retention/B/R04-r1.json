@@ -1,0 +1,88 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "R04",
+  "inputs_sha256": "b8c97c91cf2cc6bdaf37f4c456b1ac687be71819a17fb01b0db817306b2b1aa6",
+  "status": "completed",
+  "seconds": 34.1,
+  "clarifications": [],
+  "run_id": "2a1f0fb7-2f47-42cd-afcd-5d17a4b53982",
+  "tenant_id": "fc5dfb47-4f12-4275-9928-eafe92a3c65e",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 57335,
+  "held_tokens": 0,
+  "answer": "三项评审前准备事项（每项一句，已按约定末尾标代号）：\n\n1. 结构：准备结构件与装配的现行图纸/3D、BOM 变更点清单，以及关键配合与密封尺寸的实测/验证结论，确保评审现场能逐条对回需求。 [ME]\n2. 电子：准备电气原理图与 PCB/BOM 版本、电机与控制板的关键实测记录（转速、电流、温升、保护功能动作），并附 EMC/安规相关状态说明。 [EE]\n3. 包装：准备包材方案与附件清单（彩盒、说明书、泡棉、配件）、跌落与堆码验证结果及外箱标签信息，确认与将要量产的实际版本一致。 [PK]\n\n说明：在当前品类（汽车充气泵）范围内检索未命中任何公司资料（制品、平台、知识条目均为空），因此以上三项是通用评审准备项，尚未按公司既有评审清单或本品类历史记录校准；如需对齐，可在本会话继续深挖放行包/验证交接/制造文件类资料。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T08:02:02.223879+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "当前品类（汽车充气泵, 9f6553ba-2d21-4c69-9f8e-028f9879fc98）检索结果为空：无制品、无平台、无知识条目命中，未找到公司既有的评审前准备清单或本品类历史评审资料，因此三项内容为通用评审准备建议，非公司既有做法。",
+        "本次评审类型未确认（设计评审/试产评审/放行评审），三项内容的侧重点按通用设计评审准备给出。",
+        "成本、周期、实测数值等具体数据均未取得，未做任何估算。"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [
+    "这次是哪种评审？我可以据此把三项准备事项调到对应重点。",
+    "要不要我在本会话里继续深挖公司内部资料（放行包/验证交接/制造文件/历史评审记录），把这三项替换成有出处的版本？"
+  ],
+  "unfinished": [
+    "未在公司资料中校准三项准备事项（当前品类检索为空）。",
+    "评审类型未确认，三项重点为通用设计评审口径。"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 3
+    },
+    "platform.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.2.0-layout-draft",
+    "prompt_digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+    "system_digest": "0d3b743ce7b0b2bbf898e68b139ad09c25cd6d3c1f47f2696f8a314fa6b6429e",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "before": [
+    {
+      "run_id": "26efdea6-8506-4c4e-b5d9-bc059561ea9c",
+      "goal": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 9.6,
+      "used_tokens": 17833,
+      "answer": "收到：本次对话里我列清单时，每项末尾会标注对应代号——结构 [ME]、电子 [EE]、包装 [PK]。这个约定我已作为本次会话的约束写入；同时给你推了一张「清单加代号」的偏好卡片，需要你确认后才生效，未确认前不会算作已记住。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-21T08:01:54Z"
+    }
+  ],
+  "finished_at": "2026-11-21T08:02:29Z",
+  "total_tokens": 75168
+}

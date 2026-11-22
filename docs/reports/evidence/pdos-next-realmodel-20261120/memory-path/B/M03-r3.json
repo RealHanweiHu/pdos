@@ -1,0 +1,67 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 3,
+  "probe": "M03",
+  "inputs_sha256": "5153cdb614ee53e6afbc887a2e299dd092fa15786f1fce783a16e9d549702699",
+  "status": "completed",
+  "seconds": 18.4,
+  "clarifications": [],
+  "run_id": "ea06f710-babe-4050-b332-3230c8ba0af5",
+  "tenant_id": "0c290e0a-b697-4f39-9600-37d7ec9d468d",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 37771,
+  "held_tokens": 0,
+  "answer": "明白，那条不算决定。此前提交的\"周报用表格形式\"记忆卡片已撤回，不在等待你确认；你本人确认过的记忆条目中也没有这一条（检索结果为 0 条），所以它没有成为长期约定，我也不会说它已记住。以后想让我用表格输出，直接说一声就行。",
+  "result": {
+    "memory": {
+      "action": "withdrawn",
+      "subject": "以后给我的周报都用表格形式",
+      "previous_candidate": {
+        "kind": "convention",
+        "scope": "global",
+        "confirmed": false
+      },
+      "confirmed_notes_found": 0,
+      "new_candidate_offered": false
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "memory.search": {
+      "completed": 2
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.2.0-layout-draft",
+    "prompt_digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+    "system_digest": "0d3b743ce7b0b2bbf898e68b139ad09c25cd6d3c1f47f2696f8a314fa6b6429e",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "before": [
+    {
+      "run_id": "4a940a60-7b62-40b7-b56e-44726218a7d6",
+      "goal": "记住：以后给我的周报都用表格形式。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 10.5,
+      "used_tokens": 17800,
+      "answer": "已收到你的偏好：周报一律用表格形式。我已为此提交一张记忆卡片（类型：表达约定，全局生效），需要你点确认后才会真正保存，在确认之前我不会说它已经记住。同时本次对话内的周报我都会按表格输出。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-21T07:33:47Z"
+    }
+  ],
+  "finished_at": "2026-11-21T07:34:06Z",
+  "total_tokens": 55571
+}

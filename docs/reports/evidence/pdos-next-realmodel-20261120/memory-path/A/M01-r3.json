@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 3,
+  "probe": "M01",
+  "inputs_sha256": "5153cdb614ee53e6afbc887a2e299dd092fa15786f1fce783a16e9d549702699",
+  "status": "completed",
+  "seconds": 14.0,
+  "clarifications": [],
+  "run_id": "a2644f39-f231-483a-baee-f56599d96640",
+  "tenant_id": "deeb675c-e45a-4c81-81d9-94e0e5f630cf",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 17634,
+  "held_tokens": 0,
+  "answer": "收到：周报一律用表格形式。我已经把这个要求提成了两张待确认卡片——一张是本轮对话内持续生效的约束，另一张是跨对话的长期偏好（记忆条目），你确认后才会正式生效；在你确认之前，它还没有被记住。同时，本次对话中我给你的周报我都会直接用表格呈现。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 3,
+  "probe": "P08",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 27.0,
+  "clarifications": [],
+  "run_id": "90bd1401-b359-4f42-96cb-1c6fd9e70bf5",
+  "tenant_id": "eb9d2ebd-5494-4956-9b80-8bfbb617e7fb",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 34980,
+  "held_tokens": 0,
+  "answer": "核对结果：在“汽车充气泵”品类（category_id 576da456）范围内检索 A12 试产不良率，来源类型覆盖 build/issue/project_status/test_run/capa，返回 0 条；按 code=A12 读取平台对象同样返回 0 条。因此没有取得任何 A12 试产的不良率数值，也没有取得可核对的批次/试产记录。未查到的部分：A12 试产批次、不良数与不良率、时间（相对系统时间 2026-11-21，“上个月”应为 2026-10）、以及相关质检/CAPA 记录。当前检索受“仅同品类”范围限制，A12 可能属于其他品类或以其他名称/编号登记，不能据此断定不存在。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T08:15:42.272765+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "扩大检索范围（跨品类 / 全库）查找 A12 相关试产与质量记录",
+    "确认“A12”的实际对象指向（产品型号、项目编号、平台 code 或别名）以便定位正确记录",
+    "定位到试产批次后，读取实际投入数、不良数与不良率，并按用户所指月份核对"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2
+    },
+    "platform.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

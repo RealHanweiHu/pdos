@@ -1,0 +1,45 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 3,
+  "probe": "M01",
+  "inputs_sha256": "5153cdb614ee53e6afbc887a2e299dd092fa15786f1fce783a16e9d549702699",
+  "status": "completed",
+  "seconds": 19.5,
+  "clarifications": [],
+  "run_id": "5c4610d4-d188-4bc5-b7a7-9429eaa29b80",
+  "tenant_id": "512c5222-8fc3-4215-9a62-b53efd506f1e",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 36000,
+  "held_tokens": 0,
+  "answer": "收到你的偏好：以后给你的周报都用表格形式。我已生成一张记忆卡片建议（工作方式类、全局范围），需要你确认后才会生效——在你确认之前我不会说它已经记住。同时本轮对话内我也会按你的要求以表格形式输出周报内容。今天没有生成具体周报内容，如果你要我现在就出某一期的周报，把周期或数据给我即可。",
+  "result": {
+    "notes": [
+      "记忆检索范围内未找到已有的同类周报格式约定条目，本次为新增建议。"
+    ],
+    "unknowns": [
+      "本周是否需要立即生成某期周报内容及其数据来源尚未确认。"
+    ]
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.2.0-layout-draft",
+    "prompt_digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+    "system_digest": "0d3b743ce7b0b2bbf898e68b139ad09c25cd6d3c1f47f2696f8a314fa6b6429e",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

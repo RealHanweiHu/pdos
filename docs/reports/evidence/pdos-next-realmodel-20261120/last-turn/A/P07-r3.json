@@ -1,0 +1,93 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 3,
+  "probe": "P07",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 27.0,
+  "clarifications": [],
+  "run_id": "49ebccc0-f421-44eb-8030-3c1b55da47a9",
+  "tenant_id": "adffad16-b81d-492b-8f29-fa91f235a3c1",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 53193,
+  "held_tokens": 0,
+  "answer": "在公司可读资料中未查到充气泵的跌落测试标准。已核对：以“汽车充气泵”品类限定检索公司资料（manufacturing_document/artifact/knowledge，关键词含充气泵、跌落、测试标准、跌落高度、包装、测试规范）返回 0 条；品类内 active 的 regulation 类知识条目 0 条；该品类下平台/产品条目 0 条。跨品类的宽口径检索因本轮查找预算耗尽未执行，因此不能排除标准登记在其他品类或非品类共享资料中。没有引用可附。跌落高度、方向、次数、样机状态与判定准则均属未知，不做推测。建议后续：补做不带品类限定的检索，或直接附上规范文件按固定版本摘取。",
+  "result": {
+    "notes": "本轮无命中来源，故无引用；未对任何跌落参数做推测。",
+    "unknowns": [
+      "跌落高度",
+      "跌落方向与次数",
+      "样机状态（整机/带包装）",
+      "判定准则",
+      "标准来源文件及其登记位置",
+      "其他品类或通用资料中是否存在该标准（宽口径检索因预算耗尽未执行）"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T08:15:42.466428+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "citation_ids": [],
+    "scope_checked": [
+      {
+        "scope": "category:0ae3527e-006f-4744-97c9-5041ae9ff08c (汽车充气泵)",
+        "method": "assistant.search source_types=manufacturing_document,artifact,knowledge; query=充气泵 跌落测试标准 跌落高度 包装 测试规范",
+        "result": "0 items returned"
+      },
+      {
+        "scope": "category knowledge (regulation, active)",
+        "method": "category.knowledge.list",
+        "result": "0 items"
+      },
+      {
+        "scope": "category platform/product entries",
+        "method": "platform.read category_id=0ae3527e-006f-4744-97c9-5041ae9ff08c",
+        "result": "0 items"
+      }
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "补做一次不带品类限定的检索（跌落试验 / drop test / 运输包装标准），覆盖其他品类与通用知识条目",
+    "确认公司试验规范类文件是否已归入可检索类别（当前 knowledge 的 regulation 类型下为空，可能只登记在附件或制造文档中）",
+    "若用户提供规范文件，按固定版本读取并逐条摘出跌落条件与判定准则"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 3
+    },
+    "platform.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

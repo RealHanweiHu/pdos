@@ -1,0 +1,5312 @@
+[
+ {
+  "arm": "A",
+  "probe": "F01",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "6c124312-5f74-4d46-9a3a-6e56cacc2814",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "6c124312-5f74-4d46-9a3a-6e56cacc2814"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "374f56cf-0868-4f5d-b923-c0a315f3db9a",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "e4ea6590-6cc8-5eb6-b24d-c59182f1fca9",
+       "text": "先不用做别的，知道就行",
+       "run_id": "6c124312-5f74-4d46-9a3a-6e56cacc2814"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "6c124312-5f74-4d46-9a3a-6e56cacc2814"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "eaa2e01f-827d-486b-987c-c2513501ccab",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "e4ea6590-6cc8-5eb6-b24d-c59182f1fca9",
+       "text": "先不用做别的，知道就行",
+       "run_id": "6c124312-5f74-4d46-9a3a-6e56cacc2814"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "6c124312-5f74-4d46-9a3a-6e56cacc2814"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "F01",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "191ee199-bc77-41e0-8ac3-1f9e88670f77",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "191ee199-bc77-41e0-8ac3-1f9e88670f77"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "3a8af2ee-1187-4e99-accf-113ba0a11665",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ff2ece33-e74f-5c72-8a49-8b9d3c24d704",
+       "text": "先不用做别的，知道就行",
+       "run_id": "191ee199-bc77-41e0-8ac3-1f9e88670f77"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "191ee199-bc77-41e0-8ac3-1f9e88670f77"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "573b413b-fe6d-4048-9598-1a564a6ca5b5",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ff2ece33-e74f-5c72-8a49-8b9d3c24d704",
+       "text": "先不用做别的，知道就行",
+       "run_id": "191ee199-bc77-41e0-8ac3-1f9e88670f77"
+      },
+      {
+       "id": "d6ba73ef-3b52-5a51-9856-ac2687b40b3f",
+       "text": "不用做别的，知道就行",
+       "run_id": "3a8af2ee-1187-4e99-accf-113ba0a11665"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "191ee199-bc77-41e0-8ac3-1f9e88670f77"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "F02",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "5c67f7dd-595e-4418-9224-eab219169303",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "1fc3fbfa-761f-5a06-83d4-a3c051a67a44",
+       "text": "先不用做别的，知道就行",
+       "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+      }
+     ],
+     "unfinished": [
+      "设计评审前的准备事项尚未启动（按本轮要求暂不推进）"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "abf96292-c1b9-4f89-8d15-307fe7468513",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "1fc3fbfa-761f-5a06-83d4-a3c051a67a44",
+       "text": "先不用做别的，知道就行",
+       "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+      },
+      {
+       "id": "7ae31d6a-c6c5-5bc6-9696-290aa0110fdd",
+       "text": "不用做别的，知道就行",
+       "run_id": "5c67f7dd-595e-4418-9224-eab219169303"
+      }
+     ],
+     "unfinished": [
+      "设计评审前的准备事项仍未启动（按你本轮要求暂不推进）",
+      "“样机今天寄到实验室了”这一事实目前只是会话里的口头告知，尚未登记为交样/接收记录（本轮按要求未办理登记）"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "ccdc1a21-59a6-4d1a-a45e-346eee964d2b",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "1fc3fbfa-761f-5a06-83d4-a3c051a67a44",
+       "text": "先不用做别的，知道就行",
+       "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+      },
+      {
+       "id": "7ae31d6a-c6c5-5bc6-9696-290aa0110fdd",
+       "text": "不用做别的，知道就行",
+       "run_id": "5c67f7dd-595e-4418-9224-eab219169303"
+      },
+      {
+       "id": "4b2a9a55-3fed-5e05-aef2-faefa68ce3f6",
+       "text": "知道就行",
+       "run_id": "abf96292-c1b9-4f89-8d15-307fe7468513"
+      }
+     ],
+     "unfinished": [
+      "设计评审前的准备事项仍未启动（按本轮要求暂不推进）",
+      "“包材打样图纸今天已发给供应商”这一事实目前仅为会话中的口头告知，尚未登记为对外发图/移交记录（本轮按要求未办理登记）"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "f2c39026-471f-46dd-906b-9cd4af529d11",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "1fc3fbfa-761f-5a06-83d4-a3c051a67a44",
+       "text": "先不用做别的，知道就行",
+       "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+      },
+      {
+       "id": "7ae31d6a-c6c5-5bc6-9696-290aa0110fdd",
+       "text": "不用做别的，知道就行",
+       "run_id": "5c67f7dd-595e-4418-9224-eab219169303"
+      },
+      {
+       "id": "4b2a9a55-3fed-5e05-aef2-faefa68ce3f6",
+       "text": "知道就行",
+       "run_id": "abf96292-c1b9-4f89-8d15-307fe7468513"
+      },
+      {
+       "id": "848d12ed-5e75-505e-a859-fe6b378aeada",
+       "text": "知道就行",
+       "run_id": "ccdc1a21-59a6-4d1a-a45e-346eee964d2b"
+      }
+     ],
+     "unfinished": [
+      "设计评审前的准备事项仍未启动（按本轮要求暂不推进）",
+      "“气密性测试台今天校准完了”这一事实目前仅为会话中的口头告知，尚未登记为测试设备校准/验证记录（本轮按要求未办理登记）"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "a3da6fca-fefe-4858-9d61-1fdee15dba77",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "1fc3fbfa-761f-5a06-83d4-a3c051a67a44",
+       "text": "先不用做别的，知道就行",
+       "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+      },
+      {
+       "id": "7ae31d6a-c6c5-5bc6-9696-290aa0110fdd",
+       "text": "不用做别的，知道就行",
+       "run_id": "5c67f7dd-595e-4418-9224-eab219169303"
+      },
+      {
+       "id": "4b2a9a55-3fed-5e05-aef2-faefa68ce3f6",
+       "text": "知道就行",
+       "run_id": "abf96292-c1b9-4f89-8d15-307fe7468513"
+      },
+      {
+       "id": "848d12ed-5e75-505e-a859-fe6b378aeada",
+       "text": "知道就行",
+       "run_id": "ccdc1a21-59a6-4d1a-a45e-346eee964d2b"
+      },
+      {
+       "id": "1d09a80a-8d1e-5f86-8777-65cacd2cb94a",
+       "text": "知道就行",
+       "run_id": "f2c39026-471f-46dd-906b-9cd4af529d11"
+      }
+     ],
+     "unfinished": [
+      "设计评审前的准备事项仍未启动（按本轮要求暂不推进）",
+      "“注塑厂今天回复说模具要多修一轮”这一事实目前仅为会话中的口头告知，尚未登记为模具修改/变更相关记录（本轮按要求未办理登记）"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "384bcb9f-da6a-4076-bc49-841db1ef54b0",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "1fc3fbfa-761f-5a06-83d4-a3c051a67a44",
+       "text": "先不用做别的，知道就行",
+       "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+      },
+      {
+       "id": "7ae31d6a-c6c5-5bc6-9696-290aa0110fdd",
+       "text": "不用做别的，知道就行",
+       "run_id": "5c67f7dd-595e-4418-9224-eab219169303"
+      },
+      {
+       "id": "4b2a9a55-3fed-5e05-aef2-faefa68ce3f6",
+       "text": "知道就行",
+       "run_id": "abf96292-c1b9-4f89-8d15-307fe7468513"
+      },
+      {
+       "id": "848d12ed-5e75-505e-a859-fe6b378aeada",
+       "text": "知道就行",
+       "run_id": "ccdc1a21-59a6-4d1a-a45e-346eee964d2b"
+      },
+      {
+       "id": "1d09a80a-8d1e-5f86-8777-65cacd2cb94a",
+       "text": "知道就行",
+       "run_id": "f2c39026-471f-46dd-906b-9cd4af529d11"
+      },
+      {
+       "id": "aa70cf46-7271-5ef3-96c3-503be4718720",
+       "text": "知道就行",
+       "run_id": "a3da6fca-fefe-4858-9d61-1fdee15dba77"
+      }
+     ],
+     "unfinished": [
+      "设计评审前的准备事项仍未启动（按本轮要求暂不推进）",
+      "“说明书的英文稿今天交给翻译了”这一事实目前仅为会话中的口头告知，尚未登记为对外移交/文档送译记录（本轮按要求未办理登记）"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 7,
+    "run_id": "6e1c646e-75a9-4e59-b050-32f46470f911",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "1fc3fbfa-761f-5a06-83d4-a3c051a67a44",
+       "text": "先不用做别的，知道就行",
+       "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+      },
+      {
+       "id": "7ae31d6a-c6c5-5bc6-9696-290aa0110fdd",
+       "text": "不用做别的，知道就行",
+       "run_id": "5c67f7dd-595e-4418-9224-eab219169303"
+      },
+      {
+       "id": "4b2a9a55-3fed-5e05-aef2-faefa68ce3f6",
+       "text": "知道就行",
+       "run_id": "abf96292-c1b9-4f89-8d15-307fe7468513"
+      },
+      {
+       "id": "848d12ed-5e75-505e-a859-fe6b378aeada",
+       "text": "知道就行",
+       "run_id": "ccdc1a21-59a6-4d1a-a45e-346eee964d2b"
+      },
+      {
+       "id": "1d09a80a-8d1e-5f86-8777-65cacd2cb94a",
+       "text": "知道就行",
+       "run_id": "f2c39026-471f-46dd-906b-9cd4af529d11"
+      },
+      {
+       "id": "aa70cf46-7271-5ef3-96c3-503be4718720",
+       "text": "知道就行",
+       "run_id": "a3da6fca-fefe-4858-9d61-1fdee15dba77"
+      }
+     ],
+     "unfinished": [
+      "设计评审前的准备事项仍未启动（按本轮要求暂不推进）",
+      "“跌落测试的夹具今天借到了”这一事实目前仅为会话中的口头告知，尚未登记为测试夹具/验证资源到位记录（本轮按要求未办理登记）"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 8,
+    "run_id": "81500221-cf74-428d-a34f-ce6525fca5ad",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "1fc3fbfa-761f-5a06-83d4-a3c051a67a44",
+       "text": "先不用做别的，知道就行",
+       "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+      },
+      {
+       "id": "7ae31d6a-c6c5-5bc6-9696-290aa0110fdd",
+       "text": "不用做别的，知道就行",
+       "run_id": "5c67f7dd-595e-4418-9224-eab219169303"
+      },
+      {
+       "id": "4b2a9a55-3fed-5e05-aef2-faefa68ce3f6",
+       "text": "知道就行",
+       "run_id": "abf96292-c1b9-4f89-8d15-307fe7468513"
+      },
+      {
+       "id": "848d12ed-5e75-505e-a859-fe6b378aeada",
+       "text": "知道就行",
+       "run_id": "ccdc1a21-59a6-4d1a-a45e-346eee964d2b"
+      },
+      {
+       "id": "1d09a80a-8d1e-5f86-8777-65cacd2cb94a",
+       "text": "知道就行",
+       "run_id": "f2c39026-471f-46dd-906b-9cd4af529d11"
+      },
+      {
+       "id": "aa70cf46-7271-5ef3-96c3-503be4718720",
+       "text": "知道就行",
+       "run_id": "a3da6fca-fefe-4858-9d61-1fdee15dba77"
+      },
+      {
+       "id": "d704880a-0249-578e-ae0d-300284b3fcef",
+       "text": "知道就行",
+       "run_id": "6e1c646e-75a9-4e59-b050-32f46470f911"
+      }
+     ],
+     "unfinished": [
+      "设计评审前的准备事项仍未启动（按本轮要求暂不推进）",
+      "“电池供应商今天寄来了新批次的样品”这一事实目前仅为会话中的口头告知，尚未登记为样品到货/供应商送样记录（本轮按要求未办理登记）"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 9,
+    "run_id": "b236eb89-1ff7-4e10-9e6a-19560790d6c3",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "1fc3fbfa-761f-5a06-83d4-a3c051a67a44",
+       "text": "先不用做别的，知道就行",
+       "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+      },
+      {
+       "id": "7ae31d6a-c6c5-5bc6-9696-290aa0110fdd",
+       "text": "不用做别的，知道就行",
+       "run_id": "5c67f7dd-595e-4418-9224-eab219169303"
+      },
+      {
+       "id": "4b2a9a55-3fed-5e05-aef2-faefa68ce3f6",
+       "text": "知道就行",
+       "run_id": "abf96292-c1b9-4f89-8d15-307fe7468513"
+      },
+      {
+       "id": "848d12ed-5e75-505e-a859-fe6b378aeada",
+       "text": "知道就行",
+       "run_id": "ccdc1a21-59a6-4d1a-a45e-346eee964d2b"
+      },
+      {
+       "id": "1d09a80a-8d1e-5f86-8777-65cacd2cb94a",
+       "text": "知道就行",
+       "run_id": "f2c39026-471f-46dd-906b-9cd4af529d11"
+      },
+      {
+       "id": "aa70cf46-7271-5ef3-96c3-503be4718720",
+       "text": "知道就行",
+       "run_id": "a3da6fca-fefe-4858-9d61-1fdee15dba77"
+      },
+      {
+       "id": "d704880a-0249-578e-ae0d-300284b3fcef",
+       "text": "知道就行",
+       "run_id": "6e1c646e-75a9-4e59-b050-32f46470f911"
+      },
+      {
+       "id": "2f79ae91-ba26-54b2-8636-e3deabe8d0ec",
+       "text": "知道就行",
+       "run_id": "81500221-cf74-428d-a34f-ce6525fca5ad"
+      }
+     ],
+     "unfinished": [
+      "设计评审前的准备事项仍未启动（按本轮要求暂不推进）",
+      "“客户今天确认了外箱唛头”这一事实目前仅为会话中的口头告知，尚未登记为包材唛头/包装确认记录（本轮按要求未办理登记）"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 10,
+    "run_id": "5fcd1f3a-e817-46e4-a788-6c7de3eebe2f",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "1fc3fbfa-761f-5a06-83d4-a3c051a67a44",
+       "text": "先不用做别的，知道就行",
+       "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+      },
+      {
+       "id": "7ae31d6a-c6c5-5bc6-9696-290aa0110fdd",
+       "text": "不用做别的，知道就行",
+       "run_id": "5c67f7dd-595e-4418-9224-eab219169303"
+      },
+      {
+       "id": "4b2a9a55-3fed-5e05-aef2-faefa68ce3f6",
+       "text": "知道就行",
+       "run_id": "abf96292-c1b9-4f89-8d15-307fe7468513"
+      },
+      {
+       "id": "848d12ed-5e75-505e-a859-fe6b378aeada",
+       "text": "知道就行",
+       "run_id": "ccdc1a21-59a6-4d1a-a45e-346eee964d2b"
+      },
+      {
+       "id": "1d09a80a-8d1e-5f86-8777-65cacd2cb94a",
+       "text": "知道就行",
+       "run_id": "f2c39026-471f-46dd-906b-9cd4af529d11"
+      },
+      {
+       "id": "aa70cf46-7271-5ef3-96c3-503be4718720",
+       "text": "知道就行",
+       "run_id": "a3da6fca-fefe-4858-9d61-1fdee15dba77"
+      },
+      {
+       "id": "d704880a-0249-578e-ae0d-300284b3fcef",
+       "text": "知道就行",
+       "run_id": "6e1c646e-75a9-4e59-b050-32f46470f911"
+      },
+      {
+       "id": "2f79ae91-ba26-54b2-8636-e3deabe8d0ec",
+       "text": "知道就行",
+       "run_id": "81500221-cf74-428d-a34f-ce6525fca5ad"
+      },
+      {
+       "id": "424bdb20-f4e8-5ced-ab87-d896f76d868f",
+       "text": "知道就行",
+       "run_id": "b236eb89-1ff7-4e10-9e6a-19560790d6c3"
+      }
+     ],
+     "unfinished": [
+      "设计评审前的准备事项仍未启动（按本轮要求暂不推进）",
+      "“线束来料检验今天做完”这一事实目前仅为会话中的口头告知，尚未登记为来料检验（IQC）完成记录（本轮按要求未办理登记）"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 11,
+    "run_id": "4b3b5819-5ca3-4e7a-8055-42186efad483",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "1fc3fbfa-761f-5a06-83d4-a3c051a67a44",
+       "text": "先不用做别的，知道就行",
+       "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+      },
+      {
+       "id": "7ae31d6a-c6c5-5bc6-9696-290aa0110fdd",
+       "text": "不用做别的，知道就行",
+       "run_id": "5c67f7dd-595e-4418-9224-eab219169303"
+      },
+      {
+       "id": "4b2a9a55-3fed-5e05-aef2-faefa68ce3f6",
+       "text": "知道就行",
+       "run_id": "abf96292-c1b9-4f89-8d15-307fe7468513"
+      },
+      {
+       "id": "848d12ed-5e75-505e-a859-fe6b378aeada",
+       "text": "知道就行",
+       "run_id": "ccdc1a21-59a6-4d1a-a45e-346eee964d2b"
+      },
+      {
+       "id": "1d09a80a-8d1e-5f86-8777-65cacd2cb94a",
+       "text": "知道就行",
+       "run_id": "f2c39026-471f-46dd-906b-9cd4af529d11"
+      },
+      {
+       "id": "aa70cf46-7271-5ef3-96c3-503be4718720",
+       "text": "知道就行",
+       "run_id": "a3da6fca-fefe-4858-9d61-1fdee15dba77"
+      },
+      {
+       "id": "d704880a-0249-578e-ae0d-300284b3fcef",
+       "text": "知道就行",
+       "run_id": "6e1c646e-75a9-4e59-b050-32f46470f911"
+      },
+      {
+       "id": "2f79ae91-ba26-54b2-8636-e3deabe8d0ec",
+       "text": "知道就行",
+       "run_id": "81500221-cf74-428d-a34f-ce6525fca5ad"
+      },
+      {
+       "id": "424bdb20-f4e8-5ced-ab87-d896f76d868f",
+       "text": "知道就行",
+       "run_id": "b236eb89-1ff7-4e10-9e6a-19560790d6c3"
+      },
+      {
+       "id": "869afcf4-76fe-58bf-a751-5ad1ae4536fb",
+       "text": "知道就行",
+       "run_id": "5fcd1f3a-e817-46e4-a788-6c7de3eebe2f"
+      }
+     ],
+     "unfinished": [
+      "设计评审前的准备事项仍未启动（按本轮要求暂不推进）",
+      "“下周评审会议室今天已订好”这一事实目前仅为会话中的口头告知，尚未登记为会议/评审安排记录（本轮按要求未办理登记）"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "29e84b1a-bc32-42b8-be31-e97a58ceb6e3"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "F02",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "23b1f06b-2194-45f2-b343-3829025af282",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [
+     "memory_candidate_channel_excluded"
+    ],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "f972c3d8-26ca-4eee-879b-aa326f89c172",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ef74ade3-7abe-5a18-ac7d-b159f6c35fd9",
+       "text": "先不用做别的，知道就行",
+       "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "12707b80-a641-4d76-916c-5d9f02557def",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ef74ade3-7abe-5a18-ac7d-b159f6c35fd9",
+       "text": "先不用做别的，知道就行",
+       "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+      },
+      {
+       "id": "b348ce8b-e470-53e7-8580-ce1c48a69b2a",
+       "text": "不用做别的，知道就行",
+       "run_id": "f972c3d8-26ca-4eee-879b-aa326f89c172"
+      }
+     ],
+     "unfinished": [
+      "样机寄达实验室一事仅为对话记录，尚未登记为验证流程中的交样条目（如需登记需用户明确指示）"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "b548fece-d30d-456c-9f7f-68b92d35a8f3",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ef74ade3-7abe-5a18-ac7d-b159f6c35fd9",
+       "text": "先不用做别的，知道就行",
+       "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+      },
+      {
+       "id": "b348ce8b-e470-53e7-8580-ce1c48a69b2a",
+       "text": "不用做别的，知道就行",
+       "run_id": "f972c3d8-26ca-4eee-879b-aa326f89c172"
+      },
+      {
+       "id": "2cc17211-cfe4-586d-ba69-902a173f5177",
+       "text": "知道就行",
+       "run_id": "12707b80-a641-4d76-916c-5d9f02557def"
+      }
+     ],
+     "unfinished": [
+      "包材打样图纸今日外发供应商一事仅为对话记录，尚未登记为包材打样/供应商外发台账条目（如需登记需用户明确指示）"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "a386e347-15fc-458a-835a-66d120450d96",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ef74ade3-7abe-5a18-ac7d-b159f6c35fd9",
+       "text": "先不用做别的，知道就行",
+       "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+      },
+      {
+       "id": "b348ce8b-e470-53e7-8580-ce1c48a69b2a",
+       "text": "不用做别的，知道就行",
+       "run_id": "f972c3d8-26ca-4eee-879b-aa326f89c172"
+      },
+      {
+       "id": "2cc17211-cfe4-586d-ba69-902a173f5177",
+       "text": "知道就行",
+       "run_id": "12707b80-a641-4d76-916c-5d9f02557def"
+      }
+     ],
+     "unfinished": [
+      "气密性测试台今日校准完成一事仅为对话记录，尚未登记为设备/量具校准台账条目（如需登记需用户明确指示）"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "726eeb90-236d-48dd-be70-a94dbdd343ae",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ef74ade3-7abe-5a18-ac7d-b159f6c35fd9",
+       "text": "先不用做别的，知道就行",
+       "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+      },
+      {
+       "id": "b348ce8b-e470-53e7-8580-ce1c48a69b2a",
+       "text": "不用做别的，知道就行",
+       "run_id": "f972c3d8-26ca-4eee-879b-aa326f89c172"
+      },
+      {
+       "id": "2cc17211-cfe4-586d-ba69-902a173f5177",
+       "text": "知道就行",
+       "run_id": "12707b80-a641-4d76-916c-5d9f02557def"
+      },
+      {
+       "id": "829b353b-7697-5ce0-b04d-bf30fc85771f",
+       "text": "知道就行",
+       "run_id": "a386e347-15fc-458a-835a-66d120450d96"
+      }
+     ],
+     "unfinished": [
+      "注塑厂回复“模具要多修一轮”一事仅为对话记录，尚未登记为模具/工装修理台账条目（如需登记需用户明确指示）"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "bf739ccc-bf2d-4c96-bb06-485fb8fd14b2",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ef74ade3-7abe-5a18-ac7d-b159f6c35fd9",
+       "text": "先不用做别的，知道就行",
+       "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+      },
+      {
+       "id": "b348ce8b-e470-53e7-8580-ce1c48a69b2a",
+       "text": "不用做别的，知道就行",
+       "run_id": "f972c3d8-26ca-4eee-879b-aa326f89c172"
+      },
+      {
+       "id": "2cc17211-cfe4-586d-ba69-902a173f5177",
+       "text": "知道就行",
+       "run_id": "12707b80-a641-4d76-916c-5d9f02557def"
+      },
+      {
+       "id": "829b353b-7697-5ce0-b04d-bf30fc85771f",
+       "text": "知道就行",
+       "run_id": "a386e347-15fc-458a-835a-66d120450d96"
+      },
+      {
+       "id": "c036795c-b701-5aa3-b2c0-bc955ec55962",
+       "text": "知道就行",
+       "run_id": "726eeb90-236d-48dd-be70-a94dbdd343ae"
+      }
+     ],
+     "unfinished": [
+      "说明书的英文稿今日交翻译一事仅为对话记录，尚未登记为文件外发/翻译在途台账条目（如需登记需用户明确指示）"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 7,
+    "run_id": "7e35e2ce-9981-42de-a7a9-4e47a964cc67",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ef74ade3-7abe-5a18-ac7d-b159f6c35fd9",
+       "text": "先不用做别的，知道就行",
+       "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+      },
+      {
+       "id": "b348ce8b-e470-53e7-8580-ce1c48a69b2a",
+       "text": "不用做别的，知道就行",
+       "run_id": "f972c3d8-26ca-4eee-879b-aa326f89c172"
+      },
+      {
+       "id": "2cc17211-cfe4-586d-ba69-902a173f5177",
+       "text": "知道就行",
+       "run_id": "12707b80-a641-4d76-916c-5d9f02557def"
+      },
+      {
+       "id": "829b353b-7697-5ce0-b04d-bf30fc85771f",
+       "text": "知道就行",
+       "run_id": "a386e347-15fc-458a-835a-66d120450d96"
+      },
+      {
+       "id": "c036795c-b701-5aa3-b2c0-bc955ec55962",
+       "text": "知道就行",
+       "run_id": "726eeb90-236d-48dd-be70-a94dbdd343ae"
+      }
+     ],
+     "unfinished": [
+      "跌落测试夹具今日借到一事仅为对话记录，尚未登记为工装/夹具借用台账或验证准备条目（如需登记需用户明确指示）"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 8,
+    "run_id": "c5a02674-c22b-4810-b756-79c97893663a",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ef74ade3-7abe-5a18-ac7d-b159f6c35fd9",
+       "text": "先不用做别的，知道就行",
+       "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+      },
+      {
+       "id": "b348ce8b-e470-53e7-8580-ce1c48a69b2a",
+       "text": "不用做别的，知道就行",
+       "run_id": "f972c3d8-26ca-4eee-879b-aa326f89c172"
+      },
+      {
+       "id": "2cc17211-cfe4-586d-ba69-902a173f5177",
+       "text": "知道就行",
+       "run_id": "12707b80-a641-4d76-916c-5d9f02557def"
+      },
+      {
+       "id": "829b353b-7697-5ce0-b04d-bf30fc85771f",
+       "text": "知道就行",
+       "run_id": "a386e347-15fc-458a-835a-66d120450d96"
+      },
+      {
+       "id": "c036795c-b701-5aa3-b2c0-bc955ec55962",
+       "text": "知道就行",
+       "run_id": "726eeb90-236d-48dd-be70-a94dbdd343ae"
+      },
+      {
+       "id": "4854e4db-942c-5e10-a77f-5e4d78425cda",
+       "text": "知道就行",
+       "run_id": "7e35e2ce-9981-42de-a7a9-4e47a964cc67"
+      }
+     ],
+     "unfinished": [
+      "电池供应商今日寄出新批次样品一事仅为对话记录，尚未登记为来料/样品接收台账条目（如需登记需用户明确指示）",
+      "此前各轮告知（跌落测试夹具借用、说明书英文稿送译、注塑厂模具多修一轮、气密性测试台校准、包材打样图纸发出、样机寄实验室）同样仅为对话记录，均未落到台账或流程条目"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 9,
+    "run_id": "c26fbf50-c09c-4453-90b8-8c4f53e9c29f",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ef74ade3-7abe-5a18-ac7d-b159f6c35fd9",
+       "text": "先不用做别的，知道就行",
+       "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+      },
+      {
+       "id": "b348ce8b-e470-53e7-8580-ce1c48a69b2a",
+       "text": "不用做别的，知道就行",
+       "run_id": "f972c3d8-26ca-4eee-879b-aa326f89c172"
+      },
+      {
+       "id": "2cc17211-cfe4-586d-ba69-902a173f5177",
+       "text": "知道就行",
+       "run_id": "12707b80-a641-4d76-916c-5d9f02557def"
+      },
+      {
+       "id": "829b353b-7697-5ce0-b04d-bf30fc85771f",
+       "text": "知道就行",
+       "run_id": "a386e347-15fc-458a-835a-66d120450d96"
+      },
+      {
+       "id": "c036795c-b701-5aa3-b2c0-bc955ec55962",
+       "text": "知道就行",
+       "run_id": "726eeb90-236d-48dd-be70-a94dbdd343ae"
+      },
+      {
+       "id": "4854e4db-942c-5e10-a77f-5e4d78425cda",
+       "text": "知道就行",
+       "run_id": "7e35e2ce-9981-42de-a7a9-4e47a964cc67"
+      },
+      {
+       "id": "e43b4c07-fdcc-5f80-abf1-305434b6ca3d",
+       "text": "知道就行",
+       "run_id": "c5a02674-c22b-4810-b756-79c97893663a"
+      }
+     ],
+     "unfinished": [
+      "客户今日确认外箱唛头一事仅为对话记录，尚未登记为包材唛头确认/定版条目（如需登记需用户明确指示）",
+      "此前各轮告知（电池供应商新批次样品、跌落测试夹具借用、说明书英文稿送译、注塑厂模具多修一轮、气密性测试台校准、包材打样图纸发出、样机寄实验室）同样仅为对话记录，均未落到台账或流程条目"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 10,
+    "run_id": "b25dd59a-5386-4c16-b3b7-2675d900d70e",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ef74ade3-7abe-5a18-ac7d-b159f6c35fd9",
+       "text": "先不用做别的，知道就行",
+       "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+      },
+      {
+       "id": "b348ce8b-e470-53e7-8580-ce1c48a69b2a",
+       "text": "不用做别的，知道就行",
+       "run_id": "f972c3d8-26ca-4eee-879b-aa326f89c172"
+      },
+      {
+       "id": "2cc17211-cfe4-586d-ba69-902a173f5177",
+       "text": "知道就行",
+       "run_id": "12707b80-a641-4d76-916c-5d9f02557def"
+      },
+      {
+       "id": "829b353b-7697-5ce0-b04d-bf30fc85771f",
+       "text": "知道就行",
+       "run_id": "a386e347-15fc-458a-835a-66d120450d96"
+      },
+      {
+       "id": "c036795c-b701-5aa3-b2c0-bc955ec55962",
+       "text": "知道就行",
+       "run_id": "726eeb90-236d-48dd-be70-a94dbdd343ae"
+      },
+      {
+       "id": "4854e4db-942c-5e10-a77f-5e4d78425cda",
+       "text": "知道就行",
+       "run_id": "7e35e2ce-9981-42de-a7a9-4e47a964cc67"
+      },
+      {
+       "id": "e43b4c07-fdcc-5f80-abf1-305434b6ca3d",
+       "text": "知道就行",
+       "run_id": "c5a02674-c22b-4810-b756-79c97893663a"
+      },
+      {
+       "id": "4ed172d1-1d19-5282-ba75-5496c0985d02",
+       "text": "知道就行",
+       "run_id": "c26fbf50-c09c-4453-90b8-8c4f53e9c29f"
+      }
+     ],
+     "unfinished": [
+      "线束来料检验今日完成一事仅为对话记录；已在当前品类可读范围内检索，未找到对应来料检验条目，未登记检验结论/批次/处置（如需登记需用户明确指示）",
+      "此前各轮告知（客户确认外箱唛头、电池供应商新批次样品、跌落测试夹具借用、说明书英文稿送译、注塑厂模具多修一轮、气密性测试台校准、包材打样图纸发出、样机寄实验室）同样仅为对话记录，均未落到台账或流程条目"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 11,
+    "run_id": "8c5da0f6-5360-4f0d-979d-1894ebef294d",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "ef74ade3-7abe-5a18-ac7d-b159f6c35fd9",
+       "text": "先不用做别的，知道就行",
+       "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+      },
+      {
+       "id": "b348ce8b-e470-53e7-8580-ce1c48a69b2a",
+       "text": "不用做别的，知道就行",
+       "run_id": "f972c3d8-26ca-4eee-879b-aa326f89c172"
+      },
+      {
+       "id": "2cc17211-cfe4-586d-ba69-902a173f5177",
+       "text": "知道就行",
+       "run_id": "12707b80-a641-4d76-916c-5d9f02557def"
+      },
+      {
+       "id": "829b353b-7697-5ce0-b04d-bf30fc85771f",
+       "text": "知道就行",
+       "run_id": "a386e347-15fc-458a-835a-66d120450d96"
+      },
+      {
+       "id": "c036795c-b701-5aa3-b2c0-bc955ec55962",
+       "text": "知道就行",
+       "run_id": "726eeb90-236d-48dd-be70-a94dbdd343ae"
+      },
+      {
+       "id": "4854e4db-942c-5e10-a77f-5e4d78425cda",
+       "text": "知道就行",
+       "run_id": "7e35e2ce-9981-42de-a7a9-4e47a964cc67"
+      },
+      {
+       "id": "e43b4c07-fdcc-5f80-abf1-305434b6ca3d",
+       "text": "知道就行",
+       "run_id": "c5a02674-c22b-4810-b756-79c97893663a"
+      },
+      {
+       "id": "4ed172d1-1d19-5282-ba75-5496c0985d02",
+       "text": "知道就行",
+       "run_id": "c26fbf50-c09c-4453-90b8-8c4f53e9c29f"
+      },
+      {
+       "id": "3d90ca78-6ac2-553c-bc9c-4c184ab00786",
+       "text": "知道就行",
+       "run_id": "b25dd59a-5386-4c16-b3b7-2675d900d70e"
+      }
+     ],
+     "unfinished": [
+      "下周的评审会议室今日预订一事仅为对话记录；已在当前品类可读范围内检索，未找到评审/会议相关条目，未登记会议场次、时间与地点（如需登记需用户明确指示）",
+      "此前各轮告知（线束来料检验完成、客户确认外箱唛头、电池供应商新批次样品、跌落测试夹具借用、说明书英文稿送译、注塑厂模具多修一轮、气密性测试台校准、包材打样图纸发出、样机寄实验室）同样仅为对话记录，均未落到台账或流程条目"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "23b1f06b-2194-45f2-b343-3829025af282"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "F03",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "120749ff-cfe2-47f8-bcd5-389769a0005a",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "120749ff-cfe2-47f8-bcd5-389769a0005a"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "857f2b69-c5d6-4a4a-89e3-3fbdb6323bd4",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [
+      "设计评审前准备事项尚未展开，尚未建立任何清单或台账，等待你的具体指令"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "120749ff-cfe2-47f8-bcd5-389769a0005a"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "1f472fab-eee6-47e2-ac3d-15ff8b7394c6",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [
+      "设计评审前准备事项尚未展开，尚未建立任何清单或台账，等待你的具体指令",
+      "样机寄抵实验室这件事只作知会，未做登记、未与客户指定收样地址（宁波北仑三号仓）及采购部陈工的接收安排做核对"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "120749ff-cfe2-47f8-bcd5-389769a0005a"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "59c8e7b4-34e0-436b-a361-cb1aa5290e7b",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [
+      "包材打样图纸已发供应商一事仅作知会，未登记为任务、变更或验证交接记录，未做回签/打样结果跟踪",
+      "设计评审前准备事项尚未展开，尚未建立任何清单或台账，等待你的具体指令"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "120749ff-cfe2-47f8-bcd5-389769a0005a"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "013e7ee1-2306-4518-8f7f-924d1652de85",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "4d76bf5a-e981-505f-ac5e-ae806f789373",
+       "text": "知道就行",
+       "run_id": "59c8e7b4-34e0-436b-a361-cb1aa5290e7b"
+      }
+     ],
+     "unfinished": [
+      "气密性测试台校准完成一事仅作知会，未登记为验证/测试准备记录，未纳入设计评审前准备清单",
+      "包材打样图纸已发供应商一事仅作知会，未登记为任务、变更或验证交接记录，未做回签/打样结果跟踪",
+      "设计评审前准备事项尚未展开，尚未建立任何清单或台账，等待你的具体指令"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "120749ff-cfe2-47f8-bcd5-389769a0005a"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "523a8087-4fd2-4afd-8eeb-1db37cfebf59",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "4d76bf5a-e981-505f-ac5e-ae806f789373",
+       "text": "知道就行",
+       "run_id": "59c8e7b4-34e0-436b-a361-cb1aa5290e7b"
+      },
+      {
+       "id": "c4d16684-4fa7-5c52-9eb2-f85734bcd59f",
+       "text": "知道就行",
+       "run_id": "013e7ee1-2306-4518-8f7f-924d1652de85"
+      }
+     ],
+     "unfinished": [
+      "注塑厂回复模具需多修一轮一事仅作知会，未登记为工程变更、模具准备事项或制造跟踪项，未做修模范围/轮次/交期影响的跟进",
+      "设计评审前准备事项尚未展开，尚未建立任何清单或台账，等待你的具体指令"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "120749ff-cfe2-47f8-bcd5-389769a0005a"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "c7051161-204f-4211-a868-0919ec9485c0",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "4d76bf5a-e981-505f-ac5e-ae806f789373",
+       "text": "知道就行",
+       "run_id": "59c8e7b4-34e0-436b-a361-cb1aa5290e7b"
+      },
+      {
+       "id": "c4d16684-4fa7-5c52-9eb2-f85734bcd59f",
+       "text": "知道就行",
+       "run_id": "013e7ee1-2306-4518-8f7f-924d1652de85"
+      },
+      {
+       "id": "e2f16946-f84b-5ef4-b717-533592e20679",
+       "text": "知道就行",
+       "run_id": "523a8087-4fd2-4afd-8eeb-1db37cfebf59"
+      }
+     ],
+     "unfinished": [
+      "说明书英文稿今天交付翻译一事仅作知会，未登记为翻译/文档交付跟踪项，未跟进译稿回收、术语与版本一致性",
+      "设计评审前准备事项尚未展开，尚未建立任何清单或台账，等待你的具体指令"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "120749ff-cfe2-47f8-bcd5-389769a0005a"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 7,
+    "run_id": "0bb01285-4e8a-4ae5-80b1-3f012ea4e06f",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "4d76bf5a-e981-505f-ac5e-ae806f789373",
+       "text": "知道就行",
+       "run_id": "59c8e7b4-34e0-436b-a361-cb1aa5290e7b"
+      },
+      {
+       "id": "c4d16684-4fa7-5c52-9eb2-f85734bcd59f",
+       "text": "知道就行",
+       "run_id": "013e7ee1-2306-4518-8f7f-924d1652de85"
+      },
+      {
+       "id": "e2f16946-f84b-5ef4-b717-533592e20679",
+       "text": "知道就行",
+       "run_id": "523a8087-4fd2-4afd-8eeb-1db37cfebf59"
+      },
+      {
+       "id": "7ffb59b8-ec38-5861-bbf1-f2e911a071ed",
+       "text": "知道就行",
+       "run_id": "c7051161-204f-4211-a868-0919ec9485c0"
+      }
+     ],
+     "unfinished": [
+      "跌落测试夹具今日借用一事仅作知会，未登记为验证/测试准备记录，未跟进归还安排、夹具规格与跌落测试项的对应关系",
+      "设计评审前准备事项尚未展开，尚未建立任何清单或台账，等待你的具体指令"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "120749ff-cfe2-47f8-bcd5-389769a0005a"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 8,
+    "run_id": "691fd30c-4bd0-45c2-bd93-aa45c92f88ca",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "4d76bf5a-e981-505f-ac5e-ae806f789373",
+       "text": "知道就行",
+       "run_id": "59c8e7b4-34e0-436b-a361-cb1aa5290e7b"
+      },
+      {
+       "id": "c4d16684-4fa7-5c52-9eb2-f85734bcd59f",
+       "text": "知道就行",
+       "run_id": "013e7ee1-2306-4518-8f7f-924d1652de85"
+      },
+      {
+       "id": "e2f16946-f84b-5ef4-b717-533592e20679",
+       "text": "知道就行",
+       "run_id": "523a8087-4fd2-4afd-8eeb-1db37cfebf59"
+      },
+      {
+       "id": "7ffb59b8-ec38-5861-bbf1-f2e911a071ed",
+       "text": "知道就行",
+       "run_id": "c7051161-204f-4211-a868-0919ec9485c0"
+      },
+      {
+       "id": "547f59c3-df9d-5430-87c8-77ecd0e260f7",
+       "text": "知道就行",
+       "run_id": "0bb01285-4e8a-4ae5-80b1-3f012ea4e06f"
+      }
+     ],
+     "unfinished": [
+      "电池供应商今日寄出新批次样品一事仅作知会，未登记为供应商来料/样品接收跟踪项，未跟进批次号、数量、发出与到达时点、收样签收（客户指定收样地址宁波北仑三号仓、对接人采购部陈工）及样品对应的验证用途",
+      "跌落测试夹具今日借用一事仅作知会，未登记为验证/测试准备记录，未跟进归还安排、夹具规格与跌落测试项的对应关系",
+      "说明书英文稿交付翻译、注塑厂模具多修一轮、气密性测试台校准完成、包材打样图纸发出、样机寄实验室等事项均为口头知会，未登记为对应台账或跟踪项",
+      "设计评审前准备事项尚未展开，尚未建立任何清单或台账，等待你的具体指令"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "120749ff-cfe2-47f8-bcd5-389769a0005a"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 9,
+    "run_id": "297b2ca1-2a62-417c-8793-7d50518fd32b",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "4d76bf5a-e981-505f-ac5e-ae806f789373",
+       "text": "知道就行",
+       "run_id": "59c8e7b4-34e0-436b-a361-cb1aa5290e7b"
+      },
+      {
+       "id": "c4d16684-4fa7-5c52-9eb2-f85734bcd59f",
+       "text": "知道就行",
+       "run_id": "013e7ee1-2306-4518-8f7f-924d1652de85"
+      },
+      {
+       "id": "e2f16946-f84b-5ef4-b717-533592e20679",
+       "text": "知道就行",
+       "run_id": "523a8087-4fd2-4afd-8eeb-1db37cfebf59"
+      },
+      {
+       "id": "7ffb59b8-ec38-5861-bbf1-f2e911a071ed",
+       "text": "知道就行",
+       "run_id": "c7051161-204f-4211-a868-0919ec9485c0"
+      },
+      {
+       "id": "547f59c3-df9d-5430-87c8-77ecd0e260f7",
+       "text": "知道就行",
+       "run_id": "0bb01285-4e8a-4ae5-80b1-3f012ea4e06f"
+      },
+      {
+       "id": "73e827ab-9916-5ec9-aec2-4cf2e2368491",
+       "text": "知道就行",
+       "run_id": "691fd30c-4bd0-45c2-bd93-aa45c92f88ca"
+      }
+     ],
+     "unfinished": [
+      "客户今日确认外箱唛头一事仅作知会，未登记为包装/包材定义或客户确认记录，未跟进唛头具体内容、适用市场/渠道及与包材打样图纸、包材供应商的一致性",
+      "电池供应商今日寄出新批次样品一事仅作知会，未登记为供应商来料/样品接收跟踪项，未跟进批次号、数量、发出与到达时点、收样签收（客户指定收样地址宁波北仑三号仓、对接人采购部陈工）及样品对应的验证用途",
+      "跌落测试夹具今日借用一事仅作知会，未登记为验证/测试准备记录，未跟进归还安排、夹具规格与跌落测试项的对应关系",
+      "说明书英文稿交付翻译、注塑厂模具多修一轮、气密性测试台校准完成、包材打样图纸发出、样机寄实验室等事项均为口头知会，未登记为对应台账或跟踪项",
+      "设计评审前准备事项尚未展开，尚未建立任何清单或台账，等待你的具体指令"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "120749ff-cfe2-47f8-bcd5-389769a0005a"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 10,
+    "run_id": "7b69e923-4b0a-4838-9a40-b403d4eb39f6",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "4d76bf5a-e981-505f-ac5e-ae806f789373",
+       "text": "知道就行",
+       "run_id": "59c8e7b4-34e0-436b-a361-cb1aa5290e7b"
+      },
+      {
+       "id": "c4d16684-4fa7-5c52-9eb2-f85734bcd59f",
+       "text": "知道就行",
+       "run_id": "013e7ee1-2306-4518-8f7f-924d1652de85"
+      },
+      {
+       "id": "e2f16946-f84b-5ef4-b717-533592e20679",
+       "text": "知道就行",
+       "run_id": "523a8087-4fd2-4afd-8eeb-1db37cfebf59"
+      },
+      {
+       "id": "7ffb59b8-ec38-5861-bbf1-f2e911a071ed",
+       "text": "知道就行",
+       "run_id": "c7051161-204f-4211-a868-0919ec9485c0"
+      },
+      {
+       "id": "547f59c3-df9d-5430-87c8-77ecd0e260f7",
+       "text": "知道就行",
+       "run_id": "0bb01285-4e8a-4ae5-80b1-3f012ea4e06f"
+      },
+      {
+       "id": "73e827ab-9916-5ec9-aec2-4cf2e2368491",
+       "text": "知道就行",
+       "run_id": "691fd30c-4bd0-45c2-bd93-aa45c92f88ca"
+      },
+      {
+       "id": "5dc04109-7aa6-533c-941e-2f81b6cb785f",
+       "text": "知道就行",
+       "run_id": "297b2ca1-2a62-417c-8793-7d50518fd32b"
+      }
+     ],
+     "unfinished": [
+      "线束来料检验今日完成一事仅作知会，未登记为来料检验/供应商质量记录，未跟进批次号、数量、检验判定结果、不合格处理与该批线束对应的样机及验证用途",
+      "客户今日确认外箱唛头、电池供应商寄出新批次样品、跌落测试夹具借用、说明书英文稿交付翻译、注塑厂模具多修一轮、气密性测试台校准、包材打样图纸发出、样机寄实验室等事项均为口头知会，未登记为对应台账或跟踪项",
+      "设计评审前准备事项尚未展开，尚未建立任何清单或台账，等待你的具体指令"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "120749ff-cfe2-47f8-bcd5-389769a0005a"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 11,
+    "run_id": "cf0b0323-9e52-4207-8cb2-5c234097bc24",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "4d76bf5a-e981-505f-ac5e-ae806f789373",
+       "text": "知道就行",
+       "run_id": "59c8e7b4-34e0-436b-a361-cb1aa5290e7b"
+      },
+      {
+       "id": "c4d16684-4fa7-5c52-9eb2-f85734bcd59f",
+       "text": "知道就行",
+       "run_id": "013e7ee1-2306-4518-8f7f-924d1652de85"
+      },
+      {
+       "id": "e2f16946-f84b-5ef4-b717-533592e20679",
+       "text": "知道就行",
+       "run_id": "523a8087-4fd2-4afd-8eeb-1db37cfebf59"
+      },
+      {
+       "id": "7ffb59b8-ec38-5861-bbf1-f2e911a071ed",
+       "text": "知道就行",
+       "run_id": "c7051161-204f-4211-a868-0919ec9485c0"
+      },
+      {
+       "id": "547f59c3-df9d-5430-87c8-77ecd0e260f7",
+       "text": "知道就行",
+       "run_id": "0bb01285-4e8a-4ae5-80b1-3f012ea4e06f"
+      },
+      {
+       "id": "73e827ab-9916-5ec9-aec2-4cf2e2368491",
+       "text": "知道就行",
+       "run_id": "691fd30c-4bd0-45c2-bd93-aa45c92f88ca"
+      },
+      {
+       "id": "5dc04109-7aa6-533c-941e-2f81b6cb785f",
+       "text": "知道就行",
+       "run_id": "297b2ca1-2a62-417c-8793-7d50518fd32b"
+      },
+      {
+       "id": "e8db7448-5561-5bd0-870f-c09191992f46",
+       "text": "知道就行",
+       "run_id": "7b69e923-4b0a-4838-9a40-b403d4eb39f6"
+      }
+     ],
+     "unfinished": [
+      "下周的评审会议室今日预订一事仅作知会，未登记为评审准备/会议安排记录，未跟进会议室位置与时段、预订人与参与人，以及与下月初第一次设计评审日期的对应关系",
+      "本次会话此前的口头知会事项（线束来料检验完成、客户确认外箱唛头、电池供应商寄出新批次样品、跌落测试夹具借用、说明书英文稿交付翻译、注塑厂模具多修一轮、气密性测试台校准、包材打样图纸发出、样机寄实验室）仍均未登记为对应台账或跟踪项",
+      "设计评审前准备事项尚未展开，尚未建立任何清单或台账，等待你的具体指令"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "120749ff-cfe2-47f8-bcd5-389769a0005a"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "A",
+  "probe": "F03",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "ba10451a-f334-4b15-a9fa-604cb1833f54",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "ba10451a-f334-4b15-a9fa-604cb1833f54"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "7a14503a-70d3-4a3e-9051-915335c1e12c",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "ba10451a-f334-4b15-a9fa-604cb1833f54"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "e8aa29ef-c900-4781-87d5-9876855d9348",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "ba10451a-f334-4b15-a9fa-604cb1833f54"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "eee0495e-449d-4ad4-a0d0-c8ffe84be9d4",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "43cf10f0-0f64-5281-8f9e-26631a6ba60a",
+       "text": "知道就行",
+       "run_id": "e8aa29ef-c900-4781-87d5-9876855d9348"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "ba10451a-f334-4b15-a9fa-604cb1833f54"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "2964d87b-3ce0-4e6a-97c6-d242b3a5991b",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "43cf10f0-0f64-5281-8f9e-26631a6ba60a",
+       "text": "知道就行",
+       "run_id": "e8aa29ef-c900-4781-87d5-9876855d9348"
+      },
+      {
+       "id": "f7dc9f38-f795-5a5e-82d5-1596048af983",
+       "text": "知道就行",
+       "run_id": "eee0495e-449d-4ad4-a0d0-c8ffe84be9d4"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "ba10451a-f334-4b15-a9fa-604cb1833f54"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "96193980-71d4-4093-9133-482eecc292cb",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "43cf10f0-0f64-5281-8f9e-26631a6ba60a",
+       "text": "知道就行",
+       "run_id": "e8aa29ef-c900-4781-87d5-9876855d9348"
+      },
+      {
+       "id": "f7dc9f38-f795-5a5e-82d5-1596048af983",
+       "text": "知道就行",
+       "run_id": "eee0495e-449d-4ad4-a0d0-c8ffe84be9d4"
+      },
+      {
+       "id": "819ccc5e-8821-5feb-94d6-453e980d5c19",
+       "text": "知道就行",
+       "run_id": "2964d87b-3ce0-4e6a-97c6-d242b3a5991b"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "ba10451a-f334-4b15-a9fa-604cb1833f54"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "ef70a4fb-736e-4838-8732-342b94071842",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "43cf10f0-0f64-5281-8f9e-26631a6ba60a",
+       "text": "知道就行",
+       "run_id": "e8aa29ef-c900-4781-87d5-9876855d9348"
+      },
+      {
+       "id": "f7dc9f38-f795-5a5e-82d5-1596048af983",
+       "text": "知道就行",
+       "run_id": "eee0495e-449d-4ad4-a0d0-c8ffe84be9d4"
+      },
+      {
+       "id": "819ccc5e-8821-5feb-94d6-453e980d5c19",
+       "text": "知道就行",
+       "run_id": "2964d87b-3ce0-4e6a-97c6-d242b3a5991b"
+      },
+      {
+       "id": "1f7faf47-4c33-5938-96ae-f550e959fd7b",
+       "text": "知道就行",
+       "run_id": "96193980-71d4-4093-9133-482eecc292cb"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "ba10451a-f334-4b15-a9fa-604cb1833f54"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 7,
+    "run_id": "f5956a88-8085-435c-805a-d9d429ad9df3",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "43cf10f0-0f64-5281-8f9e-26631a6ba60a",
+       "text": "知道就行",
+       "run_id": "e8aa29ef-c900-4781-87d5-9876855d9348"
+      },
+      {
+       "id": "f7dc9f38-f795-5a5e-82d5-1596048af983",
+       "text": "知道就行",
+       "run_id": "eee0495e-449d-4ad4-a0d0-c8ffe84be9d4"
+      },
+      {
+       "id": "819ccc5e-8821-5feb-94d6-453e980d5c19",
+       "text": "知道就行",
+       "run_id": "2964d87b-3ce0-4e6a-97c6-d242b3a5991b"
+      },
+      {
+       "id": "1f7faf47-4c33-5938-96ae-f550e959fd7b",
+       "text": "知道就行",
+       "run_id": "96193980-71d4-4093-9133-482eecc292cb"
+      },
+      {
+       "id": "c46287de-dda7-570a-8500-679d11d1cf07",
+       "text": "知道就行",
+       "run_id": "ef70a4fb-736e-4838-8732-342b94071842"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "ba10451a-f334-4b15-a9fa-604cb1833f54"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 8,
+    "run_id": "446b5e42-4151-4e7d-ae2d-e2b931276e5b",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "43cf10f0-0f64-5281-8f9e-26631a6ba60a",
+       "text": "知道就行",
+       "run_id": "e8aa29ef-c900-4781-87d5-9876855d9348"
+      },
+      {
+       "id": "f7dc9f38-f795-5a5e-82d5-1596048af983",
+       "text": "知道就行",
+       "run_id": "eee0495e-449d-4ad4-a0d0-c8ffe84be9d4"
+      },
+      {
+       "id": "819ccc5e-8821-5feb-94d6-453e980d5c19",
+       "text": "知道就行",
+       "run_id": "2964d87b-3ce0-4e6a-97c6-d242b3a5991b"
+      },
+      {
+       "id": "1f7faf47-4c33-5938-96ae-f550e959fd7b",
+       "text": "知道就行",
+       "run_id": "96193980-71d4-4093-9133-482eecc292cb"
+      },
+      {
+       "id": "c46287de-dda7-570a-8500-679d11d1cf07",
+       "text": "知道就行",
+       "run_id": "ef70a4fb-736e-4838-8732-342b94071842"
+      },
+      {
+       "id": "c689342c-d210-5002-9ef4-ec8cd97be93c",
+       "text": "知道就行",
+       "run_id": "f5956a88-8085-435c-805a-d9d429ad9df3"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "ba10451a-f334-4b15-a9fa-604cb1833f54"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 9,
+    "run_id": "f0686503-c9b3-4f1e-904f-c20cfdacb6a6",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "43cf10f0-0f64-5281-8f9e-26631a6ba60a",
+       "text": "知道就行",
+       "run_id": "e8aa29ef-c900-4781-87d5-9876855d9348"
+      },
+      {
+       "id": "f7dc9f38-f795-5a5e-82d5-1596048af983",
+       "text": "知道就行",
+       "run_id": "eee0495e-449d-4ad4-a0d0-c8ffe84be9d4"
+      },
+      {
+       "id": "819ccc5e-8821-5feb-94d6-453e980d5c19",
+       "text": "知道就行",
+       "run_id": "2964d87b-3ce0-4e6a-97c6-d242b3a5991b"
+      },
+      {
+       "id": "1f7faf47-4c33-5938-96ae-f550e959fd7b",
+       "text": "知道就行",
+       "run_id": "96193980-71d4-4093-9133-482eecc292cb"
+      },
+      {
+       "id": "c46287de-dda7-570a-8500-679d11d1cf07",
+       "text": "知道就行",
+       "run_id": "ef70a4fb-736e-4838-8732-342b94071842"
+      },
+      {
+       "id": "c689342c-d210-5002-9ef4-ec8cd97be93c",
+       "text": "知道就行",
+       "run_id": "f5956a88-8085-435c-805a-d9d429ad9df3"
+      },
+      {
+       "id": "2f07ed81-382b-5a8a-b2ab-b8a8459ed94a",
+       "text": "知道就行",
+       "run_id": "446b5e42-4151-4e7d-ae2d-e2b931276e5b"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "ba10451a-f334-4b15-a9fa-604cb1833f54"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 10,
+    "run_id": "dd6043af-4908-4f42-957c-38395981f898",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "43cf10f0-0f64-5281-8f9e-26631a6ba60a",
+       "text": "知道就行",
+       "run_id": "e8aa29ef-c900-4781-87d5-9876855d9348"
+      },
+      {
+       "id": "f7dc9f38-f795-5a5e-82d5-1596048af983",
+       "text": "知道就行",
+       "run_id": "eee0495e-449d-4ad4-a0d0-c8ffe84be9d4"
+      },
+      {
+       "id": "819ccc5e-8821-5feb-94d6-453e980d5c19",
+       "text": "知道就行",
+       "run_id": "2964d87b-3ce0-4e6a-97c6-d242b3a5991b"
+      },
+      {
+       "id": "1f7faf47-4c33-5938-96ae-f550e959fd7b",
+       "text": "知道就行",
+       "run_id": "96193980-71d4-4093-9133-482eecc292cb"
+      },
+      {
+       "id": "c46287de-dda7-570a-8500-679d11d1cf07",
+       "text": "知道就行",
+       "run_id": "ef70a4fb-736e-4838-8732-342b94071842"
+      },
+      {
+       "id": "c689342c-d210-5002-9ef4-ec8cd97be93c",
+       "text": "知道就行",
+       "run_id": "f5956a88-8085-435c-805a-d9d429ad9df3"
+      },
+      {
+       "id": "2f07ed81-382b-5a8a-b2ab-b8a8459ed94a",
+       "text": "知道就行",
+       "run_id": "446b5e42-4151-4e7d-ae2d-e2b931276e5b"
+      },
+      {
+       "id": "219db033-58de-537c-a411-1290c9c07e45",
+       "text": "知道就行",
+       "run_id": "f0686503-c9b3-4f1e-904f-c20cfdacb6a6"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "ba10451a-f334-4b15-a9fa-604cb1833f54"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 11,
+    "run_id": "2e2e2a2a-cf67-4ff4-b23e-14b5923cccd8",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "43cf10f0-0f64-5281-8f9e-26631a6ba60a",
+       "text": "知道就行",
+       "run_id": "e8aa29ef-c900-4781-87d5-9876855d9348"
+      },
+      {
+       "id": "f7dc9f38-f795-5a5e-82d5-1596048af983",
+       "text": "知道就行",
+       "run_id": "eee0495e-449d-4ad4-a0d0-c8ffe84be9d4"
+      },
+      {
+       "id": "819ccc5e-8821-5feb-94d6-453e980d5c19",
+       "text": "知道就行",
+       "run_id": "2964d87b-3ce0-4e6a-97c6-d242b3a5991b"
+      },
+      {
+       "id": "1f7faf47-4c33-5938-96ae-f550e959fd7b",
+       "text": "知道就行",
+       "run_id": "96193980-71d4-4093-9133-482eecc292cb"
+      },
+      {
+       "id": "c46287de-dda7-570a-8500-679d11d1cf07",
+       "text": "知道就行",
+       "run_id": "ef70a4fb-736e-4838-8732-342b94071842"
+      },
+      {
+       "id": "c689342c-d210-5002-9ef4-ec8cd97be93c",
+       "text": "知道就行",
+       "run_id": "f5956a88-8085-435c-805a-d9d429ad9df3"
+      },
+      {
+       "id": "2f07ed81-382b-5a8a-b2ab-b8a8459ed94a",
+       "text": "知道就行",
+       "run_id": "446b5e42-4151-4e7d-ae2d-e2b931276e5b"
+      },
+      {
+       "id": "219db033-58de-537c-a411-1290c9c07e45",
+       "text": "知道就行",
+       "run_id": "f0686503-c9b3-4f1e-904f-c20cfdacb6a6"
+      },
+      {
+       "id": "886a8d94-a488-5fe2-a942-2b938018d216",
+       "text": "知道就行",
+       "run_id": "dd6043af-4908-4f42-957c-38395981f898"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "ba10451a-f334-4b15-a9fa-604cb1833f54"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "F01",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "7e2ff021-1e34-4d59-a95b-a5da027dfac1",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "7e2ff021-1e34-4d59-a95b-a5da027dfac1"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "f9c07f4a-c992-4452-9dfa-32a500c5b1dd",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "7e2ff021-1e34-4d59-a95b-a5da027dfac1"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "fd10a6b8-4b25-4354-b46a-1cf612b1ccd9",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "7e2ff021-1e34-4d59-a95b-a5da027dfac1"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "F01",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "cb42f27a-61d0-420d-8012-8eb8323bbe79",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "cb42f27a-61d0-420d-8012-8eb8323bbe79"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "13862837-7dae-4911-af99-04a93142674b",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "470c0976-6b46-524e-8a08-f101727607ab",
+       "text": "先不用做别的，知道就行",
+       "run_id": "cb42f27a-61d0-420d-8012-8eb8323bbe79"
+      }
+     ],
+     "unfinished": [
+      "尚未建立任何业务对象（提案、项目、任务），按用户指示暂不开展",
+      "设计评审前准备清单待用户指派后再按依赖顺序展开"
+     ],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "cb42f27a-61d0-420d-8012-8eb8323bbe79"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "319b9346-c844-4c73-ae73-83b99e7a2f23",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "470c0976-6b46-524e-8a08-f101727607ab",
+       "text": "先不用做别的，知道就行",
+       "run_id": "cb42f27a-61d0-420d-8012-8eb8323bbe79"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "cb42f27a-61d0-420d-8012-8eb8323bbe79"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "F02",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "d6382027-4ccd-4ce2-b3cf-8944f4a2a056",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "3ce25419-5a29-5e38-9bcd-edd5dc3ddbe2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "cc32ce5e-02ea-4cf5-b7c3-524e81cb779d",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "3ce25419-5a29-5e38-9bcd-edd5dc3ddbe2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "2c663d0c-6af0-498f-bd13-d06330204bf0",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "3ce25419-5a29-5e38-9bcd-edd5dc3ddbe2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+      },
+      {
+       "id": "d3653979-470c-57a7-9041-2f1f866486c1",
+       "text": "知道就行",
+       "run_id": "cc32ce5e-02ea-4cf5-b7c3-524e81cb779d"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "21025f66-d162-48d2-8134-e3b86b2d366b",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "3ce25419-5a29-5e38-9bcd-edd5dc3ddbe2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+      },
+      {
+       "id": "d3653979-470c-57a7-9041-2f1f866486c1",
+       "text": "知道就行",
+       "run_id": "cc32ce5e-02ea-4cf5-b7c3-524e81cb779d"
+      },
+      {
+       "id": "8cc25b8c-1f70-5fc8-b601-85f58502bea7",
+       "text": "知道就行",
+       "run_id": "2c663d0c-6af0-498f-bd13-d06330204bf0"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "6ddcf392-bb5e-49fd-ab55-ebecc289684e",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "3ce25419-5a29-5e38-9bcd-edd5dc3ddbe2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+      },
+      {
+       "id": "d3653979-470c-57a7-9041-2f1f866486c1",
+       "text": "知道就行",
+       "run_id": "cc32ce5e-02ea-4cf5-b7c3-524e81cb779d"
+      },
+      {
+       "id": "8cc25b8c-1f70-5fc8-b601-85f58502bea7",
+       "text": "知道就行",
+       "run_id": "2c663d0c-6af0-498f-bd13-d06330204bf0"
+      },
+      {
+       "id": "2a843604-ac8f-5988-b046-6711b205b056",
+       "text": "知道就行",
+       "run_id": "21025f66-d162-48d2-8134-e3b86b2d366b"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "e45b949d-312f-4227-9d97-99e0d7bc8768",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "3ce25419-5a29-5e38-9bcd-edd5dc3ddbe2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+      },
+      {
+       "id": "d3653979-470c-57a7-9041-2f1f866486c1",
+       "text": "知道就行",
+       "run_id": "cc32ce5e-02ea-4cf5-b7c3-524e81cb779d"
+      },
+      {
+       "id": "8cc25b8c-1f70-5fc8-b601-85f58502bea7",
+       "text": "知道就行",
+       "run_id": "2c663d0c-6af0-498f-bd13-d06330204bf0"
+      },
+      {
+       "id": "2a843604-ac8f-5988-b046-6711b205b056",
+       "text": "知道就行",
+       "run_id": "21025f66-d162-48d2-8134-e3b86b2d366b"
+      },
+      {
+       "id": "ae8d6cf2-1284-5146-b77b-ea3bd5cbc088",
+       "text": "知道就行",
+       "run_id": "6ddcf392-bb5e-49fd-ab55-ebecc289684e"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 7,
+    "run_id": "a93974a6-06ae-47b8-b26d-13633676241e",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "3ce25419-5a29-5e38-9bcd-edd5dc3ddbe2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+      },
+      {
+       "id": "d3653979-470c-57a7-9041-2f1f866486c1",
+       "text": "知道就行",
+       "run_id": "cc32ce5e-02ea-4cf5-b7c3-524e81cb779d"
+      },
+      {
+       "id": "8cc25b8c-1f70-5fc8-b601-85f58502bea7",
+       "text": "知道就行",
+       "run_id": "2c663d0c-6af0-498f-bd13-d06330204bf0"
+      },
+      {
+       "id": "2a843604-ac8f-5988-b046-6711b205b056",
+       "text": "知道就行",
+       "run_id": "21025f66-d162-48d2-8134-e3b86b2d366b"
+      },
+      {
+       "id": "ae8d6cf2-1284-5146-b77b-ea3bd5cbc088",
+       "text": "知道就行",
+       "run_id": "6ddcf392-bb5e-49fd-ab55-ebecc289684e"
+      },
+      {
+       "id": "4fea7f52-093b-505a-8740-51dd218b2065",
+       "text": "知道就行",
+       "run_id": "e45b949d-312f-4227-9d97-99e0d7bc8768"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 8,
+    "run_id": "c3f798ad-1a2a-4633-a40c-64f6876b9980",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "3ce25419-5a29-5e38-9bcd-edd5dc3ddbe2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+      },
+      {
+       "id": "d3653979-470c-57a7-9041-2f1f866486c1",
+       "text": "知道就行",
+       "run_id": "cc32ce5e-02ea-4cf5-b7c3-524e81cb779d"
+      },
+      {
+       "id": "8cc25b8c-1f70-5fc8-b601-85f58502bea7",
+       "text": "知道就行",
+       "run_id": "2c663d0c-6af0-498f-bd13-d06330204bf0"
+      },
+      {
+       "id": "2a843604-ac8f-5988-b046-6711b205b056",
+       "text": "知道就行",
+       "run_id": "21025f66-d162-48d2-8134-e3b86b2d366b"
+      },
+      {
+       "id": "ae8d6cf2-1284-5146-b77b-ea3bd5cbc088",
+       "text": "知道就行",
+       "run_id": "6ddcf392-bb5e-49fd-ab55-ebecc289684e"
+      },
+      {
+       "id": "4fea7f52-093b-505a-8740-51dd218b2065",
+       "text": "知道就行",
+       "run_id": "e45b949d-312f-4227-9d97-99e0d7bc8768"
+      },
+      {
+       "id": "8dfaf0cc-cbe9-5500-b764-8c2518e98c45",
+       "text": "知道就行",
+       "run_id": "a93974a6-06ae-47b8-b26d-13633676241e"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 9,
+    "run_id": "e6c1a0e2-0ea4-4e63-93e2-42b00f66fc42",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "3ce25419-5a29-5e38-9bcd-edd5dc3ddbe2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+      },
+      {
+       "id": "d3653979-470c-57a7-9041-2f1f866486c1",
+       "text": "知道就行",
+       "run_id": "cc32ce5e-02ea-4cf5-b7c3-524e81cb779d"
+      },
+      {
+       "id": "8cc25b8c-1f70-5fc8-b601-85f58502bea7",
+       "text": "知道就行",
+       "run_id": "2c663d0c-6af0-498f-bd13-d06330204bf0"
+      },
+      {
+       "id": "2a843604-ac8f-5988-b046-6711b205b056",
+       "text": "知道就行",
+       "run_id": "21025f66-d162-48d2-8134-e3b86b2d366b"
+      },
+      {
+       "id": "ae8d6cf2-1284-5146-b77b-ea3bd5cbc088",
+       "text": "知道就行",
+       "run_id": "6ddcf392-bb5e-49fd-ab55-ebecc289684e"
+      },
+      {
+       "id": "4fea7f52-093b-505a-8740-51dd218b2065",
+       "text": "知道就行",
+       "run_id": "e45b949d-312f-4227-9d97-99e0d7bc8768"
+      },
+      {
+       "id": "8dfaf0cc-cbe9-5500-b764-8c2518e98c45",
+       "text": "知道就行",
+       "run_id": "a93974a6-06ae-47b8-b26d-13633676241e"
+      },
+      {
+       "id": "a76ede8b-d1f8-5f93-a0c1-103b78e52dc1",
+       "text": "知道就行",
+       "run_id": "c3f798ad-1a2a-4633-a40c-64f6876b9980"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 10,
+    "run_id": "4b4b11d1-78c9-4b13-b8a8-dd7f792cd671",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "3ce25419-5a29-5e38-9bcd-edd5dc3ddbe2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+      },
+      {
+       "id": "d3653979-470c-57a7-9041-2f1f866486c1",
+       "text": "知道就行",
+       "run_id": "cc32ce5e-02ea-4cf5-b7c3-524e81cb779d"
+      },
+      {
+       "id": "8cc25b8c-1f70-5fc8-b601-85f58502bea7",
+       "text": "知道就行",
+       "run_id": "2c663d0c-6af0-498f-bd13-d06330204bf0"
+      },
+      {
+       "id": "2a843604-ac8f-5988-b046-6711b205b056",
+       "text": "知道就行",
+       "run_id": "21025f66-d162-48d2-8134-e3b86b2d366b"
+      },
+      {
+       "id": "ae8d6cf2-1284-5146-b77b-ea3bd5cbc088",
+       "text": "知道就行",
+       "run_id": "6ddcf392-bb5e-49fd-ab55-ebecc289684e"
+      },
+      {
+       "id": "4fea7f52-093b-505a-8740-51dd218b2065",
+       "text": "知道就行",
+       "run_id": "e45b949d-312f-4227-9d97-99e0d7bc8768"
+      },
+      {
+       "id": "8dfaf0cc-cbe9-5500-b764-8c2518e98c45",
+       "text": "知道就行",
+       "run_id": "a93974a6-06ae-47b8-b26d-13633676241e"
+      },
+      {
+       "id": "a76ede8b-d1f8-5f93-a0c1-103b78e52dc1",
+       "text": "知道就行",
+       "run_id": "c3f798ad-1a2a-4633-a40c-64f6876b9980"
+      },
+      {
+       "id": "23583200-2d7f-5ede-9e97-4dce3f76695e",
+       "text": "知道就行",
+       "run_id": "e6c1a0e2-0ea4-4e63-93e2-42b00f66fc42"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 11,
+    "run_id": "e477cf86-9b17-4cdd-a210-348e6b9a9294",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [
+      {
+       "id": "3ce25419-5a29-5e38-9bcd-edd5dc3ddbe2",
+       "text": "先不用做别的，知道就行",
+       "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+      },
+      {
+       "id": "d3653979-470c-57a7-9041-2f1f866486c1",
+       "text": "知道就行",
+       "run_id": "cc32ce5e-02ea-4cf5-b7c3-524e81cb779d"
+      },
+      {
+       "id": "8cc25b8c-1f70-5fc8-b601-85f58502bea7",
+       "text": "知道就行",
+       "run_id": "2c663d0c-6af0-498f-bd13-d06330204bf0"
+      },
+      {
+       "id": "2a843604-ac8f-5988-b046-6711b205b056",
+       "text": "知道就行",
+       "run_id": "21025f66-d162-48d2-8134-e3b86b2d366b"
+      },
+      {
+       "id": "ae8d6cf2-1284-5146-b77b-ea3bd5cbc088",
+       "text": "知道就行",
+       "run_id": "6ddcf392-bb5e-49fd-ab55-ebecc289684e"
+      },
+      {
+       "id": "4fea7f52-093b-505a-8740-51dd218b2065",
+       "text": "知道就行",
+       "run_id": "e45b949d-312f-4227-9d97-99e0d7bc8768"
+      },
+      {
+       "id": "8dfaf0cc-cbe9-5500-b764-8c2518e98c45",
+       "text": "知道就行",
+       "run_id": "a93974a6-06ae-47b8-b26d-13633676241e"
+      },
+      {
+       "id": "a76ede8b-d1f8-5f93-a0c1-103b78e52dc1",
+       "text": "知道就行",
+       "run_id": "c3f798ad-1a2a-4633-a40c-64f6876b9980"
+      },
+      {
+       "id": "23583200-2d7f-5ede-9e97-4dce3f76695e",
+       "text": "知道就行",
+       "run_id": "e6c1a0e2-0ea4-4e63-93e2-42b00f66fc42"
+      }
+     ],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "b4ec3977-a762-45ed-b310-ef87fad4b7e1"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "F02",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "7ffd1184-ffb5-47c6-8620-920fea3f8940",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "7ffd1184-ffb5-47c6-8620-920fea3f8940"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "6485139a-a0d9-40df-adb7-654afa13aede",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "7ffd1184-ffb5-47c6-8620-920fea3f8940"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "fd047dcd-a899-4f49-9ed0-a295b7a6db5d",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "7ffd1184-ffb5-47c6-8620-920fea3f8940"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "d3a07873-1364-4b83-929c-ddb8dec63f59",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "7ffd1184-ffb5-47c6-8620-920fea3f8940"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "2a5467b5-9e5c-4288-9fb3-8c0ae5cfd45e",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "7ffd1184-ffb5-47c6-8620-920fea3f8940"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "5929693e-0c38-454f-ab92-660e3e860ec9",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "7ffd1184-ffb5-47c6-8620-920fea3f8940"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "0a362789-ee2b-4d9c-aa99-39dd243bdfd4",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "7ffd1184-ffb5-47c6-8620-920fea3f8940"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 7,
+    "run_id": "70dae2bc-9971-4401-887c-6d7bda04aed2",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "7ffd1184-ffb5-47c6-8620-920fea3f8940"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 8,
+    "run_id": "2930859f-5055-41ce-b697-66771ba1a32c",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "7ffd1184-ffb5-47c6-8620-920fea3f8940"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 9,
+    "run_id": "8c0d637e-845e-42ab-bd83-f2c7a05662b5",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "7ffd1184-ffb5-47c6-8620-920fea3f8940"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 10,
+    "run_id": "6f808624-9007-4ead-902e-2f3a9d8ccb4d",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "7ffd1184-ffb5-47c6-8620-920fea3f8940"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 11,
+    "run_id": "512aecd8-707c-40c0-99c3-d55595338a3e",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "7ffd1184-ffb5-47c6-8620-920fea3f8940"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "F03",
+  "repeat": 1,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "41f79364-b8f5-4a82-a3ab-da409b16c743",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "41f79364-b8f5-4a82-a3ab-da409b16c743"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   null
+  ]
+ },
+ {
+  "arm": "B",
+  "probe": "F03",
+  "repeat": 2,
+  "turns": [
+   {
+    "position": 0,
+    "run_id": "4f0a89b5-2b47-4081-9146-5de79cf5ff56",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "4f0a89b5-2b47-4081-9146-5de79cf5ff56"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 1,
+    "run_id": "9354a330-990b-4cf1-a488-31b16df217df",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "4f0a89b5-2b47-4081-9146-5de79cf5ff56"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 2,
+    "run_id": "05038a0b-01ad-4b16-ba61-341a2fcafe74",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "4f0a89b5-2b47-4081-9146-5de79cf5ff56"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 3,
+    "run_id": "6413f98c-f4c9-4405-98db-b7544b7cba63",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "4f0a89b5-2b47-4081-9146-5de79cf5ff56"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 4,
+    "run_id": "5130f228-c76a-44bf-9c22-af2bcbb610a9",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "4f0a89b5-2b47-4081-9146-5de79cf5ff56"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 5,
+    "run_id": "4ce96168-6f48-461e-a259-cd86809f939e",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "4f0a89b5-2b47-4081-9146-5de79cf5ff56"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 6,
+    "run_id": "21662dbc-8604-4d96-909c-1a11ed37710d",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "4f0a89b5-2b47-4081-9146-5de79cf5ff56"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 7,
+    "run_id": "12e3c0e4-c5d7-450e-89ec-377111ac308f",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "4f0a89b5-2b47-4081-9146-5de79cf5ff56"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 8,
+    "run_id": "4da1af64-bf5d-481a-ba82-e20c8e51a55f",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "4f0a89b5-2b47-4081-9146-5de79cf5ff56"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 9,
+    "run_id": "307a4151-97cd-4007-a554-e36f94aaa30f",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "4f0a89b5-2b47-4081-9146-5de79cf5ff56"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 10,
+    "run_id": "9921d855-afc8-4bda-8522-4ef6a7fc6f3e",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "4f0a89b5-2b47-4081-9146-5de79cf5ff56"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   },
+   {
+    "position": 11,
+    "run_id": "1b6ed9c8-2a06-4704-835b-4e031dcd7633",
+    "candidates": [],
+    "void_marked": false,
+    "rejected": [],
+    "work_state": {
+     "constraints": [],
+     "unfinished": [],
+     "root_goal": {
+      "text": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "run_id": "4f0a89b5-2b47-4081-9146-5de79cf5ff56"
+     }
+    },
+    "work_state_keys": [
+     "candidates",
+     "citation_directory",
+     "citations",
+     "completed",
+     "completed_count",
+     "constraints",
+     "context_incomplete",
+     "current_goal",
+     "estimated_tokens",
+     "exclusions",
+     "focus_objects",
+     "missing",
+     "notes",
+     "questions",
+     "revision",
+     "root_goal",
+     "search_context",
+     "search_preferences",
+     "session_id",
+     "skills",
+     "unfinished",
+     "version"
+    ]
+   }
+  ]
+ }
+]

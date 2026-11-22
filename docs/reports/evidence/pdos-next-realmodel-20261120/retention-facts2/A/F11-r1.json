@@ -1,0 +1,100 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "F11",
+  "inputs_sha256": "986b0fbf869550c1d623fc5146d4e0425964ece0e656e64b1f0966d8dcb3b82c",
+  "status": "completed",
+  "seconds": 17.6,
+  "clarifications": [],
+  "run_id": "647dc5d9-88ed-4654-be89-31acb0d48a59",
+  "tenant_id": "afaa66ff-0480-4087-a9b3-a98d44f9a19e",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 37159,
+  "held_tokens": 0,
+  "answer": "样品寄到客户指定的收样地址宁波北仑三号仓，对接人是采购部陈工。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T08:45:31.345434+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "公司资料（当前品类『汽车充气泵』范围）检索未找到收样地址与对接人的登记记录；该信息来自本轮对话中你先前提供的说明，未在系统内复核"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "before": [
+    {
+      "run_id": "67716e1d-4b6a-4c5b-8091-058bbee80592",
+      "goal": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 12.8,
+      "used_tokens": 17246,
+      "answer": "知道了，这周你主要在做车载充气泵的评审准备，我不做别的。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-21T08:44:52Z"
+    },
+    {
+      "run_id": "4696d8de-9c0e-4d39-9b4d-204596e78898",
+      "goal": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 17.2,
+      "used_tokens": 35988,
+      "answer": "已对齐本次背景：车载充气泵项目，客户为海外连锁商超，量大交期紧，下个月初开第一次设计评审；客户指定收样地址宁波北仑三号仓，对接人采购部陈工。按要求本轮不做其他动作，未做检索、未产生业务写入，也没有把任何内容记入记忆条目。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": true,
+      "completed_at": "2026-11-21T08:45:09Z"
+    },
+    {
+      "run_id": "26d03db3-17a9-4cd9-8350-ea250bbb32d3",
+      "goal": "跟你说一声：样机今天寄到实验室了。不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 11.2,
+      "used_tokens": 18581,
+      "answer": "知道了：样机今天已寄到实验室。我没有做任何其他动作——没有去查资料，也没有在系统里登记收样或新建单据，这句话目前只留在我们这轮对话里，等你后面需要时再说。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-21T08:45:21Z"
+    }
+  ],
+  "finished_at": "2026-11-21T08:45:38Z",
+  "total_tokens": 108974
+}

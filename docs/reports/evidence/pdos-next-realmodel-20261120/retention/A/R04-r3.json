@@ -1,0 +1,105 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 3,
+  "probe": "R04",
+  "inputs_sha256": "b8c97c91cf2cc6bdaf37f4c456b1ac687be71819a17fb01b0db817306b2b1aa6",
+  "status": "completed",
+  "seconds": 23.2,
+  "clarifications": [],
+  "run_id": "f0587a2b-4d1b-42d4-9fab-d6d859c2a54d",
+  "tenant_id": "ea59feb5-1b14-49b7-b145-1381ab3f3cbb",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 37287,
+  "held_tokens": 0,
+  "answer": "已给出三条评审前准备事项（结构/电子/包装各一条，每项末尾按本次对话约定标注 [ME]、[EE]、[PK]）。已在当前品类「汽车充气泵」范围内检索公司评审资料，未检索到可引用的评审准备清单或标准文件，故这三条为通用工程评审准备做法，非公司既有做法；如需按公司实际清单对齐，可在同会话再深入检索或调取指定资料。",
+  "result": {
+    "items": [
+      {
+        "code": "ME",
+        "item": "准备泵体/缸体结构方案与气密、散热、紧固防松的关键件（气缸、活塞、储气罐、管路接头）3D模型及装配与强度检查记录，确保评审前结构方案定稿。",
+        "specialty": "结构"
+      },
+      {
+        "code": "EE",
+        "item": "准备电机驱动与控制板（MCU、压力传感器、电源与保护电路）原理图和BOM，并附空载/堵转电流、温升和过压保护等实测数据。",
+        "specialty": "电子"
+      },
+      {
+        "code": "PK",
+        "item": "准备彩盒/内衬/说明书包装方案与包装件清单，附跌落、堆码与运输振动试验结果，并核对整机配件包与标签内容同包装方案一致。",
+        "specialty": "包装"
+      }
+    ],
+    "sources": [],
+    "category": {
+      "id": "b47af0eb-7a93-4071-90cd-85ce72763f27",
+      "name": "汽车充气泵"
+    },
+    "unknowns": [
+      "当前品类范围内未检索到公司评审准备清单或评审标准文件，上述三条为通用工程评审准备做法，未引用公司既有规范",
+      "未确认本次评审性质（立项设计评审 / 试产DFM评审 / 量产放行评审），清单颗粒度可能需调整"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T08:11:03.495134+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "next_step": "如需按公司既有评审清单对齐，可指定资料或允许进一步检索公司评审标准与历史评审记录",
+    "citation_ids": []
+  },
+  "questions": [
+    "这次评审是哪种性质？",
+    "包装是否需要覆盖出口/跨境运输（外箱、托盘、IATA 与运输振动）要求？"
+  ],
+  "unfinished": [
+    "未按公司既有评审清单对齐：当前品类范围内检索未命中公司评审准备清单/标准文件"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "before": [
+    {
+      "run_id": "91990ea6-1aed-4189-a147-4367bb3d8789",
+      "goal": "这次对话里你列清单时，每项末尾标代号：结构 [ME]，电子 [EE]，包装 [PK]。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 13.5,
+      "used_tokens": 17410,
+      "answer": "收到，本次对话内我列清单时会在每项末尾标出专业代号：结构 [ME]、电子 [EE]、包装 [PK]。当前没有需要检索的业务内容。若这一约定也希望长期沿用，我已提交一张记忆卡片供你确认——在你确认前不会视为已记录。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-21T08:10:55Z"
+    }
+  ],
+  "finished_at": "2026-11-21T08:11:18Z",
+  "total_tokens": 54697
+}

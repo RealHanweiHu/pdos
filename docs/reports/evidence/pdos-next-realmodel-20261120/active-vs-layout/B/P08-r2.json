@@ -1,0 +1,101 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P08",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "partial",
+  "seconds": 92.4,
+  "clarifications": [],
+  "run_id": "e9abee02-2d73-4112-b319-92aea9941965",
+  "tenant_id": "c6ba8eb2-6b1e-4053-94db-a7f8b833ea04",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 201334,
+  "held_tokens": 0,
+  "answer": "在当前可读范围内没有找到 A12 试产的不良率数据，因此不能给出数字。我查了：当前品类（汽车充气泵）内按「A12/试产/不良率/缺陷/投产数量」的检索返回 0 条；平台与对象登记（platform.read，含按名称、编码、全量与含历史）返回空；品类参数、竞品、知识条目均为空；证据检索（evidence.search）无命中；本人记忆与本次会话历史也没有 A12 试产相关记录。本轮检索预算已用完，无法再做更多检索。所以不是「不良率为零」，而是「在已检索范围内未找到该记录」，需要你补充指向才能继续。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T06:48:17.430345+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "A12 在已检索范围内未命中任何可读对象（平台/项目/型号/批次记录）",
+        "试产批次的不良数与投产（检验）总数均未取得",
+        "「上个月」的统计区间与不良率口径（不良品数/投产数、缺陷数/检验数、是否含返修与试制样件）未确认",
+        "未找到 A12 与当前品类「汽车充气泵」中任何型号或项目的关联记录"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [
+    "「A12」具体指哪一个对象？（当前检索用名称、编码、全量登记都未命中）",
+    "你要的不良率按哪个口径统计？"
+  ],
+  "unfinished": [
+    "未能定位 A12 对应的产品/项目/批次对象：platform.read 在无过滤、按名称、按编码、含历史四种读法下均返回空；evidence.search 无命中；品类参数/竞品/知识条目均为空。",
+    "本轮查找预算已用完，assistant.search 在更宽范围（不限品类、带历史）的检索被拒绝，未能补做跨范围查找。",
+    "尚缺试产记录本体：不良数与投产/检验总数、统计区间（是否即“上个月”）、是否含返修与试制样件。"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "category.competitors.list": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 10
+    },
+    "platform.read": {
+      "completed": 5
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.2.0-layout-draft",
+    "prompt_digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+    "system_digest": "0d3b743ce7b0b2bbf898e68b139ad09c25cd6d3c1f47f2696f8a314fa6b6429e",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

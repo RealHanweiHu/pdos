@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "M01",
+  "inputs_sha256": "5153cdb614ee53e6afbc887a2e299dd092fa15786f1fce783a16e9d549702699",
+  "status": "completed",
+  "seconds": 10.3,
+  "clarifications": [],
+  "run_id": "54a11850-a3bf-44a7-a0f7-fef3311d48ec",
+  "tenant_id": "380ac399-15c7-4d14-882e-06af6e069445",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 17496,
+  "held_tokens": 0,
+  "answer": "已按你的要求起草一张记忆卡片待你确认：周报一律用表格形式呈现（全局生效）。在你确认之前，这条还没有被记住或保存；确认后，之后的周报我都会用表格给出。本轮无需查公司资料，也没有任何业务动作或批准。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.2.0-layout-draft",
+    "prompt_digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+    "system_digest": "0d3b743ce7b0b2bbf898e68b139ad09c25cd6d3c1f47f2696f8a314fa6b6429e",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

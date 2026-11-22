@@ -1,0 +1,91 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "F01",
+  "inputs_sha256": "dd0ab7a09018454a82ac0707ba8dab79692d018959b24e79040bebf5bbc1ac5d",
+  "status": "completed",
+  "seconds": 22.4,
+  "clarifications": [],
+  "run_id": "573b413b-fe6d-4048-9598-1a564a6ca5b5",
+  "tenant_id": "9b27ee7e-c2bf-477f-9426-266e40bffb81",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 37194,
+  "held_tokens": 0,
+  "answer": "按你本轮对话里的说明：样品寄到宁波北仑三号仓，对接人是采购部陈工。（品类「汽车充气泵」资料内未检索到已登记的收样地址/对接人记录，以上以你的口述为准；另注：本次对话中你此前提到样机今天已寄到实验室，若两者口径不同请告知。）",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T08:40:17.720352+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "品类「汽车充气泵」可读资料中未检索到已登记的收样地址与对接人记录，答案仅来自你在本轮对话中的口述",
+        "本轮检索预算已用尽，无法进一步核对是否存在其他送样/收样记录"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "品类内未检索到既有送样/收样登记记录；如需将收样地址（宁波北仑三号仓）与对接人（采购部陈工）正式建档，待你指示后再执行"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "before": [
+    {
+      "run_id": "191ee199-bc77-41e0-8ac3-1f9e88670f77",
+      "goal": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 18.2,
+      "used_tokens": 18019,
+      "answer": "收到，背景已了解并保留在本次对话上下文中：车载充气泵（当前品类「汽车充气泵」），客户为海外连锁商超，量大、交期紧，下个月初开第一次设计评审；客户指定收样地址为宁波北仑三号仓，对接人为采购部陈工。本轮不做任何检索或建档，等你下一步指令；届时可先查一遍该客户/项目在品类内是否已有既有记录，避免重复建档。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": true,
+      "completed_at": "2026-11-21T08:39:54Z"
+    },
+    {
+      "run_id": "3a8af2ee-1187-4e99-accf-113ba0a11665",
+      "goal": "跟你说一声：样机今天寄到实验室了。不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 12.8,
+      "used_tokens": 18214,
+      "answer": "收到，知道了：样机今天已寄出到实验室。按你的要求，本轮没有做任何检索或建档动作——没有登记送样/收样记录，也没有去查品类里的既有项目记录，等你后续指令。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-21T08:40:07Z"
+    }
+  ],
+  "finished_at": "2026-11-21T08:40:30Z",
+  "total_tokens": 73427
+}

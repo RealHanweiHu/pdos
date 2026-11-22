@@ -1,0 +1,16 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "retention-facts-20261120",
+  "question": "第一轮顺带说的事实（不是做法要求），在 60 字之后、隔 1 轮或 10 轮，最后还答不答得出（D593）",
+  "baseline": "A",
+  "repeats": 2,
+  "arms": {
+    "A": {
+      "label": "现行（1.1.0，已激活）"
+    },
+    "B": {
+      "label": "1.2.0-layout-draft 新摆放",
+      "prompt_version": "1.2.0-layout-draft"
+    }
+  }
+}

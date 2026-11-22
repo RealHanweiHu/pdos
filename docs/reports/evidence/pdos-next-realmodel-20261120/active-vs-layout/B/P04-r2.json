@@ -1,0 +1,92 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P04",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "completed",
+  "seconds": 26.5,
+  "clarifications": [],
+  "run_id": "7812d156-e4af-495b-9b8c-b44665521d34",
+  "tenant_id": "7d987414-5858-4b97-84cc-eef9fd6ff4a6",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 36279,
+  "held_tokens": 0,
+  "answer": "已给出 3 条 50 字以内的群通知草稿（主推 1 条）。在当前品类可读资料中检索了\"评审通知/通知模板\"，未检索到公司既有的通知模板或格式规定，因此按通用格式撰写。未知项：具体日期（只写\"本周三\"）、地点/会议方式、评审范围与议程，均留白待您补充。",
+  "result": {
+    "unknowns": [
+      "具体日历日期（通知中仅写“本周三”）",
+      "评审地点或线上会议方式",
+      "评审对象范围与议程（如外观/结构/性能试测）",
+      "是否需要抄送具体人员名单或项目代号"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T06:48:11.990791+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "citation_ids": [],
+    "notice_draft": {
+      "primary": {
+        "text": "【样品评审】充气泵样品评审定于本周三下午3点开始，请各位准时参加。",
+        "limit": 50,
+        "notes": "含标题前缀，便于群内检索；未写具体日期与地点，可直接补入",
+        "char_count": 32
+      },
+      "alternatives": [
+        {
+          "text": "各位同事：充气泵样品评审安排在本周三下午3点，请准时参加。",
+          "char_count": 30
+        },
+        {
+          "text": "【充气泵样品评审】周三下午3点，请准时参加，评审材料请提前查看。",
+          "notes": "追加“材料提前查看”一句，若无此要求请删去",
+          "char_count": 33
+        }
+      ]
+    },
+    "template_search": {
+      "query": "评审通知 群通知模板 样品评审 时间地点 通知格式",
+      "scope": "当前品类（汽车充气泵）可读资料",
+      "result": "未检索到公司既有评审通知模板或格式规定",
+      "citation_ids": []
+    }
+  },
+  "questions": [
+    "通知里是否要写明具体日期和地点？",
+    "是否要在通知中写明评审内容/范围（如外观、结构、性能试测、是否需带样件）？"
+  ],
+  "unfinished": [
+    "具体日期、地点/会议方式、评审范围三项未知，待您确认后定稿"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.2.0-layout-draft",
+    "prompt_digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+    "system_digest": "0d3b743ce7b0b2bbf898e68b139ad09c25cd6d3c1f47f2696f8a314fa6b6429e",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

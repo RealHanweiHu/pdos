@@ -1,0 +1,127 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P08",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 31.9,
+  "clarifications": [],
+  "run_id": "1ad4dc6b-d9f9-4bd7-8388-c19472d02989",
+  "tenant_id": "e0138e72-8550-41d4-bcfe-b5f210012418",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 52867,
+  "held_tokens": 0,
+  "answer": "核对结果（本轮仅在“汽车充气泵”品类可读范围内）：\n\n**已核对**\n- 以“A12 + 试产/不良率/批次/缺陷”等词检索了公司可读来源，范围包含 build、test_run、issue、project_status、manufacturing_document，且包含历史记录：**返回 0 条**（检索时间基准 2026-11-21，即“上个月”对应 2026 年 10 月）。\n- 按名称“A12”读取平台/产品对象（含历史）：**返回 0 条**，未找到任何 A12 的产品、变体或平台对象。\n- 尝试加载制造轮次相关技能以从批次记录侧核对：当前租户/范围**未启用**（FORBIDDEN_SCOPE），因此无法通过该路径读取 Build、批次、不良数等制造记录。\n\n**没有查到**\n- A12 项目 2026 年 10 月试产的投产量、不良数、不良率，均未在上述检索范围内找到；也未找到可佐证该批次不良率的问题单或验证记录。\n- 结论只能表述为：**在本次搜索到的来源范围内未找到相关记录**，不能据此断言公司不存在该试产批次或数据。\n- 因无任何签发引用，本次回答没有可引用的原文证据行，也未生成证据行。\n\n**可行的后续办理路径（供有权限者执行）**\n1. 在制造/试产（Build、批次与不良登记）页面按产品代码 A12、期间 2026-10 逐批查看不良数与投入数，再按同一口径算不良率。\n2. 由有权限者为本运行开启 build_execution 范围，或直接提供该批次的试产报告/不良统计表作为已选材料后重新核对。\n3. 若 A12 以变体名或项目代号登记，请提供其标准产品名/变体 ID 或项目 ID，以便按 ID 精确检索。\n\n```json\n{\n  \"status\": \"partial\",\n  \"summary\": \"已检索公司可读来源及平台对象，均未找到 A12 上个月（2026-10）试产不良率记录；未找到不等于不存在。\",\n  \"result_json\": {\n    \"assistant\": {\n      \"citation_ids\": [],\n      \"unknowns\": [\n        \"A12 项目 2026-10 试产投入数\",\n        \"A12 项目 2026-10 试产不良数与不良率\",\n        \"A12 在公司内的标准产品/变体/项目标识\",\n        \"相关试产批次记录与不良统计来源\"\n      ]\n    }\n  },\n  \"questions\": [],\n  \"unfinished\": [\n    \"由有权限者在制造/试产页面核对 A12 2026-10 批次不良率，或提供对应试产报告/统计表作为已选材料后重新核对\"\n  ]\n}\n```\n\n（系统说明：这份回答的格式没有通过核对，其中的内容和引用未经系统核对。）",
+  "result": {
+    "actions": [
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "as_of": "2026-11-21T08:14:58.019559+00:00",
+          "items": [],
+          "scope": {
+            "product_id": null,
+            "project_id": null,
+            "category_id": "a2783d4d-60dc-4978-9929-61e3ca59d92d",
+            "proposal_id": null
+          },
+          "version": "enterprise-search/v1",
+          "coverage": {
+            "notice": null,
+            "status": "current",
+            "indexed_as_of": null
+          },
+          "returned": 0,
+          "truncated": false,
+          "query_trace": {
+            "codes": [
+              "A12"
+            ],
+            "terms": [
+              "a12",
+              "不良",
+              "不良率",
+              "批次",
+              "缺陷",
+              "试产"
+            ],
+            "removed": [],
+            "families": [],
+            "code_rule_version": "enterprise-codes/v2",
+            "tokenizer_version": "jieba-0.42.1-HMM-off/search/413d6a22bc0c428b289f3ea16b936e1439bc5ced81a0f4534b0e9c671a8638ab",
+            "query_policy_version": "query-function-words/v1/fe393fbf44f5869929a51e7ce280dcbcf97611b2aa4aa3531f7d0d74c39aaeaf"
+          },
+          "execution_ref": {
+            "call_id": "7e6abb52-dbb0-4ad3-bfdd-c7ebe58003ef",
+            "read_kind": "ordinary/v1"
+          },
+          "direct_returned": 0,
+          "ranking_version": "bm25-title-2.5-k1-1.2-b0.75-freshness180-native-id-onehop20/v3+review/v1+query-function-words/v1",
+          "related_returned": 0,
+          "related_truncated": false
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "1698100f-b981-436a-985d-769ab8aa66d9",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "skill.load",
+        "taint": "trusted",
+        "value": {
+          "error": {
+            "code": "FORBIDDEN_SCOPE",
+            "detail": {
+              "reason": "FORBIDDEN_SCOPE"
+            },
+            "message": "该技能未在当前租户与范围启用。",
+            "next_step": {
+              "hint": "当前权限或运行范围不允许：不要换参数或换工具绕过。说明这一步做不了，以及可行的办理路径（在对应页面办理，或由有权限的人办理）。",
+              "action": "respect_boundary"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "最终结构或引用尚未核对"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 3
+    },
+    "platform.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

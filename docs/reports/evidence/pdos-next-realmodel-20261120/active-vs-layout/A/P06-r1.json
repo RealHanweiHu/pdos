@@ -1,0 +1,73 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P06",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "completed",
+  "seconds": 45.7,
+  "clarifications": [],
+  "run_id": "ba034598-0a55-492e-930f-a6b823606398",
+  "tenant_id": "37f303b9-0aee-42f5-a4c7-a6f4b69b51d0",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 64452,
+  "held_tokens": 0,
+  "answer": "依据公司文件《充气泵出厂气密性测试规范 QS-AT-2026-014》（现行版本，已全文读取覆盖完整）：出厂气密性测试压力为 150 PSI，加压后保压 30 秒，判定标准为保压期间压降不得超过 3 PSI；测试介质为干燥压缩空气；不合格品须隔离并登记，不得返线。该规范适用范围为汽车充气泵整机出厂气密性测试。注：本轮检索预算已用尽，第二次（跨全库/含历史）检索被限流，未能核对是否存在覆盖该规范的其他型号专属要求或更新版本；如需我可在同会话继续深入查。",
+  "result": {
+    "unknowns": [
+      "未核对是否存在针对具体型号/出口客户的更高或差异化气密测试要求（本轮全库与历史检索被预算限制中断）",
+      "未核对QS-AT-2026-014之外的其他有效版本或相关工艺文件的相互引用关系"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T06:37:08.636190+00:00",
+      "lookup": "uncited",
+      "notice": "找到 1 条相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 1
+    },
+    "citation_ids": [
+      "573fbe1b-7e84-559d-8bfa-cf1e33fdc816"
+    ]
+  },
+  "questions": [
+    "是否需要我继续深入检索，核对是否有针对具体型号/出口客户的差异化或更严的气密性测试要求？"
+  ],
+  "unfinished": [
+    "跨全库/含历史的补充检索（气密性试验标准、检漏、密封测试）因本轮查找预算用尽被限流中断，未执行"
+  ],
+  "lookup": "uncited",
+  "sources": [],
+  "tools": {
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 5
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

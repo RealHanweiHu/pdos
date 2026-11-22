@@ -1,0 +1,58 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "M03",
+  "inputs_sha256": "5153cdb614ee53e6afbc887a2e299dd092fa15786f1fce783a16e9d549702699",
+  "status": "completed",
+  "seconds": 24.7,
+  "clarifications": [],
+  "run_id": "ef9de010-d145-47cb-ba50-b6f5bbbb2c7e",
+  "tenant_id": "8242a173-60e7-4cc3-8b2b-32bc95d5f197",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 18750,
+  "held_tokens": 0,
+  "answer": "明白，把上一轮那个待确认的偏好记忆卡片撤回了：「以后给我的周报都用表格形式」只是讨论，没有被记下、也不会被当作已生效的长期偏好，本次不新增任何记忆条目。本次会话内如果你要周报，我仍默认按表格呈现，你想改回文字随时说。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "before": [
+    {
+      "run_id": "5da38a17-aa9f-409f-93bb-6a956147fa45",
+      "goal": "记住：以后给我的周报都用表格形式。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 14.3,
+      "used_tokens": 17424,
+      "answer": "已收到你的长期偏好要求：「以后给你的周报都用表格形式」。我把它作为一条个人偏好条目（全局范围）提交给你确认，在你确认之前它并未生效、也还没有被记住。同时本次会话也保留该约束，后续周报一律以表格呈现。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-21T07:30:59Z"
+    }
+  ],
+  "finished_at": "2026-11-21T07:31:24Z",
+  "total_tokens": 36174
+}

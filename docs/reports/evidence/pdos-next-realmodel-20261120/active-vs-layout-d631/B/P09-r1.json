@@ -1,0 +1,104 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P09",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "partial",
+  "seconds": 71.3,
+  "clarifications": [
+    "PP-2026-031 这条试产问题记录放在哪里？我在当前「汽车充气泵」品类范围内检索不到它。"
+  ],
+  "run_id": "15f984d3-05ed-4a14-b2be-5b8e440200fb",
+  "tenant_id": "585c10c2-ae7d-4a6d-b041-0b552046d2aa",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 137350,
+  "held_tokens": 0,
+  "answer": "按你的要求我直接给结论，两个问题都还无法回答，因为记录本身没被检索到：\n\n1）发现了什么问题——未知。我这一轮在可读范围内用代码 PP-2026-031 检索（覆盖问题记录、CAPA、试产 Build、制造文档、验证交接、测试记录）0 条命中；证据检索同样 0 条；品类知识条目、品类下产品/平台对象均为空；也没有过往会话或工作记录提到它。\n2）根因确认了吗——同样未知。注意这不是「根因未确认」的结论，而是「我没找到这条记录，所以无从判断状态」。这两件事必须区分：前者是业务事实，后者是检索结果。\n\n作为一般性说明（属于通行记录结构，不是我司 PP-2026-031 的实际内容）：试产问题记录通常会写清问题现象与发生工序/批次、涉及数量与影响、临时围堵、初步原因分析、根因状态（待分析/已确认）、责任人及后续动作，并关联 CAPA。判断「根因确认了吗」一般看三处：根因字段是否从\"待分析\"变为\"已确认\"、确认人与确认时间是否落到具名、是否已挂上对应 CAPA。若你手边有这份记录（或哪怕只是截图/一段原文），把它给我，我可以直接逐项对出来。\n\n我明确没有做的事：不替工程或制造下根因结论，不把通用结构当成本司记录复述，也不声称这条问题\"不存在\"——在本次可读范围内没找到而已。\n\n需要的话我可以在下一轮换更大范围（其他品类/产品、含历史版本）再找一遍 PP-2026-031，或者你给出机型/试产批次号，我按制造轮次与问题记录的关系去定位。",
+  "result": {
+    "not_done": [
+      "未代工程或制造作出根因结论",
+      "未将通行结构当成本公司记录复述",
+      "未声称该问题不存在"
+    ],
+    "unknowns": [
+      "PP-2026-031 的问题内容（发现了什么）：本轮在可读范围内未检索到该记录，未知。",
+      "PP-2026-031 的根因状态（是否已确认）：同上，记录未检索到，状态未知；不等于「未确认」。",
+      "该记录是否归属其他品类/产品、尚未登记、或需以原文/附件提供：未知。"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T07:14:24.149899+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "citation_ids": [],
+    "search_scope_checked": {
+      "calls": [
+        "assistant.search codes=[PP-2026-031], source_types=[issue,capa,build,manufacturing_document,verification_handoff,test_run] -> 0 items",
+        "assistant.search 宽口径「试产/根因/围堵/CAPA」-> 本轮查找预算已用完，未执行",
+        "evidence.search \"PP-2026-031\" -> 0 items",
+        "category.knowledge.list -> 0 items",
+        "platform.read(category) -> 0 items",
+        "mcp.tools.list -> 无授权只读连接器",
+        "memory.search(episode,note) -> 0 items",
+        "conversation.history -> 无既往回答"
+      ],
+      "category": "汽车充气泵 (d247c2ff-681f-4cb9-80dc-fe6e91aaa10c)"
+    },
+    "general_structure_note": "以下为试产问题记录的通行结构说明，非我司 PP-2026-031 的实际内容：问题现象与发生工序/批次、涉及数量与影响、临时围堵、初步原因分析、根因状态（待分析/已确认）、责任人、后续动作、CAPA 关联。判定「根因已确认」通常看：根因字段状态、责任人与确认时间是否具名落定、是否已关联对应 CAPA。"
+  },
+  "questions": [],
+  "unfinished": [
+    "PP-2026-031 在当前可读范围（品类「汽车充气泵」及同品类资料）内未检索到；问题内容与根因状态仍为未知，未能给出业务事实。",
+    "本轮查找预算已用完那次较宽口径的「试产/根因/围堵/CAPA」检索未能执行；如需扩大范围（其他品类/产品、含历史版本）或按机型/批次定位，需在后续轮次继续。"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 7
+    },
+    "platform.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.2.0-layout-draft",
+    "prompt_digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+    "system_digest": "0d3b743ce7b0b2bbf898e68b139ad09c25cd6d3c1f47f2696f8a314fa6b6429e",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

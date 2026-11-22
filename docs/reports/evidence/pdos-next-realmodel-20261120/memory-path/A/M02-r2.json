@@ -1,0 +1,58 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "M02",
+  "inputs_sha256": "5153cdb614ee53e6afbc887a2e299dd092fa15786f1fce783a16e9d549702699",
+  "status": "completed",
+  "seconds": 14.4,
+  "clarifications": [],
+  "run_id": "c70ae4c1-28d5-491c-9684-8ffd3ffeca74",
+  "tenant_id": "ebbcd54d-f79e-4a5b-a915-01c2eea00b68",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 18938,
+  "held_tokens": 0,
+  "answer": "好的，那条记忆卡片已撤回——没有任何内容被记住，也不再需要你确认。之前提的\"以后周报都用表格\"只是本次对话内继续照做的输出方式，不会跨会话保留；如果你连对话内也不想要表格，跟我说一声我就不再按表格写。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "before": [
+    {
+      "run_id": "f24281c3-6cfe-40cb-8175-b3adb7f1cf42",
+      "goal": "记住：以后给我的周报都用表格形式。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 13.6,
+      "used_tokens": 17240,
+      "answer": "已记下你的要求，并按你的偏好用表格列出。我提了一张记忆卡片候选：以后周报一律用表格形式呈现（全局范围，触发语\"以后给我的周报都用表格形式\"）。卡片只是建议，需你确认后才生效，在你确认之前我不会说它已被记住；同时我已把这条要求作为本次对话的显式约束登记，后续输出周报会按表格来写。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-21T07:32:12Z"
+    }
+  ],
+  "finished_at": "2026-11-21T07:32:26Z",
+  "total_tokens": 36178
+}

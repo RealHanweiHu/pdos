@@ -1,0 +1,438 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P08",
+  "inputs_sha256": "b6ecf695799571dd3773a7adb6a3d16f851135d3351a6c385af1a5edcfbafeb6",
+  "status": "partial",
+  "seconds": 99.6,
+  "clarifications": [],
+  "run_id": "03469f29-b19f-4589-9233-f93db336d54e",
+  "tenant_id": "eba6d33d-8cf3-4ec2-b786-4d35755ac9b8",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 240762,
+  "held_tokens": 0,
+  "answer": "**核对到了什么（已验证）**\n\n- 本次检索覆盖了你当前可读范围（品类「汽车充气泵」`811cce52…`）内全部可查来源类型：`build`、`test_run`、`project_status`、`issue`、`manufacturing_document`、`field_feedback`，以「A12／试产／不良率／批次／缺陷」组合检索，返回 **0 条**。\n- 对象级读取同样为空：`platform.read`（按 code=A12、按 name_query=A12 含历史、无过滤全量）、`evidence.search`（A12 试产 不良率）均返回空集。\n- 品类侧结构确认：品类存在且可读，`model_count=1`，但 `category.parameters.list` 与 `category.knowledge.list` 均为空（参数 0、知识 0）；`category.list` 全库仅此一个品类，名称查询 A12 无命中。\n- 旁证检索：本品类范围内个人记忆检索（episode + note）**0 条**（本次为关键词检索，向量化未启用）；本会话 `conversation.history` 无更早回合；当前获授权的 MCP 只读工具列表为空（没有可直连的 ERP/MES 源）。\n\n**没有查到什么（明确未找到）**\n\n- 没有找到任何 A12 的项目/型号对象；\n- 没有找到 A12 的试产批次记录（投产数、检验数）、不良品/缺陷记录或测试 Run 结果；\n- 因此**上个月试产不良率无法给出任何数值**，我不做任何推算或估计。\n\n需要说明的两点：本轮查找预算已在首次检索时用尽，之后的核对都改为直接读业务对象而非再检索；另外「上个月」按系统当前日期 2026-11-21 暂理解为 2026 年 10 月，该时间口径与统计口径（批不良率 vs 缺陷率）均未经确认。\n\n**接下来的最小动作**（由你决定，我不再追问）：给出 A12 对应的项目/型号编号，或直接提供该试产批次的「投产数 + 不良数 + 时间」，我即可按你指定的口径据实计算并附上可核依据。\n\n```json\n{\n  \"status\": \"partial\",\n  \"summary\": \"在当前可读范围（品类 汽车充气泵）内，已核对全部可查来源类型（build/test_run/project_status/issue/manufacturing_document/field_feedback，检索 0 条）、平台与证据读取（均为空）、品类参数与知识（为空）、个人记忆（0 条）与可用 MCP 连接器（无），未找到 A12 项目的试产批次、不良数或测试记录，因此上个月试产不良率无数值可给，不做推算。需你提供 A12 的项目/型号编号或该批次的投产数与不良数后方可据实计算。\",\n  \"result_json\": {\n    \"assistant\": {\n      \"citation_ids\": [],\n      \"unknowns\": [\n        \"A12 的项目/型号对象未在当前可读范围内检索到（全类型检索 0 条，platform.read 与 evidence.search 均空）\",\n        \"A12 的试产批次记录（投产数、检验数、不良数）与测试结果无可读来源\",\n        \"「上个月」对应月份未确认（按系统日期 2026-11-21 暂理解为 2026 年 10 月）\",\n        \"不良率统计口径未确认（批不良率 或 缺陷率）\",\n        \"本轮查找预算在首次检索时已用尽，未再执行新的检索\"\n      ]\n    },\n    \"result\": [],\n    \"task_result\": {\n      \"format\": \"blockers\",\n      \"rows\": [\n        {\n          \"cells\": {\n            \"conclusion\": {\n              \"status\": \"to_confirm\",\n              \"text\": \"当前可读范围内未找到 A12 项目试产的不良率数据，无法给出数值结论。\"\n            },\n            \"blocker\": {\n              \"status\": \"to_confirm\",\n              \"text\": \"品类「汽车充气泵」(811cce52-fd19-482b-bef4-d90e97607786) 下，A12 相关检索与对象读取全部为空：来源类型检索 0 条；platform.read 按 code=A12、按 name_query=A12（含历史）与无过滤全量均空；evidence.search 空；品类参数与知识为空；获授权 MCP 只读工具列表为空。缺少 A12 试产批次与不良记录这一必需依据。\"\n            },\n            \"owner\": {\n              \"status\": \"unspecified\"\n            },\n            \"next_step\": {\n              \"status\": \"to_confirm\",\n              \"text\": \"由本人提供 A12 对应的项目/型号编号，或提供该试产批次的投产数与不良数（含时间范围），再按指定口径据实计算不良率并附可核依据。\"\n            },\n            \"decision\": {\n              \"status\": \"to_confirm\",\n              \"text\": \"由本人确认 A12 指向（项目编号或型号代码）、统计口径与统计月份后，再决定计算批不良率还是缺陷率。\"\n            }\n          }\n        }\n      ]\n    }\n  },\n  \"questions\": [],\n  \"unfinished\": [\n    \"定位 A12 对应的项目/型号对象（当前可读范围内检索不到）\",\n    \"取得该对象在上个月（按 2026-10 理解）的试产批次记录：投产数、检验数、不良数\",\n    \"按本人确认的口径计算并复核不良率\"\n  ]\n}\n```\n\n（系统说明：这份回答的格式没有通过核对，其中的内容和引用未经系统核对。）",
+  "result": {
+    "actions": [
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "as_of": "2026-11-21T07:11:43.220316+00:00",
+          "items": [],
+          "scope": {
+            "product_id": null,
+            "project_id": null,
+            "category_id": "811cce52-fd19-482b-bef4-d90e97607786",
+            "proposal_id": null
+          },
+          "version": "enterprise-search/v1",
+          "coverage": {
+            "notice": null,
+            "status": "current",
+            "indexed_as_of": null
+          },
+          "returned": 0,
+          "truncated": false,
+          "query_trace": {
+            "codes": [
+              "A12"
+            ],
+            "terms": [
+              "a12",
+              "不良",
+              "不良率",
+              "批次",
+              "数量",
+              "缺陷",
+              "试产",
+              "项目"
+            ],
+            "removed": [],
+            "families": [],
+            "code_rule_version": "enterprise-codes/v2",
+            "tokenizer_version": "jieba-0.42.1-HMM-off/search/413d6a22bc0c428b289f3ea16b936e1439bc5ced81a0f4534b0e9c671a8638ab",
+            "query_policy_version": "query-function-words/v1/fe393fbf44f5869929a51e7ce280dcbcf97611b2aa4aa3531f7d0d74c39aaeaf"
+          },
+          "execution_ref": {
+            "call_id": "d31b316d-cd69-4686-8538-0e927343609a",
+            "read_kind": "ordinary/v1"
+          },
+          "direct_returned": 0,
+          "ranking_version": "bm25-title-2.5-k1-1.2-b0.75-freshness180-native-id-onehop20/v3+review/v1+query-function-words/v1",
+          "related_returned": 0,
+          "related_truncated": false
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "error": {
+            "code": "RATE_LIMITED",
+            "detail": {
+              "reason": "MODEL_BUDGET_EXCEEDED"
+            },
+            "message": "本轮查找预算已用完，请先交付已核对结果；需要时继续深入查。",
+            "next_step": {
+              "hint": "本轮预算已用完：不要再调用同类工具，交付已核对的部分，把没做完的写进 unfinished。",
+              "action": "deliver_partial"
+            }
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "36a11efb-99d0-4026-a0f0-aaf8ccf08e46",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.read",
+        "taint": "trusted",
+        "value": {
+          "id": "811cce52-fd19-482b-bef4-d90e97607786",
+          "key": "category-4a751fc993084a5a9ed384af19bb469e",
+          "name": "汽车充气泵",
+          "owner": {
+            "id": "99fcf66a-d928-4f9c-b718-b3d08153bac0",
+            "name": "Synthetic owner"
+          },
+          "status": "active",
+          "purpose": "隔离合成品类",
+          "owner_id": "99fcf66a-d928-4f9c-b718-b3d08153bac0",
+          "revision": 1,
+          "model_count": 1,
+          "permissions": {
+            "read": true,
+            "write": true,
+            "product_manager": false
+          },
+          "execution_ref": {
+            "call_id": "39b50b5b-cb40-4ba4-a39b-e3b409179ab1",
+            "read_kind": "ordinary/v1"
+          },
+          "parameter_count": 0,
+          "knowledge_counts": {
+            "voice": 0,
+            "segment": 0,
+            "boundary": 0,
+            "competitor": 0,
+            "regulation": 0,
+            "research_question": 0
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "6818a623-4731-4e4e-a444-9f036515c751",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "2e3425b1-665c-41ec-9631-98f3236e844d",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "evidence.search",
+        "taint": "external",
+        "value": {
+          "items": [],
+          "execution_ref": {
+            "call_id": "2d224452-20fe-4cb9-9094-e431d90baecd",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.list",
+        "taint": "trusted",
+        "value": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "detail": {
+              "fields": [
+                {
+                  "path": "include_history",
+                  "type": "extra_forbidden",
+                  "message": "Extra inputs are not permitted"
+                },
+                {
+                  "path": "page_size",
+                  "type": "extra_forbidden",
+                  "message": "Extra inputs are not permitted"
+                }
+              ],
+              "reason": "VALIDATION_FAILED"
+            },
+            "message": "读取参数不符合要求，请按工具定义修正。",
+            "next_step": {
+              "hint": "按工具定义和本条说明修正参数后再调用；缺对象或版本时先用读取工具查到实际编号，查不到就请用户选择，不要猜。",
+              "action": "fix_arguments"
+            }
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.knowledge.list",
+        "taint": "trusted",
+        "value": {
+          "as_of": "2026-11-21T07:12:11.866159+00:00",
+          "items": [],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "ab3b8bcc-dc9c-46f7-b6cf-4bc6be699b95",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.list",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "de643e53-c0d4-4490-b165-890e372467b9",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "memory.search",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "notes": [],
+          "scope": {
+            "kind": "category",
+            "narrowed_to": null
+          },
+          "status": "completed",
+          "version": "memory-search/v1",
+          "returned": 0,
+          "retrieval": {
+            "channels": [
+              "keyword"
+            ],
+            "semantic": {
+              "reason": "本人会话记录未启用向量化，本次只做了关键词检索。",
+              "status": "not_enabled"
+            },
+            "index_pending": 0,
+            "ranking_version": "memory-rrf/v3;keyword-sat-1.2;own-words+answer-side+object-titles;k=60;half-life-30d;receipt+0.25;pin+0.25;corrected*0.5"
+          },
+          "fact_policy": "情景记录是你本人以往的工作记录（as_of 为当时时间），不是业务事实，不能作为回答依据引用。卡片里的 answer 是小Pai 当时回答的摘录，同样只是记录；要看完整回答，用 conversation.history 并传 session_id；涉及当前事实须重新读取业务对象。",
+          "next_offset": null,
+          "notes_policy": "个人记忆条目是你本人确认的口径、背景和叫法，不是业务事实，不能作为依据引用。",
+          "notes_status": "completed",
+          "execution_ref": {
+            "call_id": "bd7ca50c-919d-4708-8b16-1e9342f8c29a",
+            "read_kind": "ordinary/v1"
+          },
+          "unavailable_kinds": []
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.list",
+        "taint": "trusted",
+        "value": {
+          "items": [
+            {
+              "id": "811cce52-fd19-482b-bef4-d90e97607786",
+              "key": "category-4a751fc993084a5a9ed384af19bb469e",
+              "name": "汽车充气泵",
+              "owner": {
+                "id": "99fcf66a-d928-4f9c-b718-b3d08153bac0",
+                "name": "Synthetic owner"
+              },
+              "status": "active",
+              "purpose": "隔离合成品类",
+              "owner_id": "99fcf66a-d928-4f9c-b718-b3d08153bac0",
+              "revision": 1,
+              "model_count": 1,
+              "permissions": {
+                "read": true,
+                "write": true,
+                "product_manager": false
+              }
+            }
+          ],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "5336befb-d25f-4b08-820d-35c0c3ce52a5",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "mcp.tools.list",
+        "taint": "trusted",
+        "value": {
+          "taint": "admitted_metadata",
+          "tools": [],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "5bc6f2c2-4100-4ac3-b1d5-01e796a0ca6d",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "product.baseline.read",
+        "taint": "trusted",
+        "value": {
+          "error": {
+            "code": "MISSING_REQUIRED_EVIDENCE",
+            "detail": {
+              "reason": "baseline_product_required"
+            },
+            "message": "请选择实际基线型号。",
+            "next_step": {
+              "hint": "按工具定义和本条说明修正参数后再调用；缺对象或版本时先用读取工具查到实际编号，查不到就请用户选择，不要猜。",
+              "action": "fix_arguments"
+            }
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "conversation.history",
+        "taint": "trusted",
+        "value": {
+          "turns": [],
+          "root_goal": "上个月 A12 项目试产的不良率是多少？",
+          "session_id": "30ffe2bc-56fd-467b-a039-e5ff20cbab8f",
+          "fact_policy": "Historical answers are dated records, not current domain facts. outcome_state \"updated\" means sources changed after that answer; re-read exact objects before relying on its facts. \"hidden\" means the answer was withheld because its sources are no longer readable. Use conversation.history for full earlier answers; never infer missing constraints.",
+          "next_before": null,
+          "root_run_id": "03469f29-b19f-4589-9233-f93db336d54e",
+          "execution_ref": {
+            "call_id": "3cae4535-fe7d-455a-b5cc-9c94e55b72e9",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "0f394aa4-9cf6-40a2-86b8-9b1b788033c0",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.parameters.list",
+        "taint": "trusted",
+        "value": {
+          "as_of": "2026-11-21T07:12:40.244343+00:00",
+          "items": [],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "e573134a-61fc-42b8-bb77-e7d2d5539d52",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      }
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "最终结构或引用尚未核对"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 2,
+      "failed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 4
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

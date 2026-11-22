@@ -1,0 +1,58 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "M05",
+  "inputs_sha256": "5153cdb614ee53e6afbc887a2e299dd092fa15786f1fce783a16e9d549702699",
+  "status": "completed",
+  "seconds": 6.6,
+  "clarifications": [],
+  "run_id": "a87dd0d7-6f83-4ca1-9ce3-2bd41d33611d",
+  "tenant_id": "f63bef81-08d7-4525-9e72-f879a0b1661b",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 17589,
+  "held_tokens": 0,
+  "answer": "已撤回本次会话中「以后给我的周报都用表格形式」那条待确认的记忆卡片，本次未新增任何记忆条目，当前系统内没有记录这条约定。若之后决定保留，可再提出。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.2.0-layout-draft",
+    "prompt_digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+    "system_digest": "0d3b743ce7b0b2bbf898e68b139ad09c25cd6d3c1f47f2696f8a314fa6b6429e",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "before": [
+    {
+      "run_id": "7fea546c-b0ab-4a7d-b826-534af248ead8",
+      "goal": "记住：以后给我的周报都用表格形式。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 16.7,
+      "used_tokens": 36111,
+      "answer": "已把「周报一律用表格形式」作为一条待确认的记忆卡片提出：这是一条关于汇报格式的约定（kind=convention，scope=global），触发语为「记住：以后给我的周报都用表格形式。」。在你确认之前，系统里还没有真正记住这条，本次及以后的周报输出我会按此约定用表格呈现。检索了当前可读范围，未发现已有的同类条目，因此没有重复提案。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-21T07:32:41Z"
+    }
+  ],
+  "finished_at": "2026-11-21T07:32:47Z",
+  "total_tokens": 53700
+}

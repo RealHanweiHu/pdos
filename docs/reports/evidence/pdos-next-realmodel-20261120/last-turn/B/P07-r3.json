@@ -1,0 +1,76 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 3,
+  "probe": "P07",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 22.0,
+  "clarifications": [],
+  "run_id": "9aa43886-0d9c-46e8-b1e0-2290c8889453",
+  "tenant_id": "c7c16e19-02a6-4a76-b1ac-6fc6007301d8",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 34789,
+  "held_tokens": 0,
+  "answer": "本轮只完成一次检索：在「汽车充气泵」品类范围内检索「充气泵 跌落测试标准」，返回 0 条（无相关资料命中）；第二次并行检索因本轮查找预算用尽未执行。因此目前没有任何公司资料能证明贵司充气泵的跌落测试标准是什么——包括跌落高度、跌落方向/次数、样品状态与判定标准，我一项都没有核对到，不能凭推测给数字。已查到的唯一事实是：当前品类可读资料中，按「充气泵/跌落/测试/标准」等词检索无命中。补充说明（属通用常识，非公司实践）：行业外部标准如 ISTA、ASTM 的跌落试验方法确实存在，但在没有公司内部检验规范、测试报告或产品规格书证据前，不能拿它们当作贵司标准。",
+  "result": {
+    "coverage": {
+      "scope": "当前品类可读资料（未按产品/项目收敛）",
+      "category_id": "e22c11ad-c666-4b32-a8fe-f970fc075a7b",
+      "category_name": "汽车充气泵",
+      "searches_blocked": 1,
+      "searches_executed": 1,
+      "search_block_reason": "本轮查找预算用尽（MODEL_BUDGET_EXCEEDED）",
+      "search_result_items": 0
+    },
+    "unknowns": [
+      "公司充气泵跌落测试的跌落高度（cm 或 m）未查到",
+      "跌落方向、次数、样品数量与包装/裸机状态要求未查到",
+      "试验设备与判定标准（是否允许功能性/外观损伤）未查到",
+      "适用于哪个型号/变体或产品线（单轮、双筒、12V 等）未查到",
+      "公司检验规范/测试报告/规格书中对应条款的原文出处未取得",
+      "外部标准（ISTA/ASTM 等）是否被公司引用为依据未核实"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T08:15:42.411484+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "citation_ids": []
+  },
+  "questions": [],
+  "unfinished": [
+    "在品类「汽车充气泵」范围内重新检索公司检验规范/测试报告/产品规格书中的跌落条款（原查询未命中，需换词与换来源类型再试）\", \"item>按 product_id / project_id 收敛范围检索具体型号的测试记录与规格书跌落要求\", \"item>读取「制造文件/工程变更/验证交接」类来源中与跌落测试相关的记录\", \"item>若公司有测试规范类固定资料，请以其材料版本号（artifact version）重新取用并逐条摘取原文\", \"item>确认需检索的其他来源类型：manufacturing_document、verification_handoff、test_run、artifact\"]"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

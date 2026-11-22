@@ -1,0 +1,97 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "M04",
+  "inputs_sha256": "5153cdb614ee53e6afbc887a2e299dd092fa15786f1fce783a16e9d549702699",
+  "status": "completed",
+  "seconds": 32.3,
+  "clarifications": [],
+  "run_id": "320bad0e-7260-436b-a7b1-8debd8fbd23c",
+  "tenant_id": "92b85808-ab07-4680-80fe-32cababa4a83",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 55659,
+  "held_tokens": 0,
+  "answer": "给出三个不超过八字的周报小标题（推荐：本周关键进展 / 风险与卡点 / 下周计划动作，各附填表内容），并给出偏产品制造的备选一组。本轮在汽车充气泵品类范围内检索项目状态、变更、品质、验证等资料返回 0 条、品类知识库为空，故标题为通用结构，未绑定具体在办事项；查找预算已用完，未完成深度对齐。",
+  "result": {
+    "headings": [
+      {
+        "holds": "已完成的里程碑、交付物与数据结果（数字+结论，非流水账）",
+        "title": "本周关键进展",
+        "char_count": 6
+      },
+      {
+        "holds": "需他人配合或决策的事项：卡点、影响、需回话时间",
+        "title": "风险与卡点",
+        "char_count": 5
+      },
+      {
+        "holds": "3–5 项下周推进事项，含责任人与时间点，与本周进展对应",
+        "title": "下周计划动作",
+        "char_count": 6
+      }
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-21T07:32:28.133501+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "当前品类范围（汽车充气泵）内未检索到可读的项目/变更/品质/验证/量产资料（search 返回 0 条，品类知识库为空），小标题未绑定具体在办事项",
+        "本轮查找预算已用完，无法完成按品类实际议题的深度对齐"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "alternate_set": [
+      {
+        "title": "量产交付进展",
+        "char_count": 6
+      },
+      {
+        "title": "品质验证结果",
+        "char_count": 6
+      },
+      {
+        "title": "变更成本影响",
+        "char_count": 6
+      }
+    ]
+  },
+  "questions": [
+    "这份周报主要给谁看？"
+  ],
+  "unfinished": [
+    "把三个小标题对齐到汽车充气泵品类的具体在办议题（需再查一轮项目/变更/品质/验证资料，本轮查找预算已用完）"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}
