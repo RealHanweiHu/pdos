@@ -12,7 +12,10 @@ export function useAnswerResume() {
   }, []);
   const observe = useCallback((runId: string, status: string, reverted: boolean, inputIdentity: string | null) => {
     const original = current.current[runId];
-    if (!original || !reverted && status === "waiting_input" && original === inputIdentity) return false;
+    // Once the answer is recorded the server reports no pending question while the
+    // run is still waiting_input, until the worker resumes it. That window is the
+    // accepted answer taking effect, not a new state: keep waiting (and polling).
+    if (!original || !reverted && status === "waiting_input" && (inputIdentity === null || original === inputIdentity)) return false;
     const next = { ...current.current }; delete next[runId];
     current.current = next; setPending(next); return true;
   }, []);
