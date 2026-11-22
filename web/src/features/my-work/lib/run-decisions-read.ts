@@ -1,6 +1,7 @@
 /* 要我决定 · 小Pai 运行 (D78): the personal read and its strict parse. No runtime
    imports, so the shell's reminder count can use it without the candidate modules. */
 import type { DomainCommand } from "@/lib/domain-candidate";
+import { goalTitle } from "@/lib/goal-title";
 
 export type RunDecisionsApi = <T>(path: string, body?: unknown) => Promise<T>;
 export type RunQuestion = { id: string; question: string; why: string; options: { value: string; label: string }[]; allow_free_text: boolean };
@@ -63,7 +64,7 @@ export function parseRunDecisions(value: unknown, principalId: string): RunDecis
   return page;
 }
 export const runDecisionsPath = "v1/personal/run-decisions";
-export const runTitle = (goal: string) => goal.split(/\n|【当前页面/)[0].trim() || "小Pai 运行";
+export const runTitle = (goal: string) => goalTitle(goal, "小Pai 运行");
 
 /** Deep link into 要我决定 with one candidate version preselected (B8). */
 export function decideHref(runId: string, eventId?: string) {

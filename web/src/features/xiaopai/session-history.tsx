@@ -10,6 +10,7 @@ import type { PaiSessionApi, PaiSessionRuns, PaiSessionScope } from "@/lib/pai-s
 import type { SessionDeleted } from "@/lib/session-deletion";
 import { SessionDeleteConfirm, SessionDeletedNotice } from "./session-delete";
 import styles from "./session-history.module.css";
+import { goalTitle } from "@/lib/goal-title";
 
 type Props = {
   api: PaiSessionApi; scope: { categoryId: string | null; proposalId?: string | null; projectId?: string | null }; principalId?: string;
@@ -21,7 +22,7 @@ const friendlyTime = (value: string) => new Date(value).toLocaleString(undefined
 const message = (failure: unknown) => failure instanceof Error ? failure.message : "会话读取暂不可用。";
 
 /** API identity is part of the read scope, including when a caller changes transport in place. */
-function conversationTitle(item: PaiConversation) { return (item.presentation.title ?? item.latest_run.goal).split("\n")[0].trim() || "新对话"; }
+function conversationTitle(item: PaiConversation) { return item.presentation.title?.split("\n")[0].trim() || goalTitle(item.latest_run.goal, "新对话"); }
 
 export function SessionHistory(props: Props) {
   const [binding, setBinding] = useState({ api: props.api, revision: 0 });

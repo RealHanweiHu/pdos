@@ -51,7 +51,9 @@ export function contextIssueLabel(issue: ContextIssue): string {
 export function processAge(value: RunProcessData, localSeconds = 0): string {
   const terminal = ["completed", "partial", "failed", "cancelled"].includes(value.status);
   if (terminal && value.elapsed_seconds === null) return "结束时刻未记录";
-  const seconds = terminal ? value.elapsed_seconds! : Math.max(0, (Date.parse(value.observed_at) - Date.parse(value.started_at)) / 1000 + localSeconds);
+  // While waiting on the person, count from the question that is waiting, not from the run's start.
+  const asked = value.status === "waiting_input" ? value.steps.findLast(step => step.kind === "needs_input")?.at : undefined;
+  const seconds = terminal ? value.elapsed_seconds! : Math.max(0, (Date.parse(value.observed_at) - Date.parse(asked ?? value.started_at)) / 1000 + localSeconds);
   if (!Number.isFinite(seconds)) return "时间记录暂不可核对";
   const total = Math.floor(seconds);
   return total < 60 ? `${total} 秒` : total < 3600 ? `${Math.floor(total / 60)} 分 ${total % 60} 秒` : `${Math.floor(total / 3600)} 小时 ${Math.floor(total % 3600 / 60)} 分`;
