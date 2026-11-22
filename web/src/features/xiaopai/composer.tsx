@@ -1,7 +1,7 @@
 "use client";
 
 import type { DragEvent, ReactNode, RefObject } from "react";
-import { ArrowUp, Square } from "@phosphor-icons/react";
+import { ArrowUp, Square, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import styles from "./pai-conversation.module.css";
 
@@ -10,6 +10,7 @@ export function PaiComposer({
   onChange,
   onSubmit,
   onStop,
+  awaitingUser = false,
   disabled = false,
   busy = false,
   inputDisabled = false,
@@ -27,6 +28,8 @@ export function PaiComposer({
   onChange: (value: string) => void;
   onSubmit: () => void;
   onStop?: () => void;
+  /** The run is paused for the person, not generating: the control ends the task instead of stopping a reply. */
+  awaitingUser?: boolean;
   disabled?: boolean;
   busy?: boolean;
   inputDisabled?: boolean;
@@ -65,7 +68,9 @@ export function PaiComposer({
                 if (!locked && !sendDisabled && value.trim()) event.currentTarget.form?.requestSubmit();
               }
             }} />
-          {onStop ? <Button type="button" className={`${styles.send} ${styles.stop}`} aria-label="停止回复" title="停止回复" disabled={disabled || busy} onClick={onStop}><Square size={12} weight="fill" aria-hidden="true"/></Button>
+          {onStop ? awaitingUser
+            ? <Button type="button" variant="outline" className={`${styles.send} ${styles.end}`} aria-label="结束本次任务" title="结束本次任务（不再等待你的答复）" disabled={disabled || busy} onClick={onStop}><X size={14} aria-hidden="true"/></Button>
+            : <Button type="button" className={`${styles.send} ${styles.stop}`} aria-label="停止回复" title="停止回复" disabled={disabled || busy} onClick={onStop}><Square size={12} weight="fill" aria-hidden="true"/></Button>
             : <Button className={styles.send} aria-label="发送消息" title="发送消息" disabled={locked || sendDisabled || !value.trim()}><ArrowUp size={17} aria-hidden="true"/></Button>}
         </div>
         {tools && <div className={styles.composerTools}>{tools}</div>}

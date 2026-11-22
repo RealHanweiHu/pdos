@@ -293,7 +293,7 @@ export function RunContinuation({
     );
   if (presentation === "composer") {
     const canSend = !!reading?.can_continue && !reading.existing && !run.reverted && terminal;
-    const canStop = !!onStop && !run.reverted && ["queued", "running"].includes(run.status);
+    const canStop = !!onStop && !run.reverted && ["queued", "running", "waiting_input"].includes(run.status);
     return <div className={styles.chatContinuation}>
       {error && <p role="alert" className={styles.composerError}>{error}</p>}
       {notice && <p role="status" className={styles.composerHint}>{notice}</p>}
@@ -305,9 +305,9 @@ export function RunContinuation({
         <PaiComposer value={goal} onChange={setGoal} onSubmit={() => void send()} attachments={sourceChips} onFileDrop={onFileDrop}
           background={<WorkStateCarry background onChange={setCorrectionState} refreshVersion={`${run.run_id}:${terminal ? run.status : "pending"}:${carryRefresh}`} contextControl={contextControl} api={api} root={root} sessionId={run.session_id} disabled={disabled || busy || !terminal} onUnavailable={onUnavailable}/>}
           disabled={disabled} busy={busy} inputDisabled={!!pending || !canSend} sendDisabled={!!pending || !canSend}
-          onStop={canStop ? () => onStop?.() : undefined}
+          onStop={canStop ? () => onStop?.() : undefined} awaitingUser={run.status === "waiting_input"}
           placeholder={run.reverted ? "此对话已撤回，请新建对话" : !terminal ? run.status === "waiting_input" ? "请先回答上方的问题…" : "小Pai正在处理…" : busy ? "正在读取对话…" : reading && !canSend ? "当前对话暂不能继续，请刷新状态或新建对话" : "发消息给小Pai…"}
-          hint={canStop ? "小Pai正在处理，你可以先去忙别的" : "Enter 发送 · Shift Enter 换行"}
+          hint={canStop && run.status === "waiting_input" ? "小Pai在等你处理上方内容，可以稍后再回来" : canStop ? "小Pai正在处理，你可以先去忙别的" : "Enter 发送 · Shift Enter 换行"}
           tools={<>{sourceTools}<MemoryModeToggle api={api} root={root} sessionId={run.session_id} disabled={disabled || busy} turnOff={turnOff} onTurnOffChange={pending ? undefined : setTurnOff}/><details className={styles.carry}><summary title={contextLabel || "沿用会话上下文"} aria-label="查看会话上下文"><Folder size={15} aria-hidden="true"/></summary><div><p>{contextLabel || "沿用会话上下文"}</p><p>继续本次对话，沿用原范围与来源。</p>{contextText && <p>同时带入当前资料与未保存编辑；保存仍需确认。</p>}{run.conversation?.previous_run_id && <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => void onOpen(run.conversation!.previous_run_id!).catch(failure => setError(failure.message))}>查看前一次工作</Button>}</div></details>
             <ContinuedSkillPicker api={api} resource={root.includes("personal") ? "v1/personal/agent-skills" : "v1/agent-skills"} continued={reading?.continued_skills ?? []} excluded={excludedSkills} onExcludedChange={setExcludedSkills} requested={requestedSkills} onRequestedChange={setRequestedSkills} disabled={disabled || busy || !!pending}/>
             <Button type="button" variant="ghost" size="sm" className={styles.toolbarButton} aria-label="读取后续记录" title="刷新对话状态" disabled={busy || disabled || !terminal || run.reverted} onClick={() => void load()}><ArrowClockwise size={14} aria-hidden="true"/></Button></>} />}

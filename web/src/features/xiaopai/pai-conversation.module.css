@@ -829,6 +829,9 @@
 .send.stop { width:32px; height:32px; border-radius:50%; background:var(--foreground); color:var(--background); border-color:transparent; }
 .send.stop:hover { background:color-mix(in srgb, var(--foreground) 85%, var(--background)); }
 .send.stop:focus-visible { outline:2px solid var(--ring); outline-offset:3px; }
+.send.end { width:32px; height:32px; border-radius:50%; background:transparent; color:var(--text-subtle); border-color:var(--border); }
+.send.end:hover { background:var(--muted); color:var(--foreground); }
+.send.end:focus-visible { outline:2px solid var(--ring); outline-offset:3px; }
 .backgroundAction { display:flex; align-items:center; gap:8px; width:100%; min-height:32px; margin:0 0 8px; padding:6px 8px; border:0; border-radius:6px; background:transparent; color:var(--foreground); font-size:12px; text-align:left; cursor:pointer; }
 .backgroundAction:hover { background:var(--muted); }
 .backgroundAction:focus-visible { outline:2px solid var(--ring); outline-offset:2px; }

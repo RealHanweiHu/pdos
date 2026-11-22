@@ -69,9 +69,10 @@ test("chat composer opens an existing continuation without sending again", async
 });
 
 
-test("running composer swaps send for an accessible non-submit stop control", async t => {
- let stopped=0; const env=environment(t,{presentation:"composer",run:{...run,status:"running"},onStop:()=>{stopped++;}}); await env.flush();
- const stop=nodes(env.tree(),n=>n.props?.["aria-label"]==="停止回复")[0];
+for (const [status, label] of [["running", "停止回复"], ["waiting_input", "结束本次任务"]]) test(`${status} composer swaps send for an accessible non-submit stop control`, async t => {
+ let stopped=0; const env=environment(t,{presentation:"composer",run:{...run,status},onStop:()=>{stopped++;}}); await env.flush();
+ const stop=nodes(env.tree(),n=>n.props?.["aria-label"]===label)[0];
+ assert.equal(nodes(env.tree(),n=>["停止回复","结束本次任务"].includes(n.props?.["aria-label"])).length,1);
  assert.equal(stop.props.type,"button");assert.equal(stop.props.disabled,false);
  assert.equal(nodes(env.tree(),n=>n.props?.["aria-label"]==="发送消息").length,0);
  stop.props.onClick();await env.flush();assert.equal(stopped,1);assert.equal(env.calls.length,0);
