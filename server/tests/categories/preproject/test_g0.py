@@ -756,3 +756,68 @@ def test_returned_proposal_writer_can_edit_but_only_owner_can_submit(work):
     response = post(work, request_submit, actor=work.peer, preview=True)
     assert response.status_code == 403, response.text
     assert response.json()["detail"]["reason"] == "owner_only"
+
+
+def test_owner_reassigns_undecided_review_and_the_earlier_reviewer_is_superseded(work):
+    """P138: an undecided G0 review can be handed to another product manager."""
+    with Session(work.admin) as s, s.begin():
+        s.scalar(
+            select(Grant).where(
+                Grant.principal_id == work.expert, Grant.category_id == work.category
+            )
+        ).product_manager = True
+    proposal_id, _ = create(work)
+    submit(work, proposal_id)
+    first = read(work, proposal_id, work.peer).json()
+    stale_decision = decide_request(work, proposal_id)
+
+    def resubmit(reviewer):
+        row = read(work, proposal_id).json()
+        return post(
+            work,
+            request(
+                work,
+                "proposal.g0.submit",
+                {
+                    "proposal_id": proposal_id,
+                    "expected_revision": row["revision"],
+                    "reviewer_id": str(reviewer),
+                },
+                revision=row["revision"],
+            ),
+            preview=True,
+        )
+
+    same = resubmit(work.peer)
+    assert same.status_code == 409 and same.json()["detail"]["reason"] == "same_reviewer"
+    checked = resubmit(work.expert)
+    assert checked.status_code == 200, checked.text
+    moved = post(work, checked.json()["command"])
+    assert moved.status_code == 200, moved.text
+    after = read(work, proposal_id).json()
+    assert after["status"] == "in_review"
+    assert after["submission"]["id"] != first["submission"]["id"]
+    assert after["submission"]["reviewer_id"] == str(work.expert)
+    assert after["submission"]["document_digest"] == first["submission"]["document_digest"]
+    # The earlier reviewer's prepared decision no longer applies.
+    stale = post(work, stale_decision, actor=work.peer, preview=True)
+    assert stale.status_code in {403, 404, 409}, stale.text
+    # Handing it back to the same reviewer is refused, and nobody but the owner may move it.
+    assert resubmit(work.expert).status_code == 409
+    row = read(work, proposal_id).json()
+    by_peer = post(
+        work,
+        request(
+            work,
+            "proposal.g0.submit",
+            {
+                "proposal_id": proposal_id,
+                "expected_revision": row["revision"],
+                "reviewer_id": str(work.peer),
+            },
+            revision=row["revision"],
+        ),
+        actor=work.peer,
+        preview=True,
+    )
+    assert by_peer.status_code == 403, by_peer.text

@@ -244,6 +244,27 @@ def _submission(s, ctx, row, payload):
     return sub
 
 
+def _submittable(s, ctx, payload):
+    """P138: while a review is undecided the owner may hand the same frozen document to
+    another named reviewer. The new submission becomes current, so the earlier reviewer's
+    pending decision is superseded rather than left waiting."""
+    row = proposal(s, ctx, payload.proposal_id, lock=True)
+    if row.status in {"draft", "returned"}:
+        return row
+    current = (
+        s.get(ProposalSubmission, row.current_submission_id) if row.current_submission_id else None
+    )
+    if row.status != "in_review" or current is None:
+        fail("VERSION_CONFLICT", "proposal_locked", "此提案已锁定；退回后可继续编辑。")
+    if current.reviewer_id == payload.reviewer_id:
+        fail(
+            "VALIDATION_FAILED",
+            "same_reviewer",
+            "此提案已提交给这位评审人；更换评审人时请选另一位。",
+        )
+    return row
+
+
 def validate(s, ctx, command, scope, payload):
     installed(s)
     from .provenance import writing_path
@@ -312,6 +333,8 @@ def validate(s, ctx, command, scope, payload):
     row = (
         proposal(s, ctx, payload.proposal_id, lock=True)
         if isinstance(payload, G0Decide)
+        else _submittable(s, ctx, payload)
+        if isinstance(payload, G0Submit)
         else editable(s, ctx, payload.proposal_id)
     )
     if not isinstance(payload, ItemPatch) and (
