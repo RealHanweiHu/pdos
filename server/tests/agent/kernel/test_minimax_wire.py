@@ -551,6 +551,38 @@ def test_empty_question_lists_are_empty_and_dependencies_keep_their_items():
     assert question.options == [] and question.depends_on == []
 
 
+@pytest.mark.parametrize("questions, unfinished", [
+    ({}, {}),  # 2026-11-20 capture: both empty lists written as {}, three attempts in a row.
+    ("", None),
+    ("[]", {"item": []}),
+])
+def test_the_answers_own_empty_lists_in_another_encoding_are_read_as_empty(questions, unfinished):
+    """D631: the greeting below was kept only as an unverified answer after three repairs."""
+    from pdos_next.agent.kernel.types import AgentOutput
+
+    answer = json.dumps({"status": "completed", "summary": "你好！", "result_json": "{}",
+                         "questions": questions, "unfinished": unfinished}, ensure_ascii=False)
+    output = AgentOutput.model_validate(parse_turn(finish_with(answer), minimax()).structured)
+    assert output.questions == [] and output.unfinished == [] and output.summary == "你好！"
+
+
+def test_the_answers_own_lists_keep_their_items_and_anything_else_still_goes_to_repair():
+    from pdos_next.agent.kernel.types import AgentOutput
+
+    wrapped = json.dumps({"status": "partial", "summary": "合成。", "result_json": "{}",
+                          "questions": [], "unfinished": {"item": ["还没核对交期"]}},
+                         ensure_ascii=False)
+    output = AgentOutput.model_validate(parse_turn(finish_with(wrapped), minimax()).structured)
+    assert output.unfinished == ["还没核对交期"]
+    for odd in ({"note": "x"}, "还没核对交期", 5):
+        answer = json.dumps({"status": "partial", "summary": "合成。", "result_json": "{}",
+                             "questions": [], "unfinished": odd}, ensure_ascii=False)
+        turn = parse_turn(finish_with(answer), minimax())
+        assert turn.structured["unfinished"] == odd  # Unchanged, so the check rejects it.
+        with pytest.raises(ValueError):
+            AgentOutput.model_validate(turn.structured)
+
+
 def test_the_two_encodings_captured_in_the_rerun_after_p122_are_read():
     """D477 余项 ②, user 2026-11-14: a nested wrapper, and a wrapper around one text."""
     from pdos_next.agent.kernel.types import AgentOutput
@@ -597,10 +629,12 @@ def test_list_items_are_not_touched_and_other_fields_are_not_read_this_way():
     assert wrong_item.structured["questions"][0]["options"] == ["只有文字"]
     with pytest.raises(ValidationError):
         AgentOutput.model_validate(wrong_item.structured)
+    # Since D631 the answer's own two lists are read this way too; a field that is not a
+    # list is still left exactly as it came.
     value = json.loads(asking(OPTIONS, []))
-    value["unfinished"] = ""
+    value["summary"] = {}
     untouched = parse_turn(finish_with(json.dumps(value, ensure_ascii=False)), minimax())
-    assert untouched.structured["unfinished"] == ""
+    assert untouched.structured["summary"] == {}
     with pytest.raises(ValidationError):
         AgentOutput.model_validate(untouched.structured)
 
