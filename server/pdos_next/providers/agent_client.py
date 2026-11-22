@@ -278,6 +278,13 @@ def parse_turn(body, route, request_id=None):
             # None (not an object) fails AgentOutput, so verification asks for a repair;
             # an absent result would silently default to an empty one.
             structured["result"] = _final_object(structured.pop("result_json"))
+        if isinstance(structured, dict):
+            # D631: the two lists of the answer itself get the same reading. 2026-11-20:
+            # MiniMax-M3 wrote both as {} when they were empty, in every repair attempt,
+            # and each run lost its checked answer to it.
+            for name in ("questions", "unfinished"):
+                if name in structured:
+                    structured[name] = _listed(structured[name])
         if isinstance(structured, dict) and isinstance(structured.get("questions"), list):
             # D477: a clarifying question's two list fields, written in another unambiguous
             # encoding, are read as the list they are. Anything else still goes to repair.
