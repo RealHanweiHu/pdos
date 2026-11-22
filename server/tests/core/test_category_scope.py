@@ -206,7 +206,11 @@ def test_category_create_is_confirmed_atomic_and_replayable(setup):
                 Grant.principal_id == setup.human,
             )
         )
-        assert grant.expires_at is None and grant.product_manager is False
+        # P135: the creator manages the category's products from the start.
+        assert grant.expires_at is None and grant.product_manager is True
+    assert first.json()["result"]["owner_product_manager"] is True
+    created = next(c for c in listed if c["id"] == first.json()["subject_id"])
+    assert created["capabilities"]["product_management"] is True
     denied = setup.client.post(
         "/v1/categories",
         headers=setup.headers,

@@ -532,11 +532,15 @@ def _apply(s, ctx, data, proof, semantic, intent, material):
     )
     s.add(category)
     s.flush([category])
+    # P135: the creator owns the category and manages its products from the start.
+    # Without this the owner cannot open the category, start a proposal, or reach
+    # the page where members are granted, so nobody can ever manage it.
     grant = Grant(
         tenant_id=ctx.tenant_id,
         category_id=category_id,
         principal_id=ctx.actor_id,
         can_write=True,
+        product_manager=True,
         expires_at=None,
     )
     s.add(grant)
@@ -657,6 +661,7 @@ def _apply(s, ctx, data, proof, semantic, intent, material):
                 else {}
             ),
             "tier": "T1",
+            "owner_product_manager": True,
             "knowledge": knowledge,
             "parameters": parameters,
             "snapshot_refs": snapshot_refs,
