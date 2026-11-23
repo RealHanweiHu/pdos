@@ -1,4 +1,4 @@
-"""“经验沉淀”技能包与系统自动化规则 (memory design §7.5, §14.6; P88 第 1 项).
+"""“经验沉淀”技能包与系统自动化规则 (memory design §7.5, §14.6; P88 第 1 项; P153).
 
 The mechanism, without any qualification:
 
@@ -7,11 +7,12 @@ The mechanism, without any qualification:
   what it does. Per P57 the rule's owner is the trigger object's owner and the
   run would read and write no wider than that owner's current scope.
 * **触发**: the business-event fan-out (``fanout.py``) asks ``dispatch`` once per
-  event. Deterministic rules (改版标待复核) never call a model and run in the
-  fan-out's staleness handler. Drafting rules would start an automation run that
-  loads the skill package ``experience_distillation``; that run goes through the
-  registered graph like any other, so egress decisions and the run receipt are
-  the normal ones.
+  event. Deterministic rules never call a model: 改版标待复核 runs in the
+  fan-out's staleness handler; 品质问题关闭 (P153) runs here as a prefill, through
+  the database system-rule function named by ``Rule.prefill``, without the skill
+  gate. Drafting rules would start an automation run that loads the skill package
+  ``experience_distillation``; that run goes through the registered graph like
+  any other, so egress decisions and the run receipt are the normal ones.
 * **起草出的是候选**: whatever the run drafts passes ``admit`` before it can be
   stored for its confirmer: only candidates, each with locked applicability
   conditions; a single case is only a case record (T22); evidence is counted by
@@ -21,7 +22,10 @@ The mechanism, without any qualification:
 The skill package itself is registered as a draft only
 (``skill_packages/drafts/experience_distillation.md``): the catalog does not load
 it, no tenant has it enabled, no T0 qualification exists, so every drafting
-trigger is held with the reason. Golden cases are never written here.
+trigger is held with the reason. A prefill is not drafted by anyone: the item
+holds references, the candidate is computed when its assignee reads it
+(``lessons.py``) and enters the knowledge store only through that person's own
+``knowledge.candidate.create``. Golden cases are never written here.
 """
 
 from dataclasses import dataclass
@@ -46,6 +50,7 @@ class Rule:
     drafts: str | None  # None: deterministic, no model
     confirmer: str
     label: str
+    prefill: str | None = None  # a deterministic prefill run by the distillation handler
 
 
 REVISION_EVENTS = ("proposal.item_patched", "proposal.g0_submitted", "proposal.g0_decided",
@@ -54,8 +59,13 @@ RULES = {
     rule.key: rule for rule in (
         Rule("distill_g0", ("proposal.g0_decided",), "scope_note_candidates", "proposal_owner",
              "G0 评审结束：起草品类或同客户标签的备忘候选，由提案负责人确认"),
-        Rule("distill_issue_closed", ("issue.closed",), "knowledge_candidate", "issue_owner",
-             "品质问题关闭：起草知识候选（knowledge.candidate.create 现有档位），由问题负责人确认"),
+        # P153: issues close through the effectiveness decision in production; issue.closed
+        # is kept for the lineage path. No model and no skill gate (D692).
+        Rule("distill_issue_closed", ("capa.effectiveness_decided", "issue.closed"), None,
+             "issue_owner",
+             "品质问题关闭且措施有效性已判定：不调用模型，按问题记录预填知识候选，"
+             "问题负责人本人提交（knowledge.candidate.create）后才入库",
+             prefill="issue_lesson"),
         # 项目关闭 has no domain event yet; phase ends wait for the P33 NPI framework.
         Rule("distill_project_closed", (), "review_checklist", "project_owner",
              "项目关闭：起草复盘清单，由项目负责人确认（待项目关闭事件）"),
@@ -72,8 +82,8 @@ def enabled(session, tenant_id, rule_key):
 
 def skill_state(session, tenant_id, *, catalog=None):
     """Why the distillation skill cannot run now, or None when it could."""
-    from pdos_next.agent.session.models import TenantSkillEnablement
     from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+    from pdos_next.agent.session.models import TenantSkillEnablement
 
     catalog = catalog or SkillCatalog()
     try:
@@ -90,15 +100,27 @@ def skill_state(session, tenant_id, *, catalog=None):
     return None
 
 
+# Deterministic prefills: fixed system-rule functions, never a name taken from input.
+PREFILLS = {"issue_lesson": text("SELECT public.memory_prefill_issue_lesson(:t, :e)")}
+
+
 def dispatch(session, tenant_id, event, *, start=None, catalog=None):
     """The distillation handler of the fan-out: (outcome, detail). Never calls a model."""
-    rules = [rule for rule in RULES.values() if rule.drafts and event["event_type"] in rule.events]
+    rules = [rule for rule in RULES.values()
+             if (rule.drafts or rule.prefill) and event["event_type"] in rule.events]
     if not rules:
         return "skipped", {"reason": "no_drafting_rule"}
-    held = []
+    held, done = [], []
     for rule in rules:
         if not enabled(session, tenant_id, rule.key):
             held.append({"rule": rule.key, "reason": "rule_stopped"})
+            continue
+        if rule.prefill:
+            # The function re-checks the event, the closure and the owner; 0 means nothing
+            # qualified or this closure already has its item.
+            added = session.scalar(PREFILLS[rule.prefill],
+                                   {"t": tenant_id, "e": UUID(str(event["event_id"]))})
+            done.append({"rule": rule.key, "prefilled": added})
             continue
         reason = skill_state(session, tenant_id, catalog=catalog)
         if reason is None and start is None:
@@ -109,7 +131,9 @@ def dispatch(session, tenant_id, event, *, start=None, catalog=None):
         # The automation run binds the trigger object's owner (P57); the port starts it.
         start({"tenant_id": str(tenant_id), "rule": rule.key, "event_id": event["event_id"],
                "skill": SKILL_KEY})
-        return "done", {"rule": rule.key, "started": True}
+        done.append({"rule": rule.key, "started": True})
+    if done:
+        return "done", done[0] if len(done) == 1 and not held else {"rules": done, "held": held}
     return "held", {"rules": held}
 
 
@@ -187,10 +211,11 @@ def rules_view(session, tenant_id):
         "version": "memory-system-rules/v1",
         "skill": {"key": SKILL_KEY, "state": skill_state(session, tenant_id) or "available",
                   "note": "经验沉淀只登记为草稿：未启用、无 T0 资格；"
-                          "上线前须 golden-case 与资格。"},
+                          "上线前须 golden-case 与资格。品质问题关闭的预填不调用模型，"
+                          "不受此限（P153）。"},
         "rules": [{"key": rule.key, "label": rule.label, "events": list(rule.events),
-                   "calls_model": rule.drafts is not None, "confirmer": rule.confirmer,
-                   "enabled": enabled(session, tenant_id, rule.key)}
+                   "calls_model": rule.drafts is not None, "prefills": rule.prefill is not None,
+                   "confirmer": rule.confirmer, "enabled": enabled(session, tenant_id, rule.key)}
                   for rule in RULES.values()],
     }
 

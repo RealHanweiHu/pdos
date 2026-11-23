@@ -27,7 +27,7 @@ export type RevisionPage = {
 };
 export type RulesPage = {
   skill: { key: string; state: string; note: string };
-  rules: { key: string; label: string; enabled: boolean; calls_model: boolean }[];
+  rules: { key: string; label: string; enabled: boolean; calls_model: boolean; prefills?: boolean }[];
 };
 
 const targetName = (target: RevisionItem["target"]) => `${target.kind === "prompt" ? "提示词" : "技能包"} ${target.key} ${target.version}`;
@@ -73,7 +73,7 @@ export function SkillRevisions({ api = browserApi }: { api?: Api }) {
     <p className={styles.note}>经验沉淀：{rules.skill.note}</p>
     {rules.rules.map(rule => <div key={rule.key} className={styles.setting}>
       <label><input type="checkbox" checked={rule.enabled} disabled={!!busy} onChange={event => void act(rule.key, `${base}/system-rules/${rule.key}`, { enabled: event.target.checked })}/>{rule.label}</label>
-      <p className={styles.meta}>{rule.calls_model ? "起草的只是候选，进负责人“我的工作”。" : "不调用模型，确定性标记。"}</p>
+      <p className={styles.meta}>{rule.calls_model ? "起草的只是候选，进负责人“我的工作”。" : rule.prefills ? "不调用模型，按问题记录预填，负责人本人提交后才入库。" : "不调用模型，确定性标记。"}</p>
     </div>)}
     {error && <p role="alert" className={styles.error}>{error}</p>}
   </section>;

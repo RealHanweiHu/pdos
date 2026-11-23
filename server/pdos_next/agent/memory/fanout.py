@@ -9,9 +9,10 @@ under (task, event, event digest):
   author, or the attached object's owner once the author left or when 小Pai
   wrote it; the owner for a personal note) gets a 待复核 item in 我的工作. This
   is a system-rule write in SQL, keyed on the outbox event; no model.
-* ``distillation`` (经验沉淀): asks the preset drafting rules
-  (``distillation.dispatch``). While the skill is a draft every trigger is held
-  with its reason.
+* ``distillation`` (经验沉淀): asks the preset rules (``distillation.dispatch``).
+  品质问题关闭 is a deterministic prefill for the issue owner (P153, a system-rule
+  function; no model). The drafting rules are held with their reason while the
+  skill is a draft.
 * ``scope_recent`` (范围近况): computed when read, so there is no cache to drop.
 * ``index`` (增量索引): business events already reach enterprise search through
   its own projection sender; memory keeps no business-object index.
