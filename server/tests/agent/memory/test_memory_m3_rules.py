@@ -275,3 +275,199 @@ def test_correction_routes_follow_both_kinds_of_category():
     # Both kinds create both review items; the old single label named only the fact owner.
     assert routes(["missing_source", "should_not_automate"]) == ["fact", "skill"]
     assert routes([]) == []
+
+
+# ---------------------------------------------------------------------------
+# 品质问题关闭的经验沉淀 (P153, D692): a deterministic prefill, no model, no skill gate.
+
+
+class RecordingSession:
+    """Answers the rule switch and the prefill function; records every statement."""
+
+    def __init__(self, enabled=True, prefilled=1):
+        self.enabled, self.prefilled, self.statements = enabled, prefilled, []
+
+    def scalar(self, statement, params=None):
+        sql = str(statement)
+        self.statements.append(sql)
+        if "memory_system_rule_enabled" in sql:
+            return self.enabled
+        if "memory_prefill_issue_lesson" in sql:
+            return self.prefilled
+        raise AssertionError(f"unexpected statement: {sql}")
+
+
+class NoCatalog:
+    def configuration(self, key):
+        raise AssertionError("the prefill must not consult the skill catalog")
+
+
+def closure_event(kind="capa.effectiveness_decided"):
+    return {"event_type": kind, "event_id": str(uuid4()), "tenant_id": str(uuid4())}
+
+
+def test_issue_closure_rule_is_deterministic_and_listens_to_the_real_close_event():
+    rule = distillation.RULES["distill_issue_closed"]
+    assert rule.drafts is None and rule.prefill == "issue_lesson"
+    assert rule.events == ("capa.effectiveness_decided", "issue.closed")
+    assert {"capa.effectiveness_decided", "issue.closed"} <= fanout.FANOUT_EVENTS
+    # The other drafting rules still wait on the skill package.
+    assert distillation.RULES["distill_g0"].drafts and not distillation.RULES["distill_g0"].prefill
+
+
+@pytest.mark.parametrize("kind", ["capa.effectiveness_decided", "issue.closed"])
+def test_closure_prefills_without_the_skill_gate_or_a_dispatch_port(kind):
+    session, started = RecordingSession(), []
+    outcome, detail = distillation.dispatch(session, uuid4(), closure_event(kind),
+                                            start=started.append, catalog=NoCatalog())
+    assert (outcome, detail) == ("done", {"rule": "distill_issue_closed", "prefilled": 1})
+    assert started == []  # no automation run, no model
+    assert any("memory_prefill_issue_lesson" in sql for sql in session.statements)
+
+
+def test_a_stopped_closure_rule_prefills_nothing():
+    session = RecordingSession(enabled=False)
+    outcome, detail = distillation.dispatch(session, uuid4(), closure_event(),
+                                            catalog=NoCatalog())
+    assert outcome == "held"
+    assert detail == {"rules": [{"rule": "distill_issue_closed", "reason": "rule_stopped"}]}
+    assert not any("memory_prefill_issue_lesson" in sql for sql in session.statements)
+
+
+PRODUCT, PROJECT = uuid4(), uuid4()
+
+
+def source(kind="artifact", identity=None, revision=1, position="第 1 页"):
+    return {"id": str(identity or uuid4()), "revision": revision, "kind": kind,
+            "position": position}
+
+
+def closed_issue(report, *, root_sources=None, extra_failures=0):
+    """A closed issue snapshot in the shape the effectiveness decision writes."""
+    from pdos_next.schemas.quality_issues.contracts import Issue
+
+    at = NOW.isoformat()
+    person = str(uuid4())
+
+    def failure(index):
+        build = str(uuid4())
+        return {
+            "identity": f"failure-{index}", "run": {"id": str(uuid4()), "revision": 1},
+            "measurement_id": str(uuid4()), "executor_id": person,
+            "coverage": {"sample_id": str(uuid4()), "item_id": f"drop-{index}"},
+            "build": {"id": build, "revision": 2, "product_id": str(PRODUCT),
+                      "project_id": str(PROJECT),
+                      "engineering_configuration": {"id": str(uuid4()), "revision": 1},
+                      "manufacturing_configuration": {"id": str(uuid4()), "revision": 1}},
+            "sample": {"id": str(uuid4()), "revision": 1, "build_id": build,
+                       "actual_configuration": {"id": str(uuid4()), "revision": 1}},
+            "criterion": source(identity=report, position="判据"),
+            "method": source(identity=report, position="方法"),
+            "source": source(identity=report, position="读数"),
+            "nature": "synthetic",
+        }
+
+    failures = [failure(index) for index in range(1 + extra_failures)]
+    review = source("domain", position="capa-review")
+    conclusion = {"text": "复核通过", "actor_id": person, "sources": [review], "at": at}
+    value = {
+        "id": str(uuid4()), "revision": 7,
+        "scope": {"tenant_id": str(uuid4()), "product_id": str(PRODUCT),
+                  "project_id": str(PROJECT)},
+        "audience": ["quality"], "title": "跌落后气嘴漏气", "status": "closed",
+        "failures": failures,
+        "root_cause": {"text": "气嘴 O 圈压缩量不足", "actor_id": person,
+                       "sources": root_sources or [source(identity=report, position="第 3 页")],
+                       "at": at},
+        "capa": {
+            "id": str(uuid4()),
+            "hypotheses": [{"text": "O 圈压缩量", "sources": [source(identity=report)]}],
+            "actions": [
+                {"id": str(uuid4()), "kind": "corrective", "text": "O 圈线径改 2.0",
+                 "executor_id": person},
+                {"id": str(uuid4()), "kind": "preventive", "text": "来料加测压缩量",
+                 "executor_id": person}],
+            "requirement": {"method": "复测跌落", "acceptance": "无漏气",
+                            "observation_until": at,
+                            "required_failure_ids": [f["identity"] for f in failures]},
+            "effectiveness": {**conclusion, "result": "effective", "evidence_ids": [str(uuid4())],
+                              "policy": {"id": str(uuid4()), "revision": 1},
+                              "read_digest": "0" * 64},
+        },
+        "closure": conclusion,
+    }
+    return Issue.model_validate(value), value
+
+
+def lock(**changes):
+    return {"model": "P-200 车载气泵", "build": "EVT-1（EVT，第 2 版）",
+            "condition": "测试项 drop-0；条件 1.2 m 跌落", "product_id": str(PRODUCT),
+            "build_id": str(uuid4()), "build_revision": 2, "item_id": "drop-0", **changes}
+
+
+def built(issue, snapshot, evidence, locks=None):
+    from pdos_next.agent.memory import lessons
+
+    version = SimpleNamespace(issue_snapshot=snapshot, revision=issue.revision,
+                              product_id=PRODUCT, project_id=PROJECT)
+    product = SimpleNamespace(revision=4, name="P-200 车载气泵")
+    return lessons.build(version, issue, product, [lock()] if locks is None else locks,
+                         evidence, uuid4())
+
+
+def test_t25_one_root_per_artifact_and_t26_xiaopai_output_is_not_evidence():
+    from pdos_next.agent.memory import lessons
+
+    report, generated = uuid4(), uuid4()
+    _, snapshot = closed_issue(report, root_sources=[
+        source(identity=report, position="第 3 页"), source(identity=generated)])
+    evidence = {item["id"]: item for item in lessons.roots(snapshot, {
+        str(report): ("跌落报告", "human"), str(generated): ("小Pai 摘要", "agent")})}
+    # Five citations of the report are one root; the CAPA review is a record, not a root.
+    assert evidence[str(report)]["state"] == "original"
+    assert evidence[str(report)]["positions"] == ["判据", "方法", "第 1 页", "第 3 页", "读数"]
+    assert evidence[str(generated)]["state"] == "generated"
+    assert len(evidence) == 2
+
+
+def test_prefill_is_a_case_record_locked_to_model_build_and_condition():
+    from pdos_next.domain.knowledge.schemas import CandidatePayload
+
+    report = uuid4()
+    issue, snapshot = closed_issue(report)
+    evidence = [{"id": str(report), "revision": 1, "positions": ["第 3 页"], "title": "报告",
+                 "state": "original"}]
+    value = built(issue, snapshot, evidence)
+    assert value["blocked"] is None and value["kind"] == "case_record"
+    assert value["status"] == "candidate" and value["epistemic"] == "stated"
+    assert value["evidence_count"] == 1
+    assert value["root_cause"] == "气嘴 O 圈压缩量不足"
+    assert value["actions"] == ["纠正：O 圈线径改 2.0", "预防：来料加测压缩量"]
+    assert value["effectiveness"]["result"] == "effective"
+    assert [record["kind"] for record in value["records"]] == ["domain"]
+    draft = value["draft"]
+    assert draft["operation"] == "knowledge.candidate.create"
+    assert draft["source_read_set"] == [{"artifact_id": str(report), "expected_revision": 1}]
+    payload = CandidatePayload.model_validate(draft["payload"])
+    assert payload.visibility == "private" and payload.project_id == PROJECT
+    assert "单个案例" in payload.applicability_hypothesis
+    for part in ("P-200 车载气泵", "EVT-1（EVT，第 2 版）", "测试项 drop-0"):
+        assert part in payload.applicability_hypothesis
+
+
+def test_prefill_without_a_person_uploaded_original_cannot_be_confirmed():
+    issue, snapshot = closed_issue(uuid4())
+    evidence = [{"id": str(uuid4()), "revision": 1, "positions": ["p"], "title": "小Pai 摘要",
+                 "state": "generated"}]
+    value = built(issue, snapshot, evidence)
+    assert value["blocked"] == "no_root_source" and value["draft"] is None
+    assert value["evidence_count"] == 0
+
+
+def test_prefill_with_an_unlocked_condition_cannot_be_confirmed():
+    issue, snapshot = closed_issue(uuid4())
+    evidence = [{"id": str(uuid4()), "revision": 1, "positions": ["p"], "title": "报告",
+                 "state": "original"}]
+    value = built(issue, snapshot, evidence, locks=[lock(build="")])
+    assert value["blocked"] == "applicability_incomplete" and value["draft"] is None
+    assert built(issue, snapshot, evidence, locks=[])["blocked"] == "applicability_incomplete"

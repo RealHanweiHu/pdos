@@ -264,6 +264,8 @@ ALLOWED = {
     "team": {"adopted", "dismissed"},
     "object_updated": {"resolved", "dismissed"},
     "author_departed": {"resolved", "dismissed"},
+    # P153: adopted only after the owner's own knowledge.candidate.create from the prefill.
+    "lesson": {"adopted", "dismissed"},
 }
 
 
@@ -274,6 +276,8 @@ class DecisionInput(StrictModel):
     note_id: UUID | None = None
     # 个人条目: the same three choices as the "我的记忆" page when similar notes exist.
     conflict: dict | None = None
+    # 问题关闭预填 (P153): the knowledge candidate the assignee submitted themself.
+    candidate_id: UUID | None = None
 
 
 def _decided(session, row):
@@ -312,6 +316,10 @@ def decide(session, ctx, item_id, data):
         result = _adopt_personal(session, ctx, row, data)
     elif row.kind == "team" and data.decision == "adopted":
         result = _adopt_team(session, ctx, row, data)
+    elif row.kind == "lesson" and data.decision == "adopted":
+        from .lessons import adopt
+
+        result = adopt(session, ctx, row, data.candidate_id)
     _write_decision(session, ctx, row, data.decision, result, data.request_key)
     return view(session, ctx, row)
 
@@ -365,7 +373,8 @@ def view(session, ctx, row):
         "item_id": str(row.id), "source": row.source, "kind": row.kind,
         "label": ROUTE_LABELS.get(row.kind) or {
             "object_updated": "对象已更新，待复核",
-            "author_departed": "作者已离开，复核转交给你"}[row.kind],
+            "author_departed": "作者已离开，复核转交给你",
+            "lesson": "问题已关闭：经验待你确认入库"}[row.kind],
         "assignee": person(session, ctx.tenant_id, row.assignee_id),
         "raised_by_me": row.raised_by == ctx.requester_id,
         "run_id": str(row.run_id) if row.run_id else None,
@@ -380,9 +389,16 @@ def view(session, ctx, row):
         "choices": sorted(ALLOWED.get(row.kind, set())) if row.assignee_id == ctx.requester_id
         and decision is None else [],
     }
+    if row.kind == "lesson":
+        from .lessons import prefill
+
+        value["lesson"] = prefill(session, row)
     if row.object_id is not None:
         found = resolve(session, ctx.tenant_id, row.object_kind, row.object_id) \
-            if row.object_kind != "proposal_decision" else None
+            if row.object_kind not in {"proposal_decision", "quality_issue"} else None
+        if row.kind == "lesson" and value.get("lesson"):
+            found = {"title": value["lesson"]["issue"]["title"],
+                     "revision": value["lesson"]["issue"]["revision"]}
         value["object"] = {"kind": row.object_kind, "id": str(row.object_id),
                            "title": found["title"] if found else None,
                            "recorded_version": row.recorded_version,
@@ -407,6 +423,10 @@ def _visible(session, ctx, row):
         return current is not None and note_view(session, current) is not None
     if row.note_kind == "personal_note":
         return row.assignee_id == ctx.requester_id
+    if row.kind == "lesson":
+        from .lessons import _version
+
+        return _version(session, row) is not None
     return True
 
 

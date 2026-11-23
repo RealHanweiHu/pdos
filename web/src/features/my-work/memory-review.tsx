@@ -2,20 +2,23 @@
 
 /* 我的工作 · 要我复核（记忆）: one card per item. Facts are fixed in the business object, not in
    memory; a personal card becomes a note only when I click 记下; a team card is saved on the
-   team memo (scope_note.save, audience shown there) and dismissed or marked here. My own
-   corrections can add a personal card, propose a team note, or go to the object's owner. */
+   team memo (scope_note.save, audience shown there) and dismissed or marked here. A lesson
+   prefilled from a closed quality issue (P153) enters the knowledge store only when I submit
+   it myself as a knowledge candidate. My own corrections can add a personal card, propose a
+   team note, or go to the object's owner. */
 import { useState } from "react";
-import { ArrowBendUpRight, ClockCounterClockwise, NotePencil, UsersThree, WarningCircle } from "@phosphor-icons/react";
+import { ArrowBendUpRight, ClockCounterClockwise, Lightbulb, NotePencil, UsersThree, WarningCircle } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import {
-  decisionLabels, proposedKindLabels, requestKey, reviewDecisionPath, reviewRoutePath, routeChoices,
-  type MemoryReviewApi, type ReviewItem,
+  decisionLabels, lessonBlockedLabels, lessonCommand, lessonCommandPath, proposedKindLabels, requestKey,
+  reviewDecisionPath, reviewRoutePath, routeChoices,
+  type Lesson, type MemoryReviewApi, type ReviewItem,
 } from "@/features/my-work/lib/memory-review";
 import styles from "./run-decisions.module.css";
 
 const icons = {
   fact: WarningCircle, skill: NotePencil, personal: NotePencil, team: UsersThree,
-  object_updated: ClockCounterClockwise, author_departed: ArrowBendUpRight,
+  object_updated: ClockCounterClockwise, author_departed: ArrowBendUpRight, lesson: Lightbulb,
 };
 const routeLabels = { personal: "记为个人条目", team: "提议团队备忘", forward: "转给对象负责人" };
 
@@ -25,6 +28,51 @@ function detail(item: ReviewItem) {
   if (item.kind === "fact") return item.object?.title ? `涉及：${item.object.title}。请在业务对象或原件上改正，记忆不替事实打补丁。` : "请在业务对象或原件上改正，记忆不替事实打补丁。";
   if (item.kind === "team") return "在对应页面的团队备忘区记下这一条（会显示受众），记下后这里标为已处理。";
   return null;
+}
+
+/* 问题关闭后的知识候选预填: what the issue record says, locked to its model, Build and condition.
+   确认入库 submits knowledge.candidate.create as me (private), then marks this item adopted. */
+function LessonBody({ api, item, lesson, onChanged }: { api: MemoryReviewApi; item: ReviewItem; lesson: Lesson; onChanged: () => void }) {
+  const [title, setTitle] = useState(String(lesson.draft?.payload.title ?? ""));
+  const [text, setText] = useState(String(lesson.draft?.payload.lesson ?? ""));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const confirm = async () => {
+    if (!lesson.draft) return;
+    setBusy(true); setError("");
+    try {
+      const receipt = await api<{ subject_id: string; result?: { candidate_id?: string } }>(
+        lessonCommandPath(lesson.draft), lessonCommand(lesson.draft, { title, lesson: text }));
+      await api(reviewDecisionPath(item.item_id), {
+        request_key: requestKey(), decision: "adopted", candidate_id: receipt.result?.candidate_id ?? receipt.subject_id,
+      });
+      onChanged();
+    } catch (failure) { setError(failure instanceof Error ? failure.message : "没有入库成功。"); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className={styles.block}>
+      <p className={styles.note}>现象：{lesson.phenomenon}</p>
+      <p className={styles.note}>已确认根因：{lesson.root_cause}</p>
+      <p className={styles.note}>措施：{lesson.actions.join("；")}</p>
+      <p className={styles.note}>有效性：{lesson.effectiveness.result === "effective" ? "有效" : "无效"}。{lesson.effectiveness.text}</p>
+      <p className={styles.note}>单个案例，只适用于：{lesson.applicability.map(lock => `${lock.model} · ${lock.build} · ${lock.condition}`).join("；")}</p>
+      <p className={styles.note}>证据：问题记录引用的原件 {lesson.evidence_count} 份（同一原件只计一次，小Pai 生成的内容不计）。</p>
+      {lesson.blocked || !lesson.draft ? (
+        <p className={styles.error} role="status">{lessonBlockedLabels[lesson.blocked ?? ""] ?? "这条预填现在不能入库。"}</p>
+      ) : (
+        <>
+          <input aria-label="知识候选标题" maxLength={200} value={title} onChange={event => setTitle(event.target.value)}/>
+          <textarea aria-label="经验内容" maxLength={4000} rows={5} value={text} onChange={event => setText(event.target.value)}/>
+          <div className={styles.actions}>
+            <Button size="sm" disabled={busy || !title.trim() || !text.trim()} onClick={confirm}>确认入库</Button>
+            <span>以你本人身份记为知识候选，仅你可见；不会自动发布为设计规则。</span>
+          </div>
+        </>
+      )}
+      {error && <p className={styles.error} role="alert">{error}</p>}
+    </div>
+  );
 }
 
 function ReviewCard({ api, item, onChanged }: { api: MemoryReviewApi; item: ReviewItem; onChanged: () => void }) {
@@ -37,8 +85,9 @@ function ReviewCard({ api, item, onChanged }: { api: MemoryReviewApi; item: Revi
     catch (failure) { setError(failure instanceof Error ? failure.message : "没有处理成功。"); }
     finally { setBusy(false); }
   };
-  // A team card is marked adopted only with the note saved through scope_note.save.
-  const choices = item.choices.filter(choice => !(item.kind === "team" && choice === "adopted"));
+  // A team card is marked adopted only with the note saved through scope_note.save; a lesson
+  // only through 确认入库 below.
+  const choices = item.choices.filter(choice => !((item.kind === "team" || item.kind === "lesson") && choice === "adopted"));
   return (
     <article className={styles.card} aria-label={item.label}>
       <div className={styles.heading}>
@@ -47,6 +96,7 @@ function ReviewCard({ api, item, onChanged }: { api: MemoryReviewApi; item: Revi
       </div>
       {item.text && <p className={styles.note}>{item.proposed_kind ? `${proposedKindLabels[item.proposed_kind] ?? ""}：` : ""}{item.text}</p>}
       {detail(item) && <p className={styles.note}>{detail(item)}</p>}
+      {item.kind === "lesson" && item.lesson && <LessonBody api={api} item={item} lesson={item.lesson} onChanged={onChanged}/>}
       {choices.length > 0 && (
         <div className={styles.actions}>
           {choices.map(choice => (

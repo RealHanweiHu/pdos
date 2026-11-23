@@ -3,15 +3,34 @@
 Real Runs, real feedback, real scope-note commands, real roles. No model is called.
 """
 
-from datetime import timedelta
+# ruff: noqa: F401, F811 -- explicit imports register the quality follow-up fixture tree
+
+from datetime import datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
+
+# The real quality follow-up chain (issue → root cause → CAPA → completion), as the CAPA
+# effectiveness tests use it.
+from projects.test_project_first_plan import post
+from quality.effectiveness.test_capa_effectiveness_pg import decide as effectiveness_command
+from quality.effectiveness.test_capa_effectiveness_pg import named, waiting
+from quality.followup_transactions.fixtures import (
+    accepted_work,
+    fixed_issue,
+    followup_integration_contract,
+    followup_work,
+    known_configuration,
+    launch_work,
+    operational_work,
+    quality_work,
+    ready_work,
+    results_work,
+)
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.session.models import TenantAdministrator
 from pdos_next.agent.memory import distillation, fanout
 from pdos_next.agent.memory.m3_models import (
     MemoryMaintenanceLedger,
@@ -19,9 +38,12 @@ from pdos_next.agent.memory.m3_models import (
     SkillRevisionCandidate,
 )
 from pdos_next.agent.memory.models import MemoryNoteVersion
+from pdos_next.agent.session.models import TenantAdministrator
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Category, Grant, Outbox, Product, Receipt, now
+from pdos_next.domain.knowledge.models import KnowledgeCandidateVersion
 from pdos_next.domain.knowledge.scope_notes.models import ScopeNoteVersion
+from pdos_next.domain.quality.capa_effectiveness import service as effectiveness
 from tests.agent.memory.support import finish, start
 from tests.knowledge.scope_notes.support import anchor, headers, save
 
@@ -360,3 +382,123 @@ def test_distillation_trigger_is_held_while_the_skill_is_a_draft(setup):
     assert setup.client.post(f"{POLICY}/system-rules/distill_g0", headers=headers(
         setup, setup.peer), json={"request_key": str(uuid4()),
                                   "enabled": True}).status_code == 403
+
+
+# ---------------------------------------------------------------------------
+# 品质问题关闭后的知识候选预填 (P153, D692): no model, the owner confirms.
+
+
+def lesson_event(work, receipt_id):
+    with Session(work.setup.admin) as session:
+        return session.scalar(select(Outbox.id).where(Outbox.receipt_id == UUID(receipt_id)))
+
+
+def distill(work, event, kind="capa.effectiveness_decided"):
+    with tenant_session(work.setup.engine, work.setup.tenant) as session:
+        return fanout.handle(session, {"tenant_id": str(work.setup.tenant),
+                                       "event_id": str(event), "event_type": kind,
+                                       "handler": "distillation"})
+
+
+def lessons(work, person=None):
+    who = person or work.quality
+    response = who.client.get(f"{BASE}/review-items", headers=who.headers)
+    assert response.status_code == 200, response.text
+    return [item for item in response.json()["items"] if item["kind"] == "lesson"]
+
+
+def knowledge_candidates(work):
+    with Session(work.setup.admin) as session:
+        return session.scalars(select(KnowledgeCandidateVersion).where(
+            KnowledgeCandidateVersion.tenant_id == work.setup.tenant)).all()
+
+
+def test_closed_issue_prefills_a_knowledge_candidate_its_owner_confirms(waiting, monkeypatch):
+    work = waiting
+    owner = fixed_issue(work).owner_id
+    assert owner == work.quality.human
+    monkeypatch.setattr(effectiveness, "action_executors", lambda issue: set())
+    # Not decided yet: extending the observation keeps the issue open, so nothing is prefilled.
+    end = fixed_issue(work).issue_snapshot["capa"]["requirement"]["observation_until"]
+    later = (max(datetime.fromisoformat(end), now()) + timedelta(minutes=3)).replace(
+        microsecond=0)
+    extended, _ = named(work, effectiveness_command(
+        work, "extend_observation", observation_until=later.isoformat()))
+    pending = distill(work, lesson_event(work, extended["id"]))
+    assert pending["outcome"] == "done"
+    assert pending["detail"] == {"rule": "distill_issue_closed", "prefilled": 0}
+    assert lessons(work) == []
+    # Close it for real: an independent applicable review, after the observation ends.
+    review = {"kind": "review", "id": str(work.issue_id), "revision": 1}
+    monkeypatch.setattr(effectiveness, "evidence", lambda *args: [{
+        "kind": "review", "id": str(work.issue_id), "revision": 1, "actor_id": "independent",
+        "conclusion": "applicable", "current": True}])
+    monkeypatch.setattr(effectiveness, "now", lambda: later + timedelta(minutes=1))
+    monkeypatch.setattr(effectiveness.records, "require_role", lambda *args, **kwargs: ["quality"])
+    closed, _ = named(work, effectiveness_command(work, "effective", evidence=[review]))
+    assert fixed_issue(work).status == "closed"
+    event = lesson_event(work, closed["id"])
+    first = distill(work, event)
+    assert first["detail"] == {"rule": "distill_issue_closed", "prefilled": 1} and first["new"]
+    # Replaying the event, or the lineage path's issue.closed for the same closure, adds nothing.
+    again = distill(work, event)
+    assert again["detail"]["prefilled"] == 0 and not again["new"]
+    twin = outbox(work.setup, UUID(closed["id"]), "issue.closed", UUID(closed["subject_id"]),
+                  closed["subject_revision"])
+    assert distill(work, twin, "issue.closed")["detail"]["prefilled"] == 0
+    (item,) = lessons(work)
+    assert item["source"] == "distillation" and item["status"] == "open"
+    assert sorted(item["choices"]) == ["adopted", "dismissed"]
+    assert item["object"] == {"kind": "quality_issue", "id": str(work.issue_id),
+                              "title": fixed_issue(work).issue_snapshot["title"],
+                              "recorded_version": fixed_issue(work).revision,
+                              "current_version": fixed_issue(work).revision}
+    lesson = item["lesson"]
+    assert lesson["kind"] == "case_record" and lesson["status"] == "candidate"
+    assert lesson["blocked"] is None and lesson["evidence_count"] >= 1
+    assert lesson["root_cause"] == fixed_issue(work).issue_snapshot["root_cause"]["text"]
+    assert lesson["effectiveness"]["result"] == "effective"
+    (lock,) = {(entry["model"], entry["build"]) for entry in lesson["applicability"]}
+    assert all(entry["model"] and entry["build"] and entry["condition"].startswith("测试项 ")
+               for entry in lesson["applicability"])
+    assert lock[0] and lock[1]
+    # Not in the knowledge store yet, and nobody else sees it.
+    assert knowledge_candidates(work) == []
+    peer = work.setup.client.get(f"{BASE}/review-items",
+                                 headers=headers(work.setup, work.setup.peer))
+    assert peer.status_code == 200 and peer.json()["items"] == []
+    refused = work.quality.client.post(
+        f"{BASE}/review-items/{item['item_id']}/decision", headers=work.quality.headers,
+        json={"request_key": str(uuid4()), "decision": "adopted"})
+    assert refused.status_code == 422, refused.text
+    # The owner submits the prefill through the existing T0 command, as themself.
+    response = post(work.quality, {**lesson["draft"], "command_id": str(uuid4()),
+                                   "idempotency_key": str(uuid4())})
+    assert response.status_code == 200, response.text
+    submitted = response.json()
+    (candidate,) = knowledge_candidates(work)
+    assert candidate.writer_id == candidate.requester_id == candidate.owner_id == owner
+    assert candidate.project_id == UUID(lesson["issue"]["project_id"])
+    adopted = work.quality.client.post(
+        f"{BASE}/review-items/{item['item_id']}/decision", headers=work.quality.headers,
+        json={"request_key": str(uuid4()), "decision": "adopted",
+              "candidate_id": str(candidate.candidate_id)})
+    assert adopted.status_code == 200, adopted.text
+    assert adopted.json()["status"] == "adopted"
+    assert adopted.json()["result"]["knowledge_candidate_id"] == str(candidate.candidate_id)
+    assert submitted["subject_type"] == "knowledge_candidate"
+    assert lessons(work) == []  # decided items leave the open list
+
+
+def test_nobody_but_the_system_rule_can_write_a_prefill_item(setup):
+    """The app role, acting for a person, cannot insert a distillation item (RLS)."""
+    with tenant_session(setup.engine, setup.tenant, actor_id=setup.human,
+                        requester_id=setup.human) as session:
+        session.add(MemoryReviewItem(
+            id=uuid4(), tenant_id=setup.tenant, source="distillation", kind="lesson",
+            assignee_id=setup.human, scope_kind="project", category_id=setup.category,
+            scope_id=uuid4(), object_kind="quality_issue", object_id=uuid4(),
+            recorded_version=1, current_version=1, reasons=[], event_id=uuid4(),
+            dedupe_key="0" * 64))
+        with pytest.raises(DBAPIError):
+            session.flush()

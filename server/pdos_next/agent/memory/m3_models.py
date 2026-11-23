@@ -4,13 +4,14 @@
 Everything here is a candidate, a notice or a ledger entry. Nothing in these
 tables is memory, a business fact, a skill package or a prompt:
 
-* ``memory_review_items``: what a person should look at. Three sources:
+* ``memory_review_items``: what a person should look at. Four sources:
   a correction routed one of the four ways of §14.9 (事实错误 / 做法问题 /
   个人偏好 / 团队约定), a deterministic 待复核 flag after an object revision,
-  and a review hand-over after an author left. Correction routes are written by
-  the human who corrected, acting for themself; flags and hand-overs only by
-  the database's own system-rule functions. The AI writer identity never
-  satisfies either path.
+  a review hand-over after an author left, and (P153) a knowledge-candidate
+  prefill after a quality issue closed with a decided effectiveness. Correction
+  routes are written by the human who corrected, acting for themself; flags,
+  hand-overs and prefills only by the database's own system-rule functions. The
+  AI writer identity never satisfies either path.
 * ``memory_review_decisions``: the assignee's one decision on an item.
 * ``skill_revision_candidates``: the daily procedural summary's output, one row
   per "tenant × target × version × tool × reason" crossing the threshold.
@@ -44,13 +45,15 @@ from sqlalchemy.orm import Mapped, mapped_column
 from pdos_next.agent.session.kernel_row import KernelRow
 from pdos_next.core.models import Base
 
-SOURCES = ("correction", "staleness", "departure")
+SOURCES = ("correction", "staleness", "departure", "distillation")
 # 纠正四路 (§14.9); staleness/departure items use the review kinds.
 ROUTES = ("fact", "skill", "personal", "team")
 REVIEW_KINDS = ("object_updated", "author_departed")
-ITEM_KINDS = (*ROUTES, *REVIEW_KINDS)
+# 品质问题关闭后的知识候选预填 (P153): computed on read from the closed issue version.
+LESSON = "lesson"
+ITEM_KINDS = (*ROUTES, *REVIEW_KINDS, LESSON)
 SCOPE_KINDS = ("global", "category", "product", "proposal", "project")
-OBJECT_KINDS = ("category", "product", "proposal", "project", "proposal_decision")
+OBJECT_KINDS = ("category", "product", "proposal", "project", "proposal_decision", "quality_issue")
 NOTE_KINDS = ("scope_note", "personal_note")
 DECISIONS = ("adopted", "forwarded", "dismissed", "resolved")
 TARGETS = ("skill_package", "prompt")
@@ -112,6 +115,7 @@ class MemoryReviewItem(KernelRow, Base):
             "((source='correction') = (kind IN ('fact','skill','personal','team'))) AND "
             "((source='staleness') = (kind='object_updated')) AND "
             "((source='departure') = (kind='author_departed')) AND "
+            "((source='distillation') = (kind='lesson')) AND "
             "((source='correction') = (raised_by IS NOT NULL AND run_id IS NOT NULL "
             "AND mark_id IS NOT NULL AND request_key IS NOT NULL))",
             name="memory_review_item_source",
@@ -143,7 +147,11 @@ class MemoryReviewItem(KernelRow, Base):
             "(text IS NULL OR char_length(text) BETWEEN 1 AND 300) AND "
             "(kind NOT IN ('object_updated','author_departed') OR (note_id IS NOT NULL AND text IS NULL)) AND "
             "(kind<>'object_updated' OR (object_id IS NOT NULL AND current_version IS NOT NULL "
-            "AND event_id IS NOT NULL))",
+            "AND event_id IS NOT NULL)) AND "
+            "(kind<>'lesson' OR (object_kind='quality_issue' AND object_id IS NOT NULL "
+            "AND recorded_version IS NOT NULL AND current_version=recorded_version "
+            "AND event_id IS NOT NULL AND scope_kind='project' AND raised_by IS NULL "
+            "AND note_id IS NULL AND target_kind IS NULL AND text IS NULL AND proposed_kind IS NULL))",
             name="memory_review_item_shape",
         ),
         CheckConstraint(
