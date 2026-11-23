@@ -181,6 +181,48 @@ def merge_constraints(existing, accepted):
             repeated.append({"reason": "duplicate_constraint", "id": item["id"]})
     return kept, repeated
 
+
+_EDGE_REACH = 8
+
+
+def wording_identities(goals, text):
+    """Every verbatim-constraint identity these words could take in turns already said.
+
+    A removal tombstones one identity, but the same words quoted from another earlier
+    turn, or with other edge punctuation, are a different identity, so a later proposal
+    would bring the deleted constraint back (D632 ②). Turns said after the removal are
+    not covered: saying it again later is the owner's new instruction.
+    """
+    core = constraint_key(text)
+    found = set()
+    if not core:
+        return found
+    for run_id, goal in goals.items():
+        own = user_goal(goal)
+        start = own.find(core)
+        while start != -1:
+            end = start + len(core)
+            left, right = start, end
+            while left > max(0, start - _EDGE_REACH) and own[left - 1] in _CONSTRAINT_EDGES:
+                left -= 1
+            while right < min(len(own), end + _EDGE_REACH) and own[right] in _CONSTRAINT_EDGES:
+                right += 1
+            found.update(str(uuid5(NAMESPACE_URL, f"pdos-constraint:{run_id}:{own[a:b]}"))
+                         for a in range(left, start + 1) for b in range(end, right + 1))
+            start = own.find(core, start + 1)
+    return found
+
+
+def _session_goals(session, session_id, requester_id):
+    rows = session.execute(
+        select(AgentRun.id, AgentRun.goal).where(
+            AgentRun.session_id == session_id,
+            AgentRun.requester_id == requester_id,
+            AgentRun.trigger == "conversation",
+        )
+    ).all()
+    return {str(row.id): row.goal for row in rows}
+
 def _append(session, run, body, *, origin, key, fingerprint, revision):
     row = AgentWorkState(
         id=uuid4(),
@@ -470,9 +512,19 @@ def change(session, ctx, session_id, data):
     else:
         if not any(item["id"] == identity for item in body[key]):
             raise DomainError("NOT_FOUND", "这条携带记录已不存在。", 404)
-        body[key] = [item for item in body[key] if item["id"] != identity]
         if data.action == "remove_constraint":
-            body["removed_constraints"] = sorted(set(body["removed_constraints"]) | {identity})
+            # D632 ②: removing a constraint removes its words, not one turn's copy of them.
+            words = next(item["text"] for item in body[key] if item["id"] == identity)
+            gone = {item["id"] for item in body[key]
+                    if item["id"] == identity or constraint_key(item["text"]) ==
+                    constraint_key(words)}
+            body[key] = [item for item in body[key] if item["id"] not in gone]
+            body["removed_constraints"] = sorted(
+                set(body["removed_constraints"]) | gone
+                | wording_identities(_session_goals(session, session_id, ctx.requester_id),
+                                     words))
+        else:
+            body[key] = [item for item in body[key] if item["id"] != identity]
     run = session.get(AgentRun, UUID(body["current_goal"]["run_id"]))
     if run is None:
         raise DomainError("FORBIDDEN_SCOPE", "原运行已不可读。")

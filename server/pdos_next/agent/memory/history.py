@@ -26,9 +26,9 @@ def _target_off(session, target):
 
 
 def other_session(store, scope, payload, readers):
+    from pdos_next.agent.domain_bindings.execution import scope_for_run
     from pdos_next.agent.session.conversation import classify_turn
     from pdos_next.agent.session.conversation_acl import classify, manifests
-    from pdos_next.agent.domain_bindings.execution import scope_for_run
     from pdos_next.agent.session.models import AgentRun, AgentSession
     from pdos_next.agent.session.work_state import user_goal
 

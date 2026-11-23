@@ -40,3 +40,19 @@ def test_key_ignores_whitespace_and_edge_punctuation_only():
     assert constraint_key("  知道就行。 ") == constraint_key("知道就行") == "知道就行"
     assert constraint_key("不要\n用  Excel") == "不要 用 Excel"
     assert constraint_key("标注 [ME]") != constraint_key("标注 [EE]")
+
+
+def test_wording_identities_cover_earlier_turns_and_edge_punctuation():
+    from uuid import NAMESPACE_URL, uuid5
+
+    from pdos_next.agent.session.work_state import wording_identities
+
+    def identity(run, quote):
+        return str(uuid5(NAMESPACE_URL, f"pdos-constraint:{run}:{quote}"))
+
+    goals = {"r1": "样机今天寄到实验室了，知道就行。", "r2": "知道就行", "r3": "先列清单"}
+    found = wording_identities(goals, "知道就行")
+    assert {identity("r1", "知道就行"), identity("r1", "知道就行。"),
+            identity("r1", "，知道就行。"), identity("r2", "知道就行")} <= found
+    assert not any(value == identity("r3", "知道就行") for value in found)
+    assert wording_identities(goals, "。") == set()
