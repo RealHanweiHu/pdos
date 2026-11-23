@@ -735,7 +735,8 @@
       "stage": "S1",
       "implementation": "implemented_local_slice",
       "v1_1": "added",
-      "payload_schema": "payloads.schema.json"
+      "payload_schema": "payloads.schema.json",
+      "note": "确认稿 P165（用户 2026-11-23）：写入发起人本人私有、从未提交评审的草稿提案时不需要资格；其余情形仍须资格与授权。"
     },
     {
       "operation": "proposal.question.create",
