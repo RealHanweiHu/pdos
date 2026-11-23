@@ -73,19 +73,20 @@ export function CategoryArea({ area, categories, categoryId, principalId, projec
   if (!categoryId) {
     const visible = categories.filter(item => `${item.name} ${item.purpose}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
     return <>
-      <div className="workspace-page-heading"><div><h1>产品</h1><p>从共享依据出发，管理品类、型号与立项提案。</p></div><Button size="sm" onClick={onStartCategoryGuide}><Sparkle aria-hidden="true"/>创建品类</Button></div>
+      <div className="workspace-page-heading"><div><h1>产品</h1></div><Button size="sm" onClick={onStartCategoryGuide}><Sparkle aria-hidden="true"/>创建品类</Button></div>
       <ProductTabs current="categories" proposalCategoryId={categories[0]?.id}/>
       <div className={styles.listToolbar}><span>{visible.length} 个品类</span><label className={styles.search}><MagnifyingGlass size={14} aria-hidden="true"/><input type="search" aria-label="搜索品类" placeholder="搜索品类" value={query} onChange={event => setQuery(event.target.value)}/></label></div>
-      <ul className="workspace-rows" aria-label="品类列表">{visible.map(item => <li key={item.id}><button type="button" className="workspace-row" onClick={() => onSelectCategory(item.id)}>
-        <span className="workspace-row-lead"><Cube size={15} aria-hidden="true"/></span>
-        <span className="workspace-row-main"><span className="workspace-row-title">{item.name}</span><span className="workspace-row-sub">{item.purpose || "未填写主要场景"}</span></span>
-        <span className="workspace-row-meta">{!!item.my_draft_count && <span>我的草稿 {item.my_draft_count}</span>}<span className="workspace-chip">{item.readable_product_count ?? "—"} 个型号</span><Person name={item.owner_name}/></span>
+      <ul className={styles.cards} aria-label="品类列表">{visible.map(item => <li key={item.id}><button type="button" className={styles.card} onClick={() => onSelectCategory(item.id)}>
+        <span className={styles.cardIcon} aria-hidden="true"><Cube size={16}/></span>
+        <strong>{item.name}</strong>
+        <span className={styles.cardPurpose}>{item.purpose || "未填写主要场景"}</span>
+        <span className={styles.cardFoot}><span>{item.readable_product_count ?? "—"} 个型号</span>{!!item.my_draft_count && <span>我的草稿 {item.my_draft_count}</span>}<Person name={item.owner_name}/></span>
       </button></li>)}</ul>
       {visible.length === 0 && <p className={styles.empty}>{query ? "没有匹配的品类" : "还没有可管理的品类。"}</p>}
     </>;
   }
 
-  if (!bench && proposals && category) return <section aria-label="立项提案"><div className="workspace-page-heading"><div><h1>产品</h1><p>从共享依据出发，管理品类、型号与立项提案。</p></div><Button ref={proposalTrigger} size="sm" onClick={() => proposalDialog.current?.showModal()}><Plus/>新建提案</Button></div><ProductTabs current="proposals" proposalCategoryId={categoryId}/><ProposalList key={categoryId} categories={categories} categoryId={categoryId} api={browserApi}/><dialog ref={proposalDialog} aria-label="新建提案" onClose={() => proposalTrigger.current?.focus()}><div className={styles.dialogHeading}><h2>新建提案</h2><Button size="icon" variant="ghost" aria-label="关闭新建提案" onClick={() => proposalDialog.current?.close()}><X/></Button></div><button type="button" className={styles.paiCreate} onClick={() => { proposalDialog.current?.close(); askAboutMaterial({ kind: "proposal", title: `${category.name} · 新提案`, draft: { category_name: category.name, purpose: category.purpose }, request: { id: crypto.randomUUID(), prompt: "请根据当前品类的竞品、用户声音和规格字典，起草一份私有立项提案。先读取可用资料并列出待补充问题，提供可编辑候选，确认后保存。" } }); }}><Sparkle size={16}/>与小Pai一起起草<ArrowUpRight size={14}/></button><p className="mb-4 text-sm text-muted-foreground">小Pai 不可用时（未配置模型、预算已用完或服务商故障），可以直接手动创建，之后再让小Pai补全。</p><ProposalCreateForm key={`${principalId}:${categoryId}`} categoryId={categoryId} principalId={principalId} api={browserApi} onCreated={id => { proposalDialog.current?.close(); router.push(`/categories/${categoryId}/proposals/${id}`); }}/></dialog></section>;
+  if (!bench && proposals && category) return <section aria-label="立项提案"><div className="workspace-page-heading"><div><h1>产品</h1></div><Button ref={proposalTrigger} size="sm" onClick={() => proposalDialog.current?.showModal()}><Plus/>新建提案</Button></div><ProductTabs current="proposals" proposalCategoryId={categoryId}/><ProposalList key={categoryId} categories={categories} categoryId={categoryId} api={browserApi}/><dialog ref={proposalDialog} aria-label="新建提案" onClose={() => proposalTrigger.current?.focus()}><div className={styles.dialogHeading}><h2>新建提案</h2><Button size="icon" variant="ghost" aria-label="关闭新建提案" onClick={() => proposalDialog.current?.close()}><X/></Button></div><button type="button" className={styles.paiCreate} onClick={() => { proposalDialog.current?.close(); askAboutMaterial({ kind: "proposal", title: `${category.name} · 新提案`, draft: { category_name: category.name, purpose: category.purpose }, request: { id: crypto.randomUUID(), prompt: "请根据当前品类的竞品、用户声音和规格字典，起草一份私有立项提案。先读取可用资料并列出待补充问题，提供可编辑候选，确认后保存。" } }); }}><Sparkle size={16}/>与小Pai一起起草<ArrowUpRight size={14}/></button><p className="mb-4 text-sm text-muted-foreground">小Pai 不可用时（未配置模型、预算已用完或服务商故障），可以直接手动创建，之后再让小Pai补全。</p><ProposalCreateForm key={`${principalId}:${categoryId}`} categoryId={categoryId} principalId={principalId} api={browserApi} onCreated={id => { proposalDialog.current?.close(); router.push(`/categories/${categoryId}/proposals/${id}`); }}/></dialog></section>;
 
   if (!bench && area === "category") {
     return <>
@@ -95,7 +96,7 @@ export function CategoryArea({ area, categories, categoryId, principalId, projec
   }
 
   const modelId = typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("product") ?? "";
-  if (bench === "products" && modelId) return <ModelWorkspace key={`${categoryId}:${modelId}`} categoryId={categoryId} productId={modelId} onBack={() => onSelectCategory(categoryId)} onPaiContext={onPaiContext}/>;
+  if (bench === "products" && modelId) return <ModelWorkspace key={`${categoryId}:${modelId}`} categoryId={categoryId} categoryName={category?.name} productId={modelId} onBack={() => onSelectCategory(categoryId)} onPaiContext={onPaiContext}/>;
 
   return <Workspace key={categoryId} categoryId={categoryId} projectId={projectId} onPaiContext={onPaiContext} />;
 }

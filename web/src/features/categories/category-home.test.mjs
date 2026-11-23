@@ -83,7 +83,7 @@ test("six knowledge views use the same reads, retain standard matching and leave
   let tree = component.render(), html = markup(tree);
   assert.doesNotMatch(html, /data-preserved="ProposalList"/); assert.doesNotMatch(html, /data-preserved="StandardMatch"/);
   switchView(tree, "用户声音"); tree = component.render(); html = markup(tree); assert.match(html, /合成场景标签/); assert.match(html, /合成来源平台/); assert.doesNotMatch(html, /32%|47 条|<blockquote/);
-  switchView(tree, "共享知识"); tree = component.render(); switchView(tree, "法规认证"); tree = component.render(); html = markup(tree); assert.match(html, /符合性：未知/); assert.match(html, /自愿参考/); assert.doesNotMatch(html, /已符合/);
+  switchView(tree, "概览"); tree = component.render(); switchView(tree, "法规认证"); tree = component.render(); html = markup(tree); assert.match(html, /符合性：未知/); assert.match(html, /自愿参考/); assert.doesNotMatch(html, /已符合/);
   switchView(tree, "规格字典"); tree = component.render(); assert.match(markup(tree), /合成工况/);
   switchView(tree, "型号"); tree = component.render(); assert.match(markup(tree), /data-preserved="StandardMatch"/); const openModel = elements(tree, e => e.type === "button" && String(e.props?.["aria-label"] ?? "").startsWith("打开型号"))[0]; openModel.props.onClick(); assert.deepEqual(opened, [["products", "model-a"]]);
   switchView(tree, "品类矩阵"); tree = component.render(); html = markup(tree); assert.match(html, /data-preserved="CategoryMatrix"/); assert.doesNotMatch(html, /<table|2 款竞品|目标格/);

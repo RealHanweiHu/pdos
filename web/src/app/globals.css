@@ -438,3 +438,38 @@ main.workspace-content > * { animation: workspace-enter 220ms cubic-bezier(.2, .
 /* 小Pai's mark keeps the brand tone instead of a person hue. */
 .workspace-avatar[data-ai] { background: color-mix(in srgb, var(--primary) 12%, var(--surface)); border-color: color-mix(in srgb, var(--primary) 30%, transparent); color: var(--primary); }
 .workspace-person > span { white-space: nowrap; }
+
+/* 型号 panels (11-22): one quiet header per panel, lists first, forms behind a disclosure or sheet. */
+.product-panel-section { min-width: 0; }
+.product-panel-section + .product-panel-section { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border-soft); }
+.product-panel-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 14px; }
+.product-panel-head > div:first-child { flex: 1; min-width: 0; }
+.product-panel-head h2 { display: flex; align-items: baseline; gap: 8px; margin: 0; font-size: 13px; font-weight: 600; }
+.product-panel-head p { max-width: 72ch; margin-top: 4px; color: var(--text-subtle); font-size: 12px; line-height: 1.6; }
+.product-panel-count { color: var(--text-tertiary); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.product-panel-actions { display: flex; flex-shrink: 0; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.product-panel-empty { padding: 18px 0; border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); color: var(--text-subtle); font-size: 12px; }
+.product-panel-disclosure { margin-top: 18px; border-top: 1px solid var(--border-soft); }
+.product-panel-disclosure > summary { display: flex; align-items: center; gap: 6px; width: fit-content; padding: 12px 0 4px; color: var(--text-subtle); font-size: 12.5px; font-weight: 550; list-style: none; cursor: pointer; }
+.product-panel-disclosure > summary::before { content: "+"; display: grid; place-items: center; width: 16px; height: 16px; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; line-height: 1; }
+.product-panel-disclosure[open] > summary::before { content: "−"; }
+.product-panel-disclosure > summary::-webkit-details-marker { display: none; }
+.product-panel-disclosure > summary:hover { color: var(--foreground); }
+.product-panel-disclosure > :not(summary), .product-panel-disclosure > form { margin-top: 12px; }
+@media (max-width: 600px) { .product-panel-head { flex-wrap: wrap; } .product-panel-actions { justify-content: flex-start; } }
+.product-panel-empty + .product-panel-disclosure { margin-top: 0; border-top: 0; }
+.product-file { display: grid; gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--border-soft); }
+.product-file:first-child { border-top: 1px solid var(--border-soft); }
+.product-file-title { font-size: 13px; font-weight: 550; overflow-wrap: anywhere; }
+.product-file-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 16px; font-size: 12px; }
+.product-file-facts dt { font-size: 11px; }
+.product-file-facts dd { margin-top: 2px; line-height: 1.5; }
+.product-file-facts dd .subtle { font-size: 11px; }
+@media (max-width: 760px) { .product-file-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.product-panel-callout { display: grid; gap: 6px; margin: 4px 0 16px; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--muted) 60%, transparent); font-size: 12px; line-height: 1.6; }
+.product-activity { position: relative; margin: 0; padding: 0; list-style: none; }
+.product-activity::before { content: ""; position: absolute; top: 10px; bottom: 10px; left: 4px; width: 1px; background: var(--border); }
+.product-activity li { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 7px 0 7px 22px; font-size: 12.5px; }
+.product-activity li::before { content: ""; position: absolute; top: 13px; left: 1px; width: 7px; height: 7px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--text-tertiary); }
+.product-activity li[data-ai]::before { box-shadow: inset 0 0 0 1.5px var(--primary); }
+.product-activity small { flex-shrink: 0; color: var(--text-subtle); font-size: 11.5px; font-variant-numeric: tabular-nums; }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowsClockwise, LinkSimple } from "@phosphor-icons/react";
+import { ArrowsClockwise } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import type { DefinitionApi } from "@/lib/product-view";
 import type { Variant, VariantList } from "@/features/categories/lib/variant-view";
@@ -171,12 +171,23 @@ function PlatformsPanel({ product, categoryId, principalId, api, onSaved }: Prop
   }
   const scope = variants.find(row => row.id === editor.variantId);
   const privacy = scope ? (scope.visibility === "category" ? "品类成员可见" : "仅该变体原有受众可见") : "随型号原有权限展示";
-  return <section className="panel mt-6 min-w-0" aria-labelledby="platforms-heading">
-    <div className="mb-3 flex items-center gap-2"><LinkSimple className="shrink-0 text-primary" /><h2 id="platforms-heading" className="font-semibold">平台关联</h2><Button variant="ghost" size="sm" className="ml-auto" disabled={!editable || loading} onClick={() => void refresh(editor.variantId)}><ArrowsClockwise />刷新</Button></div>
-    <p className="subtle mb-5">记录复用哪个平台、适用范围与平台版本。关联本身不证明兼容性；未填写的范围和版本保留为待确认。</p>
+  return <section className="product-panel-section min-w-0" aria-labelledby="platforms-heading">
+    <header className="product-panel-head"><div><h2 id="platforms-heading">平台</h2><p>这个型号复用哪些平台，以及适用范围和平台版本。关联本身不代表已验证兼容。</p></div><div className="product-panel-actions"><Button size="icon-sm" variant="ghost" aria-label="刷新平台" title="刷新" disabled={!editable || loading} onClick={() => void refresh(editor.variantId)}><ArrowsClockwise /></Button></div></header>
     {error && <p role="alert" className="mb-4 break-words text-destructive">{error}</p>}
     {notice && <p role="status" className="mb-4">{notice}</p>}
     {pending && <div className="mb-5 rounded-lg border border-border p-4"><p>保存结果尚未确认。请使用原请求核对，避免重复新建平台。</p><Button className="mt-3" disabled={busy} onClick={() => void submit(pending)}>按原请求重试</Button></div>}
+
+    {loading ? <p role="status" className="subtle">正在读取平台记录…</p> : linked.length === 0 ? <p className="product-panel-empty">还没有关联平台。</p> : <div className="space-y-3">{linked.map(platform => {
+      const latest = platform.links.find(link => link.version === link.current_version);
+      if (!latest) return null;
+      return <article key={platform.id} className="min-w-0 rounded-lg border border-border p-4 break-words">
+        <div className="mb-2 flex flex-wrap items-center gap-2"><span className="font-medium">{platform.code} · {platform.name}</span><span className="subtle">{latest.attached ? "已关联" : "已解除"} · v{latest.version}</span></div>
+        <p>兼容范围：{latest.compatibility ?? "待确认"}</p><p>平台版本：{latest.platform_version ?? "待确认"}</p><p className="subtle mt-2">{latest.reason}</p>
+        <details key={historyGeneration} className="mt-3" onToggle={event => { if (event.currentTarget.open) void loadHistory(platform); }}><summary className="cursor-pointer">查看版本记录{historyState[platform.id] === "loaded" && ` · ${platform.links.length} 条`}</summary>{historyState[platform.id] === "loaded" ? <ol className="mt-3 space-y-3">{platform.links.map(link => <li key={link.id} className="border-l border-border pl-3"><p>v{link.version} · {link.action === "attach" ? "关联" : "解除"} · {new Date(link.provenance.created_at).toLocaleString("zh-CN")}</p><p>兼容范围：{link.compatibility ?? "待确认"} · 平台版本：{link.platform_version ?? "待确认"}</p><p className="subtle">{link.reason} · {link.provenance.origin === "ai_draft" ? "小Pai起草，经本人确认" : "人工确认"}</p></li>)}</ol> : <p role="status" className="subtle mt-3">正在读取版本记录…</p>}</details>
+      </article>;
+    })}</div>}
+    {linkCursor && <Button variant="outline" className="mt-4" disabled={!editable} onClick={() => void more("links")}>加载更多关联</Button>}
+    <details className="product-panel-disclosure"><summary>关联或解除平台</summary><div>
     <label>关联对象<select value={editor.variantId} disabled={!editable || loading} onChange={event => edit({ ...editor, variantId: event.target.value })}><option value="">当前型号</option>{variants.map(row => <option key={row.id} value={row.id}>{row.name} · {row.visibility === "category" ? "品类成员可见" : "限原有受众"}</option>)}</select></label>
     <p className="subtle mb-4">{privacy}{variantMore && "；当前仅列出首批可见变体。"}</p>
     <div className="grid gap-x-5 lg:grid-cols-2"><div>
@@ -193,17 +204,7 @@ function PlatformsPanel({ product, categoryId, principalId, api, onSaved }: Prop
       <label>关联或解除原因<textarea rows={2} disabled={!editable} value={editor.reason} onChange={event => edit({ ...editor, reason: event.target.value })} /></label>
     </div></div>
     <div className="mb-6 flex flex-wrap gap-2"><Button disabled={!editable || loading} onClick={event => void prepare("attach", event.currentTarget)}>核对并关联</Button>{editor.mode === "existing" && <Button variant="outline" disabled={!editable || loading} onClick={event => void prepare("detach", event.currentTarget)}>核对并解除</Button>}</div>
-    <h3 className="mb-3 font-medium">当前对象的关联与历史</h3>
-    {loading ? <p role="status" className="subtle">正在读取平台记录…</p> : linked.length === 0 ? <p className="subtle">当前对象还没有可见的平台关联记录。</p> : <div className="space-y-3">{linked.map(platform => {
-      const latest = platform.links.find(link => link.version === link.current_version);
-      if (!latest) return null;
-      return <article key={platform.id} className="min-w-0 rounded-lg border border-border p-4 break-words">
-        <div className="mb-2 flex flex-wrap items-center gap-2"><span className="font-medium">{platform.code} · {platform.name}</span><span className="subtle">{latest.attached ? "已关联" : "已解除"} · v{latest.version}</span></div>
-        <p>兼容范围：{latest.compatibility ?? "待确认"}</p><p>平台版本：{latest.platform_version ?? "待确认"}</p><p className="subtle mt-2">{latest.reason}</p>
-        <details key={historyGeneration} className="mt-3" onToggle={event => { if (event.currentTarget.open) void loadHistory(platform); }}><summary className="cursor-pointer">查看版本记录{historyState[platform.id] === "loaded" && ` · ${platform.links.length} 条`}</summary>{historyState[platform.id] === "loaded" ? <ol className="mt-3 space-y-3">{platform.links.map(link => <li key={link.id} className="border-l border-border pl-3"><p>v{link.version} · {link.action === "attach" ? "关联" : "解除"} · {new Date(link.provenance.created_at).toLocaleString("zh-CN")}</p><p>兼容范围：{link.compatibility ?? "待确认"} · 平台版本：{link.platform_version ?? "待确认"}</p><p className="subtle">{link.reason} · {link.provenance.origin === "ai_draft" ? "小Pai起草，经本人确认" : "人工确认"}</p></li>)}</ol> : <p role="status" className="subtle mt-3">正在读取版本记录…</p>}</details>
-      </article>;
-    })}</div>}
-    {linkCursor && <Button variant="outline" className="mt-4" disabled={!editable} onClick={() => void more("links")}>加载更多关联</Button>}
+    </div></details>
     <dialog ref={dialog} className="max-h-[90vh] overflow-auto" aria-labelledby="platform-confirm-heading" onCancel={event => { if (busy) event.preventDefault(); else closePreview(); }}>
       {preview && <><h3 id="platform-confirm-heading" className="mb-4 text-lg font-semibold">确认{preview.command.payload.action === "detach" ? "解除" : "关联"}平台</h3><p>{preview.review.product_name}{preview.review.variant_name && ` / ${preview.review.variant_name}`}</p><p className="mt-2 font-medium">{preview.review.platform.code} · {preview.review.platform.name}</p>{preview.command.payload.new_platform && <p className="subtle mt-2">将同时新建租户共用平台。通用说明：{preview.review.platform.description || "未填写"}</p>}<p className="mt-3">兼容范围：{preview.command.payload.compatibility ?? "待确认"}</p><p>平台版本：{preview.command.payload.platform_version ?? "待确认"}</p><p>原因：{preview.command.payload.reason}</p><p className="subtle mt-3">{preview.review.effect}</p><p className="subtle mt-2">关联 v{preview.review.next_link_version} · 确认有效至 {new Date(preview.expires_at).toLocaleTimeString("zh-CN")}</p><div className="mt-5 flex flex-wrap gap-2"><Button disabled={busy || !!pending} onClick={() => void submit(preview.command)}>确认保存</Button><Button variant="outline" disabled={busy} onClick={closePreview}>返回修改</Button></div></>}
     </dialog>

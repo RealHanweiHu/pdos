@@ -64,7 +64,7 @@ export function ProjectDirectoryView({ entries, phaseOrder = [], onOpenProject, 
   const lanes = view === "时间轴" ? entries.map(p => projectLane(p, onOpenProject, onOpenPlan)) : [];
   return <div className={s.page}>
     <header className={s.heading}>
-      <div><h1>项目</h1><p>查看阶段、负责人和下一门禁。</p></div>
+      <div><h1>项目</h1></div>
       {onStartProposal && <Button variant="outline" onClick={onStartProposal}><Plus aria-hidden="true"/>从提案开始</Button>}
     </header>
     <div className={s.tabs} role="group" aria-label="项目视图">
@@ -76,7 +76,7 @@ export function ProjectDirectoryView({ entries, phaseOrder = [], onOpenProject, 
     {view !== "驾驶舱" && entries.length > 0 && (view === "列表" ? <ul className="workspace-rows" aria-label="项目列表">{entries.map(p => <li key={p.id}><button type="button" className="workspace-row" onClick={() => onOpenProject(p.id)}>
       <span className="workspace-row-lead"><Dot tone={healthTone(p.health)} label={`健康度：${p.health ?? "未知"}`}/></span>
       <span className="workspace-row-main"><span className="workspace-row-title">{p.name}</span>{p.next && <span className="workspace-row-sub">下一门禁 · {p.next}</span>}</span>
-      <span className="workspace-row-meta"><span className="workspace-chip">{p.phase ?? "阶段未提供"}</span><span>{p.health ?? "健康度未知"}</span><Person name={p.lead}/><span className="workspace-row-date" title="承诺 / 预测">{p.gateDates}</span></span>
+      <span className="workspace-row-meta"><span className="workspace-chip">{p.phase ?? "阶段未提供"}</span><Person name={p.lead}/><span className="workspace-row-date" title="承诺日期与预测完成日期">{p.gateDates}</span></span>
     </button></li>)}</ul> : view === "看板" ? <div className={s.board}>
       {phases.map(phase => <section key={phase} aria-label={`${phase}看板`}>
         <h2 className={s.sectionTitle}>{phase}</h2>

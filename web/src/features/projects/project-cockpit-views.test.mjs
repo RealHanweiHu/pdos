@@ -119,7 +119,8 @@ test("cockpit is one line of text counts and health-grouped rows compared by exi
   const component = driver(ProjectManagerCockpit, { api: async () => cockpit(rows), principalId: id(10), onOpenProject: (...args) => opened.push(args) });
   component.render(); component.mount(); await tick(); let tree = component.render(); let html = markup(tree);
   for (const text of ["在办", "滑期节点", "待我决定的阶段评审", "资源冲突", "未接入", "出口条件", "G0 立项决定与定义来源 · 满足", "出口成果：阶段节点未建", "样机已装配。", "风险"]) assert.ok(html.includes(text), text);
-  assert.doesNotMatch(html.replace(/<details class="rules">[\s\S]*<\/details>/, ""), /%|任务数|完成率/);
+  // No percentage metrics in what people read (layout styles such as the timeline's left:% are not metrics).
+  assert.doesNotMatch(html.replace(/ style="[^"]*"/g, ""), /%|任务数|完成率/);
   // Grouped in the server's tier order; the unconnected metrics are never shown as 0.
   assert.deepEqual(elements(tree, e => e.type === "section" && e.props["aria-label"]?.endsWith("项目")).map(e => e.props["aria-label"]), ["有阻塞项目", "待批准项目", "正常项目"]);
   assert.equal(elements(tree, e => e.props?.className === "unavailable").length, 3);
@@ -131,6 +132,24 @@ test("cockpit is one line of text counts and health-grouped rows compared by exi
   html = markup(tree); assert.match(html, /待我决定/);
 });
 
+test("整体状态 charts follow the shown projects; 已滑期 filters; the timeline keeps four separate times and skips unknown ones", async () => {
+  const onTrack = { ...row(5, "normal").next_node, times: { baseline: "2026-12-01", forecast: null, commitments: [{ promised_at: "2026-12-05", fulfilled: false }], actual: null }, slip: { state: "on_track", reason: "预测不晚于基线与承诺" } };
+  const rows = [row(3, "blocked"), row(4, "risk", { risk_count: 0 }), row(5, "normal", { next_node: onTrack, risk_count: 0, stage: { adopted: false, stages: [], current: null, completed: false } })];
+  const component = driver(ProjectManagerCockpit, { api: async () => cockpit(rows), principalId: id(10), onOpenProject() {} });
+  component.render(); component.mount(); await tick(); let tree = component.render(); let html = markup(tree);
+  for (const text of ["整体状态", "健康度", "阶段分布", "下一节点", "风险分布", "节点时间线", "未采用阶段模板"]) assert.ok(html.includes(text), text);
+  // Health donut legend counts the shown projects per tier; risk bars list only projects with risks.
+  const legend = name => elements(tree, e => e.type === "button" && e.props["aria-pressed"] !== undefined && String(e.props.children).includes(name));
+  assert.match(markup(legend("有阻塞")[0]), /<b>1<\/b>/);
+  const risks = elements(tree, e => e.type?.name === "BarList" && e.props.label === "各项目开放风险数")[0].props.items; assert.deepEqual(risks.map(item => [item.label, item.value]), [["合成项目 3", 2]]);
+  // Timeline: separate marks; the unknown forecast and actual of project 5 are not drawn.
+  const lane5 = elements(tree, e => e.type?.name === "Swimlanes" && e.props.label === "各项目下一节点时间")[0].props.lanes.find(lane => lane.label === "合成项目 5");
+  assert.deepEqual(lane5.items.map(item => item.title), ["基线", "承诺"]);
+  // Clicking 已滑期 narrows rows and every chart to the slipped projects only.
+  elements(tree, e => e.type === "button" && e.props.title?.startsWith("滑期节点"))[0].props.onClick(); tree = component.render(); html = markup(tree);
+  assert.equal(elements(tree, e => e.type?.name === "Row").length, 2); assert.doesNotMatch(html, /合成项目 5/);
+  assert.match(markup(legend("正常")[0]), /<b>0<\/b>/);
+});
 test("cockpit filters by set, category and owner, and saved views stay per viewer", () => {
   const rows = [row(3, "risk", { project: { ...row(3, "risk").project, set: { id: id(30), name: "集" } } }), row(4, "normal", { project: { ...row(4, "normal").project, owner: person(11, "他人"), category: { id: id(9), name: "另一品类" } } })];
   assert.deepEqual(lib.filterRows(rows, { ...lib.emptyView, set: id(30) }).map(r => r.project.id), [id(3)]);

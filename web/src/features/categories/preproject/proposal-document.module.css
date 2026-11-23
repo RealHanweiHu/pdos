@@ -242,3 +242,57 @@
 .addRow:disabled { opacity:.5; cursor:default; }
 .tableScroll:focus-visible { outline:2px solid var(--ring); outline-offset:2px; }
 @media (pointer:coarse) { .cellEdit input:not([type="checkbox"]), .cellEdit select { height:40px; } .addRow { min-height:44px; } .cellAction { width:36px; height:36px; } }
+
+/* 11-22: rows and cards instead of tables for key specs, questions and options. */
+.specList, .questionList { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border-soft); }
+.specItem { display: grid; grid-template-columns: minmax(140px, 1.2fr) minmax(120px, 1fr) minmax(120px, 1fr) auto auto; align-items: center; gap: 8px 18px; min-height: 52px; padding: 10px 8px; margin: 0 -8px; border-bottom: 1px solid var(--border-soft); border-radius: 6px; font-size: 12.5px; transition: background-color 140ms ease-out; }
+.specItem:hover { background: color-mix(in srgb, var(--muted) 55%, transparent); }
+.specItem[data-draft] { background: color-mix(in srgb, var(--primary) 5%, transparent); }
+.specName { min-width: 0; }
+.specName strong { font-weight: 550; overflow-wrap: anywhere; }
+.specTarget { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; min-width: 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.specTarget .cellNote { display: inline; margin: 0; font-size: 11.5px; font-weight: 400; }
+.specCondition { min-width: 0; color: var(--text-subtle); font-size: 12px; overflow-wrap: anywhere; }
+.specMeta { display: flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; }
+.specItem :is(input, select) { height: 30px; margin: 0; font-size: 12.5px; }
+.questionItem { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: start; gap: 12px; padding: 12px 8px; margin: 0 -8px; border-bottom: 1px solid var(--border-soft); border-radius: 6px; }
+.questionItem[data-draft] { background: color-mix(in srgb, var(--primary) 5%, transparent); }
+.questionStatus { width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--text-tertiary); }
+.questionStatus[data-state="answered"] { background: #16a34a; box-shadow: none; }
+.questionStatus[data-state="carried"] { background: var(--text-tertiary); box-shadow: none; }
+.questionMain { display: grid; gap: 6px; min-width: 0; font-size: 13px; }
+.questionInput { height: 32px; margin: 0; font-size: 13px; font-weight: 500; }
+.questionFields { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.questionFields :is(input, select) { width: auto; min-width: 120px; max-width: 220px; height: 30px; margin: 0; font-size: 12px; }
+.questionAnswer { color: var(--text-subtle); font-size: 12.5px; line-height: 1.6; }
+.questionMeta { color: var(--text-subtle); font-size: 11.5px; }
+.optionGrid { display: grid; grid-template-columns: repeat(var(--options, 2), minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.optionCard { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.optionCard[data-draft] { border-color: color-mix(in srgb, var(--primary) 35%, var(--border)); }
+.optionCard :is(input, select, textarea) { margin: 0; font-size: 12.5px; }
+.optionHead { display: flex; align-items: center; gap: 8px; min-height: 24px; }
+.optionHead .cellAction { margin-left: auto; }
+.optionHead .cellNote { margin: 0; }
+.optionLetter { color: var(--text-subtle); font-size: 11.5px; font-weight: 600; letter-spacing: .02em; }
+.optionKind { padding: 1px 7px; border-radius: 999px; background: var(--muted); color: var(--text-subtle); font-size: 11px; }
+.optionName { font-weight: 550; }
+.optionTitle { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.optionCard > .cellText { color: var(--text-subtle); font-size: 12.5px; line-height: 1.65; }
+.specMeta > details { padding: 0; border: 0; font-size: 12px; }
+.specMeta > details > summary { color: var(--text-subtle); font-size: 12px; font-weight: 400; }
+.specMeta > details[open] { position: relative; white-space: normal; }
+.noSource { color: var(--text-tertiary); font-size: 12px; }
+@media (max-width: 860px) {
+  .specItem { grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 12px; }
+  .specName { grid-column: 1; grid-row: 1; }
+  .specMeta { grid-column: 2; grid-row: 1; }
+  .specItem > .rowTools { grid-column: 3; grid-row: 1; }
+  .specTarget { grid-column: 1; grid-row: 2; }
+  .specCondition { grid-column: 2 / -1; grid-row: 2; text-align: right; }
+  .optionGrid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (min-width: 600px) and (max-width: 860px) { .optionGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.questionFields :is(input, select), .specItem :is(input, select) { padding-top: 0; padding-bottom: 0; line-height: 28px; }
+.questionFields select, .specItem select { padding-right: 28px; }
+.optionCard :is(input, select) { height: 34px; padding-top: 0; padding-bottom: 0; line-height: 32px; }

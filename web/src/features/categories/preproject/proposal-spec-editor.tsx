@@ -87,18 +87,15 @@ function SpecRow({
       stop();
   };
   return (
-    <tr>
-      <th scope="row">
-        {String(content.parameter ?? content.key)}
+    <li className={styles.specItem} data-draft={editing || undefined}>
+      <div className={styles.specName}>
+        <strong>{String(content.parameter ?? content.key)}</strong>
         <small className={styles.cellNote}>
-          {stale && "版本已更新，草稿已保留；取消后重新编辑。"}字典{" "}
-          {content.parameter_version
-            ? `v${content.parameter_version}`
-            : "未关联"}{" "}
-          · 条目 v{item.version}
+          {stale && "版本已更新，草稿已保留；取消后重新编辑。"}
+          {content.parameter_version ? "来自规格字典" : "未关联规格字典"}
         </small>
-      </th>
-      <td>
+      </div>
+      <div className={styles.specTarget}>
         {editing ? (
           <div className={styles.specValue}>
             {content.value_type === "boolean" ? (
@@ -138,8 +135,8 @@ function SpecRow({
           target
         )}
         <span className={styles.cellNote}>{String(content.unit ?? "")}</span>
-      </td>
-      <td>
+      </div>
+      <div className={styles.specCondition}>
         {editing ? (
           <input
             disabled={busy || !editable}
@@ -151,9 +148,9 @@ function SpecRow({
         ) : (
           String(content.condition_note ?? "工况未定")
         )}
-      </td>
-      <td>
-        <span className={styles.itemStatus}>
+      </div>
+      <div className={styles.specMeta}>
+        <span className={styles.itemStatus} data-state={String(content.item_status)}>
           {(
             {
               confirmed: "人工确认",
@@ -163,8 +160,7 @@ function SpecRow({
             } as Record<string, string>
           )[String(content.item_status)] ?? "未知"}
         </span>
-      </td>
-      <td>
+        {item.source_refs.some((source) => !!source && typeof source === "object" && !Array.isArray(source)) ? (
         <ProposalSourceInspector
           sources={item.source_refs.filter(
             (source): source is Record<string, unknown> =>
@@ -172,9 +168,11 @@ function SpecRow({
           )}
           label="来源"
         />
-      </td>
+        ) : (
+          <span className={styles.noSource}>无来源</span>
+        )}
+      </div>
       {editable && (
-        <td>
           <div className={styles.rowTools}>
             {editing ? (
               <>
@@ -229,9 +227,8 @@ function SpecRow({
               <Trash size={14} />
             </Button>
           </div>
-        </td>
       )}
-    </tr>
+    </li>
   );
 }
 
@@ -450,37 +447,21 @@ export function ProposalSpecEditor({
           </div>
         )}
       </header>
-      <div className={styles.tableScroll}>
-        <table className={`${styles.specTable} ${styles.editableSpecs}`}>
-          <thead>
-            <tr>
-              <th>参数</th>
-              <th>目标值</th>
-              <th>工况</th>
-              <th>状态</th>
-              <th>来源</th>
-              {editable && (
-                <th>
-                  <span className="sr-only">操作</span>
-                </th>
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item) => (
-              <SpecRow
-                key={`${item.item_id}:${item.version}`}
-                item={item}
-                drafts={drafts}
-                onDraft={onDraft}
-                editable={editable}
-                busy={busy}
-                mutate={mutate}
-              />
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {items.length > 0 && (
+        <ul className={styles.specList} aria-label="关键规格">
+          {items.map((item) => (
+            <SpecRow
+              key={`${item.item_id}:${item.version}`}
+              item={item}
+              drafts={drafts}
+              onDraft={onDraft}
+              editable={editable}
+              busy={busy}
+              mutate={mutate}
+            />
+          ))}
+        </ul>
+      )}
       {!items.length && (
         <p className={styles.empty}>
           尚无关键规格。{editable && "可从当前品类的规格字典中添加。"}

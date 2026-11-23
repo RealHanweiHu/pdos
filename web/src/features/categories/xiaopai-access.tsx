@@ -41,17 +41,17 @@ export function XiaopaiAccessRow({ categoryId, api }: { categoryId: string; api:
     finally { setBusy(false); }
   }
 
-  if (!access) return failed ? <p className={styles.xiaopaiAccess} role="status">{failed}</p> : null;
-  const state = !access.xiaopai_id ? "租户还没有登记小Pai 执行身份。"
-    : access.granted ? "小Pai 已获授权在本品类工作：可读取品类资料，按档位起草和写入。"
-    : "小Pai 未获授权：在本品类打开小Pai 会被拒绝。";
-  return <div className={styles.xiaopaiAccess} role="group" aria-label="小Pai 授权">
-    <span>{state}</span>
-    {access.can_manage && (confirming ? <>
+  if (!access) return failed ? <p className={styles.accessNote} role="status">{failed}</p> : null;
+  const state = !access.xiaopai_id ? "还没有开通小Pai"
+    : access.granted ? "已授权：可读取本品类资料，起草和整理内容"
+    : "未授权：在本品类不能使用小Pai";
+  return <div className={styles.accessRow} role="group" aria-label="小Pai 授权">
+    <span className={styles.accessState}><i className="workspace-dot" data-tone={access.granted ? "success" : "neutral"} aria-hidden="true"/>{state}</span>
+    {access.can_manage && (confirming ? <span className={styles.accessConfirm}>
       <span>{access.granted ? "收回后，小Pai 在本品类的运行会被拒绝，已写入的记录保留。" : "这是你作为品类负责人的授权，可随时收回。"}</span>
-      <Button size="sm" variant={access.granted ? "outline" : "default"} disabled={busy} onClick={() => void decide()}>{busy ? "正在办理…" : access.granted ? "确认收回" : "确认授权"}</Button>
-      <Button size="sm" variant="ghost" disabled={busy} onClick={() => setConfirming(false)}>取消</Button>
-    </> : <Button size="sm" variant="ghost" onClick={() => setConfirming(true)}>{access.granted ? "收回授权" : "授权小Pai"}</Button>)}
+      <span><Button size="xs" variant={access.granted ? "outline" : "default"} disabled={busy} onClick={() => void decide()}>{busy ? "正在办理…" : access.granted ? "确认收回" : "确认授权"}</Button>
+      <Button size="xs" variant="ghost" disabled={busy} onClick={() => setConfirming(false)}>取消</Button></span>
+    </span> : <button type="button" className={styles.inlineAction} onClick={() => setConfirming(true)}>{access.granted ? "收回授权" : "授权小Pai"}</button>)}
     {failed && <span role="alert" className="text-destructive">{failed}</span>}
   </div>;
 }

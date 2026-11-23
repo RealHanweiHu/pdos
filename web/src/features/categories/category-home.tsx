@@ -3,12 +3,15 @@
 import { Fragment, useEffect, useId, useState } from "react";
 import { ArrowClockwise, ArrowLeft, ArrowRight, ArrowUpRight, Cube, Info, MagnifyingGlass, Sparkle, Plus } from "@phosphor-icons/react";
 import { DetailSheet } from "@/components/ui/detail-sheet";
+import { Person } from "@/components/ui/list-rows";
+import type { VizTone } from "@/components/ui/viz";
 import { ProposalList } from "@/features/categories/proposals/proposal-list";
 import { Button } from "@/components/ui/button";
 import { browserApi } from "@/lib/browser-api";
 import { CategoryMatrix } from "@/features/categories/preproject/category-matrix";
 import { CompetitorSegments } from "@/features/categories/preproject/competitor-segments";
 import { StandardMatch } from "@/features/categories/preproject/standard-match";
+import { CompetitorCharts, RegulationCharts, VoiceCharts, competitorCoverage } from "@/features/categories/preproject/material-charts";
 import { CategoryMetadataEditor } from "./category-metadata-editor";
 import { XiaopaiAccessRow } from "./xiaopai-access";
 import { CategoryMembersRow } from "./category-members";
@@ -24,7 +27,7 @@ type ParameterItem = CategoryParameter;
 type Page<T> = { items: T[]; next_cursor?: string | null };
 type ReadErrors = Partial<Record<"products" | "knowledge" | "parameters", string>>;
 type ScopedRead<T> = { categoryId: string; api: Api; readVersion: number; value: T };
-const views = [{ id: "overview", label: "共享知识" }, { id: "competitor", label: "竞品库" }, { id: "voice", label: "用户声音" }, { id: "regulation", label: "法规认证" }, { id: "parameters", label: "规格字典" }, { id: "products", label: "型号" }, { id: "matrix", label: "品类矩阵" }] as const;
+const views = [{ id: "overview", label: "概览" }, { id: "products", label: "型号" }, { id: "competitor", label: "竞品库" }, { id: "voice", label: "用户声音" }, { id: "regulation", label: "法规认证" }, { id: "parameters", label: "规格字典" }, { id: "matrix", label: "品类矩阵" }] as const;
 type View = typeof views[number]["id"];
 const originLabels: Record<string, string> = { human: "人工", ai_draft: "AI 草稿", imported: "导入" };
 const natureLabels: Record<string, string> = { measured: "实测", claimed: "宣传", inferred: "推断", unknown: "未知" };
@@ -37,6 +40,10 @@ function state(value: unknown) { const valueText = text(value, "未知"); return
 function sourceLabel(item: KnowledgeItem) {
   const nested = [...rows(item.content.metrics), ...rows(item.content.features), ...rows(item.content.prices)].some(observation => record(observation.source_ref)) || rows(item.content.representative_refs).length > 0;
   return item.source_changes?.length ? "来源需重核" : item.source_refs?.length || nested ? "已登记来源" : "来源未登记";
+}
+
+function Prop({ label, link, children }: { label: string; link?: React.ReactNode; children: React.ReactNode }) {
+  return <div className={styles.prop}><div className={styles.propHead}><span>{label}</span>{link}</div><div className={styles.propValue}>{children}</div></div>;
 }
 
 async function readPages<T>(api: Api, root: string, active: () => boolean): Promise<T[]> {
@@ -113,36 +120,72 @@ export function CategoryHome({ categoryId, categoryName, categoryPurpose = "", c
   const openPai = () => onOpenPai(materialKind ? { kind: materialKind, title: activeView.label, request: { id: crypto.randomUUID(), prompt: `请帮我整理${categoryName}的${activeView.label}，先核对已有资料和来源，再起草可编辑的资料；不确定的信息保留待补充。` } } : { kind: "category", title: categoryName, id: categoryId, draft: { name: categoryName, purpose: categoryPurpose }, request: { id: crypto.randomUUID(), prompt: `请读取${categoryName}现有的竞品、用户声音和规格字典，帮我完善品类资料。` } });
   if (material?.categoryId === categoryId && material.api === api) return <div className={styles.page}><div className={styles.title}><p>{categoryName} / {material.kind === "parameter" ? "规格字典" : material.kind === "competitor" ? "竞品库" : "用户声音"}</p></div><CategoryMaterialEditor categoryId={categoryId} kind={material.kind} item={material.item} parameters={parameters ?? []} api={api} onClose={() => { setMaterial(null); onPaiContext?.(undefined); refresh(); }} onSaved={refresh} onOpenPai={onOpenPai} onContextChange={onPaiContext}/></div>;
   const prepareProposal = () => onOpenPai({ kind: "proposal", title: `${categoryName} · 新提案`, draft: { category_name: categoryName, purpose: categoryPurpose, material_counts: { competitors: knowledge?.filter(item => item.kind === "competitor").length, voices: knowledge?.filter(item => item.kind === "voice").length, parameters: parameters?.length } }, request: { id: crypto.randomUUID(), prompt: "请先读取当前品类的竞品、用户声音和规格字典，结合主要场景起草一份私有立项提案。缺失信息先问我，提供可编辑候选，确认后保存。" } });
+  const sourceSegments = (kind: string) => {
+    const items = knowledge?.filter(item => item.kind === kind) ?? [];
+    const count = (label: string) => items.filter(item => sourceLabel(item) === label).length;
+    return [{ label: "已登记来源", value: count("已登记来源"), tone: "success" as VizTone }, { label: "来源需重核", value: count("来源需重核"), tone: "warning" as VizTone }, { label: "来源未登记", value: count("来源未登记"), tone: "neutral" as VizTone }];
+  };
+  const tiles = ([["competitor", "竞品库", "条有来源"], ["voice", "用户声音", "条有来源"], ["regulation", "法规认证", "条有来源"]] as const).map(([id, label, unit]) => {
+    const segments = knowledge ? sourceSegments(id) : [], total = segments.reduce((sum, item) => sum + item.value, 0);
+    return { id, label, segments, quiet: !knowledge || !!errors.knowledge, value: errors.knowledge ? "暂不可读" : knowledge ? String(total) : "…", note: errors.knowledge ? "可在对应页重新读取" : !knowledge ? "正在读取" : total ? `${segments[0].value} ${unit}${segments[1].value ? ` · ${segments[1].value} 条需重核` : ""}` : "还没有记录" } as { id: View; label: string; segments: { label: string; value: number; tone: VizTone }[]; quiet: boolean; value: string; note: string };
+  });
+  const coverage = competitorCoverage(knowledge ?? []);
+  const withCondition = parameters?.filter(item => item.standard_condition).length ?? 0;
+  tiles.splice(2, 0, { id: "parameters", label: "规格字典", quiet: !parameters || !!errors.parameters, value: errors.parameters ? "暂不可读" : parameters ? String(parameters.length) : "…", segments: parameters ? [{ label: "写明标准工况", value: withCondition, tone: "success" }, { label: "工况未登记", value: parameters.length - withCondition, tone: "neutral" }] : [], note: errors.parameters ? "可在对应页重新读取" : !parameters ? "正在读取" : parameters.length ? `${withCondition} 项写明标准工况` : "还没有参数" });
   return <div className={styles.page}>
-    {onBack && <button type="button" className={styles.back} onClick={onBack}><ArrowLeft size={14}/>全部品类</button>}
+    {onBack && <button type="button" className={styles.back} onClick={onBack}><ArrowLeft size={13} aria-hidden="true"/>全部品类</button>}
     <header className={styles.categoryHead}>
-      <div className={styles.title}><div className={styles.titleLine}><h1>{categoryName}</h1><CategoryMetadataEditor key={categoryId} categoryId={categoryId} api={api} iconOnly/></div><p>{categoryPurpose || (boundary ? text(boundary.content.definition) : errors.knowledge ? "品类资料暂不可读" : knowledge === null ? "正在读取品类资料…" : "主要场景尚未填写")} · 负责人 {categoryOwner || "待确认"}</p></div>
-      <div className={styles.actions}><Button variant="outline" size="sm" onClick={() => setFinding(true)}>查看提案</Button><Button size="sm" onClick={prepareProposal}>准备立项提案</Button></div>
+      <div className={styles.title}><div className={styles.titleLine}><h1>{categoryName}</h1><CategoryMetadataEditor key={categoryId} categoryId={categoryId} api={api} iconOnly/></div><p>{categoryPurpose || (boundary ? text(boundary.content.definition) : errors.knowledge ? "品类资料暂不可读" : knowledge === null ? "正在读取品类资料…" : "主要场景尚未填写")}</p></div>
+      <div className={styles.actions}><Button variant="ghost" size="sm" onClick={() => setFinding(true)}>查看提案</Button><Button size="sm" onClick={prepareProposal}><Sparkle aria-hidden="true"/>准备立项提案</Button></div>
     </header>
-    <XiaopaiAccessRow key={categoryId} categoryId={categoryId} api={api}/>
-    <CategoryMembersRow key={`members:${categoryId}`} categoryId={categoryId} api={api}/>
     <div className={styles.tabs} role="group" aria-label="品类知识视图">{views.filter(item => item.id !== "regulation" || view === "regulation").map(item => <button type="button" key={item.id} aria-pressed={view === item.id} aria-controls={panelId} onClick={() => { setView(item.id); setQuery(""); }}>{item.label}</button>)}<button type="button" className={styles.refresh} onClick={refresh} aria-label="刷新品类资料" title="刷新品类资料"><ArrowClockwise size={14} aria-hidden="true"/></button></div>
-    {view === "overview" ? <section className={styles.overview} aria-label="品类共享知识">
-      <button type="button" className={styles.overviewRow} onClick={() => onOpenPai({ kind: "category", title: categoryName, id: categoryId, draft: { name: categoryName, purpose: categoryPurpose } })}><span><strong>用户与场景</strong><small>问小Pai · 讨论当前产品方向</small></span><span>{categoryPurpose || "主要场景尚未填写"}</span><ArrowUpRight size={14}/></button>
-      {([{ id: "competitor", label: "竞品库", note: "实测 / 宣传 / 推断分别记录 · 查看与维护" }, { id: "voice", label: "用户声音", note: "保留出处与样本量 · 查看与维护" }, { id: "regulation", label: "法规认证", note: "已登记资料 · 版本与适用性待复核" }] as const).map(item => <button type="button" className={styles.overviewRow} key={item.id} onClick={() => { setView(item.id); setQuery(""); }}><span><strong>{item.label}</strong><small>{item.note}</small></span><span>{errors.knowledge ? "暂不可读" : knowledge ? `${knowledge.filter(row => row.kind === item.id).length} 条${item.id === "competitor" ? "竞品" : item.id === "voice" ? "声音" : "法规"}记录` : "读取中…"}</span><ArrowUpRight size={14}/></button>)}
-      <p className={styles.overviewNote}>{parameters ? `已登记 ${parameters.length} 个参数。` : ""}客户原件保留在私有提案中，经人工去标识后才能沉淀为共享知识。</p>
-      <div className={styles.overviewMemo}><ScopeNotesSection key={categoryId} categoryId={categoryId} anchor={{ kind: "category", id: categoryId }}/></div>
-    </section> : <>
+    {view === "overview" ? <div className={styles.columns}>
+      <div className={styles.main}>
+        <section aria-label="品类资料">
+          <header className={styles.blockHead}><h2>品类资料</h2><button type="button" className={styles.blockLink} onClick={openPai}><Sparkle size={12} aria-hidden="true"/>问小Pai 完善资料</button></header>
+          <div className={styles.tiles}>{tiles.map(tile => <button type="button" key={tile.id} className={styles.tile} onClick={() => { setView(tile.id); setQuery(""); }}>
+            <span className={styles.tileLabel}><strong>{tile.label}</strong><ArrowUpRight size={12} aria-hidden="true"/></span>
+            <b className={styles.tileValue} data-quiet={tile.quiet || undefined}>{tile.value}</b>
+            <span className={styles.meter} role="img" aria-label={`${tile.label}：${tile.segments.map(item => `${item.label} ${item.value}`).join("，") || "没有记录"}`}>{tile.segments.filter(item => item.value > 0).map(item => <i key={item.label} data-tone={item.tone} style={{ flexGrow: item.value }}/>)}</span>
+            <small>{tile.note}</small>
+          </button>)}</div>
+        </section>
+        <section aria-label="型号">
+          <header className={styles.blockHead}><h2>型号</h2>{products && <span className={styles.count}>{products.length}</span>}{products && products.length > 5 && <button type="button" className={styles.blockLink} onClick={() => { setView("products"); setQuery(""); }}>查看全部<ArrowRight size={11} aria-hidden="true"/></button>}</header>
+          {errors.products ? <p role="alert" className={styles.quiet}>型号暂不可读：{errors.products}</p> : products === null ? <p role="status" className={styles.quiet}>正在读取型号…</p> : products.length ? <ul className="workspace-rows" aria-label="型号">{products.slice(0, 5).map(item => <li key={item.id}><button type="button" className="workspace-row" onClick={() => onOpenWorkbench("products", item.id)}>
+            <span className="workspace-row-lead"><Cube size={15} aria-hidden="true"/></span>
+            <span className="workspace-row-main"><span className="workspace-row-title">{item.name}</span><span className="workspace-row-sub">{item.purpose}</span></span>
+            <span className="workspace-row-meta"><ArrowRight size={13} aria-hidden="true"/></span>
+          </button></li>)}</ul> : <p className={styles.quiet}>还没有型号。</p>}
+        </section>
+        <div className={styles.overviewMemo}><ScopeNotesSection key={categoryId} categoryId={categoryId} anchor={{ kind: "category", id: categoryId }}/></div>
+      </div>
+      <aside className={styles.side} aria-label="品类属性">
+        <Prop label="负责人">{categoryOwner ? <Person name={categoryOwner}/> : <span className={styles.muted}>待确认</span>}</Prop>
+        <Prop label="成员"><CategoryMembersRow key={`members:${categoryId}`} categoryId={categoryId} api={api}/></Prop>
+        <Prop label="小Pai"><XiaopaiAccessRow key={categoryId} categoryId={categoryId} api={api}/></Prop>
+        <p className={styles.sideNote}>客户的原始材料只留在各自的提案里，去掉客户信息后才能放进品类资料。</p>
+      </aside>
+    </div> : <>
     <div className={styles.listToolbar}><span>{viewError || loading ? activeView.label : view === "parameters" ? `${parameters?.length ?? 0} 个参数` : view === "products" ? `${products?.length ?? 0} 个型号` : `${relevant.length} 条记录`}</span>{(view === "competitor" || view === "voice") && <label className={styles.withdrawnToggle}><input type="checkbox" aria-label="显示已撤回" checked={withdrawn} onChange={event => { setWithdrawn(event.target.checked); refresh(); }}/>显示已撤回</label>}<span className={styles.toolbarSpacer}/><Button variant="ghost" size="xs" onClick={openPai}><Sparkle/>小Pai新增</Button><label className={styles.search}><MagnifyingGlass size={14} aria-hidden="true"/><input type="search" aria-label={`搜索${activeView.label}`} placeholder="搜索资料" value={query} onChange={event => setQuery(event.target.value)}/></label>{materialKind && <Button size="xs" variant="outline" onClick={() => setMaterial({ categoryId, api, kind: materialKind, item: null })}><Plus/>新增{materialKind === "parameter" ? "参数" : materialKind === "competitor" ? "竞品" : "声音"}</Button>}</div>
+    {!viewError && !loading && relevant.length > 0 && !withdrawn && (view === "competitor" ? <CompetitorCharts items={relevant} parameters={parameters} categoryId={categoryId} products={products} api={api}/> : view === "voice" ? <VoiceCharts items={relevant}/> : view === "regulation" ? <RegulationCharts items={relevant}/> : null)}
     <section className={styles.panel} id={panelId} aria-label={activeView.label}>
       <div className={styles.panelHead}><h2>{activeView.label}</h2><span>{view === "matrix" ? "只读分布" : viewError || loading ? "" : view === "products" ? `${products?.length ?? 0} 个型号` : view === "parameters" ? `${parameters?.length ?? 0} 项参数` : `${relevant.length} 条当前记录`}</span></div>
       {viewError ? <div className={styles.empty} role="alert"><p>{activeView.label}暂不可读：{viewError}</p><Button variant="outline" size="sm" onClick={refresh}>重新读取</Button></div> : loading ? <p className={styles.empty} role="status">正在读取{activeView.label}…</p> : view === "matrix" ? <CategoryMatrix key={`${categoryId}:${reload}`} categoryId={categoryId} api={api} onOpenProduct={id => onOpenWorkbench("products", id)}/> : view === "products" ? products?.length ? <ul className="workspace-rows" aria-label="型号列表">{products.filter(item => `${item.name} ${item.purpose}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).map(item => <li key={item.id}><button type="button" className="workspace-row" aria-label={`打开型号 ${item.name}`} onClick={() => onOpenWorkbench("products", item.id)}>
         <span className="workspace-row-lead"><Cube size={15} aria-hidden="true"/></span>
         <span className="workspace-row-main"><span className="workspace-row-title">{item.name}</span><span className="workspace-row-sub">{item.purpose}</span></span>
         <span className="workspace-row-meta"><ArrowRight size={14} aria-hidden="true"/></span>
-      </button></li>)}</ul> : <p className={styles.empty}>尚无型号。打开品类工作台建立型号范围。</p> : view === "parameters" ? parameters?.length ? <div className={styles.scroll}><table className={styles.table}><thead><tr><th>参数</th><th>单位</th><th>当前版本</th><th>数据类型</th><th>标准工况</th><th><span className="sr-only">操作</span></th></tr></thead><tbody>{parameters.filter(item => `${item.name} ${item.key}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).map(item => <tr key={`${item.parameter_id}:${item.version}`}><td>{item.name}</td><td className={styles.mono}>{item.unit ?? "未登记"}</td><td className={styles.mono}>v{item.version}</td><td>{typeLabels[item.value_type] ?? item.value_type}</td><td>{item.standard_condition ?? "未登记"}</td><td><Button size="xs" variant="ghost" onClick={() => setMaterial({ categoryId, api, kind: "parameter", item })}>编辑</Button></td></tr>)}</tbody></table></div> : <p className={styles.empty}>尚无规格参数。参数名称、单位与工况由规格字典逐项登记。</p> : relevant.length === 0 ? <p className={styles.empty}>尚无{activeView.label}记录。可通过品类小Pai起草，核对后进入共享知识。</p> : view === "competitor" ? <div className={styles.scroll}><table className={`${styles.table} ${styles.competitors}`}><thead><tr><th>竞品</th><th>品牌 / 场景</th><th>数据类型</th><th>报价</th><th>来源</th><th><span className="sr-only">操作</span></th></tr></thead><tbody>{relevant.map((item, index) => {
+      </button></li>)}</ul> : <p className={styles.empty}>还没有型号。</p> : view === "parameters" ? parameters?.length ? <ul className="workspace-rows" aria-label="规格参数">{parameters.filter(item => `${item.name} ${item.key}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).map(item => <li key={`${item.parameter_id}:${item.version}`} className="workspace-row" data-static="">
+        <span className="workspace-row-main"><span className="workspace-row-title" title={`版本 v${item.version}`}>{item.name}</span><span className="workspace-row-sub">{item.standard_condition ? `标准工况：${item.standard_condition}` : "标准工况未登记"}</span></span>
+        <span className="workspace-row-meta">{knowledge && <span className={styles.coverage} title="有这个参数数据的竞品数">竞品 {coverage.get(item.parameter_id) ?? 0}</span>}<span className="workspace-chip">{typeLabels[item.value_type] ?? item.value_type}</span><span className={`${styles.unit} ${styles.mono}`}>{item.unit ?? "无单位"}</span><Button size="xs" variant="ghost" onClick={() => setMaterial({ categoryId, api, kind: "parameter", item })}>编辑</Button></span>
+      </li>)}</ul> : <p className={styles.empty}>还没有规格参数。</p> : relevant.length === 0 ? <p className={styles.empty}>还没有{activeView.label}记录。可以让小Pai 起草，核对后保存。</p> : view === "competitor" ? <div className={styles.scroll}><table className={`${styles.table} ${styles.competitors}`}><thead><tr><th>竞品</th><th>品牌 / 场景</th><th>数据类型</th><th>报价</th><th>来源</th><th><span className="sr-only">操作</span></th></tr></thead><tbody>{relevant.map((item, index) => {
         const id = item.id ?? String(index), opened = inspection?.categoryId === categoryId && inspection.api === api && inspection.id === id;
         const prices = rows(item.content.prices), kinds = [...new Set([...rows(item.content.metrics), ...rows(item.content.features)].map(row => natureLabels[text(row.nature)] ?? "未知"))];
         return <Fragment key={id}><tr><td><button type="button" className={styles.recordTitle} aria-expanded={opened} aria-controls={`${panelId}-${index}-details`} onClick={() => setInspection(opened ? null : { categoryId, api, id })}>{text(item.content.model, text(item.content.brand))}<ArrowUpRight size={12}/></button></td><td>{text(item.content.brand)}{item.content.scenario ? ` · ${text(item.content.scenario)}` : ""}</td><td>{kinds.join(" / ") || "未知"}</td><td className={styles.mono}>{prices.length ? `${text(prices[0].amount, "价格未知")} ${text(prices[0].currency, "币种未知")}${prices.length > 1 ? ` 等 ${prices.length} 条` : ""}` : "价格未知"}</td><td><span className={styles.sourceStatus} data-warning={Boolean(item.source_changes?.length)}>{sourceLabel(item)}</span></td><td className={styles.actionCell}><Button size="xs" variant="ghost" disabled={!item.content || !!item.source_changes?.length} onClick={() => setMaterial({ categoryId, api, kind: "competitor", item })}>{withdrawn ? "查看与恢复" : "编辑"}</Button></td></tr>
         <tr hidden={!opened} id={`${panelId}-${index}-details`}><td colSpan={6}><div className={styles.competitorDetail}><section><h3>报价与口径</h3>{prices.length ? prices.map((price, priceIndex) => <div className={styles.price} key={priceIndex}><span className={styles.mono}>{text(price.amount, "价格未知")} {text(price.currency, "币种未知")}</span><small>{text(price.observed_on, "采集日期未知")} · {price.price_type === "retail" ? "零售" : price.price_type === "promo" ? "促销" : "价格类型未知"}</small><small>含税：{text(price.includes_tax, "未知")} · 含运：{text(price.includes_shipping, "未知")}</small>{typeof price.channel === "string" && price.channel && <small>渠道：{text(price.channel)}</small>}</div>) : <span className={styles.muted}>价格未知</span>}</section><section><h3>规格、性质与工况</h3><CompetitorSpecs item={item} parameters={parameters}/></section><section><h3>来源与记录</h3><span>{sourceLabel(item)}</span><small>{originLabels[item.origin] ?? item.origin} · 记录 v{item.version ?? "未知"}</small>{item.id && !withdrawn && <Button className={styles.segmentAction} type="button" size="xs" variant="outline" onClick={() => setEditing({ categoryId, api, entryId: item.id! })}>维护细分</Button>}</section></div></td></tr></Fragment>;
       })}</tbody></table></div> : view === "voice" ? <div>{relevant.map((item, index) => <article key={item.id ?? index} className={styles.voice}><p>{text(item.content.label)}</p><div className={styles.meta}><span>{text(item.content.source_platform, "平台未登记")}</span><span>{originLabels[item.origin] ?? item.origin}</span>{typeof item.content.sample_size === "number" && <span>样本 {item.content.sample_size}</span>}<span>{sourceLabel(item)}</span><Button size="xs" variant="ghost" disabled={!item.content || !!item.source_changes?.length} onClick={() => setMaterial({ categoryId, api, kind: "voice", item })}>{withdrawn ? "查看与恢复" : "编辑"}</Button></div></article>)}</div> : <div className={styles.scroll}><table className={styles.table}><thead><tr><th>法规 / 认证</th><th>地区与适用范围</th><th>来源状态</th><th>适用性 / 符合性</th></tr></thead><tbody>{relevant.map((item, index) => <tr key={item.id ?? index}><td>{text(item.content.instrument)}<small>{item.content.requirement_kind === "statutory" ? "法定义务" : item.content.requirement_kind === "customer_channel" ? "客户 / 渠道要求" : item.content.requirement_kind === "voluntary_reference" ? "自愿参考" : "要求性质未知"}</small></td><td>{text(item.content.region)}<small>{text(item.content.applicability, "适用范围未知")}</small></td><td>{state(item.content.source_state)}<small>{sourceLabel(item)}</small></td><td>适用性：{state(item.content.applicability_state)}<small>符合性：{state(item.content.compliance_state)}</small></td></tr>)}</tbody></table></div>}
       {view === "competitor" && editedEntryId && <CompetitorSegments key={`${categoryId}:${editedEntryId}`} categoryId={categoryId} entryId={editedEntryId} api={api} onSaved={refresh} onClose={() => setEditing(null)}/>}
-      <div className={styles.panelFooter}><span>{view === "competitor" ? "价格保留币种、日期与税运口径；不同工况与性质分别呈现。" : view === "voice" ? "声音按标签和来源平台整理，原始材料可到知识区核对。" : view === "regulation" ? "来源、适用性与符合性分别保留，专业确认进展以各项状态为准。" : view === "parameters" ? "提案与定义引用各自固定的参数版本。" : ""}</span><button type="button" onClick={() => onOpenWorkbench(view === "products" || view === "parameters" ? "products" : "knowledge")}>{view === "products" || view === "parameters" ? "打开品类工作台" : "查看知识与来源"}<ArrowRight size={13} aria-hidden="true"/></button></div>
+      <div className={styles.panelFooter}><span></span><button type="button" onClick={() => onOpenWorkbench(view === "products" || view === "parameters" ? "products" : "knowledge")}>{view === "products" || view === "parameters" ? "打开品类工作台" : "查看知识与来源"}<ArrowRight size={13} aria-hidden="true"/></button></div>
     </section>
     </>}
     {finding && <DetailSheet title="查找品类提案" onClose={() => setFinding(false)}><h2>{categoryName} · 提案</h2><p>仅显示当前身份可访问的提案。</p><ProposalList categoryId={categoryId} api={api} compact/></DetailSheet>}

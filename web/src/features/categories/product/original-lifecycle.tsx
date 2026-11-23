@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowClockwise, Archive, ShieldCheck, WarningCircle } from "@phosphor-icons/react";
+import { ArrowClockwise, ShieldCheck, WarningCircle } from "@phosphor-icons/react";
 import type { WorkspaceTransport } from "@/lib/workspace-api";
 import { Button } from "@/components/ui/button";
 import { awareTimestamp, dispositionNames, intentStateNames, isRecord, lifecycleActionNames, lifecycleCommand, lifecycleFailure, lifecycleParseNames, lifecycleReason, lifecycleScope, lifecycleTime, lifecycleUploadNames, normalizeInventory, validLifecycleCandidate, validLifecyclePreview, validLifecycleReceipt, type LifecycleAction, type LifecycleCandidate, type LifecycleCommand, type LifecycleInventory, type LifecycleItem, type LifecyclePending, type LifecyclePreview } from "@/features/categories/lib/original-lifecycle";
@@ -121,29 +121,28 @@ function LifecyclePanel({ productId, productRevision, onCommitted, api }: Props)
     }
     return { stage: "preview", command, itemId: selected.id, scope: lifecycleScope(productId, productRevision, selected) };
   }, element); }
-  return <section className="panel mb-6 min-w-0 [&_*]:min-w-0">
-    <div className="flex flex-wrap items-start justify-between gap-3"><h2 className="flex items-center gap-2 font-semibold"><Archive/>原件保留与访问位置</h2><Button variant="outline" size="sm" disabled={busy || loading} onClick={() => void refresh()}><ArrowClockwise/>刷新库存</Button></div>
-    <p className="subtle my-3">已登记原件持续受保护，解析失败不等于孤儿。隔离只调整访问位置，字节与历史仍保留；恢复访问位置也不授予扫描通过、来源有效或下载权限。本页不提供物理删除。</p>
+  return <section className="product-panel-section min-w-0 [&_*]:min-w-0" aria-label="保留与隔离">
+    <header className="product-panel-head"><div><h2>保留与隔离</h2><p>已登记的原件一直受保护。隔离只改变访问位置，文件和历史都保留；恢复访问也不代表扫描通过或可以下载。这里不删除文件。</p></div><div className="product-panel-actions"><Button size="icon-sm" variant="ghost" aria-label="刷新原件保留状态" title="刷新" disabled={busy || loading} onClick={() => void refresh()}><ArrowClockwise/></Button></div></header>
     {loading && <p role="status" className="text-sm">正在读取当前原件与保护事实…</p>}{error && <p role="alert" className="my-3 text-sm text-destructive [overflow-wrap:anywhere]">{error}</p>}{notice && <p role="status" className="my-3 text-sm [overflow-wrap:anywhere]">{notice}</p>}
     {pending && <div className="my-4 space-y-3 rounded-lg border border-primary p-3"><p className="text-sm">原{pending.stage === "candidate" ? "候选核对" : pending.stage === "preview" ? "实质预览" : pending.stage === "reconcile" ? "意图观察" : "操作提交"}的结果待核对。本页保留同一请求；核对前不新增动作，不盲目重发字节操作。请保留此页面。</p><Button variant="outline" disabled={busy} onClick={() => void perform(() => pending)}>核对原请求</Button></div>}
     {inventory && <>
-      <div className="my-4 space-y-2 rounded-lg border border-border p-3 text-sm">
-        {!inventory.coverage_complete && <p className="flex items-start gap-2"><WarningCircle className="mt-0.5 shrink-0 text-primary"/><span>完整引用范围尚未证实；缺少引用记录不能当作零引用，也不能据此推定孤儿。</span></p>}
-        {inventory.policy ? <><p>保留政策：{inventory.policy.version}。失败或终止上传至少保护 {duration(inventory.policy.failed_upload_grace_seconds)}；隔离后至少保护 {duration(inventory.policy.quarantine_grace_seconds)}，实际还须核对人工保留、引用与正式历史。</p><p className="subtle">{inventory.policy.profile === "local-synthetic" ? "当前为本地合成验证配置，未授予生产处置资格。" : "当前为服务器配置的保留口径；配置记录不替代生产资格认定。"}</p></> : <p>保留政策尚未取得；当前保持保护，不以页面默认值替代。</p>}
+      <div className="product-panel-callout">
+        {!inventory.coverage_complete && <p className="flex items-start gap-2"><WarningCircle className="mt-0.5 shrink-0 text-primary"/><span>还没有确认全部引用；没找到引用不代表没有被引用，不能据此清理。</span></p>}
+        {inventory.policy ? <><p>未完成或终止的上传至少保护 {duration(inventory.policy.failed_upload_grace_seconds)}；隔离后至少保护 {duration(inventory.policy.quarantine_grace_seconds)}，实际还要核对人工保留、引用和正式历史。</p><p className="subtle">{inventory.policy.profile === "local-synthetic" ? "当前为本地合成验证配置，未授予生产处置资格。" : "当前为服务器配置的保留口径；配置记录不替代生产资格认定。"}</p></> : <p>保留政策尚未取得；当前保持保护，不以页面默认值替代。</p>}
       </div>
-      <div className="space-y-4">{inventory.items.map(item => <article key={item.id} className="space-y-4 rounded-lg border border-border p-3 sm:p-4">
-        <div><h3 className="font-medium [overflow-wrap:anywhere]">{item.title}</h3><p className="subtle mt-1 [overflow-wrap:anywhere]">{item.filename} · 保护事实 v{item.revision}</p></div>
-        <dl className="grid gap-3 text-sm sm:grid-cols-2">
+      <div>{inventory.items.map(item => <article key={item.id} className="product-file">
+        <div><h3 className="product-file-title">{item.title}</h3>{item.title !== item.filename && <p className="subtle mt-1 [overflow-wrap:anywhere]">{item.filename}</p>}</div>
+        <dl className="product-file-facts">
           <Fact title="登记与保护" value={item.registered === true ? "已登记 · 原件受保护" : item.registered === false ? "尚未登记 · 仍须核对其他保护事实" : "登记未知 · 保持保护"}/>
           <Fact title="上传状态" value={lifecycleUploadNames[item.upload_state] ?? lifecycleUploadNames.unknown}/><Fact title="文字解析" value={lifecycleParseNames[item.parse_state] ?? lifecycleParseNames.unknown}/>
-          <Fact title="字节访问位置" value={dispositionNames[item.disposition] ?? dispositionNames.unknown}/><Fact title="字节核对" value={statusLabel(item.byte_status)}/>
+          <Fact title="访问位置" value={dispositionNames[item.disposition] ?? dispositionNames.unknown}/><Fact title="文件核对" value={statusLabel(item.byte_status)}/>
           <Fact title="人工暂缓处理" value={item.manual_hold === true ? "暂缓处理 · 保持保护" : item.manual_hold === false ? "已具名核对无暂缓要求" : "尚未核实 · 保持保护"}/>
           <Fact title="保留至" value={lifecycleTime(item.retention_until)}/><Fact title="业务引用" value={item.reference_count === null ? "引用数量未知 · 保持保护" : `${item.reference_count} 处已记录引用${!item.coverage_complete ? " · 完整范围未核实" : " · 本次范围已核实"}`}/>
           <Fact title="正式历史" value={item.formal_history === null ? "尚未核实 · 保持保护" : item.formal_history ? "涉及正式历史 · 保持保护" : "本次核对未发现正式历史"}/>
         </dl>
-        {item.reasons.length > 0 && <ul className="space-y-1 text-sm">{[...new Set(item.reasons)].map(entry => <li key={entry}>{lifecycleReason(entry)}</li>)}</ul>}
+        {item.reasons.length > 0 && <details className="text-sm"><summary className="cursor-pointer subtle">为什么仍受保护（{new Set(item.reasons).size}）</summary><ul className="mt-2 space-y-1">{[...new Set(item.reasons)].map(entry => <li key={entry}>{lifecycleReason(entry)}</li>)}</ul></details>}
         {item.pending_intent_id && <p className="text-sm text-primary">已有待核对意图；先观察原意图，不新增隔离或恢复。</p>}
-        <div className="flex flex-wrap gap-2"><Button variant="outline" disabled={!editing || !item.can_record_protection} onClick={() => choose(item, "protection")}><ShieldCheck/>具名核对保留</Button><Button variant="outline" disabled={!editing || !item.can_quarantine} onClick={() => choose(item, "quarantine")}>核对隔离候选</Button><Button variant="outline" disabled={!editing || !item.can_restore} onClick={() => choose(item, "restore")}>核对恢复候选</Button>{item.upload_attempt_id && <Button variant="outline" disabled={!editing || !item.can_abandon_upload || !item.upload_attempt_revision} onClick={() => choose(item, "abandon")}>终止未完成上传 · 先核对</Button>}</div>
+        <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={!editing || !item.can_record_protection} onClick={() => choose(item, "protection")}><ShieldCheck/>具名核对保留</Button><Button size="sm" variant="outline" disabled={!editing || !item.can_quarantine} onClick={() => choose(item, "quarantine")}>核对隔离候选</Button><Button size="sm" variant="outline" disabled={!editing || !item.can_restore} onClick={() => choose(item, "restore")}>核对恢复候选</Button>{item.upload_attempt_id && <Button size="sm" variant="outline" disabled={!editing || !item.can_abandon_upload || !item.upload_attempt_revision} onClick={() => choose(item, "abandon")}>终止未完成上传 · 先核对</Button>}</div>
         {item.intents.length > 0 && <details><summary className="cursor-pointer text-sm font-medium">生命周期意图与实际结果（{item.intents.length}）</summary><div className="mt-3 space-y-3">{item.intents.map(intent => <div key={intent.id} className="space-y-2 rounded-lg border border-border p-3 text-sm"><p className="font-medium">{lifecycleActionNames[intent.action] ?? "生命周期动作"} · {intentStateNames[intent.state] ?? "实际状态待核对"}</p><p className="whitespace-pre-wrap [overflow-wrap:anywhere]">具名原因：{intent.reason || "尚未取得"}</p><p className="subtle">登记：{lifecycleTime(intent.created_at)} · 最近核对：{lifecycleTime(intent.updated_at)} · v{intent.revision}</p>{intent.recovery_required && <p className="text-primary">需要核对实际结果；未知不能当成已完成，也不能盲目重做。</p>}<div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" disabled={!editing || !intent.can_reconcile} onClick={() => void perform(() => ({ stage: "reconcile", itemId: item.id, intentId: intent.id, scope: lifecycleScope(productId, productRevision, item) }))}>只观察并核对原意图</Button><Button variant="outline" size="sm" disabled={!editing || !intent.can_cancel} onClick={() => choose(item, "cancel", intent.id)}>取消尚未执行意图 · 先核对</Button></div></div>)}</div></details>}
       </article>)}{inventory.items.length === 0 && <p className="subtle">当前没有可读取的库存记录。空列表不构成全库无原件或无引用证明。</p>}</div>
     </>}

@@ -163,7 +163,7 @@ function List({ categoryId, api, categories, compact = false }: Props) {
       )}
       {compact ? <div className={styles.finder}>{current?.items.map(item => <a className={styles.finderRow} key={item.id} href={`/categories/${item.categoryId}/proposals/${item.id}`}><span>{item.title}<small>{visibilityLabels[item.visibility] ?? item.visibility} · v{item.revision}</small></span><span>{statusLabels[item.status] ?? item.status}</span></a>)}</div> : <ul className="workspace-rows" aria-label="提案列表">{current?.items.map(item => <li key={item.id}><a className="workspace-row" href={`/categories/${item.categoryId}/proposals/${item.id}`} title={item.title}>
           <span className="workspace-row-lead"><FileText size={15} aria-hidden="true"/></span>
-          <span className="workspace-row-main"><span className="workspace-row-title">{item.title}</span>{item.visibility === "private" && <LockKey size={13} aria-label="私有提案"/>}</span>
+          <span className="workspace-row-main"><span className="workspace-row-title">{item.title}{item.visibility === "private" && <LockKey size={12} className="ml-1.5 inline-block align-[-1px] text-muted-foreground" aria-label="私有提案"/>}</span></span>
           <span className="workspace-row-meta"><span>{categories?.find(category => category.id === item.categoryId)?.name ?? "当前品类"}</span><StatusChip tone={item.status === "approved" ? "success" : item.status === "in_review" ? "primary" : item.status === "draft" ? "hollow" : "neutral"}>{statusLabels[item.status] ?? item.status}</StatusChip></span>
         </a></li>)}</ul>}
       {current && !current.items.length && !current.errors.length && (

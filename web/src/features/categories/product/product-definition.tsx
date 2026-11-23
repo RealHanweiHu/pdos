@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowClockwise, ArrowRight, FileText, Plus, Trash } from "@phosphor-icons/react";
+import { ArrowClockwise, FileText, Plus, Trash } from "@phosphor-icons/react";
 import { originalLocation } from "@/lib/original-location";
 import { numericShapeProblem } from "@/lib/spec-bound-values";
 import { Button } from "@/components/ui/button";
+import { StatusChip } from "@/components/ui/list-rows";
 import { RetainedSheet } from "@/components/ui/detail-sheet";
 import { availabilityLabels, isLatestDefinition, natureLabels, plainReference, referenceKey, sourceLines, specificationValue, type DefinitionApi, type DefinitionList, type DefinitionPayload, type DefinitionReference, type DefinitionRevision, type DefinitionSource, type DefinitionSpec } from "@/lib/product-view";
 import { DefinitionDraftActions } from "./definition-draft-actions";
@@ -187,7 +188,7 @@ function DefinitionPanel({ product, principalId, sources, api, onSaved, onAccess
   const showEditor = editorOpen;
   const viewed = viewing ? items.find(item => item.id === viewing.id) ?? null : null;
   return <section className="min-w-0 space-y-5" aria-label="型号定义">
-    <header className="flex flex-wrap items-start justify-between gap-3"><div><p className="subtle">从当前资料形成定义 · 无需建立项目</p><h2 className="mt-1 text-lg font-semibold">型号定义与可测规格</h2></div><div className="flex flex-wrap gap-2"><Button variant="outline" disabled={busy} aria-haspopup="dialog" onClick={() => setEditorOpen(true)}><Plus/>{items.length ? "编辑定义草稿" : "准备首版定义"}</Button><Button variant="outline" disabled={busy} onClick={() => { setError(""); void refresh().catch(failure => setError(failure.message)); }}><ArrowClockwise/>刷新已保存版本</Button></div></header>
+    <header className="product-panel-head"><div><h2>定义版本{!loading && <span className="product-panel-count">{items.length}</span>}</h2><p>用途、场景、要求和可测规格，每次保存形成一个新版本，旧版本保留。</p></div><div className="product-panel-actions"><Button size="icon-sm" variant="ghost" disabled={busy} aria-label="刷新定义版本" title="刷新" onClick={() => { setError(""); void refresh().catch(failure => setError(failure.message)); }}><ArrowClockwise/></Button><Button size="sm" disabled={busy} aria-haspopup="dialog" onClick={() => setEditorOpen(true)}><Plus/>{items.length ? "编辑定义草稿" : "准备首版定义"}</Button></div></header>
     {error && <p role="alert" className="break-words rounded-lg border border-destructive p-3 text-destructive">{error}</p>}
     {notice && <p role="status" className="rounded-lg border border-border p-3">{notice}</p>}
     {unavailable > 0 && <p className="subtle">{unavailable} 个版本的来源权限需要重核，派生正文已隐藏。</p>}
@@ -213,7 +214,7 @@ function DefinitionPanel({ product, principalId, sources, api, onSaved, onAccess
             <section className="min-w-0 space-y-4 mb-5"><header className="flex items-center justify-between gap-2"><h3 className="font-semibold">规格条目</h3><Button type="button" variant="outline" disabled={payload.specs.length >= 100} onClick={addSpec}><Plus/>新增规格</Button></header><p className="subtle">未知项留空。记录方法和条件不等于测试已执行；草稿条目仍待专业确认。</p>
               {payload.specs.map((spec, index) => <details key={`${index}-${spec.key}`} className="min-w-0 rounded-lg border border-border p-3" open>
                 <summary className="cursor-pointer break-words font-medium">{spec.parameter || `新规格 ${index + 1}`} · {availabilityLabels[spec.availability]}</summary>
-                <div className="mt-4 min-w-0"><label>规格参数<input required maxLength={200} value={spec.parameter} onChange={event => changeSpec(index, { parameter: event.target.value })}/></label><p className="subtle mb-3">稳定标识 {spec.key}</p>
+                <div className="mt-4 min-w-0"><label>规格参数<input required maxLength={200} value={spec.parameter} onChange={event => changeSpec(index, { parameter: event.target.value })}/></label>
                   <div className="grid gap-3 sm:grid-cols-2"><label>值类型<select value={spec.value_type} onChange={event => changeSpec(index, { value_type: event.target.value as DefinitionSpec["value_type"], value: null, lower: null, upper: null, text: null, tolerance: null })}><option value="number">数值</option><option value="range">上下限</option><option value="text">文字要求</option></select></label><label>信息状态<select value={spec.availability} onChange={event => changeSpec(index, { availability: event.target.value as DefinitionSpec["availability"], value: null, lower: null, upper: null, text: null, tolerance: null })}>{Object.entries(availabilityLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label></div>
                   {spec.availability === "known" && (spec.value_type === "text" ? <label>文字目标<textarea required maxLength={2000} value={spec.text ?? ""} onChange={event => changeSpec(index, { text: nullable(event.target.value) })}/></label> : <><div className="grid gap-3 sm:grid-cols-2">{(spec.value_type === "range" ? ["lower", "upper"] : ["value", "lower", "upper"]).map(key => <label key={key}>{({ lower: "下限", upper: "上限", value: "目标值" } as Record<string, string>)[key]}<input inputMode="decimal" value={spec[key as "value" | "lower" | "upper"] ?? ""} onChange={event => changeSpec(index, { [key]: nullable(event.target.value) })}/></label>)}<label>单位<input required maxLength={80} value={spec.unit ?? ""} onChange={event => changeSpec(index, { unit: nullable(event.target.value) })}/></label><label>允差（未知留空）<input inputMode="decimal" value={spec.tolerance ?? ""} onChange={event => changeSpec(index, { tolerance: nullable(event.target.value) })}/></label></div></>)}
                   <label>测试条件（每行一项）<textarea value={spec.test_conditions.join("\n")} onChange={event => changeSpec(index, { test_conditions: lines(event.target.value) })}/></label><label>判定方法（未知留空）<textarea maxLength={2000} value={spec.method ?? ""} onChange={event => changeSpec(index, { method: nullable(event.target.value) })}/></label><label>验收判据（未知留空）<textarea maxLength={2000} value={spec.acceptance_criterion ?? ""} onChange={event => changeSpec(index, { acceptance_criterion: nullable(event.target.value) })}/></label>
@@ -237,10 +238,11 @@ function DefinitionPanel({ product, principalId, sources, api, onSaved, onAccess
       </div>
     </RetainedSheet>
     <div className="min-w-0">
-      <ReadingPanel title="已保存定义" count={items.length}>
-        {loading ? <p role="status" className="subtle">正在读取定义版本…</p> : items.length === 0 ? <p className="subtle">还没有可见定义版本。先核对原文，再保存首版草稿。</p> : <div className="definition-versions"><table><thead><tr><th>定义版本</th><th>规格</th><th>受众</th><th>来源</th><th>保存时间</th></tr></thead><tbody>{items.map(item => <tr key={item.id}><td><button type="button" className="definition-version-link" aria-haspopup="dialog" onClick={() => setViewing({ id: item.id, open: true })}>{item.title} · v{item.revision}<ArrowRight size={12}/></button>{isLatestDefinition(item, items) && <small className="subtle block">当前草稿</small>}</td><td>{item.specs.length} 项</td><td>{item.visibility === "private" ? "仅本人" : item.visibility === "audience" ? "指定评审人" : "品类授权成员"}</td><td>{item.source_status === "current" ? `${item.sources.length} 条有效` : "来源待重核"}</td><td><time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString("zh-CN")}</time></td></tr>)}</tbody></table></div>}
-        {hasMore && <p className="subtle mt-4">显示最近100个可见版本，历史仍保留。</p>}
-      </ReadingPanel>
+      {loading ? <p role="status" className="subtle">正在读取定义版本…</p> : items.length === 0 ? <p className="product-panel-empty">还没有可见的定义版本。先核对原文，再保存首版草稿。</p> : <ul className="workspace-rows" aria-label="已保存定义">{items.map(item => <li key={item.id}><button type="button" className="workspace-row" aria-haspopup="dialog" onClick={() => setViewing({ id: item.id, open: true })}>
+        <span className="workspace-row-main"><span className="workspace-row-title">{item.title} · v{item.revision}</span><span className="workspace-row-sub">{item.specs.length} 项规格 · {item.visibility === "private" ? "仅本人" : item.visibility === "audience" ? "指定评审人" : "品类成员"} · {item.source_status === "current" ? `${item.sources.length} 条原文依据` : "原文需要重新核对"}</span></span>
+        <span className="workspace-row-meta">{isLatestDefinition(item, items) && <StatusChip tone="primary">当前</StatusChip>}<StatusChip tone={item.status === "published" ? "success" : "neutral"}>{item.status === "published" ? "已发布" : "草稿"}</StatusChip><time className="workspace-row-date" dateTime={item.created_at}>{new Date(item.created_at).toLocaleDateString("zh-CN")}</time></span>
+      </button></li>)}</ul>}
+      {hasMore && <p className="subtle mt-4">显示最近 100 个可见版本，更早的版本仍保留。</p>}
     </div>
     {viewing && <RetainedSheet size="default" open={viewing.open && !!viewed} title="定义详情" onClose={() => setViewing(current => current && { ...current, open: false })}>
       {viewed && (item => <div className="min-w-0 space-y-4"><h2 className="break-words">{item.title} · v{item.revision}</h2><p className="subtle"><time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString("zh-CN")}</time> · 草稿 · {item.visibility === "private" ? "仅本人" : item.visibility === "audience" ? "指定评审人" : "品类授权成员"}{item.source_status !== "current" && " · 来源待重核"}</p>

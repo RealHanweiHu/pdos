@@ -151,7 +151,7 @@ export function MyWorkList({
     : `${shown} 项需要关注`;
   return (
     <section className={styles.list} aria-label="责任与期限清单">
-      <div className={styles.toolbar}><span>{countText}</span><small>按责任与期限排列</small><details className={styles.filters}><summary aria-label="搜索与筛选我的工作" title="搜索与筛选"><SlidersHorizontal size={15}/></summary><div>
+      <div className={styles.toolbar}><span>{countText}</span><details className={styles.filters}><summary aria-label="搜索与筛选我的工作" title="搜索与筛选"><SlidersHorizontal size={15}/></summary><div>
         <input
           type="search"
           aria-label="搜索我的工作"

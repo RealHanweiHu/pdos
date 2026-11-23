@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { ArrowClockwise, ArrowUpRight, FloppyDisk, X } from "@phosphor-icons/react";
-import { Swimlanes, type Lane, type LaneItem, type VizTone } from "@/components/ui/viz";
-import { dateText, emptyView, filterOptions, filterRows, groupRows, healthTone, readProjectCockpit, readSavedViews, saveView, slipText, UNSET, writeSavedViews, type CockpitApi, type CockpitFocus, type CockpitRow, type CockpitView, type ProjectCockpit, type SavedView } from "@/lib/project-cockpit";
+import { BarList, Donut, Swimlanes, type Lane, type LaneItem, type VizTone } from "@/components/ui/viz";
+import { dateText, emptyView, filterOptions, filterRows, groupRows, healthTone, readProjectCockpit, readSavedViews, saveView, UNSET, writeSavedViews, type CockpitApi, type CockpitFocus, type CockpitRow, type CockpitView, type ProjectCockpit, type SavedView } from "@/lib/project-cockpit";
 import s from "./project-manager-cockpit.module.css";
 
 type Props = { api: CockpitApi; principalId: string; onOpenProject: (categoryId: string, projectId: string) => void };
@@ -17,7 +17,7 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
   const [reading, setReading] = useState<{ key: string; api: CockpitApi; data: ProjectCockpit | null; error: string } | null>(null);
   const [view, setView] = useState<CockpitView>(emptyView);
   const [saved, setSaved] = useState<{ owner: string; views: SavedView[] } | null>(null);
-  const [naming, setNaming] = useState(""), [notice, setNotice] = useState("");
+  const [naming, setNaming] = useState(""), [notice, setNotice] = useState(""), [adding, setAdding] = useState(false);
   useEffect(() => {
     let active = true;
     void readProjectCockpit(api).then(data => { if (active) setReading({ key, api, data, error: "" }); })
@@ -36,7 +36,6 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
   const persist = (next: SavedView[]) => { setSaved({ owner: principalId, views: next }); if (!writeSavedViews(storage(), principalId, next)) setNotice("本浏览器不能保存视图；筛选仍可用。"); };
   const filtered = view.set || view.category || view.owner || view.focus;
 
-  const [adding, setAdding] = [naming !== "" || notice === "__naming__", (on: boolean) => setNotice(on ? "__naming__" : "")];
   const lanes: Lane[] = shown.map(row => {
     const times = row.next_node.times, items: LaneItem[] = [];
     if (times.baseline) items.push({ id: `${row.project.id}:b`, title: "基线", start: times.baseline, tone: "neutral" });
@@ -46,22 +45,45 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
     return { id: row.project.id, label: row.project.name, sub: row.next_node.name ?? "下一节点未知", onOpen: () => onOpenProject(row.project.category.id, row.project.id), items };
   });
   const dated = lanes.some(lane => lane.items.length > 0);
+  // 整体状态 is computed from the projects shown now, so every chart follows the filters.
+  const healthCounts = data.summary.health.map(tier => ({ ...tier, count: shown.filter(row => row.health.state === tier.state).length }));
+  const stageOrder = [...new Set(shown.flatMap(row => row.stage.adopted ? row.stage.stages.map(stage => stage.name) : []))];
+  const stageKey = (row: CockpitRow) => !row.stage.adopted ? "未采用阶段模板" : row.stage.current ?? (row.stage.completed ? "阶段已完成" : "阶段未知");
+  const stageCounts = [...stageOrder, "阶段已完成", "阶段未知", "未采用阶段模板"].map(name => ({ key: name, label: name, value: shown.filter(row => stageKey(row) === name).length, tone: (name === "未采用阶段模板" || name === "阶段未知" ? "neutral" : "primary") as VizTone })).filter(item => item.value > 0);
+  const slipCounts = ([["late", "已滑期", "danger"], ["on_track", "未滑期", "success"], ["done", "已决定", "info"], ["unknown", "未知", "neutral"]] as const).map(([key, label, tone]) => ({ key, label, tone: tone as VizTone, count: shown.filter(row => row.next_node.slip.state === key).length }));
+  const riskCounts = shown.filter(row => row.risk_count > 0).sort((a, b) => b.risk_count - a.risk_count).slice(0, 6).map(row => ({ key: row.project.id, label: row.project.name, value: row.risk_count, tone: "warning" as VizTone, onClick: () => onOpenProject(row.project.category.id, row.project.id) }));
   const toneOf = (state: string): VizTone => { const tone = healthTone(state); return tone === "neutral" ? "neutral" : tone; };
 
   return <section className={s.cockpit} aria-label="管理者驾驶舱">
-    <div className={s.summary} aria-label="驾驶舱汇总">
-      <div className={s.stat}><span>在办</span><b>{data.summary.active}</b></div>
-      <div className={s.healthStat}>
-        <span className={s.statLabel}>健康度</span>
-        <div className={s.bar} role="img" aria-label={data.summary.health.map(tier => `${tier.label} ${tier.count}`).join("，")}>{data.summary.health.filter(tier => tier.count > 0).map(tier => <i key={tier.state} data-tone={healthTone(tier.state)} style={{ flexGrow: tier.count }}/>)}</div>
-        <div className={s.legend}>{data.summary.health.map(tier => <button type="button" key={tier.state} className={s.count} data-tone={healthTone(tier.state)} aria-pressed={view.focus === `health:${tier.state}`} onClick={() => focus(`health:${tier.state}`)}><span className={s.dot} data-tone={toneOf(tier.state)} aria-hidden="true"/>{tier.label} <b>{tier.count}</b></button>)}</div>
+    <section className={s.overall} aria-label="整体状态">
+      <div className={s.panel}>
+        <h3>健康度</h3>
+        <div className={s.panelBody}>
+          <Donut label="健康度分布" segments={healthCounts.map(tier => ({ key: tier.label, value: tier.count, tone: toneOf(tier.state) }))} center={<><b>{shown.length}</b><small>个项目</small></>}/>
+          <div className={s.legend}>{healthCounts.map(tier => <button type="button" key={tier.state} className={s.count} aria-pressed={view.focus === `health:${tier.state}`} onClick={() => focus(`health:${tier.state}`)}><span className={s.dot} data-tone={toneOf(tier.state)} aria-hidden="true"/>{tier.label}<b>{tier.count}</b></button>)}</div>
+        </div>
       </div>
-      <div className={s.focusStats}>
-        <button type="button" className={s.count} aria-pressed={view.focus === "slipped"} onClick={() => focus("slipped")} data-alert={data.summary.slipped_nodes > 0 || undefined}>滑期节点 <b>{data.summary.slipped_nodes}</b></button>
-        <button type="button" className={s.count} aria-pressed={view.focus === "my_decisions"} onClick={() => focus("my_decisions")} data-alert={data.summary.my_stage_decisions > 0 || undefined}>待我决定的阶段评审 <b>{data.summary.my_stage_decisions}</b></button>
+      <div className={s.panel}>
+        <h3>阶段分布</h3>
+        <BarList label="各阶段项目数" items={stageCounts} empty="还没有项目采用阶段模板。"/>
       </div>
-      <div className={s.pending}>{([["资源冲突", data.summary.resource_conflicts], ["状态更新缺失", data.summary.status_updates_missing], ["小Pai 例外", data.summary.agent_exceptions]] as const).map(([label, metric]) => <span key={label} className={s.unavailable} title={metric.reason}>{label} <b>未接入</b></span>)}</div>
-    </div>
+      <div className={s.panel}>
+        <h3>下一节点</h3>
+        <div className={s.panelBody}>
+          <Donut label="下一节点状态" segments={slipCounts.map(item => ({ key: item.label, value: item.count, tone: item.tone }))} center={<><b>{slipCounts[0].count}</b><small>已滑期</small></>}/>
+          <div className={s.legend}>{slipCounts.map(item => item.key === "late" ? <button type="button" key={item.key} className={s.count} title="滑期节点：预测晚于基线或承诺" aria-pressed={view.focus === "slipped"} onClick={() => focus("slipped")}><span className={s.dot} data-tone={item.tone} aria-hidden="true"/>{item.label}<b>{item.count}</b></button> : <span key={item.key} className={s.legendItem}><span className={s.dot} data-tone={item.tone} aria-hidden="true"/>{item.label}<b>{item.count}</b></span>)}</div>
+        </div>
+      </div>
+      <div className={s.panel}>
+        <h3>风险分布</h3>
+        <BarList label="各项目开放风险数" items={riskCounts} empty="当前项目都没有开放风险。"/>
+      </div>
+    </section>
+    <p className={s.summary} aria-label="驾驶舱汇总">
+      <span>在办 <b>{data.summary.active}</b></span>
+      <button type="button" className={s.count} aria-pressed={view.focus === "my_decisions"} onClick={() => focus("my_decisions")} data-alert={data.summary.my_stage_decisions > 0 || undefined}>待我决定的阶段评审 <b>{data.summary.my_stage_decisions}</b></button>
+      <span className={s.pending}>{([["资源冲突", data.summary.resource_conflicts], ["状态更新缺失", data.summary.status_updates_missing], ["小Pai 例外", data.summary.agent_exceptions]] as const).map(([label, metric]) => <span key={label} className={s.unavailable} title={metric.reason}>{label} <b>未接入</b></span>)}</span>
+    </p>
 
     <div className={s.toolbar}>
       <div className={s.views} role="group" aria-label="驾驶舱视图">
@@ -73,7 +95,7 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
         <select aria-label="按品类筛选" value={view.category} onChange={event => setView({ ...view, category: event.target.value })}><option value="">所有品类</option>{options.categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
         <select aria-label="按负责人筛选" value={view.owner} onChange={event => setView({ ...view, owner: event.target.value })}><option value="">所有负责人</option>{options.owners.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
         {filtered && !adding && <button type="button" className={s.chip} onClick={() => setAdding(true)}><FloppyDisk size={13} aria-hidden="true"/>另存为视图</button>}
-        {adding && <form className={s.save} onSubmit={event => { event.preventDefault(); if (!naming.trim()) return; persist(saveView(views, naming, view)); setNotice(`视图“${naming.trim().slice(0, 40)}”已保存在本浏览器。`); setNaming(""); }}>
+        {adding && <form className={s.save} onSubmit={event => { event.preventDefault(); if (!naming.trim()) return; persist(saveView(views, naming, view)); setNotice(`视图“${naming.trim().slice(0, 40)}”已保存在本浏览器。`); setNaming(""); setAdding(false); }}>
           <input autoFocus aria-label="视图名称" placeholder="视图名称" maxLength={40} value={naming} onChange={event => setNaming(event.target.value)} onKeyDown={event => { if (event.key === "Escape") { setNaming(""); setAdding(false); } }}/>
           <button type="submit" className={s.chip} disabled={!naming.trim()}>保存</button>
         </form>}
@@ -81,7 +103,7 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
         <button type="button" className={s.iconButton} aria-label="刷新驾驶舱" title="刷新" onClick={() => setReload(value => value + 1)}><ArrowClockwise size={14} aria-hidden="true"/></button>
       </div>
     </div>
-    {notice && notice !== "__naming__" && <p role="status" className={s.muted}>{notice}</p>}
+    {notice && <p role="status" className={s.muted}>{notice}</p>}
     {data.unavailable_count > 0 && <p role="status" className={s.muted}>另有 {data.unavailable_count} 个项目的资料暂时读不到，未列入。</p>}
 
     {dated && <section className={s.timeline} aria-label="节点时间线"><h2 className={s.sectionHead}>节点时间线<small>基线 · 预测 · 承诺 · 实际</small></h2><Swimlanes lanes={lanes} label="各项目下一节点时间" laneHeading="项目"/></section>}
@@ -121,7 +143,7 @@ function Row({ row, principalId, onOpenProject }: { row: CockpitRow; principalId
       <dl className={s.times}><div><dt>基线</dt><dd>{dateText(times.baseline)}</dd></div><div><dt>预测</dt><dd>{dateText(times.forecast)}</dd></div><div><dt>承诺</dt><dd>{promised}</dd></div><div><dt>实际</dt><dd>{dateText(times.actual)}</dd></div></dl>
     </div>
     <details className={s.exit}>
-      <summary><span>出口条件</span>{checks.length ? <><span className={s.exitBar}><i style={{ width: `${(met / checks.length) * 100}%` }}/></span><b>{met}/{checks.length}</b></> : <span className={s.muted}>无</span>}</summary>
+      <summary><span>出口条件</span>{checks.length ? <><span className={s.exitBar}><i style={{ transform: `scaleX(${met / checks.length})` }}/></span><b>{met}/{checks.length}</b></> : <span className={s.muted}>无</span>}</summary>
       <ul>{conditions.map(c => <li key={c.key} data-state={conditionTone(c.state)}><span aria-hidden="true">{stateIcon[conditionTone(c.state)]}</span>{c.label} · {c.state_label}</li>)}
         {row.exit_outcomes.available && row.exit_outcomes.items.map(item => <li key={item.key} data-state={conditionTone(item.state)} title={item.detail}><span aria-hidden="true">{stateIcon[conditionTone(item.state)]}</span>{item.label} · {item.state_label}</li>)}
         {row.exit_outcomes.available && row.exit_outcomes.review_metrics.map(metric => <li key={metric.key} data-state={metric.state}><span aria-hidden="true">{stateIcon[metric.state] ?? "?"}</span>{metric.name}：{{met:"满足",unmet:"未满足",unknown:"未知"}[metric.state]}{metric.percent != null ? `（${metric.percent.toFixed(1)}%，需 ≥ ${metric.minimum_percent}%）` : `（需 ≥ ${metric.minimum_percent}%）`}</li>)}

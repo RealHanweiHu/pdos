@@ -231,7 +231,7 @@ export function WorkNotifications({ api, onOpenTarget, onUnread, channel = "work
       {lead}
       {channel === "work" && <nav className={styles.chips} aria-label="通知分类">{chips.map(item => <button key={item.id} type="button" aria-pressed={category === item.id} onClick={() => { setCategory(item.id); setSelected(""); }}>{item.label}{item.id !== "all" && chipCount(item.id) ? <span className={styles.count}>{chipCount(item.id)}</span> : null}</button>)}</nav>}
       <span className={styles.spacer} />
-      <small className={styles.live} data-mode={mode} title="断线时改为每 30 秒刷新，恢复后补齐遗漏">{mode === "live" ? "实时" : mode === "polling" ? "每 30 秒刷新" : "连接中"}</small>
+      {mode !== "live" && <small className={styles.live} data-mode={mode} title="断线时改为每 30 秒刷新，恢复后补齐遗漏">{mode === "polling" ? "每 30 秒刷新" : "连接中"}</small>}
       {!digest && <select aria-label="通知视图" value={view} onChange={event => { setView(event.target.value as NotificationView); setSelected(""); }}>{views.filter(item => item.id !== "digest").map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select>}
       {view === "inbox" && <Button size="xs" variant="ghost" disabled={busy || !unreadRows.length} onClick={readAll}><Check />全部已读</Button>}
     </div>
@@ -268,11 +268,8 @@ export function WorkNotifications({ api, onOpenTarget, onUnread, channel = "work
             {chosen.project && <p className={list.detailSub}>{chosen.project}</p>}
           </header>
           <div className={list.notificationBody}>{chosen.detail}</div>
-        </> : <div className={list.detailEmpty}><Tray size={22} /><p>选择一条通知查看详情</p><p className={list.keys} aria-hidden="true"><kbd>J</kbd><kbd>K</kbd> 移动 · <kbd>Enter</kbd> 打开</p></div>}</section>
+        </> : <div className={list.detailEmpty}><Tray size={22} /><p>选择一条通知查看详情</p><p className={list.keys} aria-hidden="true"><kbd>J</kbd><kbd>K</kbd> 移动 · <kbd>Enter</kbd> 打开 · <kbd>E</kbd> 已读/未读 · <kbd>H</kbd> 稍后提醒</p></div>}</section>
       </div>}
-    <p className={styles.foot}>
-      {rows.length > 0 && <span className={styles.keys} aria-hidden="true"><kbd>J</kbd><kbd>K</kbd>移动<kbd>Enter</kbd>打开<kbd>E</kbd>已读/未读<kbd>H</kbd>稍后提醒</span>}
-    </p>
   </section>;
 }
 

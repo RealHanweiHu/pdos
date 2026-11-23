@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { UsersThree, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { avatarStyle } from "@/components/ui/list-rows";
 import type { browserApi } from "@/lib/browser-api";
 import styles from "./category-home.module.css";
 
@@ -22,7 +23,7 @@ type Decision =
 
 export function memberSummary(members: CategoryMember[]) {
   const managers = members.filter(item => item.product_manager).length;
-  return `成员 ${members.length} 人 · 其中 ${managers} 人有产品管理权限`;
+  return `${members.length} 人 · ${managers} 人可管理产品`;
 }
 export function decisionText(decision: Decision) {
   if (decision.kind === "revoke") return `收回后，${decision.member.name} 不能再读取或编辑本品类，也会立即看不到本品类的项目和其中分派给本人的任务；已写入的记录保留。`;
@@ -101,11 +102,12 @@ export function CategoryMembersRow({ categoryId, api }: { categoryId: string; ap
     finally { setBusy(false); setVersion(value => value + 1); }
   }
 
-  if (!reading) return failed ? <p className={styles.xiaopaiAccess} role="status">{failed}</p> : null;
+  if (!reading) return failed ? <p className={styles.accessNote} role="status">{failed}</p> : null;
   const chosen = reading.candidates.find(item => item.id === person);
-  return <div className={styles.xiaopaiAccess} role="group" aria-label="品类成员">
-    <span>{memberSummary(reading.members)}</span>
-    <Button size="sm" variant="ghost" onClick={() => setOpen(true)}><UsersThree size={14} aria-hidden="true"/>{reading.can_manage ? "管理成员" : "查看成员"}</Button>
+  return <div className={styles.memberRow} role="group" aria-label="品类成员">
+    <span className={styles.avatars}>{reading.members.slice(0, 6).map(member => <i key={member.id} className="workspace-avatar" style={avatarStyle(member.name)} title={`${member.name}${member.owner ? "（负责人）" : ""}`}>{member.name.slice(0, 1)}</i>)}{reading.members.length > 6 && <i className={styles.avatarMore}>+{reading.members.length - 6}</i>}</span>
+    <span className={styles.memberSummary}>{memberSummary(reading.members)}</span>
+    <button type="button" className={styles.inlineAction} onClick={() => setOpen(true)}><UsersThree size={13} aria-hidden="true"/>{reading.can_manage ? "管理成员" : "查看成员"}</button>
     <dialog ref={dialog} className={`${styles.metadataDialog} ${styles.membersDialog}`} aria-label="品类成员" onClose={() => { setOpen(false); setDecision(null); }}>
       <header className={styles.membersHead}>
         <h2>品类成员</h2>

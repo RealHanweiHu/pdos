@@ -482,7 +482,7 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
   return (
     <section className={styles.page}>
       <div className="workspace-page-heading">
-        <div><h1>收件箱</h1><p>接收工作消息，与同事保持沟通。</p></div>
+        <div><h1>收件箱</h1></div>
         <div className={styles.actions}>
           <Button
             size="xs"

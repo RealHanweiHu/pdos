@@ -166,3 +166,78 @@ export function StackedBar({ segments, label, caption }: { segments: { key: stri
     </figcaption>
   </figure>;
 }
+
+/* ------------------------------------------------------------------ Donut */
+
+/** A ring split by value; the caller supplies the legend (usually as filter buttons). */
+export function Donut({ segments, label, center, size = 112 }: { segments: { key: string; value: number; tone: VizTone }[]; label: string; center?: ReactNode; size?: number }) {
+  const total = segments.reduce((sum, item) => sum + item.value, 0);
+  let offset = 25; // start at 12 o'clock
+  return <figure className={s.donut} style={{ width: size, height: size }} aria-label={label}>
+    <svg viewBox="0 0 42 42" role="img" aria-label={`${label}：${segments.map(item => `${item.key} ${item.value}`).join("，")}`}>
+      <circle cx="21" cy="21" r="15.915" className={s.donutTrack}/>
+      {total > 0 && segments.filter(item => item.value > 0).map(item => {
+        const share = (item.value / total) * 100, gap = segments.filter(x => x.value > 0).length > 1 ? 1.2 : 0;
+        const el = <circle key={item.key} cx="21" cy="21" r="15.915" className={s.donutArc} data-tone={item.tone} strokeDasharray={`${Math.max(share - gap, 0.5)} ${100 - Math.max(share - gap, 0.5)}`} strokeDashoffset={offset}/>;
+        offset -= share;
+        return el;
+      })}
+    </svg>
+    {center && <figcaption className={s.donutCenter}>{center}</figcaption>}
+  </figure>;
+}
+
+/* ---------------------------------------------------------------- BarList */
+
+/** Horizontal bars with a label and a count; bars scale to the largest value (no percentages shown). */
+export function BarList({ items, label, empty = "暂无数据" }: { items: { key: string; label: string; value: number; tone?: VizTone; title?: string; onClick?: () => void }[]; label: string; empty?: string }) {
+  const max = Math.max(1, ...items.map(item => item.value));
+  if (!items.length) return <p className={s.barEmpty}>{empty}</p>;
+  return <ul className={s.barList} aria-label={label}>
+    {items.map(item => {
+      const body = <><span className={s.barLabel}>{item.label}</span><span className={s.barTrack}><i data-tone={item.tone ?? "primary"} style={{ transform: `scaleX(${item.value / max})` }}/></span><b>{item.value}</b></>;
+      return <li key={item.key} title={item.title ?? `${item.label} ${item.value}`}>{item.onClick ? <button type="button" onClick={item.onClick}>{body}</button> : <div>{body}</div>}</li>;
+    })}
+  </ul>;
+}
+
+/* -------------------------------------------------------------- DotPlot */
+
+export type DotPoint = { key: string; label: string; value?: number; lower?: number; upper?: number; tone: VizTone; title: string; mark?: "target" };
+const plotNumber = (value: number) => value.toLocaleString("zh-CN", { maximumFractionDigits: 2 });
+function niceTicks(min: number, max: number, count = 4) {
+  const span = max - min, raw = span / count, power = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(x => x * power).find(x => x >= raw) ?? raw;
+  const start = Math.floor(min / step) * step, end = Math.ceil(max / step) * step, ticks: number[] = [];
+  for (let at = start; at <= end + step / 2; at += step) ticks.push(Number(at.toPrecision(12)));
+  return ticks;
+}
+
+/**
+ * One row per item on a shared value axis: a dot for a single value, a bar for a range.
+ * Only numbers the caller passes are drawn; unknown values are left out and counted by the caller.
+ */
+export function DotPlot({ points, label, unit }: { points: DotPoint[]; label: string; unit?: string | null }) {
+  const values = points.flatMap(point => [point.value, point.lower, point.upper]).filter((value): value is number => typeof value === "number" && Number.isFinite(value));
+  if (!values.length) return <p className={s.barEmpty}>没有可画的数值</p>;
+  let min = Math.min(...values), max = Math.max(...values);
+  if (min === max) { const pad = Math.abs(min) * 0.1 || 1; min -= pad; max += pad; }
+  const ticks = niceTicks(min, max), lo = ticks[0], hi = ticks[ticks.length - 1];
+  const at = (value: number) => ((value - lo) / (hi - lo)) * 100;
+  const sorted = [...points].sort((a, b) => (a.value ?? a.lower ?? a.upper ?? 0) - (b.value ?? b.lower ?? b.upper ?? 0));
+  return <figure className={s.dotPlot} aria-label={label}>
+    <ul>{sorted.map(point => {
+      const from = point.value ?? point.lower ?? point.upper, to = point.value ?? point.upper ?? point.lower;
+      if (from === undefined || to === undefined) return null;
+      const left = at(Math.min(from, to)), width = Math.abs(at(to) - at(from));
+      return <li key={point.key} title={point.title} data-mark={point.mark}>
+        <span className={s.dotLabel}>{point.label}</span>
+        <span className={s.dotTrack}>{ticks.map(tick => <i key={tick} className={s.dotGrid} style={{ left: `${at(tick)}%` }} aria-hidden="true"/>)}
+          {point.value === undefined && <i className={s.dotRange} data-tone={point.tone} style={{ left: `${left}%`, width: `${Math.max(width, 0.8)}%` }} aria-hidden="true"/>}
+          {point.value !== undefined && <i className={point.mark === "target" ? s.dotTarget : s.dotMark} data-tone={point.tone} style={{ left: `${left}%` }} aria-hidden="true"/>}
+        </span>
+        <b className={s.dotValue}>{point.value !== undefined ? plotNumber(point.value) : `${point.lower !== undefined ? plotNumber(point.lower) : "不限"}～${point.upper !== undefined ? plotNumber(point.upper) : "不限"}`}</b>
+      </li>;
+    })}</ul>
+    <div className={s.dotAxis} aria-hidden="true"><span/><span className={s.dotTicks}>{ticks.map(tick => <small key={tick} style={{ left: `${at(tick)}%` }}>{plotNumber(tick)}</small>)}</span><span>{unit ?? ""}</span></div>
+  </figure>;
+}

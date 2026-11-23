@@ -58,7 +58,7 @@ export function ProjectList({ api, principalId = "", onOpenProject, onOpenPlan =
     return {
       id: entry.project.id, name: entry.project.name, phase: governance?.current_stage?.name ?? (governance?.completed ? "阶段已完成" : null), health: governance?.health.label ?? null,
       stages: governance?.stages.map(s => s.name), at: governance?.stages.findIndex(s => s.status === "current"),
-      lead: projectOwner(entry), next: governance?.next_gate_name ?? null, gateDates: `${commitments.map(c => dateLabel(c.promised_at)).join("、") || "承诺未知"} / ${dateLabel(timeline?.forecast?.latest_finish ?? null)}`,
+      lead: projectOwner(entry), next: governance?.next_gate_name ?? null, gateDates: commitments.length || timeline?.forecast?.latest_finish ? [commitments.length ? `承诺 ${commitments.map(c => dateLabel(c.promised_at)).join("、")}` : "", timeline?.forecast?.latest_finish ? `预测 ${dateLabel(timeline.forecast.latest_finish)}` : ""].filter(Boolean).join(" · ") : "日期未定",
       note: entry.project.latest_status_update?.fact_summary || entry.project.purpose,
       dates: {
         基线: { label: dateLabel(timeline?.baseline?.latest_finish ?? null) },

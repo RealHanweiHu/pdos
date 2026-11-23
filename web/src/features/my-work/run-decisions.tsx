@@ -40,6 +40,7 @@ function RunCard({ api, item, focusEvent, onOpenRun, onChanged }: { api: RunDeci
   const [selected, setSelected] = useState(() => initialSelection(item, focusEvent ?? null));
   const [stage, setStage] = useState<Stage | null>(null);
   const [error, setError] = useState("");
+  const [showAll, setShowAll] = useState(false);
   const card = useRef<HTMLElement>(null), dialog = useRef<HTMLDialogElement>(null), trigger = useRef<HTMLButtonElement>(null);
   const eligible = item.candidates.filter(entry => entry.package);
   const categoryId = item.category?.id ?? "";
@@ -93,7 +94,7 @@ function RunCard({ api, item, focusEvent, onOpenRun, onChanged }: { api: RunDeci
     {item.needs_review && <p className={styles.note}>{reviewCodes[item.error_code ?? ""] ?? "运行在等待你查看"}，请在对话中处理。</p>}
     {item.candidates.length > 0 && <section className={styles.block} aria-label="待确认候选">
       <h4>待确认候选 <span>{item.candidates.length}</span></h4>
-      <ul className={styles.candidates}>{item.candidates.map(entry => {
+      <ul className={styles.candidates}>{(showAll || item.candidates.length <= 5 || item.candidates.slice(4).some(entry => entry.event_id === focusEvent) ? item.candidates : item.candidates.slice(0, 4)).map(entry => {
         const title = candidateTitle(entry);
         return <li key={entry.event_id} data-preselected={focusEvent === entry.event_id || undefined}>
           {entry.package
@@ -101,6 +102,7 @@ function RunCard({ api, item, focusEvent, onOpenRun, onChanged }: { api: RunDeci
             : <div><span><strong>{candidateName(entry)}</strong>{title && <em>{title}</em>}</span><small>{separate[entry.separate_reason ?? ""] ?? "须单独办理"}</small></div>}
         </li>;
       })}</ul>
+      {!showAll && item.candidates.length > 5 && !item.candidates.slice(4).some(entry => entry.event_id === focusEvent) && <button type="button" className={styles.more} onClick={() => setShowAll(true)}>展开其余 {item.candidates.length - 4} 项{selected.filter(id => item.candidates.slice(4).some(entry => entry.event_id === id)).length ? `（已选 ${selected.filter(id => item.candidates.slice(4).some(entry => entry.event_id === id)).length} 项）` : ""}</button>}
       {item.more_candidates && <p className={styles.note}>此运行的候选较多，只列出前 200 条，其余请在对话中查看。</p>}
       {eligible.length > 0 && <div className={styles.actions}>
         <Button ref={trigger} size="sm" disabled={busy || !selected.length} onClick={() => void review()}>{stage?.kind === "previewing" ? "正在核对…" : `核对整包（${selected.length} 项）`}</Button>

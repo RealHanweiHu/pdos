@@ -335,7 +335,6 @@ export function MyWork({
       <div className="workspace-page-heading">
         <div>
           <h1>我的工作</h1>
-          <p>处理产品取舍，继续提案，跟进定义与项目。</p>
         </div><div className="workspace-page-actions"><Button size="icon-xs" variant="ghost" aria-label="刷新我的工作" title="刷新我的工作" onClick={() => { setPortfolio(null); setError(""); setReload(value => value + 1); }}><ArrowClockwise/></Button><OverflowMenu><ExportButton exportUrl={exportHref("my-work")} label="导出 Excel"/></OverflowMenu></div>
       </div>
       <HandoverItems api={api} principalId={session.principal_id}/>

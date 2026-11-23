@@ -11,6 +11,7 @@ import { ProjectWorkspace } from "./project-workspace";
 import { ProjectList } from "./project-list";
 
 import type { PaiContext } from "@/features/xiaopai/pai-rail";
+import { writePaiComposerDraft } from "@/features/xiaopai/use-session-draft";
 
 type Api = typeof browserApi;
 
@@ -51,6 +52,11 @@ export function ProjectCockpit({ api, session, location, onOpenProject, onOpenOv
     <div className="workspace-page-heading flex-col sm:flex-row"><div className="min-w-0"><h1>项目驾驶舱</h1><p>此项目当前不可见或已移除；仅显示本人权限内项目。</p></div></div>
     <Button variant="outline" onClick={onOpenOverview}><ArrowLeft/>返回经营总览</Button>
   </>;
-  if (entry) return <ProjectWorkspace initialView={initialView} onAskPai={entry.project.can_ask_pai && onAskPai ? () => onAskPai({ categoryId: entry.category.id, productId: entry.product.id, projectId: entry.project.id, projectName: entry.project.name, sources: [] }) : undefined} entry={entry} api={api} session={session} today={today} onBack={onOpenOverview} onOpenWorkbench={onOpenWorkbench} onOpenRun={onOpenRun} readAt={portfolio.asOf} readVersion={reload} onRefresh={() => setReload(value => value + 1)} />;
+  if (entry) return <ProjectWorkspace initialView={initialView} onAskPai={entry.project.can_ask_pai && onAskPai ? (prompt?: string) => {
+    if (typeof prompt === "string" && prompt.trim()) {
+      writePaiComposerDraft(session.principal_id, `${entry.category.id}:${entry.product.id}::${entry.project.id}`, null, prompt.trim());
+    }
+    onAskPai({ categoryId: entry.category.id, productId: entry.product.id, projectId: entry.project.id, projectName: entry.project.name, sources: [], ...(typeof prompt === "string" && prompt.trim() ? { promptRevision: Date.now() } : {}) });
+  } : undefined} entry={entry} api={api} session={session} today={today} onBack={onOpenOverview} onOpenWorkbench={onOpenWorkbench} onOpenRun={onOpenRun} readAt={portfolio.asOf} readVersion={reload} onRefresh={() => setReload(value => value + 1)} />;
   return null;
 }

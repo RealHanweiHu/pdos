@@ -75,3 +75,70 @@ button.marker:hover > span { color: var(--primary); }
 .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 8px; color: var(--text-subtle); font-size: 12px; }
 .legend > span { display: inline-flex; align-items: center; gap: 6px; }
 .legend b { color: var(--foreground); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------------ Donut */
+.donut { position: relative; flex: none; margin: 0; }
+.donut svg { display: block; width: 100%; height: 100%; transform: rotate(0deg); }
+.donutTrack { fill: none; stroke: var(--muted); stroke-width: 5; }
+.donutArc { fill: none; stroke: var(--tone); stroke-width: 5; stroke-linecap: butt; transition: stroke-dasharray 300ms ease-out; }
+.donutArc { --tone: var(--text-tertiary); }
+.donutArc[data-tone="success"] { --tone: #16a34a; }
+.donutArc[data-tone="warning"] { --tone: #d97706; }
+.donutArc[data-tone="danger"] { --tone: var(--destructive); }
+.donutArc[data-tone="primary"] { --tone: var(--primary); }
+.donutArc[data-tone="info"] { --tone: #2563eb; }
+:global(.dark) .donutArc[data-tone="success"] { --tone: #4ade80; }
+:global(.dark) .donutArc[data-tone="warning"] { --tone: #fbbf24; }
+:global(.dark) .donutArc[data-tone="info"] { --tone: #60a5fa; }
+.donutCenter { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; line-height: 1.2; }
+
+/* ---------------------------------------------------------------- BarList */
+.barList { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.barList li > :is(button, div) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(48px, 1.1fr) 28px; align-items: center; gap: 10px; width: 100%; min-height: 26px; padding: 2px 6px; margin: 0 -6px; border-radius: 6px; color: inherit; font-size: 12px; text-align: left; }
+.barList li > button { cursor: pointer; }
+.barList li > button:hover { background: var(--muted); }
+.barLabel { min-width: 0; overflow: hidden; color: var(--text-subtle); text-overflow: ellipsis; white-space: nowrap; }
+.barTrack { height: 6px; border-radius: 999px; background: var(--muted); overflow: hidden; }
+.barTrack > i { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--tone); transform-origin: left center; }
+.barTrack > i { --tone: var(--primary); }
+.barTrack > i[data-tone="success"] { --tone: #16a34a; }
+.barTrack > i[data-tone="warning"] { --tone: #d97706; }
+.barTrack > i[data-tone="danger"] { --tone: var(--destructive); }
+.barTrack > i[data-tone="info"] { --tone: #2563eb; }
+.barTrack > i[data-tone="neutral"] { --tone: var(--text-tertiary); }
+:global(.dark) .barTrack > i[data-tone="success"] { --tone: #4ade80; }
+:global(.dark) .barTrack > i[data-tone="warning"] { --tone: #fbbf24; }
+.barList b { color: var(--foreground); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.barEmpty { margin: 0; color: var(--text-subtle); font-size: 12px; }
+
+/* ---------------------------------------------------------------- DotPlot */
+.dotPlot { margin: 0; min-width: 0; }
+.dotPlot ul { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.dotPlot li, .dotAxis { display: grid; grid-template-columns: minmax(80px, 160px) minmax(0, 1fr) 72px; align-items: center; gap: 12px; }
+.dotPlot li { min-height: 26px; font-size: 12px; }
+.dotPlot li:hover { background: color-mix(in srgb, var(--muted) 55%, transparent); }
+.dotLabel { overflow: hidden; color: var(--text-subtle); text-overflow: ellipsis; white-space: nowrap; }
+.dotTrack, .dotTicks { position: relative; height: 26px; }
+.dotTrack::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--border-soft); }
+.dotGrid { position: absolute; top: 0; bottom: 0; width: 1px; background: color-mix(in srgb, var(--border) 50%, transparent); }
+.dotMark, .dotRange { position: absolute; top: 50%; background: var(--tone, var(--text-tertiary)); }
+.dotMark { width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
+.dotRange { height: 6px; margin-top: -3px; border-radius: 999px; opacity: .75; }
+.dotValue { color: var(--foreground); font-weight: 550; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.dotAxis { margin-top: 2px; color: var(--text-tertiary); font-size: 11px; }
+.dotAxis > span:last-child { text-align: right; }
+.dotTicks { height: 16px; }
+.dotTicks small { position: absolute; transform: translateX(-50%); font-size: 10.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+:is(.dotMark, .dotRange)[data-tone="success"] { --tone: #16a34a; }
+:is(.dotMark, .dotRange)[data-tone="warning"] { --tone: #d97706; }
+:is(.dotMark, .dotRange)[data-tone="primary"] { --tone: var(--primary); }
+:is(.dotMark, .dotRange)[data-tone="info"] { --tone: #2563eb; }
+:is(.dotMark, .dotRange)[data-tone="neutral"] { --tone: var(--text-tertiary); }
+:global(.dark) :is(.dotMark, .dotRange)[data-tone="success"] { --tone: #4ade80; }
+:global(.dark) :is(.dotMark, .dotRange)[data-tone="warning"] { --tone: #fbbf24; }
+:global(.dark) :is(.dotMark, .dotRange)[data-tone="info"] { --tone: #60a5fa; }
+@media (max-width: 600px) { .dotPlot li, .dotAxis { grid-template-columns: 84px minmax(0, 1fr) 56px; gap: 8px; } }
+.dotTarget { position: absolute; top: 50%; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 2px; background: var(--foreground); box-shadow: 0 0 0 2px var(--surface); transform: rotate(45deg); }
+.dotPlot li[data-mark="target"] { background: color-mix(in srgb, var(--primary) 6%, transparent); }
+.dotPlot li[data-mark="target"] .dotLabel, .dotPlot li[data-mark="target"] .dotValue { color: var(--foreground); font-weight: 600; }
+.dotPlot li[data-mark="target"] .dotRange { --tone: var(--foreground); opacity: .85; }

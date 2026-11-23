@@ -40,9 +40,9 @@ export function ModelAccounting({ product, principalId, api, onSaved }: { produc
     try { await api("v1/commands", command); setPending(null); localStorage.removeItem(storageKey); setReview(null); dialog.current?.close(); setNotice("对账已记录，原模型结果和运行状态保留。"); await load(); await onSaved(); }
     catch (e) { const failure = e as Error & { status?: number }; setError(failure.message); if (failure.status && [403, 409, 422].includes(failure.status)) { setPending(null); localStorage.removeItem(storageKey); setReview(null); dialog.current?.close(); } } finally { setBusy(false); }
   }
-  if (!calls.length && !pending) return <section className="panel mb-6"><h2 className="font-semibold">调用与费用核对</h2><p className="subtle mt-3">当前没有已登记的模型调用。可在模型设置中核对配置与权限。</p>{error && <p role="alert" className="mt-3 text-destructive">{error}</p>}</section>;
-  return <section className="panel mb-6">
-    <h2 className="font-semibold">调用与费用核对</h2><p className="subtle my-3">费用未知时继续保留预留用量。只有拿到原调用的真实用量凭证后，才能记录已知费用；对账不会重发模型请求。</p>
+  if (!calls.length && !pending) return <section className="product-panel-section" aria-label="费用记录"><header className="product-panel-head"><div><h2>模型调用费用</h2></div></header><p className="product-panel-empty">还没有模型调用记录。</p>{error && <p role="alert" className="mt-3 text-destructive">{error}</p>}</section>;
+  return <section className="product-panel-section" aria-label="费用记录">
+    <header className="product-panel-head"><div><h2>模型调用费用</h2><p>费用未知时，预留的用量继续保留；拿到服务方的用量凭证后才能登记实际费用。核对不会重新调用模型。</p></div></header>
     {error && <p role="alert" className="my-3 text-destructive">{error}</p>}{notice && <p role="status" className="my-3">{notice}</p>}
     {pending && <div className="mb-4 rounded-lg border border-border p-3"><p className="subtle mb-2">提交结果待核对，原请求已保存在本机。</p><Button disabled={busy} onClick={() => void submit(pending)}>核对原对账请求</Button></div>}
     <label>原调用<select value={selected} disabled={busy || !!pending} onChange={(e) => { setSelected(e.target.value); setValues(["", "", "", ""]); setRequestId(""); setEvidence(""); }}>{calls.map((item) => <option key={item.call_id} value={item.call_id}>{item.provider_version ?? "已登记调用"} · {item.status === "unknown" ? "费用待对账" : item.status === "reserved" ? "用量仍预留" : "费用已登记"} · {item.call_id.slice(0, 8)}</option>)}</select></label>
