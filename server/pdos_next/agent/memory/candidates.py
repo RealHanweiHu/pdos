@@ -36,6 +36,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import func, insert, select
 from sqlalchemy.exc import DBAPIError
 
+from pdos_next.agent.kernel.prompts import RECALL_VERSIONS
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
@@ -50,7 +51,8 @@ from .models import MemoryCandidate, MemoryCandidateDecision, MemoryProposalVoid
 # rollback to 1.0.0 closes the path again.
 # 1.2.0-layout-draft is 1.1.0 plus message layout 2 (kernel/wire_layout.py); it keeps the
 # same memory_candidates contract and is still a draft awaiting its own Prompt A/B.
-MEMORY_CANDIDATE_PROMPT_VERSIONS = frozenset({"1.1.0", "1.2.0-layout-draft"})
+MEMORY_CANDIDATE_PROMPT_VERSIONS = RECALL_VERSIONS | frozenset(
+    {"1.1.0", "1.2.0-layout-draft", "1.3.0-turn-times-draft", "1.3.1-history-recall-draft"})
 PER_RUN_LIMIT = 3
 TTL = timedelta(days=7)
 ACTIVE = ("queued", "running", "waiting_input")
@@ -100,21 +102,21 @@ def declined(run):
 
 def discussion_marked(run, goals):
     """The owner's own words in this Run say it was only discussion, not a decision."""
-    from pdos_next.agent.kernel.work_state import user_goal
+    from pdos_next.agent.session.work_state import user_goal
 
     return triggers.discussion(user_goal(goals.get(str(run.id), "")))
 
 
 def retraction_marked(run, goals):
     """The owner's own words in this Run take back what was about to be remembered."""
-    from pdos_next.agent.kernel.work_state import user_goal
+    from pdos_next.agent.session.work_state import user_goal
 
     return triggers.retraction(user_goal(goals.get(str(run.id), "")))
 
 
 def _mark_void(session, run, goals):
     """Record the void for this Run; never lets a refused insert break the finish."""
-    from pdos_next.agent.kernel.models import AgentRun, AgentSession
+    from pdos_next.agent.session.models import AgentRun, AgentSession
 
     from .mode import run_is_off
 
@@ -172,7 +174,7 @@ def _corrections(triggers_value, own, text):
 
 def admit(session, run, proposals, goals, *, page_material):
     """Store admissible candidates for this Run's owner; return rejected reasons."""
-    from pdos_next.agent.kernel.work_state import user_goal
+    from pdos_next.agent.session.work_state import user_goal
 
     from . import notes, policy, settings, suppression
     from .mode import run_is_off
@@ -190,7 +192,7 @@ def admit(session, run, proposals, goals, *, page_material):
     tenant = policy.current(session)
     if not policy.notes_enabled(tenant):
         return [_reject("memory_notes_disabled")]
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
 
     if session.scalar(select(AgentRun.state).where(AgentRun.id == run.id)) not in ACTIVE:
         return [_reject("memory_candidate_run_not_active")]
@@ -398,7 +400,7 @@ def pending(session, ctx):
 
 
 def for_run(session, ctx, run):
-    from pdos_next.agent.kernel.run_reconciliation import owner
+    from pdos_next.agent.governance.run_reconciliation import owner
 
     owner(session, ctx, run)
     rows = session.scalars(select(MemoryCandidate).where(MemoryCandidate.run_id == run.id)

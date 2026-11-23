@@ -13,6 +13,7 @@ from pdos_next.domain.projects.work.constants import (
     COMMIT,
     CREATE,
     REVIEW,
+    REVISE,
     START,
     STATUS,
     SUBMIT,
@@ -91,7 +92,7 @@ def submitted(status="present"):
 
 
 def test_schema_has_only_closed_operation_fields_and_exact_original_references():
-    assert set(PAYLOADS) == {CREATE, ASSIGN, ACCEPT, COMMIT, START, SUBMIT, REVIEW, STATUS}
+    assert set(PAYLOADS) == {CREATE, ASSIGN, ACCEPT, COMMIT, START, SUBMIT, REVIEW, REVISE, STATUS}
     for extra in (
         {"visibility": "category"},
         {"owner_id": str(OWNER)},
@@ -129,6 +130,21 @@ def test_assignment_is_not_responsibility_acceptance_or_a_date_commitment():
 def test_accepted_responsibility_cannot_be_silently_reassigned():
     with pytest.raises(DomainError):
         step(ASSIGN, accepted(), assignee_id=str(OTHER), recipient_id=str(RECIPIENT))
+
+
+def test_revision_requires_actual_assignee_and_protects_submitted_and_cancelled_tasks():
+    with pytest.raises(DomainError, match="本人确认"):
+        step(REVISE, accepted(), action="cancel")
+    original = accepted()
+    revised = step(REVISE, original, actor=PERSON, action="edit", goal="本人核对的新目标")
+    assert revised.goal != original.goal and revised.state == original.state
+    cancelled = step(REVISE, revised, actor=PERSON, action="cancel")
+    assert cancelled.state == "cancelled" and cancelled.cancellation.actor_id == PERSON
+    for fixed in (submitted(), cancelled):
+        with pytest.raises(DomainError, match="保留原记录"):
+            step(REVISE, fixed, actor=PERSON, action="cancel")
+    with pytest.raises(ValidationError):
+        payload(REVISE, task=ref(original), action="cancel", title="不能改原任务")
 
 
 def test_exact_task_revision_is_required_for_every_transition():

@@ -31,7 +31,7 @@ def _episode(session, run_id):
 
 
 def mark(session, ctx, run_id, data):
-    from pdos_next.agent.kernel.session_views import _human
+    from pdos_next.agent.session.session_views import _human
 
     _human(session, ctx, None)
     row = _episode(session, run_id)
@@ -64,9 +64,9 @@ def record_correction(session, ctx, run, feedback):
     episode = session.scalar(select(MemoryEpisode).where(MemoryEpisode.run_id == run.id))
     if episode is None:
         return
+    from .corrections import route_feedback, routes
+
     categories = list(feedback["categories"])
-    fact = {"wrong_object", "wrong_value", "missing_source"}
-    destination = "fact_owner" if set(categories) & fact else "skill_revision"
     key = UUID(feedback["idempotency_key"])
     existing = session.scalar(select(MemoryEpisodeMark).where(
         MemoryEpisodeMark.owner_id == ctx.requester_id, MemoryEpisodeMark.request_key == key))
@@ -76,20 +76,18 @@ def record_correction(session, ctx, run, feedback):
         tenant_id=ctx.tenant_id, owner_id=episode.owner_id, session_id=episode.session_id,
         episode_id=episode.id, kind="correction",
         body={"categories": categories, "comment": feedback.get("comment", "")[:2000],
-              "destination": destination, "status": "recorded"},
+              "routes": routes(categories), "status": "recorded"},
         request_key=key, request_sha256=digest({"episode_id": episode.id, **feedback}),
     )
     session.add(mark)
     session.flush()
     # M3 纠正分流 (§14.9): the fixed-rule routes; the owner may add personal/team ones.
-    from .corrections import route_feedback
-
     route_feedback(session, ctx, run, mark, feedback)
 
 
 def usage(session, ctx, run):
     """Which memory records this Run actually used, rechecked for the owner now."""
-    from pdos_next.agent.kernel.run_reconciliation import owner
+    from pdos_next.agent.governance.run_reconciliation import owner
 
     from .recall import first_sentence, recheck
 
@@ -150,9 +148,9 @@ def note_usage(session, used):
 
 
 def router(*, transaction, context_dependency):
-    from pdos_next.agent.kernel.models import AgentRun
-    from pdos_next.agent.kernel.session_presentation import _target
-    from pdos_next.agent.kernel.session_views import _human
+    from pdos_next.agent.session.models import AgentRun
+    from pdos_next.agent.session.session_presentation import _target
+    from pdos_next.agent.session.session_views import _human
 
     from . import mode, policy
 

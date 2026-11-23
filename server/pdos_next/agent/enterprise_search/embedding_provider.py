@@ -92,7 +92,7 @@ class OpenAIEmbeddingClient:
     def embed(self, metadata, texts, credential, *, timeout):
         from pdos_agent_runtime.graph import in_registered_agent_graph
 
-        from pdos_next.agent.kernel.result_continuation import serialized
+        from pdos_next.agent.subtasks.result_continuation import serialized
 
         if not in_registered_agent_graph():
             raise DomainError("FORBIDDEN_SCOPE", "Embedding 必须经已注册执行图。")

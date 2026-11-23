@@ -13,7 +13,8 @@ type Props = { api: ProjectWorkApi; categoryId?: string; principalId: string; ru
 export function AnswerKnowledgeActions(props: Props) { return <ScopedAnswerKnowledgeActions key={`${props.principalId}:${props.categoryId ?? "personal"}:${props.runId}`} {...props}/>; }
 function ScopedAnswerKnowledgeActions(props: Props) {
   const { api, runId, runRoot, principalId, disabled } = props;
-  const [categoryId, setCategoryId] = useState(props.categoryId ?? ""), [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
+  const [categoryId, setCategoryId] = useState(props.categoryId ?? ""), [categories, setCategories] = useState<{ id: string; name: string }[] | null>(null);
+  const [opened, setOpened] = useState(false);
   const [seed, setSeed] = useState<AnswerKnowledgeSeed | null>(null), [share, setShare] = useState<KnowledgeShare | null>(null), [error, setError] = useState(""), [busy, setBusy] = useState(false), [notice, setNotice] = useState("");
   const [pending, setPending] = useState<KnowledgeSharePending | null>(null), [ready, setReady] = useState(false);
   const generation = useRef(0), sharing = useRef<KnowledgeSharePending | null>(null), locked = useRef(false);
@@ -34,14 +35,19 @@ function ScopedAnswerKnowledgeActions(props: Props) {
         }
       } catch (failure) { if (own === generation.current) setError((failure as Error).message); }
     });
-    if (!props.categoryId) void api<unknown>("v1/categories").then(raw => {
-      if (!Array.isArray(raw) || !raw.every(row => workRecord(row) && workUuid(row.id) && typeof row.name === "string")) throw new Error("目标品类暂未完整读取，请稍后重开本次回答。");
-      if (own === generation.current) setCategories(raw);
-    }).catch(failure => { if (own === generation.current) setError((failure as Error).message); });
     return () => { counter.current++; };
     // The recovered journal owns its exact category; target selection does not rerun recovery.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, props.categoryId, runId, runRoot, principalId, storageKey]);
+  useEffect(() => {
+    if (props.categoryId || !opened) return;
+    let live = true;
+    void api<unknown>("v1/categories").then(raw => {
+      if (!Array.isArray(raw) || !raw.every(row => workRecord(row) && workUuid(row.id) && typeof row.name === "string")) throw new Error("目标品类暂未完整读取，请稍后重开本次回答。");
+      if (live) setCategories(raw);
+    }).catch(failure => { if (live) setError((failure as Error).message); });
+    return () => { live = false; };
+  }, [api, props.categoryId, opened]);
   function selectCategory(value: string) { generation.current++; setCategoryId(value); setSeed(null); setShare(null); setError(""); setNotice(""); }
   async function open(kind: "category" | "rule") {
     if (busy || disabled || !categoryId) return; setBusy(true); setError(""); const own = generation.current;
@@ -84,14 +90,16 @@ function ScopedAnswerKnowledgeActions(props: Props) {
     try { const value = prepareKnowledgeShare(share, principalId, runRoot, crypto.randomUUID()); void performShare(value, false); }
     catch (failure) { setError((failure as Error).message); }
   }
-  return <section className="min-w-0 space-y-3 text-sm [overflow-wrap:anywhere]" aria-label="知识沉淀与补充">
-    {!props.categoryId && <div className="space-y-2"><label className="block">目标品类<select aria-label="知识目标品类" className="mt-1 w-full rounded-lg border bg-background p-2" value={categoryId} disabled={busy || !!pending || disabled} onChange={event => selectCategory(event.target.value)}><option value="">请选择要整理到的品类</option>{categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label><p className="text-muted-foreground">先明确选择目标品类。只能整理该品类的实际来源；跨品类回答请在对应品类重新查询后整理。</p>{!categories.length && <p>当前没有可读品类时，请联系品类负责人核对成员权限。</p>}</div>}
+  return <details className="min-w-0 text-sm [overflow-wrap:anywhere]" onToggle={event => { if (event.currentTarget.open) setOpened(true); }}>
+    <summary className="w-fit cursor-pointer">整理知识与反馈</summary>
+    <section className="space-y-3 py-2" aria-label="知识沉淀与补充">
+    {!props.categoryId && <div className="space-y-2"><label className="block">目标品类<select aria-label="知识目标品类" className="mt-1 w-full rounded-lg border bg-background p-2" value={categoryId} disabled={busy || !!pending || disabled} onChange={event => selectCategory(event.target.value)}><option value="">选择品类</option>{categories?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label><p className="text-muted-foreground">{categories?.length === 0 ? "暂无可读品类，请联系品类负责人核对权限。" : "仅可整理所选品类的来源。涉及其他品类时，请在对应品类重新查询。"}</p></div>}
     <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={disabled || busy || !categoryId} onClick={() => void open("category")}>存为公司知识</Button><Button size="sm" variant="ghost" disabled={disabled || busy || !categoryId} onClick={() => void open("rule")}>存为经验候选</Button><Button size="sm" variant="ghost" disabled={disabled || busy || !categoryId || !ready || !!pending} onClick={() => void sharePreview("missing_material")}>请补充资料</Button><Button size="sm" variant="ghost" disabled={disabled || busy || !categoryId || !ready || !!pending} onClick={() => void sharePreview("shared_feedback")}>分享本次反馈</Button></div>
     {seed && <AnswerKnowledgeForm key={`${runId}:${categoryId}:${seed.operation}`} api={api} seed={seed} principalId={principalId} target={runId} onClose={() => setSeed(null)}/>}
     {share && !pending && <div className="space-y-3 rounded-lg border p-4"><h3 className="font-medium">提交给 {share.recipient.category_name} · {share.recipient.name}</h3><p className="whitespace-pre-wrap">{share.question}</p>{share.answer !== null && <details><summary>本次分享的回答</summary><p className="whitespace-pre-wrap">{share.answer}</p></details>}<p className="text-muted-foreground">范围：{[share.recipient.category_name, share.search_scope.product_name, share.search_scope.project_name, share.search_scope.proposal_title].filter(Boolean).join(" · ")}</p><div className="flex gap-2"><Button size="sm" disabled={busy || !ready} onClick={submitShare}>提交补充请求</Button><Button size="sm" variant="ghost" disabled={busy} onClick={() => setShare(null)}>取消</Button></div></div>}
     {pending && <div className="space-y-2 rounded-lg border p-3" aria-label="原补充请求核对"><p>原提交结果待核对。刷新只读取原结果，重试仍使用同一原请求。</p><details><summary>原请求标识</summary><p>{pending.request.request_key}</p></details><div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={busy || disabled} onClick={() => void performShare(pending, true)}>读取原请求结果</Button><Button size="sm" variant="ghost" disabled={busy || disabled} onClick={() => void performShare(pending, false)}>重试原补充请求</Button></div></div>}
     {notice && <p role="status">{notice}</p>}{error && <p role="alert">{error}</p>}
-  </section>;
+  </section></details>;
 }
 
 export function AnswerKnowledgeForm({ api, seed, principalId, target, onClose, onSaved }: { api: ProjectWorkApi; seed: AnswerKnowledgeSeed; principalId: string; target: string; onClose: () => void; onSaved?: () => void }) {

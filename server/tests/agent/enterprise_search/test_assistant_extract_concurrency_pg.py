@@ -16,16 +16,16 @@ from uuid import uuid4
 
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
-from langgraph.checkpoint.postgres import PostgresSaver
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.enterprise_search.assistant_graph import AssistantExtractGraph
-from pdos_next.agent.kernel.bootstrap import Bootstrap, RuntimePorts
+from tests.agent.kernel import pure_graph
+from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall, ValidationBudget
-from pdos_next.agent.kernel.persistence import cancel_run, create_run
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.session.models import AgentRun, AgentToolCall, ValidationBudget
+from pdos_next.agent.session.run_store import cancel_run, create_run
 from pdos_next.agent.kernel.run_lease import AttemptSuperseded, attempt_scope
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.core.database import tenant_session
@@ -104,7 +104,7 @@ class Client:
 
 
 class Saver(InMemorySaver):
-    """Checkpoints kept across attempts, as PostgresSaver keeps them in production.
+    """In-process graph state for the simulated consecutive attempts.
 
     Children write from their own threads, so every access takes one lock.
     """
@@ -130,24 +130,6 @@ class Saver(InMemorySaver):
             return super().put_writes(*args, **kwargs)
 
 
-@pytest.fixture
-def postgres_checkpoints(setup):
-    """Production's checkpointer: one PostgresSaver connection per child.
-
-    Kept in a throwaway schema of this isolated pdos_test, dropped afterwards.
-    """
-    schema = "d257_checkpoints_" + uuid4().hex[:8]
-    with setup.admin.begin() as connection:
-        connection.execute(text(f"CREATE SCHEMA {schema}"))
-    url = (os.environ["TEST_DATABASE_URL"].replace("postgresql+psycopg://", "postgresql://", 1)
-           + f"?options=-csearch_path%3D{schema}")
-    with PostgresSaver.from_conn_string(url) as saver:
-        saver.setup()
-    yield lambda: PostgresSaver.from_conn_string(url)
-    with setup.admin.begin() as connection:
-        connection.execute(text(f"DROP SCHEMA {schema} CASCADE"))
-
-
 def documents(setup, count):
     quotes = {}
     for number in range(1, count + 1):
@@ -158,7 +140,7 @@ def documents(setup, count):
     return quotes
 
 
-def fixture(setup, client, *, concurrency, saver=None, checkpoints=None):
+def fixture(setup, client, *, concurrency):
     owner = Bootstrap(setup.engine, ports=RuntimePorts(provider_client=client,
                                                        preload=lambda _: ()))
     owner.route_for = lambda _scope: replace(configured_route(), context_window_tokens=200_000)
@@ -181,16 +163,15 @@ def fixture(setup, client, *, concurrency, saver=None, checkpoints=None):
     adapter = owner._assistant_adapter
     # As in Bootstrap, the children get their own host, which the Activity never
     # hands its stop signal; they must see it through the attempt scope.
-    adapter.graph = AssistantExtractGraph(
+    adapter.graph = AssistantExtractProfile(
         BoundHost(owner.store, adapters), adapter, concurrency=concurrency,
-        checkpointer_factory=checkpoints or (
-            (lambda: nullcontext(saver)) if saver is not None else None),
+
     )
     return owner, scope, host, adapter, budget, ctx
 
 
 def execute(owner, scope, host, saver=None):
-    return AgentKernel(host, owner.registry).execute(
+    return pure_graph.execute(AgentKernel(host, owner.registry),
         scope, goal="以前漏气怎么处理？", execution_key={"synthetic": str(scope.run_id)},
         checkpointer=saver,
     )
@@ -262,21 +243,8 @@ def test_children_overlap_merge_in_citation_order_and_keep_their_own_ledger_and_
     assert no_child_threads()
 
 
-@pytest.mark.parametrize("store", ["memory", "postgres"])
-def test_a_superseded_attempt_stops_children_before_their_next_call_and_the_next_resumes(
-    setup, request, store,
-):
-    stack = ExitStack()
-    if store == "postgres":
-        checkpoints = request.getfixturevalue("postgres_checkpoints")
-        saver = stack.enter_context(checkpoints())
-    else:
-        checkpoints, saver = None, Saver()
-    with stack:
-        superseded_then_resumed(setup, saver, checkpoints)
-
-
-def superseded_then_resumed(setup, saver, checkpoints):
+def test_a_superseded_attempt_stops_children_before_their_next_call_and_the_next_resumes(setup):
+    saver = Saver()
     documents(setup, 3)
     superseded, gate = Event(), Barrier(2, timeout=20)
 
@@ -287,7 +255,7 @@ def superseded_then_resumed(setup, saver, checkpoints):
 
     client = Client(give_up)
     owner, scope, host, _adapter, budget, _ctx = fixture(
-        setup, client, concurrency=2, saver=saver, checkpoints=checkpoints)
+        setup, client, concurrency=2)
     host.superseded = superseded  # As the Activity sets it on the main host.
     with attempt_scope(superseded), pytest.raises(AttemptSuperseded):
         execute(owner, scope, host, saver)

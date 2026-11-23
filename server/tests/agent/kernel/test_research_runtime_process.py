@@ -10,13 +10,12 @@ from uuid import UUID, uuid4, uuid5
 
 import pytest
 from fastapi.testclient import TestClient
-from langgraph.checkpoint.postgres import PostgresSaver
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.management import AgreementInput, register_agreement
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.governance.management import AgreementInput, register_agreement
+from pdos_next.agent.session.models import (
     AgentRun,
     AgentToolCall,
     PublicWebSnapshot,
@@ -29,7 +28,6 @@ from pdos_next.api import create_app
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Receipt, now
 from pdos_next.core.service import digest
-from pdos_next.workflows.checkpoints import verified_checkpoint_url
 from tests.agent.kernel.test_cost_budget import wallet
 from tests.agent.kernel.test_domain_adapter_transactions import fixture
 from tests.agent.kernel.test_model_configuration_transactions import submit
@@ -46,7 +44,7 @@ RAW = "HOST_RAW_SENTINEL_stays_inside_read_only_child"
 
 
 class OfflineResearchClient:
-    def __init__(self):
+    def __init__(self, *, egress_for=None):
         self.turns = {"main": 0, "research": 0}
 
     def turn(self, route, **kwargs):
@@ -147,10 +145,6 @@ def test_default_research_worker_retains_child_checkpoint_and_actual_snapshot(
     monkeypatch.setenv(
         "PDOS_TENANT_RUNTIME_CONFIG", str(write_config(tmp_path / "host.json", value))
     )
-    checkpoint_input = os.environ["M2_TEST_CHECKPOINT_URL"].replace(
-        "postgresql://", "postgresql+psycopg://", 1
-    )
-    checkpoint_url = verified_checkpoint_url(checkpoint_input)
     with Session(setup.admin) as session, session.begin():
         session.add(TenantAdministrator(tenant_id=setup.tenant, principal_id=setup.human))
         for f in fixtures:
@@ -220,7 +214,6 @@ def test_default_research_worker_retains_child_checkpoint_and_actual_snapshot(
                 env = dict(
                     os.environ,
                     PDOS_WORKFLOW_TENANTS=str(setup.tenant),
-                    PDOS_CHECKPOINT_DATABASE_URL=checkpoint_input,
                     PDOS_OBJECT_ROOT=str(tmp_path / "objects"),
                     PDOS_OBJECT_LIFECYCLE_PROFILE="local-synthetic-v1",
                 )
@@ -236,7 +229,16 @@ def test_default_research_worker_retains_child_checkpoint_and_actual_snapshot(
                 if confirmation == "restart":
                     for phase in ("search", "read"):
                         marker = tmp_path / f"restart-{phase}.json"
-                        wait_for(marker.exists, process, seconds=90)
+                        def phase_ready():
+                            if marker.exists():
+                                return True
+                            if process.poll() is not None:
+                                raise AssertionError("Research worker exited before the next recorded read")
+                            return False
+
+                        # The first marker includes the main and child graph startup,
+                        # and each restart includes the scheduled heartbeat timeout.
+                        wait_for(phase_ready, process, seconds=600)
                         stamp = json.loads(marker.read_text())
                         assert stamp["run_id"] == str(identity)
                         with Session(setup.admin) as session:
@@ -247,21 +249,18 @@ def test_default_research_worker_retains_child_checkpoint_and_actual_snapshot(
                             assert fanout.state == "started"
                             fanout_id = str(fanout.id)
                             actual_job = str(uuid5(identity, "research.fanout:" + fanout.call_key))
-                        with PostgresSaver.from_conn_string(checkpoint_url) as saver:
-                            prefix = f"xiaopai:{setup.tenant}:{stamp['session_id']}:{identity}:"
-                            execution = {"job_id": actual_job, "task": stamp["context"]}
-                            thread = prefix + digest([identity, "research", execution])
-                            latest = saver.get_tuple({"configurable": {"thread_id": thread}})
-                            assert latest is not None
-                            assert any(
-                                row["tool"] == f"research.{phase}"
-                                for row in latest.checkpoint["channel_values"]["tool_results"]
-                            )
+                        from pdos_next.workflows.subtask_graph import child_id
+                        thread = child_id(str(identity), fanout.call_key)
+                        with Session(setup.admin) as session:
+                            read_id = session.scalar(select(AgentToolCall.id).where(
+                                AgentToolCall.run_id == identity, AgentToolCall.tool == f"research.{phase}",
+                                AgentToolCall.state == "completed"))
+                            assert read_id is not None
                         current_temporal, _ = temporal_state(identity, setup)
                         restarts.append(dict(
                             phase=phase, child_thread=thread, temporal_run_id=current_temporal,
                             fanout_call_id=fanout_id,
-                            checkpoint_id=latest.config["configurable"]["checkpoint_id"],
+                            read_id=str(read_id),
                         ))
                         process.kill()
                         process.wait(timeout=10)
@@ -277,7 +276,7 @@ def test_default_research_worker_retains_child_checkpoint_and_actual_snapshot(
                         result if result["status"] in {"completed", "partial", "failed"} else None
                     )
 
-                result = wait_for(terminal, process, seconds=90)
+                result = wait_for(terminal, process, seconds=600 if confirmation == "restart" else 90)
                 assert result["status"] == "completed", result
                 report = result["result"]["result"]["research"]
                 assert report["source_count"] == report["row_count"] == 1
@@ -384,7 +383,7 @@ def test_default_research_worker_retains_child_checkpoint_and_actual_snapshot(
                 def no_model(*_args, **_kwargs):
                     pytest.fail("Completed fanout replay must not make a new model request")
 
-                from pdos_next.agent.kernel import gateway
+                from pdos_next.agent.governance import gateway
 
                 monkeypatch.setattr(gateway.AgentProviderClient, "turn", no_model)
                 scope = owner.store.scope(
@@ -400,36 +399,12 @@ def test_default_research_worker_retains_child_checkpoint_and_actual_snapshot(
                     previous,
                 )
                 assert restored == previous and restored["job_id"] == job_id
-                prefix = f"xiaopai:{run.tenant_id}:{run.session_id}:{run.id}"
-                with PostgresSaver.from_conn_string(checkpoint_url) as saver:
-                    with saver.conn.cursor() as cursor:
-                        cursor.execute(
-                            "SELECT DISTINCT thread_id FROM checkpoints WHERE thread_id LIKE %s",
-                            (prefix + "%",),
-                        )
-                        threads = {row["thread_id"] for row in cursor.fetchall()}
-                        # The main graph's checkpoints live in the session thread under
-                        # this run's namespace (session layout), not under the run prefix.
-                        cursor.execute(
-                            "SELECT count(*) AS n FROM checkpoints WHERE thread_id = %s"
-                            " AND checkpoint_ns LIKE %s",
-                            (f"xiaopai:{run.tenant_id}:{run.session_id}", f"run:{run.id}%"),
-                        )
-                        main_checkpoints = cursor.fetchone()["n"]
-                    # One durable child thread. The main graph runs on the plugin (P100):
-                    # its progress is in workflow history and it writes no checkpoint.
-                    assert run.versions["execution_engine"] == "temporal-langgraph/v1"
-                    assert len(threads) == 1 and prefix not in threads
-                    assert main_checkpoints == 0
-                    child = saver.get_tuple(
-                        {"configurable": {"thread_id": next(iter(threads))}}
-                    )
-                    assert {
-                        r["tool"] for r in child.checkpoint["channel_values"]["tool_results"]
-                    } == {
-                        "research.search",
-                        "research.read",
-                    }
+                assert run.versions["execution_engine"] == "temporal-langgraph/v1"
+                with Session(setup.admin) as session:
+                    assert set(session.scalars(select(AgentToolCall.tool).where(
+                        AgentToolCall.run_id == identity, AgentToolCall.state == "completed",
+                        AgentToolCall.execution_binding["isolation"].astext == "research"
+                    ))) >= {"research.search", "research.read"}
                 print(
                     json.dumps(
                         {
@@ -438,7 +413,7 @@ def test_default_research_worker_retains_child_checkpoint_and_actual_snapshot(
                             "job_id": job_id,
                             "model_calls": 7,
                             "cost_micro_usd": 840,
-                            "checkpoint_threads": 1,
+                            "isolated_workflows": 1,
                             "exact_job_replay": True,
                             "external_model_calls": 0,
                             "external_search_read_calls": 0,
@@ -456,7 +431,7 @@ if __name__ == "__main__":
 
     import httpx
 
-    from pdos_next.agent.kernel import gateway
+    from pdos_next.agent.governance import gateway
     from pdos_next.agent.research import search, service
     from pdos_next.agent.research.web import HTTPResponse
     from pdos_next.workflows.worker import main
@@ -514,4 +489,33 @@ if __name__ == "__main__":
             return original_turn(self, bound, **kwargs)
 
         gateway.AgentGateway.turn = before_new_model
-    asyncio.run(main())
+        async def recovery_worker():
+            # The recovery drill serves the real registered graphs in its test namespace.
+            # Unrelated tenant upkeep must not consume its worker slots.
+            from concurrent.futures import ThreadPoolExecutor
+
+            from temporalio.client import Client
+
+            from pdos_next.agent.session.activities import configure_agent_kernel
+            from pdos_next.agent.session.temporal_port import TemporalPort, dispatch_pending_runs
+            from pdos_next.core.database import engine_for
+            from tests.agent.kernel.graph_inline import graph_worker
+
+            engine = engine_for(os.environ["DATABASE_URL"])
+            dispatch = engine_for(os.environ["DISPATCH_DATABASE_URL"])
+            engine._pdos_dispatch_engine = dispatch
+            configure_agent_kernel(engine, Bootstrap(engine).adapters())
+            client = await Client.connect(os.environ["PDOS_TEMPORAL_ADDRESS"],
+                                          namespace=os.environ["PDOS_TEMPORAL_NAMESPACE"])
+            # The API can deliver the start before this worker registers.
+            port = TemporalPort(client)
+            with ThreadPoolExecutor(max_workers=4) as executor:
+                async with graph_worker(client, port.task_queue, engine, executor,
+                                        technical_engine=dispatch):
+                    await dispatch_pending_runs(dispatch, UUID(os.environ["PDOS_WORKFLOW_TENANTS"]), port)
+                    print("Recovery worker ready", flush=True)
+                    await asyncio.Event().wait()
+
+        asyncio.run(recovery_worker())
+    else:
+        asyncio.run(main())

@@ -1,0 +1,822 @@
+{
+  "nature": "Actual scoped read of synthetic browser project. Review metrics are unknown until actual fixed result evidence is bound.",
+  "overview": {
+    "version": "project-overview/v1",
+    "as_of": "2026-11-18T20:26:22.297067+00:00",
+    "rules": [
+      {
+        "id": "project.health.blocked",
+        "version": 1,
+        "text": "健康度“有阻塞”：当前出口有硬阻塞（门禁聚合为 BLOCKED）。"
+      },
+      {
+        "id": "project.health.unknown",
+        "version": 1,
+        "text": "健康度“待核对”：必需依据不完整或已失效（门禁聚合为 UNKNOWN），或未采用阶段路径。"
+      },
+      {
+        "id": "project.health.risk",
+        "version": 1,
+        "text": "健康度“有风险”：当前承诺已逾期且未确认履行，或出口带固定例外条件（READY_WITH_CONDITIONS）。"
+      },
+      {
+        "id": "project.health.pending_approval",
+        "version": 1,
+        "text": "健康度“待批准”：出口条件已具备，当前评审等待具名阶段决定。"
+      },
+      {
+        "id": "project.health.normal",
+        "version": 1,
+        "text": "健康度“正常”：以上均不命中。"
+      },
+      {
+        "id": "cockpit.exit_conditions",
+        "version": 2,
+        "text": "出口条件与固定框架出口成果分别显示逐项规则结果及依据。健康度沿用阶段规则，评审指标保留独立结果。"
+      },
+      {
+        "id": "cockpit.slip",
+        "version": 1,
+        "text": "节点滑期：关联门禁里程碑的预测最晚完成晚于基线，或晚于任一未履行的承诺；缺少预测、基线和承诺时为“未知”。只看当前值，不回溯本周内何时变化。"
+      },
+      {
+        "id": "cockpit.actions",
+        "version": 1,
+        "text": "需要办理：阻塞（当前出口条件为阻塞、阻塞型外部等待未关闭）、待接收（任务已分派未承接、外部等待转交未接受）、待决定（阶段评审待具名决定、已提交成果待验收、承诺待接收人核对、任务待分派）。每条写明负责人；只列读者有权看到的记录。"
+      },
+      {
+        "id": "cockpit.due_soon",
+        "version": 1,
+        "text": "未来 7 天到期：未履行承诺的承诺时间、G0 待办的期限落在今天起 7 天内；任务本身没有期限字段，不以计划预测充当期限。"
+      },
+      {
+        "id": "cockpit.wait_overdue",
+        "version": 1,
+        "text": "超期外部等待：未关闭，且按已采用日历对方声明的承诺时间已过，或已到内部下次检查点；这不是正式违约判定。"
+      },
+      {
+        "id": "cockpit.issues",
+        "version": 1,
+        "text": "问题：未关闭、未合并的品质问题，按记录的风险等级（严重、高、中、低、未分级）排序。P0/P1 分级尚未建立，不做映射。"
+      },
+      {
+        "id": "cockpit.duty",
+        "version": 1,
+        "text": "小Pai 值班摘要：近 7 天本项目中由小Pai 写入的业务回执，按操作计数；只读，不计入待办。"
+      }
+    ],
+    "project": {
+      "id": "735fae34-8fd4-47a6-b9e6-3e28511e941c",
+      "revision": 3,
+      "name": "合成轮胎泵 TP12 项目",
+      "status": "active",
+      "visibility": "private",
+      "owner": {
+        "id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+        "name": "林晨（合成负责人）"
+      },
+      "product": {
+        "id": "88da790e-175b-4268-acbb-2df3049e6bc7",
+        "name": "合成轮胎泵 TP12 项目"
+      }
+    },
+    "stage": {
+      "available": true,
+      "template": {
+        "id": "framework",
+        "name": "轻量开发",
+        "plan_id": "a1527725-7049-4ea4-a839-4f475092d34d",
+        "framework": {
+          "id": "f74d17f2-5250-47f7-b0e0-ca9a04231ada",
+          "revision": 2
+        }
+      },
+      "stages": [
+        {
+          "key": "planning",
+          "name": "规划",
+          "status": "passed"
+        },
+        {
+          "key": "prototype_validation",
+          "name": "样机验证",
+          "status": "current"
+        },
+        {
+          "key": "pvt",
+          "name": "PVT",
+          "status": "upcoming"
+        },
+        {
+          "key": "mp",
+          "name": "移交",
+          "status": "upcoming"
+        }
+      ],
+      "current": {
+        "key": "prototype_validation",
+        "name": "样机验证"
+      },
+      "completed": false,
+      "reason": null
+    },
+    "health": {
+      "state": "unknown",
+      "label": "待核对",
+      "reason": "当前必需依据不完整或已失效",
+      "rule": {
+        "id": "project.health.unknown",
+        "version": 1
+      },
+      "basis": {
+        "gate_state": "UNKNOWN",
+        "conditions": [
+          {
+            "key": "engineering",
+            "label": "当前用途的工程签核与产品验证条件",
+            "state": "UNKNOWN"
+          },
+          {
+            "key": "manufacturing",
+            "label": "当前用途的制造签核与准备条件",
+            "state": "UNKNOWN"
+          },
+          {
+            "key": "performance_report",
+            "label": "泵性能报告",
+            "state": "UNKNOWN"
+          }
+        ],
+        "overdue_commitments": [],
+        "review_pending": false,
+        "stage_adopted": true
+      }
+    },
+    "next_node": {
+      "name": "样机验证出口",
+      "times": {
+        "task_key": "performance",
+        "baseline": "2026-11-27T07:00:00Z",
+        "forecast": {
+          "earliest": "2026-11-24T04:00:00Z",
+          "latest": "2026-11-27T07:00:00Z"
+        },
+        "commitments": [
+          {
+            "id": "1339a0a8-9ad3-41e5-ac8a-caa47d489f6d",
+            "promised_at": "2026-12-03T12:00:00Z",
+            "fulfilled": false,
+            "promisor": {
+              "id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+              "name": "周颖（合成测试）"
+            },
+            "recipient": {
+              "id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+              "name": "林晨（合成负责人）"
+            }
+          }
+        ],
+        "actual": null
+      },
+      "slip": {
+        "state": "on_track",
+        "reason": "预测不晚于基线与承诺"
+      },
+      "exit_conditions": [
+        {
+          "key": "engineering",
+          "label": "当前用途的工程签核与产品验证条件",
+          "state": "UNKNOWN",
+          "state_label": "未知"
+        },
+        {
+          "key": "manufacturing",
+          "label": "当前用途的制造签核与准备条件",
+          "state": "UNKNOWN",
+          "state_label": "未知"
+        },
+        {
+          "key": "performance_report",
+          "label": "泵性能报告",
+          "state": "UNKNOWN",
+          "state_label": "未知"
+        }
+      ],
+      "exit_outcomes": {
+        "available": true,
+        "framework": {
+          "id": "f74d17f2-5250-47f7-b0e0-ca9a04231ada",
+          "revision": 2
+        },
+        "review_metrics": [
+          {
+            "key": "functional_pass_rate",
+            "name": "主要功能通过率",
+            "stage": "prototype_validation",
+            "minimum_percent": 95,
+            "rule_version": "fixed_test_coverage_pass_percent@1",
+            "counts": {
+              "pass": 0,
+              "fail": 0,
+              "indeterminate": 0
+            },
+            "total": 0,
+            "percent": null,
+            "state": "unknown",
+            "reason": "缺少已绑定的完整测试覆盖结果",
+            "projections": []
+          }
+        ],
+        "items": [
+          {
+            "key": "performance_report",
+            "label": "泵性能报告",
+            "state": "UNKNOWN",
+            "detail": "尚缺当前成果依据",
+            "ref": null,
+            "role": "test_engineering",
+            "state_label": "未知"
+          }
+        ]
+      }
+    },
+    "actions": {
+      "available": true,
+      "items": [
+        {
+          "kind": "receive",
+          "kind_label": "待接收",
+          "type": "task_assigned",
+          "title": "准备 EOL 夹具与脚本",
+          "reason": "任务已分派，等待承接人承接。",
+          "responsible": {
+            "id": "179aa347-aa2f-4471-9708-2f5d86b1fb4b",
+            "name": "陈工（合成结构）"
+          },
+          "due_at": null,
+          "target": {
+            "view": "tasks",
+            "panel": null
+          },
+          "source": {
+            "type": "task",
+            "id": "ad1bfb6f-47ba-4330-8577-b0a7327557d1",
+            "revision": 2
+          }
+        },
+        {
+          "kind": "receive",
+          "kind_label": "待接收",
+          "type": "task_assigned",
+          "title": "准备合成样机与配置记录",
+          "reason": "任务已分派，等待承接人承接。",
+          "responsible": {
+            "id": "179aa347-aa2f-4471-9708-2f5d86b1fb4b",
+            "name": "陈工（合成结构）"
+          },
+          "due_at": null,
+          "target": {
+            "view": "tasks",
+            "panel": null
+          },
+          "source": {
+            "type": "task",
+            "id": "b497d577-394a-4b5c-a9e4-412022717949",
+            "revision": 2
+          }
+        },
+        {
+          "kind": "receive",
+          "kind_label": "待接收",
+          "type": "task_assigned",
+          "title": "办理首批量产放行",
+          "reason": "任务已分派，等待承接人承接。",
+          "responsible": {
+            "id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+            "name": "周颖（合成测试）"
+          },
+          "due_at": null,
+          "target": {
+            "view": "tasks",
+            "panel": null
+          },
+          "source": {
+            "type": "task",
+            "id": "ef4c0b90-cea7-4431-9fbd-2f1864eafb21",
+            "revision": 2
+          }
+        },
+        {
+          "kind": "receive",
+          "kind_label": "待接收",
+          "type": "task_assigned",
+          "title": "形成压力、流量、噪声测试方案",
+          "reason": "任务已分派，等待承接人承接。",
+          "responsible": {
+            "id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+            "name": "周颖（合成测试）"
+          },
+          "due_at": null,
+          "target": {
+            "view": "tasks",
+            "panel": null
+          },
+          "source": {
+            "type": "task",
+            "id": "4e55dafc-0774-494d-aaa4-8bd93489c427",
+            "revision": 2
+          }
+        },
+        {
+          "kind": "receive",
+          "kind_label": "待接收",
+          "type": "task_assigned",
+          "title": "核对 11 项规格与适用性",
+          "reason": "任务已分派，等待承接人承接。",
+          "responsible": {
+            "id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+            "name": "林晨（合成负责人）"
+          },
+          "due_at": null,
+          "target": {
+            "view": "tasks",
+            "panel": null
+          },
+          "source": {
+            "type": "task",
+            "id": "a5f642fc-7fc9-4eef-b576-d68862483549",
+            "revision": 2
+          }
+        },
+        {
+          "kind": "receive",
+          "kind_label": "待接收",
+          "type": "task_assigned",
+          "title": "核对 EOL 测量能力与覆盖",
+          "reason": "任务已分派，等待承接人承接。",
+          "responsible": {
+            "id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+            "name": "周颖（合成测试）"
+          },
+          "due_at": null,
+          "target": {
+            "view": "tasks",
+            "panel": null
+          },
+          "source": {
+            "type": "task",
+            "id": "d93e71c6-cf97-497d-aa28-db3d6c083d76",
+            "revision": 2
+          }
+        },
+        {
+          "kind": "receive",
+          "kind_label": "待接收",
+          "type": "task_assigned",
+          "title": "核对复用泵体及热保护",
+          "reason": "任务已分派，等待承接人承接。",
+          "responsible": {
+            "id": "179aa347-aa2f-4471-9708-2f5d86b1fb4b",
+            "name": "陈工（合成结构）"
+          },
+          "due_at": null,
+          "target": {
+            "view": "tasks",
+            "panel": null
+          },
+          "source": {
+            "type": "task",
+            "id": "7d33de05-8e12-4b8e-81c0-e8bb452dfb74",
+            "revision": 2
+          }
+        },
+        {
+          "kind": "receive",
+          "kind_label": "待接收",
+          "type": "task_assigned",
+          "title": "核对复用电机、气缸及供应依据",
+          "reason": "任务已分派，等待承接人承接。",
+          "responsible": {
+            "id": "179aa347-aa2f-4471-9708-2f5d86b1fb4b",
+            "name": "陈工（合成结构）"
+          },
+          "due_at": null,
+          "target": {
+            "view": "tasks",
+            "panel": null
+          },
+          "source": {
+            "type": "task",
+            "id": "484118ef-5f93-433e-83d1-03a15f0ffe63",
+            "revision": 2
+          }
+        },
+        {
+          "kind": "receive",
+          "kind_label": "待接收",
+          "type": "task_assigned",
+          "title": "核对装配工艺与防错",
+          "reason": "任务已分派，等待承接人承接。",
+          "responsible": {
+            "id": "179aa347-aa2f-4471-9708-2f5d86b1fb4b",
+            "name": "陈工（合成结构）"
+          },
+          "due_at": null,
+          "target": {
+            "view": "tasks",
+            "panel": null
+          },
+          "source": {
+            "type": "task",
+            "id": "130e1467-240b-41e2-89a5-cf59ba84bfc8",
+            "revision": 2
+          }
+        },
+        {
+          "kind": "receive",
+          "kind_label": "待接收",
+          "type": "task_assigned",
+          "title": "核对试产偏差及补齐事项",
+          "reason": "任务已分派，等待承接人承接。",
+          "responsible": {
+            "id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+            "name": "周颖（合成测试）"
+          },
+          "due_at": null,
+          "target": {
+            "view": "tasks",
+            "panel": null
+          },
+          "source": {
+            "type": "task",
+            "id": "af0cc1a5-b66e-499e-98db-1c3ef1c4112a",
+            "revision": 2
+          }
+        },
+        {
+          "kind": "receive",
+          "kind_label": "待接收",
+          "type": "task_assigned",
+          "title": "核对首批物料及批次追溯",
+          "reason": "任务已分派，等待承接人承接。",
+          "responsible": {
+            "id": "179aa347-aa2f-4471-9708-2f5d86b1fb4b",
+            "name": "陈工（合成结构）"
+          },
+          "due_at": null,
+          "target": {
+            "view": "tasks",
+            "panel": null
+          },
+          "source": {
+            "type": "task",
+            "id": "5500e290-c551-4aca-987b-c35a86a4325a",
+            "revision": 2
+          }
+        },
+        {
+          "kind": "receive",
+          "kind_label": "待接收",
+          "type": "task_assigned",
+          "title": "汇总专业核对并办理规格冻结",
+          "reason": "任务已分派，等待承接人承接。",
+          "responsible": {
+            "id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+            "name": "林晨（合成负责人）"
+          },
+          "due_at": null,
+          "target": {
+            "view": "tasks",
+            "panel": null
+          },
+          "source": {
+            "type": "task",
+            "id": "c143c251-c7db-4a94-b988-5c35fc76c054",
+            "revision": 2
+          }
+        },
+        {
+          "kind": "receive",
+          "kind_label": "待接收",
+          "type": "task_assigned",
+          "title": "汇总制造和售后交接资料",
+          "reason": "任务已分派，等待承接人承接。",
+          "responsible": {
+            "id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+            "name": "林晨（合成负责人）"
+          },
+          "due_at": null,
+          "target": {
+            "view": "tasks",
+            "panel": null
+          },
+          "source": {
+            "type": "task",
+            "id": "e3e77545-59a1-4770-a3a6-fa5f07b0f6c1",
+            "revision": 2
+          }
+        },
+        {
+          "kind": "receive",
+          "kind_label": "待接收",
+          "type": "task_assigned",
+          "title": "确认 EOL 测试能力",
+          "reason": "任务已分派，等待承接人承接。",
+          "responsible": {
+            "id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+            "name": "周颖（合成测试）"
+          },
+          "due_at": null,
+          "target": {
+            "view": "tasks",
+            "panel": null
+          },
+          "source": {
+            "type": "task",
+            "id": "fb9f6ecf-ea5d-4b89-91f0-430f82acd64d",
+            "revision": 2
+          }
+        },
+        {
+          "kind": "receive",
+          "kind_label": "待接收",
+          "type": "task_assigned",
+          "title": "验证压力与流量目标",
+          "reason": "任务已分派，等待承接人承接。",
+          "responsible": {
+            "id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+            "name": "周颖（合成测试）"
+          },
+          "due_at": null,
+          "target": {
+            "view": "tasks",
+            "panel": null
+          },
+          "source": {
+            "type": "task",
+            "id": "da0b5be8-100f-4cf0-90fd-80a643bcec46",
+            "revision": 2
+          }
+        },
+        {
+          "kind": "receive",
+          "kind_label": "待接收",
+          "type": "task_assigned",
+          "title": "验证噪声、工作制与热保护",
+          "reason": "任务已分派，等待承接人承接。",
+          "responsible": {
+            "id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+            "name": "周颖（合成测试）"
+          },
+          "due_at": null,
+          "target": {
+            "view": "tasks",
+            "panel": null
+          },
+          "source": {
+            "type": "task",
+            "id": "12af4fe5-6661-4cbc-8551-173053dbf2e8",
+            "revision": 2
+          }
+        }
+      ],
+      "partial_reasons": []
+    },
+    "next_build": {
+      "available": true,
+      "build": null,
+      "not_started": 0,
+      "unavailable_count": 0
+    },
+    "key_commitments": [
+      {
+        "id": "1339a0a8-9ad3-41e5-ac8a-caa47d489f6d",
+        "title": "汇总样机验证与偏差处置",
+        "promisor": {
+          "id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+          "name": "周颖（合成测试）"
+        },
+        "recipient": {
+          "id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+          "name": "林晨（合成负责人）"
+        },
+        "promised_at": "2026-12-03T12:00:00Z",
+        "for_gate": true,
+        "overdue": false
+      }
+    ],
+    "risks": {
+      "risks": [],
+      "issues": [],
+      "overdue_waits": [],
+      "due_soon": [],
+      "window_days": 7
+    },
+    "team": {
+      "available": true,
+      "members": [
+        {
+          "principal_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+          "name": "林晨（合成负责人）",
+          "is_owner": true,
+          "roles": [
+            "产品经理",
+            "项目经理"
+          ],
+          "lead_roles": [],
+          "open_tasks": 3
+        },
+        {
+          "principal_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+          "name": "周颖（合成测试）",
+          "is_owner": false,
+          "roles": [
+            "品质",
+            "认证",
+            "测试工程"
+          ],
+          "lead_roles": [],
+          "open_tasks": 8
+        },
+        {
+          "principal_id": "179aa347-aa2f-4471-9708-2f5d86b1fb4b",
+          "name": "陈工（合成结构）",
+          "is_owner": false,
+          "roles": [
+            "结构",
+            "工艺/工厂",
+            "采购/供应链"
+          ],
+          "lead_roles": [],
+          "open_tasks": 6
+        }
+      ],
+      "vacant_roles": [
+        "ID",
+        "电子",
+        "软件",
+        "电池安全"
+      ],
+      "roles_without_lead": [
+        "产品经理",
+        "项目经理",
+        "结构",
+        "品质",
+        "认证",
+        "测试工程",
+        "工艺/工厂",
+        "采购/供应链"
+      ],
+      "load_note": "负载按本项目中承接人未完成的任务计数；工时未知，不合计。"
+    },
+    "status_update": {
+      "latest": null,
+      "cycle": {
+        "available": false,
+        "reason": "状态更新周期尚未接入（由自动化规则提供）；暂不判定“状态更新缺失”。"
+      }
+    },
+    "agent_duty": {
+      "available": true,
+      "window_days": 7,
+      "since": "2026-11-11T20:26:22.297067+00:00",
+      "items": [],
+      "total": 0,
+      "revocable": false,
+      "revocation_note": "运行详情提供撤回办理，逐条显示实际撤回结果与保护原因。",
+      "counts_as_todo": false
+    }
+  },
+  "cockpit_row": {
+    "project": {
+      "id": "735fae34-8fd4-47a6-b9e6-3e28511e941c",
+      "name": "合成轮胎泵 TP12 项目",
+      "status": "active",
+      "visibility": "private",
+      "owner": {
+        "id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+        "name": "林晨（合成负责人）"
+      },
+      "category": {
+        "id": "f94d9db2-94e2-49db-8781-8896b53e43b7",
+        "name": "汽车充气泵"
+      },
+      "product": {
+        "id": "88da790e-175b-4268-acbb-2df3049e6bc7",
+        "name": "合成轮胎泵 TP12 项目"
+      },
+      "set": null
+    },
+    "stage": {
+      "adopted": true,
+      "stages": [
+        {
+          "name": "规划",
+          "status": "passed"
+        },
+        {
+          "name": "样机验证",
+          "status": "current"
+        },
+        {
+          "name": "PVT",
+          "status": "upcoming"
+        },
+        {
+          "name": "移交",
+          "status": "upcoming"
+        }
+      ],
+      "current": "样机验证",
+      "completed": false
+    },
+    "health": {
+      "state": "unknown",
+      "label": "待核对",
+      "reason": "当前必需依据不完整或已失效",
+      "rule": {
+        "id": "project.health.unknown",
+        "version": 1
+      }
+    },
+    "next_node": {
+      "name": "样机验证出口",
+      "times": {
+        "baseline": "2026-11-27T07:00:00Z",
+        "forecast": "2026-11-27T07:00:00Z",
+        "commitments": [
+          {
+            "promised_at": "2026-12-03T12:00:00Z",
+            "fulfilled": false
+          }
+        ],
+        "actual": null
+      },
+      "slip": {
+        "state": "on_track",
+        "reason": "预测不晚于基线与承诺"
+      }
+    },
+    "exit_conditions": [
+      {
+        "key": "engineering",
+        "label": "当前用途的工程签核与产品验证条件",
+        "state": "UNKNOWN",
+        "state_label": "未知"
+      },
+      {
+        "key": "manufacturing",
+        "label": "当前用途的制造签核与准备条件",
+        "state": "UNKNOWN",
+        "state_label": "未知"
+      },
+      {
+        "key": "performance_report",
+        "label": "泵性能报告",
+        "state": "UNKNOWN",
+        "state_label": "未知"
+      }
+    ],
+    "exit_outcomes": {
+      "available": true,
+      "framework": {
+        "id": "f74d17f2-5250-47f7-b0e0-ca9a04231ada",
+        "revision": 2
+      },
+      "review_metrics": [
+        {
+          "key": "functional_pass_rate",
+          "name": "主要功能通过率",
+          "stage": "prototype_validation",
+          "minimum_percent": 95,
+          "rule_version": "fixed_test_coverage_pass_percent@1",
+          "counts": {
+            "pass": 0,
+            "fail": 0,
+            "indeterminate": 0
+          },
+          "total": 0,
+          "percent": null,
+          "state": "unknown",
+          "reason": "缺少已绑定的完整测试覆盖结果",
+          "projections": []
+        }
+      ],
+      "items": [
+        {
+          "key": "performance_report",
+          "label": "泵性能报告",
+          "state": "UNKNOWN",
+          "detail": "尚缺当前成果依据",
+          "ref": null,
+          "role": "test_engineering",
+          "state_label": "未知"
+        }
+      ]
+    },
+    "latest_update": null,
+    "risk_count": 0,
+    "review_pending": false,
+    "my_decision": false
+  }
+}

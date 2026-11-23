@@ -11,16 +11,17 @@ import pytest
 from sqlalchemy import event, select
 from sqlalchemy.orm import Session
 
+from tests.agent.kernel import pure_graph
 from pdos_next.agent.kernel.bindings import WriteSource, execution_key
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.models import PublicWebSnapshot
-from pdos_next.agent.kernel.persistence import KernelStore
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.session.models import PublicWebSnapshot
+from pdos_next.agent.session.run_store import KernelStore
 from pdos_next.agent.kernel.prompts import PromptCatalog
-from pdos_next.agent.kernel.proposal_context import KEY
-from pdos_next.agent.kernel.qualification_binding import model_identity, tool_identity
-from pdos_next.agent.kernel.research_adapter import ResearchArtifacts
-from pdos_next.agent.kernel.research_read_ledger import page_result
+from pdos_next.agent.domain_bindings.proposal_context import KEY
+from pdos_next.agent.governance.qualification_binding import model_identity, tool_identity
+from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
+from pdos_next.agent.subtasks.research_read_ledger import page_result
 from pdos_next.agent.research.types import ReadPage, Snapshot
 from pdos_next.core.models import Claim, Confirmation, Receipt, now
 from pdos_next.core.service import digest
@@ -53,7 +54,7 @@ def bound(work, monkeypatch):
     f.store = KernelStore(work.engine)
     f.owner = Bootstrap(work.engine)
     f.owner.route = lambda *_: f.route
-    from pdos_next.agent.kernel.api import StartInput
+    from pdos_next.agent.session.api import StartInput
 
     with human_session(work) as session:
         facts = f.owner.binding_for(
@@ -176,7 +177,7 @@ def test_new_claim_can_be_adopted_read_and_replayed_in_original_run(work, monkey
         row = session.get(Claim, identity)
         assert row.run_id == f.scope.run_id and row.writer_id == f.scope.writer_id
         assert row.confirmed_by == (work.human if human else None)
-    from pdos_next.agent.kernel.proposal_context import check
+    from pdos_next.agent.domain_bindings.proposal_context import check
 
     check(f.store, f.scope)
 
@@ -318,10 +319,10 @@ def test_registered_graph_records_new_claim_adopts_it_and_finishes_without_new_r
 ):
     import json
 
-    from pdos_next.agent.kernel.api import StartInput
+    from pdos_next.agent.session.api import StartInput
     from pdos_next.agent.kernel.graph import AgentKernel
-    from pdos_next.agent.kernel.models import TenantSkillEnablement
-    from pdos_next.agent.kernel.persistence import create_run
+    from pdos_next.agent.session.models import TenantSkillEnablement
+    from pdos_next.agent.session.run_store import create_run
     from pdos_next.agent.kernel.types import ModelTurn, ToolCall
     from pdos_next.providers.types import ProviderUsage
     from tests.agent.kernel.test_gateway import Client, configured_route
@@ -461,7 +462,7 @@ def test_registered_graph_records_new_claim_adopts_it_and_finishes_without_new_r
         provider_client=client,
         cost_required=False,
     )
-    result = AgentKernel(BoundHost(f.store, adapters), f.registry).execute(
+    result = pure_graph.execute(AgentKernel(BoundHost(f.store, adapters), f.registry),
         scope, goal="Synthetic evidence adoption", preload=("public_research", "proposal_drafting")
     )
     assert result["output"]["status"] == "completed" and client.calls == 4, result["output"]

@@ -8,17 +8,18 @@ import pytest
 from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bindings import ModelBinding, SkillBinding, WriteSource, execution_key
+from pdos_next.agent.domain_bindings.domain_adapter import DomainCommands
+from pdos_next.agent.governance.qualification_binding import tool_identity
+from pdos_next.agent.kernel.bindings import SkillBinding, WriteSource, execution_key
 from pdos_next.agent.kernel.disclosure import binding_operations, disclosure_digest
-from pdos_next.agent.kernel.domain_adapter import DomainCommands
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.kernel.prompts import PromptCatalog
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.session.models import (
     AgentEvent,
     AgentSession,
     AgentToolCall,
     TenantSkillEnablement,
 )
-from pdos_next.agent.kernel.prompts import PromptCatalog
-from pdos_next.agent.kernel.qualification_binding import tool_identity
 from pdos_next.core.contracts import Command
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, Audit, Claim, Grant, Outbox, Receipt, RequestKey
@@ -28,7 +29,10 @@ from pdos_next.errors import DomainError
 from tests.agent.kernel.test_execution_binding import ledger
 
 
-def fixture(setup, *, artifact_id=None, proposal_id=None, skill_key="public_research"):
+def fixture(
+    setup, *, artifact_id=None, proposal_id=None, project_id=None, skill_key="public_research",
+    tool_groups=(),
+):
     verify_test_target(setup.admin)
     f = ledger()
     f.scope = replace(
@@ -39,10 +43,12 @@ def fixture(setup, *, artifact_id=None, proposal_id=None, skill_key="public_rese
         category_id=setup.category,
         product_id=setup.product,
         proposal_id=proposal_id,
+        project_id=project_id,
     )
     skill = f.catalog._skills[skill_key]
     bound = SkillBinding(
-        key=skill.key, version=skill.version, digest=skill.digest, load_event_id=uuid4()
+        key=skill.key, version=skill.version, digest=skill.digest, load_event_id=uuid4(),
+        tool_groups=tool_groups,
     )
     if artifact_id is None:
         with tenant_session(
@@ -80,7 +86,13 @@ def fixture(setup, *, artifact_id=None, proposal_id=None, skill_key="public_rese
     f.spec = f.registry.get("evidence.claim.record")
     run = f.run
     for name in (
-        "tenant_id", "requester_id", "writer_id", "category_id", "product_id", "proposal_id",
+        "tenant_id",
+        "requester_id",
+        "writer_id",
+        "category_id",
+        "product_id",
+        "proposal_id",
+        "project_id",
     ):
         setattr(run, name, getattr(f.scope, name))
     run.trigger, run.goal = f.scope.trigger, "Synthetic actual common domain adapter"
@@ -139,16 +151,19 @@ def fixture(setup, *, artifact_id=None, proposal_id=None, skill_key="public_rese
                 category_id=setup.category,
                 product_id=setup.product,
                 proposal_id=proposal_id,
+                project_id=project_id,
                 owner_id=setup.human,
             )
         )
         session.flush()
         session.add(run)
         session.flush()
-        existing_qualification = session.scalar(select(TenantSkillEnablement).where(
-            TenantSkillEnablement.tenant_id == setup.tenant,
-            TenantSkillEnablement.skill_key == skill.key,
-        ))
+        existing_qualification = session.scalar(
+            select(TenantSkillEnablement).where(
+                TenantSkillEnablement.tenant_id == setup.tenant,
+                TenantSkillEnablement.skill_key == skill.key,
+            )
+        )
         if existing_qualification is None:
             session.add(f.qualification)
         session.add_all(
@@ -275,14 +290,22 @@ def test_cross_run_existing_result_keeps_original_ownership_and_has_no_new_call(
     assert counts(setup) == before
     with Session(setup.admin) as session:
         assert session.get(Receipt, UUID(existing["id"])).agent_run_id == first.scope.run_id
-        assert session.scalar(select(func.count()).select_from(AgentToolCall).where(
-            AgentToolCall.run_id == second.scope.run_id,
-            AgentToolCall.tool == first.spec.name)) == 0
+        assert (
+            session.scalar(
+                select(func.count())
+                .select_from(AgentToolCall)
+                .where(
+                    AgentToolCall.run_id == second.scope.run_id,
+                    AgentToolCall.tool == first.spec.name,
+                )
+            )
+            == 0
+        )
 
 
 def test_actual_read_tools_keep_root_metadata_and_exact_isolated_source_scope(setup):
-    from pdos_next.agent.kernel.domain_reads import DomainReads
-    from pdos_next.agent.kernel.persistence import KernelStore
+    from pdos_next.agent.domain_bindings.domain_reads import DomainReads
+    from pdos_next.agent.session.run_store import KernelStore
 
     f = fixture(setup)
     reads = DomainReads(KernelStore(setup.engine), f.adapter)
@@ -298,8 +321,14 @@ def test_actual_read_tools_keep_root_metadata_and_exact_isolated_source_scope(se
     assert denied.value.code == "FORBIDDEN_SCOPE"
     child = f.scope.child("extract", artifact_ids={identity})
     actual = reads.call(child, args, name="evidence.artifact.read")
-    assert actual["blocks"] == [{"locator": "line:1", "text": f.arguments["quote"],
-                                 "derived_line_start": 1, "derived_line_end": 1}]
+    assert actual["blocks"] == [
+        {
+            "locator": "line:1",
+            "text": f.arguments["quote"],
+            "derived_line_start": 1,
+            "derived_line_end": 1,
+        }
+    ]
     assert actual["next_cursor"] is None and actual["revision"] == 1
     with pytest.raises(DomainError):
         reads.call(child, {"artifact_version_id": str(uuid4())}, name="evidence.artifact.read")

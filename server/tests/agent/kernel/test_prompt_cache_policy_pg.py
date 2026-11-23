@@ -8,9 +8,9 @@ import pytest
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.management import register_agreement
-from pdos_next.agent.kernel.models import ProviderDataAgreement
-from pdos_next.agent.kernel.policy import egress
+from pdos_next.agent.governance.management import register_agreement
+from pdos_next.agent.session.models import ProviderDataAgreement
+from pdos_next.agent.governance.policy import egress
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Receipt
 from pdos_next.errors import DomainError

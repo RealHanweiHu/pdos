@@ -1,0 +1,355 @@
+{
+  "nature": "Actual browser one-confirmation partial withdrawal of synthetic D4 run after acceptance and merge. Required plan outcomes and accepted task remain protected. No real model.",
+  "run_id": "a30fbc01-5238-4946-9e84-26a26b58405e",
+  "revert_result": {
+    "receipt_id": "fa09aa79-843a-4365-9bf4-2086d054ccbf",
+    "id": "a30fbc01-5238-4946-9e84-26a26b58405e",
+    "status": "reverted",
+    "revision": 2,
+    "npi_changes": [
+      {
+        "id": "a665f339-cedd-4143-a0ba-28f1f7779328",
+        "kind": "stage_setup",
+        "state": "withdrawn"
+      }
+    ],
+    "receipt_ids": [
+      "7a273763-c204-4d80-8a78-84717501935a",
+      "3466a12a-452f-48db-bd44-a78eca55987b",
+      "2897019d-350b-4a1b-9b8f-ae215a7df491",
+      "3b807dc7-ed50-48b0-9e88-70783c5416ac",
+      "40ee87d0-5838-4d1b-bf66-3412c2483304",
+      "cb543243-d496-4fa2-88f6-8dd39665fdfe",
+      "4daf12db-40f7-4392-b474-783fe419c347",
+      "152aaf7d-a11a-47d4-b774-b5b0c89c2299",
+      "5d7c3d9a-d503-48f7-9237-c03f88d1a8cd",
+      "500ada65-3b56-4fcf-9793-3d004781c349",
+      "a9f37dbb-2878-4479-bd8f-1ff13c21e369",
+      "4fec240d-a942-4ecd-b066-21c30b5a4df9",
+      "f03962df-5db0-46ec-9a39-e9781ac63c9c",
+      "05278ef1-bada-49b0-bf04-197748f229f7",
+      "88ab9e41-d4d5-4fc3-8a56-06da7dec2867",
+      "b62b57d5-5dbd-41a8-b9c2-3f1781b3d7a7",
+      "3f070952-c095-4f65-b74f-9def907916fc",
+      "3e7e27ed-e127-4d5a-a4ba-c0477c8682c3",
+      "d224880a-6ddb-4728-a116-8d375ec91aac",
+      "cfed4270-bd5c-410f-aa2e-57d309d1f615",
+      "203af0da-8b7b-4247-a861-a1d7fa7ee69c",
+      "763cdceb-7764-4f32-9749-fbc3da202a69",
+      "c4cdd9b3-71ba-4792-9281-20a615a70386",
+      "ed566104-2234-4a61-9fd7-27c7a1012b29",
+      "b6f6fd5e-a9ed-435f-8e74-fa99ef91bcfc",
+      "4f2deaaf-57b1-4798-9b40-310843aaad98",
+      "cd2e4800-14d8-4fe5-9ff7-47f82b86b8f5",
+      "a437cfac-8b48-4373-bf64-144cdb5e24d3",
+      "7d229f1e-2cb3-4f8a-96ec-6465ff24966e",
+      "5133a2c2-02e4-470b-86e2-c6905427cea8",
+      "73c3b765-3f91-44ac-a5fc-f836fa33cbb0",
+      "cbd1ea2d-bf91-4f65-b953-d6643b3af1b2",
+      "ee7ef83d-19c2-43d6-a0d5-4b8bd97460d9",
+      "610a7618-c62a-46e6-8516-c1b7ff487113",
+      "0849b925-a7b9-412e-8079-481294aae59c",
+      "de1819bb-0a18-4ccc-94fc-4b6cf82cab27"
+    ],
+    "retained_items": [
+      {
+        "reason": "计划已有后续版本或被当前工作消费。",
+        "operation": "work.plan.apply",
+        "receipt_id": "7a273763-c204-4d80-8a78-84717501935a",
+        "subject_id": "e3407e35-6af8-4b03-88ed-d1befd30e5df"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.create",
+        "receipt_id": "3466a12a-452f-48db-bd44-a78eca55987b",
+        "subject_id": "0b669d90-fa7f-41a3-890b-ffcb54e85c5a"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.assign",
+        "receipt_id": "2897019d-350b-4a1b-9b8f-ae215a7df491",
+        "subject_id": "e8a44a78-1fd6-4bc8-a596-826eeded4fd1"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.create",
+        "receipt_id": "3b807dc7-ed50-48b0-9e88-70783c5416ac",
+        "subject_id": "caf2a041-4561-46cb-80f2-dad3e7b37023"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.assign",
+        "receipt_id": "40ee87d0-5838-4d1b-bf66-3412c2483304",
+        "subject_id": "083ac0cb-cdcf-452b-be0c-c56aa6448e7c"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.create",
+        "receipt_id": "cb543243-d496-4fa2-88f6-8dd39665fdfe",
+        "subject_id": "303fb59d-aa33-4d7e-88c9-e20fd7695493"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.assign",
+        "receipt_id": "4daf12db-40f7-4392-b474-783fe419c347",
+        "subject_id": "ed70fada-f275-4d05-9b3a-52203eb4e15b"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.create",
+        "receipt_id": "152aaf7d-a11a-47d4-b774-b5b0c89c2299",
+        "subject_id": "d9af332e-0552-434e-82a0-6d2bc7033910"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.assign",
+        "receipt_id": "5d7c3d9a-d503-48f7-9237-c03f88d1a8cd",
+        "subject_id": "67df276d-2b71-4793-adf4-48349e3f8f44"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.create",
+        "receipt_id": "500ada65-3b56-4fcf-9793-3d004781c349",
+        "subject_id": "4e4b7427-6095-4843-a66b-483b69c49866"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.assign",
+        "receipt_id": "a9f37dbb-2878-4479-bd8f-1ff13c21e369",
+        "subject_id": "54dc4678-a0ee-4f2d-b461-6271a54ea5bc"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.create",
+        "receipt_id": "4fec240d-a942-4ecd-b066-21c30b5a4df9",
+        "subject_id": "3f06d575-f576-466d-964c-2a9934667929"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.assign",
+        "receipt_id": "f03962df-5db0-46ec-9a39-e9781ac63c9c",
+        "subject_id": "9be1d6f6-bb5f-4ecd-98cd-713300470dd0"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.create",
+        "receipt_id": "05278ef1-bada-49b0-bf04-197748f229f7",
+        "subject_id": "0597cb68-339b-4dab-b07e-a6eb83f79ff5"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.assign",
+        "receipt_id": "88ab9e41-d4d5-4fc3-8a56-06da7dec2867",
+        "subject_id": "ab5b0383-e3a0-45e8-9947-610a5684ce6e"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.create",
+        "receipt_id": "b62b57d5-5dbd-41a8-b9c2-3f1781b3d7a7",
+        "subject_id": "ad8b5bb4-df04-4827-aae1-5a155c206eda"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.assign",
+        "receipt_id": "3f070952-c095-4f65-b74f-9def907916fc",
+        "subject_id": "d94ea41d-a674-40b1-b6c3-9c7dcc13e037"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.create",
+        "receipt_id": "3e7e27ed-e127-4d5a-a4ba-c0477c8682c3",
+        "subject_id": "6738be38-5ee1-4ef8-a4a4-162d63bdd5de"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.assign",
+        "receipt_id": "d224880a-6ddb-4728-a116-8d375ec91aac",
+        "subject_id": "d6746594-dce2-43ce-a8b9-c7d5c9b9b03b"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.create",
+        "receipt_id": "cfed4270-bd5c-410f-aa2e-57d309d1f615",
+        "subject_id": "dc4e92c7-1643-4385-bc3c-f0a7a6125734"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.assign",
+        "receipt_id": "203af0da-8b7b-4247-a861-a1d7fa7ee69c",
+        "subject_id": "9b6ea0c7-870c-4595-8b9a-a80a5f0920b4"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.create",
+        "receipt_id": "763cdceb-7764-4f32-9749-fbc3da202a69",
+        "subject_id": "0870c057-4118-4e48-a3ff-d20699c9c3d6"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.assign",
+        "receipt_id": "c4cdd9b3-71ba-4792-9281-20a615a70386",
+        "subject_id": "96cafbe0-e97a-4f05-8226-3820cbd890cb"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.create",
+        "receipt_id": "ed566104-2234-4a61-9fd7-27c7a1012b29",
+        "subject_id": "0f92e332-73d5-42be-b014-44e7bd2b6408"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.assign",
+        "receipt_id": "b6f6fd5e-a9ed-435f-8e74-fa99ef91bcfc",
+        "subject_id": "cbe895e6-2ec5-4682-b79b-67f2d2f870c5"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.create",
+        "receipt_id": "4f2deaaf-57b1-4798-9b40-310843aaad98",
+        "subject_id": "028caeb3-bc3a-4063-8006-31b24c957c38"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.assign",
+        "receipt_id": "cd2e4800-14d8-4fe5-9ff7-47f82b86b8f5",
+        "subject_id": "e1ded199-167f-49dc-9e5f-ea225aeded96"
+      },
+      {
+        "reason": "任务已承接、提交、完成或取消，保留实际记录。",
+        "operation": "work.task.create",
+        "receipt_id": "a437cfac-8b48-4373-bf64-144cdb5e24d3",
+        "subject_id": "6386c8a4-5c47-4ab4-b2b6-5f0343e37f2d"
+      },
+      {
+        "reason": "任务已承接、提交、完成或取消，保留实际记录。",
+        "operation": "work.task.assign",
+        "receipt_id": "7d229f1e-2cb3-4f8a-96ec-6465ff24966e",
+        "subject_id": "f5cfb81d-f6a7-425f-90b2-224bd29160a6"
+      },
+      {
+        "reason": "任务已承接、提交、完成或取消，保留实际记录。",
+        "operation": "work.task.create",
+        "receipt_id": "5133a2c2-02e4-470b-86e2-c6905427cea8",
+        "subject_id": "c14d7c0c-2f45-43a5-9bce-e6c4847f2d79"
+      },
+      {
+        "reason": "任务已承接、提交、完成或取消，保留实际记录。",
+        "operation": "work.task.assign",
+        "receipt_id": "73c3b765-3f91-44ac-a5fc-f836fa33cbb0",
+        "subject_id": "0cf8514a-f66a-49b0-b573-55382e367260"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.create",
+        "receipt_id": "cbd1ea2d-bf91-4f65-b953-d6643b3af1b2",
+        "subject_id": "6430cefc-4abd-4465-aaad-1265134712b2"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.assign",
+        "receipt_id": "ee7ef83d-19c2-43d6-a0d5-4b8bd97460d9",
+        "subject_id": "ef1b586d-025d-404b-83bc-cf2af4a4ce00"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.create",
+        "receipt_id": "610a7618-c62a-46e6-8516-c1b7ff487113",
+        "subject_id": "1bfda548-ac37-41d9-bb21-0db4e9507687"
+      },
+      {
+        "reason": "任务维护会造成当前计划成果缺口，请先确认覆盖这些成果的新计划。",
+        "operation": "work.task.assign",
+        "receipt_id": "0849b925-a7b9-412e-8079-481294aae59c",
+        "subject_id": "b039dbd2-0b72-4556-84d8-89182c3b8c64"
+      }
+    ],
+    "execution_state": "cancelled"
+  },
+  "tasks": [
+    {
+      "id": "0b669d90-fa7f-41a3-890b-ffcb54e85c5a",
+      "revision": 2,
+      "state": "assigned"
+    },
+    {
+      "id": "caf2a041-4561-46cb-80f2-dad3e7b37023",
+      "revision": 2,
+      "state": "assigned"
+    },
+    {
+      "id": "303fb59d-aa33-4d7e-88c9-e20fd7695493",
+      "revision": 2,
+      "state": "assigned"
+    },
+    {
+      "id": "d9af332e-0552-434e-82a0-6d2bc7033910",
+      "revision": 2,
+      "state": "assigned"
+    },
+    {
+      "id": "4e4b7427-6095-4843-a66b-483b69c49866",
+      "revision": 2,
+      "state": "assigned"
+    },
+    {
+      "id": "3f06d575-f576-466d-964c-2a9934667929",
+      "revision": 2,
+      "state": "assigned"
+    },
+    {
+      "id": "0597cb68-339b-4dab-b07e-a6eb83f79ff5",
+      "revision": 2,
+      "state": "assigned"
+    },
+    {
+      "id": "ad8b5bb4-df04-4827-aae1-5a155c206eda",
+      "revision": 2,
+      "state": "assigned"
+    },
+    {
+      "id": "6738be38-5ee1-4ef8-a4a4-162d63bdd5de",
+      "revision": 2,
+      "state": "assigned"
+    },
+    {
+      "id": "dc4e92c7-1643-4385-bc3c-f0a7a6125734",
+      "revision": 2,
+      "state": "assigned"
+    },
+    {
+      "id": "0870c057-4118-4e48-a3ff-d20699c9c3d6",
+      "revision": 2,
+      "state": "assigned"
+    },
+    {
+      "id": "0f92e332-73d5-42be-b014-44e7bd2b6408",
+      "revision": 2,
+      "state": "assigned"
+    },
+    {
+      "id": "028caeb3-bc3a-4063-8006-31b24c957c38",
+      "revision": 2,
+      "state": "assigned"
+    },
+    {
+      "id": "6386c8a4-5c47-4ab4-b2b6-5f0343e37f2d",
+      "revision": 4,
+      "state": "accepted"
+    },
+    {
+      "id": "c14d7c0c-2f45-43a5-9bce-e6c4847f2d79",
+      "revision": 3,
+      "state": "cancelled"
+    },
+    {
+      "id": "6430cefc-4abd-4465-aaad-1265134712b2",
+      "revision": 2,
+      "state": "assigned"
+    },
+    {
+      "id": "1bfda548-ac37-41d9-bb21-0db4e9507687",
+      "revision": 2,
+      "state": "assigned"
+    }
+  ]
+}

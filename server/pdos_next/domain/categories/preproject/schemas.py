@@ -1,11 +1,12 @@
 from datetime import date
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
+
+from pydantic import Field, StringConstraints, model_serializer, model_validator
 
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.schemas.spec_values import numeric_value_shape
-from pydantic import Field, model_serializer, model_validator
 
 
 class Reference(StrictModel):
@@ -15,7 +16,7 @@ class Reference(StrictModel):
     id: UUID
     version: int = Field(gt=0)
     line: int | None = Field(default=None, gt=0)
-    quote: str | None = None
+    quote: Annotated[str, StringConstraints(strip_whitespace=False)] | None = None
     statement: str | None = None
 
 

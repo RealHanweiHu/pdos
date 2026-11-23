@@ -66,32 +66,32 @@ async function click(env, label) { const b = button(env, label); assert.ok(b, la
 async function change(env, label, value) { const row = elements(env.tree(), n => n.type === "label" && text(n.props.children).startsWith(label))[0], input = row && elements(row, n => ["input", "select", "textarea"].includes(n.type))[0]; assert.ok(input, label); input.props.onChange({ target: { value } }); await env.flush(); }
 async function ready(env, items = [], sources = [source]) { await env.flush(); const p = env.projectId(), m = material(p); env.respond(env.pending("/projects"), { items: [{ id: p, purpose: "固定项目用途" }] }); env.respond(env.pending("/builds?"), { items: [m.build] }); env.respond(env.pending("/build-execution"), { actual_configurations: [m.actual], lots: [m.lot], allocations: [], samples: [] }); env.respond(env.pending("/manufacturing-publications?"), { versions: [] }); env.respond(env.pending("/workspace"), { sources }); env.respond(env.pending("/pilots?"), { schema_version: "pdos-native-pilot-v1", items, next_cursor: null }); await env.flush(); }
 const executions = env => env.calls.filter(c => c.route === "v1/commands");
-async function startCreate(env) { await click(env, "新建试产准备"); await change(env, "真实已登记批次", id(12)); await change(env, "有效原文", id(5)); await click(env, "采用本行作为准备依据"); await click(env, "核对并预览本次保存"); }
+async function startCreate(env) { await click(env, "新建试产准备"); await change(env, "批次", id(12)); await change(env, "原文", id(5)); await click(env, "采用为准备依据"); await click(env, "预览保存"); }
 async function finishPreview(env) { const inputs = env.pending("/pilots/inputs"); env.respond(inputs, { command: inputs.body, review: review(inputs.body) }); await env.flush(); const call = env.pending("v1/commands/preview"); env.respond(call, prepared(call.body)); await env.flush(); return call.body; }
 
-test("failed project reading remains a visible failure and never becomes a successful empty Pilot list", async t => { const env = environment(t); await env.flush(); env.reject(env.pending("/projects"), new Error("实际读取失败")); await env.flush(); assert.match(env.html(), /本项目资料读取未完成/); assert.equal(executions(env).length, 0); assert.equal(button(env, "新建试产准备").props.disabled, true); });
+test("failed project reading remains a visible failure and never becomes a successful empty Pilot list", async t => { const env = environment(t); await env.flush(); env.reject(env.pending("/projects"), new Error("实际读取失败")); await env.flush(); assert.match(env.html(), /没能读取资料/); assert.equal(executions(env).length, 0); assert.equal(button(env, "新建试产准备").props.disabled, true); });
 
 test("actual lot selection keeps EVT Build and exact actual references; preview waits for explicit confirmation", async t => {
   const env = environment(t); await ready(env); await startCreate(env);
   const pending = env.pending("/pilots/inputs").body;
   assert.equal(pending.payload.details.basis.build.id, id(11)); assert.equal(pending.payload.details.basis.lot.id, id(12)); assert.equal(pending.payload.details.basis.actual_configuration.id, id(13));
   await finishPreview(env); assert.equal(executions(env).length, 0); assert.match(env.html(), /准备缺项明确未知/);
-  await click(env, "本人确认保存"); assert.equal(executions(env).length, 1); assert.ok(executions(env)[0].body.payload.confirmation_token);
+  await click(env, "保存"); assert.equal(executions(env).length, 1); assert.ok(executions(env)[0].body.payload.confirmation_token);
 });
 
 test("UNKNOWN survives remount and replays the identical original command/key/token without automatic POST", async t => {
-  const env = environment(t); await ready(env); await startCreate(env); await finishPreview(env); await click(env, "本人确认保存");
+  const env = environment(t); await ready(env); await startCreate(env); await finishPreview(env); await click(env, "保存");
   const first = executions(env)[0]; env.reject(first, new Error("response lost")); await env.flush(); const original = structuredClone(env.local());
   env.remount(); await ready(env); assert.deepEqual(env.local(), original); assert.equal(executions(env).length, 1);
-  await click(env, "重放并核对同一原提交"); assert.deepEqual(executions(env)[1].body, first.body);
+  await click(env, "重新提交"); assert.deepEqual(executions(env)[1].body, first.body);
 });
 
 test("a known creation success adopts only the returned receipt, refreshes and permits fixed readonly reread", async t => {
-  const env = environment(t); await ready(env); await startCreate(env); await finishPreview(env); await click(env, "本人确认保存");
+  const env = environment(t); await ready(env); await startCreate(env); await finishPreview(env); await click(env, "保存");
   const written = executions(env)[0].body, item = pilot(); item.pilot.id = written.payload.details.pilot_id; item.pilot.details = structuredClone(written.payload.details);
   env.respond(executions(env)[0], { id: id(80), operation: written.operation, subject_type: "pilot_run", subject_id: item.pilot.id, subject_revision: 1 }); await env.flush(); await ready(env, [item]);
   assert.equal(env.local().pending, null); assert.equal(env.local().receipt.id, id(80)); assert.equal(env.local().selectedPilotId, item.pilot.id);
-  await click(env, "回读所选试产"); const reread = env.pending(`/pilots/${item.pilot.id}`); assert.equal(reread.body, undefined); env.respond(reread, item); await env.flush();
+  await click(env, "刷新所选试产"); const reread = env.pending(`/pilots/${item.pilot.id}`); assert.equal(reread.body, undefined); env.respond(reread, item); await env.flush();
   assert.match(env.html(), /已保存 v1|原准备 v1/); assert.equal(executions(env).length, 1);
   env.remount(); await ready(env, [item]); assert.equal(executions(env).length, 1); assert.equal(env.local().receipt.id, id(80));
 });
@@ -105,8 +105,8 @@ test("changing projects disposes an in-flight inputs response and cannot preview
 
 test("actual original result imports counts and Issue backlink, then obtains a result preview without executing", async t => {
   const item = pilot(), bytes = { ...source, content: JSON.stringify(nativeOriginalResult(item.pilot.id, record())) }, env = environment(t); await ready(env, [item], [bytes]);
-  await change(env, "已保存试产", item.pilot.id); await change(env, "有效原文", id(5)); await click(env, "采用本行原始结果");
-  await click(env, "核对并预览本次保存"); const original = await finishPreview(env);
+  await change(env, "已保存试产", item.pilot.id); await change(env, "原文", id(5)); await click(env, "采用为观察结果");
+  await click(env, "预览保存"); const original = await finishPreview(env);
   assert.equal(original.operation, "npi.pilot.result.record"); assert.equal(original.payload.expected_pilot_revision, 1); assert.equal(original.payload.record.counts.input_count, 10);
   assert.match(env.html(), /首遍良率|关联问题|实际异常待整改/); assert.equal(executions(env).length, 0);
 });
@@ -117,31 +117,31 @@ test("an actual correction retains the saved observation, exact current revision
   item.current = { revision: 2, epoch: 2, latest_observation_id: original.observation_id };
   const corrected = { ...record(), observation_id: id(25), expected_pilot_revision: 2, previous_observation_id: original.observation_id, correction_reason: "原始复核修正，旧观察保留" };
   const bytes = { ...source, content: JSON.stringify(nativeOriginalResult(item.pilot.id, corrected)) }, before = structuredClone(item), env = environment(t);
-  await ready(env, [item], [bytes]); await change(env, "已保存试产", item.pilot.id); await change(env, "有效原文", id(5)); await click(env, "采用本行原始结果");
-  await click(env, "核对并预览本次保存"); const proposed = await finishPreview(env);
+  await ready(env, [item], [bytes]); await change(env, "已保存试产", item.pilot.id); await change(env, "原文", id(5)); await click(env, "采用为观察结果");
+  await click(env, "预览保存"); const proposed = await finishPreview(env);
   assert.equal(proposed.payload.expected_pilot_revision, 2); assert.equal(proposed.payload.record.previous_observation_id, original.observation_id); assert.equal(proposed.payload.record.correction_reason, corrected.correction_reason);
-  assert.match(env.html(), /本次固定前驱观察|原始复核修正/); assert.equal(executions(env).length, 0); assert.deepEqual(item, before);
+  assert.match(env.html(), /修正请填写原因|原始复核修正/); assert.equal(executions(env).length, 0); assert.deepEqual(item, before);
 });
 
 test("saved reading shows actual two rates and Issue linkage, while unknown projection never becomes a rate", () => {
   const item = pilot(), observation = { id: id(20), revision: 2, record: record(), fixed_scope: null, projection: { counts: record().counts, metrics: { first_pass_yield: { value: "0.8", numerator: 8, denominator: 10, state: "known", partition_complete: true }, final_good_yield: { value: "0.9", numerator: 9, denominator: 10, state: "known", partition_complete: true } } }, material: {}, gaps: [], receipt_id: id(24), source_status: "current" };
   item.observations.push(observation); item.current = { revision: 2, epoch: 2, latest_observation_id: observation.id };
   let html = renderToStaticMarkup(React.createElement(NativePilotReading, { item, scope }));
-  assert.match(html, /80.00%|90.00%/); assert.match(html, /view=issues/); assert.match(html, /工厂资格：尚未评估/);
+  assert.match(html, /80.00%|90.00%/); assert.match(html, /view=issues/); assert.match(html, /统计窗口/);
   observation.projection = null; html = renderToStaticMarkup(React.createElement(NativePilotReading, { item, scope }));
-  assert.doesNotMatch(html, /80.00%|90.00%/); assert.match(html, /完整统计范围或核对尚缺/);
+  assert.doesNotMatch(html, /80.00%|90.00%/); assert.match(html, /统计范围不完整/);
 });
 
 test("unavailable local persistence prevents a command before any inputs or execution", async t => {
-  const env = environment(t); await ready(env); await click(env, "新建试产准备"); await change(env, "真实已登记批次", id(12)); await change(env, "有效原文", id(5)); await click(env, "采用本行作为准备依据");
-  const original = structuredClone(env.local()); env.storage.failSet = true; await click(env, "核对并预览本次保存");
-  assert.deepEqual(env.local(), original); assert.equal(env.calls.filter(c => c.body !== undefined).length, 0); assert.match(env.html(), /未能保留原请求/);
+  const env = environment(t); await ready(env); await click(env, "新建试产准备"); await change(env, "批次", id(12)); await change(env, "原文", id(5)); await click(env, "采用为准备依据");
+  const original = structuredClone(env.local()); env.storage.failSet = true; await click(env, "预览保存");
+  assert.deepEqual(env.local(), original); assert.equal(env.calls.filter(c => c.body !== undefined).length, 0); assert.match(env.html(), /未能保存草稿/);
 });
 
 for (const status of [401, 403]) test(`actual ${status} response clears private material and blocks new actions`, async t => {
-  const env = environment(t); await ready(env); await startCreate(env); await finishPreview(env); await click(env, "本人确认保存");
+  const env = environment(t); await ready(env); await startCreate(env); await finishPreview(env); await click(env, "保存");
   env.reject(executions(env)[0], Object.assign(new Error("access rejected"), { status })); await env.flush();
-  assert.equal(env.local(), null); assert.match(env.html(), /私有材料已清除/);
-  assert.doesNotMatch(env.html(), /EVT实际轮次|实际批次A|待创建Pilot身份|本人确认保存/);
+  assert.equal(env.local(), null); assert.match(env.html(), /本机草稿已清除/);
+  assert.doesNotMatch(env.html(), /EVT实际轮次|实际批次A|确认保存/);
   assert.equal(button(env, "新建试产准备").props.disabled, true);
 });

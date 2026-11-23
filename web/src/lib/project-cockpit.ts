@@ -3,12 +3,19 @@
  * Both are server read models; the browser only checks shape, filters and groups.
  * Health, slip and exit conditions are never recomputed here.
  */
+import type { ReviewMetric } from "./project-governance";
+
 export type CockpitApi = <T>(path: string, body?: unknown) => Promise<T>;
 export type Person = { id: string; name: string | null };
 export type Rule = { id: string; version: number; text: string };
 export type Health = { state: string; label: string; reason: string; rule?: { id: string; version: number } };
 export type Unavailable = { available: false; reason: string };
 export type ExitCondition = { key: string; label: string; state: string; state_label: string };
+export type ExitOutcomes = { available: false; label: string; reason?: string } | {
+  available: true; framework: { id: string; revision: number } | null;
+  items: (ExitCondition & { role: string; detail: string; ref: Record<string, unknown> | null })[];
+  review_metrics: ReviewMetric[];
+};
 export type Slip = { state: "late" | "on_track" | "unknown" | "done"; reason: string; against?: string[] };
 
 export type OverviewAction = {
@@ -21,7 +28,7 @@ export type ProjectOverview = {
   project: { id: string; revision: number; name: string; status: string; visibility: string; owner: Person; product: { id: string; name: string } };
   stage: { available: boolean; reason: string | null; template?: { id: string; name: string } | null; stages: { key?: string; name: string; status: "passed" | "current" | "upcoming" }[]; current?: { key: string; name: string } | null; completed?: boolean };
   health: (Health & { basis: { gate_state: string; conditions: { key: string; label: string; state: string }[]; overdue_commitments: string[]; review_pending: boolean; stage_adopted: boolean } }) | Unavailable;
-  next_node: { name: string | null; times: { task_key: string | null; baseline: string | null; forecast: { earliest: string | null; latest: string | null } | null; commitments: { id: string; promised_at: string | null; fulfilled: boolean; promisor: Person | null; recipient: Person | null }[]; actual: string | null }; slip: Slip; exit_conditions: ExitCondition[]; exit_outcomes: { available: false; label: string; reason: string } } | Unavailable;
+  next_node: { name: string | null; times: { task_key: string | null; baseline: string | null; forecast: { earliest: string | null; latest: string | null } | null; commitments: { id: string; promised_at: string | null; fulfilled: boolean; promisor: Person | null; recipient: Person | null }[]; actual: string | null }; slip: Slip; exit_conditions: ExitCondition[]; exit_outcomes: ExitOutcomes } | Unavailable;
   actions: { available: boolean; items: OverviewAction[]; partial_reasons: string[] };
   next_build: { available: true; build: { id: string; name: string; type: string; purpose: string; planned_quantity: string; unit: string; planned_start: string | null; planned_end: string | null; verification_objectives: string; source_status: string; engineering_configuration: { name: string; revision: number }; manufacturing_configuration: { name: string; revision: number } } | null; not_started: number; unavailable_count: number } | Unavailable;
   key_commitments: { id: string; title: string; promisor: Person | null; recipient: Person | null; promised_at: string | null; for_gate: boolean; overdue: boolean }[];
@@ -43,7 +50,7 @@ export type CockpitRow = {
   health: Health;
   next_node: { name: string | null; times: { baseline: string | null; forecast: string | null; commitments: { promised_at: string | null; fulfilled: boolean }[]; actual: string | null }; slip: Slip };
   exit_conditions: ExitCondition[];
-  exit_outcomes: { available: false; label: string };
+  exit_outcomes: ExitOutcomes;
   latest_update: { first_sentence: string | null; actor: Person; created_at: string } | null;
   risk_count: number; review_pending: boolean; my_decision: boolean;
 };

@@ -1,8 +1,8 @@
 """Calling notes are a registered, required part of a command; no DB, model or network."""
 
 import pytest
-from pdos_next.agent.kernel.command_usage import PENDING_LIMIT, pending, registry, require
-from pdos_next.agent.kernel.tools import COMPUTE, M3_TIERS, READS, default_registry
+from pdos_next.agent.domain_bindings.command_usage import PENDING_LIMIT, pending, registry, require
+from pdos_next.agent.domain_bindings.tools import COMPUTE, M3_TIERS, READS, default_registry
 from pdos_next.core.contracts import PAYLOADS
 from pdos_next.errors import DomainError
 
@@ -48,7 +48,7 @@ def test_written_notes_never_claim_an_unregistered_effect():
                                 "企业 RAG 设计 v0.4 §8.1", "企业 RAG 设计 v0.4 §10.1",
                                 "企业 RAG 设计 v0.4 §7.9、§11.10", "企业 RAG 设计 v0.4 §7.9、§8.3",
                                 "企业 RAG 设计 v0.4 §7.9", "企业 RAG 设计 v0.4 §7.5–7.8 / P30",
-                                "确认稿 P33、P60、P83"}
+                                "确认稿 P33、P60、P83", "确认稿 P143"}
         assert usage.tier in {"T0", "T1", "T2", "T2-prepare-only", "READ"}
 
 

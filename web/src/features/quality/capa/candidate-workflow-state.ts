@@ -107,7 +107,7 @@ export function candidateReads(...sets: readonly (readonly Read[])[]): Read[] {
   const refs = new Map<string, number>();
   for (const set of sets) for (const row of set) {
     if (!uuid(row.artifact_id) || !positive(row.expected_revision) || (refs.has(row.artifact_id) && refs.get(row.artifact_id) !== row.expected_revision))
-      throw new Error("来源版本冲突，需重新读取，不能改写原出处。");
+      throw new Error("同一来源选了不同版本，请刷新后重选。");
     refs.set(row.artifact_id, row.expected_revision);
   }
   const result = [...refs].map(([artifact_id, expected_revision]) => ({ artifact_id, expected_revision }));
@@ -118,27 +118,27 @@ export function newCandidateCommand(host: CandidateHost, payload: CandidateFormP
   if (!candidateCanPrepare(host) || !host.scope || !exactCandidatePayload(payload) ||
       payload.issue_id !== host.scope.issue_id || payload.capa_id !== host.scope.capa_id ||
       payload.expected_issue_revision !== host.scope.current_issue.revision || payload.visibility !== host.scope.visibility)
-    throw new Error("当前固定问题、受众或专业能力未核对，不能提交候选。");
+    throw new Error("暂时无法确认你的办理权限，未提交。");
   const selected = candidatePayload(host.scope, host.materials, {
     links: payload.remediation_link_refs.map(candidateLinkKey), mappings: payload.mappings.map(candidateMappingKey),
     sources: payload.sources.map(candidateSourceKey), reason: payload.reason, visibility: payload.visibility,
   }, host.allowProductVisibility);
-  if (!same(selected, payload)) throw new Error("选定材料已变化，请重新核对真实选项。");
+  if (!same(selected, payload)) throw new Error("所选材料已变化，请重新选择。");
   const reads = [...payload.sources, ...payload.mappings.flatMap(row => row.applicability_sources)]
     .map(ref => ({ artifact_id: ref.artifact_id, expected_revision: ref.expected_revision }));
   const command = { command_id: commandId, idempotency_key: key, product_id: host.scope.product_id,
     expected_revision: host.product_revision, operation: candidateOperation, payload,
     source_read_set: candidateReads(host.required_source_read_set, reads) };
-  if (!validCandidateCommand(command)) throw new Error("原命令标识或完整材料缺失，不能开始办理。");
+  if (!validCandidateCommand(command)) throw new Error("填写内容不完整，不能提交。");
   return snapshot(command);
 }
 export function candidateInputsCommand(value: unknown, original: CandidateCommand): CandidateCommand | null {
   if (!record(value) || value.operation !== candidateOperation || typeof value.allowed !== "boolean" ||
-      !validReads(value.required_source_read_set)) throw new Error("未取得本候选的明确核对结果与完整来源。");
+      !validReads(value.required_source_read_set)) throw new Error("来源核对未完成，请重试。");
   if (!value.allowed) return null;
   const reads = value.required_source_read_set;
   if (!original.source_read_set.every(ref => reads.some(row => same(row, ref))))
-    throw new Error("服务器来源并集缺少原选定材料，不能继续预览。");
+    throw new Error("所选来源未能核对，请重新选择。");
   return snapshot({ ...original, source_read_set: reads });
 }
 export function candidatePrepared(value: unknown, original: CandidateCommand, now = Date.now()): CandidatePrepared | null {

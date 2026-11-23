@@ -14,7 +14,7 @@ from uuid import UUID
 import pytest
 from g0_fixture import create_g0_project
 
-from pdos_next.agent.kernel.work_state import STATE_TOKENS
+from pdos_next.agent.session.work_state import STATE_TOKENS
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact
 from tests.agent.enterprise_search.test_retrieval_pg import register
@@ -313,7 +313,8 @@ def ctx10(setup, case, focus):
 
 @pytest.mark.parametrize("focus", [48000, 64000], ids=["F48000", "F64000"])
 @pytest.mark.parametrize("case_id", ["CTX-01", "CTX-04", "CTX-05", "CTX-06", "CTX-07", "CTX-10"])
-def test_eval_v0_history_state_native_controls(setup, case_id, focus):
+def test_eval_v0_history_state_native_controls(setup, case_id, focus, monkeypatch, tmp_path):
+    monkeypatch.setenv("PDOS_OBJECT_ROOT", str(tmp_path))
     builders = {"CTX-01": ctx01, "CTX-04": ctx04, "CTX-05": ctx05,
                 "CTX-06": ctx06, "CTX-07": ctx07, "CTX-10": ctx10}
     builders[case_id](setup, CASES[case_id], focus)

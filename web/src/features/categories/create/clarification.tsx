@@ -1,17 +1,13 @@
 "use client";
 
-import { Dialog } from "radix-ui";
-import { Button } from "@/components/ui/button";
+import { ChatCircleDots, PencilSimple, X } from "@phosphor-icons/react";
+import { useEffect, useRef, useState } from "react";
+import styles from "./question-card.module.css";
 
 export type Question = {
   id: string; question: string; why: string; options: { value: string; label: string }[];
   recommended?: { value: string; reason: string } | null; depends_on?: string[]; allow_free_text: boolean;
 };
-type FormProps = {
-  questions: Question[]; answers: Record<string, string>; disabled: boolean; prefix: string;
-  onAnswer: (id: string, value: string) => void; onSubmit: () => void;
-};
-
 /** Visibility is checked when an unseen interrupt arrives, never on later focus. */
 export function panelVisible(panel: HTMLElement | null): boolean {
   if (!panel || !panel.isConnected || panel.ownerDocument.visibilityState !== "visible") return false;
@@ -23,39 +19,66 @@ export function panelVisible(panel: HTMLElement | null): boolean {
     && rect.top < view.innerHeight && rect.left < view.innerWidth;
 }
 
-export function ClarificationForm({ questions, answers, disabled, prefix, onAnswer, onSubmit }: FormProps) {
-  const unanswered = questions.some(question => !answers[question.id]?.trim());
-  return <form className="space-y-4" onSubmit={event => { event.preventDefault(); if (!disabled && !unanswered) onSubmit(); }}>
-    {questions.map(question => <fieldset key={question.id} disabled={disabled} className="space-y-2 rounded-lg border p-3">
-      <legend className="px-1 font-medium">{question.question}</legend>
-      <p className="text-sm text-muted-foreground">{question.why}</p>
-      {!!question.depends_on?.length && <p className="text-sm text-muted-foreground">依赖问题：{question.depends_on.map(id => questions.find(item => item.id === id)?.question ?? id).join("、")}</p>}
-      {question.recommended && <div className="rounded-lg bg-muted p-3 text-sm">
-        <p>建议：{question.options.find(option => option.value === question.recommended?.value)?.label ?? question.recommended.value}</p>
-        <p className="mt-1 text-muted-foreground">推荐理由：{question.recommended.reason}</p>
-        <p className="mt-1 text-muted-foreground">请你选择或填写答复。</p>
-      </div>}
-      {question.options.map(option => <label key={option.value} className="flex items-center gap-2 text-sm"><input type="radio" name={`${prefix}:${question.id}`}
-        checked={answers[question.id] === option.value} onChange={() => onAnswer(question.id, option.value)} />{option.label}</label>)}
-      {question.allow_free_text && <label className="block text-sm">补充答复<textarea value={answers[question.id] ?? ""} onChange={event => onAnswer(question.id, event.target.value)} /></label>}
-    </fieldset>)}
-    <Button disabled={disabled || unanswered}>提交答复并继续</Button>
-  </form>;
+export function QuestionCardHeading({ onClose, progress }: { onClose: () => void; progress?: string }) {
+  return <div className={styles.heading}><ChatCircleDots size={16} aria-hidden="true"/>提问
+    {progress && <small>{progress}</small>}
+    <button type="button" className={styles.close} aria-label="稍后回答" onClick={onClose}><X size={16} aria-hidden="true"/></button>
+  </div>;
 }
 
-export function ClarificationDialog({ open, onClose, onReturnFocus, ...form }: Omit<FormProps, "prefix"> & {
-  open: boolean; onClose: () => void; onReturnFocus: () => void;
+export function QuestionCard({ questions, answers, open, disabled, onAnswer, onSubmit, onClose }: {
+  questions: Question[]; answers: Record<string, string>; open: boolean; disabled: boolean;
+  onAnswer: (id: string, value: string) => void; onSubmit: (values: Record<string, string>) => void; onClose: () => void;
 }) {
-  return <Dialog.Root open={open} onOpenChange={value => { if (!value) onClose(); }}>
-    <Dialog.Portal>
-      <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40" />
-      <Dialog.Content onCloseAutoFocus={event => { event.preventDefault(); onReturnFocus(); }}
-        className="fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border bg-background p-6 shadow-lg">
-        <Dialog.Title className="text-lg font-semibold">小 Pai 需要你的答复</Dialog.Title>
-        <Dialog.Description className="my-3 text-sm text-muted-foreground">核对以下问题后继续当前任务。关闭后仍可在对话中回答。</Dialog.Description>
-        <ClarificationForm {...form} prefix="dialog" />
-        <Button type="button" variant="ghost" className="mt-3" onClick={onClose}>稍后在对话中回答</Button>
-      </Dialog.Content>
-    </Dialog.Portal>
-  </Dialog.Root>;
+  const [index, setIndex] = useState(0);
+  const [text, setText] = useState("");
+  const title = useRef<HTMLHeadingElement>(null);
+  const question = questions[index];
+  useEffect(() => {
+    const heading = title.current;
+    if (!open || !heading) return;
+    const doc = heading.ownerDocument;
+    if (doc.activeElement === doc.body || heading.closest("[aria-label='小Pai工作区']")?.contains(doc.activeElement)) {
+      heading.focus({ preventScroll: true });
+    }
+  }, [open]);
+  if (!open || !question) return null;
+  const options = question.options.filter(option => !question.allow_free_text || !/^(other|others)$/i.test(option.value));
+  function confirm(answer: string) {
+    const value = answer.trim();
+    if (disabled || !value) return;
+    onAnswer(question.id, value);
+    if (index + 1 === questions.length) onSubmit({ ...answers, [question.id]: value });
+    else {
+      setIndex(index + 1);
+      setText("");
+      title.current?.focus({ preventScroll: true });
+    }
+  }
+  return <div className={styles.dock}>
+    <section role="dialog" aria-label={question.question} className={styles.card} onKeyDown={event => {
+      if (event.key === "Escape" && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) {
+        event.stopPropagation(); onClose();
+      }
+    }}>
+      <QuestionCardHeading onClose={onClose} progress={questions.length > 1 ? `${index + 1} / ${questions.length}` : undefined}/>
+      <h3 ref={title} tabIndex={-1} className={styles.title}>{question.question}</h3>
+      <div className={styles.choices}>{options.map((option, i) =>
+        <button type="button" key={option.value} className={styles.choice} disabled={disabled} onClick={() => confirm(option.value)}>
+          <span className={styles.number} aria-hidden="true">{i + 1}</span><span>{option.label}</span>
+          {option.value === question.recommended?.value && <small>推荐</small>}
+        </button>)}</div>
+      {(question.why || question.recommended?.reason || !!question.depends_on?.length) && <details key={question.id} className={styles.reason}>
+        <summary>{question.recommended?.reason ? "推荐理由" : "提问原因"}</summary>
+        {question.why && <p>{question.why}</p>}{question.recommended?.reason && <p>{question.recommended.reason}</p>}
+        {!!question.depends_on?.length && <p>相关问题：{question.depends_on.map(id => questions.find(q => q.id === id)?.question ?? id).join("、")}</p>}
+      </details>}
+      {question.allow_free_text && <label className={styles.custom}><PencilSimple size={17} aria-hidden="true"/>
+        <input type="text" aria-label="others" placeholder="others · 输入答复，按回车发送" enterKeyHint="send" value={text} disabled={disabled}
+          onChange={event => setText(event.target.value)} onKeyDown={event => {
+            if (event.key !== "Enter" || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+            event.preventDefault(); if (!event.repeat) confirm(text);
+          }}/></label>}
+    </section>
+  </div>;
 }

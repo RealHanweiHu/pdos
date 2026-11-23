@@ -7,6 +7,7 @@ import json
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.graph import (
     FINAL_TURN,
     TOOLS_SPENT,
@@ -14,9 +15,9 @@ from pdos_next.agent.kernel.graph import (
     AgentKernel,
     Budget,
 )
-from pdos_next.agent.kernel.tools import default_registry
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.errors import DomainError
+from tests.agent.kernel import pure_graph
 from tests.agent.kernel.test_graph import Host, final, scope
 
 WITHHELD = "结果未通过完整核对。"
@@ -36,13 +37,21 @@ def asking(depends_on, *, summary="需要先确认范围。"):
 
 def run(host, budget, **kwargs):
     # The node bodies under test are the ones the plugin path runs; only the wiring differs.
-    return AgentKernel(host, default_registry(), budget=budget).execute(
+    return pure_graph.execute(AgentKernel(host, default_registry(), budget=budget),
         scope(**kwargs), goal="Synthetic question", checkpointer=InMemorySaver(),
         execution_key="final-turn")
 
 
+def final_note():
+    from pdos_next.agent.kernel.prompts import PromptCatalog
+    from pdos_next.agent.kernel.wire_layout import typed
+
+    return typed(PromptCatalog().active_version, "main", "server_instruction", "runtime_state",
+                 {"instruction": FINAL_TURN}, legacy=FINAL_TURN)
+
+
 def notes(host):
-    return [[message["content"] for message in messages if message["content"] == FINAL_TURN]
+    return [[FINAL_TURN for message in messages if message == final_note()]
             for messages in host.captured_model_messages]
 
 
@@ -51,7 +60,7 @@ def test_only_the_last_turn_is_told_to_answer_and_the_prefix_does_not_change():
     result = run(host, Budget(model_turns=2))
     assert result["output"]["status"] == "completed"
     assert notes(host) == [[], [FINAL_TURN]]
-    assert host.captured_model_messages[1][-1] == {"role": "user", "content": FINAL_TURN}
+    assert host.captured_model_messages[1][-1] == final_note()
     assert host.prefixes[0] == host.prefixes[1]  # Same system prompt and tool definitions.
 
 
@@ -103,7 +112,7 @@ def test_a_batch_over_the_tool_allowance_tells_the_model_each_call_did_not_run()
         assert error["detail"] == {"reason_key": "tool_allowance_spent",
                                    "reason": "MODEL_BUDGET_EXCEEDED"}
         assert error["next_step"]["action"] == "deliver_partial"
-    assert sent[-1] == {"role": "user", "content": FINAL_TURN}
+    assert sent[-1] == final_note()
 
 
 def test_a_question_on_the_last_turn_becomes_an_unfinished_item_not_a_wait():

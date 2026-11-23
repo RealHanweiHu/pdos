@@ -32,7 +32,7 @@ def prepare(draft, *, skills=SKILLS, prompts=PROMPTS):
         raise SystemExit("A revision draft must be a new -draft version")
     if draft["target_kind"] == "prompt":
         sys.path.insert(0, str(SERVER))
-        from pdos_next.agent.kernel.prompt_admin import create_draft
+        from pdos_next.agent.governance.prompt_admin import create_draft
 
         create_draft(prompts, version, source=base)
         return {"prepared": "prompt", "version": version, "activated": False}

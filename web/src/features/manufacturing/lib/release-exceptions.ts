@@ -48,23 +48,23 @@ export function exceptionSemantic(operation: ExceptionOperation, payload: Record
 }
 export function parseExceptionPayload(raw: unknown, operation: ExceptionOperation, selection?: ExceptionSelection): ExceptionPayload {
   let value: unknown;
-  try { value = typeof raw === "string" ? JSON.parse(raw) : clone(raw); } catch { throw new Error("请粘贴完整、有效的例外材料 JSON。"); }
-  if (!mpRecord(value) || !text(value.reason) || !sources(value.sources)) throw new Error("须说明本次办理理由，并引用真实原件的固定版本及完整行。");
+  try { value = typeof raw === "string" ? JSON.parse(raw) : clone(raw); } catch { throw new Error("请粘贴有效的 JSON。"); }
+  if (!mpRecord(value) || !text(value.reason) || !sources(value.sources)) throw new Error("请填写理由并引用来源。");
   if (operation === exceptionOperations[0]) {
-    if (!fields(value, ["basis_package", "discipline", "release_scope", "purpose", "check_keys", "limits", "risk_controls", "expiry", "sources", "reason", "approval_token"]) || !ref(value.basis_package) || !discipline(value.discipline) || !handoffRange(value.release_scope) || !text(value.purpose) || value.purpose !== value.purpose.trim() || !uniqueStrings(value.check_keys) || !sourcedItems(value.limits) || !sourcedItems(value.risk_controls) || !(value.expiry == null || timestamp(value.expiry))) throw new Error("例外须固定实际包、专业、用途范围和唯一检查项，填写有来源的限制与风险控制；期限可留空。不得自行声明项目、可见范围或签发资格。");
-    if (selection && !mpSame(value.basis_package, selection.package)) throw new Error("例外材料须对应明确选择的实际发布包版本。");
-  } else if (operation !== exceptionOperations[1] || !fields(value, ["exception", "sources", "reason", "approval_token"]) || !ref(value.exception) || (selection && !mpSame(value.exception, selection.selected))) throw new Error("撤回须明确引用所选原例外决定、实际原件和理由。");
-  if (value.approval_token != null && !token(value.approval_token)) throw new Error("原共同确认凭据格式不完整。");
+    if (!fields(value, ["basis_package", "discipline", "release_scope", "purpose", "check_keys", "limits", "risk_controls", "expiry", "sources", "reason", "approval_token"]) || !ref(value.basis_package) || !discipline(value.discipline) || !handoffRange(value.release_scope) || !text(value.purpose) || value.purpose !== value.purpose.trim() || !uniqueStrings(value.check_keys) || !sourcedItems(value.limits) || !sourcedItems(value.risk_controls) || !(value.expiry == null || timestamp(value.expiry))) throw new Error("请填写发布包、专业、用途范围、检查项，以及有来源的限制和风险控制；期限可留空。不要填写项目、可见范围或签发人。");
+    if (selection && !mpSame(value.basis_package, selection.package)) throw new Error("内容须对应所选的发布包版本。");
+  } else if (operation !== exceptionOperations[1] || !fields(value, ["exception", "sources", "reason", "approval_token"]) || !ref(value.exception) || (selection && !mpSame(value.exception, selection.selected))) throw new Error("撤回须引用所选例外、来源和理由。");
+  if (value.approval_token != null && !token(value.approval_token)) throw new Error("确认信息不完整，请重新核对。");
   return value as ExceptionPayload;
 }
 export function exceptionPayloadReads(payload: ExceptionPayload): SourceRead[] {
   const found = new Map<string, number>();
-  function walk(value: unknown) { if (Array.isArray(value)) value.forEach(walk); else if (mpRecord(value)) { if (source(value)) { const previous = found.get(value.id as string); if (previous !== undefined && previous !== value.revision) throw new Error("同一原件不能固定两个版本。"); found.set(value.id as string, value.revision as number); } else Object.values(value).forEach(walk); } }
+  function walk(value: unknown) { if (Array.isArray(value)) value.forEach(walk); else if (mpRecord(value)) { if (source(value)) { const previous = found.get(value.id as string); if (previous !== undefined && previous !== value.revision) throw new Error("同一来源不能引用两个版本。"); found.set(value.id as string, value.revision as number); } else Object.values(value).forEach(walk); } }
   walk(payload); return [...found].sort(([a], [b]) => a.localeCompare(b)).map(([artifact_id, expected_revision]) => ({ artifact_id, expected_revision }));
 }
 export function newExceptionCommand(scope: ExceptionScope, revision: number, operation: ExceptionOperation, payload: ExceptionPayload): ExceptionCommand {
   parseExceptionPayload(payload, operation);
-  if (!mpRevision(revision) || payload.approval_token != null) throw new Error("须使用当前型号版本；批准凭据只能来自本次共同预览。");
+  if (!mpRevision(revision) || payload.approval_token != null) throw new Error("须使用当前型号版本，并通过本次预览确认。");
   return { category_id: scope.categoryId, product_id: scope.productId, expected_revision: revision, command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(), operation, source_read_set: exceptionPayloadReads(payload), payload: clone(payload) };
 }
 export function validExceptionCommand(value: unknown, scope: ExceptionScope): value is ExceptionCommand {
@@ -99,12 +99,12 @@ export function exceptionPrepared(value: unknown, pending: ExceptionPending, sco
 export function exceptionPreviewCurrent(value: ExceptionPrepared, now = Date.now()) { return value.expires_at === null || Date.parse(value.expires_at) > now; }
 export function exceptionReceipt(value: unknown, command: ExceptionCommand): value is ExceptionReceipt { return mpRecord(value) && mpUuid(value.id) && mpUuid(value.subject_id) && value.subject_revision === 1 && value.subject_type === "release_exception" && value.operation === command.operation && (command.operation !== exceptionOperations[1] || !mpRecord(command.payload.exception) || value.subject_id !== command.payload.exception.id); }
 export async function runExceptionRequest(api: ExceptionApi, pending: ExceptionPending, scope: ExceptionScope, onStage: (pending: ExceptionPending) => void, active: () => boolean) {
-  if (!validExceptionCommand(pending.command, scope) || !["inputs", "review", "preview", "execute"].includes(pending.stage) || (pending.stage === "execute" ? !token(pending.command.payload.approval_token) : pending.command.payload.approval_token != null)) throw new Error("原例外请求的范围、身份或确认阶段不一致。");
+  if (!validExceptionCommand(pending.command, scope) || !["inputs", "review", "preview", "execute"].includes(pending.stage) || (pending.stage === "execute" ? !token(pending.command.payload.approval_token) : pending.command.payload.approval_token != null)) throw new Error("提交内容已变化，请重新核对。");
   let step = pending; if (!active()) return null;
-  if (step.stage === "inputs") { const raw = await api<unknown>(`v1/products/${scope.productId}/release-exception/inputs`, step.command); if (!active()) return null; const inputs = exceptionInputs(raw, step.command, scope); if (!inputs) throw new Error("服务器未返回与原请求一致的实际例外材料。"); const command = { ...step.command, source_read_set: clone(inputs.required_source_read_set) }; step = { stage: exceptionReady(inputs) && exceptionAuthorityReady(inputs.authority, command, scope, inputs.candidate) ? "preview" : "review", command, inputs }; onStage(step); }
-  if (step.stage === "review") { if (!step.inputs || !exceptionInputs(step.inputs, step.command, scope)) throw new Error("原核对材料缺失，请重新读取同一原请求。"); return { stage: "review" as const, inputs: step.inputs }; }
-  if (step.stage === "preview") { const raw = await api<unknown>("v1/commands/preview", step.command); if (!active()) return null; const prepared = exceptionPrepared(raw, step, scope); if (!prepared) throw new Error("尚未取得本人、固定政策与配置范围一致的共同 T2 预览。"); return { stage: "preview" as const, prepared }; }
-  const raw = await api<unknown>("v1/commands", step.command); if (!active()) return null; if (!exceptionReceipt(raw, step.command)) throw new Error("原提交结果尚未核实，请保留原请求。"); return { stage: "saved" as const, receipt: raw };
+  if (step.stage === "inputs") { const raw = await api<unknown>(`v1/products/${scope.productId}/release-exception/inputs`, step.command); if (!active()) return null; const inputs = exceptionInputs(raw, step.command, scope); if (!inputs) throw new Error("核对结果不完整，请重试。"); const command = { ...step.command, source_read_set: clone(inputs.required_source_read_set) }; step = { stage: exceptionReady(inputs) && exceptionAuthorityReady(inputs.authority, command, scope, inputs.candidate) ? "preview" : "review", command, inputs }; onStage(step); }
+  if (step.stage === "review") { if (!step.inputs || !exceptionInputs(step.inputs, step.command, scope)) throw new Error("核对内容缺失，请重新核对。"); return { stage: "review" as const, inputs: step.inputs }; }
+  if (step.stage === "preview") { const raw = await api<unknown>("v1/commands/preview", step.command); if (!active()) return null; const prepared = exceptionPrepared(raw, step, scope); if (!prepared) throw new Error("没能取得有效的预览，请重试。"); return { stage: "preview" as const, prepared }; }
+  const raw = await api<unknown>("v1/commands", step.command); if (!active()) return null; if (!exceptionReceipt(raw, step.command)) throw new Error("没能确认是否提交成功，请点“重新提交”核对。"); return { stage: "saved" as const, receipt: raw };
 }
 function watermark(value: unknown): value is ExceptionWatermark { return mpRecord(value) && ref(value.decision) && value.decision.revision === 1 && mpRevision(value.epoch) && ["approved", "withdrawn"].includes(String(value.action)); }
 export function exceptionHeader(value: unknown, projectId: string): value is ExceptionHeader { return mpRecord(value) && ref(value) && value.revision === 1 && value.project_id === projectId && text(value.purpose) && discipline(value.discipline) && ["approved", "withdrawn"].includes(String(value.action)) && ref(value.basis_package) && mpUuid(value.series_id) && ["private", "category", "audience"].includes(String(value.visibility)) && (value.expiry === null || timestamp(value.expiry)) && timestamp(value.created_at) && mpUuid(value.receipt_id) && watermark(value.as_of); }

@@ -1,0 +1,14 @@
+{
+  "openai": {
+    "known_calls": 14,
+    "charged_micro_usd": 2296,
+    "input_tokens": 21657,
+    "output_tokens": 1005
+  },
+  "minimax": {
+    "known_calls": 12,
+    "charged_micro_usd": 14265,
+    "input_tokens": 27798,
+    "output_tokens": 7542
+  }
+}

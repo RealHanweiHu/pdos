@@ -10,10 +10,11 @@ from copy import deepcopy
 from dataclasses import replace
 from uuid import uuid4
 
-from pdos_next.agent.kernel.context_budget import fit_messages
-from pdos_next.agent.kernel.context_observability import call_metrics
-from pdos_next.agent.kernel.context_runtime import cleanup_tools, encoded
-from pdos_next.agent.kernel.process_view import public_context_metrics
+from pdos_next.agent.session.context_admission import fit_messages
+from pdos_next.agent.session.context_observability import call_metrics
+from pdos_next.agent.session.context_cleanup import cleanup_tools
+from pdos_next.agent.kernel.context_runtime import encoded
+from pdos_next.agent.session.process_view import public_context_metrics
 from tests.agent.kernel.test_gateway import configured_route
 
 GOAL = "第{}轮用户原话，必须逐字保留"

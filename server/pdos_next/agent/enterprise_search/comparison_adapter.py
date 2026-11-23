@@ -4,6 +4,7 @@ from copy import deepcopy
 from uuid import UUID
 
 from pdos_next.agent.kernel.tool_arguments import tool_arguments
+from pdos_next.agent.subtasks.profiles import source_read_time
 from pdos_next.errors import DomainError
 
 from . import assistant_ledger as ledger
@@ -56,7 +57,7 @@ def compare(adapter, scope, arguments, intent_key):
         "next_cursor": next_cursor if more else None,
         "has_more": more,
         "batch_complete": outcome["complete"],
-        "as_of": max(source["as_of"] for source in actual.values()).isoformat(),
+        "as_of": source_read_time(max(source["as_of"] for source in actual.values()).isoformat()),
         "partial": aligned["partial"] or not outcome["complete"] or more,
     }
 

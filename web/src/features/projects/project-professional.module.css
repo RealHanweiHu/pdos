@@ -25,7 +25,6 @@
 @media(pointer:coarse) { .tabs button { min-height:44px; } }
 .headingRow { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
 .headingRow > button { flex-shrink:0; }
-.drawerIntro { margin-bottom:16px; color:var(--text-subtle); font-size:12px; line-height:1.65; }
 @media(max-width:640px) { .headingRow { flex-direction:column; gap:10px; } }
 
 .records { min-width:0; }

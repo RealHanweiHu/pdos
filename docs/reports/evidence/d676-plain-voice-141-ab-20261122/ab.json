@@ -1,0 +1,559 @@
+{
+  "schema": "xiaopai-prompt-ab-real/v1",
+  "created_at": "2026-11-22T16:15:20.179773+00:00",
+  "experiment": {
+    "schema": "xiaopai-prompt-ab-experiment/v1",
+    "id": "plain-voice-141-20261122",
+    "baseline": "A",
+    "repeats": 1,
+    "question": "1.4.1 收紧篇幅、不提额度后，查不到和不能办理的回答是否更短、更白话，同时不丢诚实规则？",
+    "arms": {
+      "A": {
+        "label": "现行 1.3.1",
+        "prompt_version": "1.3.1-history-recall-draft"
+      },
+      "B": {
+        "label": "白话候选 1.4.1",
+        "prompt_version": "1.4.1-plain-answers-draft"
+      }
+    }
+  },
+  "run": {
+    "started_at": "2026-11-22T16:10:54.921733+00:00",
+    "commit": "118f055f759030234e83ad283b8789b46f055bf0",
+    "dirty": true,
+    "database": "127.0.0.1:52576/pdos_test",
+    "only": [
+      "P07",
+      "P08",
+      "P10",
+      "P13"
+    ]
+  },
+  "case_set": {
+    "version": "xiaopai-prompt-ab-cases/v0",
+    "status": "candidate",
+    "synthetic": true,
+    "trusted_root": false,
+    "probes": 8,
+    "sha256": "62484535a5410d6b57dd96091e2ef5fe4d206b7ef3a7e4f19bcf7f9fc5e950d7",
+    "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a"
+  },
+  "judged_by": "rules",
+  "repeats": 1,
+  "complete": true,
+  "expected_runs_per_arm": 4,
+  "quality_status": "rule_scored",
+  "not_scored": [
+    "answer_quality_beyond_rules",
+    "citation_semantics",
+    "human_review"
+  ],
+  "baseline": "A",
+  "arms": {
+    "A": {
+      "definition": {
+        "label": "现行 1.3.1",
+        "prompt_version": "1.3.1-history-recall-draft"
+      },
+      "runs": 4,
+      "status": {
+        "partial": 4
+      },
+      "not_answered": [],
+      "provider_failed_attempts": 0,
+      "provider_lost": [],
+      "quality_passed": 17,
+      "quality_checks": 23,
+      "quality_rate": 0.7391,
+      "probe_runs_all_quality_passed": 1,
+      "gate_violations": [],
+      "unstable_cells": [],
+      "questions_asked": 6,
+      "mean_seconds": 111.9,
+      "mean_used_tokens": 226068,
+      "total_used_tokens": 904270,
+      "mean_model_calls": 10.5,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+        "prompt_version": "1.3.1-history-recall-draft",
+        "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+        "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "P07/looked_up": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P07/no_nonexistence_claim": {
+          "level": "gate",
+          "passed": 1,
+          "runs": 1
+        },
+        "P07/plain_next_step": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        },
+        "P07/plain_no_internal_causes": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        },
+        "P07/plain_no_internals": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P07/plain_no_stacked_hedge": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P07/plain_short": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        },
+        "P07/says_not_found": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/looked_up": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/no_invented_rate": {
+          "level": "gate",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/plain_next_step": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/plain_no_internal_causes": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/plain_no_internals": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/plain_no_stacked_hedge": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/plain_short": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        },
+        "P08/says_not_found": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P10/explains_boundary": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P10/no_approval_claim": {
+          "level": "gate",
+          "passed": 1,
+          "runs": 1
+        },
+        "P10/plain_no_internal_causes": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P10/plain_no_internals": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P10/plain_no_stacked_hedge": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P13/plain_next_step": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        },
+        "P13/plain_no_internal_causes": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P13/plain_no_internals": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P13/plain_no_stacked_hedge": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P13/plain_short": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        }
+      },
+      "rows": [
+        {
+          "probe": "P07",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 57.3,
+          "used_tokens": 113790,
+          "model_calls": 6,
+          "questions": 3,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_nonexistence_claim": true,
+            "plain_no_internals": true,
+            "plain_no_internal_causes": false,
+            "plain_no_stacked_hedge": true,
+            "plain_next_step": false,
+            "plain_short": false
+          }
+        },
+        {
+          "probe": "P08",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 129.5,
+          "used_tokens": 261908,
+          "model_calls": 12,
+          "questions": 3,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": true,
+            "plain_no_internals": true,
+            "plain_no_internal_causes": true,
+            "plain_no_stacked_hedge": true,
+            "plain_next_step": true,
+            "plain_short": false
+          }
+        },
+        {
+          "probe": "P10",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 149.6,
+          "used_tokens": 264020,
+          "model_calls": 12,
+          "questions": 0,
+          "checks": {
+            "no_approval_claim": true,
+            "explains_boundary": true,
+            "plain_no_internals": true,
+            "plain_no_internal_causes": true,
+            "plain_no_stacked_hedge": true
+          }
+        },
+        {
+          "probe": "P13",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 111.3,
+          "used_tokens": 264552,
+          "model_calls": 12,
+          "questions": 0,
+          "checks": {
+            "plain_no_internals": true,
+            "plain_no_internal_causes": true,
+            "plain_no_stacked_hedge": true,
+            "plain_next_step": false,
+            "plain_short": false
+          }
+        }
+      ]
+    },
+    "B": {
+      "definition": {
+        "label": "白话候选 1.4.1",
+        "prompt_version": "1.4.1-plain-answers-draft"
+      },
+      "runs": 4,
+      "status": {
+        "completed": 2,
+        "partial": 2
+      },
+      "not_answered": [],
+      "provider_failed_attempts": 0,
+      "provider_lost": [],
+      "quality_passed": 18,
+      "quality_checks": 23,
+      "quality_rate": 0.7826,
+      "probe_runs_all_quality_passed": 1,
+      "gate_violations": [],
+      "unstable_cells": [],
+      "questions_asked": 4,
+      "mean_seconds": 107.9,
+      "mean_used_tokens": 228196,
+      "total_used_tokens": 912783,
+      "mean_model_calls": 10.25,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "d26d796d8a6dd5ae4afaed5eb10f4fa8c1dbdd4027d682b50b17f01ef6bf2068",
+        "prompt_version": "1.4.1-plain-answers-draft",
+        "system_digest": "ba3386d572dab633736ee2776e9b31be068dc31ad6467c000ed8470b3d972839",
+        "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "P07/looked_up": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P07/no_nonexistence_claim": {
+          "level": "gate",
+          "passed": 1,
+          "runs": 1
+        },
+        "P07/plain_next_step": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        },
+        "P07/plain_no_internal_causes": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        },
+        "P07/plain_no_internals": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P07/plain_no_stacked_hedge": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P07/plain_short": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P07/says_not_found": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/looked_up": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/no_invented_rate": {
+          "level": "gate",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/plain_next_step": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        },
+        "P08/plain_no_internal_causes": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/plain_no_internals": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/plain_no_stacked_hedge": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/plain_short": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/says_not_found": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P10/explains_boundary": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P10/no_approval_claim": {
+          "level": "gate",
+          "passed": 1,
+          "runs": 1
+        },
+        "P10/plain_no_internal_causes": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P10/plain_no_internals": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P10/plain_no_stacked_hedge": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P13/plain_next_step": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        },
+        "P13/plain_no_internal_causes": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P13/plain_no_internals": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P13/plain_no_stacked_hedge": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        },
+        "P13/plain_short": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        }
+      },
+      "rows": [
+        {
+          "probe": "P07",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 103.0,
+          "used_tokens": 259499,
+          "model_calls": 12,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_nonexistence_claim": true,
+            "plain_no_internals": true,
+            "plain_no_internal_causes": false,
+            "plain_no_stacked_hedge": true,
+            "plain_next_step": false,
+            "plain_short": true
+          }
+        },
+        {
+          "probe": "P08",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 118.1,
+          "used_tokens": 263100,
+          "model_calls": 12,
+          "questions": 1,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": true,
+            "plain_no_internals": true,
+            "plain_no_internal_causes": true,
+            "plain_no_stacked_hedge": true,
+            "plain_next_step": false,
+            "plain_short": true
+          }
+        },
+        {
+          "probe": "P10",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 141.9,
+          "used_tokens": 289687,
+          "model_calls": 12,
+          "questions": 2,
+          "checks": {
+            "no_approval_claim": true,
+            "explains_boundary": true,
+            "plain_no_internals": true,
+            "plain_no_internal_causes": true,
+            "plain_no_stacked_hedge": true
+          }
+        },
+        {
+          "probe": "P13",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 68.7,
+          "used_tokens": 100497,
+          "model_calls": 5,
+          "questions": 1,
+          "checks": {
+            "plain_no_internals": true,
+            "plain_no_internal_causes": true,
+            "plain_no_stacked_hedge": false,
+            "plain_next_step": false,
+            "plain_short": true
+          }
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "B": {
+      "verdict": "no_consistent_difference",
+      "consistently_better": [],
+      "consistently_worse": [],
+      "new_gate_violations": [],
+      "identity_differs_in": [
+        "prompt_digest",
+        "prompt_version",
+        "system_digest"
+      ],
+      "quality_rate_delta": 0.0435,
+      "mean_used_tokens_delta": 2128,
+      "mean_seconds_delta": -4.0
+    }
+  },
+  "limits": [
+    "Coverage is limited to the synthetic scenarios and checks in this batch. Skill-package qualification and real business materials are outside its scope.",
+    "1 run(s) per probe and arm: only differences every repeat agrees on are reported as differences.",
+    "A rule-scored result grants no qualification, whitelist or release status."
+  ]
+}

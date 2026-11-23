@@ -17,13 +17,13 @@ from sqlalchemy.orm import Session
 
 from pdos_next.agent.enterprise_search.assistant_adapter import AssistantReadAdapter
 from pdos_next.agent.enterprise_search.embedding_query import QueryEmbedding, QueryPorts
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.session.models import (
     AgentRun,
     AgentToolCall,
     TenantSkillEnablement,
     ValidationBudget,
 )
-from pdos_next.agent.kernel.persistence import KernelStore, cancel_run
+from pdos_next.agent.session.run_store import KernelStore, cancel_run
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Grant, now
 from pdos_next.domain.automations import service_runtime
@@ -116,13 +116,13 @@ def counts(work):
 
 def worker(work, monkeypatch):
     monkeypatch.setattr(work.setup.engine, "_pdos_agent_kernel_adapters", None, raising=False)
-    monkeypatch.setattr("pdos_next.agent.kernel.activities.activity.heartbeat", lambda *_a: None)
+    monkeypatch.setattr("pdos_next.agent.session.activities.activity.heartbeat", lambda *_a: None)
     # D243 (9f91e89c): advance() now enters the Activity cancellation shield; outside a
     # Temporal Activity it needs the same stand-ins as heartbeat.
     monkeypatch.setattr(
-        "pdos_next.agent.kernel.activities.activity.shield_thread_cancel_exception", nullcontext
+        "pdos_next.agent.session.activities.activity.shield_thread_cancel_exception", nullcontext
     )
-    monkeypatch.setattr("pdos_next.agent.kernel.activities.activity.is_cancelled", lambda: False)
+    monkeypatch.setattr("pdos_next.agent.session.activities.activity.is_cancelled", lambda: False)
     return InlineRun(work.setup.engine, technical_engine=work.setup.dispatch)
 
 

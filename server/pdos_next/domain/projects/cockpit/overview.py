@@ -150,11 +150,7 @@ def _next_node(gov, people):
         },
         "slip": rules.slip(timeline),
         "exit_conditions": rules.exit_conditions(gov["gate"]["checks"]),
-        "exit_outcomes": {
-            "available": False,
-            "label": rules.STAGE_NODES_MISSING,
-            "reason": rules.STAGE_NODES_REASON,
-        },
+        "exit_outcomes": rules.exit_outcomes(gov),
     }
 
 
@@ -286,10 +282,8 @@ def _duty(s, ctx, product_id, project_id, at):
         "since": since.isoformat(),
         "items": [],
         "total": 0,
-        # Run revert (core/run_revert) does not cover these writes yet; cancelling
-        # 小Pai's own unaccepted tasks arrives with W6 ③ (P48).
         "revocable": False,
-        "revocation_note": "当前这些写入不能按运行撤回；取消小Pai 自建未承接的任务随 W6 ③（P48）。",
+        "revocation_note": "运行详情提供撤回办理，逐条显示实际撤回结果与保护原因。",
         "counts_as_todo": False,
     }
     if not written & known:
@@ -388,6 +382,15 @@ def overview(s, ctx, product_id, project_id):
                     source={"type": "gate_check", "id": check["key"], "revision": None},
                 )
             )
+        elif check["key"] == "specification_freeze" and check["state"] != "READY":
+            actions.append(
+                _action(
+                    "decide", "specification_freeze", "本版规格待项目负责人签署冻结",
+                    check.get("detail") or "请核对同版专业意见后具名办理。", owner,
+                    view="gates",
+                    source={"type": "definition", "id": None, "revision": None},
+                )
+            )
     for wait in wait_rows:
         if wait["state"] != "open":
             continue
@@ -475,6 +478,38 @@ def overview(s, ctx, product_id, project_id):
                     people(task["owner_id"]),
                     view="tasks",
                     source=source,
+                )
+            )
+    for change in work.get("change_requests", ()):
+        if change["state"] not in {"pending", "ready"}:
+            continue
+        confirmed = {item["actor_id"] for item in change["history"]}
+        responsible = [owner] if change["state"] == "ready" else [
+            people(identity) for identity in change["required_actors"] if identity not in confirmed
+        ]
+        for person in responsible:
+            actions.append(
+                _action(
+                    "decide", "task_change", "已承接任务变更待办理",
+                    "全部承接人已确认，请负责人应用。" if change["state"] == "ready"
+                    else "请受影响的承接人核对固定范围。", person,
+                    view="tasks", source={"type": "work_task_change", "id": change["id"],
+                                          "revision": change["revision"]},
+                )
+            )
+    if project.framework_id and project.g0_decision_id and not project.current_plan_id:
+        from pdos_next.domain.projects.npi.continuation import run_view
+
+        planning = run_view(s, ctx, project)
+        if planning and (planning.get("candidate") or planning.get("retry_available")):
+            actions.append(
+                _action(
+                    "decide", "npi_planning", "首版项目计划待办理",
+                    "计划候选已备妥，请核对角色例外与接收人后一次确认。"
+                    if planning.get("candidate") else "；".join(planning.get("failures", ()))
+                    or "请在计划页读取失败原因并恢复首版计划。", owner,
+                    view="plan", source={"type": "agent_run", "id": planning.get("run_id"),
+                                         "revision": None},
                 )
             )
     for promise in promise_rows:

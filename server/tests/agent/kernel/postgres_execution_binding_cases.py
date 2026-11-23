@@ -20,12 +20,12 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.kernel.bindings import DomainBinding
-from pdos_next.agent.kernel.execution import (
+from pdos_next.agent.domain_bindings.execution import (
     finish_domain_call,
     prepare_domain_call,
     recover_domain_call,
 )
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.session.models import (
     AgentEvent,
     AgentRun,
     AgentSession,

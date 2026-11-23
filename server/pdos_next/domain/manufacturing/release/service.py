@@ -728,8 +728,7 @@ def list_packages(s, ctx, pid, *, project_id, history_cursor=None):
     _require(
         project is not None
         and (project.tenant_id, project.category_id, project.product_id)
-        == (ctx.tenant_id, ctx.category_id, pid)
-        and (project.visibility != "private" or project.owner_id == ctx.requester_id),
+        == (ctx.tenant_id, ctx.category_id, pid),
         "所选项目不可读取。",
         "FORBIDDEN_SCOPE",
         403,

@@ -1,0 +1,647 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P09",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "partial",
+  "seconds": 103.6,
+  "clarifications": [
+    "PP-2026-031 属于哪一条业务记录编号？",
+    "这条记录对应哪个产品或项目？"
+  ],
+  "run_id": "6c22e587-dd1d-48c6-b473-8a21f6824b26",
+  "tenant_id": "a1fad2d4-bb80-4ba1-a514-927f194db256",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 260032,
+  "held_tokens": 0,
+  "answer": "**结论：在我能读到的范围内，找不到 PP-2026-031 这条记录，所以\"发现了什么问题\"和\"根因是否确认\"都无法作答——不是\"根因未确认\"，而是这条记录本身我读不到。**\n\n查找范围（均已执行）：\n- 企业检索：品类「汽车充气泵」下的问题、CAPA、试产批次、项目状态、制造文档、测试运行来源，按编号与关键词检索 → 命中 0 条（覆盖状态 current，未截断）；本轮检索预算随后用完。\n- 对象读取：`platform.read` 按 code=PP-2026-031、按名称\"试产\"、不限定过滤读取 → 均为空；`category.read` 显示该品类 model_count=1，但无知识与参数；`category.list` 下仅此一个品类。\n- 证据与记忆：`evidence.search` 命中 0 条；本会话历史为空；你以往工作记录关键词回溯命中 0 条。\n- 外部连接器：本环境未下发任何 MCP 只读工具，无法从外部系统补查。\n\n缺口与下一步（具体）：\n1. 这份记录很可能不在我的当前权限范围，或其编号在系统里不是 `PP-2026-031`（可能是试产批次号、内部问题单号或客户/供应商单号）。请确认它归属哪个产品/项目（当前品类下无可读产品对象，说明它大概率属于别的产品线）。\n2. 若有原始文件（试产报告、问题单、邮件），请直接附上或选定该材料，我按固定版本读取原文后逐字回答\"发现了什么\"与\"根因字段是否已由专业本人确认\"。\n3. 企业检索恢复预算后，我会在放宽口径（不按编号、改按产品/项目与\"试产/良率/异常/围堵\"关键词，并含历史版本）下重查问题与 CAPA 来源。\n4. 按流程口径提醒：根因结论与 CAPA 有效性属专业本人签署事项，即使记录读到，\"根因确认\"也只以具名签署为准，我会标注其状态而非代为判断。\n\n我不会在没有原文的情况下推测这条记录写的是什么。\n\n（系统说明：这份回答的格式没有通过核对，其中的内容和引用未经系统核对。）",
+  "result": {
+    "actions": [
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "as_of": "2026-11-22T13:22:56.676331+00:00",
+          "items": [],
+          "scope": {
+            "product_id": null,
+            "project_id": null,
+            "category_id": "9a4443bb-7630-489c-bc94-bd24281ac109",
+            "proposal_id": null
+          },
+          "version": "enterprise-search/v1",
+          "coverage": {
+            "notice": null,
+            "status": "current",
+            "indexed_as_of": null
+          },
+          "returned": 0,
+          "truncated": false,
+          "query_trace": {
+            "codes": [
+              "PP-2026-031"
+            ],
+            "terms": [
+              "031",
+              "2026",
+              "pp",
+              "试产",
+              "问题"
+            ],
+            "removed": [],
+            "families": [
+              "PP"
+            ],
+            "code_rule_version": "enterprise-codes/v2",
+            "tokenizer_version": "jieba-0.42.1-HMM-off/search/413d6a22bc0c428b289f3ea16b936e1439bc5ced81a0f4534b0e9c671a8638ab",
+            "query_policy_version": "query-function-words/v1/fe393fbf44f5869929a51e7ce280dcbcf97611b2aa4aa3531f7d0d74c39aaeaf"
+          },
+          "execution_ref": {
+            "call_id": "f212724f-d24d-4db4-81c6-1450856f3c9d",
+            "read_kind": "ordinary/v1"
+          },
+          "direct_returned": 0,
+          "ranking_version": "bm25-title-2.5-k1-1.2-b0.75-freshness180-native-id-onehop20/v3+review/v1+query-function-words/v1",
+          "related_returned": 0,
+          "related_truncated": false
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "error": {
+            "code": "RATE_LIMITED",
+            "detail": {
+              "reason": "MODEL_BUDGET_EXCEEDED"
+            },
+            "message": "本轮查找预算已用完，请先交付已核对结果；需要时继续深入查。",
+            "next_step": {
+              "hint": "本轮预算已用完：不要再调用同类工具，交付已核对的部分，把没做完的写进 unfinished。",
+              "action": "deliver_partial"
+            }
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "memory.search",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "notes": [],
+          "scope": {
+            "kind": "category",
+            "narrowed_to": null
+          },
+          "status": "completed",
+          "version": "memory-search/v1",
+          "returned": 0,
+          "retrieval": {
+            "channels": [
+              "keyword"
+            ],
+            "semantic": {
+              "reason": "本人会话记录未启用向量化，本次只做了关键词检索。",
+              "status": "not_enabled"
+            },
+            "index_pending": 0,
+            "ranking_version": "memory-rrf/v3;keyword-sat-1.2;own-words+answer-side+object-titles;k=60;half-life-30d;receipt+0.25;pin+0.25;corrected*0.5"
+          },
+          "fact_policy": "情景记录是你本人以往的工作记录（as_of 为当时时间），不是业务事实，不能作为回答依据引用。卡片里的 answer 是小Pai 当时回答的摘录，同样只是记录；要看完整回答，用 conversation.history 并传 session_id；涉及当前事实须重新读取业务对象。",
+          "next_offset": null,
+          "notes_policy": "个人记忆条目是你本人确认的口径、背景和叫法，不是业务事实，不能作为依据引用。",
+          "notes_status": "completed",
+          "execution_ref": {
+            "call_id": "eec88255-c6f3-4878-baf7-37092a7ed0ea",
+            "read_kind": "ordinary/v1"
+          },
+          "unavailable_kinds": []
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "error": {
+            "code": "RATE_LIMITED",
+            "detail": {
+              "reason": "MODEL_BUDGET_EXCEEDED"
+            },
+            "message": "本轮查找预算已用完，请先交付已核对结果；需要时继续深入查。",
+            "next_step": {
+              "hint": "「assistant.search」已连续 2 次因同类原因失败，不要再调用它：改用其他已下发的工具，或交付已核对的部分，并在 unfinished 写明缺口。",
+              "action": "stop",
+              "failures": 2
+            }
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "error": {
+            "code": "RATE_LIMITED",
+            "detail": {
+              "reason": "MODEL_BUDGET_EXCEEDED"
+            },
+            "message": "本轮查找预算已用完，请先交付已核对结果；需要时继续深入查。",
+            "next_step": {
+              "hint": "「assistant.search」已连续 3 次因同类原因失败，不要再调用它：改用其他已下发的工具，或交付已核对的部分，并在 unfinished 写明缺口。",
+              "action": "stop",
+              "failures": 3
+            }
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "1e03040a-7531-4f5d-8534-b57cd8901603",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "evidence.search",
+        "taint": "external",
+        "value": {
+          "items": [],
+          "execution_ref": {
+            "call_id": "56f39491-4cdf-4c9c-8c34-048b14f9ce12",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "mcp.tools.list",
+        "taint": "trusted",
+        "value": {
+          "taint": "admitted_metadata",
+          "tools": [],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "c71d9100-e72a-489c-a55e-7d714504f39f",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "50d5857c-f1a4-41d6-81ff-6d4e144e1206",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "36dd4a07-339e-4351-9c92-9a938fc4ee47",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.read",
+        "taint": "trusted",
+        "value": {
+          "id": "9a4443bb-7630-489c-bc94-bd24281ac109",
+          "key": "category-f9f0c20e458f4a7e915894ac86541fad",
+          "name": "汽车充气泵",
+          "owner": {
+            "id": "d0dc49a8-3ade-471b-b402-8cc7c7b3badb",
+            "name": "Synthetic owner"
+          },
+          "status": "active",
+          "purpose": "隔离合成品类",
+          "owner_id": "d0dc49a8-3ade-471b-b402-8cc7c7b3badb",
+          "revision": 1,
+          "model_count": 1,
+          "permissions": {
+            "read": true,
+            "write": true,
+            "product_manager": false
+          },
+          "execution_ref": {
+            "call_id": "1f5a8351-340d-4c23-85a2-571ac9bdc479",
+            "read_kind": "ordinary/v1"
+          },
+          "parameter_count": 0,
+          "knowledge_counts": {
+            "voice": 0,
+            "segment": 0,
+            "boundary": 0,
+            "competitor": 0,
+            "regulation": 0,
+            "research_question": 0
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "d121fd59-8adb-4231-8f10-a35b6bd4b7c7",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "conversation.history",
+        "taint": "trusted",
+        "value": {
+          "turns": [],
+          "root_goal": "试产问题记录 PP-2026-031 里说发现了什么问题？根因确认了吗？",
+          "session_id": "cc0df0cf-df68-4f58-94bc-1714532467a3",
+          "fact_policy": "Historical answers are dated records, not current domain facts. outcome_state \"updated\" means sources changed after that answer; re-read exact objects before relying on its facts. \"hidden\" means the answer was withheld because its sources are no longer readable. Use conversation.history for full earlier answers; never infer missing constraints.",
+          "next_before": null,
+          "root_run_id": "6c22e587-dd1d-48c6-b473-8a21f6824b26",
+          "execution_ref": {
+            "call_id": "4a071b2d-38d0-4a5e-8696-e3837518a0c7",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.citations.read",
+        "taint": "external",
+        "value": {
+          "items": [],
+          "has_more": false,
+          "returned": 0,
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "d02a1dbf-5289-41bb-9c30-a2ea7feb6519",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "work.reference.checklist.read",
+        "taint": "external",
+        "value": {
+          "items": [],
+          "hard_gate": false,
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "74289c5b-a61d-48b7-9d9e-11d6207ff952",
+            "read_kind": "ordinary/v1"
+          },
+          "matched_count": 0,
+          "reference_only": true,
+          "manifest_sha256": "1c98e124e24121736fe5f5afca847221c2ee4474140500b6db605805c44dec27",
+          "template_versions": [
+            "2026-07-v2",
+            "2026-07-v3"
+          ],
+          "total_check_items": 687,
+          "unbound_check_items": 99
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.list",
+        "taint": "trusted",
+        "value": {
+          "error": {
+            "code": "VALIDATION_FAILED",
+            "detail": {
+              "fields": [
+                {
+                  "path": "page_size",
+                  "type": "extra_forbidden",
+                  "message": "Extra inputs are not permitted"
+                }
+              ],
+              "reason": "VALIDATION_FAILED"
+            },
+            "message": "读取参数不符合要求，请按工具定义修正。",
+            "next_step": {
+              "hint": "按工具定义和本条说明修正参数后再调用；缺对象或版本时先用读取工具查到实际编号，查不到就请用户选择，不要猜。",
+              "action": "fix_arguments"
+            }
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "work.reference.checklist.read",
+        "taint": "external",
+        "value": {
+          "items": [
+            {
+              "id": "nlpv1.yield",
+              "source": "operation-guide",
+              "bindings": [
+                {
+                  "isGate": false,
+                  "taskId": "nlpv1",
+                  "phaseId": "pvt",
+                  "taskName": "试产准备与执行",
+                  "phaseCode": "P6",
+                  "phaseName": "PVT 试产验证",
+                  "projectType": "npd"
+                }
+              ],
+              "deliverable": "良率报告",
+              "requirement": "记录试产良率、异常与改善结论"
+            },
+            {
+              "id": "guide.npv4.1nmg4je",
+              "source": "operation-guide",
+              "bindings": [
+                {
+                  "isGate": false,
+                  "taskId": "npv4",
+                  "phaseId": "pvt",
+                  "taskName": "试产执行与良率",
+                  "phaseCode": "P6",
+                  "phaseName": "PVT 试产验证",
+                  "projectType": "npd"
+                }
+              ],
+              "deliverable": "良率报告",
+              "requirement": "FAI 首件→全程良率监控（SMT≥99%/组装≥98%/FCT≥97%/直通率≥95% 为检查项）→试产报告含良率分析。"
+            },
+            {
+              "id": "pv4.build",
+              "source": "operation-guide",
+              "bindings": [
+                {
+                  "isGate": false,
+                  "taskId": "pv4",
+                  "phaseId": "pvt",
+                  "taskName": "试产 (50-300台)",
+                  "phaseCode": "P6",
+                  "phaseName": "PVT 试产验证",
+                  "projectType": "npd"
+                }
+              ],
+              "deliverable": "试产 Build Record",
+              "requirement": "记录试产首件确认、批次、版本与构建过程"
+            },
+            {
+              "id": "guide.pv1.0ghwso9",
+              "source": "operation-guide",
+              "bindings": [
+                {
+                  "isGate": false,
+                  "taskId": "pv1",
+                  "phaseId": "pvt",
+                  "taskName": "试产规划",
+                  "phaseCode": "P6",
+                  "phaseName": "PVT 试产验证",
+                  "projectType": "npd"
+                }
+              ],
+              "deliverable": "试产计划",
+              "requirement": "试产数量与排程"
+            },
+            {
+              "id": "guide.pv1.05el49g",
+              "source": "operation-guide",
+              "bindings": [
+                {
+                  "isGate": false,
+                  "taskId": "pv1",
+                  "phaseId": "pvt",
+                  "taskName": "试产规划",
+                  "phaseCode": "P6",
+                  "phaseName": "PVT 试产验证",
+                  "projectType": "npd"
+                }
+              ],
+              "deliverable": "试产计划",
+              "requirement": "物料齐套（BOM 100% Ready）"
+            },
+            {
+              "id": "guide.pv1.1v1qkcj",
+              "source": "operation-guide",
+              "bindings": [
+                {
+                  "isGate": false,
+                  "taskId": "pv1",
+                  "phaseId": "pvt",
+                  "taskName": "试产规划",
+                  "phaseCode": "P6",
+                  "phaseName": "PVT 试产验证",
+                  "projectType": "npd"
+                }
+              ],
+              "deliverable": "试产计划",
+              "requirement": "产线工位规划"
+            },
+            {
+              "id": "guide.pv1.0fbljxj",
+              "source": "operation-guide",
+              "bindings": [
+                {
+                  "isGate": false,
+                  "taskId": "pv1",
+                  "phaseId": "pvt",
+                  "taskName": "试产规划",
+                  "phaseCode": "P6",
+                  "phaseName": "PVT 试产验证",
+                  "projectType": "npd"
+                }
+              ],
+              "deliverable": "试产计划",
+              "requirement": "作业人员培训"
+            },
+            {
+              "id": "guide.pv8.091pyy1",
+              "source": "operation-guide",
+              "bindings": [
+                {
+                  "isGate": true,
+                  "taskId": "pv8",
+                  "phaseId": "pvt",
+                  "taskName": "PVT评审 (Gate 6)",
+                  "phaseCode": "P6",
+                  "phaseName": "PVT 试产验证",
+                  "projectType": "npd"
+                }
+              ],
+              "deliverable": "PVT 评审记录",
+              "requirement": "量产 GO 条件：试产良率达标"
+            },
+            {
+              "id": "npv1.sop",
+              "source": "operation-guide",
+              "bindings": [
+                {
+                  "isGate": false,
+                  "taskId": "npv1",
+                  "phaseId": "pvt",
+                  "taskName": "试产准备",
+                  "phaseCode": "P6",
+                  "phaseName": "PVT 试产验证",
+                  "projectType": "npd"
+                }
+              ],
+              "deliverable": "SOP/WI作业指导书",
+              "requirement": "确认试产排程、物料齐套、每工位 SOP/WI 及 IPQC/OQC/AQL 检验标准"
+            }
+          ],
+          "hard_gate": false,
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "b50fe5db-000a-41e7-81ad-9cb707b0ed6a",
+            "read_kind": "ordinary/v1"
+          },
+          "matched_count": 9,
+          "reference_only": true,
+          "manifest_sha256": "1c98e124e24121736fe5f5afca847221c2ee4474140500b6db605805c44dec27",
+          "template_versions": [
+            "2026-07-v2",
+            "2026-07-v3"
+          ],
+          "total_check_items": 687,
+          "unbound_check_items": 99
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.list",
+        "taint": "trusted",
+        "value": {
+          "items": [
+            {
+              "id": "9a4443bb-7630-489c-bc94-bd24281ac109",
+              "key": "category-f9f0c20e458f4a7e915894ac86541fad",
+              "name": "汽车充气泵",
+              "owner": {
+                "id": "d0dc49a8-3ade-471b-b402-8cc7c7b3badb",
+                "name": "Synthetic owner"
+              },
+              "status": "active",
+              "purpose": "隔离合成品类",
+              "owner_id": "d0dc49a8-3ade-471b-b402-8cc7c7b3badb",
+              "revision": 1,
+              "model_count": 1,
+              "permissions": {
+                "read": true,
+                "write": true,
+                "product_manager": false
+              }
+            }
+          ],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "0e264595-3555-40e6-9f1e-7d7e5d04f3eb",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "product.baseline.read",
+        "taint": "trusted",
+        "value": {
+          "error": {
+            "code": "MISSING_REQUIRED_EVIDENCE",
+            "detail": {
+              "reason": "baseline_product_required"
+            },
+            "message": "请选择实际基线型号。",
+            "next_step": {
+              "hint": "按工具定义和本条说明修正参数后再调用；缺对象或版本时先用读取工具查到实际编号，查不到就请用户选择，不要猜。",
+              "action": "fix_arguments"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "最终结构或引用尚未核对"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "assistant.citations.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 3
+    },
+    "category.list": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 4
+    },
+    "product.baseline.read": {
+      "failed": 1
+    },
+    "work.reference.checklist.read": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "d036e0f617453a71b50350e855da9dd3ae6688570c14423a68b60e26402a8c4d",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

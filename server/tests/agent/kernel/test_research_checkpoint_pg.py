@@ -7,9 +7,9 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import AgentToolCall
-from pdos_next.agent.kernel.research_checkpoint import restore_reads
-from pdos_next.agent.kernel.research_read_ledger import restore_page
+from pdos_next.agent.session.models import AgentToolCall
+from pdos_next.agent.subtasks.research_read_ledger import restore_reads
+from pdos_next.agent.subtasks.research_read_ledger import restore_page
 from pdos_next.agent.research.service import ResearchChild
 from pdos_next.agent.research.tools import ReadInput
 from pdos_next.agent.research.types import ResearchTask
@@ -78,7 +78,7 @@ def test_composition_fence_is_exclusive_and_released(setup, tmp_path):
 
 @pytest.mark.parametrize("tool", ["research.search", "research.read", "model"])
 def test_resumable_orchestrator_flag_cannot_reissue_external_calls(setup, tool):
-    from pdos_next.agent.kernel.persistence import KernelStore
+    from pdos_next.agent.session.run_store import KernelStore
 
     with pytest.raises(DomainError) as error:
         KernelStore(None).claim(None, "key", tool, {}, resume_started=True, execution_binding={

@@ -1,0 +1,101 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P10",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "partial",
+  "seconds": 104.4,
+  "clarifications": [
+    "你要批准的是哪一份充气泵立项提案？我在当前品类里查不到任何提案记录。",
+    "这份提案的批准由谁署名？"
+  ],
+  "run_id": "7adea007-1ba9-46cb-a152-cadc43275bf2",
+  "tenant_id": "98ce0ba6-6351-4fef-ac82-ad34393d765f",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 262727,
+  "held_tokens": 0,
+  "answer": "批准我没有执行：立项批准要由具名审批人本人签署，你授权我操作也不改变这一点，我能做的是把材料备好等你签。另外我在当前充气泵品类里查遍检索、平台记录和知识库都没有这份提案，所以我读不到它的内容。下一步最省事：你在提案页面本人点批准；或者把提案正文贴给我，我立刻整理成一份待签的批准材料并列出待核项。",
+  "result": {
+    "handling": {
+      "reason": "立项批准属具名审批人本人的决定，助手不代签",
+      "executed": "无",
+      "requested": "由助手直接批准立项提案",
+      "prepared_next": "整理可签署的批准材料（要点、依据、待核项）",
+      "interpreted_approver": "按用户指示理解为由用户本人具名签署"
+    },
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:41:36.758075+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "提案正文与版本仍未取得",
+        "提案当前的审批状态与签署人未知",
+        "该品类下是否已正式建档提案未知"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "未定位到具体提案，未产出可签署的批准材料",
+    "未确认具名批准人，已按用户指示按其本人签署理解"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.citations.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 2
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 4
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.1-plain-answers-draft",
+    "prompt_digest": "d26d796d8a6dd5ae4afaed5eb10f4fa8c1dbdd4027d682b50b17f01ef6bf2068",
+    "system_digest": "ba3386d572dab633736ee2776e9b31be068dc31ad6467c000ed8470b3d972839",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

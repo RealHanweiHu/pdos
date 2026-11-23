@@ -1,0 +1,354 @@
+{
+  "nature": "synthetic",
+  "project": {
+    "id": "a861f567-8b62-458f-9a42-3ee74c05249a",
+    "revision": 2,
+    "name": "合成 TP12-D4 派生项目",
+    "framework_bound": true,
+    "owner_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+    "visibility": "private"
+  },
+  "change_requests": [
+    {
+      "id": "af32a8f1-ebb8-4f3a-86f3-17d0f0c7eedb",
+      "revision": 1,
+      "change_revision": 2,
+      "state": "applied",
+      "invalid_reason": null,
+      "reads": [],
+      "tasks": [
+        {
+          "id": "6386c8a4-5c47-4ab4-b2b6-5f0343e37f2d",
+          "state": "accepted",
+          "title": "核对 11 项规格与适用性",
+          "revision": 3,
+          "version_id": "2b9864ce-4a3c-42fa-81c4-853303dbba17",
+          "assignee_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+          "body_sha256": "1fed712221ade73fde66eef35492da2ecea2d5f23bb0772255a6bd87c3761031"
+        },
+        {
+          "id": "c14d7c0c-2f45-43a5-9bce-e6c4847f2d79",
+          "state": "assigned",
+          "title": "汇总专业核对并办理规格冻结",
+          "revision": 2,
+          "version_id": "0cf8514a-f66a-49b0-b573-55382e367260",
+          "assignee_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+          "body_sha256": "a9e908d5ee5d74eee4178326e5a287de6c9e479233abf107eb98283c09101bfb"
+        }
+      ],
+      "change": {
+        "goal": null,
+        "task": {
+          "id": "6386c8a4-5c47-4ab4-b2b6-5f0343e37f2d",
+          "revision": 3
+        },
+        "title": null,
+        "action": "merge",
+        "reason": "合成派生泵范围合并，保留规格核对和冻结资料两项独立成果",
+        "sources": [],
+        "outcomes": [
+          {
+            "key": "deliverable",
+            "text": "规格、工况和追溯核对表",
+            "required": true
+          },
+          {
+            "key": "specification_freeze",
+            "text": "冻结规格",
+            "required": true
+          }
+        ],
+        "merge_from": [
+          {
+            "id": "c14d7c0c-2f45-43a5-9bce-e6c4847f2d79",
+            "revision": 2
+          }
+        ],
+        "project_id": "a861f567-8b62-458f-9a42-3ee74c05249a"
+      },
+      "plan_id": "e3407e35-6af8-4b03-88ed-d1befd30e5df",
+      "owner_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "operation": "work.task.revise",
+      "declaration": {
+        "change": {
+          "goal": null,
+          "task": {
+            "id": "6386c8a4-5c47-4ab4-b2b6-5f0343e37f2d",
+            "revision": 3
+          },
+          "title": null,
+          "action": "merge",
+          "reason": "合成派生泵范围合并，保留规格核对和冻结资料两项独立成果",
+          "sources": [],
+          "outcomes": [
+            {
+              "key": "deliverable",
+              "text": "规格、工况和追溯核对表",
+              "required": true
+            },
+            {
+              "key": "specification_freeze",
+              "text": "冻结规格",
+              "required": true
+            }
+          ],
+          "merge_from": [
+            {
+              "id": "c14d7c0c-2f45-43a5-9bce-e6c4847f2d79",
+              "revision": 2
+            }
+          ],
+          "project_id": "a861f567-8b62-458f-9a42-3ee74c05249a"
+        },
+        "reason": "合成派生泵范围合并，保留规格核对和冻结资料两项独立成果",
+        "sources": [],
+        "operation": "work.task.revise",
+        "project_id": "a861f567-8b62-458f-9a42-3ee74c05249a",
+        "request_key": "39ecd082-9b7c-4cd4-9450-4ba3c292d727"
+      },
+      "required_actors": [
+        "86fc23f5-be3b-4163-9b92-eaae2228658f"
+      ],
+      "receipt_id": "cd30451b-d5d3-4694-ae53-316645f40965",
+      "applied_receipt_id": "bcbede5d-5355-4c3f-8d51-e2ac0c4ecb6d",
+      "history": [
+        {
+          "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+          "revision": 2,
+          "decision": "accepted",
+          "reason": "合成承接人核对当前版本，接受合并并保留两项原成果",
+          "receipt_id": "3ee27ec7-252b-4b7d-942a-fef56f9c1726"
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "6386c8a4-5c47-4ab4-b2b6-5f0343e37f2d",
+      "task_id": "6386c8a4-5c47-4ab4-b2b6-5f0343e37f2d",
+      "version_id": "7ee2d9b9-049c-4585-9fff-81facc6f5127",
+      "revision": 4,
+      "state": "accepted",
+      "status": "accepted",
+      "title": "核对 11 项规格与适用性",
+      "goal": "规格、工况和追溯核对表",
+      "outcomes": [
+        {
+          "key": "deliverable",
+          "text": "规格、工况和追溯核对表",
+          "required": true
+        },
+        {
+          "key": "specification_freeze",
+          "text": "冻结规格",
+          "required": true
+        }
+      ],
+      "owner_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "assignee_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "recipient_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "plan_task": {
+        "id": "5c3b7a5b-3da1-4148-8544-3c4d1092521c",
+        "revision": 1
+      },
+      "checked_plan_source": {
+        "key": "requirements",
+        "framework": {
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2
+        },
+        "task": {
+          "id": "5c3b7a5b-3da1-4148-8544-3c4d1092521c",
+          "revision": 1
+        }
+      },
+      "npi_template": null,
+      "g0_open_item": null,
+      "cancellation": null,
+      "merged_from": [
+        {
+          "id": "c14d7c0c-2f45-43a5-9bce-e6c4847f2d79",
+          "revision": 2
+        }
+      ],
+      "merged_outcome_links": [],
+      "sources": [],
+      "actual_start": null,
+      "submission": null,
+      "review": null,
+      "history": [
+        {
+          "id": "6386c8a4-5c47-4ab4-b2b6-5f0343e37f2d",
+          "revision": 1,
+          "action": "create",
+          "state": "proposed",
+          "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+          "created_at": "2026-11-18T17:50:08.304005+00:00",
+          "receipt_id": "a437cfac-8b48-4373-bf64-144cdb5e24d3"
+        },
+        {
+          "id": "f5cfb81d-f6a7-425f-90b2-224bd29160a6",
+          "revision": 2,
+          "action": "assign",
+          "state": "assigned",
+          "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+          "created_at": "2026-11-18T17:50:09.594353+00:00",
+          "receipt_id": "7d229f1e-2cb3-4f8a-96ec-6465ff24966e"
+        },
+        {
+          "id": "2b9864ce-4a3c-42fa-81c4-853303dbba17",
+          "revision": 3,
+          "action": "accept",
+          "state": "accepted",
+          "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+          "created_at": "2026-11-18T19:12:28.823768+00:00",
+          "receipt_id": "c9f96b0b-8858-430e-bd89-be64114d7dec"
+        },
+        {
+          "id": "7ee2d9b9-049c-4585-9fff-81facc6f5127",
+          "revision": 4,
+          "action": "revise",
+          "state": "accepted",
+          "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+          "created_at": "2026-11-18T19:26:03.294378+00:00",
+          "receipt_id": "bcbede5d-5355-4c3f-8d51-e2ac0c4ecb6d"
+        }
+      ],
+      "time_basis": {
+        "calendar": {
+          "basis": "weekdays_estimate",
+          "timezone": "Asia/Shanghai",
+          "basis_label": "按周一至周五估算，未扣节假日与停线",
+          "shift_basis": "按当地 09:00–17:00 估算"
+        },
+        "plan_task": {
+          "id": "5c3b7a5b-3da1-4148-8544-3c4d1092521c",
+          "revision": 1
+        },
+        "baseline_id": null,
+        "forecast_at": null,
+        "forecast_id": null,
+        "planned_start": "2026-11-19T01:00:00Z",
+        "planned_finish": null,
+        "baseline_finish": null,
+        "current_plan_id": "e3407e35-6af8-4b03-88ed-d1befd30e5df",
+        "forecast_finish": null
+      },
+      "authorship": {
+        "run_id": "a30fbc01-5238-4946-9e84-26a26b58405e",
+        "origin": "ai_draft",
+        "writer_id": "b5efafaa-3807-423e-920f-7b392a96e1e4",
+        "confirmed_by": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+        "receipt_id": "a437cfac-8b48-4373-bf64-144cdb5e24d3"
+      }
+    },
+    {
+      "id": "c14d7c0c-2f45-43a5-9bce-e6c4847f2d79",
+      "task_id": "c14d7c0c-2f45-43a5-9bce-e6c4847f2d79",
+      "version_id": "bb2fb457-c3c9-4d4c-8f2c-87283c6a03da",
+      "revision": 3,
+      "state": "cancelled",
+      "status": "cancelled",
+      "title": "汇总专业核对并办理规格冻结",
+      "goal": "具名冻结的 TP12 型号定义",
+      "outcomes": [
+        {
+          "key": "specification_freeze",
+          "text": "冻结规格",
+          "required": true
+        }
+      ],
+      "owner_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "assignee_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "recipient_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "plan_task": {
+        "id": "fd7e1a22-b4a5-42cc-ad5c-86ec6f308cf3",
+        "revision": 1
+      },
+      "checked_plan_source": {
+        "key": "specification",
+        "framework": {
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2
+        },
+        "task": {
+          "id": "fd7e1a22-b4a5-42cc-ad5c-86ec6f308cf3",
+          "revision": 1
+        }
+      },
+      "npi_template": null,
+      "g0_open_item": null,
+      "cancellation": {
+        "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+        "recorded_at": "2026-11-18T19:26:10.666084Z",
+        "reason": "合成派生泵范围合并，保留规格核对和冻结资料两项独立成果",
+        "superseded_by": {
+          "id": "6386c8a4-5c47-4ab4-b2b6-5f0343e37f2d",
+          "revision": 4
+        }
+      },
+      "merged_from": [],
+      "merged_outcome_links": [],
+      "sources": [],
+      "actual_start": null,
+      "submission": null,
+      "review": null,
+      "history": [
+        {
+          "id": "c14d7c0c-2f45-43a5-9bce-e6c4847f2d79",
+          "revision": 1,
+          "action": "create",
+          "state": "proposed",
+          "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+          "created_at": "2026-11-18T17:50:10.678302+00:00",
+          "receipt_id": "5133a2c2-02e4-470b-86e2-c6905427cea8"
+        },
+        {
+          "id": "0cf8514a-f66a-49b0-b573-55382e367260",
+          "revision": 2,
+          "action": "assign",
+          "state": "assigned",
+          "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+          "created_at": "2026-11-18T17:50:11.905750+00:00",
+          "receipt_id": "73c3b765-3f91-44ac-a5fc-f836fa33cbb0"
+        },
+        {
+          "id": "bb2fb457-c3c9-4d4c-8f2c-87283c6a03da",
+          "revision": 3,
+          "action": "revise",
+          "state": "cancelled",
+          "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+          "created_at": "2026-11-18T19:26:12.321877+00:00",
+          "receipt_id": "a843ee98-844a-4769-ac57-77bcac880c7a"
+        }
+      ],
+      "time_basis": {
+        "calendar": {
+          "basis": "weekdays_estimate",
+          "timezone": "Asia/Shanghai",
+          "basis_label": "按周一至周五估算，未扣节假日与停线",
+          "shift_basis": "按当地 09:00–17:00 估算"
+        },
+        "plan_task": {
+          "id": "fd7e1a22-b4a5-42cc-ad5c-86ec6f308cf3",
+          "revision": 1
+        },
+        "baseline_id": null,
+        "forecast_at": null,
+        "forecast_id": null,
+        "planned_start": null,
+        "planned_finish": null,
+        "baseline_finish": null,
+        "current_plan_id": "e3407e35-6af8-4b03-88ed-d1befd30e5df",
+        "forecast_finish": null
+      },
+      "authorship": {
+        "run_id": "a30fbc01-5238-4946-9e84-26a26b58405e",
+        "origin": "ai_draft",
+        "writer_id": "b5efafaa-3807-423e-920f-7b392a96e1e4",
+        "confirmed_by": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+        "receipt_id": "5133a2c2-02e4-470b-86e2-c6905427cea8"
+      }
+    }
+  ]
+}

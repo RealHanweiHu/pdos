@@ -73,8 +73,12 @@ def _admin(session, ctx):
 
 
 def next_draft_version(version):
-    """0.1.3-draft → 0.1.4-draft; 1.0.0 → 1.0.1-draft. Never reuses the base version."""
-    found = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.]+)?", version or "")
+    """0.1.3-draft → 0.1.4-draft; 1.0.0 → 1.0.1-draft. Never reuses the base version.
+
+    A pre-release suffix may itself contain hyphens, as the prompt drafts do
+    (1.5.1-grounded-reply-draft → 1.5.2-draft).
+    """
+    found = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?", version or "")
     if not found:
         raise DomainError("VALIDATION_FAILED", "原版本号无法递增为草稿版本。", 422,
                           detail={"reason_key": "unparseable_version"})
@@ -162,7 +166,7 @@ def decide(session, ctx, candidate_id, data):
         if row.target_kind == "prompt" and base == "unversioned":
             # The Runs never reached a model call, so no prompt identity was frozen on them;
             # the draft starts from the prompt that is active now.
-            from pdos_next.agent.kernel.prompt_admin import _load
+            from pdos_next.agent.governance.prompt_admin import _load
 
             base = _load(PROMPTS)["active"]
         draft = {"target_kind": row.target_kind, "key": row.target_key,

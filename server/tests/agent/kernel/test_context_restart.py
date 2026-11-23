@@ -6,8 +6,8 @@ from uuid import uuid4
 
 import pytest
 
-from pdos_next.agent.kernel.context_restart import KEY, carried_body, origin_ids, validate_body
-from pdos_next.agent.kernel.work_state import empty, validate_constraints
+from pdos_next.agent.session.context_restart import KEY, carried_body, origin_ids, validate_body
+from pdos_next.agent.session.work_state import empty, validate_constraints
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
 
@@ -100,7 +100,7 @@ def test_provenance_cannot_import_another_owner_scope_or_state_version(fault):
 def test_history_manifest_only_resolves_cross_session_citations_from_exact_restart_proof(
     monkeypatch, proven,
 ):
-    from pdos_next.agent.kernel import context_restart, conversation_acl
+    from pdos_next.agent.session import context_restart, conversation_acl
     from tests.agent.kernel.test_conversation_acl import batch_session, native_ledger
 
     consumer, _calls = native_ledger()
@@ -125,20 +125,20 @@ def test_history_manifest_only_resolves_cross_session_citations_from_exact_resta
 def test_unquoted_read_dependency_is_rechecked_without_body_and_updates_remain_usable(
     monkeypatch, status, revision, expected,
 ):
-    from pdos_next.agent.kernel import conversation_acl
-    from pdos_next.agent.kernel.context_restart import access_state
+    from pdos_next.agent.session import conversation_acl, conversation_permissions
+    from pdos_next.agent.session.context_restart import access_state
 
     source, origin = str(uuid4()), str(uuid4())
     access = {origin: {"run_id": origin, "dependencies": [
         conversation_acl.dependency("artifact", source, 1)], "citations": []}}
-    monkeypatch.setattr(conversation_acl, "metadata", lambda *_: {
+    monkeypatch.setattr(conversation_permissions, "metadata", lambda *_: {
         ("artifact", source): [{"status": status, "revision": revision}],
     })
     assert access_state(None, None, access) == expected
 
 
 def test_full_read_acl_is_server_only_in_public_and_frozen_model_projection(monkeypatch):
-    from pdos_next.agent.kernel import context_restart, work_state
+    from pdos_next.agent.session import context_restart, work_state, work_state_projection
 
     identity, session_id = uuid4(), uuid4()
     body = empty()
@@ -150,7 +150,7 @@ def test_full_read_acl_is_server_only_in_public_and_frozen_model_projection(monk
                           category_id=None)
     monkeypatch.setattr(context_restart, "access_state", lambda *_: "current")
     monkeypatch.setattr(work_state, "latest", lambda *_: row)
-    monkeypatch.setattr(work_state, "_covered", lambda *_: True)
+    monkeypatch.setattr(work_state_projection, "_covered", lambda *_: True)
     public = work_state._project(None, SimpleNamespace(), row, current_run=run)
     model = work_state.frozen(None, run, SimpleNamespace())
     for value in (public, model):

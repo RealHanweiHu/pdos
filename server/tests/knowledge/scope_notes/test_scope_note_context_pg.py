@@ -11,8 +11,8 @@ import pytest
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.kernel.context_budget import estimate_tokens
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.persistence import KernelStore
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.session.run_store import KernelStore
 from pdos_next.agent.memory import scope_assemble
 from pdos_next.agent.memory.tool import memory_search
 from pdos_next.core.models import Product

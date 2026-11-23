@@ -8,18 +8,19 @@ from uuid import uuid4
 
 import pytest
 
+from tests.agent.kernel import pure_graph
 from pdos_next.agent.kernel.bindings import execution_key
 from pdos_next.agent.kernel.context_budget import estimate_tokens
-from pdos_next.agent.kernel.models import AgentToolCall
-from pdos_next.agent.kernel.read_execution import ReadSource
+from pdos_next.agent.session.models import AgentToolCall
+from pdos_next.agent.kernel.bindings import ReadSource
 from pdos_next.agent.kernel.registry import ToolRegistry
-from pdos_next.agent.kernel.result_continuation import (
+from pdos_next.agent.subtasks.result_continuation import (
     ResultReadInput,
     handle_for,
     page_view,
     serialized,
 )
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_bound_read_host import make_host, read
@@ -176,8 +177,8 @@ def test_isolated_original_text_never_appears_in_main_disclosure():
 def test_history_continuation_rechecks_parent_metadata_once_without_replaying_reader(
     source_status, monkeypatch
 ):
-    from pdos_next.agent.kernel import conversation_acl
-    from pdos_next.agent.kernel.conversation import classify_turn
+    from pdos_next.agent.session import conversation_acl, conversation_permissions
+    from pdos_next.agent.session.conversation import classify_turn
 
     f = host()
     full = read(f)
@@ -194,7 +195,7 @@ def test_history_continuation_rechecks_parent_metadata_once_without_replaying_re
         batches.append(deps)
         return {} if source_status == "hidden" else {("category", identity): [{
             "revision": 2 if source_status == "updated" else 1}]}
-    monkeypatch.setattr(conversation_acl, "metadata", metadata)
+    monkeypatch.setattr(conversation_permissions, "metadata", metadata)
     def forbidden(*_args):
         pytest.fail("Historical result pages must not replay the original reader")
     result = classify_turn(None, f.run, {"category.read": forbidden}, f.scope, access=access)
@@ -224,10 +225,28 @@ def test_isolated_graph_requires_delivered_fragments_before_source_verification(
     host.read = lambda bound, spec, arguments, intent: {
         "result_handle": "synthetic", "page": 2, "total_pages": 2,
     } if spec.name == "result.read" else {"raw": "full server original"}
-    state = AgentKernel(host, default_registry()).execute(
+    state = pure_graph.execute(AgentKernel(host, default_registry()),
         scope(isolation="extract"), goal="Synthetic isolated extraction",
         execution_key={"synthetic_fragment_test": True},
     )
     assert state["output"]["status"] == ("completed" if complete else "partial")
     if not complete:
         assert "missing_pages" in str(host.captured_model_messages[-1])
+
+
+def test_parallel_pages_of_completed_job_restore_without_reentering_execution_lock():
+    f = host()
+    full = read(f)
+    preview = f.host.tool_message(f.scope, f.spec, full)
+    f.host.adapters = replace(
+        f.host.adapters, read_resumes={f.spec.name: lambda *_: pytest.fail("job restarted")},
+        read_restores={f.spec.name: lambda _scope, _args, previous: previous},
+    )
+    def page_lock(_scope, _key, *, wait=False):
+        assert wait, "settled job should never contend for a live execution lock"
+        return nullcontext()
+    f.store.composition_lock = page_lock
+    for page in (2, 1):
+        arguments, source = page_request(f, preview["result_handle"], page)
+        assert continue_page(f, arguments, source)["page"] == page
+    assert f.callbacks == 1

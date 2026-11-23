@@ -632,6 +632,9 @@ def test_application_role_cannot_mint_publication_receipt(work):
     with pytest.raises(DBAPIError) as error:
         with human_session(work) as session:
             assert session.scalar(text("SELECT current_user")) == "pdos_next_app"
+            assert session.scalar(
+                text("SELECT pg_has_role(current_user,'pdos_next_owner','MEMBER')")
+            ) is False
             session.add(forged)
     assert_check_violation(
         error, "definition publication receipt requires unavailable named publication authority"

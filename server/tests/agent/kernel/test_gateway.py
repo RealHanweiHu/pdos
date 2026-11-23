@@ -8,8 +8,8 @@ from pydantic import SecretStr
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.gateway import AgentGateway
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
+from pdos_next.agent.governance.gateway import AgentGateway
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.agent.kernel.types import ModelTurn
 from pdos_next.core.models import Grant, now
 from pdos_next.errors import DomainError

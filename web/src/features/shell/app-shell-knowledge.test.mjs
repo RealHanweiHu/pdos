@@ -95,10 +95,12 @@ function environment(t, search, overrides = {}, initialProps = {}) {
   const instance = { index: 0, slots: [], effects: [], dirty: false, disposed: false };
   let tree, props = initialProps;
   const api = async (route, ...body) => {
-    calls.push({ route, body }); assert.equal(body.length, 0, "Shell load is GET only");
+    calls.push({ route, body });
+    if (route === "local-session" && initialProps.localSession) return {};
+    assert.equal(body.length, 0, "Shell load is GET only");
     if (route === "v1/session") return structuredClone(state.who);
     if (route === "v1/categories") { if (state.categoryError) throw state.categoryError; return structuredClone(state.categories); }
-    if (route === "v1/personal/projects?page_size=6") return { items: [], next_cursor: null };
+    if (route === "v1/personal/projects?page_size=6&view=navigation") return { items: [], next_cursor: null };
     // Interface settings (D40); reminders off keeps the shell to its own reads here.
     if (route === "v1/personal/preferences") return { revision: 0, preferences: { default_home: "work", pending_reminders: false } };
     assert.fail(`Shell must not choose/read a first model or execute a child request: ${route}`);
@@ -130,10 +132,30 @@ test("an explicit category material request releases a previously focused run", 
   await env.flush();
   assert.ok(env.nodes("PaiRail")[0].props.focusRun);
   await env.navigate(`?area=category&category=${id(1)}`);
-  env.nodes("CategoryArea")[0].props.onPaiContext({categoryId:id(1),productId:"",sources:[],material:{kind:"voice",title:"用户声音",request:{id:"new-material-request",prompt:"整理用户声音"}}});
+  env.nodes("CategoryArea")[0].props.onOpenPai({context:{categoryId:id(1),productId:"",sources:[],material:{kind:"voice",title:"用户声音",request:{id:"new-material-request",prompt:"整理用户声音"}}}});
   await env.flush();
   assert.equal(env.nodes("PaiRail")[0].props.focusRun, null);
   assert.equal(env.nodes("PaiRail")[0].props.paiContext.material.request.prompt, "整理用户声音");
+});
+
+test("ordinary opens on My Work ignore a stale category, a previous object and run", async t => {
+  const env = environment(t, `?area=work&category=${id(1)}&project=${id(30)}`);
+  await env.flush();
+  const open = () => env.click(node => node.props["aria-label"] === "打开小Pai工作栏");
+  const rail = () => env.nodes("PaiRail")[0];
+  await open();
+  assert.equal(rail().props.paiContext, null);
+  assert.equal(rail().props.categoryName, "");
+  assert.equal(rail().props.focusRun, null);
+  const object = { categoryId: id(1), productId: id(2), projectId: id(30), projectName: "选中的项目", sources: [] };
+  env.nodes("MyWork")[0].props.onAskPai(object); await env.flush();
+  assert.equal(rail().props.paiContext, object);
+  rail().props.onClose(); await env.flush(); await open();
+  assert.equal(rail().props.paiContext, null);
+  env.nodes("MyWork")[0].props.onOpenRun(id(91), id(1)); await env.flush();
+  assert.equal(rail().props.focusRun.runId, id(91));
+  rail().props.onClose(); await env.flush(); await open();
+  assert.equal(rail().props.focusRun, null);
 });
 
 test("knowledge reads all authorized categories without requiring product management", async t => {
@@ -219,6 +241,23 @@ test("history selection from another category or project cannot replace current 
   const env = environment(t, `?area=cockpit&category=${id(1)}&project=${id(30)}`); await env.flush();
   for (const [category_id, project_id] of [[id(2), id(30)], [id(1), id(31)]]) {
     env.tree().props.value({ anchor: { category_id, project_id, product_id: id(20), issue_id: id(40), version_id: id(41), revision: 2, title: "其他范围" }, candidate: { kind: "issue", object_id: id(50), source_id: id(51), source_revision: 3, title: "历史问题" } });
-    await env.flush(); assert.equal(env.nodes("PaiRail")[0].props.paiContext, null);
+    await env.flush(); assert.equal(env.nodes("PaiRail").length, 0);
   }
 });
+
+for (const [name, props, administrator, search, expected] of [
+  ["personal preview administrator can open the empty directory", {localSession:true}, true, "?area=category", true],
+  ["personal preview administrator cannot open an ungranted category", {localSession:true}, true, "?area=category&category="+id(1), false],
+  ["personal preview administrator cannot open proposals without scope", {localSession:true}, true, "?area=category&focus=proposals", false],
+  ["ordinary signed-in administrator keeps the product management gate", {}, true, "?area=category", false],
+  ["non-administrator has no local preview setup entry", {localSession:true}, false, "?area=category", false],
+]) {
+  test(name, async t => {
+    const env = environment(t, search, { who: { name:"本人", principal_id:id(4), administrator }, categories: [] }, props);
+    await env.flush();
+    assert.equal(env.nodes("CategoryArea").length, Number(expected));
+    const links = elements(env.tree(), node => node.type === "a").map(node => node.props["aria-label"]);
+    assert.equal(links.includes("产品"), props.localSession === true && administrator);
+    assert.equal(links.includes("立项提案"), false);
+  });
+}

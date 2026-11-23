@@ -23,8 +23,32 @@ def test_default_and_configured_budgets():
     assert value == {"window": 32000, "window_configured": False,
                      "reserve": route.max_output_tokens + 4000,
                      "focus": 32000 - route.max_output_tokens - 4000}
-    assert budget_for(replace(route, context_window_tokens=200000))["focus"] == 64000
+    # P139: the cap is 128k; a window too small to reach it keeps W - R.
+    assert budget_for(replace(route, context_window_tokens=200000))["focus"] == 128000
+    assert budget_for(replace(route, context_window_tokens=100000))["focus"] == (
+        100000 - route.max_output_tokens - 4000)
     assert budget_for(replace(route, context_window_tokens=1024))["focus"] == 0
+
+
+def test_output_budget_doubles_only_on_a_large_window():
+    """P140: 32k output on a window of 128k or more; the R of P67 grows with it."""
+    from pdos_next.agent.kernel.context_budget import (
+        LARGE_WINDOW,
+        LARGE_WINDOW_OUTPUT_BUDGET,
+        OUTPUT_BUDGET,
+        output_budget,
+    )
+
+    route = configured_route()
+    assert output_budget(replace(route, context_window_tokens=None)) == OUTPUT_BUDGET
+    assert output_budget(replace(route, context_window_tokens=LARGE_WINDOW - 1)) == OUTPUT_BUDGET
+    for window in (LARGE_WINDOW, 200_000):
+        large = replace(route, context_window_tokens=window,
+                        max_output_tokens=LARGE_WINDOW_OUTPUT_BUDGET)
+        assert output_budget(large) == LARGE_WINDOW_OUTPUT_BUDGET
+        assert budget_for(large)["reserve"] == LARGE_WINDOW_OUTPUT_BUDGET + 4000
+    assert budget_for(replace(route, context_window_tokens=200_000,
+                              max_output_tokens=LARGE_WINDOW_OUTPUT_BUDGET))["focus"] == 128000
 
 
 def test_segments_separate_history_skills_and_loop():

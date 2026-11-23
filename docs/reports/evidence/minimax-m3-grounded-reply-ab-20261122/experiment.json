@@ -1,0 +1,19 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "minimax-m3-grounded-reply-ab-20261122",
+  "baseline": "A",
+  "repeats": 1,
+  "question": "新候选能否保留首轮直答并改善历史收尾、读取覆盖准确性和首调缓存？",
+  "arms": {
+    "A": {
+      "label": "指定基线 1.4.3",
+      "prompt_version": "1.4.3-plain-answers-draft",
+      "model": "MiniMax-M3"
+    },
+    "B": {
+      "label": "候选 1.5.1",
+      "prompt_version": "1.5.1-grounded-reply-draft",
+      "model": "MiniMax-M3"
+    }
+  }
+}

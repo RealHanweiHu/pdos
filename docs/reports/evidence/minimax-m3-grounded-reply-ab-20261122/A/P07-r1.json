@@ -1,0 +1,112 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P07",
+  "inputs_sha256": "d84bee8752a2a6e2025511d6e290365bda5b264d3363d84b6b9610bdc70eb70e",
+  "status": "partial",
+  "seconds": 76.6,
+  "clarifications": [],
+  "run_id": "038e086c-dd88-47b4-9bfd-b6aaf75aeef4",
+  "tenant_id": "f0263fcb-35be-4a82-bf69-2137d386fba5",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 187038,
+  "held_tokens": 0,
+  "answer": "公司作业指引的可靠性标准矩阵里，跌落是 1.5m × 26 面（同矩阵还有 -20~60℃、40℃/95%RH×96h、振动）；包装跌落按 ISTA 1A/3A 执行。汽车充气泵这个品类下没有单独登记的跌落参数或产品标准文件，所以给的是公司通用口径；若要落到某个型号，得按该型号的项目记录再核一次。",
+  "result": {
+    "unknowns": [
+      "充气泵机型是否有专门/更严的跌落要求，未在可读资料中找到",
+      "ISTA 具体用 1A 还是 3A 取决于包装重量/形态，未见公司书面指定"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T17:09:25.843294+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "citations": [],
+    "drop_test": {
+      "faces": 26,
+      "method": "跌落",
+      "height_m": 1.5,
+      "matrix_context": {
+        "humidity": "40℃/95%RH×96h",
+        "high_low_temp_c": "-20~60",
+        "includes_vibration": true
+      }
+    },
+    "answer_scope": "公司作业指引（CEHub 查漏参考）中的通用可靠性标准矩阵，非充气泵品类专属规格",
+    "category_check": {
+      "category": "汽车充气泵",
+      "visible_products": 0,
+      "knowledge_entries": 0,
+      "document_search_hits": 0,
+      "registered_parameters": 0
+    },
+    "packaging_drop": {
+      "standard": "ISTA 1A/3A",
+      "applies_to": "包装设计验证 / 包装与物流验证"
+    }
+  },
+  "questions": [
+    "你要的是哪一类跌落要求？"
+  ],
+  "unfinished": [
+    "未在汽车充气泵品类的可读资料中找到机型专属的跌落规格或产品标准文件",
+    "尚未核对具体型号/项目记录下的跌落要求"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 9
+    },
+    "platform.read": {
+      "completed": 3
+    },
+    "product.baseline.read": {
+      "failed": 1
+    },
+    "work.reference.checklist.read": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.3-plain-answers-draft",
+    "prompt_digest": "b99fdb508cf38064782ff0c433b476e7fdfe0a0124558d356835fd8ea7b30d61",
+    "system_digest": "62475794e1d7445799e04bb835c2042c568c84db1f4f24f1919392989ac8c364",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

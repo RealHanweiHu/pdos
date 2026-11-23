@@ -40,11 +40,11 @@ async function ready(env){await env.flush();env.respond(env.pending("/builds?"),
 test("continuing an already displayed auto-selected Build does not leave its records loading forever",async t=>{
   const env=environment(t);await ready(env);assert.match(env.html(),/Saved result/);
   env.setProps({initialBuild:"b"});await env.flush();
-  assert.match(env.html(),/Saved result/);assert.doesNotMatch(env.html(),/正在读取专业记录/);assert.ok(env.calls.every(call=>call.body===undefined));
+  assert.match(env.html(),/Saved result/);assert.doesNotMatch(env.html(),/正在加载记录/);assert.ok(env.calls.every(call=>call.body===undefined));
 });
 test("unreadable deep-linked Build remains an explicit error instead of adopting another Build",async t=>{
   const env=environment(t,{initialBuild:"foreign"});await env.flush();env.respond(env.pending("/builds?"),builds);await env.flush();
-  assert.match(env.html(),/指定轮次不在本项目当前可读范围/);assert.equal(env.calls.length,1);
+  assert.match(env.html(),/找不到这个试制轮次/);assert.equal(env.calls.length,1);
 });
 test("late reads from an earlier refresh cannot replace current records",async t=>{
   const env=environment(t,{initialBuild:"b"});await env.flush();env.respond(env.pending("/builds?"),builds);await env.flush();const old=env.pending("verification-results");

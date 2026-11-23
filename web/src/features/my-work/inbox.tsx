@@ -1,21 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Archive,
   ArrowClockwise,
   ArrowLeft,
+  CalendarBlank,
   ChatCircle,
   Check,
   EnvelopeSimple,
+  HourglassMedium,
   Plus,
   Sparkle,
   MagnifyingGlass,
   X,
 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { EmptyState, ListSkeleton } from "@/components/ui/list-states";
 import { readRunActivity, type ActivityRun } from "@/lib/portfolio-reads";
 import type { browserApi } from "@/lib/browser-api";
+import { relativeTime, type NotificationView } from "@/lib/notifications";
 import {
   inboxRoot,
   isUnread,
@@ -29,8 +33,9 @@ import {
 } from "@/features/my-work/lib/inbox";
 import styles from "./inbox.module.css";
 import { PersonalSummaryInbox } from "./personal-summary-inbox";
+import { describeReminder, reminderDeadline, reminderHref, reminderWhen, useInboxReminders, type Reminder } from "./inbox-reminders";
 import { InboxFollowing } from "./inbox-following";
-import { WorkNotifications } from "./work-notifications";
+import { WorkNotifications, type StreamRow } from "./work-notifications";
 
 type Props = {
   api: typeof browserApi;
@@ -42,19 +47,23 @@ type Props = {
 const labels: Record<string, string> = {
   queued: "等待执行",
   running: "进行中",
-  waiting_input: "需要你处理",
+  waiting_input: "等你回复",
   completed: "已完成",
   partial: "部分完成",
   cancelled: "已取消",
   failed: "未完成",
 };
 type Reading = {
-  runs: ActivityRun[];
   conversations: InboxConversation[];
   cursor: string | null;
   states: InboxState[];
   categories: { id: string; name: string }[];
 };
+type Group = "notify" | "messages" | "follow";
+/** 通知 splits into what waits on me and everything else; 关注 has four quiet feeds. */
+type Segment = "mine" | "other";
+type FollowFeed = "projects" | "changes" | "summaries" | "digest";
+const followFeeds: [FollowFeed, string][] = [["projects", "项目进展"], ["changes", "关注事项"], ["summaries", "工作摘要"], ["digest", "关注摘要"]];
 const time = (value: string) =>
   new Date(value).toLocaleString("zh-CN", {
     month: "numeric",
@@ -66,13 +75,15 @@ export function Inbox(props: Props) {
   return <ScopedInbox key={props.principalId} {...props} />;
 }
 function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget }: Props) {
-  const [tab, setTab] = useState<"work" | "activity" | "messages" | "followed" | "summaries">("activity"),
+  const [group, setGroup] = useState<Group>("notify"),
+    [segment, setSegment] = useState<Segment>("mine"),
+    [followFeed, setFollowFeed] = useState<FollowFeed>("projects"),
     [workUnread, setWorkUnread] = useState(0),
     [filter, setFilter] = useState<"all" | "unread" | "archived" | "followed">(
       "all",
     );
   const [query, setQuery] = useState("");
-  const [notificationId, setNotificationId] = useState("");
+  const [waitingRuns, setWaitingRuns] = useState<ActivityRun[]>([]);
   const [data, setData] = useState<Reading | null>(null),
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
@@ -97,10 +108,11 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
     dialog = useRef<HTMLDialogElement>(null);
   const drafts = useRef<Record<string,string>>({});
   const storageKey = `pdos:inbox:${principalId}:pending:v1`;
+  const reminders = useInboxReminders(api, data?.states ?? null, group === "notify");
   const clearPrivate = useCallback(() => {
     setData(null);
     setSelected("");
-    setNotificationId("");
+    setWaitingRuns([]);
     selectedRef.current = "";
     setMessages(null);
     setMembers([]);
@@ -120,10 +132,8 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
   const load = useCallback(async () => {
     const request = ++readGeneration.current;
     try {
-      const [waiting, recent, conversations, states, categories] =
+      const [conversations, states, categories] =
         await Promise.all([
-          readRunActivity(api, true),
-          readRunActivity(api),
           api<{ items: InboxConversation[]; next_cursor: string | null }>(
             `${inboxRoot}/conversations`,
           ),
@@ -132,11 +142,6 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
         ]);
       if (!alive.current || request !== readGeneration.current) return;
       setData({
-        runs: [
-          ...new Map(
-            [...waiting, ...recent.filter(run => ["failed", "partial"].includes(run.status))].map((run) => [run.run_id, run]),
-          ).values(),
-        ],
         conversations: conversations.items,
         cursor: conversations.next_cursor,
         states: states.items,
@@ -156,10 +161,18 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
       }
     }
   }, [api, clearPrivate]);
-  // Unread count for the 提及与工作 tab, read once on arrival; the tab itself stays live.
+  // 小Pai runs waiting on me sit in 需要我处理, so they are read whenever 通知 is open.
+  useEffect(() => {
+    if (group !== "notify" || !data) return;
+    let active = true;
+    void readRunActivity(api, true).then(rows => { if (active) setWaitingRuns(rows); })
+      .catch((e: Error) => { if (active) { setWaitingRuns([]); setError(e.message); } });
+    return () => { active = false; };
+  }, [api, group, data]);
+  // Unread count for the 提及与工作 feed, read once on arrival; the feed itself stays live.
   useEffect(() => {
     let alive = true;
-    api<{ unread: Record<string, number> }>("v1/personal/notifications?page_size=1").then(value => { if (alive) setWorkUnread(Object.values(value.unread ?? {}).reduce((sum, count) => sum + count, 0)); }).catch(() => undefined);
+    api<{ unread: Record<string, number> }>("v1/personal/notifications?channel=work&page_size=1").then(value => { if (alive) setWorkUnread(Object.values(value.unread ?? {}).reduce((sum, count) => sum + count, 0)); }).catch(() => undefined);
     return () => { alive = false; };
   }, [api]);
   useEffect(() => {
@@ -263,7 +276,7 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
         setTitle("");
         setBody("");
         setRecipients([]);
-        setTab("messages");
+        setGroup("messages");
         const id = String(value.conversation_id);
         setSelected(id);
         selectedRef.current = id;
@@ -314,6 +327,7 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
     if (pending || busy) return;
     const state = stateFor(kind, id),
       unread = isUnread(state, token);
+    const archived = !!state?.archived && (kind !== "reminder" || !unread);
     void execute({
       kind: "state",
       path: `${inboxRoot}/states`,
@@ -325,7 +339,7 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
         mark_read:
           action === "read" ? unread : action === "archive" ? true : !unread,
         archived:
-          action === "archive" ? !state?.archived : (state?.archived ?? false),
+          action === "archive" ? !archived : archived,
         followed:
           action === "follow" ? !state?.followed : (state?.followed ?? false),
         request_key: crypto.randomUUID(),
@@ -335,6 +349,7 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
   function actions(kind: InboxKind, id: string, token: string) {
     const state = stateFor(kind, id),
       unread = isUnread(state, token);
+    const archived = !!state?.archived && (kind !== "reminder" || !unread);
     return (
       <div className={styles.actions}>
         <Button
@@ -351,8 +366,8 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
           size="icon-xs"
           variant="ghost"
           disabled={busy || !!pending || !token}
-          title={state?.archived ? "移回收件箱" : "归档"}
-          aria-label={state?.archived ? "移回收件箱" : "归档"}
+          title={archived ? "移回收件箱" : "归档"}
+          aria-label={archived ? "移回收件箱" : "归档"}
           onClick={() => changeState(kind, id, token, "archive")}
         >
           <Archive />
@@ -369,24 +384,101 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
         filter,
       ),
     ) ?? [];
-  const runs =
-    data?.runs.filter((row) =>
-      row.goal.toLocaleLowerCase().includes(query.toLocaleLowerCase()) && visibleInbox(
-        stateFor("run", row.run_id),
-        row.reading_token ?? "",
-        filter,
-      ),
-    ) ?? [];
-  const notification = data?.runs.find(run => run.run_id === notificationId);
-  async function markAllRead() {
+  async function markAllRead(items: {kind: InboxKind; id: string; token: string}[]) {
     if (locked.current || pending || !ready) return;
     locked.current = true; setBusy(true); setError("");
-    const items = tab === "messages" ? conversations.map(row => ({ kind: "conversation" as const, id: row.id, token: String(row.latest?.sequence ?? 0) })) : runs.map(row => ({ kind: "run" as const, id: row.run_id, token: row.reading_token ?? "" }));
-    try { for (const item of items) { const state = stateFor(item.kind,item.id); if (!item.token || !isUnread(state,item.token)) continue; const command: InboxPending = { kind: "state", path: `${inboxRoot}/states`, body: { kind: item.kind, target_id: item.id, expected_revision: state?.revision ?? 0, observed_token: item.token, mark_read: true, archived: state?.archived ?? false, followed: state?.followed ?? false, request_key: crypto.randomUUID() } }; localStorage.setItem(storageKey,JSON.stringify(command)); setPending(command); await api(command.path,command.body); localStorage.removeItem(storageKey); if (!alive.current) return; setPending(null); } setNotice("当前列表已全部标为已读。"); await load(); }
-    catch (e) { if (alive.current) { setError((e as Error).message); await load(); } }
+
+    try {
+      for (const item of items) {
+        const state = stateFor(item.kind, item.id);
+        if (!item.token || !isUnread(state, item.token)) continue;
+        const command: InboxPending = {
+          kind: "state", path: inboxRoot + "/states",
+          body: { kind: item.kind, target_id: item.id, expected_revision: state?.revision ?? 0,
+            observed_token: item.token, mark_read: true, archived: item.kind !== "reminder" && !!state?.archived,
+            followed: state?.followed ?? false, request_key: crypto.randomUUID() },
+        };
+        localStorage.setItem(storageKey, JSON.stringify(command)); setPending(command);
+        await api(command.path, command.body);
+        localStorage.removeItem(storageKey);
+        if (!alive.current) return;
+        setPending(null);
+      }
+      setNotice("当前列表已全部标为已读。");
+      await load();
+    } catch (e) {
+      if (alive.current) {
+        const { status, message } = e as Error & {status?: number};
+        if (status && status >= 400 && status < 500) { localStorage.removeItem(storageKey); setPending(null); }
+        setError(message); await load();
+      }
+    }
     finally { locked.current = false; if (alive.current) setBusy(false); }
   }
+  function openTab(next: Group) {
+    setGroup(next); setQuery(""); setFilter("all"); setNotice("");
+  }
   const disabled = busy || !!pending || !ready;
+
+  // Rows lent to the notification stream by the inbox's own feeds (runs, reminders).
+  // Their read/archive state stays on the inbox states; the stream only shows them.
+  const lent = new Map<string, { kind: InboxKind; id: string; token: string }>();
+  function lend(kind: InboxKind, id: string, token: string) {
+    const state = stateFor(kind, id), unread = isUnread(state, token), key = `${kind}:${id}`;
+    const views: NotificationView[] = [];
+    if (visibleInbox(state, token, "all")) views.push("inbox");
+    if (visibleInbox(state, token, "archived")) views.push("archived");
+    lent.set(key, { kind, id, token });
+    return {
+      key, unread, views, disabled,
+      archived: !!state?.archived && (kind !== "reminder" || !unread),
+      onSeen: () => changeState(kind, id, token, "read"),
+      onToggleRead: token ? () => changeState(kind, id, token, "read") : undefined,
+      onArchive: token ? () => changeState(kind, id, token, "archive") : undefined,
+    };
+  }
+  const runRows: StreamRow[] = waitingRuns.map(run => ({
+    ...lend("run", run.run_id, run.reading_token ?? ""),
+    category: "agent", source: "小Pai", icon: <Sparkle />,
+    title: run.goal.split("\n")[0], line: "等你回复", project: run.categoryName || "个人工作", at: run.created_at, search: run.goal,
+    detail: <>
+      <p className={styles.prose}>{run.goal.split("\n\n当前页面资料（")[0]}</p>
+      <dl className={styles.facts}><dt>状态</dt><dd>{labels[run.status] ?? run.status}</dd><dt>范围</dt><dd>{run.categoryName || "个人工作"}</dd><dt>发起</dt><dd>{time(run.created_at)}</dd></dl>
+    </>,
+    openLabel: "打开小Pai对话", onOpen: () => onOpenRun(run.run_id, run.categoryId),
+  }));
+  const [now] = useState(() => Date.now());
+  const reminderRow = (row: Reminder): StreamRow => {
+    const external = row.kind === "external_check";
+    return {
+      ...lend("reminder", row.id, row.reading_token),
+      source: external ? "跟进" : "截止", icon: external ? <HourglassMedium /> : <CalendarBlank />,
+      title: row.title, line: describeReminder(row), project: row.project_name,
+      at: row.due_at, when: reminderWhen(row), sortAt: Math.min(Date.parse(row.due_at), now),
+      search: [row.title, row.project_name, describeReminder(row), reminderDeadline(row), row.recipient_name].join(" "),
+      detail: <>
+        <p className={styles.lead}>{describeReminder(row)}</p>
+        <p>{external ? "你负责跟进这项外部等待，下次内部检查时间" : row.kind === "commitment" ? "你承诺向" + (row.recipient_name ?? "接收人") + "交付，承诺时间" : "你负责这项任务，登记的截止日期"}：{reminderDeadline(row)}</p>
+        <p className={styles.caption}>任务提前一个工作日提醒，按周一至周五估算，未扣节假日与停线。</p>
+      </>,
+      openLabel: external ? "查看外部等待" : "查看任务", href: reminderHref(row),
+    };
+  };
+  // Overdue work is mine to act on; upcoming deadlines and follow-up times are for awareness.
+  const reminderRows = (reminders.items ?? []).map(row => ({ row, view: reminderRow(row) }));
+  const mineExtra = [...runRows, ...reminderRows.filter(item => item.row.phase === "overdue").map(item => item.view)];
+  const otherExtra = reminderRows.filter(item => item.row.phase !== "overdue").map(item => item.view);
+  const mineUnread = workUnread + mineExtra.filter(row => row.unread && row.views.includes("inbox")).length;
+  const readLent = (keys: string[]) => void markAllRead(keys.flatMap(key => lent.get(key) ?? []));
+  const segments: ReactNode = <div className="workspace-segmented" role="group" aria-label="通知分组">
+    <button type="button" aria-pressed={segment === "mine"} onClick={() => setSegment("mine")}>需要我处理{mineUnread > 0 ? <span className={styles.tabCount}>{mineUnread}</span> : null}</button>
+    <button type="button" aria-pressed={segment === "other"} onClick={() => setSegment("other")}>其他</button>
+  </div>;
+  const follows: ReactNode = <div className="workspace-segmented" role="group" aria-label="关注内容">
+    {followFeeds.map(([id, name]) => <button key={id} type="button" aria-pressed={followFeed === id} onClick={() => { setFollowFeed(id); setQuery(""); setFilter("all"); }}>{name}</button>)}
+  </div>;
+  const searchLabel = group === "messages" ? "搜索聊天" : group === "notify" ? "搜索通知" : followFeed === "projects" ? "搜索项目进展" : followFeed === "changes" ? "搜索关注事项" : "搜索摘要";
+  const filtered = group === "messages" || (group === "follow" && followFeed === "summaries");
   return (
     <section className={styles.page}>
       <div className="workspace-page-heading">
@@ -396,6 +488,7 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
             size="xs"
             variant="ghost"
             aria-label="刷新收件箱"
+            title="刷新收件箱"
             disabled={busy}
             onClick={() => {
               setError("");
@@ -419,37 +512,25 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
           </Button>
         </div>
       </div>
-      <div className={styles.toolbar}>
+      <div className="workspace-toolbar">
         <nav className="workspace-view-tabs" aria-label="收件箱视图">
-          <button aria-pressed={tab === "work"} onClick={() => setTab("work")}>提及与工作{workUnread > 0 ? ` ${workUnread}` : ""}</button>
-          <button
-            aria-pressed={tab === "activity"}
-            onClick={() => setTab("activity")}
-          >
-            通知
-          </button>
-          <button
-            aria-pressed={tab === "messages"}
-            onClick={() => setTab("messages")}
-          >
-            聊天
-          </button>
-          <button aria-pressed={tab === "summaries"} onClick={() => setTab("summaries")}>我的摘要</button>
-          <button aria-pressed={tab === "followed"} onClick={() => setTab("followed")}>关注动态</button>
+          <button aria-pressed={group === "notify"} onClick={() => group !== "notify" && openTab("notify")}>通知{mineUnread > 0 ? <span className={styles.tabCount}>{mineUnread}</span> : null}</button>
+          <button aria-pressed={group === "messages"} onClick={() => openTab("messages")}>聊天</button>
+          <button aria-pressed={group === "follow"} onClick={() => group !== "follow" && openTab("follow")}>关注</button>
         </nav>
-      </div>
-      <div className={styles.listTools} hidden={tab === "work"}><label className={styles.search}><MagnifyingGlass size={14}/><input type="search" aria-label={tab === "messages" ? "搜索聊天" : tab === "followed" ? "搜索项目动态" : "搜索通知"} placeholder={tab === "messages" ? "搜索聊天…" : tab === "followed" ? "搜索项目动态…" : "搜索通知…"} value={query} onChange={event => setQuery(event.target.value)}/></label>
-        {tab !== "followed" && <select
-          aria-label="筛选收件箱"
-          value={filter}
-          onChange={(event) => setFilter(event.target.value as typeof filter)}
-        >
-          <option value="all">收件箱</option>
-          <option value="unread">未读</option>
-          
-          <option value="archived">已归档</option>
-        </select>}
-        {(tab === "messages" || tab === "activity") && <Button size="xs" variant="ghost" disabled={disabled} onClick={() => void markAllRead()}><Check/>全部已读</Button>}
+        <div className="workspace-toolbar-controls">
+          <label className="workspace-toolbar-search"><MagnifyingGlass size={14} aria-hidden="true"/><input type="search" aria-label={searchLabel} placeholder={searchLabel + "…"} value={query} onChange={event => setQuery(event.target.value)}/></label>
+          {filtered && <select
+            aria-label="筛选收件箱"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value as typeof filter)}
+          >
+            <option value="all">收件箱</option>
+            <option value="unread">未读</option>
+            <option value="archived">已归档</option>
+          </select>}
+          {group === "messages" && conversations.length > 0 && <Button size="xs" variant="ghost" disabled={disabled} onClick={() => void markAllRead(conversations.map(row => ({ kind: "conversation", id: row.id, token: String(row.latest?.sequence ?? 0) })))}><Check/>全部已读</Button>}
+        </div>
       </div>
       {error && (
         <p role="alert" className={styles.feedback}>
@@ -463,7 +544,7 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
       )}
       {pending && (
         <div className={styles.recovery}>
-          <span>有一条原请求尚未核实</span>
+          <span>有一条操作还没确认结果</span>
           <Button
             size="xs"
             variant="outline"
@@ -474,25 +555,33 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
           </Button>
         </div>
       )}
-      {tab === "work" ? <WorkNotifications api={api} onOpenTarget={onOpenTarget} onUnread={setWorkUnread}/> : !data ? (
-        <div className={styles.empty}>
-          {error ? (
+      {group === "notify" ? (
+        segment === "mine"
+          ? <WorkNotifications key="mine" api={api} channel="work" lead={segments} query={query} onOpenTarget={onOpenTarget} onUnread={setWorkUnread} extra={mineExtra} extraError={reminders.error} onReadAllExtra={readLent} empty={{ icon: <Check />, title: "没有需要你处理的事。", hint: "有人提及你、分派任务、等你确认，或小Pai需要你回复时，会出现在这里。" }}/>
+          : <WorkNotifications key="other" api={api} channel="automation" lead={segments} query={query} onOpenTarget={onOpenTarget} extra={otherExtra} extraError={reminders.error} onReadAllExtra={readLent} empty={{ icon: <CalendarBlank />, title: "暂时没有其他通知。", hint: "自动化规则提醒、临近的截止日期和跟进时间会出现在这里。" }}/>
+      ) : group === "follow" && (followFeed === "changes" || followFeed === "digest") ? (
+        <WorkNotifications key={followFeed} api={api} channel="following" digest={followFeed === "digest"} lead={follows} query={query} onOpenTarget={onOpenTarget}/>
+      ) : !data ? (
+        error ? (
+          <div className={styles.empty}>
             <Button variant="outline" size="sm" onClick={() => void load()}>
               重新读取
             </Button>
-          ) : (
-            "正在读取收件箱…"
-          )}
-        </div>
-      ) : tab === "followed" ? <InboxFollowing api={api} states={data.states} query={query} disabled={disabled} onChange={(id,token,action) => changeState("project",id,token,action)} onOpenProject={onOpenProject}/> : tab === "summaries" ? <PersonalSummaryInbox api={api} principalId={principalId} states={data.states} query={query} filter={filter} disabled={disabled} onChange={(id,token,action) => changeState("run",id,token,action)}/> : tab === "activity" ? (
-        <div className={styles.split} data-selected={!!notification}>
-          <div className={styles.conversations}><ul className={styles.list}>{runs.map(run => <li key={run.run_id} className={styles.item} data-selected={notificationId === run.run_id} data-unread={isUnread(stateFor("run",run.run_id),run.reading_token ?? "")}><button className={styles.row} onClick={() => { setNotificationId(run.run_id); if (isUnread(stateFor("run",run.run_id),run.reading_token ?? "")) changeState("run",run.run_id,run.reading_token ?? "","read"); }}><span className={styles.itemIcon}><Sparkle size={16}/></span><span className={styles.rowBody}><strong className={styles.title}>{run.status === "waiting_input" ? "小Pai需要你处理" : "小Pai执行未完成"}</strong><span>{run.goal.split("\n")[0]}</span><small>{run.categoryName || "个人工作"} · <time dateTime={run.created_at}>{time(run.created_at)}</time></small></span><span className={styles.dot}/></button></li>)}</ul>{!runs.length && <p className={styles.empty}>这里暂时没有通知</p>}<p className={styles.caption}>需要处理的小Pai请求与近期异常</p></div>
-          <section className={styles.detail} aria-label="通知内容">{notification ? <><header className={styles.detailHead}><Button className={styles.back} size="icon-xs" variant="ghost" aria-label="返回通知列表" onClick={() => setNotificationId("")}><ArrowLeft/></Button><div><h2>{notification.goal.split("\n")[0]}</h2><p>{notification.categoryName || "个人工作"} · {time(notification.created_at)}</p></div>{actions("run",notification.run_id,notification.reading_token ?? "")}</header><div className={styles.notificationBody}><p>{notification.goal.split("\n\n当前页面资料（")[0]}</p><p className={styles.caption}>{labels[notification.status] ?? notification.status}</p><Button size="sm" variant="outline" onClick={() => onOpenRun(notification.run_id, notification.categoryId)}>打开小Pai对话</Button></div></> : <div className={styles.detailEmpty}><Check size={24}/><p>选择一条通知，查看上下文。</p></div>}</section>
-        </div>
+          </div>
+        ) : (
+          <ListSkeleton label="正在读取收件箱…" rows={4}/>
+        )
+      ) : group === "follow" ? (
+        <>
+          <div className={styles.feedBar}>{follows}</div>
+          {followFeed === "projects"
+            ? <InboxFollowing api={api} states={data.states} query={query} disabled={disabled} onChange={(id,token,action) => changeState("project",id,token,action)} onOpenProject={onOpenProject}/>
+            : <PersonalSummaryInbox api={api} principalId={principalId} states={data.states} query={query} filter={filter} disabled={disabled} onChange={(id,token,action) => changeState("run",id,token,action)}/>}
+        </>
       ) : (
         <div className={styles.split} data-selected={!!selected}>
           <div className={styles.conversations}>
-            <ul className={styles.list}>
+            {conversations.length > 0 && <ul className={styles.list} aria-label="会话">
               {conversations.map((row) => (
                 <li
                   className={styles.item}
@@ -506,14 +595,20 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
                   <button
                     className={styles.row}
                     aria-label={row.title}
+                    aria-current={selected === row.id || undefined}
                     onClick={() => void openConversation(row.id)}
                   >
-                    <span className={styles.itemIcon}><ChatCircle size={16}/></span><span className={styles.rowBody}><strong className={styles.title}>{row.title}</strong><span>{row.latest?.body ?? "尚无消息"}</span><small>{row.category_name} · {time(row.latest?.created_at ?? row.created_at)}</small></span><span className={styles.dot}/>
+                    <span className={styles.dot} aria-hidden="true"/>
+                    <span className={styles.itemIcon} aria-hidden="true"><ChatCircle/></span>
+                    <span className={styles.rowBody}>
+                      <span className={styles.rowTop}><span className={styles.title}>{row.title}</span><time className={styles.when} dateTime={row.latest?.created_at ?? row.created_at}>{relativeTime(row.latest?.created_at ?? row.created_at, new Date())}</time></span>
+                      <span className={styles.rowSub}><span>{row.latest ? `${row.latest.sender_name}：${row.latest.body}` : "尚无消息"}</span>{row.category_name && <span className={styles.project}>{row.category_name}</span>}</span>
+                    </span>
                   </button>
                 </li>
               ))}
-            </ul>
-            {!conversations.length && <p className={styles.empty}>暂无会话</p>}
+            </ul>}
+            {!conversations.length && <EmptyState icon={query || filter !== "all" ? <MagnifyingGlass/> : <ChatCircle/>} title={query || filter !== "all" ? "没有匹配的会话" : "还没有聊天"} hint={query || filter !== "all" ? "换个关键词或筛选条件再看看。" : "与同事发起私聊或群聊，可以关联到项目。"} action={!(query || filter !== "all") && <Button size="sm" variant="outline" disabled={disabled} onClick={() => { setCreating(true); setCategory(data?.categories[0]?.id ?? ""); }}><Plus/>发起聊天</Button>}/>}
             {data.cursor && (
               <Button
                 size="xs"
@@ -551,37 +646,38 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
           </div>
           <div className={styles.detail}>
             {!conversation ? (
-              <div className={styles.detailEmpty}><ChatCircle size={24}/><p>选择一个会话，继续交流。</p></div>
+              <div className={styles.detailEmpty}><ChatCircle size={22}/><p>选择一个会话，继续交流</p></div>
             ) : (
               <>
                 <header className={styles.detailHead}>
-                  <Button
-                    className={styles.back}
-                    size="icon-xs"
-                    variant="ghost"
-                    aria-label="返回会话列表"
-                    onClick={() => {
-                      selectedRef.current = "";
-                      setSelected("");
-                      ++generation.current;
-                    }}
-                  >
-                    <ArrowLeft />
-                  </Button>
-                  <div>
-                    <h2>{conversation.title}</h2>
-                    <p>
-                      {conversation.category_name} ·{" "}
-                      {conversation.members
-                        .map((person) => person.name)
-                        .join("、")}
+                  <div className={styles.detailBar}>
+                    <Button
+                      className={styles.back}
+                      size="icon-xs"
+                      variant="ghost"
+                      aria-label="返回会话列表"
+                      onClick={() => {
+                        selectedRef.current = "";
+                        setSelected("");
+                        ++generation.current;
+                      }}
+                    >
+                      <ArrowLeft />
+                    </Button>
+                    <p className={styles.detailMeta}>
+                      <span className={styles.sourceTag}><ChatCircle/>聊天</span>
+                      {conversation.category_name && <span>{conversation.category_name}</span>}
                     </p>
+                    {actions(
+                      "conversation",
+                      conversation.id,
+                      String(conversation.latest?.sequence ?? 0),
+                    )}
                   </div>
-                  {actions(
-                    "conversation",
-                    conversation.id,
-                    String(conversation.latest?.sequence ?? 0),
-                  )}
+                  <h2>{conversation.title}</h2>
+                  {conversation.members.length > 0 && <p className={styles.detailSub}>{conversation.members
+                    .map((person) => person.name)
+                    .join("、")}</p>}
                 </header>
                 <div className={styles.messages} aria-label="消息记录">
                   {messages?.next_before && (
@@ -612,7 +708,7 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
                     </Button>
                   )}
                   {!messages ? (
-                    <p>正在读取消息…</p>
+                    <p className={styles.caption}>正在读取消息…</p>
                   ) : (
                     messages.items.map((message) => (
                       <article
@@ -651,8 +747,14 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
                     disabled={disabled}
                     value={reply}
                     onChange={(event) => { setReply(event.target.value); drafts.current[selected] = event.target.value; }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && !event.nativeEvent.isComposing) {
+                        event.preventDefault();
+                        event.currentTarget.form?.requestSubmit();
+                      }
+                    }}
                   />
-                  <Button size="xs" disabled={disabled || !reply.trim()}>
+                  <Button size="xs" disabled={disabled || !reply.trim()} title="发送（⌘/Ctrl + Enter）">
                     发送
                   </Button>
                 </form>

@@ -1,31 +1,17 @@
-"""Message layout 2 of the main graph, selected by prompt version (D590, D577, D595, D356).
+"""Version-bound main-graph wire layout, applied after admission.
 
-Layout 1, the one every released prompt uses, sends the run envelope first and the
-preloaded skill bodies after it. Each run has a new envelope, so nothing after the
-tool definitions can be reused by the provider's prompt cache on a run's first call,
-and the server-authored user messages carry no common mark of what they are.
-
-Layout 2 changes only what is sent, and only for prompt versions whose text describes it:
-
-- the preloaded skill bodies come first, each under a one-line JSON header;
-- one fixed assistant message follows them. The real-model probe of 2026-11-16/17
-  found that the provider reuses the prefix reliably only when an assistant message
-  precedes the part that changes (evidence: context-cache-layout-20261116);
-- the run envelope comes next, typed, with the user's request as its last key and the
-  page material the composer appended to it moved into a key of its own;
-- the last-turn note, human answers and the adoption receipt are typed JSON too.
-
-Graph state is not rearranged: its first message stays the run envelope, which
-admission, reduction, snapshots and metering all rely on. ``arranged`` is applied at
-the gateway, to the messages that were admitted, just before they are sent.
-
-The prompt text and this layout must change together. A version listed here whose
-text does not describe the layout, or the reverse, fails ``test_wire_layout``.
+The graph keeps the signed envelope first for snapshots and reversible reduction.
+Layout 2 sends the preloaded skills and a frozen assistant separator before the
+envelope. The native-answer candidate replaces the separator with a user-role
+block for fixed scope data, and identifies the skill and envelope cache boundaries.
+Child graphs retain their own protocol.
 """
 
 import json
 
-LAYOUT_PROMPT_VERSIONS = frozenset({"1.2.0-layout-draft"})
+from .prompts import NATIVE_OUTPUT_VERSIONS, RECALL_VERSIONS
+
+LAYOUT_PROMPT_VERSIONS = RECALL_VERSIONS | {"1.2.0-layout-draft", "1.3.0-turn-times-draft"}
 # Byte-frozen: it is part of the reusable prefix of every run.
 OPENING_REPLY = "Acknowledged."
 NO_SKILL = "No skill is preloaded for this run."
@@ -54,9 +40,12 @@ def _is_typed(message):
     return isinstance(value, dict) and isinstance(value.get("type"), str)
 
 
+PAGE_MATERIAL_BOUNDARY = (
+    "\n\n当前页面资料（请按服务器权限重新读取固定版本；未保存输入仅供讨论）：\n"
+)
+
 def _envelope(message):
     """The run envelope as sent: typed, reference data first, the request last."""
-    from .work_state import PAGE_MATERIAL_BOUNDARY
 
     try:
         value = json.loads(message["content"])
@@ -74,7 +63,7 @@ def _envelope(message):
 
 
 def arranged(messages, *, version, isolation, skills=()):
-    """The messages as sent and the index of the fixed assistant message, or None.
+    """Wire messages and the number of leading skill messages (None for layout 1).
 
     ``skills`` are the run's loaded skill bindings in load order; the preloaded ones
     come first and match the leading skill bodies one to one.
@@ -96,6 +85,20 @@ def arranged(messages, *, version, isolation, skills=()):
         bodies = [{"role": "user", "content": _dump({
             "type": "skill_body", "source": "server", "skill": None, "note": NO_SKILL,
         })}]
+    if version in NATIVE_OUTPUT_VERSIONS:
+        # Only the adapter consumes cache_boundary. These marks come from the assembler,
+        # never from a string inside a skill, tool result or user goal.
+        bodies[-1] = {**bodies[-1], "cache_boundary": "skills"}
+        envelope = json.loads(_envelope(messages[0])["content"])
+        context = dict(envelope.get("context", {}))
+        fixed = {key: context.pop(key) for key in ("category", "product", "project", "sources")
+                 if key in context}
+        reference = {"role": "user", "content": _dump({
+            "type": "run_context", "source": "server", "context": fixed,
+        })}
+        envelope["context"] = context
+        request = {"role": "user", "content": _dump(envelope), "cache_boundary": "envelope"}
+        return [*bodies, reference, request, *messages[end:]], len(bodies)
     return [*bodies, {"role": "assistant", "content": OPENING_REPLY},
             _envelope(messages[0]), *messages[end:]], len(bodies)
 

@@ -1,0 +1,50 @@
+{
+  "retained_sessions": 68,
+  "retained_turns": 188,
+  "retained_model_ledger_states": {
+    "completed": 413
+  },
+  "retained_used_tokens": 7928665,
+  "retained_by_arm": {
+    "A": 4319544,
+    "B": 3609121
+  },
+  "discarded_attempts": [
+    {
+      "attempt": "F12-r1.attempt1-failed.json",
+      "arm": "A",
+      "probe": "F12",
+      "repeat": 1,
+      "tenant_id": "756da110-ef78-4ca6-8799-83bf7ec1ea53",
+      "turns": 11,
+      "used_tokens": 293335,
+      "held_tokens_at_audit": 0,
+      "status": "setup_failed",
+      "error_code": "EXTERNAL_OUTCOME_UNKNOWN",
+      "model_ledger_states": {
+        "completed": 10,
+        "failed": 1
+      },
+      "unknown_model_calls": []
+    },
+    {
+      "attempt": "F12M-r1.attempt1-failed.json",
+      "arm": "A",
+      "probe": "F12M",
+      "repeat": 1,
+      "tenant_id": "aeab4f35-e283-4789-a0d6-38efb1395e4e",
+      "turns": 13,
+      "used_tokens": 345381,
+      "held_tokens_at_audit": 0,
+      "status": "failed",
+      "error_code": "EXTERNAL_OUTCOME_UNKNOWN",
+      "model_ledger_states": {
+        "completed": 13,
+        "failed": 1
+      },
+      "unknown_model_calls": []
+    }
+  ],
+  "total_known_used_tokens": 8567381,
+  "usage_scope": "Application-reported token usage. No provider invoice or confirmed usage for a lost model response."
+}

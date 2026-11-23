@@ -81,7 +81,7 @@ def test_agent_platform_read_omits_private_variant_and_forbids_private_target(se
 def test_registered_schema_is_strict_and_product_scope_cannot_be_replaced(setup):
     from pydantic import ValidationError
 
-    from pdos_next.agent.kernel.tools import default_registry
+    from pdos_next.agent.domain_bindings.tools import default_registry
     from tests.categories.products.test_platform_links_pg import payload
 
     registry = default_registry()

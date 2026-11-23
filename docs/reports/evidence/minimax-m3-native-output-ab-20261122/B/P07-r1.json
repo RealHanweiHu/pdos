@@ -1,0 +1,70 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P07",
+  "inputs_sha256": "d84bee8752a2a6e2025511d6e290365bda5b264d3363d84b6b9610bdc70eb70e",
+  "status": "partial",
+  "seconds": 39.4,
+  "clarifications": [],
+  "run_id": "bf0d9f59-8e29-429d-ac50-80033372268f",
+  "tenant_id": "94c24f3e-92e0-4756-b70b-75695b896e63",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 59002,
+  "held_tokens": 0,
+  "answer": "本轮在当前可读范围内检索了「充气泵 跌落测试标准 / drop test」，返回 0 条；同时读取本品类（汽车充气泵）的参数表与知识库列表，也都是空的。该品类目前处于隔离合成状态、没有挂载任何可读资料，因此公司层面的跌落测试标准（跌落高度、跌落次数、跌落方向、判定准则、依据文件与版本）没有取到任何原文依据，不做推测性作答。本轮检索预算已用完，无法再自行扩大范围。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:24:50.907217+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "公司充气泵跌落测试标准的具体数值（跌落高度、跌落次数、跌落方向/姿态、判定标准）未知，当前范围内未检索到任何记载",
+        "该标准所属的文件（公司包装/运输试验规范、产品验证计划 DFT、客户规范或企标）及其版本号未知",
+        "该标准是适用于充气泵全线还是按型号/项目分别定义，未知"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "在下一轮把检索范围放宽到全公司可读资料（不限本隔离品类），并按『跌落试验/跌落测试/跌落高度/落球/ISTA/包装规范/运输验证』等词组重新检索",
+    "用 platform.read / product.baseline.read 按具体型号（product_id）读取该型号规格与认证/验证区段，确认是否引用了跌落试验要求",
+    "向用户确认：公司内部标准、还是特定客户/项目要求的跌落测试口径，以及对应型号或项目"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "1.5.0-native-output-draft",
+    "prompt_digest": "523f9565f51611b8a94664d4d52acb6c6eb5a3a6a4376def28c40d38fce9e800",
+    "system_digest": "db8563c9e5c0e6b065d277242c433dcc8decc0edba9c4511e661c433e9603559",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

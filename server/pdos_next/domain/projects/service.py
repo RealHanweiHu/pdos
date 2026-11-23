@@ -110,25 +110,41 @@ def validate(s, ctx, command, product, payload):
     project, link, definition = _project(s, ctx, product.id, payload.project_id, write=True)
     if project.revision != payload.expected_project_revision:
         raise DomainError("VERSION_CONFLICT", "项目版本已变化，请重新核对候选。")
-    if project.framework_id and s.info.get("read_snapshot") is not True:
+    has_npi = bool(
+        project.framework_id
+        or getattr(payload.draft if isinstance(payload, PlanApplyPayload) else payload, "npi", None)
+    )
+    if has_npi and s.info.get("read_snapshot") is not True:
         s.execute(
             text("SELECT pg_advisory_xact_lock(hashtextextended(:key,0))"),
             {"key": f"project-role-catalog:{ctx.tenant_id}"},
         )
     validate_sources(s, ctx, definition)
     if automated:
-        from pdos_next.agent.kernel.models import AgentRun
+        from .npi.automatic import needs_confirmation, require_context
+        from .npi.candidate import consecutive_failures, events
 
-        run = s.get(AgentRun, ctx.agent_run_id)
-        if (
-            not isinstance(payload, PlanApplyPayload)
-            or payload.draft is None
-            or not t0_initial_plan(s, project)
-            or run is None
-            or run.project_id != project.id
-            or not run.versions.get("npi_g0")
-        ):
-            raise DomainError("CONFIRMATION_REQUIRED", "此计划须由项目负责人一次确认。")
+        require_context(s, ctx, project, command.operation)
+        if consecutive_failures(events(s, ctx.agent_run_id)) >= 2:
+            needs_confirmation("连续两次框架检查未通过，请由项目负责人办理例外。")
+        if not isinstance(payload, PlanApplyPayload) or payload.draft is None:
+            needs_confirmation("旧计划候选须由项目负责人核对当前材料后一次确认。")
+        if payload.draft.npi is not None and payload.draft.npi.framework_id != project.framework_id:
+            needs_confirmation("框架升级须由项目负责人核对差异后一次确认。")
+        if payload.draft.execution_recipient_id is not None:
+            from .npi.automatic import execution_recipient
+
+            if str(payload.draft.execution_recipient_id) != execution_recipient(s, project):
+                needs_confirmation("首次指定或调整成果接收人须由负责人一次确认。")
+    if getattr(
+        payload.draft if isinstance(payload, PlanApplyPayload) else payload, "activate_work", False
+    ):
+        if automated:
+            from .npi.automatic import needs_confirmation
+
+            needs_confirmation("自动执行须逐项取得领域工具回执，整次接续由负责人一次确认。")
+        if project.framework_id is None:
+            raise DomainError("CONFIRMATION_REQUIRED", "计划接续须由负责人核对后一次确认。")
     from pdos_next.schemas.planning import ScheduleInput
 
     from .npi.planning import scheduling_calendar, validate_plan
@@ -182,6 +198,15 @@ def validate(s, ctx, command, product, payload):
         )
         forecast = calculate(plan_input)
         validate_demands(s, ctx, product.id, draft.project_id, draft.resource_demands)
+    recipient_id = (
+        draft.execution_recipient_id
+        if draft
+        else proposal.input_snapshot.get("execution_recipient_id")
+    )
+    if recipient_id:
+        from .npi.execution import recipient
+
+        recipient(s, ctx, project, UUID(str(recipient_id)))
     reads = {str(read.artifact_id): read.expected_revision for read in command.source_read_set}
     for reference in definition["sources"]:
         if reads.get(reference["artifact_id"]) != reference["expected_revision"]:
@@ -247,6 +272,18 @@ def preview_view(s, ctx, command, product, payload):
     from .resources import analyze, compare
 
     current = s.get(PlanRevision, project.current_plan_id) if project.current_plan_id else None
+    activate_work = bool(
+        payload.draft.activate_work
+        if payload.draft
+        else proposal.input_snapshot.get("activate_work", False)
+    )
+    recipient_id = (
+        payload.draft.execution_recipient_id
+        if payload.draft
+        else proposal.input_snapshot.get("execution_recipient_id")
+    )
+    from .npi.execution import recipient
+
     return {
         "comparison": compare(current.forecast if current else None, proposal.forecast),
         "resources": analyze(
@@ -265,10 +302,22 @@ def preview_view(s, ctx, command, product, payload):
         "framework_upgrade": (proposal.input_snapshot.get("npi") or {})
         .get("checked", {})
         .get("framework_upgrade"),
+        "activate_work": activate_work,
+        "execution_recipient": recipient(s, ctx, project, UUID(str(recipient_id)))
+        if recipient_id
+        else None,
         "reason": proposal.reason,
         "forecast": proposal.forecast,
         "effect": (
-            "生成新的计划版本与工作包、任务及依赖；"
+            ("创建尚未接续的执行任务草稿，按所示框架采用阶段路径；" if activate_work else "")
+            + (
+                "按当前无歧义角色分派新建任务，等待受派人承接；"
+                if recipient_id and activate_work
+                else "固定所示成果接收人，供后续分派核对；"
+                if recipient_id
+                else ""
+            )
+            + "生成新的计划版本与工作包、任务及依赖；"
             "保留历史计划、已执行任务、基线、承诺与实绩，"
             "不改动实际预约。"
         ),
@@ -411,6 +460,10 @@ def create_project(
 def _save_proposal(s, ctx, product, project, payload, value):
     schedule_input, forecast, metadata, basis = value
     fixed_input = schedule_input.model_dump(mode="json")
+    if payload.activate_work:
+        fixed_input["activate_work"] = True
+    if payload.execution_recipient_id:
+        fixed_input["execution_recipient_id"] = str(payload.execution_recipient_id)
     if metadata:
         fixed_input.update(
             npi={"basis": payload.npi.model_dump(mode="json"), "checked": metadata},
@@ -484,7 +537,6 @@ def apply_validated(s, ctx, command, product, payload, value):
         project.id,
         [ResourceDemand.model_validate(d) for d in proposal.resource_demands],
     )
-    previous = s.get(PlanRevision, project.current_plan_id) if project.current_plan_id else None
     plan = PlanRevision(
         id=uuid4(),
         tenant_id=ctx.tenant_id,
@@ -492,7 +544,13 @@ def apply_validated(s, ctx, command, product, payload, value):
         project_id=project.id,
         proposal_id=proposal.id,
         owner_id=ctx.requester_id,
-        revision=previous.revision + 1 if previous else 1,
+        revision=s.scalar(
+            select(func.coalesce(func.max(PlanRevision.revision), 0)).where(
+                PlanRevision.tenant_id == ctx.tenant_id,
+                PlanRevision.project_id == project.id,
+            )
+        )
+        + 1,
         visibility=project.visibility,
         forecast=proposal.forecast,
     )
@@ -511,24 +569,10 @@ def apply_validated(s, ctx, command, product, payload, value):
     }
     s.add_all(packages.values())
     s.flush()
+    from .npi.task_details import fixed as fixed_task_details
+
     npi = proposal.input_snapshot.get("npi")
-    task_details = {}
-    if npi:
-        stage_for = {outcome["key"]: outcome["stage"] for outcome in npi["checked"]["outcomes"]}
-        checked_tasks = npi["basis"]["tasks"]
-        roles = npi["checked"]["assignments"]
-        stage_sets = {
-            key: {stage_for[outcome] for outcome in detail["outcome_keys"]}
-            for key, detail in checked_tasks.items()
-        }
-        for item in reversed(proposal.forecast["tasks"]):
-            for parent in item["depends_on"]:
-                stage_sets[parent].update(stage_sets[item["key"]])
-        task_details = {
-            key: detail
-            | {"stage_keys": sorted(stage_sets[key]), "resolved_assignee_id": roles[key]}
-            for key, detail in checked_tasks.items()
-        }
+    task_details = fixed_task_details(proposal)
     tasks = {
         item["key"]: ProjectTask(
             id=uuid4(),
@@ -568,7 +612,16 @@ def apply_validated(s, ctx, command, product, payload, value):
             raise DomainError("CONFIRMATION_REQUIRED", "框架升级须由项目负责人确认。")
         project.framework_id = UUID(upgrade["to"]["id"])
     if ctx.agent_run_id:
-        plan.action_result = {"npi_write_tier": "T0"}
+        plan.action_result = {
+            "npi_write_tier": "T0",
+            "project_revision": project.revision,
+            "plan_tasks": [
+                {"id": str(task.id), "revision": plan.revision, "key": task.key}
+                for task in tasks.values()
+            ],
+            "role_exceptions": npi["checked"]["role_exceptions"],
+            "execution_recipient_id": proposal.input_snapshot.get("execution_recipient_id"),
+        }
     plan.action_result = {
         **getattr(plan, "action_result", {}),
         "project_id": str(project.id),
@@ -582,7 +635,38 @@ def apply_validated(s, ctx, command, product, payload, value):
         "work_package_ids": [str(package.id) for package in packages.values()],
         "task_ids": [str(task.id) for task in tasks.values()],
     }
+    if npi and not ctx.agent_run_id:
+        from types import SimpleNamespace
+
+        from .npi.origins import candidate, metadata
+
+        origin = candidate(s, ctx, project, command)
+        if origin is not None:
+            plan.candidate_origin = origin
+            plan.candidate_adoption_id = uuid4()
+            plan.prepared_by_run_id = origin[1].id
+            plan.action_result.update(metadata(
+                SimpleNamespace(id=plan.candidate_adoption_id),
+                origin[1].writer_id, ctx.requester_id,
+            ))
     return plan, "plan_revision", project.visibility
+
+
+def finalize_receipt(s, ctx, command, product, payload, subject, receipt):
+    if command.operation != "work.plan.apply":
+        return
+    proposal = s.get(PlanProposal, subject.proposal_id)
+    if ctx.agent_run_id:
+        from .npi.candidate import record_applied
+
+        record_applied(s, ctx, command, proposal, receipt)
+    from .npi.origins import finalize
+
+    adoption = finalize(s, ctx, subject, receipt)
+    if proposal.input_snapshot.get("activate_work"):
+        from .npi.execution import activate
+
+        activate(s, ctx, command, product, subject, proposal, adoption=adoption)
 
 
 def list_projects(s, ctx, product_id, *, project_id=None):
@@ -625,6 +709,10 @@ def list_projects(s, ctx, product_id, *, project_id=None):
             else []
         )
         task_lineage = lineage(s, row.id, current_tasks)
+        from .npi.task_details import fixed as fixed_task_details
+
+        applied_proposal = s.get(PlanProposal, plan.proposal_id) if plan else None
+        display_details = fixed_task_details(applied_proposal) if applied_proposal else {}
         items.append(
             {
                 "id": str(row.id),
@@ -693,7 +781,7 @@ def list_projects(s, ctx, product_id, *, project_id=None):
                         "key": task.key,
                         "lineage_ids": task_lineage[task.key],
                         "work_package_id": str(task.work_package_id),
-                        "forecast": task.forecast,
+                        "forecast": task.forecast | display_details.get(task.key, {}),
                     }
                     for task in current_tasks
                 ]

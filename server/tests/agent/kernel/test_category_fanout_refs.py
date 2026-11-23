@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from pdos_next.agent.kernel.research_adapter import ResearchReadAdapter
+from pdos_next.agent.subtasks.research_adapter import ResearchReadAdapter
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_research_adapter_restore import (
     fixture,

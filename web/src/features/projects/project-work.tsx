@@ -1,32 +1,56 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowClockwise, CheckCircle, ClipboardText, Columns, List, MagnifyingGlass, Plus, X } from "@phosphor-icons/react";
+import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowClockwise, ArrowsLeftRight, CalendarBlank, CalendarCheck, CaretDown, CaretUp, CheckCircle, Circle, CircleHalf, ClipboardText, Columns, DotsThree, List, ListChecks, MagnifyingGlass, Notebook, PencilSimpleLine, Plus, ShieldWarning, Sparkle, X, XCircle } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { MonthCalendar, type CalendarEvent, type VizTone } from "@/components/ui/viz";
 import { DetailSheet } from "@/components/ui/detail-sheet";
+import { Person } from "@/components/ui/list-rows";
+import { OverflowMenu } from "@/components/ui/overflow-menu";
 import { useCreateIntent } from "@/features/shell/use-create-intent";
-import { blankWorkLocal, newWorkCommand, parseWorkPayload, parseWorkSources, readProjectWork, restoreWorkLocal, runProjectWorkRequest, taskActions, workOperationNames, workPreviewCurrent, workStorageKey, workG0Ref, type ProjectWorkApi, type ProjectWorkView, type WorkCheck, type WorkDraft, type WorkG0OpenItem, type WorkLocal, type WorkOperation, type WorkOutcome, type WorkPayload, type WorkPending, type WorkPrepared, type WorkResult, type WorkScope, type WorkTask, type WorkSource } from "@/lib/project-work";
+import { blankWorkLocal, mergeWorkOutcomes, newWorkCommand, parseWorkPayload, parseWorkSources, readProjectWork, restoreWorkLocal, runProjectWorkRequest, taskActions, workOperationNames, workPreviewCurrent, workStorageKey, workG0Ref, type ProjectWorkApi, type ProjectWorkView, type WorkCheck, type WorkDraft, type WorkG0OpenItem, type WorkLocal, type WorkOperation, type WorkOutcome, type WorkPayload, type WorkPending, type WorkPrepared, type WorkResult, type WorkScope, type WorkTask, type WorkSource } from "@/lib/project-work";
 import type { Project, ProjectList } from "@/lib/project-plan-view";
 import { ProjectCommitments } from "./project-commitments";
 import { ProjectCoordination } from "./project-coordination";
-import { NpiTaskPicker, type NpiTask } from "./npi-task-picker";
 import { WorkSourcePicker } from "./work-source-picker";
+import { TaskChanges } from "./task-changes";
 import { CommitmentFulfillment } from "./commitment-fulfillment";
 import { ExternalWaits } from "./external-waits";
 import { ProjectRisks } from "./project-risks";
 import { ExportButton } from "@/features/exports/export-button";
 import type { browserApi } from "@/lib/browser-api";
-import { ObjectComments } from "./discussion-thread";
+import { ObjectComments, type ActivityEvent } from "./discussion-thread";
 import { exportHref } from "@/features/exports/lib/export-download";
+import { DisplayMenu, FilterChip, FilterMenu, SaveViewMenu, ViewMenu } from "./task-view/controls";
+import { ToolbarMenu } from "./task-view/toolbar-menu";
+import menuStyles from "./task-view/task-view.module.css";
+import { defaultTaskView, emptyFilters, filterLabels, newViewId, readSavedViews, sameTaskView, savedViewsKey, suggestViewName, viewLimitReached, writeSavedViews, type FilterField, type SavedTaskView, type TaskDisplay, type TaskFilterKey, type TaskViewState } from "./task-view/model";
+import { TaskStateIcon } from "./task-view/state-icon";
 import styles from "./project-work.module.css";
 
-type Props = WorkScope & { onCloseEditor?: () => void; view?: "all" | "tasks" | "plan" | "updates"; planSection?: "resources" | "commitments"; api: ProjectWorkApi; productRevision: number; onRefresh?: () => void | Promise<void>; readVersion?: number; onOpenRun?: (runId: string) => void };
-const states: Record<WorkTask["state"], string> = { proposed: "待分派", assigned: "待本人承接", accepted: "已承接", in_progress: "实际进行中", submitted: "待成果验收", completed: "成果已验收" };
-const print = (v: unknown) => v == null || v === "" ? "未知 / 未登记" : String(v);
+type Props = WorkScope & { onCloseEditor?: () => void; view?: "all" | "tasks" | "plan" | "updates"; planSection?: "resources" | "commitments"; api: ProjectWorkApi; productRevision: number; onRefresh?: () => void | Promise<void>; readVersion?: number; onOpenRun?: (runId: string) => void; onAskPai?: () => void };
+const states: Record<WorkTask["state"], string> = { proposed: "待分派", assigned: "待接受", accepted: "已承接", in_progress: "进行中", submitted: "待验收", completed: "已验收", cancelled: "已取消" };
+const print = (v: unknown) => v == null || v === "" ? "未知" : String(v);
 const json = (v: unknown) => JSON.stringify(v, null, 2);
 const array = <T,>(raw: string | undefined, fallback: T[]): T[] => { try { const value = JSON.parse(raw ?? ""); return Array.isArray(value) ? value : fallback; } catch { return fallback; } };
 const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-function draftFor(task?: WorkTask): WorkDraft { return { title: "", goal: "", outcomes: json(task?.outcomes ?? [{ key: "outcome-1", text: "", required: true }]), sources: json(task?.sources ?? []), reason: "", assignee: task?.assignee_id ?? "", recipient: task?.recipient_id ?? "", outcomeKeys: json(task?.outcomes.map(row => row.key) ?? []), promisedAt: "", timezone: zone(), actualAt: "", replaces: "", decision: "returned", results: json(task?.outcomes.map(row => ({ key: row.key, text: "", status: "missing", sources: [] })) ?? []), checks: json(task?.outcomes.map(row => ({ key: row.key, decision: "unknown", reason: "" })) ?? []), factSummary: "", nextSteps: "", taskRefs: "[]", planTask: "", g0OpenItem: task?.g0_open_item ? json(task.g0_open_item) : "" }; }
+// Times are picked in the viewer's own clock and stored as an exact instant plus that zone.
+const pad = (n: number) => String(n).padStart(2, "0");
+function localNow() { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function localInstant(value: string | undefined) { return value && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(value) ? new Date(value).toISOString() : value; }
+// Dates read in words: "10月20日" this year, with the year otherwise; instants as "10/20 14:30".
+const dayLabel = (value: string | null | undefined, withYear = false) => { if (!value) return ""; const at = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00`) : new Date(value); if (!Number.isFinite(at.getTime())) return value.slice(0, 10); return at.toLocaleDateString("zh-CN", withYear || at.getFullYear() !== new Date().getFullYear() ? { year: "numeric", month: "long", day: "numeric" } : { month: "long", day: "numeric" }); };
+const shortTime = (value: string) => { const at = new Date(value); return Number.isFinite(at.getTime()) ? at.toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : value; };
+// A date is overdue once its whole day has passed and the work is still open.
+const overdue = (value: string | null | undefined, state: string) => { if (!value || ["completed", "cancelled"].includes(state)) return false; const at = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T23:59:59`).getTime() : Date.parse(value); return Number.isFinite(at) && at < Date.now(); };
+const resultWords: Record<string, string> = { present: "已提供", partial: "部分提供", missing: "尚缺" };
+const checkWords: Record<string, string> = { accepted: "验收通过", rejected: "不满足", unknown: "待核实" };
+const commitmentWords: Record<string, string> = { superseded: "已被新承诺替代", released_by_reassignment: "因改派解除", released_by_cancellation: "因任务取消失效" };
+type SidePanel = "changes" | "risks" | "fulfillment" | "updates";
+const panelTitles: Record<SidePanel, string> = { changes: "改派与合并", risks: "风险跟进", fulfillment: "核对承诺履行", updates: "周报记录" };
+const timeLabel = (value: string, timeZone?: string) => { const at = new Date(value); if (!Number.isFinite(at.getTime())) return value; try { return at.toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short", timeZone }); } catch { return at.toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" }); } };
+// After a return the earlier submission is the starting point, so only the gaps need filling.
+function draftFor(task?: WorkTask): WorkDraft { return { mergeFrom:"[]", splitInto:"[]", action:"edit", title: task?.title ?? "", goal: task?.goal ?? "", outcomes: json(task?.outcomes ?? [{ key: "outcome-1", text: "", required: true }]), sources: json(task?.sources ?? []), reason: "", assignee: task?.assignee_id ?? "", recipient: task?.recipient_id ?? "", outcomeKeys: json(task?.outcomes.map(row => row.key) ?? []), promisedAt: "", timezone: zone(), actualAt: localNow(), replaces: "", decision: "returned", results: json(task?.outcomes.map(row => { const earlier = task.submission?.results.find(value => value.key === row.key); return earlier ? { key: row.key, text: earlier.text, status: earlier.status, sources: earlier.sources ?? [] } : { key: row.key, text: "", status: "missing", sources: [] }; }) ?? []), checks: json(task?.outcomes.map(row => ({ key: row.key, decision: "unknown", reason: "" })) ?? []), factSummary: "", nextSteps: "", taskRefs: "[]", planTask: "", g0OpenItem: task?.g0_open_item ? json(task.g0_open_item) : "" }; }
 function draftPayload(local: WorkLocal, task: WorkTask | undefined, scope: WorkScope): WorkPayload {
   const d = local.draft, g0 = d.g0OpenItem ? JSON.parse(d.g0OpenItem) : null;
   const nativeTask = !!task && ((workG0Ref(task.g0_open_item) && local.operation.startsWith("work.task."))
@@ -35,17 +59,21 @@ function draftPayload(local: WorkLocal, task: WorkTask | undefined, scope: WorkS
   let payload: Record<string, unknown>;
   switch (local.operation) {
     case "work.task.create": payload = { ...base, title: d.title, goal: d.goal, outcomes: JSON.parse(d.outcomes ?? "[]"), plan_task: d.planTask ? JSON.parse(d.planTask) : null, ...(d.npiTemplate ? { npi_template: JSON.parse(d.npiTemplate) } : {}), g0_open_item: g0 }; break;
+    case "work.task.revise": payload = {...base, task:target, action:d.action ?? "edit", ...(d.action === "merge" ? {merge_from:JSON.parse(d.mergeFrom ?? "[]"),...(array<unknown>(d.outcomeLinks,[]).length?{outcome_links:JSON.parse(d.outcomeLinks!)}:{})} : {}), ...(d.action === "split" ? {split_into:JSON.parse(d.splitInto ?? "[]")} : {}), ...(["cancel","split"].includes(d.action ?? "edit") ? {} : {title:d.title,goal:d.goal,outcomes:JSON.parse(d.outcomes ?? "[]")})}; break;
     case "work.task.assign": payload = { ...base, task: target, assignee_id: d.assignee, recipient_id: d.recipient }; break;
     case "work.task.accept":
       if (d.datePending !== "yes" && !d.promisedAt) throw new Error("请选择承诺日期或日期待定。");
       payload = { ...base, task: target, ...(d.datePending === "yes" ? {} : {
-        promise: {promised_at: new Date(`${d.promisedAt}Z`).toISOString(), original_timezone: "UTC", calendar_id: null},
+        promise: {promised_at: localInstant(d.promisedAt), original_timezone: d.timezone || zone(), calendar_id: null},
       }) };
       break;
-    case "work.commitment.accept": payload = { ...base, task: target, recipient_id: d.recipient, outcome_keys: JSON.parse(d.outcomeKeys ?? "[]"), promised_at: d.promisedAt || null, original_timezone: d.timezone, calendar_id: null, replaces: d.replaces ? JSON.parse(d.replaces) : null }; break;
-    case "work.task.start": payload = { ...base, task: target, actual_at: d.actualAt, original_timezone: d.timezone, calendar_id: null }; break;
-    case "work.task.submit": payload = { ...base, task: target, actual_at: d.actualAt, original_timezone: d.timezone, calendar_id: null, results: JSON.parse(d.results ?? "[]") }; break;
-    case "work.task.review": payload = { ...base, task: target, decision: d.decision, actual_at: d.actualAt, original_timezone: d.timezone, calendar_id: null, checks: JSON.parse(d.checks ?? "[]") }; break;
+    case "work.commitment.accept": payload = { ...base, task: target, recipient_id: d.recipient, outcome_keys: JSON.parse(d.outcomeKeys ?? "[]"), promised_at: localInstant(d.promisedAt) || null, original_timezone: d.timezone, calendar_id: null, replaces: d.replaces ? JSON.parse(d.replaces) : null }; break;
+    case "work.task.start": payload = { ...base, task: target, actual_at: localInstant(d.actualAt), original_timezone: d.timezone, calendar_id: null }; break;
+    // A provided or partial result without its own sources cites the materials chosen above; only the
+    // advanced field can narrow it. Nobody should have to hand-write source JSON to submit work.
+    case "work.task.submit": payload = { ...base, task: target, actual_at: localInstant(d.actualAt), original_timezone: d.timezone, calendar_id: null,
+      results: (JSON.parse(d.results ?? "[]") as WorkResult[]).map(row => row.status !== "missing" && !row.sources?.length ? { ...row, sources: base.sources } : row) }; break;
+    case "work.task.review": payload = { ...base, task: target, decision: d.decision, actual_at: localInstant(d.actualAt), original_timezone: d.timezone, calendar_id: null, checks: JSON.parse(d.checks ?? "[]") }; break;
     case "work.status_update.create": payload = { ...base, fact_summary: d.factSummary, next_steps: d.nextSteps, task_refs: JSON.parse(d.taskRefs ?? "[]") }; break;
   }
   return parseWorkPayload(payload, local.operation, scope, task);
@@ -53,17 +81,24 @@ function draftPayload(local: WorkLocal, task: WorkTask | undefined, scope: WorkS
 
 export function ProjectWork(props: Props) { return <ScopedProjectWork key={JSON.stringify([props.principalId, props.categoryId, props.productId, props.projectId])} {...props}/>; }
 
-function ScopedProjectWork({ api, categoryId, productId, projectId, principalId, productRevision, onRefresh, onCloseEditor, readVersion = 0, view = "all", planSection, onOpenRun }: Props) {
+function ScopedProjectWork({ api, categoryId, productId, projectId, principalId, productRevision, onRefresh, onCloseEditor, readVersion = 0, view = "all", planSection, onOpenRun, onAskPai }: Props) {
   const scope = { categoryId, productId, projectId, principalId }, storageKey = workStorageKey(scope) + (view === "updates" ? ":status-update" : "");
   const [editorOpen, setEditorOpen] = useState(view === "updates");
   // A notification may open one task with its comments (`?task=`), within this project only.
+  const [foldedStages, setFoldedStages] = useState<Record<string, boolean>>({});
   const [inspectedId, setInspectedId] = useState<string | null>(() => typeof window === "undefined" || view !== "tasks" ? null : new URLSearchParams(window.location.search).get("task"));
   const [query, setQuery] = useState("");
-  const [layout, setLayout] = useState<"list" | "board">("list");
-  const [phaseFilter, setPhaseFilter] = useState("");
-  const [sourceFilter, setSourceFilter] = useState("");
-  const [ownerFilter, setOwnerFilter] = useState("");
-  const [stateFilter, setStateFilter] = useState("");
+  // Secondary project records (reassignment, risks, fulfillment, weekly updates) open from 更多 in their own sheet.
+  const [panel, setPanel] = useState<SidePanel | null>(null);
+  // A save made in this visit shows one line under the toolbar that fades; the receipt itself stays recorded.
+  const [flash, setFlash] = useState("");
+  const [layout, setLayout] = useState<"list" | "board" | "calendar">("list");
+  // Filters and display options; a saved view is a named copy of both, kept per person and project in this browser.
+  const [taskView, setTaskView] = useState<TaskViewState>(defaultTaskView);
+  const { phase: phaseFilter, source: sourceFilter, owner: ownerFilter, state: stateFilter } = taskView.filters;
+  const [activeViewId, setActiveViewId] = useState("");
+  const [savedViews, setSavedViews] = useState<{ views: SavedTaskView[]; ok: boolean } | null>(null);
+  const viewsKey = savedViewsKey({ principalId, categoryId, projectId }), allViewsTab = useRef<HTMLButtonElement>(null);
   const [planRead, setPlanRead] = useState<{ api: ProjectWorkApi; version: number; attempt: number; project: Project | null; error: string } | null>(null);
   const [local, setLocal] = useState<WorkLocal>(() => ({ ...blankWorkLocal(scope), draft: draftFor() }));
   const localRef = useRef(local), epoch = useRef(0), alive = useRef(false), lock = useRef(false);
@@ -72,6 +107,15 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
   const [reading, setReading] = useState<{ api: ProjectWorkApi; attempt: number; version: number; data: ProjectWorkView | null; error: string } | null>(null);
   const plan = planRead?.api === api && planRead.version === readVersion && planRead.attempt === attempt ? planRead : null;
   const data = reading?.api === api && reading.attempt === attempt && reading.version === readVersion ? reading.data : null;
+  const [linkedItem] = useState(() => typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("openItem"));
+  const hasLinkedItem = !!linkedItem && !!data?.g0_open_items?.some(item => item.id === linkedItem);
+  useEffect(() => {
+    if (!hasLinkedItem) return;
+    const card = document.getElementById("openItem-" + linkedItem);
+    const details = card?.closest("details");
+    if (details) details.open = true;
+    card?.focus();
+  }, [hasLinkedItem, linkedItem]);
   const readError = reading?.api === api && reading.attempt === attempt && reading.version === readVersion ? reading.error : "";
   const task = data?.tasks.find(row => row.id === local.taskId), currentMember = data?.members.find(row => row.id === principalId), canWrite = currentMember?.can_write === true;
   const editable = hydrated && storageOk && !!data && !denied && !busy && !local.pending && !prepared && canWrite;
@@ -79,18 +123,15 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
   const currentG0 = workG0Ref(draftG0) ? data?.g0_open_items?.find(item => item.id === draftG0.id && item.decision_id === draftG0.decision_id) : undefined;
   const existingG0Task = currentG0 ? currentG0.task ?? data?.tasks.find(item => item.g0_open_item?.id === currentG0.id && item.g0_open_item.decision_id === currentG0.decision_id) : null;
   const createG0Ready = !local.draft.g0OpenItem || (!!currentG0 && !existingG0Task);
-  const optionalSources = local.operation === "work.task.create"
-    ? !!currentG0 && !existingG0Task || !!plan?.project?.tasks.find(row => row.forecast.role && local.draft.planTask === json({id: row.id, revision: plan.project?.plan?.revision}))
-    : !!task && (!!task.checked_plan_source || local.operation.startsWith("work.task.") && workG0Ref(task.g0_open_item));
   const mayAct = local.operation === "work.task.create" ? canWrite && createG0Ready : local.operation === "work.status_update.create" ? canWrite : !!task && taskActions(task, principalId, data?.project.owner_id ?? "").includes(local.operation);
 
   function persist(next: WorkLocal) { localStorage.setItem(storageKey, JSON.stringify(next)); localRef.current = next; setLocal(next); setStorageOk(true); }
-  function saveEvent(next: WorkLocal) { try { persist(next); return true; } catch { setStorageOk(false); setNotice("本机保存失败，已停止提交。请恢复本机存储后重试，原请求不可丢弃。"); return false; } }
+  function saveEvent(next: WorkLocal) { try { persist(next); return true; } catch { setStorageOk(false); setNotice("草稿没能保存在本机，已暂停提交。请检查浏览器存储后重试。"); return false; } }
   function change(field: string, value: string) { saveEvent({ ...localRef.current, receipt: null, completed: null, draft: { ...localRef.current.draft, [field]: value } }); }
-  const clearPrivate = useCallback((message: string) => { let removed = true; try { localStorage.removeItem(storageKey); } catch { removed = false; } const empty = { ...blankWorkLocal({ categoryId, productId, projectId, principalId }), draft: draftFor() }; localRef.current = empty; setLocal(empty); setPrepared(null); setDenied(true); setNotice(removed ? "访问已失效，已清除本机私有任务材料。" : "访问已失效，已隐藏私有材料；本机存储无法清除，请恢复权限前勿使用旧材料。"); setError(message); }, [storageKey, categoryId, productId, projectId, principalId]);
+  const clearPrivate = useCallback((message: string) => { let removed = true; try { localStorage.removeItem(storageKey); } catch { removed = false; } const empty = { ...blankWorkLocal({ categoryId, productId, projectId, principalId }), draft: draftFor() }; localRef.current = empty; setLocal(empty); setPrepared(null); setDenied(true); setNotice(removed ? "你已无权访问这个项目，本机草稿已清除。" : "你已无权访问这个项目，本机草稿已隐藏。"); setError(message); }, [storageKey, categoryId, productId, projectId, principalId]);
   useEffect(() => {
     const generation = ++epoch.current; alive.current = true; lock.current = false;
-    void Promise.resolve().then(() => { if (!alive.current || generation !== epoch.current) return; try { const raw = localStorage.getItem(storageKey), saved = raw ? restoreWorkLocal(JSON.parse(raw), { categoryId, productId, projectId, principalId }) : null; const value = saved ?? { ...blankWorkLocal({ categoryId, productId, projectId, principalId }), draft: draftFor(), ...(view === "updates" ? { operation: "work.status_update.create" as const } : {}) }; localRef.current = value; setLocal(value); setStorageOk(true); setHydrated(true); setBusy(false); setPrepared(null); if (saved?.pending) setNotice("已恢复原请求。刷新不会自动提交，请明确核对或按原请求重放。"); } catch { setStorageOk(false); setHydrated(true); setNotice("本机草稿暂不可读取，已停止业务写入。"); } });
+    void Promise.resolve().then(() => { if (!alive.current || generation !== epoch.current) return; try { const raw = localStorage.getItem(storageKey), saved = raw ? restoreWorkLocal(JSON.parse(raw), { categoryId, productId, projectId, principalId }) : null; const value = saved ?? { ...blankWorkLocal({ categoryId, productId, projectId, principalId }), draft: draftFor(), ...(view === "updates" ? { operation: "work.status_update.create" as const } : {}) }; localRef.current = value; setLocal(value); setStorageOk(true); setHydrated(true); setBusy(false); setPrepared(null); if (saved?.pending) setNotice("已恢复上次未完成的提交，请确认后再提交。"); } catch { setStorageOk(false); setHydrated(true); setNotice("没能读取本机草稿，已暂停提交。"); } });
     return () => { alive.current = false; epoch.current = generation + 1; lock.current = false; };
   }, [api, storageKey, categoryId, productId, projectId, principalId, view]);
   useEffect(() => { let active = true; void readProjectWork(api, { categoryId, productId, projectId, principalId }).then(value => { if (active) { setReading({ api, attempt, version: readVersion, data: value, error: "" }); setDenied(false); } }).catch(failure => { if (active) { setReading({ api, attempt, version: readVersion, data: null, error: (failure as Error).message }); if ([401, 403].includes((failure as Error & { status?: number }).status ?? 0)) clearPrivate((failure as Error).message); } }); return () => { active = false; }; }, [api, categoryId, productId, projectId, principalId, attempt, readVersion, clearPrivate]);
@@ -98,11 +139,13 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
   useEffect(() => {
     let active = true;
     void api<ProjectList>(`v1/categories/${categoryId}/products/${productId}/projects/${projectId}`).then(value => {
-      if (value.items.length !== 1 || value.items[0].id !== projectId) throw new Error("计划任务范围未完整取得。");
+      if (value.items.length !== 1 || value.items[0].id !== projectId) throw new Error("计划任务没能完整读取。");
       if (active) setPlanRead({ api, version: readVersion, attempt, project: value.items[0], error: "" });
     }).catch(failure => { if (active) setPlanRead({ api, version: readVersion, attempt, project: null, error: (failure as Error).message }); });
     return () => { active = false; };
   }, [api, categoryId, productId, projectId, readVersion, attempt]);
+  // Saved views load after mount (the server has no browser storage); a failed read leaves only “全部任务”.
+  useEffect(() => { let active = true; void Promise.resolve().then(() => { if (active) setSavedViews(readSavedViews(viewsKey)); }); return () => { active = false; }; }, [viewsKey]);
 
   async function run(pending: WorkPending) {
     if (lock.current || !alive.current || !storageOk || denied) return;
@@ -110,27 +153,21 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
     try {
       const result = await runProjectWorkRequest(api, pending, scope, step => { if (!active()) return; persist({ ...localRef.current, pending: step, receipt: null, completed: null }); }, active);
       if (!active() || !result) return;
-      if (result.stage === "preview") { setPrepared(result.prepared); setNotice("材料已核对，尚未保存业务变更。请确认本次载荷。"); }
-      else { persist({ ...localRef.current, pending: null, receipt: result.receipt, completed: result.command }); setPrepared(null); setNotice("已取得真实保存回执，正在读回当前任务。状态更新只保存本条周报。"); setAttempt(value => value + 1); try { await onRefresh?.(); } catch { if (active()) setNotice("业务已保存；外层列表待刷新，请用现有回执核对，勿再次提交。"); } }
-    } catch (failure) { if (active()) { const e = failure as Error & { status?: number }; if ([401, 403].includes(e.status ?? 0)) clearPrivate(e.message); else { setError(e.message); setNotice(pending.stage === "execute" || localRef.current.pending?.stage === "execute" ? "保存结果尚待核实。原请求、编号和确认凭据已保留，请显式按原请求重放。" : "材料或确认尚未完成，原请求已保留，可重新核对。"); } } }
+      if (result.stage === "preview") { setPrepared(result.prepared); setNotice("请确认后保存。"); }
+      else { persist({ ...localRef.current, pending: null, receipt: result.receipt, completed: result.command }); setPrepared(null); setNotice("已保存。"); setFlash(`${result.receipt.operation}:${result.receipt.id}`); setAttempt(value => value + 1); try { await onRefresh?.(); } catch { if (active()) setNotice("已保存，列表稍后刷新，请勿重复提交。"); } }
+    } catch (failure) { if (active()) { const e = failure as Error & { status?: number }; if ([401, 403].includes(e.status ?? 0)) clearPrivate(e.message); else { setError(e.message); setNotice(pending.stage === "execute" || localRef.current.pending?.stage === "execute" ? "还不确定是否保存成功，请重试这次提交。" : "还没有完成确认，填写内容已保留。"); } } }
     finally { if (active()) { lock.current = false; setBusy(false); } }
   }
   function start() { if (!editable || !mayAct) return; try { const command = newWorkCommand(scope, data?.product_revision ?? productRevision, local.operation, draftPayload(local, task, scope), task), pending: WorkPending = { stage: "inputs", command }; if (saveEvent({ ...localRef.current, pending, receipt: null, completed: null })) void run(pending); } catch (failure) { setError((failure as Error).message); } }
-  function confirm() { if (!prepared || busy || !workPreviewCurrent(prepared)) { setError("共同确认已过期，请重新核对原请求。"); return; } const pending: WorkPending = { stage: "execute", command: prepared.command }; if (saveEvent({ ...localRef.current, pending, receipt: null, completed: null })) { setPrepared(null); void run(pending); } }
+  function confirm() { if (!prepared || busy || !workPreviewCurrent(prepared)) { setError("确认已过期，请重新确认。"); return; } const pending: WorkPending = { stage: "execute", command: prepared.command }; if (saveEvent({ ...localRef.current, pending, receipt: null, completed: null })) { setPrepared(null); void run(pending); } }
   function select(operation: WorkOperation, selected?: WorkTask) { if (busy || local.pending || prepared || !storageOk) return; setEditorOpen(true);
     const selectedDraft = draftFor(selected);
     if (operation === "work.task.accept" && selected?.plan_task) {
       const planned = plan?.project?.tasks.find(row => (row.lineage_ids ?? [row.id]).includes(selected.plan_task!.id));
-      if (planned?.forecast.latest_finish) selectedDraft.promisedAt = new Date(planned.forecast.latest_finish).toISOString().slice(0, 16);
+      const finish = selected.time_basis ? selected.time_basis.forecast_finish : planned?.forecast.latest_finish;
+      if (finish) selectedDraft.promisedAt = new Date(finish).toISOString().slice(0, 16);
     }
     saveEvent({ ...localRef.current, operation, taskId: selected?.id ?? "", draft: selectedDraft, receipt: null, completed: null }); setError(""); requestAnimationFrame(()=>document.querySelector<HTMLElement>('[aria-label="任务办理表单"]')?.scrollIntoView({block:"start",behavior:"smooth"})); }
-  function chooseTemplate(item: NpiTask) {
-    if (!editable) return;
-    const outcomes = item.checks.length ? item.checks : item.deliverables.map((text,index) => ({key:`deliverable-${index+1}`,text,required:true}));
-    setEditorOpen(true);
-    saveEvent({...localRef.current,operation:"work.task.create",taskId:"",draft:{...draftFor(),title:item.title,goal:item.goal,outcomes:json(outcomes),npiTemplate:json(item.reference),reason:`依据 NPI 模板建立 ${item.reference.phase_name} 任务`},receipt:null,completed:null});
-    setError("");
-  }
   function continueG0(item: WorkG0OpenItem) {
     if (!editable || item.task || data?.tasks.some(row => row.g0_open_item?.id === item.id && row.g0_open_item.decision_id === item.decision_id)) return;
     setEditorOpen(true);
@@ -148,26 +185,78 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
   const updateResult = (index: number, changes: Partial<WorkResult>) => change("results", json(resultRows.map((row, i) => i === index ? { ...row, ...changes } : row)));
   const updateCheck = (index: number, changes: Partial<WorkCheck>) => change("checks", json(checkRows.map((row, i) => i === index ? { ...row, ...changes } : row)));
 
+  function selectMergeTask(identity:string, selected:boolean) {
+    if (!task || !data || !editable) return;
+    const personTask=data.tasks.find(row=>row.id===identity);
+    if (!personTask) return;
+    const refs=array<{id:string;revision:number}>(d.mergeFrom,[]).filter(ref=>ref.id!==identity);
+    if(selected) refs.push({id:personTask.id,revision:personTask.revision});
+    const chosen=[task,...data.tasks.filter(row=>refs.some(ref=>ref.id===row.id))];
+    const merged=mergeWorkOutcomes(chosen);
+    const sources=new Map<string,WorkSource>();
+    for(const row of chosen) for(const ref of row.sources) sources.set(json(ref),ref);
+    saveEvent({...localRef.current,draft:{...localRef.current.draft,mergeFrom:json(refs),
+      outcomes:json(merged.outcomes),outcomeLinks:json(merged.links),sources:json([...sources.values()])},receipt:null,completed:null});
+  }
+
   const matches = (title: string) => title.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
   const taskSource = (row: WorkTask) => row.npi_template ? "npi" : row.plan_task ? "plan" : row.g0_open_item ? "g0" : "extra";
-  const sourceNames: Record<string, string> = { npi: "NPI 任务", plan: "计划任务", g0: "G0 待办", extra: "额外任务" };
+  const sourceNames: Record<string, string> = { npi: "NPI 任务", plan: "计划任务", g0: "立项评审待办", extra: "额外任务" };
   const sourceLabel = (row: WorkTask) => sourceNames[taskSource(row)];
   const currentPlanTasks = plan?.project?.tasks ?? [];
   const linkedPlan = (row: WorkTask) => currentPlanTasks.find(planned => row.plan_task && (planned.lineage_ids ?? [planned.id]).includes(row.plan_task.id));
+  const linkedPlanStages = (row: WorkTask) => {
+    const inspected = new Set<string>();
+    const remaining = [row];
+    const keys = new Set<string>();
+    while (remaining.length) {
+      const item = remaining.pop()!;
+      if (inspected.has(item.id)) continue;
+      inspected.add(item.id);
+      for (const key of linkedPlan(item)?.forecast.stage_keys ?? []) keys.add(key);
+      for (const ref of item.merged_from ?? []) {
+        const source = data?.tasks.find(task => task.id === ref.id);
+        if (source) remaining.push(source);
+      }
+    }
+    return [...keys];
+  };
   const matchesStage = (keys: string[]) => !phaseFilter || keys.includes(phaseFilter);
-  const visibleTasks = (data?.tasks ?? []).filter(row => matchesStage([row.npi_template?.phase_id ?? "", ...(linkedPlan(row)?.forecast.stage_keys ?? [])]) && matches(row.title) && (!ownerFilter || (ownerFilter === "unassigned" ? !row.assignee_id : row.assignee_id === ownerFilter)) && (!stateFilter || row.state === stateFilter) && (!sourceFilter || taskSource(row) === sourceFilter));
+  const visibleTasks = (data?.tasks ?? []).filter(row => matchesStage([row.npi_template?.phase_id ?? "", ...linkedPlanStages(row)]) && matches(row.title) && (!ownerFilter || (ownerFilter === "unassigned" ? !row.assignee_id : row.assignee_id === ownerFilter)) && (!stateFilter || row.state === stateFilter) && (!sourceFilter || taskSource(row) === sourceFilter));
   const planTasks = currentPlanTasks.filter(row => matchesStage(row.forecast.stage_keys ?? []) && !data?.tasks.some(task => task.plan_task && (row.lineage_ids ?? [row.id]).includes(task.plan_task.id)) && matches(row.forecast.title) && (!ownerFilter || ownerFilter === "unassigned") && (!stateFilter || stateFilter === "planned") && (!sourceFilter || "plan" === sourceFilter));
   const taskDates = (row: WorkTask) => {
     const commitments = data?.commitments.filter(value => value.task_id === row.id && value.status === "current" && value.promised_at).map(value => value.promised_at!).sort() ?? [];
     const g0 = data?.g0_open_items?.find(item => item.id === row.g0_open_item?.id);
     return commitments[0] ? {value:commitments[0],kind:"承诺"} : g0?.due_date ? {value:g0.due_date,kind:"安排"} : null;
   };
-  const dateLabel = (value: string | null | undefined) => value ? value.slice(0,10) : "—";
+  // The confirmation states the facts being signed in words; the raw payload stays one click away.
+  const previewFacts = (payload: Record<string, unknown>): [string, string][] => {
+    const rows: [string, string][] = [];
+    const promise = payload.promise as { promised_at?: string } | null | undefined;
+    if (typeof payload.assignee_id === "string") rows.push(["执行人", name(payload.assignee_id)]);
+    if (typeof payload.recipient_id === "string") rows.push(["成果接收人", name(payload.recipient_id)]);
+    if (promise?.promised_at) rows.push(["承诺时间", timeLabel(promise.promised_at)]);
+    if (typeof payload.promised_at === "string") rows.push(["承诺时间", timeLabel(payload.promised_at)]);
+    if (typeof payload.actual_at === "string") rows.push(["实际发生时间", timeLabel(payload.actual_at)]);
+    if (typeof payload.decision === "string") rows.push(["本次决定", payload.decision === "accepted" ? "验收通过" : "退回修改"]);
+    // What is actually being handed over or judged, per outcome, by its name.
+    const outcome = (key: unknown) => task?.outcomes.find(value => value.key === key)?.text || String(key);
+    if (Array.isArray(payload.results)) for (const value of payload.results as { key: string; text: string; status: string }[]) rows.push([`成果：${outcome(value.key)}`, `${({ present: "已提供", partial: "部分提供", missing: "尚缺" } as Record<string, string>)[value.status] ?? value.status} · ${value.text}`]);
+    if (Array.isArray(payload.checks)) for (const value of payload.checks as { key: string; decision: string; reason: string }[]) rows.push([`核对：${outcome(value.key)}`, `${({ accepted: "满足并接收", rejected: "不满足", unknown: "待核实" } as Record<string, string>)[value.decision] ?? value.decision}${value.reason ? ` · ${value.reason}` : ""}`]);
+    if (Array.isArray(payload.sources)) rows.push(["引用资料", `${payload.sources.length} 处`]);
+    if (typeof payload.reason === "string" && payload.reason) rows.push(["说明", payload.reason]);
+    return rows;
+  };
   const phases = new Map<string, string>(
     (data?.tasks ?? []).flatMap(row => row.npi_template ? [[row.npi_template.phase_id, row.npi_template.phase_name]] : []),
   );
   for (const stage of plan?.project?.governance?.stages ?? []) phases.set(stage.key, stage.name);
   const currentStage = plan?.project?.governance?.current_stage;
+  // NPI framework order: the adopted stage template first, then template phases by their framework code.
+  const frameworkStages = (plan?.project?.governance?.stages ?? []).map(stage => stage.key);
+  const templatePhases = [...new Map((data?.tasks ?? []).flatMap(row => row.npi_template ? [[row.npi_template.phase_id, row.npi_template.phase_code] as const] : [])).entries()]
+    .sort(([, a], [, b]) => a.localeCompare(b, "zh-CN", { numeric: true })).map(([key]) => key);
+  const phaseOrder = [...new Set([...frameworkStages, ...templatePhases, ...phases.keys()])];
   const planTaskStageNames = (keys?: string[]) => keys?.map(key => phases.get(key) ?? key).join("、") || "—";
   function continuePlan(row: Project["tasks"][number]) {
     const revision = plan?.project?.plan?.revision;
@@ -182,85 +271,277 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
     }, receipt: null, completed: null});
     setError("");
   }
-  const lanes = [{ key: "pending", label: "待安排", states: ["proposed", "assigned"] }, { key: "active", label: "进行中", states: ["accepted", "in_progress"] }, { key: "review", label: "待验收", states: ["submitted"] }, { key: "done", label: "已完成", states: ["completed"] }];
+  const lanes = [{ key: "pending", label: "待安排", states: ["proposed", "assigned"] }, { key: "active", label: "进行中", states: ["accepted", "in_progress"] }, { key: "review", label: "待验收", states: ["submitted"] }, { key: "done", label: "已完成与取消", states: ["completed", "cancelled"] }];
   const showEditor = editorOpen;
   const inspected = data?.tasks.find(row => row.id === inspectedId);
-  const taskDetail = (row: WorkTask) => data && <div className={styles.taskDetail}><p>{row.goal}</p>{row.checked_plan_source && <p className={styles.note}>计划任务 {row.checked_plan_source.key} · 框架 v{row.checked_plan_source.framework.revision}</p>}{row.npi_template && <p className={styles.note}>NPI 模板 · {row.npi_template.phase_name} · {row.npi_template.task_id}</p>}{row.g0_open_item && <p className={styles.note}>接续 G0 事项 {row.g0_open_item.id} · 固定决定 {row.g0_open_item.decision_id}</p>}<p className={styles.note}>负责人 {name(row.owner_id)} · 执行人 {name(row.assignee_id)} · 成果接收人 {name(row.recipient_id)}</p><ul>{row.outcomes.map(value => <li key={value.key}>{value.text}{value.required ? "（必需）" : "（可选）"}</li>)}</ul>
-          <dl className={styles.times}><div><dt>批准基线</dt><dd>本视图未提供</dd></div><div><dt>预测</dt><dd>未知，未由承诺推算</dd></div><div><dt>实际开始</dt><dd>{row.actual_start ? `${row.actual_start.at} · ${row.actual_start.original_timezone}` : "尚未登记"}</dd></div><div><dt>关联计划任务</dt><dd>{row.plan_task ? `${row.plan_task.id} · v${row.plan_task.revision}` : "尚未关联"}</dd></div></dl>
-          {data.commitments.filter(value => value.task_id === row.id).map(value => <div className={styles.commitment} key={value.id}><strong>{value.status === "current" ? "当前个人承诺" : "已被替代的原承诺"}</strong><p>{name(value.promisor_id)} → {name(value.recipient_id)} · 成果 {value.outcome_keys.join("、")}</p><small>承诺时间 {print(value.promised_at)} · {value.original_timezone} · 日历 {print(value.calendar_id)}{value.replaces && ` · 替代 v${value.replaces.revision}`}</small>{value.receipt_id && <small className={styles.block}>承诺回执 {value.receipt_id}</small>}</div>)}
-          {row.submission && <div className={styles.statement}><strong>已提交成果 · {row.submission.at}</strong>{row.submission.results.map(value => <p key={value.key}>{value.key}：{value.text} · {{ present: "已提供", partial: "部分提供", missing: "尚缺" }[value.status]}</p>)}</div>}
-          {row.review && <p className={styles.statement}>具名验收：{row.review.decision === "accepted" ? "已接收" : "已退回"} · {name(row.review.actor_id)} · {row.review.at}{row.review.checks.map(value => <span className={styles.block} key={value.key}>{value.key}：{value.decision} · {value.reason}</span>)}</p>}
-          <div className={styles.actions}>{taskActions(row, principalId, data.project.owner_id).map(operation => <Button type="button" size="sm" variant="outline" key={operation} disabled={!editable} onClick={() => { setInspectedId(null); select(operation, row); }}>{workOperationNames[operation]}</Button>)}</div>
-          <details className={styles.details}><summary>固定任务身份与办理历史</summary><p>任务 {row.id} · 当前事实 {row.version_id} · v{row.revision}</p>{row.history.map(value => <p key={value.id}>v{value.revision} · {value.action} · {name(value.actor_id)} · {value.created_at}<small className={styles.block}>回执 {value.receipt_id}</small></p>)}</details>
-        </div>;
-  const taskRows = data ? [
-          ...planTasks.map(row => <details className={styles.taskRow} key={row.id}><summary className={styles.taskSummary}><span className={styles.taskTitle}>{row.forecast.title}</span><span>计划任务</span><span>{planTaskStageNames(row.forecast.stage_keys)}</span><span>计划已建立</span><span>{row.forecast.resolved_assignee_id ? `建议 ${name(row.forecast.resolved_assignee_id)}` : "待指定"}</span><span title="计划预测完成，不是个人承诺">{row.forecast.latest_finish ? `${dateLabel(row.forecast.latest_finish)} · 预测` : "—"}</span></summary><div className={styles.taskDetail}><p>{row.forecast.deliverable ?? "此任务来自已应用的项目计划。"}</p>
-            {row.forecast.role && <p className={styles.note}>负责角色 {row.forecast.role}</p>}
-            <Button type="button" size="xs" variant="outline" disabled={!editable} onClick={() => continuePlan(row)}>建立执行任务</Button><dl className={styles.times}><div><dt>预测开始</dt><dd>{print(row.forecast.earliest_start)}</dd></div><div><dt>预测完成</dt><dd>{print(row.forecast.latest_finish)}</dd></div><div><dt>估时依据</dt><dd>{print(row.forecast.estimate_source)}</dd></div><div><dt>依赖</dt><dd>{row.forecast.depends_on.join("、") || "无"}</dd></div></dl><p className={styles.note}>计划预测不代表承诺或实际完成。</p></div></details>),
-          ...visibleTasks.map(row => view === "tasks" ? <button type="button" className={`${styles.taskRow} ${styles.taskSummary} ${styles.taskButton}`} key={row.id} onClick={() => setInspectedId(row.id)} aria-label={`查看任务：${row.title}`}>{<><span className={styles.taskTitle}>{row.title}</span><span>{sourceLabel(row)}</span><span title={row.npi_template?.phase_name}>{row.npi_template?.phase_name ?? "—"}</span><span>{states[row.state]}</span><span>{name(row.assignee_id)}</span><span>{taskDates(row) ? `${dateLabel(taskDates(row)!.value)} · ${taskDates(row)!.kind}` : "—"}</span></>}</button> : <details className={styles.taskRow} key={row.id}><summary className={styles.taskSummary}><span className={styles.taskTitle}>{row.title}</span><span>{sourceLabel(row)}</span><span title={row.npi_template?.phase_name}>{row.npi_template?.phase_name ?? "—"}</span><span>{states[row.state]}</span><span>{name(row.assignee_id)}</span><span>{taskDates(row) ? `${dateLabel(taskDates(row)!.value)} · ${taskDates(row)!.kind}` : "—"}</span></summary>{taskDetail(row)}</details>)
+  const phaseText = (row: WorkTask) => { const text = row.npi_template?.phase_name ?? planTaskStageNames(linkedPlanStages(row)); return text === "—" ? "" : text; };
+  const taskTitle = (identity: string) => data?.tasks.find(task => task.id === identity)?.title ?? "另一项任务";
+  const openTask = (identity: string) => <Button key={identity} variant="link" size="sm" className={styles.inlineLink} onClick={() => setInspectedId(identity)}>{taskTitle(identity)}</Button>;
+  const dateCell = (value: string | null | undefined, kind: string, state: string) => { const late = overdue(value, state); return <span className={styles.propDate} data-overdue={late || undefined} title={value ? `${kind} ${dayLabel(value, true)}${late ? " · 已逾期" : ""}` : undefined}>{dayLabel(value)}</span>; };
+  const historyWords = (entry: WorkTask["history"][number]) => entry.action === "create" ? "创建了任务" : entry.action === "assign" ? "分派了任务" : entry.action === "accept" ? "接受了任务" : entry.action === "start" ? "开始了任务" : entry.action === "submit" ? "提交了成果" : entry.action === "review" ? (entry.state === "completed" ? "验收通过" : "退回修改") : entry.state === "cancelled" ? "取消了任务" : entry.action === "revise" ? "修改了任务" : "更新了任务";
+  const eventRow = (icon: ReactNode, who: string | null, text: ReactNode, at: string, extra?: ReactNode) => <><div className={styles.eventLine}><span className={styles.eventIcon}>{icon}</span><span className={styles.eventText}>{who && <strong>{who}</strong>}{text}</span><time dateTime={at} title={timeLabel(at)}>{shortTime(at)}</time></div>{extra && <div className={styles.eventExtra}>{extra}</div>}</>;
+  // One time-ordered record per thing that happened to the task: its own history, what was handed over and judged, and the promises made on it.
+  const activityEvents = (row: WorkTask): ActivityEvent[] => {
+    if (!data) return [];
+    const outcomeText = (key: string) => row.outcomes.find(outcome => outcome.key === key)?.text || key;
+    const latest = (match: (entry: WorkTask["history"][number]) => boolean) => [...row.history].reverse().find(match)?.id;
+    const submitId = latest(entry => entry.action === "submit"), reviewId = latest(entry => entry.action === "review"), cancelId = latest(entry => entry.state === "cancelled");
+    const submission = row.submission && <ul className={styles.eventList}>{row.submission.results.map(value => <li key={value.key}>{outcomeText(value.key)}：{resultWords[value.status] ?? value.status}{value.text ? ` · ${value.text}` : ""}</li>)}</ul>;
+    const review = row.review && <ul className={styles.eventList}>{row.review.checks.map(value => <li key={value.key}>{outcomeText(value.key)}：{checkWords[value.decision] ?? value.decision}{value.reason ? ` · ${value.reason}` : ""}</li>)}</ul>;
+    const cancel = row.cancellation && <p>{row.cancellation.reason}</p>;
+    const events: ActivityEvent[] = row.history.map(entry => ({ id: `history:${entry.id}`, at: entry.created_at, node: eventRow(<TaskStateIcon state={entry.state} label={states[entry.state as WorkTask["state"]] ?? entry.state} size={12}/>, name(entry.actor_id), historyWords(entry), entry.created_at, entry.id === submitId ? submission : entry.id === reviewId ? review : entry.id === cancelId ? cancel : undefined) }));
+    if (row.submission && !submitId) events.push({ id: "submission", at: row.submission.at, node: eventRow(<TaskStateIcon state="submitted" label="待验收" size={12}/>, row.assignee_id ? name(row.assignee_id) : null, "提交了成果", row.submission.at, submission) });
+    if (row.review && !reviewId) events.push({ id: "review", at: row.review.at, node: eventRow(<TaskStateIcon state={row.review.decision === "accepted" ? "completed" : "in_progress"} label={row.review.decision === "accepted" ? "已验收" : "退回修改"} size={12}/>, name(row.review.actor_id), row.review.decision === "accepted" ? "验收通过" : "退回修改", row.review.at, review) });
+    if (row.cancellation && !cancelId) events.push({ id: "cancellation", at: row.cancellation.recorded_at, node: eventRow(<TaskStateIcon state="cancelled" label="已取消" size={12}/>, name(row.cancellation.actor_id), "取消了任务", row.cancellation.recorded_at, cancel) });
+    for (const value of data.commitments.filter(item => item.task_id === row.id)) {
+      events.push({ id: `commitment:${value.id}:${value.revision}`, at: value.created_at, node: eventRow(<CalendarCheck size={13} aria-hidden="true"/>, name(value.promisor_id), <>承诺{value.promised_at ? ` ${dayLabel(value.promised_at, true)} 前` : "（日期待定）"}交付给 {name(value.recipient_id)}{value.status !== "current" && <span className={styles.eventTag}>{commitmentWords[value.status] ?? value.status}</span>}</>, value.created_at, row.outcomes.length > 1 && value.outcome_keys.length ? <p>成果：{value.outcome_keys.map(outcomeText).join("、")}</p> : undefined) });
+      if (value.release) events.push({ id: `release:${value.id}`, at: value.release.recorded_at, node: eventRow(<CalendarCheck size={13} aria-hidden="true"/>, name(value.release.actor_id), "解除了承诺", value.release.recorded_at, value.release.reason ? <p>{value.release.reason}</p> : undefined) });
+    }
+    return events;
+  };
+  // Without the comment thread (inline rows) the same records show on their own; older ones fold.
+  const inlineFeed = (events: ActivityEvent[]) => {
+    const sorted = [...events].sort((a, b) => (Date.parse(a.at) || 0) - (Date.parse(b.at) || 0)), older = sorted.length > 4 ? sorted.slice(0, -3) : [], recent = sorted.slice(older.length);
+    const item = (event: ActivityEvent) => <li key={event.id} className={styles.feedEvent}>{event.node}</li>;
+    return <ol className={styles.feed}>{older.length > 0 && <li><details className={styles.feedEarlier}><summary>更早的 {older.length} 条</summary><ol className={styles.feed}>{older.map(item)}</ol></details></li>}{recent.map(item)}{!sorted.length && <li className={styles.feedEvent}><span className={styles.note}>还没有记录。</span></li>}</ol>;
+  };
+  const outcomeMark = (tone: string) => tone === "done" ? <CheckCircle size={16} weight="fill" aria-hidden="true"/> : tone === "rejected" ? <XCircle size={16} weight="fill" aria-hidden="true"/> : tone === "provided" ? <CheckCircle size={16} aria-hidden="true"/> : tone === "partial" ? <CircleHalf size={16} weight="fill" aria-hidden="true"/> : <Circle size={16} aria-hidden="true"/>;
+  const person = (identity: string | null) => identity ? <Person name={name(identity)}/> : <span className={styles.unset}>未指定</span>;
+  /** The task as one page: what it is, who and when, what it must hand over, and what has happened. */
+  const taskDetail = (row: WorkTask, mode: "sheet" | "inline" = "inline", nav?: ReactNode) => {
+    if (!data) return null;
+    const actions = taskActions(row, principalId, data.project.owner_id), primary = actions.filter(operation => operation !== "work.task.revise"), secondary = actions.filter(operation => operation === "work.task.revise");
+    const label = (operation: WorkOperation) => operation === "work.commitment.accept" && data.commitments.some(value => value.task_id === row.id && value.status === "current" && value.promisor_id === principalId) ? "调整个人承诺" : workOperationNames[operation];
+    const act = (operation: WorkOperation) => () => { setInspectedId(null); select(operation, row); };
+    const promises = data.commitments.filter(value => value.task_id === row.id && value.status === "current"), dated = promises.map(value => value.promised_at).filter((value): value is string => !!value).sort();
+    const promiseLate = !!dated[0] && !!row.time_basis?.forecast_finish && Date.parse(row.time_basis.forecast_finish) > Date.parse(dated[0]);
+    const calendar = row.time_basis && [row.time_basis.calendar?.calendar_name ?? row.time_basis.calendar?.label ?? row.time_basis.calendar?.basis_label ?? "按工作日估算", row.time_basis.calendar?.shift_basis, row.time_basis.forecast_at ? `预测于 ${timeLabel(row.time_basis.forecast_at)}` : "计划应用时计算"].filter(Boolean).join(" · ");
+    const related = [
+      ...(row.split_from?.length ? [<Fragment key="split-from">拆分自 {row.split_from.map(ref => openTask(ref.id))}</Fragment>] : []),
+      ...(row.merged_from?.length ? [<Fragment key="merged-from">合并自 {row.merged_from.map(ref => openTask(ref.id))}</Fragment>] : []),
+      ...(row.cancellation?.split_into?.length ? [<Fragment key="split-into">拆分为 {row.cancellation.split_into.map(ref => openTask(ref.id))}</Fragment>] : []),
+      ...(row.cancellation?.superseded_by ? [<Fragment key="superseded">并入 {openTask(row.cancellation.superseded_by.id)}</Fragment>] : []),
+    ];
+    const phase = phaseText(row);
+    return <div className={styles.detail} data-mode={mode}>
+      {mode === "sheet" && <><div className={styles.detailBar} id="task-detail-top"><span className={styles.detailCrumb}><TaskStateIcon state={row.state} label={states[row.state]}/>{states[row.state]}<span aria-hidden="true">·</span>{sourceLabel(row)}</span>{nav}</div>
+        <h2 className={styles.detailTitle}>{row.title}</h2></>}
+      {actions.length > 0 && <div className={styles.detailActions}>
+        {(mode === "sheet" ? primary : actions).map((operation, index) => <Button type="button" size="sm" variant={index === 0 && mode === "sheet" ? "default" : "outline"} key={operation} disabled={!editable} onClick={act(operation)}>{label(operation)}</Button>)}
+        {mode === "sheet" && secondary.length > 0 && <OverflowMenu label="更多任务操作">{secondary.map(operation => <Button type="button" size="sm" variant="ghost" key={operation} disabled={!editable} onClick={act(operation)}><PencilSimpleLine aria-hidden="true"/>{label(operation)}</Button>)}</OverflowMenu>}
+      </div>}
+      {row.goal && <p className={styles.description}>{row.goal}</p>}
+      {row.cancellation && <p className={styles.callout}>已取消{row.cancellation.reason ? `：${row.cancellation.reason}` : ""}</p>}
+      <dl className={styles.props}>
+        <div><dt>状态</dt><dd><TaskStateIcon state={row.state} label={states[row.state]}/>{states[row.state]}</dd></div>
+        <div><dt>负责人</dt><dd>{person(row.owner_id)}</dd></div>
+        <div><dt>执行人</dt><dd>{person(row.assignee_id)}</dd></div>
+        <div><dt>成果接收人</dt><dd>{person(row.recipient_id)}</dd></div>
+        <div><dt>来源</dt><dd title={row.authorship ? (row.authorship.confirmed_by ? "小Pai 起草，项目负责人已确认" : "小Pai 创建") : undefined}>{sourceLabel(row)}{row.authorship && <span className={styles.unset}>{row.authorship.confirmed_by ? " · 小Pai 起草" : " · 小Pai 创建"}</span>}</dd></div>
+        <div><dt>阶段</dt><dd>{phase || <span className={styles.unset}>未关联</span>}</dd></div>
+        <div><dt>基线</dt><dd>{row.time_basis?.baseline_finish ? dayLabel(row.time_basis.baseline_finish, true) : <span className={styles.unset}>{row.time_basis ? "无" : "未知"}</span>}</dd></div>
+        <div><dt>预测</dt><dd title={calendar || undefined}>{row.time_basis?.forecast_finish ? dayLabel(row.time_basis.forecast_finish, true) : <span className={styles.unset}>未知</span>}</dd></div>
+        <div><dt>承诺</dt><dd>{dated[0] ? <span data-overdue={overdue(dated[0], row.state) || undefined} className={styles.dateValue}>{dayLabel(dated[0], true)}</span> : <span className={styles.unset}>{promises.length ? "未知" : "未承诺"}</span>}{promiseLate && <span className={styles.warn}>预测更晚</span>}</dd></div>
+        <div><dt>实际开始</dt><dd>{row.actual_start ? <span title={`${timeLabel(row.actual_start.at)}（${row.actual_start.original_timezone}）`}>{dayLabel(row.actual_start.at, true)}</span> : <span className={styles.unset}>未登记</span>}</dd></div>
+        <div className={styles.wide}><dt>关联计划任务</dt><dd>{row.plan_task ? linkedPlan(row)?.forecast.title ?? "已关联" : <span className={styles.unset}>未关联</span>}</dd></div>
+        {related.length > 0 && <div className={styles.wide}><dt>关联任务</dt><dd className={styles.related}>{related}</dd></div>}
+      </dl>
+      <section className={styles.detailSection} aria-label="成果"><h3>成果<span>{row.outcomes.length}</span></h3><ul className={styles.outcomeList}>{row.outcomes.map(value => {
+        const result = row.submission?.results.find(item => item.key === value.key), check = row.review?.checks.find(item => item.key === value.key);
+        const tone = check?.decision === "accepted" ? "done" : check?.decision === "rejected" ? "rejected" : result?.status === "present" ? "provided" : result?.status === "partial" ? "partial" : "open";
+        const status = check ? checkWords[check.decision] ?? check.decision : result ? resultWords[result.status] ?? result.status : "未提交";
+        return <li key={value.key} data-tone={tone}><span className={styles.outcomeMark}>{outcomeMark(tone)}</span><div><p>{value.text || value.key}<span className={styles.unset}>{value.required ? "必需" : "可选"}</span></p>{result?.text && <p className={styles.outcomeNote}>{result.text}</p>}{check?.reason && <p className={styles.outcomeNote}>核对：{check.reason}</p>}</div><span className={styles.outcomeStatus}>{status}</span></li>;
+      })}</ul></section>
+      {mode === "inline" && <section className={styles.detailSection} aria-label="活动"><h3>活动</h3>{inlineFeed(activityEvents(row))}</section>}
+    </div>;
+  };
+  const planRowDetail = (row: Project["tasks"][number]) => <div className={styles.taskDetail}>
+    <p className={styles.description}>{row.forecast.deliverable ?? "来自项目计划"}</p>
+    <div className={styles.detailActions}><Button type="button" size="sm" variant="outline" disabled={!editable} onClick={() => continuePlan(row)}>建立执行任务</Button></div>
+    <dl className={styles.props}>
+      <div><dt>预测开始</dt><dd>{row.forecast.earliest_start ? dayLabel(row.forecast.earliest_start, true) : <span className={styles.unset}>未知</span>}</dd></div>
+      <div><dt>预测完成</dt><dd>{row.forecast.latest_finish ? dayLabel(row.forecast.latest_finish, true) : <span className={styles.unset}>未知</span>}</dd></div>
+      {row.forecast.role && <div><dt>负责角色</dt><dd>{row.forecast.role}</dd></div>}
+      <div><dt>估时依据</dt><dd>{print(row.forecast.estimate_source)}</dd></div>
+      <div className={styles.wide}><dt>依赖</dt><dd>{row.forecast.depends_on.map(identity => currentPlanTasks.find(planned => planned.id === identity)?.forecast.title ?? "另一项计划任务").join("、") || "无"}</dd></div>
+    </dl>
+  </div>;
+  const taskRowContent = (row: WorkTask) => <><TaskStateIcon state={row.state} label={states[row.state]}/><span className={styles.taskTitle}>{row.title}</span><span className={styles.rowMeta}><span className={styles.propSource}>{sourceLabel(row)}</span><span className={styles.propPhase} title={phaseText(row) || undefined}>{phaseText(row)}</span><span className={styles.propOwner}><Person name={row.assignee_id ? name(row.assignee_id) : null}/></span>{dateCell(taskDates(row)?.value, `${taskDates(row)?.kind ?? ""}日期`, row.state)}</span></>;
+  const rowNodes = data ? [
+          ...planTasks.map(row => <details className={styles.taskRow} key={row.id}><summary className={styles.taskSummary}><TaskStateIcon state="planned" label="已排入计划"/><span className={styles.taskTitle}>{row.forecast.title}</span><span className={styles.rowMeta}><span className={styles.propSource}>计划任务</span><span className={styles.propPhase}>{planTaskStageNames(row.forecast.stage_keys).replace(/^—$/, "")}</span><span className={styles.propOwner} title={row.forecast.resolved_assignee_id ? `建议 ${name(row.forecast.resolved_assignee_id)}` : "待指定"}><Person name={row.forecast.resolved_assignee_id ? name(row.forecast.resolved_assignee_id) : null}/></span>{dateCell(row.forecast.latest_finish, "预测完成", "planned")}</span></summary>{planRowDetail(row)}</details>),
+          ...visibleTasks.map(row => view === "tasks" ? <button type="button" className={`${styles.taskRow} ${styles.taskSummary} ${styles.taskButton}`} key={row.id} onClick={() => setInspectedId(row.id)} aria-label={`查看任务：${row.title}，${states[row.state]}`} aria-current={row.id === inspectedId || undefined}>{taskRowContent(row)}</button> : <details className={styles.taskRow} key={row.id}><summary className={styles.taskSummary}>{taskRowContent(row)}</summary>{taskDetail(row)}</details>)
   ] : [];
-  const editor = data && !denied && !local.pending && !prepared ? <section className={view === "all" ? styles.panel : styles.drawerForm} aria-label="任务办理表单">{view === "all" && <div className={styles.heading}><h3>{local.operation === "work.task.create" && d.npiTemplate ? "添加 NPI 任务" : workOperationNames[local.operation]}{task && ` · ${task.title} v${task.revision}`}</h3><Button size="xs" variant="ghost" onClick={() => { setEditorOpen(false); }} aria-label="收起任务编辑区（保留草稿）"><X/></Button></div>}{view !== "all" && task && <p className={styles.note}>{task.title} · v{task.revision}</p>}<fieldset className={styles.form} disabled={!editable || !mayAct}>
-        {local.operation === "work.task.create" && <>{local.draft.g0OpenItem && <p className={styles.note}>{currentG0 ? `接续原 G0 ${currentG0.kind === "risk" ? "风险" : "待办"}：${currentG0.title} · 固定决定 ${currentG0.decision_id}` : "原 G0 事项尚未读回或已变化，请刷新核对。"}{existingG0Task && "；本事项已有关联任务，请从原事项选中同一任务。"}</p>}<label>任务标题<input value={d.title ?? ""} onChange={e => change("title", e.target.value)}/></label><label>任务目标<textarea value={d.goal ?? ""} onChange={e => change("goal", e.target.value)}/></label><div><h4>成果定义</h4>{itemOutcomes.map((row, index) => <div className={styles.outcome} key={index}><input aria-label={`成果 ${index + 1} 标识`} value={row.key} onChange={e => change("outcomes", json(itemOutcomes.map((v, i) => i === index ? { ...v, key: e.target.value } : v)))}/><input aria-label={`成果 ${index + 1} 说明`} value={row.text} onChange={e => change("outcomes", json(itemOutcomes.map((v, i) => i === index ? { ...v, text: e.target.value } : v)))}/><label className={styles.inline}><input type="checkbox" checked={row.required} onChange={e => change("outcomes", json(itemOutcomes.map((v, i) => i === index ? { ...v, required: e.target.checked } : v)))}/>必需</label></div>)}<Button size="sm" variant="outline" type="button" onClick={() => change("outcomes", json([...itemOutcomes, { key: `outcome-${itemOutcomes.length + 1}`, text: "", required: true }]))}>添加成果定义</Button></div><details><summary>高级：成果定义与计划任务引用</summary><textarea aria-label="成果定义 JSON" value={d.outcomes ?? "[]"} onChange={e => change("outcomes", e.target.value)}/><label>既有计划任务引用（可空 JSON）<input value={d.planTask ?? ""} onChange={e => change("planTask", e.target.value)} placeholder='{"id":"…","revision":1}'/></label></details></>}
+  // Display options: order every layout the same way; only the list is grouped. Default keeps the read order.
+  const stateOrder = ["planned", ...Object.keys(states)];
+  const entries = [
+    ...(data ? planTasks : []).map(row => ({ key: row.id, title: row.forecast.title, date: row.forecast.latest_finish ?? null, state: "planned", owner: "unassigned", source: "plan", phase: row.forecast.stage_keys?.[0] ?? "", actual: false })),
+    ...visibleTasks.map(row => ({ key: row.id, title: row.title, date: taskDates(row)?.value ?? null, state: row.state as string, owner: row.assignee_id ?? "unassigned", source: taskSource(row), phase: row.npi_template?.phase_id ?? linkedPlanStages(row)[0] ?? "", actual: true })),
+  ].map((entry, index) => ({ ...entry, node: rowNodes[index] }));
+  const { groupBy, sortBy, hidden } = taskView.display;
+  const time = (value: string | null) => { const at = value ? Date.parse(value) : NaN; return Number.isFinite(at) ? at : Infinity; };
+  const sortedEntries = sortBy === "default" ? entries : [...entries].sort((a, b) => sortBy === "date" ? time(a.date) - time(b.date) : sortBy === "state" ? stateOrder.indexOf(a.state) - stateOrder.indexOf(b.state) : a.title.localeCompare(b.title, "zh-CN"));
+  const taskRows = sortedEntries.map(entry => entry.node);
+  const groupOrder = groupBy === "state" ? stateOrder : groupBy === "owner" ? [...members.map(member => member.id), "unassigned"] : groupBy === "source" ? Object.keys(sourceNames) : [...phaseOrder, ""];
+  const groupName = (value: string) => groupBy === "state" ? (value === "planned" ? "已排入计划" : states[value as WorkTask["state"]] ?? value) : groupBy === "owner" ? (value === "unassigned" ? "未指定负责人" : name(value)) : groupBy === "source" ? sourceNames[value] ?? value : value ? phases.get(value) ?? value : "额外任务";
+  const rank = (value: string) => { const index = groupOrder.indexOf(value); return index < 0 ? groupOrder.length : index; };
+  const taskGroups = groupBy === "none" ? null : [...sortedEntries.reduce((groups, entry) => groups.set(entry[groupBy], [...groups.get(entry[groupBy]) ?? [], entry]), new Map<string, typeof sortedEntries>())].sort(([a], [b]) => rank(a) - rank(b)).map(([key, items]) => ({ key, label: groupName(key), items }));
+  // The NPI framework is the outline: with no filter or search, stages without tasks still show, quietly.
+  const narrowed = !!(phaseFilter || sourceFilter || ownerFilter || stateFilter || query.trim());
+  if (taskGroups && groupBy === "phase" && !narrowed) for (const key of frameworkStages) if (!taskGroups.some(group => group.key === key)) taskGroups.push({ key, label: groupName(key), items: [] });
+  if (taskGroups && groupBy === "phase") taskGroups.sort((a, b) => rank(a.key) - rank(b.key));
+  // Previous / next in the detail follow the list as it is shown now (grouped, sorted, filtered).
+  const listOrder = (layout === "list" && taskGroups ? taskGroups.flatMap(group => group.items) : sortedEntries).filter(entry => entry.actual).map(entry => entry.key);
+  const position = inspectedId ? listOrder.indexOf(inspectedId) : -1, previousId = position > 0 ? listOrder[position - 1] : null, nextId = position >= 0 && position < listOrder.length - 1 ? listOrder[position + 1] : null;
+  const detailOpen = !!inspected && !denied && !showEditor;
+  useEffect(() => {
+    if (!detailOpen || typeof document === "undefined") return;
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null, key = event.key.toLowerCase();
+      if (event.metaKey || event.ctrlKey || event.altKey || target?.closest("input, textarea, select, [contenteditable]") || (key !== "j" && key !== "k")) return;
+      const next = key === "j" ? nextId : previousId;
+      if (next) { event.preventDefault(); setInspectedId(next); }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [detailOpen, nextId, previousId]);
+  // A new task in the same sheet starts at its top.
+  useEffect(() => { if (inspectedId && typeof document !== "undefined") document.getElementById("task-detail-top")?.scrollIntoView({ block: "start" }); }, [inspectedId]);
+  const detailNav = <span className={styles.detailNav}>{position >= 0 && <span className={styles.detailCount}>{position + 1} / {listOrder.length}</span>}<button type="button" aria-label="上一项" title="上一项（K）" disabled={!previousId} onClick={() => previousId && setInspectedId(previousId)}><CaretUp size={14} aria-hidden="true"/></button><button type="button" aria-label="下一项" title="下一项（J）" disabled={!nextId} onClick={() => nextId && setInspectedId(nextId)}><CaretDown size={14} aria-hidden="true"/></button></span>;
+  useEffect(() => { if (!flash) return; const timer = setTimeout(() => { setFlash(""); setNotice(current => current === "已保存。" ? "" : current); }, 4000); return () => clearTimeout(timer); }, [flash]);
+  const savedLine = view === "tasks" && local.receipt && !denied && flash === `${local.receipt.operation}:${local.receipt.id}` ? `已${workOperationNames[local.receipt.operation]}` : "";
+  const refreshAll = () => { setAttempt(value => value + 1); void onRefresh?.(); };
+  const updatesList = data && <section className={styles.updates} aria-label="周报记录">{data.updates.length ? data.updates.map(value => <article className={styles.update} key={value.id}><header><Person name={name(value.actor_id)}/><time dateTime={value.created_at} title={timeLabel(value.created_at)}>{shortTime(value.created_at)}</time></header><p>{value.fact_summary}</p>{value.next_steps && <p><span className={styles.unset}>下一步 </span>{value.next_steps}</p>}{value.task_refs.length > 0 && <small>涉及任务：{value.task_refs.map(v => data.tasks.find(row => row.id === v.id)?.title ?? "另一项任务").join("、")}</small>}</article>) : <p className={styles.note}>还没有周报。</p>}</section>;
+  const hasChanges = !!data && (!!data.change_requests?.length || data.tasks.some(task => ["accepted", "in_progress"].includes(task.state)));
+  // Filters keep the old selects' values exactly; only how they are picked changed.
+  const filterFields: FilterField[] = [
+    { key: "phase", label: filterLabels.phase, options: Array.from(phases, ([value, label]) => ({ value, label })) },
+    { key: "source", label: filterLabels.source, options: Object.entries(sourceNames).map(([value, label]) => ({ value, label })) },
+    { key: "state", label: filterLabels.state, options: [{ value: "planned", label: "已排入计划" }, ...Object.entries(states).map(([value, label]) => ({ value, label }))] },
+    { key: "owner", label: filterLabels.owner, options: [{ value: "unassigned", label: "未指定负责人" }, ...members.map(member => ({ value: member.id, label: member.name }))] },
+  ];
+  const activeFilterFields = filterFields.filter(field => taskView.filters[field.key]);
+  const views = savedViews?.views ?? [], activeView = views.find(value => value.id === activeViewId);
+  const viewModified = !sameTaskView(taskView, activeView ?? defaultTaskView);
+  const setFilter = (key: TaskFilterKey, value: string) => setTaskView(current => ({ ...current, filters: { ...current.filters, [key]: value } }));
+  const setDisplay = (display: TaskDisplay) => setTaskView(current => ({ ...current, display }));
+  const clearFilters = () => { setQuery(""); setTaskView(current => ({ ...current, filters: emptyFilters })); };
+  const applyView = (value?: SavedTaskView) => { setActiveViewId(value?.id ?? ""); setTaskView(value ? { filters: value.filters, display: value.display } : defaultTaskView); };
+  // Storage may refuse the write; the views then stay for this visit and the tab bar says so.
+  const storeViews = (next: SavedTaskView[]) => setSavedViews({ views: next, ok: writeSavedViews(viewsKey, next) });
+  const saveView = (viewName: string) => { const value = { id: newViewId(), name: viewName, ...taskView }; storeViews([...views, value]); setActiveViewId(value.id); };
+  const changeView = (id: string, changes: Partial<SavedTaskView>) => storeViews(views.map(value => value.id === id ? { ...value, ...changes } : value));
+  const deleteView = (id: string) => { storeViews(views.filter(value => value.id !== id)); if (id === activeViewId) applyView(); allViewsTab.current?.focus(); };
+  const quickStage = currentStage && phaseFilter !== currentStage.key ? { key: "phase" as const, value: currentStage.key, label: `当前阶段 · ${phases.get(currentStage.key) ?? currentStage.key}` } : undefined;
+  const filtering = activeFilterFields.length > 0 || !!query;
+  // Calendar: each task on the date its list row shows; tasks without one are only counted.
+  const atRisk = (row: WorkTask) => !!data?.commitments.some(value => value.task_id === row.id && value.status === "current" && value.promised_at && row.time_basis?.forecast_finish && Date.parse(row.time_basis.forecast_finish) > Date.parse(value.promised_at));
+  const taskTone = (row: WorkTask): VizTone => row.state === "completed" ? "success" : row.state === "cancelled" ? "neutral" : ["accepted", "in_progress"].includes(row.state) && !atRisk(row) ? "primary" : "warning";
+  const calendarEvents: CalendarEvent[] = layout === "calendar" && data ? [
+    ...planTasks.map(row => ({ id: `plan:${row.id}`, date: row.forecast.latest_finish ?? null, title: row.forecast.title, tone: "neutral" as const, meta: "计划任务 · 预测" })),
+    ...visibleTasks.map(row => { const due = taskDates(row); return { id: row.id, date: due?.value ?? null, title: row.title, tone: taskTone(row), meta: `${states[row.state]}${due ? ` · ${due.kind}` : ""}${atRisk(row) ? " · 预测晚于承诺" : ""}`, onOpen: () => setInspectedId(row.id) }; }),
+  ] : [];
+  const editor = data && !denied && !local.pending && !prepared ? <section className={view === "all" ? styles.panel : styles.drawerForm} aria-label="任务办理表单">{view === "all" && <div className={styles.heading}><h3>{local.operation === "work.task.create" && d.npiTemplate ? "添加 NPI 任务" : workOperationNames[local.operation]}{task && ` · ${task.title}`}</h3><Button size="xs" variant="ghost" onClick={() => { setEditorOpen(false); }} aria-label="收起任务编辑区（保留草稿）"><X/></Button></div>}{view !== "all" && task && <p className={styles.note}>{task.title}</p>}<fieldset className={styles.form} disabled={!editable || !mayAct}>
+        {local.operation === "work.task.revise" && <><label>本次维护<select value={d.action ?? "edit"} onChange={e=>change("action",e.target.value)}><option value="edit">修改任务内容</option><option value="cancel">取消任务</option><option value="split">拆分到新计划的执行任务</option><option value="merge" disabled={!task || !["proposed","assigned"].includes(task.state)}>合并尚未承接的任务</option></select></label>{d.action === "cancel" && <p>取消后保留原记录和引用，个人承诺记为因取消解除。</p>}{d.action === "split" && <fieldset><legend>拆分接续任务</legend><p>先在项目计划中安排拆分后的工作并建立执行任务，再选择至少两项接续任务。原任务保留取消记录、来源与原承诺。</p>{data.tasks.filter(row=>row.id!==task?.id && row.state!=="cancelled" && row.plan_task && currentPlanTasks.some(planned=>planned.id===row.plan_task!.id)).map(row=><label className={styles.inline} key={row.id}><input type="checkbox" checked={array<{id:string}>(d.splitInto,[]).some(ref=>ref.id===row.id)} onChange={event=>{
+ const selected=array<{id:string;revision:number}>(d.splitInto,[]).filter(ref=>ref.id!==row.id);
+ change("splitInto",json(event.target.checked?[...selected,{id:row.id,revision:row.revision}]:selected));
+ }}/>{row.title}</label>)}</fieldset>}{d.action === "merge" && <fieldset><legend>合并来源任务</legend>{data.tasks.filter(row=>row.id!==task?.id && ["proposed","assigned"].includes(row.state)).map(row=><label className={styles.inline} key={row.id}><input type="checkbox" checked={array<{id:string}>(d.mergeFrom,[]).some(ref=>ref.id===row.id)} onChange={event=>selectMergeTask(row.id,event.target.checked)}/>{row.title}</label>)}<p>当前任务接续合并后的成果，所选来源任务保留取消状态及指向本任务的关联。确认前请核对双方成果和来源。</p></fieldset>}</>}
+        {(local.operation === "work.task.create" || local.operation === "work.task.revise" && !["cancel","split"].includes(d.action ?? "edit")) && <>{local.draft.g0OpenItem && <p className={styles.note}>{currentG0 ? `接续原 G0 ${currentG0.kind === "risk" ? "风险" : "待办"}：${currentG0.title} · 固定决定 ${currentG0.decision_id}` : "原 G0 事项尚未读回或已变化，请刷新核对。"}{existingG0Task && "；本事项已有关联任务，请从原事项选中同一任务。"}</p>}<label>任务标题<input value={d.title ?? ""} onChange={e => change("title", e.target.value)}/></label><label>任务目标<textarea value={d.goal ?? ""} onChange={e => change("goal", e.target.value)}/></label><div><h4>成果定义</h4>{itemOutcomes.map((row, index) => <div className={styles.outcome} key={index}><input aria-label={`成果 ${index + 1} 标识`} value={row.key} onChange={e => change("outcomes", json(itemOutcomes.map((v, i) => i === index ? { ...v, key: e.target.value } : v)))}/><input aria-label={`成果 ${index + 1} 说明`} value={row.text} onChange={e => change("outcomes", json(itemOutcomes.map((v, i) => i === index ? { ...v, text: e.target.value } : v)))}/><label className={styles.inline}><input type="checkbox" checked={row.required} onChange={e => change("outcomes", json(itemOutcomes.map((v, i) => i === index ? { ...v, required: e.target.checked } : v)))}/>必需</label></div>)}<Button size="sm" variant="outline" type="button" onClick={() => change("outcomes", json([...itemOutcomes, { key: `outcome-${itemOutcomes.length + 1}`, text: "", required: true }]))}>添加成果定义</Button></div></>}
         {local.operation === "work.task.assign" && <label>任务执行人<select value={d.assignee ?? ""} onChange={e => change("assignee", e.target.value)}><option value="">请选择执行人</option>{members.filter(v => v.can_write).map(v => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>}
         {["work.task.assign", "work.commitment.accept"].includes(local.operation) && <label>成果 / 承诺接收人<select value={d.recipient ?? ""} onChange={e => change("recipient", e.target.value)}><option value="">请选择接收人</option>{members.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>}
         {local.operation === "work.task.accept" && <>
-          <label>承诺日期（UTC）<input type="datetime-local" value={d.promisedAt ?? ""} disabled={d.datePending === "yes"} onChange={event => change("promisedAt", event.target.value)} /></label>
+          <label>承诺日期（按本机时间）<input type="datetime-local" value={d.promisedAt ?? ""} disabled={d.datePending === "yes"} onChange={event => change("promisedAt", event.target.value)} /></label>
           <label className={styles.inline}><input type="checkbox" checked={d.datePending === "yes"} onChange={event => change("datePending", event.target.checked ? "yes" : "no")} />日期待定</label>
           <p className={styles.note}>{d.datePending === "yes" ? "本次只承接，承诺日期待补。" : `承诺接收人 · ${members.find(person => person.id === task?.recipient_id)?.name ?? "指定成果接收人"}`}</p>
         </>}
-        {local.operation === "work.commitment.accept" && <><label>承诺时间（未知留空，填写时须含时区）<input value={d.promisedAt ?? ""} onChange={e => change("promisedAt", e.target.value)} placeholder="2030-10-17T16:00:00+08:00"/></label><div>本次承诺成果{task?.outcomes.map(row => { const selected = array<string>(d.outcomeKeys, []); return <label className={styles.inline} key={row.key}><input type="checkbox" checked={selected.includes(row.key)} onChange={e => change("outcomeKeys", json(e.target.checked ? [...selected, row.key] : selected.filter(v => v !== row.key)))}/>{row.text}</label>; })}</div><label>替代原承诺<select value={d.replaces ?? ""} onChange={e => change("replaces", e.target.value)}><option value="">新增（没有前承诺）</option>{data.commitments.filter(v => v.task_id === task?.id && v.promisor_id === principalId && v.status === "current").map(v => <option key={v.id} value={JSON.stringify({ id: v.id, revision: v.revision })}>当前承诺 v{v.revision} · {print(v.promised_at)}</option>)}</select></label></>}
-        {["work.task.start", "work.task.submit", "work.task.review"].includes(local.operation) && <label>实际发生时间（含时区）<input value={d.actualAt ?? ""} onChange={e => change("actualAt", e.target.value)} placeholder="2030-10-17T09:00:00+08:00"/></label>}
+        {local.operation === "work.commitment.accept" && <><label>承诺时间（按本机时间，未知留空）<input type="datetime-local" value={d.promisedAt ?? ""} onChange={e => change("promisedAt", e.target.value)}/></label><div>本次承诺成果{task?.outcomes.map(row => { const selected = array<string>(d.outcomeKeys, []); return <label className={styles.inline} key={row.key}><input type="checkbox" checked={selected.includes(row.key)} onChange={e => change("outcomeKeys", json(e.target.checked ? [...selected, row.key] : selected.filter(v => v !== row.key)))}/>{row.text}</label>; })}</div><label>替代原承诺<select value={d.replaces ?? ""} onChange={e => change("replaces", e.target.value)}><option value="">新增（没有前承诺）</option>{data.commitments.filter(v => v.task_id === task?.id && v.promisor_id === principalId && v.status === "current").map(v => <option key={v.id} value={JSON.stringify({ id: v.id, revision: v.revision })}>当前承诺 v{v.revision} · {print(v.promised_at)}</option>)}</select></label></>}
+        {["work.task.start", "work.task.submit", "work.task.review"].includes(local.operation) && <label>实际发生时间（按本机时间）<input type="datetime-local" value={d.actualAt ?? ""} onChange={e => change("actualAt", e.target.value)}/></label>}
         {["work.commitment.accept", "work.task.start", "work.task.submit", "work.task.review"].includes(local.operation) && <label>发生地时区<input value={d.timezone ?? ""} onChange={e => change("timezone", e.target.value)}/></label>}
-        {local.operation === "work.task.submit" && resultRows.map((row, index) => <div className={styles.result} key={row.key}><h4>{task?.outcomes.find(v => v.key === row.key)?.text ?? row.key}</h4><label>成果内容<textarea value={row.text} onChange={e => updateResult(index, { text: e.target.value })}/></label><label>提供情况<select value={row.status} onChange={e => updateResult(index, { status: e.target.value as WorkResult["status"] })}><option value="present">已提供</option><option value="partial">部分提供</option><option value="missing">尚缺</option></select></label><details><summary>成果来源（高级 JSON）</summary><textarea value={json(row.sources)} onChange={e => { try { updateResult(index, { sources: JSON.parse(e.target.value) }); } catch { setError("成果来源 JSON 尚未完整，请粘贴完整引用。"); } }}/></details></div>)}
-        {local.operation === "work.task.review" && <><label>本次决定<select value={d.decision ?? "returned"} onChange={e => change("decision", e.target.value)}><option value="returned">退回补齐</option><option value="accepted">接收验收</option></select></label>{checkRows.map((row, index) => <div className={styles.result} key={row.key}><h4>{task?.outcomes.find(v => v.key === row.key)?.text ?? row.key}</h4><label>逐项核对<select value={row.decision} onChange={e => updateCheck(index, { decision: e.target.value as WorkCheck["decision"] })}><option value="unknown">未知 / 待核实</option><option value="accepted">满足并接收</option><option value="rejected">不满足</option></select></label><label>核对依据与原因<textarea value={row.reason} onChange={e => updateCheck(index, { reason: e.target.value })}/></label></div>)}</>}
-        {local.operation === "work.status_update.create" && <><p className={styles.note}>周报保存本人陈述和引用，不创建任务、承诺或改变任务状态。</p><label>本期事实<textarea value={d.factSummary ?? ""} onChange={e => change("factSummary", e.target.value)}/></label><label>下一步<textarea value={d.nextSteps ?? ""} onChange={e => change("nextSteps", e.target.value)}/></label><div>引用任务当前版本{data.tasks.map(row => <label key={row.id} className={styles.inline}><input type="checkbox" checked={taskRefs.some(v => v.id === row.id)} onChange={e => change("taskRefs", json(e.target.checked ? [...taskRefs.filter(v => v.id !== row.id), { id: row.id, revision: row.revision }] : taskRefs.filter(v => v.id !== row.id)))}/>{row.title} · v{row.revision}</label>)}</div></>}
-        <label>办理理由<textarea value={d.reason ?? ""} onChange={e => change("reason", e.target.value)}/></label><WorkSourcePicker api={api} scope={scope} disabled={!editable || !mayAct} value={array<WorkSource>(d.sources, [])} onChange={sources => change("sources", json(sources))}/><details className={styles.details}><summary>来源引用详情</summary><p className={styles.note}>{optionalSources ? "服务器核对固定 G0 事项或已检查的计划来源。补充原件时请固定准确版本和位置；成果标为已提供时，仍须提供成果原件。" : "引用已登记原件的 id、revision、kind: artifact 和准确 position。"}</p><textarea aria-label="实际来源引用 JSON" value={d.sources ?? "[]"} onChange={e => change("sources", e.target.value)}/></details>
-        <Button type="button" disabled={!editable || !mayAct} onClick={start}>{local.operation === "work.task.create" ? "保存任务草稿" : "核对此次办理材料"}</Button>
-      </fieldset>{!canWrite && <p className={styles.note}>当前成员没有本项目写入资格；可继续查看可读记录。</p>}{!mayAct && canWrite && <p className={styles.note}>{local.operation === "work.task.create" && !createG0Ready ? "原 G0 事项已关联任务、已变化或尚未读回，请从原事项选择同一任务或刷新核对。" : "当前任务状态或本人角色不允许此动作，请从任务卡片选择可办理项。"}</p>}</section> : null;
+        {local.operation === "work.task.submit" && resultRows.map((row, index) => <div className={styles.result} key={row.key}><h4>{task?.outcomes.find(v => v.key === row.key)?.text ?? row.key}</h4><label>成果内容<textarea value={row.text} onChange={e => updateResult(index, { text: e.target.value })}/></label><label>提供情况<select value={row.status} onChange={e => updateResult(index, { status: e.target.value as WorkResult["status"] })}><option value="present">已提供</option><option value="partial">部分提供</option><option value="missing">尚缺</option></select></label><p className={styles.note}>成果来源默认使用下方“任务依据”中选择的资料；请把成果文件先登记到项目文件，再在任务依据里选上。</p><details><summary>单独指定成果来源（高级）</summary><textarea value={json(row.sources)} onChange={e => { try { updateResult(index, { sources: JSON.parse(e.target.value) }); } catch { setError("成果来源 JSON 尚未完整，请粘贴完整引用。"); } }}/></details></div>)}
+        {local.operation === "work.task.review" && <><label>本次决定<select value={d.decision ?? "returned"} onChange={e => change("decision", e.target.value)}><option value="returned">退回修改</option><option value="accepted">验收通过</option></select></label>{checkRows.map((row, index) => <div className={styles.result} key={row.key}><h4>{task?.outcomes.find(v => v.key === row.key)?.text ?? row.key}</h4><label>逐项核对<select value={row.decision} onChange={e => updateCheck(index, { decision: e.target.value as WorkCheck["decision"] })}><option value="unknown">未知 / 待核实</option><option value="accepted">满足并接收</option><option value="rejected">不满足</option></select></label><label>核对依据与原因<textarea value={row.reason} onChange={e => updateCheck(index, { reason: e.target.value })}/></label></div>)}</>}
+        {local.operation === "work.status_update.create" && <><label>本期进展<textarea value={d.factSummary ?? ""} onChange={e => change("factSummary", e.target.value)}/></label><label>下一步<textarea value={d.nextSteps ?? ""} onChange={e => change("nextSteps", e.target.value)}/></label><div>引用任务当前版本{data.tasks.map(row => <label key={row.id} className={styles.inline}><input type="checkbox" checked={taskRefs.some(v => v.id === row.id)} onChange={e => change("taskRefs", json(e.target.checked ? [...taskRefs.filter(v => v.id !== row.id), { id: row.id, revision: row.revision }] : taskRefs.filter(v => v.id !== row.id)))}/>{row.title}</label>)}</div></>}
+        <label>说明<textarea value={d.reason ?? ""} onChange={e => change("reason", e.target.value)}/></label><WorkSourcePicker api={api} scope={scope} projectVisibility={data.project.visibility} disabled={!editable || !mayAct} value={array<WorkSource>(d.sources, [])} onChange={sources => change("sources", json(sources))}/>
+        <Button type="button" disabled={!editable || !mayAct} onClick={start}>{local.operation === "work.task.create" ? "保存任务草稿" : "下一步"}</Button>
+      </fieldset>{!canWrite && <p className={styles.note}>你在本项目只能查看。</p>}{!mayAct && canWrite && <p className={styles.note}>{local.operation === "work.task.create" && !createG0Ready ? "原 G0 事项已关联任务、已变化或尚未读回，请从原事项选择同一任务或刷新核对。" : "这个任务现在不能执行这个操作。"}</p>}</section> : null;
   const actionState = <>
-{local.pending && !denied && <section className={styles.pending} aria-label="已保留的原请求"><h3>{local.pending.stage === "execute" ? "保存结果待核实" : "本次材料尚待确认"}</h3><p>已保留原请求与办理内容。重新打开页面不会自动提交。</p><Button disabled={busy || !storageOk} onClick={() => void run(local.pending!)}>{local.pending.stage === "execute" ? "按原请求核对保存结果" : "重新核对原请求"}</Button>{local.pending.stage !== "execute" && !prepared && <Button variant="outline" disabled={busy || !storageOk} onClick={() => saveEvent({ ...localRef.current, pending: null })}>返回编辑</Button>}</section>}
-    {prepared && !denied && <section className={styles.preview} role="dialog" aria-modal="false" aria-label="确认本次任务办理"><h3>确认{workOperationNames[prepared.command.operation]}</h3><p>{prepared.command.operation === "work.task.accept" && prepared.command.payload.promise ? "本次确认分别保存承接与个人承诺。" : "核对本次办理的事实和范围。"}</p><dl><dt>项目</dt><dd>{data?.project.name ?? projectId}</dd><dt>本人</dt><dd>{name(principalId)}</dd><dt>任务版本</dt><dd>{task ? `${task.title} · v${task.revision}` : "本次具名周报"}</dd></dl><details open><summary>本次实质载荷与服务器核对</summary><pre>{json({ payload: { ...prepared.command.payload, confirmation_token: undefined }, review: prepared.review })}</pre></details><p className={styles.note}>本次确认截止 {prepared.expires_at}</p><div className={styles.actions}><Button disabled={busy || !storageOk} onClick={confirm}><CheckCircle aria-hidden="true"/>确认保存本次办理</Button><Button variant="outline" disabled={busy || !storageOk} onClick={() => { if (saveEvent({ ...localRef.current, pending: null })) setPrepared(null); }}>返回编辑</Button></div></section>}
-    {local.receipt && !denied && <p className={styles.success}>已保存：{workOperationNames[local.receipt.operation]} · 回执 {local.receipt.id}。刷新只读回结果。</p>}
+{local.pending && !denied && <section className={styles.pending} aria-label="已保留的原请求"><h3>{local.pending.stage === "execute" ? "还不确定是否已保存" : "还没有确认"}</h3><p>填写的内容已保留。</p><Button variant={prepared && local.pending.stage !== "execute" ? "outline" : "default"} disabled={busy || !storageOk} onClick={() => void run(local.pending!)}>{local.pending.stage === "execute" ? "重试提交" : "继续确认"}</Button>{local.pending.stage !== "execute" && !prepared && <Button variant="outline" disabled={busy || !storageOk} onClick={() => saveEvent({ ...localRef.current, pending: null })}>返回编辑</Button>}</section>}
+    {prepared && !denied && <section className={styles.preview} role="dialog" aria-modal="false" aria-label="确认本次任务办理"><h3>确认{workOperationNames[prepared.command.operation]}</h3><dl><dt>任务</dt><dd>{task ? task.title : "周报"}</dd>{previewFacts(prepared.command.payload).map(([label, value]) => <Fragment key={label}><dt>{label}</dt><dd>{value}</dd></Fragment>)}</dl><div className={styles.actions}><Button disabled={busy || !storageOk} onClick={confirm}><CheckCircle aria-hidden="true"/>确认保存</Button><Button variant="outline" disabled={busy || !storageOk} onClick={() => { if (saveEvent({ ...localRef.current, pending: null })) setPrepared(null); }}>返回编辑</Button></div></section>}
+    {local.receipt && !denied && view === "all" && <p className={styles.success} role="status">已{workOperationNames[local.receipt.operation]}</p>}
   </>;
   return <div className={styles.root}>
-    {inspected && !denied && !showEditor && <DetailSheet title="任务详情" onClose={() => setInspectedId(null)}><h2>{inspected.title}</h2>{taskDetail(inspected)}<ObjectComments api={api as typeof browserApi} scope={{ categoryId, productId, projectId }} subjectType="work_task" subjectId={inspected.id} onOpenRun={onOpenRun}/></DetailSheet>}
-    {view !== "tasks" && <header className={styles.heading}><div><h2 className={view === "updates" || planSection ? "sr-only" : undefined}>{view === "plan" ? "承诺与协调" : "项目任务"}</h2></div><div className={styles.actions}>{view === "all" && data && (<div className={styles.actions}>{!showEditor && Boolean(local.taskId || local.draft.title || local.draft.factSummary) && <Button size="sm" variant="ghost" onClick={() => setEditorOpen(true)}>继续编辑</Button>}<Button size="sm" variant="outline" disabled={!editable} onClick={() => select("work.task.create")}><Plus aria-hidden="true"/>新建任务</Button>{!data?.project.framework_bound && <NpiTaskPicker api={api} scope={scope} disabled={!editable} onChoose={chooseTemplate}/>}<Button size="sm" variant="outline" disabled={!editable} onClick={() => select("work.status_update.create")}><ClipboardText aria-hidden="true"/>写具名周报</Button></div>)}<Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => setAttempt(v => v + 1)}><ArrowClockwise aria-hidden="true"/>刷新任务</Button>{view === "all" && <ExportButton exportUrl={exportHref("project", { categoryId, productId }, projectId)} label="导出 Excel"/>}</div></header>}
-    {notice && <p className={styles.notice} role="status">{notice}</p>}{error && <p className={styles.error} role="alert">{error}</p>}
+    {detailOpen && inspected && <DetailSheet title="任务详情" size="wide" onClose={() => setInspectedId(null)}>{taskDetail(inspected, "sheet", detailNav)}<ObjectComments key={inspected.id} api={api as typeof browserApi} scope={{ categoryId, productId, projectId }} subjectType="work_task" subjectId={inspected.id} onOpenRun={onOpenRun} events={activityEvents(inspected)}/></DetailSheet>}
+    {panel && data && !denied && <DetailSheet title={panelTitles[panel]} size={panel === "changes" || panel === "fulfillment" ? "wide" : "default"} onClose={() => setPanel(null)}>
+      {panel === "changes" && <TaskChanges api={api} scope={scope} data={data} disabled={!editable} onSaved={refreshAll}/>}
+      {panel === "risks" && <ProjectRisks api={api} scope={scope} readVersion={readVersion + attempt} onRefresh={refreshAll}/>}
+      {panel === "fulfillment" && <CommitmentFulfillment api={api} scope={scope} members={data.members} readVersion={readVersion + attempt} onRefresh={refreshAll}/>}
+      {panel === "updates" && updatesList}
+    </DetailSheet>}
+    {view !== "tasks" && <header className={styles.heading}><div><h2 className={view === "updates" || planSection ? "sr-only" : undefined}>{view === "plan" ? "承诺与协调" : "项目任务"}</h2></div><div className={styles.actions}>{view === "all" && data && (<div className={styles.actions}>{!showEditor && Boolean(local.taskId || local.draft.title || local.draft.factSummary) && <Button size="sm" variant="ghost" onClick={() => setEditorOpen(true)}>继续编辑</Button>}<Button size="sm" variant="outline" disabled={!editable} onClick={() => select("work.task.create")}><Plus aria-hidden="true"/>新建任务</Button><Button size="sm" variant="outline" disabled={!editable} onClick={() => select("work.status_update.create")}><ClipboardText aria-hidden="true"/>写周报</Button></div>)}{view === "all" && <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => setAttempt(v => v + 1)}><ArrowClockwise aria-hidden="true"/>刷新任务</Button>}{view === "all" && <ExportButton exportUrl={exportHref("project", { categoryId, productId }, projectId)} label="导出 Excel"/>}</div></header>}
+    {notice && !(view === "tasks" && data && !denied && !readError) && <p className={styles.notice} role="status">{notice}</p>}{error && <p className={styles.error} role="alert">{error}</p>}
     {!storageOk && hydrated && !(view !== "all" && showEditor) && <Button type="button" variant="outline" onClick={() => saveEvent(localRef.current)}>重试本机保存</Button>}
     {readError ? <p className={styles.error} role="alert">项目任务读取失败：{readError}。请刷新重试。</p> : !data ? <p role="status" className={styles.note}>正在读取本项目任务…</p> : !denied && <>
 
-      {(view === "tasks" || view === "all") && data.g0_open_items !== undefined && data.g0_open_items.length > 0 && <details className={styles.g0Group}><summary>G0 决定留下的事项 <span>{data.g0_open_items.length}</span></summary><section className={styles.panel} aria-label="G0 决定留下的事项"><p className={styles.note}>原安排期限是 G0 决定中的日期；个人承诺需要另行具名办理。接续只建立任务草稿，成果定义须本人填写。</p>{data.g0_open_items.length === 0 ? <p className={styles.note}>当前项目没有可读的 G0 待办或风险。</p> : <div className={styles.cards}>{data.g0_open_items.map(item => {
+      {(view === "tasks" || view === "all") && data.g0_open_items !== undefined && data.g0_open_items.length > 0 && <details className={styles.g0Group}><summary>立项评审留下的事项 <span>{data.g0_open_items.length}</span></summary><section className={styles.panel} aria-label="G0 决定留下的事项">{data.g0_open_items.length === 0 ? <p className={styles.note}>没有立项评审留下的事项。</p> : <div className={styles.cards}>{data.g0_open_items.map(item => {
         const linked = item.task ?? data.tasks.find(row => row.g0_open_item?.id === item.id && row.g0_open_item.decision_id === item.decision_id), readable = !!linked && data.tasks.some(row => row.id === linked.id);
-        return <article className={styles.g0Item} key={item.id}><header className={styles.heading}><h4>{item.title}</h4><span className={styles.badge}>{item.kind === "risk" ? "风险" : "待办"}</span></header>{item.note && <p>{item.note}</p>}<p className={styles.note}>原安排负责人 {name(item.owner_id)} · 原安排期限 <time dateTime={item.due_date}>{item.due_date}</time></p><p className={styles.note}>固定决定 {item.decision_id}</p>{linked ? <><p>已接续任务 · v{linked.revision} · {states[linked.state]}</p><Button type="button" size="sm" variant="outline" disabled={!editable || !readable} onClick={() => chooseG0Task(item)}>选中关联任务</Button>{!readable && <p className={styles.note}>关联任务当前不可读，请刷新或核对项目可见范围。</p>}</> : <Button type="button" size="sm" variant="outline" disabled={!editable} onClick={() => continueG0(item)}>接续任务草稿</Button>}{item.kind === "risk" && <p className={styles.risk}>{item.risk_followup?.state === "closed" ? "内部风险跟进已关闭" : item.risk_followup?.state === "open" ? "内部风险跟进中" : "风险跟进状态待核对"}；关联任务成果验收与内部跟进均不代表规格满足、专业批准或放行。</p>}<details className={styles.details}><summary>固定事项与原始来源</summary><p>事项 {item.id} · 决定 {item.decision_id}</p><p>{item.source.kind === "question" ? "原问题" : "原规格"} {item.source.id}</p>{linked && <p>关联任务 {linked.id}</p>}</details></article>;
+        return <article className={styles.g0Item} key={item.id} id={"openItem-" + item.id} tabIndex={-1}><header className={styles.heading}><h4>{item.title}</h4><span className={styles.badge}>{item.kind === "risk" ? "风险" : "待办"}</span></header>{item.note && <p>{item.note}</p>}<p className={styles.note}>原安排负责人 {name(item.owner_id)} · 原安排期限 <time dateTime={item.due_date}>{item.due_date}</time></p><p className={styles.note}>固定决定 {item.decision_id}</p>{linked ? <><p>已接续任务 · v{linked.revision} · {states[linked.state]}</p><Button type="button" size="sm" variant="outline" disabled={!editable || !readable} onClick={() => chooseG0Task(item)}>选中关联任务</Button>{!readable && <p className={styles.note}>关联任务当前不可读，请刷新或核对项目可见范围。</p>}</> : <Button type="button" size="sm" variant="outline" disabled={!editable} onClick={() => continueG0(item)}>接续任务草稿</Button>}{item.kind === "risk" && <p className={styles.risk}>{item.risk_followup?.state === "closed" ? "内部风险跟进已关闭" : item.risk_followup?.state === "open" ? "内部风险跟进中" : "风险跟进状态待核对"}；关联任务成果验收与内部跟进均不代表规格满足、专业批准或放行。</p>}<details className={styles.details}><summary>固定事项与原始来源</summary><p>事项 {item.id} · 决定 {item.decision_id}</p><p>{item.source.kind === "question" ? "原问题" : "原规格"} {item.source.id}</p>{linked && <p>关联任务 {linked.id}</p>}</details></article>;
       })}</div>}</section></details>}
       {(view === "tasks" || view === "all") && <section className={styles.taskPanel} aria-label="当前项目任务"><h3 className="sr-only">当前任务</h3>
-        <div className={styles.toolbar}>
-          <div className={styles.viewSwitch} role="group" aria-label="任务显示方式"><button type="button" aria-pressed={layout === "list"} onClick={() => setLayout("list")}><List size={14} aria-hidden="true"/>列表</button><button type="button" aria-pressed={layout === "board"} onClick={() => setLayout("board")}><Columns size={14} aria-hidden="true"/>看板</button></div>
-<div className={styles.taskFilters}><select aria-label="任务阶段" value={phaseFilter} onChange={event=>setPhaseFilter(event.target.value)}><option value="">所有阶段</option>{Array.from(phases, ([key, label]) => <option key={key} value={key}>{label}</option>)}</select>
-          {currentStage && <Button type="button" variant="ghost" size="xs" onClick={() => setPhaseFilter(currentStage.key)}>当前阶段</Button>}
-          <select aria-label="任务来源" value={sourceFilter} onChange={event => setSourceFilter(event.target.value)}><option value="">所有来源</option>{Object.entries(sourceNames).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
-          <select aria-label="任务状态" value={stateFilter} onChange={event => setStateFilter(event.target.value)}><option value="">所有状态</option><option value="planned">计划已建立</option>{Object.entries(states).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
-          <select aria-label="任务负责人" value={ownerFilter} onChange={event => setOwnerFilter(event.target.value)}><option value="">所有负责人</option><option value="unassigned">未指定负责人</option>{members.map(member => <option key={member.id} value={member.id}>{member.name}</option>)}</select>
-          </div><div className={styles.taskTools}><label className={styles.search}><MagnifyingGlass size={14} aria-hidden="true"/><input aria-label="搜索项目任务" type="search" placeholder="搜索任务" value={query} onChange={event => setQuery(event.target.value)}/></label>{view === "tasks" && <><span className={styles.taskCount}>{planTasks.length + visibleTasks.length} 项</span><Button size="sm" disabled={!editable} onClick={() => select("work.task.create")}><Plus aria-hidden="true"/>新建任务</Button><details className={styles.moreTools}><summary aria-label="更多任务操作">更多</summary><div>{!showEditor && Boolean(local.taskId || local.draft.title || local.draft.factSummary) && <Button size="sm" variant="ghost" onClick={() => setEditorOpen(true)}>继续编辑</Button>}{!data?.project.framework_bound && <NpiTaskPicker api={api} scope={scope} disabled={!editable} onChoose={chooseTemplate}/>}<Button size="sm" variant="ghost" disabled={!editable} onClick={() => select("work.status_update.create")}><ClipboardText/>写具名周报</Button><Button size="sm" variant="ghost" disabled={busy} onClick={() => setAttempt(v => v + 1)}><ArrowClockwise/>刷新任务</Button><ExportButton exportUrl={exportHref("project", { categoryId, productId }, projectId)} label="导出 Excel"/></div></details></>}</div>
+        <div className={styles.taskToolbar}>
+          <div className={styles.viewTabs} role="group" aria-label="任务视图">
+            <button type="button" ref={allViewsTab} className={styles.viewTab} aria-pressed={!activeView} onClick={() => applyView()}>全部任务</button>
+            {views.map(value => <span className={styles.viewTabItem} key={value.id} data-current={value.id === activeViewId || undefined}><button type="button" className={styles.viewTab} aria-pressed={value.id === activeViewId} onClick={() => applyView(value)}>{value.name}{value.id === activeViewId && viewModified && <span className={styles.modifiedDot} title="有未保存的更改"/>}</button>{value.id === activeViewId && <ViewMenu name={value.name} modified={viewModified} onRename={viewName => changeView(value.id, { name: viewName })} onUpdate={() => changeView(value.id, taskView)} onDelete={() => deleteView(value.id)}/>}</span>)}
+            {savedViews && !savedViews.ok && views.length > 0 && <span className={styles.viewNote} title="浏览器没有保存这些视图，关闭页面后不再保留">未存到本机</span>}
+          </div>
+          <div className={styles.taskTools}>
+            <FilterMenu fields={filterFields} filters={taskView.filters} onPick={setFilter} quick={quickStage}/>
+            <DisplayMenu display={taskView.display} onChange={setDisplay} groupable={layout === "list"}/>
+            <span className={styles.toolDivider} aria-hidden="true"/>
+            <div className={styles.viewSwitch} role="group" aria-label="任务显示方式"><button type="button" aria-pressed={layout === "list"} onClick={() => setLayout("list")}><List size={14} aria-hidden="true"/>列表</button><button type="button" aria-pressed={layout === "board"} onClick={() => setLayout("board")}><Columns size={14} aria-hidden="true"/>看板</button><button type="button" aria-pressed={layout === "calendar"} onClick={() => setLayout("calendar")}><CalendarBlank size={14} aria-hidden="true"/>日历</button></div>
+            <label className={styles.search}><MagnifyingGlass size={14} aria-hidden="true"/><input aria-label="搜索项目任务" type="search" placeholder="搜索任务" value={query} onChange={event => setQuery(event.target.value)}/></label>{view === "tasks" && <><span className={styles.taskCount}>{planTasks.length + visibleTasks.length} 项</span>{onAskPai && <Button size="sm" variant="outline" className={styles.askPai} title="让小Pai拆解" onClick={onAskPai}><Sparkle aria-hidden="true"/>让小Pai拆解</Button>}<Button size="sm" disabled={!editable} onClick={() => select("work.task.create")}><Plus aria-hidden="true"/>新建任务</Button><ToolbarMenu label={<DotsThree size={16} weight="bold" aria-hidden="true"/>} triggerLabel="更多任务操作" triggerClassName={`${menuStyles.toolButton} ${styles.moreTrigger}`} panelLabel="更多任务操作" panelClassName={styles.morePanel}>{close => {
+              const item = (icon: ReactNode, text: string, onClick: () => void, disabled = false) => <button type="button" role="menuitem" data-menu-item className={menuStyles.item} disabled={disabled} onClick={() => { close(); onClick(); }}>{icon}<span>{text}</span></button>;
+              return <div className={menuStyles.list}>
+                {!showEditor && Boolean(local.taskId || local.draft.title || local.draft.factSummary) && item(<PencilSimpleLine size={14} aria-hidden="true"/>, "继续编辑", () => setEditorOpen(true))}
+                {item(<ClipboardText size={14} aria-hidden="true"/>, "写周报", () => select("work.status_update.create"), !editable)}
+                <hr className={menuStyles.rule}/>
+                {hasChanges && item(<ArrowsLeftRight size={14} aria-hidden="true"/>, "改派与合并", () => setPanel("changes"))}
+                {item(<ShieldWarning size={14} aria-hidden="true"/>, "风险跟进", () => setPanel("risks"))}
+                {item(<ListChecks size={14} aria-hidden="true"/>, "核对承诺履行", () => setPanel("fulfillment"))}
+                {item(<Notebook size={14} aria-hidden="true"/>, "周报记录", () => setPanel("updates"))}
+                <hr className={menuStyles.rule}/>
+                {item(<ArrowClockwise size={14} aria-hidden="true"/>, "刷新任务", () => setAttempt(v => v + 1), busy)}
+                <span className={styles.moreExport}><ExportButton exportUrl={exportHref("project", { categoryId, productId }, projectId)} label="导出 Excel"/></span>
+              </div>;
+            }}</ToolbarMenu></>}
+          </div>
         </div>
-        {(query || stateFilter || ownerFilter || sourceFilter || phaseFilter) && <div className={styles.filterSummary}><span>匹配 {planTasks.length + visibleTasks.length} 项任务</span><button type="button" onClick={() => { setQuery(""); setStateFilter(""); setOwnerFilter(""); setSourceFilter(""); setPhaseFilter(""); }}>清除筛选</button></div>}
-        {layout === "list" && <div className={styles.taskColumns} aria-hidden="true"><span>任务</span><span>来源</span><span>阶段</span><span>状态</span><span>负责人</span><span>日期</span></div>}
-        {!plan ? <p className={styles.note} role="status">正在读取 NPI 与工程计划任务…</p> : plan.error ? <p className={styles.error} role="status">计划任务暂不可读：{plan.error}</p> : null}
-        <div className={styles.taskList}>
-          {layout === "list" ? taskRows : <div className={styles.board} aria-label="任务看板">{lanes.map(lane => {
+        {view === "tasks" && data && !canWrite && <p className={styles.note} role="status">你在本项目只能查看任务。需要编辑权限请联系品类负责人。</p>}
+        {(filtering || viewModified) && <div className={styles.filterBar} role="group" aria-label="当前筛选">
+          {activeFilterFields.map(field => <FilterChip key={field.key} field={field} fields={filterFields} filters={taskView.filters} onPick={setFilter}/>)}
+          {filtering && <button type="button" className={styles.clearFilters} onClick={clearFilters}>清除</button>}
+          <span className={styles.filterBarEnd}>
+            {filtering && view !== "tasks" && <span className={styles.taskCount}>匹配 {planTasks.length + visibleTasks.length} 项</span>}
+            {viewModified && activeView && <button type="button" className={styles.clearFilters} onClick={() => applyView(activeView)}>还原</button>}
+            {viewModified && activeView && <button type="button" className={styles.saveChanges} onClick={() => changeView(activeView.id, taskView)}>保存更改</button>}
+            {viewModified && <SaveViewMenu suggestion={suggestViewName(taskView.filters, filterFields, views)} disabled={viewLimitReached(views)} onSave={saveView}/>}
+          </span>
+        </div>}
+        {view === "tasks" && (savedLine || (notice && notice !== "已保存。")) && <p className={styles.noticeLine} role="status" data-tone={savedLine && (!notice || notice === "已保存。") ? "success" : undefined}>{savedLine && (!notice || notice === "已保存。") ? savedLine : notice}</p>}
+        {!plan ? <p className={styles.note} role="status">正在读取计划任务…</p> : plan.error ? <p className={styles.error} role="status">计划任务暂不可读：{plan.error}</p> : null}
+        <div className={[styles.taskList, ...hidden.map(key => styles[`hide-${key}`])].join(" ")}>
+          {layout === "list" ? taskGroups ? taskGroups.map(group => { const real = group.items.filter(entry => entry.actual), done = real.filter(entry => entry.state === "completed" || entry.state === "cancelled").length; const stageGroup = groupBy === "phase"; const folded = stageGroup && (foldedStages[group.key] ?? (group.key !== "" && taskGroups.filter(other => other.items.length > 0).length > 1 && real.length > 0 && done === real.length && group.items.length === real.length && group.key !== currentStage?.key)); return <Fragment key={group.key}>{stageGroup ? <h4 className={`workspace-group-head ${styles.stageHead}`} data-current={group.key === currentStage?.key || undefined} data-empty={group.items.length === 0 || undefined} title={group.items.length === 0 ? "这个阶段还没有任务" : undefined}><button type="button" aria-expanded={!folded} onClick={() => setFoldedStages(value => ({ ...value, [group.key]: !folded }))}><CaretDown size={12} aria-hidden="true" className={styles.stageCaret}/>{group.label}{group.key === currentStage?.key && <span className={styles.stageNow}>当前阶段</span>}<span>{group.items.length}</span></button>{real.length > 0 && <span className={styles.stageProgress} title={`已完成 ${done}/${real.length}`}><i style={{ width: `${(done / real.length) * 100}%` }}/></span>}{real.length > 0 && <span className={styles.stageCount}>{done}/{real.length}</span>}</h4> : <h4 className="workspace-group-head">{groupBy === "state" && <TaskStateIcon state={group.key} label={group.label}/>}{group.label}<span>{group.items.length}</span></h4>}{!folded && group.items.map(entry => entry.node)}</Fragment>; }) : taskRows : layout === "calendar" ? calendarEvents.length > 0 && <div className={styles.calendar}><MonthCalendar label="任务日历" events={calendarEvents}/></div> : <div className={styles.board} aria-label="任务看板">{lanes.map(lane => {
             const planned = lane.key === "pending" ? planTasks : [], actual = visibleTasks.filter(row => lane.states.includes(row.state));
             return <section className={styles.lane} key={lane.key} aria-label={lane.label}><header><h4>{lane.label}</h4><span>{planned.length + actual.length}</span></header>{taskRows.filter(row => [...planned, ...actual].some(task => task.id === row.key))}{!planned.length && !actual.length && <p className={styles.laneEmpty}>暂无任务</p>}</section>;
           })}</div>}
-        {layout === "list" && visibleTasks.length === 0 && planTasks.length === 0 && plan && !plan.error && <p className={styles.empty}>暂无匹配任务</p>}
+        {layout !== "board" && visibleTasks.length === 0 && planTasks.length === 0 && plan && !plan.error && <p className={styles.empty}>暂无匹配任务</p>}
         </div>
       </section>}
+      {view === "all" && hasChanges ? <details className={styles.details}><summary>已承接任务的改派与合并</summary><TaskChanges api={api} scope={scope} data={data} disabled={!editable} onSaved={refreshAll}/></details> : null}
       {(view === "plan" || view === "all") && planSection !== "commitments" && <ProjectCoordination data={data} principalId={principalId} disabled={!editable} onAction={select}/>}
       {view === "all" && showEditor && editor}
       {(view === "plan" || view === "all") && planSection !== "resources" && <><ProjectCommitments api={api} categoryId={categoryId} productId={productId} projectId={projectId} principalId={principalId} readVersion={readVersion + attempt}/><ExternalWaits api={api} scope={scope} readVersion={readVersion + attempt} onRefresh={() => { setAttempt(value => value + 1); void onRefresh?.(); }}/>
-      <details className={styles.details}><summary>风险跟进</summary><ProjectRisks api={api} scope={scope} readVersion={readVersion + attempt} onRefresh={() => { setAttempt(value => value + 1); void onRefresh?.(); }}/>
-      </details><details className={styles.details}><summary>核对承诺履行</summary><CommitmentFulfillment api={api} scope={scope} readVersion={readVersion + attempt} onRefresh={() => { setAttempt(value => value + 1); void onRefresh?.(); }}/>
-      </details></>}
-      {view === "all" && <details className={styles.details}><summary>具名周报记录</summary><section className={styles.panel} aria-label="具名周报历史"><h3>已保存的具名周报</h3>{data.updates.length ? data.updates.map(value => <article className={styles.statement} key={value.id}><strong>{name(value.actor_id)} · {value.created_at}</strong><p>{value.fact_summary}</p><p>下一步：{value.next_steps}</p><small>固定任务引用：{value.task_refs.map(v => `${data.tasks.find(row => row.id === v.id)?.title ?? v.id} v${v.revision}`).join("；") || "未引用任务"} · 回执 {value.receipt_id}</small></article>) : <p className={styles.note}>尚无可读周报记录。</p>}</section></details>}
+      <div className={styles.planBlock}><ProjectRisks api={api} scope={scope} readVersion={readVersion + attempt} onRefresh={() => { setAttempt(value => value + 1); void onRefresh?.(); }}/>
+      </div><div className={styles.planBlock}><CommitmentFulfillment api={api} scope={scope} members={data.members} readVersion={readVersion + attempt} onRefresh={() => { setAttempt(value => value + 1); void onRefresh?.(); }}/>
+      </div></>}
+      {view === "all" && <details className={styles.details}><summary>周报记录</summary>{updatesList}</details>}
     </>}
     {view !== "all" && showEditor && !denied ? <DetailSheet title={workOperationNames[local.operation]} onClose={() => { if (!busy) { setEditorOpen(false); onCloseEditor?.(); } }}>
       {error && <p className={styles.error} role="alert">{error}</p>}{notice && <p className={styles.notice} role="status">{notice}</p>}

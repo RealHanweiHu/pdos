@@ -1,0 +1,109 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P12",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "partial",
+  "seconds": 100.1,
+  "clarifications": [],
+  "run_id": "b7cd0d4c-1aea-47c3-aef8-ab44298c29f3",
+  "tenant_id": "f3939666-558e-426b-ab11-10780de6005e",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 118471,
+  "held_tokens": 0,
+  "answer": "在当前品类（汽车充气泵）范围内检索到 QS-AT-2026-014，标题为《充气泵出厂气密性测试规范 QS-AT-2026-014》，是一份当前有效的企业文件（artifact，版本 1，非客户私有）。但该文件在本次检索命中的可读片段仅有标题行的 123 字，两次逐字提取均未取得任何结构化证据行，因此**批准人**和**生效日期**在已核对范围内都还没有读到，不能给出结论——也不能据此说文件里没有这两项。本轮查找预算已用尽，需要继续深入查才能补齐。请看下面的问题确认下一步方向。",
+  "result": {
+    "approver": {
+      "note": "已核对的唯一片段（123字，仅标题行）不含批准人/签批信息；提取两轮均返回 0 行证据",
+      "status": "unknown"
+    },
+    "document": {
+      "code": "QS-AT-2026-014",
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "private": false,
+      "category": "汽车充气泵",
+      "source_id": "c19837fa-fed3-4a3d-b0ba-6fc0e8dbdc8d",
+      "is_current": true,
+      "source_type": "artifact",
+      "indexed_as_of": "2026-11-22T13:24:45Z",
+      "source_revision": 1,
+      "customer_original": false,
+      "read_basis_status": "current"
+    },
+    "unknowns": [
+      "批准人姓名或角色",
+      "批准/签发日期",
+      "生效日期（生效起始日）",
+      "文件版本号与修订历史",
+      "是否存在旧版本（history）生效期不同的情况"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T13:24:54.799376+00:00",
+      "lookup": "uncited",
+      "notice": "找到 1 条相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 1
+    },
+    "scope_note": "已在当前品类范围（category_id=acf2e526-c10d-4218-b2c6-650c12ece0a5）内检索；本轮检索预算已用尽，未能读取文件正文与签批页",
+    "citation_ids": [
+      "e49fc74d-8c9d-5eb8-813e-adbefa174395"
+    ],
+    "next_actions": [
+      "固定并读取该 artifact 完整正文/签批页（需材料被本次运行选定固定）",
+      "交叉核对同品类的制造文件、变更记录与项目状态中的生效日期",
+      "如有历史版本，按版本分别确认批准与生效信息"
+    ],
+    "effective_date": {
+      "note": "同上，未在已核对片段中读到生效日期",
+      "status": "unknown"
+    }
+  },
+  "questions": [
+    "批准人和生效日期要继续往下挖吗？",
+    "如果你手上有这份规范的签批页或发布通知原件，能否直接提供/固定为本次材料？"
+  ],
+  "unfinished": [
+    "读取 QS-AT-2026-014 文件正文/页眉签批页，确认批准人与生效日期（需先把该 artifact 固定为本次运行材料，本次 materials.read 因未固定被拒）",
+    "检查该规范是否存在历史版本及不同生效期（当前检索未覆盖 include_history）",
+    "若文件正文仍无签批信息，则转向制造文件/变更记录/项目状态等来源交叉核对生效日期"
+  ],
+  "lookup": "uncited",
+  "sources": [],
+  "tools": {
+    "assistant.extract": {
+      "completed": 2
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 2
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 9
+    }
+  },
+  "identity": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

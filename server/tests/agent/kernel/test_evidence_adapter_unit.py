@@ -5,12 +5,12 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
-from pdos_next.agent.kernel import domain_adapter as module
+from pdos_next.agent.domain_bindings import domain_adapter as module
 from pdos_next.agent.kernel.bindings import execution_key
-from pdos_next.agent.kernel.domain_adapter import DomainCommands
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall, PublicWebSnapshot
-from pdos_next.agent.kernel.registry import PREPARE_ONLY
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.domain_bindings.domain_adapter import DomainCommands
+from pdos_next.agent.session.models import AgentRun, AgentToolCall, PublicWebSnapshot
+from pdos_next.agent.domain_bindings.tools import PREPARE_ONLY
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.types import RunScope
 from pdos_next.core.models import Receipt
 from pdos_next.errors import DomainError

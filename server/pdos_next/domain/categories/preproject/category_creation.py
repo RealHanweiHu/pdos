@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Literal
 from uuid import UUID, uuid4
 
-from pydantic import Field, model_validator
+from pydantic import Field, ValidationInfo, field_validator, model_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
@@ -19,6 +19,7 @@ from pdos_next.core.schema_base import StrictModel
 from pdos_next.core.service import digest, receipt_view
 
 from .access import fail
+from .category_draft_edits import CategoryHumanEdits, revised_groups
 from .category_creation_models import CategoryCreationConfirmation
 from .category_models import KnowledgeCurrent, KnowledgeEntry, ParameterCurrent, ParameterVersion
 from .category_schemas import CONTENT_TYPES, KnowledgeKind, ParameterPublish
@@ -35,12 +36,16 @@ class InitialKnowledge(StrictModel):
     regions: list[str] = Field(default_factory=list)
     source_refs: list[Reference] = Field(default_factory=list)
 
-    @model_validator(mode="after")
-    def typed_content(self):
-        self.content = CONTENT_TYPES[self.kind].model_validate(self.content).model_dump(mode="json")
-        if self.kind == "competitor" and self.content.get("segment_refs"):
+    @field_validator("content")
+    @classmethod
+    def typed_content(cls, value, info: ValidationInfo):
+        kind = info.data.get("kind")
+        if kind is None:  # The kind field already has its own validation error.
+            return value
+        content = CONTENT_TYPES[kind].model_validate(value).model_dump(mode="json")
+        if kind == "competitor" and content.get("segment_refs"):
             raise ValueError("Initial category material cannot reference existing fixed segments")
-        return self
+        return content
 
 
 class InitialParameter(StrictModel):
@@ -79,17 +84,6 @@ class InitialGroups(StrictModel):
         return self
 
 
-class CategoryHumanEdits(StrictModel):
-    name: str = Field(min_length=1, max_length=160)
-    purpose: str = Field(min_length=1, max_length=4000)
-
-    @model_validator(mode="after")
-    def meaningful(self):
-        if not self.name.strip() or not self.purpose.strip():
-            raise ValueError("名称和主要场景不能为空")
-        return self
-
-
 class CategoryCreate(StrictModel):
     key: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
     name: str = Field(min_length=1, max_length=160)
@@ -100,6 +94,9 @@ class CategoryCreate(StrictModel):
     prepared_by_run_id: UUID | None = None
     candidate_digest: str | None = None
     human_edits: CategoryHumanEdits | None = None
+    # P125: the owner's own named decision to let 小Pai work in the new category.
+    # Never part of an AI candidate; only the person's confirmation form sets it.
+    allow_xiaopai: bool = False
     idempotency_key: str = Field(min_length=8, max_length=160)
     confirmation_token: str | None = None
 
@@ -221,6 +218,8 @@ def _semantic(data):
     result = data.model_dump(mode="json", exclude={"confirmation_token", "idempotency_key"})
     if data.human_edits is None:
         result.pop("human_edits", None)
+    if not data.allow_xiaopai:
+        result.pop("allow_xiaopai", None)
     return result
 
 
@@ -253,10 +252,10 @@ def _validate(s, ctx, data):
     if not data.deidentified_confirmed:
         fail("CONFIRMATION_REQUIRED", "deidentification_not_confirmed", "请确认已去除客户身份。")
     if data.prepared_by_run_id:
-        from pdos_next.agent.kernel.category_candidate import validate
+        from pdos_next.agent.domain_bindings.category_candidate import validate
 
         candidate = validate(s, ctx, data)
-        for item in data.groups.knowledge:
+        for item in revised_groups(data.groups, data.human_edits).knowledge:
             _initial_parameters(item)
         return {"candidate": candidate, "material_digest": data.candidate_digest}
     if data.groups.snapshot_refs:
@@ -338,9 +337,30 @@ def _snapshot_manifest(candidate):
     return list(snapshots.values())
 
 
+def _xiaopai_writer(s, ctx, data):
+    """The tenant's single 小Pai identity, only for the owner's own unchecked-by-default choice."""
+    if not data.allow_xiaopai:
+        return None
+    from pdos_next.core.category_scope import active_xiaopai_id
+
+    if ctx.run_id or ctx.agent_run_id or ctx.actor_id != ctx.requester_id:
+        fail(
+            "NAMED_DECISION_REQUIRED", "xiaopai_grant_requires_owner",
+            "授权小Pai 须由品类负责人本人在自己的会话里勾选。", 403,
+        )
+    writer = active_xiaopai_id(s, ctx.tenant_id, lock=True)
+    if writer is None:
+        fail(
+            "SOURCE_UNAVAILABLE", "xiaopai_identity_missing",
+            "租户须登记唯一的小Pai 执行身份，才能授权小Pai。", 409,
+        )
+    return writer
+
+
 def preview(s, ctx, data):
     actor = _human(s, ctx)
     material = _validate(s, ctx, data)
+    _xiaopai_writer(s, ctx, data)
     if s.scalar(
         select(Category.id).where(
             Category.tenant_id == ctx.tenant_id,
@@ -370,7 +390,9 @@ def preview(s, ctx, data):
     return {
         "operation": "category.create",
         "tier": "T1",
-        "payload": {**payload, **(data.human_edits.model_dump() if data.human_edits else {})},
+        "payload": {**payload, **({"name": data.human_edits.name, "purpose": data.human_edits.purpose,
+                                  "groups": revised_groups(data.groups, data.human_edits).model_dump(mode="json")}
+                                 if data.human_edits else {})},
         "confirmation_token": token,
         "expires_at": expires.isoformat(),
         "origin": _origin(material),
@@ -415,7 +437,9 @@ def preview(s, ctx, data):
             }
             for key in ("knowledge", "parameters", "snapshot_refs")
         },
-        "effect": "创建品类并授予本人管理权限；按所选组保存初始知识与规格字典。",
+        "allow_xiaopai": data.allow_xiaopai,
+        "effect": "创建品类并授予本人管理权限；按所选组保存初始知识与规格字典。"
+        + ("同时授权小Pai 在该品类工作（可随时收回）。" if data.allow_xiaopai else ""),
     }
 
 
@@ -505,9 +529,10 @@ def create(s, ctx, data):
         )
     ):
         fail("VALIDATION_FAILED", "key_taken", "品类键已存在。", 422)
+    writer = _xiaopai_writer(s, ctx, data)
     try:
         with s.begin_nested():
-            result = _apply(s, ctx, data, proof, semantic, intent, material)
+            result = _apply(s, ctx, data, proof, semantic, intent, material, writer)
     except IntegrityError as error:
         # An invisible category or a concurrent creator can win the unique key.
         constraint = getattr(getattr(error.orig, "diag", None), "constraint_name", "")
@@ -517,7 +542,7 @@ def create(s, ctx, data):
     return result
 
 
-def _apply(s, ctx, data, proof, semantic, intent, material):
+def _apply(s, ctx, data, proof, semantic, intent, material, writer=None):
     category_id, receipt_id = proof.reserved_category_id, uuid4()
     candidate = _candidate(material)
     category = Category(
@@ -555,7 +580,7 @@ def _apply(s, ctx, data, proof, semantic, intent, material):
     )
     snapshot_refs = _snapshot_manifest(candidate)
     if candidate:
-        from pdos_next.agent.kernel.models import PublicWebSnapshot
+        from pdos_next.agent.session.models import PublicWebSnapshot
 
         registered = set()
         for item in candidate.snapshots:
@@ -573,8 +598,9 @@ def _apply(s, ctx, data, proof, semantic, intent, material):
             )
             s.add(snapshot)
             s.flush([snapshot])
+    applied = revised_groups(data.groups, data.human_edits)
     knowledge, parameters = [], []
-    for item in data.groups.knowledge:
+    for item in applied.knowledge:
         content = dict(item.content)
         from .category_service import _references
 
@@ -609,7 +635,7 @@ def _apply(s, ctx, data, proof, semantic, intent, material):
             )
         )
         knowledge.append({"entry_id": str(row.id), "lineage_id": str(row.lineage_id), "version": 1})
-    for item in data.groups.parameters:
+    for item in applied.parameters:
         parameter_id = uuid4()
         row = ParameterVersion(
             id=uuid4(),
@@ -665,8 +691,8 @@ def _apply(s, ctx, data, proof, semantic, intent, material):
             "knowledge": knowledge,
             "parameters": parameters,
             "snapshot_refs": snapshot_refs,
-            "groups": data.groups.model_dump(mode="json"),
-            "groups_digest": digest(data.groups.model_dump(mode="json")),
+            "groups": applied.model_dump(mode="json"),
+            "groups_digest": digest(applied.model_dump(mode="json")),
             "origin": provenance["origin"],
             "seed_key": data.seed_key,
             "import_material": material.get("material") if material else None,
@@ -684,7 +710,7 @@ def _apply(s, ctx, data, proof, semantic, intent, material):
         },
     )
     if candidate:
-        from pdos_next.agent.kernel.category_adoption import record
+        from pdos_next.agent.domain_bindings.category_adoption import record
 
         record(s, candidate, receipt)
     s.add(receipt)
@@ -718,6 +744,71 @@ def _apply(s, ctx, data, proof, semantic, intent, material):
             ),
         ]
     )
+    if writer is not None:
+        _grant_xiaopai(s, ctx, category_id, writer, semantic)
     proof.consumed = True
     s.flush()
     return receipt_view(receipt)
+
+
+def _grant_xiaopai(s, ctx, category_id, writer, semantic):
+    """P125: the same named T2 grant as category.member.grant, decided at creation."""
+    s.add(
+        Grant(
+            tenant_id=ctx.tenant_id,
+            category_id=category_id,
+            principal_id=writer,
+            can_write=True,
+            expires_at=None,
+        )
+    )
+    s.flush()
+    receipt = Receipt(
+        tenant_id=ctx.tenant_id,
+        category_id=category_id,
+        product_id=None,
+        command_id=uuid4(),
+        actor_id=ctx.actor_id,
+        requester_id=ctx.requester_id,
+        operation="category.member.grant",
+        subject_type="category",
+        subject_id=category_id,
+        subject_revision=1,
+        visibility="category",
+        request_digest=semantic,
+        intent_digest=digest(["category.member.grant", category_id, writer, semantic]),
+        result={
+            "member_id": str(writer),
+            "member_kind": "agent",
+            "can_write": True,
+            "expires_at": None,
+            "product_manager": False,
+            "decision": "批准",
+            "decided_by": str(ctx.actor_id),
+            "decided_at_creation": True,
+            "tier": "T2",
+        },
+    )
+    s.add(receipt)
+    s.flush()
+    s.add_all(
+        [
+            Audit(
+                tenant_id=ctx.tenant_id,
+                category_id=category_id,
+                receipt_id=receipt.id,
+                actor_id=ctx.actor_id,
+                operation=receipt.operation,
+            ),
+            Outbox(
+                tenant_id=ctx.tenant_id,
+                category_id=category_id,
+                receipt_id=receipt.id,
+                actor_id=ctx.actor_id,
+                type="category.member_granted",
+                subject_id=category_id,
+                subject_revision=1,
+                correlation_id=receipt.command_id,
+            ),
+        ]
+    )

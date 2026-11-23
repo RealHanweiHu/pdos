@@ -2,9 +2,9 @@
 
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
-from pdos_next.core.models import Grant, Principal, now
+from pdos_next.core.models import Grant, Principal, Receipt, now
 from pdos_next.core.service import require_access
 
 from . import owner
@@ -64,6 +64,13 @@ def task_view(row, history):
         "g0_open_item": snapshot.g0_open_item.model_dump(mode="json")
         if snapshot.g0_open_item
         else None,
+        "cancellation": snapshot.cancellation.model_dump(mode="json")
+        if snapshot.cancellation
+        else None,
+        "merged_from": [ref.model_dump(mode="json") for ref in snapshot.merged_from],
+        "merged_outcome_links": [
+            link.model_dump(mode="json") for link in snapshot.merged_outcome_links
+        ],
         "sources": row.sources,
         "actual_start": _time(snapshot.actual_start),
         "submission": None
@@ -140,6 +147,7 @@ def workspace(s, ctx, pid, project_id):
             .order_by(WorkTaskCurrent.created_at, WorkTaskCurrent.id)
         )
     )
+    times = s.scalar(select(func.work_execution_times(ctx.tenant_id, project_id)))
     tasks = []
     for pointer in pointers:
         row = owner.retained(s, ctx, pid, s.get(WorkTaskVersion, pointer.version_id))
@@ -153,7 +161,34 @@ def workspace(s, ctx, pid, project_id):
                 .order_by(WorkTaskVersion.revision)
             )
         )
-        tasks.append(task_view(row, history))
+        birth = s.get(Receipt, history[0].receipt_id)
+        authorship = None
+        if birth and birth.agent_run_id:
+            authorship = {
+                "run_id": str(birth.agent_run_id),
+                "origin": birth.result.get("origin", "ai_created"),
+                "writer_id": birth.result.get("writer_id", str(birth.actor_id)),
+                "confirmed_by": birth.result.get("confirmed_by"),
+                "receipt_id": str(birth.id),
+            }
+        tasks.append(
+            {
+                **task_view(row, history),
+                "time_basis": times.get(str(row.task_id)),
+                **({"authorship": authorship} if authorship else {}),
+            }
+        )
+    by_identity = {task["id"]: task for task in tasks}
+    for original in tasks:
+        for reference in (original["cancellation"] or {}).get("split_into", ()):
+            replacement = by_identity.get(reference["id"])
+            if replacement is not None:
+                replacement.setdefault("split_from", []).append(
+                    {
+                        "id": original["id"],
+                        "revision": original["revision"],
+                    }
+                )
     currents = {
         row.version_id
         for row in s.scalars(
@@ -165,6 +200,17 @@ def workspace(s, ctx, pid, project_id):
         )
     }
     commitments = []
+    from pdos_next.domain.projects.fulfillment.models import WorkCommitmentReviewCurrent
+
+    fulfilled = set(
+        s.scalars(
+            select(WorkCommitmentReviewCurrent.commitment_id).where(
+                WorkCommitmentReviewCurrent.tenant_id == ctx.tenant_id,
+                WorkCommitmentReviewCurrent.project_id == project_id,
+                WorkCommitmentReviewCurrent.state == "fulfilled",
+            )
+        )
+    )
     for row in s.scalars(
         select(WorkCommitmentVersion)
         .where(
@@ -175,7 +221,20 @@ def workspace(s, ctx, pid, project_id):
         .order_by(WorkCommitmentVersion.created_at, WorkCommitmentVersion.id)
     ):
         owner.retained(s, ctx, pid, row)
-        commitments.append(commitment_view(row, row.id in currents))
+        value = commitment_view(row, row.id in currents)
+        task = next((task for task in tasks if task["id"] == str(row.task_id)), None)
+        if task and task["cancellation"] and row.id in currents and row.id not in fulfilled:
+            value.update(
+                status="released_by_cancellation",
+                release={**task["cancellation"], "receipt_id": task["history"][-1]["receipt_id"]},
+            )
+        elif row.id in currents and row.id not in fulfilled:
+            from .reassignment import release
+
+            reassigned = release(s, row)
+            if reassigned:
+                value.update(status="released_by_reassignment", release=reassigned)
+        commitments.append(value)
     updates = []
     for row in s.scalars(
         select(ProjectStatusUpdate)
@@ -214,6 +273,8 @@ def workspace(s, ctx, pid, project_id):
             item["risk_followup"] = risk_projection(
                 s, ctx, pid, project, UUID(item["id"]), UUID(item["decision_id"])
             )
+    from .changes import workspace as change_workspace
+
     return {
         "project": {
             "id": str(project.id),
@@ -229,5 +290,6 @@ def workspace(s, ctx, pid, project_id):
         "g0_open_items": native_items,
         "commitments": commitments,
         "updates": updates,
+        "change_requests": change_workspace(s, ctx, project),
         "as_of": now().isoformat(),
     }

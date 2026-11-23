@@ -11,10 +11,10 @@ from sqlalchemy import select, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.api import StartInput
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
-from pdos_next.agent.kernel.persistence import create_run
-from pdos_next.agent.kernel.personal_sources import resolve
+from pdos_next.agent.session.api import StartInput
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
+from pdos_next.agent.session.run_store import create_run
+from pdos_next.agent.session.personal_sources import resolve
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, Category, Grant, now
@@ -275,7 +275,7 @@ def test_ai_identity_cannot_bind_personal_sources(setup):
 
 
 def test_database_guard_admits_only_receipted_requester_sources(setup, monkeypatch):
-    import pdos_next.agent.kernel.personal_sources as personal_sources
+    import pdos_next.agent.session.personal_sources as personal_sources
 
     source = register(setup, "合成资料", BODY)
     ref = {"artifact_id": str(source), "expected_revision": 1, "product_id": None}
@@ -355,9 +355,9 @@ class PinnedClient(SyntheticClient):
 
 
 def personal_kernel(setup, client, sources):
-    from pdos_next.agent.enterprise_search.assistant_graph import AssistantExtractGraph
-    from pdos_next.agent.kernel.bootstrap import Bootstrap, RuntimePorts
-    from pdos_next.agent.kernel.host import BoundHost
+    from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
+    from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
+    from pdos_next.agent.domain_bindings.host import BoundHost
     from tests.agent.kernel.test_gateway import configured_route
 
     owner = Bootstrap(
@@ -400,12 +400,12 @@ def personal_kernel(setup, client, sources):
         run_id=identity,
     )
     host = BoundHost(owner.store, replace(owner.adapters(), cost_required=False))
-    owner._assistant_adapter.graph = AssistantExtractGraph(host, owner._assistant_adapter)
+    owner._assistant_adapter.graph = AssistantExtractProfile(host, owner._assistant_adapter)
     return owner, scope, host
 
 
 def test_personal_answer_cites_pinned_sources_and_revocation_hides_them(setup):
-    from pdos_next.agent.kernel.conversation_acl import classify, manifests
+    from pdos_next.agent.session.conversation_acl import classify, manifests
 
     first = register(setup, "本品类合成资料", BODY)
     second_category = other_category(setup, members=[setup.human, setup.agent])
@@ -521,3 +521,6 @@ def test_personal_source_list_spans_member_categories_only(setup):
     assert hidden.json()["subject_id"] not in items
     assert items[str(theirs)]["category"]["id"] == str(member)
     assert items[str(mine)]["availability"] == {"available": True, "code": None}
+
+
+pytestmark = pytest.mark.usefixtures("isolated_profiles")

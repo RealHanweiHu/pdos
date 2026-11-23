@@ -13,7 +13,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.models import now
 from pdos_next.domain.automations import service_runtime
 from pdos_next.domain.automations.service_models import AutomationServiceAttempt

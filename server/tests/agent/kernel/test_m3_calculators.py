@@ -7,7 +7,7 @@ from uuid import UUID
 
 import pytest
 
-from pdos_next.agent.kernel.m3_calculators import (
+from pdos_next.agent.domain_bindings.m3_calculators import (
     ENGINES,
     PRICE_FIELDS,
     SCHEMAS,

@@ -739,7 +739,8 @@
         "work.baseline.approve:T2",
         "release.engineering.approve:T2",
         "release.manufacturing.approve:T2"
-      ]
+      ],
+      "conditional_t0": "P49/P66 固定框架的基线前情形，具当前 work_management、模型及工具资格并绑定实际项目负责人；无资格时一次确认。"
     },
     {
       "operation": "work.stage.review.submit",
@@ -774,7 +775,8 @@
       "canonical_policy_preserved": [
         "work.plan.apply:T1",
         "work.baseline.approve:T2"
-      ]
+      ],
+      "conditional_t0": "P49/P66 固定框架的基线前情形，具当前 work_management、模型及工具资格并绑定实际项目负责人；无资格时一次确认。"
     },
     {
       "operation": "embedding.profile.save",
@@ -1569,6 +1571,93 @@
       "payload_schema": "payloads.schema.json",
       "implementation": "implemented_local_slice",
       "source": "设计确认稿 P87、P121 第 3、4、6 项（用户 2026-11-07、11-12）；记忆层设计 §7.2、§13 M2b；欠债总表 W8 D45"
+    },
+    {
+      "operation": "work.outcome.waive",
+      "write_tier": "T2",
+      "executor": "named_human",
+      "event": "project.outcome_waived",
+      "purpose": "P59 项目负责人对当前框架中已触发且可豁免的条件成果具名决定。固定定义、框架版本和理由。",
+      "canonical_policy_preserved": [
+        "work.stage.decide:T2",
+        "work.baseline.approve:T2",
+        "product.definition.publish:T2"
+      ],
+      "payload_schema": "payloads.schema.json",
+      "implementation": "implemented_local_slice"
+    },
+    {
+      "operation": "work.reference.checklist.read",
+      "write_tier": "READ",
+      "executor": "authorized_reader",
+      "event": null,
+      "purpose": "P43 通过注册主图读取 CEHub 687 条原始检查项，保留全部出处和项目绑定，按固定清单摘要分页。",
+      "implementation": "implemented_local_tool"
+    },
+    {
+      "operation": "work.task.revise",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "task.revised",
+      "purpose": "P33/P48/P58 未承接任务由负责人办理，已承接须本人确认，保留原任务、承诺与引用。限定资格下可自动修改或取消自己建立且尚未承接的任务，当前合并实现转 T1，T0 合并和拆分继续接线。",
+      "payload_schema": "payloads.schema.json",
+      "implementation": "implemented_local_slice"
+    },
+    {
+      "operation": "product.definition.review",
+      "write_tier": "T1",
+      "executor": "named_project_professional",
+      "event": "definition.reviewed",
+      "purpose": "固定框架指定的项目专业人员具名核对同一定义内容摘要，作者不得自审。可通过、退回或具理由不适用。",
+      "canonical_policy_preserved": [
+        "product.definition.publish:T2"
+      ],
+      "payload_schema": "payloads.schema.json",
+      "implementation": "implemented_local_slice"
+    },
+    {
+      "operation": "work.task.change.propose",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "task.change_proposed",
+      "purpose": "负责人提出已承接任务的具体改派或合并，固定当前版本与受影响承接人。",
+      "canonical_policy_preserved": [
+        "work.task.assign:T1",
+        "work.task.revise:T1"
+      ],
+      "payload_schema": "payloads.schema.json",
+      "implementation": "implemented_local_slice"
+    },
+    {
+      "operation": "work.task.change.decide",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": "task.change_decided",
+      "purpose": "受影响承接人本人接受或退回同版变更，负责人可撤回尚未应用的请求。",
+      "canonical_policy_preserved": [
+        "work.task.assign:T1",
+        "work.task.revise:T1"
+      ],
+      "payload_schema": "payloads.schema.json",
+      "implementation": "implemented_local_slice"
+    },
+    {
+      "operation": "category.member.revoke",
+      "write_tier": "T2",
+      "executor": "named_human",
+      "event": "category.member_revoked",
+      "purpose": "品类负责人本人收回成员授权（含小Pai 执行身份），授权置为立即到期并保留历史；不能收回负责人本人（确认稿 P125）。",
+      "canonical_policy_preserved": [
+        "category.member.grant:T2"
+      ],
+      "payload_schema": "openapi.json",
+      "implementation": "implemented_local_endpoint",
+      "api_bindings": [
+        {
+          "method": "POST",
+          "path": "/v1/categories/{category_id}/members/revoke"
+        }
+      ]
     }
   ],
   "inbound_endpoints": [

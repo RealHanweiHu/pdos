@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="13" time="815.739" timestamp="2026-11-22T02:43:25.374303-08:00" hostname="huhanweideMacBook-Pro.local"><testcase classname="tests.agent.kernel.test_extract_dispatch_pg" name="test_extract_dispatch_full_chain_and_exact_replay" time="112.419" /><testcase classname="tests.agent.kernel.test_extract_dispatch_pg" name="test_extract_fans_out_over_all_mounted_originals" time="106.459"><failure message="pdos_next.errors.DomainError: 任务认领引用已变化。">tests/agent/kernel/test_extract_dispatch_pg.py:378: in test_extract_fans_out_over_all_mounted_originals
+    subset = extract(host, scope, source, subset_args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/agent/kernel/test_extract_dispatch_pg.py:299: in extract
+    return host.read(
+pdos_next/agent/domain_bindings/host.py:346: in read
+    with self.store.composition_lock(scope, "assistant-depth/v1", wait=True):
+pdos_next/agent/domain_bindings/host.py:384: in _registered_read
+    resume_started=True,
+pdos_next/agent/domain_bindings/host.py:499: in read_callback
+    from pdos_next.agent.subtasks.profiles import before_settlement, bind_claim
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+pdos_next/agent/subtasks/profiles.py:58: in bind_claim
+    return None
+        ^^^^^^^^
+E   pdos_next.errors.DomainError: 任务认领引用已变化。</failure></testcase><testcase classname="tests.agent.kernel.test_extract_dispatch_pg" name="test_extract_requires_declared_loaded_skill_and_bound_sources" time="100.330" /><testcase classname="tests.agent.kernel.test_extract_dispatch_pg" name="test_extract_rows_require_actual_reads" time="61.393" /><testcase classname="tests.agent.kernel.test_extract_dispatch_pg" name="test_extract_replay_refused_after_run_cancellation" time="63.896" /><testcase classname="tests.agent.kernel.test_child_attempt_stop_pg" name="test_research_child_stops_when_the_attempt_is_given_up_and_the_next_one_resumes" time="22.016" /><testcase classname="tests.agent.kernel.test_child_attempt_stop_pg" name="test_research_child_cancelled_mid_search_writes_no_late_result" time="11.355" /><testcase classname="tests.agent.kernel.test_child_attempt_stop_pg" name="test_mcp_child_stops_when_the_attempt_is_given_up_and_the_next_one_resumes" time="77.864" /><testcase classname="tests.agent.kernel.test_child_attempt_stop_pg" name="test_mcp_child_cancelled_mid_call_writes_no_late_result" time="44.292" /><testcase classname="tests.agent.kernel.test_child_attempt_stop_pg" name="test_comparison_child_stops_when_the_attempt_is_given_up_and_the_next_one_resumes" time="83.503" /><testcase classname="tests.agent.kernel.test_child_attempt_stop_pg" name="test_comparison_child_cancelled_mid_call_writes_no_late_result" time="27.017" /><testcase classname="tests.agent.kernel.test_child_attempt_stop_pg" name="test_extract_child_stops_when_the_attempt_is_given_up_and_the_next_one_resumes" time="50.576" /><testcase classname="tests.agent.kernel.test_child_attempt_stop_pg" name="test_extract_child_cancelled_mid_call_writes_no_late_result" time="51.848" /></testsuite></testsuites>

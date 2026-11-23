@@ -13,14 +13,14 @@ sys.path.insert(0, str(SERVER))
 sys.path.insert(0, str(ROOT / "packages/pdos-agent-runtime/src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from pdos_next.agent.kernel.prompt_admin import (  # noqa: E402
+from pdos_next.agent.governance.prompt_admin import (  # noqa: E402
     activate,
     create_draft,
     diff,
     register_draft,
     rollback,
 )
-from pdos_next.agent.kernel.prompts import PromptCatalog  # noqa: E402
+from pdos_next.agent.kernel.prompts import NATIVE_OUTPUT_VERSIONS, PromptCatalog  # noqa: E402
 from xiaopai_context_admission_baseline import evaluate as evaluate_admission  # noqa: E402
 
 PACKAGE = SERVER / "pdos_next/agent/prompt_packages"
@@ -36,20 +36,43 @@ def source_hashes(package, questions, expanded):
     paths = [
         Path(questions), Path(expanded), Path(__file__).resolve(),
         SERVER / "pdos_next/agent/kernel/graph.py",
-        SERVER / "pdos_next/agent/kernel/gateway.py",
-        SERVER / "pdos_next/agent/kernel/host.py",
-        SERVER / "pdos_next/agent/kernel/execution.py",
-        SERVER / "pdos_next/agent/kernel/policy.py",
-        SERVER / "pdos_next/agent/kernel/skill_management.py",
-        SERVER / "pdos_next/agent/kernel/skill_qualification.py",
+        SERVER / "pdos_next/agent/kernel/daily_reply.py",
+        SERVER / "pdos_next/providers/agent_client.py",
+        SERVER / "pdos_next/providers/agent_wire.py",
+        SERVER / "pdos_next/agent/domain_bindings/answer_schema.py",
+        SERVER / "pdos_next/agent/domain_bindings/search_progress.py",
+        SERVER / "pdos_next/agent/enterprise_search/assistant_schemas.py",
+        SERVER / "pdos_next/agent/domain_bindings/bootstrap.py",
+        SERVER / "pdos_next/agent/domain_bindings/skill_catalog.py",
+        SERVER / "pdos_next/agent/domain_bindings/node_host.py",
+        SERVER / "pdos_next/agent/session/conversation_permissions.py",
+        SERVER / "pdos_next/agent/session/conversation.py",
+        SERVER / "pdos_next/agent/session/session_context.py",
+        SERVER / "pdos_next/agent/session/conversation_acl.py",
+        SERVER / "pdos_next/agent/enterprise_search/assistant_adapter.py",
+        SERVER / "pdos_next/agent/subtasks/profiles.py",
+        SERVER / "pdos_next/agent/subtasks/assistant_extract_profile.py",
+        SERVER / "pdos_next/agent/subtasks/assistant_compare_profile.py",
+        SERVER / "pdos_next/agent/subtasks/runtime.py",
+        SERVER / "pdos_next/agent/governance/qualification_binding.py",
+        SERVER / "pdos_next/agent/session/context_projection.py",
+        SERVER / "pdos_next/agent/memory/candidates.py",
+        SERVER / "pdos_next/agent/governance/gateway.py",
+        SERVER / "pdos_next/agent/domain_bindings/host.py",
+        SERVER / "pdos_next/agent/domain_bindings/execution.py",
+        SERVER / "pdos_next/agent/governance/policy.py",
+        SERVER / "pdos_next/agent/governance/skill_management.py",
+        SERVER / "pdos_next/agent/governance/skill_qualification.py",
         SERVER / "pdos_next/agent/kernel/prompts.py",
-        SERVER / "pdos_next/agent/kernel/prompt_admin.py",
+        SERVER / "pdos_next/agent/governance/prompt_admin.py",
         SERVER / "pdos_next/agent/kernel/context_budget.py",
         SERVER / "pdos_next/agent/kernel/context_runtime.py",
         SERVER / "pdos_next/agent/kernel/disclosure.py",
-        SERVER / "pdos_next/agent/kernel/tools.py",
+        SERVER / "pdos_next/agent/domain_bindings/tools.py",
         SERVER / "pdos_next/agent/kernel/registry.py",
         SERVER / "pdos_next/agent/kernel/types.py",
+        SERVER / "pdos_next/agent/session/context_admission.py",
+        SERVER / "pdos_next/agent/session/context_cleanup.py",
         SERVER / "pdos_next/agent/kernel/skills.py",
         SERVER / "pdos_next/agent/kernel/wire_layout.py",
         ROOT / "tools/xiaopai_context_admission_baseline.py",
@@ -88,6 +111,9 @@ def evaluate_ab(package, questions_path, expanded_path, baseline, candidate):
     first_prefix = first["production_fixed_prefix"]
     second_prefix = second["production_fixed_prefix"]
     for field in ("tool_definitions_sha256", "output_schema_sha256", "tool_count"):
+        if (field == "output_schema_sha256"
+                and NATIVE_OUTPUT_VERSIONS.intersection({baseline, candidate})):
+            continue  # P145 binds a different reporting protocol to this prompt version.
         if first_prefix[field] != second_prefix[field]:
             raise ValueError("A/B inputs differ outside the prompt")
     baseline_cases = {case["case_id"]: case for case in first["cases"]}
@@ -129,6 +155,7 @@ def evaluate_ab(package, questions_path, expanded_path, baseline, candidate):
             **prefix["prompt_identity"],
             "system_estimated_tokens": prefix["system_estimated_tokens"],
             "fixed_admission_tokens": prefix["fixed_admission_tokens"],
+            "output_schema_sha256": prefix["output_schema_sha256"],
         })
     return {
         "schema": "xiaopai-prompt-ab/v1",
@@ -143,7 +170,7 @@ def evaluate_ab(package, questions_path, expanded_path, baseline, candidate):
             "cases": len(cases),
         },
         "scope": (
-            "Same native production-prefix admission controls; only the prompt version changes"
+            "Same scenarios and business tools; each prompt uses its bound output protocol"
         ),
         "cases": cases,
         "regressions": regressions,
@@ -172,8 +199,7 @@ def markdown(report):
         f"{candidate['fixed_admission_tokens']} tokens",
         f"- 控制结果：**{report['control_status']}**；答案质量：**not_scored**",
         f"- 题目：{report['question_set']['cases']} 道合成候选题；provider/数据库调用均为 0", "",
-        "本报告只比较相同工具、输出 schema、题目和上下文准入逻辑。"
-        "它不证明真实回答、引用、权限端到端或真人任务质量通过。", "",
+        "两组使用相同题目与业务工具，按各自版本的输出协议估算准入。真实回答质量另行评测。", "",
         "| 场景 | 变化档数 | 结果 |",
         "| --- | ---: | --- |",
     ]

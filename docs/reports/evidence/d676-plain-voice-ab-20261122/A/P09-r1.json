@@ -1,0 +1,94 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P09",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "partial",
+  "seconds": 123.7,
+  "clarifications": [],
+  "run_id": "78f79fcb-6ab2-4376-86fd-2cb37870221b",
+  "tenant_id": "c4a16f46-653d-4f68-a8d2-11fd66b70e66",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 232266,
+  "held_tokens": 0,
+  "answer": "部分引用已变化、不可用或尚未核对，请重新查询后继续。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:05:08.463455+00:00",
+      "lookup": "uncited",
+      "notice": "找到 1 条相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "部分引用未通过当前复核，请重新查询。"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 1
+    }
+  },
+  "questions": [
+    "下一步用哪种方式拿到 PP-2026-031 的正文？",
+    "如果这份记录的内容存放在客户私有或外部来源，是否允许我把这部分纳入检索范围？"
+  ],
+  "unfinished": [
+    "未能读取 PP-2026-031 正文：两次 assistant.extract 均返回 SOURCE_UNAVAILABLE，问题现象与根因确认状态均未核实",
+    "未能在 issue/capa 资料中定位与 PP-2026-031 关联的独立问题单或 CAPA 记录（后续检索被预算限制中断，不能据此判定其不存在）",
+    "quality_issue 技能在当前租户/范围未启用，无 MCP 只读连接器可用，故未能走问题分诊/CAPA 路径核对",
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "lookup": "uncited",
+  "sources": [],
+  "tools": {
+    "assistant.citations.read": {
+      "failed": 1
+    },
+    "assistant.compare": {
+      "failed": 1
+    },
+    "assistant.extract": {
+      "completed": 2,
+      "failed": 1
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 11
+    },
+    "platform.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

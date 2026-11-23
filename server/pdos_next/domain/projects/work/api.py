@@ -62,4 +62,4 @@ def register_routes(app, engine, auth_dependency):
         _query(request, {"project_id"})
         with session(ctx, reading=True) as s:
             project(s, ctx, product_id, project_id)
-            return catalog()
+            return {**catalog(), "reference_only": True, "retired_for_creation": True}

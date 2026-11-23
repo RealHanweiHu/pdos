@@ -13,14 +13,16 @@ from sqlalchemy import event, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bindings import ModelBinding, execution_key
-from pdos_next.agent.kernel.bootstrap import Bootstrap
+from tests.agent.kernel import pure_graph
+from pdos_next.agent.kernel.bindings import execution_key
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.kernel.disclosure import disclosure_digest
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall, TenantSkillEnablement
-from pdos_next.agent.kernel.proposal_context import KEY
-from pdos_next.agent.kernel.read_execution import ReadSource
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.session.models import AgentRun, AgentToolCall, TenantSkillEnablement
+from pdos_next.agent.domain_bindings.proposal_context import KEY
+from pdos_next.agent.kernel.bindings import ReadSource
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.core.models import Artifact
 from pdos_next.core.service import digest
@@ -500,7 +502,7 @@ def test_registered_graph_reads_private_baseline_diff_platform_then_completes(wo
         provider_client=client,
         cost_required=False,
     )
-    result = AgentKernel(BoundHost(f.owner.store, adapters), f.owner.registry).execute(
+    result = pure_graph.execute(AgentKernel(BoundHost(f.owner.store, adapters), f.owner.registry),
         f.scope, goal="Synthetic private derivation analysis", preload=("derivative_diff",)
     )
     assert result["output"]["status"] == "completed" and client.calls == 4, result["output"]

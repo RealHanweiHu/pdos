@@ -10,7 +10,7 @@ from builds.operational_facts.fixtures import configuration, definition, operati
 from builds.start.test_transactions import ready_work
 from verification.handoff.fixtures import artifact, handoff_work, known_configuration
 
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.database import tenant_session
 from tests.agent.enterprise_search.test_verification_action_temporal_pg import (
     continuation,
@@ -25,8 +25,7 @@ from tests.agent.enterprise_search.verification_action_harness import (
 from tests.agent.kernel.test_work_state_candidates_pg import candidate
 
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("PDOS_TEMPORAL_ADDRESS")
-    or not os.environ.get("PDOS_CHECKPOINT_DATABASE_URL"),
+    not os.environ.get("PDOS_TEMPORAL_ADDRESS"),
     reason="Explicit guarded PG, verified local Temporal and checkpoint runtime required",
 )
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowClockwise, ArrowRight, Pause, Play, Plus } from "@phosphor-icons/react";
-import { readPortfolio, type PortfolioProject } from "@/lib/portfolio-reads";
+import { readProjectIndex, type ProjectIndexEntry } from "@/lib/portfolio-reads";
 import { parseSummaryOptions, selectedSummaryTemplate, summaryGroups, type SummaryOptions } from "@/lib/personal-summary";
 import { PersonalSummarySettings, summaryFormPatch } from "./personal-summary-settings";
 import { SummaryRunReader } from "../xiaopai/personal-summary-result";
@@ -27,7 +27,7 @@ function TriggerFields({ form, eventTypes, change }: { form: AutomationForm; eve
   </div>;
 }
 const modeNames: Record<AutomationTemplate["mode"], string> = { deterministic: "确定性规则，不调用模型", model: "小Pai 起草，本人一次确认" };
-function StatusUpdateCadence({ form, principalId, categoryId, templates, projects, change, readProjects }: { form: AutomationForm; principalId: string; categoryId: string; templates: AutomationTemplate[] | null; projects: PortfolioProject[] | null; change: (patch: Partial<AutomationForm>) => void; readProjects: () => void }) {
+function StatusUpdateCadence({ form, principalId, categoryId, templates, projects, change, readProjects }: { form: AutomationForm; principalId: string; categoryId: string; templates: AutomationTemplate[] | null; projects: ProjectIndexEntry[] | null; change: (patch: Partial<AutomationForm>) => void; readProjects: () => void }) {
   // P57-2 / P65: only the project owner sets a cadence, and the candidate goes to them.
   const owned = projects?.filter(p => p.category.id === categoryId && p.project.owner_id === principalId) ?? null;
   return <section aria-label="项目状态更新周期" className="space-y-3 rounded-lg border border-border p-3 text-sm">
@@ -56,7 +56,7 @@ function ScopedAutomationRules({ api, principalId, categoryId, onOpenRun }: Prop
   const currentLocal = useRef(local), epoch = useRef(0), locked = useRef(false);
   const [reading, setReading] = useState<AutomationList | null>(null), [detail, setDetail] = useState<AutomationDetail | null>(null);
   const [busy, setBusy] = useState(true), [broken, setBroken] = useState(false), [denied, setDenied] = useState(false);
-  const [projects, setProjects] = useState<PortfolioProject[] | null>(null);
+  const [projects, setProjects] = useState<ProjectIndexEntry[] | null>(null);
   const [summaryOptions, setSummaryOptions] = useState<SummaryOptions | null>(null);
   const [templates, setTemplates] = useState<AutomationTemplate[] | null>(null);
   const [error, setError] = useState(""), [notice, setNotice] = useState(""), [rejected, setRejected] = useState(false);
@@ -108,7 +108,7 @@ function ScopedAutomationRules({ api, principalId, categoryId, onOpenRun }: Prop
   }
   async function readProjects(stamp: number) {
     setProjects(null);
-    const value = await readPortfolio(api);
+    const value = await readProjectIndex(api);
     if (stamp !== epoch.current) return;
     setProjects(value.projects);
     if (value.readErrors.length) setError(value.readErrors.map(e => e.message).join(" "));

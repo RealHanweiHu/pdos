@@ -405,9 +405,12 @@ def expand(session, ctx, data, result, **filters):
 
 
 def hybrid_search(
-    session, ctx, data, *, profile_version_id=None, vector=None, strategy="exact", **filters
+    session, ctx, data, *, profile_version_id=None, vector=None, strategy="exact",
+    include_numbered_originals=False, **filters,
 ):
-    keyword = search(session, ctx, data, **filters)
+    keyword = search(
+        session, ctx, data, include_numbered_originals=include_numbered_originals, **filters
+    )
     if profile_version_id is None or vector is None:
         return keyword  # Default remains the exact existing keyword contract.
     try:

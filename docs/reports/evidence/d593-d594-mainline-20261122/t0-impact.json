@@ -1,0 +1,263 @@
+{
+  "active_before_and_after": {
+    "key": "xiaopai.main",
+    "version": "1.1.0",
+    "content_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "d036e0f617453a71b50350e855da9dd3ae6688570c14423a68b60e26402a8c4d"
+  },
+  "candidate": {
+    "key": "xiaopai.main",
+    "version": "1.3.1-history-recall-draft",
+    "content_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de"
+  },
+  "skills": {
+    "build_execution": {
+      "version": "0.1.4-draft",
+      "active_skill_digest": "6b21a33c2d4619118ed13f8d7a6f79ec3fa734caacaf44911ef19e7b782754fe",
+      "candidate_skill_digest": "afb13f7dd2e8f31a761673472308811b516f2a624fde27fe942fab93c4cda50e",
+      "tool_digest_in_comparison_process": "7dc2ab01b8be714370affc2a4945a0c91209ec38f51d587d43295713ad4df59f",
+      "t0_operations": []
+    },
+    "category_framing": {
+      "version": "0.5.0-draft",
+      "active_skill_digest": "65c3814a77db3f185e1d9f7e0decf0221bd008e2e214b546f1fef493e3fd65fe",
+      "candidate_skill_digest": "aa9cd997f652f4c4734cb3f9238f7c5612ffee1805e70c0f88c45137a9e31057",
+      "tool_digest_in_comparison_process": "825badde5db97af9e023be39384fd18bf7d7bbca0f2277b9428918d9cbed8445",
+      "t0_operations": []
+    },
+    "change_control": {
+      "version": "0.1.2-draft",
+      "active_skill_digest": "d64850af7546aef87c40286ac2ec0807cf8f5b173440f2374e84b5450eb8764f",
+      "candidate_skill_digest": "7ce85ea118b5d048faffc74402d550f189941ca1f477f6834fe11ba86d9d3898",
+      "tool_digest_in_comparison_process": "bc284860211c39a2f02940bb7b74c39f651b64bf74d1c2cc13985ec3eaf5077b",
+      "t0_operations": []
+    },
+    "competitor_comparison": {
+      "version": "0.2.2-draft",
+      "active_skill_digest": "8beb334a5d29e2babd22825f9f12290d23861968c0043dfca9a58740aa528d23",
+      "candidate_skill_digest": "f6a5d4fc2d9b5a9053ec46e741a38b394afba36124869e338dc7fa8ae5a4970d",
+      "tool_digest_in_comparison_process": "c9068472887871c814dc1fa9ec36d51550711bc6b663e401f41d376b87198313",
+      "t0_operations": [
+        "category.knowledge.add",
+        "evidence.claim.record",
+        "proposal.item.patch"
+      ]
+    },
+    "derivative_diff": {
+      "version": "0.2.2-draft",
+      "active_skill_digest": "c8974fa463813abf6d97d86b6b1c82cf0fb1dd2f77b797058e4e4b97bc5dd198",
+      "candidate_skill_digest": "fb2c0dcffcda1cf3e8edf7097e41d4d45082e5b1bbfd1ae818246789b99b0d7f",
+      "tool_digest_in_comparison_process": "18eaed66b554cfd91b7409a03c29d3e33a6176beea2506d930014475bd60a2ff",
+      "t0_operations": [
+        "proposal.item.patch"
+      ]
+    },
+    "gap_check": {
+      "version": "0.2.3-draft",
+      "active_skill_digest": "59d39751d878d84319b7d5df80fe942267491d3c1bed132764933f83332c28c8",
+      "candidate_skill_digest": "023abe8f3a7c8244ee3f84ea6336ecafcc6039fe3acc555eec05c5bd454ff4e1",
+      "tool_digest_in_comparison_process": "d2677986ffb48d29d5ef73a2e77457308a013b655f92ca9ff3af1dfb87a06a65",
+      "t0_operations": [
+        "evidence.link.create",
+        "product.definition.item.patch",
+        "proposal.item.patch"
+      ]
+    },
+    "jtbd": {
+      "version": "0.2.2-draft",
+      "active_skill_digest": "ae1070f581efbd5d77cce3e0f551f925d7d36a93e446a6191a4f784b06e13270",
+      "candidate_skill_digest": "47bcdcfc94c1b3cf83f1a84285b0aeeb04cd049040c7c4b7895203c06fc23156",
+      "tool_digest_in_comparison_process": "2305f2dfc14543ec88d7a96c99a84462c148f10c05ebbebcb56cca1dc11393c7",
+      "t0_operations": [
+        "category.knowledge.add",
+        "evidence.claim.record",
+        "proposal.item.patch"
+      ]
+    },
+    "opportunity_scoring": {
+      "version": "0.2.2-draft",
+      "active_skill_digest": "10601e4a45b125e40844dc61eeddbfdb4475d5be7206c66a367921ef07f11101",
+      "candidate_skill_digest": "4d41af1fffce6fc1318d4445c5c9875d9252270d7e9503fbb7cc0d90cca677e9",
+      "tool_digest_in_comparison_process": "3e3af864328b760ac23f876003e171f7960564381a52a0b0a22fb75285870f73",
+      "t0_operations": [
+        "proposal.item.patch"
+      ]
+    },
+    "option_comparison": {
+      "version": "0.2.2-draft",
+      "active_skill_digest": "0fda2a3af7b782fb4b409383b1b86259d1d4b831a93767b55b1e069a35078248",
+      "candidate_skill_digest": "944435a07fc42c2250cf433576c55e93ba8e8452453511c4fcb9852dde4a565e",
+      "tool_digest_in_comparison_process": "6b9b480ee966765fdf78239660b4e7aef174d6059f1ec63f1bc62ae04edfe829",
+      "t0_operations": [
+        "proposal.item.patch"
+      ]
+    },
+    "price_band": {
+      "version": "0.2.2-draft",
+      "active_skill_digest": "9d48d4d8f0094a6b764c5387f42ab0d6e7f08571222ff4617a179fa8ad5e665e",
+      "candidate_skill_digest": "ca7caeec211d501a474441a8939ee740bf8b64e1549f9ca02902fb0f85a62ef4",
+      "tool_digest_in_comparison_process": "d60faa2ca7bae867c5c6a93d71571f070ce2722fab4e8a55b39c3ee630809b77",
+      "t0_operations": [
+        "category.knowledge.add",
+        "evidence.claim.record",
+        "proposal.item.patch"
+      ]
+    },
+    "proposal_drafting": {
+      "version": "0.2.4-draft",
+      "active_skill_digest": "48a640601a7ca0891738aef651febee85b15d22d3da196596b07ebb95fac6e7a",
+      "candidate_skill_digest": "c19700b98d2226d336a5768fa8c378f936f9509dad8eb437e401a1dee8c384dd",
+      "tool_digest_in_comparison_process": "469fc52fdcc6e082277dd1707c32b9ca1b3f4a589d8b937e8bc4e802c1246324",
+      "t0_operations": [
+        "evidence.link.create",
+        "proposal.item.patch"
+      ]
+    },
+    "public_research": {
+      "version": "0.2.4-draft",
+      "active_skill_digest": "5094e3f6e1879c721084beebb93ff1cb518eb5f4ab48130454e3090726ba4bfb",
+      "candidate_skill_digest": "61baf30bf5ec986df576b04a65a55e2b9ba2b4f0617376e7987b6203b6ec3346",
+      "tool_digest_in_comparison_process": "aa97cfcc6a8fe8ef47507aed346ada545d591856df1e66d8343a1720713efb16",
+      "t0_operations": [
+        "category.knowledge.add",
+        "evidence.claim.record",
+        "research.snapshot.register"
+      ]
+    },
+    "quality_issue": {
+      "version": "0.1.3-draft",
+      "active_skill_digest": "70790c139dfb5473594c596b9e3ce2c698dc843ea4c2894fd014b65d0cc3bcc4",
+      "candidate_skill_digest": "9c67c2c0263e21cd00776532b7e1acf224df0ca79d23dd2d043e2a2c27a858f3",
+      "tool_digest_in_comparison_process": "392009f7b1e63e2a6f5f2061d62d4c6a7d073a9085ffb263d9a42e795189649e",
+      "t0_operations": []
+    },
+    "release_handover": {
+      "version": "0.1.3-draft",
+      "active_skill_digest": "36a6cef3ae8fb18c9a67553b9774b150d16ea78e3e02e7ef748a800598277fb5",
+      "candidate_skill_digest": "c3adfebfd7198048d474bba9a89e29179196c158d7ed08039fe766da991ef650",
+      "tool_digest_in_comparison_process": "45cd0037ad0f2c00afd4f524f5a704249dccb9d554628a905c715fd338dc9d0c",
+      "t0_operations": []
+    },
+    "review_pain_clustering": {
+      "version": "0.2.2-draft",
+      "active_skill_digest": "405236ec32ad7a86e04e9bc67aa4f35f0af3513720fff155a41e92c6f49f8b94",
+      "candidate_skill_digest": "e223b2875361812d3dc3ca3054e590e5a160e1ac32065649d7488ce5eaa4721a",
+      "tool_digest_in_comparison_process": "f7afc8bca168d1d747ec4acc05e5b5fc699d17ff8a5b1a914f1533c33616887f",
+      "t0_operations": [
+        "category.knowledge.add",
+        "evidence.claim.record",
+        "proposal.item.patch"
+      ]
+    },
+    "rfq_extraction": {
+      "version": "0.4.2-draft",
+      "active_skill_digest": "c8a5b1f817d018e830a8b58ad4cdd5ea8be4bfc1492b64bc3052e4828bb91ddb",
+      "candidate_skill_digest": "fc6dcdd2503028c02ff10306bbe975262f8321702d41a6bcfecc7735d7945325",
+      "tool_digest_in_comparison_process": "c24b78e48af57039e727eee1e4b0d80c8deccbe019a9750cb26d056c83ac26c0",
+      "t0_operations": [
+        "evidence.claim.record",
+        "evidence.link.create",
+        "proposal.item.patch"
+      ]
+    },
+    "test_verification": {
+      "version": "0.1.2-draft",
+      "active_skill_digest": "d28980efa79c95701a06318183794b1085f8afaf1a6ec38c3807039c2ee883de",
+      "candidate_skill_digest": "97b78fb7d55777169c231b8687ebaec26d85950c4c8dd270e70b9af68e53fd84",
+      "tool_digest_in_comparison_process": "81d7d83b34f02facf536ae04d3e51c76a51136965a55dd96139a2152fc2341ad",
+      "t0_operations": []
+    },
+    "work_management": {
+      "version": "0.1.12-draft",
+      "active_skill_digest": "24ad29e0db03d1db76af42d3b08b5f174c1400cf5907d22c301f3c641e0f2026",
+      "candidate_skill_digest": "f2968b7341069e6fd8f919156ba4d6323e3de5de75fb4d68f197cfa9d62176e5",
+      "tool_digest_in_comparison_process": "88a7940f098ab6543122eda43d9e9f2e36807f7bdfc9eccf490a00f41aa1072f",
+      "t0_operations": [
+        "work.plan.apply",
+        "work.stage.adopt",
+        "work.stage.milestone.bind",
+        "work.task.assign",
+        "work.task.create",
+        "work.task.revise"
+      ]
+    }
+  },
+  "active_skill_bindings_unchanged": 18,
+  "candidate_changed_skills": 18,
+  "t0_capable_skills": [
+    "competitor_comparison",
+    "derivative_diff",
+    "gap_check",
+    "jtbd",
+    "opportunity_scoring",
+    "option_comparison",
+    "price_band",
+    "proposal_drafting",
+    "public_research",
+    "review_pain_clustering",
+    "rfq_extraction",
+    "work_management"
+  ],
+  "inventory": {
+    "personal_preview": {
+      "tenant": "6ca3f4ae-c3b0-491a-9a3a-641fed5f1ae8",
+      "schema": "s0_0941",
+      "read_only": true,
+      "database": "pdos_test",
+      "enabled": [
+        "build_execution",
+        "category_framing",
+        "change_control",
+        "competitor_comparison",
+        "derivative_diff",
+        "gap_check",
+        "jtbd",
+        "opportunity_scoring",
+        "option_comparison",
+        "price_band",
+        "proposal_drafting",
+        "public_research",
+        "quality_issue",
+        "release_handover",
+        "review_pain_clustering",
+        "rfq_extraction",
+        "test_verification",
+        "work_management"
+      ],
+      "recorded_skill_bindings": [],
+      "named_decisions": [],
+      "active_pilot": false
+    },
+    "acceptance_57859": {
+      "tenant": "751af7f5-2e5a-4882-bd44-b13517692c2d",
+      "schema": "s0_0888",
+      "read_only": true,
+      "database": "pdos_test",
+      "enabled": [
+        "build_execution",
+        "category_framing",
+        "change_control",
+        "competitor_comparison",
+        "derivative_diff",
+        "gap_check",
+        "jtbd",
+        "opportunity_scoring",
+        "option_comparison",
+        "price_band",
+        "proposal_drafting",
+        "public_research",
+        "quality_issue",
+        "release_handover",
+        "review_pain_clustering",
+        "rfq_extraction",
+        "test_verification",
+        "work_management"
+      ],
+      "recorded_skill_bindings": [],
+      "named_decisions": [],
+      "active_pilot": false
+    }
+  },
+  "production_queried": false
+}

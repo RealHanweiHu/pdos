@@ -11,7 +11,7 @@ import pytest
 from alibabacloud_kms20160120 import models
 from pydantic import SecretStr
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap, RuntimePorts
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
 from pdos_next.agent.kernel.context_budget import OUTPUT_BUDGET
 from pdos_next.agent.model_configuration.host import TenantRuntime, runtime_ports
 from pdos_next.agent.model_configuration.kms import AliyunKms
@@ -247,7 +247,7 @@ def test_bootstrap_binds_host_output_cap_to_exact_registered_route(tmp_path, mon
     version = SimpleNamespace(metadata=metadata, enabled=True,
         secret=host.current(tenant, metadata.protocol), binding_digest="a" * 64)
     monkeypatch.setattr(
-        "pdos_next.agent.kernel.bootstrap.SessionConfigurationStore",
+        "pdos_next.agent.governance.model_routes.SessionConfigurationStore",
         lambda _: SimpleNamespace(current=lambda _: version),
     )
     session = SimpleNamespace(scalar=lambda *_: 1, get=lambda *_: None)
@@ -273,6 +273,51 @@ def test_bootstrap_binds_host_output_cap_to_exact_registered_route(tmp_path, mon
     assert updated.max_output_tokens == 4096 and updated.digest != route.digest
     if limit is not None and limit > OUTPUT_BUDGET:
         assert owner.route(session, bound_scope).digest == updated.digest
+
+
+def test_a_large_window_route_doubles_the_output_budget_and_bound_runs_keep_theirs(
+        tmp_path, monkeypatch):
+    """P140 (D652): a window of 128k or more requests up to 32k; a run that started under
+    the 16k budget keeps its route, because the route digest is bound to the run."""
+    from pdos_next.agent.kernel.context_budget import LARGE_WINDOW_OUTPUT_BUDGET
+
+    tenant, sdk = uuid4(), KmsSdk()
+    value = document(tenant)
+    value["models"][0]["max_output_tokens"] = 32768
+    path = write_config(tmp_path / "runtime.json", value)
+    host = TenantRuntime(path, kms_factory=lambda *_: AliyunKms("r", "e", client=sdk))
+    routes = {}
+    for window in (64_000, 128_000, 200_000):
+        metadata = ModelMetadata.model_validate({
+            **{key: value["models"][0][key]
+               for key in ("protocol", "base_url", "model", "model_version")},
+            "context_window_tokens": window,
+        })
+        version = SimpleNamespace(metadata=metadata, enabled=True,
+            secret=host.current(tenant, metadata.protocol), binding_digest="a" * 64)
+        monkeypatch.setattr(
+            "pdos_next.agent.governance.model_routes.SessionConfigurationStore",
+            lambda _, version=version: SimpleNamespace(current=lambda _: version),
+        )
+        session = SimpleNamespace(scalar=lambda *_: 1, get=lambda *_: None)
+        owner = Bootstrap(SimpleNamespace(), ports=RuntimePorts(
+            secrets=host, output_limit_for=host.output_limit_for,
+        ))
+        routes[window] = (owner, session, owner.route(session, SimpleNamespace(tenant_id=tenant)))
+    assert routes[64_000][2].max_output_tokens == OUTPUT_BUDGET
+    assert routes[128_000][2].max_output_tokens == LARGE_WINDOW_OUTPUT_BUDGET
+    owner, session, route = routes[200_000]
+    assert route.max_output_tokens == LARGE_WINDOW_OUTPUT_BUDGET
+    started = replace(route, max_output_tokens=OUTPUT_BUDGET)
+    session.get = lambda *_: SimpleNamespace(
+        tenant_id=tenant, versions={"model_route_digest": started.digest})
+    bound = owner.route(session, SimpleNamespace(tenant_id=tenant, run_id=uuid4()))
+    assert bound.digest == started.digest and bound.max_output_tokens == OUTPUT_BUDGET
+    # Another tenant's run, or a run bound to some other route, gets the current budget.
+    session.get = lambda *_: SimpleNamespace(
+        tenant_id=uuid4(), versions={"model_route_digest": started.digest})
+    assert owner.route(session, SimpleNamespace(tenant_id=tenant, run_id=uuid4())
+                       ).max_output_tokens == LARGE_WINDOW_OUTPUT_BUDGET
 
 
 @pytest.mark.parametrize("limit", [0, -1, 32769, True, 1.5, "8192", None])

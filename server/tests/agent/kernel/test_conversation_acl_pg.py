@@ -8,13 +8,19 @@ import pytest
 from sqlalchemy import event, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap, RuntimePorts
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
+from pdos_next.agent.domain_bindings.host import BoundHost
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.host import BoundHost
+from pdos_next.agent.kernel.prompts import (
+    HISTORY_RECALL_VERSION,
+    NATIVE_OUTPUT_VERSION,
+    PromptCatalog,
+)
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.core.models import Artifact, Category, Grant
 from pdos_next.errors import DomainError
 from pdos_next.providers.types import ProviderUsage
+from tests.agent.kernel.pure_graph import execute as execute_graph
 from tests.agent.kernel.test_gateway import configured_route
 from tests.agent.kernel.test_personal_context_pins_pg import pin_personal
 from tests.agent.kernel.test_run_continuation import scope, start, synthetic_artifact
@@ -46,7 +52,11 @@ class MaterialsProvider:
             "result": {}, "questions": [], "unfinished": []}, usage=ProviderUsage(10, 2))
 
 
-def test_actual_private_cross_category_read_uses_owner_and_one_batch_then_revoke(setup):
+@pytest.mark.parametrize("history_version", [None, HISTORY_RECALL_VERSION, NATIVE_OUTPUT_VERSION],
+                         ids=["recent", "matched-older-turn", "native-history-boundaries"])
+def test_actual_private_cross_category_read_uses_owner_and_one_batch_then_revoke(
+    setup, monkeypatch, history_version,
+):
     first = synthetic_artifact(setup, "本人私有资料第一品类")
     other_category, second = uuid4(), uuid4()
     content = "本人另一品类私有资料。"
@@ -63,7 +73,7 @@ def test_actual_private_cross_category_read_uses_owner_and_one_batch_then_revoke
             visibility="private", revision=1, status="active"))
     actual = pin_personal(setup, [first, second])
     with Session(setup.admin) as session, session.begin():
-        from pdos_next.agent.kernel.models import AgentRun
+        from pdos_next.agent.session.models import AgentRun
 
         run = session.get(AgentRun, actual.run_id)
         assert run.state == "queued"
@@ -77,17 +87,39 @@ def test_actual_private_cross_category_read_uses_owner_and_one_batch_then_revoke
     owner.route_for = lambda _: replace(configured_route(), context_window_tokens=200_000)
     owner.provider_for = lambda *_: "synthetic-assistant-no-egress"
     host = BoundHost(owner.store, replace(owner.adapters(), cost_required=False))
-    output = AgentKernel(host, owner.registry).execute(actual, goal="只依据这些资料继续核对。")
+    output = execute_graph(AgentKernel(host, owner.registry), actual,
+                           goal="只依据这些资料继续核对。")
     assert output["output"]["status"] == "completed", output
     assert provider.calls == 2 and provider.read is not None
-    child, _ = start(setup, personal=True, continue_from_run_id=str(actual.run_id))
+    parent = actual.run_id
+    if history_version:
+        from tests.agent.kernel.test_run_continuation import finish
+
+        for _ in range(10):
+            parent, _ = start(setup, personal=True, continue_from_run_id=str(parent),
+                              goal="记下今天开会的时间。")
+            finish(setup, parent)
+        monkeypatch.setattr(PromptCatalog, "active",
+                            property(lambda catalog: catalog.version(history_version)))
+        owner = Bootstrap(setup.engine)
+    question = "应该依据哪些资料继续核对？"
+    child, _ = start(setup, personal=True, continue_from_run_id=str(parent), goal=question)
     bound = scope(setup, child, personal=True)
-    frozen = owner.project_context(bound, "继续")
-    assert frozen["conversation"]["turns"][0]["outcome_state"] == "current"
+    frozen = owner.project_context(bound, question)
+    previous = next(turn for turn in frozen["conversation"]["turns"]
+                    if turn["run_id"] == str(actual.run_id))
+    assert previous["outcome_state"] == "current"
+    assert bool(previous.get("earlier_match")) == bool(history_version)
+    if history_version == NATIVE_OUTPUT_VERSION:
+        page = frozen["conversation"]
+        assert page["total_turns"] == 12  # Pinning the materials also created a parent.
+        assert page["included_turns"] == len(page["turns"]) >= 11
+        assert page["omitted_earlier_turns"] == 12 - len(page["turns"])
+        assert page["next_before"] is not None
     # Both private sources were read; neither is a final citation. The history
     # dependency must retain them and ordinary owner RLS must continue to read.
     with Session(setup.admin) as session:
-        from pdos_next.agent.kernel.models import AgentRun
+        from pdos_next.agent.session.models import AgentRun
         access = session.get(AgentRun, child).versions["conversation_access"]
         assert {str(first), str(second)} <= {item["source_id"]
             for value in access.values() for item in value["citations"]}
@@ -125,7 +157,7 @@ def test_actual_private_cross_category_read_uses_owner_and_one_batch_then_revoke
     # Independently exercise the persisted historical manifest, without clearing
     # or editing the frozen selection merely to reach this layer. The unquoted
     # second source must still hide that historical answer in one metadata batch.
-    from pdos_next.agent.kernel.conversation_acl import classify
+    from pdos_next.agent.session.conversation_acl import classify
 
     event.listen(setup.engine, "before_cursor_execute", observe)
     try:
@@ -138,11 +170,16 @@ def test_actual_private_cross_category_read_uses_owner_and_one_batch_then_revoke
     assert provider.calls == 2
 
 
-def test_actual_read_without_explicit_run_sources_keeps_goal_and_hides_revoked_answer(setup):
-    from pdos_next.agent.kernel.models import AgentRun
+@pytest.mark.parametrize("recall_older", [False, True], ids=["recent", "matched-older-turn"])
+def test_actual_read_without_explicit_run_sources_keeps_goal_and_hides_revoked_answer(
+    setup, monkeypatch, tmp_path, recall_older,
+):
+    from pdos_next.agent.kernel.prompts import HISTORY_RECALL_VERSION, PromptCatalog
+    from pdos_next.agent.session.models import AgentRun
     from pdos_next.core.models import ObjectAudience
-    from tests.agent.enterprise_search.test_assistant_pg import SyntheticClient, execute, fixture
+    from tests.agent.enterprise_search.test_assistant_pg import SyntheticClient, fixture
     from tests.agent.enterprise_search.test_retrieval_pg import index
+    from tests.agent.kernel.xiaopai_graph_plugin_harness import finish_search_with_worker
     from tests.categories.preproject.test_g0 import post, request
 
     registered = post(setup, request(setup, "evidence.artifact.register", {
@@ -161,24 +198,40 @@ def test_actual_read_without_explicit_run_sources_keeps_goal_and_hides_revoked_a
         session.flush()
         audience_id = audience.id
     index(setup, identity)
+    monkeypatch.setenv("PDOS_OBJECT_ROOT", str(tmp_path))
     provider = SyntheticClient()
     _reader, actual, main_host, _adapter = fixture(setup, provider)
-    output = execute(_reader, actual, main_host)
+    output = finish_search_with_worker(setup, actual, main_host)
     assert output["status"] == "completed", output
     assert provider.calls == 5
     with Session(setup.admin) as session:
         assert session.get(AgentRun, actual.run_id).read_sources == []
-    child, _ = start(setup, personal=True, continue_from_run_id=str(actual.run_id))
+    parent = actual.run_id
+    if recall_older:
+        from tests.agent.kernel.test_run_continuation import finish
+
+        for _ in range(10):
+            parent, _ = start(setup, personal=True, continue_from_run_id=str(parent),
+                              goal="今天登记了会议时间。")
+            finish(setup, parent)
+        monkeypatch.setattr(PromptCatalog, "active",
+                            property(lambda catalog: catalog.version(HISTORY_RECALL_VERSION)))
+    child, _ = start(setup, personal=True, continue_from_run_id=str(parent),
+                     goal="刚才说的漏气问题是什么？")
     bound = scope(setup, child, personal=True)
     owner = Bootstrap(setup.engine)
-    frozen = owner.project_context(bound, "继续")
-    assert frozen["conversation"]["turns"][0]["outcome_state"] == "current"
+    history = owner.project_context(bound, "刚才说的漏气问题是什么？")["conversation"]
+    prior = next(turn for turn in history["turns"] if turn["run_id"] == str(actual.run_id))
+    assert prior["outcome_state"] == "current"
+    assert bool(prior.get("earlier_match")) == recall_older
+    if recall_older:
+        assert prior["historical_outcome"] is None and prior["sources"] == []
     with Session(setup.admin) as session, session.begin():
         session.delete(session.get(ObjectAudience, audience_id))
     with pytest.raises(DomainError) as failure:
         owner.check_conversation(bound)
     assert failure.value.reason == "CONVERSATION_HISTORY_REVOKED"
-    history = owner.conversation_history(bound, {"page_size": 10})
+    history = owner.conversation_history(bound, {"page_size": 10, "before": history["next_before"]})
     prior = history["turns"][0]
     assert prior["run_id"] == str(actual.run_id) and prior["goal"] == "以前漏气怎么处理？"
     assert prior["outcome_state"] == "hidden" and prior["historical_outcome"] is None

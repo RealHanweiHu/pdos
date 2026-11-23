@@ -1,7 +1,7 @@
 from copy import deepcopy
 
 import pytest
-from pdos_next.agent.kernel.assistant_result import attach
+from pdos_next.agent.subtasks.assistant_result import attach
 
 
 @pytest.mark.parametrize("tools", [[], [{"tool": "skill.load"}]])

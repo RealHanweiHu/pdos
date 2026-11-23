@@ -7,7 +7,7 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from pdos_next.agent.kernel.extract_schemas import (
+from pdos_next.agent.subtasks.extract_schemas import (
     SCHEMAS,
     ArtifactReadInput,
     CitationDraft,

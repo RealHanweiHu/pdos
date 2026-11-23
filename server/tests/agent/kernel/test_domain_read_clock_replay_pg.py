@@ -9,12 +9,12 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bindings import ModelBinding
-from pdos_next.agent.kernel.bootstrap import Bootstrap, RuntimePorts
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
 from pdos_next.agent.kernel.disclosure import disclosure_digest
-from pdos_next.agent.kernel.domain_reads import DomainReads
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.models import AgentToolCall
+from pdos_next.agent.domain_bindings.domain_reads import DomainReads
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.core.models import Grant, now
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError

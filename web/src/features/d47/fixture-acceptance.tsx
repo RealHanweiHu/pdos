@@ -34,11 +34,11 @@ export function FixtureAcceptance({ api, product, build, resource, purpose, oper
     }, "T2");
   }
   return <div className="space-y-2 rounded-lg border border-border p-2 text-sm" aria-label="治具验收">
-    <p className="flex items-center gap-1 font-medium"><SealCheck aria-hidden size={14}/>治具验收（制造具名）：{current === undefined ? "读取中…" : current ? `${fixtureStateNames[current.state]} · v${current.revision} · 有效至 ${timeText(current.valid_until)}` : "尚无验收，准备度显示未知"}</p>
+    <p className="flex items-center gap-1 font-medium"><SealCheck aria-hidden size={14}/>治具验收（制造）：{current === undefined ? "加载中…" : current ? `${fixtureStateNames[current.state]} · 有效至 ${timeText(current.valid_until)}` : "未验收"}</p>
     {current?.conditions?.length ? <p className="subtle text-xs">条件：{current.conditions.join("；")}</p> : null}
     {action.error && <p role="alert" className="text-xs text-destructive [overflow-wrap:anywhere]">{action.error}</p>}
     {action.notice && <p role="status" className="text-xs">{action.notice}</p>}
-    {action.prepared ? <NamedCommandReview prepared={action.prepared} busy={action.busy} onCancel={action.cancel} onConfirm={() => void action.confirm("fixture_acceptance", "治具验收已保存，准备度按新决定计算。", refresh)}/> : <>
+    {action.prepared ? <NamedCommandReview prepared={action.prepared} busy={action.busy} onCancel={action.cancel} onConfirm={() => void action.confirm("fixture_acceptance", "治具验收已保存。", refresh)}/> : <>
       <div className="grid gap-2 sm:grid-cols-2">
         <label className="block text-xs">有效期至（接受时可选）<input type="datetime-local" value={until} onChange={e => setUntil(e.target.value)}/></label>
         <label className="block text-xs">理由<input value={reason} onChange={e => setReason(e.target.value)}/></label>

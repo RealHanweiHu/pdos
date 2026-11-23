@@ -104,12 +104,31 @@ def test_fixed_health_priority():
     assert aggregate(["UNKNOWN", "BLOCKED"]) == "BLOCKED"
     assert aggregate(["READY", "UNKNOWN"]) == "UNKNOWN"
     assert health(gate_state="BLOCKED", overdue=1, pending=True, adopted=True)["state"] == "blocked"
-    assert health(gate_state="UNKNOWN", overdue=1, pending=True, adopted=True)["state"] == "unknown"
+    # P141: overdue commitments and slipped milestones surface as risk instead of being
+    # masked by uncompleted in-stage exit outcomes.
+    assert health(gate_state="UNKNOWN", overdue=1, pending=True, adopted=True)["state"] == "risk"
+    assert (
+        health(gate_state="UNKNOWN", overdue=0, pending=False, adopted=True, slipped=True)["state"]
+        == "risk"
+    )
     assert health(gate_state="READY", overdue=1, pending=True, adopted=True)["state"] == "risk"
-    # P61: five tiers with one label each; fixed conditions rank above a pending decision.
+    # Mid-stage execution with valid baseline/sources and no overdue/slip is normal,
+    # while missing baseline/setup remains unknown.
+    assert (
+        health(
+            gate_state="UNKNOWN", overdue=0, pending=False, adopted=True, setup_incomplete=False
+        )["state"]
+        == "normal"
+    )
+    assert (
+        health(
+            gate_state="UNKNOWN", overdue=0, pending=False, adopted=True, setup_incomplete=True
+        )["state"]
+        == "unknown"
+    )
     conditional = health(gate_state="READY_WITH_CONDITIONS", overdue=0, pending=True, adopted=True)
     assert (conditional["state"], conditional["label"]) == ("risk", "有风险")
-    assert conditional["rule"] == {"id": "project.health.risk", "version": 1}
+    assert conditional["rule"] == {"id": "project.health.risk", "version": 2}
     blocked = health(gate_state="BLOCKED", overdue=0, pending=False, adopted=True)
     assert (blocked["label"], blocked["rule"]["id"]) == ("有阻塞", "project.health.blocked")
     assert health(gate_state="READY", overdue=0, pending=False, adopted=False)["label"] == "待核对"
@@ -177,9 +196,19 @@ def test_baseline_binding_and_directory_share_facts(setup, definition, project):
     assert summary["current_stage"]["id"] == current["current_stage"]["id"]
     assert summary["timeline"] == current["timeline"]
     peer_headers = {"Authorization": f"Bearer {setup.tokens[setup.peer]}"}
-    denied = setup.client.get(
+    member_read = setup.client.get(
         f"/v1/categories/{setup.category}/products/{setup.product}/projects/{project}/governance",
         headers=peer_headers,
+    )
+    assert member_read.status_code == 200, member_read.text
+    # G0's named reviewer is now an actual project member (P55). Preserve the
+    # original private-project denial check using a category-only nonmember.
+    from g0_fixture import add_category_human
+
+    outside = add_category_human(setup, name="Synthetic category-only nonmember")
+    denied = setup.client.get(
+        f"/v1/categories/{setup.category}/products/{setup.product}/projects/{project}/governance",
+        headers={"Authorization": f"Bearer {setup.tokens[outside]}"},
     )
     assert denied.status_code == 403
 

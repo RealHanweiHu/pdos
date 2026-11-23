@@ -8,7 +8,7 @@ starts it. Removing the peer then follows P56 end to end:
 # ruff: noqa: F811
 
 from types import SimpleNamespace
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 from g0_fixture import add_category_human, create_g0_project
@@ -185,6 +185,121 @@ def test_task_comments_anchor_versions_and_work_notifications(private_work):
     )
     assert h.notes(setup, peer)["items"][0]["category"] == "mention"
 
+    # D658: a returned result is work back on the assignee. It reaches 分派给我 with
+    # its own words even though the peer muted follow changes, and replaces the
+    # still-unread assignment note instead of hiding behind it.
+    _send(
+        work,
+        REVIEW,
+        flow.payload(
+            work,
+            task=flow.task(work, "submitted"),
+            decision="returned",
+            **flow.clock_fields(),
+            checks=[{"key": "drawing", "decision": "rejected", "reason": "缺第 3 页尺寸"}],
+        ),
+        actor=owner,
+    )
+    assigned = [n for n in h.notes(setup, peer)["items"] if n["category"] == "assigned"]
+    assert [(n["reason"], n["reason_label"]) for n in assigned] == [
+        ("task.returned", "退回了成果，请补齐后重新提交")
+    ]
+
+
+def test_member_created_task_reaches_the_owner_for_assignment(private_work):
+    """D659: a task a member creates waits on the owner, who hears it without an @-mention."""
+    work, setup = private_work, private_work.setup
+    owner, peer = setup.human, setup.peer
+    _send(
+        work,
+        CREATE,
+        flow.payload(
+            work,
+            title="成员提出的结构任务",
+            goal="交付可核对的方案",
+            outcomes=[{"key": "drawing", "text": "方案", "required": True}],
+            plan_task=None,
+        ),
+        actor=peer,
+    )
+    decide = [n for n in h.notes(setup, owner)["items"] if n["category"] == "decide"]
+    assert [(n["reason"], n["reason_label"], n["title"]) for n in decide] == [
+        ("task.proposed", "新建了任务，等你分派", "成员提出的结构任务")
+    ]
+    # The creator hears nothing about their own action.
+    assert h.notes(setup, peer)["items"] == []
+
+
+def test_revoke_impact_names_files_projects_and_open_tasks_before_the_decision(private_work):
+    """D674: removing a member stales every shared file whose scan they requested.
+
+    The owner sees that, with the member's projects and open tasks, before deciding.
+    """
+    from originals.test_original_security import parsed, scan, scan_requested, uploaded
+
+    work, setup = private_work, private_work.setup
+    owner, peer = setup.human, setup.peer
+    security = work.security
+    shared = uploaded(
+        security,
+        content=b"Synthetic peer file\nline two\n",
+        visibility="category",
+        filename="peer-structure.txt",
+    )
+    parsed(security, shared)
+    # The peer asks for the current scan, so the receipt is bound to the peer's grant.
+    rescan = scan(security, shared, expected_epoch=2, headers=h.headers(setup, peer))
+    envelope = {
+        "category_id": str(setup.category),
+        "actor_id": str(peer),
+        "requester_id": str(peer),
+        "tenant_id": str(setup.tenant),
+        "product_id": str(setup.product),
+        "subject_id": rescan["subject_id"],
+    }
+    assert scan_requested(setup.engine, envelope)["status"] == "clean"
+    task_id = _task(work, title="合成承接中的任务")
+    _send(
+        work,
+        ASSIGN,
+        flow.payload(
+            work, task=flow.task(work, "proposed"), assignee_id=str(peer), recipient_id=str(owner)
+        ),
+        actor=owner,
+    )
+    path = f"/v1/categories/{setup.category}/members/{peer}/impact"
+    impact = setup.client.get(path, headers=setup.headers)
+    assert impact.status_code == 200, impact.text
+    body = impact.json()
+    assert body["shared_originals"] == ["peer-structure.txt"]
+    assert body["projects"] == ["Synthetic private work"]
+    assert body["open_tasks"] == 1 and task_id
+    # Only the owner, in person, reads it.
+    assert setup.client.get(path, headers=h.headers(setup, peer)).status_code == 403
+
+    def source_status():
+        page = setup.client.get(
+            f"/v1/categories/{setup.category}/products/{setup.product}/workspace",
+            headers=setup.headers,
+        ).json()
+        return {row["original_id"]: row["status"] for row in page["sources"]}[str(shared)]
+
+    assert source_status() == "active"
+    revoked = setup.client.post(
+        f"/v1/categories/{setup.category}/members/revoke",
+        headers=setup.headers,
+        json={
+            "principal_id": str(peer),
+            "expected_revision": setup.client.get(
+                f"/v1/categories/{setup.category}/members", headers=setup.headers
+            ).json()["category_revision"],
+            "idempotency_key": str(uuid4()),
+            "decision": "批准",
+        },
+    )
+    assert revoked.status_code == 200, revoked.text
+    assert source_status() == "stale"
+
 
 def test_p56_handover_lane_to_zero_visibility(private_work):
     work, setup = private_work, private_work.setup
@@ -335,7 +450,7 @@ def test_p56_handover_lane_to_zero_visibility(private_work):
 
 
 def test_deactivated_member_leaves_a_handover_card_for_the_owner(private_work):
-    from pdos_next.agent.kernel.models import TenantAdministrator
+    from pdos_next.agent.session.models import TenantAdministrator
 
     work, setup = private_work, private_work.setup
     owner, peer = setup.human, setup.peer

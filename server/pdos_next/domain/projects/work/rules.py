@@ -5,9 +5,10 @@ from datetime import UTC
 from pdos_next.domain.manufacturing.release.rules import digest as digest
 from pdos_next.errors import DomainError
 
-from .constants import ACCEPT, ASSIGN, CREATE, REVIEW, START, SUBMIT
+from .constants import ACCEPT, ASSIGN, CREATE, REVIEW, REVISE, START, SUBMIT
 from .schemas import (
     PAYLOADS,
+    Cancellation,
     CommitmentAcceptPayload,
     CommitmentSnapshot,
     Review,
@@ -46,7 +47,17 @@ def _time(payload, actor_id, at):
     )
 
 
-def transition(operation, payload, *, current=None, actor_id, at, task_id=None):
+def transition(
+    operation,
+    payload,
+    *,
+    current=None,
+    actor_id,
+    at,
+    task_id=None,
+    recorded_by=None,
+    consented=False,
+):
     """Return one new snapshot, never mutate the old plan or create a commitment."""
     payload = PAYLOADS[operation].model_validate(payload)
     at = _at(at)
@@ -72,10 +83,71 @@ def transition(operation, payload, *, current=None, actor_id, at, task_id=None):
     data = current.model_dump()
     data["revision"] += 1
     if operation == ASSIGN:
-        require(current.state in {"proposed", "assigned"}, "已承接的责任不能被静默转交。")
+        require(
+            current.state in {"proposed", "assigned"}
+            or (consented and current.state in {"accepted", "in_progress"}),
+            "已承接的责任须先经承接人核对改派。",
+        )
         data.update(
             state="assigned", assignee_id=payload.assignee_id, recipient_id=payload.recipient_id
         )
+        if current.state in {"accepted", "in_progress"}:
+            data["actual_start"] = None
+    elif operation == REVISE:
+        require(
+            current.state in {"proposed", "assigned", "accepted", "in_progress"},
+            "已提交、已完成或已取消的任务保留原记录。",
+        )
+        if payload.action == "merge":
+            require(
+                current.state in {"proposed", "assigned"} or consented,
+                "合并须先核对受影响的承接人。",
+            )
+        if current.state in {"accepted", "in_progress"}:
+            require(
+                current.assignee_id == actor_id or consented,
+                "已承接任务的范围变更或取消须承接人本人确认。",
+                "FORBIDDEN_SCOPE",
+                403,
+            )
+        if payload.action in {"cancel", "split"}:
+            data.update(
+                state="cancelled",
+                cancellation=Cancellation(
+                    actor_id=recorded_by or actor_id,
+                    recorded_at=at,
+                    reason=payload.reason,
+                    superseded_by=payload.superseded_by,
+                    split_into=payload.split_into,
+                ),
+            )
+        else:
+            data.update(
+                {
+                    key: getattr(payload, key)
+                    for key in ("title", "goal", "outcomes")
+                    if getattr(payload, key) is not None
+                }
+            )
+            require(
+                payload.action == "merge"
+                or any(
+                    getattr(payload, key) is not None
+                    and getattr(payload, key) != getattr(current, key)
+                    for key in ("title", "goal", "outcomes")
+                ),
+                "本次没有任务内容变化。",
+                "VALIDATION_FAILED",
+                422,
+            )
+            if payload.action == "merge":
+                data["merged_from"] = tuple(
+                    {ref.id: ref for ref in (*current.merged_from, *payload.merge_from)}.values()
+                )
+                data["merged_outcome_links"] = (
+                    *current.merged_outcome_links,
+                    *payload.outcome_links,
+                )
     elif operation == ACCEPT:
         require(current.state == "assigned", "须先明确分派任务。")
         require(

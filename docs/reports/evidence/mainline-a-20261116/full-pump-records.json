@@ -1,0 +1,4420 @@
+{
+  "nature": "Isolated synthetic pump, offline candidate substitute, actual browser and domain commands. No real model or formal qualification.",
+  "ids": {
+    "tenant_id": "6ca3f4ae-c3b0-491a-9a3a-641fed5f1ae8",
+    "category_id": "f94d9db2-94e2-49db-8781-8896b53e43b7",
+    "proposal_id": "08291574-d642-4092-b6f7-0d9d81ecbfea",
+    "owner_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+    "reviewer_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+    "engineer_id": "179aa347-aa2f-4471-9708-2f5d86b1fb4b",
+    "source_id": "684a1527-cc03-49c9-ab73-d40a8daf0b17",
+    "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c",
+    "product_id": "88da790e-175b-4268-acbb-2df3049e6bc7",
+    "definition_id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+    "g0_receipt_id": "99a5c537-ae1a-4849-8bb8-95dcfcaa3f78",
+    "run_id": "2977ce91-4439-47a9-8c87-59fcacbbeec1"
+  },
+  "task_count": 17,
+  "task_states": {
+    "484118ef-5f93-433e-83d1-03a15f0ffe63": "assigned",
+    "fb9f6ecf-ea5d-4b89-91f0-430f82acd64d": "assigned",
+    "d93e71c6-cf97-497d-aa28-db3d6c083d76": "assigned",
+    "ad1bfb6f-47ba-4330-8577-b0a7327557d1": "assigned",
+    "ef4c0b90-cea7-4431-9fbd-2f1864eafb21": "assigned",
+    "da0b5be8-100f-4cf0-90fd-80a643bcec46": "assigned",
+    "e3e77545-59a1-4770-a3a6-fa5f07b0f6c1": "assigned",
+    "7d33de05-8e12-4b8e-81c0-e8bb452dfb74": "assigned",
+    "12af4fe5-6661-4cbc-8551-173053dbf2e8": "assigned",
+    "af0cc1a5-b66e-499e-98db-1c3ef1c4112a": "assigned",
+    "130e1467-240b-41e2-89a5-cf59ba84bfc8": "assigned",
+    "b497d577-394a-4b5c-a9e4-412022717949": "assigned",
+    "a5f642fc-7fc9-4eef-b576-d68862483549": "assigned",
+    "c143c251-c7db-4a94-b988-5c35fc76c054": "assigned",
+    "5500e290-c551-4aca-987b-c35a86a4325a": "assigned",
+    "4e55dafc-0774-494d-aaa4-8bd93489c427": "assigned",
+    "63e58422-f8f4-4327-9add-6b9fd667f680": "accepted"
+  },
+  "plans": [
+    {
+      "id": "a8e9a6cf-8a81-4eb5-b210-059287c00b5c",
+      "revision": 1,
+      "forecast": {
+        "tasks": [
+          {
+            "key": "requirements",
+            "title": "核对 11 项规格与适用性",
+            "blocked_by": [],
+            "depends_on": [],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": "2026-11-19T01:00:00Z",
+            "latest_finish": null,
+            "earliest_start": "2026-11-19T01:00:00Z",
+            "earliest_finish": null,
+            "estimate_source": null,
+            "unknown_reasons": [
+              "DURATION_MIN_UNKNOWN",
+              "DURATION_MAX_UNKNOWN"
+            ],
+            "duration_max_minutes": null,
+            "duration_min_minutes": null
+          },
+          {
+            "key": "mechanical_review",
+            "title": "核对复用泵体及热保护",
+            "blocked_by": [
+              "requirements"
+            ],
+            "depends_on": [
+              "requirements"
+            ],
+            "discipline": "engineering",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": null,
+            "latest_finish": null,
+            "earliest_start": null,
+            "earliest_finish": null,
+            "estimate_source": null,
+            "unknown_reasons": [
+              "DURATION_MIN_UNKNOWN",
+              "DURATION_MAX_UNKNOWN",
+              "DEPENDENCY_MIN_UNKNOWN",
+              "DEPENDENCY_MAX_UNKNOWN"
+            ],
+            "duration_max_minutes": null,
+            "duration_min_minutes": null
+          },
+          {
+            "key": "test_strategy",
+            "title": "形成压力、流量、噪声测试方案",
+            "blocked_by": [
+              "requirements"
+            ],
+            "depends_on": [
+              "requirements"
+            ],
+            "discipline": "engineering",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": null,
+            "latest_finish": null,
+            "earliest_start": null,
+            "earliest_finish": null,
+            "estimate_source": null,
+            "unknown_reasons": [
+              "DURATION_MIN_UNKNOWN",
+              "DURATION_MAX_UNKNOWN",
+              "DEPENDENCY_MIN_UNKNOWN",
+              "DEPENDENCY_MAX_UNKNOWN"
+            ],
+            "duration_max_minutes": null,
+            "duration_min_minutes": null
+          },
+          {
+            "key": "specification",
+            "title": "汇总专业核对并办理规格冻结",
+            "blocked_by": [
+              "mechanical_review",
+              "test_strategy"
+            ],
+            "depends_on": [
+              "mechanical_review",
+              "test_strategy"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": null,
+            "latest_finish": null,
+            "earliest_start": null,
+            "earliest_finish": null,
+            "estimate_source": null,
+            "unknown_reasons": [
+              "DURATION_MIN_UNKNOWN",
+              "DURATION_MAX_UNKNOWN",
+              "DEPENDENCY_MIN_UNKNOWN",
+              "DEPENDENCY_MAX_UNKNOWN"
+            ],
+            "duration_max_minutes": null,
+            "duration_min_minutes": null
+          },
+          {
+            "key": "bom_review",
+            "title": "核对复用电机、气缸及供应依据",
+            "blocked_by": [
+              "specification"
+            ],
+            "depends_on": [
+              "specification"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": null,
+            "latest_finish": null,
+            "earliest_start": null,
+            "earliest_finish": null,
+            "estimate_source": null,
+            "unknown_reasons": [
+              "DURATION_MIN_UNKNOWN",
+              "DURATION_MAX_UNKNOWN",
+              "DEPENDENCY_MIN_UNKNOWN",
+              "DEPENDENCY_MAX_UNKNOWN"
+            ],
+            "duration_max_minutes": null,
+            "duration_min_minutes": null
+          },
+          {
+            "key": "prototype_prepare",
+            "title": "准备合成样机与配置记录",
+            "blocked_by": [
+              "bom_review"
+            ],
+            "depends_on": [
+              "bom_review"
+            ],
+            "discipline": "engineering",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": null,
+            "latest_finish": null,
+            "earliest_start": null,
+            "earliest_finish": null,
+            "estimate_source": null,
+            "unknown_reasons": [
+              "DURATION_MIN_UNKNOWN",
+              "DURATION_MAX_UNKNOWN",
+              "DEPENDENCY_MIN_UNKNOWN",
+              "DEPENDENCY_MAX_UNKNOWN"
+            ],
+            "duration_max_minutes": null,
+            "duration_min_minutes": null
+          },
+          {
+            "key": "flow_pressure",
+            "title": "验证压力与流量目标",
+            "blocked_by": [
+              "prototype_prepare"
+            ],
+            "depends_on": [
+              "prototype_prepare"
+            ],
+            "discipline": "engineering",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": null,
+            "latest_finish": null,
+            "earliest_start": null,
+            "earliest_finish": null,
+            "estimate_source": null,
+            "unknown_reasons": [
+              "DURATION_MIN_UNKNOWN",
+              "DURATION_MAX_UNKNOWN",
+              "DEPENDENCY_MIN_UNKNOWN",
+              "DEPENDENCY_MAX_UNKNOWN"
+            ],
+            "duration_max_minutes": null,
+            "duration_min_minutes": null
+          },
+          {
+            "key": "noise_duty",
+            "title": "验证噪声、工作制与热保护",
+            "blocked_by": [
+              "prototype_prepare",
+              "test_strategy"
+            ],
+            "depends_on": [
+              "prototype_prepare",
+              "test_strategy"
+            ],
+            "discipline": "engineering",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": null,
+            "latest_finish": null,
+            "earliest_start": null,
+            "earliest_finish": null,
+            "estimate_source": null,
+            "unknown_reasons": [
+              "DURATION_MIN_UNKNOWN",
+              "DURATION_MAX_UNKNOWN",
+              "DEPENDENCY_MIN_UNKNOWN",
+              "DEPENDENCY_MAX_UNKNOWN"
+            ],
+            "duration_max_minutes": null,
+            "duration_min_minutes": null
+          },
+          {
+            "key": "performance",
+            "title": "汇总样机验证与偏差处置",
+            "blocked_by": [
+              "flow_pressure",
+              "noise_duty"
+            ],
+            "depends_on": [
+              "flow_pressure",
+              "noise_duty"
+            ],
+            "discipline": "engineering",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": null,
+            "latest_finish": null,
+            "earliest_start": null,
+            "earliest_finish": null,
+            "estimate_source": null,
+            "unknown_reasons": [
+              "DURATION_MIN_UNKNOWN",
+              "DURATION_MAX_UNKNOWN",
+              "DEPENDENCY_MIN_UNKNOWN",
+              "DEPENDENCY_MAX_UNKNOWN"
+            ],
+            "duration_max_minutes": null,
+            "duration_min_minutes": null
+          },
+          {
+            "key": "process_plan",
+            "title": "核对装配工艺与防错",
+            "blocked_by": [
+              "performance"
+            ],
+            "depends_on": [
+              "performance"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": null,
+            "latest_finish": null,
+            "earliest_start": null,
+            "earliest_finish": null,
+            "estimate_source": null,
+            "unknown_reasons": [
+              "DURATION_MIN_UNKNOWN",
+              "DURATION_MAX_UNKNOWN",
+              "DEPENDENCY_MIN_UNKNOWN",
+              "DEPENDENCY_MAX_UNKNOWN"
+            ],
+            "duration_max_minutes": null,
+            "duration_min_minutes": null
+          },
+          {
+            "key": "eol_fixture",
+            "title": "准备 EOL 夹具与脚本",
+            "blocked_by": [
+              "process_plan"
+            ],
+            "depends_on": [
+              "process_plan"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": null,
+            "latest_finish": null,
+            "earliest_start": null,
+            "earliest_finish": null,
+            "estimate_source": null,
+            "unknown_reasons": [
+              "DURATION_MIN_UNKNOWN",
+              "DURATION_MAX_UNKNOWN",
+              "DEPENDENCY_MIN_UNKNOWN",
+              "DEPENDENCY_MAX_UNKNOWN"
+            ],
+            "duration_max_minutes": null,
+            "duration_min_minutes": null
+          },
+          {
+            "key": "eol_coverage",
+            "title": "核对 EOL 测量能力与覆盖",
+            "blocked_by": [
+              "eol_fixture"
+            ],
+            "depends_on": [
+              "eol_fixture"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": null,
+            "latest_finish": null,
+            "earliest_start": null,
+            "earliest_finish": null,
+            "estimate_source": null,
+            "unknown_reasons": [
+              "DURATION_MIN_UNKNOWN",
+              "DURATION_MAX_UNKNOWN",
+              "DEPENDENCY_MIN_UNKNOWN",
+              "DEPENDENCY_MAX_UNKNOWN"
+            ],
+            "duration_max_minutes": null,
+            "duration_min_minutes": null
+          },
+          {
+            "key": "eol_capability",
+            "title": "确认 EOL 测试能力",
+            "blocked_by": [
+              "eol_coverage"
+            ],
+            "depends_on": [
+              "eol_coverage"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": null,
+            "latest_finish": null,
+            "earliest_start": null,
+            "earliest_finish": null,
+            "estimate_source": null,
+            "unknown_reasons": [
+              "DURATION_MIN_UNKNOWN",
+              "DURATION_MAX_UNKNOWN",
+              "DEPENDENCY_MIN_UNKNOWN",
+              "DEPENDENCY_MAX_UNKNOWN"
+            ],
+            "duration_max_minutes": null,
+            "duration_min_minutes": null
+          },
+          {
+            "key": "supply_ready",
+            "title": "核对首批物料及批次追溯",
+            "blocked_by": [
+              "eol_capability"
+            ],
+            "depends_on": [
+              "eol_capability"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": null,
+            "latest_finish": null,
+            "earliest_start": null,
+            "earliest_finish": null,
+            "estimate_source": null,
+            "unknown_reasons": [
+              "DURATION_MIN_UNKNOWN",
+              "DURATION_MAX_UNKNOWN",
+              "DEPENDENCY_MIN_UNKNOWN",
+              "DEPENDENCY_MAX_UNKNOWN"
+            ],
+            "duration_max_minutes": null,
+            "duration_min_minutes": null
+          },
+          {
+            "key": "pilot_review",
+            "title": "核对试产偏差及补齐事项",
+            "blocked_by": [
+              "supply_ready"
+            ],
+            "depends_on": [
+              "supply_ready"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": null,
+            "latest_finish": null,
+            "earliest_start": null,
+            "earliest_finish": null,
+            "estimate_source": null,
+            "unknown_reasons": [
+              "DURATION_MIN_UNKNOWN",
+              "DURATION_MAX_UNKNOWN",
+              "DEPENDENCY_MIN_UNKNOWN",
+              "DEPENDENCY_MAX_UNKNOWN"
+            ],
+            "duration_max_minutes": null,
+            "duration_min_minutes": null
+          },
+          {
+            "key": "handover",
+            "title": "汇总制造和售后交接资料",
+            "blocked_by": [
+              "pilot_review"
+            ],
+            "depends_on": [
+              "pilot_review"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": null,
+            "latest_finish": null,
+            "earliest_start": null,
+            "earliest_finish": null,
+            "estimate_source": null,
+            "unknown_reasons": [
+              "DURATION_MIN_UNKNOWN",
+              "DURATION_MAX_UNKNOWN",
+              "DEPENDENCY_MIN_UNKNOWN",
+              "DEPENDENCY_MAX_UNKNOWN"
+            ],
+            "duration_max_minutes": null,
+            "duration_min_minutes": null
+          },
+          {
+            "key": "first_release",
+            "title": "办理首批量产放行",
+            "blocked_by": [
+              "handover"
+            ],
+            "depends_on": [
+              "handover"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": null,
+            "latest_finish": null,
+            "earliest_start": null,
+            "earliest_finish": null,
+            "estimate_source": null,
+            "unknown_reasons": [
+              "DURATION_MIN_UNKNOWN",
+              "DURATION_MAX_UNKNOWN",
+              "DEPENDENCY_MIN_UNKNOWN",
+              "DEPENDENCY_MAX_UNKNOWN"
+            ],
+            "duration_max_minutes": null,
+            "duration_min_minutes": null
+          }
+        ],
+        "warnings": [],
+        "input_start": "2026-11-19T01:00:00Z",
+        "calendar_ref": {
+          "key": "weekdays_estimate",
+          "version": "1",
+          "timezone": "Asia/Shanghai",
+          "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+        },
+        "latest_finish": null,
+        "calendar_basis": {
+          "basis": "weekdays_estimate",
+          "timezone": "Asia/Shanghai",
+          "basis_label": "按周一至周五估算，未扣节假日与停线",
+          "shift_basis": "按当地 09:00–17:00 估算"
+        },
+        "earliest_finish": null,
+        "algorithm_version": "planning.fs-duration-bounds@1"
+      },
+      "receipts": [
+        "aafc1db4-6c36-48c6-8646-95e80d58416d"
+      ]
+    },
+    {
+      "id": "a1527725-7049-4ea4-a839-4f475092d34d",
+      "revision": 2,
+      "forecast": {
+        "tasks": [
+          {
+            "key": "requirements",
+            "title": "核对 11 项规格与适用性",
+            "blocked_by": [],
+            "depends_on": [],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": "2026-11-19T01:00:00Z",
+            "latest_finish": "2026-11-19T05:00:00Z",
+            "earliest_start": "2026-11-19T01:00:00Z",
+            "earliest_finish": "2026-11-19T03:00:00Z",
+            "estimate_source": "8d76b19b-2fd7-48c5-be7e-7ea5567e64b8",
+            "unknown_reasons": [],
+            "duration_max_minutes": 240,
+            "duration_min_minutes": 120
+          },
+          {
+            "key": "mechanical_review",
+            "title": "核对复用泵体及热保护",
+            "blocked_by": [],
+            "depends_on": [
+              "requirements"
+            ],
+            "discipline": "engineering",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": "2026-11-19T05:00:00Z",
+            "latest_finish": "2026-11-20T03:00:00Z",
+            "earliest_start": "2026-11-19T03:00:00Z",
+            "earliest_finish": "2026-11-19T06:00:00Z",
+            "estimate_source": "56490e8a-c6d4-48ca-a01a-a874cdfad467",
+            "unknown_reasons": [],
+            "duration_max_minutes": 360,
+            "duration_min_minutes": 180
+          },
+          {
+            "key": "test_strategy",
+            "title": "形成压力、流量、噪声测试方案",
+            "blocked_by": [],
+            "depends_on": [
+              "requirements"
+            ],
+            "discipline": "engineering",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": "2026-11-19T05:00:00Z",
+            "latest_finish": "2026-11-20T03:00:00Z",
+            "earliest_start": "2026-11-19T03:00:00Z",
+            "earliest_finish": "2026-11-19T06:00:00Z",
+            "estimate_source": "cee89fea-a6d3-41c3-ad47-058c022ba5ae",
+            "unknown_reasons": [],
+            "duration_max_minutes": 360,
+            "duration_min_minutes": 180
+          },
+          {
+            "key": "specification",
+            "title": "汇总专业核对并办理规格冻结",
+            "blocked_by": [],
+            "depends_on": [
+              "mechanical_review",
+              "test_strategy"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": "2026-11-20T03:00:00Z",
+            "latest_finish": "2026-11-20T07:00:00Z",
+            "earliest_start": "2026-11-19T06:00:00Z",
+            "earliest_finish": "2026-11-19T08:00:00Z",
+            "estimate_source": "f2a5a0e1-16e5-47f4-9c1a-200852eb4b4a",
+            "unknown_reasons": [],
+            "duration_max_minutes": 240,
+            "duration_min_minutes": 120
+          },
+          {
+            "key": "bom_review",
+            "title": "核对复用电机、气缸及供应依据",
+            "blocked_by": [],
+            "depends_on": [
+              "specification"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": "2026-11-20T07:00:00Z",
+            "latest_finish": "2026-11-23T05:00:00Z",
+            "earliest_start": "2026-11-19T08:00:00Z",
+            "earliest_finish": "2026-11-20T03:00:00Z",
+            "estimate_source": "3be7e1f4-53ca-4386-a31a-c1258b79bd0f",
+            "unknown_reasons": [],
+            "duration_max_minutes": 360,
+            "duration_min_minutes": 180
+          },
+          {
+            "key": "prototype_prepare",
+            "title": "准备合成样机与配置记录",
+            "blocked_by": [],
+            "depends_on": [
+              "bom_review"
+            ],
+            "discipline": "engineering",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": "2026-11-23T05:00:00Z",
+            "latest_finish": "2026-11-25T05:00:00Z",
+            "earliest_start": "2026-11-20T03:00:00Z",
+            "earliest_finish": "2026-11-23T03:00:00Z",
+            "estimate_source": "930eff71-7d95-4af5-93c4-1f397b79226c",
+            "unknown_reasons": [],
+            "duration_max_minutes": 960,
+            "duration_min_minutes": 480
+          },
+          {
+            "key": "flow_pressure",
+            "title": "验证压力与流量目标",
+            "blocked_by": [],
+            "depends_on": [
+              "prototype_prepare"
+            ],
+            "discipline": "engineering",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": "2026-11-25T05:00:00Z",
+            "latest_finish": "2026-11-26T05:00:00Z",
+            "earliest_start": "2026-11-23T03:00:00Z",
+            "earliest_finish": "2026-11-23T07:00:00Z",
+            "estimate_source": "1e99de4b-5b27-4ff6-a71f-362a7224e2e0",
+            "unknown_reasons": [],
+            "duration_max_minutes": 480,
+            "duration_min_minutes": 240
+          },
+          {
+            "key": "noise_duty",
+            "title": "验证噪声、工作制与热保护",
+            "blocked_by": [],
+            "depends_on": [
+              "prototype_prepare",
+              "test_strategy"
+            ],
+            "discipline": "engineering",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": "2026-11-25T05:00:00Z",
+            "latest_finish": "2026-11-26T09:00:00Z",
+            "earliest_start": "2026-11-23T03:00:00Z",
+            "earliest_finish": "2026-11-23T09:00:00Z",
+            "estimate_source": "3c9cf6e7-4a9a-4ae8-a91b-526008fa4a12",
+            "unknown_reasons": [],
+            "duration_max_minutes": 720,
+            "duration_min_minutes": 360
+          },
+          {
+            "key": "performance",
+            "title": "汇总样机验证与偏差处置",
+            "blocked_by": [],
+            "depends_on": [
+              "flow_pressure",
+              "noise_duty"
+            ],
+            "discipline": "engineering",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": "2026-11-27T01:00:00Z",
+            "latest_finish": "2026-11-27T07:00:00Z",
+            "earliest_start": "2026-11-24T01:00:00Z",
+            "earliest_finish": "2026-11-24T04:00:00Z",
+            "estimate_source": "af358ebe-2a7e-4ce1-a1dc-8eb3a1943b11",
+            "unknown_reasons": [],
+            "duration_max_minutes": 360,
+            "duration_min_minutes": 180
+          },
+          {
+            "key": "process_plan",
+            "title": "核对装配工艺与防错",
+            "blocked_by": [],
+            "depends_on": [
+              "performance"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": "2026-11-27T07:00:00Z",
+            "latest_finish": "2026-11-30T07:00:00Z",
+            "earliest_start": "2026-11-24T04:00:00Z",
+            "earliest_finish": "2026-11-24T08:00:00Z",
+            "estimate_source": "e89e6f4f-3460-489b-9d15-e12f946d4bc2",
+            "unknown_reasons": [],
+            "duration_max_minutes": 480,
+            "duration_min_minutes": 240
+          },
+          {
+            "key": "eol_fixture",
+            "title": "准备 EOL 夹具与脚本",
+            "blocked_by": [],
+            "depends_on": [
+              "process_plan"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": "2026-11-30T07:00:00Z",
+            "latest_finish": "2026-12-02T07:00:00Z",
+            "earliest_start": "2026-11-24T08:00:00Z",
+            "earliest_finish": "2026-11-25T08:00:00Z",
+            "estimate_source": "43c38d85-8623-4a64-a6ba-400394a89c79",
+            "unknown_reasons": [],
+            "duration_max_minutes": 960,
+            "duration_min_minutes": 480
+          },
+          {
+            "key": "eol_coverage",
+            "title": "核对 EOL 测量能力与覆盖",
+            "blocked_by": [],
+            "depends_on": [
+              "eol_fixture"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": "2026-12-02T07:00:00Z",
+            "latest_finish": "2026-12-03T07:00:00Z",
+            "earliest_start": "2026-11-25T08:00:00Z",
+            "earliest_finish": "2026-11-26T04:00:00Z",
+            "estimate_source": "756fda8e-8dc3-406b-aebe-95c1261d6929",
+            "unknown_reasons": [],
+            "duration_max_minutes": 480,
+            "duration_min_minutes": 240
+          },
+          {
+            "key": "eol_capability",
+            "title": "确认 EOL 测试能力",
+            "blocked_by": [],
+            "depends_on": [
+              "eol_coverage"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": "2026-12-03T07:00:00Z",
+            "latest_finish": "2026-12-04T03:00:00Z",
+            "earliest_start": "2026-11-26T04:00:00Z",
+            "earliest_finish": "2026-11-26T06:00:00Z",
+            "estimate_source": "62b19bce-3fd0-47da-86ac-b9a5efad3874",
+            "unknown_reasons": [],
+            "duration_max_minutes": 240,
+            "duration_min_minutes": 120
+          },
+          {
+            "key": "supply_ready",
+            "title": "核对首批物料及批次追溯",
+            "blocked_by": [],
+            "depends_on": [
+              "eol_capability"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": "2026-12-04T03:00:00Z",
+            "latest_finish": "2026-12-04T09:00:00Z",
+            "earliest_start": "2026-11-26T06:00:00Z",
+            "earliest_finish": "2026-11-26T09:00:00Z",
+            "estimate_source": "3a8f7a86-4c55-4096-bf78-2318c49bfd26",
+            "unknown_reasons": [],
+            "duration_max_minutes": 360,
+            "duration_min_minutes": 180
+          },
+          {
+            "key": "pilot_review",
+            "title": "核对试产偏差及补齐事项",
+            "blocked_by": [],
+            "depends_on": [
+              "supply_ready"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": "2026-12-07T01:00:00Z",
+            "latest_finish": "2026-12-07T09:00:00Z",
+            "earliest_start": "2026-11-27T01:00:00Z",
+            "earliest_finish": "2026-11-27T05:00:00Z",
+            "estimate_source": "afa77c39-dd3b-476b-8675-6ad114df206b",
+            "unknown_reasons": [],
+            "duration_max_minutes": 480,
+            "duration_min_minutes": 240
+          },
+          {
+            "key": "handover",
+            "title": "汇总制造和售后交接资料",
+            "blocked_by": [],
+            "depends_on": [
+              "pilot_review"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": "2026-12-08T01:00:00Z",
+            "latest_finish": "2026-12-08T05:00:00Z",
+            "earliest_start": "2026-11-27T05:00:00Z",
+            "earliest_finish": "2026-11-27T07:00:00Z",
+            "estimate_source": "e55f5770-949e-417d-83a2-0d02d25fee1c",
+            "unknown_reasons": [],
+            "duration_max_minutes": 240,
+            "duration_min_minutes": 120
+          },
+          {
+            "key": "first_release",
+            "title": "办理首批量产放行",
+            "blocked_by": [],
+            "depends_on": [
+              "handover"
+            ],
+            "discipline": "npi",
+            "not_before": null,
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_start": "2026-12-08T05:00:00Z",
+            "latest_finish": "2026-12-08T09:00:00Z",
+            "earliest_start": "2026-11-27T07:00:00Z",
+            "earliest_finish": "2026-11-27T09:00:00Z",
+            "estimate_source": "43fef700-04d3-40ea-a1cf-85ec3dfee3f4",
+            "unknown_reasons": [],
+            "duration_max_minutes": 240,
+            "duration_min_minutes": 120
+          }
+        ],
+        "warnings": [],
+        "input_start": "2026-11-19T01:00:00Z",
+        "calendar_ref": {
+          "key": "weekdays_estimate",
+          "version": "1",
+          "timezone": "Asia/Shanghai",
+          "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+        },
+        "latest_finish": "2026-12-08T09:00:00Z",
+        "calendar_basis": {
+          "basis": "weekdays_estimate",
+          "timezone": "Asia/Shanghai",
+          "basis_label": "按周一至周五估算，未扣节假日与停线",
+          "shift_basis": "按当地 09:00–17:00 估算"
+        },
+        "earliest_finish": "2026-11-27T09:00:00Z",
+        "algorithm_version": "planning.fs-duration-bounds@1"
+      },
+      "receipts": [
+        "3f5cd6d6-96c7-4ae0-ab75-8c34682de66d"
+      ]
+    }
+  ],
+  "commitments": [
+    {
+      "id": "1339a0a8-9ad3-41e5-ac8a-caa47d489f6d",
+      "revision": 1,
+      "receipt_id": "d01a8d53-5b2e-4a01-bd60-2713a6e452d7",
+      "body": {
+        "task_id": "63e58422-f8f4-4327-9add-6b9fd667f680",
+        "replaces": null,
+        "revision": 1,
+        "calendar_id": null,
+        "promised_at": "2026-12-03T12:00:00Z",
+        "promisor_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+        "recorded_at": "2026-11-18T16:15:43.651770Z",
+        "outcome_keys": [
+          "performance_report"
+        ],
+        "recipient_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+        "task_revision": 3,
+        "original_timezone": "UTC"
+      }
+    }
+  ],
+  "stage_history": [
+    {
+      "operation": "work.stage.adopt",
+      "revision": 1,
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "receipt_id": "52bb0fbc-8feb-4e54-99ea-f5ff65e9d4a5",
+      "body": {
+        "review": null,
+        "stages": [
+          {
+            "id": "165651e9-da6a-4dd8-981b-e83329876639",
+            "key": "planning",
+            "name": "规划",
+            "node": "G1",
+            "rules": [
+              "baseline"
+            ],
+            "metrics": [],
+            "outcomes": [
+              {
+                "key": "specification_freeze",
+                "name": "冻结规格",
+                "role": "product_manager",
+                "stage": "planning",
+                "redline": false,
+                "when_any": []
+              }
+            ],
+            "task_key": "specification",
+            "entry_rules": [
+              "g0"
+            ]
+          },
+          {
+            "id": "64b617c6-4c30-427f-9bcf-0349fbd059e9",
+            "key": "prototype_validation",
+            "name": "样机验证",
+            "node": "样机验证评审",
+            "rules": [
+              "engineering",
+              "manufacturing"
+            ],
+            "metrics": [
+              {
+                "key": "functional_pass_rate",
+                "name": "主要功能通过率",
+                "stage": "prototype_validation",
+                "minimum_percent": 95
+              }
+            ],
+            "outcomes": [
+              {
+                "key": "performance_report",
+                "name": "泵性能报告",
+                "role": "test_engineering",
+                "stage": "prototype_validation",
+                "redline": false,
+                "when_any": []
+              }
+            ],
+            "task_key": "performance",
+            "entry_rules": [
+              "engineering"
+            ]
+          },
+          {
+            "id": "bc2bc485-1d93-4135-b5d1-b902ad94717f",
+            "key": "pvt",
+            "name": "PVT",
+            "node": "试产评审",
+            "rules": [
+              "engineering",
+              "manufacturing",
+              "delivery"
+            ],
+            "metrics": [],
+            "outcomes": [
+              {
+                "key": "eol_test_capability",
+                "name": "EOL 测试能力",
+                "role": "quality",
+                "stage": "pvt",
+                "redline": true,
+                "when_any": []
+              }
+            ],
+            "task_key": "eol_capability",
+            "entry_rules": [
+              "manufacturing"
+            ]
+          },
+          {
+            "id": "8953b7aa-7242-42d7-9ef3-dd15b4ba4abe",
+            "key": "mp",
+            "name": "移交",
+            "node": "首批放行",
+            "rules": [
+              "engineering",
+              "manufacturing",
+              "delivery"
+            ],
+            "metrics": [],
+            "outcomes": [
+              {
+                "key": "first_production_release",
+                "name": "首批量产放行",
+                "role": "quality",
+                "stage": "mp",
+                "redline": true,
+                "when_any": []
+              }
+            ],
+            "task_key": "first_release",
+            "entry_rules": [
+              "manufacturing",
+              "delivery"
+            ]
+          }
+        ],
+        "baseline": null,
+        "bindings": {
+          "165651e9-da6a-4dd8-981b-e83329876639": {
+            "task_key": "specification"
+          },
+          "64b617c6-4c30-427f-9bcf-0349fbd059e9": {
+            "task_key": "performance"
+          },
+          "8953b7aa-7242-42d7-9ef3-dd15b4ba4abe": {
+            "task_key": "first_release"
+          },
+          "bc2bc485-1d93-4135-b5d1-b902ad94717f": {
+            "task_key": "eol_capability"
+          }
+        },
+        "position": 0,
+        "template": {
+          "id": "framework",
+          "name": "轻量开发",
+          "plan_id": "a8e9a6cf-8a81-4eb5-b210-059287c00b5c",
+          "framework": {
+            "id": "f74d17f2-5250-47f7-b0e0-ca9a04231ada",
+            "revision": 2
+          }
+        }
+      }
+    },
+    {
+      "operation": "work.baseline.approve",
+      "revision": 2,
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "receipt_id": "f6eeb534-78af-4227-b62f-65f559c43a3f",
+      "body": {
+        "review": null,
+        "stages": [
+          {
+            "id": "165651e9-da6a-4dd8-981b-e83329876639",
+            "key": "planning",
+            "name": "规划",
+            "node": "G1",
+            "rules": [
+              "baseline"
+            ],
+            "metrics": [],
+            "outcomes": [
+              {
+                "key": "specification_freeze",
+                "name": "冻结规格",
+                "role": "product_manager",
+                "stage": "planning",
+                "redline": false,
+                "when_any": []
+              }
+            ],
+            "task_key": "specification",
+            "entry_rules": [
+              "g0"
+            ]
+          },
+          {
+            "id": "64b617c6-4c30-427f-9bcf-0349fbd059e9",
+            "key": "prototype_validation",
+            "name": "样机验证",
+            "node": "样机验证评审",
+            "rules": [
+              "engineering",
+              "manufacturing"
+            ],
+            "metrics": [
+              {
+                "key": "functional_pass_rate",
+                "name": "主要功能通过率",
+                "stage": "prototype_validation",
+                "minimum_percent": 95
+              }
+            ],
+            "outcomes": [
+              {
+                "key": "performance_report",
+                "name": "泵性能报告",
+                "role": "test_engineering",
+                "stage": "prototype_validation",
+                "redline": false,
+                "when_any": []
+              }
+            ],
+            "task_key": "performance",
+            "entry_rules": [
+              "engineering"
+            ]
+          },
+          {
+            "id": "bc2bc485-1d93-4135-b5d1-b902ad94717f",
+            "key": "pvt",
+            "name": "PVT",
+            "node": "试产评审",
+            "rules": [
+              "engineering",
+              "manufacturing",
+              "delivery"
+            ],
+            "metrics": [],
+            "outcomes": [
+              {
+                "key": "eol_test_capability",
+                "name": "EOL 测试能力",
+                "role": "quality",
+                "stage": "pvt",
+                "redline": true,
+                "when_any": []
+              }
+            ],
+            "task_key": "eol_capability",
+            "entry_rules": [
+              "manufacturing"
+            ]
+          },
+          {
+            "id": "8953b7aa-7242-42d7-9ef3-dd15b4ba4abe",
+            "key": "mp",
+            "name": "移交",
+            "node": "首批放行",
+            "rules": [
+              "engineering",
+              "manufacturing",
+              "delivery"
+            ],
+            "metrics": [],
+            "outcomes": [
+              {
+                "key": "first_production_release",
+                "name": "首批量产放行",
+                "role": "quality",
+                "stage": "mp",
+                "redline": true,
+                "when_any": []
+              }
+            ],
+            "task_key": "first_release",
+            "entry_rules": [
+              "manufacturing",
+              "delivery"
+            ]
+          }
+        ],
+        "baseline": {
+          "at": "2026-11-18T16:21:55.636267+00:00",
+          "id": "348c6952-8828-45b5-a480-45eca51351b4",
+          "plan": {
+            "id": "a1527725-7049-4ea4-a839-4f475092d34d",
+            "revision": 2
+          },
+          "forecast": {
+            "tasks": [
+              {
+                "key": "requirements",
+                "title": "核对 11 项规格与适用性",
+                "blocked_by": [],
+                "depends_on": [],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-19T01:00:00Z",
+                "latest_finish": "2026-11-19T05:00:00Z",
+                "earliest_start": "2026-11-19T01:00:00Z",
+                "earliest_finish": "2026-11-19T03:00:00Z",
+                "estimate_source": "8d76b19b-2fd7-48c5-be7e-7ea5567e64b8",
+                "unknown_reasons": [],
+                "duration_max_minutes": 240,
+                "duration_min_minutes": 120
+              },
+              {
+                "key": "mechanical_review",
+                "title": "核对复用泵体及热保护",
+                "blocked_by": [],
+                "depends_on": [
+                  "requirements"
+                ],
+                "discipline": "engineering",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-19T05:00:00Z",
+                "latest_finish": "2026-11-20T03:00:00Z",
+                "earliest_start": "2026-11-19T03:00:00Z",
+                "earliest_finish": "2026-11-19T06:00:00Z",
+                "estimate_source": "56490e8a-c6d4-48ca-a01a-a874cdfad467",
+                "unknown_reasons": [],
+                "duration_max_minutes": 360,
+                "duration_min_minutes": 180
+              },
+              {
+                "key": "test_strategy",
+                "title": "形成压力、流量、噪声测试方案",
+                "blocked_by": [],
+                "depends_on": [
+                  "requirements"
+                ],
+                "discipline": "engineering",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-19T05:00:00Z",
+                "latest_finish": "2026-11-20T03:00:00Z",
+                "earliest_start": "2026-11-19T03:00:00Z",
+                "earliest_finish": "2026-11-19T06:00:00Z",
+                "estimate_source": "cee89fea-a6d3-41c3-ad47-058c022ba5ae",
+                "unknown_reasons": [],
+                "duration_max_minutes": 360,
+                "duration_min_minutes": 180
+              },
+              {
+                "key": "specification",
+                "title": "汇总专业核对并办理规格冻结",
+                "blocked_by": [],
+                "depends_on": [
+                  "mechanical_review",
+                  "test_strategy"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-20T03:00:00Z",
+                "latest_finish": "2026-11-20T07:00:00Z",
+                "earliest_start": "2026-11-19T06:00:00Z",
+                "earliest_finish": "2026-11-19T08:00:00Z",
+                "estimate_source": "f2a5a0e1-16e5-47f4-9c1a-200852eb4b4a",
+                "unknown_reasons": [],
+                "duration_max_minutes": 240,
+                "duration_min_minutes": 120
+              },
+              {
+                "key": "bom_review",
+                "title": "核对复用电机、气缸及供应依据",
+                "blocked_by": [],
+                "depends_on": [
+                  "specification"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-20T07:00:00Z",
+                "latest_finish": "2026-11-23T05:00:00Z",
+                "earliest_start": "2026-11-19T08:00:00Z",
+                "earliest_finish": "2026-11-20T03:00:00Z",
+                "estimate_source": "3be7e1f4-53ca-4386-a31a-c1258b79bd0f",
+                "unknown_reasons": [],
+                "duration_max_minutes": 360,
+                "duration_min_minutes": 180
+              },
+              {
+                "key": "prototype_prepare",
+                "title": "准备合成样机与配置记录",
+                "blocked_by": [],
+                "depends_on": [
+                  "bom_review"
+                ],
+                "discipline": "engineering",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-23T05:00:00Z",
+                "latest_finish": "2026-11-25T05:00:00Z",
+                "earliest_start": "2026-11-20T03:00:00Z",
+                "earliest_finish": "2026-11-23T03:00:00Z",
+                "estimate_source": "930eff71-7d95-4af5-93c4-1f397b79226c",
+                "unknown_reasons": [],
+                "duration_max_minutes": 960,
+                "duration_min_minutes": 480
+              },
+              {
+                "key": "flow_pressure",
+                "title": "验证压力与流量目标",
+                "blocked_by": [],
+                "depends_on": [
+                  "prototype_prepare"
+                ],
+                "discipline": "engineering",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-25T05:00:00Z",
+                "latest_finish": "2026-11-26T05:00:00Z",
+                "earliest_start": "2026-11-23T03:00:00Z",
+                "earliest_finish": "2026-11-23T07:00:00Z",
+                "estimate_source": "1e99de4b-5b27-4ff6-a71f-362a7224e2e0",
+                "unknown_reasons": [],
+                "duration_max_minutes": 480,
+                "duration_min_minutes": 240
+              },
+              {
+                "key": "noise_duty",
+                "title": "验证噪声、工作制与热保护",
+                "blocked_by": [],
+                "depends_on": [
+                  "prototype_prepare",
+                  "test_strategy"
+                ],
+                "discipline": "engineering",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-25T05:00:00Z",
+                "latest_finish": "2026-11-26T09:00:00Z",
+                "earliest_start": "2026-11-23T03:00:00Z",
+                "earliest_finish": "2026-11-23T09:00:00Z",
+                "estimate_source": "3c9cf6e7-4a9a-4ae8-a91b-526008fa4a12",
+                "unknown_reasons": [],
+                "duration_max_minutes": 720,
+                "duration_min_minutes": 360
+              },
+              {
+                "key": "performance",
+                "title": "汇总样机验证与偏差处置",
+                "blocked_by": [],
+                "depends_on": [
+                  "flow_pressure",
+                  "noise_duty"
+                ],
+                "discipline": "engineering",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-27T01:00:00Z",
+                "latest_finish": "2026-11-27T07:00:00Z",
+                "earliest_start": "2026-11-24T01:00:00Z",
+                "earliest_finish": "2026-11-24T04:00:00Z",
+                "estimate_source": "af358ebe-2a7e-4ce1-a1dc-8eb3a1943b11",
+                "unknown_reasons": [],
+                "duration_max_minutes": 360,
+                "duration_min_minutes": 180
+              },
+              {
+                "key": "process_plan",
+                "title": "核对装配工艺与防错",
+                "blocked_by": [],
+                "depends_on": [
+                  "performance"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-27T07:00:00Z",
+                "latest_finish": "2026-11-30T07:00:00Z",
+                "earliest_start": "2026-11-24T04:00:00Z",
+                "earliest_finish": "2026-11-24T08:00:00Z",
+                "estimate_source": "e89e6f4f-3460-489b-9d15-e12f946d4bc2",
+                "unknown_reasons": [],
+                "duration_max_minutes": 480,
+                "duration_min_minutes": 240
+              },
+              {
+                "key": "eol_fixture",
+                "title": "准备 EOL 夹具与脚本",
+                "blocked_by": [],
+                "depends_on": [
+                  "process_plan"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-30T07:00:00Z",
+                "latest_finish": "2026-12-02T07:00:00Z",
+                "earliest_start": "2026-11-24T08:00:00Z",
+                "earliest_finish": "2026-11-25T08:00:00Z",
+                "estimate_source": "43c38d85-8623-4a64-a6ba-400394a89c79",
+                "unknown_reasons": [],
+                "duration_max_minutes": 960,
+                "duration_min_minutes": 480
+              },
+              {
+                "key": "eol_coverage",
+                "title": "核对 EOL 测量能力与覆盖",
+                "blocked_by": [],
+                "depends_on": [
+                  "eol_fixture"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-12-02T07:00:00Z",
+                "latest_finish": "2026-12-03T07:00:00Z",
+                "earliest_start": "2026-11-25T08:00:00Z",
+                "earliest_finish": "2026-11-26T04:00:00Z",
+                "estimate_source": "756fda8e-8dc3-406b-aebe-95c1261d6929",
+                "unknown_reasons": [],
+                "duration_max_minutes": 480,
+                "duration_min_minutes": 240
+              },
+              {
+                "key": "eol_capability",
+                "title": "确认 EOL 测试能力",
+                "blocked_by": [],
+                "depends_on": [
+                  "eol_coverage"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-12-03T07:00:00Z",
+                "latest_finish": "2026-12-04T03:00:00Z",
+                "earliest_start": "2026-11-26T04:00:00Z",
+                "earliest_finish": "2026-11-26T06:00:00Z",
+                "estimate_source": "62b19bce-3fd0-47da-86ac-b9a5efad3874",
+                "unknown_reasons": [],
+                "duration_max_minutes": 240,
+                "duration_min_minutes": 120
+              },
+              {
+                "key": "supply_ready",
+                "title": "核对首批物料及批次追溯",
+                "blocked_by": [],
+                "depends_on": [
+                  "eol_capability"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-12-04T03:00:00Z",
+                "latest_finish": "2026-12-04T09:00:00Z",
+                "earliest_start": "2026-11-26T06:00:00Z",
+                "earliest_finish": "2026-11-26T09:00:00Z",
+                "estimate_source": "3a8f7a86-4c55-4096-bf78-2318c49bfd26",
+                "unknown_reasons": [],
+                "duration_max_minutes": 360,
+                "duration_min_minutes": 180
+              },
+              {
+                "key": "pilot_review",
+                "title": "核对试产偏差及补齐事项",
+                "blocked_by": [],
+                "depends_on": [
+                  "supply_ready"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-12-07T01:00:00Z",
+                "latest_finish": "2026-12-07T09:00:00Z",
+                "earliest_start": "2026-11-27T01:00:00Z",
+                "earliest_finish": "2026-11-27T05:00:00Z",
+                "estimate_source": "afa77c39-dd3b-476b-8675-6ad114df206b",
+                "unknown_reasons": [],
+                "duration_max_minutes": 480,
+                "duration_min_minutes": 240
+              },
+              {
+                "key": "handover",
+                "title": "汇总制造和售后交接资料",
+                "blocked_by": [],
+                "depends_on": [
+                  "pilot_review"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-12-08T01:00:00Z",
+                "latest_finish": "2026-12-08T05:00:00Z",
+                "earliest_start": "2026-11-27T05:00:00Z",
+                "earliest_finish": "2026-11-27T07:00:00Z",
+                "estimate_source": "e55f5770-949e-417d-83a2-0d02d25fee1c",
+                "unknown_reasons": [],
+                "duration_max_minutes": 240,
+                "duration_min_minutes": 120
+              },
+              {
+                "key": "first_release",
+                "title": "办理首批量产放行",
+                "blocked_by": [],
+                "depends_on": [
+                  "handover"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-12-08T05:00:00Z",
+                "latest_finish": "2026-12-08T09:00:00Z",
+                "earliest_start": "2026-11-27T07:00:00Z",
+                "earliest_finish": "2026-11-27T09:00:00Z",
+                "estimate_source": "43fef700-04d3-40ea-a1cf-85ec3dfee3f4",
+                "unknown_reasons": [],
+                "duration_max_minutes": 240,
+                "duration_min_minutes": 120
+              }
+            ],
+            "warnings": [],
+            "input_start": "2026-11-19T01:00:00Z",
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_finish": "2026-12-08T09:00:00Z",
+            "calendar_basis": {
+              "basis": "weekdays_estimate",
+              "timezone": "Asia/Shanghai",
+              "basis_label": "按周一至周五估算，未扣节假日与停线",
+              "shift_basis": "按当地 09:00–17:00 估算"
+            },
+            "earliest_finish": "2026-11-27T09:00:00Z",
+            "algorithm_version": "planning.fs-duration-bounds@1"
+          },
+          "revision": 2,
+          "approved_by": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+          "definition_publication": {
+            "synthetic": false,
+            "receipt_id": "39230791-3da4-472f-a455-12971c89e1a1",
+            "definition_digest": "b5229191f9961ec9e863abc10f5066e6ea30fc6255f5d5711205fb4045d043d1"
+          }
+        },
+        "bindings": {
+          "165651e9-da6a-4dd8-981b-e83329876639": {
+            "task_key": "specification"
+          },
+          "64b617c6-4c30-427f-9bcf-0349fbd059e9": {
+            "task_key": "performance"
+          },
+          "8953b7aa-7242-42d7-9ef3-dd15b4ba4abe": {
+            "task_key": "first_release"
+          },
+          "bc2bc485-1d93-4135-b5d1-b902ad94717f": {
+            "task_key": "eol_capability"
+          }
+        },
+        "position": 0,
+        "template": {
+          "id": "framework",
+          "name": "轻量开发",
+          "plan_id": "a1527725-7049-4ea4-a839-4f475092d34d",
+          "framework": {
+            "id": "f74d17f2-5250-47f7-b0e0-ca9a04231ada",
+            "revision": 2
+          }
+        }
+      }
+    },
+    {
+      "operation": "work.stage.review.submit",
+      "revision": 3,
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "receipt_id": "4afc94bf-9819-42cb-9799-6d20499be666",
+      "body": {
+        "review": {
+          "id": "d8cb9367-8cbe-465c-84f6-3956a742ba3d",
+          "revision": 3,
+          "stage_id": "165651e9-da6a-4dd8-981b-e83329876639",
+          "gate_digest": "fa477edc4c3fa0367f4b8c02d181574f9b7cf945105356768232ecc96a81d68b",
+          "submitted_at": "2026-11-18T16:22:43.041122+00:00"
+        },
+        "stages": [
+          {
+            "id": "165651e9-da6a-4dd8-981b-e83329876639",
+            "key": "planning",
+            "name": "规划",
+            "node": "G1",
+            "rules": [
+              "baseline"
+            ],
+            "metrics": [],
+            "outcomes": [
+              {
+                "key": "specification_freeze",
+                "name": "冻结规格",
+                "role": "product_manager",
+                "stage": "planning",
+                "redline": false,
+                "when_any": []
+              }
+            ],
+            "task_key": "specification",
+            "entry_rules": [
+              "g0"
+            ]
+          },
+          {
+            "id": "64b617c6-4c30-427f-9bcf-0349fbd059e9",
+            "key": "prototype_validation",
+            "name": "样机验证",
+            "node": "样机验证评审",
+            "rules": [
+              "engineering",
+              "manufacturing"
+            ],
+            "metrics": [
+              {
+                "key": "functional_pass_rate",
+                "name": "主要功能通过率",
+                "stage": "prototype_validation",
+                "minimum_percent": 95
+              }
+            ],
+            "outcomes": [
+              {
+                "key": "performance_report",
+                "name": "泵性能报告",
+                "role": "test_engineering",
+                "stage": "prototype_validation",
+                "redline": false,
+                "when_any": []
+              }
+            ],
+            "task_key": "performance",
+            "entry_rules": [
+              "engineering"
+            ]
+          },
+          {
+            "id": "bc2bc485-1d93-4135-b5d1-b902ad94717f",
+            "key": "pvt",
+            "name": "PVT",
+            "node": "试产评审",
+            "rules": [
+              "engineering",
+              "manufacturing",
+              "delivery"
+            ],
+            "metrics": [],
+            "outcomes": [
+              {
+                "key": "eol_test_capability",
+                "name": "EOL 测试能力",
+                "role": "quality",
+                "stage": "pvt",
+                "redline": true,
+                "when_any": []
+              }
+            ],
+            "task_key": "eol_capability",
+            "entry_rules": [
+              "manufacturing"
+            ]
+          },
+          {
+            "id": "8953b7aa-7242-42d7-9ef3-dd15b4ba4abe",
+            "key": "mp",
+            "name": "移交",
+            "node": "首批放行",
+            "rules": [
+              "engineering",
+              "manufacturing",
+              "delivery"
+            ],
+            "metrics": [],
+            "outcomes": [
+              {
+                "key": "first_production_release",
+                "name": "首批量产放行",
+                "role": "quality",
+                "stage": "mp",
+                "redline": true,
+                "when_any": []
+              }
+            ],
+            "task_key": "first_release",
+            "entry_rules": [
+              "manufacturing",
+              "delivery"
+            ]
+          }
+        ],
+        "baseline": {
+          "at": "2026-11-18T16:21:55.636267+00:00",
+          "id": "348c6952-8828-45b5-a480-45eca51351b4",
+          "plan": {
+            "id": "a1527725-7049-4ea4-a839-4f475092d34d",
+            "revision": 2
+          },
+          "forecast": {
+            "tasks": [
+              {
+                "key": "requirements",
+                "title": "核对 11 项规格与适用性",
+                "blocked_by": [],
+                "depends_on": [],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-19T01:00:00Z",
+                "latest_finish": "2026-11-19T05:00:00Z",
+                "earliest_start": "2026-11-19T01:00:00Z",
+                "earliest_finish": "2026-11-19T03:00:00Z",
+                "estimate_source": "8d76b19b-2fd7-48c5-be7e-7ea5567e64b8",
+                "unknown_reasons": [],
+                "duration_max_minutes": 240,
+                "duration_min_minutes": 120
+              },
+              {
+                "key": "mechanical_review",
+                "title": "核对复用泵体及热保护",
+                "blocked_by": [],
+                "depends_on": [
+                  "requirements"
+                ],
+                "discipline": "engineering",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-19T05:00:00Z",
+                "latest_finish": "2026-11-20T03:00:00Z",
+                "earliest_start": "2026-11-19T03:00:00Z",
+                "earliest_finish": "2026-11-19T06:00:00Z",
+                "estimate_source": "56490e8a-c6d4-48ca-a01a-a874cdfad467",
+                "unknown_reasons": [],
+                "duration_max_minutes": 360,
+                "duration_min_minutes": 180
+              },
+              {
+                "key": "test_strategy",
+                "title": "形成压力、流量、噪声测试方案",
+                "blocked_by": [],
+                "depends_on": [
+                  "requirements"
+                ],
+                "discipline": "engineering",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-19T05:00:00Z",
+                "latest_finish": "2026-11-20T03:00:00Z",
+                "earliest_start": "2026-11-19T03:00:00Z",
+                "earliest_finish": "2026-11-19T06:00:00Z",
+                "estimate_source": "cee89fea-a6d3-41c3-ad47-058c022ba5ae",
+                "unknown_reasons": [],
+                "duration_max_minutes": 360,
+                "duration_min_minutes": 180
+              },
+              {
+                "key": "specification",
+                "title": "汇总专业核对并办理规格冻结",
+                "blocked_by": [],
+                "depends_on": [
+                  "mechanical_review",
+                  "test_strategy"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-20T03:00:00Z",
+                "latest_finish": "2026-11-20T07:00:00Z",
+                "earliest_start": "2026-11-19T06:00:00Z",
+                "earliest_finish": "2026-11-19T08:00:00Z",
+                "estimate_source": "f2a5a0e1-16e5-47f4-9c1a-200852eb4b4a",
+                "unknown_reasons": [],
+                "duration_max_minutes": 240,
+                "duration_min_minutes": 120
+              },
+              {
+                "key": "bom_review",
+                "title": "核对复用电机、气缸及供应依据",
+                "blocked_by": [],
+                "depends_on": [
+                  "specification"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-20T07:00:00Z",
+                "latest_finish": "2026-11-23T05:00:00Z",
+                "earliest_start": "2026-11-19T08:00:00Z",
+                "earliest_finish": "2026-11-20T03:00:00Z",
+                "estimate_source": "3be7e1f4-53ca-4386-a31a-c1258b79bd0f",
+                "unknown_reasons": [],
+                "duration_max_minutes": 360,
+                "duration_min_minutes": 180
+              },
+              {
+                "key": "prototype_prepare",
+                "title": "准备合成样机与配置记录",
+                "blocked_by": [],
+                "depends_on": [
+                  "bom_review"
+                ],
+                "discipline": "engineering",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-23T05:00:00Z",
+                "latest_finish": "2026-11-25T05:00:00Z",
+                "earliest_start": "2026-11-20T03:00:00Z",
+                "earliest_finish": "2026-11-23T03:00:00Z",
+                "estimate_source": "930eff71-7d95-4af5-93c4-1f397b79226c",
+                "unknown_reasons": [],
+                "duration_max_minutes": 960,
+                "duration_min_minutes": 480
+              },
+              {
+                "key": "flow_pressure",
+                "title": "验证压力与流量目标",
+                "blocked_by": [],
+                "depends_on": [
+                  "prototype_prepare"
+                ],
+                "discipline": "engineering",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-25T05:00:00Z",
+                "latest_finish": "2026-11-26T05:00:00Z",
+                "earliest_start": "2026-11-23T03:00:00Z",
+                "earliest_finish": "2026-11-23T07:00:00Z",
+                "estimate_source": "1e99de4b-5b27-4ff6-a71f-362a7224e2e0",
+                "unknown_reasons": [],
+                "duration_max_minutes": 480,
+                "duration_min_minutes": 240
+              },
+              {
+                "key": "noise_duty",
+                "title": "验证噪声、工作制与热保护",
+                "blocked_by": [],
+                "depends_on": [
+                  "prototype_prepare",
+                  "test_strategy"
+                ],
+                "discipline": "engineering",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-25T05:00:00Z",
+                "latest_finish": "2026-11-26T09:00:00Z",
+                "earliest_start": "2026-11-23T03:00:00Z",
+                "earliest_finish": "2026-11-23T09:00:00Z",
+                "estimate_source": "3c9cf6e7-4a9a-4ae8-a91b-526008fa4a12",
+                "unknown_reasons": [],
+                "duration_max_minutes": 720,
+                "duration_min_minutes": 360
+              },
+              {
+                "key": "performance",
+                "title": "汇总样机验证与偏差处置",
+                "blocked_by": [],
+                "depends_on": [
+                  "flow_pressure",
+                  "noise_duty"
+                ],
+                "discipline": "engineering",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-27T01:00:00Z",
+                "latest_finish": "2026-11-27T07:00:00Z",
+                "earliest_start": "2026-11-24T01:00:00Z",
+                "earliest_finish": "2026-11-24T04:00:00Z",
+                "estimate_source": "af358ebe-2a7e-4ce1-a1dc-8eb3a1943b11",
+                "unknown_reasons": [],
+                "duration_max_minutes": 360,
+                "duration_min_minutes": 180
+              },
+              {
+                "key": "process_plan",
+                "title": "核对装配工艺与防错",
+                "blocked_by": [],
+                "depends_on": [
+                  "performance"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-27T07:00:00Z",
+                "latest_finish": "2026-11-30T07:00:00Z",
+                "earliest_start": "2026-11-24T04:00:00Z",
+                "earliest_finish": "2026-11-24T08:00:00Z",
+                "estimate_source": "e89e6f4f-3460-489b-9d15-e12f946d4bc2",
+                "unknown_reasons": [],
+                "duration_max_minutes": 480,
+                "duration_min_minutes": 240
+              },
+              {
+                "key": "eol_fixture",
+                "title": "准备 EOL 夹具与脚本",
+                "blocked_by": [],
+                "depends_on": [
+                  "process_plan"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-30T07:00:00Z",
+                "latest_finish": "2026-12-02T07:00:00Z",
+                "earliest_start": "2026-11-24T08:00:00Z",
+                "earliest_finish": "2026-11-25T08:00:00Z",
+                "estimate_source": "43c38d85-8623-4a64-a6ba-400394a89c79",
+                "unknown_reasons": [],
+                "duration_max_minutes": 960,
+                "duration_min_minutes": 480
+              },
+              {
+                "key": "eol_coverage",
+                "title": "核对 EOL 测量能力与覆盖",
+                "blocked_by": [],
+                "depends_on": [
+                  "eol_fixture"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-12-02T07:00:00Z",
+                "latest_finish": "2026-12-03T07:00:00Z",
+                "earliest_start": "2026-11-25T08:00:00Z",
+                "earliest_finish": "2026-11-26T04:00:00Z",
+                "estimate_source": "756fda8e-8dc3-406b-aebe-95c1261d6929",
+                "unknown_reasons": [],
+                "duration_max_minutes": 480,
+                "duration_min_minutes": 240
+              },
+              {
+                "key": "eol_capability",
+                "title": "确认 EOL 测试能力",
+                "blocked_by": [],
+                "depends_on": [
+                  "eol_coverage"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-12-03T07:00:00Z",
+                "latest_finish": "2026-12-04T03:00:00Z",
+                "earliest_start": "2026-11-26T04:00:00Z",
+                "earliest_finish": "2026-11-26T06:00:00Z",
+                "estimate_source": "62b19bce-3fd0-47da-86ac-b9a5efad3874",
+                "unknown_reasons": [],
+                "duration_max_minutes": 240,
+                "duration_min_minutes": 120
+              },
+              {
+                "key": "supply_ready",
+                "title": "核对首批物料及批次追溯",
+                "blocked_by": [],
+                "depends_on": [
+                  "eol_capability"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-12-04T03:00:00Z",
+                "latest_finish": "2026-12-04T09:00:00Z",
+                "earliest_start": "2026-11-26T06:00:00Z",
+                "earliest_finish": "2026-11-26T09:00:00Z",
+                "estimate_source": "3a8f7a86-4c55-4096-bf78-2318c49bfd26",
+                "unknown_reasons": [],
+                "duration_max_minutes": 360,
+                "duration_min_minutes": 180
+              },
+              {
+                "key": "pilot_review",
+                "title": "核对试产偏差及补齐事项",
+                "blocked_by": [],
+                "depends_on": [
+                  "supply_ready"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-12-07T01:00:00Z",
+                "latest_finish": "2026-12-07T09:00:00Z",
+                "earliest_start": "2026-11-27T01:00:00Z",
+                "earliest_finish": "2026-11-27T05:00:00Z",
+                "estimate_source": "afa77c39-dd3b-476b-8675-6ad114df206b",
+                "unknown_reasons": [],
+                "duration_max_minutes": 480,
+                "duration_min_minutes": 240
+              },
+              {
+                "key": "handover",
+                "title": "汇总制造和售后交接资料",
+                "blocked_by": [],
+                "depends_on": [
+                  "pilot_review"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-12-08T01:00:00Z",
+                "latest_finish": "2026-12-08T05:00:00Z",
+                "earliest_start": "2026-11-27T05:00:00Z",
+                "earliest_finish": "2026-11-27T07:00:00Z",
+                "estimate_source": "e55f5770-949e-417d-83a2-0d02d25fee1c",
+                "unknown_reasons": [],
+                "duration_max_minutes": 240,
+                "duration_min_minutes": 120
+              },
+              {
+                "key": "first_release",
+                "title": "办理首批量产放行",
+                "blocked_by": [],
+                "depends_on": [
+                  "handover"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-12-08T05:00:00Z",
+                "latest_finish": "2026-12-08T09:00:00Z",
+                "earliest_start": "2026-11-27T07:00:00Z",
+                "earliest_finish": "2026-11-27T09:00:00Z",
+                "estimate_source": "43fef700-04d3-40ea-a1cf-85ec3dfee3f4",
+                "unknown_reasons": [],
+                "duration_max_minutes": 240,
+                "duration_min_minutes": 120
+              }
+            ],
+            "warnings": [],
+            "input_start": "2026-11-19T01:00:00Z",
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_finish": "2026-12-08T09:00:00Z",
+            "calendar_basis": {
+              "basis": "weekdays_estimate",
+              "timezone": "Asia/Shanghai",
+              "basis_label": "按周一至周五估算，未扣节假日与停线",
+              "shift_basis": "按当地 09:00–17:00 估算"
+            },
+            "earliest_finish": "2026-11-27T09:00:00Z",
+            "algorithm_version": "planning.fs-duration-bounds@1"
+          },
+          "revision": 2,
+          "approved_by": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+          "definition_publication": {
+            "synthetic": false,
+            "receipt_id": "39230791-3da4-472f-a455-12971c89e1a1",
+            "definition_digest": "b5229191f9961ec9e863abc10f5066e6ea30fc6255f5d5711205fb4045d043d1"
+          }
+        },
+        "bindings": {
+          "165651e9-da6a-4dd8-981b-e83329876639": {
+            "task_key": "specification",
+            "release_package": null
+          },
+          "64b617c6-4c30-427f-9bcf-0349fbd059e9": {
+            "task_key": "performance"
+          },
+          "8953b7aa-7242-42d7-9ef3-dd15b4ba4abe": {
+            "task_key": "first_release"
+          },
+          "bc2bc485-1d93-4135-b5d1-b902ad94717f": {
+            "task_key": "eol_capability"
+          }
+        },
+        "position": 0,
+        "template": {
+          "id": "framework",
+          "name": "轻量开发",
+          "plan_id": "a1527725-7049-4ea4-a839-4f475092d34d",
+          "framework": {
+            "id": "f74d17f2-5250-47f7-b0e0-ca9a04231ada",
+            "revision": 2
+          }
+        }
+      }
+    },
+    {
+      "operation": "work.stage.decide",
+      "revision": 4,
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "receipt_id": "2b221bbf-08b3-4758-af15-5346fde5f055",
+      "body": {
+        "review": null,
+        "stages": [
+          {
+            "id": "165651e9-da6a-4dd8-981b-e83329876639",
+            "key": "planning",
+            "name": "规划",
+            "node": "G1",
+            "rules": [
+              "baseline"
+            ],
+            "metrics": [],
+            "outcomes": [
+              {
+                "key": "specification_freeze",
+                "name": "冻结规格",
+                "role": "product_manager",
+                "stage": "planning",
+                "redline": false,
+                "when_any": []
+              }
+            ],
+            "task_key": "specification",
+            "entry_rules": [
+              "g0"
+            ]
+          },
+          {
+            "id": "64b617c6-4c30-427f-9bcf-0349fbd059e9",
+            "key": "prototype_validation",
+            "name": "样机验证",
+            "node": "样机验证评审",
+            "rules": [
+              "engineering",
+              "manufacturing"
+            ],
+            "metrics": [
+              {
+                "key": "functional_pass_rate",
+                "name": "主要功能通过率",
+                "stage": "prototype_validation",
+                "minimum_percent": 95
+              }
+            ],
+            "outcomes": [
+              {
+                "key": "performance_report",
+                "name": "泵性能报告",
+                "role": "test_engineering",
+                "stage": "prototype_validation",
+                "redline": false,
+                "when_any": []
+              }
+            ],
+            "task_key": "performance",
+            "entry_rules": [
+              "engineering"
+            ]
+          },
+          {
+            "id": "bc2bc485-1d93-4135-b5d1-b902ad94717f",
+            "key": "pvt",
+            "name": "PVT",
+            "node": "试产评审",
+            "rules": [
+              "engineering",
+              "manufacturing",
+              "delivery"
+            ],
+            "metrics": [],
+            "outcomes": [
+              {
+                "key": "eol_test_capability",
+                "name": "EOL 测试能力",
+                "role": "quality",
+                "stage": "pvt",
+                "redline": true,
+                "when_any": []
+              }
+            ],
+            "task_key": "eol_capability",
+            "entry_rules": [
+              "manufacturing"
+            ]
+          },
+          {
+            "id": "8953b7aa-7242-42d7-9ef3-dd15b4ba4abe",
+            "key": "mp",
+            "name": "移交",
+            "node": "首批放行",
+            "rules": [
+              "engineering",
+              "manufacturing",
+              "delivery"
+            ],
+            "metrics": [],
+            "outcomes": [
+              {
+                "key": "first_production_release",
+                "name": "首批量产放行",
+                "role": "quality",
+                "stage": "mp",
+                "redline": true,
+                "when_any": []
+              }
+            ],
+            "task_key": "first_release",
+            "entry_rules": [
+              "manufacturing",
+              "delivery"
+            ]
+          }
+        ],
+        "baseline": {
+          "at": "2026-11-18T16:21:55.636267+00:00",
+          "id": "348c6952-8828-45b5-a480-45eca51351b4",
+          "plan": {
+            "id": "a1527725-7049-4ea4-a839-4f475092d34d",
+            "revision": 2
+          },
+          "forecast": {
+            "tasks": [
+              {
+                "key": "requirements",
+                "title": "核对 11 项规格与适用性",
+                "blocked_by": [],
+                "depends_on": [],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-19T01:00:00Z",
+                "latest_finish": "2026-11-19T05:00:00Z",
+                "earliest_start": "2026-11-19T01:00:00Z",
+                "earliest_finish": "2026-11-19T03:00:00Z",
+                "estimate_source": "8d76b19b-2fd7-48c5-be7e-7ea5567e64b8",
+                "unknown_reasons": [],
+                "duration_max_minutes": 240,
+                "duration_min_minutes": 120
+              },
+              {
+                "key": "mechanical_review",
+                "title": "核对复用泵体及热保护",
+                "blocked_by": [],
+                "depends_on": [
+                  "requirements"
+                ],
+                "discipline": "engineering",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-19T05:00:00Z",
+                "latest_finish": "2026-11-20T03:00:00Z",
+                "earliest_start": "2026-11-19T03:00:00Z",
+                "earliest_finish": "2026-11-19T06:00:00Z",
+                "estimate_source": "56490e8a-c6d4-48ca-a01a-a874cdfad467",
+                "unknown_reasons": [],
+                "duration_max_minutes": 360,
+                "duration_min_minutes": 180
+              },
+              {
+                "key": "test_strategy",
+                "title": "形成压力、流量、噪声测试方案",
+                "blocked_by": [],
+                "depends_on": [
+                  "requirements"
+                ],
+                "discipline": "engineering",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-19T05:00:00Z",
+                "latest_finish": "2026-11-20T03:00:00Z",
+                "earliest_start": "2026-11-19T03:00:00Z",
+                "earliest_finish": "2026-11-19T06:00:00Z",
+                "estimate_source": "cee89fea-a6d3-41c3-ad47-058c022ba5ae",
+                "unknown_reasons": [],
+                "duration_max_minutes": 360,
+                "duration_min_minutes": 180
+              },
+              {
+                "key": "specification",
+                "title": "汇总专业核对并办理规格冻结",
+                "blocked_by": [],
+                "depends_on": [
+                  "mechanical_review",
+                  "test_strategy"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-20T03:00:00Z",
+                "latest_finish": "2026-11-20T07:00:00Z",
+                "earliest_start": "2026-11-19T06:00:00Z",
+                "earliest_finish": "2026-11-19T08:00:00Z",
+                "estimate_source": "f2a5a0e1-16e5-47f4-9c1a-200852eb4b4a",
+                "unknown_reasons": [],
+                "duration_max_minutes": 240,
+                "duration_min_minutes": 120
+              },
+              {
+                "key": "bom_review",
+                "title": "核对复用电机、气缸及供应依据",
+                "blocked_by": [],
+                "depends_on": [
+                  "specification"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-20T07:00:00Z",
+                "latest_finish": "2026-11-23T05:00:00Z",
+                "earliest_start": "2026-11-19T08:00:00Z",
+                "earliest_finish": "2026-11-20T03:00:00Z",
+                "estimate_source": "3be7e1f4-53ca-4386-a31a-c1258b79bd0f",
+                "unknown_reasons": [],
+                "duration_max_minutes": 360,
+                "duration_min_minutes": 180
+              },
+              {
+                "key": "prototype_prepare",
+                "title": "准备合成样机与配置记录",
+                "blocked_by": [],
+                "depends_on": [
+                  "bom_review"
+                ],
+                "discipline": "engineering",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-23T05:00:00Z",
+                "latest_finish": "2026-11-25T05:00:00Z",
+                "earliest_start": "2026-11-20T03:00:00Z",
+                "earliest_finish": "2026-11-23T03:00:00Z",
+                "estimate_source": "930eff71-7d95-4af5-93c4-1f397b79226c",
+                "unknown_reasons": [],
+                "duration_max_minutes": 960,
+                "duration_min_minutes": 480
+              },
+              {
+                "key": "flow_pressure",
+                "title": "验证压力与流量目标",
+                "blocked_by": [],
+                "depends_on": [
+                  "prototype_prepare"
+                ],
+                "discipline": "engineering",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-25T05:00:00Z",
+                "latest_finish": "2026-11-26T05:00:00Z",
+                "earliest_start": "2026-11-23T03:00:00Z",
+                "earliest_finish": "2026-11-23T07:00:00Z",
+                "estimate_source": "1e99de4b-5b27-4ff6-a71f-362a7224e2e0",
+                "unknown_reasons": [],
+                "duration_max_minutes": 480,
+                "duration_min_minutes": 240
+              },
+              {
+                "key": "noise_duty",
+                "title": "验证噪声、工作制与热保护",
+                "blocked_by": [],
+                "depends_on": [
+                  "prototype_prepare",
+                  "test_strategy"
+                ],
+                "discipline": "engineering",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-25T05:00:00Z",
+                "latest_finish": "2026-11-26T09:00:00Z",
+                "earliest_start": "2026-11-23T03:00:00Z",
+                "earliest_finish": "2026-11-23T09:00:00Z",
+                "estimate_source": "3c9cf6e7-4a9a-4ae8-a91b-526008fa4a12",
+                "unknown_reasons": [],
+                "duration_max_minutes": 720,
+                "duration_min_minutes": 360
+              },
+              {
+                "key": "performance",
+                "title": "汇总样机验证与偏差处置",
+                "blocked_by": [],
+                "depends_on": [
+                  "flow_pressure",
+                  "noise_duty"
+                ],
+                "discipline": "engineering",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-27T01:00:00Z",
+                "latest_finish": "2026-11-27T07:00:00Z",
+                "earliest_start": "2026-11-24T01:00:00Z",
+                "earliest_finish": "2026-11-24T04:00:00Z",
+                "estimate_source": "af358ebe-2a7e-4ce1-a1dc-8eb3a1943b11",
+                "unknown_reasons": [],
+                "duration_max_minutes": 360,
+                "duration_min_minutes": 180
+              },
+              {
+                "key": "process_plan",
+                "title": "核对装配工艺与防错",
+                "blocked_by": [],
+                "depends_on": [
+                  "performance"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-27T07:00:00Z",
+                "latest_finish": "2026-11-30T07:00:00Z",
+                "earliest_start": "2026-11-24T04:00:00Z",
+                "earliest_finish": "2026-11-24T08:00:00Z",
+                "estimate_source": "e89e6f4f-3460-489b-9d15-e12f946d4bc2",
+                "unknown_reasons": [],
+                "duration_max_minutes": 480,
+                "duration_min_minutes": 240
+              },
+              {
+                "key": "eol_fixture",
+                "title": "准备 EOL 夹具与脚本",
+                "blocked_by": [],
+                "depends_on": [
+                  "process_plan"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-11-30T07:00:00Z",
+                "latest_finish": "2026-12-02T07:00:00Z",
+                "earliest_start": "2026-11-24T08:00:00Z",
+                "earliest_finish": "2026-11-25T08:00:00Z",
+                "estimate_source": "43c38d85-8623-4a64-a6ba-400394a89c79",
+                "unknown_reasons": [],
+                "duration_max_minutes": 960,
+                "duration_min_minutes": 480
+              },
+              {
+                "key": "eol_coverage",
+                "title": "核对 EOL 测量能力与覆盖",
+                "blocked_by": [],
+                "depends_on": [
+                  "eol_fixture"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-12-02T07:00:00Z",
+                "latest_finish": "2026-12-03T07:00:00Z",
+                "earliest_start": "2026-11-25T08:00:00Z",
+                "earliest_finish": "2026-11-26T04:00:00Z",
+                "estimate_source": "756fda8e-8dc3-406b-aebe-95c1261d6929",
+                "unknown_reasons": [],
+                "duration_max_minutes": 480,
+                "duration_min_minutes": 240
+              },
+              {
+                "key": "eol_capability",
+                "title": "确认 EOL 测试能力",
+                "blocked_by": [],
+                "depends_on": [
+                  "eol_coverage"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-12-03T07:00:00Z",
+                "latest_finish": "2026-12-04T03:00:00Z",
+                "earliest_start": "2026-11-26T04:00:00Z",
+                "earliest_finish": "2026-11-26T06:00:00Z",
+                "estimate_source": "62b19bce-3fd0-47da-86ac-b9a5efad3874",
+                "unknown_reasons": [],
+                "duration_max_minutes": 240,
+                "duration_min_minutes": 120
+              },
+              {
+                "key": "supply_ready",
+                "title": "核对首批物料及批次追溯",
+                "blocked_by": [],
+                "depends_on": [
+                  "eol_capability"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-12-04T03:00:00Z",
+                "latest_finish": "2026-12-04T09:00:00Z",
+                "earliest_start": "2026-11-26T06:00:00Z",
+                "earliest_finish": "2026-11-26T09:00:00Z",
+                "estimate_source": "3a8f7a86-4c55-4096-bf78-2318c49bfd26",
+                "unknown_reasons": [],
+                "duration_max_minutes": 360,
+                "duration_min_minutes": 180
+              },
+              {
+                "key": "pilot_review",
+                "title": "核对试产偏差及补齐事项",
+                "blocked_by": [],
+                "depends_on": [
+                  "supply_ready"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-12-07T01:00:00Z",
+                "latest_finish": "2026-12-07T09:00:00Z",
+                "earliest_start": "2026-11-27T01:00:00Z",
+                "earliest_finish": "2026-11-27T05:00:00Z",
+                "estimate_source": "afa77c39-dd3b-476b-8675-6ad114df206b",
+                "unknown_reasons": [],
+                "duration_max_minutes": 480,
+                "duration_min_minutes": 240
+              },
+              {
+                "key": "handover",
+                "title": "汇总制造和售后交接资料",
+                "blocked_by": [],
+                "depends_on": [
+                  "pilot_review"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-12-08T01:00:00Z",
+                "latest_finish": "2026-12-08T05:00:00Z",
+                "earliest_start": "2026-11-27T05:00:00Z",
+                "earliest_finish": "2026-11-27T07:00:00Z",
+                "estimate_source": "e55f5770-949e-417d-83a2-0d02d25fee1c",
+                "unknown_reasons": [],
+                "duration_max_minutes": 240,
+                "duration_min_minutes": 120
+              },
+              {
+                "key": "first_release",
+                "title": "办理首批量产放行",
+                "blocked_by": [],
+                "depends_on": [
+                  "handover"
+                ],
+                "discipline": "npi",
+                "not_before": null,
+                "calendar_ref": {
+                  "key": "weekdays_estimate",
+                  "version": "1",
+                  "timezone": "Asia/Shanghai",
+                  "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+                },
+                "latest_start": "2026-12-08T05:00:00Z",
+                "latest_finish": "2026-12-08T09:00:00Z",
+                "earliest_start": "2026-11-27T07:00:00Z",
+                "earliest_finish": "2026-11-27T09:00:00Z",
+                "estimate_source": "43fef700-04d3-40ea-a1cf-85ec3dfee3f4",
+                "unknown_reasons": [],
+                "duration_max_minutes": 240,
+                "duration_min_minutes": 120
+              }
+            ],
+            "warnings": [],
+            "input_start": "2026-11-19T01:00:00Z",
+            "calendar_ref": {
+              "key": "weekdays_estimate",
+              "version": "1",
+              "timezone": "Asia/Shanghai",
+              "timezone_rules_sha256": "bf8b7ed82fe6e63e6d98f8cea934eeac901cd16aba85eb5755ce3f8b4289ea8a"
+            },
+            "latest_finish": "2026-12-08T09:00:00Z",
+            "calendar_basis": {
+              "basis": "weekdays_estimate",
+              "timezone": "Asia/Shanghai",
+              "basis_label": "按周一至周五估算，未扣节假日与停线",
+              "shift_basis": "按当地 09:00–17:00 估算"
+            },
+            "earliest_finish": "2026-11-27T09:00:00Z",
+            "algorithm_version": "planning.fs-duration-bounds@1"
+          },
+          "revision": 2,
+          "approved_by": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+          "definition_publication": {
+            "synthetic": false,
+            "receipt_id": "39230791-3da4-472f-a455-12971c89e1a1",
+            "definition_digest": "b5229191f9961ec9e863abc10f5066e6ea30fc6255f5d5711205fb4045d043d1"
+          }
+        },
+        "bindings": {
+          "165651e9-da6a-4dd8-981b-e83329876639": {
+            "task_key": "specification",
+            "release_package": null
+          },
+          "64b617c6-4c30-427f-9bcf-0349fbd059e9": {
+            "task_key": "performance"
+          },
+          "8953b7aa-7242-42d7-9ef3-dd15b4ba4abe": {
+            "task_key": "first_release"
+          },
+          "bc2bc485-1d93-4135-b5d1-b902ad94717f": {
+            "task_key": "eol_capability"
+          }
+        },
+        "position": 1,
+        "template": {
+          "id": "framework",
+          "name": "轻量开发",
+          "plan_id": "a1527725-7049-4ea4-a839-4f475092d34d",
+          "framework": {
+            "id": "f74d17f2-5250-47f7-b0e0-ca9a04231ada",
+            "revision": 2
+          }
+        }
+      }
+    }
+  ],
+  "specification_signoffs": [
+    {
+      "operation": "product.definition.review",
+      "actor_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+      "receipt_id": "a79427b7-82e4-426b-831c-9c16edcf819a",
+      "body": {
+        "checks": [
+          {
+            "state": "pending",
+            "review": null,
+            "role_key": "mechanical",
+            "role_name": "结构",
+            "candidates": [
+              "179aa347-aa2f-4471-9708-2f5d86b1fb4b"
+            ]
+          },
+          {
+            "state": "pending",
+            "review": null,
+            "role_key": "test_engineering",
+            "role_name": "测试工程",
+            "candidates": [
+              "2ef10a11-4e50-4c34-bf28-4d45c640a3f7"
+            ]
+          },
+          {
+            "state": "pending",
+            "review": null,
+            "role_key": "quality",
+            "role_name": "品质",
+            "candidates": [
+              "2ef10a11-4e50-4c34-bf28-4d45c640a3f7"
+            ]
+          }
+        ],
+        "blockers": [],
+        "framework": {
+          "id": "f74d17f2-5250-47f7-b0e0-ca9a04231ada",
+          "revision": 2
+        },
+        "operation": "product.definition.review",
+        "definition": {
+          "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+          "title": "合成轮胎泵 TP12 项目",
+          "revision": 1
+        },
+        "receipt_id": null,
+        "can_publish": false,
+        "declaration": {
+          "reason": "合成 测试工程 专业核对 TP12 v1 的 11 项规格、工况及来源，确认此版可冻结。",
+          "decision": "accepted",
+          "role_key": "test_engineering",
+          "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c",
+          "definition_id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+          "expected_review_revision": 0,
+          "expected_definition_revision": 1
+        },
+        "workflow_state": "draft",
+        "review_revision": 0,
+        "can_review_roles": [
+          "test_engineering",
+          "quality"
+        ],
+        "definition_digest": "b5229191f9961ec9e863abc10f5066e6ea30fc6255f5d5711205fb4045d043d1",
+        "required_source_read_set": [
+          {
+            "artifact_id": "684a1527-cc03-49c9-ab73-d40a8daf0b17",
+            "expected_revision": 1
+          }
+        ],
+        "review_policy_configured": true
+      }
+    },
+    {
+      "operation": "product.definition.review",
+      "actor_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+      "receipt_id": "0ae5ee85-0f02-4ac8-be84-e696fa4890a8",
+      "body": {
+        "checks": [
+          {
+            "state": "pending",
+            "review": null,
+            "role_key": "mechanical",
+            "role_name": "结构",
+            "candidates": [
+              "179aa347-aa2f-4471-9708-2f5d86b1fb4b"
+            ]
+          },
+          {
+            "state": "accepted",
+            "review": {
+              "at": "2026-11-18T16:16:49.834020+00:00",
+              "id": "0c29e740-a2ad-4bac-b7ce-3552b3a71f7c",
+              "actor_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+              "revision": 1,
+              "framework": {
+                "id": "f74d17f2-5250-47f7-b0e0-ca9a04231ada",
+                "revision": 2
+              },
+              "definition": {
+                "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                "title": "合成轮胎泵 TP12 项目",
+                "revision": 1
+              },
+              "receipt_id": "a79427b7-82e4-426b-831c-9c16edcf819a",
+              "declaration": {
+                "reason": "合成 测试工程 专业核对 TP12 v1 的 11 项规格、工况及来源，确认此版可冻结。",
+                "decision": "accepted",
+                "role_key": "test_engineering",
+                "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c",
+                "definition_id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                "expected_review_revision": 0,
+                "expected_definition_revision": 1
+              },
+              "definition_digest": "b5229191f9961ec9e863abc10f5066e6ea30fc6255f5d5711205fb4045d043d1"
+            },
+            "role_key": "test_engineering",
+            "role_name": "测试工程",
+            "candidates": [
+              "2ef10a11-4e50-4c34-bf28-4d45c640a3f7"
+            ]
+          },
+          {
+            "state": "pending",
+            "review": null,
+            "role_key": "quality",
+            "role_name": "品质",
+            "candidates": [
+              "2ef10a11-4e50-4c34-bf28-4d45c640a3f7"
+            ]
+          }
+        ],
+        "blockers": [],
+        "framework": {
+          "id": "f74d17f2-5250-47f7-b0e0-ca9a04231ada",
+          "revision": 2
+        },
+        "operation": "product.definition.review",
+        "definition": {
+          "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+          "title": "合成轮胎泵 TP12 项目",
+          "revision": 1
+        },
+        "receipt_id": null,
+        "can_publish": false,
+        "declaration": {
+          "reason": "合成 品质 专业核对 TP12 v1 的 11 项规格、工况及来源，确认此版可冻结。",
+          "decision": "accepted",
+          "role_key": "quality",
+          "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c",
+          "definition_id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+          "expected_review_revision": 1,
+          "expected_definition_revision": 1
+        },
+        "workflow_state": "in_review",
+        "review_revision": 1,
+        "can_review_roles": [
+          "test_engineering",
+          "quality"
+        ],
+        "definition_digest": "b5229191f9961ec9e863abc10f5066e6ea30fc6255f5d5711205fb4045d043d1",
+        "required_source_read_set": [
+          {
+            "artifact_id": "684a1527-cc03-49c9-ab73-d40a8daf0b17",
+            "expected_revision": 1
+          }
+        ],
+        "review_policy_configured": true
+      }
+    },
+    {
+      "operation": "product.definition.review",
+      "actor_id": "179aa347-aa2f-4471-9708-2f5d86b1fb4b",
+      "receipt_id": "d22e9273-760b-4a66-b3a7-805ee3a83c9d",
+      "body": {
+        "checks": [
+          {
+            "state": "pending",
+            "review": null,
+            "role_key": "mechanical",
+            "role_name": "结构",
+            "candidates": [
+              "179aa347-aa2f-4471-9708-2f5d86b1fb4b"
+            ]
+          },
+          {
+            "state": "accepted",
+            "review": {
+              "at": "2026-11-18T16:16:49.834020+00:00",
+              "id": "0c29e740-a2ad-4bac-b7ce-3552b3a71f7c",
+              "actor_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+              "revision": 1,
+              "framework": {
+                "id": "f74d17f2-5250-47f7-b0e0-ca9a04231ada",
+                "revision": 2
+              },
+              "definition": {
+                "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                "title": "合成轮胎泵 TP12 项目",
+                "revision": 1
+              },
+              "receipt_id": "a79427b7-82e4-426b-831c-9c16edcf819a",
+              "declaration": {
+                "reason": "合成 测试工程 专业核对 TP12 v1 的 11 项规格、工况及来源，确认此版可冻结。",
+                "decision": "accepted",
+                "role_key": "test_engineering",
+                "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c",
+                "definition_id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                "expected_review_revision": 0,
+                "expected_definition_revision": 1
+              },
+              "definition_digest": "b5229191f9961ec9e863abc10f5066e6ea30fc6255f5d5711205fb4045d043d1"
+            },
+            "role_key": "test_engineering",
+            "role_name": "测试工程",
+            "candidates": [
+              "2ef10a11-4e50-4c34-bf28-4d45c640a3f7"
+            ]
+          },
+          {
+            "state": "accepted",
+            "review": {
+              "at": "2026-11-18T16:18:03.499224+00:00",
+              "id": "08612a6e-4cfc-4eee-a65f-8212cfb20bb6",
+              "actor_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+              "revision": 2,
+              "framework": {
+                "id": "f74d17f2-5250-47f7-b0e0-ca9a04231ada",
+                "revision": 2
+              },
+              "definition": {
+                "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                "title": "合成轮胎泵 TP12 项目",
+                "revision": 1
+              },
+              "receipt_id": "0ae5ee85-0f02-4ac8-be84-e696fa4890a8",
+              "declaration": {
+                "reason": "合成 品质 专业核对 TP12 v1 的 11 项规格、工况及来源，确认此版可冻结。",
+                "decision": "accepted",
+                "role_key": "quality",
+                "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c",
+                "definition_id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                "expected_review_revision": 1,
+                "expected_definition_revision": 1
+              },
+              "definition_digest": "b5229191f9961ec9e863abc10f5066e6ea30fc6255f5d5711205fb4045d043d1"
+            },
+            "role_key": "quality",
+            "role_name": "品质",
+            "candidates": [
+              "2ef10a11-4e50-4c34-bf28-4d45c640a3f7"
+            ]
+          }
+        ],
+        "blockers": [],
+        "framework": {
+          "id": "f74d17f2-5250-47f7-b0e0-ca9a04231ada",
+          "revision": 2
+        },
+        "operation": "product.definition.review",
+        "definition": {
+          "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+          "title": "合成轮胎泵 TP12 项目",
+          "revision": 1
+        },
+        "receipt_id": null,
+        "can_publish": false,
+        "declaration": {
+          "reason": "合成 结构 专业核对 TP12 v1 的 11 项规格、工况及来源，确认此版可冻结。",
+          "decision": "accepted",
+          "role_key": "mechanical",
+          "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c",
+          "definition_id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+          "expected_review_revision": 2,
+          "expected_definition_revision": 1
+        },
+        "workflow_state": "in_review",
+        "review_revision": 2,
+        "can_review_roles": [
+          "mechanical"
+        ],
+        "definition_digest": "b5229191f9961ec9e863abc10f5066e6ea30fc6255f5d5711205fb4045d043d1",
+        "required_source_read_set": [
+          {
+            "artifact_id": "684a1527-cc03-49c9-ab73-d40a8daf0b17",
+            "expected_revision": 1
+          }
+        ],
+        "review_policy_configured": true
+      }
+    },
+    {
+      "operation": "product.definition.publish",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "receipt_id": "39230791-3da4-472f-a455-12971c89e1a1",
+      "body": {
+        "checks": [
+          {
+            "state": "accepted",
+            "review": {
+              "at": "2026-11-18T16:18:57.886111+00:00",
+              "id": "e0090439-153c-4bf9-9a52-1bde8f180310",
+              "actor_id": "179aa347-aa2f-4471-9708-2f5d86b1fb4b",
+              "revision": 3,
+              "framework": {
+                "id": "f74d17f2-5250-47f7-b0e0-ca9a04231ada",
+                "revision": 2
+              },
+              "definition": {
+                "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                "title": "合成轮胎泵 TP12 项目",
+                "revision": 1
+              },
+              "receipt_id": "d22e9273-760b-4a66-b3a7-805ee3a83c9d",
+              "declaration": {
+                "reason": "合成 结构 专业核对 TP12 v1 的 11 项规格、工况及来源，确认此版可冻结。",
+                "decision": "accepted",
+                "role_key": "mechanical",
+                "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c",
+                "definition_id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                "expected_review_revision": 2,
+                "expected_definition_revision": 1
+              },
+              "definition_digest": "b5229191f9961ec9e863abc10f5066e6ea30fc6255f5d5711205fb4045d043d1"
+            },
+            "role_key": "mechanical",
+            "role_name": "结构",
+            "candidates": [
+              "179aa347-aa2f-4471-9708-2f5d86b1fb4b"
+            ]
+          },
+          {
+            "state": "accepted",
+            "review": {
+              "at": "2026-11-18T16:16:49.834020+00:00",
+              "id": "0c29e740-a2ad-4bac-b7ce-3552b3a71f7c",
+              "actor_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+              "revision": 1,
+              "framework": {
+                "id": "f74d17f2-5250-47f7-b0e0-ca9a04231ada",
+                "revision": 2
+              },
+              "definition": {
+                "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                "title": "合成轮胎泵 TP12 项目",
+                "revision": 1
+              },
+              "receipt_id": "a79427b7-82e4-426b-831c-9c16edcf819a",
+              "declaration": {
+                "reason": "合成 测试工程 专业核对 TP12 v1 的 11 项规格、工况及来源，确认此版可冻结。",
+                "decision": "accepted",
+                "role_key": "test_engineering",
+                "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c",
+                "definition_id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                "expected_review_revision": 0,
+                "expected_definition_revision": 1
+              },
+              "definition_digest": "b5229191f9961ec9e863abc10f5066e6ea30fc6255f5d5711205fb4045d043d1"
+            },
+            "role_key": "test_engineering",
+            "role_name": "测试工程",
+            "candidates": [
+              "2ef10a11-4e50-4c34-bf28-4d45c640a3f7"
+            ]
+          },
+          {
+            "state": "accepted",
+            "review": {
+              "at": "2026-11-18T16:18:03.499224+00:00",
+              "id": "08612a6e-4cfc-4eee-a65f-8212cfb20bb6",
+              "actor_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+              "revision": 2,
+              "framework": {
+                "id": "f74d17f2-5250-47f7-b0e0-ca9a04231ada",
+                "revision": 2
+              },
+              "definition": {
+                "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                "title": "合成轮胎泵 TP12 项目",
+                "revision": 1
+              },
+              "receipt_id": "0ae5ee85-0f02-4ac8-be84-e696fa4890a8",
+              "declaration": {
+                "reason": "合成 品质 专业核对 TP12 v1 的 11 项规格、工况及来源，确认此版可冻结。",
+                "decision": "accepted",
+                "role_key": "quality",
+                "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c",
+                "definition_id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                "expected_review_revision": 1,
+                "expected_definition_revision": 1
+              },
+              "definition_digest": "b5229191f9961ec9e863abc10f5066e6ea30fc6255f5d5711205fb4045d043d1"
+            },
+            "role_key": "quality",
+            "role_name": "品质",
+            "candidates": [
+              "2ef10a11-4e50-4c34-bf28-4d45c640a3f7"
+            ]
+          }
+        ],
+        "blockers": [],
+        "framework": {
+          "id": "f74d17f2-5250-47f7-b0e0-ca9a04231ada",
+          "revision": 2
+        },
+        "operation": "product.definition.publish",
+        "definition": {
+          "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+          "title": "合成轮胎泵 TP12 项目",
+          "revision": 1
+        },
+        "receipt_id": null,
+        "can_publish": true,
+        "declaration": {
+          "reason": "合成项目负责人核对同版专业意见及规格完整性，具名冻结后进入G1",
+          "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c",
+          "definition_id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+          "expected_review_revision": 3,
+          "expected_definition_revision": 1
+        },
+        "workflow_state": "in_review",
+        "review_revision": 3,
+        "can_review_roles": [],
+        "definition_digest": "b5229191f9961ec9e863abc10f5066e6ea30fc6255f5d5711205fb4045d043d1",
+        "required_source_read_set": [
+          {
+            "artifact_id": "684a1527-cc03-49c9-ab73-d40a8daf0b17",
+            "expected_revision": 1
+          }
+        ],
+        "review_policy_configured": true
+      }
+    }
+  ],
+  "receipts": [
+    {
+      "id": "aafc1db4-6c36-48c6-8646-95e80d58416d",
+      "operation": "work.plan.apply",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "a8e9a6cf-8a81-4eb5-b210-059287c00b5c",
+      "created_at": "2026-11-18 16:07:49.299929+00:00",
+      "result": {
+        "id": "a8e9a6cf-8a81-4eb5-b210-059287c00b5c",
+        "status": "applied",
+        "revision": 1,
+        "task_ids": [
+          "45ab7328-cd7f-4f6e-bc9c-4e959f2be039",
+          "4bb92e6a-32dc-4544-b759-eb81c0eac4b6",
+          "2c063c99-3fd2-4462-a4e9-9a6bace9c8cb",
+          "aeb72189-2ec2-4402-ac79-7377ddbb0383",
+          "e522145d-05ca-4552-b404-9d812213845d",
+          "e6eb74ab-eba4-4e85-9972-2a2c8d6df17d",
+          "237cae4b-3586-4e81-b3e0-6797b4656663",
+          "8e82ab76-9739-4bd7-8f03-4b22b9d99be6",
+          "98ad8cc0-06ff-4435-8d96-77984c3b3b32",
+          "2bc96078-05e1-43c0-bd12-d9d3b46576c9",
+          "3a23d7dd-9b5f-4dcb-ae8a-2307ed2f8793",
+          "1f5d8e88-e889-4183-af23-b092f84d6e2d",
+          "dadd8432-d04a-4ae8-991a-103835a45264",
+          "fdca539c-988e-4808-b7d9-3359afa15b20",
+          "1e0092ee-14b8-4ee1-8d60-6e433d40f74f",
+          "8d97c2f3-40a4-4b38-82ca-d6ee60c21794",
+          "cc8551b1-2820-41fb-9edd-dcd4722e0838"
+        ],
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c",
+        "proposal_id": "45885f05-a31c-415d-adef-5023c671f8aa",
+        "calendar_basis": {
+          "basis": "weekdays_estimate",
+          "timezone": "Asia/Shanghai",
+          "basis_label": "按周一至周五估算，未扣节假日与停线",
+          "shift_basis": "按当地 09:00–17:00 估算"
+        },
+        "work_package_ids": [
+          "46ab7771-622f-4a6f-a1c9-dc265684761d",
+          "a9a60faf-90b3-4f07-abb7-6e6802f44640"
+        ]
+      }
+    },
+    {
+      "id": "5b8da708-c691-4de0-9a64-9adde0711d2d",
+      "operation": "work.task.create",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "484118ef-5f93-433e-83d1-03a15f0ffe63",
+      "created_at": "2026-11-18 16:07:57.306097+00:00",
+      "result": {
+        "id": "484118ef-5f93-433e-83d1-03a15f0ffe63",
+        "state": "proposed",
+        "status": "proposed",
+        "task_id": "484118ef-5f93-433e-83d1-03a15f0ffe63",
+        "revision": 1,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "001420e8-6f85-4a0e-b3b7-8eeef085c91c",
+      "operation": "work.task.assign",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "4050083d-8a23-45b8-8fa6-f76b47b6c187",
+      "created_at": "2026-11-18 16:08:11.048154+00:00",
+      "result": {
+        "id": "4050083d-8a23-45b8-8fa6-f76b47b6c187",
+        "state": "assigned",
+        "status": "assigned",
+        "task_id": "484118ef-5f93-433e-83d1-03a15f0ffe63",
+        "revision": 2,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "f4f23b96-5644-4124-a0d2-649b3514d4b6",
+      "operation": "work.task.create",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "fb9f6ecf-ea5d-4b89-91f0-430f82acd64d",
+      "created_at": "2026-11-18 16:08:17.651042+00:00",
+      "result": {
+        "id": "fb9f6ecf-ea5d-4b89-91f0-430f82acd64d",
+        "state": "proposed",
+        "status": "proposed",
+        "task_id": "fb9f6ecf-ea5d-4b89-91f0-430f82acd64d",
+        "revision": 1,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "321971b0-b2dc-4b42-8884-74790b2c328a",
+      "operation": "work.task.assign",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "b5ff5fdb-ce4d-46be-958f-8f56a668a1e1",
+      "created_at": "2026-11-18 16:08:31.674470+00:00",
+      "result": {
+        "id": "b5ff5fdb-ce4d-46be-958f-8f56a668a1e1",
+        "state": "assigned",
+        "status": "assigned",
+        "task_id": "fb9f6ecf-ea5d-4b89-91f0-430f82acd64d",
+        "revision": 2,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "31838069-5926-4b67-9baa-cbc3c79655ef",
+      "operation": "work.task.create",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "d93e71c6-cf97-497d-aa28-db3d6c083d76",
+      "created_at": "2026-11-18 16:08:38.571929+00:00",
+      "result": {
+        "id": "d93e71c6-cf97-497d-aa28-db3d6c083d76",
+        "state": "proposed",
+        "status": "proposed",
+        "task_id": "d93e71c6-cf97-497d-aa28-db3d6c083d76",
+        "revision": 1,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "c4e92c58-f994-400b-a690-0aa7df683b6e",
+      "operation": "work.task.assign",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "fc999e61-051e-430f-a3f8-c763ff12ee9b",
+      "created_at": "2026-11-18 16:08:52.438353+00:00",
+      "result": {
+        "id": "fc999e61-051e-430f-a3f8-c763ff12ee9b",
+        "state": "assigned",
+        "status": "assigned",
+        "task_id": "d93e71c6-cf97-497d-aa28-db3d6c083d76",
+        "revision": 2,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "aab7e2d8-53d4-4848-b4f9-5f46ce86b4c0",
+      "operation": "work.task.create",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "ad1bfb6f-47ba-4330-8577-b0a7327557d1",
+      "created_at": "2026-11-18 16:08:59.316578+00:00",
+      "result": {
+        "id": "ad1bfb6f-47ba-4330-8577-b0a7327557d1",
+        "state": "proposed",
+        "status": "proposed",
+        "task_id": "ad1bfb6f-47ba-4330-8577-b0a7327557d1",
+        "revision": 1,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "a2d744fe-f05b-4705-88f5-7916d6d8ece3",
+      "operation": "work.task.assign",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "80e4e492-59a5-48c0-bc81-bfa26e6f9666",
+      "created_at": "2026-11-18 16:09:13.459844+00:00",
+      "result": {
+        "id": "80e4e492-59a5-48c0-bc81-bfa26e6f9666",
+        "state": "assigned",
+        "status": "assigned",
+        "task_id": "ad1bfb6f-47ba-4330-8577-b0a7327557d1",
+        "revision": 2,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "65069259-77e5-49d7-9004-96c0fb9b00d9",
+      "operation": "work.task.create",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "ef4c0b90-cea7-4431-9fbd-2f1864eafb21",
+      "created_at": "2026-11-18 16:09:20.398657+00:00",
+      "result": {
+        "id": "ef4c0b90-cea7-4431-9fbd-2f1864eafb21",
+        "state": "proposed",
+        "status": "proposed",
+        "task_id": "ef4c0b90-cea7-4431-9fbd-2f1864eafb21",
+        "revision": 1,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "95af6665-c11d-4292-a70b-1c0e83cfe29b",
+      "operation": "work.task.assign",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "12711e0c-2495-4a1f-be3f-18e5400b6785",
+      "created_at": "2026-11-18 16:09:35.496485+00:00",
+      "result": {
+        "id": "12711e0c-2495-4a1f-be3f-18e5400b6785",
+        "state": "assigned",
+        "status": "assigned",
+        "task_id": "ef4c0b90-cea7-4431-9fbd-2f1864eafb21",
+        "revision": 2,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "19e56416-1611-4738-ae0e-807419a32e48",
+      "operation": "work.task.create",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "da0b5be8-100f-4cf0-90fd-80a643bcec46",
+      "created_at": "2026-11-18 16:09:42.455343+00:00",
+      "result": {
+        "id": "da0b5be8-100f-4cf0-90fd-80a643bcec46",
+        "state": "proposed",
+        "status": "proposed",
+        "task_id": "da0b5be8-100f-4cf0-90fd-80a643bcec46",
+        "revision": 1,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "74a8ff93-ea79-40e9-a5db-9ca947671722",
+      "operation": "work.task.assign",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "8852c790-b7c7-4304-9f0d-f78def2548a9",
+      "created_at": "2026-11-18 16:09:56.848390+00:00",
+      "result": {
+        "id": "8852c790-b7c7-4304-9f0d-f78def2548a9",
+        "state": "assigned",
+        "status": "assigned",
+        "task_id": "da0b5be8-100f-4cf0-90fd-80a643bcec46",
+        "revision": 2,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "7ffaf412-77fe-4c3f-87db-7329b7c441a2",
+      "operation": "work.task.create",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "e3e77545-59a1-4770-a3a6-fa5f07b0f6c1",
+      "created_at": "2026-11-18 16:10:04.081876+00:00",
+      "result": {
+        "id": "e3e77545-59a1-4770-a3a6-fa5f07b0f6c1",
+        "state": "proposed",
+        "status": "proposed",
+        "task_id": "e3e77545-59a1-4770-a3a6-fa5f07b0f6c1",
+        "revision": 1,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "12ff383c-7bf4-417f-8fbd-0c4ab150c30d",
+      "operation": "work.task.assign",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "78b83296-0d23-4d03-a9c2-71ea99911209",
+      "created_at": "2026-11-18 16:10:18.406718+00:00",
+      "result": {
+        "id": "78b83296-0d23-4d03-a9c2-71ea99911209",
+        "state": "assigned",
+        "status": "assigned",
+        "task_id": "e3e77545-59a1-4770-a3a6-fa5f07b0f6c1",
+        "revision": 2,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "ede71e9d-873a-4239-bba9-a823a2dc0cfe",
+      "operation": "work.task.create",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "7d33de05-8e12-4b8e-81c0-e8bb452dfb74",
+      "created_at": "2026-11-18 16:10:25.441336+00:00",
+      "result": {
+        "id": "7d33de05-8e12-4b8e-81c0-e8bb452dfb74",
+        "state": "proposed",
+        "status": "proposed",
+        "task_id": "7d33de05-8e12-4b8e-81c0-e8bb452dfb74",
+        "revision": 1,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "606bb42e-8b69-48a1-9948-2eef13990e75",
+      "operation": "work.task.assign",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "c1675938-cd93-42bb-a32c-284a94347e9c",
+      "created_at": "2026-11-18 16:10:39.983479+00:00",
+      "result": {
+        "id": "c1675938-cd93-42bb-a32c-284a94347e9c",
+        "state": "assigned",
+        "status": "assigned",
+        "task_id": "7d33de05-8e12-4b8e-81c0-e8bb452dfb74",
+        "revision": 2,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "7babcb6e-4dd3-4ea0-8db6-2e853c993177",
+      "operation": "work.task.create",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "12af4fe5-6661-4cbc-8551-173053dbf2e8",
+      "created_at": "2026-11-18 16:10:47.199810+00:00",
+      "result": {
+        "id": "12af4fe5-6661-4cbc-8551-173053dbf2e8",
+        "state": "proposed",
+        "status": "proposed",
+        "task_id": "12af4fe5-6661-4cbc-8551-173053dbf2e8",
+        "revision": 1,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "84c2cf1d-fb83-4746-b177-9d4c81d21a01",
+      "operation": "work.task.assign",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "c07c7e8c-d232-4f09-92ff-1a209c068b38",
+      "created_at": "2026-11-18 16:11:01.388181+00:00",
+      "result": {
+        "id": "c07c7e8c-d232-4f09-92ff-1a209c068b38",
+        "state": "assigned",
+        "status": "assigned",
+        "task_id": "12af4fe5-6661-4cbc-8551-173053dbf2e8",
+        "revision": 2,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "e9737c5f-8a91-454f-8b5e-54e6a3cc8d4e",
+      "operation": "work.task.create",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "63e58422-f8f4-4327-9add-6b9fd667f680",
+      "created_at": "2026-11-18 16:11:08.471188+00:00",
+      "result": {
+        "id": "63e58422-f8f4-4327-9add-6b9fd667f680",
+        "state": "proposed",
+        "status": "proposed",
+        "task_id": "63e58422-f8f4-4327-9add-6b9fd667f680",
+        "revision": 1,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "58d5ee29-4f8f-42c1-b613-cb3b077aaf59",
+      "operation": "work.task.assign",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "9373afe8-ce15-4a18-9ab2-988ba831fb1e",
+      "created_at": "2026-11-18 16:11:22.094039+00:00",
+      "result": {
+        "id": "9373afe8-ce15-4a18-9ab2-988ba831fb1e",
+        "state": "assigned",
+        "status": "assigned",
+        "task_id": "63e58422-f8f4-4327-9add-6b9fd667f680",
+        "revision": 2,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "9c50d35c-8b1a-4468-b6c0-128de44e0023",
+      "operation": "work.task.create",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "af0cc1a5-b66e-499e-98db-1c3ef1c4112a",
+      "created_at": "2026-11-18 16:11:29.213012+00:00",
+      "result": {
+        "id": "af0cc1a5-b66e-499e-98db-1c3ef1c4112a",
+        "state": "proposed",
+        "status": "proposed",
+        "task_id": "af0cc1a5-b66e-499e-98db-1c3ef1c4112a",
+        "revision": 1,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "64b6a178-7b81-495f-b997-8192f66efcc7",
+      "operation": "work.task.assign",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "c3266d27-243b-4ff0-af75-63e9cdb14688",
+      "created_at": "2026-11-18 16:11:42.921036+00:00",
+      "result": {
+        "id": "c3266d27-243b-4ff0-af75-63e9cdb14688",
+        "state": "assigned",
+        "status": "assigned",
+        "task_id": "af0cc1a5-b66e-499e-98db-1c3ef1c4112a",
+        "revision": 2,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "13d3fbcc-f968-45ce-a4f7-9d6f8a6eff25",
+      "operation": "work.task.create",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "130e1467-240b-41e2-89a5-cf59ba84bfc8",
+      "created_at": "2026-11-18 16:11:49.968521+00:00",
+      "result": {
+        "id": "130e1467-240b-41e2-89a5-cf59ba84bfc8",
+        "state": "proposed",
+        "status": "proposed",
+        "task_id": "130e1467-240b-41e2-89a5-cf59ba84bfc8",
+        "revision": 1,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "8f57eb58-3a98-4eb8-92e0-a06aa827e1d2",
+      "operation": "work.task.assign",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "1a2f544f-2f60-4536-9148-45996a9213a8",
+      "created_at": "2026-11-18 16:12:03.454767+00:00",
+      "result": {
+        "id": "1a2f544f-2f60-4536-9148-45996a9213a8",
+        "state": "assigned",
+        "status": "assigned",
+        "task_id": "130e1467-240b-41e2-89a5-cf59ba84bfc8",
+        "revision": 2,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "f8a63133-1b8e-47ce-8863-85825526cfc6",
+      "operation": "work.task.create",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "b497d577-394a-4b5c-a9e4-412022717949",
+      "created_at": "2026-11-18 16:12:10.804284+00:00",
+      "result": {
+        "id": "b497d577-394a-4b5c-a9e4-412022717949",
+        "state": "proposed",
+        "status": "proposed",
+        "task_id": "b497d577-394a-4b5c-a9e4-412022717949",
+        "revision": 1,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "c3843723-f5ca-4b7e-91a7-daad45c17d82",
+      "operation": "work.task.assign",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "a408d4ad-cb73-4caf-ba15-abe437c0ba7e",
+      "created_at": "2026-11-18 16:12:24.613148+00:00",
+      "result": {
+        "id": "a408d4ad-cb73-4caf-ba15-abe437c0ba7e",
+        "state": "assigned",
+        "status": "assigned",
+        "task_id": "b497d577-394a-4b5c-a9e4-412022717949",
+        "revision": 2,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "c3a23c75-9dcb-4f54-bd1e-5b537defcbe7",
+      "operation": "work.task.create",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "a5f642fc-7fc9-4eef-b576-d68862483549",
+      "created_at": "2026-11-18 16:12:30.695715+00:00",
+      "result": {
+        "id": "a5f642fc-7fc9-4eef-b576-d68862483549",
+        "state": "proposed",
+        "status": "proposed",
+        "task_id": "a5f642fc-7fc9-4eef-b576-d68862483549",
+        "revision": 1,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "a2718f98-8b99-4ca8-8261-9cef6d2856ed",
+      "operation": "work.task.assign",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "53d2cb56-c44c-4889-b616-43487d6a3f2e",
+      "created_at": "2026-11-18 16:12:36.769373+00:00",
+      "result": {
+        "id": "53d2cb56-c44c-4889-b616-43487d6a3f2e",
+        "state": "assigned",
+        "status": "assigned",
+        "task_id": "a5f642fc-7fc9-4eef-b576-d68862483549",
+        "revision": 2,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "9ee03880-bbc1-49ab-8949-8147c45eb417",
+      "operation": "work.task.create",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "c143c251-c7db-4a94-b988-5c35fc76c054",
+      "created_at": "2026-11-18 16:12:39.913630+00:00",
+      "result": {
+        "id": "c143c251-c7db-4a94-b988-5c35fc76c054",
+        "state": "proposed",
+        "status": "proposed",
+        "task_id": "c143c251-c7db-4a94-b988-5c35fc76c054",
+        "revision": 1,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "509a20e6-7263-4607-82c9-6c9c1587529a",
+      "operation": "work.task.assign",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "45dd85ff-5aa4-44b6-bdd2-b7092a2af9c7",
+      "created_at": "2026-11-18 16:12:45.907727+00:00",
+      "result": {
+        "id": "45dd85ff-5aa4-44b6-bdd2-b7092a2af9c7",
+        "state": "assigned",
+        "status": "assigned",
+        "task_id": "c143c251-c7db-4a94-b988-5c35fc76c054",
+        "revision": 2,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "d8da4f0f-9d58-4052-9cbb-69635c695ad4",
+      "operation": "work.task.create",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "5500e290-c551-4aca-987b-c35a86a4325a",
+      "created_at": "2026-11-18 16:12:49.173709+00:00",
+      "result": {
+        "id": "5500e290-c551-4aca-987b-c35a86a4325a",
+        "state": "proposed",
+        "status": "proposed",
+        "task_id": "5500e290-c551-4aca-987b-c35a86a4325a",
+        "revision": 1,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "146c6886-2e99-45b7-9a73-336def4d7339",
+      "operation": "work.task.assign",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "3123d362-905a-4ae7-92a1-d09e14559a60",
+      "created_at": "2026-11-18 16:12:54.931726+00:00",
+      "result": {
+        "id": "3123d362-905a-4ae7-92a1-d09e14559a60",
+        "state": "assigned",
+        "status": "assigned",
+        "task_id": "5500e290-c551-4aca-987b-c35a86a4325a",
+        "revision": 2,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "e9de662f-ed4a-4820-8d30-6dc38b8e5a56",
+      "operation": "work.task.create",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "4e55dafc-0774-494d-aaa4-8bd93489c427",
+      "created_at": "2026-11-18 16:12:58.104150+00:00",
+      "result": {
+        "id": "4e55dafc-0774-494d-aaa4-8bd93489c427",
+        "state": "proposed",
+        "status": "proposed",
+        "task_id": "4e55dafc-0774-494d-aaa4-8bd93489c427",
+        "revision": 1,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "e9c1d61d-e7c0-405e-b6d7-47bee16b67aa",
+      "operation": "work.task.assign",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "52ce5b50-9fc7-4d71-995b-1220108e80a4",
+      "created_at": "2026-11-18 16:13:03.691060+00:00",
+      "result": {
+        "id": "52ce5b50-9fc7-4d71-995b-1220108e80a4",
+        "state": "assigned",
+        "status": "assigned",
+        "task_id": "4e55dafc-0774-494d-aaa4-8bd93489c427",
+        "revision": 2,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "52bb0fbc-8feb-4e54-99ea-f5ff65e9d4a5",
+      "operation": "work.stage.adopt",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "c105fdf0-891e-4e9a-9edb-e49e33baf2ae",
+      "created_at": "2026-11-18 16:13:08.611696+00:00",
+      "result": {
+        "id": "c105fdf0-891e-4e9a-9edb-e49e33baf2ae",
+        "status": "recorded",
+        "revision": 1
+      }
+    },
+    {
+      "id": "b94a2d2c-57a4-487a-aca1-1bf42380c2b6",
+      "operation": "work.task.accept",
+      "actor_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+      "requester_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+      "subject_id": "b7fda026-b858-483a-b88a-263a26164c43",
+      "created_at": "2026-11-18 16:15:41.446662+00:00",
+      "result": {
+        "id": "b7fda026-b858-483a-b88a-263a26164c43",
+        "state": "accepted",
+        "status": "accepted",
+        "task_id": "63e58422-f8f4-4327-9add-6b9fd667f680",
+        "revision": 3,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c"
+      }
+    },
+    {
+      "id": "d01a8d53-5b2e-4a01-bd60-2713a6e452d7",
+      "operation": "work.commitment.accept",
+      "actor_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+      "requester_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+      "subject_id": "1339a0a8-9ad3-41e5-ac8a-caa47d489f6d",
+      "created_at": "2026-11-18 16:15:43.748574+00:00",
+      "result": {
+        "id": "1339a0a8-9ad3-41e5-ac8a-caa47d489f6d",
+        "status": "recorded",
+        "task_id": "63e58422-f8f4-4327-9add-6b9fd667f680",
+        "revision": 1,
+        "recipient_id": "86fc23f5-be3b-4163-9b92-eaae2228658f"
+      }
+    },
+    {
+      "id": "a79427b7-82e4-426b-831c-9c16edcf819a",
+      "operation": "product.definition.review",
+      "actor_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+      "requester_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+      "subject_id": "0c29e740-a2ad-4bac-b7ce-3552b3a71f7c",
+      "created_at": "2026-11-18 16:16:49.852248+00:00",
+      "result": {
+        "id": "0c29e740-a2ad-4bac-b7ce-3552b3a71f7c",
+        "status": "accepted",
+        "revision": 1,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c",
+        "definition_digest": "b5229191f9961ec9e863abc10f5066e6ea30fc6255f5d5711205fb4045d043d1"
+      }
+    },
+    {
+      "id": "0ae5ee85-0f02-4ac8-be84-e696fa4890a8",
+      "operation": "product.definition.review",
+      "actor_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+      "requester_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+      "subject_id": "08612a6e-4cfc-4eee-a65f-8212cfb20bb6",
+      "created_at": "2026-11-18 16:18:03.520614+00:00",
+      "result": {
+        "id": "08612a6e-4cfc-4eee-a65f-8212cfb20bb6",
+        "status": "accepted",
+        "revision": 2,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c",
+        "definition_digest": "b5229191f9961ec9e863abc10f5066e6ea30fc6255f5d5711205fb4045d043d1"
+      }
+    },
+    {
+      "id": "aa27c1cb-db42-4a55-ba02-390fa392b3e0",
+      "operation": "evidence.artifact.register",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "8d76b19b-2fd7-48c5-be7e-7ea5567e64b8",
+      "created_at": "2026-11-18 16:18:35.393446+00:00",
+      "result": {
+        "id": "8d76b19b-2fd7-48c5-be7e-7ea5567e64b8",
+        "status": "active",
+        "revision": 1
+      }
+    },
+    {
+      "id": "fed77fc9-135a-42b7-9e7d-16a2dbf03e0a",
+      "operation": "evidence.artifact.register",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "56490e8a-c6d4-48ca-a01a-a874cdfad467",
+      "created_at": "2026-11-18 16:18:35.636806+00:00",
+      "result": {
+        "id": "56490e8a-c6d4-48ca-a01a-a874cdfad467",
+        "status": "active",
+        "revision": 1
+      }
+    },
+    {
+      "id": "fcfaf188-4eab-47cf-89cd-892d8233be1a",
+      "operation": "evidence.artifact.register",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "cee89fea-a6d3-41c3-ad47-058c022ba5ae",
+      "created_at": "2026-11-18 16:18:35.896888+00:00",
+      "result": {
+        "id": "cee89fea-a6d3-41c3-ad47-058c022ba5ae",
+        "status": "active",
+        "revision": 1
+      }
+    },
+    {
+      "id": "f0822435-b6b8-4407-8e68-ec05d4f33185",
+      "operation": "evidence.artifact.register",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "f2a5a0e1-16e5-47f4-9c1a-200852eb4b4a",
+      "created_at": "2026-11-18 16:18:36.145919+00:00",
+      "result": {
+        "id": "f2a5a0e1-16e5-47f4-9c1a-200852eb4b4a",
+        "status": "active",
+        "revision": 1
+      }
+    },
+    {
+      "id": "ad86f45e-268a-4fed-a65e-0066ba0ff13b",
+      "operation": "evidence.artifact.register",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "3be7e1f4-53ca-4386-a31a-c1258b79bd0f",
+      "created_at": "2026-11-18 16:18:36.406809+00:00",
+      "result": {
+        "id": "3be7e1f4-53ca-4386-a31a-c1258b79bd0f",
+        "status": "active",
+        "revision": 1
+      }
+    },
+    {
+      "id": "95a936b6-5221-4657-8923-71600144b0c3",
+      "operation": "evidence.artifact.register",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "930eff71-7d95-4af5-93c4-1f397b79226c",
+      "created_at": "2026-11-18 16:18:36.632224+00:00",
+      "result": {
+        "id": "930eff71-7d95-4af5-93c4-1f397b79226c",
+        "status": "active",
+        "revision": 1
+      }
+    },
+    {
+      "id": "1cd2c323-4997-4721-ada6-4a6fb8b1bb55",
+      "operation": "evidence.artifact.register",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "1e99de4b-5b27-4ff6-a71f-362a7224e2e0",
+      "created_at": "2026-11-18 16:18:36.849584+00:00",
+      "result": {
+        "id": "1e99de4b-5b27-4ff6-a71f-362a7224e2e0",
+        "status": "active",
+        "revision": 1
+      }
+    },
+    {
+      "id": "ae25cfbe-d9d5-4b08-b6f6-6c3e366f21e4",
+      "operation": "evidence.artifact.register",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "3c9cf6e7-4a9a-4ae8-a91b-526008fa4a12",
+      "created_at": "2026-11-18 16:18:37.070128+00:00",
+      "result": {
+        "id": "3c9cf6e7-4a9a-4ae8-a91b-526008fa4a12",
+        "status": "active",
+        "revision": 1
+      }
+    },
+    {
+      "id": "ec1ff01f-69e9-4504-b616-f4450f340261",
+      "operation": "evidence.artifact.register",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "af358ebe-2a7e-4ce1-a1dc-8eb3a1943b11",
+      "created_at": "2026-11-18 16:18:37.287473+00:00",
+      "result": {
+        "id": "af358ebe-2a7e-4ce1-a1dc-8eb3a1943b11",
+        "status": "active",
+        "revision": 1
+      }
+    },
+    {
+      "id": "78c5deb7-1f39-4e4b-98ad-5d36cb694f56",
+      "operation": "evidence.artifact.register",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "e89e6f4f-3460-489b-9d15-e12f946d4bc2",
+      "created_at": "2026-11-18 16:18:37.508124+00:00",
+      "result": {
+        "id": "e89e6f4f-3460-489b-9d15-e12f946d4bc2",
+        "status": "active",
+        "revision": 1
+      }
+    },
+    {
+      "id": "05ad69b1-6740-48ce-9900-669e8d9ccb15",
+      "operation": "evidence.artifact.register",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "43c38d85-8623-4a64-a6ba-400394a89c79",
+      "created_at": "2026-11-18 16:18:37.725358+00:00",
+      "result": {
+        "id": "43c38d85-8623-4a64-a6ba-400394a89c79",
+        "status": "active",
+        "revision": 1
+      }
+    },
+    {
+      "id": "a55072de-cf91-44b8-9906-570fcd509ee9",
+      "operation": "evidence.artifact.register",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "756fda8e-8dc3-406b-aebe-95c1261d6929",
+      "created_at": "2026-11-18 16:18:37.957062+00:00",
+      "result": {
+        "id": "756fda8e-8dc3-406b-aebe-95c1261d6929",
+        "status": "active",
+        "revision": 1
+      }
+    },
+    {
+      "id": "e8da2bdd-aaa3-4e80-b525-c0d24ea23f6c",
+      "operation": "evidence.artifact.register",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "62b19bce-3fd0-47da-86ac-b9a5efad3874",
+      "created_at": "2026-11-18 16:18:38.175019+00:00",
+      "result": {
+        "id": "62b19bce-3fd0-47da-86ac-b9a5efad3874",
+        "status": "active",
+        "revision": 1
+      }
+    },
+    {
+      "id": "aa775867-5104-4a26-8b29-a8f1030dcdcb",
+      "operation": "evidence.artifact.register",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "3a8f7a86-4c55-4096-bf78-2318c49bfd26",
+      "created_at": "2026-11-18 16:18:38.372744+00:00",
+      "result": {
+        "id": "3a8f7a86-4c55-4096-bf78-2318c49bfd26",
+        "status": "active",
+        "revision": 1
+      }
+    },
+    {
+      "id": "d04eb4d3-459f-4fa2-b3fa-2f914c0e6dac",
+      "operation": "evidence.artifact.register",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "afa77c39-dd3b-476b-8675-6ad114df206b",
+      "created_at": "2026-11-18 16:18:38.596177+00:00",
+      "result": {
+        "id": "afa77c39-dd3b-476b-8675-6ad114df206b",
+        "status": "active",
+        "revision": 1
+      }
+    },
+    {
+      "id": "d5b53535-5a5a-4d0e-88d3-1e273a3e2c7d",
+      "operation": "evidence.artifact.register",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "e55f5770-949e-417d-83a2-0d02d25fee1c",
+      "created_at": "2026-11-18 16:18:38.813570+00:00",
+      "result": {
+        "id": "e55f5770-949e-417d-83a2-0d02d25fee1c",
+        "status": "active",
+        "revision": 1
+      }
+    },
+    {
+      "id": "2469b3f0-adc7-4a8f-9e4a-48ee2840fef5",
+      "operation": "evidence.artifact.register",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "43fef700-04d3-40ea-a1cf-85ec3dfee3f4",
+      "created_at": "2026-11-18 16:18:39.058343+00:00",
+      "result": {
+        "id": "43fef700-04d3-40ea-a1cf-85ec3dfee3f4",
+        "status": "active",
+        "revision": 1
+      }
+    },
+    {
+      "id": "d22e9273-760b-4a66-b3a7-805ee3a83c9d",
+      "operation": "product.definition.review",
+      "actor_id": "179aa347-aa2f-4471-9708-2f5d86b1fb4b",
+      "requester_id": "179aa347-aa2f-4471-9708-2f5d86b1fb4b",
+      "subject_id": "e0090439-153c-4bf9-9a52-1bde8f180310",
+      "created_at": "2026-11-18 16:18:57.903904+00:00",
+      "result": {
+        "id": "e0090439-153c-4bf9-9a52-1bde8f180310",
+        "status": "accepted",
+        "revision": 3,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c",
+        "definition_digest": "b5229191f9961ec9e863abc10f5066e6ea30fc6255f5d5711205fb4045d043d1"
+      }
+    },
+    {
+      "id": "39230791-3da4-472f-a455-12971c89e1a1",
+      "operation": "product.definition.publish",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+      "created_at": "2026-11-18 16:19:42.613008+00:00",
+      "result": {
+        "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+        "status": "published",
+        "revision": 1,
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c",
+        "definition_digest": "b5229191f9961ec9e863abc10f5066e6ea30fc6255f5d5711205fb4045d043d1"
+      }
+    },
+    {
+      "id": "64bdc716-87a4-4c33-bd37-fea337d8747b",
+      "operation": "work.plan.propose",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "b64bbebb-d73a-463a-b382-b8c05b97d67c",
+      "created_at": "2026-11-18 16:20:47.222537+00:00",
+      "result": {
+        "id": "b64bbebb-d73a-463a-b382-b8c05b97d67c",
+        "status": "proposed",
+        "revision": 2
+      }
+    },
+    {
+      "id": "3f5cd6d6-96c7-4ae0-ab75-8c34682de66d",
+      "operation": "work.plan.apply",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "a1527725-7049-4ea4-a839-4f475092d34d",
+      "created_at": "2026-11-18 16:21:11.185269+00:00",
+      "result": {
+        "id": "a1527725-7049-4ea4-a839-4f475092d34d",
+        "status": "applied",
+        "revision": 2,
+        "task_ids": [
+          "b00fdbf3-69e2-48ac-9852-b2e4b52b4117",
+          "e39a7b1a-f801-4233-b7f3-c28c1afa31ea",
+          "103a8582-5ef7-43a7-ae79-f8259553911f",
+          "6295e933-4b67-4be0-b1de-9db825b2b5b7",
+          "51c8649e-dcbf-43c1-8758-64119a2bb4de",
+          "3eb58cd1-951f-480a-bf27-8e1c06fb8685",
+          "42f07ac0-6f5d-4fb4-b419-0977db2667e4",
+          "9607d697-8aef-4731-b02a-20038a16a7c0",
+          "c2f6481e-8827-4b77-a858-0bc00b6c3e05",
+          "888c400a-02da-4970-9223-0e1d3e20cb22",
+          "8d636689-ef12-4c12-bb99-649cd43c7f62",
+          "959188c9-1021-41ed-a2f9-a047dc164b30",
+          "9b6bb0b5-3e33-49e6-8bed-54018ea5a857",
+          "6e865963-72b1-4a1f-aa90-22576c29696e",
+          "48d1d2c5-9ccf-409b-9cee-deb5d62568dc",
+          "2e14be79-7f73-450a-8990-93c1a851a1ca",
+          "8d9f3dd6-c650-489a-86fd-c59ab9cfd41e"
+        ],
+        "project_id": "735fae34-8fd4-47a6-b9e6-3e28511e941c",
+        "proposal_id": "b64bbebb-d73a-463a-b382-b8c05b97d67c",
+        "calendar_basis": {
+          "basis": "weekdays_estimate",
+          "timezone": "Asia/Shanghai",
+          "basis_label": "按周一至周五估算，未扣节假日与停线",
+          "shift_basis": "按当地 09:00–17:00 估算"
+        },
+        "work_package_ids": [
+          "7c28f9d2-100b-4c87-92ff-062adccf7ba8",
+          "dd1dc903-49a8-4c73-9aa3-68c7dd906aa4"
+        ]
+      }
+    },
+    {
+      "id": "f6eeb534-78af-4227-b62f-65f559c43a3f",
+      "operation": "work.baseline.approve",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "348c6952-8828-45b5-a480-45eca51351b4",
+      "created_at": "2026-11-18 16:21:55.737531+00:00",
+      "result": {
+        "id": "348c6952-8828-45b5-a480-45eca51351b4",
+        "status": "recorded",
+        "revision": 2
+      }
+    },
+    {
+      "id": "4afc94bf-9819-42cb-9799-6d20499be666",
+      "operation": "work.stage.review.submit",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "d8cb9367-8cbe-465c-84f6-3956a742ba3d",
+      "created_at": "2026-11-18 16:22:43.128928+00:00",
+      "result": {
+        "id": "d8cb9367-8cbe-465c-84f6-3956a742ba3d",
+        "status": "recorded",
+        "revision": 3
+      }
+    },
+    {
+      "id": "2b221bbf-08b3-4758-af15-5346fde5f055",
+      "operation": "work.stage.decide",
+      "actor_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "subject_id": "dd49c910-031b-4f6d-93b5-6d53a2a3f67e",
+      "created_at": "2026-11-18 16:22:56.140244+00:00",
+      "result": {
+        "id": "dd49c910-031b-4f6d-93b5-6d53a2a3f67e",
+        "status": "recorded",
+        "revision": 4
+      }
+    }
+  ]
+}

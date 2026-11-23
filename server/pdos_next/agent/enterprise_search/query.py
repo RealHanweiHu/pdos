@@ -61,7 +61,7 @@ def _narrow(session, ctx, data):
 def search(
     session, ctx, data: SearchInput, *, exclude_project=None, exclude_proposal=None,
     exclude_sources=(), allow_customer_private=True,
-    include_sources=None, focus_object=None, current_only=False,
+    include_sources=None, focus_object=None, current_only=False, include_numbered_originals=False,
 ):
     require_context(session, ctx)
     scope = _narrow(session, ctx, data)
@@ -72,14 +72,23 @@ def search(
         identity = None
     if not parsed["terms"] and not parsed["codes"] and identity is None:
         raise DomainError("INVALID_PAYLOAD", "请输入可检索的词语或对象编号。", 422)
-    prepare_read(session, data.source_types)
+    source_types = data.source_types
+    # The assistant may infer a business type from the question even when the
+    # numbered record was filed as an original. Add only exact-code chunks of
+    # that family. Explicit selectors on the human search API stay strict.
+    numbered_originals = (
+        include_numbered_originals and bool(parsed["codes"]) and "artifact" not in source_types
+    )
+    if numbered_originals:
+        source_types = [*source_types, "artifact"]
+    prepare_read(session, source_types)
     # A Human-selected case may belong to another readable project/product in
     # the same category. Presence pruning must not discard that whole family
     # using the unchanged business target before the exact SQL selector runs.
     family_scope = scope
     if include_sources is not None or focus_object is not None:
         family_scope = {**scope, "product_id": None, "project_id": None, "proposal_id": None}
-    families, as_of = source_families(session, ctx, data.source_types, family_scope)
+    families, as_of = source_families(session, ctx, source_types, family_scope)
     if not families:
         return _response(session, data, scope, parsed, [], as_of=as_of)
     c, state, corpus = SearchChunk, readable(SearchSource), SearchCorpus
@@ -105,6 +114,12 @@ def search(
     )
     if scope["category_id"] is not None:
         potential = potential.where(c.category_id == scope["category_id"])
+    chunk_kinds = c.source_type.in_(data.source_types)
+    if numbered_originals:
+        chunk_kinds = or_(
+            chunk_kinds, and_(c.source_type == "artifact", c.codes.overlap(parsed["codes"]))
+        )
+        potential = potential.where(chunk_kinds)
     potential = potential.cte("indexed_potential_sources")
     graph = graph_for(families, potential)
     dependencies = select(potential)
@@ -162,7 +177,7 @@ def search(
         )
         .where(
             c.tenant_id == ctx.tenant_id,
-            c.source_type.in_(data.source_types),
+            chunk_kinds,
             c.tokenizer_version == version(),
             c.code_rule_version == CODE_RULE,
             c.chunker_version == CHUNKER,
@@ -195,6 +210,11 @@ def search(
         .correlate(s, state)
         .scalar_subquery()
     )
+    health_kinds = s.c.source_type.in_(data.source_types)
+    if numbered_originals:
+        health_kinds = or_(
+            health_kinds, tuple_(s.c.source_type, s.c.source_id).in_(select(potential))
+        )
     missing = (
         select(
             func.bool_or(
@@ -221,7 +241,7 @@ def search(
         )
         .where(
             s.c.tenant_id == ctx.tenant_id,
-            s.c.source_type.in_(data.source_types),
+            health_kinds,
         )
     )
     health = missing.cte("enterprise_index_health")

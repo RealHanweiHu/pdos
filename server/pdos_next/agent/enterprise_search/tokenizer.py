@@ -50,7 +50,8 @@ def tokenizer():
     instance = jieba.Tokenizer()
     jieba.setLogLevel(logging.WARNING)
     instance.initialize()
-    instance.load_userdict(str(ROOT / "terms.txt"))
+    with (ROOT / "terms.txt").open("rb") as terms:
+        instance.load_userdict(terms)
     dictionary = Path(jieba.__file__).parent / "dict.txt"
     digest = hashlib.sha256(
         dictionary.read_bytes()

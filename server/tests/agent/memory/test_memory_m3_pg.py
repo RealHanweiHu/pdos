@@ -11,7 +11,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import TenantAdministrator
+from pdos_next.agent.session.models import TenantAdministrator
 from pdos_next.agent.memory import distillation, fanout
 from pdos_next.agent.memory.m3_models import (
     MemoryMaintenanceLedger,

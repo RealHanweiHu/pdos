@@ -7,7 +7,7 @@ import pytest
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.session.models import (
     AgentEvent,
     AgentRun,
     AgentSession,
@@ -15,8 +15,8 @@ from pdos_next.agent.kernel.models import (
     TenantSkillEnablement,
     ValidationBudget,
 )
-from pdos_next.agent.kernel.persistence import KernelStore
-from pdos_next.agent.kernel.skills import SkillCatalog
+from pdos_next.agent.session.run_store import KernelStore
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Audit, Confirmation, Outbox, Receipt, RequestKey
 from pdos_next.core.safety import verify_test_target

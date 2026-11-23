@@ -69,56 +69,56 @@ async function ready(env, value = list()) { env.respond(env.pending("/builds?"),
 async function select(env, name = "合成轮次 5") { const found = elements(env.tree(), node => node.props?.["aria-label"] === `查看 ${name} 轮次摘要`)[0]; assert.ok(found); found.props.onClick(); await env.flush(); }
 
 test("list loading, partial reads and a genuinely empty list stay distinct; no Build is selected automatically", async t => {
-  const env = environment(t); assert.match(env.html(), /正在读取本项目轮次/); assert.equal(env.calls.length, 1); await ready(env, list([], 2, true));
-  assert.match(env.html(), /2 条记录暂不可读/); assert.match(env.html(), /读取范围尚不完整/); assert.doesNotMatch(env.html(), /尚无本项目 Build/); assert.equal(env.calls.length, 1);
-  await click(env, "刷新本项目轮次"); await ready(env, list([])); assert.match(env.html(), /尚无本项目 Build/); assert.ok(env.calls.every(call => call.body === undefined));
+  const env = environment(t); assert.match(env.html(), /正在读取…/); assert.equal(env.calls.length, 1); await ready(env, list([], 2, true));
+  assert.match(env.html(), /另有 2 条记录你无权查看/); assert.match(env.html(), /部分记录未显示/); assert.doesNotMatch(env.html(), /还没有 Build/); assert.equal(env.calls.length, 1);
+  await click(env, "刷新"); await ready(env, list([])); assert.match(env.html(), /还没有 Build/); assert.ok(env.calls.every(call => call.body === undefined));
 });
 test("Builds retain precise planned quantities, fixed configurations and purpose; tests are read only after an explicit selection", async t => {
   const env = environment(t); await ready(env); assert.equal(env.calls.length, 1);
-  for (const text of ["24.0000000001", "计划已登记", "合成轮次目的", "固定工程配置", "固定制造配置", "2026-10-20T01:00:00+00:00", "计划窗口不是承诺"]) assert.ok(env.html().includes(text), text);
+  for (const text of ["24.0000000001", "已计划", "合成轮次目的", "工程配置", "制造配置", "2026-10-20T01:00:00+00:00"]) assert.ok(env.html().includes(text), text);
   assert.doesNotMatch(env.html(), /未开工|已完成|下一 Build|通过率/); await select(env); assert.equal(env.calls.length, 2); assert.ok(env.calls[1].route.endsWith(`verification-results?build_id=${id(5)}`));
   env.respond(env.pending("verification-results"), tests()); await env.flush();
-  for (const text of ["保留原验证目标", "保留原处置要求", "固定范围数值判定未通过", "样件 2", "配对 5", "已登记测量记录配对 4", "尚缺测量记录配对 1", "本轮按下列固定引用核对", "11.000001", "2026-10-17T01:00:00.000001Z", "仅覆盖当前固定测试范围的具名结论"]) assert.ok(env.html().includes(text), text);
+  for (const text of ["保留原验证目标", "保留原处置要求", "<p>未通过", "样件 2", "配对 5", "已测 4", "未测 1", "版本与依据状态", "11.000001", "2026-10-17T01:00:00.000001Z", "仅覆盖当前固定测试范围的具名结论"]) assert.ok(env.html().includes(text), text);
   assert.doesNotMatch(env.html(), /阶段通过<|制造放行成功|100%|INTERNAL_SNAPSHOT_SHOULD_NOT_RENDER|<pre/);
 });
 test("native workbench anchors retain all exact scope and Build parameters and the selected Run when continuing its result", async t => {
   const env = environment(t); await ready(env); await select(env); env.respond(env.pending("verification-results"), tests()); await env.flush();
   const links = elements(env.tree(), node => node.props?.href); assert.ok(links.length >= 4);
   for (const anchor of links) { assert.equal(anchor.type, "a"); const params = new URL(anchor.props.href, "https://example.test").searchParams; assert.equal(params.get("category"), scope.categoryId); assert.equal(params.get("product"), scope.productId); assert.equal(params.get("project"), scope.projectId); assert.equal(params.get("build"), id(5)); assert.ok(params.get("view")); assert.ok(params.get("task")); if (params.has("run")) { assert.equal(params.get("run"), id(20)); assert.ok(params.get("request")); } }
-  assert.match(env.html(), /同时带入对应请求与运行/);
+  assert.match(env.html(), /查看完整记录/);
 });
 test("selected test failures do not erase the project Build list, and retry retains the same explicit Build", async t => {
   const env = environment(t); await ready(env); await select(env); env.reject(env.pending("verification-results"), Object.assign(new Error("合成测试读取失败"), { status: 503 })); await env.flush();
-  assert.match(env.html(), /合成测试读取失败/); assert.match(env.html(), /合成轮次 5/); assert.doesNotMatch(env.html(), /尚无本轮测试 Run/);
-  await click(env, "重新读取已选轮次摘要"); env.respond(env.pending("verification-results"), tests({ runs: false, unavailableCount: 1 })); await env.flush(); assert.match(env.html(), /读取范围尚不完整/); assert.doesNotMatch(env.html(), /尚无本轮测试 Run/);
+  assert.match(env.html(), /合成测试读取失败/); assert.match(env.html(), /合成轮次 5/); assert.doesNotMatch(env.html(), /还没有测试运行/);
+  await click(env, "重试"); env.respond(env.pending("verification-results"), tests({ runs: false, unavailableCount: 1 })); await env.flush(); assert.match(env.html(), /部分记录未显示/); assert.doesNotMatch(env.html(), /还没有测试运行/);
 });
 test("late results from another selected Build cannot replace current tests or fixed scope", async t => {
   const env = environment(t); await ready(env, list([build(), build(6)])); await select(env); const first = env.pending("verification-results"); await select(env, "合成轮次 6");
   const next = env.calls.filter(call => call.route.includes("verification-results"))[1]; env.respond(next, tests({ runs: false })); await env.flush(); const late = tests(); late.runs[0].request.title = "迟到旧轮测试"; env.respond(first, late); await env.flush();
-  assert.doesNotMatch(env.html(), /迟到旧轮测试/); assert.match(env.html(), /尚无本轮测试 Run/);
+  assert.doesNotMatch(env.html(), /迟到旧轮测试/); assert.match(env.html(), /还没有测试运行/);
 });
 test("principal/category/product/project/refresh identity changes hide old private data synchronously", async t => {
   const env = environment(t); await ready(env);
-  for (const change of [{ principalId: id(40) }, { categoryId: id(41) }, { productId: id(42) }, { projectId: id(43) }, { readVersion: 1 }]) { env.setProps(change); assert.doesNotMatch(env.html(), /合成轮次 5|固定工程配置/); assert.match(env.html(), /正在读取本项目轮次/); await ready(env); }
-  const changedReads = []; env.setProps({ api: route => new Promise(resolve => changedReads.push({ route, resolve })) }); assert.doesNotMatch(env.html(), /合成轮次 5/); assert.match(env.html(), /正在读取本项目轮次/); changedReads[0].resolve(list()); await env.flush(); assert.match(env.html(), /合成轮次 5/);
+  for (const change of [{ principalId: id(40) }, { categoryId: id(41) }, { productId: id(42) }, { projectId: id(43) }, { readVersion: 1 }]) { env.setProps(change); assert.doesNotMatch(env.html(), /合成轮次 5|工程配置/); assert.match(env.html(), /正在读取…/); await ready(env); }
+  const changedReads = []; env.setProps({ api: route => new Promise(resolve => changedReads.push({ route, resolve })) }); assert.doesNotMatch(env.html(), /合成轮次 5/); assert.match(env.html(), /正在读取…/); changedReads[0].resolve(list()); await env.flush(); assert.match(env.html(), /合成轮次 5/);
 });
 test("refresh hides old detail immediately and ignores a late test response, while list failures remain retryable unknown", async t => {
-  const env = environment(t); await ready(env); await select(env); const late = env.pending("verification-results"); await click(env, "刷新本项目轮次"); assert.doesNotMatch(env.html(), /固定工程配置|已选轮次事实摘要/);
-  env.respond(late, tests()); env.reject(env.pending("/builds?"), new Error("合成列表读取失败")); await env.flush(); assert.match(env.html(), /合成列表读取失败/); assert.doesNotMatch(env.html(), /尚无本项目 Build|合成固定测试请求/);
-  await click(env, "重新读取项目轮次"); await ready(env); assert.match(env.html(), /合成轮次 5/); assert.equal(env.calls.filter(call => call.route.includes("verification-results")).length, 1);
+  const env = environment(t); await ready(env); await select(env); const late = env.pending("verification-results"); await click(env, "刷新"); assert.doesNotMatch(env.html(), /工程配置|Build 摘要/);
+  env.respond(late, tests()); env.reject(env.pending("/builds?"), new Error("合成列表读取失败")); await env.flush(); assert.match(env.html(), /合成列表读取失败/); assert.doesNotMatch(env.html(), /还没有 Build|合成固定测试请求/);
+  await click(env, "重试"); await ready(env); assert.match(env.html(), /合成轮次 5/); assert.equal(env.calls.filter(call => call.route.includes("verification-results")).length, 1);
 });
 
 test("missing current projection is not replaced by a raw Run result, and missing current indexes cannot become an empty claim", async t => {
   const env = environment(t); await ready(env); await select(env); const value = tests(); value.runs[0].currentProjection = null; value.runs[0].result = "pass"; value.runs[0].requestRevision = 2; env.respond(env.pending("verification-results"), value); await env.flush();
-  assert.match(env.html(), /尚无与当前固定依据一致的已保存判定/); assert.doesNotMatch(env.html(), /固定范围数值判定通过/); assert.match(env.html(), /Run 固定请求 v2 · 请求当前 v3/);
-  await click(env, "刷新已选轮次摘要"); env.respond(env.pending("verification-results"), tests({ runs: false, unindexedRunCount: 2 })); await env.flush(); assert.match(env.html(), /2 个历史运行尚未提供可核对的当前索引/); assert.doesNotMatch(env.html(), /尚无本轮测试 Run/);
+  assert.match(env.html(), /还没有判定/); assert.doesNotMatch(env.html(), /<p>通过/); assert.match(env.html(), /运行基于请求 v2 · 请求当前 v3/);
+  await click(env, "刷新摘要"); env.respond(env.pending("verification-results"), tests({ runs: false, unindexedRunCount: 2 })); await env.flush(); assert.match(env.html(), /2 个历史运行未显示/); assert.doesNotMatch(env.html(), /还没有测试运行/);
 });
 
 test("access or source rejection hides the old Build list until an explicit reread, while a transport 503 retains it", async t => {
   const env = environment(t); await ready(env); await select(env); env.reject(env.pending("verification-results"), Object.assign(new Error("合成权限变化"), { status: 403 })); await env.flush();
-  assert.match(env.html(), /已隐藏旧轮次资料/); assert.doesNotMatch(env.html(), /合成轮次 5|固定工程配置|合成固定测试请求/);
-  await click(env, "重新读取项目轮次"); await ready(env); await select(env); env.reject(env.pending("verification-results"), Object.assign(new Error("合成来源过期"), { status: 409, code: "SOURCE_STALE" })); await env.flush(); assert.doesNotMatch(env.html(), /合成轮次 5|固定工程配置/);
-  await click(env, "重新读取项目轮次"); await ready(env); await select(env); env.reject(env.pending("verification-results"), Object.assign(new Error("合成临时传输失败"), { status: 503, code: "SOURCE_UNAVAILABLE" })); await env.flush(); assert.match(env.html(), /合成轮次 5/); assert.match(env.html(), /合成临时传输失败/);
+  assert.match(env.html(), /已隐藏/); assert.doesNotMatch(env.html(), /合成轮次 5|工程配置|合成固定测试请求/);
+  await click(env, "重试"); await ready(env); await select(env); env.reject(env.pending("verification-results"), Object.assign(new Error("合成来源过期"), { status: 409, code: "SOURCE_STALE" })); await env.flush(); assert.doesNotMatch(env.html(), /合成轮次 5|工程配置/);
+  await click(env, "重试"); await ready(env); await select(env); env.reject(env.pending("verification-results"), Object.assign(new Error("合成临时传输失败"), { status: 503, code: "SOURCE_UNAVAILABLE" })); await env.flush(); assert.match(env.html(), /合成轮次 5/); assert.match(env.html(), /合成临时传输失败/);
 });
 
 test("physical output is scoped to the verified selected Build and is removed while the parent rereads", async t => {
@@ -134,7 +134,7 @@ test("physical output is scoped to the verified selected Build and is removed wh
   assert.equal(output.props.build.id, id(5));
   assert.equal(output.props.build.revision, 3);
   assert.equal(typeof output.props.onAccessRejected, "function");
-  await click(env, "刷新已选轮次摘要");
+  await click(env, "刷新摘要");
   assert.equal(elements(env.tree(), node => node.type?.name === "ProjectBuildOutput").length, 0);
   env.respond(env.pending("verification-results"), tests());
   await env.flush();
@@ -154,7 +154,7 @@ test("saved preparation receives only the explicitly selected, rechecked Build w
   assert.equal(panel.props.build.revision, 3); assert.equal(panel.props.build.readiness, null);
   assert.deepEqual(panel.props.scope, scope); assert.equal("api" in panel.props, false);
   assert.equal(env.calls.length, 2); assert.match(env.html(), /保存时准备检查/);
-  await click(env, "刷新已选轮次摘要"); assert.equal(preparations().length, 0);
+  await click(env, "刷新摘要"); assert.equal(preparations().length, 0);
   assert.equal(env.calls.length, 3); env.respond(env.pending("verification-results"), tests()); await env.flush();
   assert.equal(preparations().length, 1); assert.equal(env.calls.length, 3);
   await select(env, "合成轮次 6"); assert.equal(preparations().length, 0);

@@ -1,0 +1,11 @@
+{
+  "started_at": "2026-11-22T16:29:40.696076+00:00",
+  "commit": "90222d75c4be2371eaf54ea0f9cea27c77457828",
+  "dirty": true,
+  "database": "127.0.0.1:52576/pdos_test",
+  "only": [
+    "P07",
+    "P10",
+    "P13"
+  ]
+}

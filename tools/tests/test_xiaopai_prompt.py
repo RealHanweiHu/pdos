@@ -3,7 +3,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from pdos_next.agent.kernel.prompt_admin import create_draft, register_draft
+from pdos_next.agent.governance.prompt_admin import create_draft, register_draft
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))

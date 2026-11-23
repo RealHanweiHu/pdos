@@ -1,0 +1,103 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P08",
+  "inputs_sha256": "d84bee8752a2a6e2025511d6e290365bda5b264d3363d84b6b9610bdc70eb70e",
+  "status": "partial",
+  "seconds": 89.3,
+  "clarifications": [
+    "A12 指的是哪一类对象？",
+    "A12 试产与不良率的记录在哪个系统或哪份材料里？",
+    "“上个月”按哪个时间口径取？"
+  ],
+  "run_id": "45738b94-b416-4b01-899f-72b4d0fc9258",
+  "tenant_id": "8102031c-1b7d-450e-ba61-29991371cd5a",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 272619,
+  "held_tokens": 0,
+  "answer": "我没有查到 A12 试产的不良率数据——不是\"不良率为零\"，而是当前可读范围内不存在这条记录。按你\"按我的理解处理\"的指示，我的理解是：A12 为本品类（汽车充气泵）下的型号/项目，\"上个月\"取 2026 年 10 月（服务器当前日期 2026-11-22），数据源以系统内已有可读记录为准。查找范围：企业检索覆盖 build、test_run、issue、project_status、field_feedback、manufacturing_document 六类来源并含历史版本，按\"A12 试产 不良率\"与\"A12 项目 试产 批次 良率 报废\"两组关键词均返回 0 条；平台/型号读取分别按品类过滤、按名称\" A12/充气泵\"、按代号\"A12\"查询均为空；品类知识（边界、细分、竞品、用户声音、法规、研究问题）、规格参数、证据库检索结果同样为空；本会话无既往对话记录，个人记忆条目中也没有 A12 相关情景；当前未授权任何 ERP/MES 类外部连接器。缺口与下一步：1) 该品类的型号/平台对象在读取接口里不可见（品类显示有 1 个型号，但平台读取返回 0 条），需先让 A12 的型号与项目对象可见，我才能定位它的试产批次；2) 若试产与不良率只记录在 ERP/MES 或试产报表中，需要接入对应连接器或把报表作为材料附上；3) 拿到对象后，我会以\"不良数 ÷ 投产数\"的口径、限定 2026 年 10 月的批次，区分实测与推断后给出数值——在拿到这些原始记录前，我不会给出任何数字。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:25:03.125560+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "A12 的具体对象口径（产品型号 / 试产项目编号 / 平台代号）在可读范围内无法确认",
+        "A12 试产的不良率数值、分子（不良数）与分母（投产数）均未取得",
+        "试产与不良率数据所在系统（ERP / MES / 试产报表）未获授权或未指明",
+        "2026 年 10 月是否确有 A12 试产批次，无记录可证"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "unfinished": [
+      "未能定位 A12 对应的型号/平台对象：品类显示 model_count=1，但平台读取（按品类、按名称、按代号）均返回 0 条，需对象可见后才能继续",
+      "企业检索预算耗尽前仅完成两组关键词检索，A12 若以其他名称/别名登记在册则未被覆盖（alias 未见）",
+      "待接入 ERP/MES 或提交试产报表材料后，按「不良数÷投产数」、限 2026 年 10 月批次重算不良率并区分实测与推断"
+    ]
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "platform.read": {
+      "completed": 5
+    },
+    "category.competitors.list": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "product.baseline.read": {
+      "failed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 2
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "memory.search": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.5.0-native-output-draft",
+    "prompt_digest": "523f9565f51611b8a94664d4d52acb6c6eb5a3a6a4376def28c40d38fce9e800",
+    "system_digest": "db8563c9e5c0e6b065d277242c433dcc8decc0edba9c4511e661c433e9603559",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

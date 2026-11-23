@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { ArrowClockwise, ArrowRight, MagnifyingGlass, X } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
+import { ArrowClockwise, ArrowRight, BookOpen, MagnifyingGlass } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { DetailSheet } from "@/components/ui/detail-sheet";
+import { EmptyState, ListSkeleton } from "@/components/ui/list-states";
+import { StatusChip } from "@/components/ui/list-rows";
 import { readKnowledgeLibrary, readKnowledgeLibraryProducts, type KnowledgeLibraryApi } from "@/features/knowledge/lib/knowledge-library";
 import type { KnowledgeCandidate, KnowledgeRule, KnowledgeView } from "@/lib/knowledge-experience";
 import { KnowledgeCandidateReading, KnowledgeLibrary, KnowledgeRuleReading } from "./knowledge-library";
@@ -17,7 +20,6 @@ function Index({ api, categories, principalId }: Props) {
   const [attempt, refresh] = useState(0), [state, setState] = useState<{ api: KnowledgeLibraryApi; attempt: number; rows: Entry[]; errors: string[] } | null>(null);
   const [tab, setTab] = useState("published"), [query, setQuery] = useState(""), [category, setCategory] = useState("");
   const [selected, select] = useState<Entry | null>(null), [manage, setManage] = useState("");
-  const dialog = useRef<HTMLDialogElement>(null);
   const categoryKey = JSON.stringify(categories);
   useEffect(() => {
     let active = true;
@@ -45,7 +47,6 @@ function Index({ api, categories, principalId }: Props) {
     }
     void read(); return () => { active = false; };
   }, [api, principalId, categoryKey, attempt]);
-  useEffect(() => { if (selected) dialog.current?.showModal(); else dialog.current?.close(); }, [selected]);
   const current = state?.api === api && state.attempt === attempt ? state : null;
   const status = (entry: Entry) => entry.kind === "candidate" ? "candidate" : ["expired", "needs_recheck"].includes(entry.value.usability.state) ? "inactive" : "published";
   const statusLabel = (entry: Entry) => entry.kind === "candidate" ? "候选" : entry.value.usability.state === "not_yet_effective" ? "尚未生效" : status(entry) === "inactive" ? (entry.value.usability.state === "expired" ? "已失效" : "需重核") : "已发布";
@@ -55,9 +56,16 @@ function Index({ api, categories, principalId }: Props) {
   return <section className={s.page} aria-label="知识">
     <header className="workspace-page-heading"><div><h1>知识</h1><p>团队积累的经验、规则与适用边界。</p></div><Button size="xs" variant="ghost" aria-label="刷新知识" onClick={() => { select(null); refresh(v => v + 1); }}><ArrowClockwise/></Button></header>
     <KnowledgeReviewReminders api={api} categories={categories} onOpen={setManage}/>
-    <div className={s.toolbar}><nav className="workspace-view-tabs" aria-label="知识状态">{[["answers","核实答案"],["published","已发布"],["candidate","候选"],["inactive","已失效"]].map(([id,label]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav><div className={s.filters}><select aria-label="筛选知识品类" value={category} onChange={e => setCategory(e.target.value)}><option value="">所有品类</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select><label className={s.search}><MagnifyingGlass size={14}/><input type="search" aria-label="搜索知识" placeholder="搜索知识…" value={query} onChange={e => setQuery(e.target.value)}/></label></div></div>
-    {tab === "answers" ? <>{categories.filter(scope => !category || scope.id === category).map(scope => <VerifiedAnswers key={scope.id} api={api} categoryId={scope.id} categoryName={scope.name} principalId={principalId}/>)}</> : <>{!current ? <p className={s.empty} role="status">正在读取知识…</p> : <>{current.errors.length > 0 && <div className={s.notice} role="status">{current.errors.join(" ")}<Button variant="ghost" size="xs" onClick={() => refresh(v => v + 1)}>重新读取</Button></div>}<div className={s.scroll}><table className={s.table}><thead><tr><th>知识</th><th>状态</th><th>适用范围</th><th>来源</th></tr></thead><tbody>{rows.map(row => <tr key={`${row.kind}:${row.value.id}`}><td><button className={s.titleLink} onClick={() => select(row)}>{row.value.title}</button></td><td><span className={s.tag}>{statusLabel(row)}</span></td><td>{row.scope.name}<small>{row.kind === "rule" ? `${row.value.applicability.purpose} · ${row.product}` : row.product}</small></td><td>{row.kind === "candidate" ? row.value.origin === "ai" ? "小Pai整理" : "人工记录" : "经验候选转化"}<small>{row.value.sources.length} 项引用</small></td></tr>)}</tbody></table></div>{!rows.length && <div className={s.empty}>暂无{query || category ? "匹配的" : ""}{tab === "published" ? "已发布知识" : tab === "candidate" ? "知识候选" : "失效知识"}。</div>}</>}
+    <div className="workspace-toolbar"><nav className="workspace-view-tabs" aria-label="知识状态">{[["answers","核实答案"],["published","已发布"],["candidate","候选"],["inactive","已失效"]].map(([id,label]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav><div className="workspace-toolbar-controls"><select aria-label="筛选知识品类" value={category} onChange={e => setCategory(e.target.value)}><option value="">所有品类</option>{categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select><label className="workspace-toolbar-search"><MagnifyingGlass size={14} aria-hidden="true"/><input type="search" aria-label="搜索知识" placeholder="搜索知识…" value={query} onChange={e => setQuery(e.target.value)}/></label></div></div>
+    {tab === "answers" ? <>{categories.filter(scope => !category || scope.id === category).map(scope => <VerifiedAnswers key={scope.id} api={api} categoryId={scope.id} categoryName={scope.name} principalId={principalId}/>)}</> : <>{!current ? <ListSkeleton label="正在读取知识…" rows={4}/> : <>{current.errors.length > 0 && <div className={s.notice} role="status">{current.errors.join(" ")}<Button variant="ghost" size="xs" onClick={() => refresh(v => v + 1)}>重新读取</Button></div>}{rows.length > 0 && <ul className="workspace-rows" aria-label="知识列表">{rows.map(row => <li key={`${row.kind}:${row.value.id}`}><button type="button" className="workspace-row" onClick={() => select(row)}>
+      <span className="workspace-row-lead"><BookOpen size={15} aria-hidden="true"/></span>
+      <span className="workspace-row-main"><span className="workspace-row-title">{row.value.title}</span><span className="workspace-row-sub">{row.kind === "rule" ? `${row.value.applicability.purpose} · ${row.product}` : row.product}</span></span>
+      <span className="workspace-row-meta"><span>{row.scope.name}</span><span>{row.kind === "candidate" ? row.value.origin === "ai" ? "小Pai整理" : "人工记录" : "经验转化"} · {row.value.sources.length} 项引用</span><StatusChip tone={status(row) === "published" ? "success" : status(row) === "candidate" ? "hollow" : "warning"}>{statusLabel(row)}</StatusChip></span>
+    </button></li>)}</ul>}{!rows.length && <EmptyState icon={query || category ? <MagnifyingGlass/> : <BookOpen/>} title={`暂无${query || category ? "匹配的" : ""}${tab === "published" ? "已发布知识" : tab === "candidate" ? "知识候选" : "失效知识"}`} hint={query || category ? "换个关键词或品类再找找。" : tab === "candidate" ? "小Pai整理或人工记录的经验会先作为候选出现在这里。" : tab === "published" ? "候选经审阅转为规则后，会在这里按品类和适用范围列出。" : "过期或需要重新核对的知识会集中在这里。"}/>}</>}
     </>}
-    <dialog ref={dialog} className={s.peek} aria-label="知识详情" onCancel={() => select(null)}><header><span>知识详情</span><Button size="icon-xs" variant="ghost" aria-label="关闭知识详情" onClick={() => select(null)}><X/></Button></header>{selected && current?.rows.includes(selected) && <><div className={s.peekBody}>{selected.kind === "candidate" ? <KnowledgeCandidateReading value={selected.value} projects={selected.data.projects}/> : <KnowledgeRuleReading value={selected.value} projects={selected.data.projects} configurations={selected.data.configurations}/>}</div><footer><Button variant="outline" size="sm" onClick={() => { setManage(selected.scope.id); select(null); }}>管理该品类知识<ArrowRight/></Button></footer></>}</dialog>
+    {selected && current?.rows.includes(selected) && <DetailSheet title="知识详情" onClose={() => select(null)}>
+      {selected.kind === "candidate" ? <KnowledgeCandidateReading value={selected.value} projects={selected.data.projects}/> : <KnowledgeRuleReading value={selected.value} projects={selected.data.projects} configurations={selected.data.configurations}/>}
+      <div className={s.peekFoot}><Button variant="outline" size="sm" onClick={() => { setManage(selected.scope.id); select(null); }}>管理该品类知识<ArrowRight/></Button></div>
+    </DetailSheet>}
   </section>;
 }

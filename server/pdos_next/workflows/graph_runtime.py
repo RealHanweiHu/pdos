@@ -21,6 +21,10 @@ REFERENCE = frozenset({"tenant_id", "category_id", "actor_id", "requester_id", "
 _CODE = re.compile(r"[A-Z][A-Z0-9_]{0,99}")
 
 
+def workflow_id(tenant_id, run_id):
+    return f"pdos-next:xiaopai:{UUID(str(tenant_id))}:{UUID(str(run_id))}"
+
+
 def check_reference(reference):
     if (
         not isinstance(reference, dict)
@@ -103,6 +107,30 @@ RECONCILE = {
 }
 
 
+_STAGE = re.compile(r"[a-z][a-z_]{0,39}")
+
+
+def stop_failure(error: ActivityError):
+    """Why the node stopped, as plain strings for the close Activity's reference.
+
+    The reason and message come from the node's ``ApplicationError`` details; the stage
+    is the node name of the plugin Activity (``graph.node``). Anything else is dropped.
+    """
+    cause, found = error.cause, {}
+    details = getattr(cause, "details", None) or ()
+    first = details[0] if details else None
+    if isinstance(first, dict):
+        reason, message = first.get("reason"), first.get("message")
+        if isinstance(reason, str) and _CODE.fullmatch(reason):
+            found["failure_reason"] = reason
+        if isinstance(message, str) and message.strip():
+            found["failure_message"] = message.strip()[:200]
+    stage = (getattr(error, "activity_type", None) or "").rpartition(".")[2]
+    if _STAGE.fullmatch(stage):
+        found["failure_stage"] = stage
+    return found
+
+
 async def close_run(reference, error: ActivityError, *, grace_seconds=300):
     """Record a failed graph without repeating inference or a business action."""
     code = stop_code(error)
@@ -113,7 +141,8 @@ async def close_run(reference, error: ActivityError, *, grace_seconds=300):
             "reconcile_xiaopai_run", {**reference, "activity_exhausted": True}, **RECONCILE,
         )
     closed = await workflow.execute_activity(
-        "close_xiaopai_graph_run", {**reference, "error_code": code}, **RECONCILE,
+        "close_xiaopai_graph_run", {**reference, "error_code": code, **stop_failure(error)},
+        **RECONCILE,
     )
     if closed["status"] != "needs_reconciliation":
         return closed

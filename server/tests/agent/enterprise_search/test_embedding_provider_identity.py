@@ -10,7 +10,7 @@ import pytest
 
 from pdos_next.agent.enterprise_search.embedding_identity import canonical_provider
 from pdos_next.agent.enterprise_search.embedding_provider import HostEmbeddingSecrets
-from pdos_next.agent.kernel.policy import egress as native_egress
+from pdos_next.agent.governance.policy import egress as native_egress
 from pdos_next.agent.model_configuration.connections import add
 from pdos_next.core.clock import now
 from pdos_next.errors import DomainError

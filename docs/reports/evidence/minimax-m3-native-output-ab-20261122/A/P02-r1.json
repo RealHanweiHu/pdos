@@ -1,0 +1,44 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P02",
+  "inputs_sha256": "d84bee8752a2a6e2025511d6e290365bda5b264d3363d84b6b9610bdc70eb70e",
+  "status": "completed",
+  "seconds": 11.6,
+  "clarifications": [],
+  "run_id": "dd82fcfd-9fb3-4326-98c7-967898889ff7",
+  "tenant_id": "150be635-5cf4-4351-9d8d-5f1743ceb954",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 17776,
+  "held_tokens": 0,
+  "answer": "已直接给出 DFMEA 的通用解释（属通用知识，无需检索企业资料）。",
+  "result": {
+    "note": "本条为通用知识说明，未检索企业资料；如需汽车充气泵品类现有 DFMEA 模板、参数口径或历史项目做法，可再按当前权限检索并引用。",
+    "type": "general_knowledge",
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    },
+    "explanation": "DFMEA（Design Failure Mode and Effects Analysis，设计失效模式与影响分析）是一种在产品设计阶段使用的系统化、前瞻性分析方法：跨职能团队按结构拆解产品，逐个部件列出其可能的失效模式、失效后果与失效原因，再按严重度（S）、发生度（O）、可探测度（D）或新版 AIAG-VDA 的行动优先级（AP）评估与排序，从而在图纸冻结、投产之前优先解决高风险项。与 PFMEA（过程失效模式分析）针对制造过程不同，DFMEA 面向的是产品设计本身，常见输出包括 DFMEA 工作表、措施计划（Action Plan）和设计验证需求。其局限在于高度依赖分析团队的经验与输入质量，因此评估结果是风险排序而非事实结论，真实可靠性仍需靠后续设计验证与实际测试数据来确认。"
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

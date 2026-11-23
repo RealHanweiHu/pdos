@@ -1,7 +1,7 @@
 {
   "schema": "xiaopai-prompt-registry/v1",
   "key": "xiaopai.main",
-  "active": "1.1.0",
+  "active": "1.5.1-grounded-reply-draft",
   "versions": [
     {
       "version": "1.0.0",
@@ -14,7 +14,7 @@
       "version": "1.1.0",
       "file": "versions/1.1.0.md",
       "digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
-      "status": "active",
+      "status": "published",
       "created_at": "2026-11-14"
     },
     {
@@ -23,6 +23,69 @@
       "digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
       "status": "draft",
       "created_at": "2026-11-18"
+    },
+    {
+      "version": "1.3.0-turn-times-draft",
+      "file": "versions/1.3.0-turn-times-draft.md",
+      "digest": "1897666da0ba6aa134c7c20567ed86af248175e964df237345832743fac2fdd3",
+      "status": "draft",
+      "created_at": "2026-11-18"
+    },
+    {
+      "version": "1.3.1-history-recall-draft",
+      "file": "versions/1.3.1-history-recall-draft.md",
+      "digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+      "status": "published",
+      "created_at": "2026-11-22"
+    },
+    {
+      "version": "1.4.0-plain-answers-draft",
+      "file": "versions/1.4.0-plain-answers-draft.md",
+      "digest": "772bfa18e7019f34e73fcf64f8d0ab639b8497ba9e9aaeed79e40e4eb1288f41",
+      "status": "draft",
+      "created_at": "2026-11-22"
+    },
+    {
+      "version": "1.5.0-native-output-draft",
+      "file": "versions/1.5.0-native-output-draft.md",
+      "digest": "523f9565f51611b8a94664d4d52acb6c6eb5a3a6a4376def28c40d38fce9e800",
+      "status": "draft",
+      "created_at": "2026-11-22"
+    },
+    {
+      "version": "1.4.1-plain-answers-draft",
+      "file": "versions/1.4.1-plain-answers-draft.md",
+      "digest": "d26d796d8a6dd5ae4afaed5eb10f4fa8c1dbdd4027d682b50b17f01ef6bf2068",
+      "status": "published",
+      "created_at": "2026-11-22"
+    },
+    {
+      "version": "1.4.2-plain-answers-draft",
+      "file": "versions/1.4.2-plain-answers-draft.md",
+      "digest": "3659ec87f646383a5c21491352aa8083c57a70092fa86c7e814f1e166eeafec9",
+      "status": "draft",
+      "created_at": "2026-11-22"
+    },
+    {
+      "version": "1.6.0-zh-draft",
+      "file": "versions/1.6.0-zh-draft.md",
+      "digest": "b7fcf4a7f96dedfe0ba61b9864550347ad7423b1464239a04fe87704f74f0ebb",
+      "status": "draft",
+      "created_at": "2026-11-22"
+    },
+    {
+      "version": "1.4.3-plain-answers-draft",
+      "file": "versions/1.4.3-plain-answers-draft.md",
+      "digest": "b99fdb508cf38064782ff0c433b476e7fdfe0a0124558d356835fd8ea7b30d61",
+      "status": "published",
+      "created_at": "2026-11-22"
+    },
+    {
+      "version": "1.5.1-grounded-reply-draft",
+      "file": "versions/1.5.1-grounded-reply-draft.md",
+      "digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
+      "status": "active",
+      "created_at": "2026-11-22"
     }
   ],
   "history": [
@@ -34,6 +97,42 @@
       "reviewer": "Hanwei Hu",
       "quality_status": "not_scored",
       "evaluation_digest": "c91454b7ff69951b901df1dfc4c0be4bc4d86fddce64b0c965777311b19ad4d8"
+    },
+    {
+      "kind": "activate",
+      "version": "1.3.1-history-recall-draft",
+      "previous": "1.1.0",
+      "at": "2026-11-22T13:38:47.769155+00:00",
+      "reviewer": "Hanwei Hu",
+      "quality_status": "not_scored",
+      "evaluation_digest": "6b31797c3fee6b278d63a375337b1dd6be2c6e6cbfd9ec1273fee556d6c93a7b"
+    },
+    {
+      "kind": "activate",
+      "version": "1.4.1-plain-answers-draft",
+      "previous": "1.3.1-history-recall-draft",
+      "at": "2026-11-22T16:22:00.862825+00:00",
+      "reviewer": "Hanwei Hu",
+      "quality_status": "not_scored",
+      "evaluation_digest": "edf4910ee73a3336e9fe3984d1692b74498b5f97f097ed259b1960bc004523fc"
+    },
+    {
+      "kind": "activate",
+      "version": "1.4.3-plain-answers-draft",
+      "previous": "1.4.1-plain-answers-draft",
+      "at": "2026-11-22T16:52:52.697501+00:00",
+      "reviewer": "Hanwei Hu",
+      "quality_status": "not_scored",
+      "evaluation_digest": "70f3c3791890aa2f16cf33b31f99bcd8e9ba1de5385c802e179d612462753363"
+    },
+    {
+      "kind": "activate",
+      "version": "1.5.1-grounded-reply-draft",
+      "previous": "1.4.3-plain-answers-draft",
+      "at": "2026-11-23T01:20:51.226959+00:00",
+      "reviewer": "Hanwei Hu",
+      "quality_status": "not_scored",
+      "evaluation_digest": "2b5528072d20bd0b5ad018c3cd0c1d3c9ad224ddae5fe4680505635babac0413"
     }
   ]
 }

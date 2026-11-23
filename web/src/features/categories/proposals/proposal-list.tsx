@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { LockKey, MagnifyingGlass } from "@phosphor-icons/react";
+import { FileText, LockKey, MagnifyingGlass } from "@phosphor-icons/react";
+import { StatusChip } from "@/components/ui/list-rows";
 import { Button } from "@/components/ui/button";
 import type { browserApi } from "@/lib/browser-api";
 import styles from "./proposal-list.module.css";
@@ -160,7 +161,11 @@ function List({ categoryId, api, categories, compact = false }: Props) {
           正在读取提案…
         </p>
       )}
-      {compact ? <div className={styles.finder}>{current?.items.map(item => <a className={styles.finderRow} key={item.id} href={`/categories/${item.categoryId}/proposals/${item.id}`}><span>{item.title}<small>{visibilityLabels[item.visibility] ?? item.visibility} · v{item.revision}</small></span><span>{statusLabels[item.status] ?? item.status}</span></a>)}</div> : <div className={styles.tableScroll}><table className={styles.table}><thead><tr><th>提案</th><th>品类</th><th>可见范围</th><th>状态</th><th>版本</th></tr></thead><tbody>{current?.items.map(item => <tr key={item.id}><td><a href={`/categories/${item.categoryId}/proposals/${item.id}`} title={item.title}>{item.title}{item.visibility === "private" && <LockKey size={13} aria-label="私有提案"/>}</a></td><td>{categories?.find(category => category.id === item.categoryId)?.name ?? "当前品类"}</td><td>{visibilityLabels[item.visibility] ?? item.visibility}</td><td><span className={styles.state} data-state={item.status}>{statusLabels[item.status] ?? item.status}</span></td><td>v{item.revision}</td></tr>)}</tbody></table></div>}
+      {compact ? <div className={styles.finder}>{current?.items.map(item => <a className={styles.finderRow} key={item.id} href={`/categories/${item.categoryId}/proposals/${item.id}`}><span>{item.title}<small>{visibilityLabels[item.visibility] ?? item.visibility} · v{item.revision}</small></span><span>{statusLabels[item.status] ?? item.status}</span></a>)}</div> : <ul className="workspace-rows" aria-label="提案列表">{current?.items.map(item => <li key={item.id}><a className="workspace-row" href={`/categories/${item.categoryId}/proposals/${item.id}`} title={item.title}>
+          <span className="workspace-row-lead"><FileText size={15} aria-hidden="true"/></span>
+          <span className="workspace-row-main"><span className="workspace-row-title">{item.title}</span>{item.visibility === "private" && <LockKey size={13} aria-label="私有提案"/>}</span>
+          <span className="workspace-row-meta"><span>{categories?.find(category => category.id === item.categoryId)?.name ?? "当前品类"}</span><StatusChip tone={item.status === "approved" ? "success" : item.status === "in_review" ? "primary" : item.status === "draft" ? "hollow" : "neutral"}>{statusLabels[item.status] ?? item.status}</StatusChip></span>
+        </a></li>)}</ul>}
       {current && !current.items.length && !current.errors.length && (
         <p className="workspace-list-empty">
           {q || status

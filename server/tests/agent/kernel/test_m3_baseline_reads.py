@@ -9,9 +9,9 @@ from uuid import UUID
 import pytest
 from pydantic import ValidationError
 
-from pdos_next.agent.kernel import domain_reads as module
-from pdos_next.agent.kernel.domain_adapter import DomainCommands
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.domain_bindings import domain_reads as module
+from pdos_next.agent.domain_bindings.domain_adapter import DomainCommands
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.agent.kernel.types import RunScope
 from pdos_next.domain.categories.preproject import access as access_module
 from pdos_next.domain.categories.preproject import baseline, derivation, views
@@ -160,7 +160,7 @@ def port(monkeypatch):
 
 
 def test_schemas_and_handlers_are_registered_for_actual_ports(port):
-    from pdos_next.agent.kernel.tools import default_registry
+    from pdos_next.agent.domain_bindings.tools import default_registry
 
     registry = {tool["name"]: tool for tool in default_registry().definitions()}
     assert "calc.derivation_diff" in port.reads.handlers()

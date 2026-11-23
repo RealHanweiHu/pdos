@@ -75,7 +75,7 @@ function dtoValue(value: unknown, field = ""): unknown {
 }
 export function parseExternalWaitPayload(v: unknown, scope: WorkScope): ExternalWaitPayload {
   v = dtoValue(v);
-  if (!workRecord(v) || !exact(v, ["project_id", "wait", "sources", "reason", "record"]) || v.project_id !== scope.projectId || !record(v.record) || !sources(v.sources) || !text(v.reason) || (v.record.action === "create" ? v.wait != null : !ref(v.wait))) throw new Error("请核对当前项目、等待版本、原件来源及本次登记材料。");
+  if (!workRecord(v) || !exact(v, ["project_id", "wait", "sources", "reason", "record"]) || v.project_id !== scope.projectId || !record(v.record) || !sources(v.sources) || !text(v.reason) || (v.record.action === "create" ? v.wait != null : !ref(v.wait))) throw new Error("请检查填写内容，并填写说明、选择来源。");
   return structuredClone(v) as ExternalWaitPayload;
 }
 function normalizeInstant(v: string) { const fraction = (/\.(\d{1,6})(?:Z|[+-]\d{2}:\d{2})$/.exec(v)?.[1] ?? "").padEnd(6, "0"); return new Date(v).toISOString().slice(0, 19) + (Number(fraction) ? `.${fraction}` : "") + "Z"; }
@@ -87,8 +87,8 @@ export function externalWaitSemantic(payload: ExternalWaitPayload) {
   for (const key of ["at", "promised_at", "next_check_at"]) if (instant(r[key])) r[key] = normalizeInstant(r[key]);
   return result;
 }
-function sourceReads(payload: ExternalWaitPayload) { const found = new Map<string, number>(); for (const source of payload.sources) { if (found.has(source.id) && found.get(source.id) !== source.revision) throw new Error("同一原件不能使用两个版本。"); found.set(source.id, source.revision); } return [...found].sort(([a], [b]) => a.localeCompare(b)).map(([artifact_id, expected_revision]) => ({ artifact_id, expected_revision })); }
-export function newExternalWaitCommand(scope: WorkScope, productRevision: number, payload: ExternalWaitPayload): ExternalWaitCommand { const parsed = parseExternalWaitPayload(payload, scope); if (!rev(productRevision)) throw new Error("尚未取得实际型号版本。"); return { command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(), operation: externalWaitOperation, category_id: scope.categoryId, product_id: scope.productId, expected_revision: productRevision, source_read_set: sourceReads(parsed), payload: parsed }; }
+function sourceReads(payload: ExternalWaitPayload) { const found = new Map<string, number>(); for (const source of payload.sources) { if (found.has(source.id) && found.get(source.id) !== source.revision) throw new Error("同一份资料不能引用两个版本。"); found.set(source.id, source.revision); } return [...found].sort(([a], [b]) => a.localeCompare(b)).map(([artifact_id, expected_revision]) => ({ artifact_id, expected_revision })); }
+export function newExternalWaitCommand(scope: WorkScope, productRevision: number, payload: ExternalWaitPayload): ExternalWaitCommand { const parsed = parseExternalWaitPayload(payload, scope); if (!rev(productRevision)) throw new Error("产品信息没能加载，请刷新重试。"); return { command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(), operation: externalWaitOperation, category_id: scope.categoryId, product_id: scope.productId, expected_revision: productRevision, source_read_set: sourceReads(parsed), payload: parsed }; }
 export function validExternalWaitCommand(v: unknown, scope: WorkScope): v is ExternalWaitCommand {
   if (!workRecord(v) || !workUuid(v.command_id) || !workUuid(v.idempotency_key) || v.operation !== externalWaitOperation || v.category_id !== scope.categoryId || v.product_id !== scope.productId || !rev(v.expected_revision) || !reads(v.source_read_set)) return false;
   try { const payload = parseExternalWaitPayload(v.payload, scope), required = sourceReads(payload); return required.every(read => (v.source_read_set as WorkRead[]).some(actual => workSame(actual, read))); } catch { return false; }
@@ -100,15 +100,15 @@ function input(v: unknown, command: ExternalWaitCommand, scope: WorkScope): Exte
 function receipt(v: unknown, command: ExternalWaitCommand): v is ExternalWaitReceipt { return workRecord(v) && workUuid(v.id) && v.operation === externalWaitOperation && v.subject_type === "external_wait" && workUuid(v.subject_id) && rev(v.subject_revision) && workRecord(v.result) && workUuid(v.result.wait_id) && (command.payload.wait == null || v.result.wait_id === command.payload.wait.id); }
 export const externalWaitRoot = (scope: WorkScope) => `${workRoot(scope)}/project-work/external-waits`;
 export async function runExternalWaitRequest(api: ProjectWorkApi, pending: ExternalWaitPending, scope: WorkScope, onStage: (v: ExternalWaitPending) => void, active: () => boolean) {
-  if (!validExternalWaitCommand(pending.command, scope) || !["inputs", "execute"].includes(pending.stage)) throw new Error("原等待登记请求与当前项目或保存阶段不一致。");
+  if (!validExternalWaitCommand(pending.command, scope) || !["inputs", "execute"].includes(pending.stage)) throw new Error("这次提交与当前项目不一致，请返回编辑后重新提交。");
   let step = pending; if (!active()) return null;
   if (step.stage === "inputs") {
     const raw = await api<unknown>(`${externalWaitRoot(scope)}/inputs`, step.command); if (!active()) return null;
-    const value = input(raw, step.command, scope); if (!value) throw new Error("服务器未返回与原等待登记请求一致的实际材料。");
+    const value = input(raw, step.command, scope); if (!value) throw new Error("核对内容与提交不一致，请重试提交。");
     step = { stage: "execute", command: { ...step.command, payload: value.payload, source_read_set: structuredClone(value.required_source_read_set) }, inputs: value }; onStage(step);
   }
   const value = await api<unknown>(workCommandsRoot(scope), step.command); if (!active()) return null;
-  if (!receipt(value, step.command)) throw new Error("等待登记回执尚未核实，请保留原请求。");
+  if (!receipt(value, step.command)) throw new Error("还不确定是否保存成功，请重试这次提交。");
   return { stage: "saved" as const, receipt: value, command: step.command };
 }
 function event(v: unknown): v is ExternalWaitEvent { return workRecord(v) && nullableInstant(v.at) && text(v.text) && ["human_recorded", "source_claim"].includes(String(v.time_basis)) && zone(v.original_timezone) && workUuid(v.actor_id) && workUuid(v.requester_id) && instant(v.recorded_at) && sources(v.sources); }
@@ -123,7 +123,7 @@ function snapshot(v: unknown): v is ExternalWaitSnapshot {
   return Array.isArray(v.history) && v.history.every(row => ref(row) && workRecord(row) && externalWaitActions.includes(row.action as ExternalWaitAction) && ["open", "closed"].includes(String(row.state)) && workUuid(row.actor_id) && instant(row.created_at) && workUuid(row.receipt_id)) && unique(v.history.map(row => row.id));
 }
 export function parseExternalWaitView(v: unknown, scope: WorkScope): ExternalWaitView {
-  if (!workRecord(v) || !ref(v.project) || !workRecord(v.project) || v.project.id !== scope.projectId || !text(v.project.name) || !workUuid(v.project.owner_id) || !text(v.project.visibility) || !rev(v.product_revision) || !instant(v.as_of) || !Array.isArray(v.members) || !v.members.every(row => workRecord(row) && workUuid(row.id) && text(row.name) && typeof row.can_write === "boolean") || !Array.isArray(v.waits) || !v.waits.every(snapshot) || !unique(v.waits.map(row => row.id)) || !Array.isArray(v.available_calendars) || !v.available_calendars.every(row => workRecord(row) && isExternalCalendarRef(row.ref) && text(row.label) && workRecord(row.calendar) && text(row.calendar.calendar_id) && text(row.calendar.version) && zone(row.calendar.timezone))) throw new Error("本项目外部等待资料未完整取得，不能显示为空列表。");
+  if (!workRecord(v) || !ref(v.project) || !workRecord(v.project) || v.project.id !== scope.projectId || !text(v.project.name) || !workUuid(v.project.owner_id) || !text(v.project.visibility) || !rev(v.product_revision) || !instant(v.as_of) || !Array.isArray(v.members) || !v.members.every(row => workRecord(row) && workUuid(row.id) && text(row.name) && typeof row.can_write === "boolean") || !Array.isArray(v.waits) || !v.waits.every(snapshot) || !unique(v.waits.map(row => row.id)) || !Array.isArray(v.available_calendars) || !v.available_calendars.every(row => workRecord(row) && isExternalCalendarRef(row.ref) && text(row.label) && workRecord(row.calendar) && text(row.calendar.calendar_id) && text(row.calendar.version) && zone(row.calendar.timezone))) throw new Error("外部等待没能完整加载，请刷新重试。");
   return v as ExternalWaitView;
 }
 export async function readExternalWaits(api: ProjectWorkApi, scope: WorkScope) { return parseExternalWaitView(await api<unknown>(`${externalWaitRoot(scope)}?project_id=${encodeURIComponent(scope.projectId)}`), scope); }

@@ -111,6 +111,27 @@ def test_or_recall_identifier_priority_and_no_raw_text_in_http_result(setup):
     )
 
 
+def test_assistant_numbered_search_adds_only_exact_readable_originals(setup):
+    exact = register(setup, "PP-2026-031 试产记录", "气嘴漏气")
+    neighbor = register(setup, "PP-2026-032 试产记录", "相同漏气关键词")
+    private = register(setup, "PP-2026-031 私人复盘", "气嘴漏气", visibility="private")
+    for identity in (exact, neighbor, private):
+        index(setup, identity)
+    selector = SearchInput(query="PP-2026-031 试产漏气", source_types=["issue", "capa"])
+    assert not query(setup, selector.query, source_types=selector.source_types)["items"]
+    ctx = replace(setup.ctx, actor_id=setup.peer, requester_id=setup.peer)
+    with session_for(setup, actor=setup.peer) as session:
+        page = search(session, ctx, selector, include_numbered_originals=True)
+        assert [(row["source_id"], row["channel"]) for row in page["items"]] == [
+            (str(exact), "exact_code"),
+        ]
+        excluded = search(session, ctx, selector, include_numbered_originals=True,
+                          exclude_sources={("artifact", str(exact))})
+        assert not excluded["items"]
+        unnumbered = selector.model_copy(update={"query": "试产漏气"})
+        assert not search(session, ctx, unnumbered, include_numbered_originals=True)["items"]
+
+
 def test_authoritative_private_scope_and_tenant_filter_precede_returned_counts(setup):
     shared = register(setup, "公开可读气密记录", "漏气与密封圈。")
     private = register(setup, "PRIVATE_OWNER_TITLE", "漏气与密封圈。", visibility="private")

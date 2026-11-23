@@ -1,11 +1,11 @@
-import { workCommandsRoot, workRecord, workRoot, workSame, workUuid, type ProjectWorkApi, type WorkCheck, type WorkRead, type WorkRef, type WorkResult, type WorkScope, type WorkSource } from "../../../lib/project-work";
+import { workCommandsRoot, workRecord, workRoot, workSame, workUuid, type ProjectWorkApi, type WorkCheck, type WorkRead, type WorkRef, type WorkResult, type WorkScope, type WorkSource, type WorkCancellation } from "../../../lib/project-work";
 
 export const fulfillmentOperation = "work.commitment.review" as const;
 export type FulfillmentReview = WorkRef & { decision: "accepted" | "returned"; state: "open" | "fulfilled"; checks: WorkCheck[]; actor_id: string; recorded_at: string; receipt_id: string };
 export type FulfillmentCommitment = WorkRef & {
   series_id: string; task_id: string; promisor_id: string; recipient_id: string; outcome_keys: string[];
-  promised_at: string | null; original_timezone: string; calendar_id: string | null; status: "current" | "superseded";
-  task: { id: string; version_id: string; revision: number; title: string; state: "proposed" | "assigned" | "accepted" | "in_progress" | "submitted" | "completed" };
+  promised_at: string | null; original_timezone: string; calendar_id: string | null; status: "current" | "superseded" | "released_by_cancellation" | "released_by_reassignment"; release?:WorkCancellation & {receipt_id:string};
+  task: { id: string; version_id: string; revision: number; title: string; state: "proposed" | "assigned" | "accepted" | "in_progress" | "submitted" | "completed" | "cancelled" };
   submission: null | (WorkRef & { actor_id: string; results: WorkResult[]; time: { actual_at: string; original_timezone: string; calendar_id: string | null; actor_id: string; recorded_at: string } });
   fulfillment: { state: "open" | "fulfilled"; revision: number; review: FulfillmentReview | null; history: FulfillmentReview[] };
   can_review: boolean; sources: WorkSource[];
@@ -33,14 +33,16 @@ const reads = (v: unknown): v is WorkRead[] => Array.isArray(v) && v.length > 0 
 const results = (v: unknown): v is WorkResult[] => Array.isArray(v) && v.length > 0 && v.every(row => workRecord(row) && text(row.key) && text(row.text) && ["present", "partial", "missing"].includes(String(row.status)) && sources(row.sources, row.status === "present")) && unique(v.map(row => row.key));
 function review(v: unknown): v is FulfillmentReview { return ref(v) && workRecord(v) && ["accepted", "returned"].includes(String(v.decision)) && ["open", "fulfilled"].includes(String(v.state)) && checks(v.checks) && v.checks.every(row => text(row.reason)) && workUuid(v.actor_id) && instant(v.recorded_at) && workUuid(v.receipt_id); }
 function commitment(v: unknown): v is FulfillmentCommitment {
-  if (!ref(v) || !workRecord(v) || !workUuid(v.series_id) || !workUuid(v.task_id) || !workUuid(v.promisor_id) || !workUuid(v.recipient_id) || !Array.isArray(v.outcome_keys) || !v.outcome_keys.length || !v.outcome_keys.every(text) || !unique(v.outcome_keys) || !(v.promised_at === null || instant(v.promised_at)) || !zone(v.original_timezone) || !nullableId(v.calendar_id) || !["current", "superseded"].includes(String(v.status)) || typeof v.can_review !== "boolean" || !sources(v.sources)) return false;
+  if (!ref(v) || !workRecord(v) || !workUuid(v.series_id) || !workUuid(v.task_id) || !workUuid(v.promisor_id) || !workUuid(v.recipient_id) || !Array.isArray(v.outcome_keys) || !v.outcome_keys.length || !v.outcome_keys.every(text) || !unique(v.outcome_keys) || !(v.promised_at === null || instant(v.promised_at)) || !zone(v.original_timezone) || !nullableId(v.calendar_id) || !["current", "superseded", "released_by_cancellation", "released_by_reassignment"].includes(String(v.status)) || typeof v.can_review !== "boolean" || !sources(v.sources, false)) return false;
   const task = v.task, sub = v.submission, state = v.fulfillment;
-  if (!ref(task) || !workRecord(task) || task.id !== v.task_id || !workUuid(task.version_id) || !text(task.title) || !["proposed", "assigned", "accepted", "in_progress", "submitted", "completed"].includes(String(task.state))) return false;
+  if (!ref(task) || !workRecord(task) || task.id !== v.task_id || !workUuid(task.version_id) || !text(task.title) || !["proposed", "assigned", "accepted", "in_progress", "submitted", "completed", "cancelled"].includes(String(task.state))) return false;
+  if (["released_by_cancellation", "released_by_reassignment"].includes(String(v.status)) && (v.status === "released_by_cancellation" && task.state !== "cancelled" || v.can_review || !workRecord(v.release) || !workUuid(v.release.actor_id) || !workUuid(v.release.receipt_id) || !instant(v.release.recorded_at) || !text(v.release.reason))) return false;
+  if (task.state === "cancelled" && v.status === "current" && (!workRecord(state) || state.state !== "fulfilled" || v.can_review)) return false;
   if (sub !== null && (!ref(sub) || !workRecord(sub) || !workUuid(sub.actor_id) || !results(sub.results) || !workRecord(sub.time) || !instant(sub.time.actual_at) || !zone(sub.time.original_timezone) || !nullableId(sub.time.calendar_id) || !workUuid(sub.time.actor_id) || !instant(sub.time.recorded_at))) return false;
   return workRecord(state) && ["open", "fulfilled"].includes(String(state.state)) && zeroRev(state.revision) && (state.review === null || review(state.review)) && Array.isArray(state.history) && state.history.every(review) && unique(state.history.map(row => row.id)) && (state.revision === 0 ? state.review === null && state.history.length === 0 && state.state === "open" : review(state.review) && state.review.revision === state.revision && state.review.state === state.state && state.history.some(row => workSame(row, state.review)));
 }
 export function parseFulfillmentView(v: unknown, scope: WorkScope): FulfillmentView {
-  if (!workRecord(v) || !ref(v.project) || !workRecord(v.project) || v.project.id !== scope.projectId || !text(v.project.name) || !workUuid(v.project.owner_id) || !text(v.project.visibility) || !rev(v.product_revision) || !instant(v.as_of) || !Array.isArray(v.commitments) || !v.commitments.every(commitment) || !unique(v.commitments.map(row => row.id))) throw new Error("承诺履行资料未完整取得，不能当作空列表。");
+  if (!workRecord(v) || !ref(v.project) || !workRecord(v.project) || v.project.id !== scope.projectId || !text(v.project.name) || !workUuid(v.project.owner_id) || !text(v.project.visibility) || !rev(v.product_revision) || !instant(v.as_of) || !Array.isArray(v.commitments) || !v.commitments.every(commitment) || !unique(v.commitments.map(row => row.id))) throw new Error("承诺履行没能完整加载，请刷新重试。");
   return v as FulfillmentView;
 }
 export const fulfillmentRoot = (scope: WorkScope) => `${workRoot(scope)}/project-work/fulfillment`;
@@ -48,13 +50,13 @@ export async function readFulfillment(api: ProjectWorkApi, scope: WorkScope) { r
 export function fulfillmentSemantic(payload: FulfillmentPayload) { const result = structuredClone(payload); delete result.confirmation_token; return result; }
 export function parseFulfillmentPayload(v: unknown, scope: WorkScope, complete = true): FulfillmentPayload {
   const allowed = ["project_id", "commitment", "task", "submission", "expected_review_revision", "decision", "checks", "sources", "reason", "confirmation_token"];
-  if (!workRecord(v) || Object.keys(v).some(key => !allowed.includes(key)) || v.project_id !== scope.projectId || !ref(v.commitment) || !ref(v.task) || !ref(v.submission) || !zeroRev(v.expected_review_revision) || !["accepted", "returned"].includes(String(v.decision)) || !checks(v.checks) || !sources(v.sources) || typeof v.reason !== "string" || (complete && (!text(v.reason) || !v.checks.every(row => text(row.reason)))) || !(v.confirmation_token == null || typeof v.confirmation_token === "string" && v.confirmation_token.length >= 20)) throw new Error("须核对本项目固定承诺、原提交版本及每项成果，并填写来源与理由。");
-  if (complete && (v.decision === "accepted" ? v.checks.some(row => row.decision !== "accepted") : v.checks.every(row => row.decision === "accepted"))) throw new Error("履行接收须逐项满足；退回须明确至少一项未接收成果。");
+  if (!workRecord(v) || Object.keys(v).some(key => !allowed.includes(key)) || v.project_id !== scope.projectId || !ref(v.commitment) || !ref(v.task) || !ref(v.submission) || !zeroRev(v.expected_review_revision) || !["accepted", "returned"].includes(String(v.decision)) || !checks(v.checks) || !sources(v.sources) || typeof v.reason !== "string" || (complete && (!text(v.reason) || !v.checks.every(row => text(row.reason)))) || !(v.confirmation_token == null || typeof v.confirmation_token === "string" && v.confirmation_token.length >= 20)) throw new Error("请逐项填写结论和说明。");
+  if (complete && (v.decision === "accepted" ? v.checks.some(row => row.decision !== "accepted") : v.checks.every(row => row.decision === "accepted"))) throw new Error("确认履行需每项都满足；退回需至少一项不满足。");
   return structuredClone(v) as FulfillmentPayload;
 }
 export function canReviewFulfillment(row: FulfillmentCommitment, scope: WorkScope) { return row.can_review && row.status === "current" && row.recipient_id === scope.principalId && row.fulfillment.state === "open" && row.submission !== null; }
 export function fulfillmentDraft(row: FulfillmentCommitment, scope: WorkScope): FulfillmentPayload {
-  if (!canReviewFulfillment(row, scope) || !row.submission) throw new Error("仅本条承诺的接收人可核对当前原提交。");
+  if (!canReviewFulfillment(row, scope) || !row.submission) throw new Error("只有接收人能在成果提交后核对。");
   return { project_id: scope.projectId, commitment: { id: row.id, revision: row.revision }, task: { id: row.task.id, revision: row.task.revision }, submission: { id: row.submission.id, revision: row.submission.revision }, expected_review_revision: row.fulfillment.revision, decision: "returned", checks: row.outcome_keys.map(key => ({ key, decision: "unknown", reason: "" })), sources: structuredClone(row.sources), reason: "" };
 }
 export function fulfillmentDraftCurrent(payload: FulfillmentPayload, row: FulfillmentCommitment, scope: WorkScope) {
@@ -62,9 +64,9 @@ export function fulfillmentDraftCurrent(payload: FulfillmentPayload, row: Fulfil
 }
 export function newFulfillmentCommand(scope: WorkScope, productRevision: number, payload: FulfillmentPayload, row: FulfillmentCommitment): FulfillmentCommand {
   const parsed = parseFulfillmentPayload(payload, scope);
-  if (!rev(productRevision) || parsed.confirmation_token != null || !fulfillmentDraftCurrent(parsed, row, scope)) throw new Error("固定承诺或原提交已变化，请重新选择当前材料。");
-  if (parsed.decision === "accepted" && row.outcome_keys.some(key => row.submission?.results.find(result => result.key === key)?.status !== "present")) throw new Error("全部承诺成果（含可选成果）实际提供后才可接收履行。");
-  const found = new Map<string, number>(); for (const s of parsed.sources) { if (found.has(s.id) && found.get(s.id) !== s.revision) throw new Error("同一来源不能引用两个版本。"); found.set(s.id, s.revision); }
+  if (!rev(productRevision) || parsed.confirmation_token != null || !fulfillmentDraftCurrent(parsed, row, scope)) throw new Error("这条承诺已有更新，请重新选择核对。");
+  if (parsed.decision === "accepted" && row.outcome_keys.some(key => row.submission?.results.find(result => result.key === key)?.status !== "present")) throw new Error("所有承诺成果都提供后才能确认履行。");
+  const found = new Map<string, number>(); for (const s of parsed.sources) { if (found.has(s.id) && found.get(s.id) !== s.revision) throw new Error("同一份资料不能引用两个版本。"); found.set(s.id, s.revision); }
   return { command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(), operation: fulfillmentOperation, category_id: scope.categoryId, product_id: scope.productId, expected_revision: productRevision, source_read_set: [...found].sort(([a], [b]) => a.localeCompare(b)).map(([artifact_id, expected_revision]) => ({ artifact_id, expected_revision })), payload: parsed };
 }
 export function validFulfillmentCommand(v: unknown, scope: WorkScope): v is FulfillmentCommand {
@@ -83,11 +85,11 @@ export function fulfillmentPrepared(v: unknown, c: FulfillmentCommand, scope: Wo
 export function fulfillmentPreviewCurrent(value: FulfillmentPrepared, now = Date.now()) { return Date.parse(value.expires_at) > now; }
 function receipt(v: unknown, c: FulfillmentCommand): v is FulfillmentReceipt { return workRecord(v) && workUuid(v.id) && v.operation === fulfillmentOperation && workUuid(v.subject_id) && rev(v.subject_revision) && text(v.subject_type) && c.operation === v.operation; }
 export async function runFulfillmentRequest(api: ProjectWorkApi, pending: FulfillmentPending, scope: WorkScope, onStage: (v: FulfillmentPending) => void, active: () => boolean) {
-  if (!validFulfillmentCommand(pending.command, scope) || !["inputs", "preview", "execute"].includes(pending.stage) || (pending.stage !== "execute" && pending.command.payload.confirmation_token != null) || (pending.stage === "execute" && typeof pending.command.payload.confirmation_token !== "string")) throw new Error("原履行核对请求与当前范围或确认阶段不一致。");
+  if (!validFulfillmentCommand(pending.command, scope) || !["inputs", "preview", "execute"].includes(pending.stage) || (pending.stage !== "execute" && pending.command.payload.confirmation_token != null) || (pending.stage === "execute" && typeof pending.command.payload.confirmation_token !== "string")) throw new Error("这次提交与当前项目不一致，请返回编辑后重新提交。");
   let step = pending; if (!active()) return null;
-  if (step.stage === "inputs") { const raw = await api<unknown>(`${fulfillmentRoot(scope)}/inputs`, step.command); if (!active()) return null; const value = input(raw, step.command, scope); if (!value) throw new Error("服务器未返回与原请求一致的履行材料。"); step = { stage: "preview", command: { ...step.command, payload: value.payload, source_read_set: structuredClone(value.required_source_read_set) }, inputs: value }; onStage(step); }
-  if (step.stage === "preview") { const raw = await api<unknown>(`${workCommandsRoot(scope)}/preview`, step.command); if (!active()) return null; const prepared = fulfillmentPrepared(raw, step.command, scope); if (!prepared) throw new Error("尚未取得固定载荷和版本一致的共同确认。"); return { stage: "preview" as const, prepared }; }
-  const value = await api<unknown>(workCommandsRoot(scope), step.command); if (!active()) return null; if (!receipt(value, step.command)) throw new Error("保存回执尚未核实，请保留原请求。"); return { stage: "saved" as const, receipt: value, command: step.command };
+  if (step.stage === "inputs") { const raw = await api<unknown>(`${fulfillmentRoot(scope)}/inputs`, step.command); if (!active()) return null; const value = input(raw, step.command, scope); if (!value) throw new Error("核对内容与提交不一致，请重试提交。"); step = { stage: "preview", command: { ...step.command, payload: value.payload, source_read_set: structuredClone(value.required_source_read_set) }, inputs: value }; onStage(step); }
+  if (step.stage === "preview") { const raw = await api<unknown>(`${workCommandsRoot(scope)}/preview`, step.command); if (!active()) return null; const prepared = fulfillmentPrepared(raw, step.command, scope); if (!prepared) throw new Error("没能生成确认，请重试提交。"); return { stage: "preview" as const, prepared }; }
+  const value = await api<unknown>(workCommandsRoot(scope), step.command); if (!active()) return null; if (!receipt(value, step.command)) throw new Error("还不确定是否保存成功，请重试这次提交。"); return { stage: "saved" as const, receipt: value, command: step.command };
 }
 export const fulfillmentStorageKey = (scope: WorkScope) => `pdos.commitment-fulfillment.v1:${scope.principalId}:${scope.categoryId}:${scope.productId}:${scope.projectId}`;
 export const blankFulfillmentLocal = (scope: WorkScope): FulfillmentLocal => ({ schema_version: 1, scope: structuredClone(scope), draft: null, pending: null, receipt: null, completed: null });

@@ -16,7 +16,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.enterprise_search.indexing import project as project_source
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, Category, LifecycleObject, Principal, Product
 from pdos_next.domain.categories.preproject.category_models import KnowledgeEntry

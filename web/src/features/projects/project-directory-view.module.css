@@ -1,18 +1,22 @@
 /* Extracted from the approved ui-lab/platform project page. */
-.page { padding:28px 44px 40px; max-width:1280px; margin:0 auto; min-width:0; font:13px/1.6 var(--font-geist-sans),"PingFang SC","Microsoft YaHei",sans-serif; color:var(--foreground); }
+/* Same gutter and width as every other workspace page (.workspace-content), so titles line up when switching entries. */
+.page { padding:28px 28px 56px; max-width:1464px; margin:0 auto; min-width:0; font:13px/1.6 var(--font-geist),"PingFang SC","Microsoft YaHei",sans-serif; color:var(--foreground); }
+@media (min-width:1600px) { .page { padding-inline:32px; } }
+@media (max-width:1023px) { .page { padding:20px 20px 64px; } }
+@media (max-width:767px) { .page { padding:20px 16px 80px; } }
 .page :is(h1,h2,p) { margin:0; }
-.page h1 { font-size:22px; font-weight:600; line-height:1.4; letter-spacing:-.6px; }
+.page h1 { font-size:22px; font-weight:600; line-height:1.6; letter-spacing:-.02em; }
 .page h2 { font-size:14px; font-weight:550; }
 .page svg { flex-shrink:0; }
 .page button { cursor:pointer; }
 .page :is(button,a):focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
 .heading { display:flex; justify-content:space-between; align-items:flex-start; gap:24px; margin-bottom:22px; }
-.heading p { color:var(--text-subtle); margin-top:7px; font-size:12px; }
+.heading p { color:var(--text-subtle); margin-top:6px; font-size:12px; }
 .heading > button { flex-shrink:0; height:32px; font-size:12px; }
 .tabs { display:flex; gap:24px; border-bottom:1px solid var(--border); margin-bottom:20px; overflow-x:auto; }
-.tabs button { min-height:39px; padding:0 0 12px; color:var(--text-subtle); font-size:12px; border-bottom:2px solid transparent; white-space:nowrap; }
+.tabs button { min-height:38px; padding:0 0 10px; color:var(--text-subtle); font-size:12px; border-bottom:2px solid transparent; white-space:nowrap; }
 .tabs button:hover { color:var(--foreground); }
-.tabs button[aria-pressed=true] { border-bottom-color:var(--foreground); color:var(--foreground); font-weight:550; }
+.tabs button[aria-pressed=true] { border-bottom-color:var(--primary); color:var(--foreground); font-weight:550; }
 .tableWrap { width:100%; overflow:auto; }
 .tableWrap table { border-collapse:collapse; width:100%; font-size:12px; text-align:left; }
 .tableWrap th { height:30px; padding:4px 16px 4px 0; border-bottom:1px solid var(--border); font-weight:400; color:var(--text-subtle); font-size:11px; white-space:nowrap; }
@@ -41,16 +45,22 @@
 .miniStages i { width:11px; height:4px; background:var(--border); border-radius:1px; }
 .miniStages i[data-state=done] { background:var(--text-subtle); }
 .miniStages i[data-state=current] { background:var(--primary); }
-.timeline > section { padding:12px 0 28px; }
-.textLink { display:inline-flex; align-items:center; gap:5px; color:var(--text-subtle); font-size:12px; text-align:left; flex-shrink:0; }
-.textLink:hover { color:var(--primary); }
-.timeScale { display:flex; justify-content:space-between; font:10px var(--font-geist-mono),monospace; color:var(--text-subtle); margin:18px 0 12px 60px; }
-.timeRow { display:flex; gap:20px; align-items:center; min-height:35px; font-size:11px; }
-.timeRow > span { width:40px; flex-shrink:0; color:var(--text-subtle); }
-.timeRow > div { position:relative; flex:1; min-width:0; background:repeating-linear-gradient(90deg,var(--border),var(--border) 1px,transparent 1px,transparent 33.333%); min-height:29px; }
-.timeRow em { color:var(--text-subtle); margin-left:12px; font-style:normal; }
-.timeMark { display:inline-block; position:relative; transform:translateX(-50%); border-left:2px solid var(--foreground); padding:3px 8px; background:var(--sidebar); }
-.timeMark[data-kind=承诺] { border-color:var(--primary); color:var(--primary); }
-.timeMark[data-kind=预测] { border-left-style:dashed; }
-@container (max-width:1120px) { .page { padding:32px 28px 40px; } .board { gap:14px; } }
-@container (max-width:620px) { .page { padding:26px 20px 36px; } .heading { display:block; margin-bottom:24px; } .heading > button { margin-top:18px; } .tabs { gap:22px; } .tabs button { min-height:44px; } .board { grid-template-columns:1fr; gap:28px; } }
+@container (max-width:1120px) { .board { gap:14px; } }
+@container (max-width:620px) { .heading { display:block; margin-bottom:24px; } .heading > button { margin-top:18px; } .tabs { gap:22px; } .tabs button { min-height:44px; } .board { grid-template-columns:1fr; gap:28px; } }
+/* Health summary: bar and legend on one line, no card. */
+.health { margin:0 0 16px; }
+.health > figure { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.health > figure > div { flex:0 0 160px; }
+.health > figure > figcaption { margin-top:0; }
+/* Timeline legend: the four times keep their own marks. */
+.legend { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; margin:0 0 10px !important; color:var(--text-subtle); font-size:12px; }
+.legend > span { display:inline-flex; align-items:center; gap:6px; }
+.legend i { --tone:var(--text-tertiary); width:9px; height:9px; border-radius:2px; background:var(--tone); transform:rotate(45deg); }
+.legend [data-kind=预测] i { --tone:#2563eb; width:16px; height:8px; transform:none; background:color-mix(in srgb,var(--tone) 16%,var(--surface)); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone) 35%,transparent); }
+.legend [data-kind=承诺] i { --tone:var(--primary); }
+.legend [data-kind=实际] i { --tone:#16a34a; }
+:global(.dark) .legend [data-kind=预测] i { --tone:#60a5fa; }
+:global(.dark) .legend [data-kind=实际] i { --tone:#4ade80; }
+.legend small { margin-left:auto; font-size:11px; }
+.emptyNote { color:var(--text-subtle); font-size:12px; padding:8px 0; }
+@media (max-width:640px) { .legend small { margin-left:0; width:100%; } }

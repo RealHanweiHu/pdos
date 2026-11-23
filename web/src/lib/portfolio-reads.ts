@@ -12,6 +12,7 @@ export type PortfolioProject = {
     governance?: GovernanceSummary;
     plan_state: "available" | "not_created" | "unavailable";
     task_count: number | null;
+    can_ask_pai?: boolean;
     owner_name?: string | null;
     latest_status_update?: NamedProjectUpdate | null;
   };
@@ -20,29 +21,51 @@ export type PortfolioProject = {
   openItems: OpenItem[];
   openItemsError: string;
 };
-export type Portfolio = {
-  projects: PortfolioProject[];
-  categories: PortfolioCategory[];
+export type ProjectIndexEntry = {
+  category: Pick<PortfolioCategory, "id" | "name">;
+  product: Pick<PortfolioProduct, "id" | "name">;
+  project: Pick<PortfolioProject["project"], "id" | "name" | "owner_id" | "status">;
+};
+type WorkProject = ProjectIndexEntry & { project: { can_ask_pai?: boolean }; openItems: OpenItem[] };
+export type WorkPortfolio = ProjectCollection<WorkProject>;
+export type Portfolio = ProjectCollection<PortfolioProject>;
+type ProjectCollection<T extends ProjectIndexEntry> = {
+  projects: T[];
+  categories: T["category"][];
   readErrors: { path: string; message: string }[];
   asOf?: string;
 };
 export type MyOpenItem = OpenItem & { projectId: string; projectName: string; categoryId: string; productId: string };
 export type DueState = "overdue" | "soon" | "scheduled" | "none";
 
-type ProjectPage = { items: PortfolioProject[]; next_cursor: string | null; unavailable_count: number; as_of: string };
+type ProjectPage<T> = { items: T[]; next_cursor: string | null; unavailable_count: number; as_of: string };
 export type ActivityRun = { reading_token?: string; run_id: string; goal: string; status: string; created_at: string; product_id: string | null; scope: "personal" | "category"; categoryId: string; categoryName: string };
 type ActivityPage = { items: ActivityRun[]; next_cursor: string | null; as_of: string };
 
 /** 服务端按当前权限投影，连续读取全部页；单项目直接读取，避免扫描其他项目。 */
 export async function readPortfolio(api: PortfolioApi, projectId?: string): Promise<Portfolio> {
-  const projects = new Map<string, PortfolioProject>();
-  const categories = new Map<string, PortfolioCategory>();
+  return readProjects<PortfolioProject>(api, "full", projectId);
+}
+
+export function readProjectIndex(api: PortfolioApi, view: "navigation" | "pai" = "navigation") {
+  return readProjects<ProjectIndexEntry>(api, view);
+}
+
+export function readWorkPortfolio(api: PortfolioApi) {
+  return readProjects<WorkProject>(api, "work");
+}
+
+async function readProjects<T extends ProjectIndexEntry>(
+  api: PortfolioApi, view: "full" | "navigation" | "work" | "pai", projectId?: string,
+): Promise<ProjectCollection<T>> {
+  const projects = new Map<string, T>();
+  const categories = new Map<string, T["category"]>();
   const seen = new Set<string>();
   let cursor: string | null = null, unavailable = 0, asOf: string | undefined;
   do {
     const path: string = projectId ? `v1/personal/projects/${projectId}`
-      : `v1/personal/projects?page_size=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`;
-    const page: ProjectPage = await api<ProjectPage>(path);
+      : `v1/personal/projects?page_size=100${view === "full" ? "" : `&view=${view}`}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`;
+    const page: ProjectPage<T> = await api<ProjectPage<T>>(path);
     asOf = page.as_of;
     for (const entry of page.items) {
       projects.set(entry.project.id, entry);
@@ -79,7 +102,7 @@ export function findProject(portfolio: Portfolio, projectId: string): PortfolioP
 
 const closedItemStatuses = new Set(["done", "closed", "cancelled"]);
 
-export function myOpenItems(portfolio: Portfolio, principalId: string): MyOpenItem[] {
+export function myOpenItems(portfolio: WorkPortfolio, principalId: string): MyOpenItem[] {
   const mine: MyOpenItem[] = [];
   for (const entry of portfolio.projects) {
     for (const item of entry.openItems) {

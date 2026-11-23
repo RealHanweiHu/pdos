@@ -2,7 +2,7 @@ from datetime import date
 from typing import Literal
 from uuid import UUID
 
-from pydantic import Field, model_validator
+from pydantic import Field, model_serializer, model_validator
 
 from pdos_next.core.schema_base import StrictModel
 
@@ -29,10 +29,47 @@ class BaselinePayload(Payload):
     approval_token: str | None = Field(default=None, min_length=20, max_length=128)
 
 
+class MetricBinding(StrictModel):
+    key: str = Field(pattern=r"^[a-z][a-z0-9_]{1,63}$")
+    projections: tuple[Ref, ...] = Field(default=(), max_length=30)
+    pilot_results: tuple[Ref, ...] = Field(default=(), max_length=30)
+
+    @model_serializer(mode="wrap")
+    def omit_unused_basis(self, handler):
+        value = handler(self)
+        for key in ("projections", "pilot_results"):
+            if not getattr(self, key):
+                value.pop(key, None)
+        return value
+
+    @model_validator(mode="after")
+    def unique_results(self):
+        if bool(self.projections) == bool(self.pilot_results):
+            raise ValueError("每项指标须选择对应领域的一类固定结果")
+        refs = self.projections or self.pilot_results
+        if len({ref.id for ref in refs}) != len(refs):
+            raise ValueError("同一指标不能重复绑定测试结果")
+        return self
+
+
 class ReviewPayload(Payload):
     stage_id: UUID
     release_package: Ref | None = None
+    metric_bindings: tuple[MetricBinding, ...] = Field(default=(), max_length=30)
     confirmation_token: str | None = Field(default=None, min_length=20, max_length=128)
+
+    @model_serializer(mode="wrap")
+    def preserve_existing_semantics(self, handler):
+        value = handler(self)
+        if not self.metric_bindings:
+            value.pop("metric_bindings", None)
+        return value
+
+    @model_validator(mode="after")
+    def unique_metrics(self):
+        if len({item.key for item in self.metric_bindings}) != len(self.metric_bindings):
+            raise ValueError("阶段指标绑定不能重复")
+        return self
 
 
 class MilestonePayload(Payload):
@@ -62,10 +99,18 @@ class DecidePayload(Payload):
         return self
 
 
+class WaivePayload(Payload):
+    framework: Ref
+    definition: Ref
+    outcome_key: str = Field(pattern=r"^[a-z][a-z0-9_]{1,63}$")
+    approval_token: str | None = Field(default=None, min_length=20, max_length=128)
+
+
 OPERATIONS = {
     "work.stage.milestone.bind": (MilestonePayload, "T1", "stage.milestone_bound"),
     "work.stage.adopt": (AdoptPayload, "T1", "stage.adopted"),
     "work.baseline.approve": (BaselinePayload, "T2", "baseline.approved"),
     "work.stage.review.submit": (ReviewPayload, "T1", "stage.review_submitted"),
     "work.stage.decide": (DecidePayload, "T2", "stage.decided"),
+    "work.outcome.waive": (WaivePayload, "T2", "project.outcome_waived"),
 }

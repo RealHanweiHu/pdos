@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import pytest
 
-from pdos_next.agent.kernel.research_adapter import ResearchArtifacts, ResearchReadAdapter
+from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts, ResearchReadAdapter
 from pdos_next.agent.research.tools import ResearchToolHost
 from pdos_next.agent.research.types import LedgerDraft, ParameterVersion
 from pdos_next.errors import DomainError
@@ -73,12 +73,12 @@ def test_identical_tasks_in_different_jobs_have_independent_child_checkpoints():
 
     from langgraph.checkpoint.memory import InMemorySaver
 
-    from pdos_next.agent.kernel.research_graph import ResearchGraph
+    from pdos_next.agent.subtasks.research_profile import ResearchProfile
     from pdos_next.agent.research.types import ResearchTask
     from tests.agent.kernel.test_research_instruction import Host
 
     host, saver = Host(), InMemorySaver()
-    graph = ResearchGraph(host, checkpointer_factory=lambda: nullcontext(saver))
+    graph = ResearchProfile(host)
     bound, task = scope().child("research"), ResearchTask("same", "same public question")
     first = SimpleNamespace(_scope=bound, job_id=uuid4())
     second = SimpleNamespace(_scope=bound, job_id=uuid4())
@@ -86,3 +86,6 @@ def test_identical_tasks_in_different_jobs_have_independent_child_checkpoints():
     assert asyncio.run(graph(task, second)) == []
     assert len(host.models) == 2
     assert asyncio.run(graph(task, first)) == [] and len(host.models) == 2
+
+
+pytestmark = pytest.mark.usefixtures("isolated_profiles")

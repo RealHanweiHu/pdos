@@ -11,7 +11,7 @@ import pytest
 from sqlalchemy import event, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.core import models
 from pdos_next.integrations.dingtalk.models import Application, Delivery, Message
 from pdos_next.integrations.dingtalk.runtime import ChannelService, delivery_key

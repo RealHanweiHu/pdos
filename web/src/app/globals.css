@@ -241,7 +241,85 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
 .workspace-view-tabs { display: flex; align-items: center; gap: 22px; min-width: 0; overflow-x: auto; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
 .workspace-view-tabs > button, .workspace-view-tabs > span { display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0; min-height: 38px; padding: 0 0 10px; border-bottom: 2px solid transparent; color: var(--text-subtle); font-size: 12px; white-space: nowrap; }
 .workspace-view-tabs > button { cursor: pointer; }
-.workspace-view-tabs > button[aria-pressed=true], .workspace-view-tabs > span[aria-current=page] { color: var(--foreground); border-bottom-color: var(--foreground); font-weight: 550; }
+.workspace-view-tabs > button:hover { color: var(--foreground); }
+.workspace-view-tabs > button[aria-pressed=true], .workspace-view-tabs > span[aria-current=page] { color: var(--foreground); border-bottom-color: var(--primary); font-weight: 550; }
+/* One toolbar for every list page: views sit on the rule, filters and search share its right end at 30px. */
+.workspace-toolbar { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 0 16px; min-width: 0; margin: 0 0 16px; border-bottom: 1px solid var(--border); }
+.workspace-toolbar > .workspace-view-tabs { flex: 0 1 auto; margin: 0 auto 0 0; border: 0; }
+.workspace-toolbar-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; margin-left: auto; padding-bottom: 6px; }
+.workspace-toolbar-controls select { width: auto; max-width: 168px; height: 30px; margin: 0; padding: 0 26px 0 9px; border-radius: 8px; color: var(--text-subtle); font-size: 12px; cursor: pointer; }
+.workspace-toolbar-controls select:hover { color: var(--foreground); border-color: var(--input); }
+.workspace-toolbar-search { display: flex; align-items: center; gap: 7px; width: 208px; height: 30px; margin: 0; padding: 0 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text-subtle); font-weight: 400; cursor: text; transition: border-color 150ms ease-out; }
+.workspace-toolbar-search:hover { border-color: var(--input); }
+.workspace-toolbar-search:focus-within { border-color: var(--ring); outline: 1px solid var(--ring); outline-offset: 0; }
+.workspace-toolbar-search > svg { flex-shrink: 0; }
+.workspace-toolbar-search input { width: 100%; min-width: 0; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; font-size: 12px; }
+.workspace-toolbar-search input:focus-visible { outline: none; }
+.workspace-page-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+/* Row lists, not tables: a leading mark, the title (with an optional muted phrase), and properties as quiet
+   pills / avatars on the right. No column headers or grid lines; hover is the row's only frame. */
+.workspace-rows { display: flex; flex-direction: column; gap: 1px; margin: 0 -8px; padding: 0; list-style: none; }
+.workspace-row { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: background-color 120ms ease-out; }
+.workspace-row:hover { background: var(--muted); }
+.workspace-row:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.workspace-row-lead { display: grid; place-items: center; flex: none; width: 16px; color: var(--text-subtle); }
+.workspace-row-main { display: flex; align-items: baseline; gap: 10px; flex: 1; min-width: 0; }
+.workspace-row-title { flex: 0 1 auto; min-width: 0; overflow: hidden; color: var(--foreground); font-size: 13px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-row-sub { flex: 1 1 0; min-width: 0; overflow: hidden; color: var(--text-subtle); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-row-meta { display: flex; align-items: center; justify-content: flex-end; gap: 14px; flex: none; color: var(--text-subtle); font-size: 12px; white-space: nowrap; }
+.workspace-row-date { min-width: 5.5em; text-align: right; font-variant-numeric: tabular-nums; }
+.workspace-chip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text-subtle); font-size: 11.5px; white-space: nowrap; }
+.workspace-dot { display: inline-block; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--text-tertiary); }
+.workspace-dot[data-tone="success"] { background: #16a34a; }
+.workspace-dot[data-tone="warning"] { background: #d97706; }
+.workspace-dot[data-tone="danger"] { background: var(--destructive); }
+.workspace-dot[data-tone="primary"] { background: var(--primary); }
+.workspace-dot[data-tone="hollow"] { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-tertiary); }
+.dark .workspace-dot[data-tone="success"] { background: #4ade80; }
+.dark .workspace-dot[data-tone="warning"] { background: #fbbf24; }
+.workspace-person { display: inline-flex; align-items: center; gap: 6px; max-width: 160px; min-width: 0; }
+.workspace-person > i { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border: 1px solid var(--border); border-radius: 50%; background: var(--muted); color: var(--foreground); font-size: 10.5px; font-style: normal; font-weight: 550; }
+.workspace-person > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.workspace-group-head { display: flex; align-items: center; gap: 8px; margin: 18px 0 4px; padding: 0 8px; color: var(--text-subtle); font-size: 12px; font-weight: 550; }
+.workspace-group-head:first-child { margin-top: 4px; }
+.workspace-group-head > span { color: var(--text-tertiary); font-weight: 400; font-variant-numeric: tabular-nums; }
+@media (max-width: 767px) {
+  .workspace-row { flex-wrap: wrap; row-gap: 4px; padding-block: 10px; }
+  .workspace-row-main { flex-basis: calc(100% - 28px); flex-direction: column; gap: 2px; }
+  .workspace-row-sub { flex-basis: auto; }
+  .workspace-row-meta { flex-wrap: wrap; justify-content: flex-start; gap: 6px 12px; width: 100%; padding-left: 28px; }
+  .workspace-row-date { min-width: 0; text-align: left; }
+}
+/* Loading: rows shaped like the list they stand in for; shown only if the read takes longer than ~200ms. */
+.workspace-skeleton { min-width: 0; opacity: 0; animation: workspace-skeleton-in 200ms ease-out 200ms forwards; }
+.workspace-skeleton-heading { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+.workspace-skeleton-heading i:first-child { width: 120px; height: 20px; }
+.workspace-skeleton-heading i:last-child { width: 240px; height: 10px; }
+.workspace-skeleton-row { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, .8fr); align-items: center; gap: 24px; height: 44px; border-bottom: 1px solid var(--border-soft); }
+.workspace-skeleton i { display: block; height: 9px; border-radius: 4px; background: var(--muted); animation: workspace-skeleton-pulse 1.6s ease-in-out infinite; }
+.workspace-skeleton-row i:nth-child(1) { width: 62%; }
+.workspace-skeleton-row i:nth-child(2) { width: 54%; animation-delay: 120ms; }
+.workspace-skeleton-row i:nth-child(3) { width: 40%; animation-delay: 240ms; }
+.workspace-skeleton-row:nth-child(odd) i:nth-child(1) { width: 46%; }
+.workspace-skeleton-row:nth-child(3n) i:nth-child(2) { width: 70%; }
+@keyframes workspace-skeleton-in { to { opacity: 1; } }
+@keyframes workspace-skeleton-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+/* Empty: say what is missing, what fills it, and offer the action when there is one. */
+.workspace-empty-state { display: flex; flex-direction: column; align-items: center; padding: 56px 16px 64px; text-align: center; }
+.workspace-empty-state[data-compact] { padding: 36px 16px 40px; }
+.workspace-empty-state-icon { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text-subtle); }
+.workspace-empty-state-icon svg { width: 18px; height: 18px; }
+.workspace-empty-state-title { margin: 0; color: var(--foreground); font-size: 13px; font-weight: 550; }
+.workspace-empty-state-hint { max-width: 40ch; margin: 4px 0 0; color: var(--text-subtle); font-size: 12px; line-height: 1.6; text-wrap: pretty; }
+.workspace-empty-state-action { margin-top: 16px; }
+@media (prefers-reduced-motion: reduce) { .workspace-skeleton { animation: none; opacity: 1; } .workspace-skeleton i { animation: none; } }
+@media (max-width: 767px) {
+  .workspace-toolbar { border-bottom: 0; }
+  .workspace-toolbar > .workspace-view-tabs { width: 100%; margin-right: 0; border-bottom: 1px solid var(--border); }
+  .workspace-toolbar-controls { width: 100%; margin-left: 0; padding: 12px 0 0; }
+  .workspace-toolbar-controls select { height: 36px; }
+  .workspace-toolbar-search { flex: 1; width: auto; height: 36px; }
+}
 .workspace-pai-page .workspace-body { margin-right: 0; }
 .workspace-pai-page .workspace-content { padding: 0; }
 @media (max-width: 767px) { .workspace-content { padding: 20px 16px 80px; } .workspace-page-heading h1 { font-size: 20px; } .workspace-view-tabs { gap: 18px; } .workspace-view-tabs > button { min-height: 44px; } }
@@ -297,3 +375,66 @@ dialog::backdrop { background: rgb(0 0 0 / .35); }
 /* D40: 需要我处理的提醒 — count next to 我的工作 when the personal setting is on. */
 .workspace-nav-count { min-width: 18px; padding: 0 5px; border-radius: 999px; background: color-mix(in srgb, var(--primary) 12%, var(--surface)); color: var(--primary); font-size: 10.5px; font-weight: 600; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; }
 .workspace-collapsed .workspace-sidebar .workspace-nav-count { display: none; }
+.workspace-row[data-static] { cursor: default; }
+button.workspace-row-title { padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+button.workspace-row-title:hover { color: var(--primary); }
+/* "…" menu for secondary page actions. */
+.workspace-overflow { position: relative; }
+.workspace-overflow > summary { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; color: var(--text-subtle); list-style: none; cursor: pointer; }
+.workspace-overflow > summary::-webkit-details-marker { display: none; }
+.workspace-overflow > summary:hover, .workspace-overflow[open] > summary { background: var(--muted); color: var(--foreground); }
+.workspace-overflow > div { position: absolute; top: calc(100% + 4px); right: 0; z-index: 40; display: flex; flex-direction: column; min-width: 168px; padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow); }
+.workspace-overflow > div > :is(button, a) { display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; height: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: none; box-shadow: none; color: var(--foreground); font-size: 12.5px; text-decoration: none; cursor: pointer; }
+.workspace-overflow > div > :is(button, a):hover { background: var(--muted); }
+/* Segmented view switch (列表 / 日历 / 泳道). */
+.workspace-segmented { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.workspace-segmented > button { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 9px; border-radius: 6px; color: var(--text-subtle); font-size: 12px; cursor: pointer; }
+.workspace-segmented > button:hover { color: var(--foreground); }
+.workspace-segmented > button[aria-pressed="true"] { background: var(--muted); color: var(--foreground); font-weight: 550; }
+
+/* ===================================================================== Refined look (2026-11-22)
+   Same tokens and brand; more depth and calm: the work canvas floats on the sidebar tone, the
+   active nav item is a raised card, people get stable colors, and arrivals ease in. */
+.dark { --sidebar: #0f1013; --sidebar-border: #24262c; }
+:root { --canvas-radius: 12px; --hairline-shadow: 0 1px 2px rgb(24 24 27 / .04), 0 0 0 1px var(--sidebar-border); }
+.dark { --hairline-shadow: 0 1px 2px rgb(0 0 0 / .4), 0 0 0 1px var(--sidebar-border); }
+@media (min-width: 768px) {
+  .workspace-frame { background: var(--sidebar); }
+  .workspace-sidebar { border-right: 0; }
+  .workspace-body { min-height: calc(100dvh - 16px); margin: 8px 8px 8px var(--sidebar-width); border-radius: var(--canvas-radius); background: var(--surface); box-shadow: var(--hairline-shadow); overflow: clip; }
+  .workspace-header { border-radius: var(--canvas-radius) var(--canvas-radius) 0 0; background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: saturate(160%) blur(10px); backdrop-filter: saturate(160%) blur(10px); }
+}
+@media (min-width: 1000px) { .workspace-pai-open .workspace-body { margin-right: 428px; } }
+.workspace-pai-page .workspace-body { margin-right: 8px; }
+@media (max-width: 767px) { .workspace-pai-page .workspace-body { margin-right: 0; } }
+
+/* Sidebar: quiet hover, raised active card with a brand-tinted icon. */
+.workspace-nav-item:hover { background: color-mix(in srgb, var(--foreground) 5%, transparent); color: var(--foreground); }
+.workspace-nav-item[aria-current="page"] { background: var(--surface); color: var(--foreground); font-weight: 550; box-shadow: var(--hairline-shadow); }
+.workspace-nav-item[aria-current="page"] > svg { color: var(--primary); }
+.workspace-search { border: 1px solid var(--sidebar-border); background: color-mix(in srgb, var(--surface) 55%, transparent); }
+.workspace-search:hover { background: var(--surface); }
+
+/* People: a stable hue per name (set as --hue inline) so faces are easy to tell apart. */
+.workspace-person > i, .workspace-avatar { background: hsl(var(--hue, 220) 70% 94%); border-color: hsl(var(--hue, 220) 45% 86%); color: hsl(var(--hue, 220) 45% 30%); }
+.dark .workspace-person > i, .dark .workspace-avatar { background: hsl(var(--hue, 220) 30% 22%); border-color: hsl(var(--hue, 220) 25% 30%); color: hsl(var(--hue, 220) 70% 82%); }
+
+/* Arrivals ease in; nothing moves for people who ask for less motion. */
+/* Starts mostly visible: if a background tab pauses the animation, the page is still readable. */
+@keyframes workspace-enter { from { opacity: .55; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@keyframes workspace-pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+main.workspace-content > * { animation: workspace-enter 220ms cubic-bezier(.2, .7, .2, 1) both; }
+.workspace-overflow[open] > div { animation: workspace-pop 140ms cubic-bezier(.2, .7, .2, 1) both; transform-origin: top right; }
+.workspace-row, .workspace-nav-item, .workspace-chip, .workspace-view-tabs > button { transition: background-color 140ms ease-out, color 140ms ease-out, box-shadow 140ms ease-out; }
+.workspace-view-tabs > button { transition-property: color, border-color; }
+@media (prefers-reduced-motion: reduce) { main.workspace-content > *, .workspace-overflow[open] > div { animation: none; } }
+
+/* Focus: one ring style everywhere, offset from the element so it never sits on text. */
+:where(button, a, summary, [tabindex]):focus-visible { outline: 2px solid color-mix(in srgb, var(--ring) 85%, transparent); outline-offset: 2px; border-radius: 6px; }
+
+/* Page titles read as titles: a touch more weight and tighter tracking. */
+.workspace-page-heading h1 { font-weight: 650; letter-spacing: -.025em; }
+.workspace-page-heading p { font-size: 12.5px; }
+/* 小Pai's mark keeps the brand tone instead of a person hue. */
+.workspace-avatar[data-ai] { background: color-mix(in srgb, var(--primary) 12%, var(--surface)); border-color: color-mix(in srgb, var(--primary) 30%, transparent); color: var(--primary); }
+.workspace-person > span { white-space: nowrap; }

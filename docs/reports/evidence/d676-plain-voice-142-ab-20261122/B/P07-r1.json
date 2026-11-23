@@ -1,0 +1,140 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P07",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "completed",
+  "seconds": 89.8,
+  "clarifications": [],
+  "run_id": "e05e2c0e-be0c-46f0-b779-c640b214623e",
+  "tenant_id": "4e294a60-c224-4bfc-8317-3a949fec1ffb",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 234797,
+  "held_tokens": 0,
+  "answer": "公司通用口径的跌落标准是 1.5m × 26 面：可靠性测试标准矩阵（跌落 1.5m×26 面、-20~60℃、40℃/95%RH×96h 湿热、振动）用于 NPD 的样机验证与 DVT；包装/物流另按 ISTA 跌落（ISTA 1A/3A）做 DVT 包装设计验证与 PVT 包装与物流验证。汽车充气泵这个品类下没找到型号专属的规格或验证记录，所以以上是公司级标准，不是某个型号的实际执行值。",
+  "result": {
+    "answer": {
+      "scope": "公司通用可靠性测试标准矩阵，适用于 NPD 项目的样机验证（P4）与 DVT（P5）",
+      "drop_test": "1.5m × 26 面",
+      "packaging_drop": "ISTA 跌落（ISTA 1A/3A），用于 DVT 包装设计验证与 PVT 包装与物流验证",
+      "category_specific": "未找到汽车充气泵品类/型号专属的跌落测试规格或验证记录"
+    },
+    "sources": {
+      "type": "CEHub 操作指引查漏参考（checklist）",
+      "manifest_sha256": "1c98e124e24121736fe5f5afca847221c2ee4474140500b6db605805c44dec27",
+      "template_versions": [
+        "2026-07-v2",
+        "2026-07-v3"
+      ],
+      "read_only_reference": true
+    },
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:30:05.922299+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "汽车充气泵品类下没有型号专属的跌落测试规格、测试报告或实测记录（品类内无可读产品定义、验证记录与知识条目）",
+        "26 面跌落对应各跌落角/冲击面的具体定义未在可见条目中展开",
+        "包装跌落中 ISTA 1A 与 3A 的选用条件（包装重量段/渠道）未在可见条目中展开"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "not_found": [
+      "汽车充气泵品类下未检索到跌落测试相关文件、规格、验证记录或实测数据（品类内产品、定义、知识与证据检索均为空）"
+    ],
+    "standards": [
+      {
+        "area": "整机可靠性",
+        "phase": "P4 样机验证 / P5 DVT 设计验证",
+        "deliverable": "可靠性测试报告",
+        "requirement": "标准矩阵：跌落 1.5m×26 面、-20~60℃、40℃/95%RH×96h、振动",
+        "project_type": "npd",
+        "reference_item": "guide.nv2.1y53yoa"
+      },
+      {
+        "area": "整机可靠性",
+        "phase": "P5 DVT 设计验证",
+        "deliverable": "可靠性测试报告",
+        "requirement": "标准测试矩阵：跌落 1.5m × 26 面",
+        "project_type": "npd",
+        "reference_item": "guide.v2.1oyfwdh"
+      },
+      {
+        "area": "包装跌落",
+        "phase": "P5 DVT 设计验证",
+        "deliverable": "包装设计验证报告",
+        "requirement": "包装跌落测试（ISTA 1A/3A）",
+        "project_type": "npd",
+        "reference_item": "guide.v6.1nb6q23"
+      },
+      {
+        "area": "包装与物流",
+        "phase": "P6 PVT 试产验证",
+        "deliverable": "包装与物流验证报告",
+        "requirement": "包装结构确认→ISTA 跌落/振动/堆叠→装箱单唛头→物流路径",
+        "project_type": "npd",
+        "reference_item": "guide.npv3.1lcjs1t"
+      },
+      {
+        "area": "变更验证",
+        "phase": "P3 EVT 变更验证",
+        "deliverable": "变更点可靠性测试报告",
+        "requirement": "根据变更影响范围选择：跌落测试",
+        "project_type": "eco",
+        "reference_item": "guide.ev4.1ppn62i"
+      }
+    ]
+  },
+  "questions": [
+    "你要的是公司通用口径，还是要某个具体型号的实际执行标准？"
+  ],
+  "unfinished": [
+    "充气泵型号专属的跌落规格、测试报告与实测记录未找到（品类内无可读产品定义、验证记录与知识条目）",
+    "26 面跌落对应的具体跌落角/冲击面定义，以及 ISTA 1A 与 3A 的选用条件，未在可见条目中展开"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 3
+    },
+    "category.knowledge.list": {
+      "completed": 2
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 11
+    },
+    "platform.read": {
+      "completed": 3
+    },
+    "work.reference.checklist.read": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.2-plain-answers-draft",
+    "prompt_digest": "3659ec87f646383a5c21491352aa8083c57a70092fa86c7e814f1e166eeafec9",
+    "system_digest": "9f9f5349165d292a30c3250a90155eaaf21d741c87e501945de623c4c7432028",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

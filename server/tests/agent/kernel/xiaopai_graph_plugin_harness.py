@@ -14,6 +14,7 @@ from dataclasses import replace
 from datetime import timedelta
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 from uuid import UUID, uuid4
 
 import httpx
@@ -22,25 +23,54 @@ from sqlalchemy.orm import Session
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
 
-from pdos_next.agent.kernel import graph_activities
-from pdos_next.agent.kernel.activities import KernelActivities, configure_agent_kernel
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.management import AgreementInput, register_agreement
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun, AgentToolCall
-from pdos_next.agent.kernel.qualification_binding import model_identity
-from pdos_next.agent.kernel.temporal_port import TemporalPort, workflow_id
+from pdos_next.agent.session import graph_activities
+from pdos_next.agent.session.activities import KernelActivities, configure_agent_kernel
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.governance.management import AgreementInput, register_agreement
+from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentToolCall
+from pdos_next.agent.governance.qualification_binding import model_identity
+from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.api import create_app
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import now
 from pdos_next.providers.types import ProviderUsage
 from pdos_next.workflows.worker import graph_plugin
+from pdos_next.workflows.subtask_graph import SubtaskGraphWork
 from pdos_next.workflows.xiaopai_graph import XiaopaiGraphWork
 from tests.agent.kernel.test_domain_adapter_transactions import fixture
 from tests.agent.kernel.test_model_configuration_transactions import configured, submit
 
 BINARY = Path(__file__).resolve().parents[4] / ".local/tools/temporal"
 SECRET = "sk-synthetic-provider-credential-0123456789"
+
+
+def finish_search_with_worker(setup, scope, host):
+    """Run the accepted search and its extraction children on the registered worker."""
+    import pytest
+    from tests.agent.kernel.graph_inline import graph_worker
+
+    if not BINARY.is_file():
+        pytest.skip("Local Temporal binary required for the registered extract child")
+
+    async def run():
+        async with await WorkflowEnvironment.start_local(dev_server_existing_path=str(BINARY)) as env:
+            port = TemporalPort(env.client, task_queue="history-" + str(uuid4()))
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                async with graph_worker(env.client, port.task_queue, setup.engine, pool,
+                                        technical_engine=setup.dispatch):
+                    handle = await port.start({
+                        "tenant_id": str(scope.tenant_id), "subject_id": str(scope.run_id),
+                        "actor_id": str(scope.requester_id), "requester_id": str(scope.requester_id),
+                        "category_id": str(scope.category_id or ""),
+                    })
+                    return await asyncio.wait_for(handle.result(), 240)
+
+    with patch.object(setup.engine, "_pdos_agent_kernel_adapters", host.adapters, create=True):
+        receipt = asyncio.run(run())
+    with host.store.transaction(scope) as (_, saved):
+        assert saved.state == receipt["status"]
+        return saved.result if saved.result is not None else receipt
 
 
 def final(status="completed", **extra):
@@ -87,7 +117,7 @@ def prepare(setup, monkeypatch, steps):
     bootstrap = Bootstrap(setup.engine, ports=runtime_ports)
     f.route = bootstrap.route_for(f.scope)
     with Session(setup.admin) as session, session.begin():
-        from pdos_next.agent.kernel.models import TenantSkillEnablement
+        from pdos_next.agent.session.models import TenantSkillEnablement
 
         qualification = session.get(TenantSkillEnablement, f.qualification.id)
         qualification.qualified_model_version = f.route.version
@@ -144,7 +174,7 @@ def serve(stack, body, *, token_limit=500000, timeout=90, in_process_worker=True
             with ThreadPoolExecutor(max_workers=4) as executor:
                 async with (Worker(
                     environment.client, task_queue=port.task_queue,
-                    workflows=[XiaopaiGraphWork],
+                    workflows=[XiaopaiGraphWork, SubtaskGraphWork],
                     activities=[*run_activities, legacy.reconcile],
                     plugins=[plugin], activity_executor=executor,
                 ) if in_process_worker else contextlib.nullcontext()), httpx.AsyncClient(
@@ -217,7 +247,7 @@ class Context:
     async def replay(self, history):
         plugin, _ = graph_plugin(self.setup.engine, technical_engine=self.setup.dispatch)
         await Replayer(
-            workflows=[XiaopaiGraphWork], plugins=[plugin],
+            workflows=[XiaopaiGraphWork, SubtaskGraphWork], plugins=[plugin],
         ).replay_workflow(history)
 
 

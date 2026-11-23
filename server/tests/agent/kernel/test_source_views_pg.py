@@ -41,7 +41,7 @@ from pdos_next.originals.security import configure
 
 # Register the common model registry before the kernel's child tables.
 # isort: split
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.session.models import (
     AgentEvent,
     AgentInput,
     AgentRun,

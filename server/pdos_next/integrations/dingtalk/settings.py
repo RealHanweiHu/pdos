@@ -2,7 +2,7 @@
 
 from sqlalchemy import select
 
-from pdos_next.agent.kernel.models import TenantAdministrator
+from pdos_next.agent.session.models import TenantAdministrator
 
 from .accounts import human
 from .models import Application, Binding

@@ -1,0 +1,8 @@
+{
+  "git_head": "118f055f759030234e83ad283b8789b46f055bf0",
+  "product_tests_tools_manifest_sha256": "ba5f5929a781f81ec9cab73385cb72bbe7854341d868453aa2b5e0ed370a0822",
+  "file_count": 2318,
+  "source": "frozen copy of working tree; both arms use the same copy",
+  "default_in_frozen_registry": "1.4.1-plain-answers-draft",
+  "frozen_registry_sha256": "9f65b4f9525e7f0d1e2bd48aebd490fce30c0c48ec6cd9b16a36c01868ddd3f3"
+}

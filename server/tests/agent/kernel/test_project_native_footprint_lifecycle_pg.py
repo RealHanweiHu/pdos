@@ -20,11 +20,11 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.conversation import memory
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.project_current_context import KEY
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.conversation import memory
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.domain_bindings.project_current_context import KEY
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, Category, ObjectAudience, Product, UploadedOriginal
 from pdos_next.core.service import Context, source_for

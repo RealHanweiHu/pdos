@@ -174,5 +174,5 @@ test("unknown save recovery resends only the original explicitly approved reques
 
 test("saved response of the wrong operation is uncertain and cannot become success", async () => {
   const c = prepared(command()).command;
-  await assert.rejects(runPublicationRequest(async <T>() => ({ ...receipt(c), operation: "build.start" }) as T, { stage: "execute", command: c }, actor, () => {}, () => true), /尚未核实/);
+  await assert.rejects(runPublicationRequest(async <T>() => ({ ...receipt(c), operation: "build.start" }) as T, { stage: "execute", command: c }, actor, () => {}, () => true), /没能确认是否发布成功/);
 });

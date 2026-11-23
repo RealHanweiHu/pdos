@@ -1,6 +1,8 @@
 """Actual private conversation turns; synthetic outcomes and no real provider/network calls."""
 
+import json
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
@@ -8,10 +10,11 @@ from sqlalchemy import event, func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.conversation import memory
-from pdos_next.agent.kernel.models import AgentRun, AgentSession
-from pdos_next.agent.kernel.persistence import KernelStore
+from tests.agent.kernel import pure_graph
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.conversation import memory
+from pdos_next.agent.session.models import AgentRun, AgentSession
+from pdos_next.agent.session.run_store import KernelStore
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Grant
 from pdos_next.core.service import digest
@@ -193,6 +196,72 @@ def test_full_memory_pagination_retains_root_constraints_and_is_not_recent_raw_c
             memory(session, current, readers={}, before=uuid4())
 
 
+def test_dated_memory_reads_each_finish_time_from_the_runs_own_events(setup):
+    """D594: the Run row has no finish time; its final run_state event does."""
+    from pdos_next.agent.session.models import AgentEvent
+    from pdos_next.agent.session.process_view import record_state
+
+    first, _ = start(setup)
+    finish(setup, first)
+    with Session(setup.admin) as session, session.begin():
+        record_state(session, session.get(AgentRun, first))
+    second, _ = start(setup, goal="合成后续：继续核对。", continue_from_run_id=str(first))
+    finish(setup, second)  # No final-state event for this one.
+    current, _ = start(setup, goal="合成后续：再核对一次。", continue_from_run_id=str(second))
+    with Session(setup.admin) as session:
+        recorded = session.scalar(select(func.max(AgentEvent.created_at)).where(
+            AgentEvent.run_id == first, AgentEvent.body["type"].astext == "run_state",
+            AgentEvent.body["status"].astext == "completed"))
+    with tenant_session(setup.engine, setup.tenant, actor_id=setup.human,
+                        requester_id=setup.human, category_id=setup.category) as session:
+        run = session.get(AgentRun, current)
+        value = memory(session, run, readers={}, dated=True)
+        times = {turn["run_id"]: turn["completed_at"] for turn in value["turns"]}
+        assert times == {str(second): None,
+                         str(first): recorded.strftime("%Y-%m-%dT%H:%M:%SZ")}
+        assert value["as_of"] >= times[str(first)]
+        plain = memory(session, run, readers={})
+        assert "as_of" not in plain and "completed_at" not in plain["turns"][0]
+
+
+@pytest.mark.parametrize("case_id", ["F11", "F12", "F11M", "F12M"])
+def test_mainline_candidate_carries_the_fact_time_and_memory_choice(setup, monkeypatch, case_id):
+    from pdos_next.agent.session.context_projection import combine_contracts, project
+    from pdos_next.agent.kernel.prompts import HISTORY_RECALL_VERSION, PromptCatalog
+    from tests.agent.memory.support import episode, finish as finish_with_episode
+
+    cases = (Path(__file__).resolve().parents[4] / "docs/evaluations/xiaopai-prompt-ab-v0"
+             / "cases-d593-20261122.json")
+    probe = next(p for p in json.loads(cases.read_text())["probes"] if p["id"] == case_id)
+    monkeypatch.setattr(PromptCatalog, "active",
+                        property(lambda catalog: catalog.version(HISTORY_RECALL_VERSION)))
+    parent = fact_run = None
+    for index, turn in enumerate(probe["before"]):
+        options = {"continue_from_run_id": str(parent)} if parent else {}
+        if turn.get("memory_off"):
+            options["memory_turn_off"] = True
+        parent, _ = start(setup, personal=True, goal=turn["goal"], **options)
+        finish_with_episode(setup, parent, personal=True)
+        if index == 1:
+            fact_run = parent
+    assert (episode(setup, fact_run) is not None) == case_id.endswith("M")
+    current, _ = start(setup, personal=True, goal=probe["goal"], continue_from_run_id=str(parent))
+    bound = scope(setup, current, personal=True)
+    host = Bootstrap(setup.engine)
+    history = host.project_context(bound, probe["goal"])["conversation"]
+    raw = {"goal": probe["goal"], "sources": [], "conversation": history}
+    assert project(raw, combine_contracts(host.catalog, [])) == (raw, [], [])
+    fact = next(turn for turn in history["turns"] if turn["run_id"] == str(fact_run))
+    assert "宁波北仑三号仓" in fact["goal"] and "采购部的陈工" in fact["goal"]
+    assert bool(fact.get("earlier_match")) == case_id.startswith("F12")
+    assert fact["completed_at"] and fact["completed_at"] <= history["as_of"]
+    with Session(setup.admin) as session:
+        stored = session.get(AgentRun, current).versions
+        assert stored["conversation_memory"] == history
+        assert str(fact_run) in stored["conversation_access"]
+    assert host.project_context(bound, probe["goal"])["conversation"] == history
+
+
 def test_append_failure_rolls_back_new_turn_and_keeps_original_result(setup):
     parent, _ = start(setup)
     finish(setup, parent)
@@ -247,7 +316,7 @@ def test_registered_graph_receives_persisted_task_memory_and_replay_does_not_cal
     from langgraph.checkpoint.memory import MemorySaver
 
     from pdos_next.agent.kernel.graph import AgentKernel
-    from pdos_next.agent.kernel.host import BoundHost
+    from pdos_next.agent.domain_bindings.host import BoundHost
     from pdos_next.agent.kernel.types import ModelTurn
     from pdos_next.providers.types import ProviderUsage
     from tests.agent.kernel.test_api import client
@@ -275,9 +344,9 @@ def test_registered_graph_receives_persisted_task_memory_and_replay_does_not_cal
                        cost_required=False)
     kernel = AgentKernel(BoundHost(KernelStore(setup.engine), adapters), host.registry)
     saver = MemorySaver()
-    result = kernel.execute(bound, goal="继续核对工况。", checkpointer=saver)
+    result = pure_graph.execute(kernel, bound, goal="继续核对工况。", checkpointer=saver)
     assert result["output"]["summary"] == "合成续接成功，未知仍然保留。"
-    replay = kernel.execute(bound, goal="继续核对工况。", checkpointer=saver)
+    replay = pure_graph.execute(kernel, bound, goal="继续核对工况。", checkpointer=saver)
     assert replay["output"] == result["output"]
     assert provider.calls == 1
     with Session(setup.admin) as session:
@@ -359,7 +428,7 @@ def test_newly_revoked_actual_private_source_hides_answer_and_stops_frozen_histo
 
 
 def test_prepared_candidate_turn_keeps_answer(setup):
-    from pdos_next.agent.kernel.models import AgentToolCall
+    from pdos_next.agent.session.models import AgentToolCall
     from pdos_next.core.service import digest
 
     parent, _ = start(setup)

@@ -365,7 +365,7 @@ test("hidden HTTP history shows the original goal and record time without result
  assert.ok(text(c.render()).includes(hidden.goal)); assert.ok(text(c.render()).includes("记录时间："));
  assert.ok(text(c.render()).includes(hidden.hidden_message)); assert.equal(materials, 0);
  assert.equal(elements(c.render(), e => typeof e.props?.onClick === "function").length, 0);
- assert.equal(elements(c.render(), e => ["RunProcess", "ResearchResult", "PaiReplyDetails"].includes(e.type?.name)).length, 0);
+ assert.equal(elements(c.render(), e => ["RunProcess", "ResearchResult", "PaiRunRecord"].includes(e.type?.name)).length, 0);
  c.unmount();
 });
 test("conversation history follows server-owned previous links in chronological display order, without writes", async () => {
@@ -374,7 +374,7 @@ test("conversation history follows server-owned previous links in chronological 
  const c=component({api,root:'v1/agent-runs',sessionId:sid,previousRunId:'turn2',onOpen:id=>opened.push(id),onUnavailable(){}},ConversationHistory);
  await c.flush(); const result=text(c.render());
  assert.ok(result.indexOf('Result turn1')<result.indexOf('Result turn2'));assert.equal(calls.length,2);assert.ok(calls.every(call=>call.body===undefined));
- await click(c,'查看本轮成果与记录');assert.deepEqual(opened,['turn1']);c.unmount();
+ assert.doesNotMatch(result,/查看本轮成果与记录|对话详情|保存为文档/);assert.deepEqual(opened,[]);c.unmount();
 });
 test("conversation changes hide a late old chain and a revoked source clears already loaded messages",async()=>{
  let late, denied=0;

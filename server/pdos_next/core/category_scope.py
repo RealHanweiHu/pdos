@@ -8,7 +8,7 @@ from uuid import UUID, uuid4
 from pydantic import Field
 from sqlalchemy import select
 
-from pdos_next.core.contracts import Command, StrictModel
+from pdos_next.core.contracts import Command, StrictModel, TenantModelCommand
 from pdos_next.core.models import (
     Audit,
     Category,
@@ -40,6 +40,14 @@ class CategoryScope:
     lifecycle_epoch: int
     id: None = None
     visibility: str = "category"
+
+
+def active_xiaopai_id(session, tenant_id, *, lock=False):
+    query = select(Principal.id).where(
+        Principal.tenant_id == tenant_id, Principal.kind == "agent", Principal.active.is_(True)
+    ).limit(2)
+    ids = session.scalars(query.with_for_update(read=True) if lock else query).all()
+    return ids[0] if len(ids) == 1 else None
 
 
 def category_scope(s, ctx, *, write=False, lock=False):
@@ -137,6 +145,9 @@ def grant_member(s, ctx, data):
     member = s.get(Principal, data.principal_id)
     if not member or not member.active or member.tenant_id != ctx.tenant_id:
         raise DomainError("FORBIDDEN_SCOPE", "成员不在当前租户范围。", 403)
+    if member.id == category.owner_id and (not data.can_write or data.expires_at is not None):
+        # D673: the owner's own access is not narrowed through the member dialog.
+        raise DomainError("VALIDATION_FAILED", "品类负责人本人的授权保持可编辑、不设到期。", 422)
     if data.expires_at is not None and (data.expires_at.tzinfo is None or data.expires_at <= now()):
         raise DomainError("VALIDATION_FAILED", "授权须指定未来的带时区有效期。", 422)
     grant = s.scalar(
@@ -215,6 +226,11 @@ def require_command_category(s, ctx, command: Command):
     from pdos_next.core.database import require_context
 
     require_context(s, ctx)
+    if isinstance(command, TenantModelCommand):
+        from pdos_next.agent.model_configuration.commands import require_tenant_admin
+
+        require_tenant_admin(s, ctx)
+        return
     category = s.get(Category, command.category_id)
     if not category or (ctx.category_id is not None and ctx.category_id != category.id):
         raise DomainError("FORBIDDEN_SCOPE", "品类不在当前范围。", 403)
@@ -226,7 +242,7 @@ def require_command_category(s, ctx, command: Command):
         if not product or product.category_id != category.id:
             raise DomainError("FORBIDDEN_SCOPE", "运行与命令品类不匹配。", 403)
     if ctx.agent_run_id:
-        from pdos_next.agent.kernel.models import AgentRun
+        from pdos_next.agent.session.models import AgentRun
 
         run = s.get(AgentRun, ctx.agent_run_id)
         if not run or run.category_id != category.id or run.product_id != command.product_id:

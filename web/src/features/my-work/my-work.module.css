@@ -163,3 +163,8 @@
 .proposalStatus { display:inline-flex; padding:1px 6px; border-radius:6px; background:var(--surface-2); font-size:11px; }
 .proposalStatus[data-status="returned"] { background:var(--primary-soft); color:var(--primary); }
 @media (max-width:600px) { .proposalTable th:nth-child(2), .proposalTable td:nth-child(2) { display:none; } .proposalTable th:nth-child(4), .proposalTable td:nth-child(4) { width:72px; } }
+/* D667: a new category grant, read back for its recipient. */
+.recentAccess { display:grid; gap:6px; margin:0 0 12px; }
+.recentAccess p { display:flex; align-items:flex-start; gap:8px; margin:0; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface); font-size:13px; line-height:1.6; }
+.recentAccess p > span { flex:1; min-width:0; }
+.recentAccess a { color:var(--primary); white-space:nowrap; }

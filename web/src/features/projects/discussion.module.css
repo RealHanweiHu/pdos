@@ -44,6 +44,17 @@
 .settings > div { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; padding:8px 0; }
 .settings label { display:flex; gap:6px; align-items:center; }
 .settings select { height:26px; font-size:12px; padding:0 6px; border:1px solid var(--border); border-radius:6px; background:var(--background); color:var(--foreground); }
+/* Compact: one row of a properties panel; the summary is the current level. */
+.settings[data-compact] { margin-top:0; }
+.settings[data-compact] summary { width:fit-content; color:var(--foreground); font-size:12.5px; list-style:none; }
+.settings[data-compact] summary::-webkit-details-marker { display:none; }
+.settings[data-compact] summary::after { content:"▾"; margin-left:5px; font-size:10px; color:var(--text-tertiary); }
+.settings[data-compact] summary:hover { color:var(--primary); }
+.settings[data-compact] > div { flex-direction:column; align-items:stretch; gap:8px; padding:8px 0 2px; color:var(--text-subtle); }
+.settings[data-compact] label { min-width:0; }
+.settings[data-compact] select { min-width:0; max-width:100%; flex:1; }
+.topic:hover p { color:var(--primary); }
+.topic:focus-visible { outline:2px solid var(--ring); outline-offset:-2px; border-radius:4px; }
 .live { display:inline-flex; align-items:center; gap:4px; }
 .live::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--text-subtle); }
 .live[data-mode="live"]::before { background:#16a34a; }
@@ -77,3 +88,20 @@
   .picker { max-height:200px; }
   .agentActions { margin-left:0; width:100%; }
 }
+/* Activity feed (task detail): records and comments in one time-ordered list, with a thin rail on the left. */
+.activityWrap { min-width:0; margin-top:24px; }
+.activity > .head { border-bottom:0; padding-bottom:4px; }
+.feed { position:relative; list-style:none; margin:0; padding:4px 0 8px; display:flex; flex-direction:column; gap:2px; }
+.feed::before { content:""; position:absolute; top:12px; bottom:16px; left:9px; width:1px; background:var(--border-soft); }
+.feedEvent { position:relative; min-width:0; padding:5px 0; font-size:12px; color:var(--text-subtle); }
+.feedEarlier { position:relative; padding:4px 0 6px 28px; }
+.feedEarlier button { font-size:12px; color:var(--text-subtle); padding:2px 6px; margin-left:-6px; border-radius:6px; cursor:pointer; }
+.feedEarlier button:hover { background:var(--muted); color:var(--foreground); }
+.feedEarlier button:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
+.feedComment { position:relative; margin:6px 0; padding:10px 12px 10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--surface); border-bottom:1px solid var(--border); }
+.feedComment:last-child { border-bottom:1px solid var(--border); }
+.feedComment > header { align-items:center; }
+.feedComment > .body { margin-top:6px; }
+.feedAvatar { display:grid; place-items:center; flex:none; width:20px; height:20px; border:1px solid var(--border); border-radius:50%; background:hsl(var(--hue, 220) 70% 94%); border-color:hsl(var(--hue, 220) 45% 86%); color:hsl(var(--hue, 220) 45% 30%); font-size:10.5px; font-style:normal; font-weight:550; align-self:center; }
+:global(.dark) .feedAvatar { background:hsl(var(--hue, 220) 30% 22%); border-color:hsl(var(--hue, 220) 25% 30%); color:hsl(var(--hue, 220) 70% 82%); }
+.activity > .composer { padding-top:4px; }

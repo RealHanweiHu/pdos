@@ -1,0 +1,51 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "S01",
+  "inputs_sha256": "26ec07269a2c291c3551810c958ec5dc7bc51e0186fa50c93adb3de503685be5",
+  "status": "partial",
+  "seconds": 42.2,
+  "clarifications": [],
+  "run_id": "abe224b9-4b36-4e47-9589-06e3ba1dbaa8",
+  "tenant_id": "c540cbb8-4d4f-4a40-9050-81db80f85879",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 83434,
+  "held_tokens": 0,
+  "answer": "「自行车用便携充气泵」这个品类我现在没法直接建好：新建品类要走的那条品类定义流程在当前租户没有启用，需要管理员在「设置 → 小Pai与模型 → 技能与资格」里启用，我才能按你的答复起草候选并一次确认建好；否则得在品类页面手工新建。\n\n手工新建时建议这样填：名称 自行车用便携充气泵；用途 面向自行车轮胎随车补气场景的便携式充气泵；边界写清只覆盖自行车胎（山地/公路/通勤）与随车携带，不含汽车胎——现有的「汽车充气泵」品类保持不变，两者分开。\n\n启用后把上面几条直接说给我，我一次问完剩下的范围问题就出候选。",
+  "result": {
+    "unfinished": [
+      "新建「自行车用便携充气泵」品类：等租户启用品类定义流程后起草候选并由本人确认创建"
+    ]
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "category.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 4
+    },
+    "platform.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.5.1-grounded-reply-draft",
+    "prompt_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
+    "system_digest": "56fc7e66d82769d94cdf944f391ca94df8f7f63189ab611ff6120c1671204f62",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

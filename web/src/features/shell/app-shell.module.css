@@ -21,10 +21,15 @@
   font-size: 13px;
 }
 
-.projectLink:hover,
-.projectLink[aria-current="page"] {
-  background: var(--muted);
+.projectLink:hover {
+  background: color-mix(in srgb, var(--foreground) 5%, transparent);
   color: var(--foreground);
+}
+
+.projectLink[aria-current="page"] {
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: var(--hairline-shadow);
 }
 
 .projectMark {

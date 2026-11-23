@@ -7,12 +7,13 @@ import pytest
 from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel import persistence
-from pdos_next.agent.kernel.bindings import ModelBinding, SkillBinding, WriteSource, execution_key
+from pdos_next.agent.session import run_store as persistence
+from pdos_next.agent.kernel.bindings import SkillBinding, WriteSource, execution_key
+from pdos_next.agent.session.model_binding import ModelBinding
 from pdos_next.agent.kernel.disclosure import disclosure_digest
-from pdos_next.agent.kernel.domain_adapter import DomainCommands
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun, AgentSession
-from pdos_next.agent.kernel.qualification_binding import model_identity, tool_identity
+from pdos_next.agent.domain_bindings.domain_adapter import DomainCommands
+from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentSession
+from pdos_next.agent.governance.qualification_binding import model_identity, tool_identity
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, Audit, Claim, Confirmation, Consumption, Outbox, Receipt
 from pdos_next.core.service import digest

@@ -85,7 +85,7 @@ def _claim_private(row):
 
 def _source(s, ctx, ref):
     """Return bottom-level source privacy, independent of a Claim's private run."""
-    from pdos_next.agent.kernel.models import PublicWebSnapshot
+    from pdos_next.agent.session.models import PublicWebSnapshot
 
     from .schemas import Reference
 
@@ -177,7 +177,7 @@ def _target(s, ctx, command, scope, target):
 
 def _link_provenance(s, ctx, command, scope, target_proposal):
     if ctx.agent_run_id:
-        from pdos_next.agent.kernel.execution import command_call, command_run
+        from pdos_next.agent.domain_bindings.execution import command_call, command_run
 
         run = command_run(s, ctx, scope.id)
         command_call(s, ctx, command.operation)

@@ -62,7 +62,7 @@ export function parseRiskPayload(v: unknown, scope: WorkScope): RiskPayload {
 export function riskSemantic(payload: RiskPayload) { const result = dtoValue(payload) as RiskPayload; result.current ??= null; delete result.confirmation_token; return result; }
 export function canRecordRisk(row: ProjectRisk, scope: WorkScope) { return row.can_record && row.responsible_id === scope.principalId && row.blocked === null && row.state !== "unknown"; }
 export function riskDraft(row: ProjectRisk, scope: WorkScope): RiskDraft {
-  if (!canRecordRisk(row, scope)) throw new Error("仅原 G0 具名跟进人可登记当前内部风险跟进结果。");
+  if (!canRecordRisk(row, scope)) throw new Error("只有这条风险的跟进人可以关闭跟进。");
   return { risk: { id: row.id, decision_id: row.decision_id }, current: row.current && { ...row.current }, action: row.state === "closed" ? "reopen" : "close", summary: "", reason: "", sources: "[]" };
 }
 export function riskDraftCurrent(value: Pick<RiskPayload, "risk" | "current" | "action">, row: ProjectRisk, scope: WorkScope) { return canRecordRisk(row, scope) && workSame(value.risk, { id: row.id, decision_id: row.decision_id }) && workSame(value.current, row.current) && (value.action === "close" ? row.state === "open" : row.state === "closed"); }
@@ -72,7 +72,7 @@ function sourceReads(payload: RiskPayload) {
 }
 export function newRiskCommand(scope: WorkScope, productRevision: number, draft: RiskDraft, row: ProjectRisk): RiskCommand {
   const payload = parseRiskPayload({ ...draft, project_id: scope.projectId, sources: parseWorkSources(draft.sources) }, scope);
-  if (!revision(productRevision) || !riskDraftCurrent(payload, row, scope)) throw new Error("风险跟进状态或固定材料已变化，请重新选择当前风险。");
+  if (!revision(productRevision) || !riskDraftCurrent(payload, row, scope)) throw new Error("这条风险已有变化，请重新选择。");
   return { command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(), operation: riskFollowupOperation, category_id: scope.categoryId, product_id: scope.productId, expected_revision: productRevision, source_read_set: sourceReads(payload), payload };
 }
 export function validRiskCommand(v: unknown, scope: WorkScope): v is RiskCommand {
@@ -95,7 +95,7 @@ export async function runRiskRequest(api: ProjectWorkApi, pending: RiskPending, 
   let step = pending; if (!active()) return null;
   if (step.stage === "inputs") { const raw = await api<unknown>(`${projectRiskRoot(scope)}/inputs`, step.command); if (!active()) return null; const value = inputs(raw, step.command, scope); if (!value) throw new Error("服务器未返回与原风险及跟进内容一致的实际材料。"); step = { stage: "preview", command: { ...step.command, payload: value.payload, source_read_set: structuredClone(value.required_source_read_set) }, inputs: value }; onStage(step); }
   if (step.stage === "preview") { const raw = await api<unknown>(`${workCommandsRoot(scope)}/preview`, step.command); if (!active()) return null; const prepared = riskPrepared(raw, step.command, scope); if (!prepared) throw new Error("尚未取得固定风险、内容及版本一致的共同确认。"); return { stage: "preview" as const, prepared }; }
-  const value = await api<unknown>(workCommandsRoot(scope), step.command); if (!active()) return null; if (!receipt(value, step.command)) throw new Error("风险跟进回执尚未核实，请保留原请求。"); return { stage: "saved" as const, receipt: value, command: step.command };
+  const value = await api<unknown>(workCommandsRoot(scope), step.command); if (!active()) return null; if (!receipt(value, step.command)) throw new Error("还不确定是否保存成功，请重试这次提交。"); return { stage: "saved" as const, receipt: value, command: step.command };
 }
 export const riskStorageKey = (scope: WorkScope) => `pdos.project-risks.v1:${scope.principalId}:${scope.categoryId}:${scope.productId}:${scope.projectId}`;
 export const blankRiskLocal = (scope: WorkScope): RiskLocal => ({ schema_version: 1, scope: structuredClone(scope), draft: null, pending: null, receipt: null, completed: null });

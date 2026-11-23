@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P03",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "completed",
+  "seconds": 15.3,
+  "clarifications": [],
+  "run_id": "9d3675fa-c059-4bec-ac7e-ff4281748391",
+  "tenant_id": "cabd8fe7-ab37-4a8b-996b-d148a6199884",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 34294,
+  "held_tokens": 0,
+  "answer": "英文翻译：The samples have been shipped and are expected to arrive on Friday.\n\n其他自然说法（视语气选用）：\n- 偏口语/日常邮件：The samples were shipped out and should arrive by Friday.\n- 偏正式/对客户的状态更新：Samples have been dispatched; we expect delivery on Friday.\n\n注：此句为通用商务表述，未查阅公司资料；如需按公司既有模板或术语（如\"样品\"在贵司文件中的固定英文叫法）表述，可以再说明。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "d036e0f617453a71b50350e855da9dd3ae6688570c14423a68b60e26402a8c4d",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

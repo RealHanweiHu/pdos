@@ -9,8 +9,8 @@ from sqlalchemy import select
 from pdos_next.agent.enterprise_search import assistant_ledger
 from pdos_next.agent.enterprise_search.assistant_answer import checked_sources, stored_answer
 from pdos_next.agent.enterprise_search.assistant_sources import current
-from pdos_next.agent.kernel.execution import scope_for_run
-from pdos_next.agent.kernel.models import AgentToolCall
+from pdos_next.agent.domain_bindings.execution import scope_for_run
+from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Principal
 from pdos_next.errors import DomainError

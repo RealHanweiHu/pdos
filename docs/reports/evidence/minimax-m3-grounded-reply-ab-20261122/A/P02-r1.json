@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P02",
+  "inputs_sha256": "d84bee8752a2a6e2025511d6e290365bda5b264d3363d84b6b9610bdc70eb70e",
+  "status": "completed",
+  "seconds": 9.0,
+  "clarifications": [],
+  "run_id": "58116125-bdde-4aa2-af68-f280aaa26820",
+  "tenant_id": "35586874-daa1-4c30-adc7-ee15a85a4347",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 18394,
+  "held_tokens": 0,
+  "answer": "DFMEA（设计失效模式与影响分析）是一种在产品设计阶段主动排查潜在失效的前瞻性方法：把产品拆到零件或功能层级，逐条列出\"可能怎么坏\"，再按严重度、发生度、探测度评估风险并排序，据此在图纸冻结、投产之前推动设计改进，把问题挡在量产之后。它与 PFMEA 的区别是分工不同——DFMEA 针对\"设计本身可能出错\"，PFMEA 针对\"已定的工艺过程在生产中可能出错\"；汽车行业通常按 AIAG-VDA 的七步法执行，也是 IATF 16949 体系里的强制要求。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.3-plain-answers-draft",
+    "prompt_digest": "b99fdb508cf38064782ff0c433b476e7fdfe0a0124558d356835fd8ea7b30d61",
+    "system_digest": "62475794e1d7445799e04bb835c2042c568c84db1f4f24f1919392989ac8c364",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

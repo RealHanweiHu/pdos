@@ -8,7 +8,7 @@ export type CandidateHistory = { id: string; revision: 1; reason: string; receiv
 export type CandidatePanelData = { host: CandidateHost; candidates: CandidateHistory[]; history_page?: { next_cursor: string | null }; missing_pair_options: string;
   effectiveness_enabled: false; close_enabled: false };
 export class CandidatePanelScopeError extends Error {
-  constructor() { super("返回资料不属于当前型号、本人或选定问题，已停止展示与办理。"); }
+  constructor() { super("返回的资料与当前问题不一致，已隐藏。"); }
 }
 const keys = (value: Record<string, unknown>, fields: string[]) =>
   Object.keys(value).length === fields.length && fields.every(field => Object.hasOwn(value, field));
@@ -47,16 +47,16 @@ export function normalizeCandidatePanel(value: unknown, context: CandidatePanelC
       new Set(value.candidates.map(row => row.id)).size !== value.candidates.length ||
       (Object.hasOwn(value, "history_page") && (!record(value.history_page) || !keys(value.history_page, ["next_cursor"]) || !nullableText(value.history_page.next_cursor))) ||
       !string(value.missing_pair_options) || value.effectiveness_enabled !== false || value.close_enabled !== false)
-    throw new Error("候选范围、选项或固定未知状态不能完整核对，请重新读取当前事实。");
+    throw new Error("复验材料未能完整加载，请刷新重试。");
   if (Number(h.product_revision) < context.product.revision)
-    throw new Error("型号当前版本与入口版本不一致，请先刷新上方当前事实，再读取候选。");
+    throw new Error("型号资料已更新，请先刷新页面。");
   return snapshot(value as unknown as CandidatePanelData);
 }
 
 export const candidateReadCancelled = (error: unknown) => error !== null && typeof error === "object" && "code" in error &&
   (error.code === "READ_SUPERSEDED" || error.code === "READ_CANCELLED");
 export const candidateReadError = (error: unknown) => error instanceof CandidatePanelScopeError ? error.message :
-  "当前复验候选事实读取失败；尚未因本次读取发起操作。请重试读取，已有原请求仍按原请求恢复。";
+  "复验材料加载失败，请重试。";
 type Object = Record<string, unknown>;
 export type FailureReading = { identity: string; feature: string; raw_value: string | null; unit: string | null;
   conditions: string | null; environment: string | null; observed_at: string | null; observed_timezone: string | null;

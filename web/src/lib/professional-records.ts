@@ -8,8 +8,8 @@ type Row = Record<string, unknown>;
 const object = (v: unknown): v is Row => !!v && typeof v === "object" && !Array.isArray(v);
 const value = (v: unknown) => typeof v === "string" || typeof v === "number" ? String(v) : "";
 const nested = (r: Row, key: string): Row => object(r[key]) ? r[key] : {};
-const states: Record<string, string> = { observed:"已登记实物", identified:"已登记身份", executing:"执行中", scheduled:"已排期", reported:"结果已返回", applicable:"适用", implementing:"实施中", review:"待专业决定", verifying:"待复验", draft:"草稿", active:"有效", planned:"已固定计划", running:"已开测", results_pending:"待复核", reviewed:"已复核", disposed:"已处置", recorded:"已登记", approved:"已批准", returned:"已退回", withdrawn:"已撤回", accepted:"已接收", offered:"已提出交接", open:"待处理", closed:"已关闭", ready:"条件具备", blocked:"有阻塞", unknown:"待核对", current:"当前有效", READY:"条件具备", READY_WITH_CONDITIONS:"有条件具备", BLOCKED:"有阻塞", UNKNOWN:"待核对", pass:"固定范围通过", fail:"固定范围未通过", indeterminate:"缺项待核对", published:"资料已发布", pending:"尚未形成判定", invalid:"已登记无效", triaged:"已具名分诊", actioning:"措施办理中", awaiting_verification:"待有效性复核", analysis:"影响核对中", rejected:"已拒绝", prepared:"已准备", completed:"已完成登记" };
-const fields: Record<string,string> = { description:"记录说明", result:"固定范围结果", purpose:"用途", reason:"办理说明", planned_quantity:"计划数量", observed_unit_count:"实际数量", unit_count:"样件数量", unit:"单位", location:"地点", destination:"去向", custodian_label:"保管人", expected_at:"期望时点", occurred_at:"实际发生", planned_start:"计划开始", planned_end:"计划结束", verification_objectives:"验证目标", disposition_plan:"处置要求", action:"决定", role:"专业", valid_until:"有效至", summary:"摘要", phenomenon:"现场现象", title:"标题" };
+const states: Record<string, string> = { observed:"已登记实物", identified:"已登记身份", executing:"执行中", scheduled:"已排期", reported:"结果已返回", applicable:"适用", implementing:"实施中", review:"待决定", verifying:"待复验", draft:"草稿", active:"有效", planned:"已计划", running:"已开测", results_pending:"待复核", reviewed:"已复核", disposed:"已处置", recorded:"已登记", approved:"已批准", returned:"已退回", withdrawn:"已撤回", accepted:"已接收", offered:"已交出待接收", open:"待处理", closed:"已关闭", ready:"条件具备", blocked:"有阻塞", unknown:"未知", current:"当前有效", READY:"条件具备", READY_WITH_CONDITIONS:"有条件具备", BLOCKED:"有阻塞", UNKNOWN:"未知", pass:"通过", fail:"未通过", indeterminate:"缺少数据，无法判定", published:"资料已发布", pending:"待判定", invalid:"已作废", triaged:"已分诊", actioning:"措施办理中", awaiting_verification:"待有效性验证", analysis:"影响分析中", rejected:"已拒绝", prepared:"已准备", completed:"已完成" };
+const fields: Record<string,string> = { description:"记录说明", result:"结果", purpose:"用途", reason:"办理说明", planned_quantity:"计划数量", observed_unit_count:"实际数量", unit_count:"样件数量", unit:"单位", location:"地点", destination:"去向", custodian_label:"保管人", expected_at:"期望时点", occurred_at:"实际发生", planned_start:"计划开始", planned_end:"计划结束", verification_objectives:"验证目标", disposition_plan:"处置要求", action:"决定", role:"专业", valid_until:"有效至", summary:"摘要", phenomenon:"现场现象", title:"标题" };
 
 export const recordPanels = new Set(["start","execution","supply","cost","verification","professional","handoff","launch","results","quality","followup","changes","field","publication"]);
 export const buildRecordPanels = new Set(["start","execution","supply","cost","verification","professional","handoff","launch","results","quality","followup"]);
@@ -24,7 +24,7 @@ export async function readProfessionalRecords(api: ProfessionalApi, productId:st
   const base=`v1/products/${productId}/`;
   const byBuild=`?build_id=${encodeURIComponent(build)}`, byProject=`?project_id=${encodeURIComponent(projectId)}`;
   const configs:Record<string,[string,[string,string][]]>={
-    start:["build-start",[["assessments","开工条件核对"],["authorizations","具名开工决定"],["starts","实际开工"]]],
+    start:["build-start",[["assessments","开工条件核对"],["authorizations","开工决定"],["starts","实际开工"]]],
     execution:["build-execution",[["actual_configurations","实际配置"],["lots","批次"],["samples","样件"]]],
     supply:["supply",[["snapshots","供给快照"],["kits","齐套核对"]]],
     cost:["costs",[["inputs","成本输入"],["estimates","成本估算"]]],

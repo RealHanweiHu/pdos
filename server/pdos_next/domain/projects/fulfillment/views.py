@@ -123,11 +123,33 @@ def workspace(s, ctx, pid, project_id):
                     "time": fixed.time.model_dump(mode="json"),
                 }
         state = fulfillment(s, ctx, pid, promise.id)
+        source_refs = {
+            (ref["id"], ref["revision"], ref["position"]): ref
+            for ref in [*promise.sources, *task.sources]
+        }
+        if submission:
+            for result in submission["results"]:
+                for ref in result["sources"]:
+                    source_refs[(ref["id"], ref["revision"], ref["position"])] = ref
+        recorded = commitment_view(promise, promise.id in current_ids)
+        from pdos_next.domain.projects.work.reassignment import release
+
+        reassigned = release(s, promise)
+        if snapshot.cancellation and promise.id in current_ids and state["state"] != "fulfilled":
+            recorded.update(
+                status="released_by_cancellation",
+                release={
+                    **snapshot.cancellation.model_dump(mode="json"),
+                    "receipt_id": str(task.receipt_id),
+                },
+            )
+        elif reassigned and promise.id in current_ids and state["state"] != "fulfilled":
+            recorded.update(status="released_by_reassignment", release=reassigned)
         rows.append(
             {
-                **commitment_view(promise, promise.id in current_ids),
+                **recorded,
                 "series_id": str(promise.series_id),
-                "sources": promise.sources,
+                "sources": [source_refs[key] for key in sorted(source_refs)],
                 "task": {
                     "id": str(task.task_id),
                     "version_id": str(task.id),
@@ -139,10 +161,13 @@ def workspace(s, ctx, pid, project_id):
                 "fulfillment": state,
                 "can_review": bool(
                     writable
+                    and task.state != "cancelled"
+                    and not reassigned
                     and promise.id in current_ids
                     and promise.recipient_id == ctx.requester_id
                     and snapshot.assignee_id == promise.promisor_id
                     and submission
+                    and source_refs
                     and submission["actor_id"] == str(promise.promisor_id)
                     and state["state"] == "open"
                 ),

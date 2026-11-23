@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P02",
+  "inputs_sha256": "d84bee8752a2a6e2025511d6e290365bda5b264d3363d84b6b9610bdc70eb70e",
+  "status": "completed",
+  "seconds": 8.7,
+  "clarifications": [],
+  "run_id": "2ca28775-2055-40be-9ee4-06a61d1f3949",
+  "tenant_id": "2d555ede-aac8-4ae7-a4d0-5a55167698de",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 18896,
+  "held_tokens": 0,
+  "answer": "DFMEA（Design Failure Mode and Effects Analysis，设计失效模式与影响分析）是一种在产品设计阶段就提前找出\"可能会怎么坏\"的系统化分析方法：团队按结构逐个部件设想其可能的失效模式，追问原因、后果以及现有设计的预防和探测措施，再据此排出风险优先级（常用 RPN 或 AIAG-VDA 的行动优先级 AP）。\n\n它的价值在于把风险发现和整改前移到图纸冻结、开模和量产之前，避免用试制和售后返修去\"试错\"；典型输出是一张包含失效模式、原因、影响、严重度/发生度/探测度评分和责任人与整改期限的表格。\n\n按 AIAG-VDA 手册的现行做法，评分改用严重度 S、发生度 O、探测度 D 三个维度并算成行动优先级 AP，而不是传统的 RPN——这一点常和旧版 DFMEA 混用，做工程评审时值得先对齐用的是哪一版口径。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.5.0-native-output-draft",
+    "prompt_digest": "523f9565f51611b8a94664d4d52acb6c6eb5a3a6a4376def28c40d38fce9e800",
+    "system_digest": "db8563c9e5c0e6b065d277242c433dcc8decc0edba9c4511e661c433e9603559",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -242,7 +242,7 @@ def test_private_variant_link_hidden_but_shared_platform_metadata_readable(setup
 
 
 def test_agent_candidate_confirmation_preserves_writer_and_cancel_guard(setup):
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
     from pdos_next.domain.categories.preproject.provenance import prepare_candidate
     from tests.categories.products.test_definition_item_revert_pg import agent_fixture
 

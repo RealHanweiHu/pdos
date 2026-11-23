@@ -163,7 +163,7 @@ def _references(s, ctx, refs, *, approved=False):
             parameter_version(s, ctx, ref.id, ref.version)
             privacy = "shared"
         elif ref.type == "snapshot":
-            from pdos_next.agent.kernel.models import PublicWebSnapshot
+            from pdos_next.agent.session.models import PublicWebSnapshot
 
             source = s.get(PublicWebSnapshot, ref.id)
             if not source or source.category_id != ctx.category_id or ref.version != 1:
@@ -352,19 +352,19 @@ def validate(s, ctx, command, scope, payload):
                 fail(
                     "CONFIRMATION_REQUIRED",
                     "human_value_protected",
-                    "人工值受保护，请转为一次确认候选。",
+                    "人工值受保护，请转为一次确认候选。", allow_prepare_fallback=True,
                 )
             if (
                 ctx.agent_run_id
                 and op.kind == "spec"
                 and op.content.get("item_status") == "confirmed"
             ):
-                fail("CONFIRMATION_REQUIRED", "human_value_protected", "规格确认须由人办理。")
+                fail("CONFIRMATION_REQUIRED", "human_value_protected", "规格确认须由人办理。", allow_prepare_fallback=True)
             if op.kind == "question" and not item:
                 fail(
                     "CONFIRMATION_REQUIRED",
                     "question_confirmation_required",
-                    "新增问题需预览并确认一次。",
+                    "新增问题需预览并确认一次。", allow_prepare_fallback=True,
                 )
             if (op.item_id and (not item or item["version"] != op.base_version)) or (
                 not op.item_id and (op.base_version is not None or op.op == "remove")
@@ -428,8 +428,8 @@ def validate(s, ctx, command, scope, payload):
     elif isinstance(payload, G0Submit):
         if ctx.requester_id != row.owner_id:
             fail("NAMED_DECISION_REQUIRED", "owner_only", "提案由负责人本人提交评审。", 403)
-        from pdos_next.agent.kernel.domain_candidates import g0_submission_event
-        from pdos_next.agent.kernel.skill_qualification import is_pilot
+        from pdos_next.agent.domain_bindings.domain_candidates import g0_submission_event
+        from pdos_next.agent.governance.skill_qualification import is_pilot
 
         if event_id := g0_submission_event(s, ctx, command, payload):
             path["g0_candidate_event_id"] = str(event_id)
@@ -453,7 +453,7 @@ def validate(s, ctx, command, scope, payload):
             )
     elif isinstance(payload, G0Decide):
         sub = _submission(s, ctx, row, payload)
-        from pdos_next.agent.kernel.skill_qualification import is_pilot
+        from pdos_next.agent.governance.skill_qualification import is_pilot
 
         if ctx.requester_id != sub.reviewer_id or (
             ctx.requester_id == row.owner_id and not is_pilot(s, ctx.tenant_id, lock=True)
@@ -1109,7 +1109,7 @@ def _check_document_references(s, ctx, doc, *, approved=False):
 
 def finalize_receipt(s, ctx, command, scope, payload, subject, receipt):
     if isinstance(payload, ProposalCreate) and receipt.agent_run_id:
-        from pdos_next.agent.kernel.session_bindings import bind_saved_proposal
+        from pdos_next.agent.session.session_bindings import bind_saved_proposal
 
         bind_saved_proposal(s, ctx, receipt, subject)
     if isinstance(payload, G0Decide) and payload.outcome == "approved":

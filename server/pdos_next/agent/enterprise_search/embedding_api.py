@@ -5,7 +5,7 @@ from uuid import UUID
 from fastapi import Query
 from sqlalchemy import and_, func, select
 
-from pdos_next.agent.kernel.models import TenantAdministrator
+from pdos_next.agent.session.models import TenantAdministrator
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Principal
 from pdos_next.core.service import require_access

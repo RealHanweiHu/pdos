@@ -5573,41 +5573,6 @@ COVERED_COLUMNS.update(
         "sign_in_attempts": ("id", "created_at", "login_key", "source_key", "succeeded"),
     }
 )
-# LangGraph checkpoint store (D58; P78 item 3; D193). A separate database holding
-# only in-run graph state: business facts, receipts, events and conversation memory
-# are in the tables above, so a finished Run never reads its checkpoints again.
-# Retained 30 days after the owner's newest checkpoint, purged daily, never while
-# the owning Run or embedding batch is still open (workflows/checkpoint_retention.py).
-# As with COVERED_COLUMNS, an unknown table or column in that database denies the
-# purge instead of leaving uncovered data behind.
-CHECKPOINT_RETENTION_DAYS = 30
-CHECKPOINT_COVERED_COLUMNS = {
-    "checkpoint_migrations": ("v",),
-    "checkpoints": (
-        "thread_id",
-        "checkpoint_ns",
-        "checkpoint_id",
-        "parent_checkpoint_id",
-        "type",
-        "checkpoint",
-        "metadata",
-    ),
-    "checkpoint_blobs": ("thread_id", "checkpoint_ns", "channel", "version", "type", "blob"),
-    "checkpoint_writes": (
-        "thread_id",
-        "checkpoint_ns",
-        "checkpoint_id",
-        "task_id",
-        "idx",
-        "channel",
-        "type",
-        "blob",
-        "task_path",
-    ),
-}
-# Every table holding checkpoint content, keyed by (thread_id, checkpoint_ns).
-CHECKPOINT_PURGED = ("checkpoint_writes", "checkpoint_blobs", "checkpoints")
-
 # D56 export audit rows: scope identifiers, counts and the delivered file digest.
 COVERED_COLUMNS.update({
     "export_audits": (
@@ -5863,3 +5828,34 @@ COVERED_COLUMNS.update({
 })
 if "framework_id" not in COVERED_COLUMNS["projects"]:
     COVERED_COLUMNS["projects"] = (*COVERED_COLUMNS["projects"], "framework_id")
+
+# Mainline A attribution and decision journals refer to already guarded domain
+# facts. Their snapshots retain identities, digests and the named person's words.
+COVERED_COLUMNS.update({
+    "definition_signoffs": (
+        "product_id", "project_id", "definition_id", "revision", "operation", "actor_id",
+        "framework_id", "body", "command", "confirmation_id", "receipt_id", "id", "tenant_id",
+        "created_at", "category_id",
+    ),
+    "project_planning_withdrawals": (
+        "product_id", "project_id", "run_id", "actor_id", "command_id", "receipt_id",
+        "confirmation_id", "body", "changes", "id", "tenant_id", "created_at", "category_id",
+    ),
+    "project_plan_adoptions": (
+        "product_id", "project_id", "plan_id", "run_id", "event_id", "receipt_id", "command",
+        "id", "tenant_id", "created_at", "category_id",
+    ),
+    "project_context_advances": (
+        "product_id", "project_id", "run_id", "receipt_id", "before", "after", "id", "tenant_id",
+        "created_at", "category_id",
+    ),
+    "project_work_derivations": (
+        "product_id", "project_id", "run_id", "call_id", "parent_receipt_id", "receipt_id",
+        "id", "tenant_id", "created_at", "category_id",
+    ),
+})
+
+COVERED_COLUMNS["work_task_changes"] = (
+    "product_id", "project_id", "request_id", "revision", "operation", "actor_id", "body",
+    "command", "confirmation_id", "receipt_id", "id", "tenant_id", "created_at", "category_id",
+)

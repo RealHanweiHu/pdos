@@ -11,7 +11,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import select
 
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.models import Principal
 from pdos_next.core.request_proof import command_inputs_once
 from pdos_next.core.service import require_access, source_for
@@ -95,7 +95,7 @@ def _definition(s, ctx, product, identity, *, reverting=False):
 
 def _writing_path(s, ctx, command, product, payload):
     if ctx.agent_run_id:
-        from pdos_next.agent.kernel.execution import command_call, command_run
+        from pdos_next.agent.domain_bindings.execution import command_call, command_run
 
         run = command_run(s, ctx, product.id)
         command_call(s, ctx, command.operation)

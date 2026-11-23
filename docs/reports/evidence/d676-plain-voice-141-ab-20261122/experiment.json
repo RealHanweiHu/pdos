@@ -1,0 +1,17 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "plain-voice-141-20261122",
+  "baseline": "A",
+  "repeats": 1,
+  "question": "1.4.1 收紧篇幅、不提额度后，查不到和不能办理的回答是否更短、更白话，同时不丢诚实规则？",
+  "arms": {
+    "A": {
+      "label": "现行 1.3.1",
+      "prompt_version": "1.3.1-history-recall-draft"
+    },
+    "B": {
+      "label": "白话候选 1.4.1",
+      "prompt_version": "1.4.1-plain-answers-draft"
+    }
+  }
+}

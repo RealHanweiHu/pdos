@@ -68,10 +68,10 @@ for(const status of [undefined,409])test(`failed stage confirmation ${status??"n
   return {id:"receipt",subject_type:"project_governance"};
  },async(render,entries)=>{
   elements(render(),e=>e.type==="textarea")[0].props.onChange({target:{value:"synthetic reason"}});
-  await elements(render(),e=>e.props?.children==="核对并采用模板")[0].props.onClick();await tick();
-  const confirm=elements(render(),e=>e.props?.children==="确认办理")[0];assert.ok(confirm);await confirm.props.onClick();await tick();
+  await elements(render(),e=>e.props?.children==="采用模板")[0].props.onClick();await tick();
+  const confirm=elements(render(),e=>e.props?.children==="确认")[0];assert.ok(confirm);await confirm.props.onClick();await tick();
   let tree=render();assert.equal(elements(tree,e=>e.type?.name==="DetailSheet").length,0);
-  const retry=elements(tree,e=>e.props?.children==="按原请求重试")[0];assert.ok(retry);assert.equal(retry.props.disabled,false);
+  const retry=elements(tree,e=>e.props?.children==="重试")[0];assert.ok(retry);assert.equal(retry.props.disabled,false);
   const cached=JSON.parse([...entries.values()][0]);assert.equal(cached.pending.stage,"execute");
   await retry.props.onClick();await tick();assert.deepEqual(writes[2].body,writes[1].body);assert.equal(JSON.parse([...entries.values()][0]).pending,null);
  });
@@ -79,7 +79,28 @@ for(const status of [undefined,409])test(`failed stage confirmation ${status??"n
 test("stage storage failure prevents every network command",async()=>{
  const writes=[];await mounted(async(path,body)=>{if(body)writes.push(body);return structuredClone(data);},async(render)=>{
   elements(render(),e=>e.type==="textarea")[0].props.onChange({target:{value:"synthetic reason"}});
-  await elements(render(),e=>e.props?.children==="核对并采用模板")[0].props.onClick();await tick();
-  assert.equal(writes.length,0);assert.ok(elements(render(),e=>e.props?.role==="alert"&&e.props.children.includes("尚未提交")).length);
+  await elements(render(),e=>e.props?.children==="采用模板")[0].props.onClick();await tick();
+  assert.equal(writes.length,0);assert.ok(elements(render(),e=>e.props?.role==="alert"&&e.props.children.includes("未提交")).length);
  },true);
+});
+
+test("stage review binds the selected fixed metric projections and their source versions",async()=>{
+ const source={artifact_id:"metric-source",expected_revision:3};
+ const stage={id:"stage-evt",key:"evt",name:"EVT",rules:[],status:"current"};
+ const metric={key:"evt_pass",name:"EVT 合格率",minimum_percent:95,state:"unmet",percent:90,rule_version:"fixed_test_coverage_pass_percent@1"};
+ const actual={...structuredClone(data),template:{id:"framework",name:"完整开发"},current_stage:stage,stages:[stage],bindings:{},gate:{...gate,state:"READY",stage_id:stage.id,review_metrics:[metric]},metric_inputs:{items:[{id:"projection-1",revision:1,run_id:"test-run-1",run_revision:6,result:"pass",final:true,basis_sha256:"fixed",required_source_read_set:[source]}],has_more:false},plan_tasks:[]};
+ const writes=[];
+ await mounted(async(path,body)=>{
+  if(!body)return path.includes("review-inputs")?actual.gate:actual;
+  writes.push(body);
+  return {command:{...body,payload:{...body.payload,confirmation_token:"fixed-token"}},review:{operation:body.operation,name:"Synthetic review",reason:body.payload.reason,effect:"Fixed stage submission",gate:actual.gate}};
+ },async(render)=>{
+  elements(render(),e=>e.type==="textarea")[0].props.onChange({target:{value:"actual bound metric review"}});
+  const selection=elements(render(),e=>e.type==="input"&&e.props.type==="checkbox")[0];
+  assert.ok(selection);selection.props.onChange({target:{checked:true}});
+  await elements(render(),e=>e.props?.children==="提交评审")[0].props.onClick();await tick();
+  assert.deepEqual(writes[0].payload.metric_bindings,[{key:"evt_pass",projections:[{id:"projection-1",revision:1}]}]);
+  assert.deepEqual(writes[0].source_read_set,[source]);
+  assert.equal(writes[0].operation,"work.stage.review.submit");
+ });
 });

@@ -1,0 +1,155 @@
+{
+  "scope": "本地共享工作树",
+  "branch": "pdos-next/design-v1.1",
+  "base_commit": "11feb03662e5ab773fab0689029c6c25afe5bbf1",
+  "registry_event": {
+    "kind": "activate",
+    "version": "1.3.1-history-recall-draft",
+    "previous": "1.1.0",
+    "at": "2026-11-22T13:38:47.769155+00:00",
+    "reviewer": "Hanwei Hu",
+    "quality_status": "not_scored",
+    "evaluation_digest": "6b31797c3fee6b278d63a375337b1dd6be2c6e6cbfd9ec1273fee556d6c93a7b"
+  },
+  "registry": "server/pdos_next/agent/prompt_packages/registry.json",
+  "registry_sha256_before": "8cf4ddb7c3fa7d21feb6bce8c42db83531f367436744114e6920ef2879881d5e",
+  "registry_sha256_after": "5672acfd66175d06cdde0df46ce969c17a1f6b47618df148a77ded8ffb2dbe4d",
+  "previous_version_status": "published",
+  "admission_report": "docs/reports/evidence/d593-d594-mainline-20261122/admission/report.json",
+  "matching_admission_source_files_before_activation": 72,
+  "changed_admission_source_files_after_activation": [
+    "server/pdos_next/agent/prompt_packages/registry.json"
+  ],
+  "real_model_ab": {
+    "report": "docs/reports/evidence/d593-d594-shared-quality-20261122/ab.json",
+    "report_sha256": "70de4c28d9254535c7cc560cba0e6f0b3803600f15a037a472f6fc1db6dc89b2",
+    "quality_status": "rule_scored",
+    "review": "docs/reports/evidence/d593-d594-shared-quality-20261122/README.md"
+  },
+  "fresh_process": {
+    "verified_at_utc": "2026-11-22T13:39:14.035481+00:00",
+    "pid": 51883,
+    "kernel": "AgentKernel(None, default_registry())",
+    "prompt_identity": {
+      "key": "xiaopai.main",
+      "version": "1.3.1-history-recall-draft",
+      "content_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+      "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de"
+    },
+    "skill_catalog_prompt_version": "1.3.1-history-recall-draft",
+    "history_contract": {
+      "turn_times": true,
+      "earlier_quotes": true
+    },
+    "matched_skill_count": 18,
+    "skill_digest_reference": "docs/reports/evidence/d593-d594-mainline-20261122/t0-impact.json",
+    "skills": {
+      "build_execution": {
+        "version": "0.1.4-draft",
+        "loaded_sha256": "afb13f7dd2e8f31a761673472308811b516f2a624fde27fe942fab93c4cda50e",
+        "expected_sha256": "afb13f7dd2e8f31a761673472308811b516f2a624fde27fe942fab93c4cda50e"
+      },
+      "category_framing": {
+        "version": "0.5.0-draft",
+        "loaded_sha256": "aa9cd997f652f4c4734cb3f9238f7c5612ffee1805e70c0f88c45137a9e31057",
+        "expected_sha256": "aa9cd997f652f4c4734cb3f9238f7c5612ffee1805e70c0f88c45137a9e31057"
+      },
+      "change_control": {
+        "version": "0.1.2-draft",
+        "loaded_sha256": "7ce85ea118b5d048faffc74402d550f189941ca1f477f6834fe11ba86d9d3898",
+        "expected_sha256": "7ce85ea118b5d048faffc74402d550f189941ca1f477f6834fe11ba86d9d3898"
+      },
+      "competitor_comparison": {
+        "version": "0.2.2-draft",
+        "loaded_sha256": "f6a5d4fc2d9b5a9053ec46e741a38b394afba36124869e338dc7fa8ae5a4970d",
+        "expected_sha256": "f6a5d4fc2d9b5a9053ec46e741a38b394afba36124869e338dc7fa8ae5a4970d"
+      },
+      "derivative_diff": {
+        "version": "0.2.2-draft",
+        "loaded_sha256": "fb2c0dcffcda1cf3e8edf7097e41d4d45082e5b1bbfd1ae818246789b99b0d7f",
+        "expected_sha256": "fb2c0dcffcda1cf3e8edf7097e41d4d45082e5b1bbfd1ae818246789b99b0d7f"
+      },
+      "gap_check": {
+        "version": "0.2.3-draft",
+        "loaded_sha256": "023abe8f3a7c8244ee3f84ea6336ecafcc6039fe3acc555eec05c5bd454ff4e1",
+        "expected_sha256": "023abe8f3a7c8244ee3f84ea6336ecafcc6039fe3acc555eec05c5bd454ff4e1"
+      },
+      "jtbd": {
+        "version": "0.2.2-draft",
+        "loaded_sha256": "47bcdcfc94c1b3cf83f1a84285b0aeeb04cd049040c7c4b7895203c06fc23156",
+        "expected_sha256": "47bcdcfc94c1b3cf83f1a84285b0aeeb04cd049040c7c4b7895203c06fc23156"
+      },
+      "opportunity_scoring": {
+        "version": "0.2.2-draft",
+        "loaded_sha256": "4d41af1fffce6fc1318d4445c5c9875d9252270d7e9503fbb7cc0d90cca677e9",
+        "expected_sha256": "4d41af1fffce6fc1318d4445c5c9875d9252270d7e9503fbb7cc0d90cca677e9"
+      },
+      "option_comparison": {
+        "version": "0.2.2-draft",
+        "loaded_sha256": "944435a07fc42c2250cf433576c55e93ba8e8452453511c4fcb9852dde4a565e",
+        "expected_sha256": "944435a07fc42c2250cf433576c55e93ba8e8452453511c4fcb9852dde4a565e"
+      },
+      "price_band": {
+        "version": "0.2.2-draft",
+        "loaded_sha256": "ca7caeec211d501a474441a8939ee740bf8b64e1549f9ca02902fb0f85a62ef4",
+        "expected_sha256": "ca7caeec211d501a474441a8939ee740bf8b64e1549f9ca02902fb0f85a62ef4"
+      },
+      "proposal_drafting": {
+        "version": "0.2.4-draft",
+        "loaded_sha256": "c19700b98d2226d336a5768fa8c378f936f9509dad8eb437e401a1dee8c384dd",
+        "expected_sha256": "c19700b98d2226d336a5768fa8c378f936f9509dad8eb437e401a1dee8c384dd"
+      },
+      "public_research": {
+        "version": "0.2.4-draft",
+        "loaded_sha256": "61baf30bf5ec986df576b04a65a55e2b9ba2b4f0617376e7987b6203b6ec3346",
+        "expected_sha256": "61baf30bf5ec986df576b04a65a55e2b9ba2b4f0617376e7987b6203b6ec3346"
+      },
+      "quality_issue": {
+        "version": "0.1.3-draft",
+        "loaded_sha256": "9c67c2c0263e21cd00776532b7e1acf224df0ca79d23dd2d043e2a2c27a858f3",
+        "expected_sha256": "9c67c2c0263e21cd00776532b7e1acf224df0ca79d23dd2d043e2a2c27a858f3"
+      },
+      "release_handover": {
+        "version": "0.1.3-draft",
+        "loaded_sha256": "c3adfebfd7198048d474bba9a89e29179196c158d7ed08039fe766da991ef650",
+        "expected_sha256": "c3adfebfd7198048d474bba9a89e29179196c158d7ed08039fe766da991ef650"
+      },
+      "review_pain_clustering": {
+        "version": "0.2.2-draft",
+        "loaded_sha256": "e223b2875361812d3dc3ca3054e590e5a160e1ac32065649d7488ce5eaa4721a",
+        "expected_sha256": "e223b2875361812d3dc3ca3054e590e5a160e1ac32065649d7488ce5eaa4721a"
+      },
+      "rfq_extraction": {
+        "version": "0.4.2-draft",
+        "loaded_sha256": "fc6dcdd2503028c02ff10306bbe975262f8321702d41a6bcfecc7735d7945325",
+        "expected_sha256": "fc6dcdd2503028c02ff10306bbe975262f8321702d41a6bcfecc7735d7945325"
+      },
+      "test_verification": {
+        "version": "0.1.2-draft",
+        "loaded_sha256": "97b78fb7d55777169c231b8687ebaec26d85950c4c8dd270e70b9af68e53fd84",
+        "expected_sha256": "97b78fb7d55777169c231b8687ebaec26d85950c4c8dd270e70b9af68e53fd84"
+      },
+      "work_management": {
+        "version": "0.1.12-draft",
+        "loaded_sha256": "f2968b7341069e6fd8f919156ba4d6323e3de5de75fb4d68f197cfa9d62176e5",
+        "expected_sha256": "f2968b7341069e6fd8f919156ba4d6323e3de5de75fb4d68f197cfa9d62176e5"
+      }
+    }
+  },
+  "post_activation_regression": {
+    "passed": 64,
+    "failed": 0,
+    "skipped": 0,
+    "database": "127.0.0.1:52576/pdos_test",
+    "schema": "s0_0941",
+    "test_files": [
+      "server/tests/agent/kernel/test_prompts.py",
+      "server/tests/agent/kernel/test_prompt_admin.py",
+      "server/tests/agent/kernel/test_skill_management.py",
+      "server/tests/agent/kernel/test_conversation_memory.py",
+      "server/tests/agent/kernel/test_wire_layout.py",
+      "server/tests/agent/kernel/test_wire_layout_pg.py",
+      "tools/tests/test_xiaopai_prompt.py"
+    ]
+  }
+}

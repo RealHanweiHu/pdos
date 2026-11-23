@@ -7,7 +7,7 @@ import { runInNewContext } from "node:vm";
 const ts = createRequire(import.meta.url)("typescript");
 const loaded = { exports: {} };
 runInNewContext(ts.transpileModule(readFileSync(new URL("./session-deletion.ts", import.meta.url), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, { module: loaded, exports: loaded.exports });
-const { deletionPath, validPreview, validDeleted, deletedSummary } = loaded.exports;
+const { deletionPath, validPreview, validDeleted } = loaded.exports;
 const session = "11111111-1111-4111-8111-111111111111", category = "22222222-2222-4222-8222-222222222222";
 const counts = { episodes: 2, marks: 1, index_rows: 3, vectors: 0, candidates: 1 };
 const notice = { now: "立即清除…", by_retention: "按保留期清除…", kept: "仍然保留…" };
@@ -31,5 +31,4 @@ test("preview and result are accepted only in their exact shape for this Session
   assert.equal(validDeleted(deleted, session), true);
   assert.equal(validDeleted(preview, session), false);
   assert.equal(validDeleted({ ...deleted, removed: { episodes: 1 } }, session), false);
-  assert.match(deletedSummary(deleted), /情景记录 2 条.*未采纳的记忆提议 1 条/);
 });

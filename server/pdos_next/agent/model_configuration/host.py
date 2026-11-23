@@ -10,12 +10,12 @@ from uuid import UUID, uuid5
 
 from pydantic import Field, model_validator
 
-from pdos_next.agent.kernel.mcp_runtime import McpConfiguration
-from pdos_next.agent.kernel.pricing import RateCard
+from pdos_next.agent.governance.pricing import RateCard
 from pdos_next.agent.model_configuration.kms import AliyunKms
 from pdos_next.agent.model_configuration.local_kms import LOCAL_ENDPOINT, LOCAL_REGION
 from pdos_next.agent.model_configuration.ports import SecretBinding, SecretMaterial
 from pdos_next.agent.research.runtime import ResearchConfiguration
+from pdos_next.agent.subtasks.mcp_runtime import McpConfiguration
 from pdos_next.errors import DomainError
 from pdos_next.providers.types import ProtocolKind
 from pdos_next.schemas.model_configuration import ModelMetadata
@@ -174,11 +174,35 @@ class EgressProxy(ClosedDTO):
         return self
 
 
+class SubtaskModel(ClosedDTO):
+    tenant_id: UUID
+    isolation: Literal["extract", "assistant_extract", "assistant_compare"]
+    main_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    configuration_id: UUID
+    candidate_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    prompt_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    tool_definitions_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    output_schema_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    evaluation_ref: str = Field(min_length=1, max_length=500)
+    # Same-case rubric scores (baseline, candidate), supplied by the host administrator.
+    scores: dict[str, tuple[float, float]] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def no_regression(self):
+        if self.main_digest == self.candidate_digest or not all(
+            case.strip() and 0 <= before <= after <= 1 and after > 0
+            for case, (before, after) in self.scores.items()
+        ):
+            raise ValueError("Subtask configuration requires matched, non-regressing cases")
+        return self
+
+
 class HostConfiguration(ClosedDTO):
     format_version: Literal[1]
     kms: KmsLocation
     secrets: list[SecretSlot]
     models: list[ModelHost]
+    subtask_models: list[SubtaskModel] = Field(default_factory=list)
     connections: list[ManagedConnection] = Field(default_factory=list)
     research: ResearchConfiguration | None = None
     mcp: McpConfiguration | None = None
@@ -186,6 +210,10 @@ class HostConfiguration(ClosedDTO):
 
     @model_validator(mode="after")
     def unique_bindings(self):
+        child_keys = {(row.tenant_id, row.main_digest, row.isolation)
+                      for row in self.subtask_models}
+        if len(child_keys) != len(self.subtask_models):
+            raise ValueError("Duplicate subtask model")
         slots = [(slot.tenant_id, slot.protocol) for slot in self.secrets]
         models = [row.key() for row in self.models]
         connections = [(row.tenant_id, row.id) for row in self.connections]
@@ -312,6 +340,11 @@ class TenantRuntime:
         version = kms.current_version(slot.secret_arn)
         return kms.value(slot.secret_arn, version) if version else None
 
+    def subtask_model_for(self, scope, main_digest):
+        return next((row for row in self.configuration().subtask_models
+                     if (row.tenant_id, row.isolation, row.main_digest)
+                     == (scope.tenant_id, scope.isolation, main_digest)), None)
+
     def provider_for(self, scope, route):
         return self.model(scope, route).provider
 
@@ -346,7 +379,7 @@ class TenantRuntime:
 
 
 def runtime_ports(engine=None):
-    from pdos_next.agent.kernel.bootstrap import RuntimePorts
+    from pdos_next.agent.domain_bindings.bootstrap import RuntimePorts
 
     path = os.environ.get("PDOS_TENANT_RUNTIME_CONFIG")
     if not path:
@@ -373,13 +406,14 @@ def runtime_ports(engine=None):
         except DomainError:
             config = None
         if config is not None:
-            from pdos_next.agent.kernel.mcp_runtime import configured_ports as mcp_ports
+            from pdos_next.agent.subtasks.mcp_runtime import configured_ports as mcp_ports
             try:
                 mcp = mcp_ports(engine, config, host)
             except OSError:
                 mcp = {}  # Missing MCP storage only disables the corresponding read path.
     return RuntimePorts(
         secrets=host,
+        subtask_model_for=host.subtask_model_for,
         provider_for=host.provider_for,
         rate_card_for=host.rate_card_for,
         output_limit_for=host.output_limit_for,

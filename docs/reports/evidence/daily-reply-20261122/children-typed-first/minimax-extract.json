@@ -1,0 +1,133 @@
+{
+  "provider": "minimax",
+  "model": "MiniMax-M3",
+  "profile": "assistant_extract",
+  "run_id": "98907655-b124-4994-8ad6-d81095dfcec9",
+  "workflow": {
+    "run_id": "98907655-b124-4994-8ad6-d81095dfcec9",
+    "status": "completed"
+  },
+  "passed": true,
+  "rows": [
+    {
+      "quote": "共同条件：室温。\n\n压力 12 bar",
+      "locator": {
+        "native": [
+          "line:1"
+        ],
+        "char_end": 19,
+        "line_end": 3,
+        "char_start": 0,
+        "line_start": 1
+      },
+      "statement": "正文写明共同条件为室温，压力为 12 bar；段落中未出现任何版本（如“新版”）标注。",
+      "citation_id": "c02606d6-e567-5e17-a8c8-acb60e93cb09",
+      "read_call_id": "c82337d5-8a81-49d6-af59-52f1eb83aa15"
+    }
+  ],
+  "versions": {
+    "model_version": "MiniMax-M3",
+    "provider_key": "minimax",
+    "subtask_models": {
+      "assistant_extract": {
+        "provider_key": "minimax",
+        "model_version": "MiniMax-M3",
+        "model_route_digest": "e5f45f878a9f509767bb15472fd5149d654ba40a5762f2953b02bdd1ec69a5d5"
+      }
+    },
+    "prompt_identities": {
+      "main": {
+        "key": "xiaopai.main",
+        "version": "1.6.0-zh-draft",
+        "system_digest": "845a0decd38dc62e8be0258597fda9523d76972f5502d7a3f67e1c80dd917dc0",
+        "content_digest": "b7fcf4a7f96dedfe0ba61b9864550347ad7423b1464239a04fe87704f74f0ebb"
+      },
+      "assistant_extract": {
+        "key": "xiaopai.evidence.rows",
+        "version": "1.6.0-zh-draft",
+        "system_digest": "8784f8da40b1577528bd77b2a0fa3a4c6223aa9b3fa092638fb2e05e36f5e529",
+        "content_digest": "8784f8da40b1577528bd77b2a0fa3a4c6223aa9b3fa092638fb2e05e36f5e529"
+      }
+    },
+    "tool_definitions": {
+      "main": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+      "assistant_extract": "e1a1e75437ec82235d951fb3727e943e8a89bf7bb56d278c75b6810f80ca1f37"
+    }
+  },
+  "calls": [
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "assistant.materials.read",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_extract"
+    },
+    {
+      "tool": "assistant.passage.read",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_extract"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_extract"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    }
+  ],
+  "real_calls": 2,
+  "usage": [
+    {
+      "input_tokens": 1294,
+      "output_tokens": 85,
+      "cache_read_tokens": 183,
+      "cache_creation_tokens": 0
+    },
+    {
+      "input_tokens": 1445,
+      "output_tokens": 329,
+      "cache_read_tokens": 1293,
+      "cache_creation_tokens": 0
+    }
+  ],
+  "provider_request_ids": [
+    "07524d2b3dc3c8e8b7943126064af64b",
+    "07524d319b7ccc9c9366f7f9d010dc71"
+  ],
+  "output_cap": 4096,
+  "initial_harness_passed": false,
+  "rubric": {
+    "completed": true,
+    "literal_quote_and_read_receipt": true,
+    "value_and_unit": true
+  }
+}

@@ -31,7 +31,7 @@ def pack(rows):
 
 
 def plan(session, ctx, version_id, *, generation, secrets):
-    from pdos_next.agent.kernel import policy
+    from pdos_next.agent.governance import policy
 
     profile, metadata = active(session, ctx.tenant_id, version_id)
     provider = canonical_provider(secrets, ctx.tenant_id, metadata)

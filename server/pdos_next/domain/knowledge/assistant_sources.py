@@ -9,9 +9,9 @@ from sqlalchemy import select
 from pdos_next.agent.enterprise_search import assistant_ledger as ledger
 from pdos_next.agent.enterprise_search.assistant_answer import checked_sources
 from pdos_next.agent.enterprise_search.assistant_sources import current
-from pdos_next.agent.kernel.execution import scope_for_run
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.work_state import user_goal
+from pdos_next.agent.domain_bindings.execution import scope_for_run
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.session.work_state import user_goal
 from pdos_next.core.service import digest, require_access
 from pdos_next.domain.categories.preproject.access import human
 from pdos_next.errors import DomainError
@@ -88,7 +88,7 @@ def capture(session, ctx, run_id, *, expected_digest=None):
     )
     require_access(session, ctx, run.product_id, write=False)
     if run.project_id:
-        from pdos_next.agent.kernel.project_scope import require_project
+        from pdos_next.agent.domain_bindings.project_scope import require_project
 
         require_project(session, ctx, run.project_id, run.product_id)
     actual = checked_sources(session, run)

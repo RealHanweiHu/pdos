@@ -1,17 +1,52 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Archive, ArrowSquareOut, Bell, Check, Clock } from "@phosphor-icons/react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Archive, ArrowLeft, ArrowSquareOut, At, Bell, Check, CheckCircle, Clock, EnvelopeSimple, Eye, Lightning, MagnifyingGlass, SealCheck, Sparkle, Tray, UserPlus } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { EmptyState, ListSkeleton } from "@/components/ui/list-states";
 import type { browserApi } from "@/lib/browser-api";
 import {
-  categories, headline, liveDelivery, notificationsPath, relativeTime, snoozeOptions, views,
-  type LiveMode, type NotificationCategory, type NotificationItem, type NotificationPage, type NotificationView,
+  headline, liveDelivery, notificationsPath, relativeTime, snoozeOptions, views,
+  type LiveMode, type NotificationChannel, type NotificationCategory, type NotificationItem, type NotificationPage, type NotificationView,
 } from "@/lib/notifications";
 import { projectWorkspaceHref } from "@/lib/project-workspace-navigation";
+import list from "./inbox.module.css";
 import styles from "./work-notifications.module.css";
 
-type Props = { api: typeof browserApi; onOpenTarget?: (href: string) => void; onUnread?: (count: number) => void };
+/**
+ * A row from another feed (小Pai 待回复, 截止与跟进) shown inside this stream.
+ * The owner keeps its own read/archive state; the stream only lays it out.
+ */
+export type StreamRow = {
+  key: string;
+  /** The filter chip it belongs to; rows without one show under 全部 only. */
+  category?: NotificationCategory;
+  source: string; icon: ReactNode;
+  title: string; line?: string; project?: string;
+  /** ISO time for the row; `when` overrides the relative label, `sortAt` the ordering. */
+  at: string; when?: string; sortAt?: number;
+  unread: boolean; archived?: boolean;
+  /** Views (收件 / 已归档) the row appears in. */
+  views: NotificationView[];
+  search?: string;
+  detail?: ReactNode;
+  openLabel: string; href?: string | null; onOpen?: () => void;
+  /** Marks the row read once it is looked at. */
+  onSeen?: () => void;
+  onToggleRead?: () => void; onArchive?: () => void;
+  disabled?: boolean;
+};
+type Entry = StreamRow & { snooze?: "snooze" | "unsnooze"; snoozeTo?: (until: string) => void; unsnooze?: () => void; notification?: NotificationItem };
+
+type Props = {
+  channel?: NotificationChannel; digest?: boolean; api: typeof browserApi;
+  onOpenTarget?: (href: string) => void; onUnread?: (count: number) => void;
+  /** Leading control in the tool row (the inbox puts its segment switch here). */
+  lead?: ReactNode;
+  extra?: StreamRow[]; extraError?: string; onReadAllExtra?: (keys: string[]) => void;
+  query?: string;
+  empty?: { title: string; hint?: string; icon?: ReactNode };
+};
 
 export function targetHref(item: NotificationItem) {
   const product = item.project.product_id;
@@ -24,70 +59,233 @@ export function targetHref(item: NotificationItem) {
   return href;
 }
 
-/** 提及我 / 分派给我 / 要我确认或决定 / 关注的变化 (§8), live over SSE with a 30 s fallback (D74). */
-export function WorkNotifications({ api, onOpenTarget, onUnread }: Props) {
-  const [view, setView] = useState<NotificationView>("inbox"), [category, setCategory] = useState<NotificationCategory | "all">("all");
+/** Short source names, shared by the row label and the filter chips. */
+const shortLabels: Record<NotificationCategory, string> = { mention: "提及", assigned: "分派", decide: "待确认", agent: "小Pai", follow: "关注" };
+const chips: { id: NotificationCategory | "all"; label: string }[] = [
+  { id: "all", label: "全部" }, { id: "mention", label: "提及" }, { id: "assigned", label: "分派" }, { id: "decide", label: "待确认" }, { id: "agent", label: "小Pai" },
+];
+function sourceOf(item: NotificationItem, channel: NotificationChannel): { label: string; icon: ReactNode } {
+  if (channel === "automation") return { label: "自动化", icon: <Lightning /> };
+  if (channel === "following") return { label: "关注", icon: <Eye /> };
+  const icon = item.category === "mention" ? <At /> : item.category === "assigned" ? <UserPlus /> : item.category === "decide" ? <SealCheck /> : item.category === "agent" ? <Sparkle /> : item.category === "follow" ? <Eye /> : <Bell />;
+  return { label: shortLabels[item.category] ?? item.category_label, icon };
+}
+const fullTime = (value: string) => new Date(value).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const typing = "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role='menu']";
+
+/**
+ * One notification stream with a reading pane: 提及我 / 分派给我 / 要我确认或决定 /
+ * 关注的变化 (§8), live over SSE with a 30 s fallback (D74), plus rows lent by other feeds.
+ * J/K or ↑/↓ move, Enter opens, E toggles read, H snoozes, Esc closes the pane.
+ */
+export function WorkNotifications({ api, onOpenTarget, onUnread, channel = "work", digest = false, lead, extra = [], extraError, onReadAllExtra, query = "", empty }: Props) {
+  const [view, setView] = useState<NotificationView>(digest ? "digest" : "inbox"), [category, setCategory] = useState<NotificationCategory | "all">("all");
   const [page, setPage] = useState<NotificationPage | null>(null), [error, setError] = useState(""), [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<LiveMode>("connecting"), [snoozing, setSnoozing] = useState<string | null>(null);
-  const generation = useRef(0), reloadRef = useRef<() => void>(() => undefined);
+  const [selected, setSelected] = useState("");
+  const generation = useRef(0), reloadRef = useRef<() => void>(() => undefined), listRef = useRef<HTMLUListElement>(null);
   const load = useCallback(async () => {
     const mine = ++generation.current;
     try {
-      const value = await api<NotificationPage>(notificationsPath(view, category));
+      const value = await api<NotificationPage>(notificationsPath(view, category, null, channel));
       if (mine !== generation.current) return;
       setPage(value); setError(""); onUnread?.(Object.values(value.unread).reduce((sum, count) => sum + count, 0));
-    } catch (failure) { if (mine === generation.current) setError(failure instanceof Error ? failure.message : "通知暂不可读。"); }
-  }, [api, view, category, onUnread]);
+    } catch (failure) { if (mine === generation.current) { setPage(null); setError(failure instanceof Error ? failure.message : "通知暂不可读。"); } }
+  }, [api, view, category, onUnread, channel]);
   useEffect(() => { reloadRef.current = () => void load(); void Promise.resolve().then(load); }, [load]);
   useEffect(() => {
     if (typeof window === "undefined" || typeof EventSource === "undefined") return;
     const delivery = liveDelivery({ threads: () => [], onMode: setMode, onChange: () => reloadRef.current(), open: url => new EventSource(url) as never, poll: path => api(path) });
     return () => delivery.stop();
   }, [api]);
-  const change = async (action: string, ids: string[], extra: Record<string, unknown> = {}) => {
+  const change = async (action: string, ids: string[], extraBody: Record<string, unknown> = {}) => {
     setBusy(true);
-    try { await api("v1/personal/notifications/state", { notification_ids: ids, action, ...extra }); setSnoozing(null); await load(); }
+    try { await api("v1/personal/notifications/state", { notification_ids: ids, action, channel, ...extraBody }); setSnoozing(null); await load(); }
     catch (failure) { setError(failure instanceof Error ? failure.message : "未保存，请重试。"); }
     finally { setBusy(false); }
   };
-  const open = (item: NotificationItem) => {
-    const href = targetHref(item);
-    if (!item.read) void change("read", [item.id]);
-    if (href) { if (onOpenTarget) onOpenTarget(href); else window.location.assign(href); }
-  };
+
   const now = new Date();
-  return <section className={styles.page} aria-label="提及与工作通知">
+  const fromItem = (item: NotificationItem): Entry => {
+    const source = sourceOf(item, channel), href = targetHref(item);
+    return {
+      key: `n:${item.id}`, notification: item, category: item.category, source: source.label, icon: source.icon,
+      title: item.title, line: headline(item), project: item.project.name, at: item.last_at,
+      unread: !item.read, archived: item.archived, views: [view], openLabel: "打开", href,
+      onSeen: () => void change("read", [item.id]),
+      onToggleRead: item.archived ? undefined : () => void change(item.read ? "unread" : "read", [item.id]),
+      onArchive: () => void change(item.archived ? "restore" : "archive", [item.id]),
+      disabled: busy,
+      snooze: view === "archived" || view === "digest" ? undefined : view === "snoozed" ? "unsnooze" : "snooze",
+      snoozeTo: until => void change("snooze", [item.id], { snooze_until: until }),
+      unsnooze: () => void change("unsnooze", [item.id]),
+      detail: <NotificationDetail item={item} view={view} />,
+    };
+  };
+  const needle = query.trim().toLocaleLowerCase();
+  const rows: Entry[] = page ? [
+    ...page.items.map(fromItem),
+    ...extra.filter(row => row.views.includes(view) && (category === "all" || row.category === category)),
+  ].filter(row => !needle || (row.search ?? [row.title, row.line, row.project, row.source].join(" ")).toLocaleLowerCase().includes(needle))
+    .sort((a, b) => (b.sortAt ?? Date.parse(b.at)) - (a.sortAt ?? Date.parse(a.at))) : [];
+  const chosen = rows.find(row => row.key === selected);
+  const chipCount = (id: NotificationCategory) => (page?.unread[id] ?? 0) + extra.filter(row => row.category === id && row.unread && row.views.includes("inbox")).length;
+
+  function openEntry(row: Entry) {
+    if (row.unread) row.onSeen?.();
+    if (row.href) { if (onOpenTarget) onOpenTarget(row.href); else window.location.assign(row.href); }
+    else row.onOpen?.();
+  }
+  function focusRow(key: string) {
+    requestAnimationFrame(() => listRef.current?.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"] > button`)?.focus());
+  }
+  /** After a row leaves the current view, keep the reader on its neighbour. */
+  function leave(row: Entry) {
+    if (row.key !== selected) return;
+    const index = rows.findIndex(item => item.key === row.key), next = rows[index + 1] ?? rows[index - 1];
+    setSelected(next?.key ?? "");
+  }
+  const archive = (row: Entry) => { leave(row); row.onArchive?.(); };
+  const snoozeTo = (row: Entry, until: string) => { leave(row); row.snoozeTo?.(until); };
+
+  // Keyboard map; reads the latest rows through a ref so the listener stays mounted once.
+  const latest = useRef({ rows, chosen, openEntry, focusRow });
+  useEffect(() => { latest.current = { rows, chosen, openEntry, focusRow }; });
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (target?.closest(typing) || document.querySelector("dialog[open]")) return;
+      const { rows: current, chosen: row } = latest.current;
+      const idle = !target || target === document.body, inList = !!target && !!listRef.current?.contains(target);
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      const step = key === "j" || (key === "ArrowDown" && (idle || inList)) ? 1 : key === "k" || (key === "ArrowUp" && (idle || inList)) ? -1 : 0;
+      if (step) {
+        if (!current.length) return;
+        event.preventDefault();
+        const index = row ? current.findIndex(item => item.key === row.key) : -1;
+        const next = current[index < 0 ? (step > 0 ? 0 : current.length - 1) : Math.min(current.length - 1, Math.max(0, index + step))];
+        setSelected(next.key); latest.current.focusRow(next.key);
+      } else if (key === "Enter" && row && (idle || (inList && target?.matches("[data-key] > button")))) {
+        event.preventDefault(); latest.current.openEntry(row);
+      } else if (key === "e" && row?.onToggleRead && !row.disabled) {
+        event.preventDefault(); row.onToggleRead();
+      } else if (key === "h" && row?.snooze === "snooze" && !row.disabled) {
+        event.preventDefault(); setSnoozing(`detail:${row.key}`);
+      } else if (key === "Escape" && row && (idle || inList)) {
+        event.preventDefault(); setSelected(""); latest.current.focusRow(row.key);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  useEffect(() => {
+    if (snoozing) document.querySelector<HTMLElement>(`[data-snooze-menu="${CSS.escape(snoozing)}"] button`)?.focus();
+  }, [snoozing]);
+
+  function actions(row: Entry, place: "row" | "detail", focusable: boolean) {
+    const tab = focusable ? 0 : -1, menu = `${place}:${row.key}`, disabled = !!row.disabled || busy;
+    return <>
+      {row.onToggleRead && <Button size="icon-xs" variant="ghost" tabIndex={tab} disabled={disabled} aria-label={row.unread ? "标为已读" : "标为未读"} title={(row.unread ? "标为已读" : "标为未读") + "（E）"} onClick={() => row.onToggleRead?.()}>{row.unread ? <Check /> : <EnvelopeSimple />}</Button>}
+      {row.snooze === "unsnooze" && <Button size="icon-xs" variant="ghost" tabIndex={tab} disabled={disabled} aria-label="取消稍后提醒" title="取消稍后提醒" onClick={() => row.unsnooze?.()}><Clock weight="fill" /></Button>}
+      {row.snooze === "snooze" && <span className={styles.snooze} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setSnoozing(value => value === menu ? null : value); }}>
+        <Button size="icon-xs" variant="ghost" tabIndex={tab} disabled={disabled} aria-label="稍后提醒" title="稍后提醒（H）" aria-haspopup="menu" aria-expanded={snoozing === menu} onClick={() => setSnoozing(value => value === menu ? null : menu)}><Clock /></Button>
+        {snoozing === menu && <span className={styles.menu} role="menu" aria-label="稍后提醒" data-snooze-menu={menu} onKeyDown={event => {
+          if (event.key === "Escape") { event.preventDefault(); event.stopPropagation(); setSnoozing(null); if (place === "row") focusRow(row.key); }
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            const items = [...event.currentTarget.querySelectorAll<HTMLElement>("button")], at = items.indexOf(document.activeElement as HTMLElement);
+            items[(at + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
+          }
+        }}>{snoozeOptions(now).map(option => <button key={option.id} type="button" role="menuitem" disabled={disabled} onClick={() => snoozeTo(row, option.until)}>{option.label}</button>)}</span>}
+      </span>}
+      {row.onArchive && <Button size="icon-xs" variant="ghost" tabIndex={tab} disabled={disabled} aria-label={row.archived ? "移回收件箱" : "归档"} title={row.archived ? "移回收件箱" : "归档"} onClick={() => archive(row)}><Archive /></Button>}
+    </>;
+  }
+  function openButton(row: Entry) {
+    if (row.href) return <Button size="sm" asChild><a href={row.href} onClick={event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) { if (row.unread) row.onSeen?.(); return; }
+      event.preventDefault(); openEntry(row);
+    }}>{row.openLabel}<ArrowSquareOut /></a></Button>;
+    if (row.onOpen) return <Button size="sm" onClick={() => openEntry(row)}>{row.openLabel}</Button>;
+    return null;
+  }
+
+  const title = channel === "work" ? "提及与工作" : channel === "automation" ? "其他通知" : digest ? "未读关注摘要" : "关注事项的变化";
+  const emptyState = needle ? { icon: <MagnifyingGlass />, title: "没有匹配的通知", hint: "换个关键词再看看。" }
+    : view === "snoozed" ? { icon: <Clock />, title: "没有稍后提醒的通知", hint: "按 H 或点时钟，把通知推迟到合适的时间。" }
+    : view === "archived" ? { icon: <Archive />, title: "没有已归档的通知" }
+    : view === "digest" ? { icon: <Tray />, title: "每日摘要里没有未读的关注变化" }
+    : empty ?? { icon: channel === "work" ? <CheckCircle /> : <Tray />, title: channel === "work" ? "没有需要你处理的事。" : channel === "automation" ? "暂时没有其他通知。" : "目前没有关注事项的变化。" };
+  const unreadRows = rows.filter(row => row.unread);
+  const readAll = () => {
+    const notices = unreadRows.flatMap(row => row.notification ? [row.notification.id] : []);
+    if (needle) { if (notices.length) void change("read", notices); }
+    else void change("read_all", [], category === "all" ? {} : { category });
+    const lent = unreadRows.filter(row => !row.notification).map(row => row.key);
+    if (lent.length) onReadAllExtra?.(lent);
+  };
+  const active = chosen?.key ?? rows[0]?.key;
+  return <section className={styles.page} aria-label={title}>
     <div className={styles.tools}>
-      <nav className={styles.chips} aria-label="通知分类">{categories.map(item => <button key={item.id} type="button" aria-pressed={category === item.id} onClick={() => setCategory(item.id)}>{item.label}{item.id !== "all" && page?.unread[item.id] ? <span className={styles.count}>{page.unread[item.id]}</span> : null}</button>)}</nav>
-      <select aria-label="通知视图" value={view} onChange={event => setView(event.target.value as NotificationView)}>{views.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select>
+      {lead}
+      {channel === "work" && <nav className={styles.chips} aria-label="通知分类">{chips.map(item => <button key={item.id} type="button" aria-pressed={category === item.id} onClick={() => { setCategory(item.id); setSelected(""); }}>{item.label}{item.id !== "all" && chipCount(item.id) ? <span className={styles.count}>{chipCount(item.id)}</span> : null}</button>)}</nav>}
+      <span className={styles.spacer} />
       <small className={styles.live} data-mode={mode} title="断线时改为每 30 秒刷新，恢复后补齐遗漏">{mode === "live" ? "实时" : mode === "polling" ? "每 30 秒刷新" : "连接中"}</small>
-      {view === "inbox" && <Button size="xs" variant="ghost" disabled={busy} onClick={() => void change("read_all", [], category === "all" ? {} : { category })}><Check/>全部已读</Button>}
+      {!digest && <select aria-label="通知视图" value={view} onChange={event => { setView(event.target.value as NotificationView); setSelected(""); }}>{views.filter(item => item.id !== "digest").map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select>}
+      {view === "inbox" && <Button size="xs" variant="ghost" disabled={busy || !unreadRows.length} onClick={readAll}><Check />全部已读</Button>}
     </div>
     {error && <p role="alert" className={styles.error}>{error}</p>}
-    {!page ? <p className={styles.empty}>正在读取通知…</p> : page.items.length === 0 ? <p className={styles.empty}>{view === "snoozed" ? "没有稍后提醒的通知。" : view === "digest" ? "每日摘要里没有未读的关注变化。" : view === "archived" ? "没有已归档的通知。" : "没有新通知。提及、分派和要你确认的事项会出现在这里。"}</p> : <ul className={styles.list}>
-      {page.items.map(item => <li key={item.id} className={styles.item} data-unread={!item.read}>
-        <button type="button" className={styles.row} onClick={() => open(item)} aria-label={`${item.category_label}：${item.title}`}>
-          <span className={styles.dot} aria-hidden="true"/>
-          <span className={styles.kind} data-category={item.category}>{item.category === "mention" ? "@" : item.category === "decide" ? "待" : item.category === "assigned" ? "派" : <Bell size={12}/>}</span>
-          <span className={styles.text}>
-            <span className={styles.title}>{item.title}</span>
-            <span className={styles.line}>{headline(item)}</span>
-            {item.snippet && <span className={styles.snippet}>{item.snippet}</span>}
-            <span className={styles.meta}>{item.project.name} · {item.category_label}{item.snoozed_until && view === "snoozed" ? ` · ${new Date(item.snoozed_until).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })} 提醒` : ""}</span>
-          </span>
-          <time dateTime={item.last_at}>{relativeTime(item.last_at, now)}</time>
-        </button>
-        <div className={styles.actions}>
-          {targetHref(item) && <Button size="icon-xs" variant="ghost" aria-label="打开" title="打开" onClick={() => open(item)}><ArrowSquareOut/></Button>}
-          {!item.archived && <Button size="xs" variant="ghost" disabled={busy} onClick={() => void change(item.read ? "unread" : "read", [item.id])}>{item.read ? "标为未读" : "已读"}</Button>}
-          {view !== "archived" && (view === "snoozed" ? <Button size="xs" variant="ghost" disabled={busy} onClick={() => void change("unsnooze", [item.id])}>取消提醒</Button> : <span className={styles.snooze}>
-            <Button size="icon-xs" variant="ghost" aria-label="稍后提醒" title="稍后提醒" aria-expanded={snoozing === item.id} onClick={() => setSnoozing(value => value === item.id ? null : item.id)}><Clock/></Button>
-            {snoozing === item.id && <span className={styles.menu} role="menu">{snoozeOptions(now).map(option => <button key={option.id} type="button" role="menuitem" disabled={busy} onClick={() => void change("snooze", [item.id], { snooze_until: option.until })}>{option.label}</button>)}</span>}
-          </span>)}
-          <Button size="icon-xs" variant="ghost" aria-label={item.archived ? "恢复" : "归档"} title={item.archived ? "恢复" : "归档"} disabled={busy} onClick={() => void change(item.archived ? "restore" : "archive", [item.id])}><Archive/></Button>
+    {extraError && <p role="alert" className={styles.error}>{extraError}</p>}
+    {!page ? <ListSkeleton label="正在读取通知…" rows={4} /> : !rows.length ? <div className={styles.emptyPanel}><EmptyState icon={emptyState.icon} title={emptyState.title} hint={emptyState.hint} /></div> :
+      <div className={list.split} data-selected={!!chosen}>
+        <div className={list.conversations}>
+          <ul ref={listRef} className={list.list} aria-label={title}>
+            {rows.map(row => <li key={row.key} data-key={row.key} className={list.item} data-selected={row.key === chosen?.key} data-unread={row.unread}>
+              <button type="button" className={list.row} tabIndex={row.key === active ? 0 : -1} aria-current={row.key === chosen?.key || undefined}
+                aria-label={`${row.source}：${row.title}${row.unread ? "（未读）" : ""}`}
+                onClick={() => { setSelected(row.key); if (row.unread) row.onSeen?.(); }}
+                onDoubleClick={() => openEntry(row)}>
+                <span className={list.dot} aria-hidden="true" />
+                <span className={list.itemIcon} aria-hidden="true">{row.icon}</span>
+                <span className={list.rowBody}>
+                  <span className={list.rowTop}><span className={list.title}>{row.title}</span><time className={list.when} dateTime={row.at}>{row.when ?? relativeTime(row.at, now)}</time></span>
+                  <span className={list.rowSub}><span className={list.source}>{row.source}</span>{row.line && <span>{row.line}</span>}{row.project && <span className={list.project}>{row.project}</span>}</span>
+                </span>
+              </button>
+              <div className={list.rowActions}>{actions(row, "row", row.key === active)}</div>
+            </li>)}
+          </ul>
         </div>
-      </li>)}
-    </ul>}
-    <p className={styles.foot}>已读不等于完成。同一对象 {page?.merge_window_minutes ?? 10} 分钟内的变化合并为一条；你自己的操作不会通知你。</p>
+        <section className={list.detail} aria-label="通知内容">{chosen ? <>
+          <header className={list.detailHead}>
+            <div className={list.detailBar}>
+              <Button className={list.back} size="icon-xs" variant="ghost" aria-label="返回通知列表" onClick={() => { setSelected(""); focusRow(chosen.key); }}><ArrowLeft /></Button>
+              <p className={list.detailMeta}><span className={list.sourceTag}>{chosen.icon}{chosen.source}</span><time dateTime={chosen.at}>{chosen.when ?? relativeTime(chosen.at, now)}</time></p>
+              <div className={list.detailActions}>{actions(chosen, "detail", true)}{openButton(chosen)}</div>
+            </div>
+            <h2>{chosen.title}</h2>
+            {chosen.project && <p className={list.detailSub}>{chosen.project}</p>}
+          </header>
+          <div className={list.notificationBody}>{chosen.detail}</div>
+        </> : <div className={list.detailEmpty}><Tray size={22} /><p>选择一条通知查看详情</p><p className={list.keys} aria-hidden="true"><kbd>J</kbd><kbd>K</kbd> 移动 · <kbd>Enter</kbd> 打开</p></div>}</section>
+      </div>}
+    <p className={styles.foot}>
+      {rows.length > 0 && <span className={styles.keys} aria-hidden="true"><kbd>J</kbd><kbd>K</kbd>移动<kbd>Enter</kbd>打开<kbd>E</kbd>已读/未读<kbd>H</kbd>稍后提醒</span>}
+    </p>
   </section>;
+}
+
+function NotificationDetail({ item, view }: { item: NotificationItem; view: NotificationView }) {
+  return <>
+    <p className={list.lead}>{headline(item)}</p>
+    {item.snippet && <blockquote className={list.quote}>{item.snippet}</blockquote>}
+    <dl className={list.facts}>
+      <dt>项目</dt><dd>{item.project.name}</dd>
+      <dt>类型</dt><dd>{item.category_label}</dd>
+      <dt>最近</dt><dd>{fullTime(item.last_at)}</dd>
+      {item.event_count > 1 && <><dt>首次</dt><dd>{fullTime(item.first_at)}</dd></>}
+      {item.snoozed_until && view === "snoozed" && <><dt>提醒</dt><dd>{fullTime(item.snoozed_until)}</dd></>}
+    </dl>
+  </>;
 }

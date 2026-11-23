@@ -9,8 +9,8 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.gateway import AgentGateway
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.governance.gateway import AgentGateway
 from pdos_next.agent.model_configuration.host import (
     EgressProxy,
     HostConfiguration,

@@ -1,0 +1,17 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "d593-20261122",
+  "baseline": "A",
+  "repeats": 2,
+  "question": "同一套 F11/F12，在不记和正常记忆两种情况下，能否找回第二轮原话中的收样地址和对接人？",
+  "arms": {
+    "A": {
+      "label": "D594 历史草稿",
+      "prompt_version": "1.3.0-turn-times-draft"
+    },
+    "B": {
+      "label": "D593 匹配早期原话、保留历史翻页",
+      "prompt_version": "1.3.1-history-recall-draft"
+    }
+  }
+}

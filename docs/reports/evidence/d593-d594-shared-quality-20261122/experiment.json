@@ -1,0 +1,19 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "d593-d594-shared-quality-20261122",
+  "question": "共享工作树上，1.3.1 对 1.1.0 的布局、检索、早期事实与记忆对照质量如何？",
+  "baseline": "A",
+  "repeats": 2,
+  "arms": {
+    "A": {
+      "label": "共享树现行版",
+      "prompt_version": "1.1.0",
+      "model": "MiniMax-M3"
+    },
+    "B": {
+      "label": "D593、D594 组合候选",
+      "prompt_version": "1.3.1-history-recall-draft",
+      "model": "MiniMax-M3"
+    }
+  }
+}

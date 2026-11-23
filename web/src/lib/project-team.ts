@@ -40,7 +40,7 @@ export function pendingText(pending: Pending | null) {
     .filter(([key]) => pending[key] > 0).map(([key, label]) => `${label} ${pending[key]}`).join("、");
 }
 export function grantLabel(grant: GrantState) {
-  return grant === "write" ? "可办理" : grant === "read" ? "只读授权" : "需要品类授权";
+  return grant === "write" ? "可办理" : grant === "read" ? "只读" : "需要品类授权";
 }
 
 export function roleName(view: TeamView, key: string) {

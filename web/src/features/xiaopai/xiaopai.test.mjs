@@ -60,7 +60,7 @@ const { ContextPicker } = load(path.join(directory, "context-picker.tsx"));
 const { SkillPicker } = load(path.join(directory, "skill-picker.tsx"));
 const { AnswerSources, SourceSnippet, sourceObjectHref } = load(path.join(directory, "answer-sources.tsx"));
 const { AnswerComparison } = load(path.join(directory, "answer-comparison.tsx"));
-const { loadedSkillFacts, PaiScope, PaiCarry, PaiPolicy, PaiResponse, PaiMessage, PaiDocumentCard } = load(path.join(directory, "pai-conversation.tsx"));
+const { loadedSkillFacts, PaiScope, PaiPolicy, PaiResponse, PaiMessage, PaiDocumentCard } = load(path.join(directory, "pai-conversation.tsx"));
 function elements(tree, predicate) {
   if (!tree || typeof tree !== "object") return [];
   if (Array.isArray(tree)) return tree.flatMap(item => elements(item, predicate));
@@ -104,7 +104,7 @@ for (const [name, Component, root] of [["project", Xiaopai, "v1/agent-runs"], ["
   assert.ok(elements(tree, e => e.props?.children === hidden.goal).length);
   assert.ok(elements(tree, e => e.props?.children === hidden.hidden_message).length);
   assert.ok(elements(tree, e => e.type === "time" && e.props.dateTime === hidden.recorded_at).length);
-  assert.equal(elements(tree, e => ["RunContinuation", "RunCandidates", "RunFeedback", "RunProcess", "RunReconciliation", "WorkProductActions", "RunSourceBindings", "PaiReplyDetails"].includes(e.type?.name)).length, 0);
+  assert.equal(elements(tree, e => ["RunContinuation", "RunCandidates", "RunFeedback", "RunProcess", "RunReconciliation", "WorkProductActions", "RunSourceBindings", "PaiRunRecord"].includes(e.type?.name)).length, 0);
   assert.equal(typeof elements(tree, e => e.type === PaiScope)[0].props.onNewConversation, "function");
  });
 }
@@ -236,8 +236,15 @@ test("手动续读引用使用有界同源页，撤权清正文，卸载后的�
 test("小Pai初次呈现不调用API，实际技能记录才生成chips", () => {
   const api = () => { throw Error("Rendering cannot fetch or execute"); };
   const html = renderToStaticMarkup(React.createElement(Xiaopai, { ...props, api }));
-  for (const text of ["真实品类", "本次发送携带什么", "新对话", "会话信息", "自动 / 一次确认 / 具名决定"]) assert.ok(html.includes(text), text);
+  for (const text of ["真实品类", "新对话", "会话信息", "自动 / 一次确认 / 具名决定"]) assert.ok(html.includes(text), text);
   assert.ok(!html.includes("public_research"));
+  for (const Component of [Xiaopai, PersonalXiaopai]) {
+    const chat = session({ ...props, api, onCreated() {} }, Component);
+    const form = elements(chat.render(), e => e.type === "form" && e.props.onSubmit).at(-1);
+    assert.ok(form);
+    assert.equal(elements(form, e => e.type === SkillPicker || e.props?.["aria-label"] === "查看携带上下文").length, 0);
+    assert.ok(elements(chat.render(), e => e.type === PaiScope)[0].props.children);
+  }
   const skills = loadedSkillFacts([{ event: { type: "model_started", key: "not-loaded" } },
     { event: { type: "skill_loaded", key: "public_research", version: "v1" } },
     { event: { type: "skill_loaded", key: "public_research", version: "v1" } }]);
@@ -281,8 +288,6 @@ test("会话入口携带真实范围，失败刷新清除旧正文和技能，�
   assert.equal(elements(component.render(), e => e.props?.children === "私有正文").length, 0);
   assert.deepEqual(elements(component.render(), e => e.type === PaiScope)[0].props.skills, []);
   assert.ok(button(component.render(), "核对所选运行"));
-  const html = renderToStaticMarkup(React.createElement(PaiCarry, { scope: "当前品类", objects: ["来源甲 · 版本 3"] }));
-  assert.match(html, /来源甲 · 版本 3/); assert.match(html, /发送后由服务器/);
   assert.ok(!/T[012]|token/.test(renderToStaticMarkup(React.createElement(PaiPolicy))));
 });
 
@@ -476,9 +481,12 @@ test("personal rail explicitly selects a project without inference, then resets 
   const bound = elements(component.render(), e => e.type === Xiaopai)[0];
   assert.equal(bound.props.projectId, choice.projectId); assert.equal(bound.props.productId, choice.productId);
   assert.equal(bound.props.categoryId, choice.categoryId); assert.equal(bound.props.initialRunId, undefined);
+  elements(component.render(), e => e.type === ContextPicker)[0].props.onChange(null);
+  assert.equal(elements(component.render(), e => e.type === PersonalXiaopai).length, 1);
+  elements(component.render(), e => e.type === ContextPicker)[0].props.onChange(choice);
   component.render({ session: { name: "另一人", principal_id: "peer" } });
   assert.equal(elements(component.render(), e => e.type === Xiaopai).length, 0);
-  assert.equal(elements(component.render(), e => e.type === ContextPicker)[0].props.value, undefined);
+  assert.equal(elements(component.render(), e => e.type === ContextPicker)[0].props.linked, false);
 });
 
 test("material editor survives folding and continuation; denied reads clear it and fresh authorized reads recover", async () => {
@@ -546,15 +554,16 @@ test("输入区停止只取消当前运行，不发送新消息，终态恢复�
 });
 
 
-test("only completed server-grounded general replies show the lookup note", () => {
-  for (const summary of ["你好", "段落一" + "字".repeat(410) + "\n\n段落二"]) {
-    const result = { summary, result: { assistant: { lookup: "not_run" } } };
-    const render = status => renderToStaticMarkup(React.createElement(PaiResponse, { run: { status, reverted: false, result } }));
-    assert.ok(render("completed").includes("未查公司资料"));
-    assert.equal(render("partial").includes("未查公司资料"), false);
-  }
-  const html = renderToStaticMarkup(React.createElement(PaiResponse, { run: { status: "completed", reverted: false, result: { summary: "有业务读取" } } }));
-  assert.equal(html.includes("未查公司资料"), false);
+test("ordinary replies show just the answer and keep the server lookup label in the run record", () => {
+  const { PaiRunRecord } = load(path.join(directory, "pai-conversation.tsx"));
+  const run = { run_id: "greeting", status: "completed", reverted: false, result: { summary: "你好！", result: { assistant: { lookup: "not_run" } } } };
+  const html = renderToStaticMarkup(React.createElement(PaiResponse, { run }));
+  assert.equal(html.replace(/<[^>]*>/g, ""), "你好！");
+  const record = current => renderToStaticMarkup(React.createElement(PaiRunRecord, { run: current, dialog: { current: null }, actionsRef() {} }));
+  assert.match(record(run), /<dialog[^>]*>[\s\S]*未查公司资料/);
+  assert.doesNotMatch(record({ ...run, status: "partial" }), /未查公司资料/);
+  assert.doesNotMatch(record({ ...run, reverted: true }), /未查公司资料/);
+  assert.doesNotMatch(record({ ...run, result: {} }), /未查公司资料/);
 });
 
 
@@ -583,4 +592,108 @@ test("关联引用保留固定版本并只打开服务器当前对象路径，�
   }
   const malformed = renderToStaticMarkup(React.createElement(AnswerSources, { answer: { lookup: "cited", sources: [{ ...source, relation: { type: "__proto__" }, object_url: "https://example.com", object_label: {} }] } }));
   assert.doesNotMatch(malformed, /<a |显式关联/);
+});
+
+test("撤回预览与实际结果分别显示逐项保留原因和回执", () => {
+  const { RunWithdrawalResult } = load(path.join(directory, "run-withdrawal-result.tsx"));
+  const retained = [{ receipt_id: "protected-receipt", operation: "work.task.create", reason: "任务已经由成员承接。" }];
+  const preview = renderToStaticMarkup(React.createElement(RunWithdrawalResult, { preview: true, value: { npi_changes: [], retained_items: retained } }));
+  assert.match(preview, /将保留的结果/);
+  assert.match(preview, /任务已经由成员承接/);
+  assert.doesNotMatch(preview, /已办理/);
+  const saved = renderToStaticMarkup(React.createElement(RunWithdrawalResult, { value: { receipt_id: "withdrawal-receipt", npi_changes: [{ kind: "task", id: "original-task", state: "cancelled", revision: 2, receipt_id: "cancellation-receipt" }], retained_items: retained } }));
+  for (const label of ["实际撤回结果", "任务已取消", "original-task", "withdrawal-receipt", "cancellation-receipt", "protected-receipt"]) assert.ok(saved.includes(label));
+});
+
+
+test("撤回后主答复引导核对实际与保留结果，原摘要保持历史", () => {
+  const html = renderToStaticMarkup(React.createElement(PaiResponse, { run: { ...run, status: "completed", reverted: true, result: { summary: "原摘要声称全部计划已经生效" } } }));
+  assert.match(html, /撤回已办理，实际结果与保留原因见运行记录/);
+  assert.doesNotMatch(html, /原摘要声称全部计划已经生效/);
+});
+
+test("an incomplete search receipt is displayed once when it is the answer", () => {
+  const notice = "一项查询已完成，另一项未能完成。";
+  const assistant = { kind: "general", lookup: "incomplete", notice };
+  const result = { summary: notice, result: { assistant } };
+  const html = renderToStaticMarkup(React.createElement(PaiResponse, { run: { ...run, status: "partial", result } }));
+  assert.equal(html.split(notice).length - 1, 1);
+});
+
+test("partial searches lead with the verified scope and preserve the full answer and unfinished work", () => {
+  const answer = { kind: "general", lookup: "no_match", notice: "在可读公司资料中没有找到记录", sources: [], unknowns: ["负责人", "截止时间"] };
+  const result = { summary: "已经逐项核对了资料。", unfinished: ["请指定要查询的项目。", "还需要核对负责人。"], result: { assistant: answer, findings_count: 0 } };
+  const render = payload => renderToStaticMarkup(React.createElement(PaiResponse, { run: { ...run, status: "partial", result: payload } }));
+  const html = render(result);
+  assert.match(html.split("<details")[0], /在可读公司资料中没有找到记录.*请指定要查询的项目。/s);
+  assert.doesNotMatch(html.split("<details")[0], /已经逐项|负责人/);
+  assert.match(html, /查看完整回复.*已经逐项.*还需要核对负责人.*待确认 · 2 项/s);
+  assert.equal(html.split(answer.notice).length, 2);
+  const mixed = render({ ...result, result: { ...result.result, document: { title: "初稿" } } });
+  assert.match(mixed.split("<details")[0], /已经逐项核对/);
+  assert.doesNotMatch(mixed, /查看完整回复/);
+});
+
+test("reply Markdown preserves semantic blocks without activating model-provided HTML, links or media", () => {
+  const summary = [
+    "**已整理两项。**", "", "- 第一个", "- 第二个", "", "```text", "示例", "```", "",
+    "[参考](https://example.org/ref) ![示意图](https://example.org/photo.jpg)", "",
+    '<img src="remote.png" onerror="example()">',
+  ].join("\n");
+  const html = renderToStaticMarkup(React.createElement(PaiResponse, { run: { ...run, status: "completed", result: { summary } } }));
+  assert.match(html, /<strong>已整理两项。<\/strong>/);
+  assert.match(html, /<ul>.*<li>第一个<\/li>.*<li>第二个<\/li>/s);
+  assert.match(html, /<pre><code[^>]*>示例/);
+  assert.match(html, /参考.*example.org\/ref.*示意图/s);
+  assert.doesNotMatch(html, /<(img|a|link)\b|<script\b/i);
+});
+
+test("historic context diagnostics are not counted as user tasks", () => {
+  const render = unfinished => renderToStaticMarkup(React.createElement(PaiResponse, { run: {
+    status: "partial", reverted: false, result: {
+      summary: "context_incomplete：本轮所需内容超过预算。", unfinished,
+      result: { context_incomplete: true, missing: [{field:"system"}, {field:"tool_definitions"}] },
+    },
+  } }));
+  assert.doesNotMatch(render(["system", "tool_definitions"]), /待完成|context_incomplete|tool_definitions/);
+  assert.match(render(["system", "请确认品类名称"]), /待完成 · 1 项/);
+  assert.match(render(["system", "请确认品类名称"]), /请确认品类名称/);
+});
+
+test("daily reply renders native chunks before completion and discards a withdrawn stream", () => {
+  const { DailyReplyStream } = load(path.join(directory, "daily-reply-stream.tsx"));
+  const original = globalThis.EventSource;
+  const listeners = new Map();
+  let closed = 0, connection;
+  globalThis.EventSource = class {
+    constructor(url) { assert.equal(url, "/api/v1/personal/agent-runs/run/stream"); connection = this; }
+    addEventListener(type, callback) { listeners.set(type, callback); }
+    close() { closed++; }
+  };
+  try {
+    const component = session({ runId: "run", categoryId: null }, DailyReplyStream);
+    assert.equal(component.render(), null);
+    const [unmount] = component.mountEffects();
+    const chunk = (id, text) => listeners.get("process")({
+      lastEventId: String(id), data: JSON.stringify({ type: "daily_text_delta", text }),
+    });
+    chunk(1, "2.");
+    assert.equal(component.render().props.children, "2.");
+    connection.onerror();
+    assert.equal(component.render(), null);
+    connection.onopen?.();
+    assert.equal(component.render(), null);
+    listeners.get("ready")();
+    assert.equal(component.render().props.children, "2.");
+    chunk(1, "duplicate");
+    chunk(2, "54 厘米");
+    assert.equal(component.render().props.children, "2.54 厘米");
+    listeners.get("unavailable")();
+    assert.equal(component.render(), null);
+    assert.equal(closed, 1);
+    unmount();
+  } finally {
+    if (original) globalThis.EventSource = original;
+    else delete globalThis.EventSource;
+  }
 });

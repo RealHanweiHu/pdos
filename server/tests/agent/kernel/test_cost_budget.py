@@ -10,10 +10,10 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.gateway import AgentGateway
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall, ValidationBudget
-from pdos_next.agent.kernel.persistence import cancel_run
-from pdos_next.agent.kernel.pricing import CostUsage, RateCard
+from pdos_next.agent.governance.gateway import AgentGateway
+from pdos_next.agent.session.models import AgentRun, AgentToolCall, ValidationBudget
+from pdos_next.agent.session.run_store import cancel_run
+from pdos_next.agent.governance.pricing import CostUsage, RateCard
 from pdos_next.agent.kernel.types import ModelTurn
 from pdos_next.core.models import Grant, now
 from pdos_next.errors import DomainError

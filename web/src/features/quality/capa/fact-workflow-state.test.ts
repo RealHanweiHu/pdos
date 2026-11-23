@@ -226,7 +226,7 @@ test("cross-family receipt never turns an unresolved write into saved", () => {
 test("business review preserves原值 and microseconds and never infers effectiveness", () => {
   const c = command(), value = readFactBusinessReview(host(), preview().review, c)!; assert.ok(value?.complete);
   const rows = value.sections.flatMap(s => s.rows); assert.ok(rows.some(r => r.value === "11.0000")); assert.ok(rows.some(r => r.value === instant));
-  assert.ok(rows.some(r => r.label === "有效性与关闭" && r.value?.includes("均未办理")));
+  assert.ok(rows.some(r => r.label === "有效性与关闭" && r.value?.includes("尚未判定")));
   const bad = preview(); (bad.review.binding.body_material as unknown as Record<string, unknown>).records = [{ ...observation().records[0], raw_material: { raw_value: "12.0000" } }];
   assert.equal(readFactBusinessReview(host(), bad.review, c), null);
 });
@@ -234,7 +234,7 @@ test("inspection gaps and three unknowns stay visible and absent material cannot
   const v = preview(), inspection = v.review.inspection as Record<string, unknown>;
   inspection.independently_verified = null; inspection.missing = ["OBSERVATION_INTERVAL_INCOMPLETE"];
   const r = readFactBusinessReview(host(), v.review, command())!; assert.ok(r.complete);
-  assert.equal(r.sections.flatMap(s => s.rows).filter(r => r.value === "尚不能确定，保持未知").length, 3);
+  assert.equal(r.sections.flatMap(s => s.rows).filter(r => r.value === "待确认").length, 3);
   assert.ok(r.sections.flatMap(s => s.rows).some(r => r.value?.includes("完整观察期")));
   assert.equal(readFactBusinessReview({ ...host(), history: [] }, v.review, command()), null);
 });

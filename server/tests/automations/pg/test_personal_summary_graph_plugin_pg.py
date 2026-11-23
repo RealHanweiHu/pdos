@@ -21,8 +21,8 @@ from temporalio.client import WorkflowFailureError
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
 
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.persistence import cancel_run
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.session.run_store import cancel_run
 from pdos_next.core.database import tenant_session
 from pdos_next.domain.my_work import summary_plugin_graph
 from pdos_next.workflows.worker import graph_plugin

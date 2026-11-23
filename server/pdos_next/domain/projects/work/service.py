@@ -14,7 +14,7 @@ from pdos_next.domain.categories.preproject.access import human, member
 from pdos_next.domain.projects.models import PlanRevision, ProjectTask
 
 from . import g0_sources, owner, plan_sources, rules
-from .constants import ACCEPT, ASSIGN, COMMIT, CREATE, STATUS, TASK_OPERATIONS
+from .constants import ACCEPT, ASSIGN, COMMIT, CREATE, REVISE, STATUS, TASK_OPERATIONS
 from .models import (
     ProjectStatusUpdate,
     WorkCommitmentCurrent,
@@ -45,6 +45,7 @@ class Validated:
     confirmation_id: object = None
     used: bool = False
     commitment: CommitmentAcceptPayload | None = None
+    merges: tuple = ()
 
 
 def _cache_key(ctx, command):
@@ -91,17 +92,26 @@ def validate(s, ctx, command, product, payload):
     )
     owner.handover_lane(s, ctx, payload)
     project = owner.project(s, ctx, product.id, payload.project_id, lock=True)
-    if command.operation != CREATE:
+    automated = bool(ctx.agent_run_id)
+    if automated:
+        from pdos_next.domain.projects.npi.automatic import require_context
+
+        require_context(s, ctx, project, command.operation)
+    else:
         human(s, ctx)
-    elif not ctx.agent_run_id:
-        human(s, ctx)
-    if getattr(payload, "calendar_id", None) is not None:
-        rules.require(
-            False,
-            "实际日历 owner 尚未接通；不能把任意 ID 当作已核对日历。",
-            "INTEGRATION_REQUIRED",
-            503,
+    calendar_ids = [
+        cid
+        for cid in (
+            getattr(payload, "calendar_id", None),
+            getattr(getattr(payload, "promise", None), "calendar_id", None),
         )
+        if cid is not None
+    ]
+    if calendar_ids:
+        from pdos_next.domain.work_calendar.service import calendar as get_work_calendar
+
+        for cid in calendar_ids:
+            get_work_calendar(s, ctx.tenant_id, cid)
     previous, pointer, task_row, task_snapshot = None, None, None, None
     if hasattr(payload, "task"):
         task_row, task_snapshot, pointer = owner.task(
@@ -116,21 +126,26 @@ def validate(s, ctx, command, product, payload):
             task_row.project_id == project.id, "任务不属于当前项目。", "FORBIDDEN_SCOPE", 403
         )
         owner.sources_current(s, ctx, product.id, task_row.source_basis)
+        if automated:
+            from pdos_next.domain.projects.npi.automatic import require_own_unaccepted
+
+            require_own_unaccepted(s, ctx, project, task_row)
+    if automated and command.operation == CREATE and payload.plan_task is None:
+        from pdos_next.domain.projects.npi.automatic import needs_confirmation
+
+        needs_confirmation("自动建任务须来自当前检查通过的框架计划。")
+    if automated and command.operation == CREATE:
+        planned = s.get(ProjectTask, payload.plan_task.id)
+        rules.require(
+            planned is not None and planned.plan_id == project.current_plan_id,
+            "自动建任务须引用当前检查通过的计划版本。",
+            "VERSION_CONFLICT",
+        )
     if command.operation == CREATE and payload.npi_template is not None:
         rules.require(
-            project.framework_id is None,
-            "适用 NPI 框架的项目使用版本化成果与计划来源。旧模板可从原任务追溯。",
-            "VALIDATION_FAILED",
-            422,
-        )
-        from .templates import validate as validate_template
-
-        validate_template(payload.npi_template)
-        rules.require(
-            payload.g0_open_item is None,
-            "NPI 模板和 G0 事项请分别建立任务。",
-            "VALIDATION_FAILED",
-            422,
+            False,
+            "旧模板直接建任务已退役。请使用项目框架与当前资料，历史任务仍保留原模板引用。",
+            "SOURCE_UNAVAILABLE",
         )
     plan_basis = None
     if command.operation == CREATE and payload.plan_task is not None:
@@ -167,18 +182,7 @@ def validate(s, ctx, command, product, payload):
                 "MISSING_REQUIRED_EVIDENCE",
                 422,
             )
-            existing = s.scalar(
-                select(WorkTaskVersion.id)
-                .where(
-                    WorkTaskVersion.project_id == project.id,
-                    WorkTaskVersion.revision == 1,
-                    WorkTaskVersion.source_basis["npi_plan_task"]["key"].as_string() == fixed.key,
-                )
-                .limit(1)
-            )
-            rules.require(
-                existing is None, "该计划事项已有执行任务，请继续办理原任务。", "VERSION_CONFLICT"
-            )
+            plan_sources.require_new_execution(s, ctx, project, plan, fixed)
     if command.operation == ASSIGN:
         rules.require(
             ctx.requester_id == project.owner_id,
@@ -193,6 +197,18 @@ def validate(s, ctx, command, product, payload):
                 from pdos_next.domain.projects.npi.planning import assignments
 
                 candidates = assignments(s, ctx, project).get(role, ())
+                from pdos_next.domain.projects.npi.automatic import execution_recipient
+
+                fixed_recipient = task_row.body.get("recipient_id") or execution_recipient(
+                    s, project
+                )
+                if automated and (
+                    candidates != [str(payload.assignee_id)]
+                    or str(payload.recipient_id) != fixed_recipient
+                ):
+                    from pdos_next.domain.projects.npi.automatic import needs_confirmation
+
+                    needs_confirmation("自动分派须有唯一负责角色成员和已经具名指定的成果接收人。")
                 rules.require(
                     str(payload.assignee_id) in candidates,
                     "请将任务分派给担任计划负责角色的当前项目成员。",
@@ -240,6 +256,8 @@ def validate(s, ctx, command, product, payload):
     source_basis = {"artifacts": basis}
     if task_row is not None:
         source_basis = _merge_basis(task_row.source_basis, source_basis)
+        if task_row.source_basis.get("merge_sources"):
+            source_basis["merge_sources"] = deepcopy(task_row.source_basis["merge_sources"])
     if native_basis is not None:
         source_basis["g0_open_item"] = deepcopy(native_basis)
     if plan_basis is not None:
@@ -247,6 +265,12 @@ def validate(s, ctx, command, product, payload):
         if task_row is None:
             owner.sources_current(s, ctx, product.id, source_basis)
     at = now()
+    merges = ()
+    consented = False
+    if getattr(payload, "change_request", None) is not None:
+        from .changes import authorize
+
+        consented = authorize(s, ctx, project, command, payload)
     if command.operation in TASK_OPERATIONS:
         previous = task_row
         plan = rules.transition(
@@ -256,7 +280,35 @@ def validate(s, ctx, command, product, payload):
             actor_id=ctx.requester_id,
             at=at,
             task_id=uuid4(),
+            recorded_by=ctx.actor_id,
+            consented=consented,
         )
+        if command.operation == REVISE:
+            from .merge import prepare as prepare_merge
+            from .revision import validate_revision
+            from .split import validate as validate_split
+
+            validate_split(s, ctx, project, task_snapshot, payload)
+            merges = prepare_merge(
+                s,
+                ctx,
+                project,
+                task_snapshot,
+                plan,
+                payload,
+                source_basis,
+                task_row,
+                consented=consented,
+            )
+            validate_revision(
+                s,
+                ctx,
+                project,
+                task_snapshot,
+                plan,
+                removed_task_ids={row.task_id for row in merges},
+                source_basis=source_basis,
+            )
     elif command.operation == COMMIT:
         grant = member(s, ctx, payload.recipient_id)
         rules.require(
@@ -337,6 +389,23 @@ def validate(s, ctx, command, product, payload):
         "sources": [ref.model_dump(mode="json") for ref in refs],
         "source_basis": source_basis,
         **({"commitment": semantic(commitment)} if commitment else {}),
+        **(
+            {
+                "merge_effects": [
+                    {
+                        "task": {"id": str(row.task_id), "revision": row.revision},
+                        "title": row.body["title"],
+                        "state": row.state,
+                        "assignee_id": row.body["assignee_id"],
+                        "result": "cancelled",
+                        "superseded_by": {"id": str(plan.task_id), "revision": plan.revision},
+                    }
+                    for row in merges
+                ]
+            }
+            if merges
+            else {}
+        ),
         "effect": (
             "责任承接、对接收者的承诺、成果提交和验收分别保存；"
             "周报仅追加引用，不改四时间或业务状态。"
@@ -356,6 +425,7 @@ def validate(s, ctx, command, product, payload):
         source_basis,
         review,
         commitment=commitment,
+        merges=merges,
     )
     s.info[key] = value
     return value
@@ -373,6 +443,11 @@ def preview_view(s, ctx, command, product, payload):
 def inputs(s, ctx, pid, command):
     from pdos_next.core.service import command_scope
 
+    from . import changes
+    from .change_schemas import DECIDE, PROPOSE, DecidePayload, ProposePayload
+
+    payloads = {**PAYLOADS, PROPOSE: ProposePayload, DECIDE: DecidePayload}
+
     rules.require(
         command.product_id == pid and command.category_id == ctx.category_id,
         "材料命令与当前范围不一致。",
@@ -380,9 +455,9 @@ def inputs(s, ctx, pid, command):
         403,
     )
     rules.require(
-        command.operation in PAYLOADS, "此入口只接受已登记项目工作操作。", "FORBIDDEN_SCOPE", 403
+        command.operation in payloads, "此入口只接受已登记项目工作操作。", "FORBIDDEN_SCOPE", 403
     )
-    payload = PAYLOADS[command.operation].model_validate(command.payload)
+    payload = payloads[command.operation].model_validate(command.payload)
     refs = _sources(payload)
     from pdos_next.domain.quality.execution.evidence import merge_reads
 
@@ -396,7 +471,8 @@ def inputs(s, ctx, pid, command):
         {**prepared.model_dump(mode="json"), "source_read_set": reads}
     )
     product = command_scope(s, ctx, prepared, lock=True)
-    value = validate(s, ctx, prepared, product, payload)
+    validator = changes.validate if command.operation in {PROPOSE, DECIDE} else validate
+    value = validator(s, ctx, prepared, product, payload)
     return {"payload": semantic(payload), "required_source_read_set": reads, "review": value.review}
 
 
@@ -454,6 +530,12 @@ def apply_validated(s, ctx, command, product, payload, value):
     )
     value.used = True
     data = _common(ctx, command, value.project, value)
+    if ctx.agent_run_id:
+        from pdos_next.domain.projects.npi.derivations import prepared_receipt
+
+        derived_receipt = prepared_receipt(s, ctx, command)
+        if derived_receipt is not None:
+            data["receipt_id"] = derived_receipt
     plan = value.plan
     if command.operation in TASK_OPERATIONS:
         previous = value.previous
@@ -498,6 +580,14 @@ def apply_validated(s, ctx, command, product, payload, value):
             "state": row.state,
             "project_id": str(row.project_id),
         }
+        if ctx.agent_run_id and value.merges:
+            from pdos_next.domain.projects.npi.derivations import result
+
+            row.action_result["derived_receipts"] = result(command, value.merges)
+        if command.operation in {CREATE, ASSIGN}:
+            from pdos_next.domain.projects.npi.origins import attach
+
+            attach(s, ctx, row)
     elif command.operation == COMMIT:
         identity = uuid4()
         previous = value.previous
@@ -572,6 +662,10 @@ def finalize_receipt(s, ctx, command, product, payload, subject, receipt):
     owner.sources_current(s, ctx, product.id, value.source_basis)
     del subject._work_phase
     owner.after_fact(s, ctx, command.operation, subject)
+    if value.merges:
+        from .merge import finish
+
+        finish(s, ctx, command, product, subject, value.merges)
     if value.commitment is not None:
         from pdos_next.core.contracts import Command
         from pdos_next.core.service import execute, preview_command

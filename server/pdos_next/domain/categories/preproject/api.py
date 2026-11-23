@@ -318,7 +318,7 @@ def register_routes(app, engine, auth_dependency):
 
     @app.get("/v1/categories/{category_id}/proposals/{proposal_id}/participants")
     def proposal_participants(proposal_id: UUID, ctx: Context = auth_dependency):
-        from pdos_next.agent.kernel.skill_qualification import is_pilot
+        from pdos_next.agent.governance.skill_qualification import is_pilot
         from pdos_next.core.clock import now
         from pdos_next.core.models import Grant, Principal
 

@@ -64,4 +64,4 @@ export function trialCavities(text: string): number[] {
   if (values.some(value => !Number.isInteger(value) || value < 1)) throw new Error("穴位请填正整数，用逗号分隔。");
   return values;
 }
-export const toolingStatusNames: Record<string, string> = { accepted: "已验收", rejected: "未通过", unknown: "尚无处置（未知）" };
+export const toolingStatusNames: Record<string, string> = { accepted: "已验收", rejected: "未通过", unknown: "未处置" };

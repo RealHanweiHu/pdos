@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P02",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "completed",
+  "seconds": 13.9,
+  "clarifications": [],
+  "run_id": "5c7503e6-0437-4937-a5e2-c2aa98ca4f22",
+  "tenant_id": "715c82f0-49b2-4b1e-8313-3aa9077a3c42",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 17317,
+  "held_tokens": 0,
+  "answer": "DFMEA（设计失效模式与影响分析）是一种在产品设计阶段就前瞻性地识别潜在失效的系统方法：把产品拆成功能部件，逐个列出每个部件\"可能怎么坏\"（失效模式）、\"为什么坏\"（原因）、\"坏了会怎样\"（后果），并检查现有设计与过程能否预防或及时发现。其输出是按风险排序的清单——传统做法用严重度(S)、发生度(O)、可探测度(D)三者相乘得到风险优先数(RPN)，新版 AIAG-VDA 则改用行动优先级(AP)表分级——让团队把设计整改资源先投在风险最高的项目上。实践中的价值是：把问题挡在图纸、样机和试产阶段，而不是等量产、装车或客户投诉后才花大钱返工与担责。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "d036e0f617453a71b50350e855da9dd3ae6688570c14423a68b60e26402a8c4d",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

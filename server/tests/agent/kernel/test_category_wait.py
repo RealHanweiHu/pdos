@@ -10,7 +10,8 @@ from uuid import uuid4
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
-from pdos_next.agent.kernel.graph import AgentKernel, VerifiedCategoryAdoption
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.kernel.graph import AgentKernel, VerifiedResolution
 from pdos_next.agent.kernel.registry import ToolRegistry, ToolSpec
 from pdos_next.agent.kernel.types import ModelTurn, RunScope, ToolCall
 from pdos_next.errors import DomainError
@@ -51,11 +52,15 @@ class CategoryHost(Host):
 def fixture(*, count=1, question=False):
     scope = RunScope(*(uuid4() for _ in range(5)), category_id=None)
     host = CategoryHost(scope, count=count, question=question)
+    from pdos_next.agent.domain_bindings.category_adoption import CategoryResolution
+    from pdos_next.agent.domain_bindings.category_interview import CategoryInterview
+
     registry = ToolRegistry([ToolSpec(
         "category.create", "Synthetic candidate", {"type": "object"}, {}, "write", "T1",
-        "category.create",
-    )])
-    return scope, host, AgentKernel(host, registry), InMemorySaver()
+        "category.create", resolution_kind="category_adoption",
+    )], resolution_verifiers={"category_adoption": CategoryResolution()},
+        skill_hooks={"category_framing": CategoryInterview()})
+    return scope, host, AgentKernel(host, registry, catalog=SkillCatalog()), InMemorySaver()
 
 
 def start(scope, kernel, saver):
@@ -63,9 +68,50 @@ def start(scope, kernel, saver):
                           preload=("category_framing",))
 
 
+@pytest.mark.parametrize(("entry", "brief", "asked"), [
+    ("引导创建品类", "我想开发 sup pump", True),
+    ("创建品类", "SUP 充气泵", True),
+    ("创建品类并调研竞品", "SUP 充气泵", True),
+    ("创建品类", "只做个人自用的电动 SUP 泵，不含手动泵或附件", False),
+    ("创建品类", "SUP pump，先按假设直接起草", False),
+])
+def test_guide_resolves_unstated_scope_before_candidate(entry, brief, asked):
+    scope, host, kernel, saver = fixture()
+    args = {"key": "sup-pump", "name": "SUP 充气泵", "groups": {"knowledge": [
+        {"kind": "boundary", "content": {"definition": "桨板本体和附件充气",
+                                         "includes": ["桨板本体", "附件"]}},
+    ]}}
+    draft = ModelTurn(calls=(ToolCall(id="draft", name="category.create", arguments=args),),
+                      ledger_call_id=uuid4())
+    revised = deepcopy(args)
+    revised["groups"]["knowledge"][0]["content"] = {
+        "definition": "只做桨板本体", "includes": ["本体"],
+    }
+    next_draft = ModelTurn(
+        calls=(ToolCall(id="revised", name="category.create", arguments=revised),),
+        ledger_call_id=uuid4(),
+    )
+    host.turns = iter([draft, next_draft])
+    state = pure_graph.execute(kernel, scope, goal=f"{entry}\n{brief}", checkpointer=saver,
+                               preload=("category_framing",))
+    if entry == "创建品类并调研竞品":
+        assert "先问首发地区" in str(host.captured_model_messages[0])
+    if asked:
+        pending = state["__interrupt__"][0].value["questions"]
+        assert not host.prepared and len(pending) == 1 and pending[0]["allow_free_text"]
+        assert "桨板本体和附件" in pending[0]["question"]
+        state = pure_graph.execute(kernel, scope, answer={"category_scope": "只做桨板本体"},
+                                   checkpointer=saver)
+        assert "只做桨板本体" in str(host.captured_model_messages[-1])
+        executed = [c for m in state["messages"] for c in m.get("tool_calls", [])]
+        assert [c["arguments"] for c in executed] == [revised]
+    assert len(host.prepared) == 1 and not host.writes
+    assert state["__interrupt__"][0].value["type"] == "category_adoption"
+
+
 def proof(scope, host, index=0):
     candidate = host.candidates[index]
-    return VerifiedCategoryAdoption(str(uuid4()), {
+    return VerifiedResolution("category_adoption", str(uuid4()), {
         "candidate_event_id": candidate["event_id"],
         "candidate_digest": candidate["payload"]["candidate_digest"],
         "run_id": str(scope.run_id), "receipt_id": str(uuid4()), "category_id": str(uuid4()),
@@ -85,7 +131,7 @@ def test_candidate_waits_without_another_model_and_resume_does_not_reprepare():
     result = pure_graph.execute(kernel, scope, answer=answer, checkpointer=saver)
     assert result["output"]["status"] == "completed"
     assert result["consumed_input_refs"] == [answer.input_ref]
-    assert result["pending_categories"] == []
+    assert result["pending_resolutions"] == []
     assert len(host.prepared) == host.contexts == 1 and len(host.prefixes) == 2
     again = pure_graph.execute(kernel, scope, answer=answer, checkpointer=saver)
     assert again == result and len(host.prefixes) == 2

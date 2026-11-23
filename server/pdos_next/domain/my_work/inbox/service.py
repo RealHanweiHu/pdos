@@ -7,7 +7,7 @@ from uuid import UUID
 from pydantic import Field, field_validator
 from sqlalchemy import func, select, text
 
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.category_scope import category_scope
 from pdos_next.core.database import require_context
 from pdos_next.core.models import Category, Principal, Project, ProjectStatusUpdate
@@ -46,7 +46,7 @@ class NewConversation(NewMessage):
 
 
 class SaveState(StrictModel):
-    kind: Literal["conversation", "run", "project"]
+    kind: Literal["conversation", "run", "project", "reminder"]
     target_id: UUID
     expected_revision: int = Field(ge=0)
     observed_token: str = Field(max_length=64)
@@ -235,6 +235,25 @@ def state_view(row):
     }
 
 
+def reminders(s, ctx, cursor=None, page_size=50):
+    _personal(s, ctx)
+    query = """
+        SELECT id, kind, title, project_id, category_id, product_id, project_name,
+               task_id, due_at, due_date, zone, recipient_name, phase, reading_token
+        FROM public.personal_inbox_reminders
+        WHERE tenant_id=:tenant
+    """
+    params = {"tenant": ctx.tenant_id, "limit": page_size + 1}
+    if cursor is not None:
+        query += " AND id>:cursor"
+        params["cursor"] = cursor
+    rows = s.execute(text(query + " ORDER BY id LIMIT :limit"), params).mappings().all()
+    return {
+        "items": [dict(row) for row in rows[:page_size]],
+        "next_cursor": rows[page_size - 1]["id"] if len(rows) > page_size else None,
+    }
+
+
 def states(s, ctx):
     _personal(s, ctx)
     rows = s.scalars(
@@ -258,6 +277,16 @@ def save_state(s, ctx, data):
                 )
             )
         )
+    elif data.kind == "reminder":
+        current_token = s.scalar(
+            text(
+                "SELECT reading_token FROM public.personal_inbox_reminders "
+                "WHERE tenant_id=:tenant AND id=:identity"
+            ),
+            {"tenant": ctx.tenant_id, "identity": data.target_id},
+        )
+        if current_token is None:
+            raise DomainError("VERSION_CONFLICT", "提醒已失效或已转交，请刷新。")
     elif data.kind == "project":
         if not s.scalar(
             select(Project.id).where(

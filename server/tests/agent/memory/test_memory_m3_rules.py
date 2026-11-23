@@ -13,7 +13,7 @@ from uuid import uuid4
 import pytest
 import yaml
 
-from pdos_next.agent.kernel.skills import SkillCatalog
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.agent.memory import curation, distillation, fanout
 from pdos_next.agent.memory.procedural import next_draft_version
 
@@ -201,6 +201,8 @@ def test_drafting_rules_and_deterministic_rule_are_separate():
 def test_next_draft_version():
     assert next_draft_version("0.1.3-draft") == "0.1.4-draft"
     assert next_draft_version("1.0.0") == "1.0.1-draft"
+    # The active main prompt's own name has hyphens in its suffix.
+    assert next_draft_version("1.5.1-grounded-reply-draft") == "1.5.2-draft"
 
 
 def test_prepare_skill_and_prompt_drafts_without_activation(tmp_path):
@@ -263,3 +265,13 @@ def test_fanout_starts_only_for_memory_events():
     first = asyncio.run(fanout.start_daily(client, "q", tenant, today=NOW.date()))
     assert first.endswith("2026-11-15")
     assert asyncio.run(fanout.start_daily(client, "q", tenant, today=NOW.date())) is None
+
+
+def test_correction_routes_follow_both_kinds_of_category():
+    from pdos_next.agent.memory.corrections import routes
+
+    assert routes(["wrong_value"]) == ["fact"]
+    assert routes(["not_useful", "too_many_actions"]) == ["skill"]
+    # Both kinds create both review items; the old single label named only the fact owner.
+    assert routes(["missing_source", "should_not_automate"]) == ["fact", "skill"]
+    assert routes([]) == []

@@ -9,15 +9,15 @@ from uuid import UUID, uuid4
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
-from pdos_next.agent.kernel.extract_graph import (
-    ExtractGraph,
+from pdos_next.agent.subtasks.extract_profile import (
+    ExtractProfile,
     ExtractTask,
     budget_for,
     replay_pages,
 )
-from pdos_next.agent.kernel.extract_pages import located_page
-from pdos_next.agent.kernel.extract_read_ledger import ArtifactSeal, ExtractReadLedger
-from pdos_next.agent.kernel.extract_schemas import RowSchemaDeclaration, draft_registry
+from pdos_next.agent.subtasks.extract_pages import located_page
+from pdos_next.agent.subtasks.extract_read_ledger import ArtifactSeal, ExtractReadLedger
+from pdos_next.agent.subtasks.extract_schemas import RowSchemaDeclaration, draft_registry
 from pdos_next.agent.kernel.types import ModelTurn, RunScope, ToolCall
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_graph import Host
@@ -85,10 +85,9 @@ class ExtractHost(Host):
 
 def run_graph(host, item, bound_task=None, bound_scope=None, memory=None):
     ledger = ExtractReadLedger([item])
-    graph = ExtractGraph(
+    graph = ExtractProfile(
         host,
         artifact_read=lambda bound, arguments: located_page(item, arguments),
-        checkpointer_factory=(lambda: nullcontext(memory)) if memory is not None else None,
     )
     outcome = graph(bound_scope or scope(item), item, bound_task or task(), ledger)
     return outcome, ledger
@@ -257,7 +256,7 @@ def test_budget_exhaustion_fails_the_child_without_invented_coverage():
 
     host = Endless(item, [])
     ledger = ExtractReadLedger([item])
-    graph = ExtractGraph(
+    graph = ExtractProfile(
         host, artifact_read=lambda bound, arguments: located_page(item, arguments)
     )
     with pytest.raises(DomainError) as error:
@@ -291,10 +290,10 @@ def test_resume_with_changed_skill_content_is_refused():
                 )
             raise DomainError("SOURCE_UNAVAILABLE", "synthetic crash")
 
-    graph = ExtractGraph(
+    graph = ExtractProfile(
         CrashAfterRead(item, []),
         artifact_read=lambda bound, arguments: located_page(item, arguments),
-        checkpointer_factory=lambda: nullcontext(memory),
+
     )
     with pytest.raises(DomainError) as crash:
         graph(bound_scope, item, task(), ExtractReadLedger([item]))
@@ -312,10 +311,10 @@ def test_resume_with_changed_skill_content_is_refused():
                 }
             )
 
-    resumed = ExtractGraph(
+    resumed = ExtractProfile(
         Finish(item, []),
         artifact_read=lambda bound, arguments: located_page(item, arguments),
-        checkpointer_factory=lambda: nullcontext(memory),
+
     )
     with pytest.raises(DomainError) as conflict:
         resumed(
@@ -348,10 +347,10 @@ def test_resume_replays_checkpointed_pages_into_a_fresh_ledger():
                 )
             raise DomainError("SOURCE_UNAVAILABLE", "synthetic crash")
 
-    graph = ExtractGraph(
+    graph = ExtractProfile(
         CrashAfterRead(item, []),
         artifact_read=lambda bound, arguments: located_page(item, arguments),
-        checkpointer_factory=lambda: nullcontext(memory),
+
     )
     with pytest.raises(DomainError):
         graph(bound_scope, item, task(), ExtractReadLedger([item]))
@@ -373,10 +372,10 @@ def test_resume_replays_checkpointed_pages_into_a_fresh_ledger():
                 }
             )
 
-    resumed = ExtractGraph(
+    resumed = ExtractProfile(
         Finish(item, []),
         artifact_read=lambda bound, arguments: located_page(item, arguments),
-        checkpointer_factory=lambda: nullcontext(memory),
+
     )
     fresh = ExtractReadLedger([item])
     rows, rejected = resumed(bound_scope, item, task(), fresh)
@@ -449,3 +448,6 @@ def test_focus_reaches_the_child_context():
         "version": "1",
     }
     assert "额定压力" not in json.dumps(seen["context"]["extraction_task"], ensure_ascii=False)
+
+
+pytestmark = pytest.mark.usefixtures("isolated_profiles")

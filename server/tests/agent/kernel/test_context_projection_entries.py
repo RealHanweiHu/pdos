@@ -3,8 +3,8 @@
 
 import pytest
 
-from pdos_next.agent.kernel.context_projection import combine_contracts, project
-from pdos_next.agent.kernel.skills import SkillCatalog
+from pdos_next.agent.session.context_projection import combine_contracts, project
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from tests.agent.kernel.test_proposal_context_pg import start
 from tests.categories.preproject.test_g0 import work as work
 from tests.confirmation_fixture import confirmation_clock  # noqa: F401

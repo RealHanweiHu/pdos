@@ -63,9 +63,21 @@ def test_probe_never_promotes_scenario_tool_or_hidden_history_to_input(baseline,
 
 def test_production_prefix_rejects_old_profiles_and_admits_large_lower_bounds(baseline, inputs):
     value = baseline.evaluate(*inputs)
-    # P76 item 4b: the zero-skill face holds no write tool. P85 adds the READ
-    # memory.search to every scope, so the zero-skill face is 35 tools.
-    assert value["production_fixed_prefix"]["tool_count"] == 35
+    # The mainline zero-skill catalog now includes both work reference reads.
+    registry = baseline.default_registry()
+    tools = baseline.disclosure(registry, "main", ())
+    names = {tool["name"] for tool in tools}
+    assert {
+        "work.reference.checklist.read",
+        "work.specification.read",
+        "work.task.read",
+        "work.plan.read",
+        "work.commitment.read",
+        "work.external_wait.read",
+        "project.team.read",
+    } <= names
+    assert all(registry.get(name).kind != "write" for name in names)
+    assert value["production_fixed_prefix"]["tool_count"] == len(names) == 42
     assert value["provider_calls"] == value["database_operations"] == 0
     # D599 (2026-11-18): the fixed prefix passed 16,384 once the memory tools joined
     # it (1.0.0 measures 16,445), so F16384 is now a profile it overflows, like F8192.

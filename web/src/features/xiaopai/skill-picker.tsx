@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Sparkle } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { skillTitle, type AgentSkill } from "@/lib/agent-skills";
@@ -10,17 +10,21 @@ import styles from "./skill-picker.module.css";
 
 type SkillChoice = Pick<AgentSkill, "skill_key" | "purpose" | "skill_version" | "skill_digest" | "enabled" | "available">;
 
-export function SkillPicker({ api, value, onChange, disabled, resource = "v1/agent-skills" }: {
+export function SkillPicker({ api, value, onChange, disabled, children, inheritedCount = 0, resource = "v1/agent-skills" }: {
   api: WorkspaceTransport; value: RequestedSkill[]; onChange: (value: RequestedSkill[]) => void; disabled: boolean;
+  children?: ReactNode; inheritedCount?: number;
   resource?: "v1/agent-skills" | "v1/personal/agent-skills";
 }) {
+  const panel = useRef<HTMLDetailsElement>(null);
+  const [open, setOpen] = useState(false);
+  const count = value.length + inheritedCount;
   const [items, setItems] = useState<SkillChoice[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const generation = useRef(0);
   async function refresh() {
     const own = ++generation.current;
-    setBusy(true); setItems(null); setError(""); onChange([]);
+    setBusy(true); setError("");
     try {
       const reading = await api<{ items: SkillChoice[] }>(resource);
       if (own !== generation.current) return;
@@ -31,11 +35,29 @@ export function SkillPicker({ api, value, onChange, disabled, resource = "v1/age
     } catch (failure) { if (own === generation.current) setError(failure instanceof Error ? failure.message : "技能列表暂不可读。"); }
     finally { if (own === generation.current) setBusy(false); }
   }
-  return <details className={styles.picker} onToggle={event => { if (event.currentTarget.open && items === null && !busy && !error) void refresh(); }}>
-    <summary><Sparkle size={13} aria-hidden="true"/>{value.length ? `技能 · ${value.length}` : "自动选择技能"}</summary>
+  useEffect(() => {
+    if (!open) return;
+    function dismiss(event: PointerEvent) {
+      if (panel.current && event.target instanceof Node && !panel.current.contains(event.target)) panel.current.open = false;
+    }
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [open]);
+  return <details ref={panel} data-pai-skill-picker className={styles.picker} onKeyDown={event => {
+    if (event.key === "Escape" && event.currentTarget.open) {
+      event.currentTarget.open = false;
+      event.currentTarget.querySelector("summary")?.focus();
+      event.stopPropagation();
+    }
+  }} onToggle={event => {
+    setOpen(event.currentTarget.open);
+    if (event.currentTarget.open && items === null && !busy && !error) void refresh();
+  }}>
+    <summary title="选择本轮技能" aria-label={count ? `选择技能，已选 ${count} 项` : "选择技能"}><Sparkle size={14} aria-hidden="true"/>技能{count > 0 && <small>{count}</small>}</summary>
     <div className={styles.panel}>
-      <p className={styles.title}>本次优先使用的技能</p>
-      <p className={styles.note}>留空由小Pai按目标选择。已选技能在开始时加载，实际加载记录可在会话信息中查看。</p>
+      {children}
+      <p className={styles.title}>优先使用</p>
+      <p className={styles.note}>留空时，小Pai会按任务选择技能。</p>
       {busy && <p role="status">正在读取技能…</p>}
       {error && <p role="alert">{error}</p>}
       {items?.length === 0 && <p>当前没有已登记的技能。</p>}

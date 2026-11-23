@@ -28,7 +28,7 @@ from pdos_next.agent.enterprise_search.embedding_schemas import (
     validate_response,
 )
 from pdos_next.agent.enterprise_search.retrieval_filters import scoped_authority
-from pdos_next.agent.kernel.pricing import RateCard
+from pdos_next.agent.governance.pricing import RateCard
 from pdos_next.agent.model_configuration.ports import SecretBinding, SecretMaterial
 from pdos_next.errors import DomainError
 from pdos_next.providers.types import ProviderError

@@ -8,18 +8,21 @@ from types import SimpleNamespace as NS
 from uuid import uuid4
 
 import pytest
-from pdos_next.agent.kernel.bindings import ModelBinding, execution_key
-from pdos_next.agent.kernel.deterministic_proofs import ComputeEngine, canonical_hash
+
+from pdos_next.agent.domain_bindings.deterministic_proofs import ComputeEngine, canonical_hash
+from pdos_next.agent.domain_bindings.host import BoundHost, KernelAdapters
+from pdos_next.agent.domain_bindings.tools import default_registry
+from pdos_next.agent.kernel.bindings import ReadSource, execution_key
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.host import BoundHost, KernelAdapters
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
-from pdos_next.agent.kernel.persistence import KernelStore
-from pdos_next.agent.kernel.read_execution import ReadBinding, ReadSource
 from pdos_next.agent.kernel.registry import ToolRegistry, ToolSpec
-from pdos_next.agent.kernel.tools import default_registry
 from pdos_next.agent.kernel.types import ModelTurn, RunScope, ToolCall
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
+from pdos_next.agent.session.read_execution import ReadBinding
+from pdos_next.agent.session.run_store import KernelStore
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
+from tests.agent.kernel import pure_graph
 
 
 class EmptyRows:
@@ -95,7 +98,7 @@ def make_host(*, isolation="main", engine=None):
     }[isolation]
     spec = ToolSpec(
         name, "Synthetic registered reader", {"type": "object"}, {"type": "object"},
-        "compute" if engine else "read", "READ",
+        "compute" if engine else "read", "READ", isolations=frozenset({isolation}),
     )
     registry = ToolRegistry([spec])
     values = asdict(scope)
@@ -307,7 +310,7 @@ def test_actual_graph_passes_server_model_provenance_into_bound_host(monkeypatch
     monkeypatch.setattr(f.host, "emit", lambda *_: uuid4())
     monkeypatch.setattr(f.host, "finish", lambda *_: None)
     monkeypatch.setattr(f.host, "verify", lambda _, result, __: result)
-    state = AgentKernel(f.host, f.host.adapters.tool_registry).execute(
+    state = pure_graph.execute(AgentKernel(f.host, f.host.adapters.tool_registry),
         f.scope, goal="Synthetic read",
     )
     value = state["tool_results"][0]["value"]

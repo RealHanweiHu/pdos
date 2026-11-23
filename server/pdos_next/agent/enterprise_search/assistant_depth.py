@@ -7,9 +7,9 @@ from uuid import UUID
 from pydantic import Field, ValidationError
 from sqlalchemy import select
 
-from pdos_next.agent.kernel.bindings import ModelBinding
-from pdos_next.agent.kernel.models import AgentToolCall
-from pdos_next.agent.kernel.read_execution import ReadBinding
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.session.models import AgentToolCall
+from pdos_next.agent.session.read_execution import ReadBinding
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
@@ -41,8 +41,8 @@ def starting_profile(requested, parent):
 
 
 def prepare_deep(session, ctx, requested: DeepenInput):
-    from pdos_next.agent.kernel.api import StartInput
-    from pdos_next.agent.kernel.conversation import prepare
+    from pdos_next.agent.session.api import StartInput
+    from pdos_next.agent.session.conversation import prepare
 
     original = StartInput(**requested.model_dump())
     effective, parent = prepare(session, ctx, original)

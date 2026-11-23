@@ -21,7 +21,7 @@ from verification.results.fixtures import (
 )
 
 from pdos_next.agent.enterprise_search.sources import prepare_read, select_sources
-from pdos_next.agent.kernel.models import AgentToolCall
+from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.core.models import Artifact, Receipt
 from pdos_next.domain.builds.start.models import BuildStart
 from tests.agent.enterprise_search.test_assistant_pg import execute, fixture
@@ -211,9 +211,8 @@ def test_fixed_execution_and_professional_records_are_citable_without_raw_measur
 
 
 @pytest.mark.skipif(
-    not os.environ.get("PDOS_TEMPORAL_ADDRESS")
-    or not os.environ.get("PDOS_CHECKPOINT_DATABASE_URL"),
-    reason="Explicit verified local Temporal and checkpoint runtime required",
+    not os.environ.get("PDOS_TEMPORAL_ADDRESS"),
+    reason="Explicit verified local Temporal runtime required",
 )
 def test_professional_record_runs_through_authenticated_temporal_and_fixed_source(
     results_work, monkeypatch

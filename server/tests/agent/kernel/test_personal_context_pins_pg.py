@@ -16,8 +16,8 @@ from sqlalchemy.orm import Session
 from pdos_next.agent.enterprise_search.assistant_materials import read
 from pdos_next.agent.enterprise_search.assistant_schemas import MaterialsInput
 from pdos_next.agent.enterprise_search.assistant_sources import human_snapshot
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.models import Artifact, Category, Grant
 from pdos_next.errors import DomainError
 from pdos_next.originals.security import configure

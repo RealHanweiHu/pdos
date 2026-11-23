@@ -93,6 +93,22 @@ def test_actual_pilot_partial_correction_yields_issue_history_peer_replay_and_ro
     assert final["qualification"] == "unknown" and final["manufacturing_release"] is None
     assert helper.observation_snapshot(work, first["id"]) == original
 
+    from pdos_next.domain.projects.governance import pilot_metrics
+    from pdos_next.domain.projects.models import Project
+
+    with helper.publication.session(work) as session:
+        project = session.get(Project, work.project_id)
+        fixed = pilot_metrics.read(session, setup.ctx, project,
+                                   UUID(latest["id"]), latest["revision"])
+        indicator = pilot_metrics.calculate({
+            "key": "pvt_yield", "stage": "pvt", "name": "整机直通率", "minimum_percent": 95,
+        }, [fixed])
+        assert indicator["state"] == "unmet" and indicator["percent"] == 50
+        assert indicator["total"] == work.population_count
+        with pytest.raises(DomainError) as stale_metric:
+            pilot_metrics.read(session, setup.ctx, project, UUID(first["id"]), first["revision"])
+        assert stale_metric.value.code == "SOURCE_STALE"
+
     # An already saved observation cannot be repurposed as a new Current write.
     before_stale = helper.snapshots(work)
     stale = helper.input_response(work, helper.RESULT_OPERATION, partial.model_dump(mode="json"))

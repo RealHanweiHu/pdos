@@ -220,20 +220,19 @@ export function readFactBusinessReview(host: FactHost, review: Record<string, un
   const chosen = host.rules.find(r => same(r.ref, p.rule));
   if (!chosen) return null;
   const rawRefs: FactSource[] = [...p.sources, p.at.source];
-  const sections: FactBusinessReview["sections"] = [{ title: "固定问题与用途", rows: [
-    { label: "用途", value: host.binding.purpose }, { label: "本次核对的问题版本", value: `当前第 ${p.expected_issue_revision} 版` },
-    { label: "受众", value: p.visibility === "private" ? "私人固定范围" : "品类共享固定范围" },
-    { label: "采用的规则", value: `${chosen.label} · 第 ${p.rule.revision} 版` },
-  ] }, { title: "实际事件与本人说明", rows: [
-    { label: "实际发生时间", value: p.at.occurred_at }, { label: "事件原时区", value: p.at.original_timezone },
-    { label: "本人办理原因", value: p.reason }, { label: "系统接收时间", value: "保存时由服务器记录，不作为实际发生时间" },
+  const sections: FactBusinessReview["sections"] = [{ title: "问题与用途", rows: [
+    { label: "用途", value: host.binding.purpose },
+    { label: "可见范围", value: p.visibility === "private" ? "仅本人" : "品类共享" },
+    { label: "规则", value: chosen.label },
+  ] }, { title: "时间与说明", rows: [
+    { label: "发生时间", value: p.at.occurred_at }, { label: "时区", value: p.at.original_timezone },
+    { label: "原因", value: p.reason },
   ] }];
   const origin = review.stable_anchor.origin;
   if (!record(origin) || !record(origin.issue) || !record(origin.issue.capa) || !record(origin.ref) || !positive(origin.ref.revision) ||
       !Array.isArray(review.stable_anchor.failures) || !review.stable_anchor.failures.length || !Array.isArray(origin.issue.capa.actions)) return null;
-  sections.push({ title: "原失败、根因与已完成整改", rows: [
-    { label: "固定原问题版本", value: `原问题第 ${origin.ref.revision} 版，保留原历史，不替代当前办理版本` },
-    { label: "具名根因", value: record(origin.issue.root_cause) ? businessText(origin.issue.root_cause.text) : null },
+  sections.push({ title: "原失败、根因与整改", rows: [
+    { label: "根因", value: record(origin.issue.root_cause) ? businessText(origin.issue.root_cause.text) : null },
   ] });
   for (const entry of review.stable_anchor.failures) {
     if (!record(entry) || !record(entry.failure) || !record(entry.result) || !record(entry.result.verified) || !record(entry.result.verified.run) ||
@@ -242,44 +241,44 @@ export function readFactBusinessReview(host: FactHost, review: Record<string, un
     const original = entry.result.verified.run.measurements.filter(m => record(m) && m.id === failure.measurement_id);
     if (original.length !== 1 || !record(original[0])) return null;
     const m = original[0];
-    sections.push({ title: "固定原失败测量", rows: [{ label: "原值", value: businessText(m.raw_value) },
-      { label: "原单位", value: businessText(m.unit) }, { label: "原工况", value: businessText(m.conditions) },
-      { label: "原环境", value: businessText(m.environment) }, { label: "原设备", value: businessText(m.equipment_label) },
-      { label: "原观察时间", value: businessText(m.observed_at) }, { label: "原观察时区", value: businessText(m.observed_timezone) }] });
+    sections.push({ title: "原失败测量", rows: [{ label: "实测值", value: businessText(m.raw_value) },
+      { label: "单位", value: businessText(m.unit) }, { label: "工况", value: businessText(m.conditions) },
+      { label: "环境", value: businessText(m.environment) }, { label: "设备", value: businessText(m.equipment_label) },
+      { label: "观察时间", value: businessText(m.observed_at) }, { label: "时区", value: businessText(m.observed_timezone) }] });
   }
   for (const action of origin.issue.capa.actions) {
     if (!record(action) || !record(action.completion) || !record(action.completion.at)) return null;
-    sections.push({ title: "已固定的实际措施完成", rows: [{ label: "措施", value: businessText(action.text) },
-      { label: "实际完成说明", value: businessText(action.completion.text) }, { label: "实际完成时间", value: businessText(action.completion.at.occurred_at) },
-      { label: "完成事件原时区", value: businessText(action.completion.at.original_timezone) }] });
+    sections.push({ title: "已完成的措施", rows: [{ label: "措施", value: businessText(action.text) },
+      { label: "完成说明", value: businessText(action.completion.text) }, { label: "完成时间", value: businessText(action.completion.at.occurred_at) },
+      { label: "时区", value: businessText(action.completion.at.original_timezone) }] });
   }
   const fixedRule = host.history.find(h => h.kind === "rule" && same(h.ref, p.rule));
   if (!fixedRule || !record(fixedRule.fact.sampling)) return null;
   const sampling = fixedRule.fact.sampling;
-  sections.push({ title: "实际固定规则与抽样要求", rows: [
-    { label: "规则", value: fixedRule.label }, { label: "规则规定观察开始", value: businessText(sampling.observation_from) },
-    { label: "规则规定观察截止", value: businessText(sampling.observation_until) }, { label: "规则要求最少记录", value: businessText(sampling.minimum_records) },
-    { label: "具名复核要求", value: sampling.require_named_review === true ? "须具名独立专业复核" : null },
-    { label: "实际新测试复核要求", value: typeof sampling.require_run_review === "boolean" ? sampling.require_run_review ? "规则要求" : "规则未要求" : null },
-    { label: "实际处置要求", value: typeof sampling.require_disposition === "boolean" ? sampling.require_disposition ? "规则要求" : "规则未要求" : null },
+  sections.push({ title: "规则与抽样要求", rows: [
+    { label: "规则", value: fixedRule.label }, { label: "观察开始", value: businessText(sampling.observation_from) },
+    { label: "观察截止", value: businessText(sampling.observation_until) }, { label: "最少记录数", value: businessText(sampling.minimum_records) },
+    { label: "复核要求", value: sampling.require_named_review === true ? "须独立复核（本人签字）" : null },
+    { label: "复测要求", value: typeof sampling.require_run_review === "boolean" ? sampling.require_run_review ? "需要" : "不需要" : null },
+    { label: "处置要求", value: typeof sampling.require_disposition === "boolean" ? sampling.require_disposition ? "需要" : "不需要" : null },
   ] });
   if (command.operation === observationOperation && "records" in p) {
     const actualRecords = body.records;
     if (!sameFactInstant(body.observed_from, p.observed_from) || !sameFactInstant(body.observed_until, p.observed_until) || !Array.isArray(actualRecords) ||
         actualRecords.length !== p.records.length || !p.records.every((r, i) => record(actualRecords[i]) && Object.entries(r).every(([k, v]) =>
           k === "occurred_at" ? sameFactInstant(v, actualRecords[i][k]) : same(v, actualRecords[i][k])))) return null;
-    sections.push({ title: "实际观察范围", rows: [
+    sections.push({ title: "观察范围", rows: [
       { label: "观察开始", value: p.observed_from }, { label: "观察结束", value: p.observed_until },
-      { label: "实际目标与记录", value: `${p.target_keys.length} 个已选目标、${p.records.length} 条固定原记录` },
-      { label: "历史保留", value: p.previous ? `保留上一固定第 ${p.previous.revision} 版，追加新版本` : "建立首版固定观察事实" },
+      { label: "目标与记录", value: `${p.target_keys.length} 个目标、${p.records.length} 条记录` },
+      { label: "版本", value: p.previous ? "在上一版基础上新增一版" : "第一版" },
     ] });
     for (const r of p.records) {
       const choice = host.records.find(c => same(c.record, r));
       if (!choice) return null;
       const known = ["raw_value", "value", "unit", "conditions", "environment", "equipment_label", "note", "text"];
-      sections.push({ title: choice.label, rows: [{ label: "实际原记录说明", value: choice.detail },
-        { label: "记录发生时间", value: r.occurred_at }, { label: "记录原时区", value: r.original_timezone },
-        ...known.filter(k => Object.hasOwn(r.raw_material, k)).map(k => ({ label: ({ raw_value: "原值", value: "原值", unit: "单位", conditions: "实际工况", environment: "实际环境", equipment_label: "实际设备", note: "原备注", text: "原事实说明" } as Record<string, string>)[k], value: businessText(r.raw_material[k]) })),
+      sections.push({ title: choice.label, rows: [{ label: "记录说明", value: choice.detail },
+        { label: "发生时间", value: r.occurred_at }, { label: "时区", value: r.original_timezone },
+        ...known.filter(k => Object.hasOwn(r.raw_material, k)).map(k => ({ label: ({ raw_value: "实测值", value: "实测值", unit: "单位", conditions: "工况", environment: "环境", equipment_label: "设备", note: "备注", text: "说明" } as Record<string, string>)[k], value: businessText(r.raw_material[k]) })),
       ] });
       rawRefs.push(...r.sources);
     }
@@ -289,26 +288,25 @@ export function readFactBusinessReview(host: FactHost, review: Record<string, un
         body.reviewer_id !== host.binding.caller_id || !Array.isArray(body.participants) || !body.participants.length ||
         !record(body.participant_owner_material) || !Array.isArray(body.pair_applicability) || !Array.isArray(body.action_fulfillment) ||
         body.pair_applicability.length !== p.pair_applicability.length || body.action_fulfillment.length !== p.action_fulfillment.length) return null;
-    sections.push({ title: "具名复核范围", rows: [
-      { label: "固定候选", value: `候选第 ${p.candidate.revision} 版，原固定失败不覆盖` },
-      { label: "固定观察版本", value: p.observations.map(o => `第 ${o.revision} 版`).join("、") },
-      { label: "本人总体专业结论", value: businessConclusion(p.conclusion) },
-      { label: "实际参与者核对", value: `${body.participants.length} 名参与者，由服务器实际owner核对；界面不编辑参与者或独立资格` },
+    sections.push({ title: "复核范围", rows: [
+      { label: "观察记录", value: `${p.observations.length} 份` },
+      { label: "总体结论", value: businessConclusion(p.conclusion) },
+      { label: "参与者", value: `${body.participants.length} 人` },
     ] });
     for (const [i, assessment] of p.pair_applicability.entries()) {
       const actual = body.pair_applicability[i];
       if (!record(actual) || !Object.entries(assessment).every(([k, v]) => same(v, actual[k]))) return null;
       const pair = host.pairs.find(c => same(c.mapping, assessment.mapping)); if (!pair) return null;
-      sections.push({ title: pair.label, rows: [{ label: "原失败与实际复验对应", value: pair.detail },
-        { label: "本项专业结论", value: businessConclusion(assessment.conclusion) }, { label: "本人结论说明", value: assessment.reason }] });
+      sections.push({ title: pair.label, rows: [{ label: "原失败与复验", value: pair.detail },
+        { label: "结论", value: businessConclusion(assessment.conclusion) }, { label: "结论说明", value: assessment.reason }] });
       rawRefs.push(...assessment.sources, ...(assessment.method ? [assessment.method] : []), ...(assessment.criterion ? [assessment.criterion] : []));
     }
     for (const [i, assessment] of p.action_fulfillment.entries()) {
       const actual = body.action_fulfillment[i];
       if (!record(actual) || !record(actual.action) || actual.action.action_id !== assessment.action_id || actual.conclusion !== assessment.conclusion || actual.reason !== assessment.reason) return null;
       const action = host.actions.find(c => c.action_id === assessment.action_id); if (!action) return null;
-      sections.push({ title: action.label, rows: [{ label: "实际整改依据", value: action.detail },
-        { label: "本项履行结论", value: businessConclusion(assessment.conclusion) }, { label: "本人结论说明", value: assessment.reason }] });
+      sections.push({ title: action.label, rows: [{ label: "整改", value: action.detail },
+        { label: "履行结论", value: businessConclusion(assessment.conclusion) }, { label: "结论说明", value: assessment.reason }] });
       rawRefs.push(...assessment.sources);
     }
   } else return null;
@@ -319,27 +317,26 @@ export function readFactBusinessReview(host: FactHost, review: Record<string, un
   const inspection = review.inspection;
   const gaps = inspection.missing;
   if (!Array.isArray(gaps) || !gaps.every(m => typeof m === "string" || record(m) && text(m.detail))) return null;
-  const gapLabels: Record<string, string> = { OBSERVATION_TARGETS_INCOMPLETE: "实际观察目标尚未覆盖规则要求的全部范围。",
-    OBSERVATION_SAMPLING_INCOMPLETE: "实际原记录数量尚未达到规则抽样要求。", OBSERVATION_INTERVAL_INCOMPLETE: "实际观察区间尚未覆盖规则规定的完整观察期。" };
+  const gapLabels: Record<string, string> = { OBSERVATION_TARGETS_INCOMPLETE: "观察目标还没有覆盖规则要求的全部范围。",
+    OBSERVATION_SAMPLING_INCOMPLETE: "记录数量还没有达到抽样要求。", OBSERVATION_INTERVAL_INCOMPLETE: "观察时间还没有覆盖规则要求的完整观察期。" };
   const judgments = ["applicable", "independently_verified", "observation_complete"].filter(k => Object.hasOwn(inspection, k));
-  sections.push({ title: "服务器实际核对与保留缺项", rows: [
-    ...judgments.map(k => ({ label: ({ applicable: "实际适用性", independently_verified: "实际独立核验", observation_complete: "观察完整性" } as Record<string, string>)[k],
-      value: inspection[k] === null ? "尚不能确定，保持未知" : inspection[k] === true ? "服务器已核对" : inspection[k] === false ? "服务器核对不满足" : null })),
-    ...gaps.map(m => ({ label: "实际缺项", value: typeof m === "string" ? gapLabels[m] ?? "仍有来源或专业材料需核对，不能据本次保存作有效性决定。" : String(m.detail) })),
-    { label: "本次核验与有效性", value: "本次只保存事实或具名专业结论；有效性与关闭均未办理" },
+  sections.push({ title: "核对结果与缺项", rows: [
+    ...judgments.map(k => ({ label: ({ applicable: "适用性", independently_verified: "独立验证", observation_complete: "观察完整性" } as Record<string, string>)[k],
+      value: inspection[k] === null ? "待确认" : inspection[k] === true ? "已满足" : inspection[k] === false ? "不满足" : null })),
+    ...gaps.map(m => ({ label: "缺项", value: typeof m === "string" ? gapLabels[m] ?? "还有资料需要核对。" : String(m.detail) })),
   ] });
-  sections.push({ title: "当前专业职责、政策与缺项", rows: [
-    { label: "专业办理资格", value: currentAuthority.authority.qualified === null ? "尚不能核对" : currentAuthority.authority.qualified ? "服务器已返回本操作当前资格" : "不满足当前专业资格" },
-    { label: "独立核验", value: currentAuthority.independence === "verified" ? "由服务器核对独立资格" : currentAuthority.independence === "not_required" ? "本观察记录不作为独立复核" : "独立资格尚未核对" },
-    ...currentAuthority.missing.map(m => ({ label: "实际缺项", value: m.detail })),
+  sections.push({ title: "办理权限与验证规则", rows: [
+    { label: "办理权限", value: currentAuthority.authority.qualified === null ? "暂无法确认" : currentAuthority.authority.qualified ? "有权限" : "无权限" },
+    { label: "独立性", value: currentAuthority.independence === "verified" ? "已确认独立" : currentAuthority.independence === "not_required" ? "观察记录不需要独立复核" : "独立性待确认" },
+    ...currentAuthority.missing.map(m => ({ label: "缺项", value: m.detail })),
     ...["purpose", "method", "acceptance", "observation_until", "valid_until"].filter(k => Object.hasOwn(policy, k)).map(k => ({
-      label: ({ purpose: "固定政策用途", method: "固定政策方法", acceptance: "固定政策接受准则", observation_until: "固定政策观察截止", valid_until: "固定政策有效截止" } as Record<string, string>)[k],
+      label: ({ purpose: "用途", method: "验证方法", acceptance: "接受准则", observation_until: "观察截止", valid_until: "规则有效期至" } as Record<string, string>)[k],
       value: businessText(policy[k]),
     })),
-    { label: "有效性与关闭", value: "均未办理，不从本次保存或专业结论推定措施已有效" },
+    { label: "有效性与关闭", value: "尚未判定，需另行办理" },
   ] });
-  return { title: command.operation === observationOperation ? "核对本次实际观察事实" : "核对本次独立具名专业决定", sections,
+  return { title: command.operation === observationOperation ? "观察记录" : "独立复核", sections,
     sources: visible as FactSourceChoice[], synthetic: body.nature === "synthetic" || currentAuthority.authority.synthetic,
-    effect: command.operation === observationOperation ? "追加不可变观察记录与固定历史。观察完整性仍由实际规则及owner核对，未决定有效性或关闭。" :
-      "保存本人具名的逐配对、逐措施及总体专业结论。结论未知保持未知，未决定措施有效、问题关闭或成品放行。", complete: true };
+    effect: command.operation === observationOperation ? "保存后新增一条观察记录，不判定有效性，也不关闭问题。" :
+      "保存你签字的复核结论。不判定措施有效，不关闭问题，也不放行成品。", complete: true };
 }

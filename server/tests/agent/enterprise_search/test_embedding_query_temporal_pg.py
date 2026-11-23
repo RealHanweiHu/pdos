@@ -13,25 +13,23 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
-from langgraph.checkpoint.postgres import PostgresSaver
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from temporalio.client import Client
 
-from pdos_next.agent.enterprise_search.assistant_graph import AssistantExtractGraph
+from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
 from pdos_next.agent.enterprise_search.embedding_activities import (
     EmbeddingActivities,
     EmbeddingPorts,
 )
 from pdos_next.agent.enterprise_search.embedding_query import QueryPorts
 from pdos_next.agent.enterprise_search.embedding_query_binding import TOOL
-from pdos_next.agent.kernel.activities import configure_agent_kernel
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.models import AgentToolCall, ValidationBudget
-from pdos_next.agent.kernel.temporal_port import TemporalPort, workflow_id
+from pdos_next.agent.session.activities import configure_agent_kernel
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.session.models import AgentToolCall, ValidationBudget
+from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
 from pdos_next.api import create_app
-from pdos_next.workflows.checkpoints import verified_checkpoint_url
 from tests.agent.enterprise_search.embedding_harness import (
     SyntheticEmbedding,
     command_for,
@@ -50,7 +48,6 @@ pytestmark = pytest.mark.skipif(
         os.environ.get(name)
         for name in (
             "TEST_DATABASE_URL",
-            "PDOS_CHECKPOINT_DATABASE_URL",
             "PDOS_TEMPORAL_ADDRESS",
             "PDOS_TEMPORAL_NAMESPACE",
         )
@@ -95,9 +92,8 @@ def test_actual_run_query_embedding_is_read_derived_accounted_once_and_not_page_
     backend = EmbeddingPorts(independent, pricing, independent)
     profile_receipt, _ = save_profile(setup, backend, command_for(setup))
     profile_id = UUID(profile_receipt["subject_id"])
-    checkpoint_url = os.environ["PDOS_CHECKPOINT_DATABASE_URL"]
-    checkpoint = verified_checkpoint_url(checkpoint_url)
-    background = EmbeddingActivities(setup.engine, backend, checkpoint_url=checkpoint_url)
+
+    background = EmbeddingActivities(setup.engine, backend)
     plan = background.plan(reference_for(setup, profile_receipt))
     for identity in plan["batches"]:
         assert (
@@ -120,10 +116,10 @@ def test_actual_run_query_embedding_is_read_derived_accounted_once_and_not_page_
         cost_required=False,
         provider_for=lambda *_: "synthetic-assistant-no-egress",
     )
-    bootstrap._assistant_adapter.graph = AssistantExtractGraph(
+    bootstrap._assistant_adapter.graph = AssistantExtractProfile(
         BoundHost(bootstrap.store, adapters),
         bootstrap._assistant_adapter,
-        checkpointer_factory=lambda: PostgresSaver.from_conn_string(checkpoint),
+
     )
     monkeypatch.setattr(setup.engine, "_pdos_agent_kernel_adapters", None, raising=False)
     configure_agent_kernel(setup.engine, adapters)

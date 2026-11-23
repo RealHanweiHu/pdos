@@ -57,8 +57,9 @@ def aggregate(states):
     return "READY" if states else "UNKNOWN"
 
 
-# Project health (P17 as revised by P61): five tiers, first match wins, fixed order.
-# Each tier names the rule that produced it so every view can drill down to it.
+# Project health (P17, P61, revised by P141): five tiers, deterministic rule-only projection.
+# Gate readiness stays strict on exit checks; execution health surfaces overdue commitments
+# and milestone slip ahead of in-progress stage outcomes.
 HEALTH_RULES = (
     {
         "id": "project.health.blocked",
@@ -69,31 +70,34 @@ HEALTH_RULES = (
     },
     {
         "id": "project.health.unknown",
-        "version": 1,
+        "version": 2,
         "state": "unknown",
         "label": "待核对",
-        "when": "必需依据不完整或已失效（门禁聚合为 UNKNOWN），或未采用阶段路径",
+        "when": "未采用阶段路径、固定立项/定义依据失效，或规划及后续阶段尚无批准基线",
     },
     {
         "id": "project.health.risk",
-        "version": 1,
+        "version": 2,
         "state": "risk",
         "label": "有风险",
-        "when": "当前承诺已逾期且未确认履行，或出口带固定例外条件（READY_WITH_CONDITIONS）",
+        "when": (
+            "当前承诺已逾期且未确认履行、下一阶段节点预测晚于基线或承诺，"
+            "或出口带固定例外条件（READY_WITH_CONDITIONS）"
+        ),
     },
     {
         "id": "project.health.pending_approval",
         "version": 1,
         "state": "pending_approval",
         "label": "待批准",
-        "when": "出口条件已具备，当前评审等待具名阶段决定",
+        "when": "当前评审已提交且无阻塞与风险，等待具名阶段决定",
     },
     {
         "id": "project.health.normal",
-        "version": 1,
+        "version": 2,
         "state": "normal",
         "label": "正常",
-        "when": "以上均不命中",
+        "when": "阶段在途正常推进，核心固定依据与基线有效且无阻塞、逾期承诺或节点滑期",
     },
 )
 _RULES = {rule["state"]: rule for rule in HEALTH_RULES}
@@ -109,23 +113,28 @@ def _tier(state, reason):
     }
 
 
-def health(*, gate_state, overdue, pending, adopted):
-    # Fixed, rule-only priority (P61). Missing required evidence remains unknown;
-    # exit outcomes enter only through gate rule results, never as counts or ratios.
+def health(*, gate_state, overdue, pending, adopted, slipped=False, setup_incomplete=None):
+    # P141: overdue commitments and milestone slip are never masked by uncompleted in-stage
+    # exit outcomes, and healthy mid-stage execution is Normal rather than permanently Unknown.
     if gate_state == "BLOCKED":
         return _tier("blocked", "当前出口存在硬阻塞")
-    if gate_state == "UNKNOWN" or not adopted:
-        return _tier(
-            "unknown",
-            "当前必需依据不完整或已失效" if adopted else "尚未采用阶段模板",
-        )
     if overdue:
         return _tier("risk", f"{overdue} 项当前承诺已逾期且未确认履行")
+    if slipped:
+        return _tier("risk", "下一阶段节点预测晚于基线或未履行承诺")
     if gate_state == "READY_WITH_CONDITIONS":
         return _tier("risk", "当前出口仍受固定例外条件约束")
-    if pending:
+    if not adopted:
+        return _tier("unknown", "尚未采用阶段模板")
+    if pending and gate_state == "READY":
         return _tier("pending_approval", "出口条件已具备，等待具名阶段决定")
-    return _tier("normal", "当前出口依据齐全且无已知逾期承诺")
+    if pending and gate_state == "UNKNOWN":
+        return _tier("unknown", "阶段评审已提交但当前出口依据尚未齐备")
+    if setup_incomplete is None:
+        setup_incomplete = gate_state == "UNKNOWN"
+    if setup_incomplete:
+        return _tier("unknown", "当前必需依据不完整、已失效或尚无批准基线")
+    return _tier("normal", "阶段在途正常推进，无已知阻塞、逾期承诺或节点滑期")
 
 
 def stable(value):

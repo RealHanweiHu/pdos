@@ -6,6 +6,7 @@ import json
 from datetime import UTC, datetime
 
 from sqlalchemy import and_, func, or_, select, union_all
+from sqlalchemy.orm import aliased
 
 from pdos_next.core import (
     models as registered_models,  # noqa: F401 -- registry before domain children
@@ -29,13 +30,29 @@ def records(ctx, queue):
     from pdos_next.domain.my_work import attention_work as personal_attention_work
     from pdos_next.domain.projects.work import followup as project_owner_followup
 
+    # Many attention rows share a project. Read its authorized header once, then
+    # reuse it for both the G0 risk binding and the final projection.
+    projects = (
+        select(
+            Project.tenant_id,
+            Project.category_id,
+            Project.product_id,
+            Project.id,
+            Project.name,
+            Project.owner_id,
+            Project.visibility,
+            Project.g0_decision_id,
+        )
+        .where(Project.tenant_id == ctx.tenant_id)
+        .cte("attention_project_heads")
+        .prefix_with("MATERIALIZED")
+    )
     sources = union_all(
         *(
             query
             for adapter in (
                 personal_attention_work,
                 personal_attention_external_wait,
-                personal_attention_project_risk,
                 personal_attention_decisions,
                 personal_attention_verification,
                 personal_attention_supply_commitment,
@@ -44,7 +61,8 @@ def records(ctx, queue):
                 automation_template_attention,
             )
             for query in adapter.queries(ctx, queue)
-        )
+        ),
+        *personal_attention_project_risk.queries(ctx, queue, project=aliased(Project, projects)),
     ).subquery("attention_sources")
     c = sources.c
     return (
@@ -52,7 +70,7 @@ def records(ctx, queue):
             *c,
             Category.name.label("category_name"),
             Product.name.label("product_name"),
-            Project.name.label("project_name"),
+            projects.c.name.label("project_name"),
             Principal.name.label("responsible_name"),
         )
         .select_from(sources)
@@ -72,14 +90,14 @@ def records(ctx, queue):
             ),
         )
         .outerjoin(
-            Project,
+            projects,
             and_(
-                Project.tenant_id == c.tenant_id,
-                Project.category_id == c.category_id,
-                Project.product_id == c.product_id,
-                Project.id == c.project_id,
-                or_(c.owner_id.is_(None), Project.owner_id == c.owner_id),
-                or_(c.visibility.is_(None), Project.visibility == c.visibility),
+                projects.c.tenant_id == c.tenant_id,
+                projects.c.category_id == c.category_id,
+                projects.c.product_id == c.product_id,
+                projects.c.id == c.project_id,
+                or_(c.owner_id.is_(None), projects.c.owner_id == c.owner_id),
+                or_(c.visibility.is_(None), projects.c.visibility == c.visibility),
             ),
         )
         .join(
@@ -94,7 +112,7 @@ def records(ctx, queue):
             c.responsible_id == ctx.requester_id,
             c.queue == queue,
             or_(c.product_id.is_(None), Product.id.is_not(None)),
-            or_(c.project_id.is_(None), Project.id.is_not(None)),
+            or_(c.project_id.is_(None), projects.c.id.is_not(None)),
         )
     )
 
@@ -209,6 +227,18 @@ def read(s, ctx, queue, cursor=None, page_size=20):
         raise DomainError("FORBIDDEN_SCOPE", "注意项须使用本人只读快照事务。", 403)
     if queue not in QUEUES or type(page_size) is not int or not 1 <= page_size <= 100:
         raise DomainError("VALIDATION_FAILED", "注意项分组或每页数量无效。", 422)
+    header = {
+        "version": VERSION,
+        "principal_id": str(ctx.requester_id),
+        "queue": queue,
+        "as_of": _time(s.scalar(select(func.transaction_timestamp()))),
+    }
+    # Every attention row inner-joins a visible category in this same RLS snapshot.
+    # A cursor still needs its original anchor checked after a grant is revoked.
+    if cursor is None and s.scalar(
+        select(Category.id).where(Category.tenant_id == ctx.tenant_id).limit(1)
+    ) is None:
+        return {**header, "items": [], "total_records": 0, "next_cursor": None}
     page = records(ctx, queue).subquery("current_attention")
     query = select(page)
     if cursor is not None:
@@ -216,25 +246,26 @@ def read(s, ctx, queue, cursor=None, page_size=20):
         anchor = s.execute(query.where(page.c.key == key)).mappings().one_or_none()
         if anchor is None or _watermark(anchor) != watermark:
             raise DomainError("FORBIDDEN_SCOPE", "分页来源已变化或不可读，请刷新队列。", 403)
+        total = s.scalar(select(func.count()).select_from(page))
         query = query.where(
             or_(
                 page.c.recorded_at < anchor["recorded_at"],
                 and_(page.c.recorded_at == anchor["recorded_at"], page.c.key < key),
             )
         )
-    total = s.scalar(select(func.count()).select_from(page))
+    if cursor is None:
+        query = query.add_columns(func.count().over().label("total_records"))
     rows = list(
         s.execute(
             query.order_by(page.c.recorded_at.desc(), page.c.key.desc()).limit(page_size + 1)
         ).mappings()
     )
+    if cursor is None:
+        total = rows[0]["total_records"] if rows else 0
     selected = rows[:page_size]
     return {
-        "version": VERSION,
-        "principal_id": str(ctx.requester_id),
-        "queue": queue,
+        **header,
         "items": [entry(row, ctx, queue) for row in selected],
         "total_records": total,
         "next_cursor": _cursor(ctx, queue, selected[-1]) if len(rows) > page_size else None,
-        "as_of": _time(s.scalar(select(func.transaction_timestamp()))),
     }

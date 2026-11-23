@@ -1,6 +1,6 @@
 """Claim reads and source roots under the caller's actual tenant/category audience."""
 
-from pdos_next.agent.kernel.models import PublicWebSnapshot
+from pdos_next.agent.session.models import PublicWebSnapshot
 from pdos_next.core.models import Artifact, Claim, ObjectAudience, Product, UploadedOriginal
 from sqlalchemy import select, text
 

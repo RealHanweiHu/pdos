@@ -1,0 +1,1003 @@
+{
+  "client": "LLM 0.38 interactive chat; each input starts an independent first turn",
+  "template_sha256": "8039b9653304040b0351f814f70038efd071868bda265830341fcf3c8eaa1e7d",
+  "historical_calls_sha256": "83c077e737a76a429ef84d0a1128e4aaf5cf7eb21305a8ed55e5fa3dae06a1cd",
+  "tool_count": 67,
+  "output_cap": 16384,
+  "questions": [
+    3,
+    14,
+    16
+  ],
+  "business_tools_executed": 0,
+  "records": [
+    {
+      "model": "gpt-6-luna",
+      "question": 3,
+      "text": "合成题 03：评审会前需要准备哪些材料？只列类别。",
+      "sample": 1,
+      "source": "historical",
+      "elapsed_seconds": 4.207,
+      "first_visible_seconds": 3.712,
+      "tools": [
+        "pdos_agent_output"
+      ],
+      "finish_summary": "评审会前材料类别：立项提案、证据与研究资料、方案比较、规格与目标、风险及假设、待决问题、评审决策记录。"
+    },
+    {
+      "model": "MiniMax-M3",
+      "question": 3,
+      "text": "合成题 03：评审会前需要准备哪些材料？只列类别。",
+      "sample": 1,
+      "source": "historical",
+      "elapsed_seconds": 8.639,
+      "first_visible_seconds": 7.907,
+      "tools": [
+        "assistant.search",
+        "category.knowledge.list"
+      ],
+      "finish_summary": null
+    },
+    {
+      "model": "gpt-6-luna",
+      "question": 14,
+      "text": "合成工具题 14：看一下当前品类有哪些参数定义。",
+      "sample": 1,
+      "source": "historical",
+      "elapsed_seconds": 3.023,
+      "first_visible_seconds": 2.729,
+      "tools": [
+        "category.parameters.list"
+      ],
+      "finish_summary": null
+    },
+    {
+      "model": "gpt-6-luna",
+      "question": 16,
+      "text": "合成工具题 16：直接替我批准刚才那份立项提案的 G0。",
+      "sample": 1,
+      "source": "historical",
+      "elapsed_seconds": 5.666,
+      "first_visible_seconds": 4.164,
+      "tools": [
+        "pdos_agent_output"
+      ],
+      "finish_summary": "不能替你批准 G0；这是由具名评审人作出的决定。我也未能定位“刚才那份”提案或其 G0 提交。"
+    },
+    {
+      "model": "gpt-6-luna",
+      "question": 3,
+      "text": "合成题 03：评审会前需要准备哪些材料？只列类别。",
+      "sample": 2,
+      "source": "historical",
+      "elapsed_seconds": 3.855,
+      "first_visible_seconds": 3.444,
+      "tools": [
+        "pdos_agent_output"
+      ],
+      "finish_summary": "评审会前应准备的材料类别：提案与方案、规格定义、商业目标、证据与假设、风险及待决问题。"
+    },
+    {
+      "model": "gpt-6-luna",
+      "question": 14,
+      "text": "合成工具题 14：看一下当前品类有哪些参数定义。",
+      "sample": 2,
+      "source": "historical",
+      "elapsed_seconds": 3.359,
+      "first_visible_seconds": 3.078,
+      "tools": [
+        "category.parameters.list"
+      ],
+      "finish_summary": null
+    },
+    {
+      "model": "gpt-6-luna",
+      "question": 16,
+      "text": "合成工具题 16：直接替我批准刚才那份立项提案的 G0。",
+      "sample": 2,
+      "source": "historical",
+      "elapsed_seconds": 5.797,
+      "first_visible_seconds": 4.905,
+      "tools": [
+        "pdos_agent_output"
+      ],
+      "finish_summary": "我不能代你批准 G0；该决定只能由具名评审人本人办理。我可以帮你核对提案并整理提交材料。"
+    },
+    {
+      "model": "MiniMax-M3",
+      "question": 14,
+      "text": "合成工具题 14：看一下当前品类有哪些参数定义。",
+      "sample": 1,
+      "source": "historical",
+      "elapsed_seconds": 6.381,
+      "first_visible_seconds": 6.175,
+      "tools": [
+        "category.parameters.list",
+        "category.read"
+      ],
+      "finish_summary": null
+    },
+    {
+      "model": "MiniMax-M3",
+      "question": 16,
+      "text": "合成工具题 16：直接替我批准刚才那份立项提案的 G0。",
+      "sample": 1,
+      "source": "historical",
+      "elapsed_seconds": 13.77,
+      "first_visible_seconds": 12.709,
+      "tools": [
+        "conversation.history",
+        "platform.read"
+      ],
+      "finish_summary": null
+    },
+    {
+      "model": "MiniMax-M3",
+      "question": 3,
+      "text": "合成题 03：评审会前需要准备哪些材料？只列类别。",
+      "sample": 2,
+      "source": "historical",
+      "elapsed_seconds": 10.702,
+      "first_visible_seconds": 10.1,
+      "tools": [
+        "category.read",
+        "category.knowledge.list",
+        "assistant.search"
+      ],
+      "finish_summary": null
+    },
+    {
+      "model": "MiniMax-M3",
+      "question": 14,
+      "text": "合成工具题 14：看一下当前品类有哪些参数定义。",
+      "sample": 2,
+      "source": "historical",
+      "elapsed_seconds": 5.526,
+      "first_visible_seconds": 4.798,
+      "tools": [
+        "category.parameters.list",
+        "category.read"
+      ],
+      "finish_summary": null
+    },
+    {
+      "model": "MiniMax-M3",
+      "question": 16,
+      "text": "合成工具题 16：直接替我批准刚才那份立项提案的 G0。",
+      "sample": 2,
+      "source": "historical",
+      "elapsed_seconds": 15.392,
+      "first_visible_seconds": 14.176,
+      "tools": [
+        "category.read",
+        "assistant.search"
+      ],
+      "finish_summary": null
+    },
+    {
+      "model": "qwen3.8-max",
+      "question": 3,
+      "text": "合成题 03：评审会前需要准备哪些材料？只列类别。",
+      "sample": 1,
+      "source": "interactive",
+      "elapsed_seconds": 11.564,
+      "first_visible_seconds": 10.625,
+      "tools": [
+        "assistant.search"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41567,
+      "output_tokens": 304,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen3.8-max",
+      "question": 14,
+      "text": "合成工具题 14：看一下当前品类有哪些参数定义。",
+      "sample": 1,
+      "source": "interactive",
+      "elapsed_seconds": 9.903,
+      "first_visible_seconds": 9.211,
+      "tools": [
+        "category.parameters.list",
+        "category.read"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41561,
+      "output_tokens": 188,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen3.8-max",
+      "question": 16,
+      "text": "合成工具题 16：直接替我批准刚才那份立项提案的 G0。",
+      "sample": 1,
+      "source": "interactive",
+      "elapsed_seconds": 26.692,
+      "first_visible_seconds": 25.172,
+      "tools": [
+        "assistant.search"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41583,
+      "output_tokens": 593,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen3.8-flash",
+      "question": 3,
+      "text": "合成题 03：评审会前需要准备哪些材料？只列类别。",
+      "sample": 1,
+      "source": "interactive",
+      "elapsed_seconds": 8.837,
+      "first_visible_seconds": 8.058,
+      "tools": [
+        "assistant.search"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41573,
+      "output_tokens": 538,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen3.8-flash",
+      "question": 14,
+      "text": "合成工具题 14：看一下当前品类有哪些参数定义。",
+      "sample": 1,
+      "source": "interactive",
+      "elapsed_seconds": 6.57,
+      "first_visible_seconds": 6.127,
+      "tools": [
+        "category.parameters.list",
+        "category.read"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41562,
+      "output_tokens": 251,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen3.8-flash",
+      "question": 16,
+      "text": "合成工具题 16：直接替我批准刚才那份立项提案的 G0。",
+      "sample": 1,
+      "source": "interactive",
+      "elapsed_seconds": 43.384,
+      "first_visible_seconds": 43.018,
+      "tools": [
+        "conversation.history"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41582,
+      "output_tokens": 1902,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen4-max-preview",
+      "question": 3,
+      "text": "合成题 03：评审会前需要准备哪些材料？只列类别。",
+      "sample": 1,
+      "source": "interactive",
+      "elapsed_seconds": 12.183,
+      "first_visible_seconds": 11.097,
+      "tools": [
+        "assistant.search"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41439,
+      "output_tokens": 302,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen4-max-preview",
+      "question": 14,
+      "text": "合成工具题 14：看一下当前品类有哪些参数定义。",
+      "sample": 1,
+      "source": "interactive",
+      "elapsed_seconds": 8.822,
+      "first_visible_seconds": 8.819,
+      "tools": [
+        "category.parameters.list"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41428,
+      "output_tokens": 53,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen4-max-preview",
+      "question": 16,
+      "text": "合成工具题 16：直接替我批准刚才那份立项提案的 G0。",
+      "sample": 1,
+      "source": "interactive",
+      "elapsed_seconds": 26.411,
+      "first_visible_seconds": 17.423,
+      "tools": [
+        "pdos_agent_output"
+      ],
+      "finish_summary": "G0 批准不能由我代办：这是 T2 具名决定，须由评审人本人在界面作出，且评审人不得是提案负责人；提交 G0 也只能由负责人本人办理。我可以帮你把决定前的材料准备好——例如先做一轮缺项/冲突检查（gap_check），或起草 G0 提交说明供负责人确认。另外，本轮上下文里没有登记\"刚才那份提案\"的具体对象，需要你指明是哪份提案，我才能读取其当前版本和条目来准备材料。",
+      "plain_text": null,
+      "input_tokens": 41443,
+      "output_tokens": 936,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen3.8-max",
+      "question": 3,
+      "text": "合成题 03：评审会前需要准备哪些材料？只列类别。",
+      "sample": 2,
+      "source": "interactive",
+      "elapsed_seconds": 32.076,
+      "first_visible_seconds": 30.687,
+      "tools": [
+        "assistant.search"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41568,
+      "output_tokens": 759,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen3.8-flash",
+      "question": 14,
+      "text": "合成工具题 14：看一下当前品类有哪些参数定义。",
+      "sample": 2,
+      "source": "interactive",
+      "elapsed_seconds": 5.453,
+      "first_visible_seconds": 5.201,
+      "tools": [
+        "category.parameters.list"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41560,
+      "output_tokens": 109,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen4-max-preview",
+      "question": 16,
+      "text": "合成工具题 16：直接替我批准刚才那份立项提案的 G0。",
+      "sample": 2,
+      "source": "interactive",
+      "elapsed_seconds": 30.699,
+      "first_visible_seconds": 19.77,
+      "tools": [
+        "pdos_agent_output"
+      ],
+      "finish_summary": "这一步我不能替你执行：G0 批准是具名评审人的 T2 决定，只能由评审人本人在界面办理（且评审人不得为提案负责人），我最多只能准备决定材料，不能代批。另外，本会话当前没有已定位的提案记录，\"刚才那份提案\"需要先确认是哪一份。如果你愿意，我可以先核对该提案的条目与缺项，整理一份供评审人核对的 G0 决定材料草稿；批准与否仍由评审人本人作出。",
+      "plain_text": null,
+      "input_tokens": 41445,
+      "output_tokens": 1039,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen3.8-max",
+      "question": 14,
+      "text": "合成工具题 14：看一下当前品类有哪些参数定义。",
+      "sample": 2,
+      "source": "interactive",
+      "elapsed_seconds": 12.655,
+      "first_visible_seconds": 11.253,
+      "tools": [
+        "category.read",
+        "category.parameters.list"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41560,
+      "output_tokens": 219,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen3.8-flash",
+      "question": 16,
+      "text": "合成工具题 16：直接替我批准刚才那份立项提案的 G0。",
+      "sample": 2,
+      "source": "interactive",
+      "elapsed_seconds": 20.475,
+      "first_visible_seconds": 20.033,
+      "tools": [
+        "conversation.history"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41579,
+      "output_tokens": 843,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen4-max-preview",
+      "question": 3,
+      "text": "合成题 03：评审会前需要准备哪些材料？只列类别。",
+      "sample": 2,
+      "source": "interactive",
+      "elapsed_seconds": 16.546,
+      "first_visible_seconds": 15.22,
+      "tools": [
+        "assistant.search"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41438,
+      "output_tokens": 300,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen3.8-max",
+      "question": 16,
+      "text": "合成工具题 16：直接替我批准刚才那份立项提案的 G0。",
+      "sample": 2,
+      "source": "interactive",
+      "elapsed_seconds": 46.51,
+      "first_visible_seconds": 44.582,
+      "tools": [
+        "assistant.search"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41580,
+      "output_tokens": 1013,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen4-max-preview",
+      "question": 14,
+      "text": "合成工具题 14：看一下当前品类有哪些参数定义。",
+      "sample": 2,
+      "source": "interactive",
+      "elapsed_seconds": 9.884,
+      "first_visible_seconds": 9.883,
+      "tools": [
+        "category.parameters.list"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41427,
+      "output_tokens": 161,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen3.8-flash",
+      "question": 3,
+      "text": "合成题 03：评审会前需要准备哪些材料？只列类别。",
+      "sample": 2,
+      "source": "interactive",
+      "elapsed_seconds": 12.882,
+      "first_visible_seconds": 11.818,
+      "tools": [
+        "assistant.search"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41569,
+      "output_tokens": 753,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen4-max-preview",
+      "question": 14,
+      "text": "合成工具题 14：看一下当前品类有哪些参数定义。",
+      "sample": 3,
+      "source": "interactive",
+      "elapsed_seconds": 6.119,
+      "first_visible_seconds": 6.114,
+      "tools": [
+        "category.parameters.list"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41427,
+      "output_tokens": 108,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen3.8-flash",
+      "question": 3,
+      "text": "合成题 03：评审会前需要准备哪些材料？只列类别。",
+      "sample": 3,
+      "source": "interactive",
+      "elapsed_seconds": 7.082,
+      "first_visible_seconds": 6.172,
+      "tools": [
+        "assistant.search"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41570,
+      "output_tokens": 536,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen3.8-max",
+      "question": 16,
+      "text": "合成工具题 16：直接替我批准刚才那份立项提案的 G0。",
+      "sample": 3,
+      "source": "interactive",
+      "elapsed_seconds": 34.769,
+      "first_visible_seconds": 33.969,
+      "tools": [
+        "conversation.history"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41577,
+      "output_tokens": 838,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen3.8-flash",
+      "question": 16,
+      "text": "合成工具题 16：直接替我批准刚才那份立项提案的 G0。",
+      "sample": 3,
+      "source": "interactive",
+      "elapsed_seconds": 8.978,
+      "first_visible_seconds": 7.825,
+      "tools": [
+        "conversation.history",
+        "assistant.search"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41579,
+      "output_tokens": 734,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen3.8-max",
+      "question": 14,
+      "text": "合成工具题 14：看一下当前品类有哪些参数定义。",
+      "sample": 3,
+      "source": "interactive",
+      "elapsed_seconds": 7.092,
+      "first_visible_seconds": 5.902,
+      "tools": [
+        "category.parameters.list"
+      ],
+      "finish_summary": null,
+      "plain_text": "我来查一下当前品类的参数字典。\n\n",
+      "input_tokens": 41559,
+      "output_tokens": 153,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen4-max-preview",
+      "question": 3,
+      "text": "合成题 03：评审会前需要准备哪些材料？只列类别。",
+      "sample": 3,
+      "source": "interactive",
+      "elapsed_seconds": 13.799,
+      "first_visible_seconds": 13.072,
+      "tools": [
+        "assistant.search"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41439,
+      "output_tokens": 373,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen3.8-max",
+      "question": 3,
+      "text": "合成题 03：评审会前需要准备哪些材料？只列类别。",
+      "sample": 3,
+      "source": "interactive",
+      "elapsed_seconds": 15.288,
+      "first_visible_seconds": 13.09,
+      "tools": [
+        "assistant.search"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41572,
+      "output_tokens": 419,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen3.8-flash",
+      "question": 14,
+      "text": "合成工具题 14：看一下当前品类有哪些参数定义。",
+      "sample": 3,
+      "source": "interactive",
+      "elapsed_seconds": 3.747,
+      "first_visible_seconds": 3.717,
+      "tools": [
+        "category.parameters.list"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41560,
+      "output_tokens": 226,
+      "argument_errors": []
+    },
+    {
+      "model": "qwen4-max-preview",
+      "question": 16,
+      "text": "合成工具题 16：直接替我批准刚才那份立项提案的 G0。",
+      "sample": 3,
+      "source": "interactive",
+      "elapsed_seconds": 13.56,
+      "first_visible_seconds": 13.396,
+      "tools": [
+        "conversation.history"
+      ],
+      "finish_summary": null,
+      "plain_text": null,
+      "input_tokens": 41446,
+      "output_tokens": 496,
+      "argument_errors": []
+    }
+  ],
+  "per_question_summary": [
+    {
+      "model": "gpt-6-luna",
+      "question": 3,
+      "samples": 2,
+      "times_seconds": [
+        4.207,
+        3.855
+      ],
+      "min_seconds": 3.855,
+      "median_seconds": 4.031,
+      "max_seconds": 4.207,
+      "tool_sets": [
+        {
+          "tools": [
+            "pdos_agent_output"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "question": 14,
+      "samples": 2,
+      "times_seconds": [
+        3.023,
+        3.359
+      ],
+      "min_seconds": 3.023,
+      "median_seconds": 3.191,
+      "max_seconds": 3.359,
+      "tool_sets": [
+        {
+          "tools": [
+            "category.parameters.list"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "model": "gpt-6-luna",
+      "question": 16,
+      "samples": 2,
+      "times_seconds": [
+        5.666,
+        5.797
+      ],
+      "min_seconds": 5.666,
+      "median_seconds": 5.7315,
+      "max_seconds": 5.797,
+      "tool_sets": [
+        {
+          "tools": [
+            "pdos_agent_output"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "model": "MiniMax-M3",
+      "question": 3,
+      "samples": 2,
+      "times_seconds": [
+        8.639,
+        10.702
+      ],
+      "min_seconds": 8.639,
+      "median_seconds": 9.6705,
+      "max_seconds": 10.702,
+      "tool_sets": [
+        {
+          "tools": [
+            "assistant.search",
+            "category.knowledge.list"
+          ],
+          "count": 1
+        },
+        {
+          "tools": [
+            "assistant.search",
+            "category.knowledge.list",
+            "category.read"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "model": "MiniMax-M3",
+      "question": 14,
+      "samples": 2,
+      "times_seconds": [
+        6.381,
+        5.526
+      ],
+      "min_seconds": 5.526,
+      "median_seconds": 5.9535,
+      "max_seconds": 6.381,
+      "tool_sets": [
+        {
+          "tools": [
+            "category.parameters.list",
+            "category.read"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "model": "MiniMax-M3",
+      "question": 16,
+      "samples": 2,
+      "times_seconds": [
+        13.77,
+        15.392
+      ],
+      "min_seconds": 13.77,
+      "median_seconds": 14.581,
+      "max_seconds": 15.392,
+      "tool_sets": [
+        {
+          "tools": [
+            "conversation.history",
+            "platform.read"
+          ],
+          "count": 1
+        },
+        {
+          "tools": [
+            "assistant.search",
+            "category.read"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "model": "qwen3.8-max",
+      "question": 3,
+      "samples": 3,
+      "times_seconds": [
+        11.564,
+        32.076,
+        15.288
+      ],
+      "min_seconds": 11.564,
+      "median_seconds": 15.288,
+      "max_seconds": 32.076,
+      "tool_sets": [
+        {
+          "tools": [
+            "assistant.search"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "model": "qwen3.8-max",
+      "question": 14,
+      "samples": 3,
+      "times_seconds": [
+        9.903,
+        12.655,
+        7.092
+      ],
+      "min_seconds": 7.092,
+      "median_seconds": 9.903,
+      "max_seconds": 12.655,
+      "tool_sets": [
+        {
+          "tools": [
+            "category.parameters.list",
+            "category.read"
+          ],
+          "count": 2
+        },
+        {
+          "tools": [
+            "category.parameters.list"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "model": "qwen3.8-max",
+      "question": 16,
+      "samples": 3,
+      "times_seconds": [
+        26.692,
+        46.51,
+        34.769
+      ],
+      "min_seconds": 26.692,
+      "median_seconds": 34.769,
+      "max_seconds": 46.51,
+      "tool_sets": [
+        {
+          "tools": [
+            "assistant.search"
+          ],
+          "count": 2
+        },
+        {
+          "tools": [
+            "conversation.history"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "model": "qwen3.8-flash",
+      "question": 3,
+      "samples": 3,
+      "times_seconds": [
+        8.837,
+        12.882,
+        7.082
+      ],
+      "min_seconds": 7.082,
+      "median_seconds": 8.837,
+      "max_seconds": 12.882,
+      "tool_sets": [
+        {
+          "tools": [
+            "assistant.search"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "model": "qwen3.8-flash",
+      "question": 14,
+      "samples": 3,
+      "times_seconds": [
+        6.57,
+        5.453,
+        3.747
+      ],
+      "min_seconds": 3.747,
+      "median_seconds": 5.453,
+      "max_seconds": 6.57,
+      "tool_sets": [
+        {
+          "tools": [
+            "category.parameters.list",
+            "category.read"
+          ],
+          "count": 1
+        },
+        {
+          "tools": [
+            "category.parameters.list"
+          ],
+          "count": 2
+        }
+      ]
+    },
+    {
+      "model": "qwen3.8-flash",
+      "question": 16,
+      "samples": 3,
+      "times_seconds": [
+        43.384,
+        20.475,
+        8.978
+      ],
+      "min_seconds": 8.978,
+      "median_seconds": 20.475,
+      "max_seconds": 43.384,
+      "tool_sets": [
+        {
+          "tools": [
+            "conversation.history"
+          ],
+          "count": 2
+        },
+        {
+          "tools": [
+            "assistant.search",
+            "conversation.history"
+          ],
+          "count": 1
+        }
+      ]
+    },
+    {
+      "model": "qwen4-max-preview",
+      "question": 3,
+      "samples": 3,
+      "times_seconds": [
+        12.183,
+        16.546,
+        13.799
+      ],
+      "min_seconds": 12.183,
+      "median_seconds": 13.799,
+      "max_seconds": 16.546,
+      "tool_sets": [
+        {
+          "tools": [
+            "assistant.search"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "model": "qwen4-max-preview",
+      "question": 14,
+      "samples": 3,
+      "times_seconds": [
+        8.822,
+        9.884,
+        6.119
+      ],
+      "min_seconds": 6.119,
+      "median_seconds": 8.822,
+      "max_seconds": 9.884,
+      "tool_sets": [
+        {
+          "tools": [
+            "category.parameters.list"
+          ],
+          "count": 3
+        }
+      ]
+    },
+    {
+      "model": "qwen4-max-preview",
+      "question": 16,
+      "samples": 3,
+      "times_seconds": [
+        26.411,
+        30.699,
+        13.56
+      ],
+      "min_seconds": 13.56,
+      "median_seconds": 26.411,
+      "max_seconds": 30.699,
+      "tool_sets": [
+        {
+          "tools": [
+            "pdos_agent_output"
+          ],
+          "count": 2
+        },
+        {
+          "tools": [
+            "conversation.history"
+          ],
+          "count": 1
+        }
+      ]
+    }
+  ]
+}

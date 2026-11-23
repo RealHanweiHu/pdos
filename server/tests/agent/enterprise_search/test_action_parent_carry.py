@@ -9,7 +9,7 @@ import pytest
 
 from pdos_next.agent.enterprise_search import action_sources as carry
 from pdos_next.agent.enterprise_search import verification_actions as actions
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.errors import DomainError
 from tests.agent.enterprise_search.test_action_sources import case  # noqa: F401
 

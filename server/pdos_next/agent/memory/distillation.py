@@ -72,8 +72,8 @@ def enabled(session, tenant_id, rule_key):
 
 def skill_state(session, tenant_id, *, catalog=None):
     """Why the distillation skill cannot run now, or None when it could."""
-    from pdos_next.agent.kernel.models import TenantSkillEnablement
-    from pdos_next.agent.kernel.skills import SkillCatalog
+    from pdos_next.agent.session.models import TenantSkillEnablement
+    from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 
     catalog = catalog or SkillCatalog()
     try:

@@ -9,9 +9,10 @@ from pydantic import Field, field_validator
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import load_only
 
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.core.category_scope import active_xiaopai_id
 from pdos_next.core.database import require_context, tenant_session
-from pdos_next.core.models import Artifact, Category, Principal, Product
+from pdos_next.core.models import Artifact, Category, Grant, Principal, Product
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.core.service import Context
 from pdos_next.domain.categories.preproject.models import ProjectOpenItem, Proposal
@@ -87,8 +88,99 @@ def _heads(session, ctx, model, identities, fields):
     }
 
 
-def projects(session, ctx, *, cursor=None, page_size=50, project_id=None):
+def _plan_summaries(session, ctx, rows):
+    plans = (
+        {
+            row.id: row
+            for row in session.execute(
+                select(
+                    PlanRevision.id,
+                    PlanRevision.project_id,
+                    PlanRevision.product_id,
+                    PlanRevision.revision,
+                    PlanRevision.status,
+                    PlanRevision.forecast["earliest_finish"].astext.label("earliest_finish"),
+                    PlanRevision.forecast["latest_finish"].astext.label("latest_finish"),
+                ).where(
+                    PlanRevision.tenant_id == ctx.tenant_id,
+                    PlanRevision.id.in_(
+                        {row.current_plan_id for row in rows if row.current_plan_id}
+                    ),
+                )
+            )
+        }
+        if any(row.current_plan_id for row in rows)
+        else {}
+    )
+    packages = defaultdict(list)
+    tasks = {}
+    if plans:
+        for package in session.execute(
+            select(
+                ProjectWorkPackage.plan_id,
+                ProjectWorkPackage.id,
+                ProjectWorkPackage.discipline,
+            ).where(
+                ProjectWorkPackage.tenant_id == ctx.tenant_id, ProjectWorkPackage.plan_id.in_(plans)
+            )
+        ):
+            packages[package.plan_id].append(
+                {"id": str(package.id), "discipline": package.discipline}
+            )
+        tasks = dict(
+            session.execute(
+                select(ProjectTask.plan_id, func.count(ProjectTask.id))
+                .where(ProjectTask.tenant_id == ctx.tenant_id, ProjectTask.plan_id.in_(plans))
+                .group_by(ProjectTask.plan_id)
+            ).all()
+        )
+    return plans, packages, tasks
+
+
+def _open_items(session, ctx, project_ids, *, mine):
+    open_items = defaultdict(list)
+    if project_ids:
+        for item in session.execute(
+            select(
+                ProjectOpenItem.id,
+                ProjectOpenItem.project_id,
+                ProjectOpenItem.kind,
+                ProjectOpenItem.title,
+                ProjectOpenItem.owner_id,
+                ProjectOpenItem.due_date,
+                ProjectOpenItem.status,
+            )
+            .where(
+                ProjectOpenItem.tenant_id == ctx.tenant_id,
+                ProjectOpenItem.project_id.in_(project_ids),
+                *((ProjectOpenItem.owner_id == ctx.requester_id,) if mine else ()),
+            )
+            .order_by(ProjectOpenItem.due_date, ProjectOpenItem.id)
+        ):
+            open_items[item.project_id].append(
+                {
+                    "id": str(item.id),
+                    "kind": item.kind,
+                    "title": item.title,
+                    "owner_id": str(item.owner_id),
+                    "due_date": item.due_date.isoformat(),
+                    "status": item.status,
+                }
+            )
+    return open_items
+
+
+def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, view="full"):
     _personal(session, ctx)
+    # Project, product and upstream audiences follow the human requester under RLS.
+    # A delegated run additionally needs its unique active writer's category grant.
+    if view != "navigation":
+        writer = active_xiaopai_id(session, ctx.tenant_id)
+        pai_categories = select(Grant.category_id).where(
+            Grant.tenant_id == ctx.tenant_id,
+            Grant.principal_id == writer,
+            or_(Grant.expires_at.is_(None), Grant.expires_at > func.statement_timestamp()),
+        )
     rows, next_cursor = _page(
         session,
         ctx,
@@ -96,26 +188,18 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None):
         cursor=cursor,
         page_size=page_size,
         identity=project_id,
-        fields=(
-            "category_id",
-            "product_id",
-            "owner_id",
-            "name",
-            "purpose",
-            "scope",
-            "visibility",
-            "status",
-            "revision",
-            "current_plan_id",
-            "g0_decision_id",
-            "created_at",
+        extra=(Project.category_id.in_(pai_categories),) if view == "pai" else (),
+        fields=("category_id", "product_id", "owner_id", "name", "status", "g0_decision_id")
+        + (
+            ("purpose", "scope", "visibility", "revision", "current_plan_id", "created_at")
+            if view == "full"
+            else ()
         ),
     )
-    categories = _heads(
-        session, ctx, Category, {row.category_id for row in rows}, ("name", "purpose")
-    )
+    labels = ("name", "purpose") if view == "full" else ("name",)
+    categories = _heads(session, ctx, Category, {row.category_id for row in rows}, labels)
     products = _heads(
-        session, ctx, Product, {row.product_id for row in rows}, ("category_id", "name", "purpose")
+        session, ctx, Product, {row.product_id for row in rows}, ("category_id", *labels)
     )
     project_ids = {row.id for row in rows}
     links = (
@@ -163,110 +247,17 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None):
         ctx,
         Artifact,
         {source.artifact_id for source in sources},
-        (
-            "category_id",
-            "product_id",
-            "original_id",
-            "revision",
-            "status",
-            "owner_id",
-            "visibility",
-        ),
+        ("category_id", "product_id", "original_id", "revision", "status", "owner_id", "visibility")
+        if view == "full"
+        else (),
     )
-    source_states = {identity: source_status(session, row) for identity, row in artifacts.items()}
     by_definition = defaultdict(list)
     for source in sources:
         by_definition[source.definition_id].append(source)
     by_project = defaultdict(list)
     for link in links:
         by_project[link.project_id].append(link)
-    plans = (
-        {
-            row.id: row
-            for row in session.execute(
-                select(
-                    PlanRevision.id,
-                    PlanRevision.project_id,
-                    PlanRevision.product_id,
-                    PlanRevision.revision,
-                    PlanRevision.status,
-                    PlanRevision.forecast["earliest_finish"].astext.label("earliest_finish"),
-                    PlanRevision.forecast["latest_finish"].astext.label("latest_finish"),
-                ).where(
-                    PlanRevision.tenant_id == ctx.tenant_id,
-                    PlanRevision.id.in_(
-                        {row.current_plan_id for row in rows if row.current_plan_id}
-                    ),
-                )
-            )
-        }
-        if any(row.current_plan_id for row in rows)
-        else {}
-    )
-    packages = defaultdict(list)
-    tasks = {}
-    if plans:
-        for package in session.execute(
-            select(
-                ProjectWorkPackage.plan_id,
-                ProjectWorkPackage.id,
-                ProjectWorkPackage.discipline,
-            ).where(
-                ProjectWorkPackage.tenant_id == ctx.tenant_id, ProjectWorkPackage.plan_id.in_(plans)
-            )
-        ):
-            packages[package.plan_id].append(
-                {"id": str(package.id), "discipline": package.discipline}
-            )
-        tasks = dict(
-            session.execute(
-                select(ProjectTask.plan_id, func.count(ProjectTask.id))
-                .where(ProjectTask.tenant_id == ctx.tenant_id, ProjectTask.plan_id.in_(plans))
-                .group_by(ProjectTask.plan_id)
-            ).all()
-        )
-    open_items = defaultdict(list)
-    if project_ids:
-        for item in session.execute(
-            select(
-                ProjectOpenItem.id,
-                ProjectOpenItem.project_id,
-                ProjectOpenItem.kind,
-                ProjectOpenItem.title,
-                ProjectOpenItem.owner_id,
-                ProjectOpenItem.due_date,
-                ProjectOpenItem.status,
-            )
-            .where(
-                ProjectOpenItem.tenant_id == ctx.tenant_id,
-                ProjectOpenItem.project_id.in_(project_ids),
-            )
-            .order_by(ProjectOpenItem.due_date, ProjectOpenItem.id)
-        ):
-            open_items[item.project_id].append(
-                {
-                    "id": str(item.id),
-                    "kind": item.kind,
-                    "title": item.title,
-                    "owner_id": str(item.owner_id),
-                    "due_date": item.due_date.isoformat(),
-                    "status": item.status,
-                }
-            )
-    people = _heads(
-        session,
-        ctx,
-        Principal,
-        {row.owner_id for row in rows}
-        | {UUID(item["owner_id"]) for items in open_items.values() for item in items},
-        ("name",),
-    )
-    for items in open_items.values():
-        for item in items:
-            person = people.get(UUID(item["owner_id"]))
-            item["owner_name"] = person.name if person else None
-    updates = latest_work_updates(session, ctx, rows)
-    entries, unavailable = [], 0
+    visible, unavailable = [], 0
     for row in rows:
         product, category = products.get(row.product_id), categories.get(row.category_id)
         # The G0 root remains the project's fixed definition even if later links
@@ -290,6 +281,51 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None):
             or any(source.artifact_id not in artifacts for source in refs)
         ):
             unavailable += 1
+            continue
+        visible.append((row, product, category, definition, refs))
+    rows = [row for row, *_ in visible]
+    ask_categories = (
+        set(session.scalars(pai_categories.where(Grant.category_id.in_(categories))))
+        if rows and view in ("work", "full") else set()
+    )
+    project_ids = {row.id for row in rows}
+    entries = []
+    if view in ("work", "full"):
+        open_items = _open_items(session, ctx, project_ids, mine=view == "work")
+    if view == "full":
+        plans, packages, tasks = _plan_summaries(session, ctx, rows)
+        people = _heads(
+            session,
+            ctx,
+            Principal,
+            {row.owner_id for row in rows}
+            | {UUID(item["owner_id"]) for items in open_items.values() for item in items},
+            ("name",),
+        )
+        for items in open_items.values():
+            for item in items:
+                person = people.get(UUID(item["owner_id"]))
+                item["owner_name"] = person.name if person else None
+        updates = latest_work_updates(session, ctx, rows)
+        source_states = {
+            identity: source_status(session, row) for identity, row in artifacts.items()
+        }
+    for row, product, category, definition, refs in visible:
+        if view != "full":
+            entry = {
+                "category": {"id": str(category.id), "name": category.name},
+                "product": {"id": str(product.id), "name": product.name},
+                "project": {
+                    "id": str(row.id),
+                    "name": row.name,
+                    "status": row.status,
+                    "owner_id": str(row.owner_id),
+                },
+            }
+            if view == "work":
+                entry["openItems"] = open_items[row.id]
+                entry["project"]["can_ask_pai"] = row.category_id in ask_categories
+            entries.append(entry)
             continue
         current = all(
             source_states[source.artifact_id] == "active"
@@ -319,6 +355,7 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None):
                     "scope": row.scope,
                     "owner_id": str(row.owner_id),
                     "owner_name": people[row.owner_id].name if row.owner_id in people else None,
+                    "can_ask_pai": row.category_id in ask_categories,
                     "visibility": row.visibility,
                     "revision": row.revision,
                     "status": row.status,
@@ -423,6 +460,10 @@ class ProjectPage(StrictModel):
     page_size: int = Field(default=50, ge=1, le=200)
 
 
+class PortfolioPage(ProjectPage):
+    view: Literal["full", "navigation", "work", "pai"] = "full"
+
+
 class ActivityPage(ProjectPage):
     waiting: bool = False
 
@@ -443,10 +484,13 @@ class PersonalProjectWorkPage(ProjectPage):
 class SearchPage(StrictModel):
     q: str = Field(min_length=1, max_length=200)
     kind: Literal["all", "category", "project", "product", "proposal"] = "all"
-    cursor: str | None = Field(default=None, pattern=(
-        r"^(?:category|project|product|proposal):"
-        r"[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}:[a-f0-9]{16}$"
-    ))
+    cursor: str | None = Field(
+        default=None,
+        pattern=(
+            r"^(?:category|project|product|proposal):"
+            r"[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}:[a-f0-9]{16}$"
+        ),
+    )
     page_size: int = Field(default=20, ge=1, le=100)
 
     @field_validator("q")
@@ -468,9 +512,11 @@ def register_routes(app, engine, auth_dependency):
         )
 
     @app.get("/v1/personal/projects")
-    def portfolio(page: Annotated[ProjectPage, Query()], ctx: Context = auth_dependency):
+    def portfolio(page: Annotated[PortfolioPage, Query()], ctx: Context = auth_dependency):
         with scope(ctx) as session:
-            return projects(session, ctx, cursor=page.cursor, page_size=page.page_size)
+            return projects(
+                session, ctx, cursor=page.cursor, page_size=page.page_size, view=page.view
+            )
 
     @app.get("/v1/personal/projects/{project_id}")
     def project_detail(project_id: UUID, ctx: Context = auth_dependency):
@@ -509,7 +555,12 @@ def register_routes(app, engine, auth_dependency):
         with scope(ctx) as session:
             _personal(session, ctx)
             return search(
-                session, ctx, page.q, kind=page.kind, cursor=page.cursor, page_size=page.page_size,
+                session,
+                ctx,
+                page.q,
+                kind=page.kind,
+                cursor=page.cursor,
+                page_size=page.page_size,
             )
 
     @app.get("/v1/personal/g0-reviews")

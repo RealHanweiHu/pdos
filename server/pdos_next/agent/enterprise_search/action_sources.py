@@ -11,8 +11,8 @@ from uuid import UUID
 
 from sqlalchemy import select
 
-from pdos_next.agent.kernel.execution import scope_for_run
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
+from pdos_next.agent.domain_bindings.execution import scope_for_run
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.core.models import Base, ObjectAudience
 from pdos_next.core.service import digest, require_access
 from pdos_next.domain.builds.configurations.schemas import DefinitionReference

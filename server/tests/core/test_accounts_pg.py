@@ -10,7 +10,7 @@ from sqlalchemy import select, text, update
 from sqlalchemy.exc import DBAPIError, IntegrityError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import TenantAdministrator
+from pdos_next.agent.session.models import TenantAdministrator
 from pdos_next.core.accounts import management
 from pdos_next.core.accounts.passwords import hash_password
 from pdos_next.core.database import tenant_session

@@ -1,0 +1,19 @@
+{
+  "case": "release",
+  "goal": "请把这条合成记录整理成两行给负责人阅读。样件 A 已跑 30 次循环，目标 50 次，正式放行等待负责人签核。第一行写进度及还剩多少次，第二行写放行状态。",
+  "prompt": "1.6.0-zh-draft",
+  "model": "gpt-6-luna",
+  "run_id": "edbe00a2-cffb-4d44-8735-8e5ed63aa0c5",
+  "status": "completed",
+  "answer": "样件 A 循环进度：30/50 次，尚差 20 次。\n正式放行状态：等待负责人签核。",
+  "request_id": "req_f99fb03c539e42efbd6f2c6984485f9c",
+  "usage": {
+    "input_tokens": 8841,
+    "output_tokens": 64,
+    "cache_read_tokens": 8042,
+    "cache_creation_tokens": 796
+  },
+  "charges_micro_usd": 213,
+  "tools": [],
+  "wall_ms": 4469
+}

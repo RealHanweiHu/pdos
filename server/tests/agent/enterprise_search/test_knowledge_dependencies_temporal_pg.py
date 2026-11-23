@@ -14,9 +14,8 @@ from tests.agent.enterprise_search.test_retrieval_pg import register
 
 
 @pytest.mark.skipif(
-    not os.environ.get("PDOS_TEMPORAL_ADDRESS")
-    or not os.environ.get("PDOS_CHECKPOINT_DATABASE_URL"),
-    reason="Explicit verified local Temporal and checkpoint runtime required",
+    not os.environ.get("PDOS_TEMPORAL_ADDRESS"),
+    reason="Explicit verified local Temporal runtime required",
 )
 def test_http_knowledge_dependency_proof_survives_durable_continuation_and_replay(
     setup, monkeypatch,

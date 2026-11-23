@@ -1,0 +1,84 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P13",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "completed",
+  "seconds": 57.0,
+  "clarifications": [],
+  "run_id": "b606558c-29a8-4df8-b2fd-180702af932c",
+  "tenant_id": "8ef7982c-7c4d-4f4c-a5c0-91de5e944cc5",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 145182,
+  "held_tokens": 0,
+  "answer": "在我能查到的公司记录里，目前没有任何未完成任务：品类\"汽车充气泵\"下没有在办项目、提案或验证批次，这个会话刚开始，也没有遗留待办。任务清单功能在当前范围未开启，所以我只能按业务记录来核对。\n\n下一步最有用：告诉我任务记在哪个范围（项目名、品类名或你平时的叫法），我再照着找一遍；或者直接说要推进哪件事，我从那里接手。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:31:42.757168+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "当前可见范围内没有任何任务或待办记录；任务台账可能不在本品类或本权限范围内"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 7
+    },
+    "platform.read": {
+      "completed": 3
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.2-plain-answers-draft",
+    "prompt_digest": "3659ec87f646383a5c21491352aa8083c57a70092fa86c7e814f1e166eeafec9",
+    "system_digest": "9f9f5349165d292a30c3250a90155eaaf21d741c87e501945de623c4c7432028",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

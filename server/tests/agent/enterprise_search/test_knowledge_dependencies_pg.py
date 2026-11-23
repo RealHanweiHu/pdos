@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from pdos_next.agent.enterprise_search import assistant_ledger as ledger
 from pdos_next.agent.enterprise_search.assistant_sources import current, human_snapshot
 from pdos_next.agent.enterprise_search.indexing import project
-from pdos_next.agent.kernel.models import AgentToolCall
+from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.core.models import Artifact, Claim, Grant
 from pdos_next.domain.categories.preproject.category_models import KnowledgeEntry
 from pdos_next.errors import DomainError

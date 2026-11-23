@@ -23,7 +23,7 @@ const hint = (sessionOff: boolean, turnOff: boolean) => sessionOff ? "本会话�
 export function MemoryOffStart({ checked, onChange, turnOff = false, onTurnOffChange, disabled = false }: { checked: boolean; onChange: (value: boolean) => void; turnOff?: boolean; onTurnOffChange?: (value: boolean) => void; disabled?: boolean }) {
   const turn = !!onTurnOffChange && turnOff;
   return <details className={styles.objectPicker}>
-    <summary title={hint(checked, turn)} data-active={checked || turn ? "true" : undefined}><Brain size={13} aria-hidden="true"/>{label(checked, turn)}</summary>
+    <summary aria-label={hint(checked, turn)} title={hint(checked, turn)} data-active={checked || turn ? "true" : undefined}><Brain size={13} aria-hidden="true"/>{(checked || turn) && label(checked, turn)}</summary>
     <div className={styles.objectOptions}>
       {onTurnOffChange && <TurnOff checked={turnOff} onChange={onTurnOffChange} covered={checked} disabled={disabled}/>}
       <label><input type="checkbox" checked={checked} disabled={disabled} onChange={event => onChange(event.target.checked)}/>本会话不进记忆</label>
@@ -68,7 +68,7 @@ export function MemoryModeToggle({ api, root, sessionId, disabled = false, turnO
   if (!value) return state.error ? <p role="status" className={styles.lookupNote}>{state.error}</p> : null;
   const turn = !!onTurnOffChange && turnOff;
   return <details className={styles.objectPicker}>
-    <summary title={hint(value.memory_off, turn)} data-active={value.memory_off || turn ? "true" : undefined}><Brain size={13} aria-hidden="true"/>{label(value.memory_off, turn)}</summary>
+    <summary aria-label={hint(value.memory_off, turn)} title={hint(value.memory_off, turn)} data-active={value.memory_off || turn ? "true" : undefined}><Brain size={13} aria-hidden="true"/>{(value.memory_off || turn) && label(value.memory_off, turn)}</summary>
     <div className={styles.objectOptions}>
       {(onTurnOffChange || turnOff) && <TurnOff checked={turnOff} onChange={onTurnOffChange ?? (() => undefined)} covered={value.memory_off} disabled={disabled || busy || !onTurnOffChange}/>}
       <label><input type="checkbox" checked={pendingOff ?? value.memory_off} disabled={disabled || busy} onChange={event => void change(event.target.checked)}/>本会话不进记忆</label>

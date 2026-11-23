@@ -1,7 +1,7 @@
 from copy import deepcopy
 
 import pytest
-from pdos_next.agent.kernel.research_result import attach
+from pdos_next.agent.subtasks.research_result import attach
 from pdos_next.agent.research.egress import compact, overlaps
 from pdos_next.errors import DomainError
 

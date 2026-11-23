@@ -17,7 +17,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap, RuntimePorts
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
 from pdos_next.api import create_app
 from pdos_next.core.models import ObjectAudience, now
 from tests.agent.kernel.prompt_cache_browser_fixture import (

@@ -162,7 +162,7 @@ def _canonical_citation(body, locator):
 
 def _link_citation(s, row, link):
     """Read only through this transaction's actual actor, RLS and source lifecycle."""
-    from pdos_next.agent.kernel.models import PublicWebSnapshot
+    from pdos_next.agent.session.models import PublicWebSnapshot
     from pdos_next.core.models import Artifact
     from pdos_next.core.service import Context, source_for
     from sqlalchemy.orm import load_only

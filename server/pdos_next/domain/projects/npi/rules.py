@@ -18,6 +18,9 @@ Risk = Literal[
     "has_lithium_battery",
     "has_pressurized_chamber",
     "has_firmware_or_app",
+    "has_id_enclosure_change",
+    "has_pcba_change",
+    "is_line_transfer",
 ]
 PATH_FIELDS = (
     "has_battery",
@@ -30,6 +33,9 @@ RISK_FIELDS = (
     "has_lithium_battery",
     "has_pressurized_chamber",
     "has_firmware_or_app",
+    "has_id_enclosure_change",
+    "has_pcba_change",
+    "is_line_transfer",
 )
 PERMANENT = {"eol_test_capability": "pvt", "first_production_release": "mp"}
 
@@ -64,9 +70,16 @@ class Framework(StrictModel):
     stages: tuple[Stage, ...] = Field(min_length=1, max_length=16)
     outcomes: tuple[Outcome, ...] = Field(min_length=1, max_length=200)
     metrics: tuple[Metric, ...] = Field(default=(), max_length=30)
+    definition_review_roles: tuple[Key, ...] | None = Field(
+        default=None, min_length=1, max_length=30
+    )
 
     @model_validator(mode="after")
     def consistent(self) -> Self:
+        if self.definition_review_roles and len(set(self.definition_review_roles)) != len(
+            self.definition_review_roles
+        ):
+            raise ValueError("规格协审专业不能重复")
         stages = [stage.key for stage in self.stages]
         if len(stages) != len(set(stages)) or stages[0] != "planning" or "pvt" not in stages:
             raise ValueError("框架须以规划开始，保留独立 PVT 评审，阶段键不能重复")
@@ -124,17 +137,19 @@ class PlanBasis(StrictModel):
 
 def attributes(definition):
     """Only canonical, known definition fields count. Contradictory data stays unknown."""
-    found = {}
+    observations = {}
+    labels = {"是": True, "yes": True, "true": True, "否": False, "no": False, "false": False}
     for spec in definition["specs"]:
         key = spec["key"]
-        if key not in RISK_FIELDS or spec["availability"] != "known":
+        if key not in RISK_FIELDS:
             continue
-        value = spec.get("text")
-        if value in ("是", "yes", "true"):
-            found[key] = True
-        elif value in ("否", "no", "false"):
-            found[key] = False
-    return found
+        value = labels.get(spec.get("text")) if spec["availability"] == "known" else None
+        observations.setdefault(key, set()).add(value)
+    return {
+        key: next(iter(values))
+        for key, values in observations.items()
+        if len(values) == 1 and None not in values
+    }
 
 
 def path_for(facts, *, force_full=False):
@@ -175,7 +190,18 @@ def metric_result(metric, value):
     return "met" if value >= metric.minimum_percent else "unmet"
 
 
-def check(*, stages, outcomes, tasks, basis, sources, role_keys, estimates=None):
+def check(
+    *,
+    stages,
+    outcomes,
+    tasks,
+    basis,
+    sources,
+    role_keys,
+    estimates=None,
+    waived_keys=(),
+    allow_human_estimate=False,
+):
     """Return stable, addressable errors. estimates maps authorized references to minute bounds."""
     issues = []
 
@@ -185,6 +211,7 @@ def check(*, stages, outcomes, tasks, basis, sources, role_keys, estimates=None)
     estimates = estimates or {}
     stage_keys = {stage.key for stage in stages}
     outcome_keys = {outcome.key for outcome in outcomes}
+    outcome_roles = {outcome.key: outcome.role for outcome in outcomes}
     keys = {task.key for task in tasks}
     if len(keys) != len(tasks):
         issue("DUPLICATE_TASK", None)
@@ -192,6 +219,7 @@ def check(*, stages, outcomes, tasks, basis, sources, role_keys, estimates=None)
         issue("TASK_BASIS_MISMATCH", key)
     graph = {}
     covered = set()
+    owner_covered = set()
     for task in sorted(tasks, key=lambda entry: entry.key):
         graph[task.key] = set(task.depends_on)
         if any(key not in keys for key in task.depends_on):
@@ -211,11 +239,37 @@ def check(*, stages, outcomes, tasks, basis, sources, role_keys, estimates=None)
             or not set(entry.outcome_keys) <= outcome_keys
         ):
             issue("OUTCOME_UNAVAILABLE", task.key)
+        for key in entry.outcome_keys:
+            if outcome_roles.get(key) == entry.role:
+                owner_covered.add(key)
         bounds = (task.duration_min_minutes, task.duration_max_minutes)
-        if bounds != (None, None) and not any(
-            estimates.get((source.ref, task.key)) == bounds
-            and task.estimate_source == str(source.id)
-            for source in entry.sources
+        human_ok = (
+            allow_human_estimate
+            and task.estimate_source == "human_estimate"
+            and type(bounds[0]) is int
+            and type(bounds[1]) is int
+            and 0 < bounds[0] <= bounds[1] <= 525600
+        )
+        historical_ok = (
+            task.estimate_source == "category_historical"
+            and (
+                estimates.get(("category_historical", task.key)) == bounds
+                or any(
+                    estimates.get(("category_historical_outcome", key)) == bounds
+                    for key in entry.outcome_keys
+                )
+                or estimates.get(("category_historical_role", entry.role)) == bounds
+            )
+        )
+        if (
+            bounds != (None, None)
+            and not human_ok
+            and not historical_ok
+            and not any(
+                estimates.get((source.ref, task.key)) == bounds
+                and task.estimate_source == str(source.id)
+                for source in entry.sources
+            )
         ):
             issue("DURATION_UNSUPPORTED", task.key)
         covered.update(entry.outcome_keys)
@@ -225,8 +279,14 @@ def check(*, stages, outcomes, tasks, basis, sources, role_keys, estimates=None)
         issue("DEPENDENCY_CYCLE", " → ".join(error.args[1]))
         ordered = []
     for outcome in sorted(outcomes, key=lambda entry: entry.key):
+        if outcome.key in waived_keys:
+            continue
         if outcome.key not in covered:
             issue("REDLINE_UNCOVERED" if outcome.redline else "OUTCOME_UNCOVERED", outcome.key)
+        elif outcome.key not in owner_covered:
+            # P142: cross-functional contributing tasks may share an outcome_key as long as
+            # at least one task owned by the outcome's accountable role delivers it.
+            issue("OUTCOME_ROLE_MISMATCH", outcome.key)
 
     # A milestone points at actual work whose predecessor chain covers its exit.
     outputs = {}
@@ -240,7 +300,10 @@ def check(*, stages, outcomes, tasks, basis, sources, role_keys, estimates=None)
         if key not in stage_keys or target not in keys:
             issue("MILESTONE_BINDING_INVALID", key)
         elif ordered and any(
-            outcome.stage == key and outcome.key not in outputs[target] for outcome in outcomes
+            outcome.stage == key
+            and outcome.key not in waived_keys
+            and outcome.key not in outputs[target]
+            for outcome in outcomes
         ):
             issue("MILESTONE_EXIT_NOT_COVERED", key)
     bound = set(basis.milestones.values())

@@ -18,7 +18,7 @@ from pdos_next.agent.enterprise_search import indexing
 from pdos_next.agent.enterprise_search.events import ProjectionSender
 from pdos_next.agent.enterprise_search.models import SearchSource
 from pdos_next.agent.enterprise_search.workflow import EnterpriseProjection
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.core.dispatch.outbox import dispatch_once
 from pdos_next.core.models import Inbox, Outbox
 from pdos_next.errors import DomainError

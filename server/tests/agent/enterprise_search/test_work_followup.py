@@ -12,7 +12,8 @@ from pydantic import ValidationError
 from pdos_next.agent.enterprise_search import action_sources as carry
 from pdos_next.agent.enterprise_search import work_followup_actions as actions
 from pdos_next.agent.enterprise_search import work_followup_candidates as candidates
-from pdos_next.agent.kernel import host, work_state_candidates
+from pdos_next.agent.domain_bindings import host
+from pdos_next.agent.session import work_state_candidates
 from pdos_next.core.source_current import direct_source_basis
 from pdos_next.domain.projects.work import owner
 from pdos_next.errors import DomainError

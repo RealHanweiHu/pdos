@@ -1,0 +1,19 @@
+{
+  "main": {
+    "questions": 14,
+    "runs": 62,
+    "calls": 86,
+    "tokens": 1764744,
+    "ledger_micro_usd": 305600
+  },
+  "cache_control": {
+    "questions": 4,
+    "runs": 4,
+    "calls": 4,
+    "tokens": 77686,
+    "ledger_micro_usd": 15764
+  },
+  "verified_all_calls": 90,
+  "unchanged_cases": true,
+  "default_after": "1.4.3-plain-answers-draft"
+}

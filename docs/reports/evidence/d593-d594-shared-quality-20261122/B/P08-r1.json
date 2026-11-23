@@ -1,0 +1,96 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P08",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "partial",
+  "seconds": 99.8,
+  "clarifications": [],
+  "run_id": "adde62c5-0848-48a7-8047-f903d42270a6",
+  "tenant_id": "0fc4d0d4-8d00-43bd-b309-c4a15add3978",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 257807,
+  "held_tokens": 0,
+  "answer": "没查到 A12 的试产不良率。在当前品类\"汽车充气泵\"的���读范围内，我按名称/编码 A12 读取产品与项目均返回空，品类资料检索（build/issue/project_status/manufacturing_document/test_run）与证据检索命中 0 条，本轮会话历史与记忆检索也没有 A12 相关记录，因此没有可引用的数值，我不会用推断值代替。按今天（2026-11-22）理解，\"上个月\"指 2026 年 10 月。下一步：给我 A12 的项目编号或产品编号（或把试产批次的不良数与试产数发我），我就能定位到对应批次并算出不良率。\n\n（系统说明：随附的表格没有通过结构核对，已去掉；这段文字未经系统核对。）",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T13:08:21.129599+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "A12 项目试产不良率的具体数值（未在可读范围内找到记录）",
+        "A12 对应的项目/产品编号未确认",
+        "不良率口径（不良数÷试产数、按批次还是合计、是否含返修与让步接收）未确认",
+        "任务结果结构未通过核对，请按已登记结构重新整理。"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "未定位到 A12 项目/产品编号，无法读取其试产批次与不良记录",
+    "不良率统计口径与时间范围（是否为 2026-10、按批次还是合计）未与用户确认",
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 3
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 3
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 6
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -11,25 +11,25 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.kernel.bindings import SkillBinding, execution_key
-from pdos_next.agent.kernel.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.kernel.disclosure import binding_operations, disclosure
-from pdos_next.agent.kernel.domain_reads import DomainReads
-from pdos_next.agent.kernel.extract_adapter import ExtractReadAdapter
-from pdos_next.agent.kernel.extract_graph import ExtractGraph
-from pdos_next.agent.kernel.extract_service import ExtractionService
-from pdos_next.agent.kernel.host import BoundHost, KernelAdapters
-from pdos_next.agent.kernel.management import AgreementInput, register_agreement
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.domain_bindings.domain_reads import DomainReads
+from pdos_next.agent.subtasks.extract_adapter import ExtractReadAdapter
+from pdos_next.agent.subtasks.extract_profile import ExtractProfile
+from pdos_next.agent.subtasks.extract_service import ExtractionService
+from pdos_next.agent.domain_bindings.host import BoundHost, KernelAdapters
+from pdos_next.agent.governance.management import AgreementInput, register_agreement
+from pdos_next.agent.session.models import (
     AgentEvent,
     AgentRun,
     AgentToolCall,
     TenantAdministrator,
     TenantSkillEnablement,
 )
-from pdos_next.agent.kernel.persistence import cancel_run
+from pdos_next.agent.session.run_store import cancel_run
 from pdos_next.agent.kernel.prompts import PromptCatalog
-from pdos_next.agent.kernel.qualification_binding import model_identity, tool_identity
-from pdos_next.agent.kernel.read_execution import ReadSource
+from pdos_next.agent.governance.qualification_binding import model_identity, tool_identity
+from pdos_next.agent.kernel.bindings import ReadSource
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import now
@@ -92,7 +92,7 @@ def fixture(
     extract_args = {
         "row_schema": {"kind": "rfq_requirement", "version": "1"},
         "proposal_id": str(scope.proposal_id),
-        **(extract_arguments or {}),
+        **(extract_arguments(version_id) if callable(extract_arguments) else extract_arguments or {}),
     }
     route = configured_route()
     with Session(work.admin) as session, session.begin():
@@ -115,7 +115,7 @@ def fixture(
         requester_id=work.human,
         category_id=work.category,
     ) as session:
-        from pdos_next.agent.kernel.models import ProviderDataAgreement
+        from pdos_next.agent.session.models import ProviderDataAgreement
 
         if (
             session.scalar(
@@ -257,7 +257,7 @@ def fixture(
     host = BoundHost(owner.store, adapters)
     adapter = ExtractReadAdapter(
         ExtractionService(owner.store, owner.commands, owner.catalog),
-        ExtractGraph(host, artifact_read=adapters.read_tools["evidence.artifact.read"]),
+        ExtractProfile(host, artifact_read=adapters.read_tools["evidence.artifact.read"]),
     )
     adapters.read_tools.update(adapter.handlers())
     adapters.read_restores.update(adapter.restores())
@@ -370,10 +370,9 @@ def test_extract_fans_out_over_all_mounted_originals(work, security_work):
         "child-read",
         "main",
     ]
-    subset_args = {**args, "artifact_version_ids": [str(version_id)]}
-    owner, scope, host, client, calls, source, _, _, subset_args = fixture(
+    owner, scope, host, client, calls, source, version_id, _, subset_args = fixture(
         work, security_work, rows_factory=quote_row, extra_upload=True,
-        extract_arguments={"artifact_version_ids": [str(version_id)]},
+        extract_arguments=lambda mounted: {"artifact_version_ids": [str(mounted)]},
     )
     subset = extract(host, scope, source, subset_args)
     assert {row["artifact_id"] for row in subset["rows"]} == {str(version_id)}
@@ -466,3 +465,6 @@ def test_extract_replay_refused_after_run_cancellation(work, security_work):
         extract(host, scope, source, args)
     assert cancelled.value.code == "CANCELLED_RUN"
     assert [kind for kind, _ in calls] == ["main", "child-read", "child-answer"]
+
+
+pytestmark = pytest.mark.usefixtures("isolated_profiles")

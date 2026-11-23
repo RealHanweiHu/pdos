@@ -9,10 +9,10 @@ from uuid import UUID, uuid4
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.work_state import PAGE_MATERIAL_BOUNDARY
-from pdos_next.agent.kernel.work_state_models import AgentWorkState
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.session.work_state import PAGE_MATERIAL_BOUNDARY
+from pdos_next.agent.session.work_state_models import AgentWorkState
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Grant, ObjectAudience, Product
 from tests.agent.kernel.test_run_continuation import finish, path, scope, start

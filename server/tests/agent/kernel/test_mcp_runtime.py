@@ -8,8 +8,8 @@ from uuid import uuid4
 import pytest
 from pydantic import SecretStr
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.mcp_runtime import McpConfiguration
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.subtasks.mcp_runtime import McpConfiguration
 from pdos_next.agent.model_configuration.host import HostConfiguration, TenantRuntime, runtime_ports
 from pdos_next.errors import DomainError
 from tests.agent.model_configuration.test_host_runtime import document, write_config
@@ -67,7 +67,7 @@ def test_default_ports_register_discovery_and_read_even_when_actual_runtime_miss
     path = write_config(tmp_path / "runtime.json", configuration(tmp_path, tenant))
     monkeypatch.setenv("PDOS_TENANT_RUNTIME_CONFIG", str(path))
     ports = runtime_ports(object())
-    assert ports.mcp_transport and ports.mcp_artifacts and ports.mcp_checkpointer_factory
+    assert ports.mcp_transport and ports.mcp_artifacts
     assert ports.mcp_artifacts.root == tmp_path / "mcp-private"
 
 

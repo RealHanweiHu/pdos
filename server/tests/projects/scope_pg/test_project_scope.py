@@ -17,9 +17,9 @@ import pytest
 from sqlalchemy import event, select
 from sqlalchemy.orm import Session, load_only
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun, AgentSession, AgentToolCall
-from pdos_next.agent.kernel.persistence import KernelStore
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentSession, AgentToolCall
+from pdos_next.agent.session.run_store import KernelStore
 from pdos_next.core.models import Grant, ObjectAudience, Product, now
 from pdos_next.core.safety import verify_test_target
 from pdos_next.domain.automations import service_runtime
@@ -164,7 +164,7 @@ def test_actual_project_start_cancel_continue_and_private_metadata_events(projec
     assert detail["project_id"] == str(work.project_id)
     # Source/session metadata readers deliberately omit new and private columns.
     # The owner check re-reads only the missing scope, with ordinary current RLS.
-    from pdos_next.agent.kernel.run_reconciliation import owner
+    from pdos_next.agent.governance.run_reconciliation import owner
 
     with flow.scoped(work) as session:
         limited = session.scalar(

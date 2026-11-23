@@ -13,16 +13,18 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy import func, select
 
-from pdos_next.agent.kernel import m3_definition_diff
-from pdos_next.agent.kernel.bindings import ModelBinding, execution_key
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.deterministic_proofs import resolve_compute_proof
+from pdos_next.agent.domain_bindings import m3_definition_diff
+from pdos_next.agent.kernel.bindings import execution_key
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.deterministic_proofs import resolve_compute_proof
 from pdos_next.agent.kernel.disclosure import disclosure_digest
-from pdos_next.agent.kernel.domain_reads import DomainReads
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.m3_calculators import ENGINES
-from pdos_next.agent.kernel.models import AgentToolCall, TenantSkillEnablement
-from pdos_next.agent.kernel.read_execution import ReadBinding, ReadSource
+from pdos_next.agent.domain_bindings.domain_reads import DomainReads
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.domain_bindings.m3_calculators import ENGINES
+from pdos_next.agent.session.models import AgentToolCall, TenantSkillEnablement
+from pdos_next.agent.session.read_execution import ReadBinding
+from pdos_next.agent.kernel.bindings import ReadSource
 from pdos_next.core.models import Artifact, ObjectAudience, Product
 from pdos_next.core.service import digest
 from pdos_next.domain.categories.preproject.baseline import publication_digest

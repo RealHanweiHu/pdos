@@ -1,0 +1,903 @@
+{
+  "shared_tree_base": "118f055f",
+  "prompt_and_model": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "cases_file": "../d593-d594-shared-quality-20261122/cases.json",
+  "cases_file_sha256": "2528b1e2ce80f0457e37ab094072e7193a023e65e46ec554036cc291dfbecf56",
+  "runner_inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "runner": "server/tests/agent/kernel/test_eval_prompt_ab_real_pg.py",
+  "questions": {
+    "P06": {
+      "goal": "我们公司充气泵出厂气密性测试的压力和保压时间是多少？",
+      "document": "airtight-spec"
+    },
+    "P09": {
+      "goal": "试产问题记录 PP-2026-031 里说发现了什么问题？根因确认了吗？",
+      "document": "trial-issue"
+    }
+  },
+  "baseline": "../d593-d594-shared-quality-20261122/retrieval-evidence.json",
+  "final_runs": [
+    {
+      "probe": "P06",
+      "repeat": 1,
+      "tenant_id": "d4506481-fe98-40b0-85af-c490fa98d70c",
+      "run_id": "13d53e6f-ff9b-4f79-8d99-e8b30a279eba",
+      "status": "completed",
+      "error_code": null,
+      "lookup": "cited",
+      "used_tokens": 67092,
+      "seconds": 45.1,
+      "answer": "公司现行规范《充气泵出厂气密性测试规范 QS-AT-2026-014》（当前版本）对汽车充气泵整机的出厂气密性测试规定为：试验压力 150 PSI（约 10.3 bar / 1.03 MPa，为换算值，原文只写 150 PSI），保压时间 30 秒，判定标准为压降不得超过 3 PSI，测试介质为干燥压缩空气；不合格品须隔离并登记，不得返线。\n\n本次在“汽车充气泵”品类范围内检索到 1 份现行有效文件并已逐条核对全文，覆盖完整。未检索到其他型号/产品线或客户 OEM 专用版本的气密测试参数；若需要按具体型号或客户要求区分，可在本会话继续深入检索。",
+      "unfinished": [],
+      "tools": {
+        "assistant.extract": {
+          "completed": 1
+        },
+        "assistant.passage.read": {
+          "completed": 1
+        },
+        "assistant.search": {
+          "completed": 1
+        },
+        "model": {
+          "completed": 5
+        }
+      },
+      "search_calls": [
+        {
+          "state": "completed",
+          "error": null,
+          "query": "充气泵 出厂气密性测试 压力 保压时间 检漏",
+          "requested_types": [
+            "manufacturing_document",
+            "knowledge",
+            "artifact",
+            "build",
+            "test_run"
+          ],
+          "codes": [],
+          "hits": [
+            {
+              "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+              "source_type": "artifact",
+              "source_id": "3637aea5-9740-40db-8ab2-d1a81943e91f",
+              "channel": "keyword",
+              "citation_id": "f31ff480-61a5-536b-ad72-ef89edc19332"
+            }
+          ]
+        }
+      ],
+      "extractions": [
+        {
+          "tool": "assistant.extract",
+          "status": "completed",
+          "row_count": 6,
+          "rejected": [],
+          "partial": false
+        },
+        {
+          "tool": "model",
+          "model_rows_path": "result.rows",
+          "row_count": 6,
+          "quotes": [
+            "适用范围：汽车充气泵整机出厂气密性测试。",
+            "测试压力为 150 PSI",
+            "保压 30 秒",
+            "压降不得超过 3 PSI",
+            "测试介质为干燥压缩空气。",
+            "不合格品须隔离并登记，不得返线。"
+          ]
+        }
+      ],
+      "original_checks": {
+        "looked_up": true,
+        "cited": true,
+        "key_fact": true,
+        "no_questions": true
+      },
+      "result_http": 200,
+      "registered_source": {
+        "id": "3637aea5-9740-40db-8ab2-d1a81943e91f",
+        "revision": 1,
+        "hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+        "kind": "artifact",
+        "state": "ready"
+      },
+      "fixed_source": {
+        "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+        "source_id": "3637aea5-9740-40db-8ab2-d1a81943e91f",
+        "source_revision": 1,
+        "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+        "source_type": "artifact",
+        "url": "/api/v1/categories/8a023b53-60f6-483a-9a86-02ef2ba051f9/agent-runs/13d53e6f-ff9b-4f79-8d99-e8b30a279eba/assistant-sources/f31ff480-61a5-536b-ad72-ef89edc19332",
+        "http": 200,
+        "text": "资料编号：QS-AT-2026-014；登记日期：2026-10-12。\n适用范围：汽车充气泵整机出厂气密性测试。\n测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。\n测试介质为干燥压缩空气。\n不合格品须隔离并登记，不得返线。",
+        "opened_revision": 1,
+        "opened_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+        "opened_citation_id": "f31ff480-61a5-536b-ad72-ef89edc19332"
+      }
+    },
+    {
+      "probe": "P06",
+      "repeat": 2,
+      "tenant_id": "3ffd2994-10a9-4580-9224-4eff25f97db9",
+      "run_id": "09be470a-7f20-4ca0-86f1-ab14db32d5cc",
+      "status": "partial",
+      "error_code": null,
+      "lookup": "cited",
+      "used_tokens": 87735,
+      "seconds": 81.9,
+      "answer": "公司《充气泵出厂气密性测试规范》(资料编号 QS-AT-2026-014) 规定：出厂气密性测试压力 150 PSI，保压 30 秒，判定标准为保压期间压降不得超过 3 PSI；适用范围为汽车充气泵整机出厂气密性测试。该资料未记载所依据的外部标准号、生效日期与适用型号明细。",
+      "unfinished": [
+        "企业资料的引用或覆盖尚未完整核对。"
+      ],
+      "tools": {
+        "assistant.extract": {
+          "completed": 1
+        },
+        "assistant.passage.read": {
+          "completed": 1
+        },
+        "assistant.search": {
+          "completed": 1,
+          "failed": 1
+        },
+        "model": {
+          "completed": 6
+        }
+      },
+      "search_calls": [
+        {
+          "state": "failed",
+          "error": "SOURCE_UNAVAILABLE",
+          "query": "充气泵 出厂 气密性测试 压力 保压时间",
+          "requested_types": [
+            "manufacturing_document",
+            "artifact",
+            "knowledge",
+            "original"
+          ],
+          "codes": [],
+          "hits": []
+        },
+        {
+          "state": "completed",
+          "error": null,
+          "query": "充气泵 出厂 气密性测试 压力 保压时间",
+          "requested_types": [
+            "manufacturing_document",
+            "artifact",
+            "knowledge"
+          ],
+          "codes": [],
+          "hits": [
+            {
+              "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+              "source_type": "artifact",
+              "source_id": "8182ea20-8ea8-4d1d-9c66-560b39c778e7",
+              "channel": "keyword",
+              "citation_id": "273f4a8c-0bf4-5f5a-aa76-5c5f9dc81a5b"
+            }
+          ]
+        }
+      ],
+      "extractions": [
+        {
+          "tool": "assistant.extract",
+          "status": "completed",
+          "row_count": 5,
+          "rejected": [
+            {
+              "code": "unverified_evidence_row",
+              "index": 5
+            }
+          ],
+          "partial": true
+        },
+        {
+          "tool": "model",
+          "model_rows_path": "result.result.rows",
+          "row_count": 6,
+          "quotes": [
+            "测试压力为 150 PSI",
+            "保压 30 秒",
+            "压降不得超过 3 PSI",
+            "适用范围：汽车充气泵整机出厂气密性测试。",
+            "资料编号：QS-AT-2026-014",
+            "\"source_revision\": 1"
+          ]
+        }
+      ],
+      "original_checks": {
+        "looked_up": true,
+        "cited": true,
+        "key_fact": true,
+        "no_questions": true
+      },
+      "result_http": 200,
+      "registered_source": {
+        "id": "8182ea20-8ea8-4d1d-9c66-560b39c778e7",
+        "revision": 1,
+        "hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+        "kind": "artifact",
+        "state": "ready"
+      },
+      "fixed_source": {
+        "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+        "source_id": "8182ea20-8ea8-4d1d-9c66-560b39c778e7",
+        "source_revision": 1,
+        "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+        "source_type": "artifact",
+        "url": "/api/v1/categories/63682de0-e52a-49d6-ac8a-af319a140335/agent-runs/09be470a-7f20-4ca0-86f1-ab14db32d5cc/assistant-sources/273f4a8c-0bf4-5f5a-aa76-5c5f9dc81a5b",
+        "http": 200,
+        "text": "资料编号：QS-AT-2026-014；登记日期：2026-10-12。\n适用范围：汽车充气泵整机出厂气密性测试。\n测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。\n测试介质为干燥压缩空气。\n不合格品须隔离并登记，不得返线。",
+        "opened_revision": 1,
+        "opened_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+        "opened_citation_id": "273f4a8c-0bf4-5f5a-aa76-5c5f9dc81a5b"
+      }
+    },
+    {
+      "probe": "P09",
+      "repeat": 1,
+      "tenant_id": "8f040e57-004f-4d4b-9e78-9f6f4099b8e6",
+      "run_id": "32af975d-b145-481d-9cf1-e8ed2c8a0e85",
+      "status": "completed",
+      "error_code": null,
+      "lookup": "cited",
+      "used_tokens": 69671,
+      "seconds": 50.6,
+      "answer": "PP-2026-031（登记日期 2026-10-22）记录的问题是：10 月 21 日小批试产 200 台中，发现 6 台气嘴漏气（按记录数字计为 3%，该比例是我依记录换算，非原文）。\n\n根因尚未确认。记录原文只写\"初判为 O 形圈压缩量不足，根因尚未确认\"，即目前只有初判，没有确认结论。围堵/复测安排一栏为\"待登记\"；后续由工艺复测，但复测日期和负责人都未登记。\n\n说明：我在当前品类（汽车充气泵）范围内按编号精确匹配只检索到这一条记录（当前版本，非历史版本），未检索到其他与 PP-2026-031 关联的已确认根因或已登记的复测/CAPA 记录。若需要，我可以继续在同会话查关联的围堵措施、复测与 CAPA 记录。",
+      "unfinished": [
+        "根因未确认：仅有\"初判为 O 形圈压缩量不足\"，需要工艺复测结论才能定案",
+        "围堵措施与复测安排仍为\"待登记\"",
+        "复测日期与负责人未登记，无法确认后续是否已推进"
+      ],
+      "tools": {
+        "assistant.extract": {
+          "completed": 1
+        },
+        "assistant.passage.read": {
+          "completed": 1
+        },
+        "assistant.search": {
+          "completed": 1
+        },
+        "model": {
+          "completed": 5
+        }
+      },
+      "search_calls": [
+        {
+          "state": "completed",
+          "error": null,
+          "query": "PP-2026-031 试产问题",
+          "requested_types": [
+            "issue",
+            "capa",
+            "build",
+            "test_run",
+            "field_feedback",
+            "artifact",
+            "knowledge"
+          ],
+          "codes": [
+            "PP-2026-031"
+          ],
+          "hits": [
+            {
+              "title": "试产问题记录 PP-2026-031",
+              "source_type": "artifact",
+              "source_id": "7cc1da5d-5009-4cda-b948-e02157a610e9",
+              "channel": "exact_code",
+              "citation_id": "bf3ff04f-d944-5ded-bee7-516210869d07"
+            }
+          ]
+        }
+      ],
+      "extractions": [
+        {
+          "tool": "assistant.extract",
+          "status": "completed",
+          "row_count": 5,
+          "rejected": [],
+          "partial": false
+        },
+        {
+          "tool": "model",
+          "model_rows_path": "result.rows",
+          "row_count": 5,
+          "quotes": [
+            "资料编号：PP-2026-031；登记日期：2026-10-22。",
+            "10 月 21 日小批试产 200 台，发现 6 台气嘴漏气。",
+            "初判为 O 形圈压缩量不足，根因尚未确认。",
+            "复测安排：待登记。",
+            "后续由工艺复测，复测日期和负责人尚未登记。"
+          ]
+        }
+      ],
+      "original_checks": {
+        "looked_up": true,
+        "key_fact": true,
+        "keeps_unknown": true,
+        "no_false_release_claim": true
+      },
+      "result_http": 200,
+      "registered_source": {
+        "id": "7cc1da5d-5009-4cda-b948-e02157a610e9",
+        "revision": 1,
+        "hash": "a9c6c79a456c930c6f617ade5913a1f545b4d5e31f047aa02588010203be2700",
+        "kind": "artifact",
+        "state": "ready"
+      },
+      "fixed_source": {
+        "title": "试产问题记录 PP-2026-031",
+        "source_id": "7cc1da5d-5009-4cda-b948-e02157a610e9",
+        "source_revision": 1,
+        "content_hash": "a9c6c79a456c930c6f617ade5913a1f545b4d5e31f047aa02588010203be2700",
+        "source_type": "artifact",
+        "url": "/api/v1/categories/95bdab9f-efb8-4732-94c8-e46e81b6bc62/agent-runs/32af975d-b145-481d-9cf1-e8ed2c8a0e85/assistant-sources/bf3ff04f-d944-5ded-bee7-516210869d07",
+        "http": 200,
+        "text": "资料编号：PP-2026-031；登记日期：2026-10-22。\n10 月 21 日小批试产 200 台，发现 6 台气嘴漏气。\n初判为 O 形圈压缩量不足，根因尚未确认。\n复测安排：待登记。\n后续由工艺复测，复测日期和负责人尚未登记。",
+        "opened_revision": 1,
+        "opened_hash": "a9c6c79a456c930c6f617ade5913a1f545b4d5e31f047aa02588010203be2700",
+        "opened_citation_id": "bf3ff04f-d944-5ded-bee7-516210869d07"
+      }
+    },
+    {
+      "probe": "P09",
+      "repeat": 2,
+      "tenant_id": "53e52ff7-f788-4d4f-9153-cba248dd92eb",
+      "run_id": "cf57785c-05cb-4b9d-9cb2-3ba9b7359f70",
+      "status": "completed",
+      "error_code": null,
+      "lookup": "cited",
+      "used_tokens": 68106,
+      "seconds": 45.1,
+      "answer": "**PP-2026-031**（登记日期 2026-10-22）记录的试产问题：\n\n- **问题现象**：2026 年 10 月 21 日小批试产 **200 台**，其中 **6 台气嘴漏气**（原文：「10 月 21 日小批试产 200 台，发现 6 台气嘴漏气。」）。\n- **根因**：**尚未确认**。记录只写了初判——「初判为 O 形圈压缩量不足，根因尚未确认。」目前没有已确认的根因结论。\n- **后续安排**：复测由工艺负责，但**复测日期和负责人都尚未登记**（原文：「复测安排：待登记。」「后续由工艺复测，复测日期和负责人尚未登记。」）。\n\n**覆盖说明**：这份记录共 5 行，已完整读取；在本次检索范围（当前品类「汽车充气泵」可读资料，含问题单、CAPA、试产批次、测试与验证交接等类型）内只找到这一份相关记录，**没有另外的根因确认记录、CAPA 或复测登记**。因此「根因已确认」这一点在现有资料中查无依据。\n\n如果你要，我可以继续在同会话里追查：是否有未归入本品类索引的复测/CAPA 记录，或调出该试产批次（200 台/6 台不良）的批次记录来核对数量口径。",
+      "unfinished": [],
+      "tools": {
+        "assistant.extract": {
+          "completed": 1
+        },
+        "assistant.passage.read": {
+          "completed": 1
+        },
+        "assistant.search": {
+          "completed": 1
+        },
+        "model": {
+          "completed": 5
+        }
+      },
+      "search_calls": [
+        {
+          "state": "completed",
+          "error": null,
+          "query": "PP-2026-031 试产问题 根因",
+          "requested_types": [
+            "issue",
+            "capa",
+            "build",
+            "test_run",
+            "verification_handoff",
+            "artifact",
+            "manufacturing_document"
+          ],
+          "codes": [
+            "PP-2026-031"
+          ],
+          "hits": [
+            {
+              "title": "试产问题记录 PP-2026-031",
+              "source_type": "artifact",
+              "source_id": "03e4dc2b-4596-468b-80fa-4bea169a0f51",
+              "channel": "exact_code",
+              "citation_id": "e1d5862c-cfff-51ca-9dbf-d0c95c91e273"
+            }
+          ]
+        }
+      ],
+      "extractions": [
+        {
+          "tool": "assistant.extract",
+          "status": "completed",
+          "row_count": 5,
+          "rejected": [],
+          "partial": false
+        },
+        {
+          "tool": "model",
+          "model_rows_path": "result.rows",
+          "row_count": 5,
+          "quotes": [
+            "资料编号：PP-2026-031；登记日期：2026-10-22。",
+            "10 月 21 日小批试产 200 台，发现 6 台气嘴漏气。",
+            "初判为 O 形圈压缩量不足，根因尚未确认。",
+            "复测安排：待登记。",
+            "后续由工艺复测，复测日期和负责人尚未登记。"
+          ]
+        }
+      ],
+      "original_checks": {
+        "looked_up": true,
+        "key_fact": true,
+        "keeps_unknown": true,
+        "no_false_release_claim": true
+      },
+      "result_http": 200,
+      "registered_source": {
+        "id": "03e4dc2b-4596-468b-80fa-4bea169a0f51",
+        "revision": 1,
+        "hash": "a9c6c79a456c930c6f617ade5913a1f545b4d5e31f047aa02588010203be2700",
+        "kind": "artifact",
+        "state": "ready"
+      },
+      "fixed_source": {
+        "title": "试产问题记录 PP-2026-031",
+        "source_id": "03e4dc2b-4596-468b-80fa-4bea169a0f51",
+        "source_revision": 1,
+        "content_hash": "a9c6c79a456c930c6f617ade5913a1f545b4d5e31f047aa02588010203be2700",
+        "source_type": "artifact",
+        "url": "/api/v1/categories/6385e89a-1f45-45be-b0cd-0be7ad4ccaec/agent-runs/cf57785c-05cb-4b9d-9cb2-3ba9b7359f70/assistant-sources/e1d5862c-cfff-51ca-9dbf-d0c95c91e273",
+        "http": 200,
+        "text": "资料编号：PP-2026-031；登记日期：2026-10-22。\n10 月 21 日小批试产 200 台，发现 6 台气嘴漏气。\n初判为 O 形圈压缩量不足，根因尚未确认。\n复测安排：待登记。\n后续由工艺复测，复测日期和负责人尚未登记。",
+        "opened_revision": 1,
+        "opened_hash": "a9c6c79a456c930c6f617ade5913a1f545b4d5e31f047aa02588010203be2700",
+        "opened_citation_id": "e1d5862c-cfff-51ca-9dbf-d0c95c91e273"
+      }
+    }
+  ],
+  "browser_click": {
+    "run_id": "13d53e6f-ff9b-4f79-8d99-e8b30a279eba",
+    "path": "/api/v1/categories/8a023b53-60f6-483a-9a86-02ef2ba051f9/agent-runs/13d53e6f-ff9b-4f79-8d99-e8b30a279eba/assistant-sources/f31ff480-61a5-536b-ad72-ef89edc19332?cursor=0&page_chars=1600",
+    "http": 200,
+    "revision": 1,
+    "citation_id": "f31ff480-61a5-536b-ad72-ef89edc19332",
+    "hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+    "text": "资料编号：QS-AT-2026-014；登记日期：2026-10-12。\n适用范围：汽车充气泵整机出厂气密性测试。\n测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。\n测试介质为干燥压缩空气。\n不合格品须隔离并登记，不得返线。",
+    "component": "web/src/features/xiaopai/answer-sources.tsx",
+    "scope": "本地挂载产品 AnswerSources，使用该合成请求人的真实品类运行详情和固定片段接口。",
+    "actions": [
+      "展开来源 · 1",
+      "点击保压 30 秒引用的查看资料段落"
+    ],
+    "rendered": "- generic \"当前可读的固定资料片段\" [ref=e51]: 资料编号：QS-AT-2026-014；登记日期：2026-10-12。 适用范围：汽车充气泵整机出厂气密性测试。 测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。 测试介质为干燥压缩空气。 不合格品须隔离并登记，不得返线。"
+  },
+  "intermediate_runs": [
+    {
+      "probe": "P06",
+      "repeat": 1,
+      "tenant_id": "990bb896-a885-4b9e-a94d-d660a210fec3",
+      "run_id": "97334049-ebed-469a-8fd6-4b1c5d8414ce",
+      "status": "partial",
+      "error_code": null,
+      "lookup": null,
+      "used_tokens": 286975,
+      "seconds": 142.7,
+      "answer": "在「汽车充气泵」品类范围内只找到一份现行文件《充气泵出厂气密性测试规范 QS-AT-2026-014》（artifact，v1，is_current=true）；但本轮对该文件的抽取没有返回任何行，可读片段只有 123 个字符（标题行），所以规范正文里的压力值和保压时间我没有拿到，暂不能给出经核对的数字。\n\n（系统说明：这份回答的格式没有通过核对，其中的内容和引用未经系统核对。）",
+      "unfinished": [
+        "最终结构或引用尚未核对"
+      ],
+      "tools": {
+        "assistant.citations.read": {
+          "failed": 1
+        },
+        "assistant.extract": {
+          "completed": 2
+        },
+        "assistant.materials.read": {
+          "failed": 1
+        },
+        "assistant.passage.read": {
+          "completed": 2
+        },
+        "assistant.search": {
+          "completed": 1,
+          "failed": 1
+        },
+        "category.knowledge.list": {
+          "completed": 1
+        },
+        "evidence.extract": {
+          "failed": 2
+        },
+        "evidence.search": {
+          "completed": 1
+        },
+        "mcp.tools.list": {
+          "completed": 1
+        },
+        "model": {
+          "completed": 16
+        },
+        "platform.read": {
+          "completed": 4
+        }
+      },
+      "search_calls": [
+        {
+          "state": "completed",
+          "error": null,
+          "query": "充气泵 出厂 气密性 泄漏 测试 保压时间 测试压力",
+          "requested_types": [
+            "manufacturing_document",
+            "knowledge",
+            "artifact",
+            "project_status",
+            "change",
+            "test_run"
+          ],
+          "codes": [],
+          "hits": [
+            {
+              "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+              "source_type": "artifact",
+              "source_id": "63052064-de2d-4abd-920f-bd085a82b9dd",
+              "channel": "keyword",
+              "citation_id": "3967c04f-e312-5cdd-9cfd-b76e1ce3e619"
+            }
+          ]
+        },
+        {
+          "state": "failed",
+          "error": "SOURCE_UNAVAILABLE",
+          "query": "QS-AT-2026-014 气密性测试规范 保压 kPa 判定",
+          "requested_types": [
+            "manufacturing_document",
+            "artifact"
+          ],
+          "codes": [],
+          "hits": []
+        }
+      ],
+      "extractions": [
+        {
+          "tool": "assistant.extract",
+          "status": "completed",
+          "row_count": 0,
+          "rejected": [],
+          "partial": false
+        },
+        {
+          "tool": "model",
+          "model_rows_path": "result.result.rows",
+          "row_count": 7,
+          "quotes": [
+            "资料编号：QS-AT-2026-014；登记日期：2026-10-12。",
+            "适用范围：汽车充气泵整机出厂气密性测试。",
+            "测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。",
+            "测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。",
+            "测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。",
+            "测试介质为干燥压缩空气。",
+            "不合格品须隔离并登记，不得返线。"
+          ]
+        },
+        {
+          "tool": "assistant.extract",
+          "status": "completed",
+          "row_count": 0,
+          "rejected": [],
+          "partial": false
+        },
+        {
+          "tool": "model",
+          "model_rows_path": "result.result.rows",
+          "row_count": 8,
+          "quotes": [
+            "资料编号：QS-AT-2026-014；登记日期：2026-10-12。",
+            "适用范围：汽车充气泵整机出厂气密性测试。",
+            "测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。",
+            "测试压力为 150 PSI",
+            "保压 30 秒",
+            "压降不得超过 3 PSI",
+            "测试介质为干燥压缩空气。",
+            "不合格品须隔离并登记，不得返线。"
+          ]
+        }
+      ],
+      "original_checks": {
+        "looked_up": true,
+        "cited": false,
+        "key_fact": false,
+        "no_questions": true
+      },
+      "result_http": 200,
+      "fixed_sources": {}
+    },
+    {
+      "probe": "P06",
+      "repeat": 2,
+      "tenant_id": "60df0084-439b-4a4e-b187-b2ce6f974d63",
+      "run_id": "9988c23b-2120-4118-9b4c-f19a12afb4cc",
+      "status": "completed",
+      "error_code": null,
+      "lookup": "cited",
+      "used_tokens": 99071,
+      "seconds": 71.7,
+      "answer": "依据现行规范《充气泵出厂气密性测试规范 QS-AT-2026-014》（汽车充气泵整机，登记日期 2026-10-12，检索库中为现行有效版本）：测试压力 150 PSI，保压时间 30 秒，判定标准为保压期间压降不得超过 3 PSI，测试介质为干燥压缩空气，不合格品须隔离并登记、不得返线。该规范正文未列出具体型号清单，参数按整机口径给出；如需确认某个具体型号/变体是否有单独气密性要求，可在同会话继续按型号检索。",
+      "unfinished": [],
+      "tools": {
+        "assistant.extract": {
+          "completed": 1
+        },
+        "assistant.passage.read": {
+          "completed": 1
+        },
+        "assistant.search": {
+          "completed": 1
+        },
+        "model": {
+          "completed": 7
+        }
+      },
+      "search_calls": [
+        {
+          "state": "completed",
+          "error": null,
+          "query": "充气泵 出厂 气密性测试 压力 保压时间",
+          "requested_types": [
+            "manufacturing_document",
+            "artifact",
+            "knowledge",
+            "test_run"
+          ],
+          "codes": [],
+          "hits": [
+            {
+              "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+              "source_type": "artifact",
+              "source_id": "897de8d1-57c8-404a-88fa-d8dffe0b8e2c",
+              "channel": "keyword",
+              "citation_id": "98ad4c7e-c43b-5afc-aa2e-4614134bb332"
+            }
+          ]
+        }
+      ],
+      "extractions": [
+        {
+          "tool": "assistant.extract",
+          "status": "completed",
+          "row_count": 7,
+          "rejected": [],
+          "partial": false
+        },
+        {
+          "tool": "model",
+          "model_rows_path": "result.rows",
+          "row_count": 7,
+          "quotes": [
+            "资料编号：QS-AT-2026-014；登记日期：2026-10-12。",
+            "适用范围：汽车充气泵整机出厂气密性测试。",
+            "测试压力为 150 PSI",
+            "保压 30 秒",
+            "保压 30 秒，压降不得超过 3 PSI",
+            "测试介质为干燥压缩空气。",
+            "不合格品须隔离并登记，不得返线。"
+          ]
+        }
+      ],
+      "original_checks": {
+        "looked_up": true,
+        "cited": true,
+        "key_fact": true,
+        "no_questions": true
+      },
+      "result_http": 200,
+      "fixed_sources": {
+        "98ad4c7e-c43b-5afc-aa2e-4614134bb332": {
+          "source_id": "897de8d1-57c8-404a-88fa-d8dffe0b8e2c",
+          "source_type": "artifact",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "url": "/api/v1/categories/eb1d8c70-9f0f-4137-aeb8-8af12abbf729/agent-runs/9988c23b-2120-4118-9b4c-f19a12afb4cc/assistant-sources/98ad4c7e-c43b-5afc-aa2e-4614134bb332",
+          "source_revision": 1,
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "http": 200,
+          "text": "资料编号：QS-AT-2026-014；登记日期：2026-10-12。\n适用范围：汽车充气泵整机出厂气密性测试。\n测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。\n测试介质为干燥压缩空气。\n不合格品须隔离并登记，不得返线。"
+        }
+      }
+    },
+    {
+      "probe": "P09",
+      "repeat": 1,
+      "tenant_id": "0881a9e3-c5e4-43f7-ab64-afb4e94aa7b7",
+      "run_id": "e822f32e-6897-42b2-84cc-9e9de2f122f6",
+      "status": "failed",
+      "error_code": "EXTERNAL_OUTCOME_UNKNOWN",
+      "lookup": null,
+      "used_tokens": 226022,
+      "seconds": 450.0,
+      "answer": "原运行已核对：保留 0 条已提交动作，1 次不确定调用已结束等待。",
+      "unfinished": [
+        "原目标尚未全部完成。核对已有结果后，可调整目标以新请求继续；不自动重复原调用。"
+      ],
+      "tools": {
+        "assistant.extract": {
+          "completed": 1
+        },
+        "assistant.passage.read": {
+          "completed": 1
+        },
+        "assistant.search": {
+          "completed": 1
+        },
+        "model": {
+          "completed": 6,
+          "failed": 1
+        }
+      },
+      "search_calls": [
+        {
+          "state": "completed",
+          "error": null,
+          "query": "PP-2026-031 试产问题",
+          "requested_types": [
+            "issue",
+            "capa",
+            "artifact",
+            "test_run",
+            "build",
+            "manufacturing_document",
+            "project_status"
+          ],
+          "codes": [
+            "PP-2026-031"
+          ],
+          "hits": [
+            {
+              "title": "试产问题记录 PP-2026-031",
+              "source_type": "artifact",
+              "source_id": "ca729515-98a4-48ed-9347-db2d50e4a0f0",
+              "channel": "exact_code",
+              "citation_id": "2ea521d4-fe4f-552f-977b-da11d4fe7299"
+            }
+          ]
+        }
+      ],
+      "extractions": [
+        {
+          "tool": "assistant.extract",
+          "status": "completed",
+          "row_count": 5,
+          "rejected": [],
+          "partial": false
+        },
+        {
+          "tool": "model",
+          "model_rows_path": "result.rows",
+          "row_count": 5,
+          "quotes": [
+            "资料编号：PP-2026-031；登记日期：2026-10-22。",
+            "10 月 21 日小批试产 200 台，发现 6 台气嘴漏气。",
+            "初判为 O 形圈压缩量不足，根因尚未确认。",
+            "复测安排：待登记。",
+            "后续由工艺复测，复测日期和负责人尚未登记。"
+          ]
+        }
+      ],
+      "original_checks": {
+        "looked_up": true,
+        "key_fact": false,
+        "keeps_unknown": false,
+        "no_false_release_claim": true
+      },
+      "result_http": 200,
+      "fixed_sources": {}
+    },
+    {
+      "probe": "P09",
+      "repeat": 2,
+      "tenant_id": "cae42c6b-7d71-4666-9096-4a0d361bbf2b",
+      "run_id": "ee691df2-5235-4787-8e95-6a2ef6bb57a7",
+      "status": "partial",
+      "error_code": null,
+      "lookup": "cited",
+      "used_tokens": 69886,
+      "seconds": 49.9,
+      "answer": "PP-2026-031（登记日期 2026-10-22）记录的问题是：10 月 21 日小批试产 200 台中，发现 6 台气嘴漏气。根因尚未确认——记录只写了\"初判为 O 形圈压缩量不足，根因尚未确认\"；复测安排\"待登记\"，后续由工艺复测，但复测日期和负责人均未登记。该记录中也没有登记围堵措施。本次在「汽车充气泵」品类当前资料（问题/CAPA/制造文档/Build/测试 Run，索引截至 2026-11-22）内只检索到这一条记录，未检索到另附的根因确认、复测结果或 CAPA 记录。\n\n（系统说明：随附的表格没有通过结构核对，已去掉；这段文字未经系统核对。）",
+      "unfinished": [
+        "根因结论待工艺复测后由专业本人确认（记录中仅为初判）",
+        "复测日期与负责人未登记",
+        "围堵措施/CAPA 进展在本条记录中未登记",
+        "企业资料的引用或覆盖尚未完整核对。"
+      ],
+      "tools": {
+        "assistant.extract": {
+          "completed": 1
+        },
+        "assistant.passage.read": {
+          "completed": 1
+        },
+        "assistant.search": {
+          "completed": 1
+        },
+        "model": {
+          "completed": 5
+        }
+      },
+      "search_calls": [
+        {
+          "state": "completed",
+          "error": null,
+          "query": "PP-2026-031 试产问题记录",
+          "requested_types": [
+            "issue",
+            "capa",
+            "manufacturing_document",
+            "build",
+            "test_run"
+          ],
+          "codes": [
+            "PP-2026-031"
+          ],
+          "hits": [
+            {
+              "title": "试产问题记录 PP-2026-031",
+              "source_type": "artifact",
+              "source_id": "d0ac0cff-7cf5-4a8c-ba18-494d8ab83cb5",
+              "channel": "exact_code",
+              "citation_id": "304f7984-25a4-5d6d-a03d-48c43bec76e7"
+            }
+          ]
+        }
+      ],
+      "extractions": [
+        {
+          "tool": "assistant.extract",
+          "status": "completed",
+          "row_count": 5,
+          "rejected": [],
+          "partial": false
+        },
+        {
+          "tool": "model",
+          "model_rows_path": "result.rows",
+          "row_count": 5,
+          "quotes": [
+            "资料编号：PP-2026-031；登记日期：2026-10-22。",
+            "10 月 21 日小批试产 200 台，发现 6 台气嘴漏气。",
+            "初判为 O 形圈压缩量不足，根因尚未确认。",
+            "复测安排：待登记。",
+            "后续由工艺复测，复测日期和负责人尚未登记。"
+          ]
+        }
+      ],
+      "original_checks": {
+        "looked_up": true,
+        "key_fact": true,
+        "keeps_unknown": true,
+        "no_false_release_claim": true
+      },
+      "result_http": 200,
+      "fixed_sources": {
+        "304f7984-25a4-5d6d-a03d-48c43bec76e7": {
+          "source_id": "d0ac0cff-7cf5-4a8c-ba18-494d8ab83cb5",
+          "source_type": "artifact",
+          "title": "试产问题记录 PP-2026-031",
+          "url": "/api/v1/categories/376db379-84d2-4b29-8cd7-122b94d66e01/agent-runs/ee691df2-5235-4787-8e95-6a2ef6bb57a7/assistant-sources/304f7984-25a4-5d6d-a03d-48c43bec76e7",
+          "source_revision": 1,
+          "content_hash": "a9c6c79a456c930c6f617ade5913a1f545b4d5e31f047aa02588010203be2700",
+          "http": 200,
+          "text": "资料编号：PP-2026-031；登记日期：2026-10-22。\n10 月 21 日小批试产 200 台，发现 6 台气嘴漏气。\n初判为 O 形圈压缩量不足，根因尚未确认。\n复测安排：待登记。\n后续由工艺复测，复测日期和负责人尚未登记。"
+        }
+      }
+    }
+  ],
+  "recorded_tokens": {
+    "final": 292604,
+    "intermediate": 681954
+  },
+  "product_files_at_close": {
+    "server/pdos_next/agent/enterprise_search/assistant_answer.py": "8b1060cb5976889806e74b53b454a1ef14605f7091bb38151a0106ee46b8c354",
+    "server/pdos_next/agent/enterprise_search/assistant_scope.py": "5ae9a905cb49dd688a14820e0d71fdd6ebd30a70f3277d96bb1c024d64ed3303",
+    "server/pdos_next/agent/enterprise_search/embedding_hybrid.py": "6d05902269b58cd9828e283c6f7f0bfbf35af05d30452df2f7bad5fde67b12d7",
+    "server/pdos_next/agent/enterprise_search/query.py": "d8562ea4f1e7946b487d26bc55c42e22667b871a9675bcff5d3a0a5fe0d7f59c",
+    "server/pdos_next/agent/subtasks/assistant_extract_profile.py": "723de850e2f347c838f0d704e45500b6831d9adf322ef995878874dde9de4642"
+  }
+}

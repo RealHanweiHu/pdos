@@ -11,7 +11,7 @@ from pdos_agent_runtime.graph import in_registered_agent_graph, registered_graph
 
 from pdos_next.agent.enterprise_search import assistant_fanout as fanout
 from pdos_next.agent.enterprise_search.assistant_adapter import AssistantReadAdapter
-from pdos_next.agent.enterprise_search.assistant_graph import AssistantExtractGraph
+from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
 from pdos_next.agent.kernel.run_lease import AttemptSuperseded, attempt_scope
 from pdos_next.agent.kernel.types import RunScope
 from pdos_next.errors import DomainError
@@ -202,9 +202,9 @@ def test_invalid_concurrency_setting_fails_at_startup(monkeypatch, raw):
         fanout.concurrency()
     # The graph reads it when the worker composes its adapters, not mid-run.
     with pytest.raises(RuntimeError, match=fanout.ENV):
-        AssistantExtractGraph(None, None)
+        AssistantExtractProfile(None, None)
     with pytest.raises(RuntimeError, match=fanout.ENV):
-        AssistantExtractGraph(None, None, concurrency=True)
+        AssistantExtractProfile(None, None, concurrency=True)
 
 
 def scope():
@@ -283,3 +283,6 @@ def test_extract_without_a_graph_still_refuses_untrusted_sources():
     result = adapter_with(None, {sid: structured(sid)}).extract(
         scope(), {"citation_ids": [sid]}, intent_key="k")
     assert result["row_count"] == 1 and result["failures"] == []
+
+
+pytestmark = pytest.mark.usefixtures("isolated_profiles")

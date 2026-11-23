@@ -1,0 +1,36 @@
+{
+  "connection": {
+    "id": "c4493c9a-7938-53f8-a9d6-1662ca0f2a2b",
+    "name": "阿里千问 · Qwen3.8 Max（Token Plan）",
+    "metadata": {
+      "protocol": "openai-compatible",
+      "base_url": "https://token-plan.maas.qianwenaiapi.com/compatible-mode/v1",
+      "model": "qwen3.8-max",
+      "model_version": "qwen3.8-max",
+      "max_output_tokens": 16384,
+      "context_window_tokens": null,
+      "openai_output_parameter": "max_tokens",
+      "openai_response_mode": "tools",
+      "streaming": true,
+      "openai_reasoning_effort": null,
+      "connection_id": "c4493c9a-7938-53f8-a9d6-1662ca0f2a2b",
+      "timeout_seconds": 90.0,
+      "response_bytes": 1048576
+    },
+    "credential_display": "已保存 ••••",
+    "provider": "token-plan.maas.qianwenaiapi.com",
+    "pricing_configured": false
+  },
+  "checks": {
+    "keychain_round_trip": true,
+    "idempotent_save": true,
+    "public_readback": true,
+    "legacy_configuration_preserved": true,
+    "key_absent_from_metadata_and_public_readback": true,
+    "metadata_permissions": "0o600"
+  },
+  "model_requests_sent": 0,
+  "active_model_switched": false,
+  "pricing_configured": false,
+  "scope": "local acceptance preview"
+}

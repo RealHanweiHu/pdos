@@ -3,32 +3,35 @@
 import json
 from copy import deepcopy
 from dataclasses import replace
+from unittest.mock import patch
 from uuid import UUID, uuid4
 
 import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.enterprise_search.assistant_graph import AssistantExtractGraph
-from pdos_next.agent.kernel.bootstrap import Bootstrap, RuntimePorts
-from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.models import AgentToolCall
-from pdos_next.agent.kernel.persistence import create_run
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
+from pdos_next.agent.domain_bindings.host import BoundHost
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.session.models import AgentToolCall
+from pdos_next.agent.session.run_store import create_run
+from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
+from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, Grant
 from pdos_next.errors import DomainError
 from pdos_next.providers.types import ProviderUsage
 from tests.agent.enterprise_search.test_retrieval_pg import index, register
+from tests.agent.kernel.graph_inline import advance
 from tests.agent.kernel.test_gateway import configured_route
 from tests.categories.preproject.test_g0 import post, request
 
 
 class SyntheticClient:
-    def __init__(self, *, after_extract=None, forged=False):
+    def __init__(self, *, after_extract=None, forged=False, alternate_shape=False):
         self.calls, self.child_calls, self.messages = 0, 0, []
         self.after_extract, self.forged = after_extract, forged
+        self.alternate_shape = alternate_shape
 
     def close(self):
         pass
@@ -102,6 +105,11 @@ class SyntheticClient:
                         "matched_count": 999,
                     }
                 }
+        if self.alternate_shape:
+            if "rows" in payload:
+                payload = {"result": payload}
+            else:
+                payload["citation_ids"] = payload["assistant"].pop("citation_ids")
         return ModelTurn(
             structured={
                 "status": "completed",
@@ -135,7 +143,7 @@ def fixture(
     ) as session:
         binding = None
         if read_sources:
-            from pdos_next.agent.kernel.api import StartInput
+            from pdos_next.agent.session.api import StartInput
 
             binding = owner.binding_for(session, ctx, StartInput(
                 goal="比较明确选择的固定资料", idempotency_key=str(uuid4()),
@@ -167,32 +175,42 @@ def fixture(
         category_id=ctx.category_id,
         run_id=identity,
     )
-    adapters = replace(owner.adapters(), cost_required=False)
+    adapters = replace(
+        owner.adapters(), cost_required=False,
+        subtask_artifacts=ResearchArtifacts(setup.tmp_path, current=owner.store.current),
+    )
     host = BoundHost(owner.store, adapters)
     adapter = owner._assistant_adapter
     # Only accounting is synthetic; the child retains the actual registry, read
     # bindings, gateway, source checks, server rows and production graph.
-    adapter.graph = AssistantExtractGraph(host, adapter)
-    from pdos_next.agent.enterprise_search.comparison_graph import AssistantComparisonGraph
+    adapter.graph = AssistantExtractProfile(host, adapter)
+    from pdos_next.agent.subtasks.assistant_compare_profile import AssistantCompareProfile
 
-    adapter.comparison_graph = AssistantComparisonGraph(host, adapter)
+    adapter.comparison_graph = AssistantCompareProfile(host, adapter)
     return owner, scope, host, adapter
 
 
 def execute(owner, scope, host):
-    return AgentKernel(host, owner.registry).execute(
-        scope,
-        goal="以前漏气怎么处理？",
-        execution_key={"synthetic": str(scope.run_id)},
-    )["output"]
+    engine = owner.store.engine
+    with patch.object(engine, "_pdos_agent_kernel_adapters", host.adapters, create=True):
+        terminal = advance(engine, {
+            "tenant_id": str(scope.tenant_id), "actor_id": str(scope.requester_id),
+            "requester_id": str(scope.requester_id), "subject_id": str(scope.run_id),
+            "category_id": str(scope.category_id) if scope.category_id else "",
+        })
+    with owner.store.transaction(scope) as (_session, run):
+        return run.result if run.result is not None else terminal
 
 
-def test_actual_search_citation_isolated_extract_and_server_answer_are_replayable(setup):
+@pytest.mark.parametrize("alternate_shape", [False, True])
+def test_actual_search_citation_isolated_extract_and_server_answer_are_replayable(
+    setup, alternate_shape
+):
     identity = register(
         setup, "D16 气密记录", "接口漏气。措施：更换密封圈。\nRAW_ONLY_CHILD_MARKER\n"
     )
     index(setup, identity)
-    client = SyntheticClient()
+    client = SyntheticClient(alternate_shape=alternate_shape)
     owner, scope, host, adapter = fixture(setup, client)
     output = execute(owner, scope, host)
     assert output["status"] == "completed", output
@@ -258,7 +276,12 @@ def test_actual_search_citation_isolated_extract_and_server_answer_are_replayabl
     assert failure.value.detail["reason_key"] == "assistant_source_carry_required"
 
 
-def test_structured_knowledge_extract_uses_no_child_model_and_no_match_has_real_state(setup):
+def test_structured_knowledge_extract_uses_no_child_model_and_no_match_has_real_state(
+    setup, monkeypatch, tmp_path,
+):
+    from tests.agent.kernel.xiaopai_graph_plugin_harness import finish_search_with_worker
+
+    monkeypatch.setenv("PDOS_OBJECT_ROOT", str(tmp_path))
     response = post(
         setup,
         request(
@@ -283,8 +306,8 @@ def test_structured_knowledge_extract_uses_no_child_model_and_no_match_has_real_
         )
         project(session, setup.ctx, "knowledge", row.id)
     client = SyntheticClient()
-    owner, scope, host, _adapter = fixture(setup, client)
-    output = execute(owner, scope, host)
+    _owner, scope, host, _adapter = fixture(setup, client)
+    output = finish_search_with_worker(setup, scope, host)
     assert output["status"] == "completed", output
     assert output["result"]["assistant"]["lookup"] == "cited"
     assert output["result"]["assistant"]["sources"][0]["source_type"] == "knowledge"
@@ -327,14 +350,70 @@ def test_final_source_withdrawal_removes_quotes_and_dependent_prose(setup):
     assert "更换密封圈" not in str(output)
 
 
-def test_forged_citation_cannot_become_a_verified_company_source(setup):
+@pytest.mark.parametrize("alternate_shape", [False, True])
+def test_forged_citation_cannot_become_a_verified_company_source(setup, alternate_shape):
     index(setup, register(setup, "漏气记录", "措施：更换密封圈。RAW_ONLY_CHILD_MARKER"))
-    client = SyntheticClient(forged=True)
+    client = SyntheticClient(forged=True, alternate_shape=alternate_shape)
     owner, scope, host, _adapter = fixture(setup, client)
     output = execute(owner, scope, host)
     assert output["status"] == "partial", output
     assert output["result"]["assistant"]["sources"] == []
     assert output["result"]["assistant"]["lookup"] == "uncited"
+
+
+@pytest.mark.parametrize("printed_in_body", [False, True])
+def test_version_metadata_is_citable_only_when_printed_on_a_read_page(setup, printed_in_body):
+    version_text = '"source_revision": 1'
+    first_line = version_text if printed_in_body else "修订信息另存"
+    body = first_line.ljust(40, "。") + "\n漏气措施：更换密封圈。"
+    index(setup, register(setup, "漏气记录", body))
+
+    class VersionClient(SyntheticClient):
+        def turn(self, route, **kwargs):
+            turn = super().turn(route, **kwargs)
+            if "assistant.passage.read" not in {tool["name"] for tool in kwargs["tools"]}:
+                return turn
+            if turn.calls:
+                call = turn.calls[0]
+                args = {**call.arguments, "page_chars": 40}
+                return replace(turn, calls=(call.model_copy(update={"arguments": args}),))
+            rows = turn.structured["result"]["rows"]
+            rows.append({**rows[0], "statement": "记录中的版本标识", "quote": version_text})
+            return turn
+
+    client = VersionClient()
+    owner, scope, host, _adapter = fixture(setup, client)
+    output = execute(owner, scope, host)
+    assert output["status"] == ("completed" if printed_in_body else "partial")
+    child_messages = next(
+        messages for names, messages in reversed(client.messages)
+        if "assistant.passage.read" in names
+    )
+    context = json.loads(child_messages[0]["content"])["context"]
+    assert "source_revision" not in context and "content_hash" not in context
+    pages = [json.loads(m["content"]) for m in child_messages if m["role"] == "tool"]
+    assert all(set(page) == {"citation_id", "text", "next_cursor"} for page in pages)
+    assert [page["next_cursor"] for page in pages] == [40, None]
+    assert "".join(page["text"] for page in pages) == body
+    sources = output["result"]["assistant"]["sources"]
+    assert {row["quote"] for row in sources} == (
+        {"更换密封圈", version_text} if printed_in_body else {"更换密封圈"}
+    )
+    with owner.store.transaction(scope) as (session, _run):
+        receipts = session.scalars(select(AgentToolCall).where(
+            AgentToolCall.run_id == scope.run_id, AgentToolCall.tool == "assistant.passage.read",
+        )).all()
+        assert len(receipts) == 2
+        for receipt in receipts:
+            assert receipt.result["source_revision"] == sources[0]["source_revision"] == 1
+            assert receipt.result["content_hash"] == sources[0]["content_hash"]
+        extraction = session.scalar(select(AgentToolCall).where(
+            AgentToolCall.run_id == scope.run_id, AgentToolCall.tool == "assistant.extract",
+        )).result
+        assert extraction["coverage"][0]["complete"]
+        assert extraction["rejected"] == (
+            [] if printed_in_body else [{"index": 1, "code": "unverified_evidence_row"}]
+        )
 
 
 def test_actual_no_match_is_not_mislabeled_as_no_lookup(setup):
@@ -470,7 +549,7 @@ def test_history_page_outside_frozen_recent_turns_retains_source_revocation_guar
         )
         previous = prior.run_id
 
-    class HistoryClient:
+    class HistoryClient(SyntheticClient):
         def turn(self, _route, **kwargs):
             values = [row for row in kwargs["messages"] if row["role"] == "tool"]
             if not values:
@@ -502,8 +581,12 @@ def test_history_page_outside_frozen_recent_turns_retains_source_revocation_guar
     )
     frozen = current_owner.project_context(scope, "继续核对")
     turns = frozen["conversation"]["turns"]
-    assert str(first.run_id) not in {row["run_id"] for row in turns}
-    client.before = turns[-1]["run_id"]
+    # D593 may recall the old user question off-page, without the answer or sources.
+    for row in turns:
+        if row["run_id"] == str(first.run_id):
+            assert row.get("earlier_match") and row["historical_outcome"] is None
+            assert row["sources"] == []
+    client.before = frozen["conversation"]["next_before"]
     # The new turn already receives a reissued fixed-source preview, while the
     # original CID only enters context when the older history page is read.
     assert adapter._carried(scope)[0]

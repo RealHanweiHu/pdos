@@ -8,10 +8,10 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.kernel.bindings import execution_key
-from pdos_next.agent.kernel.bootstrap import Bootstrap, RuntimePorts
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun, PublicWebSnapshot
-from pdos_next.agent.kernel.research_adapter import ResearchArtifacts
-from pdos_next.agent.kernel.research_read_ledger import page_result
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
+from pdos_next.agent.session.models import AgentEvent, AgentRun, PublicWebSnapshot
+from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
+from pdos_next.agent.subtasks.research_read_ledger import page_result
 from pdos_next.agent.research.types import ReadPage, Snapshot
 from pdos_next.core.models import Confirmation, Receipt, now
 from tests.agent.kernel.test_model_configuration_transactions import submit
@@ -106,7 +106,7 @@ def test_unusable_snapshot_is_not_exposed_as_a_fresh_confirmation(setup, tmp_pat
     if state == "missing":
         f.artifacts._path(f.scope, f.snapshot.id).unlink()
     elif state == "cancelled":
-        from pdos_next.agent.kernel.persistence import cancel_run
+        from pdos_next.agent.session.run_store import cancel_run
         from tests.agent.kernel.test_transactions import human_session
 
         with human_session(setup) as session:

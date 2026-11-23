@@ -8,8 +8,8 @@ from pdos_agent_runtime.graph import registered_graph_context
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.context_observability import record_call
-from pdos_next.agent.kernel.gateway import AgentGateway
+from pdos_next.agent.session.context_observability import record_call
+from pdos_next.agent.governance.gateway import AgentGateway
 from pdos_next.agent.kernel.types import ModelTurn
 from pdos_next.core.models import Grant, now
 from pdos_next.providers.types import ProviderUsage

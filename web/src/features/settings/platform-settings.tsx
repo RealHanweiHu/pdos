@@ -19,12 +19,13 @@ import { SkillRevisions } from "./skill-revisions";
 import { AccountManagement } from "./accounts";
 import { WorkCalendarSettings } from "./work-calendar";
 import { RoleCatalogSettings } from "./role-catalog";
+import { NpiFrameworkSettings } from "./npi-frameworks";
 import { Button } from "@/components/ui/button";
-import { readPortfolio } from "@/lib/portfolio-reads";
+import { readProjectIndex } from "@/lib/portfolio-reads";
 import { memberRows, readTeams, responsibilityText, type MemberRow, type Participant, type ProjectRef } from "./lib/member-responsibilities";
 import styles from "./platform-settings.module.css";
 
-const tabs = [["preferences", "个人偏好"], ["members", "成员与范围"], ["pai", "小Pai与模型"], ["integrations", "集成与治理"]] as const;
+const tabs = [["preferences", "个人偏好"], ["members", "成员与范围"], ["frameworks", "NPI 框架"], ["pai", "小Pai与模型"], ["integrations", "集成与治理"]] as const;
 // Tenant-wide pages: no category scope selector (D214 accounts, D221 working calendar).
 const tenantTabs = new Set(["preferences", "accounts", "calendar", "roles"]);
 function Retained({ active, children }: { active: boolean; children: ReactNode }) {
@@ -43,7 +44,7 @@ function Members({ categoryId }: { categoryId: string }) {
         // project teams (D33) of the projects this person can currently read.
         const [participants, portfolio] = await Promise.all([
           browserApi<{ items: Participant[] }>(`v1/categories/${categoryId}/participants`),
-          readPortfolio(browserApi).catch(() => null),
+          readProjectIndex(browserApi).catch(() => null),
         ]);
         const projects: ProjectRef[] = (portfolio?.projects ?? []).filter(entry => entry.category.id === categoryId)
           .map(entry => ({ id: entry.project.id, name: entry.project.name, categoryId, productId: entry.product.id }));
@@ -69,18 +70,15 @@ function Members({ categoryId }: { categoryId: string }) {
   </>;
 }
 
-function ScopedSettings({ categoryId, principalId, tab, onOpenRun, administrator }: { categoryId: string; principalId: string; tab: string; onOpenRun: (runId: string, categoryId: string) => void; administrator: boolean }) {
+function ScopedSettings({ categoryId, principalId, tab, onOpenRun, modelView, administrator }: { categoryId: string; principalId: string; tab: string; onOpenRun: (runId: string, categoryId: string) => void; modelView: string; administrator: boolean }) {
   const api = useMemo(() => categoryTransport(categoryId, browserApi), [categoryId]);
-  const [modelView, setModelView] = useState("model"), [integration, setIntegration] = useState("connections");
-  // Open quality holds pinned for administrators (P110 Q4).
-  const holds = useQualityHolds(api, administrator);
-  const modelTabs = [["model", "模型配置"], ["skills", holds?.length ? `技能与资格 · ${holds.length} 待复审` : "技能与资格"], ["budgets", "预算与用量"], ["rules", "自动化规则"], ...(administrator ? [["memory", "记忆策略"]] : [])];
+  const [integration, setIntegration] = useState("connections");
   const integrationTabs = [["connections", "外部连接"], ["agreements", "服务商协议"]];
   return <>
     <Retained active={tab === "members"}><Members categoryId={categoryId}/></Retained>
+    <Retained active={tab === "frameworks"}><NpiFrameworkSettings api={api} categoryId={categoryId} principalId={principalId}/></Retained>
     <Retained active={tab === "pai"}>
-      <nav className={styles.subnav} aria-label="小Pai设置">{modelTabs.map(([id, label]) => <button type="button" key={id} aria-pressed={modelView === id} onClick={() => setModelView(id)}>{label}</button>)}</nav>
-      <Retained active={tab === "pai" && modelView === "model"}><div className="space-y-4"><ConnectedModelSettings api={api}/><ConnectedEmbeddingSettings api={api} categoryId={categoryId} principalId={principalId}/></div></Retained>
+      <Retained active={tab === "pai" && modelView === "embedding"}><ConnectedEmbeddingSettings api={api} categoryId={categoryId} principalId={principalId}/></Retained>
       <Retained active={tab === "pai" && modelView === "skills"}><ConnectedAgentSkills api={api} principalId={principalId} categoryId={categoryId}/></Retained>
       <Retained active={tab === "pai" && modelView === "budgets"}><ConnectedAgentBudgets api={api} principalId={principalId} categoryId={categoryId}/></Retained>
       <Retained active={tab === "pai" && modelView === "rules"}><ConnectedAutomationRules api={browserApi} principalId={principalId} categoryId={categoryId} onOpenRun={onOpenRun}/></Retained>
@@ -100,6 +98,11 @@ export function PlatformSettings({ categories, initialCategoryId, principalId, p
   const [tab, setTab] = useState<string>("preferences");
   const [selected, setSelected] = useState(initialCategoryId);
   const categoryId = categories.find(item => item.id === selected)?.id ?? categories[0]?.id ?? "";
+  const [modelView, setModelView] = useState("model");
+  const api = useMemo(() => categoryTransport(categoryId, browserApi), [categoryId]);
+  const holds = useQualityHolds(api, Boolean(categoryId) && administrator);
+  const modelTabs = [["model", "模型选择"], ["embedding", "Embedding 索引"], ["skills", holds?.length ? `技能与资格 · ${holds.length} 待复审` : "技能与资格"], ["budgets", "预算与用量"], ["rules", "自动化规则"], ...(administrator ? [["memory", "记忆策略"]] : [])];
+  const needsCategory = !tenantTabs.has(tab) && !(tab === "pai" && modelView === "model");
   return <section className={styles.page} aria-label="设置">
     <div className="workspace-page-heading"><div><h1>设置</h1><p>低频配置集中管理，日常工作保持简洁。</p></div></div>
     <nav className={styles.tabs} aria-label="设置视图">{[tabs[0], ...(administrator ? [["accounts", "账户与邀请"] as const] : []), ["calendar", "工作日历"] as const, ["roles", "项目角色"] as const, ...tabs.slice(1)].map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav>
@@ -107,7 +110,9 @@ export function PlatformSettings({ categories, initialCategoryId, principalId, p
     {administrator && <Retained active={tab === "accounts"}><AccountManagement key={`accounts:${principalId}`}/></Retained>}
     <Retained active={tab === "calendar"}><WorkCalendarSettings key={`calendar:${principalId}`}/></Retained>
     <Retained active={tab === "roles"}><RoleCatalogSettings key={`roles:${principalId}`}/></Retained>
-    {!tenantTabs.has(tab) && <div className={styles.scope}><label>品类范围<select value={categoryId} onChange={event => setSelected(event.target.value)}>{!categoryId && <option value="">暂无可用范围</option>}{categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label></div>}
-    {categoryId ? <ScopedSettings key={`${principalId}:${categoryId}`} principalId={principalId} categoryId={categoryId} tab={tab} onOpenRun={onOpenRun} administrator={administrator}/> : !tenantTabs.has(tab) && <p className={styles.note}>当前没有可用的品类范围。</p>}
+    {tab === "pai" && <nav className={styles.subnav} aria-label="小Pai设置">{modelTabs.map(([id, label]) => <button type="button" key={id} aria-pressed={modelView === id} onClick={() => setModelView(id)}>{label}</button>)}</nav>}
+    <Retained active={tab === "pai" && modelView === "model"}>{administrator ? <ConnectedModelSettings key={principalId} api={browserApi} tenantWide/> : <p className={styles.note}>小Pai 使用当前租户的模型。请联系租户管理员切换模型。</p>}</Retained>
+    {needsCategory && <div className={styles.scope}><label>品类范围<select value={categoryId} onChange={event => setSelected(event.target.value)}>{!categoryId && <option value="">暂无可用范围</option>}{categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label></div>}
+    {categoryId ? <ScopedSettings key={`${principalId}:${categoryId}`} principalId={principalId} categoryId={categoryId} tab={tab} onOpenRun={onOpenRun} modelView={modelView} administrator={administrator}/> : needsCategory && <p className={styles.note}>当前没有可用的品类范围。</p>}
   </section>;
 }

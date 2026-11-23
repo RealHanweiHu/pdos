@@ -7,8 +7,8 @@ import pytest
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
-from pdos_next.agent.kernel.extract_read_ledger import ParseManifest
-from pdos_next.agent.kernel.extract_sources import _manifest
+from pdos_next.agent.subtasks.extract_read_ledger import ParseManifest
+from pdos_next.agent.subtasks.extract_sources import _manifest
 from pdos_next.errors import DomainError
 from pdos_next.evidence_processing import parse_original
 from pdos_next.originals.access import _parse_manifest

@@ -1,0 +1,24 @@
+✔ mobile CSS keeps ordinary candidate confirmation visible and hides only the controlled editor background (1.080542ms)
+✔ ordinary preview is modal on mobile and returns to non-modal desktop chat (0.990542ms)
+✔ snapshot is listed without a write, then one preview and one confirmation save it (30.216958ms)
+✔ lost success response restores the actual receipt on reopening without a second POST (14.529042ms)
+✔ an uncommitted request remains recoverable with exactly its original command and token (15.342458ms)
+✔ unknown saved response after the first 50 candidates can read on and restore its receipt without POST (46.486708ms)
+✔ pending candidate on a later page keeps the original request and requires an explicit replay (61.4925ms)
+✔ proposal adoption on a later page restores the proposal link from its actual receipt (49.253333ms)
+✔ failed later-page read retains the exact request and refresh can recover the saved receipt (7.619708ms)
+✔ later-page cancelled candidate keeps unknown intent and blocks replay or a new preview (3.434083ms)
+✔ later-page unavailable candidate keeps unknown intent and blocks replay or a new preview (5.887084ms)
+✔ later-page authority loss removes local recovery and does not send the original command (2.339708ms)
+✔ candidate confirmation authorization failure clears private material but preserves its error (2.401542ms)
+✔ candidate revisions retain sealed original, source versions, numeric precision and question grouping (2.095084ms)
+✔ patch candidates keep domain versions and existing removals, and newly added rows do not leak local ids (1.203709ms)
+✔ bulk document edits are one version-bound batch and refuse protected responsibility changes (0.2565ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 963.449542

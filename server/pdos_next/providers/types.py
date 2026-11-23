@@ -46,6 +46,8 @@ class ProviderRoute:
     openai_reasoning_effort: OpenAIReasoningEffort | None = None
     connection_id: UUID | None = None
     context_window_tokens: int | None = None
+    # Admission evidence is not part of the provider transport identity.
+    evaluated_contract: tuple[str, str, str] | None = None
 
     def __post_init__(self):
         if self.protocol not in {"openai-compatible", "anthropic-native"}:

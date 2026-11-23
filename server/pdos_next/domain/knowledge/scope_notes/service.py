@@ -86,7 +86,7 @@ def _writer(s, ctx):
 
 
 def _run(s, ctx):
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
 
     run = s.get(AgentRun, ctx.agent_run_id) if ctx.agent_run_id else None
     if run is None or run.tenant_id != ctx.tenant_id or run.category_id != ctx.category_id:
@@ -96,7 +96,7 @@ def _run(s, ctx):
 
 def drafted_run(s, ctx, command):
     """The requester's own Run that prefilled this command, from the server-issued key."""
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
 
     parts = command.idempotency_key.split(":")
     if len(parts) != 5 or parts[0] != "agent" or parts[2] != "model" or (
@@ -154,7 +154,7 @@ def _customer(s, ctx, anchor, customer):
 
 def _evidence(s, ctx, items):
     """Each link is read now as the writer; the quote is reduced to a digest."""
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
     from pdos_next.domain.projects.discussions.models import DiscussionThread
 
     rows, seen = [], set()

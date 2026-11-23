@@ -1,0 +1,11 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "method-layout-20261116",
+  "question": "规则平铺改成按任务方法分节",
+  "baseline": "A",
+  "repeats": 3,
+  "arms": {
+    "A": {"label": "1.0.0 规则平铺", "prompt_version": "1.0.0"},
+    "B": {"label": "1.0.1 草稿 按任务方法分节", "prompt_version": "1.0.1-method-draft"}
+  }
+}

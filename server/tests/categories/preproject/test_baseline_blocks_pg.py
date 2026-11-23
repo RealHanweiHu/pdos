@@ -16,7 +16,7 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy import select, text
 
-from pdos_next.agent.kernel.domain_reads import _public_baseline_bom, _public_definition
+from pdos_next.agent.domain_bindings.domain_reads import _public_baseline_bom, _public_definition
 from pdos_next.core.service import Context
 from pdos_next.domain.builds.configurations.models import (
     BomLine,

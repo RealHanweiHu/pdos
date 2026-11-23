@@ -1,7 +1,9 @@
 """Tenant metadata save uses the actual COMMON T1/Receipt/Audit/Outbox transaction."""
 
+from dataclasses import dataclass
+
 from pydantic import Field
-from sqlalchemy import select, text
+from sqlalchemy import text
 
 from pdos_next.core.clock import now
 from pdos_next.core.request_proof import command_inputs_once
@@ -31,6 +33,33 @@ class CurrentAdministrator:
         )
 
 
+def require_tenant_admin(session, ctx):
+    from .ports import ManagementContext
+
+    if ctx.category_id is not None or not CurrentAdministrator(session, ctx).is_current_human_admin(
+        ManagementContext(ctx.tenant_id, ctx.actor_id)
+    ):
+        raise DomainError("FORBIDDEN_SCOPE", "仅租户管理员本人可管理小Pai模型。", 403)
+
+
+@dataclass(frozen=True)
+class TenantModelScope:
+    revision: int
+    id: None = None
+    category_id: None = None
+
+
+def tenant_scope(session, ctx):
+    from .persistence import ModelConfigurationHead
+
+    head = session.get(
+        ModelConfigurationHead, ctx.tenant_id, with_for_update=True, populate_existing=True
+    )
+    if head is None:
+        raise DomainError("SOURCE_UNAVAILABLE", "模型配置存储尚未建立。")
+    return TenantModelScope(head.revision)
+
+
 def owner(session, ctx):
     from .persistence import SessionConfigurationStore
     from .service import ConfigurationService
@@ -56,24 +85,17 @@ def semantic(payload):
 
 @command_inputs_once
 def prepared(session, ctx, command, scope, payload):
-    from .persistence import ModelConfigurationHead
     from .ports import ManagementContext
 
     if command.product_id is not None or command.source_read_set:
         raise DomainError("FORBIDDEN_SCOPE", "模型设置只接受租户配置元数据。", 403)
     if command.expected_revision != scope.revision:
-        raise DomainError("VERSION_CONFLICT", "当前品类范围已变化，请刷新。")
+        raise DomainError("VERSION_CONFLICT", "当前设置版本已变化，请刷新。")
     service = owner(session, ctx)
     context = ManagementContext(ctx.tenant_id, ctx.actor_id)
     service._admin(context)
-    head = session.scalar(
-        select(ModelConfigurationHead)
-        .where(ModelConfigurationHead.tenant_id == ctx.tenant_id)
-        .with_for_update()
-        .execution_options(populate_existing=True)
-    )
-    if head is None:
-        raise DomainError("SOURCE_UNAVAILABLE", "模型配置存储尚未建立。")
+    if ctx.category_id is not None:
+        tenant_scope(session, ctx)  # Category commands also serialize on the tenant model head.
     return (
         service,
         context,
@@ -117,6 +139,11 @@ def reading(session, ctx):
     from .ports import ManagementContext
 
     actual = owner(session, ctx).reading(ManagementContext(ctx.tenant_id, ctx.actor_id))
+    if ctx.category_id is None:
+        return {
+            "configuration": actual.model_dump(mode="json") if actual else None,
+            "can_edit": True,
+        }
     category = session.get(Category, ctx.category_id)
     return {
         "configuration": actual.model_dump(mode="json") if actual else None,

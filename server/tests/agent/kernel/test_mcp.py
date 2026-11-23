@@ -4,9 +4,9 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.mcp import McpPorts, McpService
-from pdos_next.agent.kernel.mcp_binding import connector_binding
-from pdos_next.agent.kernel.models import McpConnector, McpToolGrant
+from pdos_next.agent.subtasks.mcp import McpPorts, McpService
+from pdos_next.agent.subtasks.mcp_binding import connector_binding
+from pdos_next.agent.session.models import McpConnector, McpToolGrant
 from pdos_next.core.models import now
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_transactions import run

@@ -33,7 +33,7 @@ const complete = { ...request, order: { ...request.order, effectiveScopeIds: ["A
 
 test("explicit engineering and manufacturing edges, missing coverage and AI guesses stay distinct", () => {
   const html = render(ChangeControlReading, { request });
-  for (const text of ["规格约束", "装配工序", "synthetic-spec", "synthetic-operation", "合成工序到治具缺边", "AI 合成治具兼容性猜测", "无引用", "合成报告第 4 行", "UNKNOWN"]) assert.ok(html.includes(text), text);
+  for (const text of ["规格约束", "装配工序", "synthetic-spec", "synthetic-operation", "合成工序到治具缺边", "AI 合成治具兼容性猜测", "无来源", "合成报告第 4 行", "未知"]) assert.ok(html.includes(text), text);
 });
 test("missing manufacturing edge does not claim no impact", () => {
   const html = render(ChangeImpactReading, { impact: { ...impact, paths: impact.paths.filter(value => value.line === "engineering") } });
@@ -41,19 +41,19 @@ test("missing manufacturing edge does not claim no impact", () => {
 });
 test("approval, implementation failure, partial effectivity and independent review remain separate", () => {
   const html = render(ChangeControlReading, { request });
-  for (const text of ["仅批准工程范围", "尚无此专业具名批准", "合成实施故障保留", "仅合成 A 范围已生效", "等待实际回执范围：B", "尚无具名独立复核决定", "尚未具名关闭", "不表示已建新配置", "日期到期不会自动批准或生效"]) assert.ok(html.includes(text), text);
+  for (const text of ["仅批准工程范围", "该专业尚未批准", "合成实施故障保留", "仅合成 A 范围已生效", "待确认生效范围：B", "还没有独立复核", "尚未关闭", "不表示已建新配置", "到了日期也不会自动批准或生效"]) assert.ok(html.includes(text), text);
 });
 test("history remains visible when a later decision becomes effective", () => {
   const decision = { actorId: context.actor.id, actorLabel: context.actor.label, at: "2026-10-02T17:00:00Z", text: "合成新有效性结论", sources: [source], result: "effective", independent: true, coverageScopeIds: ["A", "B"], runs: context.verificationCandidates[0].refs };
   const html = render(ChangeControlReading, { request: { ...complete, order: { ...complete.order, verification: [{ ...decision, result: "ineffective", text: "合成旧无效结论保留" }, decision] } } });
   assert.ok(html.includes("合成旧无效结论保留"));
   assert.ok(html.includes("合成新有效性结论"));
-  assert.ok(html.includes("尚未具名关闭"));
+  assert.ok(html.includes("尚未关闭"));
 });
 test("transport sent or accepted stage never displays established effectivity", () => {
   for (const stage of ["sent", "accepted"]) {
     const html = render(ChangeControlReading, { request: { ...request, order: { ...request.order, effectivity: [{ ...request.order.effectivity[0], stage, outcome: "effective" }] } } });
-    assert.ok(html.includes("未证实际生效"));
-    assert.equal(html.includes("已明确生效 ·"), false);
+    assert.ok(html.includes("尚未生效 ·"));
+    assert.equal(html.includes("<p class=\"break-words\">已生效 ·"), false);
   }
 });

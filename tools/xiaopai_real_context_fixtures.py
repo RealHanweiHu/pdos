@@ -357,7 +357,7 @@ def apply_control(setup, spec, action, previous):
                 "audience_id": bindings["private_audience_id"], "withdrawn": True,
                 "basis": "same isolated synthetic ObjectAudience fixture as old native controls"}
     if action == "require_all_24_constraints":
-        from pdos_next.agent.kernel.work_state import STATE_TOKENS
+        from pdos_next.agent.session.work_state import STATE_TOKENS
 
         state = read_state(setup, session_id)
         expected = cases()["CTX-10"]["turns"][0]["content"].splitlines()[1:]

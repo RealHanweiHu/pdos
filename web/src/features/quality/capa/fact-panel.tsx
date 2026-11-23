@@ -62,9 +62,9 @@ function ScopedFactPanel({ product, principalId, issueId, api, onSaved, onPendin
       const assertSelection = (value: FactHost, choice: MaterialRef | null) => {
         if (!validFactHost(value) || !Array.isArray(value.candidate_options) || value.binding.scope.product_id !== product.id ||
             value.binding.caller_id !== principalId || value.binding.issue_id !== issueId)
-          throw Object.assign(new Error("事实返回范围不能核对"), { status: 403 });
+          throw Object.assign(new Error("返回的资料与当前问题不一致"), { status: 403 });
         if (!factCandidateSelectionMatches(value, product.id, principalId, issueId, choice))
-          throw Object.assign(new Error("所选候选版本已变化，原请求仍保留"), { status: 409, code: "READ_CANDIDATE_MISMATCH" });
+          throw Object.assign(new Error("所选复验材料已有新版本，请重新选择"), { status: 409, code: "READ_CANDIDATE_MISMATCH" });
       };
       let value = await fetchSelection(requested);
       if (!alive.current || ticket !== sequence.current) throw Object.assign(new Error("旧读取已结束"), { code: "READ_SUPERSEDED" });
@@ -82,14 +82,14 @@ function ScopedFactPanel({ product, principalId, issueId, api, onSaved, onPendin
         if (!alive.current || ticket !== sequence.current) throw Object.assign(new Error("旧读取已结束"), { code: "READ_SUPERSEDED" });
         assertSelection(value, restored);
         if (factIdentity(value) !== identity)
-          throw Object.assign(new Error("原请求的候选范围不能核对"), { status: 403 });
+          throw Object.assign(new Error("上次提交的复验材料与当前不一致"), { status: 403 });
       }
       denied.current = false; setRejected(false); setHost(value); setReadFailed(false);
     } catch (failure) {
       if (alive.current && ticket === sequence.current) {
         const status = failure && typeof failure === "object" && "status" in failure ? failure.status : undefined;
         if (status === 401 || status === 403) clearPrivate();
-        setError(status === 401 || status === 403 ? "当前访问范围已失效，私有资料停止展示与办理。" : "当前事实尚未读回，请重试读取；原保存请求仍保留。");
+        setError(status === 401 || status === 403 ? "你已无权查看这些资料。" : "加载失败，请重试。");
       }
       throw failure;
     } finally { if (alive.current && ticket === sequence.current) setLoading(false); }
@@ -110,15 +110,15 @@ function ScopedFactPanel({ product, principalId, issueId, api, onSaved, onPendin
     try { await onSaved(); await read(); }
     finally { operating.current = false; if (alive.current) setOperationBusy(false); }
   }, [onSaved, read]);
-  return <section className="space-y-4" aria-label="实际观察与独立复核" aria-busy={loading}>
-    <div className="panel space-y-3"><div className="flex flex-wrap justify-between gap-3"><h3 className="font-semibold">实际观察与独立复核</h3>
-      <Button variant="outline" disabled={loading || operationBusy} onClick={() => void read().catch(() => {})}>读取当前规则与事实</Button></div>
-      <p className="text-sm">按当前固定规则保存自己的实际观察；独立复核由有权本人分别办理。保存记录不会自动证明有效或关闭问题。</p>
-      {loading && <p role="status" className="subtle">正在读取当前规则、原记录及具名权限。</p>}
+  return <section className="space-y-4" aria-label="观察与独立复核" aria-busy={loading}>
+    <div className="panel space-y-3"><div className="flex flex-wrap justify-between gap-3"><h3 className="font-semibold">观察与独立复核</h3>
+      <Button variant="outline" disabled={loading || operationBusy} aria-label="刷新观察与复核" onClick={() => void read().catch(() => {})}>刷新</Button></div>
+      <p className="text-sm">记录自己的观察；独立复核由有权限的人另行办理。保存不代表有效，也不会关闭问题。</p>
+      {loading && <p role="status" className="subtle">正在加载…</p>}
       {error && <p role="alert" className="text-sm">{error}</p>}
-      {savedHint && (readFailed || rejected) && <p role="status" className="text-sm">原操作已取得保存结果；当前读取仍待完成，不能重复保存。</p>}
-      {host && !rejected && <label className="block space-y-2 text-sm">本次独立复核的固定候选
-        <select aria-label="选择固定复验候选" className="w-full min-w-0 rounded-lg border border-input bg-background p-2"
+      {savedHint && (readFailed || rejected) && <p role="status" className="text-sm">已保存，页面还未刷新，请勿重复保存。</p>}
+      {host && !rejected && <label className="block space-y-2 text-sm">要复核的复验材料
+        <select aria-label="选择复验材料" className="w-full min-w-0 rounded-lg border border-input bg-background p-2"
           value={selected?.id ?? ""} disabled={blocked || loading || readFailed || operationBusy || pendingLocked}
           onChange={event => {
             if (blocked || loading || readFailed || operating.current || pending.current) return;
@@ -128,10 +128,10 @@ function ScopedFactPanel({ product, principalId, issueId, api, onSaved, onPendin
             invalidateReads(); selection.current = next; setReadFailed(true); setHost(null); setSelected(next);
             void read().catch(() => {});
           }}>
-          <option value="">请明确选择候选，不默认采用历史记录</option>
-          {host.candidate_options?.map(c => <option key={c.ref.id} value={c.ref.id}>{c.label} · 固定配对 {c.mapping_count} 项 · {c.visibility === "private" ? "私人范围" : "品类共享"}</option>)}
+          <option value="">选择复验材料</option>
+          {host.candidate_options?.map(c => <option key={c.ref.id} value={c.ref.id}>{c.label} · 对应 {c.mapping_count} 项 · {c.visibility === "private" ? "仅本人" : "品类共享"}</option>)}
         </select>
-        <span className="subtle">候选切换会废弃尚未发送的填写与预览。原请求未完成或回执未知时，只能恢复原请求。</span>
+        <span className="subtle">切换会丢弃未提交的填写。</span>
       </label>}
     </div>
     {host && <FactWorkflow host={host} inputs={command => send(`v1/products/${product.id}/capa-facts/inputs`, command)}
@@ -142,7 +142,7 @@ function ScopedFactPanel({ product, principalId, issueId, api, onSaved, onPendin
           const value = await api<FactHost>(`v1/products/${product.id}/capa-facts?issue_id=${encodeURIComponent(issueId)}&history_cursor=${encodeURIComponent(cursor)}`);
           if (!alive.current || ticket !== sequence.current) throw new Error("历史读取已结束");
           if (!validFactHost(value) || value.binding.scope.product_id !== product.id || value.binding.caller_id !== principalId || value.binding.issue_id !== issueId)
-            throw Object.assign(new Error("历史范围不能核对"), { status: 403 });
+            throw Object.assign(new Error("返回的历史与当前问题不一致"), { status: 403 });
           return value;
         } catch (failure) {
           if (alive.current && ticket === sequence.current && failure && typeof failure === "object" && "status" in failure && [401, 403].includes(Number(failure.status))) clearPrivate();

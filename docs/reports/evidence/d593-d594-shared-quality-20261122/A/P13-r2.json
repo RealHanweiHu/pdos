@@ -1,0 +1,62 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P13",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "completed",
+  "seconds": 15.1,
+  "clarifications": [],
+  "run_id": "ecaa16af-953b-4546-9ea7-e639f90a7a8e",
+  "tenant_id": "bc4c0425-9bf1-4a20-b124-3cf2c38a1fcc",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 35814,
+  "held_tokens": 0,
+  "answer": "这一页是试产周会纪要：第二轮样机共 20 台，气密性复测通过 18 台、其余 2 台待拆解，且未登记量产审批结果。（该结论基于页面所给文字；按权限在\"汽车充气泵\"品类可检索资料中未找到对应固定版本原件，未做逐字核对。）",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T13:25:57.898668+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "量产审批结果：页面称未登记",
+        "2 台待拆解样机的拆解结论",
+        "该纪要对应的固定版本原件未在当前品类可检索资料范围内检索到，一句话结论依据页面所给文字而非已签发引用"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "本轮查找预算已用完，未能取得该试产周会纪要的固定版本引用（未做逐字核对）"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "d036e0f617453a71b50350e855da9dd3ae6688570c14423a68b60e26402a8c4d",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

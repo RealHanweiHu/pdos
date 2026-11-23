@@ -28,6 +28,12 @@ HEARTBEAT_SECONDS = 10
 _dependencies = {}
 
 
+def failure_detail(error: DomainError):
+    """What a closed run may record of a node's refusal: its registered reason and the
+    server's own message. Both are written for people; neither holds secrets."""
+    return {"reason": error.reason, "message": error.message[:200]}
+
+
 def configure_graph_dependencies(**values):
     """Worker start-up only: live objects the node bodies rebuild their ports from."""
     _dependencies.update(values)
@@ -51,11 +57,17 @@ def _guarded(body, state, context, stop):
         raise ApplicationError("小Pai attempt superseded", type="ATTEMPT_SUPERSEDED") from None
     except DomainError as error:
         # The run's ledgers decide what happened; Temporal must not repeat the node.
-        raise ApplicationError(error.message, type=error.code, non_retryable=True) from None
+        # The registered reason and the server's own message travel with it, so the
+        # closed run can say why (11-19: a failed run showed only its id and time).
+        raise ApplicationError(
+            "执行节点未通过服务器核对。", failure_detail(error),
+            type=error.code, non_retryable=True,
+        ) from None
     except OperationalError:
         # The business database was unreachable. Node bodies claim their ledger row
         # before any outbound call, so a repeat replays or stops there (P100 §5.2).
-        raise
+        # A driver exception can contain SQL parameters or connection credentials.
+        raise ApplicationError("数据库暂不可用。", type="DATABASE_UNAVAILABLE") from None
     except Exception as error:
         if type(error).__module__.startswith("langgraph."):
             raise  # interrupt() and graph control flow belong to the plugin

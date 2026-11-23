@@ -1,0 +1,30 @@
+From: Lieke Brandt <purchasing@velora-outdoor.example>
+To: sales@pdos-demo.example
+Subject: RFQ VO-2611 - portable bike inflator, private label
+Date: 2026-11-12
+
+Hello,
+
+Velora Outdoor Supply (synthetic test customer) would like a quotation for a USB-C rechargeable mini inflator for our city-bike range. Requirements below.
+
+1. Maximum pressure: the inflator shall reach at least 120 psi.
+2. Inflation speed: a 700x28C road tyre shall be inflated from 0 to 80 psi in no more than 90 seconds.
+3. Preset programs: at least 4 presets (road, MTB, ball, car tyre), user-selectable.
+4. Auto-stop: the pump shall stop automatically at the preset value with a deviation of +/-1.5 psi or better.
+5. Weight: should be under 200 g including hose.
+6. Size: should fit in a jersey pocket; max. 110 x 50 x 45 mm.
+7. Power: built-in Li-ion battery, USB-C charging. Battery capacity not less than 2000 mAh.
+8. Noise: as quiet as possible.
+9. Certification: CE, FCC and UN38.3 test report required before mass production. Battery must comply with IEC 62133-2.
+10. Packaging: retail box with euro hole, English/German/Dutch manual, our logo on the box (artwork supplied by us).
+
+Commercial:
+- Target price: EUR 14.50 FOB Shenzhen, MOQ 3,000 pcs.
+- First delivery: week 12/2027.
+- Warranty: 2 years.
+
+Please also confirm whether the hose head fits both Presta and Schrader valves - this is a must.
+
+Best regards,
+Lieke Brandt
+Velora Outdoor Supply B.V. (synthetic)

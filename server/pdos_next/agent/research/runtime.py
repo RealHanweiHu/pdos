@@ -1,6 +1,5 @@
 """Default server research ports; authority remains in the current Run and domain policy."""
 
-import os
 import re
 from dataclasses import asdict
 from pathlib import Path
@@ -36,21 +35,10 @@ class ResearchConfiguration(ClosedDTO):
         return self
 
 
-def checkpoints():
-    from langgraph.checkpoint.postgres import PostgresSaver
-
-    from pdos_next.workflows.checkpoints import verified_checkpoint_url
-
-    url = os.environ.get("PDOS_CHECKPOINT_DATABASE_URL")
-    if not url:
-        raise DomainError("SOURCE_UNAVAILABLE", "研究子任务检查点尚未配置。")
-    return PostgresSaver.from_conn_string(verified_checkpoint_url(url))
-
-
 def configured_ports(engine, config):
-    from pdos_next.agent.kernel.persistence import KernelStore
-    from pdos_next.agent.kernel.proposal_context import check
-    from pdos_next.agent.kernel.research_adapter import ResearchArtifacts
+    from pdos_next.agent.session.run_store import KernelStore
+    from pdos_next.agent.domain_bindings.proposal_context import check
+    from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
 
     from .egress import decide
     from .search import SearxSearchAdapter
@@ -85,5 +73,4 @@ def configured_ports(engine, config):
     return {
         "research_service": service,
         "research_artifacts": artifacts,
-        "research_checkpointer_factory": checkpoints,
     }

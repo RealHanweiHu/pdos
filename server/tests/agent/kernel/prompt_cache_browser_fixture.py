@@ -16,8 +16,8 @@ import uvicorn
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bootstrap import RuntimePorts
-from pdos_next.agent.kernel.models import ProviderDataAgreement
+from pdos_next.agent.domain_bindings.bootstrap import RuntimePorts
+from pdos_next.agent.session.models import ProviderDataAgreement
 from pdos_next.api import create_app
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Audit, Outbox, Receipt, now

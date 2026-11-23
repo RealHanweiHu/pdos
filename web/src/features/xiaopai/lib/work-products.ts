@@ -1,3 +1,4 @@
+import type { RunFailureView } from "@/lib/run-process";
 export type WorkProduct = {
   id: string;
   root_id: string;
@@ -14,7 +15,7 @@ export type WorkProduct = {
   source_currentness?: "updated";
 };
 export type WorkProductApi = <T>(path: string, body?: unknown) => Promise<T>;
-export type WorkProductRun = { run_id: string; status: string; reverted?: boolean; result?: { summary?: string; result?: Record<string, unknown> | null } | null };
+export type WorkProductRun = { run_id: string; status: string; reverted?: boolean; failure?: RunFailureView | null; result?: { summary?: string; result?: Record<string, unknown> | null } | null };
 
 export function hasDocumentResult(run: WorkProductRun) {
   return !run.reverted && run.status === "completed" && typeof run.result?.summary === "string" && run.result.summary.trim().length > 0;

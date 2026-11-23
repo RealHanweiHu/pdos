@@ -8,8 +8,8 @@ from uuid import uuid4
 
 import pytest
 
-from pdos_next.agent.kernel import m3_spec_compare as module
-from pdos_next.agent.kernel.models import AgentRun, AgentSession
+from pdos_next.agent.domain_bindings import m3_spec_compare as module
+from pdos_next.agent.session.models import AgentRun, AgentSession
 from pdos_next.agent.kernel.types import RunScope
 from pdos_next.core.models import Artifact, Claim, Product, UploadedOriginal
 from pdos_next.domain.categories.preproject.category_models import KnowledgeCurrent, KnowledgeEntry

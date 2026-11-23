@@ -1,6 +1,6 @@
 """Episode vectors on a real local Temporal server (D300; P85 第 3 项, design §14.9).
 
-Two halves, one isolated ``pdos_test`` and one verified local Temporal/checkpoint store:
+Two halves, one isolated ``pdos_test`` and one verified local Temporal namespace:
 
 1. Background: the dispatch role finds the owner's episodes lacking a vector in
    the active “本人会话记录” profile, starts the registered ``MemoryEpisodeVectors``
@@ -15,6 +15,8 @@ The embedding provider is the in-process synthetic one: this proves the
 registered integration, never retrieval quality, and nothing leaves the machine.
 When ``PDOS_MEMORY_VECTORS_EVIDENCE`` names a file, measured facts are appended.
 """
+
+from tests.agent.kernel.graph_inline import embedding_plugin
 
 import asyncio
 import base64
@@ -32,18 +34,18 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from temporalio.client import Client
-from temporalio.worker import Worker
 
 from pdos_next.agent.enterprise_search.embedding_activities import (
     EmbeddingActivities,
     EmbeddingPorts,
 )
 from pdos_next.agent.enterprise_search.embedding_query_binding import TOOL
-from pdos_next.agent.kernel.activities import configure_agent_kernel
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentToolCall
-from pdos_next.agent.kernel.temporal_port import TemporalPort
-from pdos_next.agent.kernel.temporal_port import workflow_id as run_workflow_id
+from pdos_next.agent.session.activities import configure_agent_kernel
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.models import AgentToolCall
+from pdos_next.agent.session.temporal_port import TemporalPort
+from pdos_next.agent.session.temporal_port import workflow_id as run_workflow_id
+from pdos_next.workflows.graph_worker import GraphWorker
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.agent.memory.models import MemoryEmbeddingCall, MemoryEpisodeVector
 from pdos_next.agent.memory.vector_workflow import MemoryEpisodeVectors
@@ -62,9 +64,9 @@ from tests.agent.memory.support import episode, finish, start
 
 pytestmark = pytest.mark.skipif(
     not all(os.environ.get(name) for name in (
-        "TEST_DATABASE_URL", "PDOS_CHECKPOINT_DATABASE_URL", "PDOS_TEMPORAL_ADDRESS",
+        "TEST_DATABASE_URL", "PDOS_TEMPORAL_ADDRESS",
         "PDOS_TEMPORAL_NAMESPACE")),
-    reason="Explicit verified local PostgreSQL/checkpoint/Temporal environment required",
+    reason="Explicit verified local PostgreSQL and Temporal environment required",
 )
 GOAL = "比较三家气泵供应商的报价和交期"
 QUERY = "上回那个对比"  # Shares no keyword with GOAL: only the vector can find it.
@@ -130,8 +132,7 @@ def test_episode_vectors_are_built_through_temporal_and_used_by_an_actual_run(se
     command["payload"]["metadata"]["data_categories"] = ["internal", "owner_session"]
     receipt, _ = save_profile(setup, backend, command)
     version = UUID(receipt["subject_id"])
-    checkpoint = os.environ["PDOS_CHECKPOINT_DATABASE_URL"]
-    background = EmbeddingActivities(setup.engine, backend, checkpoint_url=checkpoint)
+    background = EmbeddingActivities(setup.engine, backend)
     budget_id = wallet(setup)
     model = MemoryModel()
     # The default wiring: no hand-made query port, only the trusted embedding host.
@@ -151,8 +152,8 @@ def test_episode_vectors_are_built_through_temporal_and_used_by_an_actual_run(se
         temporal = await Client.connect(address, namespace=os.environ["PDOS_TEMPORAL_NAMESPACE"])
         with ThreadPoolExecutor(max_workers=3) as executor:
             # 1. Background vectorization through the registered workflow.
-            async with Worker(temporal, task_queue=queue, workflows=[MemoryEpisodeVectors],
-                              activities=[background.embed_memory], activity_executor=executor):
+            async with GraphWorker(temporal, task_queue=queue, workflows=[MemoryEpisodeVectors],
+                              plugins=[embedding_plugin(background)], activities=[background.embed_memory], activity_executor=executor):
                 sent = await dispatch_pending(setup.dispatch, setup.tenant, temporal,
                                               task_queue=queue)
                 value = {"tenant_id": str(setup.tenant), "owner_id": str(row.owner_id),
@@ -209,7 +210,7 @@ def test_episode_vectors_are_built_through_temporal_and_used_by_an_actual_run(se
     # Only fixed references and a small result went through Temporal.
     assert str(row.id) in background_history
     assert GOAL not in background_history and "气泵" not in background_history
-    assert "vector" not in background_history and "synthetic-embedding-only" \
+    assert all(key not in background_history for key in ('"vector":', '"vectors":', "[1.0,0.0]", "[1.0, 0.0]")) and "synthetic-embedding-only" \
         not in background_history
 
     assert outcome["status"] == "completed", outcome

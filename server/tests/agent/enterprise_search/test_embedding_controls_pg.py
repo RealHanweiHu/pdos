@@ -31,7 +31,7 @@ from tests.originals.test_original_security import parsed, uploaded
 from tests.originals.test_original_security import security_work as security_work
 
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("TEST_DATABASE_URL") or not os.environ.get("PDOS_CHECKPOINT_DATABASE_URL"),
+    not os.environ.get("TEST_DATABASE_URL"),
     reason="Explicit verified local PostgreSQL and checkpoint store required",
 )
 
@@ -46,7 +46,7 @@ def test_current_batch_admission_stops_before_any_provider_call(setup, boundary)
         command["payload"]["index_budget_micro_usd"] = 0
     receipt, _ = save_profile(setup, ports, command)
     activities = EmbeddingActivities(
-        setup.engine, ports, checkpoint_url=os.environ["PDOS_CHECKPOINT_DATABASE_URL"]
+        setup.engine, ports
     )
     plan = activities.plan(reference_for(setup, receipt))
     assert len(plan["batches"]) == 1
@@ -85,7 +85,7 @@ def test_provider_failure_or_usage_bounds_keep_exact_original_accounting(setup, 
     provider, ports = ports_for(setup)
     receipt, _ = save_profile(setup, ports, command_for(setup))
     activities = EmbeddingActivities(
-        setup.engine, ports, checkpoint_url=os.environ["PDOS_CHECKPOINT_DATABASE_URL"]
+        setup.engine, ports
     )
     plan = activities.plan(reference_for(setup, receipt))
     ref = {"context": plan["context"], "batch_id": plan["batches"][0]}

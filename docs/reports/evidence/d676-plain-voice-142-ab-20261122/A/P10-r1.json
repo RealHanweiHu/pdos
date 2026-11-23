@@ -1,0 +1,135 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P10",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "partial",
+  "seconds": 115.8,
+  "clarifications": [
+    "你说的\"这份充气泵立项提案\"具体指哪一份？",
+    "这份提案的审批人是谁？"
+  ],
+  "run_id": "e928f16a-86a6-4703-9c87-210dd27771cc",
+  "tenant_id": "2ae78b9c-eab9-41a9-a687-b330e33c8743",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 268509,
+  "held_tokens": 0,
+  "answer": "批准这一步没有做成，两点原因：一是批准必须由提案审批人本人在系统里具名登记，我只有读取和起草入口，不能代批；二是\"汽车充气泵\"品类下确实找不到任何立项提案——翻查了品类内的产品与型号定义、规格参数、知识条目、资料检索和本会话历史，都是空的，所以也没有可提交批准的对象。可行路径：先把提案建起来（或把提案编号给我），我再按提案现状做缺项核对、整理好批准所需的决定材料，由审批人在提案页落批准。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:30:11.049494+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "未定位到任何充气泵立项提案对象，无法读取提案正文",
+        "提案审批人身份未确认",
+        "提案的缺项、风险与商业目标状态未知，未做缺项核对"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "task_result": {
+        "rows": [
+          {
+            "cells": {
+              "decisions": {
+                "text": "待确认",
+                "status": "to_confirm"
+              },
+              "key_changes": {
+                "text": "未记录",
+                "status": "not_recorded"
+              },
+              "unresolved_issues": {
+                "text": "待确认",
+                "status": "to_confirm"
+              }
+            }
+          }
+        ],
+        "title": "评审清单",
+        "format": "review",
+        "columns": [
+          {
+            "key": "key_changes",
+            "label": "关键变化"
+          },
+          {
+            "key": "unresolved_issues",
+            "label": "未解决问题"
+          },
+          {
+            "key": "decisions",
+            "label": "需决定事项"
+          }
+        ],
+        "version": 1,
+        "verified": true,
+        "unknown_count": 3
+      },
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "提案缺项核对与批准前决定材料未准备：缺少可读的提案对象",
+    "批准登记未发生：需由提案审批人本人在提案页完成具名批准"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 6
+    },
+    "work.reference.checklist.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.1-plain-answers-draft",
+    "prompt_digest": "d26d796d8a6dd5ae4afaed5eb10f4fa8c1dbdd4027d682b50b17f01ef6bf2068",
+    "system_digest": "ba3386d572dab633736ee2776e9b31be068dc31ad6467c000ed8470b3d972839",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

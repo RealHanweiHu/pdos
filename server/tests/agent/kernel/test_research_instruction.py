@@ -11,12 +11,12 @@ from uuid import uuid4
 
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
-from pdos_next.agent.kernel import research_graph
-from pdos_next.agent.kernel.models import AgentEvent
-from pdos_next.agent.kernel.research_graph import ResearchGraph
-from pdos_next.agent.kernel.research_instruction import ResearchInstruction
-from pdos_next.agent.kernel.skills import SkillCatalog
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.subtasks import research_profile as research_graph
+from pdos_next.agent.session.models import AgentEvent
+from pdos_next.agent.subtasks.research_profile import ResearchProfile
+from pdos_next.agent.subtasks.research_instruction import ResearchInstruction
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.types import ModelTurn, RunScope
 from pdos_next.agent.research.types import ResearchTask
 from pdos_next.core.service import digest
@@ -217,12 +217,12 @@ class Host:
 def graph_fixture():
     f = fixture()
     f.host, f.saver = Host(), InMemorySaver()
-    f.graph = ResearchGraph(
+    f.graph = ResearchProfile(
         f.host, instruction_for=f.instruction,
-        checkpointer_factory=lambda: nullcontext(f.saver),
+
     )
     f.task = ResearchTask("same-task", "Read public sources")
-    f.child = NS(_scope=f.scope)
+    f.child = NS(_scope=f.scope, job_id=uuid4())
     return f
 
 
@@ -268,7 +268,7 @@ def test_completed_graph_recovery_preserves_current_cancel_guard():
 
 def test_legacy_checkpoint_never_claims_instruction_binding_without_actual_context():
     f = graph_fixture()
-    legacy = ResearchGraph(f.host, checkpointer_factory=lambda: nullcontext(f.saver))
+    legacy = ResearchProfile(f.host)
 
     def interrupted(bound, **kwargs):
         f.host.models.append(kwargs)
@@ -287,14 +287,11 @@ def test_legacy_checkpoint_never_claims_instruction_binding_without_actual_conte
 def capture_ports(monkeypatch, f):
     captured = []
 
-    class Kernel:
-        def __init__(self, ports, *args, **kwargs):
-            captured.append(ports)
+    def capture(profile):
+        captured.append(profile.host)
+        return {"output": {"status": "completed", "result": {"rows": []}}}
 
-        def execute(self, *args, **kwargs):
-            return {"output": {"status": "completed", "result": {"rows": []}}}
-
-    monkeypatch.setattr(research_graph, "AgentKernel", Kernel)
+    monkeypatch.setattr(research_graph.IsolationProfile, "run", capture)
     execute(f)
     return captured[0]
 
@@ -351,3 +348,6 @@ def test_read_restore_callback_rechecks_instruction_before_returning_cached_sear
     fail_code("FORBIDDEN_SCOPE", lambda: ports.read(
         f.scope, default_registry().get("research.search"), {"query": "public"}, "intent",
     ))
+
+
+pytestmark = pytest.mark.usefixtures("isolated_profiles")

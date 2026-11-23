@@ -116,6 +116,9 @@
 .overviewRow svg { color:var(--text-subtle); }
 .overviewRow:hover { background:var(--muted); }
 .overviewNote { margin-top:16px; color:var(--text-subtle); font-size:11px; line-height:1.8; }
+.xiaopaiAccess { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; margin-top:-8px; color:var(--text-subtle); font-size:12px; }
+.xiaopaiAccess > button { min-height:28px; font-size:12px; }
+.manualNote { margin:-8px 0 14px; color:var(--text-subtle); font-size:12.5px; line-height:1.6; }
 .paiCreate { display:flex; align-items:center; gap:7px; width:100%; padding:12px 0; margin-bottom:20px; border-bottom:1px solid var(--border); cursor:pointer; text-align:left; }
 @media(max-width:600px) { .overviewRow { grid-template-columns:minmax(0,1fr) 16px; gap:6px; padding-block:12px; } .overviewRow > span:nth-child(2) { grid-column:1; grid-row:2; } .overviewRow svg { grid-column:2; grid-row:1 / 3; } }
 
@@ -151,3 +154,25 @@
 
 .listToolbar > span:first-child + .search { margin-left:auto; }
 .overviewMemo { margin-top:16px; padding-top:14px; border-top:1px solid var(--border-soft); min-width:0; }
+
+.membersDialog { width: min(560px, calc(100vw - 32px)); overflow: auto; }
+.membersDialog h2 { margin-bottom: 0; }
+.membersHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.membersNote { margin: 0 0 12px; color: var(--text-subtle); font-size: 12.5px; line-height: 1.6; }
+.membersList { display: grid; margin: 0 0 16px; padding: 0; list-style: none; border-top: 1px solid var(--border-soft); }
+.membersList li { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-height: 44px; padding: 6px 0; border-bottom: 1px solid var(--border-soft); font-size: 13px; }
+.memberName { font-weight: 500; overflow-wrap: anywhere; }
+.memberTags { display: flex; flex-wrap: wrap; gap: 4px; }
+.memberTags span { padding: 1px 7px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-subtle); font-size: 11.5px; line-height: 1.6; white-space: nowrap; }
+.memberActions { display: flex; gap: 2px; margin-inline-start: auto; }
+.memberActions button { min-height: 28px; font-size: 12px; }
+.memberAdd { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 10px 12px; align-items: end; padding-top: 4px; }
+.memberAdd h3 { grid-column: 1 / -1; font-size: 13px; font-weight: 600; }
+.memberAdd > p { grid-column: 1 / -1; margin: 0; }
+.memberField { margin: 0; color: var(--text-subtle); font-size: 12px; }
+.memberField select { height: 36px; padding: 0 10px; font-size: 13px; }
+.memberCheck { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12.5px; font-weight: 400; }
+.memberAdd > button { justify-self: end; min-width: 72px; }
+.memberConfirm { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding: 10px 12px; border: 1px solid var(--primary-border); border-radius: 8px; background: var(--primary-soft); font-size: 12.5px; }
+.memberConfirm p { flex: 1 1 260px; margin: 0; line-height: 1.6; }
+@media (max-width: 520px) { .memberAdd { grid-template-columns: minmax(0, 1fr); } .memberAdd > button { justify-self: stretch; } .memberActions { margin-inline-start: 0; } }

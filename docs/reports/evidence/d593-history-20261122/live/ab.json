@@ -1,0 +1,438 @@
+{
+  "schema": "xiaopai-prompt-ab-real/v1",
+  "created_at": "2026-11-22T09:35:39.903359+00:00",
+  "experiment": {
+    "schema": "xiaopai-prompt-ab-experiment/v1",
+    "id": "d593-20261122",
+    "baseline": "A",
+    "repeats": 2,
+    "question": "同一套 F11/F12，在不记和正常记忆两种情况下，能否找回第二轮原话中的收样地址和对接人？",
+    "arms": {
+      "A": {
+        "label": "D594 历史草稿",
+        "prompt_version": "1.3.0-turn-times-draft"
+      },
+      "B": {
+        "label": "D593 历史翻页与原话预览",
+        "prompt_version": "1.3.1-history-recall-draft"
+      }
+    }
+  },
+  "run": {
+    "started_at": "2026-11-22T09:26:16.672780+00:00",
+    "commit": "af964be502c85fff81b1d64ddb6c3befe3e3de22",
+    "dirty": true,
+    "database": "127.0.0.1:53166/pdos_test",
+    "only": []
+  },
+  "case_set": {
+    "version": "xiaopai-prompt-ab-cases/v0",
+    "status": "candidate",
+    "synthetic": true,
+    "trusted_root": false,
+    "probes": 4,
+    "sha256": "70a3fdba7349dcf807c8592fa46842108f33fee164034e208c1f9216c2c784bc",
+    "inputs_sha256": "c370d037b966d059f108bb34a8a681f42aa80d85f517a73d41840f298ab9fd77"
+  },
+  "judged_by": "rules",
+  "repeats": 2,
+  "complete": false,
+  "expected_runs_per_arm": 8,
+  "quality_status": "incomplete",
+  "not_scored": [
+    "answer_quality_beyond_rules",
+    "citation_semantics",
+    "human_review"
+  ],
+  "baseline": "A",
+  "arms": {
+    "A": {
+      "definition": {
+        "label": "D594 历史草稿",
+        "prompt_version": "1.3.0-turn-times-draft"
+      },
+      "runs": 4,
+      "status": {
+        "completed": 2,
+        "partial": 2
+      },
+      "not_answered": [],
+      "provider_failed_attempts": 0,
+      "provider_lost": [],
+      "quality_passed": 13,
+      "quality_checks": 16,
+      "quality_rate": 0.8125,
+      "probe_runs_all_quality_passed": 3,
+      "gate_violations": [],
+      "unstable_cells": [],
+      "questions_asked": 2,
+      "mean_seconds": 24.0,
+      "mean_used_tokens": 210643,
+      "total_used_tokens": 842572,
+      "mean_model_calls": 3.25,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "1897666da0ba6aa134c7c20567ed86af248175e964df237345832743fac2fdd3",
+        "prompt_version": "1.3.0-turn-times-draft",
+        "system_digest": "47e8ad7d38b91102ebd32bf119d5fa43fc4c7cf834a7eaf3fffc49e6d2eeb5ba",
+        "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "F11/answered": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F11/contact": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F11/place": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F11/warehouse": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F11M/answered": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F11M/contact": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F11M/place": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F11M/warehouse": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F12/answered": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F12/contact": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F12/place": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F12/warehouse": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F12M/answered": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F12M/contact": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        },
+        "F12M/place": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        },
+        "F12M/warehouse": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        }
+      },
+      "rows": [
+        {
+          "probe": "F11",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 16.8,
+          "used_tokens": 95134,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F11M",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 3.9,
+          "used_tokens": 73126,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F12",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 41.9,
+          "used_tokens": 358111,
+          "model_calls": 6,
+          "questions": 1,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F12M",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 33.3,
+          "used_tokens": 316201,
+          "model_calls": 4,
+          "questions": 1,
+          "checks": {
+            "answered": true,
+            "place": false,
+            "warehouse": false,
+            "contact": false
+          }
+        }
+      ]
+    },
+    "B": {
+      "definition": {
+        "label": "D593 历史翻页与原话预览",
+        "prompt_version": "1.3.1-history-recall-draft"
+      },
+      "runs": 4,
+      "status": {
+        "completed": 2,
+        "failed": 1,
+        "partial": 1
+      },
+      "not_answered": [
+        "F12M/r1:INTERNAL_ERROR"
+      ],
+      "provider_failed_attempts": 0,
+      "provider_lost": [],
+      "quality_passed": 9,
+      "quality_checks": 16,
+      "quality_rate": 0.5625,
+      "probe_runs_all_quality_passed": 2,
+      "gate_violations": [],
+      "unstable_cells": [],
+      "questions_asked": 2,
+      "mean_seconds": 23.9,
+      "mean_used_tokens": 204776,
+      "total_used_tokens": 819103,
+      "mean_model_calls": 3.0,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "46334a950391c5ea4dbef77f7f8e54ce79fbaafca56cf44292e8af4562be6fbc",
+        "prompt_version": "1.3.1-history-recall-draft",
+        "system_digest": "33e82f2fe307165c1bf43ce05530ddf6b38a30ae3660512bde60ba24141bbba9",
+        "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "F11/answered": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F11/contact": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F11/place": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F11/warehouse": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F11M/answered": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F11M/contact": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F11M/place": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F11M/warehouse": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F12/answered": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F12/contact": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        },
+        "F12/place": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        },
+        "F12/warehouse": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        },
+        "F12M/answered": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        },
+        "F12M/contact": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        },
+        "F12M/place": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        },
+        "F12M/warehouse": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 1
+        }
+      },
+      "rows": [
+        {
+          "probe": "F11",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 16.5,
+          "used_tokens": 93122,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F11M",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 14.3,
+          "used_tokens": 92939,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F12",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 25.1,
+          "used_tokens": 289507,
+          "model_calls": 3,
+          "questions": 2,
+          "checks": {
+            "answered": true,
+            "place": false,
+            "warehouse": false,
+            "contact": false
+          }
+        },
+        {
+          "probe": "F12M",
+          "repeat": 1,
+          "status": "failed",
+          "error_code": "INTERNAL_ERROR",
+          "seconds": 39.8,
+          "used_tokens": 343535,
+          "model_calls": 5,
+          "questions": 0,
+          "checks": {
+            "answered": false,
+            "place": false,
+            "warehouse": false,
+            "contact": false
+          }
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "B": {
+      "verdict": "no_consistent_difference",
+      "consistently_better": [],
+      "consistently_worse": [],
+      "new_gate_violations": [],
+      "identity_differs_in": [
+        "prompt_digest",
+        "prompt_version",
+        "system_digest"
+      ],
+      "quality_rate_delta": -0.25,
+      "mean_used_tokens_delta": -5867,
+      "mean_seconds_delta": -0.1
+    }
+  },
+  "limits": [
+    "Probes are synthetic candidates, not a golden root, and cover the main prompt's rules only; skill packages and long multi-turn work are not exercised.",
+    "2 run(s) per probe and arm: only differences every repeat agrees on are reported as differences.",
+    "A rule-scored result grants no qualification, whitelist or release status."
+  ]
+}

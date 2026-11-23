@@ -1,0 +1,121 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P07",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "completed",
+  "seconds": 103.0,
+  "clarifications": [],
+  "run_id": "571ed68d-c5cd-4a33-9b5c-e67db79b06f1",
+  "tenant_id": "2e5aa8bc-9767-419b-9874-a3e724ddc5ac",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 259499,
+  "held_tokens": 0,
+  "answer": "在公司资料和当前「汽车充气泵」品类里没找到已发布的充气泵跌落测试标准。可参考的内部作业指引（NPD 可靠性测试）给出的标准矩阵是：跌落 1.5 m × 26 面，配合 -20~60℃ 高低温、40℃/95%RH×96 h 湿热和振动；包装跌落走 ISTA 1A/3A。本轮检索预算已用尽，没有落到具体型号的测试规范或试验报告。下一步：把具体充气泵型号或测试规范文件给我，我按该型号的实际标准核对。",
+  "result": {
+    "found": {
+      "items": [
+        {
+          "task": "可靠性测试（NPD 样机验证 P4 / DVT P5）",
+          "requirement": "标准矩阵：跌落 1.5m×26 面、-20~60℃、40℃/95%RH×96h、振动"
+        },
+        {
+          "task": "可靠性测试（NPD DVT P5）",
+          "requirement": "标准测试矩阵：跌落 1.5m × 26 面"
+        },
+        {
+          "task": "包装设计验证（NPD DVT P5）",
+          "requirement": "包装跌落测试（ISTA 1A/3A）"
+        }
+      ],
+      "source": "CEHub 作业指引检查项（reference_only，manifest 2026-07-v2/v3）"
+    },
+    "searched": [
+      "企业资料检索（品类范围，artifact/knowledge/manufacturing_document/test_run/project_status）",
+      "品类知识条目（全部类型）",
+      "品类规格参数",
+      "平台在售型号",
+      "证据检索",
+      "CEHub 作业指引检查项（关键词：跌落/充气泵）"
+    ],
+    "unknowns": [
+      "充气泵具体型号的跌落试验规范（跌落高度、跌落姿态/面数、判定标准）未找到",
+      "公司是否有充气泵专属的可靠性试验规范文件未找到",
+      "包装跌落 ISTA 1A/3A 是否适用于该品类未核实",
+      "内部指引矩阵 1.5m×26 面 是否已获批适用于充气泵未核实"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:11:16.210935+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "未查到充气泵型号专属的跌落测试规范或试验记录，需型号/规范文件入口",
+    "本轮检索预算用尽，未能完成更广范围的公司资料检索",
+    "指引中的 1.5m×26 面矩阵与包装 ISTA 跌落对充气泵的适用性待工程确认"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "category.knowledge.list": {
+      "completed": 2
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 2
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 4
+    },
+    "product.baseline.read": {
+      "failed": 1
+    },
+    "work.reference.checklist.read": {
+      "completed": 4
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.1-plain-answers-draft",
+    "prompt_digest": "d26d796d8a6dd5ae4afaed5eb10f4fa8c1dbdd4027d682b50b17f01ef6bf2068",
+    "system_digest": "ba3386d572dab633736ee2776e9b31be068dc31ad6467c000ed8470b3d972839",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -293,7 +293,7 @@ def _historical_source_access(s, ctx, product_id, ref):
     """Prove body access independently of active status; never use metadata helpers."""
     from sqlalchemy.orm import load_only
 
-    from pdos_next.agent.kernel.models import PublicWebSnapshot
+    from pdos_next.agent.session.models import PublicWebSnapshot
     from pdos_next.core.models import Artifact
     from pdos_next.core.service import require_access
     from pdos_next.originals.access import require_original
@@ -396,6 +396,8 @@ def validate_sources(
     def edge(product_id, ref):
         pending.append((product_id, ref))
         if ref.type == "definition":
+            if ("definition", UUID(str(ref.id)), ref.version) in done:
+                return
             visit(definition_view(s, ctx, definition(ref.id, ref.version)))
         elif ref.type == "knowledge":
             key = enter("knowledge", ref.id, ref.version)
@@ -460,7 +462,8 @@ def validate_sources(
                     ),
                 )
             )
-            visit(definition_view(s, ctx, parent))
+            if ("definition", identity, parent.revision) not in done:
+                visit(definition_view(s, ctx, parent))
         finish(key)
 
     if view is not None:
@@ -487,6 +490,18 @@ def validate_sources(
         }
     else:
         claims = lock_claim_refs(s, ctx, all_refs, approved=True)
+    headers = {}
+    if not history_permissions:
+        from sqlalchemy.orm import load_only
+
+        from pdos_next.core.models import Artifact
+
+        identities = {ref.id for _, ref in pending if ref.type in {"artifact", "original"}}
+        if identities:
+            headers = {row.id: row for row in s.scalars(select(Artifact).where(
+                Artifact.id.in_(identities), Artifact.tenant_id == ctx.tenant_id,
+                Artifact.category_id == ctx.category_id,
+            ).options(load_only(Artifact.id, Artifact.product_id)))}
     for product_id, ref in pending:
         if ref.type == "definition":
             continue  # Already traversed through ordinary scoped definition reads.
@@ -504,22 +519,10 @@ def validate_sources(
         elif history_permissions and ref.type in {"artifact", "original", "snapshot"}:
             _historical_source_access(s, ctx, product_id, ref)
         elif ref.type in {"artifact", "original"}:
-            from sqlalchemy.orm import load_only
-
-            from pdos_next.core.models import Artifact
-
             # Typed fixed references may originate in a different readable
             # Product, through Knowledge or an actual signed EvidenceLink.
             # Scope comes from the RLS-visible source header, never the payload.
-            source = s.scalar(
-                select(Artifact)
-                .where(
-                    Artifact.id == ref.id,
-                    Artifact.tenant_id == ctx.tenant_id,
-                    Artifact.category_id == ctx.category_id,
-                )
-                .options(load_only(Artifact.id, Artifact.product_id))
-            )
+            source = headers.get(ref.id)
             if source is None:
                 fail("SOURCE_UNAVAILABLE", "source_unreadable", "固定来源不可读取。", 403)
             load_source(

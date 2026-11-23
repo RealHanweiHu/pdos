@@ -82,7 +82,7 @@ async function choose(env, n = 10, revision = 1, value = detail(n, revision, env
 const fixed = env => /包内固定对象与内容指纹/.test(env.html());
 
 test("page headers never auto-select; only an explicit choice makes one fixed package GET", async t => {
-  const env = environment(t); await respond(env); assert.equal(env.calls.length, 1); assert.match(env.html(), /尚未选择固定包/); assert.equal(fixed(env), false); assert.match(env.html(), /本系列当前头/); assert.match(env.html(), /历史固定版本/); assert.match(env.html(), /适用性未核对/);
+  const env = environment(t); await respond(env); assert.equal(env.calls.length, 1); assert.match(env.html(), /请选择一个发布包版本/); assert.equal(fixed(env), false); assert.match(env.html(), /本系列当前头/); assert.match(env.html(), /历史固定版本/); assert.match(env.html(), /适用性未核对/);
   const original = detail(); const before = structuredClone(original); await choose(env, 10, 1, original); assert.equal(env.calls.length, 2); assert.equal(env.calls[0].route, `v1/categories/${scope.categoryId}/products/${scope.productId}/release-packages?project_id=${scope.projectId}`); assert.equal(env.calls[1].route, `v1/categories/${scope.categoryId}/products/${scope.productId}/release-packages/${id(10)}`); assert.equal(fixed(env), true); assert.deepEqual(original, before); assert.ok(env.calls.every(call => call.body === undefined));
 });
 
@@ -124,27 +124,27 @@ test("current-series pointer without returned decisions never fabricates profess
 
 test("server next-page and home requests replace the page and selection without accumulating totals", async t => {
   const env = environment(t); await respond(env); await choose(env); await click(env, "下一页发布包"); assert.equal(fixed(env), false); assert.doesNotMatch(env.html(), /合成固定用途10|engineering独立固定限制/); assert.equal(env.pending().route, `v1/categories/${scope.categoryId}/products/${scope.productId}/release-packages?project_id=${scope.projectId}&history_cursor=${id(12)}`);
-  await respond(env, { items: [header(9)], next_cursor: null }); assert.match(env.html(), /本页返回 1 条可读包版本，非项目总数/); assert.doesNotMatch(env.html(), /合成固定用途10|本页返回 3/); assert.equal(button(env, "下一页发布包").props.disabled, true); await click(env, "回首页"); await respond(env); assert.match(env.html(), /本页返回 2 条可读包版本，非项目总数/); assert.equal(button(env, "回首页").props.disabled, true); assert.match(env.html(), /尚未选择固定包/);
+  await respond(env, { items: [header(9)], next_cursor: null }); assert.match(env.html(), /本页 1 个版本/); assert.doesNotMatch(env.html(), /合成固定用途10|本页 3 个/); assert.equal(button(env, "下一页发布包").props.disabled, true); await click(env, "回首页"); await respond(env); assert.match(env.html(), /本页 2 个版本/); assert.equal(button(env, "回首页").props.disabled, true); assert.match(env.html(), /请选择一个发布包版本/);
 });
 
 test("an empty historical page remains distinct from failed or whole-project empty data", async t => {
-  const env = environment(t); await respond(env); await click(env, "下一页发布包"); await respond(env, { items: [], next_cursor: null }); assert.match(env.html(), /本页没有可展示的固定包版本，不据此推断整个项目或系列没有发布包/); assert.equal(button(env, "回首页").props.disabled, false); assert.equal(fixed(env), false);
+  const env = environment(t); await respond(env); await click(env, "下一页发布包"); await respond(env, { items: [], next_cursor: null }); assert.match(env.html(), /本页没有发布包/); assert.equal(button(env, "回首页").props.disabled, false); assert.equal(fixed(env), false);
 });
 
 test("failed historical cursor can explicitly return home instead of retrying the same unavailable page forever", async t => {
-  const env = environment(t); await respond(env); await click(env, "下一页发布包"); env.reject(env.pending(), Object.assign(Error("历史页当前不可读"), { status: 403 })); await env.flush(); assert.match(env.html(), /历史页当前不可读/); assert.doesNotMatch(env.html(), /合成固定用途10/); await click(env, "回首页"); assert.equal(env.pending().route, `v1/categories/${scope.categoryId}/products/${scope.productId}/release-packages?project_id=${scope.projectId}`); await respond(env); assert.match(env.html(), /尚未选择固定包/); assert.equal(fixed(env), false);
+  const env = environment(t); await respond(env); await click(env, "下一页发布包"); env.reject(env.pending(), Object.assign(Error("历史页当前不可读"), { status: 403 })); await env.flush(); assert.match(env.html(), /历史页当前不可读/); assert.doesNotMatch(env.html(), /合成固定用途10/); await click(env, "回首页"); assert.equal(env.pending().route, `v1/categories/${scope.categoryId}/products/${scope.productId}/release-packages?project_id=${scope.projectId}`); await respond(env); assert.match(env.html(), /请选择一个发布包版本/); assert.equal(fixed(env), false);
 });
 
 test("refresh clears page details immediately; a detail 503 is retryable while 403 or protocol failure hides old headers", async t => {
   const env = environment(t); await respond(env); await choose(env); await click(env, "刷新已选固定包"); assert.equal(fixed(env), false); env.reject(env.pending(), Object.assign(Error("原固定包临时503"), { status: 503 })); await env.flush(); assert.match(env.html(), /原固定包临时503/); assert.doesNotMatch(env.html(), /engineering独立固定限制/);
-  await click(env, "重新读取已选固定包"); await respond(env, detail()); await click(env, "刷新已选固定包"); env.reject(env.pending(), Object.assign(Error("实际读权限收窄"), { status: 403 })); await env.flush(); assert.match(env.html(), /已隐藏旧资料/); assert.doesNotMatch(env.html(), /合成固定用途10|本页没有可展示/);
+  await click(env, "重新读取已选固定包"); await respond(env, detail()); await click(env, "刷新已选固定包"); env.reject(env.pending(), Object.assign(Error("实际读权限收窄"), { status: 403 })); await env.flush(); assert.match(env.html(), /已隐藏旧资料/); assert.doesNotMatch(env.html(), /合成固定用途10|本页没有发布包/);
   await click(env, "重新读取本页发布包"); await respond(env); await click(env, `读取发布包 ${id(10)} v1`); const wrong = detail(); wrong.revision = 2; await respond(env, wrong); assert.equal(fixed(env), false); assert.match(env.html(), /读取不完整/); assert.doesNotMatch(env.html(), /合成固定用途12|engineering独立固定限制/);
 });
 
 test("principal, category, product, project, API and readVersion changes hide previous data synchronously", async t => {
   const env = environment(t); await respond(env); await choose(env);
-  for (const next of [{ principalId: id(61) }, { categoryId: id(62) }, { productId: id(63) }, { projectId: id(64) }, { readVersion: 1 }]) { env.setProps(next); assert.equal(fixed(env), false); assert.doesNotMatch(env.html(), /合成固定用途10|engineering独立固定限制/); await respond(env); assert.match(env.html(), /尚未选择固定包/); await choose(env); }
-  env.replaceApi(); assert.equal(fixed(env), false); assert.doesNotMatch(env.html(), /合成固定用途10/); await respond(env); assert.match(env.html(), /尚未选择固定包/);
+  for (const next of [{ principalId: id(61) }, { categoryId: id(62) }, { productId: id(63) }, { projectId: id(64) }, { readVersion: 1 }]) { env.setProps(next); assert.equal(fixed(env), false); assert.doesNotMatch(env.html(), /合成固定用途10|engineering独立固定限制/); await respond(env); assert.match(env.html(), /请选择一个发布包版本/); await choose(env); }
+  env.replaceApi(); assert.equal(fixed(env), false); assert.doesNotMatch(env.html(), /合成固定用途10/); await respond(env); assert.match(env.html(), /请选择一个发布包版本/);
 });
 
 test("late pagination/list responses cannot overwrite the new home page or refreshed generation", async t => {
@@ -158,7 +158,7 @@ test("changing explicit selection blocks late success and pre-cleanup error from
 });
 
 test("list errors are not successful zero pages, and layout teardown discards a pending detail", async t => {
-  const env = environment(t); env.reject(env.pending(), Object.assign(Error("列表暂不可读"), { status: 503 })); await env.flush(); assert.match(env.html(), /列表暂不可读/); assert.doesNotMatch(env.html(), /本页返回 0|本页没有可展示/); await click(env, "重新读取本页发布包"); await respond(env); await click(env, `读取发布包 ${id(10)} v1`); const pending = env.pending(); env.unmountLayout(); env.respond(pending, detail()); await env.flush(); assert.equal(fixed(env), false);
+  const env = environment(t); env.reject(env.pending(), Object.assign(Error("列表暂不可读"), { status: 503 })); await env.flush(); assert.match(env.html(), /列表暂不可读/); assert.doesNotMatch(env.html(), /本页 0 个|本页没有发布包/); await click(env, "重新读取本页发布包"); await respond(env); await click(env, `读取发布包 ${id(10)} v1`); const pending = env.pending(); env.unmountLayout(); env.respond(pending, detail()); await env.flush(); assert.equal(fixed(env), false);
 });
 
 test("all actions only read and wide identities or fingerprints stay inside keyboard-scrollable tables", async t => {

@@ -1,17 +1,19 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowClockwise, ArrowRight, FolderSimple } from "@phosphor-icons/react";
+import { ArrowClockwise, CalendarBlank, Rows, ListBullets } from "@phosphor-icons/react";
+import { MonthCalendar, Swimlanes, type CalendarEvent, type Lane, type VizTone } from "@/components/ui/viz";
+import { OverflowMenu } from "@/components/ui/overflow-menu";
 import { Button } from "@/components/ui/button";
 import { ExportButton } from "@/features/exports/export-button";
 import { exportHref } from "@/features/exports/lib/export-download";
 import {
   myOpenItems,
-  readPortfolio,
+  readWorkPortfolio,
   type MyOpenItem,
-  type Portfolio,
+  type WorkPortfolio,
 } from "@/lib/portfolio-reads";
+import type { PaiContext } from "@/features/xiaopai/pai-rail";
 import type { browserApi } from "@/lib/browser-api";
 import { useMyWorkPromises } from "./my-work-promises";
 import { usePersonalProjectWork } from "@/features/my-work/lib/personal-project-work";
@@ -23,11 +25,14 @@ import {
   receivedRows,
   taskRow,
   sortWorkRows,
+  workKindNames,
+  type WorkRow,
 } from "@/features/my-work/lib/my-work-items";
 import { decideTarget, runTitle, useRunDecisions } from "@/features/my-work/lib/run-decisions";
 import { useMemoryReview } from "@/features/my-work/lib/memory-review";
 import { MemoryReview } from "@/features/my-work/memory-review";
 import { RunDecisions } from "./run-decisions";
+import { RecentAccess } from "./recent-access";
 import { MyWorkContinue } from "./my-work-continue";
 import styles from "./my-work.module.css";
 import { HandoverItems } from "./handover-items";
@@ -48,36 +53,21 @@ export function taskPeriod(dueDate: string | null, today: string): TaskPeriod {
   return dueDate <= localDay(end) ? "week" : "later";
 }
 
-function recentStorageKey(principalId: string) {
-  return `pdos-next:my-work:recent-projects:${principalId}`;
-}
-function readRecentProjects(principalId: string): string[] {
-  try {
-    const value: unknown = JSON.parse(
-      localStorage.getItem(recentStorageKey(principalId)) ?? "[]",
-    );
-    return Array.isArray(value)
-      ? value.filter((id): id is string => typeof id === "string").slice(0, 4)
-      : [];
-  } catch {
-    return [];
-  }
-}
 
 export function MyWork({
   api,
   session,
   onOpenRun,
   onOpenProject,
+  onAskPai,
 }: {
   api: Api;
   session: { name: string; principal_id: string };
   onOpenRun: (runId: string, categoryId: string) => void;
   onOpenProject: (categoryId: string, projectId: string) => void;
-  onOpenPai: () => void;
+  onAskPai: (context: PaiContext) => void;
 }) {
-  const [portfolioResult, setPortfolio] = useState<Portfolio | null>(null);
-  const [recentProjectResults, setRecentProjectIds] = useState<string[]>([]);
+  const [portfolioResult, setPortfolio] = useState<WorkPortfolio | null>(null);
   const [reload, setReload] = useState(0);
   const [readError, setError] = useState("");
   const [readIdentity, setReadIdentity] = useState<{
@@ -89,6 +79,11 @@ export function MyWork({
   );
   // P35: 承诺 shows 我承诺的 or 别人承诺给我的.
   const [direction, setDirection] = useState<"mine" | "theirs">("mine");
+  // 列表 / 日历 / 泳道 over the same rows; the choice is per browser, not shared state.
+  const [layout, setLayoutState] = useState<"list" | "calendar" | "lanes">(() => {
+    try { const saved = typeof window === "undefined" ? null : window.localStorage.getItem("pdos:my-work-layout"); return saved === "calendar" || saved === "lanes" ? saved : "list"; } catch { return "list"; }
+  });
+  const setLayout = (next: "list" | "calendar" | "lanes") => { setLayoutState(next); try { window.localStorage.setItem("pdos:my-work-layout", next); } catch { /* storage unavailable: keep in memory */ } };
   // B8 deep link: ?area=work&decide=<run>&candidate=<event> preselects one version.
   const [focus, setFocus] = useState<{ runId: string; eventId: string | null } | null>(null);
   useEffect(() => {
@@ -98,9 +93,8 @@ export function MyWork({
   const scope = JSON.stringify([session.principal_id, reload]);
   const current = readIdentity?.scope === scope && readIdentity.api === api;
   const portfolio = current ? portfolioResult : null;
-  const recentProjectIds = current ? recentProjectResults : [];
   const error = current ? readError : "";
-  const promises = useMyWorkPromises(api, session.principal_id, reload);
+  const promises = useMyWorkPromises(api, session.principal_id, reload, view === "commitments" && direction === "mine");
   const taskWork = usePersonalProjectWork(
     api,
     session.principal_id,
@@ -112,12 +106,14 @@ export function MyWork({
     session.principal_id,
     reload,
     "commitments",
+    view === "commitments" && direction === "mine",
   );
   const receivedWork = usePersonalProjectWork(
     api,
     session.principal_id,
     reload,
     "received",
+    view === "commitments" && direction === "theirs",
   );
   const runDecisions = useRunDecisions(api, session.principal_id, reload);
   // 记忆 M3 (P88; D508): review items assigned to me and routes of my own corrections.
@@ -151,16 +147,14 @@ export function MyWork({
     let active = true;
     void (async () => {
       try {
-        const next = await readPortfolio(api);
+        const next = await readWorkPortfolio(api);
         if (!active) return;
         setPortfolio(next);
-        setRecentProjectIds(readRecentProjects(session.principal_id));
         setError("");
         setReadIdentity({ scope, api });
       } catch (failure) {
         if (active) {
           setPortfolio(null);
-          setRecentProjectIds([]);
           setError((failure as Error).message);
           setReadIdentity({ scope, api });
         }
@@ -174,37 +168,8 @@ export function MyWork({
   const items: MyOpenItem[] = portfolio
     ? myOpenItems(portfolio, session.principal_id)
     : [];
-  const recentProjects = [
-    ...new Map(
-      [
-        ...recentProjectIds.flatMap(
-          (id) =>
-            portfolio?.projects.filter((entry) => entry.project.id === id) ??
-            [],
-        ),
-        ...(portfolio?.projects ?? []).filter(
-          (entry) => entry.project.owner_id === session.principal_id,
-        ),
-      ].map((entry) => [entry.project.id, entry]),
-    ).values(),
-  ].slice(0, 4);
-  const openProject = (categoryId: string, projectId: string) => {
-    const ids = [
-      projectId,
-      ...readRecentProjects(session.principal_id).filter(
-        (id) => id !== projectId,
-      ),
-    ].slice(0, 4);
-    try {
-      localStorage.setItem(
-        recentStorageKey(session.principal_id),
-        JSON.stringify(ids),
-      );
-    } catch {
-      /* Optional navigation preference. */
-    }
-    onOpenProject(categoryId, projectId);
-  };
+  const askProjects = new Map(portfolio?.projects.filter(entry => entry.project.can_ask_pai).map(entry => [entry.project.id, entry]));
+  const openProject = (categoryId: string, projectId: string) => onOpenProject(categoryId, projectId);
   const attention = [
     ...decide.items,
     ...receive.items,
@@ -244,6 +209,13 @@ export function MyWork({
           read("待验证", verify),
           read("等外部", external),
           read("项目任务", taskWork),
+          {
+            name: "记忆复核",
+            loading: memoryReview.status === "loading",
+            error: memoryReview.error,
+            more: false,
+            retry: memoryReview.retry,
+          },
           {
             name: "小Pai 运行",
             loading: runDecisions.status === "loading",
@@ -336,16 +308,39 @@ export function MyWork({
         ]
       : undefined;
 
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const workTone = (row: WorkRow): VizTone => {
+    if (row.due && Date.parse(row.due) < today.getTime() && !["已验收", "已完成", "已履行"].includes(row.state)) return "danger";
+    return row.kind === "decide" || row.kind === "pai" ? "primary" : row.kind === "external" ? "warning" : row.kind === "risk" ? "danger" : row.kind === "verify" || row.kind === "receive" || row.kind === "test" ? "info" : row.kind === "received" ? "success" : "neutral";
+  };
+  const openRow = (row: WorkRow) => {
+    const target = row.target;
+    if ("href" in target) window.location.assign(target.href);
+    else if ("runId" in target) onOpenRun(target.runId, target.categoryId);
+    else openProject(target.categoryId, target.projectId);
+  };
+  const lanesFor = (list: WorkRow[]): Lane[] => {
+    const byProject = new Map<string, WorkRow[]>();
+    for (const row of list) byProject.set(row.project || "个人工作", [...(byProject.get(row.project || "个人工作") ?? []), row]);
+    return [...byProject.entries()].map(([project, items]) => {
+      const first = items.find(row => "projectId" in row.target);
+      const target = first && "projectId" in first.target ? first.target : null;
+      return { id: project, label: project, sub: `${items.length} 项`, onOpen: target ? () => openProject(target.categoryId, target.projectId) : undefined,
+        items: items.map(row => ({ id: row.id, title: row.title, end: row.due, tone: workTone(row), meta: `${workKindNames[row.kind]} · ${row.state}`, onOpen: () => openRow(row) })) };
+    });
+  };
+
   return (
     <div className={styles.page}>
       <div className="workspace-page-heading">
         <div>
           <h1>我的工作</h1>
           <p>处理产品取舍，继续提案，跟进定义与项目。</p>
-        </div><div className="inline-flex items-center gap-1"><ExportButton exportUrl={exportHref("my-work")} label="导出 Excel"/><Button size="icon" variant="ghost" aria-label="刷新我的工作" title="刷新我的工作" onClick={() => { setPortfolio(null); setError(""); setReload(value => value + 1); }}><ArrowClockwise size={15}/></Button></div>
+        </div><div className="workspace-page-actions"><Button size="icon-xs" variant="ghost" aria-label="刷新我的工作" title="刷新我的工作" onClick={() => { setPortfolio(null); setError(""); setReload(value => value + 1); }}><ArrowClockwise/></Button><OverflowMenu><ExportButton exportUrl={exportHref("my-work")} label="导出 Excel"/></OverflowMenu></div>
       </div>
       <HandoverItems api={api} principalId={session.principal_id}/>
-      <nav className="workspace-view-tabs" aria-label="我的工作视图">
+      <RecentAccess api={api}/>
+      <div className="workspace-toolbar"><nav className="workspace-view-tabs" aria-label="我的工作视图">
         {(
           [
             { id: "active", label: "待我处理" },
@@ -362,7 +357,9 @@ export function MyWork({
             {item.label}
           </button>
         ))}
-      </nav>
+      </nav>{view !== "completed" && <div className="workspace-toolbar-controls"><div className="workspace-segmented" role="group" aria-label="显示方式">
+        {([["list", "列表", <ListBullets key="i" size={14} aria-hidden="true"/>], ["calendar", "日历", <CalendarBlank key="i" size={14} aria-hidden="true"/>], ["lanes", "泳道", <Rows key="i" size={14} aria-hidden="true"/>]] as const).map(([id, label, icon]) => <button type="button" key={id} aria-pressed={layout === id} onClick={() => setLayout(id)}>{icon}{label}</button>)}
+      </div></div>}</div>
       {error && (
         <p role="alert" className="workspace-read-error">
           {error}
@@ -398,29 +395,33 @@ export function MyWork({
           <span>对谁 · 交付什么 · 何时兑现</span>
         </div>
       )}
-      <MyWorkList
+      {layout !== "list" && view !== "completed" ? (layout === "calendar"
+        ? <MonthCalendar label="我的工作日历" events={rows.map((row): CalendarEvent => ({ id: row.id, date: row.due, title: row.title, tone: workTone(row), meta: `${workKindNames[row.kind]} · ${row.project}`, onOpen: () => openRow(row) }))}/>
+        : rows.length ? <Swimlanes label="按项目的泳道" laneHeading="项目" lanes={lanesFor(rows)}/> : <p className={styles.queueNote}>当前没有需要处理的工作。</p>) : <MyWorkList
         key={`${session.principal_id}:${view}:${direction}`}
         rows={rows}
         readings={readings}
         groups={groups}
         onOpenProject={openProject}
         onOpenRun={onOpenRun}
-      />
+        askAbout={row => {
+          const id = "projectId" in row.target ? row.target.projectId : row.projectId;
+          const entry = id && askProjects.get(id);
+          if (!entry) return undefined;
+          return () => onAskPai({
+            categoryId: entry.category.id, categoryName: entry.category.name, productId: entry.product.id,
+            projectId: entry.project.id, projectName: entry.project.name, sources: [],
+            material: { kind: "work_item", title: row.title, id: row.id,
+              request: { id: crypto.randomUUID(), prompt: `帮我看看「${row.title}」这项工作。` } },
+          });
+        }}
+      />}
       {view === "active" && (
         <MyWorkContinue
           api={api}
           principalId={session.principal_id}
           reload={reload}
         />
-      )}
-      {view === "active" && <section className={styles.continueSection} aria-label="继续项目"><div className={styles.sectionHeading}><h2>继续项目</h2><Link href="/?area=projects" className={styles.meta}>全部项目<ArrowRight size={12}/></Link></div>{recentProjects.map(entry => <button type="button" key={entry.project.id} className={styles.continueProject} onClick={() => openProject(entry.category.id,entry.project.id)}><FolderSimple size={16}/><strong>{entry.project.name}</strong><span>{entry.category.name}</span><ArrowRight size={14}/></button>)}{!recentProjects.length && <p className={styles.queueNote}>{portfolio ? "暂无你负责的项目" : "正在读取项目…"}</p>}</section>}
-      {portfolio?.asOf && (
-        <p className={styles.asOf}>
-          资料读取于{" "}
-          <time dateTime={portfolio.asOf}>
-            {new Date(portfolio.asOf).toLocaleString("zh-CN")}
-          </time>
-        </p>
       )}
     </div>
   );

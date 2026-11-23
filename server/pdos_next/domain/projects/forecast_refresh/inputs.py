@@ -63,21 +63,13 @@ def _instant(value):
 
 def _work_facts(s, ctx, product_id, project_id, keys_by_task):
     """Actual start/submission per planned key from current work-task versions."""
-    from pdos_next.domain.projects.work.models import WorkTaskCurrent, WorkTaskVersion
+    from pdos_next.domain.projects.work.models import WorkTaskVersion
+    from pdos_next.domain.projects.work.owner import current_task_query
 
     rows = (
         s.execute(
-            select(WorkTaskVersion)
-            .join(
-                WorkTaskCurrent,
-                (WorkTaskCurrent.tenant_id == WorkTaskVersion.tenant_id)
-                & (WorkTaskCurrent.version_id == WorkTaskVersion.id),
-            )
-            .where(
-                WorkTaskVersion.tenant_id == ctx.tenant_id,
-                WorkTaskVersion.product_id == product_id,
-                WorkTaskVersion.project_id == project_id,
-            )
+            current_task_query(ctx.tenant_id, project_id)
+            .where(WorkTaskVersion.product_id == product_id)
             .order_by(WorkTaskVersion.task_id)
         )
         .scalars()

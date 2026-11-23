@@ -6,9 +6,9 @@ from uuid import UUID
 
 from sqlalchemy import bindparam, func, select, tuple_
 
-from pdos_next.agent.kernel.extract_read_ledger import ArtifactSeal
-from pdos_next.agent.kernel.extract_sources import _manifest
-from pdos_next.agent.kernel.models import PublicWebSnapshot
+from pdos_next.agent.subtasks.extract_read_ledger import ArtifactSeal
+from pdos_next.agent.subtasks.extract_sources import _manifest
+from pdos_next.agent.session.models import PublicWebSnapshot
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Claim, UploadedOriginal
 

@@ -29,7 +29,7 @@ from pdos_next.core.models import (
 
 # Initialize the common registry before its kernel children.
 # isort: split
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.session.models import (
     AgentEvent,
     AgentInput,
     AgentRun,

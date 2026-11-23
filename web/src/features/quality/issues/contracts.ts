@@ -105,37 +105,39 @@ export function canonical(value: unknown): string {
   return JSON.stringify(value) ?? "null";
 }
 export function operationProblem(operation: Operation, context: Context): string | null {
-  if (!context.portReady) return context.unavailableReason || "测试结果、来源核对或办理权限尚未接入。";
+  if (!context.portReady) return context.unavailableReason || "暂时无法办理：测试结果或权限还未就绪。";
   const capability = context.capabilities[operation];
-  if (!capability?.registered) return "此办理入口尚未接入，当前不可办理。";
-  if (!capability.allowed) return capability.reason || "服务器当前未授权此动作。";
-  if (operation === "quality.issue.merge" && capability.tier !== "T1") return "归并须按 T1 实质确认，此办理入口尚待核对。";
-  if (T2_OPERATIONS.includes(operation) && capability.tier !== "T2") return "具名决定分级不得降低，须提供 T2 办理入口。";
-  if ((T2_OPERATIONS.includes(operation) || capability.tier === "T2") && context.actor?.kind !== "human") return "T2 决定须由服务器绑定的具名人办理，AI 只能准备候选。";
-  if (!context.actor?.id.trim() || !context.actor.label.trim()) return "当前具名身份待接入。";
+  if (!capability?.registered) return "此操作暂不可用。";
+  if (!capability.allowed) return capability.reason || "你没有此操作的权限。";
+  if (operation === "quality.issue.merge" && capability.tier !== "T1") return "合并操作暂不可用。";
+  if (T2_OPERATIONS.includes(operation) && capability.tier !== "T2") return "此决定需要本人签字，当前入口不支持。";
+  if ((T2_OPERATIONS.includes(operation) || capability.tier === "T2") && context.actor?.kind !== "human") return "此决定须由本人签字办理，小Pai 只能起草。";
+  if (!context.actor?.id.trim() || !context.actor.label.trim()) return "无法确认你的身份，请重新登录。";
   return null;
 }
 export function failureProblem(failure: FailureRef): string | null {
-  if (!failure.serverVerified) return "失败来源尚未经服务器核验。";
-  if (failure.runStatus === "planned") return "计划 Run 不是真实测试失败。";
-  if (failure.result !== "fail") return "未知、不确定、无效或通过结果不能建失败问题。";
-  if (!failure.rawValue?.trim() || !failure.measurement.id || !failure.testItemId || !failure.source.position.trim()) return "缺精确测量、测试项或原值出处。";
-  if ([failure.source, failure.method, failure.criterion].some(source => source.status !== "current")) return "来源已撤回、过期或当前性未知，须重核。";
+  if (!failure.serverVerified) return "失败来源还未核实。";
+  if (failure.runStatus === "planned") return "计划中的测试不是实际失败。";
+  if (failure.result !== "fail") return "只有失败的测试结果才能建问题。";
+  if (!failure.rawValue?.trim() || !failure.measurement.id || !failure.testItemId || !failure.source.position.trim()) return "缺少测量值、测试项或来源。";
+  if ([failure.source, failure.method, failure.criterion].some(source => source.status !== "current")) return "来源已撤回或过期，需要重新核对。";
   return null;
 }
 export function previewProblem(preview: PreparedAction, intent: QualityIntent | null, context: Context, nowMs: number): string | null {
   const permission = operationProblem(preview.intent.operation, context);
   if (permission) return permission;
-  if (!intent || canonical(preview.intent) !== canonical(intent)) return "输入已修改，须重新生成实质预览。";
-  if (preview.contextKey !== context.key) return "来源、配置、权限或政策已变化，须重新核对。";
-  if (!preview.token || !preview.digest || !Number.isFinite(Date.parse(preview.expiresAt)) || !Number.isFinite(nowMs) || nowMs >= Date.parse(preview.expiresAt)) return "预览已到期或凭据不完整，须重新核对。";
-  if (context.capabilities[preview.intent.operation]?.tier !== preview.tier) return "服务器动作分级已变化，须重新核对。";
-  if (preview.intent.operation === "quality.issue.merge" && !preview.preservedFailureKeys.length) return "归并预览缺独立失败保留范围，须重新核对。";
-  if (!preview.allowed || preview.missing.some(item => item.blocking)) return "服务器预览仍有阻塞项。";
+  if (!intent || canonical(preview.intent) !== canonical(intent)) return "内容已修改，请重新确认。";
+  if (preview.contextKey !== context.key) return "来源、配置或权限已变化，请重新确认。";
+  if (!preview.token || !preview.digest || !Number.isFinite(Date.parse(preview.expiresAt)) || !Number.isFinite(nowMs) || nowMs >= Date.parse(preview.expiresAt)) return "确认已过期，请重新确认。";
+  if (context.capabilities[preview.intent.operation]?.tier !== preview.tier) return "操作要求已变化，请重新确认。";
+  if (preview.intent.operation === "quality.issue.merge" && !preview.preservedFailureKeys.length) return "合并时需保留各条失败，请重新确认。";
+  if (!preview.allowed || preview.missing.some(item => item.blocking)) return "还有未解决的阻塞项。";
   return null;
 }
 export function unresolvedAction(action: ControlledAction): boolean {
   return action.unknown || action.receipt?.outcome === "unknown" || (!!action.receipt && ["committed", "replayed"].includes(action.receipt.outcome) && !action.receipt.receiptId);
 }
 export function versionText(ref: VersionRef): string { return `${ref.id} · v${ref.revision}`; }
-export function sourceText(source: SourceRef): string { return `${source.kind} ${versionText(source)} · ${source.position} · ${source.status}`; }
+const sourceKindNames: Record<SourceRef["kind"], string> = { artifact: "文件", domain: "记录", command: "操作记录" };
+const sourceStatusNames: Record<SourceRef["status"], string> = { current: "", stale: " · 已过期", withdrawn: " · 已撤回", unknown: " · 状态未知" };
+export function sourceText(source: SourceRef): string { return `${sourceKindNames[source.kind] ?? source.kind} ${versionText(source)} · ${source.position}${sourceStatusNames[source.status] ?? ` · ${source.status}`}`; }

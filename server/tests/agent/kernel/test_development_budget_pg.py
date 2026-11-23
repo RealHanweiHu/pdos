@@ -7,10 +7,10 @@ from pydantic import SecretStr
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.kernel.context_budget import OUTPUT_BUDGET
-from pdos_next.agent.kernel.gateway import AgentGateway
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall, ValidationBudget
+from pdos_next.agent.governance.gateway import AgentGateway
+from pdos_next.agent.session.models import AgentRun, AgentToolCall, ValidationBudget
 from pdos_next.agent.kernel.types import ModelTurn
 from pdos_next.errors import DomainError
 from pdos_next.providers.types import ProviderRoute, ProviderUsage

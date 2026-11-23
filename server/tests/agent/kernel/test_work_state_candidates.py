@@ -8,10 +8,10 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from pdos_next.agent.kernel import category_adoption, category_candidate, domain_candidates
-from pdos_next.agent.kernel import work_state_candidates as metadata
-from pdos_next.agent.kernel.models import AgentInput, AgentRun
+from pdos_next.agent.domain_bindings import category_adoption, category_candidate, domain_candidates
 from pdos_next.agent.kernel.types import RunScope
+from pdos_next.agent.session import work_state_candidates as metadata
+from pdos_next.agent.session.models import AgentInput, AgentRun
 from pdos_next.core.models import Principal
 from pdos_next.core.service import Context
 from pdos_next.errors import DomainError
@@ -222,18 +222,18 @@ def test_readonly_category_adoption_never_trusts_an_event_label_without_native_f
 
 @pytest.mark.parametrize("state", ["adopted", "cancelled", "unavailable"])
 def test_current_native_status_does_not_rewrite_the_running_frozen_snapshot(monkeypatch, state):
-    from pdos_next.agent.kernel import work_state
+    from pdos_next.agent.session import work_state, work_state_projection
 
     ref = {"event_id": str(uuid4()), "run_id": str(uuid4()), "state": "pending"}
     frozen = {"revision": 1, "focus_objects": [], "candidates": [ref]}
     run = NS(session_id=uuid4(), versions={"work_state": frozen})
     session = NS(scalar=lambda _query: object())
-    monkeypatch.setattr(work_state, "_project", lambda *_args, **_kwargs: {
+    monkeypatch.setattr(work_state_projection, "_project", lambda *_args, **_kwargs: {
         "focus_objects": [], "candidates": [{**ref, "state": state}],
     })
     work_state.check_frozen(session, run, object())
     assert run.versions["work_state"] is frozen and ref["state"] == "pending"
-    monkeypatch.setattr(work_state, "_project", lambda *_args, **_kwargs: {
+    monkeypatch.setattr(work_state_projection, "_project", lambda *_args, **_kwargs: {
         "focus_objects": [], "candidates": [],
     })
     with pytest.raises(DomainError) as denied:

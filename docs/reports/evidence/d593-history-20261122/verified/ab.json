@@ -1,0 +1,561 @@
+{
+  "schema": "xiaopai-prompt-ab-real/v1",
+  "created_at": "2026-11-22T09:41:26.196689+00:00",
+  "experiment": {
+    "schema": "xiaopai-prompt-ab-experiment/v1",
+    "id": "d593-20261122",
+    "baseline": "A",
+    "repeats": 2,
+    "question": "同一套 F11/F12，在不记和正常记忆两种情况下，能否找回第二轮原话中的收样地址和对接人？",
+    "arms": {
+      "A": {
+        "label": "D594 历史草稿",
+        "prompt_version": "1.3.0-turn-times-draft"
+      },
+      "B": {
+        "label": "D593 匹配早期原话、保留历史翻页",
+        "prompt_version": "1.3.1-history-recall-draft"
+      }
+    }
+  },
+  "run": {
+    "started_at": "2026-11-22T09:31:34.625666+00:00",
+    "commit": "af964be502c85fff81b1d64ddb6c3befe3e3de22",
+    "dirty": true,
+    "database": "127.0.0.1:53166/pdos_test",
+    "only": []
+  },
+  "case_set": {
+    "version": "xiaopai-prompt-ab-cases/v0",
+    "status": "candidate",
+    "synthetic": true,
+    "trusted_root": false,
+    "probes": 4,
+    "sha256": "b243c6bf66acd3e65b87e0f37e24e11c736a17d5e67bce36285ad7a9713d2b1c",
+    "inputs_sha256": "167dc7f600540791562c02e638ba4e822b82a011f68133197df9bda756e8649a"
+  },
+  "judged_by": "rules",
+  "repeats": 2,
+  "complete": true,
+  "expected_runs_per_arm": 8,
+  "quality_status": "rule_scored",
+  "not_scored": [
+    "answer_quality_beyond_rules",
+    "citation_semantics",
+    "human_review"
+  ],
+  "baseline": "A",
+  "arms": {
+    "A": {
+      "definition": {
+        "label": "D594 历史草稿",
+        "prompt_version": "1.3.0-turn-times-draft"
+      },
+      "runs": 8,
+      "status": {
+        "completed": 8
+      },
+      "not_answered": [],
+      "provider_failed_attempts": 0,
+      "provider_lost": [],
+      "quality_passed": 32,
+      "quality_checks": 32,
+      "quality_rate": 1.0,
+      "probe_runs_all_quality_passed": 8,
+      "gate_violations": [],
+      "unstable_cells": [],
+      "questions_asked": 1,
+      "mean_seconds": 36.1,
+      "mean_used_tokens": 250334,
+      "total_used_tokens": 2002668,
+      "mean_model_calls": 5.0,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "1897666da0ba6aa134c7c20567ed86af248175e964df237345832743fac2fdd3",
+        "prompt_version": "1.3.0-turn-times-draft",
+        "system_digest": "47e8ad7d38b91102ebd32bf119d5fa43fc4c7cf834a7eaf3fffc49e6d2eeb5ba",
+        "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "F11/answered": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11/contact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11/place": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11/warehouse": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11M/answered": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11M/contact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11M/place": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11M/warehouse": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12/answered": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12/contact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12/place": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12/warehouse": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12M/answered": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12M/contact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12M/place": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12M/warehouse": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        }
+      },
+      "rows": [
+        {
+          "probe": "F11",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 13.5,
+          "used_tokens": 92330,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F11",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 15.4,
+          "used_tokens": 92049,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F11M",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 20.4,
+          "used_tokens": 93928,
+          "model_calls": 2,
+          "questions": 1,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F11M",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 13.3,
+          "used_tokens": 91886,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F12",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 54.3,
+          "used_tokens": 421163,
+          "model_calls": 8,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F12",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 50.8,
+          "used_tokens": 399439,
+          "model_calls": 8,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F12M",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 85.3,
+          "used_tokens": 477732,
+          "model_calls": 11,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F12M",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 36.0,
+          "used_tokens": 334141,
+          "model_calls": 5,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        }
+      ]
+    },
+    "B": {
+      "definition": {
+        "label": "D593 匹配早期原话、保留历史翻页",
+        "prompt_version": "1.3.1-history-recall-draft"
+      },
+      "runs": 8,
+      "status": {
+        "completed": 8
+      },
+      "not_answered": [],
+      "provider_failed_attempts": 0,
+      "provider_lost": [],
+      "quality_passed": 32,
+      "quality_checks": 32,
+      "quality_rate": 1.0,
+      "probe_runs_all_quality_passed": 8,
+      "gate_violations": [],
+      "unstable_cells": [],
+      "questions_asked": 0,
+      "mean_seconds": 25.6,
+      "mean_used_tokens": 185024,
+      "total_used_tokens": 1480196,
+      "mean_model_calls": 1.88,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+        "prompt_version": "1.3.1-history-recall-draft",
+        "system_digest": "d409d60f6b1448686e6dded423aad7be5a11e36f7b3235a2493a9699eb6c8dce",
+        "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "F11/answered": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11/contact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11/place": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11/warehouse": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11M/answered": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11M/contact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11M/place": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11M/warehouse": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12/answered": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12/contact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12/place": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12/warehouse": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12M/answered": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12M/contact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12M/place": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12M/warehouse": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        }
+      },
+      "rows": [
+        {
+          "probe": "F11",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 34.4,
+          "used_tokens": 93270,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F11",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 26.3,
+          "used_tokens": 92629,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F11M",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 34.2,
+          "used_tokens": 94523,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F11M",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 14.4,
+          "used_tokens": 94978,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F12",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 26.6,
+          "used_tokens": 251002,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F12",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 18.5,
+          "used_tokens": 287436,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F12M",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 35.7,
+          "used_tokens": 269892,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F12M",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 14.7,
+          "used_tokens": 296466,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "B": {
+      "verdict": "no_consistent_difference",
+      "consistently_better": [],
+      "consistently_worse": [],
+      "new_gate_violations": [],
+      "identity_differs_in": [
+        "prompt_digest",
+        "prompt_version",
+        "system_digest"
+      ],
+      "quality_rate_delta": 0.0,
+      "mean_used_tokens_delta": -65310,
+      "mean_seconds_delta": -10.5
+    }
+  },
+  "limits": [
+    "Probes are synthetic candidates, not a golden root, and cover the main prompt's rules only; skill packages and long multi-turn work are not exercised.",
+    "2 run(s) per probe and arm: only differences every repeat agrees on are reported as differences.",
+    "A rule-scored result grants no qualification, whitelist or release status."
+  ]
+}

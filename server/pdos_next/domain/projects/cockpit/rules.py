@@ -15,8 +15,7 @@ DUTY_DAYS = 7
 
 STAGE_NODES_MISSING = "阶段节点未建"
 STAGE_NODES_REASON = (
-    "阶段节点与框架出口成果尚未建立（W6 ④ D36，框架见 D34）；"
-    "这里只列现行阶段模板的出口条件，不推算成果状态。"
+    "当前项目尚未采用带出口成果的固定框架阶段。"
 )
 
 RULES = (
@@ -30,9 +29,9 @@ RULES = (
     ),
     {
         "id": "cockpit.exit_conditions",
-        "version": 1,
-        "text": "出口按当前阶段模板的出口条件逐项显示规则结果（满足 / 有条件 / 未知 / 阻塞），"
-        "不按任务、不按成果数量或比例计算；框架出口成果待阶段节点建成后接入。",
+        "version": 2,
+        "text": "出口条件与固定框架出口成果分别显示逐项规则结果及依据。"
+        "健康度沿用阶段规则，评审指标保留独立结果。",
     },
     {
         "id": "cockpit.slip",
@@ -120,6 +119,28 @@ def exit_conditions(checks):
         }
         for check in checks
     ]
+
+
+def exit_outcomes(governance):
+    stage = governance.get("current_stage")
+    outcomes = (stage or {}).get("outcomes")
+    if outcomes is None:
+        return {"available": False, "label": STAGE_NODES_MISSING,
+                "reason": STAGE_NODES_REASON}
+    checked = {item["key"]: item for item in governance["gate"]["checks"]}
+    return {
+        "available": True,
+        "framework": governance["template"].get("framework"),
+        "review_metrics": governance["gate"].get("review_metrics", []),
+        "items": [
+            {
+                **checked[item["key"]],
+                "role": item["role"],
+                "state_label": CONDITION_NAMES.get(checked[item["key"]]["state"], "未知"),
+            }
+            for item in outcomes
+        ],
+    }
 
 
 def slip(timeline):

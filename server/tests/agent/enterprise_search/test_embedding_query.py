@@ -27,13 +27,14 @@ from pdos_next.agent.enterprise_search.embedding_query_binding import (
     source,
 )
 from pdos_next.agent.enterprise_search.embedding_schemas import EmbeddingResponse
-from pdos_next.agent.kernel.bindings import ModelBinding, execution_key
-from pdos_next.agent.kernel.models import AgentToolCall
-from pdos_next.agent.kernel.read_execution import (
+from pdos_next.agent.kernel.bindings import execution_key
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.session.models import AgentToolCall
+from pdos_next.agent.session.read_execution import (
     ReadBinding,
     build_read_binding,
 )
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.model_configuration.ports import SecretBinding, SecretMaterial
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
@@ -185,7 +186,7 @@ def configured(monkeypatch, *, response=None, error=None):
         return profile, meta
 
     monkeypatch.setattr(query_module, "active", active)
-    from pdos_next.agent.kernel.policy import EgressDecision
+    from pdos_next.agent.governance.policy import EgressDecision
     from pdos_next.core.clock import now
 
     monkeypatch.setattr(
@@ -475,7 +476,7 @@ def test_actual_scope_orchestration_keeps_frozen_filters_in_both_hybrid_searches
     scope = NS(run_id=current_run.id, project_id=uuid4(), proposal_id=None)
     denied = ("artifact", str(uuid4()))
     monkeypatch.setattr(assistant_scope, "excluded_sources", lambda *_: (denied,))
-    monkeypatch.setattr("pdos_next.agent.kernel.context_corrections.recheck", lambda *_: condition)
+    monkeypatch.setattr("pdos_next.agent.session.context_corrections.recheck", lambda *_: condition)
     monkeypatch.setattr(assistant_scope, "_verified", lambda _session, value: value)
     monkeypatch.setattr(assistant_scope, "search", lambda *_a, **_kw: pytest.fail("Wrong searcher"))
     calls = []

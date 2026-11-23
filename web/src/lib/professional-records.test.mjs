@@ -51,7 +51,7 @@ test("malformed reads and failed reads cannot become an empty successful list", 
 test("results preserve exact Run/request targets and fixed result, without approval inference", async () => {
   const reading = await readProfessionalRecords(async () => ({ runs: [{ id: "version", run_id: "run", request_id: "request", request_revision: 1, build: { id: "build", project_id: "project" }, status: "disposed", result: "pass", is_current: true }], requests: [{ request_id: "request", revision: 1, title: "Fixed request" }] }), "p", "project", "results", "build");
   assert.deepEqual(reading.rows[0].target, { build: "build", request: "request", run: "run" });
-  assert.deepEqual(reading.rows[0].facts, [["固定范围结果", "固定范围通过"]]);
+  assert.deepEqual(reading.rows[0].facts, [["结果", "通过"]]);
   assert.equal(reading.rows[0].title, "Fixed request");
 });
 test("selection intents wait for readable options and pending work, consume once, and never submit", () => {

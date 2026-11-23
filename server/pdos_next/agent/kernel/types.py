@@ -4,12 +4,14 @@ from dataclasses import dataclass, field
 from typing import Literal
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import Field, TypeAdapter
 
 from pdos_next.core.schema_base import StrictModel
 
+# Selectors accepted by legacy tool schemas must match the bound scope by default.
+BOUND_SCOPE_SELECTORS = frozenset({"category_id", "product_id", "proposal_id"})
+
 Tier = Literal["READ", "T0", "T1", "T2-prepare-only"]
-Isolation = Literal["main", "research", "extract", "mcp", "assistant_extract", "assistant_compare"]
 
 
 @dataclass(frozen=True)
@@ -26,13 +28,15 @@ class RunScope:
     private_context: bool = False
     data_categories: frozenset[str] = frozenset({"public"})
     customer_identities: tuple[str, ...] = field(default=(), repr=False)
-    isolation: Isolation = "main"
+    isolation: str = "main"
     artifact_ids: frozenset[UUID] = frozenset()
     citation_ids: frozenset[UUID] = field(default=frozenset(), kw_only=True)
     trigger: str = "conversation"
     project_id: UUID | None = field(default=None, kw_only=True)
 
-    def child(self, isolation: Isolation, *, artifact_ids=frozenset(), citation_ids=frozenset()):
+    daily_reply: bool = field(default=False, kw_only=True)
+
+    def child(self, isolation: str, *, artifact_ids=frozenset(), citation_ids=frozenset()):
         from dataclasses import replace
 
         return replace(
@@ -107,3 +111,27 @@ class WireAgentOutput(StrictModel):
     result_json: str
     questions: list[WireQuestion] = Field(max_length=3)
     unfinished: list[str]
+
+
+class NativeAnswer(StrictModel):
+    status: Literal["completed", "partial"]
+    summary: str
+    result: dict = Field(default_factory=dict)
+    unfinished: list[str] = Field(default_factory=list)
+
+
+class NativeQuestion(ClarifyQuestion):
+    recommended: WireRecommendation | None = None
+
+
+class Clarification(StrictModel):
+    summary: str = ""
+    questions: list[NativeQuestion] = Field(min_length=1, max_length=3)
+
+
+def reply_channels(answer_type, *, version=None):
+    """One versioned schema for admission, dispatch and the request ledger."""
+    from .prompts import GROUNDED_REPLY_VERSION
+
+    title = "PaiGroundedReplyChannels" if version == GROUNDED_REPLY_VERSION else "PaiReplyChannels"
+    return {**TypeAdapter(answer_type | Clarification).json_schema(), "title": title}

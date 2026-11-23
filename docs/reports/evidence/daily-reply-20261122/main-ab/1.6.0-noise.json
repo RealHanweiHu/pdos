@@ -1,0 +1,19 @@
+{
+  "case": "noise",
+  "goal": "试验便签写着：甲在 1 米处测得 58 dB，乙在 0.5 米处测得 54 dB。据此能断定乙更安静吗？用两句话回答，并说明缺什么。",
+  "prompt": "1.6.0-zh-draft",
+  "model": "gpt-6-luna",
+  "run_id": "daf7ac74-a3d2-45cc-abde-690eb98cd256",
+  "status": "completed",
+  "answer": "不能据此断定乙更安静：两次测量的距离不同，读数不能直接比较。还缺统一测距条件，以及测试工况、测量方法和设备等信息。",
+  "request_id": "req_58f1270d4014437ca594336dd0a5d1fd",
+  "usage": {
+    "input_tokens": 8815,
+    "output_tokens": 76,
+    "cache_read_tokens": 8042,
+    "cache_creation_tokens": 770
+  },
+  "charges_micro_usd": 215,
+  "tools": [],
+  "wall_ms": 4526
+}

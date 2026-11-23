@@ -143,7 +143,7 @@ test("development adoption is explicit and fixes the actual old Build and the se
   const oldBuild = { id: id(80), revision: 3, kind: "build", key: null }, ctx: OrderContext = { ...fieldContext(), adoption_condition: "仅明确前轮的继任开发 Build；其他范围另行办理。", old_builds: [{ ref: oldBuild, label: "实际前轮" }] }, work = { ...blankFieldPlanDraft(id(42), id(43)), feedbackKey: fieldBasisKey(ctx.field_basis_options![0]), executorId: principal, objectKey: orderRefKey(object), conditions: "原有自由条件\n继续保留", description: "未来建立明确的新工程配置", verification: "新配置另作实测复验", status: "applicable" as const, reason: "本人明确采用范围" };
   const generic = fieldPlanRequest(ctx, work, product.id, now).body.item as OrderItem;
   assert.deepEqual(generic.intent.basis, [object]); assert.deepEqual(generic.selection.conditions, ["原有自由条件", "继续保留"]);
-  assert.throws(() => fieldPlanRequest(ctx, { ...work, adoptionMode: true }, product.id, now), /真实前轮/);
+  assert.throws(() => fieldPlanRequest(ctx, { ...work, adoptionMode: true }, product.id, now), /前轮 Build/);
   const opted = fieldPlanRequest(ctx, { ...work, adoptionMode: true, oldBuildKey: orderRefKey(oldBuild) }, product.id, now).body.item as OrderItem;
   assert.deepEqual(opted.intent.basis, [object, oldBuild]); assert.deepEqual(opted.selection.conditions, [ctx.adoption_condition]); assert.deepEqual(opted.selection.objects, [object]); assert.deepEqual(opted.selection.units, generic.selection.units);
   assert.throws(() => fieldPlanRequest({ ...ctx, old_builds: [] }, { ...work, adoptionMode: true, oldBuildKey: orderRefKey(oldBuild) }, product.id, now));

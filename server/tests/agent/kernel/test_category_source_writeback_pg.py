@@ -12,15 +12,17 @@ from sqlalchemy import event, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bindings import ModelBinding, SkillBinding, WriteSource, execution_key
-from pdos_next.agent.kernel.bootstrap import Bootstrap
+from tests.agent.kernel import pure_graph
+from pdos_next.agent.kernel.bindings import SkillBinding, WriteSource, execution_key
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.kernel.disclosure import binding_operations, disclosure
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.models import TenantSkillEnablement
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.session.models import TenantSkillEnablement
 from pdos_next.agent.kernel.prompts import PromptCatalog
-from pdos_next.agent.kernel.proposal_context import KEY
-from pdos_next.agent.kernel.qualification_binding import model_identity, tool_identity
+from pdos_next.agent.domain_bindings.proposal_context import KEY
+from pdos_next.agent.governance.qualification_binding import model_identity, tool_identity
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.core.contracts import Command
 from pdos_next.core.models import Artifact, Claim, Confirmation, LifecycleObject, Receipt, now
@@ -176,6 +178,9 @@ def prepared(f, tool, args):
     intent = execution_key(f.scope.run_id, call_id, 0)
     if f.human:
         candidate = f.owner.prepare_candidate(f.scope, f.registry.get(tool), args, intent)
+        if tool == "proposal.item.patch":
+            assert candidate["state"] == "candidate" and candidate["requires_human"] is True
+            assert "id" not in candidate
         checked = post(f.work, candidate["command"], preview=True)
         assert checked.status_code == 200, checked.text
         command = checked.json()["command"]
@@ -193,6 +198,21 @@ def prepared(f, tool, args):
 def current(f):
     with f.store.transaction(f.scope) as (_, run):
         return digest(run.versions), run.read_sources, run.data_categories
+
+
+def test_patch_tool_returns_the_bound_committed_receipt_and_revision(work):
+    f = bound(work)
+    args = patch_args(f, f.artifact_id)
+    args["ops"][0]["source_refs"] = [
+        {"type": "artifact", "id": str(f.artifact_id), "version": 1, "line": 1,
+         "quote": "Synthetic only"},
+    ]
+    perform, _ = prepared(f, "proposal.item.patch", args)
+    raw = perform()
+    host = BoundHost(f.store, replace(f.owner.adapters(), route_for=lambda _: f.route))
+    verified = host.receipt(f.scope, raw)
+    assert verified["state"] == "committed" and verified["id"] == raw["id"]
+    assert verified["subject_revision"] == raw["subject_revision"]
 
 
 @pytest.mark.parametrize("human", [False, True])
@@ -458,7 +478,7 @@ def test_registered_graph_records_product_source_adopts_reads_and_completes(work
             cost_required=False,
         ),
     )
-    result = AgentKernel(host, f.registry).execute(
+    result = pure_graph.execute(AgentKernel(host, f.registry),
         f.scope,
         goal="Synthetic product source writeback",
         preload=("public_research", "proposal_drafting"),

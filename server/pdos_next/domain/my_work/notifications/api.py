@@ -74,7 +74,7 @@ def register_routes(app, engine, auth_dependency, auth_engine=None):
     def notifications(
         request: Request, query: Annotated[service.Query, Query()], ctx: Context = auth_dependency
     ):
-        _query(request, {"view", "category", "unread", "before", "page_size"})
+        _query(request, {"view", "category", "unread", "before", "page_size", "channel"})
         with reading(ctx) as s:
             lanes(s, ctx)
             return service.listing(s, ctx, query)

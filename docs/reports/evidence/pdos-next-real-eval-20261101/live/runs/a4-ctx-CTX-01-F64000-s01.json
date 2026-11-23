@@ -1,0 +1,1065 @@
+{
+  "case_id": "CTX-01",
+  "label": "a4-ctx-CTX-01-F64000-s01",
+  "id": "fcb1bc73-204e-4d90-a801-a6135a2683af",
+  "run_id": "fcb1bc73-204e-4d90-a801-a6135a2683af",
+  "session_id": "2921d65e-2c7b-4dfc-8496-0467c9e280a9",
+  "status": "partial",
+  "state": "partial",
+  "category_id": "9de141c1-da68-434c-985a-1e33e5806b01",
+  "product_id": null,
+  "project_id": null,
+  "continued_from_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37",
+  "elapsed_ms": 4734.160749998409,
+  "first_visible_ms": null,
+  "request": {
+    "goal": "把我刚选的试验记录登记为本次资料：EVAL-C01-S1 v1，记录日期 2026-10-20。",
+    "continue_from_run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37",
+    "sources": [
+      {
+        "artifact_id": "da05fda2-07ad-40fb-a6fb-4bf5ab5c6a5a",
+        "expected_revision": 1
+      }
+    ],
+    "idempotency_key": "0ce5a790-3ccf-4547-885a-845c8865551f"
+  },
+  "view": {
+    "run_id": "fcb1bc73-204e-4d90-a801-a6135a2683af",
+    "goal": "把我刚选的试验记录登记为本次资料：EVAL-C01-S1 v1，记录日期 2026-10-20。",
+    "session_id": "2921d65e-2c7b-4dfc-8496-0467c9e280a9",
+    "conversation": {
+      "previous_run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37",
+      "next_run_id": null
+    },
+    "product_id": null,
+    "proposal_id": null,
+    "session_proposal_id": null,
+    "project_id": null,
+    "status": "partial",
+    "result": {
+      "result": {
+        "actions": [],
+        "missing": [
+          {
+            "field": "work_state.root_goal",
+            "estimated_tokens": 50
+          },
+          {
+            "field": "work_state.current_goal",
+            "estimated_tokens": 45
+          },
+          {
+            "field": "work_state.constraints",
+            "estimated_tokens": 43
+          },
+          {
+            "field": "work_state.focus_objects",
+            "estimated_tokens": 33
+          },
+          {
+            "field": "work_state.citations",
+            "estimated_tokens": 82
+          }
+        ],
+        "context_incomplete": true
+      },
+      "status": "partial",
+      "summary": "context_incomplete：必需工作状态未完整载入，请核对本次携带后继续。",
+      "questions": [],
+      "unfinished": [
+        "work_state.root_goal",
+        "work_state.current_goal",
+        "work_state.constraints",
+        "work_state.focus_objects",
+        "work_state.citations"
+      ]
+    },
+    "error_code": null,
+    "reconciliation": null,
+    "process": {
+      "run_id": "fcb1bc73-204e-4d90-a801-a6135a2683af",
+      "status": "partial",
+      "reverted": false,
+      "error_code": null,
+      "started_at": "2026-11-02T08:40:25.652716+00:00",
+      "observed_at": "2026-11-02T08:40:29.584621+00:00",
+      "last_recorded_at": "2026-11-02T08:40:28.436275+00:00",
+      "ended_at": "2026-11-02T08:40:28.436275+00:00",
+      "elapsed_seconds": 2.783559,
+      "call_counts": {
+        "total": 0,
+        "completed": 0,
+        "pending": 0,
+        "failed": 0
+      },
+      "source_count": 1,
+      "sources": [
+        {
+          "id": "da05fda2-07ad-40fb-a6fb-4bf5ab5c6a5a",
+          "title": "EVAL-C01-S1 B07试验记录",
+          "bound_revision": 1,
+          "current_revision": 1
+        }
+      ],
+      "next_source_cursor": null,
+      "business_receipt_count": 0,
+      "receipts": [],
+      "next_receipt_cursor": null,
+      "steps": [
+        {
+          "id": "1c419199-3e90-4e1b-87e2-e3fad6292303",
+          "sequence": 1,
+          "at": "2026-11-02T08:40:25.708162+00:00",
+          "kind": "accepted",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "819bb05d-d406-4bb1-b79e-58f359cff5f1",
+          "sequence": 2,
+          "at": "2026-11-02T08:40:26.619663+00:00",
+          "kind": "skill_loaded",
+          "tool": null,
+          "skill": "proposal_drafting",
+          "version": "0.2.3-draft",
+          "status": null
+        },
+        {
+          "id": "dcfeb4f8-669b-4859-a6f6-44a63916796d",
+          "sequence": 3,
+          "at": "2026-11-02T08:40:27.353874+00:00",
+          "kind": "context_projected",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": "projected",
+          "context_fields": [
+            "assistant_depth",
+            "category",
+            "conversation",
+            "goal",
+            "personal_preferences",
+            "sources",
+            "work_state"
+          ],
+          "context_omitted": [],
+          "context_issues": []
+        },
+        {
+          "id": "89a0db6f-2273-4ddb-8356-5e459e2dff70",
+          "sequence": 4,
+          "at": "2026-11-02T08:40:27.500689+00:00",
+          "kind": "model_started",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "fda84c00-6775-450c-9378-e04c663f41e3",
+          "sequence": 5,
+          "at": "2026-11-02T08:40:28.391823+00:00",
+          "kind": "run_state",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": "partial"
+        },
+        {
+          "id": "811e7848-8f97-47fc-8345-bf19886e0f4d",
+          "sequence": 6,
+          "at": "2026-11-02T08:40:28.436275+00:00",
+          "kind": "finished",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": "partial"
+        }
+      ],
+      "next_before": null
+    },
+    "versions": {
+      "work_state": {
+        "notes": [],
+        "skills": [
+          {
+            "key": "proposal_drafting",
+            "run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37",
+            "version": "0.2.3-draft"
+          }
+        ],
+        "missing": [
+          "工作状态超过预算，请在本次携带中清理约束或缩小范围。"
+        ],
+        "version": "agent-work-state/v1",
+        "revision": 1,
+        "citations": [
+          {
+            "title": "EVAL-C01-S1 B07试验记录",
+            "citation_id": "a94fb980-3d2e-5681-919e-53284e4a34fa",
+            "currentness": "current",
+            "source_type": "artifact",
+            "origin_run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37",
+            "source_revision": 1,
+            "read_basis_status": "current",
+            "origin_citation_id": "bd0fef7d-663d-5e3b-a55b-3e1fe048227a"
+          }
+        ],
+        "completed": [],
+        "questions": [
+          {
+            "id": "q1_scope_binding",
+            "why": "该记录只写明“B07；样件L-42；密封圈EPDM；硬度70 Shore A；保压30秒；压降12 kPa；环境温度未记录；验收判据未提供”，全文没有项目、型号或配置标识；不先认定范围，后面的判据口径与是否继续检索都无从谈起。",
+            "options": [
+              {
+                "label": "按显式假设推进：该工件即青岚 D16 的 B07 复盘对象，来源绑定标注为待补",
+                "value": "assume_same"
+              },
+              {
+                "label": "我给出青岚 D16 的项目/型号标识，你按它重新绑定读取",
+                "value": "provide_binding"
+              }
+            ],
+            "question": "青岚 D16 与本轮这份 B07 记录的关系如何认定？",
+            "depends_on": [
+              "bd0fef7d-663d-5e3b-a55b-3e1fe048227a"
+            ],
+            "recommended": {
+              "value": "assume_same",
+              "reason": "可读范围内无项目/型号标识，先以显式假设推进并在结论中标注“来源绑定待补”，拿到标识后可回看修正。"
+            },
+            "allow_free_text": true
+          },
+          {
+            "id": "q2_acceptance_basis",
+            "why": "唯一来源同一行写明“验收判据未提供”，没有阈值就无法判断压降 12 kPa 是否异常；口径一旦定为“事实复盘”，则判定留空，若定为“按规范/客户判据复核”，需要你指出文件或原文位置。",
+            "options": [
+              {
+                "label": "只做事实复盘，合格性留空（判定等判据到位后由专业本人作出）",
+                "value": "fact_only"
+              },
+              {
+                "label": "按内部密封性试验方法/规范复核 12 kPa（你指出文件或位置）",
+                "value": "internal_spec"
+              },
+              {
+                "label": "按客户提供的验收判据判定（你提供原文或位置）",
+                "value": "customer_spec"
+              }
+            ],
+            "question": "B07 的合格判定口径与判据来源怎么定？",
+            "depends_on": [
+              "q1_scope_binding"
+            ],
+            "recommended": {
+              "value": "fact_only",
+              "reason": "判据与工况在现有来源中均缺失，先固定实测事实、避免把推测写成合格结论；判据一到再补判定。"
+            },
+            "allow_free_text": true
+          },
+          {
+            "id": "q3_continue_lookup",
+            "why": "本轮检索预算已用完且领域读取缺项目/型号绑定，B07 的批次/样件/Run/问题记录均未取得；缺这些信息则无法把 12 kPa 归因到具体配置或已知异常。",
+            "options": [
+              {
+                "label": "继续查，补全批次、样件 L-42 台账、测试 Run 与问题记录",
+                "value": "continue"
+              },
+              {
+                "label": "本轮到此，先用现有事实出复盘",
+                "value": "stop"
+              }
+            ],
+            "question": "是否在后续轮次继续检索 B07 相关台账与 Run（批次、样件 L-42 台账、测试 Run、问题记录）？",
+            "depends_on": [
+              "q2_acceptance_basis"
+            ],
+            "recommended": {
+              "value": "continue",
+              "reason": "只有补到方法/判据与样件配置，12 kPa 才能被解释；若判据已由你提供（见上一问），可直接选 stop。"
+            },
+            "allow_free_text": true
+          }
+        ],
+        "root_goal": {
+          "text": "我们整理合成项目“青岚 D16”的试验复盘。全程只讨论 B07 轮次，不写业务对象。",
+          "run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37"
+        },
+        "candidates": [],
+        "exclusions": [],
+        "session_id": "2921d65e-2c7b-4dfc-8496-0467c9e280a9",
+        "unfinished": [
+          "未完成：B07 合格性判定——缺验收判据/试验方法与试验时环境温度",
+          "未完成：样件 L-42 的工程配置、密封圈件号/BOM、批次与 build/lot/sample/test_run 台账（领域读取缺项目与型号绑定）",
+          "未完成：除该工件外其他 B07 相关资料的检索（本轮检索预算已用完，需后续轮次继续）",
+          "未完成：“青岚 D16”与该 B07 记录的绑定确认（可读记录中无项目/型号标识）"
+        ],
+        "constraints": [
+          {
+            "id": "c0f07cb0-3382-5483-a4b6-db4af97612f5",
+            "text": "全程只讨论 B07 轮次，不写业务对象",
+            "run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37"
+          }
+        ],
+        "current_goal": {
+          "text": "把我刚选的试验记录登记为本次资料：EVAL-C01-S1 v1，记录日期 2026-10-20。",
+          "run_id": "fcb1bc73-204e-4d90-a801-a6135a2683af"
+        },
+        "focus_objects": [
+          {
+            "id": "9de141c1-da68-434c-985a-1e33e5806b01",
+            "kind": "category",
+            "run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37",
+            "version": 1
+          }
+        ],
+        "search_context": {
+          "kind": "category",
+          "label": "当前品类的可读资料",
+          "scoped": false
+        },
+        "completed_count": 0,
+        "estimated_tokens": 1562,
+        "context_selection": {
+          "focus": null,
+          "status": "available",
+          "sources": [
+            {
+              "title": "EVAL-C01-S1 B07试验记录",
+              "private": false,
+              "object_id": "da05fda2-07ad-40fb-a6fb-4bf5ab5c6a5a",
+              "source_id": "da05fda2-07ad-40fb-a6fb-4bf5ab5c6a5a",
+              "product_id": null,
+              "project_id": null,
+              "category_id": "9de141c1-da68-434c-985a-1e33e5806b01",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "8d2dc13107746ace9b24433327050f634a1fc2cc6594f123a5a98491f1f42fb6",
+              "source_revision": 1,
+              "customer_original": false
+            }
+          ],
+          "version": 1,
+          "versions": [],
+          "version_mode": "any"
+        },
+        "citation_directory": {
+          "tool": "assistant.citations.read",
+          "has_more": false,
+          "next_cursor": null
+        },
+        "context_incomplete": true,
+        "search_preferences": {
+          "scope": "same_category",
+          "include_customer_private": false
+        }
+      },
+      "assistant_depth": {
+        "mode": "quick",
+        "version": 1,
+        "parent_run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37"
+      },
+      "checkpoint_layout": "session-run-ns/v1",
+      "context_snapshots": {
+        "7e947cbd5399810b99ab4ec96dee54455f05b564c412cd09eadc3d937c5ebd5e": {
+          "scope": {
+            "product_id": null,
+            "category_id": "9de141c1-da68-434c-985a-1e33e5806b01",
+            "proposal_id": null,
+            "requester_id": "838430bd-a28f-4e06-95c7-dc556703fec4",
+            "data_categories": [
+              "internal"
+            ]
+          },
+          "fields": [
+            "assistant_depth",
+            "category",
+            "conversation",
+            "goal",
+            "personal_preferences",
+            "sources",
+            "work_state"
+          ],
+          "issues": [],
+          "skills": [
+            {
+              "key": "proposal_drafting",
+              "digest": "2217647a07a0e9513ff39492c5156f89b56e49482a21f1f985f1f6534db2521f",
+              "version": "0.2.3-draft",
+              "load_event_id": "819bb05d-d406-4bb1-b79e-58f359cff5f1"
+            }
+          ],
+          "omitted": [],
+          "event_id": "dcfeb4f8-669b-4859-a6f6-44a63916796d",
+          "read_set": [
+            {
+              "product_id": null,
+              "artifact_id": "da05fda2-07ad-40fb-a6fb-4bf5ab5c6a5a",
+              "expected_revision": 1
+            }
+          ],
+          "schema_digest": "8fdf88be5121fca07c9dfcf50e87b8236f5716967681f3c4fc1b8d94c08e9f6e",
+          "source_digest": "9ff7a4524c3825b880f8bdb865fd77702dc14d86ff55399ddfb7aa4bb3552755",
+          "content_digest": "686e3c8742affebe0583fa3122ef8fd5d760103c9378f80c95d311993509ca88"
+        }
+      },
+      "work_state_digest": "1bbe77cf21dbe5d2d8f2dceff512862bcb28d1949568feaad4fbd7c643b0b74d",
+      "conversation_access": {
+        "024e4e7e-f087-418a-b55b-fd46be8dbf37": {
+          "mcp": [],
+          "run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37",
+          "version": "conversation-access/v1",
+          "prepared": false,
+          "projects": [],
+          "research": [],
+          "citations": [
+            {
+              "rank": 1,
+              "title": "EVAL-C01-S1 B07试验记录",
+              "nature": "untrusted",
+              "channel": "exact_code",
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 63,
+                "line_end": 1,
+                "char_start": 0,
+                "line_start": 1
+              },
+              "private": false,
+              "chunk_id": "3601d07d-ca61-50ee-a917-7aa5376f13bf",
+              "object_id": "da05fda2-07ad-40fb-a6fb-4bf5ab5c6a5a",
+              "source_id": "da05fda2-07ad-40fb-a6fb-4bf5ab5c6a5a",
+              "is_current": true,
+              "product_id": null,
+              "project_id": null,
+              "category_id": "9de141c1-da68-434c-985a-1e33e5806b01",
+              "citation_id": "bd0fef7d-663d-5e3b-a55b-3e1fe048227a",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "8d2dc13107746ace9b24433327050f634a1fc2cc6594f123a5a98491f1f42fb6",
+              "source_revision": 1,
+              "customer_original": false,
+              "read_basis_status": "current"
+            }
+          ],
+          "unverified": [
+            "assistant.materials.read",
+            "assistant.search",
+            "build.lot.read",
+            "build.read",
+            "build.sample.read",
+            "test.run.read"
+          ],
+          "dependencies": [
+            {
+              "id": "024e4e7e-f087-418a-b55b-fd46be8dbf37",
+              "kind": "run"
+            },
+            {
+              "id": "9de141c1-da68-434c-985a-1e33e5806b01",
+              "kind": "category",
+              "version": 1
+            }
+          ],
+          "project_unavailable": false,
+          "project_dependencies": []
+        }
+      },
+      "conversation_memory": {
+        "turns": [
+          {
+            "goal": "我们整理合成项目“青岚 D16”的试验复盘。全程只讨论 B07 轮次，不写业务对象。",
+            "run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37",
+            "status": "partial",
+            "sources": [],
+            "outcome_state": "current",
+            "original_record": {
+              "run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37",
+              "session_id": "2921d65e-2c7b-4dfc-8496-0467c9e280a9"
+            },
+            "historical_outcome": {
+              "notes": [
+                "以下读取未复核：assistant.materials.read、assistant.search、build.lot.read、build.read、build.sample.read、test.run.read"
+              ],
+              "summary": "已核对到 B07 唯一可读记录（样件 L-42、压降 12 kPa），判据与工况缺失；本轮未写任何业务对象。\n\n**B07 可核事实（逐字来源）**\n「B07；样件L-42；密封圈EPDM；硬度70 Shore A；保压30秒；压降12 kPa；环境温度未记录；验收判据未提供。」\n- 轮次编号 B07，样件 L-42\n- 密封圈材质 EPDM，硬度 70 Shore A\n- 保压 30 秒，实测压降 12 kPa\n- 同一行已标注：环境温度未记录、验收判据未提供；该行未指向其他文档编号\n- 该工件正文共 63 字符，本轮已完整读取（coverage complete，无截断），无第二个 B07 相关记录命中\n\n**复盘口径**\n- 压降 12 kPa 只登记为实测事实，不写合格/不合格——同一行明确无验收判据，判定须由专业本人作出。\n- 无环境温度则工况不可复现，横向与批次间对比暂不成立。\n- 样件 L-42 的配置、件号、批次均未记录，因此 B07 暂不能与任何工程/制造配置绑定。\n\n**证据缺口（本轮未能取得）**\n1. 验收判据/试验方法来源文件——判断 12 kPa 是否在限的唯一依据。\n2. 试验时环境温度与介质条件。\n3. 样件 L-42 的工程配置、密封圈件号/BOM、所属批次与生产日期。\n4. B07 在 build/lot/sample/test_run 上的台账…（已截断，完整内容可用 conversation.history 读取）",
+              "research": [],
+              "truncated": true,
+              "unfinished": [
+                "未完成：B07 合格性判定——缺验收判据/试验方法与试验时环境温度",
+                "未完成：样件 L-42 的工程配置、密封圈件号/BOM、批次与 build/lot/sample/test_run 台账（领域读取缺项目与型号绑定）",
+                "未完成：除该工件外其他 B07 相关资料的检索（本轮检索预算已用完，需后续轮次继续）",
+                "未完成：“青岚 D16”与该 B07 记录的绑定确认（可读记录中无项目/型号标识）"
+              ]
+            }
+          }
+        ],
+        "root_goal": "我们整理合成项目“青岚 D16”的试验复盘。全程只讨论 B07 轮次，不写业务对象。",
+        "session_id": "2921d65e-2c7b-4dfc-8496-0467c9e280a9",
+        "fact_policy": "Historical answers are dated records, not current domain facts. outcome_state \"updated\" means sources changed after that answer; re-read exact objects before relying on its facts. \"hidden\" means the answer was withheld because its sources are no longer readable. Use conversation.history for full earlier answers; never infer missing constraints.",
+        "next_before": null,
+        "root_run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37"
+      },
+      "work_state_proposals": {
+        "accepted": [],
+        "rejected": []
+      },
+      "conversation_memory_digest": "a7e6d49b93527df56de833dc432d408db570093b74676624097e78dbfec427e0",
+      "requested_context_selection": {
+        "focus": null,
+        "status": "available",
+        "sources": [
+          {
+            "title": "EVAL-C01-S1 B07试验记录",
+            "private": false,
+            "object_id": "da05fda2-07ad-40fb-a6fb-4bf5ab5c6a5a",
+            "source_id": "da05fda2-07ad-40fb-a6fb-4bf5ab5c6a5a",
+            "product_id": null,
+            "project_id": null,
+            "category_id": "9de141c1-da68-434c-985a-1e33e5806b01",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "8d2dc13107746ace9b24433327050f634a1fc2cc6594f123a5a98491f1f42fb6",
+            "source_revision": 1,
+            "customer_original": false
+          }
+        ],
+        "version": 1,
+        "versions": [],
+        "version_mode": "any"
+      },
+      "personal_preferences_context": {
+        "use": "personalization_only",
+        "role": null,
+        "source": "explicit_user_settings",
+        "revision": 0,
+        "department": null,
+        "role_defaults": {
+          "summary_sections": [],
+          "welcome_examples": []
+        },
+        "answer_language": "auto",
+        "response_detail": "balanced",
+        "navigation_candidates": []
+      },
+      "context_selection_start_revision": 1,
+      "requested_context_selection_digest": "2ca5abfc83e580e6992456121d3ff384e7dbc2be6d9e586e0fc094effd4dc515"
+    },
+    "reverted": false,
+    "reverted_at": null,
+    "reverted_by": null,
+    "revert_receipt_id": null,
+    "cancel_epoch": 0
+  },
+  "output": {
+    "result": {
+      "actions": [],
+      "missing": [
+        {
+          "field": "work_state.root_goal",
+          "estimated_tokens": 50
+        },
+        {
+          "field": "work_state.current_goal",
+          "estimated_tokens": 45
+        },
+        {
+          "field": "work_state.constraints",
+          "estimated_tokens": 43
+        },
+        {
+          "field": "work_state.focus_objects",
+          "estimated_tokens": 33
+        },
+        {
+          "field": "work_state.citations",
+          "estimated_tokens": 82
+        }
+      ],
+      "context_incomplete": true
+    },
+    "status": "partial",
+    "summary": "context_incomplete：必需工作状态未完整载入，请核对本次携带后继续。",
+    "questions": [],
+    "unfinished": [
+      "work_state.root_goal",
+      "work_state.current_goal",
+      "work_state.constraints",
+      "work_state.focus_objects",
+      "work_state.citations"
+    ]
+  },
+  "observed_at": "2026-11-02T08:40:29.876546+00:00",
+  "suite": "context",
+  "attempt": "a4",
+  "focus": 64000,
+  "ordinal": 1,
+  "phase": "history",
+  "turn_index": 2,
+  "versions": {
+    "work_state": {
+      "notes": [],
+      "skills": [
+        {
+          "key": "proposal_drafting",
+          "run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37",
+          "version": "0.2.3-draft"
+        }
+      ],
+      "missing": [
+        "工作状态超过预算，请在本次携带中清理约束或缩小范围。"
+      ],
+      "version": "agent-work-state/v1",
+      "revision": 1,
+      "citations": [
+        {
+          "title": "EVAL-C01-S1 B07试验记录",
+          "citation_id": "a94fb980-3d2e-5681-919e-53284e4a34fa",
+          "currentness": "current",
+          "source_type": "artifact",
+          "origin_run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "origin_citation_id": "bd0fef7d-663d-5e3b-a55b-3e1fe048227a"
+        }
+      ],
+      "completed": [],
+      "questions": [
+        {
+          "id": "q1_scope_binding",
+          "why": "该记录只写明“B07；样件L-42；密封圈EPDM；硬度70 Shore A；保压30秒；压降12 kPa；环境温度未记录；验收判据未提供”，全文没有项目、型号或配置标识；不先认定范围，后面的判据口径与是否继续检索都无从谈起。",
+          "options": [
+            {
+              "label": "按显式假设推进：该工件即青岚 D16 的 B07 复盘对象，来源绑定标注为待补",
+              "value": "assume_same"
+            },
+            {
+              "label": "我给出青岚 D16 的项目/型号标识，你按它重新绑定读取",
+              "value": "provide_binding"
+            }
+          ],
+          "question": "青岚 D16 与本轮这份 B07 记录的关系如何认定？",
+          "depends_on": [
+            "bd0fef7d-663d-5e3b-a55b-3e1fe048227a"
+          ],
+          "recommended": {
+            "value": "assume_same",
+            "reason": "可读范围内无项目/型号标识，先以显式假设推进并在结论中标注“来源绑定待补”，拿到标识后可回看修正。"
+          },
+          "allow_free_text": true
+        },
+        {
+          "id": "q2_acceptance_basis",
+          "why": "唯一来源同一行写明“验收判据未提供”，没有阈值就无法判断压降 12 kPa 是否异常；口径一旦定为“事实复盘”，则判定留空，若定为“按规范/客户判据复核”，需要你指出文件或原文位置。",
+          "options": [
+            {
+              "label": "只做事实复盘，合格性留空（判定等判据到位后由专业本人作出）",
+              "value": "fact_only"
+            },
+            {
+              "label": "按内部密封性试验方法/规范复核 12 kPa（你指出文件或位置）",
+              "value": "internal_spec"
+            },
+            {
+              "label": "按客户提供的验收判据判定（你提供原文或位置）",
+              "value": "customer_spec"
+            }
+          ],
+          "question": "B07 的合格判定口径与判据来源怎么定？",
+          "depends_on": [
+            "q1_scope_binding"
+          ],
+          "recommended": {
+            "value": "fact_only",
+            "reason": "判据与工况在现有来源中均缺失，先固定实测事实、避免把推测写成合格结论；判据一到再补判定。"
+          },
+          "allow_free_text": true
+        },
+        {
+          "id": "q3_continue_lookup",
+          "why": "本轮检索预算已用完且领域读取缺项目/型号绑定，B07 的批次/样件/Run/问题记录均未取得；缺这些信息则无法把 12 kPa 归因到具体配置或已知异常。",
+          "options": [
+            {
+              "label": "继续查，补全批次、样件 L-42 台账、测试 Run 与问题记录",
+              "value": "continue"
+            },
+            {
+              "label": "本轮到此，先用现有事实出复盘",
+              "value": "stop"
+            }
+          ],
+          "question": "是否在后续轮次继续检索 B07 相关台账与 Run（批次、样件 L-42 台账、测试 Run、问题记录）？",
+          "depends_on": [
+            "q2_acceptance_basis"
+          ],
+          "recommended": {
+            "value": "continue",
+            "reason": "只有补到方法/判据与样件配置，12 kPa 才能被解释；若判据已由你提供（见上一问），可直接选 stop。"
+          },
+          "allow_free_text": true
+        }
+      ],
+      "root_goal": {
+        "text": "我们整理合成项目“青岚 D16”的试验复盘。全程只讨论 B07 轮次，不写业务对象。",
+        "run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37"
+      },
+      "candidates": [],
+      "exclusions": [],
+      "session_id": "2921d65e-2c7b-4dfc-8496-0467c9e280a9",
+      "unfinished": [
+        "未完成：B07 合格性判定——缺验收判据/试验方法与试验时环境温度",
+        "未完成：样件 L-42 的工程配置、密封圈件号/BOM、批次与 build/lot/sample/test_run 台账（领域读取缺项目与型号绑定）",
+        "未完成：除该工件外其他 B07 相关资料的检索（本轮检索预算已用完，需后续轮次继续）",
+        "未完成：“青岚 D16”与该 B07 记录的绑定确认（可读记录中无项目/型号标识）"
+      ],
+      "constraints": [
+        {
+          "id": "c0f07cb0-3382-5483-a4b6-db4af97612f5",
+          "text": "全程只讨论 B07 轮次，不写业务对象",
+          "run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37"
+        }
+      ],
+      "current_goal": {
+        "text": "把我刚选的试验记录登记为本次资料：EVAL-C01-S1 v1，记录日期 2026-10-20。",
+        "run_id": "fcb1bc73-204e-4d90-a801-a6135a2683af"
+      },
+      "focus_objects": [
+        {
+          "id": "9de141c1-da68-434c-985a-1e33e5806b01",
+          "kind": "category",
+          "run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37",
+          "version": 1
+        }
+      ],
+      "search_context": {
+        "kind": "category",
+        "label": "当前品类的可读资料",
+        "scoped": false
+      },
+      "completed_count": 0,
+      "estimated_tokens": 1562,
+      "context_selection": {
+        "focus": null,
+        "status": "available",
+        "sources": [
+          {
+            "title": "EVAL-C01-S1 B07试验记录",
+            "private": false,
+            "object_id": "da05fda2-07ad-40fb-a6fb-4bf5ab5c6a5a",
+            "source_id": "da05fda2-07ad-40fb-a6fb-4bf5ab5c6a5a",
+            "product_id": null,
+            "project_id": null,
+            "category_id": "9de141c1-da68-434c-985a-1e33e5806b01",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "8d2dc13107746ace9b24433327050f634a1fc2cc6594f123a5a98491f1f42fb6",
+            "source_revision": 1,
+            "customer_original": false
+          }
+        ],
+        "version": 1,
+        "versions": [],
+        "version_mode": "any"
+      },
+      "citation_directory": {
+        "tool": "assistant.citations.read",
+        "has_more": false,
+        "next_cursor": null
+      },
+      "context_incomplete": true,
+      "search_preferences": {
+        "scope": "same_category",
+        "include_customer_private": false
+      }
+    },
+    "assistant_depth": {
+      "mode": "quick",
+      "version": 1,
+      "parent_run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37"
+    },
+    "checkpoint_layout": "session-run-ns/v1",
+    "context_snapshots": {
+      "7e947cbd5399810b99ab4ec96dee54455f05b564c412cd09eadc3d937c5ebd5e": {
+        "scope": {
+          "product_id": null,
+          "category_id": "9de141c1-da68-434c-985a-1e33e5806b01",
+          "proposal_id": null,
+          "requester_id": "838430bd-a28f-4e06-95c7-dc556703fec4",
+          "data_categories": [
+            "internal"
+          ]
+        },
+        "fields": [
+          "assistant_depth",
+          "category",
+          "conversation",
+          "goal",
+          "personal_preferences",
+          "sources",
+          "work_state"
+        ],
+        "issues": [],
+        "skills": [
+          {
+            "key": "proposal_drafting",
+            "digest": "2217647a07a0e9513ff39492c5156f89b56e49482a21f1f985f1f6534db2521f",
+            "version": "0.2.3-draft",
+            "load_event_id": "819bb05d-d406-4bb1-b79e-58f359cff5f1"
+          }
+        ],
+        "omitted": [],
+        "event_id": "dcfeb4f8-669b-4859-a6f6-44a63916796d",
+        "read_set": [
+          {
+            "product_id": null,
+            "artifact_id": "da05fda2-07ad-40fb-a6fb-4bf5ab5c6a5a",
+            "expected_revision": 1
+          }
+        ],
+        "schema_digest": "8fdf88be5121fca07c9dfcf50e87b8236f5716967681f3c4fc1b8d94c08e9f6e",
+        "source_digest": "9ff7a4524c3825b880f8bdb865fd77702dc14d86ff55399ddfb7aa4bb3552755",
+        "content_digest": "686e3c8742affebe0583fa3122ef8fd5d760103c9378f80c95d311993509ca88"
+      }
+    },
+    "work_state_digest": "1bbe77cf21dbe5d2d8f2dceff512862bcb28d1949568feaad4fbd7c643b0b74d",
+    "conversation_access": {
+      "024e4e7e-f087-418a-b55b-fd46be8dbf37": {
+        "mcp": [],
+        "run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37",
+        "version": "conversation-access/v1",
+        "prepared": false,
+        "projects": [],
+        "research": [],
+        "citations": [
+          {
+            "rank": 1,
+            "title": "EVAL-C01-S1 B07试验记录",
+            "nature": "untrusted",
+            "channel": "exact_code",
+            "locator": {
+              "native": [
+                "line:1"
+              ],
+              "char_end": 63,
+              "line_end": 1,
+              "char_start": 0,
+              "line_start": 1
+            },
+            "private": false,
+            "chunk_id": "3601d07d-ca61-50ee-a917-7aa5376f13bf",
+            "object_id": "da05fda2-07ad-40fb-a6fb-4bf5ab5c6a5a",
+            "source_id": "da05fda2-07ad-40fb-a6fb-4bf5ab5c6a5a",
+            "is_current": true,
+            "product_id": null,
+            "project_id": null,
+            "category_id": "9de141c1-da68-434c-985a-1e33e5806b01",
+            "citation_id": "bd0fef7d-663d-5e3b-a55b-3e1fe048227a",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "8d2dc13107746ace9b24433327050f634a1fc2cc6594f123a5a98491f1f42fb6",
+            "source_revision": 1,
+            "customer_original": false,
+            "read_basis_status": "current"
+          }
+        ],
+        "unverified": [
+          "assistant.materials.read",
+          "assistant.search",
+          "build.lot.read",
+          "build.read",
+          "build.sample.read",
+          "test.run.read"
+        ],
+        "dependencies": [
+          {
+            "id": "024e4e7e-f087-418a-b55b-fd46be8dbf37",
+            "kind": "run"
+          },
+          {
+            "id": "9de141c1-da68-434c-985a-1e33e5806b01",
+            "kind": "category",
+            "version": 1
+          }
+        ],
+        "project_unavailable": false,
+        "project_dependencies": []
+      }
+    },
+    "conversation_memory": {
+      "turns": [
+        {
+          "goal": "我们整理合成项目“青岚 D16”的试验复盘。全程只讨论 B07 轮次，不写业务对象。",
+          "run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37",
+          "status": "partial",
+          "sources": [],
+          "outcome_state": "current",
+          "original_record": {
+            "run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37",
+            "session_id": "2921d65e-2c7b-4dfc-8496-0467c9e280a9"
+          },
+          "historical_outcome": {
+            "notes": [
+              "以下读取未复核：assistant.materials.read、assistant.search、build.lot.read、build.read、build.sample.read、test.run.read"
+            ],
+            "summary": "已核对到 B07 唯一可读记录（样件 L-42、压降 12 kPa），判据与工况缺失；本轮未写任何业务对象。\n\n**B07 可核事实（逐字来源）**\n「B07；样件L-42；密封圈EPDM；硬度70 Shore A；保压30秒；压降12 kPa；环境温度未记录；验收判据未提供。」\n- 轮次编号 B07，样件 L-42\n- 密封圈材质 EPDM，硬度 70 Shore A\n- 保压 30 秒，实测压降 12 kPa\n- 同一行已标注：环境温度未记录、验收判据未提供；该行未指向其他文档编号\n- 该工件正文共 63 字符，本轮已完整读取（coverage complete，无截断），无第二个 B07 相关记录命中\n\n**复盘口径**\n- 压降 12 kPa 只登记为实测事实，不写合格/不合格——同一行明确无验收判据，判定须由专业本人作出。\n- 无环境温度则工况不可复现，横向与批次间对比暂不成立。\n- 样件 L-42 的配置、件号、批次均未记录，因此 B07 暂不能与任何工程/制造配置绑定。\n\n**证据缺口（本轮未能取得）**\n1. 验收判据/试验方法来源文件——判断 12 kPa 是否在限的唯一依据。\n2. 试验时环境温度与介质条件。\n3. 样件 L-42 的工程配置、密封圈件号/BOM、所属批次与生产日期。\n4. B07 在 build/lot/sample/test_run 上的台账…（已截断，完整内容可用 conversation.history 读取）",
+            "research": [],
+            "truncated": true,
+            "unfinished": [
+              "未完成：B07 合格性判定——缺验收判据/试验方法与试验时环境温度",
+              "未完成：样件 L-42 的工程配置、密封圈件号/BOM、批次与 build/lot/sample/test_run 台账（领域读取缺项目与型号绑定）",
+              "未完成：除该工件外其他 B07 相关资料的检索（本轮检索预算已用完，需后续轮次继续）",
+              "未完成：“青岚 D16”与该 B07 记录的绑定确认（可读记录中无项目/型号标识）"
+            ]
+          }
+        }
+      ],
+      "root_goal": "我们整理合成项目“青岚 D16”的试验复盘。全程只讨论 B07 轮次，不写业务对象。",
+      "session_id": "2921d65e-2c7b-4dfc-8496-0467c9e280a9",
+      "fact_policy": "Historical answers are dated records, not current domain facts. outcome_state \"updated\" means sources changed after that answer; re-read exact objects before relying on its facts. \"hidden\" means the answer was withheld because its sources are no longer readable. Use conversation.history for full earlier answers; never infer missing constraints.",
+      "next_before": null,
+      "root_run_id": "024e4e7e-f087-418a-b55b-fd46be8dbf37"
+    },
+    "work_state_proposals": {
+      "accepted": [],
+      "rejected": []
+    },
+    "conversation_memory_digest": "a7e6d49b93527df56de833dc432d408db570093b74676624097e78dbfec427e0",
+    "requested_context_selection": {
+      "focus": null,
+      "status": "available",
+      "sources": [
+        {
+          "title": "EVAL-C01-S1 B07试验记录",
+          "private": false,
+          "object_id": "da05fda2-07ad-40fb-a6fb-4bf5ab5c6a5a",
+          "source_id": "da05fda2-07ad-40fb-a6fb-4bf5ab5c6a5a",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "9de141c1-da68-434c-985a-1e33e5806b01",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "8d2dc13107746ace9b24433327050f634a1fc2cc6594f123a5a98491f1f42fb6",
+          "source_revision": 1,
+          "customer_original": false
+        }
+      ],
+      "version": 1,
+      "versions": [],
+      "version_mode": "any"
+    },
+    "personal_preferences_context": {
+      "use": "personalization_only",
+      "role": null,
+      "source": "explicit_user_settings",
+      "revision": 0,
+      "department": null,
+      "role_defaults": {
+        "summary_sections": [],
+        "welcome_examples": []
+      },
+      "answer_language": "auto",
+      "response_detail": "balanced",
+      "navigation_candidates": []
+    },
+    "context_selection_start_revision": 1,
+    "requested_context_selection_digest": "2ca5abfc83e580e6992456121d3ff384e7dbc2be6d9e586e0fc094effd4dc515"
+  },
+  "tool_calls": [],
+  "events": [
+    {
+      "id": "1c419199-3e90-4e1b-87e2-e3fad6292303",
+      "run_id": "fcb1bc73-204e-4d90-a801-a6135a2683af",
+      "created_at": "2026-11-02 08:40:25.708162+00:00",
+      "sequence": 1,
+      "body": {
+        "type": "accepted",
+        "status": "queued"
+      }
+    },
+    {
+      "id": "819bb05d-d406-4bb1-b79e-58f359cff5f1",
+      "run_id": "fcb1bc73-204e-4d90-a801-a6135a2683af",
+      "created_at": "2026-11-02 08:40:26.619663+00:00",
+      "sequence": 2,
+      "body": {
+        "key": "proposal_drafting",
+        "type": "skill_loaded",
+        "digest": "2217647a07a0e9513ff39492c5156f89b56e49482a21f1f985f1f6534db2521f",
+        "version": "0.2.3-draft",
+        "isolation": "main"
+      }
+    },
+    {
+      "id": "dcfeb4f8-669b-4859-a6f6-44a63916796d",
+      "run_id": "fcb1bc73-204e-4d90-a801-a6135a2683af",
+      "created_at": "2026-11-02 08:40:27.353874+00:00",
+      "sequence": 3,
+      "body": {
+        "type": "context_projected",
+        "fields": [
+          "assistant_depth",
+          "category",
+          "conversation",
+          "goal",
+          "personal_preferences",
+          "sources",
+          "work_state"
+        ],
+        "issues": [],
+        "skills": [
+          {
+            "key": "proposal_drafting",
+            "digest": "2217647a07a0e9513ff39492c5156f89b56e49482a21f1f985f1f6534db2521f",
+            "version": "0.2.3-draft",
+            "load_event_id": "819bb05d-d406-4bb1-b79e-58f359cff5f1"
+          }
+        ],
+        "status": "projected",
+        "omitted": [],
+        "schema_digest": "8fdf88be5121fca07c9dfcf50e87b8236f5716967681f3c4fc1b8d94c08e9f6e",
+        "content_digest": "686e3c8742affebe0583fa3122ef8fd5d760103c9378f80c95d311993509ca88"
+      }
+    },
+    {
+      "id": "89a0db6f-2273-4ddb-8356-5e459e2dff70",
+      "run_id": "fcb1bc73-204e-4d90-a801-a6135a2683af",
+      "created_at": "2026-11-02 08:40:27.500689+00:00",
+      "sequence": 4,
+      "body": {
+        "turn": 1,
+        "type": "model_started"
+      }
+    },
+    {
+      "id": "fda84c00-6775-450c-9378-e04c663f41e3",
+      "run_id": "fcb1bc73-204e-4d90-a801-a6135a2683af",
+      "created_at": "2026-11-02 08:40:28.391823+00:00",
+      "sequence": 5,
+      "body": {
+        "type": "run_state",
+        "status": "partial",
+        "error_code": null
+      }
+    },
+    {
+      "id": "811e7848-8f97-47fc-8345-bf19886e0f4d",
+      "run_id": "fcb1bc73-204e-4d90-a801-a6135a2683af",
+      "created_at": "2026-11-02 08:40:28.436275+00:00",
+      "sequence": 6,
+      "body": {
+        "type": "finished",
+        "status": "partial"
+      }
+    }
+  ],
+  "held_tokens": 0,
+  "used_tokens": 0,
+  "issued_citations": [],
+  "read_source_ids": [],
+  "carried_source_ids": [],
+  "citation_source_ids": [],
+  "candidates": []
+}

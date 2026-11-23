@@ -92,7 +92,7 @@ def test_candidate_name_and_scene_edits_preserve_original_and_confirmation(setup
     from copy import deepcopy
     from uuid import UUID
 
-    from pdos_next.agent.kernel.models import AgentEvent
+    from pdos_next.agent.session.models import AgentEvent
     from tests.agent.kernel.test_category_candidate_transactions import personal_fixture
 
     fixture = personal_fixture(setup, tmp_path)

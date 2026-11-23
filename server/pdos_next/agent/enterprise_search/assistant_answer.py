@@ -5,9 +5,10 @@ from uuid import UUID
 
 from sqlalchemy import select
 
-from pdos_next.agent.kernel.assistant_result import attach as ordinary_answer
-from pdos_next.agent.kernel.execution import scope_for_run
-from pdos_next.agent.kernel.models import AgentToolCall
+from pdos_next.agent.domain_bindings.execution import scope_for_run
+from pdos_next.agent.kernel.prompts import GROUNDED_REPLY_VERSION
+from pdos_next.agent.session.models import AgentToolCall
+from pdos_next.agent.subtasks.assistant_result import attach as ordinary_answer
 from pdos_next.errors import DomainError
 
 from . import assistant_ledger as ledger
@@ -62,7 +63,9 @@ def stored_answer(session, run):
                 if current_source:
                     source["read_basis_status"] = current_source["read_basis_status"]
                     source["fixed_body_available"] = current_source["fixed_body_available"]
-                    review = current_source.get("knowledge_review") or (current_source.get("structured") or {}).get("knowledge_review")
+                    review = current_source.get("knowledge_review") or (
+                        current_source.get("structured") or {}
+                    ).get("knowledge_review")
                     if review:
                         source["knowledge_review"] = review
         if isinstance(answer, dict) and any(row.get("updated") for row in actual.values()):
@@ -73,8 +76,59 @@ def stored_answer(session, run):
     return value
 
 
+def search_coverage(rows):
+    """One observation per exact request. A later retry supersedes that request only."""
+    last = {}
+    attempts = []
+    for row in rows:
+        raw = row.result or {}
+        returned = raw.get("returned")
+        complete = (row.state == "completed" and not row.error_code and type(returned) is int
+                    and returned >= 0 and (raw.get("coverage") or {}).get("status") == "current")
+        item = {"state": "read", "returned": returned} if complete else {"state": "incomplete"}
+        last[row.input_digest] = item
+        attempts.append(item)
+    incomplete = sum(item["state"] == "incomplete" for item in last.values())
+    if not incomplete:
+        return None
+    return {"attempts": attempts, "incomplete_queries": incomplete,
+            "empty_queries": sum(item.get("returned") == 0 for item in last.values()),
+            "matched_queries": sum(item.get("returned", 0) > 0 for item in last.values())}
+
+
+def apply_search_coverage(result, coverage, scope_text, *, keep_answer):
+    assistant = result["result"]["assistant"]
+    assistant["coverage"]["search"] = coverage
+    partial = coverage["incomplete_queries"]
+    empty = coverage["empty_queries"]
+    notice = f"有 {partial} 项查询未能完成，尚不能确认这些查询的结果。"
+    if empty:
+        notice = f"在{scope_text}中，有 {empty} 项已完成的查询没有找到匹配记录。" + notice
+    if not keep_answer:
+        assistant["lookup"] = "incomplete"
+        assistant["unknowns"] = []
+        result["summary"] = notice
+    assistant["notice"] = " ".join(dict.fromkeys(x for x in (
+        assistant.get("notice") if keep_answer and assistant.get("lookup") != "no_match" else None,
+        notice,
+    ) if x))
+    if assistant.get("lookup") == "no_match":
+        assistant["lookup"] = "incomplete"
+    result["status"] = "partial"
+
+
 def attach(adapter, scope, output, tool_results):
-    with adapter.store.transaction(scope) as (session, _run):
+    with adapter.store.transaction(scope) as (session, run):
+        identities = (getattr(run, "versions", None) or {}).get("prompt_identities", {})
+        grounded = identities.get("main", {}).get("version") == GROUNDED_REPLY_VERSION
+        coverage = None
+        if grounded:
+            attempts = session.scalars(select(AgentToolCall).where(
+                AgentToolCall.tenant_id == scope.tenant_id, AgentToolCall.run_id == run.id,
+                AgentToolCall.tool == "assistant.search",
+                AgentToolCall.execution_binding["isolation"].astext == "main",
+            ).order_by(AgentToolCall.created_at, AgentToolCall.id)).all()
+            coverage = search_coverage(attempts)
         calls = ledger.completed(session, scope)
         citations = ledger.issued(session, scope)
         attempted = (
@@ -95,7 +149,10 @@ def attach(adapter, scope, output, tool_results):
     proposed = body.pop("assistant", {})
     proposed = proposed if isinstance(proposed, dict) else {}
     requested, invalid = [], False
-    raw_ids = proposed.get("citation_ids", [])
+    # Some answers put their selectors directly in the business result. Both
+    # shapes must go through the same issued-source, quote and current ACL checks.
+    business_ids = body.pop("citation_ids", [])
+    raw_ids = proposed.get("citation_ids", business_ids)
     if not isinstance(raw_ids, list) or len(raw_ids) > 20:
         invalid, raw_ids = True, []
     for raw in raw_ids:
@@ -172,7 +229,8 @@ def attach(adapter, scope, output, tool_results):
                         "nature",
                     )
                 },
-                **({"knowledge_review": source["knowledge_review"]} if source.get("knowledge_review") else {}),
+                **({"knowledge_review": source["knowledge_review"]}
+                   if source.get("knowledge_review") else {}),
                 "title": source["title"],
                 "object_id": item.get("object_id", item["source_id"]),
                 **destinations.get(cid, {}),
@@ -305,6 +363,14 @@ def attach(adapter, scope, output, tool_results):
         partial = True
     body["assistant"] = assistant
     result["result"] = body
+    if coverage and not invalid:
+        # A separate deliverable or a readable prior conversation can still answer
+        # the question when one enterprise query fails. Preserve that answer.
+        history = any(item.get("tool") == "conversation.history"
+                      and isinstance(item.get("value"), dict) and item["value"].get("turns")
+                      for item in tool_results)
+        independent = bool(cited or found or comparison or task_result or history)
+        apply_search_coverage(result, coverage, scope_text, keep_answer=independent)
     if partial:
         result["status"] = "partial"
         result["unfinished"] = [*result.get("unfinished", []), "企业资料的引用或覆盖尚未完整核对。"]

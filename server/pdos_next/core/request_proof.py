@@ -88,9 +88,15 @@ def _discard_direct_mutation_reads(state):
         proof = state.session.info.get("request_proof")
         if proof is not None:
             _discard_row_values(proof)
-            proof.authority.clear()
-            proof.sources.clear()
-            proof.source_rows.clear()
+            # Idempotency aliases neither grant authority nor change a source.
+            # Held account/model/source locks survive this insert, just as they
+            # survive the ordinary receipt/audit flush. Row-value reads and the
+            # command-input epoch still advance for the newly stored alias.
+            table = getattr(state.statement, "table", None)
+            if not (state.is_insert and table is not None and table.name == "request_keys"):
+                proof.authority.clear()
+                proof.sources.clear()
+                proof.source_rows.clear()
             proof.mutation_epoch += 1
 
 

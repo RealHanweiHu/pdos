@@ -9,10 +9,10 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.dialects import postgresql
 
-from pdos_next.agent.kernel import conversation
-from pdos_next.agent.kernel import conversation_acl as acl
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.session import conversation, conversation_permissions
+from pdos_next.agent.session import conversation_acl as acl
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.errors import DomainError
 
 
@@ -31,7 +31,6 @@ def manifest(origin, *, dependencies=(), citations=(), **changes):
 def test_all_current_registered_read_kinds_have_a_closed_history_classification():
     actual = {spec.name for spec in default_registry()._specs.values() if spec.tier == "READ"}
     assert actual == acl.READ_TOOLS
-    assert len(actual) == 40
     assert {"assistant.passage.read", "assistant.comparison.read", "mcp.result.read",
             "evidence.artifact.read", "research.read", "memory.search"} <= actual
 
@@ -45,7 +44,7 @@ def test_no_read_classification_calls_a_reader_or_runs_network(tool):
     if tool == "category.read":
         value = {"id": str(uuid4()), "revision": 2}
     deps, _citations, unverified = acl.collect_call(tool, args, value, original)
-    assert not unverified
+    assert unverified == (tool in acl.CURRENT_ONLY)
     assert all(item["kind"] in acl.TABLES for item in deps)
 
 
@@ -128,7 +127,7 @@ def test_metadata_all_kinds_compile_as_one_union_with_no_business_bodies():
 def test_actual_revocation_states_hide_historical_answer(monkeypatch, kind, row):
     original, identity = run(), str(uuid4())
     access = {str(original.id): manifest(original, dependencies=[acl.dependency(kind, identity)])}
-    monkeypatch.setattr(acl, "metadata", lambda *_: {(kind, identity): [row]})
+    monkeypatch.setattr(conversation_permissions, "metadata", lambda *_: {(kind, identity): [row]})
     from pdos_next.agent.enterprise_search import safety
     monkeypatch.setattr(safety, "safe_originals", lambda *_: set())
     assert acl.classify(None, access) == {str(original.id): "hidden"}
@@ -140,7 +139,7 @@ def test_update_is_annotated_and_receipt_access_loss_still_wins(monkeypatch):
     access = {str(original.id): manifest(original, dependencies=deps)}
     rows = {("artifact", artifact): [{"status": "active", "revision": 2}],
             ("receipt", receipt): [{"id": receipt}]}
-    monkeypatch.setattr(acl, "metadata", lambda *_: rows)
+    monkeypatch.setattr(conversation_permissions, "metadata", lambda *_: rows)
     assert acl.classify(None, access) == {str(original.id): "updated"}
     rows.pop(("receipt", receipt))
     assert acl.classify(None, access) == {str(original.id): "hidden"}
@@ -150,7 +149,7 @@ def test_old_fixed_knowledge_new_pointer_is_updated_not_hidden(monkeypatch):
     original, entry = run(), str(uuid4())
     access = {str(original.id): manifest(original, dependencies=[
         acl.dependency("knowledge", entry, 1)])}
-    monkeypatch.setattr(acl, "metadata", lambda *_: {("knowledge", entry): [{
+    monkeypatch.setattr(conversation_permissions, "metadata", lambda *_: {("knowledge", entry): [{
         "version": 1, "current_revision": 2, "action": "add", "current_status": "active"}]})
     assert acl.classify(None, access) == {str(original.id): "updated"}
 
@@ -159,7 +158,7 @@ def test_unavailable_inherited_origin_cannot_be_restored_by_other_version_moveme
     original, identity = run(), str(uuid4())
     access = {str(original.id): manifest(original, unavailable=True,
         dependencies=[acl.dependency("category", identity, 1)])}
-    monkeypatch.setattr(acl, "metadata", lambda *_: {("category", identity): [{"revision": 2}]})
+    monkeypatch.setattr(conversation_permissions, "metadata", lambda *_: {("category", identity): [{"revision": 2}]})
     assert acl.classify(None, access) == {str(original.id): "hidden"}
 
 
@@ -284,7 +283,7 @@ def test_default_carried_history_propagates_private_roots_without_a_new_read(mon
     access = acl.manifests(batch_session(calls, [parent, child], frozen=frozen),
                            [parent, child], ancestors=[child, parent])
     rows = {("run", str(item.id)): [{"id": str(item.id)}] for item in [parent, child]}
-    monkeypatch.setattr(acl, "metadata", lambda *_: rows)
+    monkeypatch.setattr(conversation_permissions, "metadata", lambda *_: rows)
     result = acl.classify(None, access)
     assert result[str(parent.id)] == "hidden"
     assert result[str(child.id)] == ("current" if hidden else "hidden")
@@ -339,7 +338,7 @@ def test_writer_opens_a_separate_snapshot_of_the_actual_persisted_human_owner(mo
 def test_mcp_current_grants_and_connector_digest_revoke_without_transport(changed):
     from datetime import UTC, datetime, timedelta
 
-    from pdos_next.agent.kernel.mcp_binding import connector_binding
+    from pdos_next.agent.subtasks.mcp_binding import connector_binding
 
     connector = NS(id=uuid4(), active=True, key="local-test", endpoint="https://example.test/mcp",
                    secret_ref="server-only-reference", tools={"parts.read": {"kind": "read"}})

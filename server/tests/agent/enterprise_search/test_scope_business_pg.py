@@ -8,8 +8,8 @@ from uuid import UUID
 from pdos_next.agent.enterprise_search.assistant_scope import retrieve
 from pdos_next.agent.enterprise_search.assistant_sources import human_snapshot
 from pdos_next.agent.enterprise_search.schemas import SearchInput
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.search_preferences import SearchPreferences, configure_start
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.session.search_preferences import SearchPreferences, configure_start
 from tests.agent.enterprise_search.test_assistant_pg import execute, fixture
 from tests.agent.enterprise_search.test_business_sources_pg import (
     NativeClient,

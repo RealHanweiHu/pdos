@@ -9,12 +9,13 @@ from uuid import uuid4
 
 import pytest
 
+from tests.agent.kernel import pure_graph
 from pdos_next.agent.enterprise_search import verification_kernel
 from pdos_next.agent.enterprise_search.verification_candidates import PREPARATION, resolve_draft
 from pdos_next.agent.kernel.bindings import SkillBinding, WriteSource, execution_key
-from pdos_next.agent.kernel.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.errors import DomainError
 from pdos_next.schemas.verification.contracts import BuildRef
@@ -53,7 +54,7 @@ def test_graph_preparation_uses_completed_model_id_and_previously_loaded_method(
         ToolCall(id="provider-label-is-not-authority", name=PREPARATION, arguments=arguments),
     )), final()])
     current = scope()
-    result = AgentKernel(host, default_registry()).execute(
+    result = pure_graph.execute(AgentKernel(host, default_registry()),
         current, goal="准备复验", preload=["test_verification"],
     )
     assert result["output"]["status"] == "completed"
@@ -76,7 +77,7 @@ def test_graph_never_fabricates_a_preparation_model_or_method_binding(same_turn_
                                  arguments={"name": "test_verification"}))
     host = CandidateHost([ModelTurn(ledger_call_id=uuid4() if same_turn_load else None,
                                     calls=tuple(calls)), final()])
-    result = AgentKernel(host, default_registry()).execute(
+    result = pure_graph.execute(AgentKernel(host, default_registry()),
         scope(), goal="准备复验", preload=[] if same_turn_load else ["test_verification"],
     )
     error = result["tool_results"][-1]["value"]["error"]
@@ -227,7 +228,7 @@ def test_host_only_adds_source_keyword_to_preparation_callback(monkeypatch):
 
 
 def test_action_context_uses_frozen_server_value_and_no_action_adds_nothing(monkeypatch):
-    from pdos_next.agent.kernel import context_projection
+    from pdos_next.agent.session import context_projection
 
     f = make_host()
     frozen = {"selection": {"id": str(uuid4())}, "citation_ids": [str(uuid4())]}

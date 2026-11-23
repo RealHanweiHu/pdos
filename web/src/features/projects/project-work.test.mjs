@@ -14,9 +14,10 @@ globalThis.requestAnimationFrame = () => 0;
 const same = (a, b) => !!a && !!b && a.length === b.length && a.every((v, i) => Object.is(v, b[i]));
 const react = { ...React, useState(initial) { const own = hooks, index = own.index++; if (!(index in own.slots)) own.slots[index] = typeof initial === "function" ? initial() : initial; return [own.slots[index], value => { if (!own.disposed) { own.slots[index] = typeof value === "function" ? value(own.slots[index]) : value; own.dirty = true; } }]; }, useRef(initial) { const index = hooks.index++; if (!(index in hooks.slots)) hooks.slots[index] = { current: initial }; return hooks.slots[index]; }, useCallback(callback, deps) { const index = hooks.index++; if (!same(hooks.slots[index]?.deps, deps)) hooks.slots[index] = { callback, deps }; return hooks.slots[index].callback; }, useEffect(effect, deps) { const own = hooks, index = own.index++; if (!same(own.slots[index]?.deps, deps)) { const before = own.slots[index], next = { deps, cleanup: before?.cleanup }; own.slots[index] = next; own.effects.push(() => { next.cleanup?.(); next.cleanup = effect(); }); } } };
 const modules = new Map();
-// This harness drives ProjectWork's hooks only. The independent fulfillment
+// This harness drives ProjectWork's hooks only; the task-view popovers are leaf components
+// that render with real React (closed by default), so tests drive them through their props. The independent fulfillment
 // child has its own actual event suite in commitment-fulfillment.test.mjs.
-function load(filename) { if (filename.endsWith(".css")) return { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) }; if (!path.extname(filename)) filename = [".ts", ".tsx"].map(ext => filename + ext).find(existsSync); if (modules.has(filename)) return modules.get(filename).exports; const loaded = new Module(filename); modules.set(filename, loaded); loaded.require = name => name === "react" ? react : name === "./work-source-picker" ? { WorkSourcePicker: () => null } : name === "./npi-task-picker" ? { NpiTaskPicker: () => null } : name === "./project-commitments" ? { ProjectCommitments: () => null } : name === "./project-coordination" ? { ProjectCoordination: () => null } : name === "./commitment-fulfillment" ? { CommitmentFulfillment: () => null } : name === "./external-waits" ? { ExternalWaits: () => null } : name === "./project-risks" ? { ProjectRisks: () => null } : name === "./discussion-thread" ? { ObjectComments: () => null } : name === "@/features/exports/export-button" ? { ExportButton: () => null } : name === "@/components/ui/detail-sheet" ? { DetailSheet: props => React.createElement("section", { "data-sheet": props.title }, props.children) } : name === "@/components/ui/button" ? { Button: props => React.createElement("button", props) } : name === "@phosphor-icons/react" ? new Proxy({}, { get: () => () => React.createElement("svg") }) : name.startsWith("@/") ? load(path.join(root, "src", name.slice(2))) : name.startsWith(".") ? load(path.resolve(path.dirname(filename), name)) : dependency(name); loaded._compile(ts.transpileModule(readFileSync(filename, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText, filename); return loaded.exports; }
+function load(filename) { if (filename.endsWith(".css")) return { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) }; if (!path.extname(filename)) filename = [".ts", ".tsx"].map(ext => filename + ext).find(existsSync); if (modules.has(filename)) return modules.get(filename).exports; const loaded = new Module(filename); modules.set(filename, loaded); loaded.require = name => name === "react" ? (filename.includes(`${path.sep}task-view${path.sep}`) ? React : react) : name === "./task-changes" ? { TaskChanges: () => null } : name === "./work-source-picker" ? { WorkSourcePicker: () => null } : name === "./npi-task-picker" ? { NpiTaskPicker: () => null } : name === "./project-commitments" ? { ProjectCommitments: () => null } : name === "./project-coordination" ? { ProjectCoordination: () => null } : name === "./commitment-fulfillment" ? { CommitmentFulfillment: () => null } : name === "./external-waits" ? { ExternalWaits: () => null } : name === "./project-risks" ? { ProjectRisks: () => null } : name === "./discussion-thread" ? { ObjectComments: () => null } : name === "@/features/exports/export-button" ? { ExportButton: () => null } : name === "@/components/ui/detail-sheet" ? { DetailSheet: props => React.createElement("section", { "data-sheet": props.title }, props.children) } : name === "@/components/ui/button" ? { Button: props => React.createElement("button", props) } : name === "@/components/ui/overflow-menu" ? { OverflowMenu: props => React.createElement("div", { "data-menu": props.label }, props.children) } : name === "@phosphor-icons/react" ? new Proxy({}, { get: () => () => React.createElement("svg") }) : name.startsWith("@/") ? load(path.join(root, "src", name.slice(2))) : name.startsWith(".") ? load(path.resolve(path.dirname(filename), name)) : dependency(name); loaded._compile(ts.transpileModule(readFileSync(filename, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText, filename); return loaded.exports; }
 const { ProjectWork } = load(path.join(directory, "project-work.tsx"));
 const { workSemantic, workStorageKey } = load(path.join(root, "src/lib/project-work.ts"));
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -26,21 +27,23 @@ const nodes = (tree, predicate) => !tree || typeof tree !== "object" ? [] : Arra
 const words = tree => typeof tree === "string" ? tree : Array.isArray(tree) ? tree.map(words).join("") : tree && typeof tree === "object" ? words(tree.props?.children) : "";
 const tick = () => new Promise(resolve => setImmediate(resolve));
 function environment(t, store = new Map(), overrides = {}) { const previous = globalThis.localStorage, storage = { fail: false, getItem: key => store.get(key) ?? null, setItem(key, value) { if (this.fail) throw new Error("local storage unavailable"); store.set(key, value); }, removeItem(key) { store.delete(key); } }; globalThis.localStorage = storage; const calls = [], api = (route, body) => new Promise((resolve, reject) => calls.push({ route, body, resolve, reject, done: false })); let props = { ...scope, api, productRevision: 3, ...overrides }, current, tree; const dispose = () => { if (current && !current.disposed) { current.slots.forEach(slot => slot?.cleanup?.()); current.disposed = true; } }; function render() { const element = ProjectWork(props); if (!current || current.key !== element.key) { dispose(); current = { key: element.key, slots: [], index: 0, effects: [], dirty: false, disposed: false }; } current.index = 0; current.effects = []; current.dirty = false; hooks = current; try { tree = element.type(element.props); } finally { hooks = null; } current.effects.forEach(effect => effect()); } render(); t.after(() => { dispose(); globalThis.localStorage = previous; }); return { store, storage, calls, tree: () => tree, html: () => renderToStaticMarkup(tree), dispose, setProps(next) { props = { ...props, ...next }; render(); }, pending(fragment) { return calls.find(call => !call.done && call.route.includes(fragment)); }, respond(call, value) { assert.ok(call); call.done = true; call.resolve(value); }, reject(call, error) { assert.ok(call); call.done = true; call.reject(error); }, async flush() { for (let n = 0; n < 9; n++) { await tick(); if (current.dirty && !current.disposed) render(); } } }; }
+// The toolbar's 更多 menu renders its entries on demand; this opens it and picks one by its text.
+async function more(env, label) { const menu = nodes(env.tree(), node => node.props?.triggerLabel === "更多任务操作")[0]; assert.ok(menu, "更多"); const node = nodes(menu.props.children(() => {}), value => words(value.props?.children) === label && typeof value.props?.onClick === "function")[0]; assert.ok(node, label); assert.equal(!!node.props.disabled, false, label); node.props.onClick(); await env.flush(); }
 async function click(env, label) { const node = nodes(env.tree(), value => words(value.props?.children) === label && typeof value.props?.onClick === "function")[0]; assert.ok(node, label); assert.equal(!!node.props.disabled, false, label); node.props.onClick(); await env.flush(); }
 async function fill(env, label, value) { const parent = nodes(env.tree(), node => node.type === "label" && words(node).startsWith(label))[0]; assert.ok(parent, label); const input = nodes(parent, node => ["input", "textarea", "select"].includes(node.type))[0]; input.props.onChange({ target: { value } }); await env.flush(); }
 async function ready(env, value = view()) { env.respond(env.pending("/project-work?"), value); const planRead = env.calls.filter(call => !call.done && call.route.includes("/projects/")).at(-1); if (planRead) env.respond(planRead, { items: [{ id: scope.projectId, tasks: [] }] }); await env.flush(); }
 // Acceptance commits to a date by default (P58); these cases accept with the date pending.
 async function check(env, label) { const parent = nodes(env.tree(), node => node.type === "label" && words(node).startsWith(label))[0]; assert.ok(parent, label); const input = nodes(parent, node => node.type === "input")[0]; input.props.onChange({ target: { checked: true } }); await env.flush(); }
-async function prepareAccept(env) { await click(env, "本人承接"); await fill(env, "办理理由", "本人核对并承接真实任务"); await check(env, "日期待定"); await click(env, "核对此次办理材料"); const call = env.pending("/inputs"), c = call.body; assert.equal(c.operation, "work.task.accept"); assert.equal("promised_at" in c.payload, false); const input = { payload: workSemantic(c.operation, c.payload), required_source_read_set: c.source_read_set, review: { operation: c.operation, before: { state: "assigned" }, after: { state: "accepted" } } }; env.respond(call, input); await env.flush(); const preview = env.pending("/commands/preview"); assert.ok(preview); env.respond(preview, { command: { ...preview.body, payload: { ...preview.body.payload, confirmation_token: "explicit-common-confirmation-substitute" } }, confirmation_token: "explicit-common-confirmation-substitute", expires_at: "2099-01-01T00:00:00Z", review: input.review }); await env.flush(); }
+async function prepareAccept(env) { await click(env, "接受任务"); await fill(env, "说明", "本人核对并承接真实任务"); await check(env, "日期待定"); await click(env, "下一步"); const call = env.pending("/inputs"), c = call.body; assert.equal(c.operation, "work.task.accept"); assert.equal("promised_at" in c.payload, false); const input = { payload: workSemantic(c.operation, c.payload), required_source_read_set: c.source_read_set, review: { operation: c.operation, before: { state: "assigned" }, after: { state: "accepted" } } }; env.respond(call, input); await env.flush(); const preview = env.pending("/commands/preview"); assert.ok(preview); env.respond(preview, { command: { ...preview.body, payload: { ...preview.body.payload, confirmation_token: "explicit-common-confirmation-substitute" } }, confirmation_token: "explicit-common-confirmation-substitute", expires_at: "2099-01-01T00:00:00Z", review: input.review }); await env.flush(); }
 
 test("read failure remains distinct from an empty task list and can be retried", async t => { const env = environment(t); await env.flush(); env.reject(env.pending("/project-work?"), new Error("合成读取失败")); await env.flush(); assert.match(env.html(), /项目任务读取失败/); assert.doesNotMatch(env.html(), /尚无人工任务/); await click(env, "刷新任务"); const empty = view(); empty.tasks = []; await ready(env, empty); assert.match(env.html(), /暂无匹配任务/); assert.ok(env.calls.every(call => call.body === undefined)); });
-test("actual component acceptance previews but only the explicit confirmation performs one save", async t => { const env = environment(t); await ready(env); await prepareAccept(env); assert.equal(env.calls.filter(c => c.body !== undefined).length, 2); assert.match(env.html(), /确认本人承接/); assert.match(env.html(), /核对本次办理的事实和范围/); assert.doesNotMatch(env.html(), /分别保存承接与个人承诺/); await click(env, "确认保存本次办理"); const execute = env.calls.find(c => c.route.endsWith("/commands")); assert.ok(execute); const stored = JSON.parse(env.store.get(workStorageKey(scope))); assert.equal(stored.pending.stage, "execute"); assert.deepEqual(stored.pending.command, execute.body); env.respond(execute, { id: id(30), operation: execute.body.operation, subject_id: id(31), subject_revision: 3, subject_type: "task" }); await env.flush(); await ready(env, view("accepted")); assert.match(env.html(), /已保存：本人承接/); assert.equal(env.calls.filter(c => c.route.endsWith("/commands")).length, 1); await click(env, "刷新任务"); await ready(env, view("accepted")); assert.equal(env.calls.filter(c => c.route.endsWith("/commands")).length, 1); });
-test("response loss survives remount without an automatic POST and replays the exact original command", async t => { const store = new Map(), first = environment(t, store); await ready(first); await prepareAccept(first); await click(first, "确认保存本次办理"); const execute = first.calls.find(c => c.route.endsWith("/commands")); first.reject(execute, new Error("合成响应丢失")); await first.flush(); assert.match(first.html(), /保存结果尚待核实/); first.dispose(); const next = environment(t, store); await ready(next); assert.ok(next.calls.every(c => c.body === undefined)); assert.match(next.html(), /保存结果待核实/); await click(next, "按原请求核对保存结果"); const replay = next.calls.find(c => c.route.endsWith("/commands")); assert.deepEqual(replay.body, execute.body); });
-test("storage failure stays inside the event boundary and prevents every command POST", async t => { const env = environment(t); await ready(env); await click(env, "本人承接"); await fill(env, "办理理由", "本人核对"); await check(env, "日期待定"); env.storage.fail = true; const node = nodes(env.tree(), v => words(v.props?.children) === "核对此次办理材料" && typeof v.props?.onClick === "function")[0]; assert.doesNotThrow(() => node.props.onClick()); await env.flush(); assert.match(env.html(), /本机保存失败/); assert.ok(env.calls.every(c => c.body === undefined)); });
-test("confirmation storage failure retains the review and never sends an unrecoverable write", async t => { const env = environment(t); await ready(env); await prepareAccept(env); env.storage.fail = true; const node = nodes(env.tree(), v => words(v.props?.children) === "确认保存本次办理" && typeof v.props?.onClick === "function")[0]; assert.doesNotThrow(() => node.props.onClick()); await env.flush(); assert.match(env.html(), /本机保存失败/); assert.match(env.html(), /确认本人承接/); assert.equal(env.calls.filter(v => v.route.endsWith("/commands")).length, 0); assert.equal(JSON.parse(env.store.get(workStorageKey(scope))).pending.stage, "preview"); });
-test("access denial removes local private material and hides previous task and report details", async t => { const env = environment(t); await ready(env); await click(env, "本人承接"); await fill(env, "办理理由", "PRIVATE_DRAFT"); await click(env, "刷新任务"); env.reject(env.pending("/project-work?"), Object.assign(new Error("权限已撤销"), { status: 403 })); await env.flush(); assert.equal(env.store.has(workStorageKey(scope)), false); assert.doesNotMatch(env.html(), /合成报告任务|PRIVATE_DRAFT/); assert.match(env.html(), /已清除本机私有任务材料/); });
-test("scope disposal during actual inputs cancels the old preview continuation", async t => { const env = environment(t); await ready(env); await click(env, "本人承接"); await fill(env, "办理理由", "旧项目承接"); await check(env, "日期待定"); await click(env, "核对此次办理材料"); const old = env.pending("/inputs"), c = old.body; env.setProps({ projectId: id(99) }); await env.flush(); env.respond(old, { payload: c.payload, required_source_read_set: c.source_read_set, review: {} }); await env.flush(); assert.equal(env.calls.filter(v => v.route.endsWith("/commands/preview")).length, 0); assert.doesNotMatch(env.html(), /合成报告任务/); assert.ok(env.calls.some(call => call.body === undefined && call.route.includes(`project_id=${id(99)}`))); });
-test("time categories and named weekly statements retain their separate meaning", async t => { const env = environment(t); const value = view("accepted"); value.commitments = [{ id: id(40), revision: 1, task_id: id(6), promisor_id: scope.principalId, recipient_id: id(7), outcome_keys: ["report"], promised_at: null, original_timezone: "Asia/Shanghai", calendar_id: null, replaces: null, status: "current", created_at: at }]; value.updates = [{ id: id(41), revision: 1, actor_id: scope.principalId, fact_summary: "具名事实陈述", next_steps: "继续补齐资料", task_refs: [{ id: id(6), revision: 2 }], sources: [source], created_at: at, receipt_id: id(42) }]; await ready(env, value); for (const text of ["批准基线", "本视图未提供", "预测", "未由承诺推算", "当前个人承诺", "未知 / 未登记", "具名事实陈述", "合成报告任务 v2"]) assert.ok(env.html().includes(text), text); await click(env, "写具名周报"); assert.match(env.html(), /不创建任务、承诺或改变任务状态/); assert.ok(env.calls.every(c => c.body === undefined)); });
+test("actual component acceptance previews but only the explicit confirmation performs one save", async t => { const env = environment(t); await ready(env); await prepareAccept(env); assert.equal(env.calls.filter(c => c.body !== undefined).length, 2); assert.match(env.html(), /确认接受任务/); assert.match(env.html(), /确认接受任务/); assert.doesNotMatch(env.html(), /技术明细|回执|confirmation_token/); await click(env, "确认保存"); const execute = env.calls.find(c => c.route.endsWith("/commands")); assert.ok(execute); const stored = JSON.parse(env.store.get(workStorageKey(scope))); assert.equal(stored.pending.stage, "execute"); assert.deepEqual(stored.pending.command, execute.body); env.respond(execute, { id: id(30), operation: execute.body.operation, subject_id: id(31), subject_revision: 3, subject_type: "task" }); await env.flush(); await ready(env, view("accepted")); assert.match(env.html(), /已接受任务/); assert.equal(env.calls.filter(c => c.route.endsWith("/commands")).length, 1); await click(env, "刷新任务"); await ready(env, view("accepted")); assert.equal(env.calls.filter(c => c.route.endsWith("/commands")).length, 1); });
+test("response loss survives remount without an automatic POST and replays the exact original command", async t => { const store = new Map(), first = environment(t, store); await ready(first); await prepareAccept(first); await click(first, "确认保存"); const execute = first.calls.find(c => c.route.endsWith("/commands")); first.reject(execute, new Error("合成响应丢失")); await first.flush(); assert.match(first.html(), /还不确定是否保存成功/); first.dispose(); const next = environment(t, store); await ready(next); assert.ok(next.calls.every(c => c.body === undefined)); assert.match(next.html(), /还不确定是否已保存/); await click(next, "重试提交"); const replay = next.calls.find(c => c.route.endsWith("/commands")); assert.deepEqual(replay.body, execute.body); });
+test("storage failure stays inside the event boundary and prevents every command POST", async t => { const env = environment(t); await ready(env); await click(env, "接受任务"); await fill(env, "说明", "本人核对"); await check(env, "日期待定"); env.storage.fail = true; const node = nodes(env.tree(), v => words(v.props?.children) === "下一步" && typeof v.props?.onClick === "function")[0]; assert.doesNotThrow(() => node.props.onClick()); await env.flush(); assert.match(env.html(), /草稿没能保存在本机/); assert.ok(env.calls.every(c => c.body === undefined)); });
+test("confirmation storage failure retains the review and never sends an unrecoverable write", async t => { const env = environment(t); await ready(env); await prepareAccept(env); env.storage.fail = true; const node = nodes(env.tree(), v => words(v.props?.children) === "确认保存" && typeof v.props?.onClick === "function")[0]; assert.doesNotThrow(() => node.props.onClick()); await env.flush(); assert.match(env.html(), /草稿没能保存在本机/); assert.match(env.html(), /确认接受任务/); assert.equal(env.calls.filter(v => v.route.endsWith("/commands")).length, 0); assert.equal(JSON.parse(env.store.get(workStorageKey(scope))).pending.stage, "preview"); });
+test("access denial removes local private material and hides previous task and report details", async t => { const env = environment(t); await ready(env); await click(env, "接受任务"); await fill(env, "说明", "PRIVATE_DRAFT"); await click(env, "刷新任务"); env.reject(env.pending("/project-work?"), Object.assign(new Error("权限已撤销"), { status: 403 })); await env.flush(); assert.equal(env.store.has(workStorageKey(scope)), false); assert.doesNotMatch(env.html(), /合成报告任务|PRIVATE_DRAFT/); assert.match(env.html(), /本机草稿已清除/); });
+test("scope disposal during actual inputs cancels the old preview continuation", async t => { const env = environment(t); await ready(env); await click(env, "接受任务"); await fill(env, "说明", "旧项目承接"); await check(env, "日期待定"); await click(env, "下一步"); const old = env.pending("/inputs"), c = old.body; env.setProps({ projectId: id(99) }); await env.flush(); env.respond(old, { payload: c.payload, required_source_read_set: c.source_read_set, review: {} }); await env.flush(); assert.equal(env.calls.filter(v => v.route.endsWith("/commands/preview")).length, 0); assert.doesNotMatch(env.html(), /合成报告任务/); assert.ok(env.calls.some(call => call.body === undefined && call.route.includes(`project_id=${id(99)}`))); });
+test("time categories and named weekly statements retain their separate meaning", async t => { const env = environment(t); const value = view("accepted"); value.commitments = [{ id: id(40), revision: 1, task_id: id(6), promisor_id: scope.principalId, recipient_id: id(7), outcome_keys: ["report"], promised_at: null, original_timezone: "Asia/Shanghai", calendar_id: null, replaces: null, status: "current", created_at: at }]; value.updates = [{ id: id(41), revision: 1, actor_id: scope.principalId, fact_summary: "具名事实陈述", next_steps: "继续补齐资料", task_refs: [{ id: id(6), revision: 2 }], sources: [source], created_at: at, receipt_id: id(42) }]; await ready(env, value); for (const text of ["基线", "预测", "承诺", "日期待定", "未知", "具名事实陈述", "合成报告任务"]) assert.ok(env.html().includes(text), text); await click(env, "写周报"); assert.match(env.html(), /本期进展/); assert.ok(env.calls.every(c => c.body === undefined)); });
 
 function g0View(kind = "risk", state = null) {
   const value = view(state ?? "proposed"), linked = state !== null;
@@ -51,7 +54,7 @@ function g0View(kind = "risk", state = null) {
 test("G0 continuation prefills an editable draft while outcomes require human input and T0 saves only a task", async t => {
   const env = environment(t); await ready(env, g0View()); assert.match(env.html(), /原安排期限.*2030-10-20|固定决定/); await click(env, "接续任务草稿");
   const title = nodes(env.tree(), node => node.type === "label" && words(node).startsWith("任务标题"))[0], input = nodes(title, node => node.type === "input")[0]; assert.equal(input.props.value, "G0 原安排事项");
-  await fill(env, "任务标题", "本人编辑后的任务标题"); await fill(env, "办理理由", "接续固定 G0 安排"); await click(env, "保存任务草稿"); assert.equal(env.calls.filter(call => call.body !== undefined).length, 0); assert.match(env.html(), /成果定义/);
+  await fill(env, "任务标题", "本人编辑后的任务标题"); await fill(env, "说明", "接续固定 G0 安排"); await click(env, "保存任务草稿"); assert.equal(env.calls.filter(call => call.body !== undefined).length, 0); assert.match(env.html(), /成果定义/);
   const outcome = nodes(env.tree(), node => node.type === "input" && node.props["aria-label"] === "成果 1 说明")[0]; outcome.props.onChange({ target: { value: "本人定义可验收的成果" } }); await env.flush(); await click(env, "保存任务草稿");
   const call = env.pending("/inputs"), c = call.body; assert.equal(c.operation, "work.task.create"); assert.equal(c.payload.title, "本人编辑后的任务标题"); assert.equal(c.payload.goal, "核对原安排的目标"); assert.deepEqual(c.payload.g0_open_item, { id: id(90), decision_id: id(91) }); assert.deepEqual(c.payload.sources, []); assert.deepEqual(c.source_read_set, []);
   for (const field of ["assignee_id", "recipient_id", "promised_at", "actual_at"]) assert.equal(field in c.payload, false);
@@ -59,46 +62,48 @@ test("G0 continuation prefills an editable draft while outcomes require human in
 });
 test("an existing G0 link selects the same task and task completion preserves the independent risk", async t => {
   const env = environment(t); await ready(env, g0View("risk", "completed")); assert.doesNotMatch(env.html(), /接续任务草稿/); assert.match(env.html(), /风险跟进状态待核对/); assert.match(env.html(), /关联任务成果验收与内部跟进均不代表规格满足、专业批准或放行/); await click(env, "选中关联任务");
-  assert.match(env.html(), /合成报告任务 v2/); assert.ok(env.calls.every(call => call.body === undefined)); const form = nodes(env.tree(), node => node.type === "fieldset")[0]; assert.equal(form.props.disabled, true);
+  assert.match(env.html(), /合成报告任务/); assert.ok(env.calls.every(call => call.body === undefined)); const form = nodes(env.tree(), node => node.type === "fieldset")[0]; assert.equal(form.props.disabled, true);
 });
 test("a current G0 task assignment accepts its inherited fixed basis but still waits for T1 confirmation", async t => {
-  const env = environment(t); await ready(env, g0View("task", "proposed")); await click(env, "选中关联任务"); await fill(env, "任务执行人", scope.principalId); await fill(env, "办理理由", "分派原固定事项的同一任务"); await click(env, "核对此次办理材料");
+  const env = environment(t); await ready(env, g0View("task", "proposed")); await click(env, "选中关联任务"); await fill(env, "任务执行人", scope.principalId); await fill(env, "说明", "分派原固定事项的同一任务"); await click(env, "下一步");
   const call = env.pending("/inputs"), c = call.body; assert.equal(c.operation, "work.task.assign"); assert.deepEqual(c.payload.task, { id: id(6), revision: 2 }); assert.deepEqual(c.payload.sources, []); assert.equal("g0_open_item" in c.payload, false);
   env.respond(call, { payload: c.payload, required_source_read_set: [], review: {} }); await env.flush(); assert.ok(env.pending("/commands/preview")); assert.equal(env.calls.filter(call => call.route.endsWith("/commands")).length, 0);
 });
 test("G0 draft refresh never duplicates a newly linked task or automatically replays an unknown save", async t => {
-  const store = new Map(), env = environment(t, store); await ready(env, g0View("task")); await click(env, "接续任务草稿"); await fill(env, "办理理由", "保留原请求");
+  const store = new Map(), env = environment(t, store); await ready(env, g0View("task")); await click(env, "接续任务草稿"); await fill(env, "说明", "保留原请求");
   const outcome = nodes(env.tree(), node => node.type === "input" && node.props["aria-label"] === "成果 1 说明")[0]; outcome.props.onChange({ target: { value: "实际成果" } }); await env.flush(); await click(env, "保存任务草稿"); const first = env.pending("/inputs"), c = first.body;
   env.respond(first, { payload: workSemantic(c.operation, c.payload), required_source_read_set: [], review: {} }); await env.flush(); const executed = env.calls.find(call => call.route.endsWith("/commands")); env.reject(executed, new Error("未知保存结果")); await env.flush(); env.dispose();
-  const restored = environment(t, store); await ready(restored, g0View("task", "proposed")); assert.ok(restored.calls.every(call => call.body === undefined)); assert.doesNotMatch(restored.html(), /接续任务草稿/); await click(restored, "按原请求核对保存结果"); assert.deepEqual(restored.calls.find(call => call.route.endsWith("/commands")).body, executed.body);
+  const restored = environment(t, store); await ready(restored, g0View("task", "proposed")); assert.ok(restored.calls.every(call => call.body === undefined)); assert.doesNotMatch(restored.html(), /接续任务草稿/); await click(restored, "重试提交"); assert.deepEqual(restored.calls.find(call => call.route.endsWith("/commands")).body, executed.body);
 });
 test("stale G0 draft links and G0 access denial cannot become a fresh duplicate task", async t => {
-  const env = environment(t); await ready(env, g0View()); await click(env, "接续任务草稿"); await fill(env, "办理理由", "保留的 G0 草稿"); await click(env, "刷新任务"); await ready(env, g0View("risk", "proposed"));
+  const env = environment(t); await ready(env, g0View()); await click(env, "接续任务草稿"); await fill(env, "说明", "保留的 G0 草稿"); await click(env, "刷新任务"); await ready(env, g0View("risk", "proposed"));
   assert.doesNotMatch(env.html(), /接续任务草稿/); assert.match(env.html(), /本事项已有关联任务/); assert.equal(nodes(env.tree(), node => node.type === "fieldset")[0].props.disabled, true);
   await click(env, "刷新任务"); env.reject(env.pending("/project-work?"), Object.assign(new Error("G0 当前项目失权"), { status: 403 })); await env.flush(); assert.equal(env.store.has(workStorageKey(scope)), false); assert.doesNotMatch(env.html(), /G0 原安排事项|保留的 G0 草稿|核对原安排的目标/); assert.ok(env.calls.every(call => call.body === undefined));
 });
 
-async function filterTask(env, label, value) { const input=nodes(env.tree(),node=>node.type==="select"&&node.props["aria-label"]===label)[0]; assert.ok(input); input.props.onChange({target:{value}}); await env.flush(); }
+// "＋ 筛选" picks a property, then a value; the menu reports the pick through onPick.
+const filterKey = { 任务阶段: "phase", 任务来源: "source", 任务状态: "state", 任务负责人: "owner" };
+async function filterTask(env, label, value) { const menu=nodes(env.tree(),node=>node.type?.name==="FilterMenu")[0]; assert.ok(menu); const field=menu.props.fields.find(row=>row.key===filterKey[label]); assert.ok(field.options.some(option=>option.value===value), value); menu.props.onPick(filterKey[label], value); await env.flush(); }
 test("list and board share filtered actual tasks, and linked plan tasks never appear twice", async t=>{
  const env=environment(t); const data=view("in_progress"); data.tasks[0].plan_task={id:id(80),revision:1}; data.tasks[0].npi_template={manifest_sha256:"a".repeat(64),project_type:"npd",phase_id:"dvt",task_id:"v3",phase_code:"P5",phase_name:"DVT 设计验证"}; data.tasks.push({...structuredClone(data.tasks[0]),id:id(81),title:"额外任务示例",state:"proposed",plan_task:null,npi_template:null,assignee_id:null});
  env.respond(env.pending("/project-work?"),data);env.respond(env.pending("/projects/"),{items:[{id:scope.projectId,tasks:[{id:id(80),forecast:{discipline:"npi",title:"已关联的原计划标题",depends_on:[]}},{id:id(82),forecast:{discipline:"npi",title:"尚未具名的 NPI 计划",depends_on:[]}}]}]});await env.flush();
- assert.doesNotMatch(env.html(),/已关联的原计划标题/);await filterTask(env,"任务来源","npi");assert.match(env.html(),/合成报告任务/);assert.doesNotMatch(env.html(),/尚未具名的 NPI 计划/);assert.doesNotMatch(env.html(),/额外任务示例/);await click(env,"看板");assert.match(env.html(),/aria-label="任务看板"/);assert.match(env.html(),/合成报告任务/);await filterTask(env,"任务负责人","unassigned");assert.doesNotMatch(env.html(),/合成报告任务/);assert.doesNotMatch(env.html(),/尚未具名的 NPI 计划/);await click(env,"清除筛选");assert.match(env.html(),/额外任务示例/);assert.ok(env.calls.every(call=>call.body===undefined));
+ assert.doesNotMatch(env.html(),/class="taskTitle">已关联的原计划标题/);await filterTask(env,"任务来源","npi");assert.match(env.html(),/合成报告任务/);assert.doesNotMatch(env.html(),/尚未具名的 NPI 计划/);assert.doesNotMatch(env.html(),/额外任务示例/);await click(env,"看板");assert.match(env.html(),/aria-label="任务看板"/);assert.match(env.html(),/合成报告任务/);await filterTask(env,"任务负责人","unassigned");assert.doesNotMatch(env.html(),/合成报告任务/);assert.doesNotMatch(env.html(),/尚未具名的 NPI 计划/);await click(env,"清除");assert.match(env.html(),/额外任务示例/);assert.ok(env.calls.every(call=>call.body===undefined));
 });
-test("unknown plan metadata cannot classify a linked task as NPI and filter state remains read-only",async t=>{const env=environment(t);const data=view();data.tasks[0].plan_task={id:id(80),revision:1};env.respond(env.pending("/project-work?"),data);env.reject(env.pending("/projects/"),new Error("计划读取失败"));await env.flush();await filterTask(env,"任务来源","npi");assert.doesNotMatch(env.html(),/合成报告任务/);assert.match(env.html(),/计划任务暂不可读/);await click(env,"清除筛选");assert.match(env.html(),/合成报告任务/);assert.ok(env.calls.every(call=>call.body===undefined))});
+test("unknown plan metadata cannot classify a linked task as NPI and filter state remains read-only",async t=>{const env=environment(t);const data=view();data.tasks[0].plan_task={id:id(80),revision:1};env.respond(env.pending("/project-work?"),data);env.reject(env.pending("/projects/"),new Error("计划读取失败"));await env.flush();await filterTask(env,"任务来源","npi");assert.doesNotMatch(env.html(),/合成报告任务/);assert.match(env.html(),/计划任务暂不可读/);await click(env,"清除");assert.match(env.html(),/合成报告任务/);assert.ok(env.calls.every(call=>call.body===undefined))});
 
 
 test("the compact task drawer carries confirmation and preserves the draft when closed", async t => {
   const env = environment(t); env.setProps({ view: "tasks" }); await ready(env);
-  const row = nodes(env.tree(), node => node.props?.["aria-label"] === "查看任务：合成报告任务")[0]; assert.ok(row); row.props.onClick(); await env.flush();
+  const row = nodes(env.tree(), node => node.props?.["aria-label"]?.startsWith("查看任务：合成报告任务"))[0]; assert.ok(row); row.props.onClick(); await env.flush();
   assert.match(env.html(), /data-sheet="任务详情"/);
   await prepareAccept(env);
-  const sheet = nodes(env.tree(), node => node.props?.title === "本人承接" && node.props?.onClose)[0]; assert.ok(sheet);
-  assert.match(env.html(), /确认本人承接/); assert.equal(env.calls.filter(call => call.route.endsWith("\/commands")).length, 0);
+  const sheet = nodes(env.tree(), node => node.props?.title === "接受任务" && node.props?.onClose)[0]; assert.ok(sheet);
+  assert.match(env.html(), /确认接受任务/); assert.equal(env.calls.filter(call => call.route.endsWith("\/commands")).length, 0);
   sheet.props.onClose(); await env.flush();
-  assert.doesNotMatch(env.html(), /data-sheet="本人承接"/);
-  assert.match(env.html(), /本次材料尚待确认/);
-  await click(env, "继续编辑"); assert.match(env.html(), /data-sheet="本人承接"/);
-  await click(env, "确认保存本次办理"); assert.equal(env.calls.filter(call => call.route.endsWith("\/commands")).length, 1);
+  assert.doesNotMatch(env.html(), /data-sheet="接受任务"/);
+  assert.match(env.html(), /还没有确认/);
+  await more(env, "继续编辑"); assert.match(env.html(), /data-sheet="接受任务"/);
+  await click(env, "确认保存"); assert.equal(env.calls.filter(call => call.route.endsWith("\/commands")).length, 1);
 });
 
 test("status update drawer reports read failures inside the dialog and closing notifies its parent", async t => {
@@ -109,4 +114,160 @@ test("status update drawer reports read failures inside the dialog and closing n
   assert.match(words(sheet), /合成读取失败/); assert.doesNotMatch(words(sheet), /正在读取当前任务资料/);
   await click(env, "重新读取当前任务"); await ready(env); sheet.props.onClose(); await env.flush();
   assert.equal(closed, 1); assert.ok(env.calls.every(call => call.body === undefined));
+});
+
+test("an explicitly unknown current forecast cannot prefill acceptance from an older plan date", async t => {
+  const env=environment(t), value=view();
+  value.tasks[0].plan_task={id:id(80),revision:1};
+  value.tasks[0].time_basis={plan_task:value.tasks[0].plan_task,current_plan_id:id(81),
+    planned_start:null,planned_finish:"2030-10-20T12:00:00Z",baseline_id:null,baseline_finish:null,
+    forecast_finish:null,forecast_at:at,forecast_id:id(82),calendar:null};
+  env.respond(env.pending("/project-work?"),value);
+  env.respond(env.pending("/projects/"),{items:[{id:scope.projectId,plan:{revision:1},tasks:[
+    {id:id(80),forecast:{discipline:"npi",title:"原计划日期",depends_on:[],latest_finish:"2030-10-20T12:00:00Z"}}
+  ]}]});
+  await env.flush(); await click(env,"接受任务");
+  const dateInput=nodes(env.tree(),node=>node.type==="input"&&node.props.type==="datetime-local")[0];
+  assert.ok(dateInput); assert.equal(dateInput.props.value,"");
+});
+
+test("merge selection declares exact unaccepted sources and keeps both required outputs", async t => {
+  const env = environment(t), data = view("proposed");
+  const secondSource = {...source, id:id(90)};
+  data.tasks.push({...structuredClone(data.tasks[0]), id:id(91), title:"待合并的检验任务",
+    sources:[secondSource], outcomes:[{key:"inspection",text:"检验报告",required:true}]});
+  await ready(env,data);
+  await click(env,"修改或取消任务");
+  await fill(env,"本次维护","merge");
+  await check(env,"待合并的检验任务");
+  await fill(env,"说明","本人确认合并两项成果并保留来源");
+  await click(env,"下一步");
+  const call=env.pending("/inputs");
+  assert.equal(call.body.operation,"work.task.revise");
+  assert.equal(call.body.payload.action,"merge");
+  assert.deepEqual(call.body.payload.merge_from,[{id:id(91),revision:2}]);
+  assert.deepEqual(call.body.payload.outcomes.map(row=>row.key),["report","inspection"]);
+  assert.deepEqual(call.body.payload.sources,[source,secondSource]);
+  assert.equal(env.calls.filter(call=>call.route.endsWith("/commands")).length,0);
+});
+
+test("tasks toolbar exposes Ask Pai intake button when onAskPai is supplied (P144)", async t => {
+  let asked = 0;
+  const env = environment(t, new Map(), { view: "tasks", onAskPai: () => { asked += 1; } });
+  await ready(env);
+  await click(env, "让小Pai拆解");
+  assert.equal(asked, 1);
+});
+test("the task calendar places a task on the date its row shows and opens the same detail", async t => {
+  const env = environment(t, new Map(), { view: "tasks" }), value = view("in_progress");
+  value.commitments = [{ id: id(30), version_id: id(32), revision: 1, created_at: at, receipt_id: id(33), task_id: id(6), status: "current", promisor_id: scope.principalId, recipient_id: id(7), outcome_keys: ["report"], promised_at: "2030-10-20T04:00:00Z", original_timezone: "Asia/Shanghai", calendar_id: null, replaces: null }];
+  value.tasks.push({ ...value.tasks[0], id: id(31), version_id: id(34), title: "没有日期的任务", state: "assigned" });
+  await ready(env, value);
+  await click(env, "日历");
+  const calendar = nodes(env.tree(), node => node.type?.name === "MonthCalendar")[0]; assert.ok(calendar);
+  const [dated, undated] = calendar.props.events;
+  assert.equal(dated.date, "2030-10-20T04:00:00Z"); assert.equal(dated.tone, "primary"); assert.match(dated.meta, /进行中 · 承诺/);
+  assert.equal(undated.date, null); assert.equal(undated.tone, "warning");
+  dated.onOpen(); await env.flush();
+  assert.ok(nodes(env.tree(), node => node.props?.title === "任务详情").length);
+});
+
+// Task view toolbar: filter chips, display options and saved views (browser-local preferences only).
+function twoTasks() { const data = view("in_progress"); data.tasks.push({ ...structuredClone(data.tasks[0]), id: id(81), title: "额外任务示例", state: "proposed", assignee_id: null }); return data; }
+const component = (env, name) => nodes(env.tree(), node => node.type?.name === name);
+const viewsKeyFor = () => `pdos:task-views:v1:${scope.principalId}:${scope.categoryId}:${scope.projectId}`;
+
+test("tasks group by NPI framework stage in framework order; a finished stage starts folded", async t => {
+  const env = environment(t, new Map(), { view: "tasks" }); const data = twoTasks();
+  const template = (phase, code, name) => ({ manifest_sha256: "a".repeat(64), project_type: "npd", phase_id: phase, task_id: `${phase}-task`, phase_code: code, phase_name: name });
+  data.tasks[0].npi_template = template("design", "P3", "设计");
+  data.tasks[1].npi_template = template("concept", "P1", "概念"); data.tasks[1].state = "completed";
+  data.tasks.push({ ...structuredClone(data.tasks[0]), id: id(82), title: "框架外任务", npi_template: null, state: "proposed", assignee_id: null });
+  await ready(env, data); const html = env.html();
+  // Framework order (P1 before P3), extra work last.
+  assert.ok(html.indexOf(">概念") < html.indexOf(">设计") && html.indexOf(">设计") < html.indexOf(">额外任务"));
+  // 概念 is all done, so it starts folded and its task is hidden; 设计 stays open.
+  assert.match(html, /aria-expanded="false"[^>]*>(?:<svg[^>]*><\/svg>)?概念/); assert.doesNotMatch(html, /额外任务示例/); assert.match(html, /合成报告任务/);
+  assert.match(html, /1\/1/);
+  const concept = nodes(env.tree(), node => node.props?.["aria-expanded"] === false)[0]; concept.props.onClick(); await env.flush();
+  assert.match(env.html(), /额外任务示例/);
+});
+test("a filter chip narrows rows exactly like the old select and removing it restores them", async t => {
+  const env = environment(t, new Map(), { view: "tasks" }); await ready(env, twoTasks());
+  assert.match(env.html(), /合成报告任务/); assert.match(env.html(), /额外任务示例/); assert.equal(component(env, "FilterChip").length, 0);
+  await filterTask(env, "任务状态", "in_progress");
+  assert.match(env.html(), /合成报告任务/); assert.doesNotMatch(env.html(), /额外任务示例/);
+  const [chip] = component(env, "FilterChip"); assert.equal(chip.props.field.key, "state"); assert.match(env.html(), /状态<\/span><span[^>]*>进行中/);
+  await filterTask(env, "任务负责人", "unassigned"); assert.doesNotMatch(env.html(), /合成报告任务|额外任务示例/); assert.match(env.html(), /暂无匹配任务/); assert.equal(component(env, "FilterChip").length, 2);
+  chip.props.onPick("state", ""); await env.flush(); assert.equal(component(env, "FilterChip").length, 1); assert.match(env.html(), /额外任务示例/); assert.doesNotMatch(env.html(), /合成报告任务/);
+  await click(env, "清除"); assert.equal(component(env, "FilterChip").length, 0); assert.match(env.html(), /合成报告任务/); assert.match(env.html(), /额外任务示例/);
+  assert.ok(env.calls.every(call => call.body === undefined));
+});
+
+test("grouping the list renders a head with a count per group, in state order", async t => {
+  const env = environment(t, new Map(), { view: "tasks" }); await ready(env, twoTasks());
+  // The default is the NPI framework stage; tasks outside the framework sit under 额外任务.
+  assert.match(env.html(), /额外任务/); assert.match(env.html(), /aria-expanded="true"/);
+  component(env, "DisplayMenu")[0].props.onChange({ groupBy: "state", sortBy: "default", hidden: [] }); await env.flush();
+  // Grouped by state, in workflow order, each head carrying the state's glyph.
+  const html = env.html(), heads = [...html.matchAll(/class="workspace-group-head">(?:<svg.*?<\/svg>)?([^<]+)<span>(\d+)<\/span>/g)].map(match => [match[1], match[2]]);
+  assert.deepEqual(heads, [["待分派", "1"], ["进行中", "1"]]); assert.match(html, /class="workspace-group-head"><svg[^>]*data-state="proposed"[^>]*aria-label="待分派"/);
+  const [display] = component(env, "DisplayMenu"); assert.equal(display.props.groupable, true);
+  display.props.onChange({ groupBy: "none", sortBy: "default", hidden: [] }); await env.flush(); assert.doesNotMatch(env.html(), /workspace-group-head/);
+  display.props.onChange({ groupBy: "state", sortBy: "default", hidden: [] }); await env.flush();
+  assert.ok(html.indexOf("额外任务示例") < html.indexOf("合成报告任务"));
+  component(env, "DisplayMenu")[0].props.onChange({ groupBy: "owner", sortBy: "title", hidden: ["source"] }); await env.flush();
+  assert.deepEqual([...env.html().matchAll(/class="workspace-group-head">(?:<svg.*?<\/svg>)?([^<]+)<span>(\d+)<\/span>/g)].map(match => match[1]), ["本人", "未指定负责人"]);
+  assert.match(env.html(), /class="taskList hide-source"/);
+  await click(env, "看板"); assert.doesNotMatch(env.html(), /workspace-group-head/); assert.equal(component(env, "DisplayMenu")[0].props.groupable, false);
+});
+
+test("a saved view restores its filters and display, also after reopening the page", async t => {
+  const store = new Map(), env = environment(t, store, { view: "tasks" }); await ready(env, twoTasks());
+  await filterTask(env, "任务状态", "proposed"); component(env, "DisplayMenu")[0].props.onChange({ groupBy: "none", sortBy: "default", hidden: [] }); await env.flush();
+  const [save] = component(env, "SaveViewMenu"); assert.equal(save.props.suggestion, "待分派"); save.props.onSave("待分派任务"); await env.flush();
+  const stored = JSON.parse(store.get(viewsKeyFor())); assert.equal(stored.length, 1); assert.deepEqual(stored[0].filters, { phase: "", source: "", state: "proposed", owner: "" }); assert.equal(stored[0].display.groupBy, "none");
+  assert.equal(component(env, "SaveViewMenu").length, 0, "nothing left to save once the view matches");
+  await click(env, "全部任务"); assert.match(env.html(), /合成报告任务/); assert.equal(component(env, "FilterChip").length, 0); assert.match(env.html(), /workspace-group-head/);
+  await click(env, "待分派任务"); assert.doesNotMatch(env.html(), /合成报告任务/); assert.match(env.html(), /额外任务示例/); assert.doesNotMatch(env.html(), /workspace-group-head/);
+  component(env, "ViewMenu")[0].props.onRename("待分派"); await env.flush(); assert.equal(JSON.parse(store.get(viewsKeyFor()))[0].name, "待分派");
+  env.dispose();
+  const again = environment(t, store, { view: "tasks" }); await ready(again, twoTasks());
+  assert.match(again.html(), /合成报告任务/); await click(again, "待分派"); assert.doesNotMatch(again.html(), /合成报告任务/); assert.equal(component(again, "FilterChip")[0].props.field.key, "state");
+  component(again, "ViewMenu")[0].props.onDelete(); await again.flush(); assert.equal(store.has(viewsKeyFor()), false); assert.match(again.html(), /合成报告任务/);
+});
+
+test("saved views survive unavailable storage for the visit and never break the page", async t => {
+  const env = environment(t, new Map(), { view: "tasks" }), read = env.storage.getItem;
+  env.storage.getItem = key => { if (key.startsWith("pdos:task-views")) throw new Error("storage blocked"); return read(key); };
+  await ready(env, twoTasks()); assert.match(env.html(), /全部任务/); assert.match(env.html(), /额外任务示例/);
+  await filterTask(env, "任务来源", "extra"); env.storage.fail = true;
+  assert.doesNotThrow(() => component(env, "SaveViewMenu")[0].props.onSave("额外")); await env.flush();
+  assert.match(env.html(), /未存到本机/); await click(env, "全部任务"); await click(env, "额外"); assert.equal(component(env, "FilterChip")[0].props.field.key, "source");
+  assert.ok(env.calls.every(call => call.body === undefined));
+  env.dispose(); const next = environment(t, new Map([[viewsKeyFor(), "{not json"]]), { view: "tasks" }); await ready(next, twoTasks()); assert.match(next.html(), /全部任务/); assert.match(next.html(), /额外任务示例/);
+});
+
+test("the task detail steps through the list as shown and feeds its records to the comment thread", async t => {
+  const env = environment(t, new Map(), { view: "tasks" }); await ready(env, twoTasks());
+  component(env, "DisplayMenu")[0].props.onChange({ groupBy: "state", sortBy: "default", hidden: [] }); await env.flush();
+  // Grouped by state: 待分派 (额外任务示例) comes before 进行中 (合成报告任务).
+  const first = nodes(env.tree(), node => node.props?.["aria-label"]?.startsWith("查看任务：额外任务示例"))[0]; first.props.onClick(); await env.flush();
+  assert.match(env.html(), /data-sheet="任务详情"/); assert.match(env.html(), /1 \/ 2/);
+  const thread = component(env, "ObjectComments")[0]; assert.equal(thread.props.subjectId, id(81)); assert.ok(thread.props.events.some(event => event.id.startsWith("history:")));
+  for (const label of ["基线", "预测", "承诺", "实际开始"]) assert.ok(env.html().includes(`<dt>${label}</dt>`), label);
+  nodes(env.tree(), node => node.props?.["aria-label"] === "下一项")[0].props.onClick(); await env.flush();
+  assert.equal(component(env, "ObjectComments")[0].props.subjectId, id(6)); assert.match(env.html(), /2 \/ 2/); assert.equal(nodes(env.tree(), node => node.props?.["aria-label"] === "下一项")[0].props.disabled, true);
+  assert.ok(env.calls.every(call => call.body === undefined));
+});
+
+test("secondary project records open from 更多 in their own sheet instead of sitting under the list", async t => {
+  const env = environment(t, new Map(), { view: "tasks" }); await ready(env, twoTasks());
+  assert.doesNotMatch(env.html(), /<summary>风险跟进|<summary>周报记录|已承接任务的改派与合并/);
+  await more(env, "风险跟进"); assert.match(env.html(), /data-sheet="风险跟进"/); assert.equal(component(env, "ProjectRisks").length, 1);
+  nodes(env.tree(), node => node.props?.title === "风险跟进" && node.props?.onClose)[0].props.onClose(); await env.flush(); assert.doesNotMatch(env.html(), /data-sheet="风险跟进"/);
+  await more(env, "改派与合并"); assert.equal(component(env, "TaskChanges").length, 1);
+  await more(env, "核对承诺履行"); assert.equal(component(env, "CommitmentFulfillment").length, 1);
+  await more(env, "周报记录"); assert.match(env.html(), /还没有周报/);
+  assert.ok(env.calls.every(call => call.body === undefined));
 });

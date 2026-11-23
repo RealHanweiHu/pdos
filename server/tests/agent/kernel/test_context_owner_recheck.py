@@ -7,8 +7,8 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from pdos_next.agent.kernel import context_corrections as corrections
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session import context_corrections as corrections
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.models import Principal
 from pdos_next.core.service import Context, digest
 from tests.agent.kernel.test_context_corrections import case, selection

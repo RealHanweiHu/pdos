@@ -8,12 +8,12 @@ from uuid import uuid4
 import pytest
 
 from pdos_next.agent.kernel.bindings import execution_key
-from pdos_next.agent.kernel.computed_claim import verify_computed_claim
-from pdos_next.agent.kernel.deterministic_proofs import canonical_hash
-from pdos_next.agent.kernel.m3_calculators import VERSION, cost_subtotal
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall, PublicWebSnapshot
-from pdos_next.agent.kernel.read_execution import ReadBinding
-from pdos_next.agent.kernel.snapshot_read_ledger import page_result
+from pdos_next.agent.domain_bindings.computed_claim import verify_computed_claim
+from pdos_next.agent.domain_bindings.deterministic_proofs import canonical_hash
+from pdos_next.agent.domain_bindings.m3_calculators import VERSION, cost_subtotal
+from pdos_next.agent.session.models import AgentRun, AgentToolCall, PublicWebSnapshot
+from pdos_next.agent.session.read_execution import ReadBinding
+from pdos_next.agent.subtasks.snapshot_read_ledger import page_result
 from pdos_next.core.models import (
     Artifact,
     Category,

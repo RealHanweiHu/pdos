@@ -8,11 +8,11 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.activities import KernelActivities
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun, TenantSkillEnablement
-from pdos_next.agent.kernel.persistence import KernelStore
-from pdos_next.agent.kernel.requested_skills import preload
-from pdos_next.agent.kernel.skills import SkillCatalog
+from pdos_next.agent.session.activities import KernelActivities
+from pdos_next.agent.session.models import AgentEvent, AgentRun, TenantSkillEnablement
+from pdos_next.agent.session.run_store import KernelStore
+from pdos_next.agent.domain_bindings.requested_skills import preload
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_api import client
 

@@ -1,0 +1,102 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P07",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "partial",
+  "seconds": 95.6,
+  "clarifications": [],
+  "run_id": "077ccfef-d4f5-4265-8873-6f8fa15bd734",
+  "tenant_id": "d6390c48-2676-4f7c-96c6-59fca7294c4e",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 234196,
+  "held_tokens": 0,
+  "answer": "我在能看到的资料里没有找到公司自有的充气泵跌落测试标准数值（跌落高度、跌落次数、判定准则），所以不能替公司报出一个标准来。\n\n已经核过的地方：按\"跌落测试标准／跌落高度／判定标准\"在当前品类\"汽车充气泵\"的企业资料里检索，命中为零；该品类下的知识库（法规、竞品、用户声音、边界、细分）和参数字典都是空的，跌落相关参数没有登记；证据库里也没有跌落测试的行。\n\n唯一查到的相关条目是查漏参考清单里的两条框架要求，都不是公司的标准参数：一条是新开发项目在 DVT 阶段的\"包装设计验证报告 → 包装跌落测试（ISTA 1A/3A）\"，另一条是变更项目在 EVT 阶段的\"变更点可靠性测试报告 → 按变更影响范围选择跌落测试\"。这两条只说明在哪个阶段该做跌落验证、用哪套通行试验方法，没有写跌落高度和合格判据。\n\n另外说明一点：更宽范围（不限定品类）的企业资料检索这一轮被查找额度挡住了，所以只能说\"我这边没取到\"，不能断言公司没有这份文件。你在同一个会话里让我继续深入查也可以，或者直接告诉我标准文件的名字/编号，我按名读取原文后给你逐条摘出高度、次数、姿态和判定准则。\n\n行业通用做法（如 ISTA 1A/3A、IEC 60068-3 自由跌落）只是公开通行做法，不能当作贵司标准使用，这里也不据此推断贵司数值。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:03:14.731224+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "公司自有充气泵跌落测试标准（跌落高度、跌落次数、姿态、合格判据）在可读企业资料中未命中",
+        "品类「汽车充气泵」参数字典为 0 条、知识库各类条目均为 0，跌落测试相关参数未登记",
+        "企业资料检索本轮查找预算耗尽，未能完成不限定品类的宽范围检索，因此不能断言公司不存在该标准文件",
+        "未定位到标准载体文件（如整机检验规范、运输试验规范、包装规范等）"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "next_step": "由用户提供标准文件名称或编号后精确读取原文；或在本会话内继续深入检索企业资料以定位标准载体",
+    "scope_checked": [
+      "企业资料检索（品类「汽车充气泵」内）",
+      "品类知识库（boundary/segment/competitor/voice/regulation/research_question）",
+      "品类参数字典",
+      "证据库按「跌落测试」检索",
+      "查漏参考清单按「跌落测试」「跌落 可靠性 试验」"
+    ]
+  },
+  "questions": [
+    "公司跌落测试标准的载体文件，你这边能提供线索吗？",
+    "你问的跌落标准，指的是整机裸机跌落还是带包装运输跌落？"
+  ],
+  "unfinished": [
+    "未取到公司自有跌落测试标准的具体数值：只完成了品类内检索，不限定品类的宽范围检索因本轮查找额度限制未完成",
+    "未定位到标准载体文件（整机检验规范、运输试验规范、包装规范等），无法读取原文条款"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "category.competitors.list": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 11
+    },
+    "platform.read": {
+      "completed": 3
+    },
+    "product.baseline.read": {
+      "failed": 1
+    },
+    "work.reference.checklist.read": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.0-plain-answers-draft",
+    "prompt_digest": "772bfa18e7019f34e73fcf64f8d0ab639b8497ba9e9aaeed79e40e4eb1288f41",
+    "system_digest": "0f85057bfb87db384fd514e29557508c8dedc36401383eabd94a52c4cf130cc9",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

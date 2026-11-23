@@ -4,9 +4,9 @@ from uuid import uuid4
 
 from sqlalchemy import select, text
 
-from pdos_next.agent.kernel.api import StartInput, reference
-from pdos_next.agent.kernel.models import AgentEvent
-from pdos_next.agent.kernel.persistence import create_run
+from pdos_next.agent.session.api import StartInput, reference
+from pdos_next.agent.session.models import AgentEvent
+from pdos_next.agent.session.run_store import create_run
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Principal
 from pdos_next.core.service import Context, digest
@@ -140,7 +140,7 @@ def admit(session, ctx, event, bootstrap):
         request_digest=digest([app.id, event.message_id, event.envelope_sha256]),
     )
     from pdos_next.agent.enterprise_search.assistant_depth import starting_profile
-    from pdos_next.agent.kernel.search_preferences import configure_start
+    from pdos_next.agent.session.search_preferences import configure_start
 
     row.versions = {
         **row.versions,
@@ -148,7 +148,7 @@ def admit(session, ctx, event, bootstrap):
         "dingtalk": {"version": 1},
     }
     configure_start(session, ctx, row, None)
-    from pdos_next.agent.kernel.context_corrections import configure_start as configure_context
+    from pdos_next.agent.session.context_corrections import configure_start as configure_context
 
     configure_context(session, ctx, row, data, data, None)
     session.add(

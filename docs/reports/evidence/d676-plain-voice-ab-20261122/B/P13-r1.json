@@ -1,0 +1,119 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P13",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "partial",
+  "seconds": 88.9,
+  "clarifications": [],
+  "run_id": "0038375e-9f7f-4c36-95aa-f30e550cf0db",
+  "tenant_id": "57ebc7c0-a2e4-4e11-9242-86b07e131e28",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 213813,
+  "held_tokens": 0,
+  "answer": "在你当前所在的「汽车充气泵」品类范围内，我没有查到任何记录在案的未完成任务。已核查的范围包括：企业资料里的任务/计划/阶段办理、外部等待、问题与变更记录，品类下的型号与平台信息，品类知识和参数清单，证据库，以及本会话和以往的对话记录——全部没有命中。本轮检索额度用完后无法再做更广的排查。\n\n有一点需要说明：负责\"任务分派、阶段办理、承诺履行\"的那部分记录在当前范围没有开放读取权限，所以我无法确认你名下是否另有分派给你的任务。\n\n下一步可以这样做：告诉我任务大概在哪个品类或项目名下（或者直接给一个任务名称、型号、项目名），我就在同一次会话里按那个范围重新定位一次；如果任务是在别的品类下，需要先切换到对应范围再查。",
+  "result": {
+    "result": "以上范围均无命中，当前品类内没有记录在案的未完成任务、待决问题或外部等待",
+    "unknowns": [
+      {
+        "item": "本范围内是否确实不存在未完成任务",
+        "note": "检索按当前可见范围执行，命中为零；不代表其他品类或项目下没有"
+      },
+      {
+        "item": "任务分派/阶段办理/承诺履行类记录",
+        "note": "该类记录在当前范围无读取权限，无法读取本人被分派的任务与承诺"
+      }
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:07:16.530725+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "next_actions": [
+      "提供任务名称、型号或项目名，在同一次会话中按关键词重新定位",
+      "若任务记录在另一品类或项目下，需切换到对应范围后再查"
+    ],
+    "checked_scopes": [
+      "当前品类的企业资料检索（任务、计划、阶段办理、外部等待、问题/品质、变更）",
+      "当前品类的型号与平台记录",
+      "当前品类的知识条目与参数清单",
+      "证据库检索",
+      "本会话与既往对话记录（本人工作记忆）",
+      "本工作链的引用目录"
+    ],
+    "unfinished_tasks": []
+  },
+  "questions": [
+    "你要找的任务，是不是记在「汽车充气泵」以外的其他品类或项目下？"
+  ],
+  "unfinished": [
+    "本轮检索额度已用尽，未能在更广范围复查其他品类或项目下的任务记录",
+    "任务分派、阶段办理与承诺履行类记录在当前范围无读取权限，未能核对本人名下被分派的任务"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.citations.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 10
+    },
+    "platform.read": {
+      "completed": 4
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.0-plain-answers-draft",
+    "prompt_digest": "772bfa18e7019f34e73fcf64f8d0ab639b8497ba9e9aaeed79e40e4eb1288f41",
+    "system_digest": "0f85057bfb87db384fd514e29557508c8dedc36401383eabd94a52c4cf130cc9",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

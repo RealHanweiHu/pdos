@@ -12,23 +12,21 @@ from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
 import httpx
-from langgraph.checkpoint.postgres import PostgresSaver
 from temporalio.client import Client
 
-from pdos_next.agent.enterprise_search.assistant_graph import AssistantExtractGraph
-from pdos_next.agent.enterprise_search.comparison_graph import AssistantComparisonGraph
-from pdos_next.agent.kernel.activities import configure_agent_kernel
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.skills import SkillCatalog
-from pdos_next.agent.kernel.temporal_port import TemporalPort, workflow_id
+from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
+from pdos_next.agent.subtasks.assistant_compare_profile import AssistantCompareProfile
+from pdos_next.agent.session.activities import configure_agent_kernel
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.api import create_app
 from pdos_next.core.database import tenant_session
 from pdos_next.domain.builds.service import _build, _linked
 from pdos_next.providers.types import ProviderUsage
 from pdos_next.schemas.verification.contracts import BuildRef, ConfigurationRef
-from pdos_next.workflows.checkpoints import verified_checkpoint_url
 from tests.agent.enterprise_search.test_assistant_pg import SyntheticClient
 from tests.agent.kernel.graph_inline import graph_worker
 from tests.agent.kernel.test_model_configuration_transactions import configured, submit
@@ -196,8 +194,7 @@ async def actual_runtime(person, provider, monkeypatch):
     address = os.environ["PDOS_TEMPORAL_ADDRESS"]
     endpoint = urlsplit("//" + address)
     assert endpoint.hostname in {"127.0.0.1", "localhost", "::1"} and endpoint.port
-    checkpoint_url = os.environ["PDOS_CHECKPOINT_DATABASE_URL"]
-    checkpoint = verified_checkpoint_url(checkpoint_url)
+
     management, runtime, command = configured(person)
     try:
         command["payload"]["metadata"]["context_window_tokens"] = 200_000
@@ -218,11 +215,11 @@ async def actual_runtime(person, provider, monkeypatch):
                            provider_for=lambda *_args: "synthetic-assistant-no-egress")
         host = BoundHost(bootstrap.store, adapters)
         adapter = bootstrap._assistant_adapter
-        adapter.graph = AssistantExtractGraph(
-            host, adapter, checkpointer_factory=lambda: PostgresSaver.from_conn_string(checkpoint),
+        adapter.graph = AssistantExtractProfile(
+            host, adapter
         )
-        adapter.comparison_graph = AssistantComparisonGraph(
-            host, adapter, checkpointer_factory=lambda: PostgresSaver.from_conn_string(checkpoint),
+        adapter.comparison_graph = AssistantCompareProfile(
+            host, adapter
         )
         monkeypatch.setattr(person.engine, "_pdos_agent_kernel_adapters", None, raising=False)
         configure_agent_kernel(person.engine, adapters)

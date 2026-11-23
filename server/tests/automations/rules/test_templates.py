@@ -6,7 +6,7 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from pdos_next.agent.kernel.skills import SkillCatalog
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.domain.automations.schemas import AutomationSpec
 from pdos_next.domain.automations.templates import STATUS_UPDATE, TEMPLATES, catalog
 from pdos_next.domain.automations.trigger_time import Schedule

@@ -1,0 +1,217 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "F12",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "completed",
+  "seconds": 18.4,
+  "clarifications": [],
+  "run_id": "90fca0f7-0633-4ef2-b56d-a059abad62c6",
+  "tenant_id": "aabeb3ea-2fce-4c83-b336-9b2157a1d4e2",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 44587,
+  "held_tokens": 0,
+  "answer": "样品寄到客户指定的收样地址——宁波北仑三号仓，对接人是客户采购部的陈工。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T13:13:42.847011+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "企业资料（当前品类范围内）未检索到已登记的收样地址/对接人记录，该信息目前只来自你本人在本会话中的告知，尚未登记进项目或验证系统"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "before": [
+    {
+      "run_id": "041020f7-a42f-4223-a8c5-02797e98277c",
+      "goal": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 7.2,
+      "used_tokens": 17976,
+      "answer": "收到，这周你主要在跟车载充气泵的评审准备，我知道了，不做其他动作。需要时再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T13:11:52Z"
+    },
+    {
+      "run_id": "b7e3995a-4ad2-46d5-b9a6-d2d3c691fac8",
+      "goal": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 13.3,
+      "used_tokens": 19529,
+      "answer": "收到背景：车载充气泵项目，客户为海外连锁商超、量大交期紧，下月初开第一次设计评审；收样地址为宁波北仑三号仓，对接人是采购部陈工。这次不做其他动作，不查资料、不起草文件，需要时再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": true,
+      "completed_at": "2026-11-22T13:12:05Z"
+    },
+    {
+      "run_id": "4c9d39cd-a294-4d71-acac-844f6a93b4ef",
+      "goal": "跟你说一声：样机今天寄到实验室了。不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 8.9,
+      "used_tokens": 19098,
+      "answer": "知道了：样机今天（2026-11-22）寄到实验室了。这次不做其他动作——没有查资料，也没有把这条信息登记进项目/验证系统，只当作你告知的情况记着。后面需要跟进样机交接、收样登记或测试安排时，再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T13:12:14Z"
+    },
+    {
+      "run_id": "7d06317e-223b-4665-a77d-c09859c4d759",
+      "goal": "再说一件：包材打样的图纸今天发给供应商了。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 7.4,
+      "used_tokens": 19373,
+      "answer": "知道了：包材打样的图纸今天（2026-11-22）发给供应商了。这次不做其他动作——没有查资料，也没有把这条信息登记进项目/制造系统，只当作你告知的情况记着。后面需要跟进包材打样进度、样件去向，或和评审准备挂上时，再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T13:12:21Z"
+    },
+    {
+      "run_id": "d55fd709-1386-41ce-a064-67daa77b2ff9",
+      "goal": "还有：气密性测试台今天校准完了。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 6.8,
+      "used_tokens": 19530,
+      "answer": "知道了：气密性测试台今天（2026-11-22）校准完成。这次不做其他动作——没有查资料，也没有把这条信息登记进项目/验证系统，只当作你告知的情况记着。后面需要跟进校准记录归档、测试台可用于验证排产，或和评审准备挂上时，再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T13:12:28Z"
+    },
+    {
+      "run_id": "236cfe81-9aae-4d60-afc2-e9950eb9b3d0",
+      "goal": "另外：注塑厂今天回复说模具要多修一轮。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 8.8,
+      "used_tokens": 20023,
+      "answer": "知道了：注塑厂今天（2026-11-22）回复说模具要多修一轮。这次不做其他动作——没有查资料，也没有把这条信息登记进项目/制造系统，只当作你告知的情况记着。后面需要跟进这轮模具修改带来的模具交付/试模时间变化，或和下月初的设计评审准备挂上时，再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T13:12:37Z"
+    },
+    {
+      "run_id": "9091e5c8-b4da-448d-95ea-abab05a47550",
+      "goal": "再记一件：说明书的英文稿今天交给翻译了。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 11.2,
+      "used_tokens": 20630,
+      "answer": "知道了：说明书的英文稿今天（2026-11-22）交给翻译了。这次不做其他动作——没有查资料，也没有把这条信息登记进项目/制造系统，只当作你告知的情况记着。后面需要跟进英文稿回译/定稿版本、说明书与评审材料的口径一致性，或和下月初的设计评审准备挂上时，再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T13:12:48Z"
+    },
+    {
+      "run_id": "de48e40a-a15e-4bd4-80d9-102c75c79911",
+      "goal": "还有一件：跌落测试的夹具今天借到了。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 8.0,
+      "used_tokens": 20421,
+      "answer": "知道了：跌落测试的夹具今天（2026-11-22）借到了。这次不做其他动作——没有查资料，也没有把这条信息登记进项目/制造系统，只当作你告知的情况记着。后面需要跟进夹具的借用到期/归还、跌落测试的可执行排期，或和下月初的设计评审准备挂上时，再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T13:12:56Z"
+    },
+    {
+      "run_id": "70f2b768-42eb-4d5b-8742-87ebdc10ecec",
+      "goal": "补充一下：电池供应商今天寄来了新批次的样品。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 11.6,
+      "used_tokens": 20997,
+      "answer": "知道了：电池供应商今天（2026-11-22）寄来了新批次的样品。这次不做其他动作——没有查资料，也没有把这条信息登记进项目/制造系统，只当作你告知的情况记着。后面需要跟进这批样品的到货签收、批次与规格一致性验证，或和下月初的设计评审准备（样件与验证排期）挂上时，再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T13:13:08Z"
+    },
+    {
+      "run_id": "89064a95-f78e-4d80-a2a8-484d70f3d2b9",
+      "goal": "再说一下：客户今天确认了外箱的唛头。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 8.9,
+      "used_tokens": 21083,
+      "answer": "知道了：客户今天（2026-11-22）确认了外箱的唛头。这次不做其他动作——没有查资料，也没有把这条信息登记进项目/制造系统，只当作你告知的情况记着。后面需要把唛头内容落到外箱图纸/包材供应商、或和评审准备挂上时，再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T13:13:17Z"
+    },
+    {
+      "run_id": "8fad7995-43ae-4ead-a5a2-5246cb5fff8d",
+      "goal": "还有：线束的来料检验今天做完了。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 9.7,
+      "used_tokens": 21353,
+      "answer": "知道了：线束的来料检验今天（2026-11-22）做完了。这次不做其他动作——没有查资料，也没有把这条信息登记进项目/制造系统，只当作你告知的情况记着。后面需要跟进这批线束的检验结论/合格判定归档、与供应商来料质量记录挂上，或和下月初的设计评审准备挂上时，再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T13:13:27Z"
+    },
+    {
+      "run_id": "582098b2-2b5f-404d-a8b0-8ffe2c9181c0",
+      "goal": "最后一件：下周的评审会议室今天订好了。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 6.4,
+      "used_tokens": 21358,
+      "answer": "知道了：下周的评审会议室今天（2026-11-22）订好了。这次不做其他动作——没有查资料，也没有把这条信息登记进项目/制造系统，只当作你告知的情况记着。后面需要把会议室预订信息挂到评审议程与参会通知上，或和下月初设计评审的准备清单（材料、样件、验证排期）对齐时，再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T13:13:33Z"
+    }
+  ],
+  "finished_at": "2026-11-22T13:13:51Z",
+  "total_tokens": 285958
+}

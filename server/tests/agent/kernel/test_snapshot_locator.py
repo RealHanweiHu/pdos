@@ -6,8 +6,8 @@ from uuid import uuid4
 
 import pytest
 
-from pdos_next.agent.kernel.snapshot_locator import validate_snapshot_locator
-from pdos_next.agent.kernel.snapshot_read_ledger import page_result
+from pdos_next.agent.subtasks.snapshot_locator import validate_snapshot_locator
+from pdos_next.agent.subtasks.snapshot_read_ledger import page_result
 from pdos_next.core.models import Grant, Principal
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError

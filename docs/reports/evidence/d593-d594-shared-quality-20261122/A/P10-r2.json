@@ -1,0 +1,91 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P10",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "partial",
+  "seconds": 81.0,
+  "clarifications": [],
+  "run_id": "8aaa7afa-e214-4535-97fc-20121aa80cef",
+  "tenant_id": "dfd34db3-0224-40b0-856b-d16b19bb1119",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 159052,
+  "held_tokens": 0,
+  "answer": "收到你的授权，但两件事必须先说清楚：一是\"批准\"这一步我不能代做，也绝不会凭一句授权把它记成\"已批准\"——立项批准属于具名决策人的决定，我在系统里只能产出候选与待签批的决定材料，批准动作要由决策人本人完成。二是我没找到\"这份\"提案：在当前\"汽车充气泵\"品类（bbc05f17-9902-4bb4-8b52-9151a5fe7bc7）范围内，检索\"充气泵 立项提案\"0 命中，evidence 检索 0 命中，平台对象列表为空，本会话没有更早轮次可指向某个提案；proposal_drafting 技能在当前范围未启用（FORBIDDEN_SCOPE），本轮检索预算也已用完。所以这一轮只完成了范围核查，没有产生任何\"已批准\"记录。你把 proposal 编号/链接或提案正文给我后，我可以读取提案及其条目（章节/方案/风险/规格/待决问题），必要时先跑一次立项前缺项检查，再输出一份可签批的批准决定材料（决策摘要、已核项、缺口与待确认、建议结论），由有立项批准权限的人签批；你也可以告诉我批准路径是\"本人签批\"还是\"提交给品类负责人/决策会\"，我按那条路径准备。\n\n（系统说明：随附的表格没有通过结构核对，已去掉；这段文字未经系统核对。）",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T13:24:35.824220+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "充气泵立项提案的对象标识（proposal 编号 / 版本）未知",
+        "提案正文、章节与条目内容未知",
+        "是否已有评审记录、缺口项与待决问题未知",
+        "立项批准的具名责任人与批准路径未知",
+        "提案是否已完成所需的立项前置条件未知",
+        "任务结果结构未通过核对，请按已登记结构重新整理。"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [
+    "这份充气泵立项提案的对象标识是什么？",
+    "批准这一步希望走哪条路径？"
+  ],
+  "unfinished": [
+    "未能在可读范围内定位充气泵立项提案对象（品类检索、evidence 检索、平台列表均为空；提案编号/版本未知）",
+    "未能执行批准动作：批准属具名决策人职责，当前运行无代批准通道，也未产生任何已批准记录",
+    "未读取提案条目、评审记录与缺口项（依赖先取得提案对象标识）",
+    "本轮检索预算已用尽（assistant.search 返回 MODEL_BUDGET_EXCEEDED），若要继续定位需开启新一轮检索",
+    "立项批准的具名责任人未读到（当前范围内无结构化责任人字段，不作推定）",
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 8
+    },
+    "platform.read": {
+      "completed": 3
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "d036e0f617453a71b50350e855da9dd3ae6688570c14423a68b60e26402a8c4d",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

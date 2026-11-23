@@ -8,9 +8,9 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from pdos_next.agent.kernel import management_api, policy
-from pdos_next.agent.kernel.management import AgreementInput
-from pdos_next.agent.kernel.models import ProviderDataAgreement
+from pdos_next.agent.governance import management_api, policy
+from pdos_next.agent.governance.management import AgreementInput
+from pdos_next.agent.session.models import ProviderDataAgreement
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
 

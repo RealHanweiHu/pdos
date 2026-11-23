@@ -13,7 +13,7 @@ export type PlanTaskInput = {
   not_before?: string | null;
   duration_min_minutes: number | null; duration_max_minutes: number | null; estimate_source: string | null;
 };
-export type ScheduleInput = {
+export type ScheduleInput = { activate_work?:boolean;
   npi?: { basis: Record<string, unknown>; checked: { source_read_set?: SourceRead[] } }; start: string; calendar: CalendarInput; tasks: PlanTaskInput[] };
 export type CalendarRef = { key: string; version: string; timezone: string; timezone_rules_sha256?: string | null };
 export type TaskForecast = PlanTaskInput & {
@@ -45,7 +45,7 @@ export type CreateProjectPayload = {
   name: string; purpose: string; scope: string; definition_id: string; expected_definition_revision: number;
   visibility: "private" | "category" | "audience"; confirmation_token?: string | null;
 };
-export type ProposePlanPayload = { project_id: string; expected_project_revision: number; base_plan_id?: string | null; resource_demands?: ResourceDemand[]; schedule: ScheduleInput; reason: string; npi?: Record<string, unknown> };
+export type ProposePlanPayload = { project_id: string; expected_project_revision: number; base_plan_id?: string | null; resource_demands?: ResourceDemand[]; schedule: ScheduleInput; reason: string; npi?: Record<string, unknown>; activate_work?:boolean; execution_recipient_id?:string };
 export type ApplyPlanPayload = { project_id: string; proposal_id?: string; draft?: ProposePlanPayload; expected_project_revision: number; confirmation_token?: string | null };
 export type ProjectCommand = {
   command_id: string; idempotency_key: string; operation: "project.create" | "work.plan.propose" | "work.plan.apply";
@@ -65,6 +65,7 @@ export type NpiPlanning = {
   new_framework: { id: string; revision: number } | null;
   path?: "full" | "light";
   differences: FrameworkDiff[];
+  execution_recipients?: {id:string;name:string}[];
   generation: {
     run_id: string | null; state: string; reason?: string | null;
     retry_available?: boolean;
@@ -73,7 +74,7 @@ export type NpiPlanning = {
   } | null;
 };
 export type ProjectReview = {
-  operation: ProjectCommand["operation"]; name: string; effect: string; purpose?: string; scope?: string;
+  activate_work?: boolean; execution_recipient?:{id:string;name:string}|null; operation: ProjectCommand["operation"]; name: string; effect: string; purpose?: string; scope?: string;
   visibility?: "private" | "category" | "audience"; definition?: { id: string; title: string; revision: number; status: string };
   project_id?: string; project_revision?: number; proposal_id?: string; proposal_revision?: number;
   forecast?: PlanForecast; input_snapshot?: ScheduleInput; reason?: string;
@@ -84,7 +85,7 @@ export type PreparedProject = { command: ProjectCommand; review: ProjectReview; 
 export type TaskDraft = { key: string; title: string; discipline: Discipline; depends_on: string[]; minimum: string; maximum: string; basis: string; notBefore?: string };
 export type ProjectDraft = {
   name: string; purpose: string; scope: string; definitionId: string; visibility: "private" | "category" | "audience";
-  basePlanId?: string | null; resources?: ResourceDemand[]; npiBasis?: string;
+  basePlanId?: string | null; resources?: ResourceDemand[]; npiBasis?: string; activateWork?:boolean;
   projectId: string; startUtc: string; timezone: string; calendarVersion: string; weekdays: number[];
   intervals: string; holidays: string; tasks: TaskDraft[]; reason: string;
 };
@@ -108,6 +109,23 @@ export function blankProjectDraft(purpose: string): ProjectDraft {
 }
 export function definitionReadSet(definition: DefinitionRevision): SourceRead[] {
   return [...new Map(definition.sources.map(ref => [ref.artifact_id, { artifact_id: ref.artifact_id, expected_revision: ref.expected_revision }])).values()];
+}
+export function planSourceReads(basis: Record<string, unknown> | undefined, inherited: SourceRead[]): SourceRead[] {
+  const reads = new Map(inherited.map(ref => [ref.artifact_id, ref.expected_revision]));
+  if (basis && isRecord(basis.tasks)) {
+    for (const task of Object.values(basis.tasks)) {
+      if (!isRecord(task) || !Array.isArray(task.sources)) continue;
+      for (const source of task.sources) {
+        if (!isRecord(source) || source.kind !== "artifact") continue;
+        if (typeof source.id !== "string" || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(source.id)
+          || !Number.isSafeInteger(source.revision) || Number(source.revision) < 1) failure("原件来源须固定实际标识和版本。");
+        const previous = reads.get(source.id);
+        if (previous !== undefined && previous !== source.revision) failure("同一原件引用了不同版本，请重新核对。");
+        reads.set(source.id, Number(source.revision));
+      }
+    }
+  }
+  return [...reads].sort(([left],[right])=>left.localeCompare(right)).map(([artifact_id,expected_revision])=>({artifact_id,expected_revision}));
 }
 function stringFields(item: Record<string, unknown>, fields: string[]) { return fields.every(key => typeof item[key] === "string"); }
 function isRecord(value: unknown): value is Record<string, unknown> { return !!value && typeof value === "object" && !Array.isArray(value); }
@@ -203,5 +221,5 @@ export function draftFromPlan(draft: ProjectDraft, project: Project): ProjectDra
   const value = project.plan?.input_snapshot;
   if (!value) return { ...draft, basePlanId: project.plan?.id ?? null };
   const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
-  return { ...draft, projectId: project.id, basePlanId: project.plan!.id, reason: "", npiBasis: value.npi ? JSON.stringify(value.npi.basis, null, 2) : undefined, startUtc: value.start.slice(0, 16), timezone: value.calendar.timezone, calendarVersion: value.calendar.version, weekdays: value.calendar.working_weekdays, intervals: value.calendar.intervals.map(v => `${clock(v.start_minute)}-${clock(v.end_minute)}`).join("\n"), holidays: value.calendar.holidays.join("\n"), resources: project.plan?.resource_demands ?? [], tasks: value.tasks.map(t => ({ key: t.key, title: t.title, discipline: t.discipline, depends_on: t.depends_on, minimum: t.duration_min_minutes?.toString() ?? "", maximum: t.duration_max_minutes?.toString() ?? "", basis: t.estimate_source ?? "", notBefore: t.not_before?.slice(0, 16) ?? "" })) };
+  return { ...draft, projectId: project.id, activateWork: value.activate_work === true, basePlanId: project.plan!.id, reason: "", npiBasis: value.npi ? JSON.stringify(value.npi.basis, null, 2) : undefined, startUtc: value.start.slice(0, 16), timezone: value.calendar.timezone, calendarVersion: value.calendar.version, weekdays: value.calendar.working_weekdays, intervals: value.calendar.intervals.map(v => `${clock(v.start_minute)}-${clock(v.end_minute)}`).join("\n"), holidays: value.calendar.holidays.join("\n"), resources: project.plan?.resource_demands ?? [], tasks: value.tasks.map(t => ({ key: t.key, title: t.title, discipline: t.discipline, depends_on: t.depends_on, minimum: t.duration_min_minutes?.toString() ?? "", maximum: t.duration_max_minutes?.toString() ?? "", basis: t.estimate_source ?? "", notBefore: t.not_before?.slice(0, 16) ?? "" })) };
 }

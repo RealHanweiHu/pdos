@@ -16,7 +16,7 @@ from pdos_next.domain.projects.risk.models import ProjectRiskFollowup, ProjectRi
 from pdos_next.domain.projects.work.models import BINDING, SCOPE
 
 
-def queries(ctx, queue=None):
+def queries(ctx, queue=None, *, project=Project):
     """Read this actual G0 follow-up person's open risks in the decide queue."""
     if queue is not None and queue != "decide":
         return ()
@@ -46,8 +46,8 @@ def queries(ctx, queue=None):
                 category_id=item.category_id,
                 product_id=item.product_id,
                 project_id=item.project_id,
-                owner_id=Project.owner_id,
-                visibility=Project.visibility,
+                owner_id=project.owner_id,
+                visibility=project.visibility,
                 recorded_at=case((initial, item.created_at), else_=version.created_at),
                 title=item.title,
                 reason="你是 G0 安排的风险跟进人；原安排期限不构成个人承诺，内部跟进不作专业审批。",
@@ -76,21 +76,21 @@ def queries(ctx, queue=None):
         )
         .select_from(item)
         .join(
-            Project,
+            project,
             and_(
-                Project.tenant_id == item.tenant_id,
-                Project.category_id == item.category_id,
-                Project.product_id == item.product_id,
-                Project.id == item.project_id,
-                Project.g0_decision_id == item.g0_decision_id,
+                project.tenant_id == item.tenant_id,
+                project.category_id == item.category_id,
+                project.product_id == item.product_id,
+                project.id == item.project_id,
+                project.g0_decision_id == item.g0_decision_id,
             ),
         )
         .outerjoin(
             current,
             and_(
                 *(getattr(current, key) == getattr(item, key) for key in SCOPE),
-                current.owner_id == Project.owner_id,
-                current.visibility == Project.visibility,
+                current.owner_id == project.owner_id,
+                current.visibility == project.visibility,
                 current.risk_id == item.id,
                 current.g0_decision_id == item.g0_decision_id,
             ),

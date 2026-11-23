@@ -14,7 +14,7 @@ from uuid import UUID, uuid4
 
 import httpx
 import local_environment as local
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun, AgentToolCall, TenantAdministrator
+from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentToolCall, TenantAdministrator
 from pdos_next.core.database import engine_for
 from pdos_next.core.models import Grant, LoginSession, Principal
 from pdos_next.core.service import Context, digest

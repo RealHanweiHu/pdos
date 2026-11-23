@@ -1,0 +1,103 @@
+{
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "profile": "assistant_extract",
+  "run_id": "223f8f4d-b96a-4c1a-8a2f-22d1b851b85c",
+  "workflow": {
+    "run_id": "223f8f4d-b96a-4c1a-8a2f-22d1b851b85c",
+    "status": "completed"
+  },
+  "passed": true,
+  "rows": [
+    {
+      "quote": "压力 12 bar",
+      "locator": {
+        "native": [
+          "line:3"
+        ],
+        "char_end": 19,
+        "line_end": 3,
+        "char_start": 10,
+        "line_start": 3
+      },
+      "statement": "压力为 12 bar。",
+      "citation_id": "7c512151-31e9-5532-a63b-82b92a700208",
+      "read_call_id": "2e036a51-3732-43e6-a4b0-827d8e3e67b7"
+    }
+  ],
+  "calls": [
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "assistant.materials.read",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_extract"
+    },
+    {
+      "tool": "assistant.passage.read",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_extract"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_extract"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    }
+  ],
+  "real_calls": 2,
+  "usage": [
+    {
+      "input_tokens": 3259,
+      "output_tokens": 55,
+      "cache_read_tokens": 0,
+      "cache_creation_tokens": 3256
+    },
+    {
+      "input_tokens": 3382,
+      "output_tokens": 95,
+      "cache_read_tokens": 3256,
+      "cache_creation_tokens": 123
+    }
+  ],
+  "provider_request_ids": [
+    "req_805a8a51a8ea4bb1b9a5d662e113b7df",
+    "req_daa098ca64814d85ac2723e04be09224"
+  ],
+  "output_cap": 4096,
+  "rubric": {
+    "completed": true,
+    "literal_quote_and_read_receipt": true,
+    "value_and_unit": true
+  }
+}

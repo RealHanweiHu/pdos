@@ -5,14 +5,15 @@ from uuid import UUID
 
 import pytest
 
-from pdos_next.agent.kernel.bindings import ModelBinding, execution_key
-from pdos_next.agent.kernel.deterministic_proofs import (
+from pdos_next.agent.kernel.bindings import execution_key
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.domain_bindings.deterministic_proofs import (
     ComputeEngine,
     canonical_hash,
     resolve_compute_proof,
 )
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
-from pdos_next.agent.kernel.read_execution import ReadBinding
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
+from pdos_next.agent.session.read_execution import ReadBinding
 from pdos_next.core.models import Category, Grant, Principal
 from pdos_next.core.service import digest
 from pdos_next.domain.categories.preproject.models import Proposal

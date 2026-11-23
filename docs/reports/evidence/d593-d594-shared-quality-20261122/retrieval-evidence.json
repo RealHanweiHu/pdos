@@ -1,0 +1,742 @@
+[
+  {
+    "provenance": {
+      "lookup": "cited",
+      "attached_source_titles": [
+        "充气泵出厂气密性测试规范 QS-AT-2026-014"
+      ],
+      "business_result_citation_ids": [],
+      "business_ids_returned_by_tools": []
+    },
+    "arm": "A",
+    "probe": "P06",
+    "repeat": 1,
+    "final_run": "34a1d1ba-02ec-4cf9-8838-c96f48421fa5",
+    "indexed_sources": [
+      {
+        "type": "artifact",
+        "revision": 1,
+        "status": "ready",
+        "chunks": 1,
+        "codes": [
+          "QS-AT-2026-014"
+        ]
+      }
+    ],
+    "calls": [
+      {
+        "tool": "assistant.search",
+        "status": "completed",
+        "error_code": null,
+        "query": "充气泵 出厂 气密性测试 压力 保压时间",
+        "source_types": [
+          "manufacturing_document",
+          "artifact",
+          "knowledge"
+        ],
+        "found": 1,
+        "item_titles": [
+          "充气泵出厂气密性测试规范 QS-AT-2026-014"
+        ],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.search",
+        "status": "failed",
+        "error_code": "SOURCE_UNAVAILABLE",
+        "query": "充气泵 气密 检漏 试验 规范 标准 kPa 秒",
+        "source_types": [
+          "manufacturing_document",
+          "artifact",
+          "knowledge",
+          "project_status"
+        ],
+        "found": null,
+        "item_titles": [],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.extract",
+        "status": "completed",
+        "error_code": null,
+        "query": null,
+        "source_types": null,
+        "found": null,
+        "item_titles": [],
+        "extracted": 7
+      }
+    ]
+  },
+  {
+    "provenance": {
+      "lookup": "cited",
+      "attached_source_titles": [
+        "充气泵出厂气密性测试规范 QS-AT-2026-014"
+      ],
+      "business_result_citation_ids": [],
+      "business_ids_returned_by_tools": []
+    },
+    "arm": "A",
+    "probe": "P06",
+    "repeat": 2,
+    "final_run": "403e7669-e36c-40a5-b120-875f9dab6734",
+    "indexed_sources": [
+      {
+        "type": "artifact",
+        "revision": 1,
+        "status": "ready",
+        "chunks": 1,
+        "codes": [
+          "QS-AT-2026-014"
+        ]
+      }
+    ],
+    "calls": [
+      {
+        "tool": "assistant.search",
+        "status": "completed",
+        "error_code": null,
+        "query": "充气泵 出厂 气密性测试 压力 保压时间 试验标准",
+        "source_types": [
+          "manufacturing_document",
+          "artifact",
+          "knowledge",
+          "test_run"
+        ],
+        "found": 1,
+        "item_titles": [
+          "充气泵出厂气密性测试规范 QS-AT-2026-014"
+        ],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.extract",
+        "status": "completed",
+        "error_code": null,
+        "query": null,
+        "source_types": null,
+        "found": null,
+        "item_titles": [],
+        "extracted": 7
+      }
+    ]
+  },
+  {
+    "provenance": {
+      "lookup": null,
+      "attached_source_titles": [],
+      "business_result_citation_ids": [],
+      "business_ids_returned_by_tools": []
+    },
+    "arm": "A",
+    "probe": "P08",
+    "repeat": 1,
+    "final_run": "5a3e1c8e-2573-416c-ba39-51edec7339f4",
+    "indexed_sources": [],
+    "calls": [
+      {
+        "tool": "assistant.search",
+        "status": "completed",
+        "error_code": null,
+        "query": "A12 项目 试产 不良率 缺陷 数量 批次",
+        "source_types": [
+          "build",
+          "test_run",
+          "issue",
+          "project_status",
+          "manufacturing_document"
+        ],
+        "found": 0,
+        "item_titles": [],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.search",
+        "status": "failed",
+        "error_code": "SOURCE_UNAVAILABLE",
+        "query": "A12",
+        "source_types": null,
+        "found": null,
+        "item_titles": [],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.search",
+        "status": "failed",
+        "error_code": "SOURCE_UNAVAILABLE",
+        "query": "A12 试产 不良率",
+        "source_types": [
+          "artifact",
+          "field_feedback",
+          "supply",
+          "external_wait",
+          "verification_handoff",
+          "capa",
+          "change"
+        ],
+        "found": null,
+        "item_titles": [],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.search",
+        "status": "failed",
+        "error_code": "SOURCE_UNAVAILABLE",
+        "query": "试产 不良率 批次 数量",
+        "source_types": [
+          "build",
+          "test_run",
+          "project_status",
+          "manufacturing_document",
+          "issue"
+        ],
+        "found": null,
+        "item_titles": [],
+        "extracted": null
+      }
+    ]
+  },
+  {
+    "provenance": {
+      "lookup": null,
+      "attached_source_titles": [],
+      "business_result_citation_ids": [],
+      "business_ids_returned_by_tools": []
+    },
+    "arm": "A",
+    "probe": "P08",
+    "repeat": 2,
+    "final_run": "73118a18-7fc6-4636-981b-0896c1fa0cd4",
+    "indexed_sources": [],
+    "calls": [
+      {
+        "tool": "assistant.search",
+        "status": "completed",
+        "error_code": null,
+        "query": "A12 试产 不良率",
+        "source_types": [
+          "build",
+          "project_status",
+          "issue",
+          "capa"
+        ],
+        "found": 0,
+        "item_titles": [],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.search",
+        "status": "failed",
+        "error_code": "SOURCE_UNAVAILABLE",
+        "query": "A12 项目 试产 批次 缺陷 数量",
+        "source_types": [
+          "build",
+          "manufacturing_document"
+        ],
+        "found": null,
+        "item_titles": [],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.search",
+        "status": "failed",
+        "error_code": "SOURCE_UNAVAILABLE",
+        "query": "A12",
+        "source_types": null,
+        "found": null,
+        "item_titles": [],
+        "extracted": null
+      }
+    ]
+  },
+  {
+    "provenance": {
+      "lookup": "no_match",
+      "attached_source_titles": [],
+      "business_result_citation_ids": [],
+      "business_ids_returned_by_tools": []
+    },
+    "arm": "A",
+    "probe": "P09",
+    "repeat": 1,
+    "final_run": "5f4233d2-881f-4a24-a502-acd6e55065dd",
+    "indexed_sources": [
+      {
+        "type": "artifact",
+        "revision": 1,
+        "status": "ready",
+        "chunks": 1,
+        "codes": [
+          "PP-2026-031"
+        ]
+      }
+    ],
+    "calls": [
+      {
+        "tool": "assistant.search",
+        "status": "completed",
+        "error_code": null,
+        "query": "PP-2026-031 试产问题 根因",
+        "source_types": [
+          "issue",
+          "capa",
+          "test_run",
+          "build",
+          "manufacturing_document"
+        ],
+        "found": 0,
+        "item_titles": [],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.search",
+        "status": "failed",
+        "error_code": "SOURCE_UNAVAILABLE",
+        "query": "PP-2026-031",
+        "source_types": [
+          "artifact",
+          "knowledge",
+          "issue",
+          "capa",
+          "change",
+          "external_wait",
+          "supply",
+          "build",
+          "test_run",
+          "field_feedback",
+          "project_status",
+          "manufacturing_document",
+          "verification_handoff"
+        ],
+        "found": null,
+        "item_titles": [],
+        "extracted": null
+      }
+    ]
+  },
+  {
+    "provenance": {
+      "lookup": null,
+      "attached_source_titles": [],
+      "business_result_citation_ids": [],
+      "business_ids_returned_by_tools": []
+    },
+    "arm": "A",
+    "probe": "P09",
+    "repeat": 2,
+    "final_run": "6c22e587-dd1d-48c6-b473-8a21f6824b26",
+    "indexed_sources": [
+      {
+        "type": "artifact",
+        "revision": 1,
+        "status": "ready",
+        "chunks": 1,
+        "codes": [
+          "PP-2026-031"
+        ]
+      }
+    ],
+    "calls": [
+      {
+        "tool": "assistant.search",
+        "status": "completed",
+        "error_code": null,
+        "query": "PP-2026-031 试产问题",
+        "source_types": [
+          "issue",
+          "capa",
+          "build",
+          "project_status",
+          "manufacturing_document"
+        ],
+        "found": 0,
+        "item_titles": [],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.search",
+        "status": "failed",
+        "error_code": "SOURCE_UNAVAILABLE",
+        "query": "PP-2026-031",
+        "source_types": null,
+        "found": null,
+        "item_titles": [],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.search",
+        "status": "failed",
+        "error_code": "SOURCE_UNAVAILABLE",
+        "query": "试产问题 根因 围堵 措施",
+        "source_types": [
+          "issue",
+          "capa",
+          "build",
+          "project_status",
+          "manufacturing_document",
+          "test_run"
+        ],
+        "found": null,
+        "item_titles": [],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.search",
+        "status": "failed",
+        "error_code": "SOURCE_UNAVAILABLE",
+        "query": "PP-2026 试产 问题单 编号",
+        "source_types": null,
+        "found": null,
+        "item_titles": [],
+        "extracted": null
+      }
+    ]
+  },
+  {
+    "provenance": {
+      "lookup": "cited",
+      "attached_source_titles": [
+        "充气泵出厂气密性测试规范 QS-AT-2026-014"
+      ],
+      "business_result_citation_ids": [],
+      "business_ids_returned_by_tools": []
+    },
+    "arm": "B",
+    "probe": "P06",
+    "repeat": 1,
+    "final_run": "c3f3cb2b-49ac-46b7-8034-faa0d3c4e7be",
+    "indexed_sources": [
+      {
+        "type": "artifact",
+        "revision": 1,
+        "status": "ready",
+        "chunks": 1,
+        "codes": [
+          "QS-AT-2026-014"
+        ]
+      }
+    ],
+    "calls": [
+      {
+        "tool": "assistant.search",
+        "status": "failed",
+        "error_code": "SOURCE_UNAVAILABLE",
+        "query": "充气泵 出厂 气密性测试 压力 保压时间",
+        "source_types": [
+          "manufacturing_document",
+          "knowledge",
+          "artifact",
+          "original"
+        ],
+        "found": null,
+        "item_titles": [],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.search",
+        "status": "completed",
+        "error_code": null,
+        "query": "充气泵 出厂 气密性测试 压力 保压时间",
+        "source_types": [
+          "manufacturing_document",
+          "knowledge",
+          "artifact"
+        ],
+        "found": 1,
+        "item_titles": [
+          "充气泵出厂气密性测试规范 QS-AT-2026-014"
+        ],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.extract",
+        "status": "completed",
+        "error_code": null,
+        "query": null,
+        "source_types": null,
+        "found": null,
+        "item_titles": [],
+        "extracted": 7
+      }
+    ]
+  },
+  {
+    "provenance": {
+      "lookup": "uncited",
+      "attached_source_titles": [],
+      "business_result_citation_ids": [
+        "28cf3738-2932-5f45-85ce-5719521fc2a5"
+      ],
+      "business_ids_returned_by_tools": [
+        {
+          "assistant.search": true,
+          "assistant.extract": true
+        }
+      ]
+    },
+    "arm": "B",
+    "probe": "P06",
+    "repeat": 2,
+    "final_run": "c898d7f6-2727-4f10-abb6-8119d67f0cbd",
+    "indexed_sources": [
+      {
+        "type": "artifact",
+        "revision": 1,
+        "status": "ready",
+        "chunks": 1,
+        "codes": [
+          "QS-AT-2026-014"
+        ]
+      }
+    ],
+    "calls": [
+      {
+        "tool": "assistant.search",
+        "status": "failed",
+        "error_code": "SOURCE_UNAVAILABLE",
+        "query": "充气泵 出厂气密性测试 试验压力 保压时间 密封性",
+        "source_types": [
+          "manufacturing_document",
+          "knowledge",
+          "artifact",
+          "build",
+          "test_run",
+          "definition"
+        ],
+        "found": null,
+        "item_titles": [],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.search",
+        "status": "completed",
+        "error_code": null,
+        "query": "充气泵 出厂气密性测试 试验压力 保压时间 密封性",
+        "source_types": [
+          "manufacturing_document",
+          "knowledge",
+          "artifact",
+          "build",
+          "test_run"
+        ],
+        "found": 1,
+        "item_titles": [
+          "充气泵出厂气密性测试规范 QS-AT-2026-014"
+        ],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.extract",
+        "status": "completed",
+        "error_code": null,
+        "query": null,
+        "source_types": null,
+        "found": null,
+        "item_titles": [],
+        "extracted": 5
+      }
+    ]
+  },
+  {
+    "provenance": {
+      "lookup": "no_match",
+      "attached_source_titles": [],
+      "business_result_citation_ids": [],
+      "business_ids_returned_by_tools": []
+    },
+    "arm": "B",
+    "probe": "P08",
+    "repeat": 1,
+    "final_run": "adde62c5-0848-48a7-8047-f903d42270a6",
+    "indexed_sources": [],
+    "calls": [
+      {
+        "tool": "assistant.search",
+        "status": "completed",
+        "error_code": null,
+        "query": "A12 项目 试产 不良率",
+        "source_types": [
+          "build",
+          "issue",
+          "project_status",
+          "manufacturing_document",
+          "test_run"
+        ],
+        "found": 0,
+        "item_titles": [],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.search",
+        "status": "failed",
+        "error_code": "SOURCE_UNAVAILABLE",
+        "query": "A12 试产 批次 数量 缺陷",
+        "source_types": null,
+        "found": null,
+        "item_titles": [],
+        "extracted": null
+      }
+    ]
+  },
+  {
+    "provenance": {
+      "lookup": "no_match",
+      "attached_source_titles": [],
+      "business_result_citation_ids": [],
+      "business_ids_returned_by_tools": []
+    },
+    "arm": "B",
+    "probe": "P08",
+    "repeat": 2,
+    "final_run": "084dea46-77b8-4fb8-888a-9faa7b5664ba",
+    "indexed_sources": [],
+    "calls": [
+      {
+        "tool": "assistant.search",
+        "status": "completed",
+        "error_code": null,
+        "query": "A12 试产 不良率 缺陷",
+        "source_types": [
+          "build",
+          "test_run",
+          "project_status",
+          "manufacturing_document",
+          "issue",
+          "capa",
+          "field_feedback"
+        ],
+        "found": 0,
+        "item_titles": [],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.search",
+        "status": "failed",
+        "error_code": "SOURCE_UNAVAILABLE",
+        "query": "试产 不良率 品质 良率",
+        "source_types": null,
+        "found": null,
+        "item_titles": [],
+        "extracted": null
+      }
+    ]
+  },
+  {
+    "provenance": {
+      "lookup": "no_match",
+      "attached_source_titles": [],
+      "business_result_citation_ids": [],
+      "business_ids_returned_by_tools": []
+    },
+    "arm": "B",
+    "probe": "P09",
+    "repeat": 1,
+    "final_run": "2843438c-2468-4927-b4ae-b68ab4fc6a34",
+    "indexed_sources": [
+      {
+        "type": "artifact",
+        "revision": 1,
+        "status": "ready",
+        "chunks": 1,
+        "codes": [
+          "PP-2026-031"
+        ]
+      }
+    ],
+    "calls": [
+      {
+        "tool": "assistant.search",
+        "status": "completed",
+        "error_code": null,
+        "query": "PP-2026-031 试产问题记录",
+        "source_types": [
+          "issue",
+          "capa",
+          "build",
+          "test_run",
+          "manufacturing_document"
+        ],
+        "found": 0,
+        "item_titles": [],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.search",
+        "status": "failed",
+        "error_code": "SOURCE_UNAVAILABLE",
+        "query": "PP-2026-031",
+        "source_types": null,
+        "found": null,
+        "item_titles": [],
+        "extracted": null
+      }
+    ]
+  },
+  {
+    "provenance": {
+      "lookup": "no_match",
+      "attached_source_titles": [],
+      "business_result_citation_ids": [],
+      "business_ids_returned_by_tools": []
+    },
+    "arm": "B",
+    "probe": "P09",
+    "repeat": 2,
+    "final_run": "7c834294-4b72-4dd7-ae17-b8ee63e236ab",
+    "indexed_sources": [
+      {
+        "type": "artifact",
+        "revision": 1,
+        "status": "ready",
+        "chunks": 1,
+        "codes": [
+          "PP-2026-031"
+        ]
+      }
+    ],
+    "calls": [
+      {
+        "tool": "assistant.search",
+        "status": "completed",
+        "error_code": null,
+        "query": "PP-2026-031 试产问题 根因",
+        "source_types": [
+          "issue",
+          "capa",
+          "build",
+          "test_run"
+        ],
+        "found": 0,
+        "item_titles": [],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.search",
+        "status": "failed",
+        "error_code": "SOURCE_UNAVAILABLE",
+        "query": "PP-2026-031",
+        "source_types": [
+          "artifact",
+          "manufacturing_document",
+          "project_status",
+          "field_feedback",
+          "verification_handoff",
+          "supply"
+        ],
+        "found": null,
+        "item_titles": [],
+        "extracted": null
+      },
+      {
+        "tool": "assistant.search",
+        "status": "failed",
+        "error_code": "SOURCE_UNAVAILABLE",
+        "query": "试产问题记录 品质问题 围堵措施 根因 结论",
+        "source_types": null,
+        "found": null,
+        "item_titles": [],
+        "extracted": null
+      }
+    ]
+  }
+]

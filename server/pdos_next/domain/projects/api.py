@@ -2,7 +2,10 @@
 
 from uuid import UUID
 
+from sqlalchemy import select
+
 from pdos_next.core.database import category_transaction, tenant_session
+from pdos_next.core.models import Grant
 from pdos_next.core.service import Context, require_access
 from pdos_next.errors import DomainError
 
@@ -14,17 +17,70 @@ from .service import _project
 
 
 def register_routes(app, engine, auth_dependency):
+    @app.get("/v1/categories/{category_id}/products/{product_id}/projects/{project_id}/specification")
+    def project_specification(product_id: UUID, project_id: UUID, ctx: Context = auth_dependency):
+        from pdos_next.domain.categories.products.freeze import material
+
+        with tenant_session(
+            engine, ctx.tenant_id, actor_id=ctx.actor_id, requester_id=ctx.requester_id,
+            category_id=ctx.category_id, read_snapshot=True,
+        ) as s:
+            product = require_access(s, ctx, product_id)
+            project, _, value = material(s, ctx, product_id, project_id)
+            return {**value, "project_id": str(project.id), "product_revision": product.revision}
+
+    @app.get("/v1/categories/{category_id}/npi-frameworks/{project_type}/settings")
+    def npi_framework_settings(project_type: ProjectType, ctx: Context = auth_dependency):
+        from pdos_next.core.category_scope import category_scope
+
+        from .npi import catalog as framework_catalog
+        from .npi.starter import starter as framework_starter
+        from .team.roles import _administrator
+
+        with tenant_session(
+            engine,
+            ctx.tenant_id,
+            actor_id=ctx.actor_id,
+            requester_id=ctx.requester_id,
+            category_id=ctx.category_id,
+            read_snapshot=True,
+        ) as s:
+            category = category_scope(s, ctx)
+            return {
+                "category_revision": category.revision,
+                "can_manage": _administrator(s, ctx)
+                and bool(
+                    s.scalar(
+                        select(Grant.can_write).where(
+                            Grant.tenant_id == ctx.tenant_id,
+                            Grant.category_id == ctx.category_id,
+                            Grant.principal_id == ctx.requester_id,
+                        )
+                    )
+                ),
+                "items": (items := framework_catalog.history(s, ctx, project_type)),
+                # P137: with nothing drafted or published yet, offer the standard framework
+                # as the first draft. Saving and publishing stay the administrator's commands.
+                "starter": None if items else framework_starter(project_type),
+            }
+
     @app.get("/v1/categories/{category_id}/npi-frameworks/{project_type}")
     def npi_framework_history(
-        project_type: ProjectType, before_revision: int | None = None, ctx: Context = auth_dependency,
+        project_type: ProjectType,
+        before_revision: int | None = None,
+        ctx: Context = auth_dependency,
     ):
         from pdos_next.core.category_scope import category_scope
 
         from .npi import catalog as framework_catalog
 
         with tenant_session(
-            engine, ctx.tenant_id, actor_id=ctx.actor_id, requester_id=ctx.requester_id,
-            category_id=ctx.category_id, read_snapshot=True,
+            engine,
+            ctx.tenant_id,
+            actor_id=ctx.actor_id,
+            requester_id=ctx.requester_id,
+            category_id=ctx.category_id,
+            read_snapshot=True,
         ) as s:
             category_scope(s, ctx)
             return framework_catalog.history(s, ctx, project_type, before_revision)
@@ -34,8 +90,12 @@ def register_routes(app, engine, auth_dependency):
         from .npi.planning import read
 
         with tenant_session(
-            engine, ctx.tenant_id, actor_id=ctx.actor_id, requester_id=ctx.requester_id,
-            category_id=ctx.category_id, read_snapshot=True,
+            engine,
+            ctx.tenant_id,
+            actor_id=ctx.actor_id,
+            requester_id=ctx.requester_id,
+            category_id=ctx.category_id,
+            read_snapshot=True,
         ) as s:
             require_access(s, ctx, product_id)
             project, link, _ = _project(s, ctx, product_id, project_id)
@@ -43,11 +103,16 @@ def register_routes(app, engine, auth_dependency):
 
     @app.post("/v1/categories/{category_id}/products/{product_id}/projects/{project_id}/npi/retry")
     def retry_project_npi(
-        product_id: UUID, project_id: UUID, data: Retry, ctx: Context = auth_dependency,
+        product_id: UUID,
+        project_id: UUID,
+        data: Retry,
+        ctx: Context = auth_dependency,
     ):
         from .npi.continuation import retry
 
-        return category_transaction(engine, ctx, lambda s: retry(s, ctx, product_id, project_id, data))
+        return category_transaction(
+            engine, ctx, lambda s: retry(s, ctx, product_id, project_id, data)
+        )
 
     @app.get(
         "/v1/categories/{category_id}/products/{product_id}/projects/{project_id}/plan-comparison"

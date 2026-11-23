@@ -8,11 +8,10 @@ import json
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.bindings import SkillBinding
-from pdos_next.agent.kernel.context_layout import compare, outline
 from pdos_next.agent.kernel.graph import FINAL_TURN, AgentKernel, Budget
-from pdos_next.agent.kernel.prompts import PromptCatalog
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.kernel.prompts import NATIVE_OUTPUT_VERSIONS, PromptCatalog
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.agent.kernel.wire_layout import (
     LAYOUT_PROMPT_VERSIONS,
@@ -23,9 +22,11 @@ from pdos_next.agent.kernel.wire_layout import (
     enabled,
     typed,
 )
-from pdos_next.agent.kernel.work_state import PAGE_MATERIAL_BOUNDARY
 from pdos_next.agent.memory.candidates import MEMORY_CANDIDATE_PROMPT_VERSIONS
+from pdos_next.agent.session.context_layout import compare, outline
+from pdos_next.agent.session.work_state import PAGE_MATERIAL_BOUNDARY
 from pdos_next.providers.agent_client import request_body
+from tests.agent.kernel import pure_graph
 from tests.agent.kernel.test_graph import Host, final, scope
 from tests.agent.kernel.test_native_protocols import SCHEMA, route
 
@@ -129,8 +130,8 @@ def read(identity):
 
 def run(turns, *, goal, version=DRAFT, budget=None):
     host = Capturing(turns)
-    AgentKernel(host, default_registry(), budget=budget or Budget(),
-                prompt=PromptCatalog().version(version)).execute(
+    pure_graph.execute(AgentKernel(host, default_registry(), budget=budget or Budget(),
+                prompt=PromptCatalog().version(version)),
         scope(), goal=goal, checkpointer=InMemorySaver(), preload=["gap_check"],
         execution_key="wire-layout")
     return host
@@ -197,7 +198,7 @@ def test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it(version):
     describes = "run_envelope" in content and "skill_body" in content
     assert describes == (version in LAYOUT_PROMPT_VERSIONS)
     if describes:
-        assert f'"{OPENING_REPLY}"' in content
+        assert (f'"{OPENING_REPLY}"' in content) == (version not in NATIVE_OUTPUT_VERSIONS)
         for kind in ("server_progress", "server_instruction", "human_answers",
                      "category_adoption", "page_material"):
             assert kind in content
@@ -209,4 +210,4 @@ def test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it(version):
 def test_every_listed_layout_version_is_registered():
     registered = {entry["version"] for entry in PromptCatalog().versions()}
     assert LAYOUT_PROMPT_VERSIONS <= registered
-    assert PromptCatalog().active_version not in LAYOUT_PROMPT_VERSIONS  # Still a draft.
+    assert PromptCatalog().active_version in LAYOUT_PROMPT_VERSIONS

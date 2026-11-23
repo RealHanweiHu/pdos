@@ -4,10 +4,12 @@ from dataclasses import replace
 
 import pytest
 
-from pdos_next.agent.kernel.context_budget import fit_messages, measure
-from pdos_next.agent.kernel.gateway import AgentGateway
+from tests.agent.kernel import pure_graph
+from pdos_next.agent.session.context_admission import fit_messages
+from pdos_next.agent.kernel.context_budget import measure
+from pdos_next.agent.governance.gateway import AgentGateway
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.types import WireAgentOutput
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_bound_read_host import make_host
@@ -127,9 +129,10 @@ def test_graph_preserves_context_incomplete_details_as_partial_without_retry():
             "missing": [{"field": "work_state.constraints", "estimated_tokens": 5_000}],
         })
     host.model = blocked
-    result = AgentKernel(host, default_registry()).execute(scope(), goal="当前原话")["output"]
+    result = pure_graph.execute(AgentKernel(host, default_registry()), scope(), goal="当前原话")["output"]
     assert result["status"] == "partial" and result["result"]["context_incomplete"]
-    assert result["unfinished"] == ["work_state.constraints"] and len(calls) == 1
+    assert result["result"]["missing"] == [{"field": "work_state.constraints", "estimated_tokens": 5_000}]
+    assert len(calls) == 1
 
 
 def test_unknown_32k_route_reports_fixed_surface_and_effective_recovery():

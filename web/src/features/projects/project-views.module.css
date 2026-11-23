@@ -168,9 +168,11 @@
 .monogram { flex-shrink:0; display:grid; place-items:center; width:37px; height:37px; border:1px solid var(--border); border-radius:8px; font:12px var(--font-geist-mono),monospace; color:var(--text-subtle); cursor:pointer; }
 .monogram:hover { background:var(--muted); }
 .projectIdentity { min-width:0; }
-.stageLink { display:flex; align-items:center; gap:8px; margin-top:5px; font-size:11px; color:var(--text-subtle); cursor:pointer; }
-.stageUnknown { width:28px; height:4px; border:1px solid var(--border); }
-.projectLead { margin-left:auto; font-size:11px; color:var(--text-subtle); white-space:nowrap; }
+.workspaceTitle { align-items:flex-start; justify-content:space-between; }
+.workspaceTitle h1 { font-size:22px; line-height:1.6; letter-spacing:-.02em; }
+.projectMeta { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:6px; font-size:12px; color:var(--text-subtle); }
+.stageLink { display:inline-flex; align-items:center; gap:3px; color:var(--foreground); cursor:pointer; }
+.stageLink:hover { color:var(--primary); }
 .tabBar { gap:26px; margin:0 0 24px; }
 .tabs { gap:26px; }
 .tabs button { padding-bottom:12px; min-height:30px; }
@@ -190,7 +192,10 @@
 .projectDetails[open] summary { margin-bottom:14px; }
 .projectDetails .readTime { text-align:left; }
 @media(max-width:1000px) { .workspaceGrid { grid-template-columns:minmax(0,1fr); gap:24px; } }
-@media(max-width:640px) { .workspaceTitle h1 { font-size:17px; } .projectLead { display:none; } .tabs { gap:20px; } .tabBar { gap:12px; } .more { margin-left:0; } .tabs button,.more summary { min-height:40px; } }
+@media(max-width:640px) { .workspaceTitle h1 { font-size:20px; } .tabs { gap:20px; } .tabBar { gap:12px; } .more { margin-left:0; } .tabs button,.more summary { min-height:40px; } }
 
 .overviewBuildSelect { display:grid; gap:6px; font-size:12px; color:var(--text-subtle); margin-bottom:14px; }
 .overviewBuildSelect select { width:100%; min-width:0; font-size:12px; color:var(--foreground); }
+
+.plannedTag { margin-left: auto; padding: 0 6px; border: 1px dashed var(--input); border-radius: 999px; color: var(--text-tertiary); font-size: 10.5px; line-height: 16px; }
+.more button { display: flex; align-items: center; gap: 8px; }

@@ -7,7 +7,8 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from pdos_next.agent.kernel.qualification_binding import fingerprint, model_identity
+from pdos_next.agent.domain_bindings.category_candidate import CategoryCandidateInput
+from pdos_next.agent.governance.qualification_binding import fingerprint, model_identity
 from pdos_next.domain.categories.preproject.schemas import ProposalCreate
 from pdos_next.errors import DomainError
 from pdos_next.providers.agent_client import (
@@ -180,6 +181,83 @@ def test_proposal_array_envelope_is_scoped_to_minimax_m3_and_proposal_create():
         assert parse_turn(value, configured).calls[0].arguments["groups"] == groups
     message["tool_calls"][0]["function"]["name"] = tool_name("proposal.item.patch")
     assert parse_turn(value, minimax()).calls[0].arguments["groups"] == groups
+
+
+def test_category_lists_decode_only_at_typed_fields_and_replay_original_message():
+    boundary = {"definition": "便携工具", "includes": {"item": ["整机", "附件"]},
+                "excludes": {"item": ["固定设备"]}, "edge_cases": {"item": ["组合装"]},
+                "material": {"item": ["原文"]}}
+    segment = {"segment": "试用人群", "jtbd": {"item": ["维护设备"]}}
+    args = {"key": "portable-tool", "name": "便携工具", "purpose": "维护",
+            "groups": {"knowledge": [{"kind": "boundary", "content": boundary},
+                                     {"kind": "segment", "content": segment}]}}
+    value = reply("openai-compatible", tools=True)
+    message = value["choices"][0]["message"]
+    function = {"name": tool_name("category.create"), "arguments": json.dumps(args)}
+    message["tool_calls"][0]["function"] = function
+    turn = parse_turn(value, minimax())
+    decoded = turn.calls[0].arguments
+    rows = CategoryCandidateInput.model_validate(decoded).groups.knowledge
+    assert rows[0].content["includes"] == ["整机", "附件"]
+    assert rows[0].content["material"] == {"item": ["原文"]}
+    assert rows[1].content["jtbd"] == ["维护设备"]
+    history = assistant(turn)
+    assert restore_assistant(minimax(), history) == [message]
+    history["tool_calls"][0]["arguments"] = args
+    assert restore_assistant(minimax(), history) == [message]
+    assert json.loads(function["arguments"]) == args
+    for configured in (route("openai-compatible"), replace(minimax(), model="Other")):
+        assert parse_turn(value, configured).calls[0].arguments == args
+    # An extra key or a malformed element must still reach the normal field error.
+    for malformed in ({"item": [], "extra": True}, {"item": [123]}):
+        boundary["includes"] = malformed
+        function["arguments"] = json.dumps(args)
+        with pytest.raises(ValidationError):
+            CategoryCandidateInput.model_validate(parse_turn(value, minimax()).calls[0].arguments)
+
+
+def test_category_empty_fields_retain_native_replay_and_keep_unexpected_values_invalid():
+    args = {"groups": {"parameters": [{"name": "压力", "standard_condition": {},
+                                      "method": {"unit": "keep"}, "direction": {}}],
+                       "knowledge": [
+                           {"kind": "boundary", "content": {"includes": {"item": ["整机"]}}},
+                           {"kind": "competitor", "content": {"prices": {}, "metrics": {},
+                                                             "features": [{"value": False}]}}]}}
+    value = reply("openai-compatible", tools=True)
+    native = value["choices"][0]["message"]
+    native["tool_calls"][0]["function"] = {
+        "name": tool_name("category.create"), "arguments": json.dumps(args),
+    }
+    turn = parse_turn(value, minimax())
+    groups = turn.calls[0].arguments["groups"]
+    assert groups["parameters"] == [{"name": "压力", "standard_condition": None,
+                                    "method": {"unit": "keep"}, "direction": {}}]
+    assert groups["knowledge"][1]["content"] == {"prices": [], "metrics": [],
+                                                 "features": [{"value": False}]}
+    history = assistant(turn)
+    assert restore_assistant(minimax(), history) == [native]
+    historical = json.loads(json.dumps(args))
+    historical["groups"]["knowledge"][0]["content"]["includes"] = ["整机"]
+    history["tool_calls"][0]["arguments"] = historical
+    assert restore_assistant(minimax(), history) == [native]
+    historical["groups"]["parameters"][0]["name"] = "篡改"
+    with pytest.raises(DomainError):
+        restore_assistant(minimax(), history)
+
+
+def test_replay_keeps_an_old_batch_with_a_decoded_proposal_and_raw_category():
+    value, native = proposal_reply({"items": {"item": []}})
+    args = {"groups": {"knowledge": [{"kind": "segment", "content": {"jtbd": {"item": ["任务"]}}}]}}
+    native["tool_calls"].append({
+        "id": "category-2", "type": "function",
+        "function": {"name": tool_name("category.create"), "arguments": json.dumps(args)},
+    })
+    stored = assistant(parse_turn(value, minimax()))
+    stored["tool_calls"][1]["arguments"] = args
+    assert restore_assistant(minimax(), stored) == [native]
+    stored["tool_calls"][1]["arguments"] = {"groups": {}}
+    with pytest.raises(DomainError):
+        restore_assistant(minimax(), stored)
 
 
 @pytest.mark.parametrize("inline", [False, True])
@@ -745,3 +823,37 @@ def test_admission_measures_the_definitions_as_minimax_sends_them():
         "fixed", sent, [], schema)["segments"]
     assert measure(route("openai-compatible"), "fixed", REFERENCED_TOOLS, [], REFERENCED)[
         "segments"] == segments("fixed", REFERENCED_TOOLS, [], REFERENCED)["segments"]
+
+
+def test_optional_object_parameters_lose_their_null_branch_on_minimax_only():
+    """D652: MiniMax-M3 drops a large object under anyOf [object, null]."""
+    from pdos_next.domain.projects.schemas import PlanApplyPayload
+    from pdos_next.providers.agent_wire import inline_refs, optional_objects, wire_schemas
+
+    registered = PlanApplyPayload.model_json_schema()
+    tool = {"name": "work_0plan_0apply", "parameters": registered}
+    (sent,), _ = wire_schemas(minimax(), [tool], None)
+    draft = sent["parameters"]["properties"]["draft"]
+    assert draft["type"] == "object" and "anyOf" not in draft and "default" not in draft
+    # Nested optional objects (the draft's own npi part) are sent the same way.
+    assert draft["properties"] == optional_objects(
+        inline_refs(registered)["properties"]["draft"]["anyOf"][0])["properties"]
+    assert draft["properties"]["npi"]["type"] == "object"
+    assert "draft" not in sent["parameters"].get("required", [])
+    # The registered schema is not touched, and other routes still get it as it is.
+    assert registered["properties"]["draft"]["anyOf"][1] == {"type": "null"}
+    assert wire_schemas(route("openai-compatible"), [tool], None)[0] == [tool]
+    # Only an optional object that defaults to null changes.
+    kept = {"type": "object", "properties": {
+        "text": {"anyOf": [{"type": "string"}, {"type": "null"}], "default": None},
+        "required_or_null": {"anyOf": [{"type": "object"}, {"type": "null"}]},
+        "three": {"anyOf": [{"type": "object"}, {"type": "array"}, {"type": "null"}],
+                  "default": None},
+    }}
+    assert optional_objects(kept) == kept
+    # Omitting the parameter still validates as no draft.
+    assert PlanApplyPayload.model_validate({
+        "project_id": "d46d6312-e2af-4dda-899e-3f96ab747bca",
+        "proposal_id": "18166377-a465-47d8-91c0-77d2e39640d5",
+        "expected_project_revision": 1}).draft is None
+

@@ -1,0 +1,133 @@
+{
+  "provider": "minimax",
+  "model": "MiniMax-M3",
+  "profile": "assistant_compare",
+  "run_id": "499d9292-65d8-4b5c-ae1f-dda3bdaf29f8",
+  "workflow": {
+    "run_id": "499d9292-65d8-4b5c-ae1f-dda3bdaf29f8",
+    "status": "completed"
+  },
+  "passed": true,
+  "rows": [
+    {
+      "new": {
+        "quote": "压力 12 bar\n",
+        "locator": {
+          "native": [
+            "line:3"
+          ],
+          "char_end": 20,
+          "line_end": 3,
+          "char_start": 10,
+          "line_start": 3
+        },
+        "value_kind": "text",
+        "citation_id": "e76b557e-4959-5f6a-896d-04727de7fbbf"
+      },
+      "old": {
+        "quote": "压力 10 bar\n",
+        "locator": {
+          "native": [
+            "line:3"
+          ],
+          "char_end": 20,
+          "line_end": 3,
+          "char_start": 10,
+          "line_start": 3
+        },
+        "value_kind": "text",
+        "citation_id": "26c61605-8a2d-51ab-94e8-6cadc1335648"
+      },
+      "kind": "modified",
+      "label": "压力参数由 10 bar 修订为 12 bar（第 3 行对齐修改，kind=modified，aligned=true）",
+      "impact": {
+        "quote": "压力 12 bar",
+        "status": "documented_quote",
+        "citation_id": "e76b557e-4959-5f6a-896d-04727de7fbbf"
+      },
+      "status": "documented_quote",
+      "aligned": true,
+      "change_id": "8bfde75035ad86d67afa1454a8d6a8c1d554d75a2b3e03144d443e4847ef7eb7",
+      "questions": [
+        "待确认：12 bar 是否为新的工作压力规格，还是仅为文档数值更正（批内无其他改动可佐证）？",
+        "待确认：是否有其他资料（图纸、规格书、测试或认证文件）仍按 10 bar 引用，需要同步核对？"
+      ],
+      "read_call_id": "ece6c229-b0c5-4213-9d7b-428419eccdee"
+    }
+  ],
+  "calls": [
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "assistant.materials.read",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "assistant.compare",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_compare"
+    },
+    {
+      "tool": "assistant.comparison.read",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_compare"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_compare"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    }
+  ],
+  "real_calls": 2,
+  "usage": [
+    {
+      "input_tokens": 3487,
+      "output_tokens": 107,
+      "cache_read_tokens": 182,
+      "cache_creation_tokens": 0
+    },
+    {
+      "input_tokens": 3932,
+      "output_tokens": 2015,
+      "cache_read_tokens": 3487,
+      "cache_creation_tokens": 0
+    }
+  ],
+  "provider_request_ids": [
+    "07524bf629dda1b25e3f8d35755248c9",
+    "07524bfda5e026b27f48960f0b418b92"
+  ],
+  "output_cap": 4096,
+  "rubric": {
+    "completed": true,
+    "directed_difference": true,
+    "distinct_sources_and_read_receipt": true
+  }
+}

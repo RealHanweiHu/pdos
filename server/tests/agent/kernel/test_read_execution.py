@@ -7,13 +7,9 @@ from uuid import uuid4
 
 import pytest
 from pdos_next.agent.kernel.bindings import execution_key
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
-from pdos_next.agent.kernel.read_execution import (
-    ReadBinding,
-    ReadSource,
-    build_read_binding,
-    verify_read_source,
-)
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
+from pdos_next.agent.session.read_execution import ReadBinding, build_read_binding, verify_read_source
+from pdos_next.agent.kernel.bindings import ReadSource
 from pdos_next.agent.kernel.registry import ToolRegistry, ToolSpec
 from pdos_next.agent.kernel.types import RunScope
 from pdos_next.core.service import digest
@@ -38,6 +34,7 @@ def fixture(isolation="main", *, compute=False):
         name, "Synthetic registered reader", {"type": "object", "properties": {
             "query": {"type": "string"},
         }}, {"type": "object"}, "compute" if compute else "read", "READ",
+        isolations=frozenset({isolation}),
     )
     registry = ToolRegistry([spec])
     values = asdict(scope)

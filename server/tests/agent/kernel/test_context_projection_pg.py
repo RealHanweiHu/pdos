@@ -10,23 +10,24 @@ from langgraph.checkpoint.memory import InMemorySaver
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.domain_bindings.tools import default_registry
+from pdos_next.agent.governance.management import register_agreement
 from pdos_next.agent.kernel.bindings import SkillBinding
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.context_projection import check_messages
 from pdos_next.agent.kernel.disclosure import disclosure, skill_operations
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.management import register_agreement
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.session.context_projection import check_messages
+from pdos_next.agent.session.models import (
     AgentEvent,
     AgentRun,
     TenantAdministrator,
     TenantSkillEnablement,
 )
-from pdos_next.agent.kernel.tools import default_registry
-from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.errors import DomainError
 from pdos_next.providers.types import ProviderUsage
+from tests.agent.kernel import pure_graph
 from tests.agent.kernel.test_domain_adapter_transactions import fixture
 from tests.agent.kernel.test_gateway import configured_route
 from tests.agent.kernel.test_proposal_runs_pg import start
@@ -132,7 +133,15 @@ def test_unexpected_fields_fail_in_dev_test_and_are_explained_without_values_in_
     assert "PRIVATE OMITTED BODY" not in response.text
 
 
-def test_registered_graph_progressively_adds_context_and_replay_never_calls_provider(setup):
+@pytest.mark.parametrize("native", [False, True], ids=["active", "native"])
+def test_registered_graph_progressively_adds_context_and_replay_never_calls_provider(
+    setup, monkeypatch, native,
+):
+    if native:
+        from pdos_next.agent.kernel.prompts import NATIVE_OUTPUT_VERSION, PromptCatalog
+
+        monkeypatch.setattr(PromptCatalog, "active",
+                            property(lambda catalog: catalog.version(NATIVE_OUTPUT_VERSION)))
     owner, scope, host = host_for(setup)
     with Session(setup.admin) as session, session.begin():
         session.add(TenantAdministrator(tenant_id=setup.tenant, principal_id=setup.human))
@@ -147,7 +156,10 @@ def test_registered_graph_progressively_adds_context_and_replay_never_calls_prov
         def turn(self, route, **kwargs):
             self.requests.append(deepcopy(kwargs))
             if len(self.requests) == 1:
-                assert "proposal" not in json.loads(kwargs["messages"][0]["content"])["context"]
+                headers = (json.JSONDecoder().raw_decode(m["content"])[0]
+                           for m in kwargs["messages"] if m["role"] == "user")
+                envelope = next(h for h in headers if "goal" in h)
+                assert "proposal" not in envelope["context"]
                 return ModelTurn(usage=ProviderUsage(20, 10), calls=(
                     ToolCall(id="load-drafting", name="skill.load",
                              arguments={"name": "proposal_drafting"}),
@@ -163,7 +175,7 @@ def test_registered_graph_progressively_adds_context_and_replay_never_calls_prov
     host = BoundHost(owner.store, replace(host.adapters, route_for=lambda _: configured_route(),
         provider_for=lambda *_: "synthetic-provider", cost_required=False, provider_client=client))
     saver = InMemorySaver()
-    result = AgentKernel(host, default_registry()).execute(
+    result = pure_graph.execute(AgentKernel(host, default_registry()),
         scope, goal="Synthetic progressive context", checkpointer=saver,
         preload=("public_research",),
     )
@@ -183,5 +195,5 @@ def test_registered_graph_progressively_adds_context_and_replay_never_calls_prov
     assert before.keys() < after.keys()
     assert all(after[name] == definition for name, definition in before.items())
     assert "proposal.item.patch" not in before and "proposal.item.patch" in after
-    repeated = AgentKernel(host, default_registry()).execute(scope, checkpointer=saver)
+    repeated = pure_graph.execute(AgentKernel(host, default_registry()), scope, checkpointer=saver)
     assert repeated["output"] == result["output"] and len(client.requests) == 2

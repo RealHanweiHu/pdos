@@ -67,6 +67,7 @@ def view(row):
         "reason": row.reason,
         "author_id": str(row.author_id),
         "receipt_id": str(row.receipt_id),
+        "created_at": row.created_at.isoformat(),
         "previous_id": str(row.previous_id) if row.previous_id else None,
     }
 
@@ -118,7 +119,9 @@ def validate(s, ctx, command, scope, payload):
         state = "published" if payload.action == "publish" else "retired"
     if state != "retired":
         keys = {role["key"] for role in current(s, ctx.tenant_id)["roles"]}
-        missing = sorted({outcome.role for outcome in definition.outcomes} - keys)
+        referenced = {outcome.role for outcome in definition.outcomes}
+        referenced.update(definition.definition_review_roles or ())
+        missing = sorted(referenced - keys)
         if missing:
             raise DomainError(
                 "VALIDATION_FAILED", "框架引用未登记角色。", 422, detail={"role_keys": missing}
@@ -167,6 +170,19 @@ def apply_validated(s, ctx, command, scope, payload, value):
 
 def difference(old, new):
     changes = []
+    if old.get("definition_review_roles") != new.get("definition_review_roles"):
+        changes.append(
+            {
+                "section": "definition_review_roles",
+                "key": "definition_review_roles",
+                "before": {"roles": old["definition_review_roles"]}
+                if old.get("definition_review_roles")
+                else None,
+                "after": {"roles": new["definition_review_roles"]}
+                if new.get("definition_review_roles")
+                else None,
+            }
+        )
     for section in ("stages", "outcomes", "metrics"):
         before = {entry["key"]: entry for entry in old.get(section, ())}
         after = {entry["key"]: entry for entry in new.get(section, ())}

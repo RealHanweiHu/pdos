@@ -1,0 +1,132 @@
+{
+  "provider": "minimax",
+  "model": "MiniMax-M3",
+  "profile": "assistant_extract",
+  "run_id": "2af92d62-f4d8-44fe-9e88-6db583140247",
+  "workflow": {
+    "run_id": "2af92d62-f4d8-44fe-9e88-6db583140247",
+    "status": "completed"
+  },
+  "passed": true,
+  "rows": [
+    {
+      "quote": "压力 12 bar",
+      "locator": {
+        "native": [
+          "line:3"
+        ],
+        "char_end": 19,
+        "line_end": 3,
+        "char_start": 10,
+        "line_start": 3
+      },
+      "statement": "该引用中记载的压力为 12 bar。",
+      "citation_id": "d041a038-4415-564a-abc5-62b998d8dac4",
+      "read_call_id": "b42945f5-988b-41ff-a024-3410fa060a1f"
+    }
+  ],
+  "rubric": {
+    "completed": true,
+    "literal_quote_and_read_receipt": true,
+    "value_and_unit": true
+  },
+  "versions": {
+    "model_version": "MiniMax-M3",
+    "provider_key": "minimax",
+    "subtask_models": {
+      "assistant_extract": {
+        "provider_key": "minimax",
+        "model_version": "MiniMax-M3",
+        "model_route_digest": "f7a5cc947eddf219e9f789b60d441915b9925983094decae9785fe40ea34de28"
+      }
+    },
+    "prompt_identities": {
+      "main": {
+        "key": "xiaopai.main",
+        "version": "1.6.0-zh-draft",
+        "system_digest": "845a0decd38dc62e8be0258597fda9523d76972f5502d7a3f67e1c80dd917dc0",
+        "content_digest": "b7fcf4a7f96dedfe0ba61b9864550347ad7423b1464239a04fe87704f74f0ebb"
+      },
+      "assistant_extract": {
+        "key": "xiaopai.evidence.rows",
+        "version": "1.6.0-zh-draft",
+        "system_digest": "335f0a5819172bd20c9b85cb29a9ac10421fe82f2722e66ebd7e7395353f04ff",
+        "content_digest": "335f0a5819172bd20c9b85cb29a9ac10421fe82f2722e66ebd7e7395353f04ff"
+      }
+    },
+    "tool_definitions": {
+      "main": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+      "assistant_extract": "e1a1e75437ec82235d951fb3727e943e8a89bf7bb56d278c75b6810f80ca1f37"
+    }
+  },
+  "calls": [
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "assistant.materials.read",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_extract"
+    },
+    {
+      "tool": "assistant.passage.read",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_extract"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_extract"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    }
+  ],
+  "real_calls": 2,
+  "usage": [
+    {
+      "input_tokens": 1221,
+      "output_tokens": 90,
+      "cache_read_tokens": 183,
+      "cache_creation_tokens": 0
+    },
+    {
+      "input_tokens": 1377,
+      "output_tokens": 297,
+      "cache_read_tokens": 1221,
+      "cache_creation_tokens": 0
+    }
+  ],
+  "provider_request_ids": [
+    "07524d93daff3aef1c84ba99798501d7",
+    "07524d9b041dcfbcc0a7c19911e967c7"
+  ],
+  "output_cap": 4096
+}

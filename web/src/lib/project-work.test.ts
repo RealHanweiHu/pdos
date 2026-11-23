@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { blankWorkLocal, newWorkCommand, parseProjectWork, parseWorkPayload, restoreWorkLocal, runProjectWorkRequest, taskActions, validWorkCommand, workPrepared, workSemantic, workStorageKey, type ProjectWorkApi, type WorkCommand, type WorkOperation, type WorkPayload, type WorkPending, type WorkScope, type WorkTask } from "./project-work";
+import { blankWorkLocal, mergeWorkOutcomes, newWorkCommand, parseProjectWork, parseWorkPayload, restoreWorkLocal, runProjectWorkRequest, taskActions, validWorkCommand, workPrepared, workSemantic, workStorageKey, type ProjectWorkApi, type WorkCommand, type WorkOperation, type WorkPayload, type WorkPending, type WorkScope, type WorkTask } from "./project-work";
 
 // Transport substitutes establish no actual task, qualification or database fact.
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -62,4 +62,55 @@ test("G0 project reads validate fixed decisions, date-only deadlines and task li
   assert.equal(parseProjectWork(view, scope).g0_open_items![0].kind, "risk");
   for (const invalid of [{ ...view.g0_open_items[0], due_date: "2030-02-30" }, { ...view.g0_open_items[0], source: { kind: "artifact", id: id(94) } }, { ...view.g0_open_items[0], task: { id: id(6), revision: 0, state: "completed" } }]) assert.throws(() => parseProjectWork({ ...view, g0_open_items: [invalid] }, scope));
   assert.throws(() => parseProjectWork({ ...view, g0_open_items: [view.g0_open_items[0], view.g0_open_items[0]] }, scope));
+});
+
+test("checked plan sources remain readable through execution and commitment", () => {
+  const plan = {id:id(81),revision:1};
+  const task:WorkTask = {
+    id:id(6),version_id:id(82),revision:2,state:"assigned",title:"泵性能报告",goal:"核对泵性能",
+    outcomes:[{key:"report",text:"性能报告",required:true}],owner_id:id(4),assignee_id:id(7),recipient_id:id(4),
+    plan_task:plan,checked_plan_source:{key:"pump_performance",framework:{id:id(83),revision:2},task:plan},
+    sources:[],actual_start:null,submission:null,review:null,history:[],
+  };
+  const view = {project:{id:scope.projectId,revision:2,name:"合成泵项目",owner_id:id(4),visibility:"private"},
+    product_revision:1,members:[],tasks:[task],commitments:[],updates:[],as_of:at};
+  assert.equal(parseProjectWork(view,scope).tasks[0].id,task.id);
+  const acceptance = newWorkCommand(scope,1,"work.task.accept",
+    {project_id:scope.projectId,task:{id:task.id,revision:2},sources:[],reason:"本人承接"},task);
+  assert.deepEqual(acceptance.source_read_set,[]);
+  assert.throws(()=>parseProjectWork({...view,tasks:[{...task,checked_plan_source:undefined}]},scope));
+  assert.throws(()=>parseProjectWork({...view,tasks:[{...task,checked_plan_source:{...task.checked_plan_source,task:{...plan,revision:2}}}]},scope));
+  const commitment = {...payload("work.commitment.accept"),sources:[],task:{id:task.id,revision:2}};
+  assert.ok(parseWorkPayload(commitment,"work.commitment.accept",scope,task));
+});
+
+
+test("task cancellation preserves the original promise and requires its named release", () => {
+  const cancellation={actor_id:id(4),recorded_at:at,reason:"具名取消"};
+  const task:WorkTask={id:id(6),version_id:id(82),revision:3,state:"cancelled",title:"保留任务",goal:"原目标",
+    outcomes:[{key:"report",text:"原成果",required:true}],owner_id:id(4),assignee_id:id(7),recipient_id:id(4),
+    plan_task:null,sources:[source],actual_start:null,submission:null,review:null,history:[],cancellation};
+  const view={project:{id:scope.projectId,revision:1,name:"合成泵",owner_id:id(4),visibility:"category"},
+    product_revision:1,members:[],tasks:[task],commitments:[],updates:[],as_of:at};
+  assert.equal(parseProjectWork(view,scope).tasks[0].state,"cancelled");
+  assert.deepEqual(taskActions(task,id(4),id(4)),[]);
+  assert.throws(()=>parseProjectWork({...view,tasks:[{...task,cancellation:null}]},scope));
+  const body={project_id:scope.projectId,task:{id:task.id,revision:2},sources:[source],reason:"具名取消",action:"cancel"};
+  assert.ok(parseWorkPayload(body,"work.task.revise",scope));
+  assert.throws(()=>parseWorkPayload({...body,title:"修改原任务"},"work.task.revise",scope));
+  const original=payload("work.commitment.accept");
+  const released={...original,id:id(83),revision:1,task_id:task.id,promisor_id:id(7),status:"released_by_cancellation",created_at:at,release:{...cancellation,receipt_id:id(84)}};
+  assert.equal(parseProjectWork({...view,commitments:[released]},scope).commitments[0].status,"released_by_cancellation");
+  assert.throws(()=>parseProjectWork({...view,commitments:[{...released,release:null}]},scope));
+});
+
+
+test("merge keeps distinct meanings when legacy tasks share a local outcome key",()=>{
+  const first={id:id(6),revision:2,outcomes:[{key:"deliverable",text:"Pump operating conditions",required:true}]};
+  const second={...first,id:id(70),revision:3,outcomes:[{key:"deliverable",text:"Frozen specification package",required:true}]};
+  const result=mergeWorkOutcomes([first,second]);
+  assert.equal(result.outcomes.length,2);
+  assert.deepEqual(result.outcomes.map(item=>item.text),["Pump operating conditions","Frozen specification package"]);
+  assert.equal(new Set(result.outcomes.map(item=>item.key)).size,2);
+  assert.deepEqual(result.links,[{task:{id:second.id,revision:3},source_key:"deliverable",target_key:result.outcomes[1].key}]);
 });

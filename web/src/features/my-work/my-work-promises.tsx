@@ -13,15 +13,21 @@ const timingLabels: Record<PersonalTestStartPromise["timing"], string> = { await
 const runLabels: Record<PersonalTestStartPromise["run"]["status"], string> = { planned: "已计划", running: "进行中", results_pending: "待结果", reviewed: "已评审", disposed: "已处置" };
 const shortId = (id: string) => id.length > 12 ? id.slice(0, 8) : id;
 
-export function useMyWorkPromises(api: typeof browserApi, principalId: string, reload: number) {
+export function useMyWorkPromises(api: typeof browserApi, principalId: string, reload: number, enabled = true) {
   const [retry, setRetry] = useState(0);
   const scope = JSON.stringify([principalId, reload, retry]);
-  const [result, setResult] = useState<Queue & { scope: string }>({ ...empty(), scope });
+  const [result, setResult] = useState<Queue & { scope: string; api: typeof browserApi }>({ ...empty(), scope, api });
   const generation = useRef(0), busy = useRef(false), usedCursors = useRef(new Set<string>());
-  const queue: Queue = result.scope === scope ? result : empty();
+  const queue: Queue = enabled && result.scope === scope && result.api === api ? result : empty();
   useEffect(() => {
     let active = true;
     const own = ++generation.current;
+    if (!enabled) {
+      void Promise.resolve().then(() => {
+        if (generation.current === own) setResult({ ...empty(), scope, api });
+      });
+      return;
+    }
     busy.current = true; usedCursors.current = new Set();
     void (async () => {
       const value = await api<unknown>(personalTestStartPromisesPath());
@@ -29,11 +35,11 @@ export function useMyWorkPromises(api: typeof browserApi, principalId: string, r
       if (!isPersonalTestStartPromisePage(value, principalId)) throw new Error("开测承诺记录与当前本人身份不一致，或资料不完整，请重新读取。");
       const items = mergeTestStartPromises([], value.items);
       if (items.length > value.total_records || value.next_cursor === null && items.length !== value.total_records) throw new Error("开测承诺记录分页不完整，请重新读取。");
-      setResult({ scope, items, totalRecords: value.total_records, nextCursor: value.next_cursor, asOf: value.as_of, loadingMore: false, error: "" });
-    })().catch(failure => { if (active && generation.current === own) setResult({ ...empty(), scope, error: (failure as Error).message }); })
+      setResult({ scope, api, items, totalRecords: value.total_records, nextCursor: value.next_cursor, asOf: value.as_of, loadingMore: false, error: "" });
+    })().catch(failure => { if (active && generation.current === own) setResult({ ...empty(), scope, api, error: (failure as Error).message }); })
       .finally(() => { if (active && generation.current === own) busy.current = false; });
-    return () => { active = false; };
-  }, [api, principalId, scope]);
+    return () => { active = false; generation.current++; };
+  }, [api, principalId, scope, enabled]);
 
   function refresh() { generation.current++; setRetry(value => value + 1); }
   async function loadMore() {
@@ -51,9 +57,9 @@ export function useMyWorkPromises(api: typeof browserApi, principalId: string, r
       if (value.next_cursor && usedCursors.current.has(value.next_cursor)) throw new Error("开测承诺记录分页位置未推进，请重新读取。");
       const items = mergeTestStartPromises(queue.items, value.items);
       if (items.length > value.total_records || value.next_cursor === null && items.length !== value.total_records) throw new Error("开测承诺记录分页不完整，请重新读取。");
-      setResult({ scope, items, totalRecords: value.total_records, nextCursor: value.next_cursor, asOf: value.as_of, loadingMore: false, error: "" });
+      setResult({ scope, api, items, totalRecords: value.total_records, nextCursor: value.next_cursor, asOf: value.as_of, loadingMore: false, error: "" });
     } catch (failure) {
-      if (generation.current === own) setResult({ ...empty(), scope, error: (failure as Error).message });
+      if (generation.current === own) setResult({ ...empty(), scope, api, error: (failure as Error).message });
     } finally { if (generation.current === own) busy.current = false; }
   }
   return { ...queue, refresh, loadMore };

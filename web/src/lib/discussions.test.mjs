@@ -87,7 +87,7 @@ test("run cards say where the reply went without naming any hidden source", () =
   assert.equal(cardInProgress(settled), false);
   assert.equal(cardTone(settled), "done");
   assert.equal(cardNote(settled), "回复只给许晴看：这次读取的部分来源，串里有人看不到。");
-  assert.equal(cardNote({ ...settled, own: true, share_mode: "link" }), "你已分享回复链接；成员打开时按各自权限核对全部来源。");
+  assert.equal(cardNote({ ...settled, own: true, share_mode: "link" }), "你已分享回复链接。");
   assert.equal(cardNote({ ...settled, share_mode: "link", can_open_link: true }), "许晴分享了回复链接；打开前按你的权限核对全部来源。");
   assert.equal(cardNote({ ...settled, share_mode: "body" }), "许晴已把回复正文分享到串里。");
   assert.equal(cardNote({ ...settled, delivery: "public", own: false }), null);

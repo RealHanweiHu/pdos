@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { NamedCommandReview } from "@/features/projects/named-command-review";
 import { makeCommand } from "@/lib/named-command";
 import type { ProjectApi } from "@/lib/project-plan-view";
-import { actionNames, confirmationNames, splitLines, timeText, type HistoryRow } from "@/lib/d47-records";
+import { confirmationNames, splitLines, type HistoryRow } from "@/lib/d47-records";
 import { useNamedAction } from "./use-named-action";
 
 type Confirmation = { discipline: string; state: string; actor_id: string | null; note: string | null; at_revision: number | null; superseded_at_revision?: number };
@@ -28,7 +28,7 @@ export function parseContent(draft: Draft) {
   const constraints = splitLines(draft.constraints).map(line => { const [text, unit] = line.split("|").map(part => part.trim()); return { text, unit: unit || null }; });
   const affected = splitLines(draft.affected).map(line => {
     const [kind, id, revision, key] = line.split(/\s+/);
-    if (!kind || !id || !Number(revision)) throw new Error("受影响项每行写：类型 标识 版本 [行或工序key]");
+    if (!kind || !id || !Number(revision)) throw new Error("受影响项每行写：类型 编号 版本 [行或工序]");
     return { kind, id, revision: Number(revision), key: key || null };
   });
   if (!draft.responsible) throw new Error("请指定接口负责人。");
@@ -76,18 +76,18 @@ export function EngineeringInterfaces({ projectId, product, api, configurations,
     void action.start(() => makeCommand(product, "engineering.interface.update", { interface: { id: item.id, revision: item.revision }, record: { action: kind, discipline, note: note.trim() || null }, reason: note.trim() || (kind === "confirm" ? "本专业确认接口" : "本专业对接口有异议") }), "T1");
   }
   return <section className="min-w-0 space-y-3 rounded-lg border border-border p-3" aria-label="接口合同">
-    <header className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="flex items-center gap-2 font-semibold"><Plugs aria-hidden size={16}/>接口合同</h3><p className="subtle mt-1 text-xs">挂在工程配置下；各参与专业分别确认，负责人不代替确认。影响只沿登记的受影响项传播，待核实线索单列。</p></div>
+    <header className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="flex items-center gap-2 font-semibold"><Plugs aria-hidden size={16}/>接口合同</h3><p className="subtle mt-1 text-xs">各参与专业分别确认，负责人不能代替确认。</p></div>
       <Button size="sm" variant="ghost" disabled={action.busy} onClick={() => void refresh().catch(failure => action.setError((failure as Error).message))}><ArrowsClockwise aria-hidden/>刷新</Button></header>
     {action.error && <p role="alert" className="text-sm text-destructive [overflow-wrap:anywhere]">{action.error}</p>}
     {action.notice && <p role="status" className="text-sm">{action.notice}</p>}
-    {items === null ? <p className="subtle text-sm">正在读取接口…</p> : items.length === 0 ? <p className="subtle text-sm">本项目尚无接口合同。</p> : <ul className="space-y-3">{items.map(item => <li key={item.id} className="space-y-2 border-t border-border pt-2 text-sm">
+    {items === null ? <p className="subtle text-sm">正在加载…</p> : items.length === 0 ? <p className="subtle text-sm">还没有接口合同。</p> : <ul className="space-y-3">{items.map(item => <li key={item.id} className="space-y-2 border-t border-border pt-2 text-sm">
       <p className="font-medium">{item.content.name} · {item.content.kind} · v{item.revision} · {stateNames[item.state] ?? item.state}</p>
       <p className="subtle text-xs">模块：{item.content.modules.map(m => m.label).join("、")} · 约束：{item.content.constraints.map(c => c.unit ? `${c.text}（${c.unit}）` : c.text).join("；") || "无"} · 验证：{item.content.verification_method ?? "未定"}</p>
       <ul className="flex flex-wrap gap-2">{item.confirmations.map(row => <li key={row.discipline} className="rounded-full border border-border px-2 py-0.5 text-xs">{row.discipline}：{confirmationNames[row.state]}{row.note ? `（${row.note}）` : ""}
         {myRoles.has(row.discipline) && principalId !== item.content.responsible_id && <><button type="button" className="ml-1 underline" disabled={action.busy} onClick={() => respond(item, row.discipline, "confirm")}>确认</button><button type="button" className="ml-1 underline" disabled={action.busy} onClick={() => respond(item, row.discipline, "dispute")}>异议</button></>}</li>)}</ul>
       {item.superseded.length > 0 && <p className="subtle text-xs">已取代的确认 {item.superseded.length} 条（内容修订后需重新确认）。</p>}
-      <p className="text-xs">受影响项（确定）：{item.content.affected.map(a => a.label ?? `${a.kind}:${a.id.slice(0, 8)}`).join("、") || "无"}</p>
-      {item.content.leads.length > 0 && <p className="subtle text-xs">待核实线索（不作为确定影响）：{item.content.leads.map(l => l.text).join("；")}</p>}
+      <p className="text-xs">受影响项：{item.content.affected.map(a => a.label ?? `${a.kind}:${a.id.slice(0, 8)}`).join("、") || "无"}</p>
+      {item.content.leads.length > 0 && <p className="subtle text-xs">待核实线索：{item.content.leads.map(l => l.text).join("；")}</p>}
       <Button size="sm" variant="outline" disabled={action.busy} onClick={() => { setEditing(item); setDraft(toDraft(item)); }}>修订此接口</Button>
     </li>)}</ul>}
     <details className="space-y-2" open={!!editing}><summary className="cursor-pointer text-sm font-medium">{editing ? `修订：${editing.content.name}（第 ${editing.revision + 1} 版）` : "登记新接口"}</summary>
@@ -96,20 +96,19 @@ export function EngineeringInterfaces({ projectId, product, api, configurations,
         <label className="block text-sm">接口类型<input value={draft.kind} placeholder="机械尺寸、电源、通信协议…" onChange={e => setDraft({ ...draft, kind: e.target.value })}/></label>
         <label className="block text-sm">工程配置<select value={draft.configuration} onChange={e => setDraft({ ...draft, configuration: e.target.value })}><option value="">选择当前版本</option>{configurations.map(c => <option key={c.id} value={c.id}>{c.name} · v{c.revision}</option>)}</select></label>
         <label className="block text-sm">负责人<select value={draft.responsible} onChange={e => setDraft({ ...draft, responsible: e.target.value })}><option value="">选择项目成员</option>{members.map(m => <option key={m.principal_id} value={m.principal_id}>{m.name}</option>)}</select></label>
-        <label className="block text-sm">参与专业（角色标识，逗号分隔）<input value={draft.disciplines} placeholder="mechanical, electronics" onChange={e => setDraft({ ...draft, disciplines: e.target.value })}/></label>
+        <label className="block text-sm">参与专业（逗号分隔）<input value={draft.disciplines} placeholder="mechanical, electronics" onChange={e => setDraft({ ...draft, disciplines: e.target.value })}/></label>
         <label className="block text-sm">单位<input value={draft.units} placeholder="mm, V" onChange={e => setDraft({ ...draft, units: e.target.value })}/></label>
       </div>
-      <label className="block text-sm">参与模块（每行：标识 名称）<textarea value={draft.modules} onChange={e => setDraft({ ...draft, modules: e.target.value })}/></label>
+      <label className="block text-sm">参与模块（每行：编号 名称）<textarea value={draft.modules} onChange={e => setDraft({ ...draft, modules: e.target.value })}/></label>
       <label className="block text-sm">约束（每行：内容 | 单位）<textarea value={draft.constraints} onChange={e => setDraft({ ...draft, constraints: e.target.value })}/></label>
       <label className="block text-sm">验证方式<input value={draft.method} onChange={e => setDraft({ ...draft, method: e.target.value })}/></label>
-      <label className="block text-sm">受影响项（每行：类型 标识 版本 [key]，只填确定的显式依赖）<textarea value={draft.affected} placeholder="bom 3f…a1 1 motor" onChange={e => setDraft({ ...draft, affected: e.target.value })}/></label>
-      <label className="block text-sm">待核实线索（每行一条，不进入影响计算）<textarea value={draft.leads} onChange={e => setDraft({ ...draft, leads: e.target.value })}/></label>
+      <label className="block text-sm">受影响项（每行：类型 编号 版本 [行或工序]，只填确定受影响的）<textarea value={draft.affected} placeholder="bom 3f…a1 1 motor" onChange={e => setDraft({ ...draft, affected: e.target.value })}/></label>
+      <label className="block text-sm">待核实线索（每行一条）<textarea value={draft.leads} onChange={e => setDraft({ ...draft, leads: e.target.value })}/></label>
       <label className="block text-sm">说明或理由<input value={note} onChange={e => setNote(e.target.value)}/></label>
-      {!action.prepared && <div className="flex gap-2"><Button size="sm" variant="outline" disabled={action.busy} onClick={save}>预览</Button>{editing && <Button size="sm" variant="ghost" onClick={() => { setEditing(null); setDraft(blank(configurations[0]?.id ?? "")); }}>取消修订</Button>}</div>}
+      {!action.prepared && <div className="flex gap-2"><Button size="sm" variant="outline" disabled={action.busy} onClick={save}>保存</Button>{editing && <Button size="sm" variant="ghost" onClick={() => { setEditing(null); setDraft(blank(configurations[0]?.id ?? "")); }}>取消</Button>}</div>}
     </details>
     {action.prepared && <NamedCommandReview prepared={action.prepared} busy={action.busy} onCancel={action.cancel} onConfirm={() => void action.confirm("engineering_interface", "接口合同已保存。", async () => { setEditing(null); await refresh(); })}>
       <p className="text-xs">保存后状态：{stateNames[String((action.prepared.review.after as { state?: string })?.state)] ?? "—"}</p>
     </NamedCommandReview>}
-    {items && items.some(i => i.history?.length) && <p className="subtle text-xs">最近保存 {timeText(items[0]?.recorded_at)} · 动作记录见各接口详情（{Object.values(actionNames).length} 种动作）。</p>}
   </section>;
 }

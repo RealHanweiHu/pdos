@@ -11,10 +11,10 @@ from sqlalchemy.orm import Session
 
 from pdos_next.agent.enterprise_search.assistant_schemas import AssistantSearchInput
 from pdos_next.agent.enterprise_search.assistant_scope import retrieve
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.persistence import KernelStore
-from pdos_next.agent.kernel.work_state_models import AgentWorkState
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.session.run_store import KernelStore
+from pdos_next.agent.session.work_state_models import AgentWorkState
 from pdos_next.core.database import tenant_session
 from tests.agent.enterprise_search.test_retrieval_pg import index, register
 from tests.agent.kernel.test_run_continuation import path, scope, start

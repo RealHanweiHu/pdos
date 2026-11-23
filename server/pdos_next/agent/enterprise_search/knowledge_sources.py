@@ -3,7 +3,7 @@
 from sqlalchemy import Text, and_, case, cast, column, func, literal, or_, select
 from sqlalchemy.dialects.postgresql import JSONB, UUID, array
 
-from pdos_next.agent.kernel.models import PublicWebSnapshot
+from pdos_next.agent.session.models import PublicWebSnapshot
 from pdos_next.core.models import Claim
 
 

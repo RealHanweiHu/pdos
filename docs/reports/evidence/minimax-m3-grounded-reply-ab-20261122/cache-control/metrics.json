@@ -1,0 +1,150 @@
+[
+  {
+    "arm": "A",
+    "probe": "P02",
+    "before": [],
+    "final": {
+      "run_id": "659f6b96-5867-4b4a-9976-39d48c89b634",
+      "prompt": "1.5.1-grounded-reply-draft",
+      "profile": null,
+      "state": "completed",
+      "used_tokens": 19556,
+      "public_ms": 9188,
+      "public_basis": "terminal_with_summary",
+      "company_search_receipts": [],
+      "calls": [
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "63d807dc-70ce-40c8-9eca-8b1da165a9d5",
+          "input": 19170,
+          "output": 386,
+          "cached": 128,
+          "first_output_ms": 1358,
+          "provider_total_ms": 6617,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [],
+          "company_queries": [],
+          "has_parsed_text": true,
+          "has_structured": false,
+          "charged_micro_usd": 6480,
+          "cost_state": "actual"
+        }
+      ],
+      "tool_errors": []
+    }
+  },
+  {
+    "arm": "A",
+    "probe": "P03",
+    "before": [],
+    "final": {
+      "run_id": "63a04585-ead3-422b-b77b-56a5a8d477ab",
+      "prompt": "1.5.1-grounded-reply-draft",
+      "profile": null,
+      "state": "completed",
+      "used_tokens": 19353,
+      "public_ms": 4204,
+      "public_basis": "terminal_with_summary",
+      "company_search_receipts": [],
+      "calls": [
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "199384e1-087d-42d7-affe-c8e984a9db20",
+          "input": 19176,
+          "output": 177,
+          "cached": 184,
+          "first_output_ms": 1332,
+          "provider_total_ms": 2154,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [],
+          "company_queries": [],
+          "has_parsed_text": true,
+          "has_structured": false,
+          "charged_micro_usd": 6205,
+          "cost_state": "actual"
+        }
+      ],
+      "tool_errors": []
+    }
+  },
+  {
+    "arm": "B",
+    "probe": "P02",
+    "before": [],
+    "final": {
+      "run_id": "cda1cf5c-01d6-47f1-a4da-a6e7167dc027",
+      "prompt": "1.5.1-grounded-reply-draft",
+      "profile": null,
+      "state": "completed",
+      "used_tokens": 19503,
+      "public_ms": 5932,
+      "public_basis": "terminal_with_summary",
+      "company_search_receipts": [],
+      "calls": [
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "b10dd17f-80a5-41fd-a873-5900af0fa5ea",
+          "input": 19238,
+          "output": 265,
+          "cached": 18644,
+          "first_output_ms": 976,
+          "provider_total_ms": 2907,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [],
+          "company_queries": [],
+          "has_parsed_text": true,
+          "has_structured": false,
+          "charged_micro_usd": 1693,
+          "cost_state": "actual"
+        }
+      ],
+      "tool_errors": []
+    }
+  },
+  {
+    "arm": "B",
+    "probe": "P03",
+    "before": [],
+    "final": {
+      "run_id": "3eba4863-b4e1-4758-8f93-446b96ffeb9c",
+      "prompt": "1.5.1-grounded-reply-draft",
+      "profile": null,
+      "state": "completed",
+      "used_tokens": 19274,
+      "public_ms": 3486,
+      "public_basis": "terminal_with_summary",
+      "company_search_receipts": [],
+      "calls": [
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "b73fad85-0877-4091-a11a-38e044c5904d",
+          "input": 19258,
+          "output": 16,
+          "cached": 18645,
+          "first_output_ms": 794,
+          "provider_total_ms": 1040,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [],
+          "company_queries": [],
+          "has_parsed_text": true,
+          "has_structured": false,
+          "charged_micro_usd": 1386,
+          "cost_state": "actual"
+        }
+      ],
+      "tool_errors": []
+    }
+  }
+]

@@ -4,10 +4,11 @@ from uuid import uuid4
 
 import pytest
 
-from pdos_next.agent.kernel import tools
+from pdos_next.agent.domain_bindings import tools
 from pdos_next.agent.kernel.disclosure import disclosure, skill_operations
-from pdos_next.agent.kernel.extract_schemas import ExtractInput
-from pdos_next.agent.kernel.skills import SkillCatalog, SkillLoadInput
+from pdos_next.agent.subtasks.extract_schemas import ExtractInput
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.kernel.skills import SkillLoadInput
 
 ISOLATIONS = ("main", "research", "extract", "mcp", "assistant_extract", "assistant_compare")
 

@@ -19,13 +19,13 @@ from pdos_next.agent.kernel.disclosure import (
     record_disclosure,
     skill_operations,
 )
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.session.models import (
     AgentEvent,
     AgentRun,
     AgentToolCall,
     TenantSkillEnablement,
 )
-from pdos_next.agent.kernel.qualification_binding import model_identity, tool_identity
+from pdos_next.agent.governance.qualification_binding import model_identity, tool_identity
 from pdos_next.core.models import Artifact, Audit, Claim, Confirmation, Outbox, Receipt
 from pdos_next.core.service import digest
 from pdos_next.domain.categories.preproject.evidence_models import EvidenceLink
@@ -289,7 +289,7 @@ def test_mixed_claim_item_link_run_reverts_once_with_actual_receipts(setup, monk
 def test_mixed_revert_finish_failure_rolls_back_and_original_confirmation_retries(
     setup, monkeypatch
 ):
-    from pdos_next.agent.kernel import persistence
+    from pdos_next.agent.session import run_store as persistence
 
     history = mixed_history(setup, monkeypatch)
     preview = item_history.revert_preview(setup, history.fixture)

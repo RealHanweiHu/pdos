@@ -12,9 +12,9 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import AgentRun, TenantAdministrator
-from pdos_next.agent.kernel.persistence import KernelStore
-from pdos_next.agent.kernel.work_state import PAGE_MATERIAL_BOUNDARY
+from pdos_next.agent.session.models import AgentRun, TenantAdministrator
+from pdos_next.agent.session.run_store import KernelStore
+from pdos_next.agent.session.work_state import PAGE_MATERIAL_BOUNDARY
 from pdos_next.agent.memory import candidates
 from pdos_next.agent.memory.models import MemoryCandidate, MemoryNoteVersion
 from pdos_next.core.database import tenant_session

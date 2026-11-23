@@ -68,7 +68,7 @@ test("transfer requests preserve old responsibility and only the named target ca
   const wrong = { ...view(), waits: [{ ...view().waits[0], transfer: { ...wait.transfer, from_id: id(99) } }] }; assert.throws(() => parseExternalWaitView(wrong, scope));
 });
 test("a receipt for a different wait or operation cannot establish saved success", async () => {
-  const c = command("close"); for (const result of [{ ...receipt(c), result: { wait_id: id(99) } }, { ...receipt(c), operation: "work.task.create" }, { ...receipt(c), subject_type: "task" }]) await assert.rejects(runExternalWaitRequest(async <T>() => result as T, { stage: "execute", command: c }, scope, () => assert.fail(), () => true), /回执尚未核实/);
+  const c = command("close"); for (const result of [{ ...receipt(c), result: { wait_id: id(99) } }, { ...receipt(c), operation: "work.task.create" }, { ...receipt(c), subject_type: "task" }]) await assert.rejects(runExternalWaitRequest(async <T>() => result as T, { stage: "execute", command: c }, scope, () => assert.fail(), () => true), /还不确定是否保存成功/);
 });
 
 test("DTO whitespace and UUID spelling canonicalize before input comparison while exact execution replay stays unchanged", async () => {

@@ -8,15 +8,15 @@ from time import perf_counter
 from uuid import UUID, uuid4
 
 from fastapi.testclient import TestClient
-from g0_fixture import create_g0_project
+from g0_fixture import add_category_human, create_g0_project
 from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.api import ApiPorts
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.api import ApiPorts
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.api import create_app
-from pdos_next.core.models import Artifact, Category, Grant, Receipt, now
+from pdos_next.core.models import Artifact, Category, Grant, Principal, Receipt, now
 from tests.categories.preproject.test_evidence_commands_pg import artifact
 from tests.categories.preproject.test_g0 import create, decide_request, save, submit
 from tests.categories.preproject.test_g0 import work as work  # noqa: F401
@@ -80,6 +80,13 @@ def test_actual_cross_category_projects_page_detail_and_no_read_writes(setup):
     assert value["items"][0]["project"]["id"] == second.project_id
     assert value["items"][0]["category"]["id"] == str(other.category)
     assert value["next_cursor"] and value["unavailable_count"] == 0
+    for view in ("navigation", "work"):
+        lightweight = get(setup, f"?page_size=1&view={view}").json()
+        assert lightweight["next_cursor"] == value["next_cursor"]
+        entry = lightweight["items"][0]
+        assert entry["project"]["id"] == second.project_id
+        assert "governance" not in entry["project"] and "plan" not in entry["project"]
+        assert ("openItems" in entry) == (view == "work")
     remaining = get(setup, "?page_size=1&cursor=" + value["next_cursor"])
     assert remaining.status_code == 200, remaining.text
     assert remaining.json()["items"][0]["project"]["id"] == first.project_id
@@ -109,6 +116,48 @@ def test_actual_cross_category_projects_page_detail_and_no_read_writes(setup):
             }
         )
     )
+
+
+def test_pai_picker_filters_before_paging_and_ask_actions_follow_current_read_grants(setup):
+    readable = create_g0_project(
+        copy(setup), name="Both can read", reviewer=add_category_human(setup)
+    )
+    other = second_category(setup)
+    hidden = create_g0_project(other, name="Human only")
+    with Session(setup.admin) as session, session.begin():
+        for category_id in (setup.category, other.category):
+            grant = session.scalar(select(Grant).where(
+                Grant.category_id == category_id, Grant.principal_id == setup.agent
+            ))
+            grant.can_write = False
+            if category_id == other.category:
+                grant.expires_at = now() - timedelta(seconds=1)
+
+    page = get(setup, "?view=pai&page_size=1")
+    assert page.status_code == 200, page.text
+    assert [e["project"]["id"] for e in page.json()["items"]] == [readable.project_id]
+    assert page.json()["next_cursor"] is None and hidden.project_id not in page.text
+    assert get(setup, "?view=pai&cursor=" + hidden.project_id).status_code == 403
+    # The peer has a valid category grant but is outside the private project audience.
+    assert get(setup, "?view=pai", actor=setup.peer).json()["items"] == []
+    for view in ("full", "work"):
+        projects = [e["project"] for e in get(setup, "?view=" + view).json()["items"]]
+        assert {p["id"]: p["can_ask_pai"] for p in projects} == {
+            readable.project_id: True, hidden.project_id: False
+        }
+    with Session(setup.admin) as session, session.begin():
+        grant = session.scalar(select(Grant).where(
+            Grant.category_id == setup.category, Grant.principal_id == setup.human
+        ))
+        grant.expires_at = now() - timedelta(seconds=1)
+    assert get(setup, "?view=pai").json()["items"] == []
+    with Session(setup.admin) as session, session.begin():
+        session.scalar(select(Grant).where(
+            Grant.category_id == setup.category, Grant.principal_id == setup.human
+        )).expires_at = None
+        session.get(Principal, setup.agent).active = False
+    assert get(setup, "?view=pai").json()["items"] == []
+    assert get(setup, "?view=pai", actor=setup.other_human).json()["items"] == []
 
 
 def test_actual_applied_plan_is_projected_without_copying_schedule_inputs(setup):
@@ -163,7 +212,8 @@ def test_current_source_and_category_revocation_are_visible_on_refresh(setup):
                 Grant.category_id == setup.category, Grant.principal_id == setup.human
             )
         ).expires_at = now() - timedelta(seconds=1)
-    assert get(setup).json()["items"] == []
+    for view in ("full", "navigation", "work", "pai"):
+        assert get(setup, f"?view={view}").json()["items"] == []
     assert get(setup, "/" + g0.project_id).status_code == 404
 
 

@@ -93,7 +93,7 @@ function child(baseline, binding = baseline.body.document_bindings[0]) {
 }
 
 test("exact project GET renders semantic WI, control checks and baseline refs with raw fixed scope, clocks and receipts", async t => {
-  const env = environment(t), value = reading(), original = structuredClone(value); assert.match(env.html(), /正在读取本项目制造准备草稿/); await ready(env, value);
+  const env = environment(t), value = reading(), original = structuredClone(value); assert.match(env.html(), /正在读取…/); await ready(env, value);
   assert.equal(count(env), 3); assert.equal(env.calls.length, 1); assert.equal(env.calls[0].route, `v1/categories/${scope.categoryId}/products/${scope.productId}/manufacturing-preparations?project_id=${scope.projectId}`);
   const html = env.html(); for (const raw of ["作业指导书草稿", "控制计划草稿", "制造基线草稿", "固定制造配置原名", "固定装配工序", "固定检验工序", "按本版装配说明", "合成密封检查", "保持固定包装依据", at, id(5), ...value.versions.map(row => row.receipt_id)]) assert.ok(html.includes(raw), raw);
   assert.ok(env.calls.every(call => call.body === undefined)); assert.deepEqual(value, original); assert.doesNotMatch(html, /<pre|<form|<input|<select|<textarea|schema_version|已正式发布|全部已就绪/);
@@ -122,7 +122,7 @@ test("baseline fixed old document identity and hash never borrow a newer current
 
 test("source needs_recheck preserves draft facts without calling it withdrawn, approved or ready", async t => {
   const env = environment(t), value = reading(); value.versions.forEach(row => { row.source_status = "needs_recheck"; }); await ready(env, value);
-  assert.equal(count(env), 3); assert.match(env.html(), /来源状态：需重核/); assert.doesNotMatch(env.html(), /来源状态：当前|来源已撤回|已批准|当前可执行/); assert.match(env.html(), /正式发布、人员、工装、物料与库存资格不在本次读集内/);
+  assert.equal(count(env), 3); assert.match(env.html(), /来源状态：需重核/); assert.doesNotMatch(env.html(), /来源状态：当前|来源已撤回|已批准|当前可执行/); assert.match(env.html(), /均为草稿/);
 });
 
 test("has_more concerns history only; unreadable rows and an empty current set are never whole-project zero claims", async t => {
@@ -139,7 +139,7 @@ test("403, 503 and invalid DTOs hide prior details and remain explicit read fail
 
 test("principal, category, product, project and readVersion transitions hide old data synchronously", async t => {
   const env = environment(t); await ready(env);
-  for (const next of [{ principalId: id(31) }, { categoryId: id(32) }, { productId: id(33) }, { projectId: id(34) }, { readVersion: 1 }]) { env.setProps(next); assert.equal(count(env), 0); assert.match(env.html(), /正在读取本项目制造准备草稿/); await ready(env); assert.equal(count(env), 3); }
+  for (const next of [{ principalId: id(31) }, { categoryId: id(32) }, { productId: id(33) }, { projectId: id(34) }, { readVersion: 1 }]) { env.setProps(next); assert.equal(count(env), 0); assert.match(env.html(), /正在读取…/); await ready(env); assert.equal(count(env), 3); }
   assert.ok(env.calls.every(call => call.body === undefined));
 });
 
@@ -163,7 +163,7 @@ test("historical pages replace current snapshots and history without accumulatin
   const env = environment(t), first = reading(), old = version(40); old.is_current = false; old.title = "历史第一页专属正文"; old.body.input.title = old.title; first.versions.push(old); first.has_more = true; first.history_page.next_cursor = "opaque+history/&=1"; first.unavailable_count = 2; await ready(env, first);
   await click(env, "下一页历史"); assert.equal(count(env), 0); assert.match(env.html(), /正在读取所选历史页/); assert.equal(env.pending().route, `v1/categories/${scope.categoryId}/products/${scope.productId}/manufacturing-preparations?project_id=${scope.projectId}&history_cursor=opaque%2Bhistory%2F%26%3D1`);
   const second = reading(), older = version(41); older.is_current = false; older.title = "历史第二页专属正文"; older.body.input.title = older.title; second.versions.push(older); second.versions[0].title = "第二页重新取得当前头"; second.versions[0].body.input.title = second.versions[0].title; second.unavailable_count = 1; await ready(env, second);
-  assert.equal(count(env), 4); assert.match(env.html(), /历史分页：本页重新取得当前版本及单页历史/); assert.match(env.html(), /第二页重新取得当前头|历史第二页专属正文/); assert.match(env.html(), /1 条资料暂不可读/); assert.doesNotMatch(env.html(), /历史第一页专属正文|2 条资料暂不可读|3 条资料暂不可读/);
+  assert.equal(count(env), 4); assert.match(env.html(), /本次返回的历史版本/); assert.match(env.html(), /第二页重新取得当前头|历史第二页专属正文/); assert.match(env.html(), /1 条资料暂不可读/); assert.doesNotMatch(env.html(), /历史第一页专属正文|2 条资料暂不可读|3 条资料暂不可读/);
   await refresh(env); assert.equal(count(env), 0); assert.match(env.pending().route, /history_cursor=opaque%2Bhistory/); await ready(env, second); await click(env, "回历史首页"); assert.equal(count(env), 0); assert.equal(env.pending().route, env.calls[0].route); await ready(env); assert.match(env.html(), /历史首页/); assert.doesNotMatch(env.html(), /历史第二页专属正文/);
 });
 

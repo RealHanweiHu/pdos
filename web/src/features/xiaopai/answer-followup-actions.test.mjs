@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const directory = path.dirname(fileURLToPath(import.meta.url)), web = path.resolve(directory, "../../.."), dependency = createRequire(path.join(web, "package.json")), ts = dependency("typescript"), React = dependency("react"), { renderToStaticMarkup } = dependency("react-dom/server");
 let hooks;
 const same = (a, b) => a && b && a.length === b.length && a.every((v, i) => Object.is(v, b[i]));
-const shim = { ...React,
+const shim = { ...React, useId: () => "carry-test",
   useState(initial) { const h = hooks, i = h.index++; if (!(i in h.values)) h.values[i] = typeof initial === "function" ? initial() : initial; return [h.values[i], value => { h.values[i] = typeof value === "function" ? value(h.values[i]) : value; h.dirty = true; }]; },
   useRef(initial) { const h = hooks, i = h.index++; if (!(i in h.values)) h.values[i] = { current: initial }; return h.values[i]; },
   useCallback(callback, deps) { const h = hooks, i = h.index++; if (!same(h.values[i]?.deps, deps)) h.values[i] = { deps, callback }; return h.values[i].callback; },
@@ -17,7 +17,7 @@ function load(filename, react = shim) {
   if (filename.endsWith(".css")) return { __esModule: true, default: new Proxy({}, { get: (_t, key) => key }) };
   if (!path.extname(filename)) filename = [".tsx", ".ts"].map(ext => filename + ext).find(existsSync);
   const compiled = new Module(filename);
-  compiled.require = name => name === "react" ? react : name === "@/components/ui/button" ? { Button: "button" } : name === "@phosphor-icons/react" ? new Proxy({}, { get: () => "i" }) : name.startsWith("@/") ? load(path.join(web, "src", name.slice(2)), react) : name.startsWith(".") ? load(path.resolve(path.dirname(filename), name), react) : dependency(name);
+  compiled.require = name => name === "react" ? react : name === "react-dom" ? { createPortal: children => children } : name === "@/components/ui/button" ? { Button: "button" } : name === "@phosphor-icons/react" ? new Proxy({}, { get: () => "i" }) : name.startsWith("@/") ? load(path.join(web, "src", name.slice(2)), react) : name.startsWith(".") ? load(path.resolve(path.dirname(filename), name), react) : dependency(name);
   compiled._compile(ts.transpileModule(readFileSync(filename, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText, filename);
   return compiled.exports;
 }
@@ -78,7 +78,7 @@ function native(t, overrides = {}) {
   Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, value), removeItem: key => store.delete(key) } });
   const calls = [], opened = [], ctx = overrides.context ?? context();
   const api = (url, body) => new Promise((resolve, reject) => calls.push({ url, body, resolve, reject, done: false }));
-  const c = component(RunContinuation, { root: ctx.root, run: ctx.run, principalId: id(8), api, presentation: "composer", answerActions: true, onOpen: async runId => opened.push(runId), ...overrides.props });
+  const c = component(RunContinuation, { root: ctx.root, run: ctx.run, principalId: id(8), api, presentation: "composer", answerActions: true, recordActionsTarget: {}, onOpen: async runId => opened.push(runId), ...overrides.props });
   c.render();
   t.after(() => { c.unmount(); if (previous) Object.defineProperty(globalThis, "localStorage", previous); else delete globalThis.localStorage; });
   return { ...c, calls, store, opened, current: () => calls.find(v => !v.done), respond(value) { const call = this.current(); assert.ok(call); call.done = true; call.resolve(value); }, reject(error) { const call = this.current(); call.done = true; call.reject(error); }, async ready() { await c.settle(); this.respond({ run_id: id(1), owner_id: id(8), can_continue: true, existing: null }); await c.settle(); const carry = nodes(c.tree()).find(v => v.type?.name === "WorkStateCarry"); assert.ok(carry); carry.props.onChange(ctx.workState); await c.settle(); return nodes(c.tree()).find(v => v.type?.name === "AnswerFollowupActions"); } };

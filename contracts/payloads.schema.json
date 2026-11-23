@@ -5089,6 +5089,24 @@
           ],
           "default": null
         },
+        "activate_work": {
+          "default": false,
+          "title": "Activate Work",
+          "type": "boolean"
+        },
+        "execution_recipient_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Execution Recipient Id"
+        },
         "reason": {
           "maxLength": 2000,
           "minLength": 3,
@@ -5278,6 +5296,24 @@
                 }
               ],
               "default": null
+            },
+            "activate_work": {
+              "default": false,
+              "title": "Activate Work",
+              "type": "boolean"
+            },
+            "execution_recipient_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Execution Recipient Id"
             },
             "reason": {
               "maxLength": 2000,
@@ -21197,6 +21233,17 @@
           "format": "uuid",
           "title": "Recipient Id",
           "type": "string"
+        },
+        "change_request": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VersionRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -22039,6 +22086,273 @@
         "checks"
       ],
       "title": "TaskReviewPayload",
+      "type": "object"
+    },
+    "work.task.revise": {
+      "$defs": {
+        "MergeOutcomeLink": {
+          "additionalProperties": false,
+          "properties": {
+            "task": {
+              "$ref": "#/$defs/VersionRef"
+            },
+            "source_key": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Source Key",
+              "type": "string"
+            },
+            "target_key": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Target Key",
+              "type": "string"
+            }
+          },
+          "required": [
+            "task",
+            "source_key",
+            "target_key"
+          ],
+          "title": "MergeOutcomeLink",
+          "type": "object"
+        },
+        "Outcome": {
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Key",
+              "type": "string"
+            },
+            "text": {
+              "maxLength": 4000,
+              "minLength": 1,
+              "title": "Text",
+              "type": "string"
+            },
+            "required": {
+              "title": "Required",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "key",
+            "text",
+            "required"
+          ],
+          "title": "Outcome",
+          "type": "object"
+        },
+        "SourceRef": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "revision": {
+              "minimum": 1,
+              "title": "Revision",
+              "type": "integer"
+            },
+            "kind": {
+              "default": "artifact",
+              "enum": [
+                "artifact",
+                "domain",
+                "command"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "position": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "title": "Position",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "revision",
+            "position"
+          ],
+          "title": "SourceRef",
+          "type": "object"
+        },
+        "VersionRef": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "revision": {
+              "minimum": 1,
+              "title": "Revision",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "revision"
+          ],
+          "title": "VersionRef",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "format": "uuid",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "reason": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "confirmation_token": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confirmation Token"
+        },
+        "task": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "action": {
+          "enum": [
+            "edit",
+            "cancel",
+            "merge",
+            "split"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "goal": {
+          "anyOf": [
+            {
+              "maxLength": 4000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Goal"
+        },
+        "outcomes": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Outcome"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outcomes"
+        },
+        "merge_from": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/VersionRef"
+          },
+          "maxItems": 20,
+          "title": "Merge From",
+          "type": "array"
+        },
+        "split_into": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/VersionRef"
+          },
+          "maxItems": 20,
+          "title": "Split Into",
+          "type": "array"
+        },
+        "superseded_by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VersionRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "change_request": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VersionRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "outcome_links": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MergeOutcomeLink"
+          },
+          "title": "Outcome Links",
+          "type": "array"
+        }
+      },
+      "required": [
+        "project_id",
+        "sources",
+        "reason",
+        "task",
+        "action"
+      ],
+      "title": "TaskRevisePayload",
       "type": "object"
     },
     "work.status_update.create": {
@@ -25042,6 +25356,39 @@
     },
     "work.stage.review.submit": {
       "$defs": {
+        "MetricBinding": {
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "pattern": "^[a-z][a-z0-9_]{1,63}$",
+              "title": "Key",
+              "type": "string"
+            },
+            "projections": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/Ref"
+              },
+              "maxItems": 30,
+              "title": "Projections",
+              "type": "array"
+            },
+            "pilot_results": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/Ref"
+              },
+              "maxItems": 30,
+              "title": "Pilot Results",
+              "type": "array"
+            }
+          },
+          "required": [
+            "key"
+          ],
+          "title": "MetricBinding",
+          "type": "object"
+        },
         "Ref": {
           "additionalProperties": false,
           "properties": {
@@ -25102,6 +25449,15 @@
             }
           ],
           "default": null
+        },
+        "metric_bindings": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MetricBinding"
+          },
+          "maxItems": 30,
+          "title": "Metric Bindings",
+          "type": "array"
         },
         "confirmation_token": {
           "anyOf": [
@@ -25244,6 +25600,91 @@
         "outcome"
       ],
       "title": "DecidePayload",
+      "type": "object"
+    },
+    "work.outcome.waive": {
+      "$defs": {
+        "Ref": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "revision": {
+              "minimum": 1,
+              "title": "Revision",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "revision"
+          ],
+          "title": "Ref",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "format": "uuid",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "expected_project_revision": {
+          "minimum": 1,
+          "title": "Expected Project Revision",
+          "type": "integer"
+        },
+        "expected_governance_revision": {
+          "minimum": 0,
+          "title": "Expected Governance Revision",
+          "type": "integer"
+        },
+        "reason": {
+          "maxLength": 2000,
+          "minLength": 3,
+          "title": "Reason",
+          "type": "string"
+        },
+        "framework": {
+          "$ref": "#/$defs/Ref"
+        },
+        "definition": {
+          "$ref": "#/$defs/Ref"
+        },
+        "outcome_key": {
+          "pattern": "^[a-z][a-z0-9_]{1,63}$",
+          "title": "Outcome Key",
+          "type": "string"
+        },
+        "approval_token": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Approval Token"
+        }
+      },
+      "required": [
+        "project_id",
+        "expected_project_revision",
+        "expected_governance_revision",
+        "reason",
+        "framework",
+        "definition",
+        "outcome_key"
+      ],
+      "title": "WaivePayload",
       "type": "object"
     },
     "embedding.profile.save": {
@@ -25924,6 +26365,360 @@
         "change_reason"
       ],
       "title": "DefinitionUpdatePayload",
+      "type": "object"
+    },
+    "product.definition.publish": {
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "format": "uuid",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "definition_id": {
+          "format": "uuid",
+          "title": "Definition Id",
+          "type": "string"
+        },
+        "expected_definition_revision": {
+          "minimum": 1,
+          "title": "Expected Definition Revision",
+          "type": "integer"
+        },
+        "expected_review_revision": {
+          "minimum": 0,
+          "title": "Expected Review Revision",
+          "type": "integer"
+        },
+        "reason": {
+          "maxLength": 2000,
+          "minLength": 3,
+          "title": "Reason",
+          "type": "string"
+        },
+        "approval_token": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Approval Token"
+        }
+      },
+      "required": [
+        "project_id",
+        "definition_id",
+        "expected_definition_revision",
+        "expected_review_revision",
+        "reason"
+      ],
+      "title": "PublishPayload",
+      "type": "object"
+    },
+    "product.definition.review": {
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "format": "uuid",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "definition_id": {
+          "format": "uuid",
+          "title": "Definition Id",
+          "type": "string"
+        },
+        "expected_definition_revision": {
+          "minimum": 1,
+          "title": "Expected Definition Revision",
+          "type": "integer"
+        },
+        "expected_review_revision": {
+          "minimum": 0,
+          "title": "Expected Review Revision",
+          "type": "integer"
+        },
+        "role_key": {
+          "pattern": "^[a-z][a-z0-9_]{1,63}$",
+          "title": "Role Key",
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "accepted",
+            "returned",
+            "not_applicable"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 2000,
+          "minLength": 3,
+          "title": "Reason",
+          "type": "string"
+        },
+        "confirmation_token": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confirmation Token"
+        }
+      },
+      "required": [
+        "project_id",
+        "definition_id",
+        "expected_definition_revision",
+        "expected_review_revision",
+        "role_key",
+        "decision",
+        "reason"
+      ],
+      "title": "ReviewPayload",
+      "type": "object"
+    },
+    "work.task.change.propose": {
+      "$defs": {
+        "SourceRef": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "revision": {
+              "minimum": 1,
+              "title": "Revision",
+              "type": "integer"
+            },
+            "kind": {
+              "default": "artifact",
+              "enum": [
+                "artifact",
+                "domain",
+                "command"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "position": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "title": "Position",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "revision",
+            "position"
+          ],
+          "title": "SourceRef",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "format": "uuid",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "reason": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "confirmation_token": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confirmation Token"
+        },
+        "request_key": {
+          "format": "uuid",
+          "title": "Request Key",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "work.task.assign",
+            "work.task.revise"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "change": {
+          "additionalProperties": true,
+          "title": "Change",
+          "type": "object"
+        }
+      },
+      "required": [
+        "project_id",
+        "sources",
+        "reason",
+        "request_key",
+        "operation",
+        "change"
+      ],
+      "title": "ProposePayload",
+      "type": "object"
+    },
+    "work.task.change.decide": {
+      "$defs": {
+        "SourceRef": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "revision": {
+              "minimum": 1,
+              "title": "Revision",
+              "type": "integer"
+            },
+            "kind": {
+              "default": "artifact",
+              "enum": [
+                "artifact",
+                "domain",
+                "command"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "position": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "title": "Position",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "revision",
+            "position"
+          ],
+          "title": "SourceRef",
+          "type": "object"
+        },
+        "VersionRef": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "revision": {
+              "minimum": 1,
+              "title": "Revision",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "revision"
+          ],
+          "title": "VersionRef",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "format": "uuid",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/SourceRef"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "reason": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "confirmation_token": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confirmation Token"
+        },
+        "request": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "expected_change_revision": {
+          "minimum": 1,
+          "title": "Expected Change Revision",
+          "type": "integer"
+        },
+        "decision": {
+          "enum": [
+            "accepted",
+            "returned",
+            "withdrawn"
+          ],
+          "title": "Decision",
+          "type": "string"
+        }
+      },
+      "required": [
+        "project_id",
+        "sources",
+        "reason",
+        "request",
+        "expected_change_revision",
+        "decision"
+      ],
+      "title": "DecidePayload",
       "type": "object"
     },
     "engineering.interface.update": {
@@ -27536,6 +28331,24 @@
               "maxItems": 30,
               "title": "Metrics",
               "type": "array"
+            },
+            "definition_review_roles": {
+              "anyOf": [
+                {
+                  "items": {
+                    "pattern": "^[a-z][a-z0-9_]{1,63}$",
+                    "type": "string"
+                  },
+                  "maxItems": 30,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Definition Review Roles"
             }
           },
           "required": [

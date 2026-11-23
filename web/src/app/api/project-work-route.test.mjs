@@ -10,7 +10,7 @@ const route = compile("src/app/api/[...path]/route.ts"), guard = compile("src/li
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const product = `v1/categories/${id(1)}/products/${id(2)}`;
 const root=product+"/project-work",inputs=root+"/inputs";
-const operations=["work.task.create","work.task.assign","work.task.accept","work.commitment.accept","work.task.start","work.task.submit","work.task.review","work.status_update.create"];
+const operations=["work.task.change.propose","work.task.change.decide","work.task.create","work.task.assign","work.task.revise","work.task.accept","work.commitment.accept","work.task.start","work.task.submit","work.task.review","work.status_update.create"];
 const command=operation=>({category_id:id(1),product_id:id(2),operation,command_id:id(3),idempotency_key:"original-project-work-key",expected_revision:1,source_read_set:[],payload:{project_id:id(4)}});
 
 function harness({ loggedIn = true, unavailable = false } = {}) {

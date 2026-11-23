@@ -19,8 +19,8 @@ from sqlalchemy.orm import Session
 from temporalio.client import Client
 from temporalio.worker import Worker
 
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall, ValidationBudget
-from pdos_next.agent.kernel.temporal_port import TemporalPort, workflow_id
+from pdos_next.agent.session.models import AgentRun, AgentToolCall, ValidationBudget
+from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
 from pdos_next.core.models import Grant, now
 from pdos_next.domain.automations import service_runtime
 from pdos_next.domain.automations.schemas import ZERO_MODEL_BUDGET
@@ -100,13 +100,13 @@ def summary_channel(summary_work, request, monkeypatch):
             "subject_id": str(run.id),
         }
     monkeypatch.setattr(setup.engine, "_pdos_agent_kernel_adapters", None, raising=False)
-    monkeypatch.setattr("pdos_next.agent.kernel.activities.activity.heartbeat", lambda *_a: None)
+    monkeypatch.setattr("pdos_next.agent.session.activities.activity.heartbeat", lambda *_a: None)
     # D243 (9f91e89c): advance() now enters the Activity cancellation shield; outside a
     # Temporal Activity it needs the same stand-ins as heartbeat.
     monkeypatch.setattr(
-        "pdos_next.agent.kernel.activities.activity.shield_thread_cancel_exception", nullcontext
+        "pdos_next.agent.session.activities.activity.shield_thread_cancel_exception", nullcontext
     )
-    monkeypatch.setattr("pdos_next.agent.kernel.activities.activity.is_cancelled", lambda: False)
+    monkeypatch.setattr("pdos_next.agent.session.activities.activity.is_cancelled", lambda: False)
     activity = InlineRun(setup.engine, technical_engine=setup.dispatch)
     service = SummaryDeliveryService(setup.engine, setup.dispatch, runtime=wire.runtime)
     return NS(
@@ -251,8 +251,7 @@ def test_actual_reserved_summary_rechecks_current_binding_app_and_source_before_
 
 
 @pytest.mark.skipif(
-    not os.environ.get("PDOS_TEMPORAL_ADDRESS")
-    or not os.environ.get("PDOS_CHECKPOINT_DATABASE_URL"),
+    not os.environ.get("PDOS_TEMPORAL_ADDRESS"),
     reason="Explicit verified local Temporal/checkpoint required",
 )
 def test_actual_summary_temporal_delivery_uses_original_run_and_official_mock(summary_channel):

@@ -8,10 +8,10 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.api import StartInput
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import TenantAdministrator, ValidationBudget
-from pdos_next.agent.kernel.persistence import cancel_run
+from pdos_next.agent.session.api import StartInput
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.models import TenantAdministrator, ValidationBudget
+from pdos_next.agent.session.run_store import cancel_run
 from pdos_next.core.models import Audit, Category, Confirmation, Grant, Outbox, Receipt, now
 from tests.agent.kernel.test_cost_budget import rate
 from tests.agent.kernel.test_skill_management import promote

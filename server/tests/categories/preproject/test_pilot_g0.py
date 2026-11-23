@@ -5,7 +5,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import TenantPilotAdmission
+from pdos_next.agent.session.models import TenantPilotAdmission
 from pdos_next.core.models import Grant
 from pdos_next.domain.categories.preproject.models import ProposalDecision
 from tests.categories.preproject.test_g0 import create, post, read, request, save

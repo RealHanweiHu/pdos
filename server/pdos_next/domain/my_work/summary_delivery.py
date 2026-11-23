@@ -7,7 +7,7 @@ from fastapi import Query
 from pydantic import Field
 from sqlalchemy import and_, func, or_, select
 
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Category, Principal, Receipt
 from pdos_next.core.schema_base import StrictModel

@@ -14,10 +14,10 @@ from pydantic import field_validator
 import pdos_next.core.models  # noqa: F401  # Load ORM models in the app's import order.
 from pdos_next.agent.enterprise_search.assistant_adapter import AssistantReadAdapter
 from pdos_next.agent.enterprise_search.assistant_schemas import PassageInput
-from pdos_next.agent.kernel.extract_service import ExtractionService
-from pdos_next.agent.kernel.platform_reads import PlatformReads
+from pdos_next.agent.subtasks.extract_service import ExtractionService
+from pdos_next.agent.domain_bindings.platform_reads import PlatformReads
 from pdos_next.agent.kernel.tool_arguments import tool_arguments
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.errors import DomainError
 

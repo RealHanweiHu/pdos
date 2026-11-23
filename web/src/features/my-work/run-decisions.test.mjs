@@ -89,3 +89,27 @@ test("question owners list only people who can read the proposal (D337)", () => 
   const people = [{ id: "a", name: "甲", can_read_proposal: true }, { id: "b", name: "乙", can_read_proposal: false }, { id: "c", name: "丙" }];
   assert.deepEqual(questionOwners(people).map(person => person.id), ["a", "c"]);
 });
+
+test("status update candidate (D480 / P144) validates bound command and carries Chinese label", () => {
+  const { boundCandidateCommand, candidateLabels } = load(path.join(webRoot, "src/lib/domain-candidate.ts"));
+  assert.equal(candidateLabels["work.status_update.create"], "项目周报");
+  const statusCmd = {
+    command_id: event(6),
+    idempotency_key: `agent:${runId}:model:${event(7)}:0`,
+    category_id: category,
+    product_id: event(8),
+    operation: "work.status_update.create",
+    expected_revision: 3,
+    source_read_set: [{ artifact_id: event(9), expected_revision: 1 }],
+    payload: {
+      project_id: event(5),
+      sources: [{ kind: "artifact", id: event(9), revision: 1, position: "line:1;quote_sha256:" + "a".repeat(64) }],
+      reason: "汇总本周进展",
+      fact_summary: "EVT 首轮样机上电正常",
+      next_steps: "推进高低温测试",
+      task_refs: [],
+    },
+  };
+  assert.equal(boundCandidateCommand(statusCmd, category, runId, event(6), "status_update"), true);
+  assert.equal(boundCandidateCommand({ ...statusCmd, idempotency_key: "manual-key-1234" }, category, runId, event(6), "status_update"), false);
+});

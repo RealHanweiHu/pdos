@@ -6,7 +6,7 @@ from uuid import UUID
 
 from sqlalchemy import select
 
-from pdos_next.agent.kernel.models import AgentToolCall
+from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.agent.kernel.tool_arguments import tool_arguments
 from pdos_next.core.service import Context, digest
 from pdos_next.errors import DomainError
@@ -96,7 +96,7 @@ class AssistantReadAdapter:
         return restore(self, scope, arguments, previous)
 
     def citations(self, scope, arguments, *, intent_key=None):
-        from pdos_next.agent.kernel.models import AgentRun
+        from pdos_next.agent.session.models import AgentRun
 
         from .assistant_inheritance import page
 
@@ -261,11 +261,18 @@ class AssistantReadAdapter:
         }
 
     def extract(self, scope, arguments, *, intent_key=None):
+        from pdos_next.agent.subtasks.profiles import source_read_time
+
         call_id = self._started(scope, "assistant.extract", arguments, intent_key)
         data = tool_arguments(ExtractInput, arguments)
         selected = self._selected(scope, data.citation_ids)
         inherited = {cid for cid, item in selected.items() if "origin_run_id" in item}
         actual, missing = self._current(scope, selected, body=True, allow_updated=inherited)
+        # All rows came from one database snapshot. Recheck content and access on
+        # every child Activity while reporting when that fixed view was first read.
+        structured_time = next((row["as_of"] for row in actual.values()
+                                if row["nature"] == "structured"), None)
+        as_of = source_read_time(structured_time.isoformat()) if structured_time is not None else None
         rows, coverage, rejected = [], [], []
         failures = [{"citation_id": cid, "code": code} for cid, code in missing.items()]
         isolated = [cid for cid in selected
@@ -274,12 +281,15 @@ class AssistantReadAdapter:
             raise DomainError("SOURCE_UNAVAILABLE", "隔离提取执行端口尚未配置。")
         # D257: the isolated children run side by side, at most `concurrency` at once,
         # and are merged below in citation order, as the serial loop did.
+        from pdos_next.agent.subtasks.profiles import before_merge, visit_all
+
         outcomes = dict(zip(isolated, fanout.run(
-            [partial(self.graph, scope.child("assistant_extract", citation_ids={UUID(cid)}),
-                     selected[cid], actual[cid], data.question, call_id)
+            [partial(visit_all, partial(self.graph, scope.child("assistant_extract", citation_ids={UUID(cid)}),
+                     selected[cid], actual[cid], data.question, call_id))
              for cid in isolated],
             getattr(self.graph, "concurrency", 1),
         ), strict=True))
+        before_merge()
         for cid in selected:
             source = actual.get(cid)
             if source is None:
@@ -294,7 +304,7 @@ class AssistantReadAdapter:
                         "statement": "已读取固定版本的企业结构化记录。",
                         "quote": structured_quote(source),
                         "values": values,
-                        "as_of": source["as_of"].isoformat(),
+                        "as_of": as_of,
                         "read_basis_status": source["read_basis_status"],
                         "locator": {
                             "json_pointer": "/content"
@@ -351,7 +361,7 @@ class AssistantReadAdapter:
                 selected, historical = ledger.carried(session, scope)
         with human_snapshot(self.store.engine, scope) as session:
             if action:
-                from pdos_next.agent.kernel.models import AgentRun
+                from pdos_next.agent.session.models import AgentRun
 
                 from .action_sources import _discussion_footprint
 
@@ -386,7 +396,7 @@ class AssistantReadAdapter:
         if work_action is not None:
             if tool != "work.task.create":
                 raise DomainError("FORBIDDEN_SCOPE", "本次资料跟进只准备任务创建候选。", 403)
-            from pdos_next.agent.kernel.models import AgentRun
+            from pdos_next.agent.session.models import AgentRun
 
             from .work_followup_actions import check_action
 
@@ -401,7 +411,7 @@ class AssistantReadAdapter:
             with self.store.transaction(scope) as (_session, run):
                 action = deepcopy(run.versions.get("verification_action"))
             if action is not None:
-                from pdos_next.agent.kernel.models import AgentRun
+                from pdos_next.agent.session.models import AgentRun
 
                 from .verification_actions import check_action
 

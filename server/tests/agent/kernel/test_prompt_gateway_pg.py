@@ -1,7 +1,7 @@
 import pytest
 from pdos_agent_runtime.graph import registered_graph_context
 
-from pdos_next.agent.kernel.gateway import AgentGateway
+from pdos_next.agent.governance.gateway import AgentGateway
 from pdos_next.agent.kernel.types import ModelTurn
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError

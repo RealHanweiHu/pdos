@@ -5,8 +5,8 @@ from uuid import UUID
 
 from sqlalchemy import select, text
 
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun
-from pdos_next.agent.kernel.work_state import user_goal
+from pdos_next.agent.session.models import AgentEvent, AgentRun
+from pdos_next.agent.session.work_state import user_goal
 from pdos_next.core.category_scope import category_scope
 from pdos_next.core.clock import now
 from pdos_next.core.database import tenant_session
@@ -53,7 +53,7 @@ def _run(session, ctx, identity):
     )
     require_access(session, ctx, run.product_id, write=False)
     if run.project_id:
-        from pdos_next.agent.kernel.project_scope import require_project
+        from pdos_next.agent.domain_bindings.project_scope import require_project
 
         require_project(session, ctx, run.project_id, run.product_id)
     if run.proposal_id:
@@ -83,7 +83,7 @@ def preview(session, ctx, data, *, engine):
         )
         from pdos_next.agent.enterprise_search import assistant_ledger as ledger
         from pdos_next.agent.enterprise_search.assistant_answer import checked_sources
-        from pdos_next.agent.kernel.execution import scope_for_run
+        from pdos_next.agent.domain_bindings.execution import scope_for_run
 
         actual = checked_sources(session, run)
         issued, _ = ledger.carried(session, scope_for_run(run))
@@ -115,7 +115,7 @@ def preview(session, ctx, data, *, engine):
             )
             require_access(reading, recipient_ctx, run.product_id, write=False)
             if run.project_id:
-                from pdos_next.agent.kernel.project_scope import require_project
+                from pdos_next.agent.domain_bindings.project_scope import require_project
 
                 require_project(reading, recipient_ctx, run.project_id, run.product_id)
             if run.proposal_id:

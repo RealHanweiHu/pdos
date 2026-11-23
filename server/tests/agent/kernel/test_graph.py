@@ -5,9 +5,11 @@ from uuid import uuid4
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.agent.kernel.graph import AgentKernel, Budget
-from pdos_next.agent.kernel.registry import ToolRegistry, command_tools
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.kernel.registry import ToolRegistry
+from pdos_next.agent.domain_bindings.tools import command_tools
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.types import ModelTurn, RunScope, ToolCall
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.errors import DomainError
@@ -53,6 +55,9 @@ class Host:
 
     def read(self, _, spec, arguments, intent_key):
         return {"actual": spec.name, "arguments": arguments}
+
+    def prepare_subtask(self, scope, spec, arguments, intent_key, **kwargs):
+        return self.read(scope, spec, arguments, intent_key, **kwargs)
 
     def prepare(self, _, spec, arguments, intent):
         self.prepared.append((spec.name, intent))
@@ -208,7 +213,7 @@ def test_whole_run_revert_target_is_t1_preparation_and_never_execution_identity(
         final(),
     ])
     host.qualified = lambda *_: True
-    kernel = AgentKernel(host, registry)
+    kernel = AgentKernel(host, registry, catalog=SkillCatalog())
     base = kernel.catalog._skills["proposal_drafting"]
     kernel.catalog._skills["proposal_drafting"] = replace(
         base, operations=frozenset({"ai.run.revert"})

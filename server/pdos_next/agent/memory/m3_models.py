@@ -41,7 +41,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from pdos_next.agent.kernel.kernel_row import KernelRow
+from pdos_next.agent.session.kernel_row import KernelRow
 from pdos_next.core.models import Base
 
 SOURCES = ("correction", "staleness", "departure")

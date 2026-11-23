@@ -593,7 +593,10 @@ function Projects() {
   const entries = projects.map(p => {
     const project = p.id === "P1" && c.resourcePlan === "B" ? { ...p, forecast: "11月06日" } : p;
     const date = (label: string) => ({ label, position: /未知|未提供|尚未/.test(label) ? undefined : timelinePosition(label) });
-    return { ...project, code: project.id, gateDates: `${project.commitment} / ${project.forecast}`, dates: { 基线: date(project.baseline), 预测: date(project.forecast), 承诺: date(project.commitment), 实际: date(project.actual) } };
+    // Synthetic labels like "11月06日" become 2026 dates for the swimlane; unknown labels stay null.
+    const iso = (label: string) => { const m = /^(\d{1,2})月(\d{1,2})日$/.exec(label); return m ? `2026-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}` : null; };
+    return { ...project, code: project.id, gateDates: `${project.commitment} / ${project.forecast}`, dates: { 基线: date(project.baseline), 预测: date(project.forecast), 承诺: date(project.commitment), 实际: date(project.actual) },
+      milestones: { baseline: iso(project.baseline), forecastEarliest: iso(project.forecast), forecastLatest: iso(project.forecast), commitments: [iso(project.commitment)].filter((value): value is string => value !== null), actual: iso(project.actual) } };
   });
   return <ProjectDirectoryView entries={entries} phaseOrder={["定义", "工程验证", "试产"]} timeScale={["10月26日", "11月02日", "11月09日", "11月16日"]}
     onStartProposal={["product", "management"].includes(c.role) ? () => { c.setProject("P1"); c.go("category"); } : undefined}

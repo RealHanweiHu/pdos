@@ -6,9 +6,8 @@ from uuid import uuid4
 
 import pytest
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap, RuntimePorts
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
 from pdos_next.agent.model_configuration.host import TenantRuntime
-from pdos_next.agent.research.runtime import checkpoints
 from pdos_next.errors import DomainError
 from tests.agent.model_configuration.test_host_runtime import document, write_config
 
@@ -34,7 +33,6 @@ def test_default_bootstrap_composes_research_domain_storage_and_durable_children
     assert owner.ports.research_service.search_adapter.provider == "synthetic-search"
     assert owner.commands.artifacts is owner.ports.research_artifacts
     assert owner.ports.research_service.snapshot_sink.__self__ is owner.commands.artifacts
-    assert owner.ports.research_checkpointer_factory is checkpoints
     explicit = RuntimePorts()
     assert Bootstrap(SimpleNamespace(), ports=explicit).ports is explicit
 
@@ -65,13 +63,6 @@ def test_invalid_metadata_keeps_independent_business_bootstrap_available(tmp_pat
     assert owner.ports.research_service is None
     with pytest.raises(DomainError):
         owner.ports.secrets.current(uuid4(), "openai-compatible")
-
-
-def test_research_never_silently_falls_back_to_volatile_child_checkpoints(monkeypatch):
-    monkeypatch.delenv("PDOS_CHECKPOINT_DATABASE_URL", raising=False)
-    with pytest.raises(DomainError) as error:
-        checkpoints()
-    assert error.value.code == "SOURCE_UNAVAILABLE"
 
 
 def test_missing_research_volume_only_disables_dependent_ports(tmp_path, monkeypatch):

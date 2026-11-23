@@ -6,7 +6,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall, ValidationBudget
+from pdos_next.agent.session.models import AgentRun, AgentToolCall, ValidationBudget
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Audit, Grant, Outbox, Product, now
 from tests.agent.kernel.graph_inline import InlineRun

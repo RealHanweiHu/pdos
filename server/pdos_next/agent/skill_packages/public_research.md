@@ -157,7 +157,11 @@ preload_when: []
 
 ## 实际运行输出与授权
 
+<!-- legacy reply -->
 原生输出必须遵守 `WireAgentOutput`：`status` 为 completed / partial / needs_input，`summary` 为回复正文，`result_json` 为 JSON 对象序列化后的字符串，`questions` 与 `unfinished` 始终为数组。额外展示信息放在 result_json 内；工具参数按当前 ToolRegistry 下发的 DTO，不能把展示候选当工具参数。工具调用和真实回执决定是否完成，输出文字不能替代执行。
+<!-- native reply -->
+日常回答可直接交付正文。结构化结果通过 pdos_agent_output 的 result 对象交付，追问使用 ask_clarifying_questions。工具参数按 ToolRegistry 下发的 DTO，完成业务动作须有真实回执。
+<!-- end reply -->
 
 需要澄清时用 status=needs_input，questions 为 1–3 条；不需要时为 []。每题完整提供 `id, question, why, options[{value,label}], recommended{value,reason}, allow_free_text, depends_on`；无推荐时 recommended=null。推荐 value 必须来自选项，只标推荐和理由，不代表用户选择、不预选，不输出 preselected 字段。依赖尚未回答的问题本轮先不问。用户说先不管或拒答时写明假设与回看方式，不循环追问。恢复时沿用原问题和答案，不再生成同一 interrupt。
 
@@ -177,7 +181,11 @@ preload_when: []
 
 research.search 输入 `{query}`，返回 `{hits,provider}`；hits 是线索，不能作为已读取的引用。research.fanout 输入 `{tasks:[{key,focus,brand?,source_type?}]}`；实际返回 job_id、status、ledger、coverage、failures、snapshots 及服务器生成的 snapshot_digests。台账引用使用真实 job_id，行身份用返回的行信息，不编造 ledger_ids。coverage/failures/查询与读取列表逐字沿用代码结果，不能模型补写失败原因或覆盖率；snapshot_digests 是恢复完整性证明，不是授权或政策事实。
 
+<!-- legacy reply -->
 发现摘要放 result_json.findings，每项说明 statement、nature（measured/claimed/inferred/unknown）、subject、citations，unknown 写缺口且不造 Citation。需引用登记结果时使用真实 Claim 身份与版本，不能拿登记 receipt ID 当 Claim ID。result_json.unanswered 和 next_steps 保留未答问题及不超过三条后续建议；研究 job 引用只取真实工具结果，覆盖和失败由服务器展示。
+<!-- native reply -->
+发现摘要放 result.findings，每项说明 statement、nature（measured/claimed/inferred/unknown）、subject、citations，unknown 写缺口且不造 Citation。需引用登记结果时使用真实 Claim 身份与版本，不能拿登记 receipt ID 当 Claim ID。result.unanswered 和 next_steps 保留未答问题及不超过三条后续建议；研究 job 引用只取真实工具结果，覆盖和失败由服务器展示。
+<!-- end reply -->
 
 新品类保存要求 groups.snapshot_refs 的 `{call_id,content_hash}`，call_id 是同 Run 实际 research 子任务 research.read 的账本 UUID。主循环只能使用服务器明确回传且验证过的子读引用；外层 fanout execution_ref、job_id 和 snapshot_id 都不能冒充它。若当前返回未提供子读引用，保留已有台账与发现，并明确依赖它的知识/快照尚不能保存；缺证实的部分转 research_question，不能为保存重构正文或猜测 read ID。主循环无网页正文；研究读取必须经过隔离 fanout。
 
@@ -204,7 +212,11 @@ research.search 输入 `{query}`，返回 `{hits,provider}`；hits 是线索，�
 **不适用**：客户私有问题。查询词不得含客户名、客户型号、附件名或私有原文片段。**这条由本技能自己守**：确认稿 P26（2026-10-18）取消了服务商协议前置，随之取消了服务器对查询词私有标识的拦截与改写（原 `private_query_blocked`），不再有兜底；研究查询的资料类别判定（公开/内部/客户原件）仍记入出站回执。为客户案例做研究时只用公开通用词。公开资料也不能代替我方实测。
 
 **方法**：
+<!-- legacy reply -->
 1. 先把用户问题改写成 1–6 个可独立回答的研究问题，在 result_json.approach 简述。
+<!-- native reply -->
+1. 先把用户问题改写成 1–6 个可独立回答的研究问题，在 result.approach 简述。
+<!-- end reply -->
 2. 单点问题：一轮 fanout，证据够就收尾。
 3. 品类级或广泛竞品研究：至少三条查询路线（品牌发现、官网规格、独立评测/用户反馈），覆盖不同价位、供电方式或使用场景；通常争取 8–12 款有名称、有来源的代表产品。资料确实不足时可少于目标，不凑数，不说"穷尽"。
 4. "热门"只按可见证据判断并注明地区、日期和依据；没有证据只写"代表样本"，搜索排名不是销量。

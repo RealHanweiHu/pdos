@@ -56,7 +56,7 @@ def observe_domain_errors(evidence):
 
 
 def observe_provider(evidence):
-    from pdos_next.agent.kernel.gateway import AgentGateway
+    from pdos_next.agent.governance.gateway import AgentGateway
     from pdos_next.providers import agent_client
 
     original_gateway = AgentGateway.turn
@@ -167,31 +167,26 @@ async def serve(args):
     import local_environment as local
     import uvicorn
     from pdos_next.core.database import engine_for
-    from pdos_next.workflows.checkpoints import verified_checkpoint_url
-    from sqlalchemy.engine import make_url
     from temporalio.client import Client
-    from temporalio.worker import Worker
 
     local.STATE = ROOT / '.local/comprehensive-runtime-20261022.json'
     state = local.verified(local.read_state())
     assert state['marker'] == 'c351c0ca-b874-49b9-bf1b-44c3ad150aaf'
     os.environ.update(local.environment(state))
-    os.environ.update(PDOS_STATE_DB_PORT=str(state['port']),
-                      PDOS_STATE_DB_MARKER=state['marker'],
-                      PDOS_TENANT_RUNTIME_CONFIG=str(ROOT / '.local/comprehensive-minimax-20261023.json'),
+    os.environ.update(PDOS_TENANT_RUNTIME_CONFIG=str(ROOT / '.local/comprehensive-minimax-20261023.json'),
                       PDOS_ENVIRONMENT='development')
-    checkpoint_source = make_url(state['m3_checkpoint_url']).set(drivername='postgresql+psycopg')
-    checkpoint = checkpoint_source.render_as_string(hide_password=False)
-    verified_checkpoint_url(checkpoint)
+    os.environ.setdefault('PDOS_OBJECT_ROOT', str(ROOT / '.local/comprehensive-objects'))
     args.evidence.mkdir(parents=True, exist_ok=True)
     client = await asyncio.wait_for(Client.connect(args.temporal, namespace=args.namespace), 10)
     engine, auth, dispatch = (engine_for(state[key]) for key in ('app_url','auth_url','dispatch_url'))
-    from pdos_next.agent.kernel.activities import KernelActivities, configure_agent_kernel
-    from pdos_next.agent.kernel.bootstrap import Bootstrap
-    from pdos_next.agent.kernel.temporal_port import TemporalPort
+    from pdos_next.agent.session.activities import KernelActivities, configure_agent_kernel
+    from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+    from pdos_next.agent.session.temporal_port import TemporalPort
     from pdos_next.agent.model_configuration.host import runtime_ports
     from pdos_next.api import create_app
+    from pdos_next.workflows.graph_worker import GraphWorker
     from pdos_next.workflows.worker import graph_plugin
+    from pdos_next.workflows.subtask_graph import SubtaskGraphWork
     from pdos_next.workflows.xiaopai_graph import XiaopaiGraphWork
 
     observe_domain_errors(args.evidence)
@@ -217,8 +212,8 @@ async def serve(args):
     async with AsyncExitStack() as stack:
         if args.role in ('both', 'worker'):
             executor = stack.enter_context(ThreadPoolExecutor(max_workers=4))
-            await stack.enter_async_context(Worker(
-                client, task_queue=queue, workflows=[XiaopaiGraphWork],
+            await stack.enter_async_context(GraphWorker(
+                client, task_queue=queue, workflows=[XiaopaiGraphWork, SubtaskGraphWork],
                 activities=[*run_activities, activities.reconcile], plugins=[plugin],
                 activity_executor=executor, max_concurrent_activities=2))
         public = {'role':args.role, 'task_queue':queue, 'temporal':args.temporal,

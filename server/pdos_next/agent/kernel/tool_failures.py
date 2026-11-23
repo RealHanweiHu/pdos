@@ -67,14 +67,30 @@ BY_REASON = {
     "write_skill_required": (
         "fix_arguments", "先用 skill.load 加载列出这个工具的技能包，再调用。",
     ),
+    "tool_result_contract": ("stop", "返回内容未通过核对，请查看原候选或回执，不重复办理。"),
+    # 11-16: after this refusal the run tried twelve other tools and found no way round.
+    "SKILL_NOT_ENABLED": (
+        "stop",
+        "这个技能在当前租户没有启用，依赖它的工作本次做不了：不要再加载它，也不要换其他工具"
+        "去做它负责的事。直接告诉用户需要租户管理员在「设置 → 小Pai与模型 → 技能与资格」里启用它，"
+        "或改在对应页面手工办理。",
+    ),
+    "skill_unknown": (
+        "change_approach", "技能名不在技能目录里：按目录里列出的名称加载，不要自造名称。",
+    ),
+    # Spent budgets do not come back on a retry within this run.
+    "RUN_BUDGET_EXHAUSTED": ("deliver_partial", None),
+    "PERSONAL_BUDGET_EXHAUSTED": (
+        "deliver_partial",
+        "你的个人模型预算已用完：不要再调用工具，交付已核对的部分，并说明需要租户管理员调整预算。",
+    ),
+    "PERSONAL_BUDGET_MISSING": (
+        "needs_person", "当前没有可用的个人模型预算：不要重试，说明需要租户管理员分配预算。",
+    ),
     "EXTERNAL_OUTCOME_UNKNOWN": (
         "stop", "结果未知，服务器会核对：不要重发同一动作，说明这一步待核对。",
     ),
 }
-# The enterprise-search ledger refuses citations that this run never read.
-CITATION_PREFIX = "assistant_"
-CITATION_HINT = "引用编号只能取自本次运行实际读取返回的结果，按原样使用，不要改写或自造。"
-
 # How many earlier consecutive failures of the same kind a tool may have before the
 # hint says to stop calling it.
 ATTEMPTS = {"retry_once": 1, "fix_arguments": 2, "change_approach": 2}
@@ -93,10 +109,6 @@ def classify(error):
         if isinstance(key, str) and key in BY_REASON:
             action, hint = BY_REASON[key]
             return action, hint or HINTS[action]
-    reason_key = keys[0]
-    if (code == "FORBIDDEN_SCOPE" and isinstance(reason_key, str)
-            and reason_key.startswith(CITATION_PREFIX)):
-        return "fix_arguments", CITATION_HINT
     action = BY_CATEGORY.get(code, "stop")
     return action, HINTS[action]
 
@@ -106,7 +118,7 @@ def _error(value):
     return error if isinstance(error, dict) else None
 
 
-def annotate(value, tool, history):
+def annotate(value, tool, history, *, classifier=classify):
     """Add ``next_step`` to a failed tool result.
 
     ``history`` holds the run's earlier tool results in call order (``tool`` and
@@ -116,13 +128,13 @@ def annotate(value, tool, history):
     error = _error(value)
     if error is None:
         return value
-    action, hint = classify(error)
+    action, hint = classifier(error)
     repeats = 0
     for item in reversed(history):
         if item.get("tool") != tool:
             continue
         earlier = _error(item.get("value"))
-        if earlier is None or classify(earlier)[0] != action:
+        if earlier is None or classifier(earlier)[0] != action:
             break
         repeats += 1
     step = {"action": action, "hint": hint}

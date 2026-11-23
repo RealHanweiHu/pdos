@@ -155,7 +155,7 @@ for (const [name, mutate] of [
 test("a new definition/BOM cannot silently replace the selected configuration's fixed bindings", async () => {
   const state = world(), config = state.page.items[0].engineering_configuration;
   config.definition_id = config.definition.id = id(90);
-  await assert.rejects(read(state), /固定工程配置/);
+  await assert.rejects(read(state), /配置、定义或 BOM 版本没能确认/);
 });
 
 test("invalid explicit selection is rejected before any GET", async () => {

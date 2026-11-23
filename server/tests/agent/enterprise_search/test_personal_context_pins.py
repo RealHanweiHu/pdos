@@ -8,7 +8,7 @@ import pytest
 
 from pdos_next.agent.enterprise_search import assistant_materials as materials
 from pdos_next.agent.enterprise_search.assistant_schemas import MaterialsInput
-from pdos_next.agent.kernel import context_corrections as corrections
+from pdos_next.agent.session import context_corrections as corrections
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_context_corrections import case, selection

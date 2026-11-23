@@ -6,9 +6,9 @@ from pdos_agent_runtime.graph import registered_graph_context
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.gateway import AgentGateway
-from pdos_next.agent.kernel.management import register_agreement
-from pdos_next.agent.kernel.models import AgentToolCall, TenantAdministrator
+from pdos_next.agent.governance.gateway import AgentGateway
+from pdos_next.agent.governance.management import register_agreement
+from pdos_next.agent.session.models import AgentToolCall, TenantAdministrator
 from tests.agent.kernel.test_anthropic_context_count import (
     MESSAGES,
     SCHEMA,

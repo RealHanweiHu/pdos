@@ -10,7 +10,7 @@ import httpx
 import pytest
 from pydantic import SecretStr, ValidationError
 
-from pdos_next.agent.kernel.qualification_binding import model_identity
+from pdos_next.agent.governance.qualification_binding import model_identity
 from pdos_next.agent.model_configuration.persistence import decode
 from pdos_next.agent.model_configuration.service import digest
 from pdos_next.core.models import now

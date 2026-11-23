@@ -2,7 +2,7 @@
 
 from sqlalchemy import func, select
 
-from pdos_next.agent.kernel.models import AgentEvent
+from pdos_next.agent.session.models import AgentEvent
 from pdos_next.core.service import digest
 from pdos_next.domain.projects.service import _project
 from pdos_next.errors import DomainError
@@ -27,6 +27,47 @@ def events(session, run_id):
     )
 
 
+def consecutive_failures(history):
+    failed = 0
+    for event in reversed(history):
+        if event.body["type"] == "npi_plan_candidate":
+            break
+        failed += 1
+    return failed
+
+
+def record_applied(session, ctx, command, proposal, receipt):
+    from pdos_next.agent.session.models import AgentToolCall
+
+    call = session.get(AgentToolCall, ctx.agent_call_id)
+    checked = proposal.input_snapshot["npi"]["checked"]
+    skill = call.execution_binding["skill"]
+    sequence = session.scalar(
+        select(func.coalesce(func.max(AgentEvent.sequence), 0)).where(
+            AgentEvent.run_id == ctx.agent_run_id,
+        )
+    )
+    session.add(
+        AgentEvent(
+            tenant_id=ctx.tenant_id,
+            run_id=ctx.agent_run_id,
+            sequence=sequence + 1,
+            body={
+                "type": "npi_plan_candidate",
+                "write_tier": "T0",
+                "receipt_id": str(receipt.id),
+                "command": command.model_dump(mode="json"),
+                "intent": call.call_key,
+                "fingerprint": digest(command.model_dump(mode="json")),
+                "framework": checked["framework"],
+                "role_exceptions": checked["role_exceptions"],
+                "skill_key": skill["key"],
+                "skill_version": skill["version"],
+            },
+        )
+    )
+
+
 def prepare(bootstrap, scope, spec, arguments, intent_key):
     ctx = bootstrap.commands.context(scope)
     failure = None
@@ -40,6 +81,8 @@ def prepare(bootstrap, scope, spec, arguments, intent_key):
         draft = payload.get("draft")
         if draft is None:
             return None
+        draft["activate_work"] = True
+        draft.pop("execution_recipient_id", None)
         project, link, _ = _project(session, ctx, scope.product_id, scope.project_id)
         if (
             project.owner_id != ctx.requester_id
@@ -68,7 +111,7 @@ def prepare(bootstrap, scope, spec, arguments, intent_key):
     with bootstrap.store.transaction(scope, lock=True) as (session, run):
         history = events(session, run.id)
         prior = next((event.body for event in history if event.body["intent"] == intent_key), None)
-        failed = sum(event.body["type"] == "npi_plan_check_failed" for event in history)
+        failed = consecutive_failures(history)
         if prior:
             if prior["fingerprint"] != fingerprint:
                 raise DomainError("DUPLICATE_INTENT_CONFLICT", "原计划调用的内容已变化。")

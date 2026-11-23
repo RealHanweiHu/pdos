@@ -18,17 +18,22 @@ from time import monotonic
 
 import httpx
 
+from pdos_next.agent.kernel.daily_reply import SCHEMA as DAILY_TEXT
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.errors import DomainError
 from pdos_next.providers.agent_wire import (
+    ASK_TOOL,
     FINISH_TOOL,
     FUNCTION_CODECS,
     MINIMAX_CODEC,
     business_arguments,
     business_name,
+    cache_example,
     finish_tool,
+    native_channels,
     private_continuation,
     public_text,
+    report_tools,
     restore_assistant,
     tool_name,
     wire_schemas,
@@ -65,17 +70,37 @@ def request_body(route, system, messages, tools, output_schema, streaming,
     if prompt_cache_allowed is None:
         prompt_cache_allowed = _PROMPT_CACHE_ALLOWED.get()
     streaming = streaming and route.streaming
+    if output_schema == DAILY_TEXT:
+        if tools or len(messages) != 1 or messages[0].get("role") != "user":
+            raise ValueError("Standalone text requires a single user message and no tools")
+        if route.protocol == "anthropic-native":
+            return {"model": route.model, "system": system, "messages": messages,
+                    "max_tokens": route.max_output_tokens, "stream": streaming}
+        history = [{"role": "system", "content": system}, *messages]
+        body = {"model": route.model, "messages": history,
+                route.openai_output_parameter: route.max_output_tokens, "stream": streaming}
+        if streaming:
+            body["stream_options"] = {"include_usage": True}
+        if route.openai_reasoning_effort is not None:
+            body["reasoning_effort"] = route.openai_reasoning_effort
+        if route.agent_response_codec == MINIMAX_CODEC:
+            body["reasoning_split"] = True
+        return body
     # MiniMax-M3 cuts arguments short under an unresolved $ref (see inline_refs).
     tools, output_schema = wire_schemas(route, tools, output_schema)
+    native = native_channels(output_schema)
     definitions = [{**t, "name": tool_name(t["name"])} for t in tools]
+    if native:
+        definitions.extend(report_tools(output_schema))
     if route.protocol == "openai-compatible":
         history = [{"role": "system", "content": system}]
         for message in messages:
-            restored = restore_assistant(route, message)
+            restored = restore_assistant(route, message, native=native)
             if restored is not None:
                 history.extend(restored)
                 continue
             value = dict(message)
+            value.pop("cache_boundary", None)
             value.pop("provider_continuation", None)
             if value.get("tool_calls"):
                 value["tool_calls"] = [
@@ -92,6 +117,8 @@ def request_body(route, system, messages, tools, output_schema, streaming,
                     for c in value["tool_calls"]
                 ]
             history.append(value)
+            if prompt_cache_allowed and message.get("cache_boundary") == "skills":
+                history.extend(cache_example(route, output_schema))
         body = {
             "model": route.model,
             "messages": history,
@@ -103,8 +130,9 @@ def request_body(route, system, messages, tools, output_schema, streaming,
             body["reasoning_effort"] = route.openai_reasoning_effort
         if definitions:
             body["tools"] = [{"type": "function", "function": t} for t in definitions]
-        if route.agent_response_codec in FUNCTION_CODECS:
-            body.setdefault("tools", []).append(finish_tool(output_schema))
+        if native or route.agent_response_codec in FUNCTION_CODECS:
+            if not native:
+                body.setdefault("tools", []).append(finish_tool(output_schema))
             if route.agent_response_codec == MINIMAX_CODEC:
                 body["reasoning_split"] = True
         elif route.openai_response_mode in {"auto", "json_schema"}:
@@ -120,12 +148,28 @@ def request_body(route, system, messages, tools, output_schema, streaming,
             if route.openai_response_mode == "json_object":
                 body["response_format"] = {"type": "json_object"}
         return body
-    if any(message.get("provider_continuation") is not None for message in messages):
-        raise DomainError("VERSION_CONFLICT", "原模型协议续接不能用于其他协议。")
     history = []
     for message in messages:
         role, content = message["role"], message.get("content", "")
-        if role == "tool":
+        saved = message.get("provider_continuation")
+        if saved is not None:
+            if (not native or not isinstance(saved, dict) or saved.get("protocol") != route.protocol
+                    or saved.get("route_digest") != route.digest or role != "assistant"
+                    or message.get("tool_calls")):
+                raise DomainError("VERSION_CONFLICT", "原模型协议续接不能用于其他协议。")
+            blocks = saved.get("blocks", [])
+            if not isinstance(blocks, list) or not all(isinstance(b, dict) for b in blocks):
+                raise DomainError("VERSION_CONFLICT", "原模型收尾消息缺少内容块。")
+            reports = [b for b in blocks if b.get("type") == "tool_use"]
+            if (len(reports) != 1 or reports[0].get("name") not in {FINISH_TOOL, ASK_TOOL}
+                    or not reports[0].get("id") or not isinstance(reports[0].get("input"), dict)
+                    or any(b.get("type") not in {"text", "tool_use"} for b in blocks)
+                    or "".join(b["text"] for b in blocks if b["type"] == "text") != content):
+                raise DomainError("VERSION_CONFLICT", "收尾函数与原模型消息不一致。")
+            history.append({"role": "assistant", "content": blocks})
+            value = {"role": "user", "content": [{"type": "tool_result",
+                     "tool_use_id": reports[0]["id"], "content": '{"response_received":true}'}]}
+        elif role == "tool":
             value = {
                 "role": "user",
                 "content": [
@@ -149,6 +193,13 @@ def request_body(route, system, messages, tools, output_schema, streaming,
             value = {"role": role, "content": blocks}
         else:
             value = {"role": role, "content": content}
+        if (native and prompt_cache_allowed
+                and message.get("cache_boundary") in {"skills", "envelope"}):
+            _cache_mark(value)
+        if native and isinstance(value["content"], str):
+            if role == "assistant" and not content:
+                continue  # An empty reply awaiting repair has no native text block.
+            value["content"] = [{"type": "text", "text": value["content"]}]
         if history and history[-1]["role"] == value["role"] and isinstance(value["content"], list):
             previous = history[-1]["content"]
             if isinstance(previous, str):
@@ -156,7 +207,7 @@ def request_body(route, system, messages, tools, output_schema, streaming,
             history[-1]["content"] = previous + value["content"]
         else:
             history.append(value)
-    if history and prompt_cache_allowed:
+    if history and prompt_cache_allowed and not native:
         _cache_mark(history[0])
         if len(history) > 1:
             _cache_mark(history[-1])
@@ -169,18 +220,87 @@ def request_body(route, system, messages, tools, output_schema, streaming,
             {"name": t["name"], "description": t["description"], "input_schema": t["parameters"]}
             for t in definitions
         ],
-        "output_config": {"format": {"type": "json_schema", "schema": output_schema}},
+        **({} if native else
+           {"output_config": {"format": {"type": "json_schema", "schema": output_schema}}}),
         "max_tokens": route.max_output_tokens,
         "stream": streaming,
     }
 
 
-def parse_turn(body, route, request_id=None):
+class PublicTextStream:
+    """Remove private thinking envelopes, including tags split across provider frames."""
+
+    def __init__(self, emit):
+        self.emit = emit
+        self.pending = ""
+        self.private = False
+
+    def feed(self, event):
+        self.pending += event["text"]
+        while self.pending:
+            tag = "</think>" if self.private else "<think>"
+            before, found, rest = self.pending.partition(tag)
+            if found:
+                self.publish(before)
+                self.private = not self.private
+                self.pending = rest
+                continue
+            keep = next((n for n in range(len(tag) - 1, 0, -1)
+                         if before.endswith(tag[:n])), 0)
+            self.publish(before[:-keep] if keep else before)
+            self.pending = before[-keep:] if keep else ""
+            break
+
+    def publish(self, text):
+        if text and not self.private:
+            self.emit({"type": "daily_text_delta", "text": text})
+
+    def finish(self):
+        if self.private:
+            raise ValueError("Incomplete private text block")
+        self.publish(self.pending)
+        self.pending = ""
+
+
+def _daily_turn(body, route, usage, request_id):
+    if route.protocol == "openai-compatible":
+        [choice] = body["choices"]
+        message = choice["message"]
+        stop = choice["finish_reason"]
+        if stop == "length":
+            raise ProviderError("PROVIDER_OUTPUT_TRUNCATED", usage=usage)
+        if (stop != "stop" or message.get("role") != "assistant" or message.get("tool_calls")
+                or message.get("refusal")):
+            raise ProviderError("PROVIDER_REFUSAL", usage=usage)
+        content = message["content"]
+    else:
+        if body["stop_reason"] == "max_tokens":
+            raise ProviderError("PROVIDER_OUTPUT_TRUNCATED", usage=usage)
+        if body["stop_reason"] != "end_turn" or any(
+            b["type"] != "text" for b in body["content"]
+        ):
+            raise ProviderError("PROVIDER_REFUSAL", usage=usage)
+        content = "".join(block["text"] for block in body["content"])
+    parts = []
+    public = PublicTextStream(lambda event: parts.append(event["text"]))
+    public.feed({"text": content})
+    public.finish()
+    text = "".join(parts)
+    if not text.strip() or usage.output_tokens > route.max_output_tokens:
+        raise ValueError("Invalid daily response")
+    return ModelTurn(text=text, usage=usage, request_id=request_id)
+
+
+def parse_turn(body, route, request_id=None, *, output_schema=None):
     valid_request_id = None
     try:
         valid_request_id = _identifier(request_id or body.get("id"))
         usage = _usage(body, route.protocol)
+        if output_schema == DAILY_TEXT:
+            return _daily_turn(body, route, usage, valid_request_id)
         calls, text, continuation, native_output = [], "", None, None
+        native = native_channels(output_schema)
+        report = None
         if route.protocol == "openai-compatible":
             if len(body["choices"]) != 1:
                 raise ValueError("One choice required")
@@ -197,12 +317,16 @@ def parse_turn(body, route, request_id=None):
             for call in message.get("tool_calls") or []:
                 if call["type"] != "function":
                     raise ValueError("Native function required")
-                finishing = (
-                    route.agent_response_codec in FUNCTION_CODECS
-                    and call["function"]["name"] == FINISH_TOOL
-                )
+                wire_name = call["function"]["name"]
+                finishing = (native and wire_name in {ASK_TOOL, FINISH_TOOL}
+                             or route.agent_response_codec in FUNCTION_CODECS
+                             and wire_name == FINISH_TOOL)
+                if finishing:
+                    report = wire_name
                 try:
                     arguments = json_value(call["function"]["arguments"])
+                    if native and finishing and not isinstance(arguments, dict):
+                        raise ValueError("A report requires an object")
                 except ValueError:
                     # D611: the reply is complete and its usage known, and the output
                     # function runs nothing, so arguments that are not JSON (MiniMax-M3
@@ -216,7 +340,7 @@ def parse_turn(body, route, request_id=None):
                         or not isinstance(call["function"]["arguments"], str)
                     ):
                         raise
-                    ToolCall(id=call["id"], name=FINISH_TOOL, arguments={})
+                    ToolCall(id=call["id"], name=wire_name, arguments={})
                     native_output = {}
                     # The broken text is not sent back: the stored native message
                     # carries an empty object in its place.
@@ -228,7 +352,7 @@ def parse_turn(body, route, request_id=None):
                     if len(message["tool_calls"]) != 1 or not isinstance(arguments, dict):
                         raise ValueError("Output function cannot mix with business calls")
                     # Validate the protocol identity without exposing an executable tool.
-                    ToolCall(id=call["id"], name=FINISH_TOOL, arguments=arguments)
+                    ToolCall(id=call["id"], name=wire_name, arguments=arguments)
                     native_output = arguments
                     continue
                 name = business_name(call["function"]["name"])
@@ -240,7 +364,7 @@ def parse_turn(body, route, request_id=None):
                     )
                 )
             if (
-                route.agent_response_codec in FUNCTION_CODECS
+                native or route.agent_response_codec in FUNCTION_CODECS
                 or message.get("reasoning_content") is not None
             ):
                 continuation = private_continuation(route, message)
@@ -253,6 +377,14 @@ def parse_turn(body, route, request_id=None):
                 if block["type"] == "text":
                     text += block["text"]
                 elif block["type"] == "tool_use":
+                    if native and block["name"] in {ASK_TOOL, FINISH_TOOL}:
+                        if sum(b["type"] == "tool_use" for b in body["content"]) != 1:
+                            raise ValueError("Output function cannot mix with business calls")
+                        ToolCall(id=block["id"], name=block["name"], arguments=block["input"])
+                        report, native_output = block["name"], block["input"]
+                        continuation = {"protocol": route.protocol, "route_digest": route.digest,
+                                        "blocks": body["content"]}
+                        continue
                     calls.append(
                         ToolCall(
                             id=block["id"],
@@ -267,6 +399,27 @@ def parse_turn(body, route, request_id=None):
             or usage.output_tokens > route.max_output_tokens
         ):
             raise ValueError("Duplicate call or output limit")
+        if native:
+            structured = None
+            if report:
+                from jsonschema import Draft202012Validator
+
+                definition = next(t for t in report_tools(output_schema) if t["name"] == report)
+                native_output = _report_lists(native_output)
+                if Draft202012Validator(definition["parameters"]).is_valid(native_output):
+                    structured = ({**native_output, "status": "needs_input",
+                                   "summary": native_output.get("summary", "")}
+                                  if report == ASK_TOOL else native_output)
+                else:
+                    # Route to bounded format repair, retaining only the P122 summary.
+                    structured = {"summary": native_output.get("summary", "")}
+            elif not calls and text.lstrip().startswith("{"):
+                # A reporting envelope written as prose is not a daily chat answer.
+                misplaced = _final_object(text)
+                if misplaced and {"status", "summary"} <= misplaced.keys():
+                    structured = {"summary": misplaced.get("summary", "")}
+            return ModelTurn(text, tuple(calls), usage, valid_request_id, structured,
+                             continuation=continuation)
         # D244: by here the reply is complete and its usage known. A final object the
         # model wrote badly (re-escaped result_json, or plain text instead of JSON) is
         # still a known, billable turn. Leaving the business result out sends it to the
@@ -279,20 +432,7 @@ def parse_turn(body, route, request_id=None):
             # an absent result would silently default to an empty one.
             structured["result"] = _final_object(structured.pop("result_json"))
         if isinstance(structured, dict):
-            # D631: the two lists of the answer itself get the same reading. 2026-11-20:
-            # MiniMax-M3 wrote both as {} when they were empty, in every repair attempt,
-            # and each run lost its checked answer to it.
-            for name in ("questions", "unfinished"):
-                if name in structured:
-                    structured[name] = _listed(structured[name])
-        if isinstance(structured, dict) and isinstance(structured.get("questions"), list):
-            # D477: a clarifying question's two list fields, written in another unambiguous
-            # encoding, are read as the list they are. Anything else still goes to repair.
-            for question in structured["questions"]:
-                if isinstance(question, dict):
-                    for name in ("options", "depends_on"):
-                        if name in question:
-                            question[name] = _listed(question[name])
+            structured = _report_lists(structured)
         if not calls and not isinstance(structured, dict):
             structured = {}
         return ModelTurn(text, tuple(calls), usage, valid_request_id, structured,
@@ -313,6 +453,25 @@ def _final_object(content):
     except (ValueError, RecursionError):
         return None
     return value if isinstance(value, dict) else None
+
+
+def _report_lists(report):
+    """Decode only the declared reply lists. Keep the original wire message for resume."""
+    output = dict(report)
+    for name in ("questions", "unfinished"):
+        if name in output:
+            output[name] = _listed(output[name])
+    if isinstance(output.get("questions"), list):
+        questions = []
+        for question in output["questions"]:
+            if isinstance(question, dict):
+                question = question.copy()
+                for name in ("options", "depends_on"):
+                    if name in question:
+                        question[name] = _listed(question[name])
+            questions.append(question)
+        output["questions"] = questions
+    return output
 
 
 def _listed(value):
@@ -417,6 +576,8 @@ class StreamAccumulator:
                 message["reasoning_content"] = message.get("reasoning_content", "") + delta[
                     "reasoning_content"
                 ]
+            if delta.get("refusal"):
+                message["refusal"] = True
             if delta.get("content"):
                 message["content"] += delta["content"]
                 self.emit({"type": "text_delta", "text": delta["content"]})
@@ -604,8 +765,14 @@ class AgentProviderClient:
                     raise ProviderError("PROVIDER_ENCODING_DENIED", unknown=True)
                 raw, size = bytearray(), 0
                 minimax = route.agent_response_codec == MINIMAX_CODEC
+                # The main graph can still consult company sources. Until the host
+                # has bound a public-text-only turn, publish its verified answer only.
+                verified_reply = native_channels(output_schema)
+                daily = output_schema == DAILY_TEXT
+                public = PublicTextStream(emit) if streaming and daily else None
+                listener = (lambda _: None) if minimax or verified_reply else emit
                 accumulator = StreamAccumulator(
-                    route.protocol, (lambda _: None) if minimax else emit,
+                    route.protocol, public.feed if public else listener,
                     minimax=minimax,
                 )
                 for chunk in response.iter_bytes():
@@ -644,8 +811,11 @@ class AgentProviderClient:
                     payload,
                     route,
                     request_id,
+                    output_schema=output_schema,
                 )
-                if minimax and emit is not None and result.text:
+                if public:
+                    public.finish()
+                if minimax and not daily and not verified_reply and emit and result.text:
                     # MiniMax can inline thinking tags even on a split request. Only
                     # publish text after the complete native response is parsed.
                     emit({"type": "text_delta", "text": result.text})

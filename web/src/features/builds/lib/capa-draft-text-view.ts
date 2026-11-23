@@ -60,11 +60,11 @@ export function capaDraftTextPayload(row: QualityIssue, draft: CapaTextDraft): R
       draft.revision !== row.revision || !qualitySame(draft.fixedCapa, capa) ||
       draft.actions.length !== capa.actions.length ||
       draft.actions.some((action, index) => action.id !== capa.actions[index].id)) {
-    throw new Error("仅当前服务器允许的未决 CAPA 可作文本续版；原身份、版本和固定要求必须保持。");
+    throw new Error("这条 CAPA 当前不能修改。");
   }
   const actions = capa.actions.map((action, index) => ({ ...structuredClone(action), text: qualityText(draft.actions[index].text) }));
   if (actions.every((action, index) => action.text === capa.actions[index].text)) {
-    throw new Error("措施文本尚未改变，本次没有提交。");
+    throw new Error("措施内容没有变化，未提交。");
   }
   // Copy the server's exact fixed material, including source positions, nulls and original time spelling.
   return {

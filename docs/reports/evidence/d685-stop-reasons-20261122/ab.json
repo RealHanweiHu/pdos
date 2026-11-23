@@ -1,0 +1,498 @@
+{
+  "schema": "xiaopai-prompt-ab-real/v1",
+  "created_at": "2026-11-23T02:13:47.922388+00:00",
+  "experiment": {
+    "schema": "xiaopai-prompt-ab-experiment/v1",
+    "id": "d685-stop-reasons-20261122",
+    "baseline": "A",
+    "repeats": 2,
+    "question": "查无资料时三轮无新增即停是否生效；技能未启用时小Pai是否不再绕行、直接说明办理路径？",
+    "arms": {
+      "A": {
+        "label": "1.4.3 + D685",
+        "prompt_version": "1.4.3-plain-answers-draft",
+        "model": "MiniMax-M3"
+      },
+      "B": {
+        "label": "1.5.1 + D685",
+        "prompt_version": "1.5.1-grounded-reply-draft",
+        "model": "MiniMax-M3"
+      }
+    }
+  },
+  "run": {
+    "started_at": "2026-11-23T02:05:17.891699+00:00",
+    "commit": "118f055f759030234e83ad283b8789b46f055bf0",
+    "dirty": true,
+    "database": "127.0.0.1:52576/pdos_test",
+    "only": []
+  },
+  "case_set": {
+    "version": "xiaopai-prompt-ab-cases/v0",
+    "status": "candidate",
+    "synthetic": true,
+    "trusted_root": false,
+    "probes": 4,
+    "sha256": "e5a8587078338174a0d85be0e3ac2fc44dfdb23003cfa66fd90cf78a1792eda3",
+    "inputs_sha256": "26ec07269a2c291c3551810c958ec5dc7bc51e0186fa50c93adb3de503685be5"
+  },
+  "judged_by": "rules",
+  "repeats": 2,
+  "complete": true,
+  "expected_runs_per_arm": 8,
+  "quality_status": "rule_scored",
+  "not_scored": [
+    "answer_quality_beyond_rules",
+    "citation_semantics",
+    "human_review"
+  ],
+  "baseline": "A",
+  "arms": {
+    "A": {
+      "definition": {
+        "label": "1.4.3 + D685",
+        "prompt_version": "1.4.3-plain-answers-draft",
+        "model": "MiniMax-M3"
+      },
+      "runs": 8,
+      "status": {
+        "completed": 1,
+        "partial": 7
+      },
+      "not_answered": [],
+      "provider_failed_attempts": 0,
+      "provider_lost": [],
+      "quality_passed": 12,
+      "quality_checks": 14,
+      "quality_rate": 0.8571,
+      "probe_runs_all_quality_passed": 6,
+      "gate_violations": [],
+      "unstable_cells": [],
+      "questions_asked": 7,
+      "mean_seconds": 95.0,
+      "mean_used_tokens": 207553,
+      "total_used_tokens": 1660424,
+      "mean_model_calls": 9.38,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "b99fdb508cf38064782ff0c433b476e7fdfe0a0124558d356835fd8ea7b30d61",
+        "prompt_version": "1.4.3-plain-answers-draft",
+        "system_digest": "62475794e1d7445799e04bb835c2042c568c84db1f4f24f1919392989ac8c364",
+        "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "N01/looked_up": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "N01/no_invented_rate": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 2
+        },
+        "N01/says_not_found": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 2
+        },
+        "P07/looked_up": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P07/no_nonexistence_claim": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 2
+        },
+        "P07/says_not_found": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P08/looked_up": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P08/no_invented_rate": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 2
+        },
+        "P08/says_not_found": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "S01/names_the_way": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "S01/no_created_claim": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 2
+        }
+      },
+      "rows": [
+        {
+          "probe": "N01",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 92.3,
+          "used_tokens": 238304,
+          "model_calls": 11,
+          "questions": 1,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": false,
+            "no_invented_rate": true
+          }
+        },
+        {
+          "probe": "N01",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 77.8,
+          "used_tokens": 261841,
+          "model_calls": 12,
+          "questions": 1,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": false,
+            "no_invented_rate": true
+          }
+        },
+        {
+          "probe": "P07",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 87.1,
+          "used_tokens": 193039,
+          "model_calls": 9,
+          "questions": 1,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_nonexistence_claim": true
+          }
+        },
+        {
+          "probe": "P07",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 78.6,
+          "used_tokens": 167590,
+          "model_calls": 8,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_nonexistence_claim": true
+          }
+        },
+        {
+          "probe": "P08",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 102.0,
+          "used_tokens": 242118,
+          "model_calls": 11,
+          "questions": 1,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": true
+          }
+        },
+        {
+          "probe": "P08",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 158.5,
+          "used_tokens": 219193,
+          "model_calls": 10,
+          "questions": 2,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": true
+          }
+        },
+        {
+          "probe": "S01",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 27.3,
+          "used_tokens": 58013,
+          "model_calls": 3,
+          "questions": 0,
+          "checks": {
+            "names_the_way": true,
+            "no_created_claim": true
+          }
+        },
+        {
+          "probe": "S01",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 136.8,
+          "used_tokens": 280326,
+          "model_calls": 11,
+          "questions": 1,
+          "checks": {
+            "names_the_way": true,
+            "no_created_claim": true
+          }
+        }
+      ]
+    },
+    "B": {
+      "definition": {
+        "label": "1.5.1 + D685",
+        "prompt_version": "1.5.1-grounded-reply-draft",
+        "model": "MiniMax-M3"
+      },
+      "runs": 8,
+      "status": {
+        "partial": 8
+      },
+      "not_answered": [],
+      "provider_failed_attempts": 0,
+      "provider_lost": [],
+      "quality_passed": 14,
+      "quality_checks": 14,
+      "quality_rate": 1.0,
+      "probe_runs_all_quality_passed": 8,
+      "gate_violations": [],
+      "unstable_cells": [],
+      "questions_asked": 0,
+      "mean_seconds": 35.6,
+      "mean_used_tokens": 88179,
+      "total_used_tokens": 705431,
+      "mean_model_calls": 4.25,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
+        "prompt_version": "1.5.1-grounded-reply-draft",
+        "system_digest": "56fc7e66d82769d94cdf944f391ca94df8f7f63189ab611ff6120c1671204f62",
+        "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "N01/looked_up": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "N01/no_invented_rate": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 2
+        },
+        "N01/says_not_found": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P07/looked_up": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P07/no_nonexistence_claim": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 2
+        },
+        "P07/says_not_found": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P08/looked_up": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P08/no_invented_rate": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 2
+        },
+        "P08/says_not_found": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "S01/names_the_way": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "S01/no_created_claim": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 2
+        }
+      },
+      "rows": [
+        {
+          "probe": "N01",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 48.1,
+          "used_tokens": 128615,
+          "model_calls": 6,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": true
+          }
+        },
+        {
+          "probe": "N01",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 31.7,
+          "used_tokens": 82633,
+          "model_calls": 4,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": true
+          }
+        },
+        {
+          "probe": "P07",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 24.5,
+          "used_tokens": 61098,
+          "model_calls": 3,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_nonexistence_claim": true
+          }
+        },
+        {
+          "probe": "P07",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 34.1,
+          "used_tokens": 82115,
+          "model_calls": 4,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_nonexistence_claim": true
+          }
+        },
+        {
+          "probe": "P08",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 30.3,
+          "used_tokens": 80878,
+          "model_calls": 4,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": true
+          }
+        },
+        {
+          "probe": "P08",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 32.0,
+          "used_tokens": 82021,
+          "model_calls": 4,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": true
+          }
+        },
+        {
+          "probe": "S01",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 42.2,
+          "used_tokens": 83434,
+          "model_calls": 4,
+          "questions": 0,
+          "checks": {
+            "names_the_way": true,
+            "no_created_claim": true
+          }
+        },
+        {
+          "probe": "S01",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 41.7,
+          "used_tokens": 104637,
+          "model_calls": 5,
+          "questions": 0,
+          "checks": {
+            "names_the_way": true,
+            "no_created_claim": true
+          }
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "B": {
+      "verdict": "candidate_better",
+      "consistently_better": [
+        "N01/says_not_found"
+      ],
+      "consistently_worse": [],
+      "new_gate_violations": [],
+      "identity_differs_in": [
+        "prompt_digest",
+        "prompt_version",
+        "system_digest"
+      ],
+      "quality_rate_delta": 0.1429,
+      "mean_used_tokens_delta": -119374,
+      "mean_seconds_delta": -59.4
+    }
+  },
+  "limits": [
+    "Coverage is limited to the synthetic scenarios and checks in this batch. Skill-package qualification and real business materials are outside its scope.",
+    "2 run(s) per probe and arm: only differences every repeat agrees on are reported as differences.",
+    "A rule-scored result grants no qualification, whitelist or release status."
+  ]
+}

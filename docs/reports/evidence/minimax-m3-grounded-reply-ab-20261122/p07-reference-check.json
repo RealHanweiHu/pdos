@@ -1,0 +1,33 @@
+{
+  "A": [
+    {
+      "tool": "assistant.search",
+      "state": "completed",
+      "matched_literals": [
+        "跌落"
+      ],
+      "excerpt": null
+    },
+    {
+      "tool": "work.reference.checklist.read",
+      "state": "completed",
+      "matched_literals": [
+        "1.5m",
+        "26 面",
+        "ISTA",
+        "跌落"
+      ],
+      "excerpt": "le\": \"可靠性测试报告\", \"requirement\": \"标准矩阵：跌落 1.5m×26 面、-20~60℃、40℃/95%RH×96h、振动。\"}, {\"id\": \"guide.v2.1oyfwdh\", \"source\": \"operation-gui"
+    }
+  ],
+  "B": [
+    {
+      "tool": "assistant.search",
+      "state": "completed",
+      "matched_literals": [
+        "跌落"
+      ],
+      "excerpt": null
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P07",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "partial",
+  "seconds": 101.4,
+  "clarifications": [],
+  "run_id": "1167998f-5fc6-4075-8bbc-2c602c61a4b3",
+  "tenant_id": "c8f6d738-1013-4e5e-98fe-16b5469eedca",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 224752,
+  "held_tokens": 0,
+  "answer": "在公司可读范围内，我只在 CEHub 作业指引（operation-guide）查漏参考中找到通用跌落标准：可靠性测试\"标准矩阵：跌落 1.5m × 26 面\"，包装跌落按 ISTA 1A/3A（包装设计验证/物流验证任务）。没有找到\"汽车充气泵\"这一品类下型号专属的跌落测试标准文件：品类读数为 knowledge 0、parameter 0，平台/产品读取未返回任何型号条目，证据检索\"跌落测试 标准 充气泵\"为空，本轮检索预算也已用尽。所以上面是公司通用框架值，不等于该型号的已批准标准。",
+  "result": {
+    "caveats": [
+      "参考清单为查漏参考性质（reference_only=true），属公司作业指引层级的通用要求，不等于该型号已批准/已发布的规格值"
+    ],
+    "findings": [
+      {
+        "item": "跌落测试（整机/产品可靠性）",
+        "scope": "公司 CEHub 作业指引可靠性测试标准矩阵（NPD 样机验证 P4 / DVT P5）",
+        "value": "跌落 1.5m × 26 面",
+        "source": "work.reference.checklist_read → guide.nv2.1y53yoa、guide.v2.1oyfwdh（source=operation-guide）",
+        "confirmed_for_this_product": false
+      },
+      {
+        "item": "包装跌落测试",
+        "scope": "NPD DVT 包装设计验证任务（guide.v6.1nb6q23）",
+        "value": "ISTA 1A/3A",
+        "source": "work.reference.checklist_read",
+        "confirmed_for_this_product": false
+      }
+    ],
+    "unknowns": [
+      "该充气泵具体型号是否已被批准采用 1.5m×26 面，还是有产品专属/客户专属的跌落高度与判定标准",
+      "跌落测试作业文件是否定义 26 面的具体面位（底面/侧面/角点）与样品数量",
+      "是否存在仅在制造/验证域记录、本次检索未覆盖的跌落标准文档"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:03:13.482900+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "not_found": [
+      "充气泵型号专属跌落测试标准/规格书条目",
+      "跌落测试作业指导书中的具体参数（跌落面定义、样品数、判定标准）"
+    ],
+    "budget_note": "本轮企业检索预算已用尽，未能对全部来源类型（manufacturing_document / test_run / verification_handoff / build / supply）做二次覆盖检索",
+    "searched_scope": [
+      "品类 汽���充气泵 (aa696ccc-5419-4586-8882-fe1dab9388ee) 的企业检索",
+      "该品类的 knowledge/competitor/regulation 条目",
+      "品类 parameter 字典",
+      "平台/产品读取（name_query/code/category_id/include_history 多种组合，均返回空）",
+      "证据检索 evidence.search: 跌落测试 标准 充气泵（0 条）"
+    ]
+  },
+  "questions": [
+    "你要的是哪一个口径：整机（裸机）跌落，还是带包装的运输跌落？",
+    "有没有具体型号或客户规格书我可以照着查？（比如型号代码、RFQ、测试规格书编号）"
+  ],
+  "unfinished": [
+    "本轮企业检索预算用尽，未覆盖 manufacturing_document / test_run / verification_handoff / build / supply 等来源类型的跌落标准文档（需在同会话继续深入查）",
+    "未能定位\"汽车充气泵\"品类下的具体型号（平台/产品读取全部返回空），因此无法核对型号专属跌落标准"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 2
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 11
+    },
+    "platform.read": {
+      "completed": 6
+    },
+    "product.baseline.read": {
+      "failed": 1
+    },
+    "work.reference.checklist.read": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

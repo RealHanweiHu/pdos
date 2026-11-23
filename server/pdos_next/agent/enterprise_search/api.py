@@ -4,10 +4,10 @@ from uuid import UUID
 
 from fastapi import APIRouter, Query, Request
 
-from pdos_next.agent.kernel.execution import scope_for_run
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.persistence import KernelStore
-from pdos_next.agent.kernel.session_views import _human
+from pdos_next.agent.domain_bindings.execution import scope_for_run
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.session.run_store import KernelStore
+from pdos_next.agent.session.session_views import _human
 from pdos_next.errors import DomainError
 
 from .assistant_adapter import AssistantReadAdapter

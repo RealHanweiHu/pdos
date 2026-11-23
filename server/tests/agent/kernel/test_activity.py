@@ -6,10 +6,10 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.activities import configure_agent_kernel
-from pdos_next.agent.kernel.host import KernelAdapters
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun
-from pdos_next.agent.kernel.persistence import record_answers
+from pdos_next.agent.session.activities import configure_agent_kernel
+from pdos_next.agent.domain_bindings.host import KernelAdapters
+from pdos_next.agent.session.models import AgentEvent, AgentRun
+from pdos_next.agent.session.run_store import record_answers
 from pdos_next.agent.kernel.types import ModelTurn
 from pdos_next.core.models import Grant, now
 from pdos_next.providers.types import ProviderError, ProviderUsage

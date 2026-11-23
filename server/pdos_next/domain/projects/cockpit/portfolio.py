@@ -136,7 +136,7 @@ def _row(entry, *, risk_count, project_set, principal_id):
             "slip": rules.slip(timeline),
         },
         "exit_conditions": rules.exit_conditions(governance.get("exit_conditions", [])),
-        "exit_outcomes": {"available": False, "label": rules.STAGE_NODES_MISSING},
+        "exit_outcomes": governance["exit_outcomes"],
         "latest_update": {
             "first_sentence": rules.first_sentence(update["fact_summary"]),
             "actor": update["actor"],

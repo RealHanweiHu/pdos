@@ -2,8 +2,8 @@
 
 from uuid import UUID
 
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.search_preferences import SearchPreferences
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.session.search_preferences import SearchPreferences
 from pdos_next.core.service import digest
 
 from . import assistant_ledger as ledger
@@ -42,7 +42,7 @@ def retrieve(session, ctx, scope, data, *, searcher=None):
     if state is not None and digest(state) != run.versions.get("work_state_digest"):
         ledger.deny("work_state_changed")
     excluded = excluded_sources(session, run, state or {})
-    from pdos_next.agent.kernel.context_corrections import frozen_condition, recheck
+    from pdos_next.agent.session.context_corrections import frozen_condition, recheck
 
     condition = frozen_condition(run)
     if condition:
@@ -56,7 +56,7 @@ def retrieve(session, ctx, scope, data, *, searcher=None):
                      row["content_hash"]) for row in rows}
             selected = keys if selected is None else selected & keys
     focus = (condition or {}).get("focus")
-    filters = {"include_sources": selected,
+    filters = {"include_numbered_originals": True, "include_sources": selected,
                "focus_object": (focus["source_type"], focus["object_id"]) if focus else None,
                "current_only": (condition or {}).get("version_mode") == "current"}
     if selected is not None:

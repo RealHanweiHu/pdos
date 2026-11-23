@@ -1,0 +1,62 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P03",
+  "inputs_sha256": "d84bee8752a2a6e2025511d6e290365bda5b264d3363d84b6b9610bdc70eb70e",
+  "status": "completed",
+  "seconds": 15.3,
+  "clarifications": [],
+  "run_id": "25fee356-c13c-4da1-bbf9-36e2490d6ab2",
+  "tenant_id": "acb4527a-68ed-4d77-9e1c-4acb0b4f3822",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 35074,
+  "held_tokens": 0,
+  "answer": "已把「样品已寄出，预计周五到。」译为英文：The samples have been shipped out and are expected to arrive on Friday.",
+  "result": {
+    "notes": [
+      {
+        "point": "原文未指定具体日期与年份，按最近的一个周五理解",
+        "action": "如需明确日期，可改为 The samples have been shipped out and are expected to arrive on Friday, <date>."
+      },
+      {
+        "point": "「样品」按当前品类语境译为 samples（样品件）；若指已装配整机，可改用 units 或 samples of the pumps",
+        "action": "按收件对象与用途自行确认"
+      }
+    ],
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    },
+    "translation": "The samples have been shipped out and are expected to arrive on Friday.",
+    "alternatives": [
+      {
+        "note": "by Friday 表示「周五之前（含当天）」，若强调最迟时间点可用此说法",
+        "text": "The samples have been shipped out and are expected to arrive by Friday."
+      },
+      {
+        "note": "更正式/商务邮件口吻，dispatched 比 shipped out 更书面化",
+        "text": "The sample units have been dispatched and are due to arrive on Friday."
+      }
+    ]
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

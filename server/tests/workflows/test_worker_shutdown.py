@@ -71,9 +71,9 @@ async def _environment():
 
 
 def _worker(client, queue, executor, shutdown, metrics):
-    from temporalio.worker import Worker
+    from pdos_next.workflows.graph_worker import GraphWorker
 
-    return Worker(
+    return GraphWorker(
         client,
         task_queue=queue,
         workflows=[fixture.RunOne],

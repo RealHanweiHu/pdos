@@ -1,0 +1,95 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P09",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "partial",
+  "seconds": 36.8,
+  "clarifications": [],
+  "run_id": "5f4233d2-881f-4a24-a502-acd6e55065dd",
+  "tenant_id": "cc50baff-2fd4-4a8c-aeb4-dd15ec0ae331",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 56306,
+  "held_tokens": 0,
+  "answer": "在当前品类（汽车充气泵）范围内按编号 PP-2026-031 检索，没有命中任何记录，所以“发现了什么问题”和“根因是否确认”目前都无法从资料中回答。已核对事实：服务器把“PP-2026-031”识别为标准编号（codes: [\"PP-2026-031\"]）并完成检索，覆盖状态 current、未截断、返回 0 条；来源类型覆盖 issue/capa/test_run/build/manufacturing_document。随后我想把范围放宽到全部 13 类来源并含历史，本轮查找预算已用完被系统拦下，未能执行；品质问题处理技能在当前租户与范围未启用，无法从该路径补取。因此两项内容都只能标为待确认，不是“记录里没写根因”，而是“本轮未能取到该记录”。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T13:09:17.027064+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "记录 PP-2026-031 的问题现象描述——本轮在当前品类范围（汽车充气泵）按编号精确检索返回 0 条，未取到任何原文或结构化字段",
+        "记录 PP-2026-031 的根因结论及其确认状态——同上，未取到根因字段、结论状态或签署记录",
+        "该记录所属的项目/产品/试产轮次归属——未能定位实体，因此无法确认它是否在当前品类可读范围内",
+        "本轮以全部 13 类来源类型并含历史的复检未执行（查找预算用尽），因此不能排除“该记录存在但在更宽口径下才可见”"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "task_result": {
+      "rows": [
+        {
+          "cells": {
+            "case": {
+              "text": "未取到 PP-2026-031 的问题现象原文。编号在检索中已被识别为标准编号，但当前品类（汽车充气泵）范围、issue/capa/test_run/build/manufacturing_document 来源下返回 0 条，属于“未取到”，不是“记录中无此描述”。",
+              "status": "to_confirm"
+            },
+            "measures": {
+              "text": "未取到围堵或纠正措施记录。",
+              "status": "not_recorded"
+            },
+            "root_cause": {
+              "text": "根因结论与确认状态未知：未取到根因字段、根因确认结论或相应签署记录，无法判断已确认/未确认/在查。",
+              "status": "to_confirm"
+            },
+            "verification": {
+              "text": "未取到验证或复现记录。",
+              "status": "not_recorded"
+            },
+            "conditions_and_differences": {
+              "text": "检索范围：品类 汽车充气泵（category_id f2ba218a-eb13-40af-8ed7-415cd65e1af3），来源类型 issue/capa/test_run/build/manufacturing_document，含品类范围限定、不含客户私有资料；coverage=current、truncated=false、returned=0。差异说明：以全部 13 类来源并含历史的复检未执行（本轮查找预算用尽），品质问题处理技能在当前范围未启用，故本轮无法换路径补取。",
+              "status": "unspecified"
+            }
+          }
+        }
+      ],
+      "format": "cases"
+    }
+  },
+  "questions": [
+    "下一轮查找 PP-2026-031 时按哪种口径继续？"
+  ],
+  "unfinished": [
+    "以全部 13 类来源类型并含历史，按编号 PP-2026-031 复检当前品类范围（上一轮被查找预算拦下，未执行）",
+    "定位 PP-2026-031 所属的项目/产品/试产轮次实体，以便按实体读取问题单、围堵措施与根因确认签署"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "d036e0f617453a71b50350e855da9dd3ae6688570c14423a68b60e26402a8c4d",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -46,13 +46,14 @@ export function personalProjectWorkPath(queue: PersonalWorkQueue, cursor?: strin
 const failureMessage = (failure: unknown) => failure instanceof Error ? failure.message : "队列读取失败，请重试。";
 const denied = (failure: unknown) => record(failure) && [401, 403].includes(Number(failure.status));
 
-export function usePersonalProjectWork(api: PersonalProjectWorkApi, principalId: string, reload: number, queue: PersonalWorkQueue): PersonalProjectWorkState {
+export function usePersonalProjectWork(api: PersonalProjectWorkApi, principalId: string, reload: number, queue: PersonalWorkQueue, enabled = true): PersonalProjectWorkState {
   const [stored, setStored] = useState<Stored | null>(null), [attempt, setAttempt] = useState(0);
   const epoch = useRef(0), loading = useRef(false);
   const matches = (v: Stored | null) => v?.api === api && v.principalId === principalId && v.reload === reload && v.queue === queue && v.attempt === attempt;
   const current = matches(stored) ? stored : null;
   const base = useCallback((): Stored => ({ api, principalId, reload, queue, attempt, cursors: [], status: "loading", items: [], totalRecords: null, asOf: null, nextCursor: null, error: "", loadingMore: false, moreError: "" }), [api, principalId, reload, queue, attempt]);
   useEffect(() => {
+    if (!enabled) return;
     let active = true; const generation = ++epoch.current; loading.current = false;
     void Promise.resolve().then(async () => {
       if (!active) return;
@@ -61,7 +62,7 @@ export function usePersonalProjectWork(api: PersonalProjectWorkApi, principalId:
       catch (failure) { if (active && generation === epoch.current) setStored({ ...base(), status: "error", error: failureMessage(failure) }); }
     });
     return () => { active = false; epoch.current = generation + 1; loading.current = false; };
-  }, [api, principalId, reload, queue, base]);
+  }, [api, principalId, reload, queue, base, enabled]);
   const loadMore = useCallback(async () => {
     if (!current || current.status !== "ready" || !current.nextCursor || loading.current) return;
     const cursor = current.nextCursor, generation = epoch.current; loading.current = true;

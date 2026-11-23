@@ -45,7 +45,7 @@ ROUTE_LABELS = {
 
 
 def _human(session, ctx):
-    from pdos_next.agent.kernel.session_views import _human as current_human
+    from pdos_next.agent.session.session_views import _human as current_human
 
     current_human(session, ctx, None)
 
@@ -66,7 +66,7 @@ def run_scope(run):
 
 
 def _prompt_version(session, run_id):
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
 
     versions = session.scalar(select(AgentRun.versions).where(AgentRun.id == run_id)) or {}
     return ((versions.get("prompt_identities") or {}).get("main") or {}).get("version") \
@@ -82,9 +82,19 @@ def _object_version(session, ctx, kind, identity):
     return found["revision"] if found else None
 
 
+def routes(categories):
+    """Which fixed-rule routes these feedback categories take (both when both kinds occur).
+
+    Derived from the categories alone, so it also holds for marks recorded before the
+    route was written on the mark itself.
+    """
+    values = set(categories)
+    return [name for name, kinds in (("fact", FACT), ("skill", PRACTICE)) if values & kinds]
+
+
 def route_feedback(session, ctx, run, mark, feedback):
     """The fixed-rule routes of one correction: 事实错误 → 本人; 做法问题 → 做法信号."""
-    from pdos_next.agent.kernel.run_feedback import loaded_skills
+    from pdos_next.agent.session.run_feedback import loaded_skills
 
     categories = sorted(set(feedback["categories"]))
     facts = [value for value in categories if value in FACT]
@@ -172,7 +182,7 @@ def _own(session, ctx, item_id, *, lock=False):
 
 
 def _anchor(session, ctx, parent):
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
     from pdos_next.domain.knowledge.scope_notes.reads import resolve
 
     run = session.get(AgentRun, parent.run_id)
@@ -224,7 +234,7 @@ def add_route(session, ctx, item_id, data):
         _write_decision(session, ctx, parent, "forwarded", {"forwarded_to": str(row.assignee_id)},
                         data.request_key)
     elif data.route == "personal":
-        from pdos_next.agent.kernel.models import AgentRun
+        from pdos_next.agent.session.models import AgentRun
 
         run = session.get(AgentRun, parent.run_id)
         kind, identity = run_scope(run) if data.scope == "run" else ("global", None)

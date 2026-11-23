@@ -6,10 +6,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap, RuntimePorts
-from pdos_next.agent.kernel.domain_reads import DomainReads
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
+from pdos_next.agent.domain_bindings.domain_reads import DomainReads
 from pdos_next.agent.kernel.registry import ToolRegistry
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_bound_read_host import read

@@ -2,12 +2,67 @@
 
 from uuid import UUID
 
+from sqlalchemy import or_, select
+
+from pdos_next.core.request_proof import request_proof
 from pdos_next.core.service import source_for
 from pdos_next.domain.categories.preproject.baseline import validate_sources
 from pdos_next.domain.categories.preproject.schemas import Reference
 from pdos_next.domain.projects.models import PlanProposal, PlanRevision, ProjectTask
 
 from .rules import require
+
+
+def require_new_execution(s, ctx, project, plan, fixed):
+    from .models import WorkTaskCurrent, WorkTaskVersion
+
+    batch = s.info.get("npi_activation_definitions")
+    if (
+        batch is not None
+        and batch["transaction"] is s.get_transaction()
+        and batch["scope"] == (ctx.tenant_id, ctx.actor_id, ctx.requester_id, project.product_id)
+        and batch["plan_id"] == str(plan.id)
+        and project.product_id in request_proof(s).scope_locks
+        and fixed.id in batch.get("uncreated_tasks", ())
+    ):
+        # The batch read this exact absence under the held model gate. Reserve
+        # it once. The existing SQL uniqueness and active-identity guards still
+        # validate every stored fact at commit, including hidden source rows.
+        batch["uncreated_tasks"].remove(fixed.id)
+        return
+    existing = s.scalar(
+        select(WorkTaskVersion.id).where(
+            WorkTaskVersion.tenant_id == ctx.tenant_id,
+            WorkTaskVersion.project_id == project.id,
+            WorkTaskVersion.revision == 1,
+            WorkTaskVersion.source_basis["npi_plan_task"]["plan_id"].as_string() == str(plan.id),
+            WorkTaskVersion.source_basis["npi_plan_task"]["key"].as_string() == fixed.key,
+        ).limit(1)
+    )
+    require(existing is None, "该计划事项已有执行任务，请继续办理原任务。", "VERSION_CONFLICT")
+    active_current = (
+        select(WorkTaskCurrent.version_id).where(
+            WorkTaskCurrent.tenant_id == ctx.tenant_id,
+            WorkTaskCurrent.project_id == project.id,
+            WorkTaskCurrent.state != "cancelled",
+        ).cte("active_work_current").prefix_with("MATERIALIZED")
+    )
+    active = s.scalar(
+        select(WorkTaskVersion.id)
+        .join(active_current, active_current.c.version_id == WorkTaskVersion.id)
+        .where(
+            WorkTaskVersion.tenant_id == ctx.tenant_id,
+            WorkTaskVersion.project_id == project.id,
+            WorkTaskVersion.state != "cancelled",
+            or_(
+                WorkTaskVersion.source_basis["npi_plan_task"]["key"].as_string() == fixed.key,
+                WorkTaskVersion.source_basis["merge_sources"].contains([
+                    {"source_basis": {"npi_plan_task": {"key": fixed.key}}},
+                ]),
+            ),
+        ).limit(1)
+    )
+    require(active is None, "此工作仍有在途执行任务，请维护原任务。", "VERSION_CONFLICT")
 
 
 def resolve(s, ctx, pid, project_id, task):
@@ -40,14 +95,14 @@ def sources_current(s, ctx, pid, basis):
     from pdos_next.domain.categories.products.definitions import definition_view
     from pdos_next.domain.categories.products.models import DefinitionRevision
 
-    # The work receipt retains the checked plan reference. Its SQL guard verifies
-    # the immutable plan, including when an assignee cannot read the plan proposal.
+    actual = resolve(s, ctx, pid, basis["project_id"], basis["task"])
+    require(basis == actual, "固定计划来源已变化。", "SOURCE_STALE")
     refs, definitions = [], []
     for source in basis["sources"]:
         kind, identity, revision = source["kind"], UUID(source["id"]), source["revision"]
         if kind == "artifact":
             source_for(s, ctx, pid, identity, revision)
-        elif kind in {"category_knowledge", "parameter"}:
+        elif kind in {"category_knowledge", "parameter", "test_template"}:
             refs.append(
                 Reference(
                     type="knowledge" if kind == "category_knowledge" else "parameter",

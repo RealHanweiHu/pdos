@@ -7,7 +7,7 @@ import pytest
 
 from pdos_next.agent.kernel import plugin_graph
 
-BASE = {"calls": [], "output": {}, "pending_categories": []}
+BASE = {"calls": [], "output": {}, "pending_resolutions": []}
 ROUTES = [
     (plugin_graph.choose, {**BASE, "calls": [{"id": "a"}]}, "tools"),
     (plugin_graph.choose, {**BASE, "calls": [{"id": "a"}], "output": {"status": "completed"}},
@@ -20,8 +20,8 @@ ROUTES = [
     (plugin_graph.after_route, {**BASE, "output": {"status": "needs_input"}}, "verify"),
     (plugin_graph.after_tools, BASE, "rollover_gate"),
     (plugin_graph.after_tools, {"calls": [], "output": {}}, "rollover_gate"),
-    (plugin_graph.after_tools, {**BASE, "pending_categories": [{"event_id": "x"}]},
-     "await_category_adoption"),
+    (plugin_graph.after_tools, {**BASE, "pending_resolutions": [{"event_id": "x"}]},
+     "await_resolution"),
     (plugin_graph.after_verify, BASE, "model"),
     (plugin_graph.after_verify, {**BASE, "output": {"status": "completed"}}, "finalize"),
 ]
@@ -55,7 +55,8 @@ def test_every_graph_node_declares_where_it_runs_and_only_the_gate_is_in_the_wor
     placement = {name: node.metadata["execute_in"] for name, node in graph.nodes.items()}
     assert placement == {
         "prepare_context": "activity", "model": "activity", "route": "activity",
-        "tools": "activity", "await_category_adoption": "activity", "verify": "activity",
+        "tools": "activity", "await_resolution": "activity", "verify": "activity",
+        "collect_subtasks": "activity", "dispatch_subtasks": "workflow",
         "finalize": "activity", "rollover_gate": "workflow",
     }
     for name, node in graph.nodes.items():
@@ -64,6 +65,6 @@ def test_every_graph_node_declares_where_it_runs_and_only_the_gate_is_in_the_wor
             assert node.metadata["heartbeat_timeout"].total_seconds() == 45
     registered = LangGraphPlugin(graphs={plugin_graph.GRAPH: graph})
     assert sorted(a.__temporal_activity_definition.name for a in registered.activities) == [
-        "xiaopai.await_category_adoption", "xiaopai.finalize", "xiaopai.model",
+        "xiaopai.await_resolution", "xiaopai.collect_subtasks", "xiaopai.finalize", "xiaopai.model",
         "xiaopai.prepare_context", "xiaopai.route", "xiaopai.tools", "xiaopai.verify",
     ]

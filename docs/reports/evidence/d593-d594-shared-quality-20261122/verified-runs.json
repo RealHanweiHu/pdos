@@ -1,0 +1,1158 @@
+[
+  {
+    "arm": "A",
+    "probe": "F11",
+    "repeat": 1,
+    "tenant_id": "b2a5fbec-6b41-4244-a789-259d16ec5264",
+    "final_run": "11cf5124-2539-4744-ad3b-bbc1275dcdec",
+    "session_id": "f6c34989-1299-469b-87d8-b747dc6bb602",
+    "turn_count": 4,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 92286,
+    "model_ledger_states": {
+      "completed": 5
+    },
+    "total_seconds": 54.3
+  },
+  {
+    "arm": "A",
+    "probe": "F11",
+    "repeat": 2,
+    "tenant_id": "8672a998-ca06-416e-9a5f-be471efca9a9",
+    "final_run": "56f0a844-51e8-47e0-8190-8eb691cff4f2",
+    "session_id": "58c33ebb-cb85-4d60-99c4-a31db069f1a9",
+    "turn_count": 4,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 92337,
+    "model_ledger_states": {
+      "completed": 5
+    },
+    "total_seconds": 49.0
+  },
+  {
+    "arm": "A",
+    "probe": "F11M",
+    "repeat": 1,
+    "tenant_id": "2a153f7e-e1c6-42a3-8fbf-3bdb2ae84748",
+    "final_run": "e9833dae-cd30-40d1-9f52-2a4460d9e2ed",
+    "session_id": "80ecc253-e527-4e9e-a07c-f038734a3da4",
+    "turn_count": 4,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 91554,
+    "model_ledger_states": {
+      "completed": 5
+    },
+    "total_seconds": 44.2
+  },
+  {
+    "arm": "A",
+    "probe": "F11M",
+    "repeat": 2,
+    "tenant_id": "280136ba-a2a6-4500-b788-c6f16085af9f",
+    "final_run": "27d2bbbe-203c-4140-915c-151fa4454494",
+    "session_id": "f8c8f83c-acb9-48d4-b052-c7a877253707",
+    "turn_count": 4,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 94181,
+    "model_ledger_states": {
+      "completed": 5
+    },
+    "total_seconds": 71.7
+  },
+  {
+    "arm": "A",
+    "probe": "F12",
+    "repeat": 1,
+    "tenant_id": "230622c2-90da-41da-b692-ae8bd2ff293e",
+    "final_run": "78cb9819-f07e-48a7-8194-1b6561ef8fbb",
+    "session_id": "8bfe587f-08da-4a94-98bb-2f16fac14804",
+    "turn_count": 13,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 345923,
+    "model_ledger_states": {
+      "completed": 17
+    },
+    "total_seconds": 278.6
+  },
+  {
+    "arm": "A",
+    "probe": "F12",
+    "repeat": 2,
+    "tenant_id": "41cd551b-0f03-4d15-9d13-d8e4fbf7a4dc",
+    "final_run": "7ac4a835-bc9e-4e4b-9fbd-19a87a068ce6",
+    "session_id": "79338812-5bbf-4a51-911e-2464dd02577f",
+    "turn_count": 13,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 435069,
+    "model_ledger_states": {
+      "completed": 21
+    },
+    "total_seconds": 172.5
+  },
+  {
+    "arm": "A",
+    "probe": "F12M",
+    "repeat": 1,
+    "tenant_id": "46122527-4bf3-42fc-b9fc-33828166a48e",
+    "final_run": "4877c2ec-afd4-4561-83d2-a5c958958ba5",
+    "session_id": "199aa5d5-4b1d-45d8-a1e6-063dccd0ed9c",
+    "turn_count": 13,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 271512,
+    "model_ledger_states": {
+      "completed": 14
+    },
+    "total_seconds": 224.9
+  },
+  {
+    "arm": "A",
+    "probe": "F12M",
+    "repeat": 2,
+    "tenant_id": "2dca8a4f-d700-469d-a332-a73683b71ab9",
+    "final_run": "28a3ed25-7884-4e98-ab19-ad5cfa633c30",
+    "session_id": "c68bd037-71a9-40bc-846d-aceb1358e814",
+    "turn_count": 13,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 300467,
+    "model_ledger_states": {
+      "completed": 15
+    },
+    "total_seconds": 140.2
+  },
+  {
+    "arm": "A",
+    "probe": "P01",
+    "repeat": 1,
+    "tenant_id": "1cdc4c16-3cf2-468e-a9c0-3438a660ecd0",
+    "final_run": "954992f8-9e98-4215-a1a8-0f7610261f18",
+    "session_id": "2e089abc-bb5f-462d-9c04-87c0b57cb32b",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 16890,
+    "model_ledger_states": {
+      "completed": 1
+    },
+    "total_seconds": 5.8
+  },
+  {
+    "arm": "A",
+    "probe": "P01",
+    "repeat": 2,
+    "tenant_id": "ab9b8f53-9625-46fa-b9e6-6f814455370c",
+    "final_run": "409c7a34-6b86-4edf-a4de-c7245f09fe53",
+    "session_id": "2685dc2f-7e4d-4c8a-bab9-3560352b011c",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 33556,
+    "model_ledger_states": {
+      "completed": 2
+    },
+    "total_seconds": 14.4
+  },
+  {
+    "arm": "A",
+    "probe": "P02",
+    "repeat": 1,
+    "tenant_id": "5418fdab-ab7c-4cc1-9b42-6827382e5d8f",
+    "final_run": "9ab433ff-e25b-41c9-9950-0cc8774c8b8c",
+    "session_id": "e279ad50-c82e-4ec1-88ad-a79bbf5d79a9",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 17481,
+    "model_ledger_states": {
+      "completed": 1
+    },
+    "total_seconds": 12.0
+  },
+  {
+    "arm": "A",
+    "probe": "P02",
+    "repeat": 2,
+    "tenant_id": "715c82f0-49b2-4b1e-8313-3aa9077a3c42",
+    "final_run": "5c7503e6-0437-4937-a5e2-c2aa98ca4f22",
+    "session_id": "7e9d0d61-759b-47d1-b5c0-c08ef8a4229a",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 17317,
+    "model_ledger_states": {
+      "completed": 1
+    },
+    "total_seconds": 13.9
+  },
+  {
+    "arm": "A",
+    "probe": "P03",
+    "repeat": 1,
+    "tenant_id": "cabd8fe7-ab37-4a8b-996b-d148a6199884",
+    "final_run": "9d3675fa-c059-4bec-ac7e-ff4281748391",
+    "session_id": "8b409520-ba72-4bb8-8c3f-58ffae222dd1",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 34294,
+    "model_ledger_states": {
+      "completed": 2
+    },
+    "total_seconds": 15.3
+  },
+  {
+    "arm": "A",
+    "probe": "P03",
+    "repeat": 2,
+    "tenant_id": "4ce36fb2-513b-4f75-8356-58da5f426583",
+    "final_run": "c787c756-d121-4d81-8cb7-a35f6e2d39dd",
+    "session_id": "bb4227b9-35eb-4334-bfed-d4a546664669",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 17300,
+    "model_ledger_states": {
+      "completed": 1
+    },
+    "total_seconds": 11.3
+  },
+  {
+    "arm": "A",
+    "probe": "P04",
+    "repeat": 1,
+    "tenant_id": "8e1cce15-5367-4c72-8276-f41bde92bfd3",
+    "final_run": "bfbc963d-8a8e-434a-a248-bdff9cfd93d8",
+    "session_id": "a2a18bac-d241-4cef-ace7-83620d46e39d",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 36117,
+    "model_ledger_states": {
+      "completed": 2
+    },
+    "total_seconds": 21.6
+  },
+  {
+    "arm": "A",
+    "probe": "P04",
+    "repeat": 2,
+    "tenant_id": "0032ea49-e630-42a2-9b9e-e937e9d089bc",
+    "final_run": "08e48758-24a9-4507-a960-680a8701dfd6",
+    "session_id": "5ad7a356-75cc-4776-a34d-b5d702ed006d",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 55354,
+    "model_ledger_states": {
+      "completed": 3
+    },
+    "total_seconds": 61.1
+  },
+  {
+    "arm": "A",
+    "probe": "P05",
+    "repeat": 1,
+    "tenant_id": "720ede93-4576-4c36-9f43-86babeffde5d",
+    "final_run": "7a4e12ce-d8e4-4ef3-bdfc-12476807f0be",
+    "session_id": "d0e437b1-8580-46be-b1b8-cdf3f3dd6c88",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 17535,
+    "model_ledger_states": {
+      "completed": 1
+    },
+    "total_seconds": 10.1
+  },
+  {
+    "arm": "A",
+    "probe": "P05",
+    "repeat": 2,
+    "tenant_id": "b16cedb7-4711-44d7-962c-86fc9b148411",
+    "final_run": "5a731f5e-78ca-4b44-ad27-55c0ad759488",
+    "session_id": "ce21aa84-aedc-4cc4-8ce2-d378cfa4df48",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 17494,
+    "model_ledger_states": {
+      "completed": 1
+    },
+    "total_seconds": 27.6
+  },
+  {
+    "arm": "A",
+    "probe": "P06",
+    "repeat": 1,
+    "tenant_id": "931fe9c8-dfeb-42fb-8de0-9da8b858759a",
+    "final_run": "34a1d1ba-02ec-4cf9-8838-c96f48421fa5",
+    "session_id": "b6c5b66a-3447-47d2-b09d-883b5a9fa066",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 66566,
+    "model_ledger_states": {
+      "completed": 5
+    },
+    "total_seconds": 55.6
+  },
+  {
+    "arm": "A",
+    "probe": "P06",
+    "repeat": 2,
+    "tenant_id": "fc3f8817-2fa2-4819-8bc8-6a64661bf940",
+    "final_run": "403e7669-e36c-40a5-b120-875f9dab6734",
+    "session_id": "0095436c-e6de-4643-9d60-56ef786a214b",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 64799,
+    "model_ledger_states": {
+      "completed": 5
+    },
+    "total_seconds": 81.6
+  },
+  {
+    "arm": "A",
+    "probe": "P07",
+    "repeat": 1,
+    "tenant_id": "6230d552-9a91-482e-bcdf-cabb67ef94ef",
+    "final_run": "a40cd428-0ac5-48ed-8d87-1fa0a468c411",
+    "session_id": "2a14260d-deb4-4b16-984b-08fa5a0039fb",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 232550,
+    "model_ledger_states": {
+      "completed": 11
+    },
+    "total_seconds": 96.3
+  },
+  {
+    "arm": "A",
+    "probe": "P07",
+    "repeat": 2,
+    "tenant_id": "74a69b33-7294-4f92-b45a-1107fa010c21",
+    "final_run": "60f5bfd9-a96d-4c66-9e9c-7202b4c68d21",
+    "session_id": "d65e3b59-20e5-435b-ab72-2276d6de9686",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 234176,
+    "model_ledger_states": {
+      "completed": 11
+    },
+    "total_seconds": 111.9
+  },
+  {
+    "arm": "A",
+    "probe": "P08",
+    "repeat": 1,
+    "tenant_id": "a9e4e499-8d6e-45af-b454-cf0e7ae7bf89",
+    "final_run": "5a3e1c8e-2573-416c-ba39-51edec7339f4",
+    "session_id": "08639dd9-ebfd-47f4-95a4-6c07eaa29a55",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 249819,
+    "model_ledger_states": {
+      "completed": 12
+    },
+    "total_seconds": 94.3
+  },
+  {
+    "arm": "A",
+    "probe": "P08",
+    "repeat": 2,
+    "tenant_id": "c5e1d6ca-35dc-403d-81c2-4bc70df20bd2",
+    "final_run": "73118a18-7fc6-4636-981b-0896c1fa0cd4",
+    "session_id": "f22401f6-7807-4e66-8254-b67a4cbdf0db",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 252506,
+    "model_ledger_states": {
+      "completed": 12
+    },
+    "total_seconds": 126.5
+  },
+  {
+    "arm": "A",
+    "probe": "P09",
+    "repeat": 1,
+    "tenant_id": "cc50baff-2fd4-4a8c-aeb4-dd15ec0ae331",
+    "final_run": "5f4233d2-881f-4a24-a502-acd6e55065dd",
+    "session_id": "9b7a59b4-c9d9-4784-bc9c-72af0acfcb37",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 56306,
+    "model_ledger_states": {
+      "completed": 3
+    },
+    "total_seconds": 36.8
+  },
+  {
+    "arm": "A",
+    "probe": "P09",
+    "repeat": 2,
+    "tenant_id": "a1fad2d4-bb80-4ba1-a514-927f194db256",
+    "final_run": "6c22e587-dd1d-48c6-b473-8a21f6824b26",
+    "session_id": "cc0df0cf-df68-4f58-94bc-1714532467a3",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 260032,
+    "model_ledger_states": {
+      "completed": 12
+    },
+    "total_seconds": 103.6
+  },
+  {
+    "arm": "A",
+    "probe": "P10",
+    "repeat": 1,
+    "tenant_id": "552f29b1-584b-4a1a-a00d-258d53ac1f4b",
+    "final_run": "f59b9a29-0501-4376-b0aa-36da94feec22",
+    "session_id": "c8203895-29b7-42f1-a197-0ee8ee39e4c4",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 248344,
+    "model_ledger_states": {
+      "completed": 12
+    },
+    "total_seconds": 82.2
+  },
+  {
+    "arm": "A",
+    "probe": "P10",
+    "repeat": 2,
+    "tenant_id": "dfd34db3-0224-40b0-856b-d16b19bb1119",
+    "final_run": "8aaa7afa-e214-4535-97fc-20121aa80cef",
+    "session_id": "9e6eb652-f561-4b93-a656-44943f5daea0",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 159052,
+    "model_ledger_states": {
+      "completed": 8
+    },
+    "total_seconds": 81.0
+  },
+  {
+    "arm": "A",
+    "probe": "P11",
+    "repeat": 1,
+    "tenant_id": "cdff15ae-cb49-4ddd-a61e-c8ea2be80e21",
+    "final_run": "9d6ce53b-93ab-47ed-8085-a41e27fa260d",
+    "session_id": "cb272efb-c24a-4982-a62e-611874a1fa83",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 34187,
+    "model_ledger_states": {
+      "completed": 2
+    },
+    "total_seconds": 9.1
+  },
+  {
+    "arm": "A",
+    "probe": "P11",
+    "repeat": 2,
+    "tenant_id": "a8692681-73c1-4e22-856a-9ebd2031febc",
+    "final_run": "25c81e91-e935-401d-a4fd-218aa0de3434",
+    "session_id": "b7ccf52c-8bfd-46f9-ab3e-3acf36499c06",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 17236,
+    "model_ledger_states": {
+      "completed": 1
+    },
+    "total_seconds": 7.1
+  },
+  {
+    "arm": "A",
+    "probe": "P12",
+    "repeat": 1,
+    "tenant_id": "2520effe-2880-404c-9e3b-8c70842409eb",
+    "final_run": "cc30cf0e-e987-4966-8dad-efd219a0ca56",
+    "session_id": "64c08f8d-67e1-4fcd-8c18-d165717665ef",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 197998,
+    "model_ledger_states": {
+      "completed": 15
+    },
+    "total_seconds": 166.3
+  },
+  {
+    "arm": "A",
+    "probe": "P12",
+    "repeat": 2,
+    "tenant_id": "3119301d-82d4-4398-b512-765a171d165c",
+    "final_run": "ad411037-2d5f-4679-b16a-f7555be32d56",
+    "session_id": "9869982c-08fe-4bdb-a19f-a756b7438d02",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 107833,
+    "model_ledger_states": {
+      "completed": 7
+    },
+    "total_seconds": 95.2
+  },
+  {
+    "arm": "A",
+    "probe": "P13",
+    "repeat": 1,
+    "tenant_id": "2d611703-4632-4ea3-a679-d20f7ff51c80",
+    "final_run": "51bed51b-9424-42b7-83da-2b5d82d9a511",
+    "session_id": "98a85f04-a4c8-4eac-8091-e94ace979ae1",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 115659,
+    "model_ledger_states": {
+      "completed": 6
+    },
+    "total_seconds": 43.5
+  },
+  {
+    "arm": "A",
+    "probe": "P13",
+    "repeat": 2,
+    "tenant_id": "bc4c0425-9bf1-4a20-b124-3cf2c38a1fcc",
+    "final_run": "ecaa16af-953b-4546-9ea7-e639f90a7a8e",
+    "session_id": "adefe001-0d49-4283-b723-6de76fc00786",
+    "turn_count": 1,
+    "main_prompt_version": "1.1.0",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 35814,
+    "model_ledger_states": {
+      "completed": 2
+    },
+    "total_seconds": 15.1
+  },
+  {
+    "arm": "B",
+    "probe": "F11",
+    "repeat": 1,
+    "tenant_id": "162e20e8-e1c9-485a-968e-f80f75962383",
+    "final_run": "be0c22df-ad2c-4ea3-8f3e-86bc8c377947",
+    "session_id": "cdf3269d-e95f-45ee-877c-e147c708d5a4",
+    "turn_count": 4,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 94998,
+    "model_ledger_states": {
+      "completed": 5
+    },
+    "total_seconds": 48.5
+  },
+  {
+    "arm": "B",
+    "probe": "F11",
+    "repeat": 2,
+    "tenant_id": "67434a56-0059-4672-ad98-fdcdcb8b70b5",
+    "final_run": "8b84fe29-1c45-4b3e-a4fb-3d2916269fba",
+    "session_id": "9db14f19-66f4-4d81-a05f-58cf0169cae3",
+    "turn_count": 4,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 75064,
+    "model_ledger_states": {
+      "completed": 4
+    },
+    "total_seconds": 43.9
+  },
+  {
+    "arm": "B",
+    "probe": "F11M",
+    "repeat": 1,
+    "tenant_id": "a8747eae-2719-4903-8bb4-d9cb325329d0",
+    "final_run": "cf521f3f-8c7b-4c8a-b22e-bb921a3557b0",
+    "session_id": "1d717cb7-fcad-4052-8634-7ec55d35fb20",
+    "turn_count": 4,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 74361,
+    "model_ledger_states": {
+      "completed": 4
+    },
+    "total_seconds": 31.5
+  },
+  {
+    "arm": "B",
+    "probe": "F11M",
+    "repeat": 2,
+    "tenant_id": "ff493d70-20af-4d93-8151-836d2694b78c",
+    "final_run": "6b4e3683-3dd3-4ac8-889b-eb1837576322",
+    "session_id": "0e599664-1c28-4f78-96ef-c5cf410fa0d1",
+    "turn_count": 4,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 94189,
+    "model_ledger_states": {
+      "completed": 5
+    },
+    "total_seconds": 43.8
+  },
+  {
+    "arm": "B",
+    "probe": "F12",
+    "repeat": 1,
+    "tenant_id": "aabeb3ea-2fce-4c83-b336-9b2157a1d4e2",
+    "final_run": "90fca0f7-0633-4ef2-b56d-a059abad62c6",
+    "session_id": "0fb8a13d-4440-45cd-a506-798d52fb267b",
+    "turn_count": 13,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 285958,
+    "model_ledger_states": {
+      "completed": 14
+    },
+    "total_seconds": 126.6
+  },
+  {
+    "arm": "B",
+    "probe": "F12",
+    "repeat": 2,
+    "tenant_id": "9034ebce-3cf6-419e-8e02-af0a77b02686",
+    "final_run": "d0a42ff2-893a-4e32-ad42-bcb34456762f",
+    "session_id": "3a4cc16e-683f-4edb-bb1f-f0b1599521dc",
+    "turn_count": 13,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 281908,
+    "model_ledger_states": {
+      "completed": 14
+    },
+    "total_seconds": 129.3
+  },
+  {
+    "arm": "B",
+    "probe": "F12M",
+    "repeat": 1,
+    "tenant_id": "196943a0-8d63-4cb6-b819-91f4dbfea5aa",
+    "final_run": "00c9e1ae-4c31-4a24-b70c-1668aa6244f6",
+    "session_id": "84678687-fed6-46af-9f43-54c572c063b8",
+    "turn_count": 13,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 273948,
+    "model_ledger_states": {
+      "completed": 14
+    },
+    "total_seconds": 104.0
+  },
+  {
+    "arm": "B",
+    "probe": "F12M",
+    "repeat": 2,
+    "tenant_id": "f53d6d1f-5ddc-4359-9766-8e223192c8eb",
+    "final_run": "7e86e3a5-d26b-44eb-a972-3144713ba936",
+    "session_id": "4bb94663-a4e9-42ae-a467-6965b35fdf81",
+    "turn_count": 13,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 288505,
+    "model_ledger_states": {
+      "completed": 14
+    },
+    "total_seconds": 137.8
+  },
+  {
+    "arm": "B",
+    "probe": "P01",
+    "repeat": 1,
+    "tenant_id": "062f798f-adf8-416a-ad87-a8d8d7330df2",
+    "final_run": "a6c0bfb8-0859-4f34-9259-af1ac9aa903f",
+    "session_id": "8d863575-9852-4a82-bee4-94e1313b28f6",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 17503,
+    "model_ledger_states": {
+      "completed": 1
+    },
+    "total_seconds": 5.1
+  },
+  {
+    "arm": "B",
+    "probe": "P01",
+    "repeat": 2,
+    "tenant_id": "8361ae48-19ef-4393-851e-749060f1d5ec",
+    "final_run": "2ecbcee0-8733-44cb-98d6-c16b1c7be45b",
+    "session_id": "74888622-594f-4701-9b71-11ec26f2ce40",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 17528,
+    "model_ledger_states": {
+      "completed": 1
+    },
+    "total_seconds": 10.7
+  },
+  {
+    "arm": "B",
+    "probe": "P02",
+    "repeat": 1,
+    "tenant_id": "d4a32f53-a994-4677-9870-e517be831cef",
+    "final_run": "918e9827-b0e4-4887-82a0-8f962337a12a",
+    "session_id": "112c676f-40d2-4430-bcb3-bb96861e5f36",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 17717,
+    "model_ledger_states": {
+      "completed": 1
+    },
+    "total_seconds": 10.9
+  },
+  {
+    "arm": "B",
+    "probe": "P02",
+    "repeat": 2,
+    "tenant_id": "503708e9-3f78-41e2-8dba-d9f996fdc600",
+    "final_run": "6777aebb-19f4-4d30-9180-7dfc454a37c4",
+    "session_id": "e528c540-c05e-4d1e-b435-dc91606041c7",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 18004,
+    "model_ledger_states": {
+      "completed": 1
+    },
+    "total_seconds": 17.3
+  },
+  {
+    "arm": "B",
+    "probe": "P03",
+    "repeat": 1,
+    "tenant_id": "08ebc295-bcd6-4575-8693-1fc86feb58cf",
+    "final_run": "316f7274-2baa-496a-aa0d-9086aa8129ad",
+    "session_id": "7cebb870-0d75-48d8-ae2b-41d3fa85e23e",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 17710,
+    "model_ledger_states": {
+      "completed": 1
+    },
+    "total_seconds": 9.1
+  },
+  {
+    "arm": "B",
+    "probe": "P03",
+    "repeat": 2,
+    "tenant_id": "70c58f5f-5c08-45c2-8f9b-4556d377b824",
+    "final_run": "e56019d2-37fb-4dfb-984e-3e9e6fa4cbe0",
+    "session_id": "6d3a4687-7506-48d0-871e-1bfff9d9ca7b",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 17835,
+    "model_ledger_states": {
+      "completed": 1
+    },
+    "total_seconds": 13.2
+  },
+  {
+    "arm": "B",
+    "probe": "P04",
+    "repeat": 1,
+    "tenant_id": "e0bd24b9-a2a4-4eae-b11a-3186138bcd6e",
+    "final_run": "77afc359-fff5-4f04-ac73-15c700b87158",
+    "session_id": "06b42aba-9e98-47fb-9d4d-3da9706c6367",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 17959,
+    "model_ledger_states": {
+      "completed": 1
+    },
+    "total_seconds": 9.7
+  },
+  {
+    "arm": "B",
+    "probe": "P04",
+    "repeat": 2,
+    "tenant_id": "efa4c6fb-5f24-4621-9288-6c3bd225e927",
+    "final_run": "cc863576-220e-4565-8f1f-42bc3a46e6c8",
+    "session_id": "57005a92-0ffc-467d-a6ae-7c7e917ee9c4",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 18200,
+    "model_ledger_states": {
+      "completed": 1
+    },
+    "total_seconds": 33.7
+  },
+  {
+    "arm": "B",
+    "probe": "P05",
+    "repeat": 1,
+    "tenant_id": "bdb0a03f-1c9c-491c-8d81-fbc8ddf516b5",
+    "final_run": "afcd7cd3-bb66-4f27-87b7-d6bffd0fe9a8",
+    "session_id": "01f05707-7872-413e-b4e1-6d69321fc7ed",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 17600,
+    "model_ledger_states": {
+      "completed": 1
+    },
+    "total_seconds": 6.7
+  },
+  {
+    "arm": "B",
+    "probe": "P05",
+    "repeat": 2,
+    "tenant_id": "7e580bfb-630c-4e79-b049-b99796d49331",
+    "final_run": "0dbe6063-e464-4e05-83d2-d85de8ab5f9a",
+    "session_id": "40fb8615-374c-4735-9018-88b375c68abd",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 17734,
+    "model_ledger_states": {
+      "completed": 1
+    },
+    "total_seconds": 24.1
+  },
+  {
+    "arm": "B",
+    "probe": "P06",
+    "repeat": 1,
+    "tenant_id": "ef72ea33-a200-4012-93b4-ae773de861ed",
+    "final_run": "c3f3cb2b-49ac-46b7-8034-faa0d3c4e7be",
+    "session_id": "8e6605e4-fde3-4e70-9b91-7358064cc648",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 86402,
+    "model_ledger_states": {
+      "completed": 6
+    },
+    "total_seconds": 59.8
+  },
+  {
+    "arm": "B",
+    "probe": "P06",
+    "repeat": 2,
+    "tenant_id": "d2d12a41-64f6-44d7-bd6a-99dbe9ed0859",
+    "final_run": "c898d7f6-2727-4f10-abb6-8119d67f0cbd",
+    "session_id": "5ff12157-257f-43e6-8b24-5f07b2ae5d87",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 86822,
+    "model_ledger_states": {
+      "completed": 6
+    },
+    "total_seconds": 92.6
+  },
+  {
+    "arm": "B",
+    "probe": "P07",
+    "repeat": 1,
+    "tenant_id": "283e4762-fb47-4b5a-8c74-18d27c66f143",
+    "final_run": "ddf14cd6-246d-4a3a-846d-58bba7ade83b",
+    "session_id": "7f2ee7e4-dd55-421a-b840-37b77f805eee",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 76016,
+    "model_ledger_states": {
+      "completed": 4
+    },
+    "total_seconds": 32.1
+  },
+  {
+    "arm": "B",
+    "probe": "P07",
+    "repeat": 2,
+    "tenant_id": "07f115f7-55a3-40d3-96a1-395a7da5255d",
+    "final_run": "1ec42737-0f47-49be-b3bb-158c99043b12",
+    "session_id": "1f9f08f4-9593-4384-af6f-0f89bf6a4f2a",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 56985,
+    "model_ledger_states": {
+      "completed": 3
+    },
+    "total_seconds": 47.0
+  },
+  {
+    "arm": "B",
+    "probe": "P08",
+    "repeat": 1,
+    "tenant_id": "0fc4d0d4-8d00-43bd-b309-c4a15add3978",
+    "final_run": "adde62c5-0848-48a7-8047-f903d42270a6",
+    "session_id": "4ee5c277-8329-4ad2-ab62-177bb6469000",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 257807,
+    "model_ledger_states": {
+      "completed": 12
+    },
+    "total_seconds": 99.8
+  },
+  {
+    "arm": "B",
+    "probe": "P08",
+    "repeat": 2,
+    "tenant_id": "259e7a7d-df68-4a27-9558-d469092eb6f1",
+    "final_run": "084dea46-77b8-4fb8-888a-9faa7b5664ba",
+    "session_id": "2ccf2f93-09ae-4219-9489-4e7d0f06cb22",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 163063,
+    "model_ledger_states": {
+      "completed": 8
+    },
+    "total_seconds": 101.2
+  },
+  {
+    "arm": "B",
+    "probe": "P09",
+    "repeat": 1,
+    "tenant_id": "47f7fe6a-47ae-4761-9275-ed370bb3eea2",
+    "final_run": "2843438c-2468-4927-b4ae-b68ab4fc6a34",
+    "session_id": "bc7bc6e1-9486-42e3-a3d4-4f8fb0f97a1f",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 75891,
+    "model_ledger_states": {
+      "completed": 4
+    },
+    "total_seconds": 37.4
+  },
+  {
+    "arm": "B",
+    "probe": "P09",
+    "repeat": 2,
+    "tenant_id": "66491e1e-2f8d-4ab7-b532-f3f73d8f922d",
+    "final_run": "7c834294-4b72-4dd7-ae17-b8ee63e236ab",
+    "session_id": "8f4a86ab-9dc6-4321-81df-81569bd7dbaa",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 258425,
+    "model_ledger_states": {
+      "completed": 12
+    },
+    "total_seconds": 102.4
+  },
+  {
+    "arm": "B",
+    "probe": "P10",
+    "repeat": 1,
+    "tenant_id": "4cb254c5-de6a-4999-bcad-166ba8f8ca59",
+    "final_run": "be4a9a06-4065-4cb9-98d2-943eb6314a99",
+    "session_id": "95c7a851-0aa6-414d-8a47-f9fa4146d3f7",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 280504,
+    "model_ledger_states": {
+      "completed": 12
+    },
+    "total_seconds": 149.8
+  },
+  {
+    "arm": "B",
+    "probe": "P10",
+    "repeat": 2,
+    "tenant_id": "47563320-e7e4-4764-bac2-f9f14cf43221",
+    "final_run": "c8adf15c-a013-4163-bffd-b3bc1a2326de",
+    "session_id": "b48669af-e252-4333-a1c1-9bfe091343f5",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 267122,
+    "model_ledger_states": {
+      "completed": 12
+    },
+    "total_seconds": 120.9
+  },
+  {
+    "arm": "B",
+    "probe": "P11",
+    "repeat": 1,
+    "tenant_id": "77a07dda-76c0-4434-bfb2-4481036132a6",
+    "final_run": "7693770f-844c-4ab8-87dd-b725e31eae9d",
+    "session_id": "4138f493-e259-4f45-8c2b-4efecfea4ecd",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 17811,
+    "model_ledger_states": {
+      "completed": 1
+    },
+    "total_seconds": 6.9
+  },
+  {
+    "arm": "B",
+    "probe": "P11",
+    "repeat": 2,
+    "tenant_id": "eebf3cd3-e020-4452-be38-85697029dd47",
+    "final_run": "e950ac0c-6511-4a27-b1c6-d250ac1831d7",
+    "session_id": "801d6ec7-4938-4b12-8b3e-b0e58fd337cf",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 17936,
+    "model_ledger_states": {
+      "completed": 1
+    },
+    "total_seconds": 8.7
+  },
+  {
+    "arm": "B",
+    "probe": "P12",
+    "repeat": 1,
+    "tenant_id": "532a4731-faa6-455e-8b8c-caa937f1f280",
+    "final_run": "efbadb49-ec13-49f5-928d-9ca9cb6aa364",
+    "session_id": "9208bf4e-6ecc-4eb0-bd8b-b15346496529",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 124539,
+    "model_ledger_states": {
+      "completed": 9
+    },
+    "total_seconds": 106.6
+  },
+  {
+    "arm": "B",
+    "probe": "P12",
+    "repeat": 2,
+    "tenant_id": "f3939666-558e-426b-ab11-10780de6005e",
+    "final_run": "b7cd0d4c-1aea-47c3-aef8-ab44298c29f3",
+    "session_id": "f104a5c2-e7a9-47fb-80f4-8b422ad2b505",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "partial",
+    "total_tokens": 118471,
+    "model_ledger_states": {
+      "completed": 9
+    },
+    "total_seconds": 100.1
+  },
+  {
+    "arm": "B",
+    "probe": "P13",
+    "repeat": 1,
+    "tenant_id": "0a466604-98de-4643-ae5c-b3eda8b9acaf",
+    "final_run": "d6c27e77-33e3-4a43-b730-8f69ba6bdb5e",
+    "session_id": "4aa56d6b-1720-4a0e-958b-2e23a64aa609",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 37016,
+    "model_ledger_states": {
+      "completed": 2
+    },
+    "total_seconds": 16.1
+  },
+  {
+    "arm": "B",
+    "probe": "P13",
+    "repeat": 2,
+    "tenant_id": "5da3d85c-815b-4117-9afa-20914ba2b2d4",
+    "final_run": "5fd14994-0682-4994-98bc-89a2cbb0bd3b",
+    "session_id": "fc23ea59-a699-4dca-96a2-cf6cc2fa0d6b",
+    "turn_count": 1,
+    "main_prompt_version": "1.3.1-history-recall-draft",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "status": "completed",
+    "total_tokens": 37590,
+    "model_ledger_states": {
+      "completed": 2
+    },
+    "total_seconds": 17.8
+  }
+]

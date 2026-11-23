@@ -41,11 +41,12 @@ class FileProvider:
 
 
 async def main(address, namespace, queue, binding):
-    from pdos_next.agent.kernel import graph_activities
-    from pdos_next.agent.kernel.activities import KernelActivities, configure_agent_kernel
-    from pdos_next.agent.kernel.bootstrap import Bootstrap
+    from pdos_next.agent.session import graph_activities
+    from pdos_next.agent.session.activities import KernelActivities, configure_agent_kernel
+    from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
     from pdos_next.agent.model_configuration.ports import SecretBinding
     from pdos_next.core.database import engine_for
+    from pdos_next.workflows.subtask_graph import SubtaskGraphWork
     from pdos_next.workflows.xiaopai_graph import XiaopaiGraphWork
     from tests.agent.kernel import test_model_configuration_transactions as configuration
 
@@ -69,7 +70,7 @@ async def main(address, namespace, queue, binding):
     client = await Client.connect(address, namespace=namespace)
     with ThreadPoolExecutor(max_workers=4) as executor:
         async with Worker(
-            client, task_queue=queue, workflows=[XiaopaiGraphWork],
+            client, task_queue=queue, workflows=[XiaopaiGraphWork, SubtaskGraphWork],
             activities=[*run_activities, legacy.reconcile], plugins=[plugin],
             activity_executor=executor,
         ):

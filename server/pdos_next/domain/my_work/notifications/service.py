@@ -12,7 +12,7 @@ from typing import Literal
 from uuid import UUID
 
 from pydantic import Field, model_validator
-from sqlalchemy import func, or_, select, text
+from sqlalchemy import and_, func, or_, select, text
 
 from pdos_next.core.clock import now
 from pdos_next.core.database import require_context
@@ -39,11 +39,15 @@ REASON_LABELS = {
     "mention": "在讨论中提及了你",
     "comment": "发表了评论",
     "topic": "发起了讨论",
+    "team.joined": "把你加入了项目团队",
+    "task.proposed": "新建了任务，等你分派",
     "task.assigned": "把任务分派给你",
     "task.accepted": "承接了任务",
     "task.started": "开始了任务",
     "task.submitted": "提交了成果，等你验收",
     "task.reviewed": "验收了任务",
+    "task.returned": "退回了成果，请补齐后重新提交",
+    "task.revised": "修改了任务",
     "commitment.accepted": "作出了承诺",
     "project.status_updated": "发布了状态更新",
     "member.deactivated": "账号已停用，有待接事项",
@@ -178,7 +182,23 @@ def _personal(s, ctx):
 View = Literal["inbox", "snoozed", "archived", "digest"]
 
 
+Channel = Literal["work", "automation", "following"]
+
+
+def _channel(channel):
+    if channel == "work":
+        return and_(
+            Notification.category != "follow", Notification.reason != "agent.rule_exception"
+        )
+    if channel == "automation":
+        return Notification.reason == "agent.rule_exception"
+    if channel == "following":
+        return Notification.category == "follow"
+    return True
+
+
 class Query(StrictModel):
+    channel: Channel | None = None
     view: View = "inbox"
     category: Literal["mention", "assigned", "decide", "agent", "follow"] | None = None
     unread: bool = False
@@ -275,6 +295,7 @@ def listing(s, ctx, query: Query):
     rows = select(Notification).where(
         Notification.tenant_id == ctx.tenant_id, Notification.recipient_id == ctx.requester_id
     )
+    rows = rows.where(_channel(query.channel))
     if query.view == "archived":
         rows = rows.where(Notification.archived_at.is_not(None))
     else:
@@ -328,6 +349,7 @@ def listing(s, ctx, query: Query):
                 Notification.read_at.is_(None),
                 Notification.archived_at.is_(None),
                 Notification.delivery == "instant",
+                _channel(query.channel),
                 or_(Notification.snoozed_until.is_(None), Notification.snoozed_until <= at),
             )
             .group_by(Notification.category)
@@ -346,6 +368,7 @@ def listing(s, ctx, query: Query):
 
 
 class StateChange(StrictModel):
+    channel: Channel | None = None
     notification_ids: list[UUID] = Field(default_factory=list, max_length=100)
     action: Literal["read", "unread", "archive", "restore", "snooze", "unsnooze", "read_all"]
     snooze_until: str | None = None
@@ -387,6 +410,8 @@ def change_state(s, ctx, data: StateChange):
     )
     if data.action == "read_all":
         query = query.where(
+            _channel(data.channel),
+            Notification.delivery == "instant",
             Notification.read_at.is_(None),
             Notification.archived_at.is_(None),
             or_(Notification.snoozed_until.is_(None), Notification.snoozed_until <= at),

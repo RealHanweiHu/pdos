@@ -28,9 +28,9 @@ from pdos_next.agent.enterprise_search.embedding_models import (
 )
 from pdos_next.agent.enterprise_search.embedding_query_binding import TOOL
 from pdos_next.agent.enterprise_search.query import search
-from pdos_next.agent.kernel.management import register_agreement
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall, ValidationBudget
-from pdos_next.agent.kernel.read_execution import ReadBinding
+from pdos_next.agent.governance.management import register_agreement
+from pdos_next.agent.session.models import AgentRun, AgentToolCall, ValidationBudget
+from pdos_next.agent.session.read_execution import ReadBinding
 from pdos_next.core.models import Confirmation, Receipt
 from pdos_next.core.service import Context, digest
 from pdos_next.errors import DomainError
@@ -46,7 +46,7 @@ from tests.agent.kernel import test_domain_adapter_transactions as native
 from tests.agent.kernel.test_transactions import agreement, human_session
 
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("TEST_DATABASE_URL") or not os.environ.get("PDOS_CHECKPOINT_DATABASE_URL"),
+    not os.environ.get("TEST_DATABASE_URL"),
     reason="Explicit verified isolated PostgreSQL and checkpoint store required",
 )
 CANONICAL = "registered-embedding-provider"
@@ -78,7 +78,7 @@ def register_policy(setup, categories, *, revision=0):
 
 def activities_for(setup, backend):
     return EmbeddingActivities(
-        setup.engine, backend, checkpoint_url=os.environ["PDOS_CHECKPOINT_DATABASE_URL"]
+        setup.engine, backend
     )
 
 

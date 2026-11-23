@@ -9,8 +9,8 @@ from uuid import uuid4
 import pytest
 
 from pdos_next.agent.kernel.bindings import execution_key
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall, PublicWebSnapshot
-from pdos_next.agent.kernel.snapshot_read_ledger import (
+from pdos_next.agent.session.models import AgentRun, AgentToolCall, PublicWebSnapshot
+from pdos_next.agent.subtasks.snapshot_read_ledger import (
     TOOL,
     SnapshotReadBinding,
     page_result,

@@ -342,6 +342,8 @@ class ResearchService:
         semaphore = asyncio.Semaphore(self.limits.concurrency)
         job_id = job_id or uuid4()
 
+        from pdos_next.agent.subtasks.profiles import ProfilePaused, before_merge
+
         async def run(task):
             async with semaphore:
                 child = ResearchChild(self, scope.child("research"), task, job_id=job_id)
@@ -409,6 +411,7 @@ class ResearchService:
                 return tuple(rows), coverage, tuple(child.failures), tuple(snapshots.values())
 
         results = await asyncio.gather(*(run(task) for task in tasks))
+        before_merge()
         rows = tuple(row for result in results for row in result[0])
         coverage = tuple(result[1] for result in results)
         failures = tuple(failure for result in results for failure in result[2])

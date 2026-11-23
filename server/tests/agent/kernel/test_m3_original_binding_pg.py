@@ -9,11 +9,11 @@ from originals.test_durable_evidence import upload_input
 from security_fixture import secured_parse
 from sqlalchemy import select
 
-from pdos_next.agent.kernel.api import ApiPorts, StartInput
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.execution import scope_for_run
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.policy import egress
+from pdos_next.agent.session.api import ApiPorts, StartInput
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.execution import scope_for_run
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.governance.policy import egress
 from pdos_next.api import create_app
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact

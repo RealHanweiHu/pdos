@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P02",
+  "inputs_sha256": "d84bee8752a2a6e2025511d6e290365bda5b264d3363d84b6b9610bdc70eb70e",
+  "status": "completed",
+  "seconds": 6.2,
+  "clarifications": [],
+  "run_id": "cda1cf5c-01d6-47f1-a4da-a6e7167dc027",
+  "tenant_id": "0d629303-89de-4476-9c91-b734fe769a7b",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 19503,
+  "held_tokens": 0,
+  "answer": "DFMEA（Design Failure Mode and Effects Analysis，设计失效模式与影响分析）是一种系统性的风险分析方法：在产品设计阶段，把产品拆成功能模块，逐项列出可能出现的失效模式，评估其后果的严重度、发生概率和可探测性，据此排出优先级。\n\n它的核心作用是\"在图纸和样机阶段就把隐患找出来\"——对风险高的项定出改进措施（如改设计、加容错、加强试验），把问题挡在量产和客户投诉之前，而不是靠事后返工和 8D 报告来救火。\n\n在 PDOS 里它通常属于工程发布前的质量策划类文档，用来证明风险已被识别和处置。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.5.1-grounded-reply-draft",
+    "prompt_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
+    "system_digest": "56fc7e66d82769d94cdf944f391ca94df8f7f63189ab611ff6120c1671204f62",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

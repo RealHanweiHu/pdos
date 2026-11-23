@@ -3,7 +3,7 @@ from uuid import UUID
 from pdos_next.core.database import tenant_session
 from pdos_next.core.service import Context, require_access
 
-from .service import events, gate, release_evidence, state, view
+from .service import effective_state, events, gate, release_evidence, view
 
 
 def register_routes(app, engine, auth_dependency):
@@ -59,5 +59,10 @@ def register_routes(app, engine, auth_dependency):
                 reference = {"id": str(row.id), "revision": row.revision}
                 release_evidence(s, ctx, product_id, project_id, reference)
             return gate(
-                s, ctx, product_id, project, state(events(s, ctx, project_id)), reference=reference
+                s,
+                ctx,
+                product_id,
+                project,
+                effective_state(s, project, events(s, ctx, project_id)),
+                reference=reference,
             )

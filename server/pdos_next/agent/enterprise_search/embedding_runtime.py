@@ -42,7 +42,7 @@ def unit_vector(vector):
 
 
 def wire_bytes(metadata, texts):
-    from pdos_next.agent.kernel.result_continuation import serialized
+    from pdos_next.agent.subtasks.result_continuation import serialized
 
     from .embedding_provider import body_for
 
@@ -188,7 +188,7 @@ def execute_batch(transaction, ctx, batch_id, *, secrets, pricing_for, client):
 
 
 def _execute_locked(transaction, ctx, batch_id, *, secrets, pricing_for, client):
-    from pdos_next.agent.kernel import policy
+    from pdos_next.agent.governance import policy
 
     # Recovery bookkeeping commits even if the next attempt cannot be admitted.
     with transaction(ctx) as session:

@@ -10,7 +10,7 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError, ProgrammingError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import TenantAdministrator
+from pdos_next.agent.session.models import TenantAdministrator
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import now
 from pdos_next.core.service import Context

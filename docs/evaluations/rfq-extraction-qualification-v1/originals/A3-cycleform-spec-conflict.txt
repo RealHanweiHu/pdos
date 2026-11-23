@@ -1,0 +1,20 @@
+CYCLEFORM LTD (synthetic) - Technical Specification TS-88 Rev B - Mini portable pump
+Date: 2026-10-20
+
+Section 2 - Performance
+2.1 Max working pressure: 8 bar (116 psi) minimum.
+2.2 Flow rate: >= 18 L/min at 0 bar back-pressure.
+2.3 Noise: <= 70 dB(A) measured at 0.5 m, pump running at 4 bar.
+2.4 Auto-stop deviation: <= 0.1 bar.
+
+Section 3 - Physical
+3.1 Weight: <= 250 g without accessories.
+3.2 Storage volume: <= 300 cm3.
+
+Section 5 - Testing
+5.1 Pressure accuracy shall be verified against a calibrated gauge (class 0.25) at 2, 4 and 6 bar; deviation at each point <= 0.1 bar.
+
+Appendix C - Notes from design review 2026-11-05
+- Max working pressure reduced to 7 bar to align with cost target.
+- Noise target: <= 72 dB(A) acceptable.
+- Weight: 230 g max.

@@ -2,6 +2,7 @@ import { verificationBuildRef, type VerificationBuildRef } from "./verification-
 import type { SavedVerificationPreparation } from "@/features/xiaopai/verification-preparation-card";
 export const candidateLabels: Record<string, string> = {
   "work.task.create": "资料跟进任务",
+  "work.status_update.create": "项目周报",
   "verification.preparation.record": "复验准备", "verification.request.create": "复验请求",
   "platform.link.create": "平台关联", "proposal.create": "立项提案",
   "proposal.g0.submit": "提交 G0 评审",
@@ -18,7 +19,7 @@ export type DomainCommand = {
 };
 export type CandidateReceipt = { subject_revision?: number; id: string; subject_id: string; subject_type: string; operation: string; result: Record<string, unknown> };
 export type DomainCandidate = {
-  kind?: "verification_preparation" | "work_followup";
+  kind?: "verification_preparation" | "work_followup" | "status_update";
   task?: { id: string; revision: number; title: string; state: string } | null;
   assignment?: { assignee_id: string; recipient_id: string } | null;
   target?: VerificationBuildRef; preparation?: SavedVerificationPreparation | null;
@@ -34,7 +35,7 @@ export type CandidatePage = { run_id: string; items: DomainCandidate[]; next_cur
 export type CandidatePreview = { command: DomainCommand; expires_at: string; review: Record<string, unknown> };
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-export function boundCandidateCommand(value: unknown, category: string, run: string, eventId?: string, kind?: "verification_preparation" | "verification_request" | "work_followup"): value is DomainCommand {
+export function boundCandidateCommand(value: unknown, category: string, run: string, eventId?: string, kind?: "verification_preparation" | "verification_request" | "work_followup" | "status_update"): value is DomainCommand {
   const base = object(value) && typeof value.operation === "string" && Object.hasOwn(candidateLabels, value.operation)
     && value.category_id === category && typeof value.command_id === "string" && uuid.test(value.command_id)
     && typeof value.idempotency_key === "string" && value.idempotency_key.length >= 8
@@ -42,6 +43,16 @@ export function boundCandidateCommand(value: unknown, category: string, run: str
     && Number.isSafeInteger(value.expected_revision) && Number(value.expected_revision) > 0
     && Array.isArray(value.source_read_set) && object(value.payload);
   if (!base || !object(value) || !object(value.payload)) return false;
+  if (value.operation === "work.status_update.create") return typeof eventId === "string" && uuid.test(eventId)
+    && typeof value.product_id === "string" && uuid.test(value.product_id)
+    && String(value.idempotency_key).startsWith(`agent:${run}:model:`)
+    && typeof value.payload.project_id === "string" && uuid.test(value.payload.project_id)
+    && typeof value.payload.fact_summary === "string" && !!value.payload.fact_summary.trim()
+    && typeof value.payload.next_steps === "string" && !!value.payload.next_steps.trim()
+    && typeof value.payload.reason === "string" && !!value.payload.reason.trim()
+    && Array.isArray(value.payload.sources) && value.payload.sources.length > 0
+    && Array.isArray(value.payload.task_refs)
+    && Object.keys(value.payload).every(key => ["project_id", "sources", "reason", "fact_summary", "next_steps", "task_refs", "confirmation_token"].includes(key));
   if (value.operation === "proposal.g0.submit") return typeof eventId === "string" && uuid.test(eventId)
     && value.product_id === null && String(value.idempotency_key).startsWith(`agent:${run}:model:`)
     && typeof value.payload.proposal_id === "string" && uuid.test(value.payload.proposal_id)

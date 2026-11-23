@@ -4,12 +4,13 @@ import { collapsedAnswerCitations, type AnswerExclusions } from "@/lib/answer-fo
 
 import { RunFeedback } from "@/features/xiaopai/run-feedback";
 import { RunContinuation } from "@/features/xiaopai/run-continuation";
+import { DailyReplyStream } from "@/features/xiaopai/daily-reply-stream";
 import { RunProcess } from "@/features/xiaopai/run-process";
 import type { RunProcessData } from "@/lib/run-process";
 import { RunReconciliation } from "@/features/xiaopai/run-reconciliation";
 import { reconciliationNeeded } from "@/lib/run-reconciliation";
 import { ResearchResult } from "@/features/xiaopai/research-result";
-import { usePaiScroll, loadedSkillFacts, PaiCarry, PaiMessage, PaiUnfinished, PaiResponse, PaiReplyDetails, PaiDocumentCard, PaiGoal, PaiScope, PaiContextBar, PaiMobileWorkspaceSwitch, PaiHiddenResponse } from "@/features/xiaopai/pai-conversation";
+import { usePaiScroll, loadedSkillFacts, PaiMessage, PaiResponse, PaiRunRecord, PaiDocumentCard, PaiGoal, PaiScope, PaiContextBar, PaiMobileWorkspaceSwitch, PaiHiddenResponse, replyLookup } from "@/features/xiaopai/pai-conversation";
 import { assertHiddenRun, type PaiHiddenRun, type PaiRunStatus } from "@/lib/pai-sessions";
 import { PersonalPreferenceWelcome } from "@/features/settings/personal-preference-welcome";
 import type { LoadedSkill } from "@/features/xiaopai/pai-conversation";
@@ -18,7 +19,6 @@ import { useHistoryRail } from "@/features/xiaopai/use-history-rail";
 import { SessionHistory } from "@/features/xiaopai/session-history";
 import { SkillPicker } from "@/features/xiaopai/skill-picker";
 import type { AgentSkill } from "@/lib/agent-skills";
-import { skillTitle } from "@/lib/agent-skills";
 import type { RequestedSkill } from "@/lib/run-start-intent";
 import styles from "@/features/xiaopai/pai-conversation.module.css";
 
@@ -29,32 +29,41 @@ import { PaiComposer } from "@/features/xiaopai/composer";
 import { clearPaiComposerDrafts, useSessionDraft } from "@/features/xiaopai/use-session-draft";
 import { CategoryMetadataEditor } from "../category-metadata-editor";
 import { CategoryCreateForm } from "./category-create-form";
-import { ClarificationDialog, ClarificationForm, panelVisible } from "./clarification";
+import { QuestionCard, QuestionCardHeading, panelVisible } from "./clarification";
+import cardStyles from "./question-card.module.css";
 import type { Question } from "./clarification";
-import { adoptedCategory, asCandidate, personalApi } from "./contracts";
+import { adoptedCategory, asCandidate, candidateCard, personalApi } from "./contracts";
 import { PersonalRunMaterials } from "./personal-run-materials";
 import { WorkProductActions } from "@/features/xiaopai/work-product-actions";
+import type { WorkProductRun } from "@/features/xiaopai/lib/work-products";
 import { WorkProductEditor } from "@/features/xiaopai/work-product-editor";
 import { useWorkProducts } from "@/features/xiaopai/use-work-products";
 import { MemoryUsage } from "@/features/xiaopai/memory-usage";
 import { MemoryCandidates } from "@/features/xiaopai/memory-candidates";
 import { MemoryOffStart } from "@/features/xiaopai/memory-mode";
 import { SessionDeleteConfirm } from "@/features/xiaopai/session-delete";
-import { deletedSummary } from "@/lib/session-deletion";
 import { CarriedChips, PersonalAttachments, carriedReferences, type CarriedSource } from "@/features/xiaopai/personal-attachments";
 import type { DroppedFile } from "@/features/xiaopai/file-upload";
 import type { Api, CategoryAdopted, CategoryCandidate, CategoryConfirmationDraft, CreatedCategory } from "./contracts";
 
 type PersonalSourceReceipt = { artifact_id: string; expected_revision: number; category_id: string; data_category: string };
-type ReadableRun = { session_id: string; goal?: string; versions?: { personal_sources?: PersonalSourceReceipt[] }; conversation?: {previous_run_id:string|null;next_run_id:string|null}; process?: RunProcessData; reconciliation?: unknown; run_id: string; status: Exclude<PaiRunStatus, "hidden">; history_hidden?: false; cancel_epoch: number; reverted: boolean; error_code?: string; result?: { summary?: string; unfinished?: string[]; result?: Record<string, unknown> } };
+type ReadableRun = { retained_research?: unknown; session_id: string; goal?: string; versions?: { reply_profile?: string; personal_sources?: PersonalSourceReceipt[]; category_revision?: { run_id: string; candidate_digest: string } }; conversation?: {previous_run_id:string|null;next_run_id:string|null}; process?: RunProcessData; reconciliation?: unknown; run_id: string; status: Exclude<PaiRunStatus, "hidden">; history_hidden?: false; cancel_epoch: number; reverted: boolean; error_code?: string; result?: { summary?: string; unfinished?: string[]; result?: Record<string, unknown> } };
 type Run = ReadableRun | PaiHiddenRun;
-type Event = { sequence: number; event: { type: string; key?: string; version?: string; questions?: Question[] } };
-type Pending = { path: string; body: unknown };
+type Event = { sequence: number; working_copy?: CategoryCandidate["working_copy"]; public_sources?: Record<string, unknown>[]; event: { type: string; key?: string; version?: string; questions?: Question[] } };
+type EventPage = { items: Event[]; next_cursor: number; question_sequence?: number | null; status?: string; reverted?: boolean };
+type Pending = { path: string; body: unknown; draftSessionId?: string };
+const openingQuestion = "你想建立哪一类产品？";
+const categoryGuidePrefix = "创建品类\n";
+const researchedCategoryPrefix = "创建品类并调研竞品\n";
+function displayGoal(goal?: string) {
+  // Older conversations stored the previous button label on the first line.
+  return goal?.replace(/^(?:引导创建品类|创建品类并调研竞品)\n/, categoryGuidePrefix);
+}
 const root = "v1/personal/agent-runs";
 const labels: Record<string, string> = { queued: "已保存，等待执行", running: "正在执行", waiting_input: "等待你的答复", completed: "已完成", partial: "已有部分结果", cancelled: "已取消", failed: "执行未完成" };
 
 /** Opening or refreshing this panel only reads durable runs and events. */
-type Props = { presetSkillKeys?: string[]; fullPage?: boolean; contextControl?: ReactNode; headerActions?: ReactNode; api?: Api; principalId?: string; onCreated: (category: CreatedCategory) => void; initialRunId?: string; onBackground?: () => void };
+type Props = { categoryGuide?: boolean; fullPage?: boolean; contextControl?: ReactNode; headerActions?: ReactNode; api?: Api; principalId?: string; onCreated: (category: CreatedCategory) => void; initialRunId?: string; onBackground?: () => void };
 export function PersonalXiaopai(props: Props) {
   const api = props.api ?? personalApi;
   const [binding, setBinding] = useState({ api, revision: 0 });
@@ -78,9 +87,10 @@ function PersonalIdentity(props: Props & { api: Api }) {
   if (!principalId) return <section className={styles.workspace} aria-label="个人小 Pai"><p role={identity.error ? "alert" : "status"}>{identity.error || "正在核对当前身份…"}</p><p>执行需要已配置的模型和运行授权。</p>{identity.error && <Button variant="outline" onClick={() => { setIdentity({}); setAttempt(value => value + 1); }}>重新核对身份</Button>}</section>;
   return <ScopedPersonalXiaopai key={principalId} {...props} principalId={principalId} />;
 }
-function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBackground, presetSkillKeys, fullPage = false, contextControl, headerActions }: Props & { api: Api; principalId: string }) {
+function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBackground, categoryGuide, fullPage = false, contextControl, headerActions }: Props & { api: Api; principalId: string }) {
   const [answerExclusions, setAnswerExclusions] = useState<AnswerExclusions | null>(null);
   const materialDialog = useRef<HTMLDialogElement>(null);
+  const [draftChatTarget, setDraftChatTarget] = useState<HTMLDivElement | null>(null);
   const savedDialog = useRef<HTMLDialogElement>(null);
   const [savedCategory, setSavedCategory] = useState<CreatedCategory | null>(null);
   const [mobileView, setMobileView] = useState<"chat" | "editor">("chat");
@@ -100,25 +110,33 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
   const [historyVersion, setHistoryVersion] = useState(0);
   const [selectedRunId, setSelectedRunId] = useState<string | null>(null);
   const [sessionId, setSessionId] = useState<string | null>(null);
-  const [goal, setGoal] = useSessionDraft(principalId, "personal", sessionId);
+  const [guiding, setGuiding] = useState(Boolean(categoryGuide && !initialRunId));
+  const [goal, setGoal] = useSessionDraft(principalId, guiding ? "category-guide" : "personal", sessionId);
   const [run, setRun] = useState<Run | null>(null);
   const [skills, setSkills] = useState<LoadedSkill[]>([]);
-  const presetKeys = (presetSkillKeys ?? []).join(":");
-  const appliedPreset = useRef("");
+  const [guideSkill, setGuideSkill] = useState<RequestedSkill | null>(null);
+  const [researchSkill, setResearchSkill] = useState<RequestedSkill | null>(null);
+  const [researchFirst, setResearchFirst] = useState(true);
+  const guidePrefix = researchFirst ? researchedCategoryPrefix : categoryGuidePrefix;
+  const [guideError, setGuideError] = useState("");
+  const [guideAttempt, setGuideAttempt] = useState(0);
   useEffect(() => {
-    if (!presetKeys || run || initialRunId || requestedSkills.length || appliedPreset.current === presetKeys) return;
+    if (!guiding) return;
     let active = true;
-    type SkillChoice = Pick<AgentSkill, "skill_key" | "skill_version" | "skill_digest" | "enabled" | "available">;
-    void api<{ items: SkillChoice[] }>("v1/personal/agent-skills").then(reading => {
+    void api<{ items: AgentSkill[] }>("v1/personal/agent-skills").then(({ items }) => {
       if (!active) return;
-      appliedPreset.current = presetKeys;
-      const keys = presetKeys.split(":");
-      const selected = reading.items.filter(item => keys.includes(item.skill_key) && item.enabled === true && item.available
-        && item.skill_version && item.skill_digest).map(item => ({ key: item.skill_key, version: item.skill_version!, digest: item.skill_digest! }));
-      setRequestedSkills(current => current.length ? current : selected);
-    }).catch(() => { /* The catalog remains available through skill.load. */ });
+      const research = items.find(item => item.skill_key === "public_research" && item.enabled && item.available);
+      setResearchSkill(research?.skill_version && research.skill_digest
+        ? { key: research.skill_key, version: research.skill_version, digest: research.skill_digest } : null);
+      const skill = items.find(item => item.skill_key === "category_framing");
+      if (skill?.enabled && skill.available && skill.skill_version && skill.skill_digest) {
+        setGuideSkill({ key: skill.skill_key, version: skill.skill_version, digest: skill.skill_digest });
+      } else {
+        setGuideError("品类引导暂不可用，请租户管理员检查「品类边界澄清」是否已启用，再重试。");
+      }
+    }).catch(() => { if (active) setGuideError("暂时无法读取品类引导，你可以保留回答并重试。"); });
     return () => { active = false; };
-  }, [api, presetKeys, run, initialRunId, requestedSkills.length]);
+  }, [api, guiding, guideAttempt]);
 
   const materialRunId = material?.runId, activeRunId = run?.run_id, activeSessionId = run?.session_id;
   useEffect(() => {
@@ -135,7 +153,8 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
   const [backgroundRun, setBackgroundRun] = useState<string | null>(null);
   const [candidates, setCandidates] = useState<CategoryCandidate[]>([]);
   const [adoptions, setAdoptions] = useState<{ proof: CategoryAdopted; category: CreatedCategory }[]>([]);
-  const [questions, setQuestions] = useState<Question[]>([]);
+  const [questionSet, setQuestionSet] = useState<{ id: string; sequence: number; questions: Question[] } | null>(null);
+  const questions = questionSet?.questions ?? [];
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const { pending: resumingAnswers, accepted: resumeAccepted, observe: observeResume, waiting: resumeWaiting, clear: clearResumes } = useAnswerResume();
   const [busy, setBusy] = useState(false);
@@ -143,6 +162,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [questionDialog, setQuestionDialog] = useState(false);
+  const [openingCard, setOpeningCard] = useState(true);
   const [confirmationDrafts, setConfirmationDrafts] = useState<Record<string, CategoryConfirmationDraft>>({});
   const generation = useRef(0);
   const mounted = useRef(true);
@@ -153,6 +173,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
   const composer = useRef<HTMLTextAreaElement | null>(null);
   const answerAnchor = useRef<HTMLDivElement | null>(null);
   const questionIdentity = useRef<string | null>(null);
+  const lastEvent = useRef(0);
   const seenInterrupts = useRef(new Set<string>());
   const background = useRef<string | null>(null);
 
@@ -162,7 +183,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
     setMobileView("chat"); setMaterial(null); materialDialog.current?.close(); setSavedCategory(null); savedDialog.current?.close();
     generation.current++; current.current = null; selectedSession.current = null;
     background.current = null; setBackgroundRun(null); setSelectedRunId(null); setSessionId(null);
-    setRun(null); setSkills([]); setCandidates([]); setAdoptions([]); setQuestions([]); setAnswers({});
+    setRun(null); setSkills([]); setCandidates([]); setAdoptions([]); setQuestionSet(null); setAnswers({});
     setQuestionDialog(false); questionIdentity.current = null;
   }, []);
   const sourceUnavailable = useCallback(() => {
@@ -171,6 +192,11 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
     setError("当前来源或运行范围无法核对，已清除旧资料；请重新读取。");
   }, [clearSelection, clearResumes, principalId, setGoal]);
   const workProducts = useWorkProducts(api, sourceUnavailable);
+  const [recordActionsTarget, setRecordActionsTarget] = useState<HTMLDivElement | null>(null);
+  const [sessionOptionsTarget, setSessionOptionsTarget] = useState<HTMLDivElement | null>(null);
+  const recordDialog = useRef<HTMLDialogElement | null>(null);
+  const renderProducts = (answer: WorkProductRun) => <WorkProductActions run={answer} items={workProducts.items} busy={workProducts.busy} onOpen={product => { workProducts.open(product); setMobileView("editor"); }} />;
+
   const { load: loadWorkProducts, clear: clearWorkProducts } = workProducts;
   useEffect(() => {
     if (run?.session_id && run.status !== "hidden") void loadWorkProducts(run.session_id);
@@ -182,7 +208,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
 
   const readRun = useCallback(async (id: string, mode: "restore" | "live" = "restore", expectedSessionId?: string) => {
     const expected = expectedSessionId ?? selectedSession.current;
-    if (current.current !== id) { setRun(null); setSkills([]); setCandidates([]); setAdoptions([]); setQuestions([]); setAnswers({}); setQuestionDialog(false); questionIdentity.current = null; }
+    if (current.current !== id) { setRun(null); setSkills([]); setCandidates([]); setAdoptions([]); setQuestionSet(null); setAnswers({}); setQuestionDialog(false); questionIdentity.current = null; }
     current.current = id; setSelectedRunId(id);
     const own = ++generation.current;
     try {
@@ -192,7 +218,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
       if (value.status === "hidden") {
         assertHiddenRun(value);
         selectedSession.current = value.session_id; setSessionId(value.session_id); setRun(value);
-        setSkills([]); setCandidates([]); setAdoptions([]); setQuestions([]); setAnswers({});
+        setSkills([]); setCandidates([]); setAdoptions([]); setQuestionSet(null); setAnswers({});
         setQuestionDialog(false); questionIdentity.current = null; clearResumes();
         setMaterial(null); materialDialog.current?.close(); setSavedCategory(null);
         savedDialog.current?.close(); background.current = null; setBackgroundRun(null);
@@ -200,18 +226,21 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
       }
       const events: Event[] = [];
       let after = 0;
-      for (;;) {
+      let questionSequence: number | null | undefined;
+      while (value.versions?.reply_profile !== "daily-text/v1") {
         if (generation.current !== own) return;
-        const page = await api<{ items: Event[]; next_cursor: number }>(`${root}/${id}/events?after=${after}&page_size=200`);
+        const page = await api<EventPage>(`${root}/${id}/events?after=${after}&page_size=200`);
+        questionSequence = page.question_sequence;
         events.push(...page.items);
         if (page.items.length < 200 || page.next_cursor <= after) break;
         after = page.next_cursor;
       }
       if (generation.current !== own) return;
+      lastEvent.current = events.at(-1)?.sequence ?? 0;
       selectedSession.current = value.session_id; setSessionId(value.session_id);
       setRun(value);
       setSkills(loadedSkillFacts(events));
-      const allCandidates = events.flatMap(item => { const candidate = asCandidate(item.event); return candidate ? [candidate] : []; });
+      const allCandidates = events.flatMap(item => { const candidate = asCandidate(item.event, item.public_sources, item.working_copy); return candidate ? [candidate] : []; });
       const adopted = events.flatMap(item => {
         const proof = adoptedCategory(item.event, id);
         const candidate = proof && allCandidates.find(item => item.candidate_digest === proof.candidate_digest);
@@ -219,8 +248,15 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
           purpose: candidate?.input.purpose ?? "", receiptId: proof.receipt_id } }] : [];
       });
       setAdoptions(adopted);
-      setCandidates(value.reconciliation ? [] : allCandidates.filter(item => !adopted.some(adoption => adoption.proof.candidate_digest === item.candidate_digest)));
-      const latestInput = [...events].reverse().find(item => ["needs_input", "category_candidate", "category_adopted"].includes(item.event.type));
+      const available = value.reconciliation ? [] : allCandidates.filter(item => !adopted.some(adoption => adoption.proof.candidate_digest === item.candidate_digest));
+      setCandidates(available);
+      const revised = available.at(-1), original = value.versions?.category_revision;
+      if (original && revised && !value.reverted && value.status === "waiting_input")
+        setMaterial(open => open?.runId === original.run_id && open.candidate.candidate_digest === original.candidate_digest
+          ? { runId: id, candidate: revised, sourceRun: value } : open);
+      const latestInput = questionSequence === undefined
+        ? events.findLast(item => ["needs_input", "category_candidate", "category_adopted"].includes(item.event.type))
+        : events.find(item => item.sequence === questionSequence);
       const currentQuestions = value.status === "waiting_input" && !value.reverted && !reconciliationNeeded(value) && latestInput?.event.type === "needs_input"
         ? latestInput.event.questions ?? [] : [];
       const identity = currentQuestions.length && latestInput ? `${id}:${latestInput.sequence}` : null;
@@ -228,7 +264,8 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
       if (observeResume(id, value.status, value.reverted, identity)) setNotice("");
       if (identity !== questionIdentity.current) {
         setAnswers({});
-        setQuestionDialog(!!identity && mode === "live" && background.current !== id && !seenInterrupts.current.has(identity) && panelVisible(panel.current));
+        setQuestionDialog(!!identity && (mode === "live" || Boolean(displayGoal(value.goal)?.startsWith(categoryGuidePrefix)))
+          && background.current !== id && !seenInterrupts.current.has(identity) && panelVisible(panel.current));
         questionIdentity.current = identity;
       }
       if (identity) seenInterrupts.current.add(identity);
@@ -236,9 +273,9 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
       if (mode === "restore") for (const event of events) {
         if (event.event.type === "needs_input") seenInterrupts.current.add(`${id}:${event.sequence}`);
       }
-      setQuestions(currentQuestions);
+      setQuestionSet(identity && latestInput ? { id: identity, sequence: latestInput.sequence, questions: currentQuestions } : null);
       return value;
-    } catch (failure) { if (generation.current === own) { if ([401, 403].includes((failure as { status?: number }).status ?? 0)) sourceUnavailable(); setMaterial(null); materialDialog.current?.close(); setSavedCategory(null); savedDialog.current?.close(); setRun(null); setSkills([]); setCandidates([]); setAdoptions([]); setQuestions([]); setAnswers({}); setQuestionDialog(false); questionIdentity.current = null; throw failure; } }
+    } catch (failure) { if (generation.current === own) { if ([401, 403].includes((failure as { status?: number }).status ?? 0)) sourceUnavailable(); setMaterial(null); materialDialog.current?.close(); setSavedCategory(null); savedDialog.current?.close(); setRun(null); setSkills([]); setCandidates([]); setAdoptions([]); setQuestionSet(null); setAnswers({}); setQuestionDialog(false); questionIdentity.current = null; throw failure; } }
   }, [api, sourceUnavailable, observeResume, resumeWaiting, clearResumes]);
 
   useEffect(() => {
@@ -257,25 +294,42 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
     return () => { active = false; };
   }, [initialRunId, readRun, clearSelection]);
   const resumingRunId = selectedRunId && resumingAnswers[selectedRunId] ? selectedRunId : null;
+  // "再试一次" on a failed reply puts its question back in the follow-up box.
+  const [retry, setRetry] = useState<{ text: string; nonce: number; runId: string } | null>(null);
+  const runGoal = displayGoal(run?.goal);
+  const guideRun = run?.status !== "hidden" && Boolean(runGoal?.startsWith(categoryGuidePrefix));
   useEffect(() => {
     const id = run?.run_id ?? resumingRunId;
-    if (!id || !resumingRunId && (!run || run.reverted || !["queued", "running"].includes(run.status) && !reconciliationNeeded(run))) return;
+    if (!id || !resumingRunId && (!run || run.reverted || !["queued", "running"].includes(run.status) && !(guideRun && run.status === "waiting_input") && !reconciliationNeeded(run))) return;
     let reading = false;
-    const timer = setInterval(() => {
-      if (lock.current || reading) return;
+    const poll = async () => {
+      if (lock.current || reading || globalThis.document?.visibilityState === "hidden") return;
       reading = true;
-      void readRun(id, "live").catch(failure => { setError(failure.message); setCandidates([]); setAdoptions([]); setQuestions([]); setQuestionDialog(false); })
-        .finally(() => { reading = false; });
-    }, 3000);
+      const own = generation.current;
+      try {
+        if (guideRun && run?.status === "waiting_input" && !resumingRunId) {
+          const page = await api<EventPage>(`${root}/${id}/events?after=${lastEvent.current}&page_size=1`);
+          if (own !== generation.current || current.current !== id) return;
+          const identity = page.question_sequence ? `${id}:${page.question_sequence}` : null;
+          if (!page.items.length && page.status === run.status && !page.reverted && identity === questionIdentity.current) return;
+        }
+        await readRun(id, "live");
+      } catch (failure) {
+        if (current.current !== id) return;
+        if ([401, 403].includes((failure as { status?: number }).status ?? 0)) sourceUnavailable();
+        else setError(failure instanceof Error ? failure.message : "暂时无法读取最新进展。");
+      } finally { reading = false; }
+    };
+    const timer = setInterval(poll, 3000);
     return () => clearInterval(timer);
-  }, [run, resumingRunId, readRun]);
+  }, [run, resumingRunId, readRun, guideRun, api, sourceUnavailable]);
 
   async function read(action: () => Promise<unknown>, clearRun = false) {
     if (lock.current) return;
     lock.current = true; setBusy(true); setError("");
     if (clearRun) { clearSelection(); resetHistory(); }
     try { await action(); }
-    catch (failure) { if ([401, 403].includes((failure as { status?: number }).status ?? 0)) sourceUnavailable(); setError(failure instanceof Error ? failure.message : "读取暂不可用。"); setCandidates([]); setAdoptions([]); setQuestions([]); setQuestionDialog(false); }
+    catch (failure) { if ([401, 403].includes((failure as { status?: number }).status ?? 0)) sourceUnavailable(); setError(failure instanceof Error ? failure.message : "读取暂不可用。"); setCandidates([]); setAdoptions([]); setQuestionSet(null); setQuestionDialog(false); }
     finally { lock.current = false; setBusy(false); }
   }
   async function send(value: Pending) {
@@ -285,7 +339,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
     lock.current = true; generation.current++; setBusy(true); setError(""); setNotice("");
     request.current = value; setPending(value);
     setQuestionDialog(false);
-    if (value.path === root) { clearSelection(); resetHistory(); }
+    if (value.path === root && !value.draftSessionId) { clearSelection(); resetHistory(); }
     try {
       const result = await api<{ run_id: string; execution_state?: string; status?: string; answer_ref?: string }>(value.path, value.body);
       if (!mounted.current) return;
@@ -298,88 +352,166 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
       setNotice(result.execution_state === "durable_runtime_unavailable"
         ? "运行已保存，持久执行服务暂不可用，尚未完成模型执行。" : "");
       if (answeredRunId) setNotice("答复已提交，正在等待继续执行；无需重复答复。");
-      if (value.path === root) { setGoal(""); setRequestedSkills([]); setCarried([]); setDropped(null); setAttachOpen(false); }
-      if (!answeredRunId) setRun(null); setCandidates([]); setAdoptions([]); setQuestions([]);
-      await readRun(result.run_id, "live");
+      if (value.path === root) { setGoal(""); setGuiding(false); setRequestedSkills([]); setCarried([]); setDropped(null); setAttachOpen(false); }
+      if (!answeredRunId) setRun(null); setCandidates([]); setAdoptions([]); setQuestionSet(null);
+      await readRun(result.run_id, "live", value.draftSessionId);
       setHistoryVersion(value => value + 1);
-    } catch (failure) { if (mounted.current) { if ([401, 403].includes((failure as { status?: number }).status ?? 0)) sourceUnavailable(); setError(failure instanceof Error ? failure.message : "请求未完成。"); } }
+    } catch (failure) {
+      if (!mounted.current) return;
+      const { status, code } = failure as { status?: number; code?: string };
+      if (answeredRunId && status === 409 && code === "VERSION_CONFLICT") {
+        request.current = null; setPending(null); setQuestionSet(null); questionIdentity.current = null;
+        try { await readRun(answeredRunId, "live"); }
+        catch (readFailure) { setError(readFailure instanceof Error ? readFailure.message : "暂时无法读取最新进展。"); }
+      } else if (value.draftSessionId && status && [409, 422].includes(status)) {
+        request.current = null; setPending(null);
+        setError(failure instanceof Error ? failure.message : "请核对草案后重试。");
+        if (current.current) await readRun(current.current, "restore", value.draftSessionId).catch(() => {});
+      } else {
+        if ([401, 403].includes(status ?? 0)) sourceUnavailable();
+        setError(failure instanceof Error ? failure.message : "请求未完成。");
+      }
+    }
     finally { lock.current = false; setBusy(false); }
   }
   const answerProps = { questions, answers, disabled: busy || !!pending || !!resumingRunId,
     onAnswer: (id: string, value: string) => setAnswers(old => ({ ...old, [id]: value })),
-    onSubmit: () => { if (run && !pending && !resumeWaiting(run.run_id)) void send({ path: `${root}/${run.run_id}/answers`, body: { answers, idempotency_key: crypto.randomUUID() } }); },
+    onSubmit: (values = answers) => {
+      if (run && run.run_id === current.current && questionSet && questionSet.id === questionIdentity.current && !pending && !resumeWaiting(run.run_id)) {
+        void send({ path: `${root}/${run.run_id}/answers`, body: { answers: values, question_sequence: questionSet.sequence, idempotency_key: crypto.randomUUID() } });
+      }
+    },
   };
-  const runGoal = run?.goal;
+  const guideStart = guiding && !run && !selectedRunId;
+  const showOpeningCard = guideStart && openingCard && !pending;
+  function closeOpeningCard() {
+    setOpeningCard(false);
+    requestAnimationFrame(() => composer.current?.focus({ preventScroll: true }));
+  }
+  const materialRun = material?.runId === run?.run_id ? run : material?.sourceRun;
+  const waitingForDraft = run?.status === "waiting_input" && !run.reverted && !questions.length && candidates.length > 0;
+  const draftChatOpen = !!material && !!run && run.status !== "hidden" && !run.reverted &&
+    materialRun && !materialRun.reverted && materialRun.status !== "hidden" && !run.conversation?.next_run_id &&
+    !run.reconciliation && !resumingRunId && (waitingForDraft && material.runId === run.run_id &&
+      candidates.some(candidate => candidate.candidate_digest === material.candidate.candidate_digest) ||
+      ["completed", "partial", "failed", "cancelled"].includes(run.status));
+  const waitingLabel = waitingForDraft ? "等待你确认草案" : run?.status === "waiting_input" && !run.error_code && (resumingRunId || guideRun && !questions.length) ? "正在继续处理…" : undefined;
   const active = !!run && run.status !== "hidden" && !run.reverted && (["queued", "running"].includes(run.status) || resumingRunId === run.run_id);
   return <section ref={panel} className={styles.workspace} data-history-open={historyOpen} data-full-page={fullPage} data-mobile-view={mobileView} data-editor-open={!!(savedCategory || material || workProducts.openProduct)} aria-label="小Pai工作区">
     {workProducts.openProduct && <WorkProductEditor key={workProducts.openProduct.root_id} product={workProducts.openProduct} original={workProducts.original} open onClose={() => { workProducts.close(); setMobileView("chat"); }} onSaved={workProducts.saved} onReload={workProducts.reload} onUnavailable={sourceUnavailable} onMobileChat={() => setMobileView("chat")} api={api} />}
 
-    <div className={styles.layout}>
-      <aside className={styles.history} aria-label="小Pai会话列表">
-        <div className={styles.historyHeading}><strong>会话</strong><button type="button" className={styles.historyBack} onClick={() => setHistoryOpen(false)}>返回对话</button></div>
-        <Button variant="ghost" className={styles.newWork} disabled={busy || !!pending} onClick={() => { clearSelection(); resetAttachments(); resetHistory(); composer.current?.focus(); }}><Plus size={14} aria-hidden="true" />新对话</Button>
-        <SessionHistory api={api} scope={{ categoryId: null }} principalId={principalId} currentSessionId={sessionId} currentRunId={selectedRunId} refreshVersion={historyVersion} disabled={busy || !!pending} onClearSelection={clearSelection} onPermissionDenied={sourceUnavailable} onSelectRun={(id, sid) => { clearSelection(); resetAttachments(); selectedSession.current = sid; setSessionId(sid); resetHistory(); void read(() => readRun(id, "restore", sid)); }} />
-        <p className={styles.historyPrivacy}>私人会话 · 仅你可见</p>
-      </aside>
-      <div className={styles.conversation}>
-    <PaiScope onBackground={active ? () => { if (onBackground) onBackground(); else { background.current = run.run_id; setBackgroundRun(run.run_id); } setQuestionDialog(false); setNotice("已在后台继续，可从会话记录返回。"); } : undefined} onDeleteSession={run && run.status !== "hidden" ? () => setDeletingSession(run.session_id) : undefined} actions={headerActions} scope="个人工作" skills={skills} hasRun={!!run && run.status !== "hidden"} title={runGoal} disabled={busy || !!pending} onNewConversation={() => { clearSelection(); resetAttachments(); setGoal(""); resetHistory(); composer.current?.focus(); }} historyOpen={historyOpen} onHistoryToggle={() => setHistoryOpen(value => !value)} />
-        <PaiContextBar scope={"通用对话"} control={contextControl}/>
-        {(savedCategory || material || workProducts.openProduct) && <PaiMobileWorkspaceSwitch view="editor" onClick={() => setMobileView("editor")} />}
-        <div className={styles.thread} aria-label="小Pai 对话线程">
-          {notice && <p role="status" className="text-xs">{notice}</p>}{error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          {run && deletingSession === run.session_id && <SessionDeleteConfirm api={api} categoryId={null} sessionId={run.session_id} title={runGoal?.split("\n")[0] || "当前会话"} disabled={busy || !!pending} onCancel={() => setDeletingSession(null)} onDeleted={result => { setDeletingSession(null); clearSelection(); setHistoryVersion(value => value + 1); setNotice(`会话已删除。${deletedSummary(result)}${result.notice.by_retention}${result.notice.kept}`); }}/>}
-          {pending && run?.status !== "hidden" && !busy && <Button variant="outline" disabled={busy} onClick={() => { if (request.current) void send(request.current); }}>重试同一请求</Button>}
-          {!run && selectedRunId && <Button variant="outline" disabled={busy || !!pending} onClick={() => void read(() => readRun(selectedRunId))}>刷新实际结果</Button>}
-          {!run && <PersonalPreferenceWelcome api={api} onSuggest={value => { setGoal(value); composer.current?.focus(); }}/>}
-          {run && backgroundRun === run.run_id && <div className="rounded-lg border p-3 text-sm"><p>工作已保留 · {labels[run.status] ?? "状态待核对"}</p><p className={styles.runId}>运行 {run.run_id}</p><Button className="mt-2" size="sm" variant="outline" onClick={() => { background.current = null; setBackgroundRun(null); }}>返回当前工作</Button></div>}
-    {run?.status === "hidden" && <><PaiMessage from="user"><PaiGoal value={run.goal}/></PaiMessage><PaiMessage from="pai"><PaiHiddenResponse run={run}/></PaiMessage></>}
-    {run && run.status !== "hidden" && backgroundRun !== run.run_id && <>
-      <ConversationHistory api={api} root={root} sessionId={run.session_id} previousRunId={run.conversation?.previous_run_id ?? null} onUnavailable={sourceUnavailable} onOpen={id => { void read(() => readRun(id)); }} renderMaterials={historyRun => <><PersonalRunMaterials api={api} runId={historyRun.run_id} onUnavailable={sourceUnavailable}
-        onOpenCandidate={(runId, candidate) => { void read(async () => { const restored = await readRun(runId); if (!restored) return; setMobileView("editor"); setMaterial({ runId, candidate, sourceRun: restored }); requestAnimationFrame(() => materialDialog.current?.show()); }); }}
-        onOpenCategory={(runId, proof, category) => { void read(async () => { const restored = await readRun(runId); if (!restored) return; setMobileView("editor"); setSavedCategory({ ...category, receiptId: proof.receipt_id }); requestAnimationFrame(() => savedDialog.current?.show()); }); }} /><WorkProductActions run={historyRun} items={workProducts.items} busy={workProducts.busy} onOpen={kind => { void workProducts.openFromRun(historyRun, kind).then(product => { if (product) setMobileView("editor"); }); }} /></>} />
-      {runGoal && <PaiMessage from="user"><PaiGoal value={runGoal}/>{!!run.versions?.personal_sources?.length && <p className="mt-1 text-xs text-muted-foreground">携带 {run.versions.personal_sources.length} 份资料 · 来自 {new Set(run.versions.personal_sources.map(item => item.category_id)).size} 个品类</p>}</PaiMessage>}
-      <PaiMessage from="pai">
-      <RunProcess key={`progress:${run.run_id}`} value={run.process} api={api} root={root} presentation="conversation" onUnavailable={sourceUnavailable} />
-      {(!active || !run.process || run.result?.summary) && <PaiResponse run={run} collapsedCitationIds={collapsedAnswerCitations(run.result?.result?.assistant, answerExclusions, run.run_id)} />}
-      {!run.reverted && <MemoryUsage api={api} root={root} runId={run.run_id} status={run.status} />}
-      {!run.reverted && <MemoryCandidates api={api} root={root} runId={run.run_id} status={run.status} />}
-
-      <RunReconciliation key={run.run_id} api={api} root={root} run={run} onSettled={async () => { await readRun(run.run_id); }} />
-
-      <ResearchResult value={run.result?.result?.research} />
-      <WorkProductActions run={run} items={workProducts.items} busy={workProducts.busy} onOpen={kind => { void workProducts.openFromRun(run, kind).then(product => { if (product) setMobileView("editor"); }); }} />
-      <PaiUnfinished items={run.result?.unfinished} />
-      {!run.reverted && run.status === "waiting_input" && <Button variant="ghost" disabled={busy || !!pending}
-        onClick={() => void send({ path: `${root}/${run.run_id}/cancel`, body: {} })}>取消后续执行</Button>}
-      {questions.length > 0 && <div ref={answerAnchor} tabIndex={-1}><ClarificationForm {...answerProps} prefix="inline" /></div>}
-      <PaiReplyDetails key={`details:${run.run_id}`} scope="通用对话" skills={skills}><div className={styles.recordDetails}><h3 className="text-xs font-semibold">{reconciliationNeeded(run) ? "原调用结果待核对" : resumingRunId === run.run_id ? "答复已提交，等待继续执行" : labels[run.status] ?? "状态待核对"}{run.reverted ? " · 已撤回" : ""}</h3>{run.error_code && <p>错误代码：{run.error_code}</p>}
-      <p className={styles.runId}>运行 {run.run_id}</p>
-      {run.process && <RunProcess key={`process:${run.run_id}`} value={run.process} api={api} root={root} />}
-      <RunFeedback key={`feedback:${run.run_id}`} api={api} root={root} runId={run.run_id} />
-      <Button variant="outline" disabled={busy} onClick={() => void read(() => readRun(run.run_id))}>刷新实际结果</Button>
-      </div></PaiReplyDetails>
-      </PaiMessage>
-    </>}
-    {run && backgroundRun !== run.run_id && adoptions.map(({ proof, category }) => <PaiDocumentCard key={proof.receipt_id} title={category.name} metadata="品类 · 已保存" action="返回编辑" onOpen={() => { setMobileView("editor"); setSavedCategory(category); requestAnimationFrame(() => savedDialog.current?.show()); }}><details className="px-3 pb-3 text-xs text-muted-foreground"><summary className="cursor-pointer">保存记录</summary><p>品类创建已完成，原候选已采用。</p><p className="break-all">创建回执：{proof.receipt_id}</p><p className="break-all">个人运行：{proof.run_id}</p><p className="break-all">候选摘要：{proof.candidate_digest}</p><p className="break-all">采用输入：{proof.input_ref}</p></details></PaiDocumentCard>)}
     <dialog ref={savedDialog} className="candidate-editor" aria-label="编辑已保存品类">{savedCategory && <><header className="candidate-editor-heading"><h3>{savedCategory.name}</h3><PaiMobileWorkspaceSwitch view="chat" onClick={() => setMobileView("chat")} /><Button size="sm" variant="ghost" onClick={() => { setMobileView("chat"); savedDialog.current?.close(); }}>收起材料</Button></header><div className="candidate-editor-body"><CategoryMetadataEditor key={savedCategory.id} categoryId={savedCategory.id} api={api} embedded/></div></>}</dialog>
-    {run && backgroundRun !== run.run_id && candidates.map(candidate => <PaiDocumentCard key={candidate.candidate_digest} title={candidate.input.name} metadata="品类 · 小Pai 起草 · 待确认" action="查看与编辑" onOpen={() => { setMobileView("editor"); setMaterial({ runId: run.run_id, candidate, sourceRun: run }); requestAnimationFrame(() => materialDialog.current?.show()); }} />)}
-    <dialog ref={materialDialog} className="candidate-editor" aria-label="品类材料编辑">{material && <><header className="candidate-editor-heading"><h3>{material.candidate.input.name}</h3><PaiMobileWorkspaceSwitch view="chat" onClick={() => setMobileView("chat")} /><Button size="sm" variant="ghost" onClick={() => { setMobileView("chat"); materialDialog.current?.close(); }}>收起材料</Button></header><div className="candidate-editor-body"><CategoryCreateForm key={`${material.runId}:${material.candidate.candidate_digest}`} candidate={material.candidate} runId={material.runId} api={api} onCreated={onCreated}
+    <dialog ref={materialDialog} className="candidate-editor" aria-label="品类材料编辑">{material && <><header className="candidate-editor-heading"><h3>{material.candidate.working_copy?.edits.name ?? material.candidate.input.name}</h3><PaiMobileWorkspaceSwitch view="chat" onClick={() => setMobileView("chat")} /><Button size="sm" variant="ghost" onClick={() => { setMobileView("chat"); setMaterial(null); materialDialog.current?.close(); }}>收起材料</Button></header><div className="candidate-editor-body"><CategoryCreateForm key={`${material.runId}:${material.candidate.candidate_digest}`} candidate={material.candidate} runId={material.runId} api={api} onCreated={onCreated}
+      principalId={principalId} chat={draftChatOpen && draftChatTarget && run ? {
+        target: draftChatTarget, value: goal, onChange: setGoal,
+        onStop: waitingForDraft ? () => void send({ path: `${root}/${run.run_id}/cancel`, body: {} }) : undefined,
+        onSend: async (message, edits, skills) => {
+          await send({ path: root, draftSessionId: run.session_id, body: { goal: message,
+            ...(waitingForDraft ? { session_id: run.session_id } : { continue_from_run_id: run.run_id }),
+            category_revision: { run_id: material.runId, candidate_digest: material.candidate.candidate_digest, human_edits: edits },
+            memory_turn_off: true, requested_skills: skills, idempotency_key: crypto.randomUUID() } });
+        },
+      } : undefined}
+      onResearch={async (edits, skills) => {
+        await send({ path: root, body: { goal: researchedCategoryPrefix + `沿用「${edits.name}」的当前草案和已明确的范围，补齐竞品后提交新版供核对。`,
+          category_revision: { run_id: material.runId, candidate_digest: material.candidate.candidate_digest, human_edits: edits },
+          sources: [], memory_off: true, requested_skills: skills, idempotency_key: crypto.randomUUID() } });
+      }}
       draft={confirmationDrafts[`${material.runId}:${material.candidate.candidate_digest}`]} onDraftChange={draft => setConfirmationDrafts(old => {
         const key = `${material.runId}:${material.candidate.candidate_digest}`;
         if (draft) return { ...old, [key]: draft };
         const next = { ...old }; delete next[key]; return next;
       })}
-      disabled={busy || !!pending || material.sourceRun.reverted || material.candidate.cancel_epoch !== material.sourceRun.cancel_epoch || !["queued", "running", "waiting_input", "completed", "partial"].includes(material.sourceRun.status)} /></div></>}</dialog>
-    {run && backgroundRun !== run.run_id && questions.length > 0 && <ClarificationDialog {...answerProps} open={questionDialog} onClose={() => setQuestionDialog(false)}
-      onReturnFocus={() => answerAnchor.current?.focus()} />}
+      disabled={busy || !!pending || !materialRun || materialRun.reverted || materialRun.status === "hidden"}
+      archived={!!materialRun && (["failed","cancelled"].includes(materialRun.status) || material.candidate.cancel_epoch !== materialRun.cancel_epoch)}
+      onSavedEdits={copy => {
+        const revised = { ...material.candidate, working_copy: copy };
+        setMaterial({ ...material, candidate: revised });
+        setCandidates(old => old.map(c => c.candidate_digest === revised.candidate_digest ? revised : c));
+      }} /></div></>}</dialog>
+    <div className={styles.layout}>
+      <aside className={styles.history} aria-label="小Pai会话列表">
+        <div className={styles.historyHeading}><strong>会话</strong><button type="button" className={styles.historyBack} onClick={() => setHistoryOpen(false)}>返回对话</button></div>
+        <Button variant="ghost" className={styles.newWork} disabled={busy || !!pending} onClick={() => { setGuiding(false); clearSelection(); resetAttachments(); resetHistory(); composer.current?.focus(); }}><Plus size={14} aria-hidden="true" />新对话</Button>
+        <SessionHistory api={api} scope={{ categoryId: null }} principalId={principalId} currentSessionId={sessionId} currentRunId={selectedRunId} refreshVersion={historyVersion} disabled={busy || !!pending} onClearSelection={clearSelection} onPermissionDenied={sourceUnavailable} onSelectRun={(id, sid) => { setGuiding(false); clearSelection(); resetAttachments(); selectedSession.current = sid; setSessionId(sid); resetHistory(); void read(() => readRun(id, "restore", sid)); }} />
+        <p className={styles.historyPrivacy}>私人会话 · 仅你可见</p>
+      </aside>
+      <div className={styles.conversation}>
+    <PaiScope onViewRecord={run && run.status !== "hidden" && backgroundRun !== run.run_id ? () => recordDialog.current?.showModal() : undefined} onBackground={active ? () => { if (onBackground) onBackground(); else { background.current = run.run_id; setBackgroundRun(run.run_id); } setQuestionDialog(false); setNotice("已在后台继续，可从会话记录返回。"); } : undefined} onDeleteSession={run && run.status !== "hidden" ? () => setDeletingSession(run.session_id) : undefined} actions={headerActions} scope="个人工作" skills={skills} hasRun={!!run && run.status !== "hidden"} title={runGoal} disabled={busy || !!pending} onNewConversation={() => { setGuiding(false); clearSelection(); resetAttachments(); setGoal(""); resetHistory(); composer.current?.focus(); }} historyOpen={historyOpen} onHistoryToggle={() => setHistoryOpen(value => !value)}>
+      {!run ? !guiding && <SkillPicker api={api} resource="v1/personal/agent-skills" value={requestedSkills} onChange={setRequestedSkills} disabled={busy || !!pending}/> : run.status !== "hidden" && <div ref={setSessionOptionsTarget} />}
+    </PaiScope>
+        <PaiContextBar scope={guiding || guideRun ? "创建品类" : "日常聊天"}/>
+        {(savedCategory || material || workProducts.openProduct) && <PaiMobileWorkspaceSwitch view="editor" onClick={() => setMobileView("editor")} />}
+        <div className={styles.thread} aria-label="小Pai 对话线程">
+          {notice && <p role="status" className="text-xs">{notice}</p>}{error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          {run && deletingSession === run.session_id && <SessionDeleteConfirm api={api} categoryId={null} sessionId={run.session_id} title={runGoal?.split("\n")[0] || "当前会话"} disabled={busy || !!pending} onCancel={() => setDeletingSession(null)} onDeleted={() => { setDeletingSession(null); clearSelection(); setHistoryVersion(value => value + 1); setNotice("会话已删除。"); }}/>}
+          {pending && run?.status !== "hidden" && !busy && <Button variant="outline" disabled={busy} onClick={() => { if (request.current) void send(request.current); }}>重试同一请求</Button>}
+          {!run && selectedRunId && <Button variant="outline" disabled={busy || !!pending} onClick={() => void read(() => readRun(selectedRunId))}>刷新实际结果</Button>}
+          {(guideStart && (!showOpeningCard || !guideSkill || guideError) || guideRun && run && backgroundRun !== run.run_id) && <PaiMessage from="pai">
+            {!showOpeningCard && <p>{openingQuestion}可以告诉我产品名称，或者举一个代表产品。</p>}
+            {guideStart && !openingCard && <Button type="button" variant="outline" onClick={() => { setOpeningCard(true); composer.current?.focus(); }}>回答问题</Button>}
+            {guiding && !guideSkill && !guideError && <p role="status" className="mt-2 text-xs text-muted-foreground">正在准备品类引导…</p>}
+            {guiding && guideError && <div className="mt-3 space-y-2"><p role="status">{guideError}</p><Button size="sm" variant="outline" onClick={() => { setGuideError(""); setGuideAttempt(value => value + 1); }}>重试品类引导</Button></div>}
+          </PaiMessage>}
+          {!guiding && !run && <PersonalPreferenceWelcome api={api} onSuggest={value => { setGoal(value); composer.current?.focus(); }}/>}
+          {run && backgroundRun === run.run_id && <div className="rounded-lg border p-3 text-sm"><p>工作已保留 · {waitingLabel ?? labels[run.status] ?? "状态待核对"}</p><p className={styles.runId}>运行 {run.run_id}</p><Button className="mt-2" size="sm" variant="outline" onClick={() => { background.current = null; setBackgroundRun(null); }}>返回当前工作</Button></div>}
+    {run?.status === "hidden" && <><PaiMessage from="user"><PaiGoal value={run.goal}/></PaiMessage><PaiMessage from="pai"><PaiHiddenResponse run={run}/></PaiMessage></>}
+    {run && run.status !== "hidden" && backgroundRun !== run.run_id && <>
+      <ConversationHistory renderProducts={renderProducts} api={api} root={root} sessionId={run.session_id} previousRunId={run.conversation?.previous_run_id ?? null} onUnavailable={sourceUnavailable} renderMaterials={historyRun => <PersonalRunMaterials api={api} runId={historyRun.run_id} reverted={!!historyRun.reverted} stopped={["failed", "cancelled"].includes(historyRun.status)} onUnavailable={sourceUnavailable}
+        onOpenCandidate={(runId, candidate) => { void read(async () => { const restored = await api<Run>(`${root}/${runId}`); if (restored.status === "hidden" || restored.run_id !== runId || restored.session_id !== run.session_id) { sourceUnavailable(); return; } setMobileView("editor"); setMaterial({ runId, candidate, sourceRun: restored }); requestAnimationFrame(() => materialDialog.current?.show()); }); }}
+        onOpenCategory={(runId, proof, category) => { void read(async () => { const restored = await readRun(runId); if (!restored) return; setMobileView("editor"); setSavedCategory({ ...category, receiptId: proof.receipt_id }); requestAnimationFrame(() => savedDialog.current?.show()); }); }} />} />
+      {runGoal && <PaiMessage from="user"><PaiGoal value={guideRun ? runGoal.slice(categoryGuidePrefix.length) : runGoal}/>{!!run.versions?.personal_sources?.length && <p className="mt-1 text-xs text-muted-foreground">携带 {run.versions.personal_sources.length} 份资料 · 来自 {new Set(run.versions.personal_sources.map(item => item.category_id)).size} 个品类</p>}</PaiMessage>}
+      <PaiMessage from="pai">
+      {active && !run.reconciliation && run.versions?.reply_profile === "daily-text/v1" && <DailyReplyStream key={run.run_id} runId={run.run_id} categoryId={null} />}
+      <RunProcess key={`progress:${run.run_id}`} value={run.process} api={api} root={root} presentation="conversation" waitingLabel={waitingLabel} onUnavailable={sourceUnavailable} />
+      {!waitingLabel && (!active || !run.process || run.result?.summary) && <PaiResponse run={run} collapsedCitationIds={collapsedAnswerCitations(run.result?.result?.assistant, answerExclusions, run.run_id)} onRetry={runGoal ? () => setRetry({ text: runGoal, nonce: Date.now(), runId: run.run_id }) : undefined} />}
+      {!run.reverted && <MemoryUsage api={api} root={root} runId={run.run_id} status={run.status} />}
+      {!run.reverted && <MemoryCandidates api={api} root={root} runId={run.run_id} status={run.status} />}
+
+      <RunReconciliation key={run.run_id} api={api} root={root} run={run} onSettled={async () => { await readRun(run.run_id); }} />
+
+      <ResearchResult value={run.result?.result?.research ?? run.retained_research} />
+      {questions.length > 0 && !resumingRunId && <div ref={answerAnchor} hidden={questionDialog}>
+        <Button type="button" variant="outline" aria-haspopup="dialog" disabled={answerProps.disabled} onClick={() => setQuestionDialog(true)}>回答问题</Button>
+      </div>}
+      {renderProducts(run)}
+      <PaiRunRecord run={run} dialog={recordDialog} actionsRef={setRecordActionsTarget} key={`details:${run.run_id}`}><div className={styles.recordDetails}><h3 className="text-xs font-semibold">{reconciliationNeeded(run) ? "原调用结果待核对" : resumingRunId === run.run_id ? "答复已提交，等待继续执行" : waitingLabel ?? labels[run.status] ?? "状态待核对"}{run.reverted ? " · 已撤回" : ""}</h3>{run.error_code && <p>错误代码：{run.error_code}</p>}
+      <p className={styles.runId}>运行 {run.run_id}</p>
+      {run.process && <RunProcess key={`process:${run.run_id}`} value={run.process} api={api} root={root} />}
+      <RunFeedback key={`feedback:${run.run_id}`} api={api} root={root} runId={run.run_id} />
+      <Button variant="outline" disabled={busy} onClick={() => void read(() => readRun(run.run_id))}>刷新实际结果</Button>
+      </div></PaiRunRecord>
+      </PaiMessage>
+    </>}
+    {run && backgroundRun !== run.run_id && adoptions.map(({ proof, category }) => <PaiDocumentCard key={proof.receipt_id} title={category.name} metadata="品类 · 已保存" action="返回编辑" onOpen={() => { setMobileView("editor"); setSavedCategory(category); requestAnimationFrame(() => savedDialog.current?.show()); }}><details className="px-3 pb-3 text-xs text-muted-foreground"><summary className="cursor-pointer">保存记录</summary><p>品类创建已完成，原候选已采用。</p><p className="break-all">创建回执：{proof.receipt_id}</p><p className="break-all">个人运行：{proof.run_id}</p><p className="break-all">候选摘要：{proof.candidate_digest}</p><p className="break-all">采用输入：{proof.input_ref}</p></details></PaiDocumentCard>)}
+    {run && backgroundRun !== run.run_id && candidates.map(candidate => <PaiDocumentCard key={candidate.candidate_digest} title={candidate.working_copy?.edits.name ?? candidate.input.name} {...candidateCard(["failed", "cancelled"].includes(run.status), !!run.reverted)} onOpen={() => { setMobileView("editor"); setMaterial({ runId: run.run_id, candidate, sourceRun: run }); requestAnimationFrame(() => materialDialog.current?.show()); }} />)}
         </div>
+        {run && backgroundRun !== run.run_id && questionSet && !resumingRunId && <QuestionCard key={questionSet.id}
+          {...answerProps} open={questionDialog} onClose={() => {
+            setQuestionDialog(false);
+            requestAnimationFrame(() => answerAnchor.current?.querySelector("button")?.focus({ preventScroll: true }));
+          }}/>}
         <div className={styles.composer}>
-          {run && run.status !== "hidden" && <div className={styles.continuation}><RunContinuation additionalSources={carriedReferences(carried)} sourceChips={<CarriedChips value={carried} onRemove={removeCarried} disabled={busy || !!pending}/>} onFileDrop={dropFile}
-            sourceTools={<PersonalAttachments api={api} principalId={principalId} value={carried} onChange={setCarried} open={attachOpen} onOpenChange={setAttachOpen} dropped={dropped} disabled={busy || !!pending}/>} onStop={active ? () => { void send({ path: `${root}/${run.run_id}/cancel`, body: {} }); } : undefined} presentation="composer" answerActions={!!run.result?.summary && !run.reconciliation} onAnswerExclusions={setAnswerExclusions} disabled={busy || !!pending} key={`continue:${run.run_id}`} api={api} root={root} run={run} principalId={principalId} onUnavailable={sourceUnavailable} onOpen={async (id, sid) => { setCarried([]); setDropped(null); setAttachOpen(false); if (sid) { clearSelection(); selectedSession.current = sid; setSessionId(sid); } await readRun(id, "restore", sid); setHistoryVersion(value => value + 1); }} /></div>}
-          {!run && <div className={styles.chatContinuation}><PaiComposer value={goal} onChange={setGoal} onSubmit={() => void send({ path: root, body: { goal, idempotency_key: crypto.randomUUID(), sources: carriedReferences(carried), ...(requestedSkills.length ? { requested_skills: requestedSkills } : {}), ...(memoryOff ? { memory_off: true } : turnOff ? { memory_turn_off: true } : {}) } })}
+          {draftChatOpen && <div className={styles.chatContinuation} ref={setDraftChatTarget}/>}
+          {!draftChatOpen && run && run.status !== "hidden" && <div className={styles.continuation}><RunContinuation prefill={retry?.runId === run.run_id ? retry : null} additionalSources={carriedReferences(carried)} sourceChips={<CarriedChips value={carried} onRemove={removeCarried} disabled={busy || !!pending}/>} onFileDrop={dropFile}
+            sourceTools={<>{contextControl}<PersonalAttachments api={api} principalId={principalId} value={carried} onChange={setCarried} open={attachOpen} onOpenChange={setAttachOpen} dropped={dropped} disabled={busy || !!pending}/></>} waitingLabel={waitingLabel} onStop={!run.reverted && ["queued", "running", "waiting_input"].includes(run.status) ? () => { void send({ path: `${root}/${run.run_id}/cancel`, body: {} }); } : undefined} presentation="composer" sessionOptionsTarget={sessionOptionsTarget} recordActionsTarget={recordActionsTarget} answerActions={!!run.result?.summary && !run.reconciliation && ["cited", "uncited", "no_match"].includes(replyLookup(run) ?? "")} onAnswerExclusions={setAnswerExclusions} disabled={busy || !!pending} key={`continue:${run.run_id}`} api={api} root={root} run={run} principalId={principalId} onUnavailable={sourceUnavailable} onOpen={async (id, sid) => { setCarried([]); setDropped(null); setAttachOpen(false); if (sid) { clearSelection(); selectedSession.current = sid; setSessionId(sid); } await readRun(id, "restore", sid); setHistoryVersion(value => value + 1); }} /></div>}
+          {!run && <div className={showOpeningCard ? `${styles.chatContinuation} ${cardStyles.card} ${cardStyles.opening}` : styles.chatContinuation}
+            role={showOpeningCard ? "dialog" : undefined} aria-label={showOpeningCard ? openingQuestion : undefined}
+            onKeyDown={event => { if (showOpeningCard && event.key === "Escape" && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.stopPropagation(); closeOpeningCard(); } }}>
+            {showOpeningCard && <><QuestionCardHeading onClose={closeOpeningCard}/><h3 className={cardStyles.title}>{openingQuestion}</h3></>}
+            {guiding && <label className="flex items-center gap-2 text-sm text-muted-foreground"><input type="checkbox" checked={researchFirst} disabled={busy || !!pending}
+              onChange={event => setResearchFirst(event.target.checked)}/>创建前调研公开竞品</label>}
+            {guiding && guideSkill && researchFirst && !researchSkill && <p role="status">公开调研技能尚不可用。可请管理员启用，或取消勾选后先起草。</p>}
+            <PaiComposer placeholder={guiding ? "输入产品名称或例子…" : "想聊点什么？"} value={goal} onChange={setGoal}
+            maxLength={guiding ? 8000 - guidePrefix.length : 8000} sendDisabled={guiding && (!guideSkill || (researchFirst && !researchSkill))}
+            onSubmit={() => {
+              if (guiding && (!guideSkill || (researchFirst && !researchSkill))) return;
+              const selected = guiding && guideSkill ? [guideSkill, ...(researchFirst && researchSkill ? [researchSkill] : [])] : requestedSkills;
+              void send({ path: root, body: { goal: guiding ? guidePrefix + goal.trim() : goal, idempotency_key: crypto.randomUUID(), sources: carriedReferences(carried), ...(selected.length ? { requested_skills: selected } : {}), ...(memoryOff ? { memory_off: true } : turnOff ? { memory_turn_off: true } : {}) } });
+            }}
             disabled={busy || !!pending} inputRef={composer}
             attachments={<CarriedChips value={carried} onRemove={removeCarried} disabled={busy || !!pending}/>} onFileDrop={dropFile}
-            tools={<><PersonalAttachments api={api} principalId={principalId} value={carried} onChange={setCarried} open={attachOpen} onOpenChange={setAttachOpen} dropped={dropped} disabled={busy || !!pending}/><SkillPicker api={api} resource="v1/personal/agent-skills" value={requestedSkills} onChange={setRequestedSkills} disabled={busy || !!pending}/><MemoryOffStart checked={memoryOff} onChange={setMemoryOff} turnOff={turnOff} onTurnOffChange={setTurnOff} disabled={busy || !!pending}/><PaiCarry scope="个人工作" objects={[...carried.map(item => `${item.title} · 固定版本 ${item.expected_revision}${item.category ? ` · ${item.category}` : ""}`), ...requestedSkills.map(skill => `优先技能 ${skillTitle(skill.key)} · ${skill.version}`)]} /></>} /></div>}
+            tools={<>{!guiding && contextControl}<PersonalAttachments api={api} principalId={principalId} value={carried} onChange={setCarried} open={attachOpen} onOpenChange={setAttachOpen} dropped={dropped} disabled={busy || !!pending}/><MemoryOffStart checked={memoryOff} onChange={setMemoryOff} turnOff={turnOff} onTurnOffChange={setTurnOff} disabled={busy || !!pending}/></>} /></div>}
         </div>
       </div>
     </div>

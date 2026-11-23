@@ -12,13 +12,13 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.sql.elements import TextClause
 
-from pdos_next.agent.kernel import category_adoption as adoption
-from pdos_next.agent.kernel.graph import VerifiedCategoryAdoption
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun
-from pdos_next.agent.kernel.persistence import record_answers
-from pdos_next.agent.kernel.temporal_port import workflow_id
+from pdos_next.agent.domain_bindings import category_adoption as adoption
+from pdos_next.agent.kernel.graph import VerifiedResolution
+from pdos_next.agent.session.models import AgentEvent, AgentRun
+from pdos_next.agent.session.run_store import record_answers
+from pdos_next.agent.session.temporal_port import workflow_id
 from pdos_next.agent.kernel.types import RunScope
-from pdos_next.agent.kernel.work_state_models import AgentWorkState
+from pdos_next.agent.session.work_state_models import AgentWorkState
 from pdos_next.core.dispatch import outbox
 from pdos_next.core.models import Category, Principal, Receipt
 from pdos_next.core.service import Context, digest
@@ -176,6 +176,8 @@ def ledger(monkeypatch):
                 "category_candidate_event_id": str(event.id), "candidate_digest": "a" * 64},
     ))
     entry = adoption.record(session, NS(run=run, event=event), receipt)
+    from pdos_next.agent.session import resolution_inputs
+    monkeypatch.setattr(resolution_inputs, "tenant_session", session.bound)
     monkeypatch.setattr(adoption, "tenant_session", session.bound)
     return NS(scope=scope, s=session, run=run, candidate=event, category=category,
               receipt=receipt, entry=entry, adopted=session.adopted[0], engine=NS())
@@ -188,9 +190,9 @@ def resolve(f):
 def test_real_record_and_resolve_use_human_grant_without_granting_personal_agent(ledger):
     f = ledger
     result = resolve(f)
-    assert isinstance(result, VerifiedCategoryAdoption)
+    assert isinstance(result, VerifiedResolution)
     assert result.input_ref == str(f.entry.id)
-    assert result.category_adoption["receipt_id"] == str(f.receipt.id)
+    assert result.receipt_envelope["receipt_id"] == str(f.receipt.id)
     assert f.adopted.sequence == f.candidate.sequence + 1
     assert f.entry.payload_digest == digest(f.entry.answers)
     assert f.receipt.result["adoption_input_ref"] == str(f.entry.id)
@@ -204,7 +206,7 @@ def test_real_record_and_resolve_use_human_grant_without_granting_personal_agent
 @pytest.mark.parametrize("state", ["completed", "partial"])
 def test_historical_terminal_adoption_does_not_mutate_or_reopen_run(ledger, state):
     ledger.run.state = state
-    assert isinstance(resolve(ledger), VerifiedCategoryAdoption)
+    assert isinstance(resolve(ledger), VerifiedResolution)
     assert ledger.run.state == state
 
 
@@ -292,7 +294,7 @@ def test_ordinary_lookalike_answers_never_gain_server_proof_type(ledger):
     }}
     f.entry.payload_digest = digest(f.entry.answers)
     result = resolve(f)
-    assert type(result) is dict and not isinstance(result, VerifiedCategoryAdoption)
+    assert type(result) is dict and not isinstance(result, VerifiedResolution)
 
 
 @pytest.mark.parametrize("answers,key", [

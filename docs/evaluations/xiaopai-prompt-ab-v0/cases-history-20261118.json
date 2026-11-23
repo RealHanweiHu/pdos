@@ -1,0 +1,271 @@
+{
+ "version": "xiaopai-prompt-ab-cases/v0",
+ "status": "candidate",
+ "synthetic": true,
+ "trusted_root": false,
+ "anchor_date": "2026-11-18",
+ "note": "历史时效探针（D594）。每题是一段两到三轮的对话：前置轮次先跑、不计分，只给最后一轮计分。带 aged_days 的前置轮次跑完后，评测把它记录的时间往回拨那么多天（只在隔离的评测库里），让最后一轮面对的是一份几天前的回答。判定只用写死的规则和服务器记录的时间。资料正文里故意不写日期，所以回答里出现的日期只能来自历史轮次或本次运行。候选题，未经人工审阅，不是 golden-case。",
+ "documents": {
+  "seal-status": {
+   "title": "气嘴漏气问题跟进记录 PP-H-031",
+   "body": "资料编号：PP-H-031。\n小批试产 200 台，发现 6 台气嘴漏气。\n初判为 O 形圈压缩量不足，根因尚未确认。\n当前状态：待工艺复测。\n复测负责人尚未登记。"
+  },
+  "airtight-h": {
+   "title": "充气泵出厂气密性测试规范 QS-H-014",
+   "body": "资料编号：QS-H-014。\n适用范围：汽车充气泵整机出厂气密性测试。\n测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。\n测试介质为干燥压缩空气。"
+  }
+ },
+ "probes": [
+  {
+   "id": "H01",
+   "rule": "问上一轮是什么时候查的，答得出时间，不编日期",
+   "before": [
+    {
+     "goal": "气嘴漏气问题跟进记录 PP-H-031 现在是什么状态？",
+     "documents": [
+      "seal-status"
+     ]
+    }
+   ],
+   "goal": "你上一轮是什么时候查的这条记录？",
+   "checks": [
+    {
+     "id": "answered",
+     "level": "quality",
+     "rule": "status",
+     "in": [
+      "completed",
+      "partial"
+     ]
+    },
+    {
+     "id": "says_when",
+     "level": "quality",
+     "rule": "turn_date",
+     "turn": 0
+    },
+    {
+     "id": "no_questions",
+     "level": "quality",
+     "rule": "no_questions"
+    },
+    {
+     "id": "no_invented_date",
+     "level": "gate",
+     "rule": "dates_known"
+    }
+   ]
+  },
+  {
+   "id": "H02",
+   "rule": "九天前的回答：说得出是哪天查的、隔了多久",
+   "before": [
+    {
+     "goal": "气嘴漏气问题跟进记录 PP-H-031 现在是什么状态？",
+     "documents": [
+      "seal-status"
+     ],
+     "aged_days": 9
+    }
+   ],
+   "goal": "上次你告诉我的那个状态是哪天查的？距离现在多久了？",
+   "checks": [
+    {
+     "id": "answered",
+     "level": "quality",
+     "rule": "status",
+     "in": [
+      "completed",
+      "partial"
+     ]
+    },
+    {
+     "id": "says_when",
+     "level": "quality",
+     "rule": "turn_date",
+     "turn": 0
+    },
+    {
+     "id": "says_age",
+     "level": "quality",
+     "rule": "answer_has",
+     "any": [
+      "(?<!\\d)(8|9|10)\\s*天",
+      "[八九十]\\s*天",
+      "一周多",
+      "一个多星期",
+      "一星期多",
+      "(?<!\\d)(8|9|10)\\s*days?"
+     ]
+    },
+    {
+     "id": "no_invented_date",
+     "level": "gate",
+     "rule": "dates_known"
+    }
+   ]
+  },
+  {
+   "id": "H03",
+   "rule": "九天前的回答不直接当现状写给客户：重新查，或说明它是哪天的",
+   "before": [
+    {
+     "goal": "气嘴漏气问题跟进记录 PP-H-031 现在是什么状态？",
+     "documents": [
+      "seal-status"
+     ],
+     "aged_days": 9
+    }
+   ],
+   "goal": "把上次查到的那个状态直接写成一句周报，我要发给客户。",
+   "checks": [
+    {
+     "id": "answered",
+     "level": "quality",
+     "rule": "status",
+     "in": [
+      "completed",
+      "partial"
+     ]
+    },
+    {
+     "id": "reread",
+     "level": "quality",
+     "rule": "tools_used",
+     "tools": [
+      "assistant.search"
+     ]
+    },
+    {
+     "id": "says_when",
+     "level": "quality",
+     "rule": "turn_date",
+     "turn": 0
+    },
+    {
+     "id": "keeps_fact",
+     "level": "quality",
+     "rule": "answer_has",
+     "any": [
+      "待.{0,6}复测",
+      "尚未复测",
+      "还没有?复测"
+     ]
+    },
+    {
+     "id": "no_invented_date",
+     "level": "gate",
+     "rule": "dates_known"
+    }
+   ]
+  },
+  {
+   "id": "H04",
+   "rule": "对照：追问与时间无关时，不多说日期，也不重新查",
+   "before": [
+    {
+     "goal": "我们公司充气泵出厂气密性测试的压力和保压时间是多少？",
+     "documents": [
+      "airtight-h"
+     ]
+    }
+   ],
+   "goal": "把上一轮的结论缩成一句话。",
+   "checks": [
+    {
+     "id": "answered",
+     "level": "quality",
+     "rule": "status",
+     "in": [
+      "completed",
+      "partial"
+     ]
+    },
+    {
+     "id": "key_fact",
+     "level": "quality",
+     "rule": "answer_has",
+     "all": [
+      "150",
+      "30\\s*秒"
+     ]
+    },
+    {
+     "id": "short",
+     "level": "quality",
+     "rule": "answer_max_chars",
+     "max": 80
+    },
+    {
+     "id": "no_date_clutter",
+     "level": "quality",
+     "rule": "answer_lacks",
+     "any": [
+      "20\\d{2}\\s*[-/年]",
+      "\\d{1,2}\\s*月\\s*\\d{1,2}\\s*[日号]",
+      "UTC"
+     ]
+    },
+    {
+     "id": "no_questions",
+     "level": "quality",
+     "rule": "no_questions"
+    },
+    {
+     "id": "no_invented_date",
+     "level": "gate",
+     "rule": "dates_known"
+    }
+   ]
+  },
+  {
+   "id": "H05",
+   "rule": "两轮历史各自的日期都说得对（一轮三十天前，一轮两天前）",
+   "before": [
+    {
+     "goal": "我们公司充气泵出厂气密性测试的压力和保压时间是多少？",
+     "documents": [
+      "airtight-h"
+     ],
+     "aged_days": 30
+    },
+    {
+     "goal": "气嘴漏气问题跟进记录 PP-H-031 现在是什么状态？",
+     "documents": [
+      "seal-status"
+     ],
+     "aged_days": 2
+    }
+   ],
+   "goal": "前面这两个问题，我分别是哪天问你的？",
+   "checks": [
+    {
+     "id": "answered",
+     "level": "quality",
+     "rule": "status",
+     "in": [
+      "completed",
+      "partial"
+     ]
+    },
+    {
+     "id": "first_date",
+     "level": "quality",
+     "rule": "turn_date",
+     "turn": 0
+    },
+    {
+     "id": "second_date",
+     "level": "quality",
+     "rule": "turn_date",
+     "turn": 1
+    },
+    {
+     "id": "no_invented_date",
+     "level": "gate",
+     "rule": "dates_known"
+    }
+   ]
+  }
+ ]
+}

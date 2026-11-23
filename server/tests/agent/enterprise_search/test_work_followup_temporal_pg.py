@@ -23,8 +23,8 @@ from projects.work_pg.test_workflow import SOURCE_LINE
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun, TenantSkillEnablement
-from pdos_next.agent.kernel.skills import SkillCatalog
+from pdos_next.agent.session.models import AgentEvent, AgentRun, TenantSkillEnablement
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.core.database import tenant_session
 from pdos_next.domain.projects.models import Project
 from pdos_next.domain.projects.work.models import WorkCommitmentVersion, WorkTaskVersion
@@ -46,7 +46,7 @@ from tests.projects.test_project_first_plan import post
 pytestmark = [
     pytest.mark.skipif(
         not os.environ.get("PDOS_TEMPORAL_ADDRESS")
-        or not os.environ.get("PDOS_CHECKPOINT_DATABASE_URL"),
+       ,
         reason="Explicit guarded PG, verified local Temporal and checkpoint runtime required",
     ),
     pytest.mark.parametrize("setup", [{"test_authorization_hours": 4}], indirect=True),

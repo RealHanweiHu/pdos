@@ -63,7 +63,7 @@ def summaries(session, episodes):
     from sqlalchemy import select
 
     from pdos_next.agent.kernel.graph import UNVERIFIED
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
 
     if not episodes:
         return {}

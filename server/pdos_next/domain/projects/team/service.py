@@ -592,6 +592,20 @@ def apply(s, ctx: Context, product_id, project_id, data: SetTeam):
             s.flush()
             _audience(s, ctx, project, identity, present=True)
             _claim_upstream(s, ctx, project, row)
+            # D667: the person hears that they joined; the operator never does (SQL rule).
+            from pdos_next.domain.my_work.notifications import service as notifications
+
+            notifications.emit(
+                s,
+                ctx,
+                identity,
+                "assigned",
+                "team.joined",
+                project_id=project.id,
+                kind="project",
+                subject_id=project.id,
+                latest={"team_revision": change_row.revision},
+            )
             # Re-joining closes a removal still open for handover; its upstream
             # claims pass to the new membership instead of being withdrawn.
             if identity in retained:

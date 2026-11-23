@@ -109,3 +109,10 @@ test("命令目标只能是站内相对地址；新建意图读取一次即移�
   assert.equal(takeCreateIntent("?area=category&create=category", "proposal").matched, false);
   assert.equal(takeCreateIntent("?area=category", "category").matched, false);
 });
+
+test("local preview setup includes category creation without proposal commands", () => {
+  const items = plain(exported.paletteCommands(noSignals, true));
+  assert.ok(items.some(item => item.id === "go:category"));
+  assert.equal(items.find(item => item.operation === "category.create")?.href, "?area=pai&guide=category");
+  assert.ok(!items.some(item => item.label.includes("提案")));
+});

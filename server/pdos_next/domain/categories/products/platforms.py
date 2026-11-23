@@ -52,7 +52,7 @@ def target(s, ctx, product_id, variant_id=None):
 def _shared_metadata(s, ctx, payload):
     if not payload.new_platform or not payload.prepared_by_run_id:
         return
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
 
     run = s.get(AgentRun, payload.prepared_by_run_id)
     source_ids = [UUID(ref["artifact_id"]) for ref in run.read_sources]

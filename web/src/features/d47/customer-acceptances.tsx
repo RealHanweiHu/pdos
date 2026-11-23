@@ -39,15 +39,15 @@ export function CustomerAcceptances({ api, product, build, sources, originals }:
   }
   return <section className="min-w-0 space-y-3 rounded-lg border border-border p-3" aria-label="客户承认">
     <h3 className="flex items-center gap-2 font-semibold"><Handshake aria-hidden size={16}/>客户承认（签样单）</h3>
-    <p className="subtle text-xs">按外观、尺寸、性能、包装标识、认证资料逐类登记。承认只覆盖登记的范围，不代表工程发布、制造放行或阶段通过；阶段评审只列出它。</p>
+    <p className="subtle text-xs">按类别登记客户承认的范围。客户承认不代表发布或阶段通过。</p>
     {action.error && <p role="alert" className="text-sm text-destructive [overflow-wrap:anywhere]">{action.error}</p>}
     {action.notice && <p role="status" className="text-sm">{action.notice}</p>}
-    {items === null ? <p className="subtle text-sm">正在读取…</p> : items.length === 0 ? <p className="subtle text-sm">本轮尚无客户承认记录。</p> : <ul className="space-y-2">{items.map(item => <li key={item.id} className="border-t border-border pt-2 text-sm">
-      <p className="font-medium">{item.customer.label} · {acceptanceStateNames[item.state]} · v{item.revision} · {timeText(item.recorded_at)}</p>
+    {items === null ? <p className="subtle text-sm">正在加载…</p> : items.length === 0 ? <p className="subtle text-sm">本轮还没有客户承认。</p> : <ul className="space-y-2">{items.map(item => <li key={item.id} className="border-t border-border pt-2 text-sm">
+      <p className="font-medium">{item.customer.label} · {acceptanceStateNames[item.state]} · {timeText(item.recorded_at)}</p>
       <ul className="mt-1 flex flex-wrap gap-2">{item.scopes.map(scope => <li key={scope.scope} className="rounded-full border border-border px-2 py-0.5 text-xs">{scopeNames[scope.scope]}：{scopeStateNames[scope.state]}{scope.conditions.length ? `（${scope.conditions.join("；")}）` : ""}{scope.expires_at ? ` 至 ${timeText(scope.expires_at)}` : ""}</li>)}</ul>
-      <Button size="sm" variant="ghost" className="mt-1" onClick={() => { setEditing(item); setLabel(item.customer.label); setGoodjob(item.customer.goodjob_id ?? ""); setRows(Object.fromEntries(item.scopes.map(s => [s.scope, { state: s.state, conditions: s.conditions.join("\n"), expires: "" }]))); }}>续登</Button>
+      <Button size="sm" variant="ghost" className="mt-1" onClick={() => { setEditing(item); setLabel(item.customer.label); setGoodjob(item.customer.goodjob_id ?? ""); setRows(Object.fromEntries(item.scopes.map(s => [s.scope, { state: s.state, conditions: s.conditions.join("\n"), expires: "" }]))); }}>更新</Button>
     </li>)}</ul>}
-    <details className="space-y-2" open={!!editing}><summary className="cursor-pointer text-sm font-medium">{editing ? `续登：${editing.customer.label}` : "登记客户承认"}</summary>
+    <details className="space-y-2" open={!!editing}><summary className="cursor-pointer text-sm font-medium">{editing ? `更新：${editing.customer.label}` : "登记客户承认"}</summary>
       <div className="grid gap-2 sm:grid-cols-2">
         <label className="block text-xs">客户（外部名称）<input value={label} onChange={e => setLabel(e.target.value)}/></label>
         <label className="block text-xs">GoodJob 客户编号（可选）<input value={goodjob} onChange={e => setGoodjob(e.target.value)}/></label>
@@ -59,7 +59,7 @@ export function CustomerAcceptances({ api, product, build, sources, originals }:
         <td className="py-1 pr-2"><textarea aria-label={`${scopeNames[key]}条件`} placeholder="条件（每行一条）" value={rows[key].conditions} onChange={e => setRows({ ...rows, [key]: { ...rows[key], conditions: e.target.value } })}/></td>
         <td className="py-1"><input aria-label={`${scopeNames[key]}到期`} type="datetime-local" value={rows[key].expires} onChange={e => setRows({ ...rows, [key]: { ...rows[key], expires: e.target.value } })}/></td></tr>)}</tbody></table>
       <label className="block text-xs">说明<input value={reason} onChange={e => setReason(e.target.value)}/></label>
-      {!action.prepared && <div className="flex gap-2"><Button size="sm" variant="outline" disabled={action.busy || !label.trim()} onClick={save}>预览具名登记</Button>{editing && <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>取消续登</Button>}</div>}
+      {!action.prepared && <div className="flex gap-2"><Button size="sm" variant="outline" disabled={action.busy || !label.trim()} onClick={save}>登记</Button>{editing && <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>取消</Button>}</div>}
     </details>
     {action.prepared && <NamedCommandReview prepared={action.prepared} busy={action.busy} onCancel={action.cancel} onConfirm={() => void action.confirm("customer_acceptance", "客户承认已登记。", async () => { setEditing(null); await refresh(); })}>
       <p className="text-xs">覆盖：{((action.prepared.review.covered ?? []) as string[]).join("、") || "无"} · 未覆盖：{((action.prepared.review.not_covered ?? []) as string[]).join("、") || "无"}</p>

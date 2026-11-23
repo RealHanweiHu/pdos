@@ -1,0 +1,91 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P06",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "partial",
+  "seconds": 125.1,
+  "clarifications": [],
+  "run_id": "a01a3251-64e9-444b-9d7f-6efd98b163be",
+  "tenant_id": "d598a45d-3e09-44f3-b494-ad0121d9638c",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 257262,
+  "held_tokens": 0,
+  "answer": "部分引用已变化、不可用或尚未核对，请重新查询后继续。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:03:13.431030+00:00",
+      "lookup": "uncited",
+      "notice": "找到 1 条相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "部分引用未通过当前复核，请重新查询。"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "未取得 QS-AT-2026-014 正文的测试压力与保压时间数值（取正文时来源不可用），待进一步读取该文档",
+    "未确认该规范适用的基线型号：品类下有 1 个型号，但读取产品基线需要先选定基线型号",
+    "本轮企业检索预算已用完，无法再追加检索",
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "lookup": "uncited",
+  "sources": [],
+  "tools": {
+    "assistant.citations.read": {
+      "failed": 1
+    },
+    "assistant.extract": {
+      "completed": 3,
+      "failed": 1
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "evidence.extract": {
+      "failed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 3
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.0-plain-answers-draft",
+    "prompt_digest": "772bfa18e7019f34e73fcf64f8d0ab639b8497ba9e9aaeed79e40e4eb1288f41",
+    "system_digest": "0f85057bfb87db384fd514e29557508c8dedc36401383eabd94a52c4cf130cc9",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

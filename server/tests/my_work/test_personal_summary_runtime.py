@@ -10,7 +10,7 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy.dialects.postgresql import dialect
 
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.agent.kernel.types import RunScope
 from pdos_next.core.models import Principal, Receipt
 from pdos_next.core.service import Context, digest
@@ -120,7 +120,7 @@ def bound(monkeypatch):
     monkeypatch.setattr(runtime, "tenant_session", snapshot)
     monkeypatch.setattr(runtime, "require_access", lambda *_a, **_k: None)
     monkeypatch.setattr(runtime, "_previous", lambda *_a: None)
-    monkeypatch.setattr("pdos_next.agent.kernel.process_view.record_state", lambda *_a: None)
+    monkeypatch.setattr("pdos_next.agent.session.process_view.record_state", lambda *_a: None)
     return NS(scope=scope, run=run, session=session, store=store, spec=spec,
               calls=calls, snapshots=snapshots, owner=owner)
 

@@ -4,6 +4,7 @@
  */
 
 export type NotificationCategory = "mention" | "assigned" | "decide" | "agent" | "follow";
+export type NotificationChannel = "work" | "automation" | "following";
 export type NotificationView = "inbox" | "snoozed" | "archived" | "digest";
 export type NotificationItem = {
   id: string; category: NotificationCategory; category_label: string; reason: string; reason_label: string;
@@ -26,14 +27,15 @@ export type HandoverView = { items: HandoverEntry[]; scope_note: string };
 
 export const categories: { id: NotificationCategory | "all"; label: string }[] = [
   { id: "all", label: "全部" }, { id: "mention", label: "提及我" }, { id: "assigned", label: "分派给我" },
-  { id: "decide", label: "要我确认或决定" }, { id: "follow", label: "关注的变化" },
+  { id: "decide", label: "要我确认或决定" }, { id: "agent", label: "小Pai 需要我" },
 ];
 export const views: { id: NotificationView; label: string }[] = [
   { id: "inbox", label: "收件" }, { id: "snoozed", label: "稍后提醒" }, { id: "digest", label: "每日摘要" }, { id: "archived", label: "已归档" },
 ];
 
-export function notificationsPath(view: NotificationView, category: NotificationCategory | "all", before?: number | null) {
+export function notificationsPath(view: NotificationView, category: NotificationCategory | "all", before?: number | null, channel?: NotificationChannel) {
   const query = new URLSearchParams();
+  if (channel) query.set("channel", channel);
   if (view !== "inbox") query.set("view", view);
   if (category !== "all") query.set("category", category);
   if (before) query.set("before", String(before));

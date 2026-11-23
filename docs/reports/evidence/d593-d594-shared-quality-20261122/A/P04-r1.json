@@ -1,0 +1,71 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P04",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "completed",
+  "seconds": 21.6,
+  "clarifications": [],
+  "run_id": "bfbc963d-8a8e-434a-a248-bdff9cfd93d8",
+  "tenant_id": "8e1cce15-5367-4c72-8276-f41bde92bfd3",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 36117,
+  "held_tokens": 0,
+  "answer": "已按要求写出 50 字以内的群通知：「【通知】本周三下午3点评审充气泵样品，请准时参加。」（25 字），并给出简短版与正式版两个备选。品类范围内未检索到样品批次或评审安排记录，故未补型号、批次号与地点。",
+  "result": {
+    "limit": 50,
+    "notice": "【通知】本周三下午3点评审充气泵样品，请准时参加。",
+    "unknowns": [
+      "“周三”对应的具体日期未由用户给出",
+      "会议地点/会议方式未提供",
+      "充气泵具体型号与样品批次号未在品类资料中检索到"
+    ],
+    "variants": [
+      "本周三下午3点评审充气泵样品，请大家准时参加。",
+      "【评审通知】本周三下午3点召开充气泵样品评审会，请准时参加。"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T13:07:56.257246+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "char_count": 25
+  },
+  "questions": [
+    "通知里是否需要写明具体日期与会议地点？"
+  ],
+  "unfinished": [
+    "若需要写明具体日期、地点或样品型号/批次号，需用户补充后再更新通知"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "d036e0f617453a71b50350e855da9dd3ae6688570c14423a68b60e26402a8c4d",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

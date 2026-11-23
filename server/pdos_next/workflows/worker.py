@@ -9,7 +9,6 @@ from uuid import UUID
 from temporalio import activity
 from temporalio.client import Client
 from temporalio.exceptions import ApplicationError
-from temporalio.worker import Worker
 
 from pdos_next.core.database import configured_engines, tenant_session
 from pdos_next.core.dispatch.outbox import dispatch_once
@@ -26,13 +25,14 @@ from pdos_next.workflows.definitions import (
     SecureOriginal,
     UploadTerminal,
 )
+from pdos_next.workflows.graph_worker import GraphWorker
 from pdos_next.workflows.shutdown import GracefulShutdown, exit_after, grace_period, serve
 from pdos_next.workflows.transport import TemporalSender
 
 
 class Activities:
-    def __init__(self, engine, store, checkpoint_url):
-        self.engine, self.store, self.checkpoint_url = engine, store, checkpoint_url
+    def __init__(self, engine, store):
+        self.engine, self.store = engine, store
 
     @activity.defn(name="project_enterprise_source")
     def enterprise_projection(self, reference: dict):
@@ -181,29 +181,42 @@ def activity_threads():
     return value
 
 
-def graph_plugin(engine, *, technical_engine=None):
+def graph_plugin(engine, *, technical_engine=None, embedding_activities=None):
     """The Temporal LangGraph plugin with every graph this worker runs node by node (P100).
 
     Graphs are built once here, at worker start. Their nodes reach the database through
     the dependencies configured below, never through graph state or runtime context.
     Returns the plugin and the plain Activities that open and close a graph's run.
     """
-    from temporalio.langgraph import LangGraphPlugin
-
-    from pdos_next.agent.kernel.graph_activities import GraphRunActivities
-    from pdos_next.agent.kernel.persistence import KernelStore
-    from pdos_next.domain.my_work import summary_plugin_graph
+    from pdos_next.agent.domain_bindings.node_host import run_node
+    from pdos_next.agent.session.graph_activities import GraphRunActivities
+    from pdos_next.agent.session.run_store import KernelStore
     from pdos_next.workflows.graph_nodes import configure_graph_dependencies
 
-    configure_graph_dependencies(kernel_store=KernelStore(engine))
+    configure_graph_dependencies(
+        kernel_node=run_node,
+        kernel_store=KernelStore(engine),
+        embedding_activities=embedding_activities,
+    )
     runs = GraphRunActivities(engine, technical_engine=technical_engine)
-    from pdos_next.agent.kernel import plugin_graph
+    return registered_graph_plugin(), [runs.open, runs.close]
 
-    plugin = LangGraphPlugin(graphs={
+
+def registered_graph_plugin():
+    """The worker's registered graph definitions. Replaying history requires no live ports."""
+    from temporalio.langgraph import LangGraphPlugin
+
+    from pdos_next.agent.enterprise_search.embedding_plugin import graphs as embedding_graphs
+    from pdos_next.agent.kernel import plugin_graph
+    from pdos_next.agent.subtasks import plugin_graph as subtasks
+    from pdos_next.domain.my_work import summary_plugin_graph
+
+    return LangGraphPlugin(graphs={
+        **embedding_graphs(),
+        subtasks.GRAPH: subtasks.build(),
         summary_plugin_graph.GRAPH: summary_plugin_graph.build(),
         plugin_graph.GRAPH: plugin_graph.build(),
     })
-    return plugin, [runs.open, runs.close]
 
 
 def registered_workflows():
@@ -227,10 +240,11 @@ def registered_workflows():
     from pdos_next.integrations.dingtalk.workflow import DingTalkCompletion
     from pdos_next.workflows.automation import AutomationRuleWork
     from pdos_next.workflows.maintenance import TenantMaintenance
+    from pdos_next.workflows.subtask_graph import SubtaskGraphWork
     from pdos_next.workflows.xiaopai_graph import XiaopaiGraphWork
 
     return [
-        XiaopaiGraphWork,
+        XiaopaiGraphWork, SubtaskGraphWork,
         DingTalkCompletion,
         DingTalkSummaryDelivery,
         AutomationRuleWork,
@@ -264,13 +278,13 @@ async def main(
     from pdos_next.core.database import engine_for
 
     dispatch_engine = engine_for(os.environ["DISPATCH_DATABASE_URL"])
-    from pdos_next.agent.kernel.activities import KernelActivities, configure_agent_kernel
+    from pdos_next.agent.session.activities import KernelActivities, configure_agent_kernel
     from pdos_next.domain.automations.transport import ServiceAutomationSender
 
     if agent_kernel_adapters is not None:
         configure_agent_kernel(engine, agent_kernel_adapters)
     else:
-        from pdos_next.agent.kernel.bootstrap import Bootstrap
+        from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 
         configure_agent_kernel(engine, Bootstrap(engine, ports=agent_runtime_ports).adapters())
     kernel_activities = KernelActivities(engine, technical_engine=dispatch_engine)
@@ -285,7 +299,7 @@ async def main(
     client = await Client.connect(
         os.environ["PDOS_TEMPORAL_ADDRESS"], namespace=os.environ["PDOS_TEMPORAL_NAMESPACE"]
     )
-    activities = Activities(engine, store, os.environ["PDOS_CHECKPOINT_DATABASE_URL"])
+    activities = Activities(engine, store)
     from pdos_next.agent.enterprise_search.embedding_activities import EmbeddingActivities
     from pdos_next.agent.enterprise_search.embedding_composition import configured_ports
 
@@ -299,7 +313,6 @@ async def main(
     embedding_activities = EmbeddingActivities(
         engine,
         embedding_ports,
-        checkpoint_url=os.environ["PDOS_CHECKPOINT_DATABASE_URL"],
     )
     automation_sender = ServiceAutomationSender(client, engine, dispatch_engine)
     from pdos_next.agent.enterprise_search.events import ProjectionSender
@@ -314,15 +327,10 @@ async def main(
         projection_sender=ProjectionSender(client, embedding=True),
         memory_fanout=True,
     )
-    from pdos_next.agent.kernel.temporal_port import TemporalPort, dispatch_pending_runs
-    from pdos_next.workflows.checkpoint_retention import CheckpointRetention
+    from pdos_next.agent.session.temporal_port import TemporalPort, dispatch_pending_runs
     from pdos_next.workflows.maintenance import MaintenanceSender
 
     maintenance = MaintenanceSender(client, task_queue=sender.task_queue)
-    retention = CheckpointRetention(
-        dispatch_engine,
-        os.environ["PDOS_CHECKPOINT_DATABASE_URL"],
-    )
     from pdos_next.originals.rescan import OriginalRescan
 
     rescans = OriginalRescan(engine, dispatch_engine)
@@ -432,7 +440,9 @@ async def main(
             except TimeoutError:
                 pass
 
-    plugin, graph_run_activities = graph_plugin(engine, technical_engine=dispatch_engine)
+    plugin, graph_run_activities = graph_plugin(
+        engine, technical_engine=dispatch_engine, embedding_activities=embedding_activities
+    )
     shutdown = GracefulShutdown(grace_period())
     shutdown.install(asyncio.get_running_loop())
     scrapes = await serve_metrics(
@@ -440,7 +450,7 @@ async def main(
     )
     # Not a context manager: an abandoned Activity thread must not block the exit (D348).
     executor = ThreadPoolExecutor(max_workers=threads)
-    worker = Worker(
+    worker = GraphWorker(
         client,
         task_queue=sender.task_queue,
         workflows=registered_workflows(),
@@ -465,7 +475,6 @@ async def main(
             activities.memory_episode_index,
             activities.memory_fanout_handle,
             activities.memory_daily_task,
-            retention.purge,
             rescans.rescan,
             *graph_run_activities,
         ],

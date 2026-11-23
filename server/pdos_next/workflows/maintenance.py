@@ -1,4 +1,4 @@
-"""Per-tenant system upkeep on durable timers (D58 checkpoints, D215 rescans).
+"""Per-tenant original rescans on durable timers (D215).
 
 Each job is one long-lived workflow per tenant with a fixed id, started by the
 worker's discovery loop (the same pattern as automation supervision). It runs the
@@ -14,10 +14,9 @@ from temporalio import workflow
 from temporalio.common import RetryPolicy
 from temporalio.exceptions import ActivityError, ApplicationError
 
-# job -> (Activity name, period). D58: checkpoints are purged daily (P78 item 3).
+# Active jobs discovered by new workers.
 # D215: clean scan receipts are valid 24 hours; aged-out ones are renewed hourly.
 JOBS = {
-    "checkpoint_retention": ("purge_checkpoint_retention", timedelta(days=1)),
     "original_rescan": ("rescan_expired_originals", timedelta(hours=1)),
 }
 PASSES_PER_HISTORY = 24
@@ -29,7 +28,8 @@ def _reference(value):
     try:
         if not isinstance(value, dict) or set(value) != {"tenant_id", "job"}:
             raise ValueError
-        if value["job"] not in JOBS or not isinstance(value["tenant_id"], str):
+        if (value["job"] not in JOBS and value["job"] != "checkpoint_retention"
+                or not isinstance(value["tenant_id"], str)):
             raise ValueError
         return {"job": value["job"], "tenant_id": str(UUID(value["tenant_id"]))}
     except (ValueError, TypeError, AttributeError):
@@ -49,8 +49,14 @@ class TenantMaintenance:
     @workflow.run
     async def run(self, reference: dict) -> dict:
         fixed = _reference(reference)
-        activity_name, period = JOBS[fixed["job"]]
+        retiring = fixed["job"] == "checkpoint_retention"
+        # Consume commands already recorded by pre-migration schedules. Once replay
+        # catches up, the next pass completes the workflow before scheduling work.
+        activity_name, period = (("purge_checkpoint_retention", timedelta(days=1))
+                                 if retiring else JOBS[fixed["job"]])
         for _ in range(PASSES_PER_HISTORY):
+            if retiring and workflow.patched("retire-pg-graph-checkpoints"):
+                return {"status": "retired"}
             try:
                 await workflow.execute_activity(
                     activity_name,

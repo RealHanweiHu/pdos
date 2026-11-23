@@ -13,12 +13,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from temporalio.testing import WorkflowEnvironment
 
-from pdos_next.agent.kernel.activities import configure_agent_kernel
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.management import AgreementInput, register_agreement
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
-from pdos_next.agent.kernel.qualification_binding import model_identity
-from pdos_next.agent.kernel.temporal_port import TemporalPort, workflow_id
+from pdos_next.agent.session.activities import configure_agent_kernel
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.governance.management import AgreementInput, register_agreement
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
+from pdos_next.agent.governance.qualification_binding import model_identity
+from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.api import create_app
 from pdos_next.core.database import tenant_session
@@ -40,7 +40,7 @@ def test_actual_authenticated_run_uses_temporal_graph_and_common_claim_owner(
     bootstrap = Bootstrap(setup.engine, ports=runtime_ports)
     f.route = bootstrap.route_for(f.scope)
     with Session(setup.admin) as session, session.begin():
-        from pdos_next.agent.kernel.models import TenantSkillEnablement
+        from pdos_next.agent.session.models import TenantSkillEnablement
 
         qualification = session.get(TenantSkillEnablement, f.qualification.id)
         qualification.qualified_model_version = f.route.version if qualified else None

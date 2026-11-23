@@ -17,21 +17,19 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 import httpx
-from langgraph.checkpoint.postgres import PostgresSaver
 from temporalio.client import Client
 
-from pdos_next.agent.enterprise_search.assistant_graph import AssistantExtractGraph
-from pdos_next.agent.kernel.activities import configure_agent_kernel
-from pdos_next.agent.kernel.bootstrap import Bootstrap
+from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
+from pdos_next.agent.session.activities import configure_agent_kernel
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.kernel.context_budget import segments
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.temporal_port import TemporalPort
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.session.temporal_port import TemporalPort
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.api import create_app
 from pdos_next.core.models import Receipt
 from pdos_next.core.service import receipt_view
 from pdos_next.providers.types import ProviderUsage
-from pdos_next.workflows.checkpoints import verified_checkpoint_url
 from tests.agent.enterprise_search.test_assistant_pg import SyntheticClient
 from tests.agent.kernel.context_x3_capacity import capacity_result, registry
 from tests.agent.kernel.graph_inline import graph_worker
@@ -176,8 +174,7 @@ async def actual_runtime(person, provider, receipt_id, monkeypatch):
     address = os.environ['PDOS_TEMPORAL_ADDRESS']
     endpoint = urlsplit('//' + address)
     assert endpoint.hostname in {'127.0.0.1', 'localhost', '::1'} and endpoint.port
-    checkpoint_url = os.environ['PDOS_CHECKPOINT_DATABASE_URL']
-    checkpoint = verified_checkpoint_url(checkpoint_url)  # Existing independent DB guard.
+
     management, runtime, command = configured(person)
     try:
         command['payload']['metadata']['context_window_tokens'] = 32_000
@@ -221,9 +218,9 @@ async def actual_runtime(person, provider, receipt_id, monkeypatch):
                            read_resumes=resumable,
                            cost_required=False,
                            provider_for=lambda *_: 'synthetic-assistant-no-egress')
-        bootstrap._assistant_adapter.graph = AssistantExtractGraph(
+        bootstrap._assistant_adapter.graph = AssistantExtractProfile(
             BoundHost(bootstrap.store, adapters), bootstrap._assistant_adapter,
-            checkpointer_factory=lambda: PostgresSaver.from_conn_string(checkpoint),
+
         )
         monkeypatch.setattr(person.engine, '_pdos_agent_kernel_adapters', None, raising=False)
         configure_agent_kernel(person.engine, adapters)
@@ -259,7 +256,7 @@ async def actual_runtime(person, provider, receipt_id, monkeypatch):
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
                                      base_url='http://synthetic.local') as http:
             yield SimpleNamespace(http=http, temporal=temporal, provider=provider, person=person,
-                                  bootstrap=bootstrap, worker=worker, checkpoint=checkpoint,
+                                  bootstrap=bootstrap, worker=worker,
                                   source_calls=source_calls,
                                   path=f'/v1/categories/{person.category}/agent-runs')
     finally:

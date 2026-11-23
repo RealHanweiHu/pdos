@@ -9,7 +9,7 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy import select
 
-from pdos_next.agent.kernel.models import AgentToolCall
+from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.core.database import tenant_session
 from pdos_next.providers.types import ProviderUsage
@@ -18,8 +18,7 @@ from tests.agent.enterprise_search.test_retrieval_pg import index, register
 from tests.agent.enterprise_search.verification_action_harness import actual_runtime, start
 
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("PDOS_TEMPORAL_ADDRESS")
-    or not os.environ.get("PDOS_CHECKPOINT_DATABASE_URL"),
+    not os.environ.get("PDOS_TEMPORAL_ADDRESS"),
     reason="Root-owned explicit guarded PG, checkpoint and local Temporal required",
 )
 

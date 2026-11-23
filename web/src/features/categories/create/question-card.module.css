@@ -1,0 +1,46 @@
+.dock {
+  align-self: center;
+  display: flex;
+  width: 100%;
+  max-width: 736px;
+  max-height: 48%;
+  min-height: 0;
+  padding-inline: 28px;
+}
+.card {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px 15px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--foreground);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.heading { display: flex; align-items: center; gap: 7px; color: var(--text-subtle); font-size: 13px; }
+.heading small { font-size: 12px; }
+.close { display: grid; place-items: center; margin-inline-start: auto; width: 30px; height: 30px; border-radius: 6px; color: var(--text-subtle); cursor: pointer; }
+.title { margin: 9px 0 11px; font-size: 15px; line-height: 1.5; font-weight: 600; }
+.title:focus { outline: none; }
+.choices { display: grid; gap: 2px; }
+.choice { display: flex; width: 100%; min-height: 38px; align-items: baseline; gap: 10px; padding: 6px; border-radius: 6px; text-align: start; cursor: pointer; }
+.choice:hover, .close:hover { background: var(--muted); }
+.choice small { margin-inline-start: auto; flex: none; color: var(--text-subtle); font-size: 12px; }
+.number { display: grid; place-items: center; flex: 0 0 21px; height: 21px; align-self: start; margin-top: 1px; background: var(--muted); border: 1px solid var(--border); border-radius: 5px; color: var(--text-subtle); font-size: 12px; }
+.reason { margin: 5px 6px; color: var(--text-subtle); font-size: 12px; }
+.reason summary { width: fit-content; cursor: pointer; }
+.reason p { margin: 4px 0; }
+.custom { display: flex; gap: 9px; align-items: center; margin-top: 4px; padding: 3px 6px; color: var(--text-subtle); border-radius: 6px; }
+.custom svg { flex: none; }
+.custom input { min-width: 0; width: 100%; height: 36px; padding: 4px 0; font: inherit; border: 0; border-radius: 0; outline: 0; background: transparent; color: var(--foreground); }
+.custom:focus-within, .choice:focus-visible, .close:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.choice:disabled { opacity: .55; cursor: default; }
+@container (max-width: 660px) { .dock { padding-inline: 16px; } }
+@media (max-width: 767px) { .choice, .custom input { min-height: 44px; } .custom input { font-size: 16px; } }
+.opening form > div:first-child { border: 0; box-shadow: none; }
+.opening textarea { padding-inline-start: 2px; }

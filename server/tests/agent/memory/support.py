@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.persistence import KernelStore
+from pdos_next.agent.session.run_store import KernelStore
 from pdos_next.agent.memory.models import MemoryEpisode
 
 

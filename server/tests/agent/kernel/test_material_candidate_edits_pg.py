@@ -8,9 +8,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.kernel.bindings import execution_key
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentRun, AgentSession, AgentSessionBinding
-from pdos_next.agent.kernel.persistence import KernelStore
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.models import AgentRun, AgentSession, AgentSessionBinding
+from pdos_next.agent.session.run_store import KernelStore
 from pdos_next.domain.categories.preproject.category_models import KnowledgeEntry, ParameterVersion
 from pdos_next.domain.categories.preproject.models import PreparedCandidate
 from tests.agent.kernel.test_domain_candidates_pg import read

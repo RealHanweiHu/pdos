@@ -10,7 +10,7 @@ from uuid import uuid4
 
 import pytest
 
-from pdos_next.agent.kernel.models import PublicWebSnapshot
+from pdos_next.agent.session.models import PublicWebSnapshot
 from pdos_next.agent.research.types import Snapshot
 from pdos_next.core.clock import now
 from pdos_next.core.models import Audit, Category, Grant, Outbox, Receipt, RequestKey
@@ -51,7 +51,7 @@ class MemorySession:
 
 @pytest.fixture
 def candidate(monkeypatch):
-    from pdos_next.agent.kernel import category_candidate
+    from pdos_next.agent.domain_bindings import category_candidate
 
     tenant, requester, writer, run_id = (uuid4() for _ in range(4))
     actor = NS(id=requester, tenant_id=tenant, active=True, kind="human", access_epoch=7)

@@ -1,0 +1,92 @@
+/* Task view controls: filter / display / saved-view popovers. Tokens only; light and dark follow the theme. */
+.menu { position: relative; display: inline-flex; min-width: 0; }
+.trigger { display: inline-flex; align-items: center; gap: 5px; min-width: 0; cursor: pointer; }
+.trigger:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.toolButton { height: 28px; padding: 0 9px; border-radius: 6px; color: var(--text-subtle); font-size: 12px; white-space: nowrap; transition: background-color 120ms ease-out, color 120ms ease-out; }
+.toolButton:hover, .toolButton[aria-expanded="true"] { background: var(--muted); color: var(--foreground); }
+.toolButton[data-active] { color: var(--foreground); }
+.toolButton[data-active]::after { content: ""; width: 5px; height: 5px; margin-left: 1px; border-radius: 50%; background: var(--primary); }
+.textTrigger { height: 26px; padding: 0 8px; border-radius: 6px; color: var(--text-subtle); font-size: 12px; white-space: nowrap; }
+.textTrigger:hover, .textTrigger[aria-expanded="true"] { background: var(--muted); color: var(--foreground); }
+
+.panel { position: absolute; top: calc(100% + 4px); left: 0; z-index: 40; display: grid; gap: 2px; min-width: 216px; max-width: calc(100vw - 16px); max-height: min(420px, 70dvh); overflow: auto; padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--foreground); box-shadow: var(--shadow); transform-origin: top left; animation: task-view-pop 120ms cubic-bezier(.2, .7, .2, 1) both; }
+.panel[data-align="end"] { left: auto; right: 0; transform-origin: top right; }
+@keyframes task-view-pop { from { opacity: 0; transform: translateY(-2px) scale(.97); } }
+@media (prefers-reduced-motion: reduce) { .panel { animation: none; } }
+
+.list, .options { display: grid; gap: 1px; min-width: 0; }
+.item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 30px; padding: 0 8px; border-radius: 6px; color: var(--foreground); font-size: 12.5px; text-align: left; cursor: pointer; }
+.item > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item > svg { flex: none; color: var(--text-subtle); }
+.item:hover, .item:focus-visible { background: var(--muted); outline: none; }
+.item > small { margin-left: auto; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-subtle); font-size: 11.5px; }
+.item > small + .caret { margin-left: 0; }
+.caret { margin-left: auto; }
+.item > .check { margin-left: auto; color: var(--primary); }
+.accentIcon { color: var(--primary) !important; }
+.back { color: var(--text-subtle); font-size: 12px; }
+.danger, .danger > svg { color: var(--destructive); }
+.reset { justify-content: center; margin-top: 4px; color: var(--text-subtle); font-size: 12px; border-top: 1px solid var(--border-soft); border-radius: 0 0 6px 6px; }
+.rule { margin: 3px 4px; border: 0; border-top: 1px solid var(--border-soft); }
+.caption { margin: 6px 8px 4px; color: var(--text-tertiary); font-size: 11px; line-height: 1.4; }
+.caption > span { margin-left: 4px; }
+/* The find box reads as the menu's own header line; the caret shows focus. */
+.find { height: 32px; margin: 0 0 4px; padding: 0 8px; border: 0; border-bottom: 1px solid var(--border-soft); border-radius: 0; background: transparent; font-size: 12.5px; }
+.find:focus-visible { outline: none; border-bottom-color: var(--border); }
+
+/* Active filter chip: [状态：进行中 | ×]. */
+.chip { display: inline-flex; align-items: stretch; height: 26px; min-width: 0; max-width: 100%; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); font-size: 12px; overflow: visible; }
+.chip > .menu { min-width: 0; }
+.chipButton { height: 100%; max-width: 220px; padding: 0 6px 0 8px; border-radius: 5px 0 0 5px; }
+.chipButton:hover, .chipButton[aria-expanded="true"] { background: var(--muted); }
+.chipKey { flex: none; color: var(--text-subtle); }
+.chipKey::after { content: "："; }
+.chipValue { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.chipRemove { display: grid; place-items: center; width: 24px; border-left: 1px solid var(--border-soft); border-radius: 0 5px 5px 0; color: var(--text-subtle); cursor: pointer; }
+.chipRemove:hover { background: var(--muted); color: var(--foreground); }
+.chipRemove:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+
+/* Display panel. */
+.displayPanel { width: 296px; padding: 6px 8px 8px; gap: 8px; }
+.section { display: grid; gap: 2px; }
+.section > .caption { margin-inline: 2px; }
+.segments { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; padding: 2px; border-radius: 6px; background: var(--muted); }
+.segments > button { height: 26px; padding: 0 4px; border-radius: 4px; color: var(--text-subtle); font-size: 12px; white-space: nowrap; cursor: pointer; transition: background-color 120ms ease-out, color 120ms ease-out; }
+.segments > button:hover:not(:disabled) { color: var(--foreground); }
+.segments > button[aria-checked="true"] { background: var(--surface); color: var(--foreground); font-weight: 500; box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+.segments > button:disabled { cursor: default; opacity: .5; }
+.segments > button:focus-visible, .toggles > button:focus-visible { outline: 2px solid var(--ring); outline-offset: 0; }
+.toggles { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
+.toggles > button { height: 26px; padding: 0 10px; border: 1px solid var(--border); border-radius: 999px; color: var(--text-subtle); font-size: 12px; cursor: pointer; transition: background-color 120ms ease-out, color 120ms ease-out, border-color 120ms ease-out; }
+.toggles > button:hover { color: var(--foreground); }
+.toggles > button[aria-checked="true"] { border-color: var(--primary-border); background: var(--primary-soft); color: var(--primary); }
+
+/* Name a view. */
+.nameForm { display: grid; gap: 8px; width: 248px; max-width: 100%; padding: 2px 4px 4px; }
+.nameForm input { height: 30px; padding: 0 8px; border-radius: 6px; font-size: 12.5px; }
+.nameForm input:focus-visible { outline: 2px solid var(--ring); outline-offset: -1px; }
+.nameForm > div { display: flex; justify-content: flex-end; gap: 6px; }
+.primaryButton, .textButton { height: 26px; padding: 0 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+.primaryButton { background: var(--primary); color: var(--primary-foreground); font-weight: 500; }
+.primaryButton:disabled { cursor: default; opacity: .5; }
+.textButton { color: var(--text-subtle); }
+.textButton:hover { background: var(--muted); color: var(--foreground); }
+
+.viewMore { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; color: var(--text-subtle); }
+.viewMore:hover, .viewMore[aria-expanded="true"] { background: var(--surface-2); color: var(--foreground); }
+
+@media (pointer: coarse) {
+  .item { min-height: 40px; }
+  .toolButton, .chip, .textTrigger { height: 36px; }
+  .segments > button, .toggles > button { height: 34px; }
+  .chipRemove { width: 32px; }
+}
+
+/* Task state glyph (state-icon.tsx): colors follow the theme; the shape carries the state. */
+.stateIcon { flex: none; display: block; color: var(--text-tertiary); --task-success: #16a34a; --task-warning: #d97706; }
+:global(.dark) .stateIcon { --task-success: #4ade80; --task-warning: #fbbf24; }
+.stateIcon[data-state="accepted"], .stateIcon[data-state="in_progress"] { color: var(--primary); }
+.stateIcon[data-state="submitted"] { color: var(--task-warning); }
+.stateIcon[data-state="completed"] { color: var(--task-success); }
+.stateIcon[data-state="cancelled"] { color: var(--text-tertiary); opacity: .8; }

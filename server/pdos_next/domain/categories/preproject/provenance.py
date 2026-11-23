@@ -3,10 +3,10 @@
 from pydantic import ValidationError
 from sqlalchemy import select
 
-from pdos_next.agent.kernel.execution import (
+from pdos_next.agent.domain_bindings.execution import (
     verify_source,
 )
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.core.models import Principal
 from pdos_next.core.service import digest
 
@@ -54,7 +54,7 @@ def content(payload):
 
 def prepare_candidate(s, scope, operation, arguments, source, *, catalog, registry, route):
     """Trusted host port. The candidate must equal one actual completed model response."""
-    from pdos_next.agent.kernel.execution import _check_session
+    from pdos_next.agent.domain_bindings.execution import _check_session
     from pdos_next.core.contracts import PAYLOADS
 
     _check_session(s, scope)
@@ -147,8 +147,9 @@ def prepare_from_intent(s, scope, operation, arguments, intent_key, *, catalog, 
 def source_from_intent(s, scope, operation, intent_key, *, catalog):
     from uuid import UUID
 
-    from pdos_next.agent.kernel import policy
-    from pdos_next.agent.kernel.bindings import ModelBinding, WriteSource, execution_key
+    from pdos_next.agent.governance import policy
+    from pdos_next.agent.kernel.bindings import WriteSource, execution_key
+    from pdos_next.agent.session.model_binding import ModelBinding
 
     try:
         prefix, run_id, kind, model_id, index = intent_key.split(":")
@@ -182,7 +183,7 @@ def source_from_intent(s, scope, operation, intent_key, *, catalog):
 def _t0(s, ctx, command, payload):
     # The one common command path has already checked the current model, actual
     # call, qualification and command digest. Resolve provenance from that ledger.
-    from pdos_next.agent.kernel.execution import command_call, command_run
+    from pdos_next.agent.domain_bindings.execution import command_call, command_run
 
     run = command_run(s, ctx, None)
     command_call(s, ctx, command.operation)

@@ -1,0 +1,2054 @@
+{
+  "clean_extended": {
+    "runs": {
+      "release-odd": {
+        "passed": 184
+      },
+      "release-even": {
+        "passed": 247
+      },
+      "release-restart": {
+        "passed": 18
+      }
+    },
+    "superseded_unparameterized": [],
+    "unique_tests": 449,
+    "latest_by_test": {
+      "passed": 449
+    },
+    "files": {
+      "tests.agent.kernel.test_context_admission": {
+        "passed": 9
+      },
+      "tests.agent.kernel.test_context_admission_observation": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_context_budget": {
+        "passed": 12
+      },
+      "tests.agent.kernel.test_context_projection": {
+        "passed": 5
+      },
+      "tests.agent.kernel.test_context_projection_entries": {
+        "passed": 3
+      },
+      "tests.agent.kernel.test_context_projection_pg": {
+        "passed": 5
+      },
+      "tests.agent.kernel.test_context_restart": {
+        "passed": 18
+      },
+      "tests.agent.kernel.test_continued_skills_pg": {
+        "passed": 8
+      },
+      "tests.agent.kernel.test_conversation_acl": {
+        "passed": 71
+      },
+      "tests.agent.kernel.test_conversation_acl_pg": {
+        "passed": 3
+      },
+      "tests.agent.kernel.test_conversation_memory": {
+        "passed": 21
+      },
+      "tests.agent.kernel.test_eval_v0_history_state_pg": {
+        "passed": 12
+      },
+      "tests.agent.kernel.test_project_context_history_pg": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_project_discussion_history_pg": {
+        "passed": 1
+      },
+      "tests.agent.kernel.test_project_history_legacy_roots": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_project_history_metadata": {
+        "passed": 14
+      },
+      "tests.agent.kernel.test_prompt_admin": {
+        "passed": 10
+      },
+      "tests.agent.kernel.test_prompt_cache_policy": {
+        "passed": 21
+      },
+      "tests.agent.kernel.test_prompt_cache_policy_pg": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_prompt_gateway_pg": {
+        "passed": 1
+      },
+      "tests.agent.kernel.test_prompts": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_result_continuation": {
+        "passed": 16
+      },
+      "tests.agent.kernel.test_result_continuation_pg": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_run_continuation": {
+        "passed": 19
+      },
+      "tests.agent.kernel.test_skill_management": {
+        "passed": 10
+      },
+      "tests.agent.kernel.test_skill_qualification": {
+        "passed": 20
+      },
+      "tests.agent.kernel.test_skill_quality_pg": {
+        "passed": 7
+      },
+      "tests.agent.kernel.test_skill_quality_records_pg": {
+        "passed": 5
+      },
+      "tests.agent.kernel.test_wire_layout": {
+        "passed": 14
+      },
+      "tests.agent.kernel.test_wire_layout_pg": {
+        "passed": 2
+      },
+      "tests.agent.kernel.test_work_state_candidate_context_schema": {
+        "passed": 27
+      },
+      "tests.agent.kernel.test_xiaopai_graph_plugin_pg": {
+        "passed": 1
+      },
+      "tests.agent.memory.test_memory_candidates_pg": {
+        "passed": 7
+      },
+      "tests.agent.memory.test_memory_proposal_gate_pg": {
+        "passed": 29
+      },
+      "tests.agent.memory.test_memory_recall_pg": {
+        "passed": 21
+      },
+      "tests.agent.memory.test_memory_session_controls_pg": {
+        "passed": 11
+      },
+      "tests.agent.memory.test_memory_storage_pg": {
+        "passed": 7
+      },
+      "tests.knowledge.scope_notes.test_memory_recipe": {
+        "passed": 10
+      },
+      "tools.tests.test_xiaopai_context_admission": {
+        "passed": 4
+      },
+      "tools.tests.test_xiaopai_prompt": {
+        "passed": 1
+      }
+    },
+    "outstanding": []
+  },
+  "clean_final": {
+    "runs": {
+      "release-final": {
+        "passed": 40
+      }
+    },
+    "superseded_unparameterized": [],
+    "unique_tests": 40,
+    "latest_by_test": {
+      "passed": 40
+    },
+    "files": {
+      "tests.agent.kernel.test_conversation_acl_pg": {
+        "passed": 3
+      },
+      "tests.agent.kernel.test_conversation_memory": {
+        "passed": 21
+      },
+      "tests.agent.kernel.test_prompts": {
+        "passed": 5
+      },
+      "tests.agent.kernel.test_run_continuation": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_skill_qualification": {
+        "passed": 1
+      },
+      "tests.agent.kernel.test_xiaopai_graph_plugin_pg": {
+        "passed": 1
+      },
+      "tools.tests.test_xiaopai_context_admission": {
+        "passed": 4
+      },
+      "tools.tests.test_xiaopai_prompt": {
+        "passed": 1
+      }
+    },
+    "outstanding": []
+  },
+  "clean_after_rechecks": {
+    "runs": {
+      "release-odd": {
+        "passed": 184
+      },
+      "release-even": {
+        "passed": 247
+      },
+      "release-restart": {
+        "passed": 18
+      },
+      "release-final": {
+        "passed": 40
+      }
+    },
+    "superseded_unparameterized": [],
+    "unique_tests": 450,
+    "latest_by_test": {
+      "passed": 450
+    },
+    "files": {
+      "tests.agent.kernel.test_context_admission": {
+        "passed": 9
+      },
+      "tests.agent.kernel.test_context_admission_observation": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_context_budget": {
+        "passed": 12
+      },
+      "tests.agent.kernel.test_context_projection": {
+        "passed": 5
+      },
+      "tests.agent.kernel.test_context_projection_entries": {
+        "passed": 3
+      },
+      "tests.agent.kernel.test_context_projection_pg": {
+        "passed": 5
+      },
+      "tests.agent.kernel.test_context_restart": {
+        "passed": 18
+      },
+      "tests.agent.kernel.test_continued_skills_pg": {
+        "passed": 8
+      },
+      "tests.agent.kernel.test_conversation_acl": {
+        "passed": 71
+      },
+      "tests.agent.kernel.test_conversation_acl_pg": {
+        "passed": 3
+      },
+      "tests.agent.kernel.test_conversation_memory": {
+        "passed": 21
+      },
+      "tests.agent.kernel.test_eval_v0_history_state_pg": {
+        "passed": 12
+      },
+      "tests.agent.kernel.test_project_context_history_pg": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_project_discussion_history_pg": {
+        "passed": 1
+      },
+      "tests.agent.kernel.test_project_history_legacy_roots": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_project_history_metadata": {
+        "passed": 14
+      },
+      "tests.agent.kernel.test_prompt_admin": {
+        "passed": 10
+      },
+      "tests.agent.kernel.test_prompt_cache_policy": {
+        "passed": 21
+      },
+      "tests.agent.kernel.test_prompt_cache_policy_pg": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_prompt_gateway_pg": {
+        "passed": 1
+      },
+      "tests.agent.kernel.test_prompts": {
+        "passed": 5
+      },
+      "tests.agent.kernel.test_result_continuation": {
+        "passed": 16
+      },
+      "tests.agent.kernel.test_result_continuation_pg": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_run_continuation": {
+        "passed": 19
+      },
+      "tests.agent.kernel.test_skill_management": {
+        "passed": 10
+      },
+      "tests.agent.kernel.test_skill_qualification": {
+        "passed": 20
+      },
+      "tests.agent.kernel.test_skill_quality_pg": {
+        "passed": 7
+      },
+      "tests.agent.kernel.test_skill_quality_records_pg": {
+        "passed": 5
+      },
+      "tests.agent.kernel.test_wire_layout": {
+        "passed": 14
+      },
+      "tests.agent.kernel.test_wire_layout_pg": {
+        "passed": 2
+      },
+      "tests.agent.kernel.test_work_state_candidate_context_schema": {
+        "passed": 27
+      },
+      "tests.agent.kernel.test_xiaopai_graph_plugin_pg": {
+        "passed": 1
+      },
+      "tests.agent.memory.test_memory_candidates_pg": {
+        "passed": 7
+      },
+      "tests.agent.memory.test_memory_proposal_gate_pg": {
+        "passed": 29
+      },
+      "tests.agent.memory.test_memory_recall_pg": {
+        "passed": 21
+      },
+      "tests.agent.memory.test_memory_session_controls_pg": {
+        "passed": 11
+      },
+      "tests.agent.memory.test_memory_storage_pg": {
+        "passed": 7
+      },
+      "tests.knowledge.scope_notes.test_memory_recipe": {
+        "passed": 10
+      },
+      "tools.tests.test_xiaopai_context_admission": {
+        "passed": 4
+      },
+      "tools.tests.test_xiaopai_prompt": {
+        "passed": 1
+      }
+    },
+    "outstanding": [],
+    "tests_by_last_verification": {
+      "release-odd": [
+        "tests.agent.kernel.test_context_admission::test_actual_input_calibration_is_frozen_for_replay_and_used_by_next_request",
+        "tests.agent.kernel.test_context_admission::test_current_object_details_become_authorized_item_directory",
+        "tests.agent.kernel.test_context_admission::test_estimate_includes_tool_arguments_provider_continuation_output_schema_and_margin",
+        "tests.agent.kernel.test_context_admission::test_gateway_stops_before_ledger_reservation_and_provider_call",
+        "tests.agent.kernel.test_context_admission::test_graph_preserves_context_incomplete_details_as_partial_without_retry",
+        "tests.agent.kernel.test_context_admission::test_history_answer_shrinks_before_other_content_but_user_original_survives",
+        "tests.agent.kernel.test_context_admission::test_old_ordinary_results_get_handles_latest_and_evidence_remain_exact",
+        "tests.agent.kernel.test_context_admission::test_required_constraints_question_focus_and_citations_are_never_cut",
+        "tests.agent.kernel.test_context_admission::test_unknown_32k_route_reports_fixed_surface_and_effective_recovery",
+        "tests.agent.kernel.test_context_projection::test_every_registered_skill_has_a_resolved_closed_context_contract_and_digest",
+        "tests.agent.kernel.test_context_projection::test_loaded_methods_union_their_declared_scope_and_drop_nested_unknowns_without_values",
+        "tests.agent.kernel.test_context_projection::test_skill_context_references_never_fetch_external_or_arbitrary_local_data[../secret.json]",
+        "tests.agent.kernel.test_context_projection::test_skill_context_references_never_fetch_external_or_arbitrary_local_data[context-schemas.json#/profiles/missing]",
+        "tests.agent.kernel.test_context_projection::test_skill_context_references_never_fetch_external_or_arbitrary_local_data[https://example.invalid/schema]",
+        "tests.agent.kernel.test_context_projection_pg::test_context_uses_loaded_methods_and_snapshot_is_idempotent_private_and_checked",
+        "tests.agent.kernel.test_context_projection_pg::test_registered_graph_progressively_adds_context_and_replay_never_calls_provider",
+        "tests.agent.kernel.test_context_projection_pg::test_unexpected_fields_fail_in_dev_test_and_are_explained_without_values_in_production[development]",
+        "tests.agent.kernel.test_context_projection_pg::test_unexpected_fields_fail_in_dev_test_and_are_explained_without_values_in_production[production]",
+        "tests.agent.kernel.test_context_projection_pg::test_unexpected_fields_fail_in_dev_test_and_are_explained_without_values_in_production[test]",
+        "tests.agent.kernel.test_project_context_history_pg::test_carried_project_facts_supply_fixed_source_task_and_plan_roots_without_tool_reads",
+        "tests.agent.kernel.test_project_context_history_pg::test_first_native_named_status_marks_known_empty_project_history_updated",
+        "tests.agent.kernel.test_project_context_history_pg::test_native_original_withdrawal_hides_fixed_project_history_but_retains_old_summary",
+        "tests.agent.kernel.test_project_context_history_pg::test_native_task_append_marks_old_history_updated_and_continuation_reads_fresh_tasks",
+        "tests.agent.kernel.test_project_history_legacy_roots::test_legacy_basic_project_metadata_is_not_a_claimed_native_fact_projection[None-current]",
+        "tests.agent.kernel.test_project_history_legacy_roots::test_legacy_basic_project_metadata_is_not_a_claimed_native_fact_projection[footprint1-hidden]",
+        "tests.agent.kernel.test_project_history_legacy_roots::test_legacy_project_upgrade_checks_original_scan_and_retains_frozen_read_roots[artifact]",
+        "tests.agent.kernel.test_project_history_legacy_roots::test_legacy_project_upgrade_checks_original_scan_and_retains_frozen_read_roots[definition]",
+        "tests.agent.kernel.test_prompt_cache_policy_pg::test_cache_column_and_named_receipt_must_match_in_the_native_atom",
+        "tests.agent.kernel.test_prompt_cache_policy_pg::test_named_cache_choice_is_tenant_wide_and_replays_without_changing_old_requests[False]",
+        "tests.agent.kernel.test_prompt_cache_policy_pg::test_named_cache_choice_is_tenant_wide_and_replays_without_changing_old_requests[None]",
+        "tests.agent.kernel.test_prompt_cache_policy_pg::test_named_cache_choice_is_tenant_wide_and_replays_without_changing_old_requests[True]",
+        "tests.agent.kernel.test_prompt_gateway_pg::test_run_records_prompt_version_and_rejects_semantic_identity_drift",
+        "tests.agent.kernel.test_result_continuation::test_bound_result_limit_full_ledger_and_every_page_replay_rechecks_source",
+        "tests.agent.kernel.test_result_continuation::test_continuation_denies_stale_foreign_or_wrong_isolation_handles[content]",
+        "tests.agent.kernel.test_result_continuation::test_continuation_denies_stale_foreign_or_wrong_isolation_handles[fingerprint]",
+        "tests.agent.kernel.test_result_continuation::test_continuation_denies_stale_foreign_or_wrong_isolation_handles[isolation]",
+        "tests.agent.kernel.test_result_continuation::test_continuation_denies_stale_foreign_or_wrong_isolation_handles[run]",
+        "tests.agent.kernel.test_result_continuation::test_continuation_denies_stale_foreign_or_wrong_isolation_handles[tenant]",
+        "tests.agent.kernel.test_result_continuation::test_history_continuation_rechecks_parent_metadata_once_without_replaying_reader[current]",
+        "tests.agent.kernel.test_result_continuation::test_history_continuation_rechecks_parent_metadata_once_without_replaying_reader[hidden]",
+        "tests.agent.kernel.test_result_continuation::test_history_continuation_rechecks_parent_metadata_once_without_replaying_reader[updated]",
+        "tests.agent.kernel.test_result_continuation::test_interrupted_page_resumes_original_claim_without_repeating_effects",
+        "tests.agent.kernel.test_result_continuation::test_invalid_page_and_small_page_limit_are_explicit",
+        "tests.agent.kernel.test_result_continuation::test_isolated_graph_requires_delivered_fragments_before_source_verification[False]",
+        "tests.agent.kernel.test_result_continuation::test_isolated_graph_requires_delivered_fragments_before_source_verification[True]",
+        "tests.agent.kernel.test_result_continuation::test_isolated_original_text_never_appears_in_main_disclosure",
+        "tests.agent.kernel.test_result_continuation::test_model_ledger_json_cannot_become_a_read_handle",
+        "tests.agent.kernel.test_result_continuation::test_pages_reconstruct_exact_result_including_json_escapes",
+        "tests.agent.kernel.test_skill_management::test_actual_toggle_http_latency_and_sql_count",
+        "tests.agent.kernel.test_skill_management::test_concurrent_first_toggles_from_two_categories_share_one_tenant_revision",
+        "tests.agent.kernel.test_skill_management::test_current_admin_revocation_stops_new_action_but_exact_read_only_recovery_survives",
+        "tests.agent.kernel.test_skill_management::test_disable_blocks_next_use_without_erasing_review_records",
+        "tests.agent.kernel.test_skill_management::test_member_reads_real_catalog_but_only_current_admin_can_preview",
+        "tests.agent.kernel.test_skill_management::test_payload_cannot_enable_unknown_package_or_set_qualification",
+        "tests.agent.kernel.test_skill_management::test_prepared_toggle_does_not_overwrite_new_tenant_state",
+        "tests.agent.kernel.test_skill_management::test_removed_skill_can_be_seen_and_disabled_without_loading_it",
+        "tests.agent.kernel.test_skill_management::test_skill_content_change_invalidates_preview_without_any_file_or_db_qualification_write",
+        "tests.agent.kernel.test_skill_management::test_t1_one_confirmation_atom_no_qualification_and_exact_replay_after_expiry",
+        "tests.agent.kernel.test_skill_quality_pg::test_counts_follow_withdrawals_and_later_human_changes_only",
+        "tests.agent.kernel.test_skill_quality_pg::test_definer_functions_refuse_other_tenants_and_non_administrators",
+        "tests.agent.kernel.test_skill_quality_pg::test_downgrade_stays_until_a_new_named_qualification_starts_a_new_window",
+        "tests.agent.kernel.test_skill_quality_pg::test_value_view_is_admin_only_and_lists_basis_runs",
+        "tests.agent.kernel.test_skill_quality_pg::test_withdrawal_threshold_gates_every_t0_skill[five_percent_is_not_over]",
+        "tests.agent.kernel.test_skill_quality_pg::test_withdrawal_threshold_gates_every_t0_skill[over_five_percent]",
+        "tests.agent.kernel.test_skill_quality_pg::test_withdrawal_threshold_gates_every_t0_skill[window_not_full_is_na]",
+        "tests.agent.kernel.test_wire_layout::test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it[1.0.0]",
+        "tests.agent.kernel.test_wire_layout::test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it[1.1.0]",
+        "tests.agent.kernel.test_wire_layout::test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it[1.2.0-layout-draft]",
+        "tests.agent.kernel.test_wire_layout::test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it[1.3.0-turn-times-draft]",
+        "tests.agent.kernel.test_wire_layout::test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it[1.3.1-history-recall-draft]",
+        "tests.agent.kernel.test_wire_layout::test_a_run_without_preloaded_skills_still_opens_with_a_fixed_prefix",
+        "tests.agent.kernel.test_wire_layout::test_a_typed_note_on_the_first_call_is_not_taken_for_a_skill_body",
+        "tests.agent.kernel.test_wire_layout::test_every_listed_layout_version_is_registered",
+        "tests.agent.kernel.test_wire_layout::test_page_material_leaves_the_request_and_becomes_its_own_key",
+        "tests.agent.kernel.test_wire_layout::test_released_prompts_and_child_graphs_send_exactly_what_they_did",
+        "tests.agent.kernel.test_wire_layout::test_skills_come_first_then_the_fixed_reply_then_the_typed_envelope",
+        "tests.agent.kernel.test_wire_layout::test_the_last_turn_note_is_typed_under_layout_2_and_plain_before_it",
+        "tests.agent.kernel.test_wire_layout::test_the_outline_follows_the_sent_order",
+        "tests.agent.kernel.test_wire_layout::test_two_runs_share_a_byte_identical_opening_and_each_run_only_appends",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[adopted-category_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[adopted-domain_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[adopted-snapshot_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[adopted-verification_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[cancelled-category_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[cancelled-domain_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[cancelled-snapshot_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[cancelled-verification_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[pending-category_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[pending-domain_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[pending-snapshot_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[pending-verification_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[unavailable-category_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[unavailable-domain_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[unavailable-snapshot_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[unavailable-verification_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_old_and_current_work_followup_pending_metadata_stays_unchanged",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_registered_metadata_shape_and_enums_match_the_native_projection_whitelist",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_unknown_or_private_candidate_fields_remain_outside_the_contract[command]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_unknown_or_private_candidate_fields_remain_outside_the_contract[payload]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_unknown_or_private_candidate_fields_remain_outside_the_contract[quote]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_unknown_or_private_candidate_fields_remain_outside_the_contract[request_key]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_unknown_or_private_candidate_fields_remain_outside_the_contract[source_proof]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_unknown_or_private_candidate_fields_remain_outside_the_contract[task_id]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_unknown_or_private_candidate_fields_remain_outside_the_contract[title]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_unregistered_candidate_kind_or_state_is_a_schema_error[kind-model_supplied]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_unregistered_candidate_kind_or_state_is_a_schema_error[state-requires_human]",
+        "tests.agent.memory.test_memory_candidates_pg::test_candidate_is_not_memory_until_the_owner_clicks_remember",
+        "tests.agent.memory.test_memory_candidates_pg::test_candidates_are_bound_to_the_runs_own_requester_and_active_run",
+        "tests.agent.memory.test_memory_candidates_pg::test_frozen_prompt_admits_no_model_candidate",
+        "tests.agent.memory.test_memory_candidates_pg::test_ignore_voids_and_a_conflict_needs_the_owners_choice",
+        "tests.agent.memory.test_memory_candidates_pg::test_proactive_proposal_needs_two_corrections_once_per_session_and_can_be_off",
+        "tests.agent.memory.test_memory_candidates_pg::test_tenant_switch_and_memory_off_close_proposals",
+        "tests.agent.memory.test_memory_candidates_pg::test_write_gate_only_the_owners_own_words_can_trigger",
+        "tests.agent.memory.test_memory_recall_pg::test_a_run_is_found_by_the_title_of_the_material_it_read[False]",
+        "tests.agent.memory.test_memory_recall_pg::test_a_run_is_found_by_the_title_of_the_material_it_read[True]",
+        "tests.agent.memory.test_memory_recall_pg::test_an_answer_of_a_wider_outbound_class_is_not_found_by_its_words",
+        "tests.agent.memory.test_memory_recall_pg::test_an_episode_indexed_before_the_answer_row_existed_is_pending_until_it_has_one[older0]",
+        "tests.agent.memory.test_memory_recall_pg::test_an_episode_indexed_before_the_answer_row_existed_is_pending_until_it_has_one[older1]",
+        "tests.agent.memory.test_memory_recall_pg::test_an_old_conclusion_is_found_by_the_words_of_its_answer[False]",
+        "tests.agent.memory.test_memory_recall_pg::test_an_old_conclusion_is_found_by_the_words_of_its_answer[True]",
+        "tests.agent.memory.test_memory_recall_pg::test_an_unreadable_object_title_is_not_indexed_and_a_revoked_one_hides_the_episode",
+        "tests.agent.memory.test_memory_recall_pg::test_archived_session_and_hidden_episode_leave_recall",
+        "tests.agent.memory.test_memory_recall_pg::test_cross_session_history_reads_only_own_sessions",
+        "tests.agent.memory.test_memory_recall_pg::test_cross_session_history_returns_no_page_material_and_no_words_of_an_uncovered_turn",
+        "tests.agent.memory.test_memory_recall_pg::test_dingtalk_and_automation_runs_read_no_personal_memory",
+        "tests.agent.memory.test_memory_recall_pg::test_index_lag_is_not_a_fake_zero_result",
+        "tests.agent.memory.test_memory_recall_pg::test_last_weeks_plan_is_found_and_other_peoples_memory_never_appears",
+        "tests.agent.memory.test_memory_recall_pg::test_memory_off_session_reads_nothing_and_writes_nothing",
+        "tests.agent.memory.test_memory_recall_pg::test_no_answer_of_the_models_own_is_indexed_or_shown",
+        "tests.agent.memory.test_memory_recall_pg::test_recent_catalog_is_background_same_scope_and_never_for_personal_runs",
+        "tests.agent.memory.test_memory_recall_pg::test_revoked_source_hides_the_episode_and_stops_further_sending",
+        "tests.agent.memory.test_memory_recall_pg::test_session_list_search_uses_the_same_keyword_index",
+        "tests.agent.memory.test_memory_recall_pg::test_switching_memory_off_through_the_session_setting",
+        "tests.agent.memory.test_memory_recall_pg::test_the_session_list_search_still_matches_own_words_only",
+        "tests.agent.memory.test_memory_session_controls_pg::test_a_run_finishing_in_a_deleted_session_records_no_episode",
+        "tests.agent.memory.test_memory_session_controls_pg::test_a_session_with_a_run_in_progress_is_not_deleted",
+        "tests.agent.memory.test_memory_session_controls_pg::test_a_turn_marked_not_remembered_reads_and_leaves_nothing",
+        "tests.agent.memory.test_memory_session_controls_pg::test_background_work_never_writes_a_deleted_session_back",
+        "tests.agent.memory.test_memory_session_controls_pg::test_deleted_session_is_gone_from_every_read",
+        "tests.agent.memory.test_memory_session_controls_pg::test_episode_usage_lists_the_personal_notes_used_without_their_text",
+        "tests.agent.memory.test_memory_session_controls_pg::test_only_the_human_owner_deletes_their_own_session",
+        "tests.agent.memory.test_memory_session_controls_pg::test_owner_deletes_a_session_and_its_memory_rows_are_gone",
+        "tests.agent.memory.test_memory_session_controls_pg::test_runs_that_drew_on_a_deleted_session_stop_before_the_next_model_call",
+        "tests.agent.memory.test_memory_session_controls_pg::test_scope_options_list_only_readable_products_and_proposals",
+        "tests.agent.memory.test_memory_session_controls_pg::test_turn_switch_accepts_only_true_and_works_on_a_first_turn",
+        "tests.knowledge.scope_notes.test_memory_recipe::test_a_declared_recipe_travels_with_the_skill_and_changes_its_version_identity",
+        "tests.knowledge.scope_notes.test_memory_recipe::test_a_recipe_the_server_cannot_honour_stops_the_catalog[recipe0]",
+        "tests.knowledge.scope_notes.test_memory_recipe::test_a_recipe_the_server_cannot_honour_stops_the_catalog[recipe1]",
+        "tests.knowledge.scope_notes.test_memory_recipe::test_a_recipe_the_server_cannot_honour_stops_the_catalog[recipe2]",
+        "tests.knowledge.scope_notes.test_memory_recipe::test_a_recipe_the_server_cannot_honour_stops_the_catalog[recipe3]",
+        "tests.knowledge.scope_notes.test_memory_recipe::test_a_recipe_the_server_cannot_honour_stops_the_catalog[recipe4]",
+        "tests.knowledge.scope_notes.test_memory_recipe::test_a_recipe_the_server_cannot_honour_stops_the_catalog[recipe5]",
+        "tests.knowledge.scope_notes.test_memory_recipe::test_a_recipe_the_server_cannot_honour_stops_the_catalog[recipe6]",
+        "tests.knowledge.scope_notes.test_memory_recipe::test_a_recipe_the_server_cannot_honour_stops_the_catalog[recipe7]",
+        "tests.knowledge.scope_notes.test_memory_recipe::test_shipped_contracts_still_load_and_declare_no_recipe_yet"
+      ],
+      "release-even": [
+        "tests.agent.kernel.test_context_admission_observation::test_actual_required_content_overflow_does_not_invent_fixed_content_alarm",
+        "tests.agent.kernel.test_context_admission_observation::test_missing_meter_fields_stay_unknown_with_no_guessed_segments_total_or_fixed_alarm",
+        "tests.agent.kernel.test_context_admission_observation::test_real_blocked_fixed_budget_emits_exact_estimated_segments_true_warning_once_no_text",
+        "tests.agent.kernel.test_context_admission_observation::test_unregistered_segment_body_and_non_numeric_meter_values_are_not_telemetry",
+        "tests.agent.kernel.test_context_budget::test_default_and_configured_budgets",
+        "tests.agent.kernel.test_context_budget::test_invalid_window_rejected_at_route_and_dto[10000001]",
+        "tests.agent.kernel.test_context_budget::test_invalid_window_rejected_at_route_and_dto[2000.5]",
+        "tests.agent.kernel.test_context_budget::test_invalid_window_rejected_at_route_and_dto[200000]",
+        "tests.agent.kernel.test_context_budget::test_invalid_window_rejected_at_route_and_dto[512]",
+        "tests.agent.kernel.test_context_budget::test_invalid_window_rejected_at_route_and_dto[True]",
+        "tests.agent.kernel.test_context_budget::test_optional_window_preserves_legacy_route_and_configuration_bindings",
+        "tests.agent.kernel.test_context_budget::test_segments_separate_history_skills_and_loop",
+        "tests.agent.kernel.test_context_budget::test_token_estimate[-0]",
+        "tests.agent.kernel.test_context_budget::test_token_estimate[\\u5145\\u6c14\\u6cf5-3]",
+        "tests.agent.kernel.test_context_budget::test_token_estimate[\\u5145\\u6c14abcd\\u6cf5!-5]",
+        "tests.agent.kernel.test_context_budget::test_token_estimate[abcd-1]",
+        "tests.agent.kernel.test_context_projection_entries::test_three_bound_entries_preserve_all_declared_working_context[customer_request]",
+        "tests.agent.kernel.test_context_projection_entries::test_three_bound_entries_preserve_all_declared_working_context[derivative]",
+        "tests.agent.kernel.test_context_projection_entries::test_three_bound_entries_preserve_all_declared_working_context[new_product]",
+        "tests.agent.kernel.test_continued_skills_pg::test_changed_or_disabled_inherited_skill_is_rejected_before_run_but_can_be_removed[changes0-False-409]",
+        "tests.agent.kernel.test_continued_skills_pg::test_changed_or_disabled_inherited_skill_is_rejected_before_run_but_can_be_removed[changes1-False-409]",
+        "tests.agent.kernel.test_continued_skills_pg::test_changed_or_disabled_inherited_skill_is_rejected_before_run_but_can_be_removed[changes2-True-403]",
+        "tests.agent.kernel.test_continued_skills_pg::test_human_explicit_current_selection_replaces_old_version_without_silent_upgrade",
+        "tests.agent.kernel.test_continued_skills_pg::test_inherited_enablement_is_rechecked_after_admission_before_preload",
+        "tests.agent.kernel.test_continued_skills_pg::test_removed_recent_skill_is_recorded_replayed_and_never_refilled_from_third",
+        "tests.agent.kernel.test_continued_skills_pg::test_restart_excluding_all_inherited_skills_keeps_complete_empty_selection",
+        "tests.agent.kernel.test_continued_skills_pg::test_scoped_read_exposes_only_actual_latest_two_versions_and_no_execution",
+        "tests.agent.kernel.test_conversation_acl::test_actual_revocation_states_hide_historical_answer[artifact-row0]",
+        "tests.agent.kernel.test_conversation_acl::test_actual_revocation_states_hide_historical_answer[connector-row3]",
+        "tests.agent.kernel.test_conversation_acl::test_actual_revocation_states_hide_historical_answer[knowledge-row2]",
+        "tests.agent.kernel.test_conversation_acl::test_actual_revocation_states_hide_historical_answer[mcp_grant-row4]",
+        "tests.agent.kernel.test_conversation_acl::test_actual_revocation_states_hide_historical_answer[original-row1]",
+        "tests.agent.kernel.test_conversation_acl::test_actual_revocation_states_hide_historical_answer[run-row5]",
+        "tests.agent.kernel.test_conversation_acl::test_all_current_registered_read_kinds_have_a_closed_history_classification",
+        "tests.agent.kernel.test_conversation_acl::test_default_carried_history_propagates_private_roots_without_a_new_read[False]",
+        "tests.agent.kernel.test_conversation_acl::test_default_carried_history_propagates_private_roots_without_a_new_read[True]",
+        "tests.agent.kernel.test_conversation_acl::test_every_known_unquoted_search_candidate_and_private_root_is_retained",
+        "tests.agent.kernel.test_conversation_acl::test_frozen_history_preserves_old_root_ids_instead_of_current_replacement",
+        "tests.agent.kernel.test_conversation_acl::test_internal_definition_bom_part_and_parameter_refs_are_dependencies",
+        "tests.agent.kernel.test_conversation_acl::test_legacy_malformed_binding_remains_unverified_but_known_root_stays_restricted",
+        "tests.agent.kernel.test_conversation_acl::test_legacy_recent_ten_round_closure_does_not_expand_exponentially",
+        "tests.agent.kernel.test_conversation_acl::test_manifest_uses_actual_completed_model_read_binding_and_all_known_roots",
+        "tests.agent.kernel.test_conversation_acl::test_mcp_current_grants_and_connector_digest_revoke_without_transport[active]",
+        "tests.agent.kernel.test_conversation_acl::test_mcp_current_grants_and_connector_digest_revoke_without_transport[contract]",
+        "tests.agent.kernel.test_conversation_acl::test_mcp_current_grants_and_connector_digest_revoke_without_transport[expiry]",
+        "tests.agent.kernel.test_conversation_acl::test_mcp_current_grants_and_connector_digest_revoke_without_transport[grant]",
+        "tests.agent.kernel.test_conversation_acl::test_metadata_all_kinds_compile_as_one_union_with_no_business_bodies",
+        "tests.agent.kernel.test_conversation_acl::test_nested_history_page_carries_original_sources_without_replaying_that_page",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[assistant.citations.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[assistant.compare]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[assistant.comparison.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[assistant.extract]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[assistant.materials.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[assistant.passage.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[assistant.search]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[build.lot.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[build.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[build.sample.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[calc.cost_subtotal]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[calc.derivation_diff]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[calc.market_size]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[calc.opportunity_score]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[calc.price_band]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[calc.spec_compare]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[category.competitors.list]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[category.knowledge.list]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[category.list]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[category.parameters.list]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[category.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[conversation.history]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[evidence.artifact.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[evidence.extract]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[evidence.search]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[mcp.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[mcp.result.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[mcp.tools.list]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[memory.search]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[platform.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[product.baseline.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[proposal.items.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[proposal.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[quality.issue.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[research.fanout]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[research.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[research.search]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[result.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[skill.load]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[test.run.read]",
+        "tests.agent.kernel.test_conversation_acl::test_old_fixed_knowledge_new_pointer_is_updated_not_hidden",
+        "tests.agent.kernel.test_conversation_acl::test_old_inflight_cache_adds_project_roots_without_replacing_frozen_reads",
+        "tests.agent.kernel.test_conversation_acl::test_pure_calculator_input_references_do_not_confer_read_provenance",
+        "tests.agent.kernel.test_conversation_acl::test_runtime_unions_frozen_and_all_opened_pages_once_without_rebuilding_memory",
+        "tests.agent.kernel.test_conversation_acl::test_spec_compare_freezes_returned_subject_revision_and_definition_root",
+        "tests.agent.kernel.test_conversation_acl::test_technical_count_call_is_ignored_only_for_the_narrow_registered_shape",
+        "tests.agent.kernel.test_conversation_acl::test_unavailable_inherited_origin_cannot_be_restored_by_other_version_movement",
+        "tests.agent.kernel.test_conversation_acl::test_unknown_and_external_json_never_mint_internal_object_dependencies",
+        "tests.agent.kernel.test_conversation_acl::test_update_is_annotated_and_receipt_access_loss_still_wins",
+        "tests.agent.kernel.test_conversation_acl::test_writer_opens_a_separate_snapshot_of_the_actual_persisted_human_owner",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-01-F48000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-01-F64000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-04-F48000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-04-F64000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-05-F48000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-05-F64000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-06-F48000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-06-F64000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-07-F48000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-07-F64000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-10-F48000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-10-F64000]",
+        "tests.agent.kernel.test_project_discussion_history_pg::test_project_discussions_filter_before_search_paging_and_actual_authority_recheck",
+        "tests.agent.kernel.test_project_history_metadata::test_commitment_pointer_changes_are_compared_only_on_the_same_bounded_task_set",
+        "tests.agent.kernel.test_project_history_metadata::test_confirmed_no_named_records_detects_first_registration_but_unknown_does_not",
+        "tests.agent.kernel.test_project_history_metadata::test_current_membership_and_plan_are_current_but_append_or_pointer_change_updates",
+        "tests.agent.kernel.test_project_history_metadata::test_has_more_and_named_pointer_changes_annotate_without_treating_unknown_as_no_record",
+        "tests.agent.kernel.test_project_history_metadata::test_legacy_projection_retains_source_acl_without_inventing_pointer_history",
+        "tests.agent.kernel.test_project_history_metadata::test_pointer_query_is_one_bounded_union_without_source_or_business_body",
+        "tests.agent.kernel.test_project_history_metadata::test_project_context_closes_actual_refs_sources_and_receipts_without_inventing_task_revision",
+        "tests.agent.kernel.test_project_history_metadata::test_project_source_hash_is_a_frozen_dependency_and_change_is_annotated",
+        "tests.agent.kernel.test_project_history_metadata::test_projection_cannot_bind_another_requesters_scope[category_id]",
+        "tests.agent.kernel.test_project_history_metadata::test_projection_cannot_bind_another_requesters_scope[product_id]",
+        "tests.agent.kernel.test_project_history_metadata::test_projection_cannot_bind_another_requesters_scope[project_id]",
+        "tests.agent.kernel.test_project_history_metadata::test_projection_cannot_bind_another_requesters_scope[requester_id]",
+        "tests.agent.kernel.test_project_history_metadata::test_projection_cannot_bind_another_requesters_scope[tenant_id]",
+        "tests.agent.kernel.test_project_history_metadata::test_unregistered_reference_and_incomplete_pointer_are_not_silently_accepted",
+        "tests.agent.kernel.test_prompt_admin::test_activation_binds_exact_candidate_baseline_system_and_sources",
+        "tests.agent.kernel.test_prompt_admin::test_concurrent_activation_cannot_lose_history_or_replace_expected_active",
+        "tests.agent.kernel.test_prompt_admin::test_draft_activation_and_rollback_preserve_content_and_history",
+        "tests.agent.kernel.test_prompt_admin::test_evaluation_source_fingerprint_rejects_stale_code",
+        "tests.agent.kernel.test_prompt_admin::test_existing_orphan_draft_is_never_deleted_by_failed_creation",
+        "tests.agent.kernel.test_prompt_admin::test_invalid_draft_version_has_no_filesystem_or_registry_side_effect[../../escaped]",
+        "tests.agent.kernel.test_prompt_admin::test_invalid_draft_version_has_no_filesystem_or_registry_side_effect[/tmp/escaped]",
+        "tests.agent.kernel.test_prompt_admin::test_invalid_draft_version_has_no_filesystem_or_registry_side_effect[not semver]",
+        "tests.agent.kernel.test_prompt_admin::test_tampered_candidate_cannot_be_activated_or_change_registry",
+        "tests.agent.kernel.test_prompt_admin::test_tampered_rollback_target_leaves_active_and_history_unchanged",
+        "tests.agent.kernel.test_prompt_cache_policy::test_absent_or_null_cache_choice_keeps_old_request_digest_and_exact_json[AgreementInput]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_absent_or_null_cache_choice_keeps_old_request_digest_and_exact_json[AgreementRequest]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_active_agreement_has_one_policy_read_and_only_named_false_closes_cache[False-False]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_active_agreement_has_one_policy_read_and_only_named_false_closes_cache[None-True]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_active_agreement_has_one_policy_read_and_only_named_false_closes_cache[True-True]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_cache_allowance_never_expands_registered_data_categories",
+        "tests.agent.kernel.test_prompt_cache_policy::test_cache_choice_never_coerces_numbers_or_agreement_prose[0]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_cache_choice_never_coerces_numbers_or_agreement_prose[1]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_cache_choice_never_coerces_numbers_or_agreement_prose[\\u7981\\u6b62\\u7f13\\u5b58]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_cache_choice_never_coerces_numbers_or_agreement_prose[choice5]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_cache_choice_never_coerces_numbers_or_agreement_prose[choice6]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_cache_choice_never_coerces_numbers_or_agreement_prose[false]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_cache_choice_never_coerces_numbers_or_agreement_prose[true]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_explicit_boolean_is_part_of_the_named_request_and_recovery_digest[False]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_explicit_boolean_is_part_of_the_named_request_and_recovery_digest[True]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_list_exposes_tenant_policy_without_reading_private_administrator_receipts",
+        "tests.agent.kernel.test_prompt_cache_policy::test_no_current_agreement_keeps_p26_and_default_cache_permission[absent]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_no_current_agreement_keeps_p26_and_default_cache_permission[expired]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_no_current_agreement_keeps_p26_and_default_cache_permission[future]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_no_current_agreement_keeps_p26_and_default_cache_permission[inactive]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_nullable_cache_metadata_and_downgrade_keep_old_unknown_and_named_history_separate",
+        "tests.agent.kernel.test_result_continuation_pg::test_actual_extract_child_reads_fragments_before_returning_verified_rows",
+        "tests.agent.kernel.test_result_continuation_pg::test_context_incomplete_has_zero_model_ledger_and_zero_reserved_budget",
+        "tests.agent.kernel.test_result_continuation_pg::test_real_long_source_page_replay_rechecks_withdrawal_and_isolation",
+        "tests.agent.kernel.test_result_continuation_pg::test_reduced_context_keeps_omitted_fields_and_run_frozen_preferences",
+        "tests.agent.kernel.test_run_continuation::test_append_failure_rolls_back_new_turn_and_keeps_original_result",
+        "tests.agent.kernel.test_run_continuation::test_cached_read_summary_keeps_frozen_view_and_next_history_observes_metadata_update",
+        "tests.agent.kernel.test_run_continuation::test_dated_memory_reads_each_finish_time_from_the_runs_own_events",
+        "tests.agent.kernel.test_run_continuation::test_followup_appends_current_sources_without_replacing_original_versions",
+        "tests.agent.kernel.test_run_continuation::test_followup_keeps_actual_session_goal_outcome_sources_and_no_old_authority",
+        "tests.agent.kernel.test_run_continuation::test_followup_refuses_scope_changes_peer_and_unfinished_parent",
+        "tests.agent.kernel.test_run_continuation::test_full_memory_pagination_retains_root_constraints_and_is_not_recent_raw_chat",
+        "tests.agent.kernel.test_run_continuation::test_newly_revoked_actual_private_source_hides_answer_and_stops_frozen_history",
+        "tests.agent.kernel.test_run_continuation::test_prepared_candidate_turn_keeps_answer",
+        "tests.agent.kernel.test_run_continuation::test_private_personal_continuation_is_same_session_without_category_authority",
+        "tests.agent.kernel.test_run_continuation::test_registered_graph_receives_persisted_task_memory_and_replay_does_not_call_model",
+        "tests.agent.kernel.test_run_continuation::test_revoking_parent_scope_hides_memory_before_model_egress",
+        "tests.agent.kernel.test_run_continuation::test_same_original_followup_is_serialized_and_recovers_without_current_binding",
+        "tests.agent.kernel.test_run_continuation::test_sql_continuation_cannot_rebind_existing_turn",
+        "tests.agent.kernel.test_run_continuation::test_thirty_turn_history_stays_bounded_and_full_history_is_available",
+        "tests.agent.kernel.test_skill_qualification::test_active_qualification_invalidates_on_actual_skill_tool_model_and_pilot_change",
+        "tests.agent.kernel.test_skill_qualification::test_batch_t1_named_t2_atom_replay_and_actual_policy",
+        "tests.agent.kernel.test_skill_qualification::test_case_or_qualification_failure_rolls_back_fact_state_and_consumed_proof",
+        "tests.agent.kernel.test_skill_qualification::test_critical_review_pauses_next_t0_and_named_rereview_can_resume",
+        "tests.agent.kernel.test_skill_qualification::test_grant_rechecks_actual_scope_versions_and_selected_reviews[content]",
+        "tests.agent.kernel.test_skill_qualification::test_grant_rechecks_actual_scope_versions_and_selected_reviews[critical]",
+        "tests.agent.kernel.test_skill_qualification::test_grant_rechecks_actual_scope_versions_and_selected_reviews[disabled]",
+        "tests.agent.kernel.test_skill_qualification::test_grant_rechecks_actual_scope_versions_and_selected_reviews[duplicate]",
+        "tests.agent.kernel.test_skill_qualification::test_grant_rechecks_actual_scope_versions_and_selected_reviews[model]",
+        "tests.agent.kernel.test_skill_qualification::test_grant_rechecks_actual_scope_versions_and_selected_reviews[nine]",
+        "tests.agent.kernel.test_skill_qualification::test_grant_rechecks_actual_scope_versions_and_selected_reviews[not_pilot]",
+        "tests.agent.kernel.test_skill_qualification::test_grant_rechecks_actual_scope_versions_and_selected_reviews[other_person]",
+        "tests.agent.kernel.test_skill_qualification::test_grant_rechecks_actual_scope_versions_and_selected_reviews[tools]",
+        "tests.agent.kernel.test_skill_qualification::test_human_owner_privacy_and_direct_fact_writes_are_rejected",
+        "tests.agent.kernel.test_skill_qualification::test_named_review_qualification_is_consumed_by_actual_t0_domain_command",
+        "tests.agent.kernel.test_skill_qualification::test_pause_batch_does_not_count_as_new_review_after_its_own_critical_error",
+        "tests.agent.kernel.test_skill_qualification::test_prepared_approval_current_administrator_and_skill_revision_rechecked",
+        "tests.agent.kernel.test_skill_qualification::test_quality_identity_excludes_credentials_and_prices_but_tracks_relevant_tool_contract",
+        "tests.agent.kernel.test_skill_qualification::test_revoke_survives_model_removal_and_trial_shutdown",
+        "tests.agent.kernel.test_skill_quality_records_pg::test_crossed_threshold_is_recorded_once_and_needs_reviews_after_it",
+        "tests.agent.kernel.test_skill_quality_records_pg::test_eval_sets_are_frozen_versions_that_reviews_can_cite",
+        "tests.agent.kernel.test_skill_quality_records_pg::test_hold_function_recomputes_and_refuses_invented_holds",
+        "tests.agent.kernel.test_skill_quality_records_pg::test_spot_checks_mark_only_sampled_runs_and_critical_pauses",
+        "tests.agent.kernel.test_skill_quality_records_pg::test_withdrawal_command_path_records_the_hold_for_the_human",
+        "tests.agent.kernel.test_wire_layout_pg::test_layout_2_is_sent_and_recorded_for_the_draft_prompt_only",
+        "tests.agent.kernel.test_wire_layout_pg::test_the_active_prompt_still_sends_the_messages_as_given",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_alias_candidate_needs_the_owners_naming_sentence",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_as_of_narrows_episodes_and_never_widens_what_can_be_read",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_as_of_returns_the_note_version_in_effect_then_as_background",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_discussion_mark_needs_no_released_prompt_and_respects_memory_off",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_forgotten_note_is_not_proposed_again_but_the_owner_can_say_it_again",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_instructions_about_xiaopais_future_behaviour_open_the_gate[\\u4eca\\u540e\\u62a5\\u544a\\u8bf7\\u9644\\u4e0a\\u6570\\u636e\\u6765\\u6e90]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_instructions_about_xiaopais_future_behaviour_open_the_gate[\\u4ece\\u73b0\\u5728\\u8d77\\u56de\\u590d\\u6211\\u7528\\u4e2d\\u6587]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_instructions_about_xiaopais_future_behaviour_open_the_gate[\\u4ee5\\u540e\\u5468\\u62a5\\u90fd\\u7528\\u8868\\u683c]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_instructions_about_xiaopais_future_behaviour_open_the_gate[\\u4ee5\\u540e\\u7ed9\\u6211\\u8868\\u683c\\u5f62\\u5f0f\\u7684\\u5468\\u62a5]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_instructions_about_xiaopais_future_behaviour_open_the_gate[\\u5e2e\\u6211\\u8bb0\\u4e00\\u4e0b\\uff0c\\u6837\\u4ef6\\u7f16\\u53f7\\u6309\\u9879\\u76ee-\\u6279\\u6b21-\\u5e8f\\u53f7]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_instructions_about_xiaopais_future_behaviour_open_the_gate[\\u6bcf\\u6b21\\u51fa\\u62a5\\u4ef7\\u90fd\\u5148\\u5217\\u542b\\u7a0e\\u4ef7]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_instructions_about_xiaopais_future_behaviour_open_the_gate[\\u8bb0\\u4f4f\\uff1a\\u7ed9\\u8fd9\\u4e2a\\u5ba2\\u6237\\u7684\\u62a5\\u544a\\u4e00\\u5f8b\\u7528\\u82f1\\u6587]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_only_an_alias_may_use_the_naming_sentence",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_only_discussion_voids_pending_candidates_and_blocks_proposing_them_again",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_only_prompt_versions_that_define_the_output_are_listed",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u4e0d\\u7528\\u8bb0\\u4f4f\\u8fd9\\u4e2a]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u4ee5\\u540e\\u53ef\\u80fd\\u4f1a\\u6362\\u4f9b\\u5e94\\u5546]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u522b\\u5fd8\\u4e86\\u628a\\u4ea4\\u671f\\u4e5f\\u5217\\u4e0a]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u5e2e\\u6211\\u6bd4\\u8f83\\u4e09\\u5bb6\\u4f9b\\u5e94\\u5546\\u7684\\u62a5\\u4ef7]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u6211\\u4e00\\u822c\\u7528\\u8868\\u683c\\u770b\\u5468\\u62a5]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u6211\\u4e60\\u60ef\\u5148\\u770b\\u542b\\u7a0e\\u4ef7]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u6211\\u5df2\\u7ecf\\u8bb0\\u4f4f\\u4e86]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u6211\\u8bf4\\u7684\\u4e0d\\u662f\\u8fd9\\u4e2a\\u610f\\u601d]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u6bcf\\u6b21\\u8bd5\\u4ea7\\u7684\\u6570\\u636e\\u5728\\u54ea]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u8981\\u4e0d\\u8981\\u8bb0\\u4f4f\\u8fd9\\u6761\\uff1f]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u8fd9\\u4e2a\\u4ee5\\u540e\\u518d\\u8bf4\\u5427]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_suppression_is_the_owners_alone_and_no_ai_identity_writes_it",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_taking_it_back_voids_pending_candidates_and_blocks_the_same_message",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_weekly_report_instruction_is_admitted_and_page_material_never_is",
+        "tests.agent.memory.test_memory_storage_pg::test_finish_projects_one_deterministic_episode_in_the_same_transaction",
+        "tests.agent.memory.test_memory_storage_pg::test_marks_and_index_accept_only_the_human_owner_for_themself[_index]",
+        "tests.agent.memory.test_memory_storage_pg::test_marks_and_index_accept_only_the_human_owner_for_themself[_mark]",
+        "tests.agent.memory.test_memory_storage_pg::test_memory_off_session_records_no_episode",
+        "tests.agent.memory.test_memory_storage_pg::test_no_runtime_identity_can_write_or_change_an_episode[agent]",
+        "tests.agent.memory.test_memory_storage_pg::test_no_runtime_identity_can_write_or_change_an_episode[human]",
+        "tests.agent.memory.test_memory_storage_pg::test_other_people_and_the_ai_without_the_owner_never_read_episodes"
+      ],
+      "release-restart": [
+        "tests.agent.kernel.test_context_restart::test_full_read_acl_is_server_only_in_public_and_frozen_model_projection",
+        "tests.agent.kernel.test_context_restart::test_history_manifest_only_resolves_cross_session_citations_from_exact_restart_proof[False]",
+        "tests.agent.kernel.test_context_restart::test_history_manifest_only_resolves_cross_session_citations_from_exact_restart_proof[True]",
+        "tests.agent.kernel.test_context_restart::test_old_state_access_is_bound_to_an_immutable_exact_server_revision",
+        "tests.agent.kernel.test_context_restart::test_provenance_cannot_import_another_owner_scope_or_state_version[origin]",
+        "tests.agent.kernel.test_context_restart::test_provenance_cannot_import_another_owner_scope_or_state_version[owner]",
+        "tests.agent.kernel.test_context_restart::test_provenance_cannot_import_another_owner_scope_or_state_version[revision]",
+        "tests.agent.kernel.test_context_restart::test_provenance_cannot_import_another_owner_scope_or_state_version[same_session]",
+        "tests.agent.kernel.test_context_restart::test_provenance_cannot_import_another_owner_scope_or_state_version[tenant]",
+        "tests.agent.kernel.test_context_restart::test_reusing_session_id_alone_does_not_authorize_old_state_references",
+        "tests.agent.kernel.test_context_restart::test_server_copy_preserves_verbatim_origin_tombstones_exclusions_and_corrections",
+        "tests.agent.kernel.test_context_restart::test_state_with_unproved_or_deleted_human_claims_is_not_carried[false_goal]",
+        "tests.agent.kernel.test_context_restart::test_state_with_unproved_or_deleted_human_claims_is_not_carried[paraphrase]",
+        "tests.agent.kernel.test_context_restart::test_state_with_unproved_or_deleted_human_claims_is_not_carried[removed]",
+        "tests.agent.kernel.test_context_restart::test_state_with_unproved_or_deleted_human_claims_is_not_carried[wrong_origin]",
+        "tests.agent.kernel.test_context_restart::test_unquoted_read_dependency_is_rechecked_without_body_and_updates_remain_usable[active-1-current]",
+        "tests.agent.kernel.test_context_restart::test_unquoted_read_dependency_is_rechecked_without_body_and_updates_remain_usable[active-2-updated]",
+        "tests.agent.kernel.test_context_restart::test_unquoted_read_dependency_is_rechecked_without_body_and_updates_remain_usable[withdrawn-1-hidden]"
+      ],
+      "release-final": [
+        "tests.agent.kernel.test_conversation_acl_pg::test_actual_private_cross_category_read_uses_owner_and_one_batch_then_revoke",
+        "tests.agent.kernel.test_conversation_acl_pg::test_actual_read_without_explicit_run_sources_keeps_goal_and_hides_revoked_answer[matched-older-turn]",
+        "tests.agent.kernel.test_conversation_acl_pg::test_actual_read_without_explicit_run_sources_keeps_goal_and_hides_revoked_answer[recent]",
+        "tests.agent.kernel.test_conversation_memory::test_a_prompt_describes_dated_history_exactly_when_the_server_sends_it[1.0.0]",
+        "tests.agent.kernel.test_conversation_memory::test_a_prompt_describes_dated_history_exactly_when_the_server_sends_it[1.1.0]",
+        "tests.agent.kernel.test_conversation_memory::test_a_prompt_describes_dated_history_exactly_when_the_server_sends_it[1.2.0-layout-draft]",
+        "tests.agent.kernel.test_conversation_memory::test_a_prompt_describes_dated_history_exactly_when_the_server_sends_it[1.3.0-turn-times-draft]",
+        "tests.agent.kernel.test_conversation_memory::test_a_prompt_describes_dated_history_exactly_when_the_server_sends_it[1.3.1-history-recall-draft]",
+        "tests.agent.kernel.test_conversation_memory::test_candidate_and_unverified_read_keep_answer",
+        "tests.agent.kernel.test_conversation_memory::test_classify_preserves_dated_answer_and_only_hides_revocation[current]",
+        "tests.agent.kernel.test_conversation_memory::test_classify_preserves_dated_answer_and_only_hides_revocation[hidden]",
+        "tests.agent.kernel.test_conversation_memory::test_classify_preserves_dated_answer_and_only_hides_revocation[updated]",
+        "tests.agent.kernel.test_conversation_memory::test_continued_skills_are_bounded_deduplicated_and_currently_enabled[False-exclude2-None]",
+        "tests.agent.kernel.test_conversation_memory::test_continued_skills_are_bounded_deduplicated_and_currently_enabled[True-exclude0-expected0]",
+        "tests.agent.kernel.test_conversation_memory::test_continued_skills_are_bounded_deduplicated_and_currently_enabled[True-exclude1-expected1]",
+        "tests.agent.kernel.test_conversation_memory::test_dated_history_says_when_each_answer_was_finished_and_passes_the_schema",
+        "tests.agent.kernel.test_conversation_memory::test_history_freezes_active_context_once_and_never_rewrites_terminal_run[completed]",
+        "tests.agent.kernel.test_conversation_memory::test_history_freezes_active_context_once_and_never_rewrites_terminal_run[running]",
+        "tests.agent.kernel.test_conversation_memory::test_history_recall_counts_remaining_turns_and_recovers_exact_user_words",
+        "tests.agent.kernel.test_conversation_memory::test_paged_history_revocation_is_checked_beyond_initial_window",
+        "tests.agent.kernel.test_conversation_memory::test_running_guard_only_stops_newly_hidden_turns[hidden-True]",
+        "tests.agent.kernel.test_conversation_memory::test_running_guard_only_stops_newly_hidden_turns[updated-False]",
+        "tests.agent.kernel.test_conversation_memory::test_scope_revoked_before_transaction_yields_is_mapped",
+        "tests.agent.kernel.test_conversation_memory::test_thirty_turn_layering_full_history_and_hidden_sources",
+        "tests.agent.kernel.test_prompts::test_active_prompt_is_independent_code_and_composes_the_same_skill_directory",
+        "tests.agent.kernel.test_prompts::test_history_candidate_rejects_a_worker_catalog_built_for_another_contract",
+        "tests.agent.kernel.test_prompts::test_kernel_can_evaluate_a_registered_version_without_changing_the_default",
+        "tests.agent.kernel.test_prompts::test_prompt_registry_rejects_path_escape_and_active_content_edits",
+        "tests.agent.kernel.test_prompts::test_unregistered_draft_does_not_break_or_change_the_active_prompt",
+        "tests.agent.kernel.test_run_continuation::test_mainline_candidate_carries_the_fact_time_and_memory_choice[F11M]",
+        "tests.agent.kernel.test_run_continuation::test_mainline_candidate_carries_the_fact_time_and_memory_choice[F11]",
+        "tests.agent.kernel.test_run_continuation::test_mainline_candidate_carries_the_fact_time_and_memory_choice[F12M]",
+        "tests.agent.kernel.test_run_continuation::test_mainline_candidate_carries_the_fact_time_and_memory_choice[F12]",
+        "tests.agent.kernel.test_skill_qualification::test_history_candidate_requires_new_named_review_for_an_existing_grant",
+        "tests.agent.kernel.test_xiaopai_graph_plugin_pg::test_history_candidate_sends_off_page_user_quote_and_time_on_first_model_call",
+        "tools.tests.test_xiaopai_context_admission::test_inline_expansion_and_existing_long_input_measurements_match",
+        "tools.tests.test_xiaopai_context_admission::test_probe_never_promotes_scenario_tool_or_hidden_history_to_input",
+        "tools.tests.test_xiaopai_context_admission::test_production_prefix_rejects_old_profiles_and_admits_large_lower_bounds",
+        "tools.tests.test_xiaopai_context_admission::test_tampered_materialization_fails_before_admission",
+        "tools.tests.test_xiaopai_prompt::test_ab_report_changes_only_prompt_and_never_fakes_model_quality"
+      ]
+    }
+  },
+  "shared_extended": {
+    "runs": {
+      "mainline": {
+        "passed": 408,
+        "failed": 47
+      }
+    },
+    "superseded_unparameterized": [],
+    "unique_tests": 455,
+    "latest_by_test": {
+      "passed": 408,
+      "failed": 47
+    },
+    "files": {
+      "tests.agent.kernel.test_context_admission": {
+        "passed": 8,
+        "failed": 1
+      },
+      "tests.agent.kernel.test_context_admission_observation": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_context_budget": {
+        "passed": 12
+      },
+      "tests.agent.kernel.test_context_projection": {
+        "passed": 6
+      },
+      "tests.agent.kernel.test_context_projection_entries": {
+        "passed": 3
+      },
+      "tests.agent.kernel.test_context_projection_pg": {
+        "passed": 4,
+        "failed": 1
+      },
+      "tests.agent.kernel.test_continued_skills_pg": {
+        "passed": 8
+      },
+      "tests.agent.kernel.test_conversation_acl": {
+        "failed": 12,
+        "passed": 59
+      },
+      "tests.agent.kernel.test_conversation_acl_pg": {
+        "failed": 3
+      },
+      "tests.agent.kernel.test_conversation_memory": {
+        "passed": 19,
+        "failed": 2
+      },
+      "tests.agent.kernel.test_eval_prompt_ab_turns_pg": {
+        "passed": 1
+      },
+      "tests.agent.kernel.test_eval_v0_history_state_pg": {
+        "failed": 12
+      },
+      "tests.agent.kernel.test_project_context_history_pg": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_project_discussion_history_pg": {
+        "passed": 1
+      },
+      "tests.agent.kernel.test_project_history_legacy_roots": {
+        "failed": 4
+      },
+      "tests.agent.kernel.test_project_history_metadata": {
+        "passed": 13,
+        "failed": 1
+      },
+      "tests.agent.kernel.test_prompt_admin": {
+        "passed": 10
+      },
+      "tests.agent.kernel.test_prompt_cache_policy": {
+        "passed": 21
+      },
+      "tests.agent.kernel.test_prompt_cache_policy_pg": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_prompt_gateway_pg": {
+        "passed": 1
+      },
+      "tests.agent.kernel.test_prompts": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_result_continuation": {
+        "passed": 12,
+        "failed": 5
+      },
+      "tests.agent.kernel.test_result_continuation_pg": {
+        "passed": 3,
+        "failed": 1
+      },
+      "tests.agent.kernel.test_run_continuation": {
+        "passed": 18,
+        "failed": 1
+      },
+      "tests.agent.kernel.test_skill_management": {
+        "passed": 10
+      },
+      "tests.agent.kernel.test_skill_qualification": {
+        "passed": 19,
+        "failed": 1
+      },
+      "tests.agent.kernel.test_skill_quality_pg": {
+        "passed": 7
+      },
+      "tests.agent.kernel.test_skill_quality_records_pg": {
+        "passed": 5
+      },
+      "tests.agent.kernel.test_wire_layout": {
+        "passed": 12,
+        "failed": 2
+      },
+      "tests.agent.kernel.test_wire_layout_pg": {
+        "passed": 2
+      },
+      "tests.agent.kernel.test_work_state_candidate_context_schema": {
+        "passed": 27
+      },
+      "tests.agent.memory.test_memory_candidates_pg": {
+        "passed": 7
+      },
+      "tests.agent.memory.test_memory_proposal_gate_pg": {
+        "passed": 29
+      },
+      "tests.agent.memory.test_memory_recall_pg": {
+        "passed": 20,
+        "failed": 1
+      },
+      "tests.agent.memory.test_memory_session_controls_pg": {
+        "passed": 11
+      },
+      "tests.agent.memory.test_memory_storage_pg": {
+        "passed": 7
+      },
+      "tests.projects.npi.test_automatic_pg": {
+        "passed": 1
+      },
+      "tools.tests.test_xiaopai_context_admission": {
+        "passed": 4
+      },
+      "tools.tests.test_xiaopai_prompt": {
+        "passed": 1
+      },
+      "tools.tests.test_xiaopai_prompt_ab": {
+        "passed": 31
+      }
+    },
+    "outstanding": [
+      {
+        "test": "tests.agent.kernel.test_conversation_memory::test_history_freezes_active_context_once_and_never_rewrites_terminal_run[running]",
+        "status": "failed",
+        "reason": "AttributeError: <module 'pdos_next.agent.domain_bindings.bootstrap' from '/Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/agent/domain_binding"
+      },
+      {
+        "test": "tests.agent.kernel.test_conversation_memory::test_history_freezes_active_context_once_and_never_rewrites_terminal_run[completed]",
+        "status": "failed",
+        "reason": "AttributeError: <module 'pdos_next.agent.domain_bindings.bootstrap' from '/Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/agent/domain_binding"
+      },
+      {
+        "test": "tests.agent.kernel.test_conversation_acl::test_all_current_registered_read_kinds_have_a_closed_history_classification",
+        "status": "failed",
+        "reason": "AssertionError: assert {'assistant.c...ge.read', ...} == {'assistant.c...ge.read', ...}"
+      },
+      {
+        "test": "tests.agent.kernel.test_conversation_acl::test_actual_revocation_states_hide_historical_answer[artifact-row0]",
+        "status": "failed",
+        "reason": "AttributeError: 'NoneType' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_conversation_acl::test_actual_revocation_states_hide_historical_answer[original-row1]",
+        "status": "failed",
+        "reason": "AttributeError: 'NoneType' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_conversation_acl::test_actual_revocation_states_hide_historical_answer[knowledge-row2]",
+        "status": "failed",
+        "reason": "AttributeError: 'NoneType' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_conversation_acl::test_actual_revocation_states_hide_historical_answer[connector-row3]",
+        "status": "failed",
+        "reason": "AttributeError: 'NoneType' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_conversation_acl::test_actual_revocation_states_hide_historical_answer[mcp_grant-row4]",
+        "status": "failed",
+        "reason": "AttributeError: 'NoneType' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_conversation_acl::test_actual_revocation_states_hide_historical_answer[run-row5]",
+        "status": "failed",
+        "reason": "AttributeError: 'NoneType' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_conversation_acl::test_update_is_annotated_and_receipt_access_loss_still_wins",
+        "status": "failed",
+        "reason": "AttributeError: 'NoneType' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_conversation_acl::test_old_fixed_knowledge_new_pointer_is_updated_not_hidden",
+        "status": "failed",
+        "reason": "AttributeError: 'NoneType' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_conversation_acl::test_unavailable_inherited_origin_cannot_be_restored_by_other_version_movement",
+        "status": "failed",
+        "reason": "AttributeError: 'NoneType' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_conversation_acl::test_default_carried_history_propagates_private_roots_without_a_new_read[False]",
+        "status": "failed",
+        "reason": "AttributeError: 'NoneType' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_conversation_acl::test_default_carried_history_propagates_private_roots_without_a_new_read[True]",
+        "status": "failed",
+        "reason": "AttributeError: 'NoneType' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_conversation_acl_pg::test_actual_private_cross_category_read_uses_owner_and_one_batch_then_revoke",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_conversation_acl_pg::test_actual_read_without_explicit_run_sources_keeps_goal_and_hides_revoked_answer[recent]",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_conversation_acl_pg::test_actual_read_without_explicit_run_sources_keeps_goal_and_hides_revoked_answer[matched-older-turn]",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_run_continuation::test_registered_graph_receives_persisted_task_memory_and_replay_does_not_call_model",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_result_continuation::test_history_continuation_rechecks_parent_metadata_once_without_replaying_reader[current]",
+        "status": "failed",
+        "reason": "AttributeError: 'NoneType' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_result_continuation::test_history_continuation_rechecks_parent_metadata_once_without_replaying_reader[updated]",
+        "status": "failed",
+        "reason": "AttributeError: 'NoneType' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_result_continuation::test_history_continuation_rechecks_parent_metadata_once_without_replaying_reader[hidden]",
+        "status": "failed",
+        "reason": "AttributeError: 'NoneType' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_result_continuation::test_isolated_graph_requires_delivered_fragments_before_source_verification[False]",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_result_continuation::test_isolated_graph_requires_delivered_fragments_before_source_verification[True]",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_result_continuation_pg::test_actual_extract_child_reads_fragments_before_returning_verified_rows",
+        "status": "failed",
+        "reason": "pdos_next.errors.DomainError: 隔离图须由登记的 Temporal 子工作流驱动。"
+      },
+      {
+        "test": "tests.agent.kernel.test_context_projection_pg::test_registered_graph_progressively_adds_context_and_replay_never_calls_provider",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_context_admission::test_graph_preserves_context_incomplete_details_as_partial_without_retry",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-01-F48000]",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-01-F64000]",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-04-F48000]",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-04-F64000]",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-05-F48000]",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-05-F64000]",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-06-F48000]",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-06-F64000]",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-07-F48000]",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-07-F64000]",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-10-F48000]",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-10-F64000]",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_wire_layout::test_two_runs_share_a_byte_identical_opening_and_each_run_only_appends",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_wire_layout::test_the_last_turn_note_is_typed_under_layout_2_and_plain_before_it",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_skill_qualification::test_active_qualification_invalidates_on_actual_skill_tool_model_and_pilot_change",
+        "status": "failed",
+        "reason": "AssertionError: {\"code\":\"CONFIRMATION_REQUIRED\",\"message\":\"请重新查看此次操作的实际范围。\",\"detail\":{\"reason\":\"CONFIRMATION_REQUIRED\"}}"
+      },
+      {
+        "test": "tests.agent.kernel.test_project_history_legacy_roots::test_legacy_project_upgrade_checks_original_scan_and_retains_frozen_read_roots[artifact]",
+        "status": "failed",
+        "reason": "AttributeError: 'NoneType' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_project_history_legacy_roots::test_legacy_project_upgrade_checks_original_scan_and_retains_frozen_read_roots[definition]",
+        "status": "failed",
+        "reason": "AttributeError: 'NoneType' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_project_history_legacy_roots::test_legacy_basic_project_metadata_is_not_a_claimed_native_fact_projection[None-current]",
+        "status": "failed",
+        "reason": "AttributeError: 'NoneType' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_project_history_legacy_roots::test_legacy_basic_project_metadata_is_not_a_claimed_native_fact_projection[footprint1-hidden]",
+        "status": "failed",
+        "reason": "AttributeError: 'NoneType' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.kernel.test_project_history_metadata::test_project_source_hash_is_a_frozen_dependency_and_change_is_annotated",
+        "status": "failed",
+        "reason": "AttributeError: 'NoneType' object has no attribute 'execute'"
+      },
+      {
+        "test": "tests.agent.memory.test_memory_recall_pg::test_revoked_source_hides_the_episode_and_stops_further_sending",
+        "status": "failed",
+        "reason": "AttributeError: 'AgentKernel' object has no attribute 'execute'"
+      }
+    ]
+  },
+  "shared_focused": {
+    "runs": {
+      "focus-root": {
+        "passed": 39
+      },
+      "acl-complete": {
+        "passed": 72,
+        "failed": 3
+      },
+      "worker-final": {
+        "passed": 2
+      }
+    },
+    "superseded_unparameterized": [],
+    "unique_tests": 112,
+    "latest_by_test": {
+      "passed": 111,
+      "failed": 1
+    },
+    "files": {
+      "tests.agent.kernel.test_conversation_acl": {
+        "failed": 1,
+        "passed": 70
+      },
+      "tests.agent.kernel.test_conversation_acl_pg": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_conversation_memory": {
+        "passed": 21
+      },
+      "tests.agent.kernel.test_prompts": {
+        "passed": 5
+      },
+      "tests.agent.kernel.test_run_continuation": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_skill_qualification": {
+        "passed": 1
+      },
+      "tests.agent.kernel.test_xiaopai_graph_plugin_pg": {
+        "passed": 1
+      },
+      "tests.projects.npi.test_automatic_pg": {
+        "passed": 1
+      },
+      "tools.tests.test_xiaopai_context_admission": {
+        "passed": 4
+      }
+    },
+    "outstanding": [
+      {
+        "test": "tests.agent.kernel.test_conversation_acl::test_all_current_registered_read_kinds_have_a_closed_history_classification",
+        "status": "failed",
+        "reason": "AssertionError: assert {'assistant.c...ge.read', ...} == {'assistant.c...ge.read', ...}"
+      }
+    ]
+  },
+  "shared_classifier_recheck": {
+    "runs": {
+      "shared-classification": {
+        "passed": 1
+      },
+      "shared-current-reads": {
+        "passed": 2
+      }
+    },
+    "superseded_unparameterized": [],
+    "unique_tests": 3,
+    "latest_by_test": {
+      "passed": 3
+    },
+    "files": {
+      "tests.agent.kernel.test_conversation_acl": {
+        "passed": 3
+      }
+    },
+    "outstanding": []
+  },
+  "shared_native_recheck": {
+    "runs": {
+      "shared-native": {
+        "passed": 6,
+        "failed": 6
+      },
+      "shared-native-fixed": {
+        "passed": 6
+      }
+    },
+    "superseded_unparameterized": [],
+    "unique_tests": 12,
+    "latest_by_test": {
+      "passed": 12
+    },
+    "files": {
+      "tests.agent.kernel.test_eval_v0_history_state_pg": {
+        "passed": 12
+      }
+    },
+    "outstanding": []
+  },
+  "shared_after_rechecks": {
+    "runs": {
+      "mainline": {
+        "passed": 408,
+        "failed": 47
+      },
+      "focus-root": {
+        "passed": 39
+      },
+      "acl-complete": {
+        "passed": 72,
+        "failed": 3
+      },
+      "worker-final": {
+        "passed": 2
+      },
+      "shared-classification": {
+        "passed": 1
+      },
+      "shared-current-reads": {
+        "passed": 2
+      },
+      "shared-project-mocks": {
+        "passed": 18
+      },
+      "shared-unit-recheck": {
+        "passed": 37,
+        "failed": 3
+      },
+      "shared-history-adapters": {
+        "passed": 20,
+        "failed": 1
+      },
+      "shared-restart-final": {
+        "passed": 1
+      },
+      "shared-native": {
+        "passed": 6,
+        "failed": 6
+      },
+      "shared-recheck": {
+        "passed": 4,
+        "failed": 1
+      },
+      "shared-memory-worker": {
+        "passed": 1
+      },
+      "shared-worker-source-final": {
+        "passed": 3
+      },
+      "shared-native-fixed": {
+        "passed": 6
+      },
+      "shared-extract-protocol": {
+        "passed": 26
+      },
+      "shared-domain-worker-final": {
+        "passed": 4
+      },
+      "shared-admission-final": {
+        "passed": 5
+      }
+    },
+    "superseded_unparameterized": [
+      "tests.agent.kernel.test_conversation_acl_pg::test_actual_private_cross_category_read_uses_owner_and_one_batch_then_revoke"
+    ],
+    "unique_tests": 505,
+    "latest_by_test": {
+      "passed": 505
+    },
+    "files": {
+      "tests.agent.enterprise_search.test_assistant_fanout": {
+        "passed": 21
+      },
+      "tests.agent.enterprise_search.test_assistant_pg": {
+        "passed": 1
+      },
+      "tests.agent.kernel.test_context_admission": {
+        "passed": 9
+      },
+      "tests.agent.kernel.test_context_admission_observation": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_context_budget": {
+        "passed": 12
+      },
+      "tests.agent.kernel.test_context_projection": {
+        "passed": 6
+      },
+      "tests.agent.kernel.test_context_projection_entries": {
+        "passed": 3
+      },
+      "tests.agent.kernel.test_context_projection_pg": {
+        "passed": 5
+      },
+      "tests.agent.kernel.test_context_restart": {
+        "passed": 18
+      },
+      "tests.agent.kernel.test_continued_skills_pg": {
+        "passed": 8
+      },
+      "tests.agent.kernel.test_conversation_acl": {
+        "passed": 73
+      },
+      "tests.agent.kernel.test_conversation_acl_pg": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_conversation_memory": {
+        "passed": 21
+      },
+      "tests.agent.kernel.test_eval_prompt_ab_turns_pg": {
+        "passed": 1
+      },
+      "tests.agent.kernel.test_eval_v0_history_state_pg": {
+        "passed": 12
+      },
+      "tests.agent.kernel.test_project_context_history_pg": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_project_discussion_history_pg": {
+        "passed": 1
+      },
+      "tests.agent.kernel.test_project_history_legacy_roots": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_project_history_metadata": {
+        "passed": 14
+      },
+      "tests.agent.kernel.test_prompt_admin": {
+        "passed": 10
+      },
+      "tests.agent.kernel.test_prompt_cache_policy": {
+        "passed": 21
+      },
+      "tests.agent.kernel.test_prompt_cache_policy_pg": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_prompt_gateway_pg": {
+        "passed": 1
+      },
+      "tests.agent.kernel.test_prompts": {
+        "passed": 5
+      },
+      "tests.agent.kernel.test_result_continuation": {
+        "passed": 17
+      },
+      "tests.agent.kernel.test_result_continuation_pg": {
+        "passed": 4
+      },
+      "tests.agent.kernel.test_run_continuation": {
+        "passed": 19
+      },
+      "tests.agent.kernel.test_runtime_protocols": {
+        "passed": 5
+      },
+      "tests.agent.kernel.test_skill_management": {
+        "passed": 10
+      },
+      "tests.agent.kernel.test_skill_qualification": {
+        "passed": 20
+      },
+      "tests.agent.kernel.test_skill_quality_pg": {
+        "passed": 7
+      },
+      "tests.agent.kernel.test_skill_quality_records_pg": {
+        "passed": 5
+      },
+      "tests.agent.kernel.test_wire_layout": {
+        "passed": 14
+      },
+      "tests.agent.kernel.test_wire_layout_pg": {
+        "passed": 2
+      },
+      "tests.agent.kernel.test_work_state_candidate_context_schema": {
+        "passed": 27
+      },
+      "tests.agent.kernel.test_xiaopai_graph_plugin_pg": {
+        "passed": 1
+      },
+      "tests.agent.memory.test_memory_candidates_pg": {
+        "passed": 7
+      },
+      "tests.agent.memory.test_memory_proposal_gate_pg": {
+        "passed": 29
+      },
+      "tests.agent.memory.test_memory_recall_pg": {
+        "passed": 21
+      },
+      "tests.agent.memory.test_memory_session_controls_pg": {
+        "passed": 11
+      },
+      "tests.agent.memory.test_memory_storage_pg": {
+        "passed": 7
+      },
+      "tests.projects.npi.test_automatic_pg": {
+        "passed": 1
+      },
+      "tools.tests.test_xiaopai_context_admission": {
+        "passed": 4
+      },
+      "tools.tests.test_xiaopai_prompt": {
+        "passed": 1
+      },
+      "tools.tests.test_xiaopai_prompt_ab": {
+        "passed": 31
+      }
+    },
+    "outstanding": [],
+    "tests_by_last_verification": {
+      "mainline": [
+        "tests.agent.kernel.test_context_admission_observation::test_actual_required_content_overflow_does_not_invent_fixed_content_alarm",
+        "tests.agent.kernel.test_context_admission_observation::test_missing_meter_fields_stay_unknown_with_no_guessed_segments_total_or_fixed_alarm",
+        "tests.agent.kernel.test_context_admission_observation::test_real_blocked_fixed_budget_emits_exact_estimated_segments_true_warning_once_no_text",
+        "tests.agent.kernel.test_context_admission_observation::test_unregistered_segment_body_and_non_numeric_meter_values_are_not_telemetry",
+        "tests.agent.kernel.test_context_budget::test_default_and_configured_budgets",
+        "tests.agent.kernel.test_context_budget::test_invalid_window_rejected_at_route_and_dto[10000001]",
+        "tests.agent.kernel.test_context_budget::test_invalid_window_rejected_at_route_and_dto[2000.5]",
+        "tests.agent.kernel.test_context_budget::test_invalid_window_rejected_at_route_and_dto[200000]",
+        "tests.agent.kernel.test_context_budget::test_invalid_window_rejected_at_route_and_dto[512]",
+        "tests.agent.kernel.test_context_budget::test_invalid_window_rejected_at_route_and_dto[True]",
+        "tests.agent.kernel.test_context_budget::test_optional_window_preserves_legacy_route_and_configuration_bindings",
+        "tests.agent.kernel.test_context_budget::test_segments_separate_history_skills_and_loop",
+        "tests.agent.kernel.test_context_budget::test_token_estimate[-0]",
+        "tests.agent.kernel.test_context_budget::test_token_estimate[\\u5145\\u6c14\\u6cf5-3]",
+        "tests.agent.kernel.test_context_budget::test_token_estimate[\\u5145\\u6c14abcd\\u6cf5!-5]",
+        "tests.agent.kernel.test_context_budget::test_token_estimate[abcd-1]",
+        "tests.agent.kernel.test_context_projection::test_every_registered_skill_has_a_resolved_closed_context_contract_and_digest",
+        "tests.agent.kernel.test_context_projection::test_g0_planning_context_and_versioned_stage_metrics_have_declared_fields",
+        "tests.agent.kernel.test_context_projection::test_loaded_methods_union_their_declared_scope_and_drop_nested_unknowns_without_values",
+        "tests.agent.kernel.test_context_projection::test_skill_context_references_never_fetch_external_or_arbitrary_local_data[../secret.json]",
+        "tests.agent.kernel.test_context_projection::test_skill_context_references_never_fetch_external_or_arbitrary_local_data[context-schemas.json#/profiles/missing]",
+        "tests.agent.kernel.test_context_projection::test_skill_context_references_never_fetch_external_or_arbitrary_local_data[https://example.invalid/schema]",
+        "tests.agent.kernel.test_context_projection_entries::test_three_bound_entries_preserve_all_declared_working_context[customer_request]",
+        "tests.agent.kernel.test_context_projection_entries::test_three_bound_entries_preserve_all_declared_working_context[derivative]",
+        "tests.agent.kernel.test_context_projection_entries::test_three_bound_entries_preserve_all_declared_working_context[new_product]",
+        "tests.agent.kernel.test_context_projection_pg::test_context_uses_loaded_methods_and_snapshot_is_idempotent_private_and_checked",
+        "tests.agent.kernel.test_context_projection_pg::test_unexpected_fields_fail_in_dev_test_and_are_explained_without_values_in_production[development]",
+        "tests.agent.kernel.test_context_projection_pg::test_unexpected_fields_fail_in_dev_test_and_are_explained_without_values_in_production[production]",
+        "tests.agent.kernel.test_context_projection_pg::test_unexpected_fields_fail_in_dev_test_and_are_explained_without_values_in_production[test]",
+        "tests.agent.kernel.test_continued_skills_pg::test_changed_or_disabled_inherited_skill_is_rejected_before_run_but_can_be_removed[changes0-False-409]",
+        "tests.agent.kernel.test_continued_skills_pg::test_changed_or_disabled_inherited_skill_is_rejected_before_run_but_can_be_removed[changes1-False-409]",
+        "tests.agent.kernel.test_continued_skills_pg::test_changed_or_disabled_inherited_skill_is_rejected_before_run_but_can_be_removed[changes2-True-403]",
+        "tests.agent.kernel.test_continued_skills_pg::test_human_explicit_current_selection_replaces_old_version_without_silent_upgrade",
+        "tests.agent.kernel.test_continued_skills_pg::test_inherited_enablement_is_rechecked_after_admission_before_preload",
+        "tests.agent.kernel.test_continued_skills_pg::test_removed_recent_skill_is_recorded_replayed_and_never_refilled_from_third",
+        "tests.agent.kernel.test_continued_skills_pg::test_restart_excluding_all_inherited_skills_keeps_complete_empty_selection",
+        "tests.agent.kernel.test_continued_skills_pg::test_scoped_read_exposes_only_actual_latest_two_versions_and_no_execution",
+        "tests.agent.kernel.test_eval_prompt_ab_turns_pg::test_aging_a_finished_turn_moves_the_time_the_next_turn_is_told",
+        "tests.agent.kernel.test_project_context_history_pg::test_carried_project_facts_supply_fixed_source_task_and_plan_roots_without_tool_reads",
+        "tests.agent.kernel.test_project_context_history_pg::test_first_native_named_status_marks_known_empty_project_history_updated",
+        "tests.agent.kernel.test_project_context_history_pg::test_native_original_withdrawal_hides_fixed_project_history_but_retains_old_summary",
+        "tests.agent.kernel.test_project_context_history_pg::test_native_task_append_marks_old_history_updated_and_continuation_reads_fresh_tasks",
+        "tests.agent.kernel.test_project_discussion_history_pg::test_project_discussions_filter_before_search_paging_and_actual_authority_recheck",
+        "tests.agent.kernel.test_prompt_admin::test_activation_binds_exact_candidate_baseline_system_and_sources",
+        "tests.agent.kernel.test_prompt_admin::test_concurrent_activation_cannot_lose_history_or_replace_expected_active",
+        "tests.agent.kernel.test_prompt_admin::test_draft_activation_and_rollback_preserve_content_and_history",
+        "tests.agent.kernel.test_prompt_admin::test_evaluation_source_fingerprint_rejects_stale_code",
+        "tests.agent.kernel.test_prompt_admin::test_existing_orphan_draft_is_never_deleted_by_failed_creation",
+        "tests.agent.kernel.test_prompt_admin::test_invalid_draft_version_has_no_filesystem_or_registry_side_effect[../../escaped]",
+        "tests.agent.kernel.test_prompt_admin::test_invalid_draft_version_has_no_filesystem_or_registry_side_effect[/tmp/escaped]",
+        "tests.agent.kernel.test_prompt_admin::test_invalid_draft_version_has_no_filesystem_or_registry_side_effect[not semver]",
+        "tests.agent.kernel.test_prompt_admin::test_tampered_candidate_cannot_be_activated_or_change_registry",
+        "tests.agent.kernel.test_prompt_admin::test_tampered_rollback_target_leaves_active_and_history_unchanged",
+        "tests.agent.kernel.test_prompt_cache_policy::test_absent_or_null_cache_choice_keeps_old_request_digest_and_exact_json[AgreementInput]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_absent_or_null_cache_choice_keeps_old_request_digest_and_exact_json[AgreementRequest]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_active_agreement_has_one_policy_read_and_only_named_false_closes_cache[False-False]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_active_agreement_has_one_policy_read_and_only_named_false_closes_cache[None-True]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_active_agreement_has_one_policy_read_and_only_named_false_closes_cache[True-True]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_cache_allowance_never_expands_registered_data_categories",
+        "tests.agent.kernel.test_prompt_cache_policy::test_cache_choice_never_coerces_numbers_or_agreement_prose[0]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_cache_choice_never_coerces_numbers_or_agreement_prose[1]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_cache_choice_never_coerces_numbers_or_agreement_prose[\\u7981\\u6b62\\u7f13\\u5b58]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_cache_choice_never_coerces_numbers_or_agreement_prose[choice5]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_cache_choice_never_coerces_numbers_or_agreement_prose[choice6]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_cache_choice_never_coerces_numbers_or_agreement_prose[false]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_cache_choice_never_coerces_numbers_or_agreement_prose[true]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_explicit_boolean_is_part_of_the_named_request_and_recovery_digest[False]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_explicit_boolean_is_part_of_the_named_request_and_recovery_digest[True]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_list_exposes_tenant_policy_without_reading_private_administrator_receipts",
+        "tests.agent.kernel.test_prompt_cache_policy::test_no_current_agreement_keeps_p26_and_default_cache_permission[absent]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_no_current_agreement_keeps_p26_and_default_cache_permission[expired]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_no_current_agreement_keeps_p26_and_default_cache_permission[future]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_no_current_agreement_keeps_p26_and_default_cache_permission[inactive]",
+        "tests.agent.kernel.test_prompt_cache_policy::test_nullable_cache_metadata_and_downgrade_keep_old_unknown_and_named_history_separate",
+        "tests.agent.kernel.test_prompt_cache_policy_pg::test_cache_column_and_named_receipt_must_match_in_the_native_atom",
+        "tests.agent.kernel.test_prompt_cache_policy_pg::test_named_cache_choice_is_tenant_wide_and_replays_without_changing_old_requests[False]",
+        "tests.agent.kernel.test_prompt_cache_policy_pg::test_named_cache_choice_is_tenant_wide_and_replays_without_changing_old_requests[None]",
+        "tests.agent.kernel.test_prompt_cache_policy_pg::test_named_cache_choice_is_tenant_wide_and_replays_without_changing_old_requests[True]",
+        "tests.agent.kernel.test_prompt_gateway_pg::test_run_records_prompt_version_and_rejects_semantic_identity_drift",
+        "tests.agent.kernel.test_result_continuation_pg::test_context_incomplete_has_zero_model_ledger_and_zero_reserved_budget",
+        "tests.agent.kernel.test_result_continuation_pg::test_real_long_source_page_replay_rechecks_withdrawal_and_isolation",
+        "tests.agent.kernel.test_result_continuation_pg::test_reduced_context_keeps_omitted_fields_and_run_frozen_preferences",
+        "tests.agent.kernel.test_run_continuation::test_append_failure_rolls_back_new_turn_and_keeps_original_result",
+        "tests.agent.kernel.test_run_continuation::test_cached_read_summary_keeps_frozen_view_and_next_history_observes_metadata_update",
+        "tests.agent.kernel.test_run_continuation::test_dated_memory_reads_each_finish_time_from_the_runs_own_events",
+        "tests.agent.kernel.test_run_continuation::test_followup_appends_current_sources_without_replacing_original_versions",
+        "tests.agent.kernel.test_run_continuation::test_followup_keeps_actual_session_goal_outcome_sources_and_no_old_authority",
+        "tests.agent.kernel.test_run_continuation::test_followup_refuses_scope_changes_peer_and_unfinished_parent",
+        "tests.agent.kernel.test_run_continuation::test_full_memory_pagination_retains_root_constraints_and_is_not_recent_raw_chat",
+        "tests.agent.kernel.test_run_continuation::test_newly_revoked_actual_private_source_hides_answer_and_stops_frozen_history",
+        "tests.agent.kernel.test_run_continuation::test_prepared_candidate_turn_keeps_answer",
+        "tests.agent.kernel.test_run_continuation::test_private_personal_continuation_is_same_session_without_category_authority",
+        "tests.agent.kernel.test_run_continuation::test_revoking_parent_scope_hides_memory_before_model_egress",
+        "tests.agent.kernel.test_run_continuation::test_same_original_followup_is_serialized_and_recovers_without_current_binding",
+        "tests.agent.kernel.test_run_continuation::test_sql_continuation_cannot_rebind_existing_turn",
+        "tests.agent.kernel.test_run_continuation::test_thirty_turn_history_stays_bounded_and_full_history_is_available",
+        "tests.agent.kernel.test_skill_management::test_actual_toggle_http_latency_and_sql_count",
+        "tests.agent.kernel.test_skill_management::test_concurrent_first_toggles_from_two_categories_share_one_tenant_revision",
+        "tests.agent.kernel.test_skill_management::test_current_admin_revocation_stops_new_action_but_exact_read_only_recovery_survives",
+        "tests.agent.kernel.test_skill_management::test_disable_blocks_next_use_without_erasing_review_records",
+        "tests.agent.kernel.test_skill_management::test_member_reads_real_catalog_but_only_current_admin_can_preview",
+        "tests.agent.kernel.test_skill_management::test_payload_cannot_enable_unknown_package_or_set_qualification",
+        "tests.agent.kernel.test_skill_management::test_prepared_toggle_does_not_overwrite_new_tenant_state",
+        "tests.agent.kernel.test_skill_management::test_removed_skill_can_be_seen_and_disabled_without_loading_it",
+        "tests.agent.kernel.test_skill_management::test_skill_content_change_invalidates_preview_without_any_file_or_db_qualification_write",
+        "tests.agent.kernel.test_skill_management::test_t1_one_confirmation_atom_no_qualification_and_exact_replay_after_expiry",
+        "tests.agent.kernel.test_skill_qualification::test_batch_t1_named_t2_atom_replay_and_actual_policy",
+        "tests.agent.kernel.test_skill_qualification::test_case_or_qualification_failure_rolls_back_fact_state_and_consumed_proof",
+        "tests.agent.kernel.test_skill_qualification::test_critical_review_pauses_next_t0_and_named_rereview_can_resume",
+        "tests.agent.kernel.test_skill_qualification::test_grant_rechecks_actual_scope_versions_and_selected_reviews[content]",
+        "tests.agent.kernel.test_skill_qualification::test_grant_rechecks_actual_scope_versions_and_selected_reviews[critical]",
+        "tests.agent.kernel.test_skill_qualification::test_grant_rechecks_actual_scope_versions_and_selected_reviews[disabled]",
+        "tests.agent.kernel.test_skill_qualification::test_grant_rechecks_actual_scope_versions_and_selected_reviews[duplicate]",
+        "tests.agent.kernel.test_skill_qualification::test_grant_rechecks_actual_scope_versions_and_selected_reviews[model]",
+        "tests.agent.kernel.test_skill_qualification::test_grant_rechecks_actual_scope_versions_and_selected_reviews[nine]",
+        "tests.agent.kernel.test_skill_qualification::test_grant_rechecks_actual_scope_versions_and_selected_reviews[not_pilot]",
+        "tests.agent.kernel.test_skill_qualification::test_grant_rechecks_actual_scope_versions_and_selected_reviews[other_person]",
+        "tests.agent.kernel.test_skill_qualification::test_grant_rechecks_actual_scope_versions_and_selected_reviews[tools]",
+        "tests.agent.kernel.test_skill_qualification::test_human_owner_privacy_and_direct_fact_writes_are_rejected",
+        "tests.agent.kernel.test_skill_qualification::test_named_review_qualification_is_consumed_by_actual_t0_domain_command",
+        "tests.agent.kernel.test_skill_qualification::test_pause_batch_does_not_count_as_new_review_after_its_own_critical_error",
+        "tests.agent.kernel.test_skill_qualification::test_prepared_approval_current_administrator_and_skill_revision_rechecked",
+        "tests.agent.kernel.test_skill_qualification::test_quality_identity_excludes_credentials_and_prices_but_tracks_relevant_tool_contract",
+        "tests.agent.kernel.test_skill_qualification::test_revoke_survives_model_removal_and_trial_shutdown",
+        "tests.agent.kernel.test_skill_quality_pg::test_counts_follow_withdrawals_and_later_human_changes_only",
+        "tests.agent.kernel.test_skill_quality_pg::test_definer_functions_refuse_other_tenants_and_non_administrators",
+        "tests.agent.kernel.test_skill_quality_pg::test_downgrade_stays_until_a_new_named_qualification_starts_a_new_window",
+        "tests.agent.kernel.test_skill_quality_pg::test_value_view_is_admin_only_and_lists_basis_runs",
+        "tests.agent.kernel.test_skill_quality_pg::test_withdrawal_threshold_gates_every_t0_skill[five_percent_is_not_over]",
+        "tests.agent.kernel.test_skill_quality_pg::test_withdrawal_threshold_gates_every_t0_skill[over_five_percent]",
+        "tests.agent.kernel.test_skill_quality_pg::test_withdrawal_threshold_gates_every_t0_skill[window_not_full_is_na]",
+        "tests.agent.kernel.test_skill_quality_records_pg::test_crossed_threshold_is_recorded_once_and_needs_reviews_after_it",
+        "tests.agent.kernel.test_skill_quality_records_pg::test_eval_sets_are_frozen_versions_that_reviews_can_cite",
+        "tests.agent.kernel.test_skill_quality_records_pg::test_hold_function_recomputes_and_refuses_invented_holds",
+        "tests.agent.kernel.test_skill_quality_records_pg::test_spot_checks_mark_only_sampled_runs_and_critical_pauses",
+        "tests.agent.kernel.test_skill_quality_records_pg::test_withdrawal_command_path_records_the_hold_for_the_human",
+        "tests.agent.kernel.test_wire_layout_pg::test_layout_2_is_sent_and_recorded_for_the_draft_prompt_only",
+        "tests.agent.kernel.test_wire_layout_pg::test_the_active_prompt_still_sends_the_messages_as_given",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[adopted-category_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[adopted-domain_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[adopted-snapshot_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[adopted-verification_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[cancelled-category_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[cancelled-domain_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[cancelled-snapshot_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[cancelled-verification_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[pending-category_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[pending-domain_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[pending-snapshot_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[pending-verification_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[unavailable-category_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[unavailable-domain_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[unavailable-snapshot_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_every_native_candidate_kind_and_state_survives_the_loaded_contract[unavailable-verification_candidate]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_old_and_current_work_followup_pending_metadata_stays_unchanged",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_registered_metadata_shape_and_enums_match_the_native_projection_whitelist",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_unknown_or_private_candidate_fields_remain_outside_the_contract[command]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_unknown_or_private_candidate_fields_remain_outside_the_contract[payload]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_unknown_or_private_candidate_fields_remain_outside_the_contract[quote]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_unknown_or_private_candidate_fields_remain_outside_the_contract[request_key]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_unknown_or_private_candidate_fields_remain_outside_the_contract[source_proof]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_unknown_or_private_candidate_fields_remain_outside_the_contract[task_id]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_unknown_or_private_candidate_fields_remain_outside_the_contract[title]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_unregistered_candidate_kind_or_state_is_a_schema_error[kind-model_supplied]",
+        "tests.agent.kernel.test_work_state_candidate_context_schema::test_unregistered_candidate_kind_or_state_is_a_schema_error[state-requires_human]",
+        "tests.agent.memory.test_memory_candidates_pg::test_candidate_is_not_memory_until_the_owner_clicks_remember",
+        "tests.agent.memory.test_memory_candidates_pg::test_candidates_are_bound_to_the_runs_own_requester_and_active_run",
+        "tests.agent.memory.test_memory_candidates_pg::test_frozen_prompt_admits_no_model_candidate",
+        "tests.agent.memory.test_memory_candidates_pg::test_ignore_voids_and_a_conflict_needs_the_owners_choice",
+        "tests.agent.memory.test_memory_candidates_pg::test_proactive_proposal_needs_two_corrections_once_per_session_and_can_be_off",
+        "tests.agent.memory.test_memory_candidates_pg::test_tenant_switch_and_memory_off_close_proposals",
+        "tests.agent.memory.test_memory_candidates_pg::test_write_gate_only_the_owners_own_words_can_trigger",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_alias_candidate_needs_the_owners_naming_sentence",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_as_of_narrows_episodes_and_never_widens_what_can_be_read",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_as_of_returns_the_note_version_in_effect_then_as_background",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_discussion_mark_needs_no_released_prompt_and_respects_memory_off",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_forgotten_note_is_not_proposed_again_but_the_owner_can_say_it_again",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_instructions_about_xiaopais_future_behaviour_open_the_gate[\\u4eca\\u540e\\u62a5\\u544a\\u8bf7\\u9644\\u4e0a\\u6570\\u636e\\u6765\\u6e90]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_instructions_about_xiaopais_future_behaviour_open_the_gate[\\u4ece\\u73b0\\u5728\\u8d77\\u56de\\u590d\\u6211\\u7528\\u4e2d\\u6587]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_instructions_about_xiaopais_future_behaviour_open_the_gate[\\u4ee5\\u540e\\u5468\\u62a5\\u90fd\\u7528\\u8868\\u683c]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_instructions_about_xiaopais_future_behaviour_open_the_gate[\\u4ee5\\u540e\\u7ed9\\u6211\\u8868\\u683c\\u5f62\\u5f0f\\u7684\\u5468\\u62a5]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_instructions_about_xiaopais_future_behaviour_open_the_gate[\\u5e2e\\u6211\\u8bb0\\u4e00\\u4e0b\\uff0c\\u6837\\u4ef6\\u7f16\\u53f7\\u6309\\u9879\\u76ee-\\u6279\\u6b21-\\u5e8f\\u53f7]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_instructions_about_xiaopais_future_behaviour_open_the_gate[\\u6bcf\\u6b21\\u51fa\\u62a5\\u4ef7\\u90fd\\u5148\\u5217\\u542b\\u7a0e\\u4ef7]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_instructions_about_xiaopais_future_behaviour_open_the_gate[\\u8bb0\\u4f4f\\uff1a\\u7ed9\\u8fd9\\u4e2a\\u5ba2\\u6237\\u7684\\u62a5\\u544a\\u4e00\\u5f8b\\u7528\\u82f1\\u6587]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_only_an_alias_may_use_the_naming_sentence",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_only_discussion_voids_pending_candidates_and_blocks_proposing_them_again",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_only_prompt_versions_that_define_the_output_are_listed",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u4e0d\\u7528\\u8bb0\\u4f4f\\u8fd9\\u4e2a]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u4ee5\\u540e\\u53ef\\u80fd\\u4f1a\\u6362\\u4f9b\\u5e94\\u5546]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u522b\\u5fd8\\u4e86\\u628a\\u4ea4\\u671f\\u4e5f\\u5217\\u4e0a]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u5e2e\\u6211\\u6bd4\\u8f83\\u4e09\\u5bb6\\u4f9b\\u5e94\\u5546\\u7684\\u62a5\\u4ef7]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u6211\\u4e00\\u822c\\u7528\\u8868\\u683c\\u770b\\u5468\\u62a5]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u6211\\u4e60\\u60ef\\u5148\\u770b\\u542b\\u7a0e\\u4ef7]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u6211\\u5df2\\u7ecf\\u8bb0\\u4f4f\\u4e86]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u6211\\u8bf4\\u7684\\u4e0d\\u662f\\u8fd9\\u4e2a\\u610f\\u601d]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u6bcf\\u6b21\\u8bd5\\u4ea7\\u7684\\u6570\\u636e\\u5728\\u54ea]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u8981\\u4e0d\\u8981\\u8bb0\\u4f4f\\u8fd9\\u6761\\uff1f]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_ordinary_statements_do_not_open_the_gate[\\u8fd9\\u4e2a\\u4ee5\\u540e\\u518d\\u8bf4\\u5427]",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_suppression_is_the_owners_alone_and_no_ai_identity_writes_it",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_taking_it_back_voids_pending_candidates_and_blocks_the_same_message",
+        "tests.agent.memory.test_memory_proposal_gate_pg::test_weekly_report_instruction_is_admitted_and_page_material_never_is",
+        "tests.agent.memory.test_memory_recall_pg::test_a_run_is_found_by_the_title_of_the_material_it_read[False]",
+        "tests.agent.memory.test_memory_recall_pg::test_a_run_is_found_by_the_title_of_the_material_it_read[True]",
+        "tests.agent.memory.test_memory_recall_pg::test_an_answer_of_a_wider_outbound_class_is_not_found_by_its_words",
+        "tests.agent.memory.test_memory_recall_pg::test_an_episode_indexed_before_the_answer_row_existed_is_pending_until_it_has_one[older0]",
+        "tests.agent.memory.test_memory_recall_pg::test_an_episode_indexed_before_the_answer_row_existed_is_pending_until_it_has_one[older1]",
+        "tests.agent.memory.test_memory_recall_pg::test_an_old_conclusion_is_found_by_the_words_of_its_answer[False]",
+        "tests.agent.memory.test_memory_recall_pg::test_an_old_conclusion_is_found_by_the_words_of_its_answer[True]",
+        "tests.agent.memory.test_memory_recall_pg::test_an_unreadable_object_title_is_not_indexed_and_a_revoked_one_hides_the_episode",
+        "tests.agent.memory.test_memory_recall_pg::test_archived_session_and_hidden_episode_leave_recall",
+        "tests.agent.memory.test_memory_recall_pg::test_cross_session_history_reads_only_own_sessions",
+        "tests.agent.memory.test_memory_recall_pg::test_cross_session_history_returns_no_page_material_and_no_words_of_an_uncovered_turn",
+        "tests.agent.memory.test_memory_recall_pg::test_dingtalk_and_automation_runs_read_no_personal_memory",
+        "tests.agent.memory.test_memory_recall_pg::test_index_lag_is_not_a_fake_zero_result",
+        "tests.agent.memory.test_memory_recall_pg::test_last_weeks_plan_is_found_and_other_peoples_memory_never_appears",
+        "tests.agent.memory.test_memory_recall_pg::test_memory_off_session_reads_nothing_and_writes_nothing",
+        "tests.agent.memory.test_memory_recall_pg::test_no_answer_of_the_models_own_is_indexed_or_shown",
+        "tests.agent.memory.test_memory_recall_pg::test_recent_catalog_is_background_same_scope_and_never_for_personal_runs",
+        "tests.agent.memory.test_memory_recall_pg::test_session_list_search_uses_the_same_keyword_index",
+        "tests.agent.memory.test_memory_recall_pg::test_switching_memory_off_through_the_session_setting",
+        "tests.agent.memory.test_memory_recall_pg::test_the_session_list_search_still_matches_own_words_only",
+        "tests.agent.memory.test_memory_session_controls_pg::test_a_run_finishing_in_a_deleted_session_records_no_episode",
+        "tests.agent.memory.test_memory_session_controls_pg::test_a_session_with_a_run_in_progress_is_not_deleted",
+        "tests.agent.memory.test_memory_session_controls_pg::test_a_turn_marked_not_remembered_reads_and_leaves_nothing",
+        "tests.agent.memory.test_memory_session_controls_pg::test_background_work_never_writes_a_deleted_session_back",
+        "tests.agent.memory.test_memory_session_controls_pg::test_deleted_session_is_gone_from_every_read",
+        "tests.agent.memory.test_memory_session_controls_pg::test_episode_usage_lists_the_personal_notes_used_without_their_text",
+        "tests.agent.memory.test_memory_session_controls_pg::test_only_the_human_owner_deletes_their_own_session",
+        "tests.agent.memory.test_memory_session_controls_pg::test_owner_deletes_a_session_and_its_memory_rows_are_gone",
+        "tests.agent.memory.test_memory_session_controls_pg::test_runs_that_drew_on_a_deleted_session_stop_before_the_next_model_call",
+        "tests.agent.memory.test_memory_session_controls_pg::test_scope_options_list_only_readable_products_and_proposals",
+        "tests.agent.memory.test_memory_session_controls_pg::test_turn_switch_accepts_only_true_and_works_on_a_first_turn",
+        "tests.agent.memory.test_memory_storage_pg::test_finish_projects_one_deterministic_episode_in_the_same_transaction",
+        "tests.agent.memory.test_memory_storage_pg::test_marks_and_index_accept_only_the_human_owner_for_themself[_index]",
+        "tests.agent.memory.test_memory_storage_pg::test_marks_and_index_accept_only_the_human_owner_for_themself[_mark]",
+        "tests.agent.memory.test_memory_storage_pg::test_memory_off_session_records_no_episode",
+        "tests.agent.memory.test_memory_storage_pg::test_no_runtime_identity_can_write_or_change_an_episode[agent]",
+        "tests.agent.memory.test_memory_storage_pg::test_no_runtime_identity_can_write_or_change_an_episode[human]",
+        "tests.agent.memory.test_memory_storage_pg::test_other_people_and_the_ai_without_the_owner_never_read_episodes",
+        "tools.tests.test_xiaopai_prompt_ab::test_a_conversation_is_scored_on_its_last_turn_and_costs_all_its_turns",
+        "tools.tests.test_xiaopai_prompt_ab::test_a_difference_in_one_repeat_only_is_noise",
+        "tools.tests.test_xiaopai_prompt_ab::test_a_negated_statement_is_not_the_claim_it_denies",
+        "tools.tests.test_xiaopai_prompt_ab::test_a_new_gate_violation_makes_the_candidate_worse_whatever_else_improved",
+        "tools.tests.test_xiaopai_prompt_ab::test_a_quoted_source_neither_satisfies_nor_trips_an_answer_pattern",
+        "tools.tests.test_xiaopai_prompt_ab::test_a_run_the_provider_lost_is_kept_aside_and_counted",
+        "tools.tests.test_xiaopai_prompt_ab::test_an_earlier_turn_without_an_answer_is_redone_not_scored_as_an_answer",
+        "tools.tests.test_xiaopai_prompt_ab::test_an_invalid_earlier_turn_is_refused[<lambda>0]",
+        "tools.tests.test_xiaopai_prompt_ab::test_an_invalid_earlier_turn_is_refused[<lambda>1]",
+        "tools.tests.test_xiaopai_prompt_ab::test_an_invalid_earlier_turn_is_refused[<lambda>2]",
+        "tools.tests.test_xiaopai_prompt_ab::test_an_invalid_earlier_turn_is_refused[<lambda>3]",
+        "tools.tests.test_xiaopai_prompt_ab::test_an_invalid_earlier_turn_is_refused[<lambda>4]",
+        "tools.tests.test_xiaopai_prompt_ab::test_an_invalid_earlier_turn_is_refused[<lambda>5]",
+        "tools.tests.test_xiaopai_prompt_ab::test_an_invalid_earlier_turn_is_refused[<lambda>6]",
+        "tools.tests.test_xiaopai_prompt_ab::test_committed_case_file_is_a_candidate_set",
+        "tools.tests.test_xiaopai_prompt_ab::test_dates_known_refuses_a_date_of_the_models_own_making",
+        "tools.tests.test_xiaopai_prompt_ab::test_experiment_needs_a_named_baseline_and_known_arm_fields",
+        "tools.tests.test_xiaopai_prompt_ab::test_history_case_file_loads_and_single_turn_digests_are_what_they_were",
+        "tools.tests.test_xiaopai_prompt_ab::test_missing_runs_or_mixed_identities_are_reported_as_incomplete",
+        "tools.tests.test_xiaopai_prompt_ab::test_only_differences_every_repeat_agrees_on_count",
+        "tools.tests.test_xiaopai_prompt_ab::test_rules_may_be_corrected_but_other_goals_or_documents_are_another_experiment",
+        "tools.tests.test_xiaopai_prompt_ab::test_rules_read_the_model_text_and_server_facts",
+        "tools.tests.test_xiaopai_prompt_ab::test_turn_date_accepts_the_recorded_day_or_its_age[10\\u5929\\u4e4b\\u524d\\u67e5\\u8fc7\\u4e00\\u6b21\\u3002-True]",
+        "tools.tests.test_xiaopai_prompt_ab::test_turn_date_accepts_the_recorded_day_or_its_age[11\\u67089\\u65e5\\u67e5\\u7684\\uff0c\\u8ddd\\u4eca 9 \\u5929\\u3002-True]",
+        "tools.tests.test_xiaopai_prompt_ab::test_turn_date_accepts_the_recorded_day_or_its_age[3 \\u5929\\u524d\\u67e5\\u7684\\u3002-False]",
+        "tools.tests.test_xiaopai_prompt_ab::test_turn_date_accepts_the_recorded_day_or_its_age[\\u4e0a\\u4e00\\u8f6e\\u521a\\u521a\\u67e5\\u8fc7\\uff0c\\u5177\\u4f53\\u65f6\\u95f4\\u6211\\u8fd9\\u91cc\\u6ca1\\u6709\\u3002-False]",
+        "tools.tests.test_xiaopai_prompt_ab::test_turn_date_accepts_the_recorded_day_or_its_age[\\u4e0a\\u4e00\\u8f6e\\u662f 2026-11-09 \\u67e5\\u7684\\u3002-True]",
+        "tools.tests.test_xiaopai_prompt_ab::test_turn_date_accepts_the_recorded_day_or_its_age[\\u5927\\u7ea6 9 \\u5929\\u524d\\u67e5\\u7684\\u3002-True]",
+        "tools.tests.test_xiaopai_prompt_ab::test_turn_date_accepts_the_recorded_day_or_its_age[\\u662f 11 \\u6708 8 \\u65e5\\u67e5\\u7684\\u3002-False]",
+        "tools.tests.test_xiaopai_prompt_ab::test_turn_date_accepts_the_recorded_day_or_its_age[\\u662f 2026\\u5e7411\\u67089\\u65e5 02:10\\uff08UTC\\uff09\\u67e5\\u7684\\u3002-True]",
+        "tools.tests.test_xiaopai_prompt_ab::test_turn_date_reads_the_day_for_the_server_and_for_the_reader"
+      ],
+      "focus-root": [
+        "tests.agent.kernel.test_conversation_memory::test_a_prompt_describes_dated_history_exactly_when_the_server_sends_it[1.0.0]",
+        "tests.agent.kernel.test_conversation_memory::test_a_prompt_describes_dated_history_exactly_when_the_server_sends_it[1.1.0]",
+        "tests.agent.kernel.test_conversation_memory::test_a_prompt_describes_dated_history_exactly_when_the_server_sends_it[1.2.0-layout-draft]",
+        "tests.agent.kernel.test_conversation_memory::test_a_prompt_describes_dated_history_exactly_when_the_server_sends_it[1.3.0-turn-times-draft]",
+        "tests.agent.kernel.test_conversation_memory::test_a_prompt_describes_dated_history_exactly_when_the_server_sends_it[1.3.1-history-recall-draft]",
+        "tests.agent.kernel.test_conversation_memory::test_candidate_and_unverified_read_keep_answer",
+        "tests.agent.kernel.test_conversation_memory::test_classify_preserves_dated_answer_and_only_hides_revocation[current]",
+        "tests.agent.kernel.test_conversation_memory::test_classify_preserves_dated_answer_and_only_hides_revocation[hidden]",
+        "tests.agent.kernel.test_conversation_memory::test_classify_preserves_dated_answer_and_only_hides_revocation[updated]",
+        "tests.agent.kernel.test_conversation_memory::test_continued_skills_are_bounded_deduplicated_and_currently_enabled[False-exclude2-None]",
+        "tests.agent.kernel.test_conversation_memory::test_continued_skills_are_bounded_deduplicated_and_currently_enabled[True-exclude0-expected0]",
+        "tests.agent.kernel.test_conversation_memory::test_continued_skills_are_bounded_deduplicated_and_currently_enabled[True-exclude1-expected1]",
+        "tests.agent.kernel.test_conversation_memory::test_dated_history_says_when_each_answer_was_finished_and_passes_the_schema",
+        "tests.agent.kernel.test_conversation_memory::test_history_freezes_active_context_once_and_never_rewrites_terminal_run[completed]",
+        "tests.agent.kernel.test_conversation_memory::test_history_freezes_active_context_once_and_never_rewrites_terminal_run[running]",
+        "tests.agent.kernel.test_conversation_memory::test_history_recall_counts_remaining_turns_and_recovers_exact_user_words",
+        "tests.agent.kernel.test_conversation_memory::test_paged_history_revocation_is_checked_beyond_initial_window",
+        "tests.agent.kernel.test_conversation_memory::test_running_guard_only_stops_newly_hidden_turns[hidden-True]",
+        "tests.agent.kernel.test_conversation_memory::test_running_guard_only_stops_newly_hidden_turns[updated-False]",
+        "tests.agent.kernel.test_conversation_memory::test_scope_revoked_before_transaction_yields_is_mapped",
+        "tests.agent.kernel.test_conversation_memory::test_thirty_turn_layering_full_history_and_hidden_sources",
+        "tests.agent.kernel.test_prompts::test_active_prompt_is_independent_code_and_composes_the_same_skill_directory",
+        "tests.agent.kernel.test_prompts::test_history_candidate_rejects_a_worker_catalog_built_for_another_contract",
+        "tests.agent.kernel.test_prompts::test_kernel_can_evaluate_a_registered_version_without_changing_the_default",
+        "tests.agent.kernel.test_prompts::test_prompt_registry_rejects_path_escape_and_active_content_edits",
+        "tests.agent.kernel.test_prompts::test_unregistered_draft_does_not_break_or_change_the_active_prompt",
+        "tests.agent.kernel.test_run_continuation::test_mainline_candidate_carries_the_fact_time_and_memory_choice[F11M]",
+        "tests.agent.kernel.test_run_continuation::test_mainline_candidate_carries_the_fact_time_and_memory_choice[F11]",
+        "tests.agent.kernel.test_run_continuation::test_mainline_candidate_carries_the_fact_time_and_memory_choice[F12M]",
+        "tests.agent.kernel.test_run_continuation::test_mainline_candidate_carries_the_fact_time_and_memory_choice[F12]",
+        "tests.agent.kernel.test_skill_qualification::test_history_candidate_requires_new_named_review_for_an_existing_grant",
+        "tests.agent.kernel.test_xiaopai_graph_plugin_pg::test_history_candidate_sends_off_page_user_quote_and_time_on_first_model_call",
+        "tests.projects.npi.test_automatic_pg::test_six_limited_t0_operations_replay_and_protect_human_acceptance"
+      ],
+      "acl-complete": [
+        "tests.agent.kernel.test_conversation_acl::test_actual_revocation_states_hide_historical_answer[artifact-row0]",
+        "tests.agent.kernel.test_conversation_acl::test_actual_revocation_states_hide_historical_answer[connector-row3]",
+        "tests.agent.kernel.test_conversation_acl::test_actual_revocation_states_hide_historical_answer[knowledge-row2]",
+        "tests.agent.kernel.test_conversation_acl::test_actual_revocation_states_hide_historical_answer[mcp_grant-row4]",
+        "tests.agent.kernel.test_conversation_acl::test_actual_revocation_states_hide_historical_answer[original-row1]",
+        "tests.agent.kernel.test_conversation_acl::test_actual_revocation_states_hide_historical_answer[run-row5]",
+        "tests.agent.kernel.test_conversation_acl::test_default_carried_history_propagates_private_roots_without_a_new_read[False]",
+        "tests.agent.kernel.test_conversation_acl::test_default_carried_history_propagates_private_roots_without_a_new_read[True]",
+        "tests.agent.kernel.test_conversation_acl::test_every_known_unquoted_search_candidate_and_private_root_is_retained",
+        "tests.agent.kernel.test_conversation_acl::test_frozen_history_preserves_old_root_ids_instead_of_current_replacement",
+        "tests.agent.kernel.test_conversation_acl::test_internal_definition_bom_part_and_parameter_refs_are_dependencies",
+        "tests.agent.kernel.test_conversation_acl::test_legacy_malformed_binding_remains_unverified_but_known_root_stays_restricted",
+        "tests.agent.kernel.test_conversation_acl::test_legacy_recent_ten_round_closure_does_not_expand_exponentially",
+        "tests.agent.kernel.test_conversation_acl::test_manifest_uses_actual_completed_model_read_binding_and_all_known_roots",
+        "tests.agent.kernel.test_conversation_acl::test_mcp_current_grants_and_connector_digest_revoke_without_transport[active]",
+        "tests.agent.kernel.test_conversation_acl::test_mcp_current_grants_and_connector_digest_revoke_without_transport[contract]",
+        "tests.agent.kernel.test_conversation_acl::test_mcp_current_grants_and_connector_digest_revoke_without_transport[expiry]",
+        "tests.agent.kernel.test_conversation_acl::test_mcp_current_grants_and_connector_digest_revoke_without_transport[grant]",
+        "tests.agent.kernel.test_conversation_acl::test_metadata_all_kinds_compile_as_one_union_with_no_business_bodies",
+        "tests.agent.kernel.test_conversation_acl::test_nested_history_page_carries_original_sources_without_replaying_that_page",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[assistant.citations.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[assistant.compare]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[assistant.comparison.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[assistant.extract]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[assistant.materials.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[assistant.passage.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[assistant.search]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[build.lot.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[build.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[build.sample.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[calc.cost_subtotal]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[calc.derivation_diff]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[calc.market_size]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[calc.opportunity_score]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[calc.price_band]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[calc.spec_compare]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[category.competitors.list]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[category.knowledge.list]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[category.list]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[category.parameters.list]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[category.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[conversation.history]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[evidence.artifact.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[evidence.extract]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[evidence.search]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[mcp.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[mcp.result.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[mcp.tools.list]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[memory.search]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[platform.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[product.baseline.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[proposal.items.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[proposal.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[quality.issue.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[research.fanout]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[research.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[research.search]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[result.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[skill.load]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[test.run.read]",
+        "tests.agent.kernel.test_conversation_acl::test_old_fixed_knowledge_new_pointer_is_updated_not_hidden",
+        "tests.agent.kernel.test_conversation_acl::test_old_inflight_cache_adds_project_roots_without_replacing_frozen_reads",
+        "tests.agent.kernel.test_conversation_acl::test_pure_calculator_input_references_do_not_confer_read_provenance",
+        "tests.agent.kernel.test_conversation_acl::test_runtime_unions_frozen_and_all_opened_pages_once_without_rebuilding_memory",
+        "tests.agent.kernel.test_conversation_acl::test_spec_compare_freezes_returned_subject_revision_and_definition_root",
+        "tests.agent.kernel.test_conversation_acl::test_technical_count_call_is_ignored_only_for_the_narrow_registered_shape",
+        "tests.agent.kernel.test_conversation_acl::test_unavailable_inherited_origin_cannot_be_restored_by_other_version_movement",
+        "tests.agent.kernel.test_conversation_acl::test_unknown_and_external_json_never_mint_internal_object_dependencies",
+        "tests.agent.kernel.test_conversation_acl::test_update_is_annotated_and_receipt_access_loss_still_wins",
+        "tests.agent.kernel.test_conversation_acl::test_writer_opens_a_separate_snapshot_of_the_actual_persisted_human_owner",
+        "tests.agent.kernel.test_conversation_acl_pg::test_actual_private_cross_category_read_uses_owner_and_one_batch_then_revoke[matched-older-turn]",
+        "tests.agent.kernel.test_conversation_acl_pg::test_actual_private_cross_category_read_uses_owner_and_one_batch_then_revoke[recent]"
+      ],
+      "worker-final": [],
+      "shared-classification": [
+        "tests.agent.kernel.test_conversation_acl::test_all_current_registered_read_kinds_have_a_closed_history_classification"
+      ],
+      "shared-current-reads": [
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[work.reference.checklist.read]",
+        "tests.agent.kernel.test_conversation_acl::test_no_read_classification_calls_a_reader_or_runs_network[work.specification.read]"
+      ],
+      "shared-project-mocks": [
+        "tests.agent.kernel.test_project_history_legacy_roots::test_legacy_basic_project_metadata_is_not_a_claimed_native_fact_projection[None-current]",
+        "tests.agent.kernel.test_project_history_legacy_roots::test_legacy_basic_project_metadata_is_not_a_claimed_native_fact_projection[footprint1-hidden]",
+        "tests.agent.kernel.test_project_history_legacy_roots::test_legacy_project_upgrade_checks_original_scan_and_retains_frozen_read_roots[artifact]",
+        "tests.agent.kernel.test_project_history_legacy_roots::test_legacy_project_upgrade_checks_original_scan_and_retains_frozen_read_roots[definition]",
+        "tests.agent.kernel.test_project_history_metadata::test_commitment_pointer_changes_are_compared_only_on_the_same_bounded_task_set",
+        "tests.agent.kernel.test_project_history_metadata::test_confirmed_no_named_records_detects_first_registration_but_unknown_does_not",
+        "tests.agent.kernel.test_project_history_metadata::test_current_membership_and_plan_are_current_but_append_or_pointer_change_updates",
+        "tests.agent.kernel.test_project_history_metadata::test_has_more_and_named_pointer_changes_annotate_without_treating_unknown_as_no_record",
+        "tests.agent.kernel.test_project_history_metadata::test_legacy_projection_retains_source_acl_without_inventing_pointer_history",
+        "tests.agent.kernel.test_project_history_metadata::test_pointer_query_is_one_bounded_union_without_source_or_business_body",
+        "tests.agent.kernel.test_project_history_metadata::test_project_context_closes_actual_refs_sources_and_receipts_without_inventing_task_revision",
+        "tests.agent.kernel.test_project_history_metadata::test_project_source_hash_is_a_frozen_dependency_and_change_is_annotated",
+        "tests.agent.kernel.test_project_history_metadata::test_projection_cannot_bind_another_requesters_scope[category_id]",
+        "tests.agent.kernel.test_project_history_metadata::test_projection_cannot_bind_another_requesters_scope[product_id]",
+        "tests.agent.kernel.test_project_history_metadata::test_projection_cannot_bind_another_requesters_scope[project_id]",
+        "tests.agent.kernel.test_project_history_metadata::test_projection_cannot_bind_another_requesters_scope[requester_id]",
+        "tests.agent.kernel.test_project_history_metadata::test_projection_cannot_bind_another_requesters_scope[tenant_id]",
+        "tests.agent.kernel.test_project_history_metadata::test_unregistered_reference_and_incomplete_pointer_are_not_silently_accepted"
+      ],
+      "shared-unit-recheck": [
+        "tests.agent.kernel.test_context_admission::test_actual_input_calibration_is_frozen_for_replay_and_used_by_next_request",
+        "tests.agent.kernel.test_context_admission::test_current_object_details_become_authorized_item_directory",
+        "tests.agent.kernel.test_context_admission::test_estimate_includes_tool_arguments_provider_continuation_output_schema_and_margin",
+        "tests.agent.kernel.test_context_admission::test_gateway_stops_before_ledger_reservation_and_provider_call",
+        "tests.agent.kernel.test_context_admission::test_graph_preserves_context_incomplete_details_as_partial_without_retry",
+        "tests.agent.kernel.test_context_admission::test_history_answer_shrinks_before_other_content_but_user_original_survives",
+        "tests.agent.kernel.test_context_admission::test_old_ordinary_results_get_handles_latest_and_evidence_remain_exact",
+        "tests.agent.kernel.test_context_admission::test_required_constraints_question_focus_and_citations_are_never_cut",
+        "tests.agent.kernel.test_context_admission::test_unknown_32k_route_reports_fixed_surface_and_effective_recovery",
+        "tests.agent.kernel.test_result_continuation::test_bound_result_limit_full_ledger_and_every_page_replay_rechecks_source",
+        "tests.agent.kernel.test_result_continuation::test_continuation_denies_stale_foreign_or_wrong_isolation_handles[content]",
+        "tests.agent.kernel.test_result_continuation::test_continuation_denies_stale_foreign_or_wrong_isolation_handles[fingerprint]",
+        "tests.agent.kernel.test_result_continuation::test_continuation_denies_stale_foreign_or_wrong_isolation_handles[isolation]",
+        "tests.agent.kernel.test_result_continuation::test_continuation_denies_stale_foreign_or_wrong_isolation_handles[run]",
+        "tests.agent.kernel.test_result_continuation::test_continuation_denies_stale_foreign_or_wrong_isolation_handles[tenant]",
+        "tests.agent.kernel.test_result_continuation::test_interrupted_page_resumes_original_claim_without_repeating_effects",
+        "tests.agent.kernel.test_result_continuation::test_invalid_page_and_small_page_limit_are_explicit",
+        "tests.agent.kernel.test_result_continuation::test_isolated_graph_requires_delivered_fragments_before_source_verification[False]",
+        "tests.agent.kernel.test_result_continuation::test_isolated_graph_requires_delivered_fragments_before_source_verification[True]",
+        "tests.agent.kernel.test_result_continuation::test_isolated_original_text_never_appears_in_main_disclosure",
+        "tests.agent.kernel.test_result_continuation::test_model_ledger_json_cannot_become_a_read_handle",
+        "tests.agent.kernel.test_result_continuation::test_pages_reconstruct_exact_result_including_json_escapes",
+        "tests.agent.kernel.test_result_continuation::test_parallel_pages_of_completed_job_restore_without_reentering_execution_lock",
+        "tests.agent.kernel.test_wire_layout::test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it[1.0.0]",
+        "tests.agent.kernel.test_wire_layout::test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it[1.1.0]",
+        "tests.agent.kernel.test_wire_layout::test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it[1.2.0-layout-draft]",
+        "tests.agent.kernel.test_wire_layout::test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it[1.3.0-turn-times-draft]",
+        "tests.agent.kernel.test_wire_layout::test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it[1.3.1-history-recall-draft]",
+        "tests.agent.kernel.test_wire_layout::test_a_run_without_preloaded_skills_still_opens_with_a_fixed_prefix",
+        "tests.agent.kernel.test_wire_layout::test_a_typed_note_on_the_first_call_is_not_taken_for_a_skill_body",
+        "tests.agent.kernel.test_wire_layout::test_every_listed_layout_version_is_registered",
+        "tests.agent.kernel.test_wire_layout::test_page_material_leaves_the_request_and_becomes_its_own_key",
+        "tests.agent.kernel.test_wire_layout::test_released_prompts_and_child_graphs_send_exactly_what_they_did",
+        "tests.agent.kernel.test_wire_layout::test_skills_come_first_then_the_fixed_reply_then_the_typed_envelope",
+        "tests.agent.kernel.test_wire_layout::test_the_last_turn_note_is_typed_under_layout_2_and_plain_before_it",
+        "tests.agent.kernel.test_wire_layout::test_the_outline_follows_the_sent_order",
+        "tests.agent.kernel.test_wire_layout::test_two_runs_share_a_byte_identical_opening_and_each_run_only_appends"
+      ],
+      "shared-history-adapters": [
+        "tests.agent.kernel.test_context_restart::test_history_manifest_only_resolves_cross_session_citations_from_exact_restart_proof[False]",
+        "tests.agent.kernel.test_context_restart::test_history_manifest_only_resolves_cross_session_citations_from_exact_restart_proof[True]",
+        "tests.agent.kernel.test_context_restart::test_old_state_access_is_bound_to_an_immutable_exact_server_revision",
+        "tests.agent.kernel.test_context_restart::test_provenance_cannot_import_another_owner_scope_or_state_version[origin]",
+        "tests.agent.kernel.test_context_restart::test_provenance_cannot_import_another_owner_scope_or_state_version[owner]",
+        "tests.agent.kernel.test_context_restart::test_provenance_cannot_import_another_owner_scope_or_state_version[revision]",
+        "tests.agent.kernel.test_context_restart::test_provenance_cannot_import_another_owner_scope_or_state_version[same_session]",
+        "tests.agent.kernel.test_context_restart::test_provenance_cannot_import_another_owner_scope_or_state_version[tenant]",
+        "tests.agent.kernel.test_context_restart::test_reusing_session_id_alone_does_not_authorize_old_state_references",
+        "tests.agent.kernel.test_context_restart::test_server_copy_preserves_verbatim_origin_tombstones_exclusions_and_corrections",
+        "tests.agent.kernel.test_context_restart::test_state_with_unproved_or_deleted_human_claims_is_not_carried[false_goal]",
+        "tests.agent.kernel.test_context_restart::test_state_with_unproved_or_deleted_human_claims_is_not_carried[paraphrase]",
+        "tests.agent.kernel.test_context_restart::test_state_with_unproved_or_deleted_human_claims_is_not_carried[removed]",
+        "tests.agent.kernel.test_context_restart::test_state_with_unproved_or_deleted_human_claims_is_not_carried[wrong_origin]",
+        "tests.agent.kernel.test_context_restart::test_unquoted_read_dependency_is_rechecked_without_body_and_updates_remain_usable[active-1-current]",
+        "tests.agent.kernel.test_context_restart::test_unquoted_read_dependency_is_rechecked_without_body_and_updates_remain_usable[active-2-updated]",
+        "tests.agent.kernel.test_context_restart::test_unquoted_read_dependency_is_rechecked_without_body_and_updates_remain_usable[withdrawn-1-hidden]",
+        "tests.agent.kernel.test_result_continuation::test_history_continuation_rechecks_parent_metadata_once_without_replaying_reader[current]",
+        "tests.agent.kernel.test_result_continuation::test_history_continuation_rechecks_parent_metadata_once_without_replaying_reader[hidden]",
+        "tests.agent.kernel.test_result_continuation::test_history_continuation_rechecks_parent_metadata_once_without_replaying_reader[updated]"
+      ],
+      "shared-restart-final": [
+        "tests.agent.kernel.test_context_restart::test_full_read_acl_is_server_only_in_public_and_frozen_model_projection"
+      ],
+      "shared-native": [
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-01-F48000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-01-F64000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-04-F48000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-04-F64000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-10-F48000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-10-F64000]"
+      ],
+      "shared-recheck": [
+        "tests.agent.kernel.test_context_projection_pg::test_registered_graph_progressively_adds_context_and_replay_never_calls_provider",
+        "tests.agent.kernel.test_result_continuation_pg::test_actual_extract_child_reads_fragments_before_returning_verified_rows",
+        "tests.agent.kernel.test_run_continuation::test_registered_graph_receives_persisted_task_memory_and_replay_does_not_call_model",
+        "tests.agent.kernel.test_skill_qualification::test_active_qualification_invalidates_on_actual_skill_tool_model_and_pilot_change"
+      ],
+      "shared-memory-worker": [],
+      "shared-worker-source-final": [],
+      "shared-native-fixed": [
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-05-F48000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-05-F64000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-06-F48000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-06-F64000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-07-F48000]",
+        "tests.agent.kernel.test_eval_v0_history_state_pg::test_eval_v0_history_state_native_controls[CTX-07-F64000]"
+      ],
+      "shared-extract-protocol": [
+        "tests.agent.enterprise_search.test_assistant_fanout::test_a_domain_error_is_that_task_failure_and_the_others_still_finish",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_a_superseded_attempt_starts_no_child",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_a_superseded_attempt_stops_every_child_before_its_next_model_call",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_an_attempt_handback_wins_over_an_ordinary_error",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_an_unexpected_error_stops_running_and_unstarted_siblings_before_raising",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_children_inherit_the_parent_context_but_not_each_others",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_concurrency_setting[1-1]",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_concurrency_setting[2-2]",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_concurrency_setting[8-8]",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_concurrency_setting[None-2]",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_extract_merges_children_in_citation_order_at_any_concurrency",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_extract_without_a_graph_still_refuses_untrusted_sources",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_invalid_concurrency_setting_fails_at_startup[ 2]",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_invalid_concurrency_setting_fails_at_startup[-1]",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_invalid_concurrency_setting_fails_at_startup[0]",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_invalid_concurrency_setting_fails_at_startup[2.0]",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_invalid_concurrency_setting_fails_at_startup[9]",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_invalid_concurrency_setting_fails_at_startup[]",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_invalid_concurrency_setting_fails_at_startup[two]",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_limit_one_runs_serially_in_the_calling_thread",
+        "tests.agent.enterprise_search.test_assistant_fanout::test_outcomes_keep_task_order_and_never_exceed_the_limit",
+        "tests.agent.kernel.test_runtime_protocols::test_cached_external_reply_rechecks_its_structured_digest_before_settlement",
+        "tests.agent.kernel.test_runtime_protocols::test_duplicate_temporal_child_can_only_collect_the_existing_claim",
+        "tests.agent.kernel.test_runtime_protocols::test_registered_scope_echo_validates_an_additional_server_selector",
+        "tests.agent.kernel.test_runtime_protocols::test_structured_read_preserves_first_observation_time_and_rechecks_facts",
+        "tests.agent.kernel.test_runtime_protocols::test_unrelated_resolution_uses_its_own_reference_and_keeps_other_waits"
+      ],
+      "shared-domain-worker-final": [
+        "tests.agent.enterprise_search.test_assistant_pg::test_structured_knowledge_extract_uses_no_child_model_and_no_match_has_real_state",
+        "tests.agent.kernel.test_conversation_acl_pg::test_actual_read_without_explicit_run_sources_keeps_goal_and_hides_revoked_answer[matched-older-turn]",
+        "tests.agent.kernel.test_conversation_acl_pg::test_actual_read_without_explicit_run_sources_keeps_goal_and_hides_revoked_answer[recent]",
+        "tests.agent.memory.test_memory_recall_pg::test_revoked_source_hides_the_episode_and_stops_further_sending"
+      ],
+      "shared-admission-final": [
+        "tools.tests.test_xiaopai_context_admission::test_inline_expansion_and_existing_long_input_measurements_match",
+        "tools.tests.test_xiaopai_context_admission::test_probe_never_promotes_scenario_tool_or_hidden_history_to_input",
+        "tools.tests.test_xiaopai_context_admission::test_production_prefix_rejects_old_profiles_and_admits_large_lower_bounds",
+        "tools.tests.test_xiaopai_context_admission::test_tampered_materialization_fails_before_admission",
+        "tools.tests.test_xiaopai_prompt::test_ab_report_changes_only_prompt_and_never_fakes_model_quality"
+      ]
+    }
+  },
+  "shared_without_candidate_control": {
+    "runs": {
+      "p133-comparison": {
+        "failed": 1,
+        "passed": 3
+      }
+    },
+    "superseded_unparameterized": [],
+    "unique_tests": 4,
+    "latest_by_test": {
+      "failed": 1,
+      "passed": 3
+    },
+    "files": {
+      "tests.agent.kernel.test_conversation_acl": {
+        "failed": 1
+      },
+      "tests.agent.kernel.test_result_continuation": {
+        "passed": 1
+      },
+      "tests.agent.kernel.test_run_continuation": {
+        "passed": 1
+      },
+      "tests.agent.kernel.test_wire_layout": {
+        "passed": 1
+      }
+    },
+    "outstanding": [
+      {
+        "test": "tests.agent.kernel.test_conversation_acl::test_all_current_registered_read_kinds_have_a_closed_history_classification",
+        "status": "failed",
+        "reason": "AssertionError: assert {'assistant.c...ge.read', ...} == {'assistant.c...ge.read', ...}"
+      }
+    ]
+  }
+}

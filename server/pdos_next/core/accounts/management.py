@@ -33,7 +33,7 @@ INVITATION_LIFETIME = timedelta(hours=72)
 
 
 def _administrators():
-    from pdos_next.agent.kernel.models import TenantAdministrator
+    from pdos_next.agent.session.models import TenantAdministrator
 
     return TenantAdministrator
 

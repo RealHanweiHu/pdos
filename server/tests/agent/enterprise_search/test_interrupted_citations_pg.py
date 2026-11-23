@@ -10,12 +10,12 @@ from sqlalchemy.orm import Session
 
 from pdos_next.agent.enterprise_search import assistant_ledger as ledger
 from pdos_next.agent.enterprise_search.assistant_sources import human_snapshot
-from pdos_next.agent.kernel.deterministic_proofs import _historical_read, archived_citation_read
-from pdos_next.agent.kernel.execution import scope_for_run
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
-from pdos_next.agent.kernel.persistence import cancel_run
-from pdos_next.agent.kernel.run_reconciliation import finalize, mark_required
-from pdos_next.agent.kernel.work_state import record_finish
+from pdos_next.agent.domain_bindings.deterministic_proofs import _historical_read, archived_citation_read
+from pdos_next.agent.domain_bindings.execution import scope_for_run
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
+from pdos_next.agent.session.run_store import cancel_run
+from pdos_next.agent.governance.run_reconciliation import finalize, mark_required
+from pdos_next.agent.session.work_state import record_finish
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact
 from pdos_next.errors import DomainError

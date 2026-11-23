@@ -83,13 +83,13 @@ async function chosen(env, n = 4, value = page(env.props())) { await click(env, 
 const hasDetail = env => /aria-label="固定 BOM 每份原值"/.test(env.html());
 
 test("list requires explicit selection, then a fresh exact project Build read exposes only the chosen fixed engineering", async t => {
-  const env = environment(t); assert.match(env.html(), /正在读取本项目可读 Build/); await respond(env); assert.equal(env.calls.length, 1); assert.match(env.html(), /尚未选择 Build/); assert.equal(hasDetail(env), false);
+  const env = environment(t); assert.match(env.html(), /正在读取…/); await respond(env); assert.equal(env.calls.length, 1); assert.match(env.html(), /请选择一个 Build/); assert.equal(hasDetail(env), false);
   const fresh = page(); const before = structuredClone(fresh); await chosen(env, 5, fresh); assert.equal(hasDetail(env), true); assert.equal(env.calls.length, 2); assert.match(env.html(), /固定定义5/); assert.doesNotMatch(env.html(), /固定定义4|固定BOM4/); assert.deepEqual(fresh, before);
   assert.ok(env.calls.every(call => call.route === `v1/categories/${scope.categoryId}/products/${scope.productId}/builds?project_id=${scope.projectId}` && call.body === undefined));
 });
 
 test("fixed BOM quantities, loss and null values are never multiplied by plan or rounded", async t => {
-  const env = environment(t); await respond(env); await chosen(env); const html = env.html(); assert.match(html, /9007199254740993\.123456789012/); assert.match(html, /0\.100000000001/); assert.match(html, /不乘 Build 计划数量/); assert.match(html, /原值未知，不补默认单位/);
+  const env = environment(t); await respond(env); await chosen(env); const html = env.html(); assert.match(html, /9007199254740993\.123456789012/); assert.match(html, /0\.100000000001/); assert.match(html, /未乘 Build 数量/); assert.match(html, /原值未知，不补默认单位/);
   assert.match(html, /<td class="mono">未知<\/td><td>未知<\/td><td class="mono">未知/); assert.equal((html.match(/RD-fixed/g) ?? []).length, 2); assert.doesNotMatch(html, /90071992547409930|9007199254740994|物料已齐套|ERP 已确认/);
 });
 
@@ -101,11 +101,11 @@ test("both external-ref forms, partial metadata and null slots keep exact clocks
 
 test("source recheck and owner UUIDs do not become withdrawal, approval, named designers or freeze facts", async t => {
   const env = environment(t), fresh = page(), config = fresh.items[0].engineering_configuration; config.source_status = "needs_recheck"; config.bom.source_status = "needs_recheck"; config.definition.source_status = "needs_recheck"; config.bom.lines.forEach(line => { line.part.source_status = "needs_recheck"; });
-  await respond(env); await chosen(env, 4, fresh); const html = env.html(); assert.match(html, /来源状态：需重核/); assert.ok(html.includes(config.owner_id)); assert.match(html, /记录属主/); assert.doesNotMatch(html, /来源已撤回|已批准|已冻结引用|设计负责人：|接口已确认/);
+  await respond(env); await chosen(env, 4, fresh); const html = env.html(); assert.match(html, /依据需重新确认/); assert.ok(html.includes(config.owner_id)); assert.match(html, /记录属主/); assert.doesNotMatch(html, /来源已撤回|已批准|已冻结引用|设计负责人：|接口已确认/);
 });
 
 test("partial or unavailable Build coverage cannot be called a complete empty project", async t => {
-  const env = environment(t), incomplete = page(); incomplete.items = []; incomplete.has_more = true; incomplete.unavailable_count = 2; await respond(env, incomplete); assert.match(env.html(), /2 条记录暂不可读/); assert.match(env.html(), /列表尚未完整/); assert.match(env.html(), /本次没有可展示的 Build，读取范围尚未完整/); assert.doesNotMatch(env.html(), /尚无本项目 Build 记录/); assert.equal(env.calls.length, 1);
+  const env = environment(t), incomplete = page(); incomplete.items = []; incomplete.has_more = true; incomplete.unavailable_count = 2; await respond(env, incomplete); assert.match(env.html(), /另有 2 条记录你无权查看/); assert.match(env.html(), /还有更多 Build 未显示/); assert.match(env.html(), /没有可显示的 Build（部分记录未显示）/); assert.doesNotMatch(env.html(), /还没有 Build/); assert.equal(env.calls.length, 1);
 });
 
 test("switching Build hides fixed content immediately and blocks the previous late success", async t => {
@@ -114,19 +114,19 @@ test("switching Build hides fixed content immediately and blocks the previous la
 
 test("global refresh removes selection and detail, while selected refresh requires a fresh binding read", async t => {
   const env = environment(t); await respond(env); await chosen(env); await click(env, "刷新已选工程配置"); assert.equal(hasDetail(env), false); await respond(env); assert.equal(hasDetail(env), true);
-  await click(env, "刷新工程 Build 列表"); assert.equal(hasDetail(env), false); assert.doesNotMatch(env.html(), /合成Build4|固定定义4/); await respond(env); assert.equal(hasDetail(env), false); assert.match(env.html(), /尚未选择 Build/);
+  await click(env, "刷新工程 Build 列表"); assert.equal(hasDetail(env), false); assert.doesNotMatch(env.html(), /合成Build4|固定定义4/); await respond(env); assert.equal(hasDetail(env), false); assert.match(env.html(), /请选择一个 Build/);
 });
 
 test("transient detail failure is retryable without old body; access or binding failure clears the old Build list", async t => {
   const env = environment(t); await respond(env); await chosen(env); await click(env, "刷新已选工程配置"); env.reject(env.pending(), Object.assign(Error("临时503"), { status: 503 })); await env.flush(); assert.equal(hasDetail(env), false); assert.match(env.html(), /临时503/); assert.doesNotMatch(env.html(), /固定定义4/);
-  await click(env, "重新读取已选工程配置"); await respond(env); await click(env, "刷新已选工程配置"); env.reject(env.pending(), Object.assign(Error("真实权限收窄"), { status: 403 })); await env.flush(); assert.match(env.html(), /已隐藏旧资料/); assert.doesNotMatch(env.html(), /合成Build4|固定定义4|尚无本项目 Build/);
-  await click(env, "重新读取工程 Build 列表"); await respond(env); await click(env, "核对 合成Build4 工程配置"); const invalid = page(); invalid.items[0].engineering_configuration.bom.lines[0].part.revision = 2; await respond(env, invalid); assert.match(env.html(), /固定工程配置、定义、BOM 或物料版本无法核对/); assert.equal(hasDetail(env), false); assert.doesNotMatch(env.html(), /合成Build5|固定定义4/);
+  await click(env, "重新读取已选工程配置"); await respond(env); await click(env, "刷新已选工程配置"); env.reject(env.pending(), Object.assign(Error("真实权限收窄"), { status: 403 })); await env.flush(); assert.match(env.html(), /已隐藏/); assert.doesNotMatch(env.html(), /合成Build4|固定定义4|尚无本项目 Build/);
+  await click(env, "重新读取工程 Build 列表"); await respond(env); await click(env, "核对 合成Build4 工程配置"); const invalid = page(); invalid.items[0].engineering_configuration.bom.lines[0].part.revision = 2; await respond(env, invalid); assert.match(env.html(), /配置、定义或 BOM 版本没能确认/); assert.equal(hasDetail(env), false); assert.doesNotMatch(env.html(), /合成Build5|固定定义4/);
 });
 
 test("scope, identity, API and readVersion changes synchronously hide old list, selection and fixed body", async t => {
   const env = environment(t); await respond(env); await chosen(env);
-  for (const next of [{ principalId: id(61) }, { categoryId: id(62) }, { productId: id(63) }, { projectId: id(64) }, { readVersion: 1 }]) { env.setProps(next); assert.equal(hasDetail(env), false); assert.doesNotMatch(env.html(), /合成Build4|固定定义4/); await respond(env); assert.match(env.html(), /尚未选择 Build/); await chosen(env); }
-  env.replaceApi(); assert.equal(hasDetail(env), false); assert.doesNotMatch(env.html(), /合成Build4/); await respond(env); assert.match(env.html(), /尚未选择 Build/);
+  for (const next of [{ principalId: id(61) }, { categoryId: id(62) }, { productId: id(63) }, { projectId: id(64) }, { readVersion: 1 }]) { env.setProps(next); assert.equal(hasDetail(env), false); assert.doesNotMatch(env.html(), /合成Build4|固定定义4/); await respond(env); assert.match(env.html(), /请选择一个 Build/); await chosen(env); }
+  env.replaceApi(); assert.equal(hasDetail(env), false); assert.doesNotMatch(env.html(), /合成Build4/); await respond(env); assert.match(env.html(), /请选择一个 Build/);
 });
 
 test("late detail errors before passive cleanup cannot clear the next choice or identity", async t => {

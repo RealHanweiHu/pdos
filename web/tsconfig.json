@@ -37,7 +37,9 @@
     ".next-comprehensive/types/**/*.ts",
     ".next-comprehensive/dev/types/**/*.ts",
     ".next-mainline-a/types/**/*.ts",
-    ".next-mainline-a/dev/types/**/*.ts"
+    ".next-mainline-a/dev/types/**/*.ts",
+    ".next-sign-in/types/**/*.ts",
+    ".next-sign-in/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules",

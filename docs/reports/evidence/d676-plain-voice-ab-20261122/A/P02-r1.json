@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P02",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "completed",
+  "seconds": 10.1,
+  "clarifications": [],
+  "run_id": "ec048d63-3520-4e6a-841b-122fd0deebf8",
+  "tenant_id": "1ac611d3-ab66-4a94-b93d-be742eab0ae0",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 17560,
+  "held_tokens": 0,
+  "answer": "DFMEA（设计失效模式与影响分析）是一种在产品设计阶段使用的系统化风险分析方法：团队逐个识别零部件或功能可能出现的失效模式，分析其后果、原因、现有预防与探测措施的有效性，并用严重度（S）、发生度（O）、探测度（D）打分计算风险优先级数（RPN=S×O×D）来排序。它把设计缺陷尽量在图纸冻结前暴露出来，而不是等到量产和用户投诉后才返工，并据此推动设计更改或提高探测控制要求。对汽车充气泵这类产品，典型的 DFMEA 对象包括电机/气缸密封、压力传感器、电源与温控等子系统的失效（如压力不足、过热、泄压），DFMEA 是后续 PFMEA、控制计划与试制验证计划的输入。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

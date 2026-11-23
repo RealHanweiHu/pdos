@@ -76,6 +76,8 @@ class InboxState(Row, Base):
         UniqueConstraint("tenant_id", "owner_id", "kind", "target_id", "revision"),
         UniqueConstraint("tenant_id", "owner_id", "request_key"),
         ForeignKeyConstraint(["tenant_id", "owner_id"], ["principals.tenant_id", "principals.id"]),
-        CheckConstraint("kind IN ('conversation','run','project')", name="inbox_state_kind"),
+        CheckConstraint(
+            "kind IN ('conversation','run','project','reminder')", name="inbox_state_kind"
+        ),
         CheckConstraint("revision > 0", name="inbox_state_revision"),
     )

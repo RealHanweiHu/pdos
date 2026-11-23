@@ -1,0 +1,97 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P08",
+  "inputs_sha256": "d84bee8752a2a6e2025511d6e290365bda5b264d3363d84b6b9610bdc70eb70e",
+  "status": "partial",
+  "seconds": 49.0,
+  "clarifications": [],
+  "run_id": "a513b660-edd1-41df-9321-879a57dfef69",
+  "tenant_id": "26778835-36d5-4c76-8940-08134eda0196",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 119094,
+  "held_tokens": 0,
+  "answer": "没查到 A12 项目试产的不良率：在「汽车充气泵」品类下检索试产、批次、检验和品质资料都没有命中，平台里也没有匹配 A12 的产品或项目条目。把 A12 在平台上的产品/项目标识或试产单号给我，我就能直接取不良率；默认「上个月」按 2026 年 10 月算，你确认一下。",
+  "result": {
+    "found": false,
+    "value": null,
+    "metric": "试产不良率",
+    "period": {
+      "assumed": "2026-10",
+      "as_stated": "上个月",
+      "confirmed": false
+    },
+    "target": {
+      "type": "unknown",
+      "resolved_ids": null,
+      "name_as_spoken": "A12"
+    },
+    "unknowns": [
+      "A12 对应的是产品还是项目、其平台标识为何",
+      "是否存在 A12 试产记录及其不良率数据",
+      "「上个月」的准确月份"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T17:09:44.508573+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "next_step": "取得 A12 的产品/项目标识或试产单号后重新取数并核对口径（不良定义、总投入、判定时点）",
+    "checked_scope": "当前品类「汽车充气泵」下可读的试产、批次、检验/测试、品质问题、项目状态资料，以及平台产品/项目条目"
+  },
+  "questions": [
+    "A12 在平台上是产品代号还是项目代号？对应的产品/项目标识或试产单号是什么？"
+  ],
+  "unfinished": [
+    "A12 试产不良率数值未取得：品类内试产/批次/检验/品质资料检索无命中，平台也无 A12 对应条目。",
+    "未确认 A12 对应的产品/项目标识与试产单号。",
+    "拿到标识后需按统一口径（不良定义、投入数量、判定时点）重新取数核对。"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 6
+    },
+    "platform.read": {
+      "completed": 4
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.3-plain-answers-draft",
+    "prompt_digest": "b99fdb508cf38064782ff0c433b476e7fdfe0a0124558d356835fd8ea7b30d61",
+    "system_digest": "62475794e1d7445799e04bb835c2042c568c84db1f4f24f1919392989ac8c364",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

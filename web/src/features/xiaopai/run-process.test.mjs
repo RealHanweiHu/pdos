@@ -47,34 +47,29 @@ test("空过程与旧终态如实显示，等待不会误显示已完成",()=>{
 
 const { conversationProgress } = load(path.join(root, "src/lib/run-process.ts"));
 const event = (sequence, kind, extra={}) => ({id:`step-${sequence}`,sequence,kind,at:value.started_at,tool:null,skill:null,version:null,status:null,...extra});
-test("对话过程配对实际工具开始与返回，保留未返回步骤，不读取模型正文或参数",()=>{
- const entries=conversationProgress([
-  event(1,"model_started"),event(2,"tool_started",{tool:"category.read",arguments:"PRIVATE INPUT"}),
-  event(3,"tool_started",{tool:"proposal.read"}),event(4,"tool_finished",{tool:"category.read"}),
-  event(5,"text_delta",{text:"PRIVATE REASONING"}),event(6,"finished",{status:"partial"}),
+test("重复查询按工具分别计算返回数，保留跨页返回与未返回的尝试", () => {
+ const entries = conversationProgress([
+   event(1,"accepted"), event(2,"context_projected"), event(3,"model_started"),
+   event(4,"skill_loaded",{skill:"work_management"}),
+   event(5,"tool_finished",{tool:"assistant.search"}), event(6,"tool_started",{tool:"memory.search"}),
+   event(7,"tool_finished",{tool:"memory.search"}), event(8,"tool_started",{tool:"assistant.search",arguments:"PRIVATE INPUT"}),
+   event(9,"text_delta",{text:"SECRET"}), event(10,"finished",{status:"partial"}),
  ]);
- const actions=entries.flatMap(entry=>entry.kind==="tools"?entry.actions:[]);
- assert.equal(actions.length,2);assert.equal(actions[0].state,"returned");assert.equal(actions[1].state,"started");
- assert.match(JSON.stringify(entries),/仍有待完成/);
- for(const hidden of ["PRIVATE INPUT","PRIVATE REASONING","已批准"])assert.ok(!JSON.stringify(entries).includes(hidden));
+ assert.deepEqual(entries.map(e => [e.text,e.returned,e.pending]), [
+   ["使用「项目行动与承诺」",0,0],["查找公司资料",1,0],["查找个人记忆",1,0],["查找公司资料",0,1],
+ ]);
+ assert.doesNotMatch(JSON.stringify(entries), /PRIVATE INPUT|SECRET|work_management/);
 });
-test("对话中进行时展开、终态收起，详细步骤和提交回执不混进简短过程",()=>{
- const steps=[event(1,"accepted"),event(2,"skill_loaded",{skill:"proposal_drafting"}),event(3,"context_projected",{status:"projected"}),event(4,"model_started"),event(5,"tool_started",{tool:"proposal.create"}),event(6,"tool_finished",{tool:"proposal.create"})];
- const inline=reading=>renderToStaticMarkup(React.createElement(RunProcess,{value:{...value,steps,...reading},api:()=>{throw Error("Rendering must not execute");},root:"v1/agent-runs",presentation:"conversation"}));
- const running=inline({status:"running",ended_at:null,elapsed_seconds:null});
- assert.match(running,/<details[^>]*open=""/);assert.match(running,/正在处理/);assert.match(running,/准备立项提案/);assert.match(running,/已返回/);
- const ended=inline({status:"completed"});assert.ok(!/<details[^>]*open=/.test(ended));assert.ok(!ended.includes("actual-receipt"));assert.ok(!ended.includes("Actual private filename"));
- assert.ok(!ended.includes("反馈这次工作"));
+test("活动按时间显示，运行结束仍可展开实际动作", () => {
+ const inline = (status, steps) => renderToStaticMarkup(React.createElement(RunProcess,{value:{...value,status,steps},api:async()=>{},root:"v1/agent-runs",presentation:"conversation"}));
+ const steps=[event(1,"model_started"),event(2,"tool_started",{tool:"assistant.search"}),event(3,"tool_finished",{tool:"assistant.search"}),event(4,"tool_started",{tool:"assistant.search"})];
+ const running=inline("running",steps);assert.match(running,/查找公司资料…/);assert.match(running,/1 次返回 · 1 次进行中/);assert.doesNotMatch(running,/<details[^>]*open=/);
+ const partial=inline("partial",steps);assert.match(partial,/部分完成/);assert.match(partial,/1 次返回 · 1 次未见返回/);assert.doesNotMatch(partial,/actual-receipt|PRIVATE|上下文计量/);
+ assert.match(inline("completed",steps),/处理完成/);assert.match(inline("completed",steps),/查找公司资料/);assert.doesNotMatch(inline("running",[event(1,"model_started")]),/<details/);
 });
-test("分页边界中的工具返回仍保留，未知事件不生成推测性的过程",()=>{
- const entries=conversationProgress([event(6,"tool_finished",{tool:"proposal.read"}),event(9,"unknown_event",{tool:"SECRET TOOL",text:"SECRET"}),event(7,"model_started"),event(8,"model_started")]);
- assert.equal(entries.length,2);assert.equal(entries[0].actions[0].state,"returned");
- assert.equal(entries[1].kind,"summary");assert.ok(!JSON.stringify(entries).includes("SECRET"));
-});
-test("多轮处理合并连续动作，不重复堆叠相同的过渡文字",()=>{
- const entries=conversationProgress([event(1,"model_started"),event(2,"tool_started",{tool:"category.read"}),event(3,"tool_finished",{tool:"category.read"}),event(4,"model_started"),event(5,"tool_started",{tool:"proposal.read"}),event(6,"tool_finished",{tool:"proposal.read"}),event(7,"model_started")]);
- assert.equal(entries.length,2);assert.equal(entries[0].kind,"summary");
- assert.equal(entries[1].actions.length,2);assert.ok(entries[1].actions.every(action=>action.state==="returned"));
+test("操作失败和资料拒绝保留，常规准备与重复的模型调用不占步骤", () => {
+ const rows=conversationProgress([event(1,"context_projected"),event(2,"context_projected",{status:"rejected"}),event(3,"model_started"),event(4,"model_unavailable"),event(5,"reconciliation_required"),event(6,"unknown_event",{tool:"SECRET TOOL"})]);
+ assert.deepEqual(rows.map(r=>r.text),["所需资料未能载入","模型暂不可用","调用结果待核对"]);
 });
 
 function metric(overrides={}) {
@@ -107,9 +102,9 @@ test("四类告警只用实际事件标记，未知用量不会显示为0或预�
  assert.ok(!html.includes("PRIVATE WARNING"));
  assert.ok(!html.includes("999,999"));
 });
-test("上下文指标同样进入原对话过程，原始正文和回执不混入这个折叠层",()=>{
+test("上下文指标留在运行记录，聊天中隐藏计量",()=>{
  const html=renderToStaticMarkup(React.createElement(RunProcess,{value:{...value,steps:[metricStep()]},api:()=>{throw Error("Rendering must not execute");},root:"v1/agent-runs",presentation:"conversation"}));
- assert.match(html,/上下文携带与省略详情/);assert.match(html,/本次新增省略 1 项/);
+ assert.doesNotMatch(html,/上下文携带与省略详情|本次新增省略/);
  assert.ok(!html.includes("actual-receipt"));assert.ok(!html.includes("Actual private filename"));
  const legacy=render({...value,steps:[event(1,"model_started")]});
  assert.ok(!legacy.includes("上下文携带与省略详情"));
@@ -124,4 +119,12 @@ test("后续页可展示较早调用，最近摘要按实际步骤顺序且不�
 test("主调用摘要不被较晚只读抽取的未知工作状态替代，子任务计量独立标注",()=>{
  const html=render({...value,steps:[metricStep(8,{history:{carried:3},isolation:"main"}),metricStep(9,{history:null,work_state:null,isolation:"assistant_extract"})]});
  assert.match(html,/携带历史 3 轮/);assert.match(html,/最近主调用计量 · 步骤 8/);assert.match(html,/其他计量 · 步骤 9 · 证据抽取/);
+});
+
+
+test("撤回过程引导查看实际记录，保留内容的结果独立展示", () => {
+ const html=render({...value,reverted:true});
+ assert.match(html,/撤回已办理，请核对实际结果/);
+ const conversation=renderToStaticMarkup(React.createElement(RunProcess,{value:{...value,reverted:true},api:async()=>{},root:"v1/agent-runs",presentation:"conversation"}));
+ assert.match(conversation,/撤回已办理/);
 });

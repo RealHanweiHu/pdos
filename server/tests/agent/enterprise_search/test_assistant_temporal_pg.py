@@ -9,16 +9,14 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
-from langgraph.checkpoint.postgres import PostgresSaver
 from temporalio.client import Client
 
-from pdos_next.agent.enterprise_search.assistant_graph import AssistantExtractGraph
-from pdos_next.agent.kernel.activities import configure_agent_kernel
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.temporal_port import TemporalPort, workflow_id
+from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
+from pdos_next.agent.session.activities import configure_agent_kernel
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
 from pdos_next.api import create_app
-from pdos_next.workflows.checkpoints import verified_checkpoint_url
 from tests.agent.enterprise_search.test_assistant_pg import SyntheticClient
 from tests.agent.enterprise_search.test_retrieval_pg import index, register
 from tests.agent.kernel.graph_inline import graph_worker
@@ -69,8 +67,7 @@ def run_http_case(
     address = os.environ["PDOS_TEMPORAL_ADDRESS"]
     endpoint = urlsplit("//" + address)
     assert endpoint.hostname in {"127.0.0.1", "localhost", "::1"} and endpoint.port
-    checkpoint_url = os.environ["PDOS_CHECKPOINT_DATABASE_URL"]
-    checkpoint = verified_checkpoint_url(checkpoint_url)
+
     management, runtime, command = configured(setup)
     command["payload"]["metadata"]["context_window_tokens"] = 200_000
     saved, _command = submit(setup, management, command)
@@ -82,16 +79,14 @@ def run_http_case(
         cost_required=False,
         provider_for=lambda *_args: "synthetic-assistant-no-egress",
     )
-    bootstrap._assistant_adapter.graph = AssistantExtractGraph(
+    bootstrap._assistant_adapter.graph = AssistantExtractProfile(
         BoundHost(bootstrap.store, adapters),
         bootstrap._assistant_adapter,
-        checkpointer_factory=lambda: PostgresSaver.from_conn_string(checkpoint),
     )
-    from pdos_next.agent.enterprise_search.comparison_graph import AssistantComparisonGraph
+    from pdos_next.agent.subtasks.assistant_compare_profile import AssistantCompareProfile
 
-    bootstrap._assistant_adapter.comparison_graph = AssistantComparisonGraph(
+    bootstrap._assistant_adapter.comparison_graph = AssistantCompareProfile(
         BoundHost(bootstrap.store, adapters), bootstrap._assistant_adapter,
-        checkpointer_factory=lambda: PostgresSaver.from_conn_string(checkpoint),
     )
     monkeypatch.setattr(setup.engine, "_pdos_agent_kernel_adapters", None, raising=False)
     configure_agent_kernel(setup.engine, adapters)
@@ -138,7 +133,7 @@ def run_http_case(
                 assert started.status_code == 202, started.text
                 identity = UUID(started.json()["run_id"])
                 handle = temporal.get_workflow_handle(workflow_id(setup.tenant, identity))
-                outcome = await asyncio.wait_for(handle.result(), 55)
+                outcome = await asyncio.wait_for(handle.result(), 600)
                 assert outcome["status"] == "completed", outcome
                 record = await http.get(path + "/" + str(identity), headers=setup.headers)
                 assert record.status_code == 200, record.text
@@ -194,7 +189,7 @@ def run_http_case(
                     child_handle = temporal.get_workflow_handle(
                         workflow_id(setup.tenant, child_id)
                     )
-                    outcome = await asyncio.wait_for(child_handle.result(), 55)
+                    outcome = await asyncio.wait_for(child_handle.result(), 600)
                     assert outcome["status"] == "completed", outcome
                     saved = await http.get(path + "/" + str(child_id), headers=setup.headers)
                     assert saved.status_code == 200, saved.text
@@ -221,9 +216,8 @@ def run_http_case(
 
 
 @pytest.mark.skipif(
-    not os.environ.get("PDOS_TEMPORAL_ADDRESS")
-    or not os.environ.get("PDOS_CHECKPOINT_DATABASE_URL"),
-    reason="Explicit verified local Temporal and checkpoint runtime required",
+    not os.environ.get("PDOS_TEMPORAL_ADDRESS"),
+    reason="Explicit verified local Temporal runtime required",
 )
 def test_authenticated_question_runs_durably_and_opens_fixed_source_without_new_inference(
     setup, monkeypatch

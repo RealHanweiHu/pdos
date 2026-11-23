@@ -39,7 +39,7 @@ test("a deactivated role stays selectable only for a member who already holds it
 
 test("a missing or expired grant reads as needing a category grant", () => {
   assert.deepEqual(["write", "read", "expired", "missing"].map(needsGrant), [false, false, true, true]);
-  assert.deepEqual(["write", "read", "expired", "missing"].map(grantLabel), ["可办理", "只读授权", "需要品类授权", "需要品类授权"]);
+  assert.deepEqual(["write", "read", "expired", "missing"].map(grantLabel), ["可办理", "只读", "需要品类授权", "需要品类授权"]);
   assert.equal(teamPath("a", "b"), "v1/products/a/projects/b/team");
 });
 

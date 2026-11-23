@@ -13,9 +13,9 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel import skill_quality
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall, TenantSkillEnablement
-from pdos_next.agent.kernel.persistence import finish_run_revert
+from pdos_next.agent.governance import skill_quality
+from pdos_next.agent.session.models import AgentRun, AgentToolCall, TenantSkillEnablement
+from pdos_next.agent.session.run_store import finish_run_revert
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Receipt, now
 from tests.agent.kernel.test_skill_qualification import (

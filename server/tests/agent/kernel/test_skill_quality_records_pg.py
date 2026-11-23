@@ -12,8 +12,8 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel import skill_quality
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.governance import skill_quality
+from pdos_next.agent.session.models import (
     SkillEvalSet,
     SkillQualityHold,
     SkillReviewBatch,
@@ -255,6 +255,6 @@ def test_eval_sets_are_frozen_versions_that_reviews_can_cite(f):
     plain = command(f, "ai.skill.review.record", {
         **payload, "personally_reviewed": True, "cases": [{**case, "source_ref": "x"}],
     })
-    from pdos_next.agent.kernel.skill_qualification import RecordReviews, semantic
+    from pdos_next.agent.governance.skill_qualification import RecordReviews, semantic
 
     assert "eval_set_id" not in semantic(RecordReviews.model_validate(plain["payload"]))

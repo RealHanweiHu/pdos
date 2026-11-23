@@ -58,6 +58,8 @@ tmp/
 web/node_modules/
 web/.next/
 web/.next-dev/
+web/.next-sign-in/
+web/.next-preview-current/
 web/*.tsbuildinfo
 **/.env
 **/.env.local

@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import pytest
 from pdos_next.agent.enterprise_search import assistant_sources, context_option_safety, sources
-from pdos_next.agent.kernel import context_corrections
+from pdos_next.agent.session import context_corrections
 from sqlalchemy import ARRAY, Boolean, Engine, Integer, String, column, select, table
 from sqlalchemy.dialects.postgresql import UUID, dialect
 

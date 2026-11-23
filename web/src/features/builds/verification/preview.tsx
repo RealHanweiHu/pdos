@@ -45,12 +45,12 @@ export function useVerificationAction(contextKey: string, ready: boolean, callba
   }
 
   async function receipt(value: ConfirmationReceipt) {
-    if (value.outcome === "unknown") { setUnknown(true); setError(value.message || "保存结果未知，请先核对原动作回执。"); return; }
-    if (value.outcome === "rejected") { setUnknown(false); setPreview(null); setError(value.message || "服务器拒绝办理，请重新核对。"); return; }
-    if (!value.receiptId || !value.message) { setUnknown(true); setError("服务器尚未返回完整回执，请核对原动作。"); return; }
+    if (value.outcome === "unknown") { setUnknown(true); setError(value.message || "没能确认是否保存成功，请先核对。"); return; }
+    if (value.outcome === "rejected") { setUnknown(false); setPreview(null); setError(value.message || "提交被拒绝，请修改后重试。"); return; }
+    if (!value.receiptId || !value.message) { setUnknown(true); setError("没能确认是否保存成功，请先核对。"); return; }
     setUnknown(false); setPreview(null); setNotice(`${value.message} 回执：${value.receiptId}`);
     try { await callbacks.onCommitted?.(value); }
-    catch { if (alive.current) setError("办理已确认；最新资料读取失败，请刷新主线入口。"); }
+    catch { if (alive.current) setError("已保存，但没能刷新，请手动刷新。"); }
   }
 
   async function confirm() {
@@ -90,8 +90,8 @@ export function VerificationActionReview({ action, ready }: { action: Verificati
       <ul className="mt-3 space-y-2">{preview.scope.samples.map(sample => <li key={sample.id} className="border-t border-border pt-2"><span className="font-medium">{sample.label}</span><span className="block break-words opacity-70">实际配置 {sample.actualConfiguration.id} · v{sample.actualConfiguration.revision}；模穴 {sample.cavity ?? "未记录"}；{sourceText(sample.source)}</span></li>)}</ul>
       {preview.missing.length > 0 && <ul className="mt-3 space-y-2">{preview.missing.map((item, index) => <li key={`${item.kind}:${index}`} className="flex gap-2"><WarningCircle className="mt-0.5 shrink-0" aria-hidden/><span>{item.blocking ? "阻塞：" : "范围外缺项："}{item.description}</span></li>)}</ul>}
       {action.problem && <p role="status" className="mt-3 text-destructive">{action.problem}</p>}
-      {action.unknown && <p className="mt-3">原动作结果未确认，须读取回执后才能继续办理。</p>}
-      <div className="mt-4 flex flex-wrap gap-2"><Button type="button" disabled={!ready || action.busy || action.unknown || !!action.problem} onClick={() => void action.confirm()}>一次确认此范围</Button><Button type="button" variant="outline" disabled={action.busy || action.unknown} onClick={action.cancel}>取消预览并修改</Button>{action.unknown && <Button type="button" variant="outline" disabled={action.busy || !action.canResolve} onClick={() => void action.resolve()}>核对原动作回执</Button>}</div>
+      {action.unknown && <p className="mt-3">上次操作没有确认结果，请先核对。</p>}
+      <div className="mt-4 flex flex-wrap gap-2"><Button type="button" disabled={!ready || action.busy || action.unknown || !!action.problem} onClick={() => void action.confirm()}>确认</Button><Button type="button" variant="outline" disabled={action.busy || action.unknown} onClick={action.cancel}>取消预览并修改</Button>{action.unknown && <Button type="button" variant="outline" disabled={action.busy || !action.canResolve} onClick={() => void action.resolve()}>核对原动作回执</Button>}</div>
     </section>}
   </div>;
 }

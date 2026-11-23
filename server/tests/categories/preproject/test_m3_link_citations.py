@@ -8,7 +8,7 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy import select
 
-from pdos_next.agent.kernel.models import PublicWebSnapshot
+from pdos_next.agent.session.models import PublicWebSnapshot
 from pdos_next.core.models import Artifact, Product
 from pdos_next.core.service import Context
 from pdos_next.domain.categories.preproject import root_sources

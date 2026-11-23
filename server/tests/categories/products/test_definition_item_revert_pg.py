@@ -14,14 +14,14 @@ from sqlalchemy.orm import Session
 
 from pdos_next.agent.kernel.bindings import SkillBinding, execution_key
 from pdos_next.agent.kernel.disclosure import disclosure, skill_operations
-from pdos_next.agent.kernel.domain_adapter import DomainCommands
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.domain_bindings.domain_adapter import DomainCommands
+from pdos_next.agent.session.models import (
     AgentRun,
     AgentSession,
     AgentToolCall,
     TenantSkillEnablement,
 )
-from pdos_next.agent.kernel.qualification_binding import model_identity, tool_identity
+from pdos_next.agent.governance.qualification_binding import model_identity, tool_identity
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Confirmation, Receipt
 from pdos_next.core.service import digest

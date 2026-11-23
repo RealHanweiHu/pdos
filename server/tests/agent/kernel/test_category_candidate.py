@@ -10,19 +10,20 @@ from uuid import UUID, uuid4
 import pytest
 from pydantic import ValidationError
 
-from pdos_next.agent.kernel import category_candidate as candidate
-from pdos_next.agent.kernel.bindings import ModelBinding, SkillBinding, execution_key
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.domain_bindings import category_candidate as candidate
+from pdos_next.agent.kernel.bindings import SkillBinding, execution_key
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.session.models import (
     AgentEvent,
     AgentRun,
     AgentSession,
     AgentToolCall,
     TenantSkillEnablement,
 )
-from pdos_next.agent.kernel.read_execution import ReadBinding
+from pdos_next.agent.session.read_execution import ReadBinding
 from pdos_next.agent.kernel.registry import ToolRegistry, ToolSpec
-from pdos_next.agent.kernel.research_read_ledger import page_result
-from pdos_next.agent.kernel.skills import SkillCatalog
+from pdos_next.agent.subtasks.research_read_ledger import page_result
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.agent.kernel.types import RunScope
 from pdos_next.agent.research.types import ReadPage, Snapshot
 from pdos_next.core.models import Principal
@@ -82,7 +83,7 @@ def ledger():
                           load_event_id=uuid4())
     route = NS(version="synthetic", digest="a" * 64)
     run = s.put(AgentRun, NS(
-        **values, state="running", reverted_at=None, read_sources=[],
+        **values, goal="创建品类", state="running", reverted_at=None, read_sources=[],
         versions={"model_version": route.version, "model_route_digest": route.digest,
                   "tool_definitions": {
                       "main": digest(registry.definitions()), "research": "b" * 64,
@@ -390,6 +391,27 @@ def test_unsupported_fact_without_source_is_rejected_but_question_is_allowed(led
     assert prepare(f)["state"] == "candidate"
 
 
+@pytest.mark.parametrize("inherited", [False, True])
+def test_research_guide_requires_a_cited_competitor_before_offering_confirmation(ledger, inherited):
+    f = ledger
+    f.run.goal = "调整目标用户" if inherited else "创建品类并调研竞品\n便携充气泵"
+    f.run.versions["category_research_required"] = inherited
+    row = f.args["groups"]["knowledge"][0]
+    # A real public page cited for a different item cannot fill the competitor section.
+    with pytest.raises(DomainError, match="先调研竞品"):
+        prepare(f)
+    assert not candidate._events(f.s, f.run)
+    row.update(kind="competitor", content={"brand": "Example", "model": "X"})
+    with pytest.raises(DomainError, match="observation"):
+        prepare(f)
+    row["content"]["observation"] = "该型号页面标注外接供电"
+    with pytest.raises(DomainError, match="comparison"):
+        prepare(f)
+    row["content"]["comparison"] = "离车使用时需另配电源"
+    proof = adopt(f, prepare(f))
+    assert [p.snapshot.id for p in proof.snapshots] == [f.snapshot.id]
+
+
 def test_distinct_pages_of_same_snapshot_remain_distinct_proofs(ledger):
     f = ledger
     start = f.snapshot.markdown.index("Unread tail")
@@ -529,3 +551,57 @@ def test_category_candidate_matches_actual_skill_disclosure_not_unloaded_write_t
     else:
         result = prepare(f)
         assert adopt(f, result).run is f.run
+
+
+def test_recorded_invalid_draft_reports_repairable_fields_before_candidate(ledger):
+    from functools import partial
+    from pdos_next.agent.domain_bindings.tool_recovery import classify
+    from pdos_next.agent.kernel.tool_failures import annotate as annotate_tool
+
+    annotate = partial(annotate_tool, classifier=classify)
+
+    f = ledger
+    segment = {"kind": "segment", "content": {"segment": "骑行者", "regions": "东亚"}}
+    f.args["groups"] = {"knowledge": [segment]}
+    f.args["parameters"] = []
+    f.model.result["calls"][0]["arguments"] = deepcopy(f.args)
+    with pytest.raises(DomainError) as failed:
+        prepare(f)
+    assert failed.value.code == "VALIDATION_FAILED"
+    fields = {i["path"]: i["type"] for i in failed.value.detail["fields"]}
+    assert fields == {
+        "groups.knowledge.0.content.regions": "list_type", "parameters": "extra_forbidden",
+    }
+    feedback = annotate({"error": failed.value.payload()}, candidate.OPERATION, [])
+    assert feedback["error"]["next_step"]["action"] == "fix_arguments"
+    assert not candidate._events(f.s, f.run)
+
+    # A corrected payload must be emitted by a new model call in the same run.
+    corrected = deepcopy(f.args)
+    corrected["groups"]["knowledge"][0]["content"]["regions"] = ["东亚"]
+    corrected["groups"]["parameters"] = corrected.pop("parameters")
+    with pytest.raises(DomainError) as altered:
+        candidate.prepare(f.s, f.scope, f.spec, corrected, f.intent, f.owner)
+    assert altered.value.detail["reason"] == "category_candidate_source_invalid"
+    feedback = annotate({"error": altered.value.payload()}, candidate.OPERATION, [])
+    assert feedback["error"]["next_step"]["action"] == "stop"
+    model = deepcopy(f.model)
+    model.id = uuid4()
+    model.result = {"calls": [{"name": candidate.OPERATION, "arguments": corrected}]}
+    f.s.put(AgentToolCall, model)
+    reply = candidate.prepare(
+        f.s, f.scope, f.spec, corrected, execution_key(f.run.id, model.id, 0), f.owner,
+    )
+    assert reply["state"] == "candidate" and reply["requires_human"] is True
+
+
+def test_model_empty_region_is_unspecified_in_candidate_but_its_proof_remains_exact(ledger):
+    f = ledger
+    segment = {"kind": "segment", "content": {"segment": "骑行者", "regions": ""}}
+    f.args["groups"] = {"knowledge": [segment], "snapshot_refs": [], "parameters": []}
+    f.model.result["calls"][0]["arguments"] = deepcopy(f.args)
+    result = prepare(f)
+    proof = adopt(f, result)
+    assert proof.event.body["arguments"]["groups"]["knowledge"][0]["content"]["regions"] == ""
+    assert proof.event.body["input"]["groups"]["knowledge"][0]["content"]["regions"] == []
+    assert not proof.snapshots and result["requires_human"]

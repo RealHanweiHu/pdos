@@ -6,9 +6,9 @@ from types import SimpleNamespace as NS
 from uuid import uuid4
 
 import pytest
-from pdos_next.agent.kernel import run_reconciliation
-from pdos_next.agent.kernel.context_observability import call_metrics
-from pdos_next.agent.kernel.process_view import (
+from pdos_next.agent.governance import run_reconciliation
+from pdos_next.agent.session.context_observability import call_metrics
+from pdos_next.agent.session.process_view import (
     KINDS,
     METRIC_KEYS,
     public_context_metrics,

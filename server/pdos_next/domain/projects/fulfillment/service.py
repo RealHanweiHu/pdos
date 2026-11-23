@@ -92,6 +92,10 @@ def validate(s, ctx, command, product, payload):
     task, task_snapshot, _ = owner.task(
         s, ctx, product.id, payload.task.id, revision=payload.task.revision, lock=True
     )
+    require(task.state != "cancelled", "任务已取消，原承诺已因取消解除。")
+    from pdos_next.domain.projects.work.reassignment import release
+
+    require(release(s, fixed) is None, "任务已具名改派，原承诺已因改派解除。")
     promise, promise_snapshot, _ = owner.commitment(
         s, ctx, product.id, fixed.task_id, fixed.promisor_id, fixed.recipient_id, lock=True
     )

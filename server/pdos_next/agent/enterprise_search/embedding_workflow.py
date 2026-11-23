@@ -5,6 +5,20 @@ from datetime import timedelta
 from temporalio import workflow
 from temporalio.common import RetryPolicy
 
+from pdos_next.workflows.graph_runtime import AnswerRefs, drive
+
+from .recovery_workflow import EnterpriseRebuild
+
+
+async def project(graph_name, legacy_activity, reference):
+    if workflow.patched("embedding-plugin-20261122"):
+        state = await drive(graph_name, {"reference": reference}, {}, AnswerRefs())
+        return state["result"]
+    return await workflow.execute_activity(
+        legacy_activity, reference, start_to_close_timeout=timedelta(minutes=5),
+        retry_policy=RetryPolicy(maximum_attempts=3, initial_interval=timedelta(seconds=1)),
+    )
+
 
 async def index_embeddings(reference):
     results = []
@@ -19,16 +33,7 @@ async def index_embeddings(reference):
             {"context": plan["context"], "batch_id": identity} for identity in plan["batches"]
         ]
         for batch in references:
-            results.append(
-                await workflow.execute_activity(
-                    "embed_enterprise_batch",
-                    batch,
-                    start_to_close_timeout=timedelta(minutes=5),
-                    retry_policy=RetryPolicy(
-                        maximum_attempts=3, initial_interval=timedelta(seconds=1)
-                    ),
-                )
-            )
+            results.append(await project("enterprise-embedding", "embed_enterprise_batch", batch))
         if (
             not plan["truncated"]
             or not references
@@ -75,8 +80,6 @@ class EnterpriseEmbeddingProjection:
 class EnterpriseEmbeddingRebuild:
     @workflow.run
     async def run(self, reference):
-        from .recovery_workflow import EnterpriseRebuild
-
         keyword = await workflow.execute_child_workflow(
             EnterpriseRebuild.run, reference["context"], id=workflow.info().workflow_id + ":keyword"
         )

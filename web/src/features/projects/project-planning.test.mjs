@@ -36,7 +36,7 @@ function load(filename) {
   if (modules.has(filename)) return modules.get(filename).exports;
   const loaded = new Module(filename); modules.set(filename, loaded);
   loaded.require = specifier => specifier === "react" ? reactShim
-    : specifier === "@phosphor-icons/react" ? Object.fromEntries(["ArrowClockwise", "CalendarBlank", "CheckCircle", "Plus", "Trash"].map(key => [key, () => React.createElement("svg")]))
+    : specifier === "@phosphor-icons/react" ? new Proxy({}, { get: (_, key) => key === "__esModule" ? false : () => React.createElement("svg") })
     : specifier.startsWith("@/") ? load(path.join(webRoot, "src", specifier.slice(2)))
     : specifier.startsWith(".") ? load(path.resolve(path.dirname(filename), specifier)) : dependency(specifier);
   loaded._compile(ts.transpileModule(readFileSync(filename, "utf8"), { compilerOptions: {
@@ -46,7 +46,7 @@ function load(filename) {
 }
 const { ProjectPlanning } = load(path.join(directory, "project-planning.tsx"));
 const { restorePlanningDraft, projectCreationMoved, planningStorageKey } = load(path.join(directory, "project-planning-state.ts"));
-const { blankProjectDraft, buildSchedule } = load(path.join(webRoot, "src/lib/project-plan-view.ts"));
+const { blankProjectDraft, buildSchedule, planSourceReads } = load(path.join(webRoot, "src/lib/project-plan-view.ts"));
 const product = { id: "11111111-1111-4111-8111-111111111111", name: "合成型号", purpose: "合成用途", revision: 4 };
 const principal = "22222222-2222-4222-8222-222222222222";
 const storageKey = `pdos-next:project-plan:${principal}:${product.id}`;
@@ -109,7 +109,7 @@ test("other project input and unknown pending save remain in their old cache, ne
     const tree = component.render();
     assert.deepEqual(JSON.parse(entries.get(storageKey)), local);
     assert.equal(entries.has(planningStorageKey(principal, product.id, project.id)), false);
-    assert.equal(elements(tree, e => e.props?.children === "按原请求重试").length, 0);
+    assert.equal(elements(tree, e => e.props?.children === "重试提交").length, 0);
     assert.equal(elements(tree, e => e.type?.name === "PlanTaskEditor" && e.props.draft.tasks[0].title === "原工程任务").length, 0);
     assert.equal(calls.filter(call => call.body).length, 0);
   }, { projectId: project.id });
@@ -134,7 +134,7 @@ test("direct project reload retains the unknown original save and only an explic
     const scopedKey = planningStorageKey(principal, product.id, project.id);
     assert.equal(calls.filter(call => call.body).length, 0);
     assert.deepEqual(JSON.parse(entries.get(scopedKey)), { draft, pending: waiting });
-    const retry = elements(component.render(), e => e.props?.children === "按原请求重试")[0];
+    const retry = elements(component.render(), e => e.props?.children === "重试提交")[0];
     await retry.props.onClick(); await tick();
     assert.deepEqual(calls.filter(call => call.body), [{ path: "v1/commands", body: waiting.command }]);
     assert.deepEqual(JSON.parse(entries.get(scopedKey)), { draft, pending: null });
@@ -150,12 +150,15 @@ test("direct read failure keeps input, avoids a false empty project and refreshe
   }, async (component, entries) => {
     let tree = component.render();
     assert.ok(elements(tree, e => e.props?.role === "alert" && e.props.children === "合成项目暂不可读").length);
-    assert.equal(elements(tree, e => e.type === "p" && String(e.props.children).includes("当前范围尚无可见项目")).length, 0);
+    assert.equal(elements(tree, e => e.type === "p" && String(e.props.children).includes("还没有项目")).length, 0);
     assert.deepEqual(JSON.parse(entries.get(storageKey)), { draft, pending: null });
     fails = false;
-    elements(tree, e => e.props?.children?.some?.(child => child === "刷新项目"))[0].props.onClick();
+    // Refresh sits in the header's overflow menu; the project is fixed here, so no project card is repeated.
+    elements(tree, e => e.props?.role === "menuitem" && e.props.children?.some?.(child => child === "刷新"))[0].props.onClick();
     await tick(); tree = component.render();
-    assert.ok(elements(tree, e => e.type === "h4" && e.props.children === project.name).length);
+    assert.ok(elements(tree, e => e.type === "strong" && e.props.children === "还没有计划").length);
+    assert.equal(elements(tree, e => e.type === "h4" && e.props.children === project.name).length, 0);
+    assert.ok(elements(tree, e => e.type?.name === "PlanAlternatives" && e.props.project.id === project.id).length);
     assert.equal(calls.filter(call => call.body).length, 0);
   }, { projectId: project.id });
 });
@@ -183,7 +186,7 @@ test("retired cache hydration persists request removal, renders G0 guidance and 
     assert.deepEqual(JSON.parse(entries.get(storageKey)), { draft, pending: null }); assert.equal(entries.get("unrelated-plan"), "untouched");
     const tree = component.render();
     assert.ok(elements(tree, e => e.props?.role === "status" && e.props.children === projectCreationMoved).length);
-    assert.equal(elements(tree, e => e.props?.children === "按原请求重试").length, 0);
+    assert.equal(elements(tree, e => e.props?.children === "重试提交").length, 0);
     assert.equal(elements(tree, e => e.type === "input" && e.props.value === "历史创建名称").length, 0);
     assert.equal(elements(tree, e => e.type === "form").length, 1);
     assert.ok(elements(tree, e => e.type === "h4" && e.props.children === "G0 项目").length);
@@ -193,7 +196,7 @@ test("retired cache hydration persists request removal, renders G0 guidance and 
 test("retained first-plan request retries unchanged without rebuilding or replacing its draft", async () => {
   const waiting = pending("work.plan.propose"), calls = [];
   await mounted({ draft, pending: waiting }, async (path, body) => { calls.push({ path, body }); if (body) return { id: "receipt", subject_type: "plan_proposal", subject_id: "proposal" }; return { items: [project], has_more: false, unavailable_count: 0 }; }, async (component, entries) => {
-    const retry = elements(component.render(), e => e.props?.children === "按原请求重试")[0]; await retry.props.onClick(); await tick();
+    const retry = elements(component.render(), e => e.props?.children === "重试提交")[0]; await retry.props.onClick(); await tick();
     const writes = calls.filter(call => call.body); assert.equal(writes.length, 1); assert.deepEqual(writes[0], { path: "v1/commands", body: waiting.command });
     assert.deepEqual(JSON.parse(entries.get(storageKey)), { draft, pending: null });
   });
@@ -220,7 +223,7 @@ test("first-plan apply still previews then executes the exact confirmed request"
     return { id: "receipt", subject_type: "plan_revision", subject_id: "plan" };
   }, async component => {
     elements(component.render(), e => e.type?.name === "PlanAlternatives")[0].props.onApply(proposal, { focus() {} }); await tick();
-    const confirmed = elements(component.render(), e => e.props?.children === "确认应用此计划")[0];
+    const confirmed = elements(component.render(), e => e.props?.children === "确认采用")[0];
     assert.ok(confirmed); confirmed.props.onClick(); await tick();
     const writes = calls.filter(call => call.body); assert.equal(writes.length, 2);
     assert.equal(writes[0].path, "v1/commands/preview"); assert.equal(writes[1].path, "v1/commands");
@@ -230,7 +233,7 @@ test("first-plan apply still previews then executes the exact confirmed request"
 });
 test("initial rendering exposes G0 route guidance without a project creation control or network write", () => {
   const output = renderToStaticMarkup(React.createElement(ProjectPlanning, { product, principalId: principal, api: () => { throw Error("No render IO"); }, onSaved() {} }));
-  assert.ok(output.includes("编辑计划候选")); assert.ok(output.includes("准备计划候选"));
+  assert.ok(output.includes("编辑计划")); assert.ok(output.includes("编排计划")); assert.ok(output.includes("更多计划操作"));
   assert.match(output, /id="project-editor-pane-[^"]+" hidden/);
   assert.equal(output.includes("核对范围并建立项目"), false); assert.equal(output.includes("项目名称<input"), false);
 });
@@ -243,4 +246,48 @@ test("a newly added task never reuses the key of a removed historical task", asy
     const next=elements(component.render(),e=>e.type?.name==="PlanTaskEditor")[0].props.draft.tasks;
     assert.equal(next.length,2);assert.notEqual(next[1].key,draft.tasks[1].key);assert.notEqual(next[1].key,draft.tasks[0].key);
   });
+});
+
+test("new NPI duration sources enter the exact read set and conflicting versions are rejected",()=>{
+  const identity="00000000-0000-4000-8000-000000000090";
+  const inherited=[{artifact_id:"00000000-0000-4000-8000-000000000089",expected_revision:1}];
+  const basis={tasks:{report:{sources:[{kind:"artifact",id:identity,revision:2}]}}};
+  assert.deepEqual(planSourceReads(basis,inherited),[...inherited,{artifact_id:identity,expected_revision:2}]);
+  assert.throws(()=>planSourceReads(basis,[{artifact_id:identity,expected_revision:1}]),/不同版本/);
+  assert.throws(()=>planSourceReads({tasks:{report:{sources:[{kind:"artifact",id:identity,revision:0}]}}},[]));
+});
+test("the plan timeline groups tasks by stage, keeps the gate's four times as separate marks and never draws a reversed bar", () => {
+  const { PlanTimeline } = load(path.join(directory, "plan/plan-timeline.tsx"));
+  const task = (key, stage, start, finish) => ({ key, title: `任务 ${key}`, discipline: "engineering", depends_on: [], duration_min_minutes: 60, duration_max_minutes: 120, estimate_source: null, stage_keys: stage ? [stage] : [], earliest_start: start, earliest_finish: finish, latest_start: start, latest_finish: finish, calendar_ref: {}, unknown_reasons: [], blocked_by: [] });
+  const value = { tasks: [task("a", "evt", "2030-01-02T01:00:00Z", "2030-01-09T09:00:00Z"), task("b", "dvt", "2030-01-20T01:00:00Z", "2030-01-10T09:00:00Z"), task("c", null, null, null)] };
+  const governance = { stages: [{ key: "evt", name: "工程验证" }, { key: "dvt", name: "设计验证" }], next_gate_name: "G2", timeline: { task_key: "a", baseline: { latest_finish: "2030-01-08T09:00:00Z" }, forecast: { latest_finish: "2030-01-09T09:00:00Z" }, commitments: [{ promised_at: "2030-01-10T09:00:00Z", fulfilled: false }, { promised_at: null, fulfilled: false }], actual: null } };
+  const lanesOf = element => elements(element, e => Array.isArray(e.props?.lanes))[0].props.lanes;
+  const lanes = lanesOf(PlanTimeline({ value, governance }));
+  assert.deepEqual(lanes.map(lane => lane.label), ["门禁 · G2", "工程验证", "设计验证", "未分阶段"]);
+  assert.deepEqual(lanes[0].items.map(item => [item.title, item.tone]), [["基线", "neutral"], ["预测", "info"], ["承诺", "primary"]]);
+  assert.equal(lanes[1].items[0].tone, "primary"); assert.equal(lanes[1].items[0].end, "2030-01-09T09:00:00Z");
+  assert.equal(lanes[2].items[0].start, null); assert.equal(lanes[2].items[0].end, null);
+  // A stage task forecast past the gate's open commitment turns warning and says by how much; the gate task keeps its own tone.
+  const late = lanesOf(PlanTimeline({ value: { tasks: [...value.tasks, task("d", "evt", "2030-01-05T01:00:00Z", "2030-01-13T09:00:00Z")] }, governance: { ...governance, current_stage: { key: "evt", name: "工程验证" } } }));
+  const lateItem = late[1].items.find(item => item.id === "d");
+  assert.equal(lateItem.tone, "warning"); assert.match(lateItem.meta, /晚于门禁承诺 3 天/);
+  assert.equal(late[1].items.find(item => item.id === "a").tone, "primary");
+  const unestimated = lanesOf(PlanTimeline({ value: { tasks: [{ ...task("e", null, "2030-01-02T01:00:00Z", "2030-01-03T09:00:00Z"), duration_max_minutes: null }] } }))[0].items[0];
+  assert.equal(unestimated.tone, "neutral"); assert.equal(unestimated.meta, "排期信息不全");
+  const empty = PlanTimeline({ value: { tasks: [task("c", null, null, null)] } });
+  assert.match(renderToStaticMarkup(empty), /还没有带日期的计划任务/);
+});
+
+test("the adopted plan opens on the timeline, flags late and unestimated tasks and keeps the gate's four times in separate cells", () => {
+  const { PlanBoard } = load(path.join(directory, "plan/plan-board.tsx"));
+  const task = (key, finish, extra = {}) => ({ key, title: `任务 ${key}`, discipline: "engineering", depends_on: [], duration_min_minutes: 60, duration_max_minutes: 120, estimate_source: null, stage_keys: ["evt"], earliest_start: "2030-01-02T01:00:00Z", earliest_finish: finish, latest_start: "2030-01-02T01:00:00Z", latest_finish: finish, calendar_ref: {}, unknown_reasons: [], blocked_by: [], ...extra });
+  const value = { calendar_ref: { timezone: "Asia/Shanghai" }, warnings: [], tasks: [task("a", "2030-01-09T09:00:00Z"), task("b", "2030-01-20T09:00:00Z"), task("c", "2030-01-05T09:00:00Z", { duration_max_minutes: null })] };
+  const governance = { stages: [{ key: "evt", name: "工程验证" }], current_stage: { key: "evt", name: "工程验证" }, next_gate_name: "G2", timeline: { task_key: "a", baseline: null, forecast: { latest_finish: "2030-01-09T09:00:00Z" }, commitments: [{ promised_at: "2030-01-10T09:00:00Z", fulfilled: false }], actual: null } };
+  const html = renderToStaticMarkup(React.createElement(PlanBoard, { value, governance }));
+  assert.match(html, /aria-pressed="true"[^>]*>时间线</); assert.match(html, /aria-label="计划时间线"/);
+  assert.match(html, /1 项晚于门禁/); assert.match(html, /排期信息不全 1 项/);
+  const cells = [...html.matchAll(/<span>(基线|预测|承诺|实际)<\/span><p>([^<]*)/g)].map(match => [match[1], match[2]]);
+  assert.deepEqual(cells, [["基线", "未知"], ["预测", "2030/1/9"], ["承诺", "2030/1/10"], ["实际", "未知"]]);
+  const none = renderToStaticMarkup(React.createElement(PlanBoard, { value, governance: { ...governance, timeline: { ...governance.timeline, commitments: [] } } }));
+  assert.match(none, /<span>承诺<\/span><p>暂无/); assert.doesNotMatch(none, /晚于门禁/);
 });

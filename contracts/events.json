@@ -2,7 +2,7 @@
   "provenance": {
     "kind": "derived_from_consolidated_markdown",
     "source": "docs/design/2026-10-08-pdos-complete-target-architecture-v1.1.md",
-    "sha256": "f8c85a547b51c74b4d56089cf504e33b8d61ed4b4d0457a34f026e8c0edd5e72",
+    "sha256": "82184c4805aff73fec79920d3bf818e90178848d24e293a8811326310bf1ab80",
     "original_contract_package_received": false,
     "revision": "v1.1 (approved 2026-10-08)",
     "previous_source": "docs/design/2026-10-02-pdos-complete-target-architecture-v1.md",
@@ -429,6 +429,14 @@
       "v1_1": "added"
     },
     {
+      "type": "category.member_revoked",
+      "operation": "category.member.revoke",
+      "stage": "S1",
+      "schema_version": 1,
+      "v1_1": "added",
+      "auxiliary": true
+    },
+    {
       "type": "category.knowledge_added",
       "operation": "category.knowledge.add",
       "stage": "S1",
@@ -635,6 +643,41 @@
       "type": "scope_note.observation_recorded",
       "operation": "scope_note.observation.record",
       "stage": "S1",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
+      "type": "project.outcome_waived",
+      "operation": "work.outcome.waive",
+      "stage": "S5",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
+      "type": "task.revised",
+      "operation": "work.task.revise",
+      "stage": "S5",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
+      "type": "definition.reviewed",
+      "operation": "product.definition.review",
+      "stage": "S5",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
+      "type": "task.change_proposed",
+      "operation": "work.task.change.propose",
+      "stage": "S5",
+      "schema_version": 1,
+      "auxiliary": true
+    },
+    {
+      "type": "task.change_decided",
+      "operation": "work.task.change.decide",
+      "stage": "S5",
       "schema_version": 1,
       "auxiliary": true
     }

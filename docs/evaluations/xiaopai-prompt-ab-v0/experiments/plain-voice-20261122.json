@@ -1,0 +1,17 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "plain-voice-20261122",
+  "baseline": "A",
+  "repeats": 1,
+  "question": "1.4.0 加入“summary 怎么写”后，回答是否更白话、不露内部标识、不堆免责，同时不丢诚实与查证规则？",
+  "arms": {
+    "A": {
+      "label": "现行 1.3.1",
+      "prompt_version": "1.3.1-history-recall-draft"
+    },
+    "B": {
+      "label": "白话候选 1.4.0",
+      "prompt_version": "1.4.0-plain-answers-draft"
+    }
+  }
+}

@@ -22,7 +22,7 @@ FORMAL_KINDS = ("category", "product", "proposal", "project", "proposal_decision
 
 
 def _goal(text):
-    from pdos_next.agent.kernel.work_state import PAGE_MATERIAL_BOUNDARY
+    from pdos_next.agent.session.work_state import PAGE_MATERIAL_BOUNDARY
 
     words = " ".join((text or "").split(PAGE_MATERIAL_BOUNDARY)[0].split())
     return words[:60] + ("…" if len(words) > 60 else "")
@@ -34,7 +34,7 @@ def _when(value):
 
 def title(s, tenant_id, source_type, source_kind, source_id):
     """The source's title as this reader may read it now, or None."""
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
     from pdos_next.core.models import Artifact, Receipt
     from pdos_next.domain.projects.discussions.models import DiscussionThread
 
@@ -103,7 +103,7 @@ def _object_option(value):
 
 def options(s, ctx, kind, identity):
     """Evidence sources and formal objects for a note attached here (titles only)."""
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
     from pdos_next.core.models import Artifact, Receipt
     from pdos_next.domain.projects.discussions.models import DiscussionThread
 

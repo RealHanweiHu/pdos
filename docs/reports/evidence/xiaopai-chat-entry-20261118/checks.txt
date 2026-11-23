@@ -1,0 +1,51 @@
+P126 · 2026-11-18 · 小Pai聊天入口局部验证
+
+Chrome，合成用户，隔离 pdos_test 的实际业务 API。合成运行仅受理，无模型派送。
+verified candidate list
+picker/unlink passed
+Browser verified stale work URL → daily chat, shared-read picker and unlink, task → contextual question, reopening → personal POST accepted. No model dispatch.
+
+本机个人预览 · 浏览器经实际网页代理读取，未发送消息。
+Preview work page loaded.
+Preview through live BFF: daily chat visible; shared-read chooser HTTP 200. No message sent.
+
+PostgreSQL · server/tests/my_work/test_personal_views.py
+6 passed. 加入同品类私有项目与停用身份断言后，受影响的筛选用例单跑通过（1 passed）。
+前端 · 工作区入口、项目/个人对话、品类材料组件
+ℹ tests 67
+ℹ pass 67
+ℹ fail 0
+
+网页请求代理 · web/src/app/api/[...path]/route.test.ts
+ℹ tests 91
+ℹ pass 91
+ℹ fail 0
+
+受影响前端文件 ESLint、TypeScript 检查通过。
+项目列表 OpenAPI 与实际应用一致。
+
+真实模型复核 · 从本机「我的工作」打开，发送一次「你好」。
+运行 eed05a3a-b3ad-4359-aeb2-165ee5971af4，个人入口受理，MiniMax-M3 完成一次模型调用，有服务商回执。
+界面显示「你好，有什么可以帮你的？」。会话与运行的品类、项目、型号、提案均为空，固定来源 0，无前序运行。
+核对过程中一次状态查询返回 HTTP 500，随后读取成功并看到了回复。
+
+状态查询 500 修复与复验（同一运行）
+21:47:26 开始的 GET 在 15.6 秒后返回 500。网页开发服务器为该运行记录 “Manifest file is empty”；该请求期间 Webpack 七次写出编译结果，业务 API 收到的同一运行状态查询均为 200。
+Next.js 16.3.3 在进入接口前读取 route_client-reference-manifest.js。在临时目录中用同版读取器读取空文件，复现相同错误；换成已构建版本的同一接口清单后读取成功。
+3038 已使用独立的已构建网页。个人预览启动、续启和生成启动脚本的入口均改用 tools/personal_preview_web.py，以免重启时切回开发服务器。
+真实 Chrome 分别访问 3038 和通过新入口冷启动的临时端口。每处显式读取原状态 16 次（串行 8 次、两组并发各 4 次），每处的对话详情页另自行读取 1 次。共 34 次均为 HTTP 200。
+两处「我的工作」均打开「日常聊天」，对话详情均显示原回复。复验只读取原运行，未新建运行或调用模型。
+
+11-18 回复精简 · 本机个人预览 3038
+复用上面的已完成问候，两种视口（1440×900、390×844）均读到“小Pai 你好，有什么可以帮你的？”。回复下方可见按钮数为 0，品类选择器和空的携带栏均未显示。会话上下文可打开并用 Escape 关闭，运行记录从会话信息打开，保留“未查公司资料”。浏览器无脚本错误，无业务写请求，无新模型调用。
+另外以浏览器内的合成回复覆盖已引用与未命中两种状态。引用可以展开到指定资料；未命中说明、待确认项仍直接可见。两种场景均未渲染常驻的保存、整理与纠正操作。
+小Pai组件、历史、知识整理和品类创建相关测试共 296 项通过。受影响文件 ESLint、前端 TypeScript、独立本地预览构建通过。已在原地址复验，旧构建保留。
+交互参考：ChatGPT 搜索回答在实际检索时提供引用（https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt），Claude Artifacts 为可复用成果提供独立视图（https://support.claude.com/en/articles/9487310-what-are-artifacts-and-how-do-i-use-them）。
+
+11-18 处理进展与回答排版 · 本机个人预览 3038
+截图中的原记录 83c7cea5-ceac-4d89-b4cc-ee2dda966dda 为部分完成，保存耗时约 29.5 秒。Chrome 在 1440×900 和 390×844 上验证了原地址。默认显示部分完成、29 秒、服务端检索结论和首个待完成事项。展开进展只显示使用的技能、两次公司资料查询（一次已返回、一次未见返回）及一次个人记忆查询（已返回）。展开完整回复可查看原文及剩余事项。两种视口的“技能 1”均可打开、移除和恢复沿用技能，Escape 与点击输入区均能关闭菜单。
+真实问候在两个视口复查均只显示回复正文，回复按钮数为零。浏览器验证无脚本错误、无业务写请求。小Pai组件及关联前端检查 297 项、收尾与消息布局检查 30 项通过。相关文件 ESLint、前端类型检查和本地预览构建通过。前端及本机个人预览执行服务已更新。复核使用已有对话，没有为比较措辞新增真实模型调用。
+交互参考：Claude Code 的可展开对话记录 https://code.claude.com/docs/en/interactive-mode ，Codex CLI 的交互界面和活动记录 https://developers.openai.com/codex/cli/features/ 。
+
+11-18 输入栏精简 · 本机个人预览 3038
+Chrome 在 1440×900 和 390×844 打开上面的 29 秒原记录，再从同一页新建空白对话。两种输入框均无文件夹或技能选择器。附件可见，输入后发送按钮可用，清空后禁用。沿用的技能和会话上下文可从会话信息查看。浏览器未发送消息、未写业务数据，未出现页面脚本错误。检验覆盖 297 项前端检查、TypeScript、相关 ESLint 和预览构建。已在原地址复查。

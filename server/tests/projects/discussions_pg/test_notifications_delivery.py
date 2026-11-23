@@ -34,7 +34,9 @@ def test_snooze_returns_unread_and_digest_holds_follow_changes(setup):
     project = create_g0_project(setup, visibility="private")
     peer = setup.peer
     _mentioned(setup, project)
-    [note] = h.notes(setup, peer)["items"]
+    [note] = h.notes(setup, peer, channel="work")["items"]
+    assert h.notes(setup, peer, channel="automation")["items"] == []
+    assert h.notes(setup, peer, channel="following")["items"] == []
     # D73: 稍后提醒 hides it until then, then it comes back unread.
     past_limit = h.note_state(
         setup, peer, "snooze", [note["id"]], snooze_until=(now() + timedelta(days=31)).isoformat()
@@ -105,7 +107,8 @@ def test_snooze_returns_unread_and_digest_holds_follow_changes(setup):
     thread_id = note["thread_id"]
     h.reply(setup, project, peer, thread_id, "收到")
     assert h.notes(setup, setup.human)["items"] == []
-    digest = h.notes(setup, setup.human, view="digest")["items"]
+    assert h.note_state(setup, setup.human, "read_all", channel="work").status_code == 200
+    digest = h.notes(setup, setup.human, view="digest", channel="following")["items"]
     assert [(n["category"], n["delivery"]) for n in digest] == [("follow", "digest")]
     h.note_state(setup, setup.human, "read", [digest[0]["id"]])
     assert h.notes(setup, setup.human, view="digest")["items"] == []

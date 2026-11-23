@@ -232,7 +232,7 @@ test("恢复回执传输失败保持只读失败，实际登记失败保留结�
 });
 
 test("小Pai与模型配置要求明确品类、准确方法及各自分页条件", async () => {
-  for (const path of ["v1/agent-runs", "v1/model-configuration", `v1/products/${product}/workspace`]) {
+  for (const path of ["v1/agent-runs", `v1/products/${product}/workspace`]) {
     const h = harness();
     const value = await h.send(path, { unscoped: true });
     assert.equal(value.response.status, 404); assert.equal(h.calls.length, 0);
@@ -250,6 +250,21 @@ test("小Pai与模型配置要求明确品类、准确方法及各自分页条�
   const actual = await h.send("v1/agent-runs", { query: `page_size=50&cursor=${issue}` });
   assert.equal(actual.response.status, 200);
   assert.equal(h.calls[0].url, `http://synthetic-api.invalid/v1/categories/${category}/agent-runs?page_size=50&cursor=${issue}`);
+});
+
+test("租户模型列表与确认入口独立于品类，保留同源和方法检查", async () => {
+  for (const path of ["v1/model-configuration", "v1/model-connections"]) {
+    const h = harness();
+    assert.equal((await h.send(path, { unscoped: true })).response.status, 200);
+    assert.equal(h.calls[0].url, `http://synthetic-api.invalid/${path}`);
+  }
+  for (const path of ["v1/model-configuration/preview", "v1/model-configuration", "v1/model-connections"]) {
+    const h = harness();
+    assert.equal((await h.send(path, { method: "POST", unscoped: true, body: "{}", origin: "https://other.invalid" })).response.status, 403);
+    assert.equal((await h.send(path, { method: "POST", unscoped: true, body: "{}" })).response.status, 200);
+  }
+  assert.equal((await harness().send("v1/model-configuration/preview", { unscoped: true })).response.status, 405);
+  assert.equal((await harness().send("v1/model-connections", { unscoped: true, query: "tenant_id=other" })).response.status, 422);
 });
 
 test("固定工序资源读回原样转发唯一正文与完整来源结果", async () => {
@@ -582,7 +597,7 @@ test("事实超时保留UNKNOWN且不重发，读取失败保留READ_UNAVAILABLE
 test("个人项目投影与运行摘要保留原路径及分页条件", async () => {
   const h = harness();
   for (const path of ["v1/personal/projects", `v1/personal/projects/${product}`, "v1/personal/run-activity"]) {
-    const query = path.endsWith("run-activity") ? `page_size=12&waiting=true&cursor=${run}` : path.endsWith("projects") ? `page_size=100&cursor=${product}` : undefined;
+    const query = path.endsWith("run-activity") ? `page_size=12&waiting=true&cursor=${run}` : path.endsWith("projects") ? `page_size=100&view=pai&cursor=${product}` : undefined;
     const response = await h.send(path, { unscoped: true, query });
     assert.equal(response.response.status, 200);
     assert.equal(h.calls.at(-1)?.url, `http://synthetic-api.invalid/${path}${query ? `?${query}` : ""}`);

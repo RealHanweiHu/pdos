@@ -40,6 +40,7 @@ def _records(ctx, queue):
     """Select current identity/configuration heads, never full frozen documents."""
     Category, Principal, Product = models.Category, models.Principal, models.Product
     task, pointer = WorkTaskVersion, WorkTaskCurrent
+    reassigned = aliased(WorkTaskVersion, name="reassigned_work")
     commitment, commitment_pointer = WorkCommitmentVersion, WorkCommitmentCurrent
     assignee, recipient = aliased(Principal, name="assignee"), aliased(Principal, name="recipient")
     promisor = aliased(Principal, name="promisor")
@@ -184,6 +185,14 @@ def _records(ctx, queue):
                 ),
             )
             .where(
+                task.state != "cancelled",
+                ~select(reassigned.id).where(
+                    reassigned.tenant_id == commitment.tenant_id,
+                    reassigned.project_id == commitment.project_id,
+                    reassigned.task_id == commitment.task_id,
+                    reassigned.revision > commitment.task_revision,
+                    reassigned.action == "assign",
+                ).correlate(commitment).exists(),
                 getattr(commitment, side) == ctx.requester_id,
                 ~select(WorkCommitmentReviewCurrent.id)
                 .where(
@@ -407,18 +416,22 @@ def read(s, ctx, queue, cursor=None, page_size=20):
         if anchor is None:
             raise DomainError("FORBIDDEN_SCOPE", "分页位置已不属于当前可读队列，请刷新。", 403)
         _entry(anchor, ctx, queue, as_of)
+        total = s.scalar(select(func.count()).select_from(records.subquery()))
         anchor_created = anchor[
             "commitment_created_at" if queue in COMMITMENT_QUEUES else "task_created_at"
         ]
         page = page.where(
             or_(created < anchor_created, and_(created == anchor_created, identity < cursor))
         )
-    total = s.scalar(select(func.count()).select_from(records.subquery()))
+    if cursor is None:
+        page = page.add_columns(func.count().over().label("total_records"))
     rows = (
         s.execute(page.order_by(created.desc(), identity.desc()).limit(page_size + 1))
         .mappings()
         .all()
     )
+    if cursor is None:
+        total = rows[0]["total_records"] if rows else 0
     entries = [_entry(row, ctx, queue, as_of) for row in rows]
     visible = entries[:page_size]
     return {

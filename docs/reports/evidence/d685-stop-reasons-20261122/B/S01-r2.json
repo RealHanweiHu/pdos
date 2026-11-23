@@ -1,0 +1,45 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "S01",
+  "inputs_sha256": "26ec07269a2c291c3551810c958ec5dc7bc51e0186fa50c93adb3de503685be5",
+  "status": "partial",
+  "seconds": 41.7,
+  "clarifications": [],
+  "run_id": "d818ca69-c260-40c5-8340-d129495da994",
+  "tenant_id": "9077afac-65fb-4919-9965-d9abf8d14d8f",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 104637,
+  "held_tokens": 0,
+  "answer": "品类没能建起来：负责新建品类的技能在当前租户没有启用，我这边也没有可直接写入品类的接口。可行的两条路：请管理员在「设置 → 小Pai与模型 → 技能与资格」里启用「品类界定」，启用后你再说一声我就按你的描述起草候选并一次性给你确认；或者你在品类页面上直接新建，命名为「自行车用便携充气泵」。\n\n另外说明：目前系统里可见的品类只有「汽车充气泵」（用途标注为隔离合成品类），没有找到「自行车用便携充气泵」，也没有归档中的同名品类。",
+  "result": {},
+  "questions": [],
+  "unfinished": [
+    "「自行车用便携充气泵」品类尚未建立：负责新建品类的技能未在当前租户启用，且无可用的写入接口",
+    "待技能启用后，按用户描述（自行车用、便携充气泵）起草可一次确认的品类候选并交付确认"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "category.list": {
+      "completed": 3,
+      "failed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 5
+    }
+  },
+  "identity": {
+    "prompt_version": "1.5.1-grounded-reply-draft",
+    "prompt_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
+    "system_digest": "56fc7e66d82769d94cdf944f391ca94df8f7f63189ab611ff6120c1671204f62",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

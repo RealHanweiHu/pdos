@@ -1,0 +1,62 @@
+{
+  "observed_utc": "2026-11-22T12:24:23.406891+00:00",
+  "address": "127.0.0.1:61596",
+  "queue": "pdos-next-domain-v1",
+  "targets": {
+    "current-preview": {
+      "namespace": "pdos-current-preview-20261118",
+      "business_db_port": 51132,
+      "source_container_stopped_at": "2026-11-22T09:11:58.431759792Z",
+      "schema_head": "s0_0937",
+      "outside_configured_tenant_counts": {
+        "queued": 213,
+        "running": 132
+      },
+      "db_nonterminal": [],
+      "open_graphs": [],
+      "other_open_workflows": {
+        "TenantMaintenance": 2
+      },
+      "workflow_pollers_reported": 0,
+      "activity_pollers_reported": 0
+    },
+    "personal-preview": {
+      "namespace": "pdos-personal-preview-20261118",
+      "business_db_port": 51797,
+      "schema_head": "s0_0941",
+      "outside_configured_tenant_counts": {},
+      "db_nonterminal": [
+        {
+          "id": "1d28a46e-5e43-402e-83ef-eed52f71eaa8",
+          "state": "waiting_input",
+          "error_code": null,
+          "created_at": "2026-11-20 06:27:19.018962+00",
+          "adoption_inputs": 0,
+          "started_calls": 0,
+          "last_input_event": "category_candidate",
+          "sequence": 29,
+          "input_count": 2
+        }
+      ],
+      "open_graphs": [
+        {
+          "app_run_id": "1d28a46e-5e43-402e-83ef-eed52f71eaa8",
+          "execution_id": "01a1f7a3-5591-74d6-bb42-4a6e20b5b886",
+          "start_utc": "2026-11-20T06:27:19.057317+00:00",
+          "last_scheduled": "xiaopai.await_category_adoption",
+          "old_topology_observed": true,
+          "pending_activities": [],
+          "signals": 2
+        }
+      ],
+      "other_open_workflows": {
+        "TenantMaintenance": 2
+      },
+      "workflow_pollers_reported": 1,
+      "activity_pollers_reported": 1
+    }
+  },
+  "personal_preview_rechecked_utc": "2026-11-22T13:02:42.941062+00:00",
+  "shared_temporal_namespace_count_excluding_system": 24,
+  "open_xiaopai_or_subtask_workflows_on_shared_temporal": 1
+}

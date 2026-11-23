@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { withMaterialContext } from "@/features/xiaopai/lib/pai-material-context";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowClockwise, Folder } from "@phosphor-icons/react";
+import { ArrowClockwise } from "@phosphor-icons/react";
 import { PaiComposer } from "./composer";
 import { WorkStateCarry } from "./work-state-carry";
 import { MemoryModeToggle } from "./memory-mode";
@@ -52,14 +53,22 @@ export function RunContinuation({
   categoryId,
   onUnavailable,
   onStop,
+  waitingLabel,
   presentation = "details",
   contextLabel,
   contextControl,
   disabled = false,
   answerActions = false,
+  recordActionsTarget,
+  sessionOptionsTarget,
   onAnswerExclusions,
+  prefill,
 }: {
+  /** Text put in the box by an action such as "再试一次"; a new nonce puts it again. */
+  prefill?: { text: string; nonce: number } | null;
   answerActions?: boolean;
+  recordActionsTarget?: HTMLElement | null;
+  sessionOptionsTarget?: HTMLElement | null;
   onAnswerExclusions?: (value: AnswerExclusions) => void;
   presentation?: "details" | "composer";
   contextLabel?: string;
@@ -75,11 +84,13 @@ export function RunContinuation({
   categoryId?: string;
   onUnavailable?: () => void;
   onStop?: () => void;
+  waitingLabel?: string;
   api: Api;
   root: string;
   run: Run;
   onOpen: (id: string, sessionId?: string) => Promise<unknown>;
 }) {
+  const carryId = useId();
   const [correctionState, setCorrectionState] = useState<CorrectionWorkState | null>(null);
   const [carryRefresh, setCarryRefresh] = useState(0);
   const [reading, setReading] = useState<ContinuationReading | null>(null);
@@ -88,6 +99,7 @@ export function RunContinuation({
   // “本轮不记” (P121 第 8 项): only the next message; cleared once it is accepted.
   const [turnOff, setTurnOff] = useState(false);
   const [goal, setGoal] = useSessionDraft(principalId, root, run.session_id);
+  useEffect(() => { if (prefill?.text) setGoal(prefill.text); }, [prefill, setGoal]);
   const [pending, setPending] = useState<PendingContinuation | null>(null),
     [busy, setBusy] = useState(false);
   const [error, setError] = useState(""),
@@ -293,24 +305,34 @@ export function RunContinuation({
     );
   if (presentation === "composer") {
     const canSend = !!reading?.can_continue && !reading.existing && !run.reverted && terminal;
+    const nextRunId = reading?.existing?.run_id ?? run.conversation?.next_run_id;
     const canStop = !!onStop && !run.reverted && ["queued", "running", "waiting_input"].includes(run.status);
+    // The run record uses the same continuation journal as the composer.
+    const recordActions = <>
+      {answerActions && principalId && ["completed", "partial"].includes(run.status) && !run.reverted && <AnswerKnowledgeActions key={`knowledge:${run.run_id}`} api={api} categoryId={categoryId} principalId={principalId} runId={run.run_id} runRoot={root} disabled={disabled || busy || !!pending}/>}
+      {answerActions && correctionState && canSend && !pending && <AnswerFollowupActions key={`answer-actions:${run.run_id}`} api={api} context={{ root, run, workState: correctionState }} disabled={disabled || busy} additionalSources={additionalSources.map(({ artifact_id, expected_revision }) => ({ artifact_id, expected_revision }))} onContinue={body => send(body, true)} onState={state => { setCorrectionState(state); setCarryRefresh(value => value + 1); }} onSnapshot={onAnswerExclusions} onUnavailable={onUnavailable}/> }
+    </>;
     return <div className={styles.chatContinuation}>
       {error && <p role="alert" className={styles.composerError}>{error}</p>}
       {notice && <p role="status" className={styles.composerHint}>{notice}</p>}
-      {answerActions && principalId && ["completed", "partial"].includes(run.status) && !run.reverted && <AnswerKnowledgeActions key={`knowledge:${run.run_id}`} api={api} categoryId={categoryId} principalId={principalId} runId={run.run_id} runRoot={root} disabled={disabled || busy || !!pending}/>}
-      {answerActions && correctionState && canSend && !pending && <AnswerFollowupActions key={`answer-actions:${run.run_id}`} api={api} context={{ root, run, workState: correctionState }} disabled={disabled || busy} additionalSources={additionalSources.map(({ artifact_id, expected_revision }) => ({ artifact_id, expected_revision }))} onContinue={body => send(body, true)} onState={state => { setCorrectionState(state); setCarryRefresh(value => value + 1); }} onSnapshot={onAnswerExclusions} onUnavailable={onUnavailable}/> }
+      {answerActions && recordActionsTarget && createPortal(recordActions, recordActionsTarget)}
+      {sessionOptionsTarget && !reading?.existing && createPortal(<>
+        <button type="button" className={styles.backgroundAction} popoverTarget={carryId}>会话上下文</button>
+        <ContinuedSkillPicker api={api} resource={root.includes("personal") ? "v1/personal/agent-skills" : "v1/agent-skills"}
+          continued={reading?.continued_skills ?? []} excluded={excludedSkills} onExcludedChange={setExcludedSkills}
+          requested={requestedSkills} onRequestedChange={setRequestedSkills} disabled={disabled || busy || !!pending}/>
+      </>, sessionOptionsTarget)}
       {reading?.context_restart && terminal && !run.reverted && !pending && <ContextRestart api={api} root={root} runId={run.run_id} sessionId={run.session_id} revision={reading.context_restart.expected_revision} existing={reading.context_restart.existing} goal={goal.trim() || run.goal || "继续处理原目标。"} principalId={principalId} requested={requestedSkills} excluded={excludedSkills} disabled={disabled || busy} onOpen={onOpen} onUnavailable={onUnavailable} onBusy={setBusy}/>}
       {pending && !busy && !reading?.existing && <div className={styles.composerRecovery}><p>发送结果待核对，原消息已保留。</p><Button size="sm" variant="outline" disabled={disabled} onClick={() => void send()}>核对并重试原请求</Button></div>}
-      {reading?.existing ? <div className={styles.composerRecovery}><p>这段对话已有后续消息。</p><Button size="sm" variant="outline" disabled={busy || disabled} onClick={() => void onOpen(reading.existing!.run_id).catch(failure => setError(failure.message))}>打开已保存的后续工作</Button></div> :
+      {nextRunId ? <div className={styles.composerRecovery}><p>这段对话已有后续消息。</p><Button size="sm" variant="outline" disabled={busy || disabled} onClick={() => void onOpen(nextRunId).catch(failure => setError(failure.message))}>打开已保存的后续工作</Button></div> :
         <PaiComposer value={goal} onChange={setGoal} onSubmit={() => void send()} attachments={sourceChips} onFileDrop={onFileDrop}
-          background={<WorkStateCarry background onChange={setCorrectionState} refreshVersion={`${run.run_id}:${terminal ? run.status : "pending"}:${carryRefresh}`} contextControl={contextControl} api={api} root={root} sessionId={run.session_id} disabled={disabled || busy || !terminal} onUnavailable={onUnavailable}/>}
+          background={<WorkStateCarry popoverId={carryId} background onChange={setCorrectionState} refreshVersion={`${run.run_id}:${terminal ? run.status : "pending"}:${carryRefresh}`} contextControl={contextControl} api={api} root={root} sessionId={run.session_id} disabled={disabled || busy || !terminal} onUnavailable={onUnavailable}><p>{contextLabel || "沿用会话上下文"}</p><p>继续本次对话，沿用原范围与来源。</p>{contextText && <p>同时带入当前资料与未保存编辑；保存仍需确认。</p>}{run.conversation?.previous_run_id && <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => void onOpen(run.conversation!.previous_run_id!).catch(failure => setError(failure.message))}>查看前一次工作</Button>}</WorkStateCarry>}
           disabled={disabled} busy={busy} inputDisabled={!!pending || !canSend} sendDisabled={!!pending || !canSend}
           onStop={canStop ? () => onStop?.() : undefined} awaitingUser={run.status === "waiting_input"}
-          placeholder={run.reverted ? "此对话已撤回，请新建对话" : !terminal ? run.status === "waiting_input" ? "请先回答上方的问题…" : "小Pai正在处理…" : busy ? "正在读取对话…" : reading && !canSend ? "当前对话暂不能继续，请刷新状态或新建对话" : "发消息给小Pai…"}
+          placeholder={run.reverted ? "此对话已撤回，请新建对话" : !terminal ? run.status === "waiting_input" ? waitingLabel ?? "请先回答上方的问题…" : "小Pai正在处理…" : busy ? "正在读取对话…" : reading && !canSend ? "当前对话暂不能继续，请刷新状态或新建对话" : "发消息给小Pai…"}
           hint={canStop && run.status === "waiting_input" ? "小Pai在等你处理上方内容，可以稍后再回来" : canStop ? "小Pai正在处理，你可以先去忙别的" : "Enter 发送 · Shift Enter 换行"}
-          tools={<>{sourceTools}<MemoryModeToggle api={api} root={root} sessionId={run.session_id} disabled={disabled || busy} turnOff={turnOff} onTurnOffChange={pending ? undefined : setTurnOff}/><details className={styles.carry}><summary title={contextLabel || "沿用会话上下文"} aria-label="查看会话上下文"><Folder size={15} aria-hidden="true"/></summary><div><p>{contextLabel || "沿用会话上下文"}</p><p>继续本次对话，沿用原范围与来源。</p>{contextText && <p>同时带入当前资料与未保存编辑；保存仍需确认。</p>}{run.conversation?.previous_run_id && <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => void onOpen(run.conversation!.previous_run_id!).catch(failure => setError(failure.message))}>查看前一次工作</Button>}</div></details>
-            <ContinuedSkillPicker api={api} resource={root.includes("personal") ? "v1/personal/agent-skills" : "v1/agent-skills"} continued={reading?.continued_skills ?? []} excluded={excludedSkills} onExcludedChange={setExcludedSkills} requested={requestedSkills} onRequestedChange={setRequestedSkills} disabled={disabled || busy || !!pending}/>
-            <Button type="button" variant="ghost" size="sm" className={styles.toolbarButton} aria-label="读取后续记录" title="刷新对话状态" disabled={busy || disabled || !terminal || run.reverted} onClick={() => void load()}><ArrowClockwise size={14} aria-hidden="true"/></Button></>} />}
+          tools={<>{sourceTools}<MemoryModeToggle api={api} root={root} sessionId={run.session_id} disabled={disabled || busy} turnOff={turnOff} onTurnOffChange={pending ? undefined : setTurnOff}/>
+            {terminal && !run.reverted && !canSend && <Button type="button" variant="ghost" size="sm" className={styles.toolbarButton} aria-label="读取后续记录" title="刷新对话状态" disabled={busy || disabled || !terminal || run.reverted} onClick={() => void load()}><ArrowClockwise size={14} aria-hidden="true"/></Button>}</>} />}
     </div>;
   }
   return (

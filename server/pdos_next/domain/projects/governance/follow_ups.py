@@ -12,17 +12,8 @@ from pdos_next.errors import DomainError
 
 def _open_tasks(s, project):
     return s.scalars(
-        select(WorkTaskVersion)
-        .join(
-            WorkTaskCurrent,
-            (WorkTaskCurrent.tenant_id == WorkTaskVersion.tenant_id)
-            & (WorkTaskCurrent.version_id == WorkTaskVersion.id),
-        )
-        .where(
-            WorkTaskVersion.tenant_id == project.tenant_id,
-            WorkTaskVersion.project_id == project.id,
-            WorkTaskCurrent.state.in_(("assigned", "accepted", "in_progress", "submitted")),
-        )
+        owner.current_task_query(project.tenant_id, project.id,
+                                 states=("assigned", "accepted", "in_progress", "submitted"))
         .order_by(WorkTaskVersion.created_at.desc(), WorkTaskVersion.id)
     )
 

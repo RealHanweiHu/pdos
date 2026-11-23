@@ -29,3 +29,21 @@
 .error { color: var(--destructive); font-size: .875rem; overflow-wrap: anywhere; }
 .success { font-size: .875rem; }
 @media (max-width: 540px) { .card, .panel, .notice, .pending, .preview { padding: .8rem; } .facts { grid-template-columns: 1fr; gap: .2rem; } .facts dd { margin-bottom: .4rem; } .heading { align-items: flex-start; } }
+
+/* Folding rows: task, who promised whom, date, state; details and the 核对 action on expand. */
+.listHead { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.listHead h3 { margin: 0; font-size: 13px; font-weight: 600; }
+.listHead > span { color: var(--text-subtle); font-size: 12px; }
+.listHead > button { margin-left: auto; }
+.hint { margin: 0 0 10px; color: var(--text-subtle); font-size: 12px; }
+.rowList { display: flex; flex-direction: column; margin: 0 -8px; }
+.foldRow > summary { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px; border-radius: 6px; list-style: none; cursor: pointer; transition: background-color 140ms ease-out; }
+.foldRow > summary::-webkit-details-marker { display: none; }
+.foldRow > summary:hover, .foldRow[open] > summary { background: var(--muted); }
+.foldTitle { flex: 1; min-width: 0; overflow: hidden; font-size: 13px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.foldMeta { display: flex; align-items: center; gap: 14px; flex: none; color: var(--text-subtle); font-size: 12px; }
+.parties { display: inline-flex; align-items: center; gap: 6px; }
+.foldBody { display: flex; flex-direction: column; gap: 10px; margin: 4px 8px 12px 27px; padding-left: 12px; border-left: 1px solid var(--border); font-size: 12.5px; }
+.foldBody > p { margin: 0; }
+.foldBody > button { align-self: flex-start; }
+@media (max-width: 640px) { .foldRow > summary { flex-wrap: wrap; } .foldTitle { flex-basis: calc(100% - 24px); white-space: normal; } .foldMeta { flex-wrap: wrap; padding-left: 19px; gap: 8px 12px; } .foldBody { margin-left: 8px; } }

@@ -126,7 +126,8 @@ export function emptyDraft(operation: Operation = "change.request.create"): Draf
   return { operation, title: "", text: "", referenceKeys: [], rootKeys: [], inputBundleKey: "", planKey: "", discipline: "", intentId: "", implementationKey: "", approvalExpiresAt: "", evidenceKeys: [], receiptKey: "", verificationKey: "" };
 }
 export function refText(ref: Ref): string { return `${ref.kind} ${ref.id} · v${ref.revision}`; }
-export function sourceText(source: Source): string { return `${refText(source)} · ${source.position} · ${source.status}`; }
+const sourceStatusNames: Record<Source["status"], string> = { current: "", stale: " · 已过期", withdrawn: " · 已撤回", unknown: " · 状态未知" };
+export function sourceText(source: Source): string { return `${refText(source)} · ${source.position}${sourceStatusNames[source.status] ?? ` · ${source.status}`}`; }
 export function sameRef(a: Ref, b: Ref): boolean { return a.id === b.id && a.revision === b.revision && a.kind === b.kind && (a.key ?? null) === (b.key ?? null); }
 export function unresolved(action: SharedAction): boolean {
   return action.unknown || action.receipt?.outcome === "unknown" || (!!action.receipt && ["committed", "replayed"].includes(action.receipt.outcome) && !action.receipt.id);

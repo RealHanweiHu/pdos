@@ -5,9 +5,9 @@ from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 import pytest
-from pdos_next.agent.kernel import context_corrections as corrections
-from pdos_next.agent.kernel import work_state
-from pdos_next.agent.kernel.conversation import merge_binding
+from pdos_next.agent.session import context_corrections as corrections
+from pdos_next.agent.session import work_state
+from pdos_next.agent.session.conversation import merge_binding
 from pdos_next.core.contracts import SourceRead
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
@@ -351,8 +351,8 @@ def test_real_finish_does_not_resurrect_a_later_human_clear_or_deleted_literal(m
 
 
 def test_registered_context_schema_retains_exact_human_selection_without_new_authority():
-    from pdos_next.agent.kernel.context_projection import project
-    from pdos_next.agent.kernel.skills import SkillCatalog
+    from pdos_next.agent.session.context_projection import project
+    from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 
     _run, _ctx, ref = case()
     registered = SkillCatalog().contexts

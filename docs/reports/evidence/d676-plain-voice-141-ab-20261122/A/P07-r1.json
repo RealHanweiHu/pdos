@@ -1,0 +1,80 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P07",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "partial",
+  "seconds": 57.3,
+  "clarifications": [],
+  "run_id": "487357f4-e90e-42e6-ace9-d40d5847e1e4",
+  "tenant_id": "180e2389-7fc0-4768-8663-dea0ecfca1c3",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 113790,
+  "held_tokens": 0,
+  "answer": "在当前可检索范围内没有找到公司充气泵的跌落测试标准数值。我做了四类读取：①企业资料检索（范围：汽车充气泵品类，关键词含\"充气泵/跌落测试/跌落高度/试验要求\"）返回 0 条；②品类知识库清单为空；③品类平台对象（品类共享范围的产品/平台对象）为空；④品类规格参数字典为空，未登记\"跌落高度\"类参数；另外 CEHub 查漏参考按\"跌落测试/检验规范/运输包装\"匹配 0 条。因此我无法给出跌落高度、试验方向、次数等任何具体标准值，也不能据此断定公司没有该标准——只能说明该品类当前在我权限与检索范围内没有可读的标准/规格类资料。本轮检索预算已用完，未能扩大到其他品类、产品线或历史版本。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:11:18.505106+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "公司充气泵跌落测试标准（跌落高度/试验方向/次数/判定标准）在已检索范围内未找到任何原文记录",
+        "该品类（汽车充气泵）当前无已登记的规格参数、知识条目或平台产品对象可供映射跌落要求",
+        "无法确认该标准是记在工程规格书、出入库/耐久检验标准、物流包装运输规范，还是尚未成文/在未授权资料中"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [
+    "下一轮深入检索时，范围要放到哪里？",
+    "这条跌落标准你预期它记在哪类文档里？",
+    "如果你手上有这份标准（PDF/表格/邮件），要不要直接提供给我？"
+  ],
+  "unfinished": [
+    "本轮检索预算已用完，未扩大到全公司/其他品类与历史版本，跌落标准的原文出处仍未定位。",
+    "跌落高度、试验方向、次数、判定标准等具体数值均无依据，不得在回答中给出估计值。",
+    "等待确认检索范围与文档类型后，在同会话继续深入检索。"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 6
+    },
+    "platform.read": {
+      "completed": 1
+    },
+    "work.reference.checklist.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

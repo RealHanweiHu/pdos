@@ -79,7 +79,7 @@ export function ProjectProfessional({ view, categoryId, productId, projectId, pr
     window.history.replaceState(null,"",`?${params}`);
   }
   return <ProfessionalTargetContext.Provider value={intent}><section className={styles.surface} aria-label={definition.title}>
-    <header className={`${styles.heading} ${styles.headingRow}`}><div><h2>{definition.title}</h2><p>{definition.description}</p></div>{listed && <Button size="sm" variant="outline" aria-haspopup="dialog" onClick={openDrawer}>{panelLabel} · 专业办理<ArrowRight size={13}/></Button>}</header>
+    <header className={`${styles.heading} ${styles.headingRow}`}><div><h2>{definition.title}</h2></div>{listed && <Button size="sm" variant="outline" aria-haspopup="dialog" aria-label={`办理${panelLabel}`} onClick={openDrawer}>办理<ArrowRight size={13}/></Button>}</header>
     {definition.panels.length > 1 && <nav className={styles.tabs} aria-label={`${definition.title}视图`}>{definition.panels.map(([id, label]) => <button type="button" key={id} aria-pressed={panel === id} onClick={() => choose(id)}>{label}</button>)}</nav>}
     {panel === "files" && <ProjectFiles api={api} categoryId={categoryId} productId={productId} productName={productName} manageHref={projectWorkspaceHref(categoryId, productId, projectId, "docs", "originals")}/>}
     {panel === "summary" && <ProjectBuildSummary {...scope} initialBuild={intent.target.build}/>}
@@ -88,8 +88,7 @@ export function ProjectProfessional({ view, categoryId, productId, projectId, pr
     {(inlineVisited || inline) && <div className={styles.body} hidden={!inline}>
       <Workspace key={`inline:${principalId}:${categoryId}:${productId}:${projectId}`} categoryId={categoryId} projectId={projectId} fixedProductId={productId} onSaved={saved} embeddedPanel={inline ? panel : ""}/>
     </div>}
-    {(drawerVisited || drawer.open) && <RetainedSheet open={drawer.open} title={`${drawerLabel} · 专业办理`} onClose={() => setDrawer(current => ({ ...current, open: false }))}>
-      <p className={styles.drawerIntro}>按当前事实核对后办理；原有确认、具名决定和历史记录保留。关闭抽屉不会丢失未保存的填写。</p>
+    {(drawerVisited || drawer.open) && <RetainedSheet open={drawer.open} title={drawerLabel} onClose={() => setDrawer(current => ({ ...current, open: false }))}>
       <div id="project-professional-editor" className={styles.body}>
         <Workspace key={`drawer:${principalId}:${categoryId}:${productId}:${projectId}`} categoryId={categoryId} projectId={projectId} fixedProductId={productId} onSaved={saved} embeddedPanel={drawer.open ? drawer.panel : ""}/>
       </div>

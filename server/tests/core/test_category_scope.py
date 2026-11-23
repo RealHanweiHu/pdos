@@ -5,7 +5,15 @@ from uuid import uuid4
 
 import pytest
 from pdos_next.core.database import tenant_session
-from pdos_next.core.models import Artifact, Category, Grant, ObjectAudience, Product, now
+from pdos_next.core.models import (
+    Artifact,
+    Category,
+    Grant,
+    ObjectAudience,
+    Principal,
+    Product,
+    now,
+)
 from pdos_next.core.service import digest
 from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
@@ -263,6 +271,74 @@ def test_membership_requires_named_owner_and_records_t2_receipt(setup):
     )
 
 
+def test_member_list_shows_current_people_and_only_the_owner_gets_candidates(setup):
+    """P136: the page that grants members reads who holds the category and who can be added."""
+    path = f"/v1/categories/{setup.category}/members"
+    outsider = uuid4()
+    with Session(setup.admin) as s, s.begin():
+        s.add(
+            Principal(id=outsider, tenant_id=setup.tenant, name="Synthetic newcomer", kind="human")
+        )
+    owner_view = setup.client.get(path, headers=setup.headers)
+    assert owner_view.status_code == 200, owner_view.text
+    body = owner_view.json()
+    members = {item["id"]: item for item in body["members"]}
+    assert body["can_manage"] is True and body["category_revision"] == 1
+    assert set(members) == {str(setup.human), str(setup.peer)}
+    assert body["members"][0]["id"] == str(setup.human) and members[str(setup.human)]["owner"]
+    assert members[str(setup.peer)] == {
+        "id": str(setup.peer),
+        "name": "Synthetic peer",
+        "owner": False,
+        "can_write": True,
+        "product_manager": False,
+        "expires_at": members[str(setup.peer)]["expires_at"],
+    }
+    # 小Pai, other tenants and current members are never offered as candidates.
+    assert [item["id"] for item in body["candidates"]] == [str(outsider)]
+
+    peer = {"Authorization": f"Bearer {setup.tokens[setup.peer]}"}
+    peer_view = setup.client.get(path, headers=peer).json()
+    assert peer_view["can_manage"] is False and peer_view["candidates"] == []
+    assert {item["id"] for item in peer_view["members"]} == set(members)
+
+    granted = setup.client.post(
+        path,
+        headers=setup.headers,
+        json={
+            "principal_id": str(outsider),
+            "can_write": False,
+            "product_manager": True,
+            "expected_revision": 1,
+            "idempotency_key": str(uuid4()),
+            "decision": "批准",
+        },
+    )
+    assert granted.status_code == 200, granted.text
+    after = setup.client.get(path, headers=setup.headers).json()
+    added = next(item for item in after["members"] if item["id"] == str(outsider))
+    assert added["product_manager"] is True and added["can_write"] is False
+    assert after["candidates"] == [] and after["category_revision"] == 2
+    revoked = setup.client.post(
+        path + "/revoke",
+        headers=setup.headers,
+        json={
+            "principal_id": str(setup.peer),
+            "expected_revision": 2,
+            "idempotency_key": str(uuid4()),
+            "decision": "批准",
+        },
+    )
+    assert revoked.status_code == 200, revoked.text
+    final = setup.client.get(path, headers=setup.headers).json()
+    assert str(setup.peer) not in {item["id"] for item in final["members"]}
+    assert [item["id"] for item in final["candidates"]] == [str(setup.peer)]
+    # A person without a current grant cannot read the member list at all.
+    assert setup.client.get(path, headers=peer).status_code in {403, 404}
+    stranger = {"Authorization": f"Bearer {setup.tokens[setup.other_human]}"}
+    assert setup.client.get(path, headers=stranger).status_code in {403, 404}
+
+
 def test_unbounded_member_and_product_manager_capability_are_explicit_t2(setup):
     payload = {
         "principal_id": str(setup.peer),
@@ -289,3 +365,42 @@ def test_unbounded_member_and_product_manager_capability_are_explicit_t2(setup):
         ).json()["id"]
         == response.json()["id"]
     )
+
+
+def test_owner_switches_a_member_between_read_only_and_editable_in_place(setup):
+    """D673: the write flag changes on the same grant; the owner's own access is not narrowed."""
+    path = f"/v1/categories/{setup.category}/members"
+
+    def post(principal, can_write, revision, **extra):
+        return setup.client.post(
+            path,
+            headers=setup.headers,
+            json={
+                "principal_id": str(principal),
+                "can_write": can_write,
+                "expected_revision": revision,
+                "idempotency_key": str(uuid4()),
+                "decision": "批准",
+                **extra,
+            },
+        )
+
+    def peer_row():
+        body = setup.client.get(path, headers=setup.headers).json()
+        return body["category_revision"], next(
+            item for item in body["members"] if item["id"] == str(setup.peer)
+        )
+
+    revision, before = peer_row()
+    assert before["can_write"] is True
+    narrowed = post(setup.peer, False, revision, product_manager=before["product_manager"])
+    assert narrowed.status_code == 200, narrowed.text
+    revision, after = peer_row()
+    assert after["can_write"] is False and after["product_manager"] == before["product_manager"]
+    widened = post(setup.peer, True, revision)
+    assert widened.status_code == 200, widened.text
+    revision, again = peer_row()
+    assert again["can_write"] is True
+    refused = post(setup.human, False, revision)
+    assert refused.status_code == 422, refused.text
+    assert peer_row()[0] == revision

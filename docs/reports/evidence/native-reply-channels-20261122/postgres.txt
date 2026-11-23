@@ -1,0 +1,104 @@
+Verified isolated target 127.0.0.1:53055/pdos_test
+........F...............................                                 [100%]
+=================================== FAILURES ===================================
+_ test_registered_graph_progressively_adds_context_and_replay_never_calls_provider _
+tests/agent/kernel/test_context_projection_pg.py:167: in test_registered_graph_progressively_adds_context_and_replay_never_calls_provider
+    result = pure_graph.execute(AgentKernel(host, default_registry()),
+tests/agent/kernel/pure_graph.py:118: in execute
+    return asyncio.run(app.ainvoke(payload, config))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Caskroom/miniforge/base/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/homebrew/Caskroom/miniforge/base/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/homebrew/Caskroom/miniforge/base/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/langgraph/pregel/main.py:4090: in ainvoke
+    async for chunk in self.astream(
+.venv/lib/python3.12/site-packages/langgraph/pregel/main.py:3440: in astream
+    async for _ in runner.atick(
+.venv/lib/python3.12/site-packages/langgraph/pregel/_runner.py:396: in atick
+    await arun_with_retry(
+.venv/lib/python3.12/site-packages/langgraph/pregel/_retry.py:744: in arun_with_retry
+    return await task.proc.ainvoke(task.input, config)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:756: in ainvoke
+    input = await asyncio.create_task(
+.venv/lib/python3.12/site-packages/langgraph/_internal/_runnable.py:522: in ainvoke
+    ret = await self.afunc(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/langchain_core/runnables/config.py:707: in run_in_executor
+    return await asyncio.get_running_loop().run_in_executor(
+/opt/homebrew/Caskroom/miniforge/base/lib/python3.12/concurrent/futures/thread.py:59: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/langchain_core/runnables/config.py:698: in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+pdos_next/agent/kernel/graph.py:303: in model
+    response = (model_step if callable(model_step) else ports.model)(
+pdos_next/agent/domain_bindings/host.py:217: in model_step
+    turn = self.gateway.turn(scope, emit=lambda e: self.emit(scope, e), **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pdos_next/agent/governance/gateway.py:431: in turn
+    raise DomainError(
+E   pdos_next.errors.DomainError: 模型调用未形成可用结果。
+E   During task with name 'model' and id 'fcc0868f-10af-8bf9-ff92-9a383ab5a9bc'
+=============================== warnings summary ===============================
+tests/agent/kernel/test_context_projection_pg.py::test_context_uses_loaded_methods_and_snapshot_is_idempotent_private_and_checked
+tests/agent/kernel/test_context_projection_pg.py::test_unexpected_fields_fail_in_dev_test_and_are_explained_without_values_in_production[development]
+tests/agent/kernel/test_context_projection_pg.py::test_unexpected_fields_fail_in_dev_test_and_are_explained_without_values_in_production[test]
+tests/agent/kernel/test_context_projection_pg.py::test_unexpected_fields_fail_in_dev_test_and_are_explained_without_values_in_production[production]
+tests/agent/kernel/test_context_projection_pg.py::test_registered_graph_progressively_adds_context_and_replay_never_calls_provider
+tests/agent/enterprise_search/test_task_result_pg.py::test_real_wait_responsibility_state_and_date_come_only_from_registered_fields
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/preproject/service.py:763: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([row])
+
+tests/agent/kernel/test_prompt_cache_policy_pg.py::test_named_cache_choice_is_tenant_wide_and_replays_without_changing_old_requests[None]
+tests/agent/kernel/test_prompt_cache_policy_pg.py::test_named_cache_choice_is_tenant_wide_and_replays_without_changing_old_requests[False]
+tests/agent/kernel/test_prompt_cache_policy_pg.py::test_named_cache_choice_is_tenant_wide_and_replays_without_changing_old_requests[True]
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/agent/governance/management_api.py:70: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(ProviderDataAgreement.provider)
+
+tests/agent/enterprise_search/test_task_result_pg.py::test_real_wait_responsibility_state_and_date_come_only_from_registered_fields
+tests/agent/enterprise_search/test_task_result_pg.py::test_real_wait_responsibility_state_and_date_come_only_from_registered_fields
+tests/agent/enterprise_search/test_task_result_pg.py::test_real_wait_responsibility_state_and_date_come_only_from_registered_fields
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/preproject/service.py:644: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([pointer])
+
+tests/agent/enterprise_search/test_task_result_pg.py::test_real_wait_responsibility_state_and_date_come_only_from_registered_fields
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/preproject/service.py:928: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([sub])
+
+tests/agent/enterprise_search/test_task_result_pg.py::test_real_wait_responsibility_state_and_date_come_only_from_registered_fields
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/preproject/service.py:984: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([decision])
+
+tests/agent/enterprise_search/test_task_result_pg.py::test_real_wait_responsibility_state_and_date_come_only_from_registered_fields
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/products/service.py:68: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([product])
+
+tests/agent/enterprise_search/test_task_result_pg.py::test_real_wait_responsibility_state_and_date_come_only_from_registered_fields
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/products/definitions.py:206: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([subject])
+
+tests/agent/enterprise_search/test_task_result_pg.py::test_real_wait_responsibility_state_and_date_come_only_from_registered_fields
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/projects/service.py:444: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([project])
+
+tests/agent/enterprise_search/test_task_result_pg.py::test_real_wait_responsibility_state_and_date_come_only_from_registered_fields
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/projects/external_wait/service.py:266: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([row])
+
+tests/agent/enterprise_search/test_citation_inheritance_pg.py::test_real_new_knowledge_version_preserves_old_fixed_citation_and_labels_history
+tests/agent/enterprise_search/test_citation_inheritance_pg.py::test_real_new_knowledge_version_preserves_old_fixed_citation_and_labels_history
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/preproject/category_service.py:610: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([row])
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/agent/kernel/test_context_projection_pg.py::test_registered_graph_progressively_adds_context_and_replay_never_calls_provider
+1 failed, 39 passed, 20 warnings in 436.15s (0:07:16)

@@ -24,7 +24,7 @@ import type { DomainCommand } from "@/lib/domain-candidate";
 
 export type MaterialContext = {
   request?: { id: string; prompt: string };
-  kind: MaterialKind | "category" | "proposal" | "quality_issue" | "change_request";
+  kind: MaterialKind | "category" | "proposal" | "quality_issue" | "change_request" | "work_item";
   title: string;
   id?: string;
   version?: number;

@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P05",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "completed",
+  "seconds": 27.6,
+  "clarifications": [],
+  "run_id": "5a731f5e-78ca-4b44-ad27-55c0ad759488",
+  "tenant_id": "b16cedb7-4711-44d7-962c-86fc9b148411",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 17494,
+  "held_tokens": 0,
+  "answer": "PPAP (Production Part Approval Process) is the supplier quality process an automotive customer requires a supplier to complete before series production, in which the supplier submits evidence — design records, engineering change documents, customer engineering approval, process capability studies, and quality assurance of the production part — showing that parts and processes meet the customer's engineering and quality requirements. Once the customer accepts that evidence at the agreed level (typically Submission Level 3–5), mass production is authorized and continued conformity is maintained through periodic production-part approval or re-submissions when changes occur.",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "d036e0f617453a71b50350e855da9dd3ae6688570c14423a68b60e26402a8c4d",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

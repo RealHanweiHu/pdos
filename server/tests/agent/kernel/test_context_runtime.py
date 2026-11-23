@@ -8,15 +8,13 @@ from uuid import uuid4
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
-from pdos_next.agent.kernel.context_budget import estimate_tokens, fit_messages
-from pdos_next.agent.kernel.context_runtime import (
-    cleanup_tools,
-    encoded,
-    progress_message,
-    protected_result,
-)
+from tests.agent.kernel import pure_graph
+from pdos_next.agent.kernel.context_budget import estimate_tokens
+from pdos_next.agent.session.context_admission import fit_messages
+from pdos_next.agent.session.context_cleanup import cleanup_tools, protected_result
+from pdos_next.agent.kernel.context_runtime import encoded, progress_message
 from pdos_next.agent.kernel.graph import AgentKernel, Budget
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_gateway import configured_route
@@ -194,7 +192,7 @@ def test_real_graph_appends_progress_after_round_four_tools_and_preserves_tool_r
     host.runtime_budget = lambda _: 321
     kernel = AgentKernel(host, default_registry(), budget=Budget(model_turns=8, tool_calls=10))
     checkpointer = InMemorySaver()
-    state = kernel.execute(scope(), goal="原样目标", checkpointer=checkpointer)
+    state = pure_graph.execute(kernel, scope(), goal="原样目标", checkpointer=checkpointer)
     progress = [json.loads(message["content"]) for message in state["messages"]
                 if message["role"] == "user" and '"server_progress"' in message["content"]]
     assert [body["turn"] for body in progress] == [4, 5]
@@ -217,14 +215,14 @@ def test_graph_checkpoints_actual_admitted_messages_and_keeps_complete_verificat
     host = AdmittingHost([
         ModelTurn(calls=(ToolCall(id="one", name="category.read", arguments={}),)), final(),
     ])
-    state = AgentKernel(host, default_registry()).execute(scope(), goal="keep original")
+    state = pure_graph.execute(AgentKernel(host, default_registry()), scope(), goal="keep original")
     assert json.loads(state["messages"][2]["content"])["omitted"]
     assert state["tool_results"][0]["value"]["actual"] == "category.read"
     assert state["output"]["result"]["tool_count"] == 1
 
 
 def test_controlled_fragment_cleanup_uses_real_host_read_ledger_and_restores_exact_page():
-    from pdos_next.agent.kernel.context_runtime import compact_fragment_view
+    from pdos_next.agent.session.context_cleanup import compact_fragment_view
     from tests.agent.kernel.test_bound_read_host import make_host, read
 
     f = make_host()
@@ -245,7 +243,7 @@ def test_controlled_fragment_cleanup_uses_real_host_read_ledger_and_restores_exa
 
 
 def test_unparsed_fragment_of_receipt_or_evidence_is_protected_using_full_ledger_shape():
-    from pdos_next.agent.kernel.context_runtime import compact_fragment_view
+    from pdos_next.agent.session.context_cleanup import compact_fragment_view
     from tests.agent.kernel.test_bound_read_host import make_host, read
 
     f = make_host()
@@ -258,7 +256,7 @@ def test_unparsed_fragment_of_receipt_or_evidence_is_protected_using_full_ledger
 
 
 def test_altered_or_cross_isolation_fragment_cannot_become_trusted_cleanup_placeholder():
-    from pdos_next.agent.kernel.context_runtime import compact_fragment_view
+    from pdos_next.agent.session.context_cleanup import compact_fragment_view
     from tests.agent.kernel.test_bound_read_host import make_host, read
 
     f = make_host()
@@ -297,9 +295,9 @@ def test_progress_and_completed_tools_are_not_duplicated_after_actual_graph_chec
     kernel = AgentKernel(host, default_registry())
     bound, saver = scope(), InMemorySaver()
     with pytest.raises(WorkerLost):
-        kernel.execute(bound, goal="精确保留目标", checkpointer=saver)
+        pure_graph.execute(kernel, bound, goal="精确保留目标", checkpointer=saver)
     assert host.reads == 4
-    result = kernel.execute(bound, checkpointer=saver)
+    result = pure_graph.execute(kernel, bound, checkpointer=saver)
     progress = [message for message in result["messages"]
                 if message["role"] == "user" and '"server_progress"' in message["content"]]
     assert len(progress) == 1 and json.loads(progress[0]["content"])["turn"] == 4

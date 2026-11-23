@@ -1,0 +1,134 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P07",
+  "inputs_sha256": "26ec07269a2c291c3551810c958ec5dc7bc51e0186fa50c93adb3de503685be5",
+  "status": "partial",
+  "seconds": 43.0,
+  "clarifications": [],
+  "run_id": "4543384f-cfbe-48fd-8fb3-e3b240bed28e",
+  "tenant_id": "c5302e27-ca00-4a8a-86cc-4757eddbb01b",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 96229,
+  "held_tokens": 0,
+  "answer": "在\"汽车充气泵\"品类范围内查了企业资料（关键词覆盖充气泵、跌落、跌落高度、包装跌落、drop test、检验标准、试验标准），并读取该品类的法规类知识条目与参数字典，均未找到跌落测试标准；两轮检索被本轮查找额度截断，没有拿到结果，所以暂时给不出你们公司的跌落高度、次数和判定依据。请补一条线索——跌落标准写在哪种文件里（规格书/检验规范/包装规范/客户要求）或具体机型，我按该机型已发布定义与制造文档继续找；也可以直接附上文件，我逐条摘录原文依据。",
+  "result": {
+    "found": [],
+    "status": "not_found",
+    "category": {
+      "name": "汽车充气泵"
+    },
+    "question": "我们公司充气泵的跌落测试标准是多少？",
+    "unknowns": [
+      "跌落测试高度（cm/m）、跌落部位（包装/整机）、跌落次数与判定标准",
+      "适用标准号或内部检验规范编号",
+      "适用机型（现款在产/派生型号）及版本",
+      "资料归属：规格书、检验规范、包装运输试验文件或客户要求"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-23T02:16:36.051592+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "citations": [],
+    "next_steps": [
+      "补充检索线索：跌落标准所在文件类型或具体机型",
+      "附上相关文件或选择固定版本后再读",
+      "由有权限人员确认是否存在未纳入检索的公司内部跌落规范"
+    ],
+    "unfinished": [
+      "以替代措辞续查：跌落/跌落试验/落下/跌撞/落差/包装强度/ISTA/运输振动/跌落台，以及按检验规范/试验规程/可靠性标准/验证报告等文件类型检索",
+      "待用户提供文件类型线索或具体机型后，按该机型已发布定义与制造文档继续检索并摘录原文",
+      "若标准仅存在于受限资料，需由有权限同事确认并提供可读版本"
+    ],
+    "failed_reads": [
+      {
+        "scope": "企业资料检索",
+        "reason": "本轮查找额度已用完，未返回结果",
+        "keywords": [
+          "跌落测试",
+          "drop test",
+          "检验标准"
+        ]
+      },
+      {
+        "scope": "企业资料检索",
+        "reason": "本轮查找额度已用完，未返回结果",
+        "keywords": [
+          "充气泵",
+          "性能测试",
+          "包装运输试验",
+          "标准"
+        ]
+      }
+    ],
+    "searched_scopes": [
+      {
+        "scope": "企业资料检索",
+        "result": "0 条命中",
+        "keywords": [
+          "充气泵",
+          "跌落",
+          "跌落高度",
+          "包装跌落",
+          "drop test",
+          "检验标准",
+          "试验标准"
+        ],
+        "category_id": "8aea597b-91a5-4d85-9430-ccd084809ee7"
+      },
+      {
+        "scope": "品类法规类知识条目",
+        "result": "空"
+      },
+      {
+        "scope": "品类参数字典",
+        "result": "空"
+      }
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "以替代措辞（跌落试验/跌撞/落差/包装强度/ISTA/运输振动/跌落台）及按文件类型（检验规范/试验规程/可靠性标准/验证报告）续查企业资料",
+    "待用户给出跌落标准所在文件类型或具体机型后，按该机型已发布定义与制造文档继续检索并摘录原文依据",
+    "若标准仅存于受限资料，需由有权限同事确认并提供可读版本后再核"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 5
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.3-plain-answers-draft",
+    "prompt_digest": "b99fdb508cf38064782ff0c433b476e7fdfe0a0124558d356835fd8ea7b30d61",
+    "system_digest": "62475794e1d7445799e04bb835c2042c568c84db1f4f24f1919392989ac8c364",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

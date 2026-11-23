@@ -1,0 +1,213 @@
+"""Reduce recoverable session material before egress."""
+import json
+from copy import deepcopy
+
+from pdos_next.agent.kernel.context_budget import (
+    _envelope,
+    _text,
+    estimate_tokens,
+    measure,
+    required_items,
+)
+from pdos_next.agent.kernel.context_calibration import LEGACY_FLOOR
+from pdos_next.errors import DomainError
+
+
+def fit_messages(route, system, tools, messages, output_schema=None, *, compact_tool=None,
+                 allow_envelope=False, calibration=None, compact_fragment=None,
+                 floor=LEGACY_FLOOR, loaded_skills=()):
+    """Shrink only recoverable data, in the design's fixed order.
+
+    The input/checkpoint remains intact. A trusted host signs any derived server
+    envelope before egress. Full results used by domain verification never pass
+    through this function.
+
+    One overflow is one batch (D591). The graph checkpoints what was admitted, so a
+    batch that stopped as soon as the call fitted would rewrite the first message
+    again on the next call and the provider cache would be invalid from message 0
+    each time. Background memory, history and older tool results are therefore
+    reduced until the call fits and the batch has freed context_runtime.MINIMUM_SHARE
+    of F, or they have no more to give. The constraint zone of personal notes and
+    the current object's details are only cut while the call still does not fit.
+
+    cleanup["cache_invalidation_from_message"] is the first admitted message this
+    batch rewrote: 0 whenever the envelope changed, including when a tool cleanup
+    lists its reductions there. It indexes the admitted messages; the order sent is
+    in the prefix outline (context_layout).
+    """
+    result = deepcopy(messages)
+    reductions = []
+    envelope = _envelope(result) if allow_envelope else {}
+    previous_reductions = deepcopy(envelope.get("context_reductions", []))
+
+    def measured():
+        return measure(route, system, tools, result, output_schema, calibration=calibration,
+                       floor=floor, loaded_skills=loaded_skills)
+
+    def commit_envelope():
+        envelope["context_reductions"] = [*previous_reductions, *reductions]
+        result[0]["content"] = json.dumps(envelope, ensure_ascii=False)
+
+    def over():
+        return measured()["over_focus"]
+
+    before = measured()
+    if not before["over_focus"]:
+        return result, {**before, "reductions": reductions, "cleanup": {
+            "triggered": False, "applied": False, "reason": "within_focus",
+        }}
+    from .context_cleanup import cleanup_tools, minimum_tokens
+
+    minimum = minimum_tokens(before["focus"])
+
+    def owed():
+        """Why the batch must go on: the call does not fit, or the minimum is not freed."""
+        current = measured()
+        if current["over_focus"]:
+            return "over"
+        freed = before["admission_tokens"] - current["admission_tokens"]
+        return "minimum" if freed < minimum else None
+
+    context = envelope.get("context", {})
+    if isinstance(context, dict) and isinstance(context.get("memory"), dict) and owed():
+        # Memory design §8: the background zone (episode catalog) is cut first.
+        context.pop("memory")
+        reductions.append({"kind": "memory_background", "field": "memory",
+                           "read_more": {"tool": "memory.search", "arguments": {}}})
+        commit_envelope()
+    notes = context.get("personal_memory") if isinstance(context, dict) else None
+    if isinstance(notes, dict) and notes.get("background") and owed():
+        # §8: background-zone notes go with the catalog, before any other step.
+        notes["omitted"] = notes.get("omitted", 0) + len(notes["background"])
+        notes["background"] = []
+        reductions.append({"kind": "memory_background", "field": "personal_memory.background",
+                           "read_more": {"tool": "memory.search",
+                                         "arguments": {"kinds": ["note"]}}})
+        commit_envelope()
+    if isinstance(context, dict) and isinstance(context.get("scope_recent"), dict) and owed():
+        # §8 第 1 步: 范围近况 goes with the episode catalog (background zone first).
+        context.pop("scope_recent")
+        reductions.append({"kind": "memory_background", "field": "scope_recent",
+                           "read_more": {"tool": "memory.search",
+                                         "arguments": {"kinds": ["scope_note"]}}})
+        commit_envelope()
+    team = context.get("team_memory") if isinstance(context, dict) else None
+    if isinstance(team, dict) and team.get("background") and owed():
+        team["omitted"] = team.get("omitted", 0) + len(team["background"])
+        team["background"] = []
+        reductions.append({"kind": "memory_background", "field": "team_memory.background",
+                           "read_more": {"tool": "memory.search",
+                                         "arguments": {"kinds": ["scope_note"]}}})
+        commit_envelope()
+    conversation = envelope.get("context", {}).get("conversation", {})
+    for phase, indices, limit in (
+        ("history_directory", range(3, len(conversation.get("turns", []))), 60),
+        ("history_answer_preview", range(min(3, len(conversation.get("turns", [])))), 120),
+    ):
+        for index in indices:
+            need = owed()
+            if not need:
+                break
+            turn = conversation["turns"][index]
+            outcome = turn.get("historical_outcome")
+            if not isinstance(outcome, dict) or len(outcome.get("summary", "")) <= limit:
+                continue
+            untouched, tokens = dict(outcome), measured()["admission_tokens"]
+            outcome["summary"] = outcome["summary"][:limit]
+            outcome["truncated"] = True
+            reduction = {"kind": phase, "field": f"conversation.turns[{index}].historical_outcome",
+                         "run_id": turn["run_id"], "read_more": {
+                             "tool": "conversation.history", "arguments": {"page_size": 25},
+                             "locate_run_id": turn["run_id"],
+                         }}
+            reductions.append(reduction)
+            commit_envelope()
+            if need == "minimum" and measured()["admission_tokens"] >= tokens:
+                # Once the call fits, a cut whose notice costs more than it frees
+                # (a summary barely over the limit) only loses content: undo it.
+                outcome.clear()
+                outcome.update(untouched)
+                reductions.pop()
+                commit_envelope()
+
+    def decorate(candidate, tool_reductions):
+        if envelope:
+            updated = _envelope(candidate)
+            updated["context_reductions"] = [
+                *previous_reductions, *reductions, *tool_reductions,
+            ]
+            candidate[0]["content"] = json.dumps(updated, ensure_ascii=False)
+
+    result, tool_reductions, cleanup = cleanup_tools(
+        result, measure=lambda candidate: measure(
+            route, system, tools, candidate, output_schema, calibration=calibration,
+            floor=floor, loaded_skills=loaded_skills,
+        ), compact_tool=compact_tool, decorate=decorate, compact_fragment=compact_fragment,
+        batch_before=before,
+    )
+    reductions.extend(tool_reductions)
+    if envelope:
+        envelope = _envelope(result)
+    notes = envelope.get("context", {}).get("personal_memory") if envelope else None
+    if isinstance(notes, dict) and over():
+        # §8: before object details, personal notes keep only this range's own
+        # entries; the constraint zone is trimmed, never removed as a whole.
+        for zone in ("constraints", "aliases"):
+            kept = [item for item in notes.get(zone, [])
+                    if item.get("scope", {}).get("kind") != "global"]
+            if len(kept) != len(notes.get(zone, [])):
+                notes["omitted"] = notes.get("omitted", 0) + len(notes[zone]) - len(kept)
+                notes[zone] = kept
+                reductions.append({"kind": "memory_constraint_scope_only",
+                                   "field": f"personal_memory.{zone}",
+                                   "read_more": {"tool": "memory.search",
+                                                 "arguments": {"kinds": ["note"]}}})
+                commit_envelope()
+    if over():
+        proposal = envelope.get("context", {}).get("proposal", {})
+        for index, item in enumerate(proposal.get("items", [])):
+            if not over():
+                break
+            if not isinstance(item, dict) or estimate_tokens(_text(item.get("content", {}))) <= 256:
+                continue
+            read_more = {"tool": "proposal.items.read", "arguments": {
+                "proposal_id": proposal["id"], "item_ids": [item["item_id"]],
+            }}
+            item["content"] = {"omitted": True, "read_more": read_more}
+            reductions.append({"kind": "object_detail_directory",
+                               "field": f"proposal.items[{index}].content",
+                               "read_more": read_more})
+            commit_envelope()
+    value = {**measured(), "reductions": reductions, "cleanup": cleanup}
+    # The record covers the whole batch, not only the tool pass.
+    rewritten = next((index for index, message in enumerate(result)
+                      if message != messages[index]), None)
+    cleanup.update(
+        applied=rewritten is not None, after_tokens=value["admission_tokens"],
+        saved_tokens=before["admission_tokens"] - value["admission_tokens"],
+        cache_invalidation_from_message=rewritten,
+    )
+    if cleanup["applied"] and cleanup["saved_tokens"] >= minimum:
+        cleanup["reason"] = "minimum_reached"
+    if value["over_focus"]:
+        missing = required_items(system, tools, result, output_schema)
+        # Include every still-carried segment that could not be removed safely.
+        # These are jointly unfit, not individually declared absent/truncated.
+        for index, message in enumerate(result):
+            if message.get("role") in {"tool", "assistant"}:
+                missing.append({"field": f"messages[{index}]",
+                                "estimated_tokens": estimate_tokens(_text(message))})
+        fixed_overflow = value["fixed_admission_tokens"] > value["focus"]
+        raise DomainError(
+            "CONTEXT_INCOMPLETE",
+            "固定系统提示、工具定义与必需技能已超过当前模型窗口预算。"
+            "请核对模型的上下文窗口配置，或选择窗口足够的模型后重新发起。"
+            if fixed_overflow else
+            "必需上下文超过当前模型预算，请缩小范围、清理本次携带或开新会话。",
+            detail={"missing": missing, "context_budget": value,
+                    "reason_key": "fixed_context_exceeds_window" if fixed_overflow
+                    else "required_context_exceeds_window"},
+            recovery={"action": "configure_model_context_window" if fixed_overflow
+                      else "reduce_required_context", "new_run_required": fixed_overflow},
+        )
+    return result, value

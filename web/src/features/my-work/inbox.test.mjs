@@ -73,11 +73,56 @@ test("permission loss clears pending requests and hides message bodies",async()=
  fail=true;elements(tree,node=>node.props?.["aria-label"]==="刷新收件箱")[0].props.onClick();await tick();tree=app.render();assert.ok(!label(tree).includes("私有正文"));assert.ok(!label(tree).includes("私有标题"));assert.equal(saved.size,0);app.unmount();
 });
 
-test("notifications exclude ordinary completed chats and keep requests needing attention",async()=>{
- storage();
- const waiting={run_id:"waiting",goal:"需要确认提案",status:"waiting_input",reading_token:"waiting_input:0",created_at:"2026-10-25T00:00:00Z",categoryName:"品类",categoryId:category};
- const api=async(path)=>{if(path==="v1/categories")return [];if(path.includes("run-activity"))return {items:path.includes("waiting=true")?[waiting]:[{...waiting,run_id:"ordinary",goal:"普通问候",status:"completed"},{...waiting,run_id:"failure",goal:"整理资料中断",status:"failed"}],next_cursor:null};return {items:[],next_cursor:null};};
- const app=driver({api,principalId:me,onOpenRun(){}});app.render();app.mount();await tick();const tree=app.render();assert.ok(label(tree).includes("需要确认提案"));assert.ok(label(tree).includes("整理资料中断"));assert.ok(!label(tree).includes("普通问候"));app.unmount();
+test("inbox splits 通知 into 需要我处理 / 其他 and keeps every feed reachable", async t => {
+  storage();
+  const waiting = { run_id: "waiting", goal: "请补充图纸", status: "waiting_input", reading_token: "waiting_input:0", created_at: "2026-10-25T00:00:00Z", categoryName: "品类", categoryId: category };
+  const reminder = phase => ({ id: phase, kind: "task_date", title: `合成任务-${phase}`, phase, due_at: "2026-10-26T00:00:00Z", due_date: "2026-10-26", zone: "Asia/Shanghai", recipient_name: null, project_name: "合成项目", category_id: category, product_id: "p", project_id: "q", task_id: "t", reading_token: `${phase}:0` });
+  const calls = [];
+  const api = async path => { calls.push(path); return path === "v1/categories" ? [] : { items: path.includes("waiting=true") ? [waiting] : path.includes("/reminders") ? [reminder("overdue"), reminder("due_soon")] : [], next_cursor: null }; };
+  const app = driver({api, principalId: me, onOpenRun(){}}); t.after(() => app.unmount());
+  app.render(); app.mount(); await tick();
+  let tree = app.render(); app.mount(); await tick(); await tick(); tree = app.render();
+  const child = name => elements(tree, node => node.type?.name === name)[0];
+  const segment = (owner, text) => elements(owner, node => node.type === "button" && label(node).startsWith(text))[0];
+  assert.deepEqual(elements(elements(tree, node => node.props?.["aria-label"] === "收件箱视图")[0], node => node.type === "button").map(label), ["通知2", "聊天", "关注"]);
+  assert.ok(!elements(tree, node => node.props?.["aria-label"] === "选择消息来源").length, "通知 has no source selector");
+  // 需要我处理: mentions/assignments feed, plus 小Pai waiting runs and overdue work lent into the same stream.
+  let feed = child("WorkNotifications");
+  assert.equal(feed.props.channel, "work");
+  assert.deepEqual(feed.props.extra.map(row => row.title), [waiting.goal, "合成任务-overdue"]);
+  assert.equal(feed.props.extra[0].unread, true); assert.deepEqual(feed.props.extra[0].views, ["inbox"]);
+  assert.ok(calls.some(path => path.includes("/reminders")));
+  // 其他: automation reminders feed, plus upcoming deadlines.
+  segment(feed.props.lead, "其他").props.onClick(); tree = app.render(); feed = child("WorkNotifications");
+  assert.equal(feed.props.channel, "automation");
+  assert.deepEqual(feed.props.extra.map(row => row.title), ["合成任务-due_soon"]);
+  assert.equal(feed.props.extra[0].href.includes("task=t"), true);
+  segment(feed.props.lead, "需要我处理").props.onClick(); tree = app.render(); assert.equal(child("WorkNotifications").props.channel, "work");
+  // 关注: a quiet segmented switch over its four feeds.
+  button(tree,"关注").props.onClick(); tree = app.render(); assert.ok(child("InboxFollowing"));
+  const follow = text => { segment(elements(tree, node => node.props?.["aria-label"] === "关注内容")[0] ?? child("WorkNotifications").props.lead, text).props.onClick(); tree = app.render(); };
+  follow("工作摘要"); assert.ok(child("PersonalSummaryInbox"));
+  follow("关注摘要"); assert.equal(child("WorkNotifications").props.digest, true); assert.equal(child("WorkNotifications").props.channel, "following");
+  follow("关注事项"); assert.equal(child("WorkNotifications").props.channel, "following"); assert.equal(child("WorkNotifications").props.digest, false);
+  follow("项目进展"); assert.ok(child("InboxFollowing"));
+});
+test("lent rows keep the inbox read and archive commands", async t => {
+  storage();
+  const waiting = { run_id: "waiting", goal: "请补充图纸", status: "waiting_input", reading_token: "waiting_input:0", created_at: "2026-10-25T00:00:00Z", categoryName: "品类", categoryId: category };
+  const sent = [];
+  const api = async (path, body) => { if (body) { sent.push({ path, body }); return {}; } return path === "v1/categories" ? [] : { items: path.includes("waiting=true") ? [waiting] : [], next_cursor: null }; };
+  const opened = [];
+  const app = driver({api, principalId: me, onOpenRun: (...args) => opened.push(args)}); t.after(() => app.unmount());
+  app.render(); app.mount(); await tick();
+  let tree = app.render(); app.mount(); await tick(); await tick(); tree = app.render();
+  const row = elements(tree, node => node.type?.name === "WorkNotifications")[0].props.extra[0];
+  row.onOpen(); assert.deepEqual(opened, [["waiting", category]]);
+  row.onToggleRead(); await tick();
+  assert.equal(sent.length, 1); assert.equal(sent[0].path, "v1/personal/inbox/states");
+  assert.deepEqual({ kind: sent[0].body.kind, target_id: sent[0].body.target_id, mark_read: sent[0].body.mark_read, archived: sent[0].body.archived }, { kind: "run", target_id: "waiting", mark_read: true, archived: false });
+  tree = app.render(); app.mount(); await tick(); tree = app.render();
+  elements(tree, node => node.type?.name === "WorkNotifications")[0].props.extra[0].onArchive(); await tick();
+  assert.equal(sent.length, 2); assert.equal(sent[1].body.archived, true); assert.equal(sent[1].body.mark_read, true);
 });
 test("switching conversations preserves independent unsent drafts",async()=>{
  storage(); const second="00000000-0000-4000-8000-000000000005";

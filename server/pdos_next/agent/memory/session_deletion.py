@@ -82,7 +82,7 @@ def require_startable(session, ctx, run, *, origin_run_ids=()):
     Takes the deletion lock in shared mode, so a deletion in progress finishes
     first and a deletion that starts now waits for this Run to be committed.
     """
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
 
     sessions = {run.session_id}
     origins = [value for value in origin_run_ids if value is not None]
@@ -115,7 +115,7 @@ def _counts(session, session_id):
 
 def _kept(session, session_id):
     """What stays after deletion, as counts (P83 D193: 删除前做引用分析并预览)."""
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
     from pdos_next.core.models import Receipt
 
     runs = select(AgentRun.id).where(AgentRun.session_id == session_id)
@@ -133,7 +133,7 @@ def _kept(session, session_id):
 
 
 def _active(session, session_id):
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
 
     return session.scalar(select(func.count()).select_from(AgentRun).where(
         AgentRun.session_id == session_id, AgentRun.state.in_(ACTIVE))) or 0
@@ -220,7 +220,7 @@ def recheck(session, run):
     memory makes no query here. The Run's own Session needs no check: deletion
     is refused while a Run is in progress, and a start waits for a deletion.
     """
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
 
     usage = (run.versions or {}).get("memory_usage") or {}
     sessions = {UUID(value) for value in usage.get("sessions", [])}

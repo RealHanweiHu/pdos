@@ -1,0 +1,14 @@
+{
+  "nature": "Intentional isolated preview API restart after a timed-out derivative activation. All guards remained enabled.",
+  "before": {
+    "current_plan_id": null,
+    "project_revision": 1,
+    "task_count": 0
+  },
+  "after": {
+    "current_plan_id": null,
+    "project_revision": 1,
+    "task_count": 0
+  },
+  "project_id": "1ce53586-ca76-45c7-9979-2f6170e5c9ed"
+}

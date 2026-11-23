@@ -8,8 +8,8 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.enterprise_search.embedding_query_binding import TOOL
-from pdos_next.agent.kernel.models import AgentToolCall, ValidationBudget
-from pdos_next.agent.kernel.persistence import cancel_run
+from pdos_next.agent.session.models import AgentToolCall, ValidationBudget
+from pdos_next.agent.session.run_store import cancel_run
 from pdos_next.core.models import Grant
 from pdos_next.errors import DomainError
 from tests.agent.enterprise_search.test_embedding_query_pg import actual_query

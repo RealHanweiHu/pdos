@@ -8,9 +8,9 @@ from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 from pydantic import Field
 from sqlalchemy import select, text
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.policy import egress
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.governance.policy import egress
 from pdos_next.core.clock import now
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Principal

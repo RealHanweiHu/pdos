@@ -86,15 +86,54 @@ test("the approved three views use one authorized read set and open the correct 
   let tree = page.render(); assert.match(markup(tree), /合成项目 one/); assert.match(markup(tree), /合成项目 two/);
   assert.doesNotMatch(markup(tree), /我负责的|项目数据说明|读取于/);
   const viewButtons = () => elements(tree, e => e.type === "button" && e.props["aria-pressed"] !== undefined);
-  viewButtons()[1].props.onClick(); tree = page.render(); assert.match(markup(tree), /看板用于查看/);
+  viewButtons()[1].props.onClick(); tree = page.render(); 
   elements(tree, e => e.type === "button" && e.props.className === undefined && elements(e, child => child.type === "h2").length > 0)[0].props.onClick();
   assert.deepEqual(opened.pop(), ["project", "cat", "one"]);
   viewButtons()[2].props.onClick(); tree = page.render();
   for (const label of ["基线", "预测", "承诺", "实际"]) assert.ok(markup(tree).includes(label));
-  elements(tree, e => e.type === "button" && e.props.className === "textLink")[0].props.onClick();
-  assert.deepEqual(opened.pop(), ["plan", "cat", "one"]);
+  // Timeline: one lane per project; the lane opens the project and a date mark opens the plan.
+  const lanes = elements(tree, e => e.type?.name === "Swimlanes")[0].props.lanes;
+  assert.deepEqual(lanes.map(lane => lane.label), ["合成项目 one", "合成项目 two"]);
+  const forecast = lanes[0].items.find(item => item.id === "forecast");
+  assert.equal(forecast.start, "2026-10-24T00:00:00Z"); assert.equal(forecast.end, "2026-10-28T00:00:00Z"); assert.equal(forecast.tone, "info");
+  // No baseline, commitment or actual was read, so none is drawn or guessed.
+  assert.deepEqual(lanes[0].items.map(item => item.id), ["forecast"]);
+  forecast.onOpen(); assert.deepEqual(opened.pop(), ["plan", "cat", "one"]);
+  lanes[1].onOpen(); assert.deepEqual(opened.pop(), ["project", "cat", "two"]);
   assert.equal(elements(tree, e => e.props?.draggable).length, 0);
-  assert.deepEqual(calls, [{ path: "v1/personal/projects?page_size=100", body: undefined }]);
+  assert.deepEqual(calls.map(call => call.path), ["v1/personal/projects?page_size=100&view=navigation", "v1/personal/projects?page_size=100"]);
+});
+test("the timeline keeps the four times apart and never draws a reversed or missing date", () => {
+  const dates = { 基线: { label: "10月20日" }, 预测: { label: "10月24日 — 10月28日" }, 承诺: { label: "10月26日、10月30日" }, 实际: { label: "未知" } };
+  const base = { phase: "工程验证", lead: "合成负责人", next: null, gateDates: "", note: "" };
+  const page = driver(ProjectDirectoryView, { initialView: "时间轴", onOpenProject() {}, onOpenPlan() {}, entries: [
+    { ...base, id: "a", name: "甲", health: "正常", dates, milestones: { baseline: "2026-10-20T00:00:00Z", forecastEarliest: "2026-10-24T00:00:00Z", forecastLatest: "2026-10-28T00:00:00Z", commitments: ["2026-10-26T00:00:00Z", "2026-10-30T00:00:00Z"], actual: null } },
+    { ...base, id: "b", name: "乙", health: null, dates, milestones: { baseline: null, forecastEarliest: "2026-10-29T00:00:00Z", forecastLatest: "2026-10-24T00:00:00Z", commitments: [], actual: null } },
+  ] });
+  const tree = page.render(), lanes = elements(tree, e => e.type?.name === "Swimlanes")[0].props.lanes;
+  assert.deepEqual(lanes[0].items.map(item => [item.id, item.tone]), [["baseline", "neutral"], ["forecast", "info"], ["commitment-0", "primary"], ["commitment-1", "primary"]]);
+  assert.deepEqual(lanes[1].items, []); assert.match(lanes[1].sub, /日期未知/);
+  // Health summary counts an unread health as 未知, not 正常.
+  const health = elements(tree, e => e.type?.name === "StackedBar")[0].props.segments;
+  assert.deepEqual(health.map(item => [item.label, item.value]), [["正常", 1], ["需关注", 0], ["阻塞", 0], ["未知", 1]]);
+  const empty = driver(ProjectDirectoryView, { initialView: "时间轴", onOpenProject() {}, onOpenPlan() {}, entries: [{ ...base, id: "c", name: "丙", health: null, dates }] });
+  assert.match(markup(empty.render()), /还没有带日期的里程碑/);
+});
+test("project names can open while stage details are still loading", async () => {
+  let finish;
+  const opened = [];
+  const page = { items: entries, next_cursor: null, unavailable_count: 0 };
+  const component = driver(ProjectList, {
+    principalId: "me", onOpenProject: (...ids) => opened.push(ids),
+    api: path => path.endsWith("view=navigation") ? Promise.resolve(page) : new Promise(resolve => { finish = resolve; }),
+  });
+  component.render(); component.mount(); await tick();
+  const tree = component.render();
+  assert.match(markup(tree), /正在读取项目阶段和计划/);
+  elements(tree, e => e.type === "button" && e.props.className === "workspace-row" && markup(e).includes(entries[0].project.name))[0].props.onClick();
+  assert.deepEqual(opened, [[entries[0].category.id, entries[0].project.id]]);
+  finish(page); await tick();
+  assert.doesNotMatch(markup(component.render()), /正在读取项目阶段和计划/);
 });
 test("project read errors retain retry without masquerading as an empty portfolio", async () => {
   let fail = true; const calls = [];
@@ -111,6 +150,13 @@ test("directory identity changes hide prior entries before the next read complet
   component.render(); component.mount(); await tick(); assert.match(markup(component.render()), /合成项目 one/);
   component.setProps({ principalId: "other" });
   const html = markup(component.render()); assert.match(html, /正在读取/); assert.doesNotMatch(html, /合成项目 one/);
+});
+test("会议 is a labeled placeholder in 更多: it explains the plan, links to what works, and reads nothing", () => {
+  const calls = [];
+  const props = { entry: entries[0], api: async path => { calls.push(path); return {}; }, session: { name: "合成人员", principal_id: "me" }, today: "2026-10-17", readVersion: 3, initialView: "meetings", onBack() {}, onOpenWorkbench() {} };
+  const component = driver(ProjectWorkspace, props); const tree = component.render(); const html = markup(tree);
+  assert.match(html, /规划中/); assert.match(html, /目前不能创建或记录会议/); assert.match(html, /现在可以先用/);
+  assert.equal(calls.length, 0);
 });
 test("workspace retains Build and commitments, separates maturity, and all execution links keep project scope", () => {
   const props = { entry: entries[0], api: async () => {}, session: { name: "合成人员", principal_id: "me" }, today: "2026-10-17", readVersion: 3, initialView: "now", onBack() {}, onOpenWorkbench() {} };

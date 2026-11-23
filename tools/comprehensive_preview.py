@@ -35,11 +35,6 @@ def main():
         shared = json.loads((ROOT / ".local/agent-runtime/environment.json").read_text())
         os.environ.update(
             PDOS_TENANT_RUNTIME_CONFIG=str(runtime_path),
-            PDOS_STATE_DB_PORT=str(state["port"]),
-            PDOS_STATE_DB_MARKER=state["marker"],
-            PDOS_CHECKPOINT_DATABASE_URL=state["m3_checkpoint_url"].replace(
-                "postgresql://", "postgresql+psycopg://", 1
-            ),
             PDOS_TEMPORAL_ADDRESS=f"127.0.0.1:{shared['temporal_port']}",
             PDOS_TEMPORAL_NAMESPACE="pdos-next-comprehensive-20261023",
             PDOS_OBJECT_ROOT=str(ROOT / ".local/comprehensive-objects"),

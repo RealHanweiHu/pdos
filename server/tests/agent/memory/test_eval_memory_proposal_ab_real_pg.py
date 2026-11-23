@@ -42,15 +42,16 @@ from sqlalchemy.orm import Session
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
 
-from pdos_next.agent.kernel.activities import KernelActivities
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
+from pdos_next.agent.session.activities import KernelActivities
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.agent.kernel.prompts import PromptCatalog
-from pdos_next.agent.kernel.temporal_port import TemporalPort, workflow_id
-from pdos_next.agent.kernel.work_state import PAGE_MATERIAL_BOUNDARY
+from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
+from pdos_next.agent.session.work_state import PAGE_MATERIAL_BOUNDARY
 from pdos_next.agent.memory import candidates
 from pdos_next.agent.memory.models import MemoryCandidate, MemoryProposalVoid
 from pdos_next.api import create_app
 from pdos_next.workflows.worker import graph_plugin
+from pdos_next.workflows.subtask_graph import SubtaskGraphWork
 from pdos_next.workflows.xiaopai_graph import XiaopaiGraphWork
 from tests.agent.memory import test_eval_memory_timeline_real_pg as timeline_real
 
@@ -111,7 +112,7 @@ def use_arm(monkeypatch, arm):
         monkeypatch.setattr(candidates, "MEMORY_CANDIDATE_PROMPT_VERSIONS",
                             frozenset({CANDIDATE}))
         return
-    from pdos_next.agent.kernel import command_usage
+    from pdos_next.agent.domain_bindings import command_usage
     from pdos_next.agent.memory.recall import MemorySearchInput
 
     usage = replace(command_usage.registry()["memory.search"], when=BASELINE_WHEN)
@@ -240,7 +241,7 @@ def test_proposal_probes_per_arm(setup, tmp_path, monkeypatch, arm):
             with ThreadPoolExecutor(max_workers=4) as executor:
                 async with Worker(
                     environment.client, task_queue=port.task_queue,
-                    workflows=[XiaopaiGraphWork],
+                    workflows=[XiaopaiGraphWork, SubtaskGraphWork],
                     activities=[*run_activities, legacy.reconcile],
                     plugins=[plugin], activity_executor=executor,
                 ), httpx.AsyncClient(

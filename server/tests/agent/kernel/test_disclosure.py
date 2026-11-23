@@ -14,8 +14,8 @@ from pdos_next.agent.kernel.disclosure import (
     disclosure_digest,
     skill_operations,
 )
-from pdos_next.agent.kernel.skills import SkillCatalog
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.errors import DomainError
 
 
@@ -275,7 +275,7 @@ def test_module_imports_cleanly_from_every_entry_point():
         "pdos_next.core.service",
         "pdos_next.core.contracts",
         "pdos_next.agent.kernel.disclosure",
-        "pdos_next.agent.kernel.snapshot_command",
+        "pdos_next.agent.subtasks.snapshot_command",
         "pdos_next.agent.kernel.skills",
     ):
         done = subprocess.run(

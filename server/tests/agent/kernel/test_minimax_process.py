@@ -10,11 +10,11 @@ from uuid import UUID, uuid4
 import httpx
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.management import AgreementInput, register_agreement
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.governance.management import AgreementInput, register_agreement
+from pdos_next.agent.session.models import (
     AgentEvent,
     AgentRun,
     AgentToolCall,
@@ -22,7 +22,6 @@ from pdos_next.agent.kernel.models import (
     TenantSkillEnablement,
     ValidationBudget,
 )
-from pdos_next.agent.kernel.skills import SkillCatalog
 from pdos_next.agent.model_configuration.kms import AliyunKms
 from pdos_next.api import create_app
 from pdos_next.core.database import tenant_session
@@ -43,6 +42,9 @@ PRIVATE_Q = "SYNTHETIC_PRIVATE_MINIMAX_QUESTION"
 PRIVATE_ACTION = "SYNTHETIC_PRIVATE_MINIMAX_ACTION"
 PRIVATE_FINAL = "SYNTHETIC_PRIVATE_MINIMAX_FINAL"
 PROVIDER = "synthetic-minimax-cn-m3"
+QUOTE = '  额定值 “12.50” kPa / A\\B  '
+QUERY = "密封环复测"
+
 
 
 class ResponseBytes(httpx.SyncByteStream):
@@ -88,7 +90,31 @@ class MiniMaxWire:
             assert history[position + 1]["tool_call_id"] == "minimax-question"
             assert json.loads(history[position + 1]["content"]) == {"response_received": True}
             assert position + 1 < answered[-1]
-        if not answered:
+        tool_results = {
+            m["tool_call_id"]: json.loads(m["content"]) for m in history if m["role"] == "tool"
+        }
+        isolated = any(t["function"]["name"] == tool_name("assistant.passage.read")
+                       for t in body["tools"])
+        visible = {t["function"]["name"] for t in body["tools"]}
+        if isolated:
+            if "minimax-passage" not in tool_results:
+                context = next(json.loads(m["content"])["context"] for m in history
+                               if m["role"] == "user" and '"citation_id"' in m["content"])
+                phase, identity, name, content, reasoning = (
+                    "passage", "minimax-passage", tool_name("assistant.passage.read"), "", None,
+                )
+                arguments = {"citation_id": context["citation_id"]}
+            else:
+                passage = tool_results["minimax-passage"]
+                assert QUOTE in passage["text"]
+                phase, identity, name, content, reasoning = (
+                    "extract-finish", "minimax-rows", FINISH_TOOL, "", None,
+                )
+                rows = [{"citation_id": passage["citation_id"], "quote": QUOTE,
+                         "statement": "合成资料记录了密封环的额定值。"}]
+                arguments = {"status": "completed", "summary": "已提取", "questions": [],
+                             "unfinished": [], "result_json": json.dumps({"rows": rows})}
+        elif not answered:
             phase, identity, name, content, reasoning = (
                 "question",
                 "minimax-question",
@@ -113,7 +139,31 @@ class MiniMaxWire:
                 ],
                 "unfinished": ["等待本人答复"],
             }
+        elif "minimax-search" not in tool_results:
+            phase, identity, name, content, reasoning = (
+                "search", "minimax-search", tool_name("assistant.search"), "", None,
+            )
+            arguments = {"query": QUERY, "source_types": ["artifact"]}
+        elif "minimax-extract" not in tool_results:
+            hits = tool_results["minimax-search"]["items"]
+            assert len(hits) == 1
+            phase, identity, name, content, reasoning = (
+                "extract", "minimax-extract", tool_name("assistant.extract"), "", None,
+            )
+            arguments = {"citation_ids": [hits[0]["citation_id"]]}
+        elif "minimax-skill" not in tool_results:
+            assert tool_name("proposal.create") not in visible
+            phase, identity, name, content, reasoning = (
+                "skill", "minimax-skill", tool_name("skill.load"), "", None,
+            )
+            arguments = {"name": "proposal_drafting"}
         elif not created:
+            assert tool_name("proposal.create") in visible
+            hit = tool_results["minimax-search"]["items"][0]
+            row, = tool_results["minimax-extract"]["rows"]
+            assert row["citation_id"] == hit["citation_id"] and row["quote"] == QUOTE
+            source = {"type": "artifact", "id": hit["source_id"], "version": hit["source_revision"],
+                      "line": row["locator"]["line_start"], "quote": row["quote"]}
             phase, identity, name, content, reasoning = (
                 "proposal",
                 "minimax-create",
@@ -125,6 +175,11 @@ class MiniMaxWire:
                 "title": "合成 MiniMax M3 提案候选",
                 "entry_kind": "new_product",
                 "brief": "仅验证原生协议、持久恢复与本人采用，不是真实研究结论。",
+                "groups": {"items": {"item": [
+                    {"kind": "section", "content": {"key": "worth_it", "text": row["quote"]},
+                     "source_refs": [source]},
+                    {"kind": "section", "content": {"key": "summary", "text": "待核对"}},
+                ]}, "questions": ""},
             }
         else:
             assert created[-1]["reasoning_content"] == PRIVATE_ACTION
@@ -143,8 +198,10 @@ class MiniMaxWire:
             )
             arguments = {
                 "status": "completed",
-                "summary": "合成提案候选已保存，等待本人采用。",
-                "result_json": "{}",
+                "summary": "合成模型声称提案已正式创建。",
+                "result_json": json.dumps({"assistant": {"citation_ids": [
+                    tool_results["minimax-search"]["items"][0]["citation_id"]
+                ]}}),
                 "questions": [],
                 "unfinished": [],
             }
@@ -197,7 +254,11 @@ class MiniMaxWire:
 def test_default_minimax_wire_restarts_question_and_creates_one_actual_t1_proposal(
     setup, monkeypatch, tmp_path
 ):
-    f = fixture(setup, skill_key="proposal_drafting")
+    from tests.agent.enterprise_search.test_retrieval_pg import index, register
+
+    artifact = register(setup, QUERY, "合成测试记录\n" + QUERY + QUOTE + "（合成原文）")
+    index(setup, artifact)
+    f = fixture(setup, artifact_id=artifact, skill_key="proposal_drafting")
     sdk = KmsSdk()
     monkeypatch.setattr(AliyunKms, "sdk", lambda _self: sdk)
     config = document(setup.tenant)
@@ -206,6 +267,7 @@ def test_default_minimax_wire_restarts_question_and_creates_one_actual_t1_propos
         model="MiniMax-M3",
         model_version="MiniMax-M3",
         provider=PROVIDER,
+        context_window_tokens=256_000,
     )
     path = write_config(tmp_path / "runtime.json", config)
     monkeypatch.setenv("PDOS_TENANT_RUNTIME_CONFIG", str(path))
@@ -238,9 +300,6 @@ def test_default_minimax_wire_restarts_question_and_creates_one_actual_t1_propos
     environment = dict(
         os.environ,
         PDOS_WORKFLOW_TENANTS=str(setup.tenant),
-        PDOS_CHECKPOINT_DATABASE_URL=os.environ["M2_TEST_CHECKPOINT_URL"].replace(
-            "postgresql://", "postgresql+psycopg://", 1
-        ),
         PDOS_OBJECT_ROOT=str(tmp_path / "objects"),
         PDOS_OBJECT_LIFECYCLE_PROFILE="local-synthetic-v1",
     )
@@ -280,6 +339,7 @@ def test_default_minimax_wire_restarts_question_and_creates_one_actual_t1_propos
                         "base_url": "https://api.minimax.cn/v1",
                         "model": "MiniMax-M3",
                         "model_version": "MiniMax-M3",
+                        "context_window_tokens": 256_000,
                     },
                 },
             }
@@ -288,7 +348,6 @@ def test_default_minimax_wire_restarts_question_and_creates_one_actual_t1_propos
             saved = api.post(command_path, headers=setup.headers, json=preview.json()["command"])
             assert saved.status_code == 200, saved.text
             agent_path = f"/v1/categories/{setup.category}/agent-runs"
-            drafting = SkillCatalog().configuration("proposal_drafting")
             accepted = api.post(
                 agent_path,
                 headers=setup.headers,
@@ -298,12 +357,6 @@ def test_default_minimax_wire_restarts_question_and_creates_one_actual_t1_propos
                     "sources": [
                         {"artifact_id": f.arguments["artifact_id"], "expected_revision": 1}
                     ],
-                    # A category run no longer preloads this skill (P76 item 4c); the
-                    # page action that drafts a proposal requests it, as here.
-                    "requested_skills": [{
-                        "key": drafting.key, "version": drafting.version,
-                        "digest": drafting.digest,
-                    }],
                 },
             )
             assert accepted.status_code == 202, accepted.text
@@ -346,14 +399,54 @@ def test_default_minimax_wire_restarts_question_and_creates_one_actual_t1_propos
                 for row in events.json()["items"]
                 if row["event"]["type"] == "domain_candidate"
             )
+            detail = api.get(agent_path + f"/{identity}", headers=setup.headers).json()["result"]
+            assert "等待本人确认" in detail["summary"]
+            candidates_path = agent_path + f"/{identity}/candidates"
+            pending, = api.get(candidates_path, headers=setup.headers).json()["items"]
+            assert pending["state"] == "pending" and pending["receipt"] is None
+            action, = detail["result"]["proposal_actions"]
+            assert action == {"operation": "proposal.create", "state": "candidate",
+                              "event_id": pending["event_id"]}
+            items = pending["command"]["payload"]["groups"]["items"]
+            assert [item["content"]["text"] for item in items] == [QUOTE, "待核对"]
+            ref, = items[0]["source_refs"]
+            assert (ref["id"], ref["version"], ref["line"], ref["quote"]) == (
+                str(artifact), 1, 2, QUOTE,
+            )
+            unconfirmed = api.post(command_path, headers=setup.headers, json=candidate["command"])
+            assert unconfirmed.status_code == 409, unconfirmed.text
             preview = api.post(
                 command_path + "/preview", headers=setup.headers, json=candidate["command"]
             )
             assert preview.status_code == 200, preview.text
+            # A human may leave the preview without accepting. Reopening still shows a
+            # pending candidate and there is no domain object or receipt for this run.
+            from pdos_next.domain.categories.preproject.models import Proposal, ProposalItemVersion
+
+            with Session(setup.admin) as session:
+                assert session.scalar(select(func.count()).select_from(Proposal).where(
+                    Proposal.created_by_run_id == identity,
+                )) == 0
+                assert session.scalar(select(func.count()).select_from(Receipt).where(
+                    Receipt.agent_run_id == identity, Receipt.operation == "proposal.create",
+                )) == 0
+            assert api.get(candidates_path, headers=setup.headers).json()["items"][0] == pending
             adopted = api.post(command_path, headers=setup.headers, json=preview.json()["command"])
             assert adopted.status_code == 200, adopted.text
             replay = api.post(command_path, headers=setup.headers, json=preview.json()["command"])
             assert replay.json()["id"] == adopted.json()["id"]
+            refreshed, = api.get(candidates_path, headers=setup.headers).json()["items"]
+            assert refreshed["state"] == "adopted" and refreshed["receipt"] == adopted.json()
+            with Session(setup.admin) as session:
+                stored = session.scalars(select(ProposalItemVersion).where(
+                    ProposalItemVersion.proposal_id == UUID(adopted.json()["subject_id"]),
+                )).all()
+                assert len(stored) == 2
+                stored_ref, = next(i for i in stored if i.content["key"] == "worth_it").source_refs
+                assert stored_ref == ref
+                assert {item.content["key"]: item.content["text"] for item in stored} == {
+                    "worth_it": QUOTE, "summary": "待核对",
+                }
             for suffix in ("", "/events", "/process", "/stream"):
                 public = api.get(agent_path + f"/{identity}" + suffix, headers=setup.headers)
                 assert public.status_code == 200
@@ -363,9 +456,9 @@ def test_default_minimax_wire_restarts_question_and_creates_one_actual_t1_propos
                 )
             with Session(setup.admin) as session:
                 row = session.get(AgentRun, identity)
-                assert row.held_tokens == 0 and row.used_tokens == 150
+                assert row.held_tokens == 0 and row.used_tokens == 400
                 budget = session.get(ValidationBudget, budget_id)
-                assert budget.calls == 3 and budget.spent_micro_usd == 639
+                assert budget.calls == 8 and budget.spent_micro_usd == 1704
                 assert budget.held_micro_usd == 0
                 calls = list(
                     session.scalars(
@@ -374,7 +467,7 @@ def test_default_minimax_wire_restarts_question_and_creates_one_actual_t1_propos
                         )
                     )
                 )
-                assert len(calls) == 3 and all(call.cost_state == "actual" for call in calls)
+                assert len(calls) == 8 and all(call.cost_state == "actual" for call in calls)
                 private = str([call.result["continuation"] for call in calls])
                 assert all(
                     marker in private for marker in (PRIVATE_Q, PRIVATE_ACTION, PRIVATE_FINAL)
@@ -416,16 +509,24 @@ def test_default_minimax_wire_restarts_question_and_creates_one_actual_t1_propos
                         "run_id": str(identity),
                         "same_temporal_run": True,
                         "worker_processes": 2,
-                        "native_http_attempts": 3,
+                        "native_http_attempts": len(calls),
                         "private_continuation_persisted": True,
                         "public_reasoning_exposed": False,
                         "actual_t1_proposals": 1,
+                        "candidate_event_id": pending["event_id"],
+                        "receipt_id": adopted.json()["id"],
+                        "proposal_id": adopted.json()["subject_id"],
+                        "subject_revision": adopted.json()["subject_revision"],
+                        "before_confirmation": pending["state"],
+                        "after_confirmation": refreshed["state"],
+                        "replay_receipt_id": replay.json()["id"],
+                        "source_id": ref["id"], "source_version": ref["version"],
+                        "persisted_items": len(stored),
                         "held_tokens": 0,
-                        "synthetic_cost_micro_usd": 639,
+                        "synthetic_cost_micro_usd": 1704,
                         "history": history,
                         "real_model_calls": 0,
                         "real_kms_calls": 0,
-                        "worker_log_directory": str(tmp_path),
                     }
                 )
             )
@@ -438,12 +539,14 @@ def test_default_minimax_wire_restarts_question_and_creates_one_actual_t1_propos
 if __name__ == "__main__":
     import asyncio
 
-    from pdos_next.agent.kernel import gateway
+    from pdos_next.agent.governance import gateway
     from pdos_next.workflows.worker import main
 
     assert os.environ.get("PDOS_WORKER_PROCESS_CHECK") == "verified-local-synthetic"
     assert os.environ["PDOS_TEMPORAL_ADDRESS"].startswith("127.0.0.1:")
     sdk = KmsSdk()
     AliyunKms.sdk = lambda _self: sdk
-    gateway.AgentProviderClient = lambda: AgentProviderClient(httpx.MockTransport(MiniMaxWire()))
+    gateway.AgentProviderClient = lambda **_: AgentProviderClient(
+        httpx.MockTransport(MiniMaxWire())
+    )
     asyncio.run(main())

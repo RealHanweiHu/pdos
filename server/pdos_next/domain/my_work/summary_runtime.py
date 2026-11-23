@@ -9,7 +9,7 @@ from copy import deepcopy
 
 from sqlalchemy import literal, or_, select
 
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.agent.kernel.types import AgentOutput
 from pdos_next.core.database import require_context, tenant_session
 from pdos_next.core.models import Principal
@@ -272,8 +272,8 @@ def persist(store, scope, value):
             if run.state not in {"completed", "partial"} or not isinstance(run.result, dict):
                 raise DomainError("CANCELLED_RUN", "原运行已结束，不能覆盖结果。")
             return run.result
-        from pdos_next.agent.kernel.process_view import record_state
-        from pdos_next.agent.kernel.work_state import record_finish
+        from pdos_next.agent.session.process_view import record_state
+        from pdos_next.agent.session.work_state import record_finish
 
         run.result = record_finish(s, run, result)
         run.state, run.error_code = result["status"], None

@@ -105,7 +105,7 @@ def _references(payload):
 
 
 def check_shared_sources(s, ctx, refs):
-    from pdos_next.agent.kernel.models import PublicWebSnapshot
+    from pdos_next.agent.session.models import PublicWebSnapshot
 
     for ref in refs:
         if ref.type == "claim":
@@ -182,7 +182,7 @@ def check_shared_sources(s, ctx, refs):
 def _private_checks(s, ctx, row, content):
     from uuid import UUID
 
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
     from pdos_next.core.models import Claim
 
     from .evidence_models import EvidenceLink
@@ -317,7 +317,7 @@ def _private_checks(s, ctx, row, content):
 
 
 def validate(s, ctx, command, scope, payload):
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
     from pdos_next.core.category_scope import category_scope
 
     from .provenance import writing_path

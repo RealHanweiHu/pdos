@@ -99,10 +99,9 @@ test("one responsibility list combines real tasks, risks and paused conversation
   assert.equal(elements(tree,item=>item.type?.name==="PersonalAttention" || item.type?.name==="PersonalProjectWorkQueue").length,0);
   assert.ok(fixture.calls.every(item=>item.body===undefined));assert.equal(fixture.calls.some(item=>item.url.startsWith("v1/personal/g0-reviews")),false);
 });
-test("recent project history remains private and is filtered against current authorized reads",async()=>{
- const previous=globalThis.localStorage,values=new Map([["pdos-next:my-work:recent-projects:me",JSON.stringify(["revoked","project"])],["pdos-next:my-work:recent-projects:other",'["other-project"]']]);
- globalThis.localStorage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)};
- try{const fixture=apiFixture(),opened=[],component=driver({...defaultProps(fixture.api),onOpenProject:(...args)=>opened.push(args)});component.render();component.mount();await tick();const recents=section(component.render(),"继续项目");assert.match(markup(recents),/合成项目/);assert.doesNotMatch(markup(recents),/revoked|other-project/);elements(recents,item=>item.type==="button")[0].props.onClick();assert.deepEqual(opened,[["cat","project"]]);assert.equal(values.get("pdos-next:my-work:recent-projects:other"),'["other-project"]');}finally{globalThis.localStorage=previous}
+test("my work no longer repeats the sidebar's project shortcuts",async()=>{
+ const fixture=apiFixture(),component=driver(defaultProps(fixture.api));component.render();component.mount();await tick();
+ assert.equal(elements(component.render(),item=>item.props?.["aria-label"]==="继续项目").length,0);
 });
 test("failed and partial reads expose uncertainty without erasing independently available work",async()=>{
  let fail=true;const fixture=apiFixture({fail:()=>fail}),component=driver(defaultProps(fixture.api));component.render();component.mount();await tick();let tree=component.render();assert.ok(list(tree).props.readings.some(item=>item.error.includes("合成读取失败")));
@@ -115,11 +114,12 @@ test("principal changes synchronously hide every previous private row before eff
 });
 test("commitments share one list while test-start recipient gaps and original times stay visible",async()=>{
  const fixture=apiFixture({promiseItems:[promiseItem]}),component=driver(defaultProps(fixture.api));component.render();component.mount();await tick();const active=component.render();assert.equal(rows(active).some(item=>item.kind==="test"),false);
- elements(section(active,"我的工作视图"),item=>item.type==="button"&&item.props.children==="承诺")[0].props.onClick();const tree=component.render(),items=rows(tree);assert.equal(items.length,1);assert.equal(items[0].kind,"test");assert.match(JSON.stringify(items[0].facts),/Asia\/Shanghai|Asia\\\/Shanghai/);assert.match(JSON.stringify(items[0].facts),/尚未记录|配对 6/);assert.match(items[0].target.href,/project=project/);
+ assert.equal(fixture.calls.some(item=>item.url.startsWith("v1/personal/test-start-promises")),false);
+ elements(section(active,"我的工作视图"),item=>item.type==="button"&&item.props.children==="承诺")[0].props.onClick();component.render();component.mount();await tick();const tree=component.render(),items=rows(tree);assert.equal(items.length,1);assert.equal(items[0].kind,"test");assert.match(JSON.stringify(items[0].facts),/Asia\/Shanghai|Asia\\\/Shanghai/);assert.match(JSON.stringify(items[0].facts),/尚未记录|配对 6/);assert.match(items[0].target.href,/project=project/);
 });
 test("a test-start read failure does not erase tasks or paused conversations",async()=>{
  const component=driver(defaultProps(apiFixture({promisesFail:()=>true}).api));component.render();component.mount();await tick();const active=component.render();assert.equal(list(active).props.groups[0].extra("").count,1);assert.ok(rows(active).some(item=>item.kind==="task"));
- elements(section(active,"我的工作视图"),item=>item.type==="button"&&item.props.children==="承诺")[0].props.onClick();assert.ok(list(component.render()).props.readings.some(item=>item.error.includes("合成开测承诺读取失败")));
+ elements(section(active,"我的工作视图"),item=>item.type==="button"&&item.props.children==="承诺")[0].props.onClick();component.render();component.mount();await tick();assert.ok(list(component.render()).props.readings.some(item=>item.error.includes("合成开测承诺读取失败")));
 });
 const workItems=load(path.join(webRoot,"src/features/my-work/lib/my-work-items.ts"));
 test("task attention deduplicates the same task, never its independent commitment or a similarly named task",()=>{
@@ -138,4 +138,14 @@ test("list filters only local records, preserves scope navigation and offers all
  elements(tree,item=>item.props?.children==="进入项目办理")[0].props.onClick();assert.deepEqual(opened,[["cat","project"]]);
  elements(tree,item=>item.props?.children==="加载更多工作")[0].props.onClick();await tick();assert.deepEqual(pages,["tasks","risk"]);
  elements(tree,item=>item.props?.["aria-label"]==="搜索我的工作")[0].props.onChange({target:{value:"未匹配"}});assert.match(markup(render()),/部分资料尚未取得/);
+});
+
+test("the work list only reports zero after all readings finish successfully", () => {
+  const reading = { name: "待接收", loading: true, error: "", more: false, retry() {} };
+  const render = overrides => renderToStaticMarkup(React.createElement(MyWorkList, {
+    rows: [], readings: [{ ...reading, ...overrides }], onOpenProject() {}, onOpenRun() {},
+  }));
+  assert.doesNotMatch(render({}), /0 项需要关注|已加载/);
+  assert.doesNotMatch(render({ loading: false, error: "暂不可读" }), /0 项需要关注/);
+  assert.match(render({ loading: false }), /0 项需要关注/);
 });

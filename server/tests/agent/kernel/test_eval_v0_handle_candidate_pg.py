@@ -22,16 +22,16 @@ from g0_fixture import create_g0_project
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.activities import KernelActivities
-from pdos_next.agent.kernel.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.host import BoundHost
 from pdos_next.agent.kernel.context_budget import TOOL_RESULT_RESERVE, budget_for
-from pdos_next.agent.kernel.disclosure import disclosure, skill_operations
+from pdos_next.agent.kernel.disclosure import disclosure
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.models import AgentEvent, AgentToolCall, TenantSkillEnablement
-from pdos_next.agent.kernel.read_execution import ReadBinding
-from pdos_next.agent.kernel.result_continuation import parse_handle
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall, WireAgentOutput
+from pdos_next.agent.session.activities import KernelActivities
+from pdos_next.agent.session.models import AgentEvent, AgentToolCall, TenantSkillEnablement
+from pdos_next.agent.session.read_execution import ReadBinding
+from pdos_next.agent.subtasks.result_continuation import parse_handle
 from pdos_next.api import create_app
 from pdos_next.core.models import Artifact, Receipt
 from pdos_next.core.service import digest
@@ -41,6 +41,7 @@ from pdos_next.errors import DomainError
 from pdos_next.providers.types import ProviderUsage
 from tests.agent.enterprise_search.test_eval_v0_contracts_pg import explicit_target
 from tests.agent.enterprise_search.test_work_followup_temporal_pg import register, totals
+from tests.agent.kernel import pure_graph
 from tests.agent.kernel.eval_v0_ctx09_directory_support import (
     DIRECTORY_REGION,
     MECHANICS_REGION,
@@ -208,9 +209,9 @@ def native_runtime(setup, provider, focus):
         host = BoundHost(owner.store, adapters)
         # Keep original registered child tools/graphs, replacing only accounting's
         # cost requirement and injecting this same offline provider into the host.
-        from pdos_next.agent.enterprise_search.assistant_graph import AssistantExtractGraph
+        from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
 
-        owner._assistant_adapter.graph = AssistantExtractGraph(host, owner._assistant_adapter)
+        owner._assistant_adapter.graph = AssistantExtractProfile(host, owner._assistant_adapter)
         workflow_starts = []
 
         async def record_start(reference):
@@ -254,7 +255,7 @@ def advance(runtime, payload):
     route = runtime.owner.route_for(scope)
     assert budget_for(route)["window"] - budget_for(route)["reserve"] in {48_000, 64_000}
     preload = runtime.activities.preload(scope, runtime.host.adapters)
-    state = AgentKernel(runtime.host, runtime.owner.registry).execute(
+    state = pure_graph.execute(AgentKernel(runtime.host, runtime.owner.registry),
         scope, goal=payload["goal"], preload=preload,
     )
     assert state["output"]["status"] in {"completed", "partial"}, state["output"]
@@ -290,7 +291,7 @@ def ledgers(runtime, scopes):
 def model_observations(actual, requests, events, focus):
     """Every dispatch retains its actual model ledger budget, including children.
 
-    AssistantExtractGraph dispatches through the gateway but wraps child events;
+    AssistantExtractProfile dispatches through the gateway but wraps child events;
     it does not emit the main host's full context_observed event shape.
     """
     models = [row for row in actual["calls"] if row["tool"] == "model"]
@@ -417,9 +418,10 @@ def assert_disclosure(runtime, provider):
         if names == {"assistant.passage.read", "result.read"}:
             continue
         # Check the exact production disclosure, rather than a hand-picked count.
-        skills = [catalog.configuration("work_management")] if "work.task.create" in names else []
+        operations = (catalog.configuration("work_management").visible_operations()
+                      if "work.task.create" in names else ())
         # These runs are category-bound, so project reads are not shown (P76 item 4a).
-        assert tools == disclosure(registry, operations=skill_operations(skills),
+        assert tools == disclosure(registry, operations=operations,
                                    scope=CATEGORY_RUN)
         assert request_row["output_schema"] == WireAgentOutput.model_json_schema()
 

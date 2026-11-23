@@ -64,6 +64,22 @@ def retained(s, ctx, pid, row):
     return row
 
 
+def current_task_query(tenant_id, project_id, *, states=(), lock=False):
+    """Resolve this project's current set once, retaining both ordinary RLS checks."""
+    current = select(WorkTaskCurrent.version_id).where(
+        WorkTaskCurrent.tenant_id == tenant_id,
+        WorkTaskCurrent.project_id == project_id,
+    )
+    if states:
+        current = current.where(WorkTaskCurrent.state.in_(states))
+    if lock:
+        current = current.order_by(WorkTaskCurrent.task_id).with_for_update()
+    current = current.cte("project_work_current").prefix_with("MATERIALIZED")
+    return select(WorkTaskVersion).join(
+        current, current.c.version_id == WorkTaskVersion.id,
+    ).where(WorkTaskVersion.tenant_id == tenant_id, WorkTaskVersion.project_id == project_id)
+
+
 def task(s, ctx, pid, task_id, *, revision=None, lock=False, fixed=False):
     pointer = s.scalar(
         select(WorkTaskCurrent)
@@ -128,6 +144,19 @@ def commitment(s, ctx, pid, task_id, actor_id, recipient_id, *, lock=False):
 
 def sources_current(s, ctx, pid, basis):
     """Recheck retained direct metadata, never reload historical source bodies."""
+    for expected in basis.get("merge_sources", ()):
+        from .merge import proof
+
+        row, _, _ = task(
+            s,
+            ctx,
+            pid,
+            UUID(expected["task"]["id"]),
+            revision=expected["task"]["revision"],
+            fixed=True,
+        )
+        require(proof(row) == expected, "合并来源的固定事实无法核对。", "SOURCE_STALE")
+        sources_current(s, ctx, pid, expected["source_basis"])
     if basis.get("g0_open_item") is not None:
         from .g0_sources import sources_current as g0_current
 

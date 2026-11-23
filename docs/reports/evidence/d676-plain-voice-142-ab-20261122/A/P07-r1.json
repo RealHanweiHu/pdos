@@ -1,0 +1,112 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P07",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "completed",
+  "seconds": 75.6,
+  "clarifications": [],
+  "run_id": "d142d086-0cc8-4140-b586-6f201346ee6b",
+  "tenant_id": "77827d69-2a83-4f6c-95ad-ffeada2c275c",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 167906,
+  "held_tokens": 0,
+  "answer": "公司作业指引里的跌落标准是：整机可靠性跌落 1.5 米、26 面（同一矩阵还含 -20~60℃、40℃/95%RH×96h、振动）；包装跌落另按 ISTA 1A/3A，属包装与物流验证环节。这条标准出自 NPD 新品开发项目的可靠性测试清单，不是充气泵型号自己的规格书——当前\"汽车充气泵\"品类在可见资料里没有型号级定义、参数或知识条目，我也没找到已执行的跌落测试记录，所以某个型号若有另行规定，仍要以该型号规格书为准。告诉我型号或项目名，我可以继续查该型号的实际规格与验证记录。",
+  "result": {
+    "standard": {
+      "包装跌落": {
+        "方法": "ISTA 1A / 3A",
+        "适用环节": "包装设计验证 / 包装与物流验证"
+      },
+      "整机跌落": {
+        "面数": 26,
+        "跌落高度": "1.5 m"
+      }
+    },
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:30:06.050694+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "下一步": "提供具体型号或项目名后，重新读取该型号/项目的定义与测试记录，确认是否沿用 1.5m×26 面以及包装跌落的执行方式",
+    "未找到": [
+      "汽车充气泵品类的型号级规格定义(该品类在可见范围内无产品记录、参数条目与知识条目)",
+      "已执行或已登记的跌落测试记录与实测结果"
+    ],
+    "依据说明": "标准来自公司作业指引(operation-guide)中的 NPD 项目可靠性测试清单条目与包装/物流验证条目",
+    "适用口径": "整机跌落条目绑定 NPD 的样机验证(P4)、DVT 设计验证(P5)；包装跌落条目绑定 NPD 包装设计验证(DVT)、包装与物流验证(PVT)，并按影响范围适用于 IDR、ECO、派生与 JDM 项目的可靠性/变更/物流验证任务",
+    "同一可靠性测试矩阵中的其他项": [
+      "高低温 -20~60℃",
+      "湿热 40℃/95%RH×96h",
+      "振动"
+    ]
+  },
+  "questions": [
+    "你要落到文件里的跌落口径是哪一种？"
+  ],
+  "unfinished": [
+    "未找到汽车充气泵型号级的跌落规格与已执行的跌落测试记录，需要型号/项目名才能继续定位"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 8
+    },
+    "platform.read": {
+      "completed": 3
+    },
+    "product.baseline.read": {
+      "failed": 1
+    },
+    "work.reference.checklist.read": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.1-plain-answers-draft",
+    "prompt_digest": "d26d796d8a6dd5ae4afaed5eb10f4fa8c1dbdd4027d682b50b17f01ef6bf2068",
+    "system_digest": "ba3386d572dab633736ee2776e9b31be068dc31ad6467c000ed8470b3d972839",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

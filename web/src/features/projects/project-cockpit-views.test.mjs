@@ -32,7 +32,7 @@ function load(filename) {
   return loaded.exports;
 }
 // D37 ⑦ / D76 / D41: overview and manager cockpit render server read models only.
-const { ProjectOverviewView } = load(path.join(directory, "project-overview.tsx"));
+const { ProjectOverviewView, OverviewFeed } = load(path.join(directory, "project-overview.tsx"));
 const { ProjectManagerCockpit } = load(path.join(directory, "project-manager-cockpit.tsx"));
 const lib = load(path.join(webRoot, "src/lib/project-cockpit.ts"));
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -77,7 +77,8 @@ test("overview reads one scoped model and shows missing parts as text, never as 
   assert.match(markup(component.render()), /正在读取项目概览/);
   component.mount(); await tick(); const tree = component.render(); const html = markup(tree);
   assert.deepEqual(calls, [`v1/categories/${scope.categoryId}/products/${scope.productId}/projects/${scope.projectId}/overview`]);
-  for (const text of ["待批准", "阶段节点未建", "品质问题暂不可读", "状态更新周期尚未接入", "空缺角色：品质", "工时未知", "只读，不计入待办", "P0/P1 分级未建", "合成承接人", "合成负责人（本人）"]) assert.ok(html.includes(text), text);
+  for (const text of ["待批准", "阶段节点未建", "品质问题暂不可读", "还没有状态更新", "空缺 1 个角色", "近 7 天没有改动", "合成承接人", "合成负责人（本人）"]) assert.ok(html.includes(text), text);
+  assert.doesNotMatch(html, /状态更新周期尚未接入|只读，不计入待办|P0\/P1 分级未建|计算规则/);
   assert.doesNotMatch(html, /%|完成率|任务完成/);
   // 直接办理入口 locate the original record; the owner's own item says 去办理.
   const handles = elements(tree, e => e.type === "button" && e.props.className === "handle");
@@ -157,4 +158,45 @@ test("cockpit hides prior rows synchronously on identity change and refuses malf
   assert.throws(() => lib.parseCockpit({ ...cockpit([]), version: "other" }), /无法核对/);
   assert.equal(lib.slipText({ state: "late", reason: "预测晚于基线" }), "已滑期 · 预测晚于基线");
   assert.equal(lib.dateText(null), "未知"); assert.equal(lib.dateText("2026-11-09"), "11月09日");
+});
+
+test("overview and manager cockpit render fixed framework outcomes and separate review indicators", async () => {
+  const outputs = { available: true, framework: { id: id(70), revision: 3 }, items: [
+    { key: "pump_report", label: "泵性能报告", role: "test_engineering", state: "UNKNOWN", state_label: "未知", detail: "尚缺当前验收依据", ref: null },
+  ], review_metrics: [{ key: "evt_yield", name: "EVT 覆盖项合格率", minimum_percent: 95, state: "unmet", percent: 90, rule_version: "fixed_test_coverage_pass_percent@1" }] };
+  const model = overview(); model.next_node.exit_outcomes = outputs;
+  const first = driver(ProjectOverviewView, { api: async () => model, scope, principalId: id(10), onOpen() {}, onWriteUpdate() {} });
+  first.render(); first.mount(); await tick();
+  const html = markup(first.render());
+  for (const text of ["泵性能报告", "未知", "EVT 覆盖项合格率", "未满足", "90.0%", "查看成果依据与评审"]) assert.ok(html.includes(text), text);
+  assert.doesNotMatch(html, /fixed_test_coverage_pass_percent@1|固定框架 v3/);
+  assert.doesNotMatch(html, /阶段节点未建/);
+  const manager = driver(ProjectManagerCockpit, { api: async () => cockpit([row(3, "unknown", { exit_outcomes: outputs })]), principalId: id(10), onOpenProject() {} });
+  manager.render(); manager.mount(); await tick();
+  const rendered = markup(manager.render());
+  assert.match(rendered, /泵性能报告/); assert.match(rendered, /90.0%/);
+  assert.doesNotMatch(rendered, /阶段节点未建/);
+});
+
+test("overview keeps the four node times apart, counts exit conditions on the current stage, and shows one feed at a time", async () => {
+  const model = overview();
+  model.next_node.times = { task_key: null, baseline: "2026-12-01", forecast: { earliest: "2026-12-05", latest: "2026-12-09" }, commitments: [], actual: null };
+  model.next_node.exit_conditions = Array.from({ length: 7 }, (_, n) => ({ key: `c${n}`, label: `合成条件 ${n}`, state: n < 2 ? "READY" : n === 2 ? "BLOCKED" : "UNKNOWN", state_label: n < 2 ? "满足" : n === 2 ? "阻塞" : "未知" }));
+  const feed = (id, text) => React.createElement(OverviewFeed, { key: id, id, label: { activity: "动态", discussions: "讨论", notes: "备忘" }[id] }, React.createElement("p", null, text));
+  const opened = [];
+  const component = driver(ProjectOverviewView, { api: async () => model, scope, principalId: id(10), onOpen: (...args) => opened.push(args), onWriteUpdate() {}, notifications: React.createElement("span", null, "合成通知设置"), initialFeed: "discussions", children: [feed("activity", "合成动态内容"), feed("discussions", "合成讨论内容"), feed("notes", "合成备忘内容")] });
+  component.render(); component.mount(); await tick(); let tree = component.render(); let html = markup(tree);
+  // Four separate cells; unknown stays text.
+  const cells = elements(tree, e => e.type === "dt").map(e => e.props.children);
+  assert.deepEqual(cells, ["基线", "预测", "承诺", "实际"]);
+  for (const text of ["12月01日", "12月05日 — 12月09日", "出口条件 2/7", "全部 7 项", "合成通知设置"]) assert.ok(html.includes(text), text);
+  assert.equal((html.match(/<dd>未知<\/dd>/g) ?? []).length, 2);
+  // The stage flow opens 阶段与门禁.
+  elements(tree, e => e.type === "button" && e.props["aria-current"] === "step")[0].props.onClick();
+  assert.deepEqual(opened, [["gates"]]);
+  // A followed thread link opens 讨论 first; other feeds mount only when chosen, then stay mounted but hidden.
+  assert.match(html, /合成讨论内容/); assert.doesNotMatch(html, /合成动态内容|合成备忘内容/);
+  elements(tree, e => e.type === "button" && e.props.children === "动态")[0].props.onClick(); tree = component.render(); html = markup(tree);
+  assert.match(html, /合成动态内容/); assert.match(html, /<div class="feedPanel" hidden="">[^]*?合成讨论内容/); assert.doesNotMatch(html, /合成备忘内容/);
+  assert.equal(elements(tree, e => e.type === "button" && e.props["aria-pressed"] === true)[0].props.children, "动态");
 });

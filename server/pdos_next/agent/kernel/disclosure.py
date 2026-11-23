@@ -100,7 +100,7 @@ def binding_operations(catalog, bindings: Iterable):
     silently wider disclosure. Enablement stays with ``validate_skill_load`` and
     ``ToolRegistry.authorize``; this answers only what the call could see.
     """
-    skills = []
+    operations = set()
     for binding in bindings:
         skill = catalog.configuration(getattr(binding, "key", None))
         if (
@@ -109,8 +109,8 @@ def binding_operations(catalog, bindings: Iterable):
             or skill.digest != getattr(binding, "digest", None)
         ):
             raise DomainError("VERSION_CONFLICT", "原已加载技能内容或版本已变化。")
-        skills.append(skill)
-    return skill_operations(skills)
+        operations.update(skill.visible_operations(getattr(binding, "tool_groups", ())))
+    return frozenset(operations)
 
 
 CHAIN_KEY = "tool_disclosures"
@@ -164,3 +164,24 @@ def check_growth(previous: Iterable[str], current: Iterable[str]):
             detail={"reason_key": "disclosure_not_monotonic"},
         )
     return tuple(sorted(after - before))
+
+
+def incomplete_views(results):
+    """Only a child which received every fragment may verify the original page."""
+    pending = []
+    for entry in results:
+        view = entry.get("model_view", {})
+        if entry.get("tool") == "result.read" or not view:
+            continue
+        handle, total = view["result_handle"], view["total_pages"]
+        received = {view["page"]}
+        for other in results:
+            page = other.get("value", {})
+            if (other.get("tool") == "result.read" and page.get("result_handle") == handle
+                    and not page.get("error") and page.get("total_pages") == total):
+                received.add(page["page"])
+        missing = sorted(set(range(1, total + 1)) - received)
+        if missing:
+            pending.append({"handle": handle, "missing_pages": missing[:40],
+                            "remaining_pages": len(missing), "tool": "result.read"})
+    return pending

@@ -84,12 +84,12 @@ test("one guarded list GET contains complete records; explicit selection is loca
 test("server partial and known rates keep raw decimal, value-null, recorded_fraction and partition flags without percentages", async t => {
   const env = environment(t); await respond(env); await choose(env); const html = env.html(), text = visibleText(env);
   for (const raw of ["5.000000000000000000000000E-1", "0.5000000000000000000000000000", "1.000000000000000000000000000", "未知（原值为空）", "部分（partial）", "已知（known）", "否（false）", "是（true）"]) assert.ok(html.includes(raw), raw);
-  assert.doesNotMatch(text, /50\.00%|100\.00%|总体良率|平均良率/); assert.match(text, /未换算百分比/); assert.match(text, /更正不作为新增投入，不跨观察求和/); assert.match(html, /固定更正原因，沿用原投入/);
+  assert.doesNotMatch(text, /50\.00%|100\.00%|总体良率|平均良率/); assert.match(text, /未换算百分比/); assert.match(text, /更正记录，原观察保留/); assert.match(html, /固定更正原因，沿用原投入/);
 });
 
 test("fixed root references, declared statistics, actual cohort and null membership stay distinct", async t => {
   const env = environment(t); await respond(env); await choose(env); const html = env.html(); for (const raw of [id(6), id(7), id(8), id(9), id(10), id(13), id(44), "固定产品定义", "原声明口径", "固定判据原文", "固定统计用途原文", "all_fixed_input_units", "original-statistics", "未提供成员枚举；不等于零成员", "原列表为空，不代表全部成员"]) assert.ok(html.includes(raw), raw);
-  assert.match(html, /固定投入分母<\/dt><dd>4/); assert.match(html, /母批数量<\/dt><dd>4/); assert.doesNotMatch(html, /默认分母|按产出作分母/);
+  assert.match(html, /投入数<\/dt><dd>4/); assert.match(html, /母批数量<\/dt><dd>4/); assert.doesNotMatch(html, /默认分母|按产出作分母/);
 });
 
 test("null original batch counts preserve actual per-unit observations and separate server projected counts", async t => {
@@ -101,21 +101,21 @@ test("null original batch counts preserve actual per-unit observations and separ
 
 test("a retained fixed scope with null projection remains visible without borrowed or zero statistics", async t => {
   const env = environment(t), value = page(), pilot = value.items[0]; pilot.observations = [pilot.observations[0]]; pilot.current = { revision: 2, epoch: 2, latest_observation_id: pilot.observations[0].id }; pilot.observations[0].projection = null;
-  await respond(env, value); await choose(env); assert.match(env.html(), /本观察投影为空，未提供良率结论/); assert.match(env.html(), /固定投入分母<\/dt><dd>4/); assert.doesNotMatch(env.html(), /aria-label="服务器比例原值"|5\.000000|1\.000000/); assert.match(env.html(), /保存时资源未知/);
+  await respond(env, value); await choose(env); assert.match(env.html(), /暂无良率统计/); assert.match(env.html(), /投入数<\/dt><dd>4/); assert.doesNotMatch(env.html(), /aria-label="服务器比例原值"|5\.000000|1\.000000/); assert.match(env.html(), /保存时资源未知/);
 });
 
 test("unknown counts or denominator and zero numerator remain explicit values instead of defaulting null to zero", async t => {
   const env = environment(t), value = page(), observation = value.items[0].observations[0]; observation.record.counts.input_count = null; observation.projection.counts.input_count = null; observation.fixed_scope.cohort.fixed_input_count = null; observation.projection.fixed = clone(observation.fixed_scope); observation.projection.metrics.final_good_yield = { numerator: 0, denominator: null, value: null, recorded_fraction: null, partition_complete: false, state: "unknown" };
-  await respond(env, value); await choose(env); assert.match(env.html(), /固定投入分母<\/dt><dd>未知（原值为空）/); assert.match(env.html(), /<td>最终合格率<\/td><td>0<\/td><td>未知（原值为空）/); assert.match(env.html(), /未知（unknown）/);
+  await respond(env, value); await choose(env); assert.match(env.html(), /投入数<\/dt><dd>未知（原值为空）/); assert.match(env.html(), /<td>最终合格率<\/td><td>0<\/td><td>未知（原值为空）/); assert.match(env.html(), /未知（unknown）/);
 });
 
 test("event, save time, projection null receive time, source state, exceptions and qualification facts stay separate", async t => {
-  const env = environment(t); await respond(env); await choose(env); const html = env.html(); for (const raw of [at, saved, start, finish, "观察保存原时点", "原值为空，不作为收到时点", "原始异常说明", id(80), id(121), id(122), "来源需重核", "资格未知（unknown）", "启动授权为否（false）", "制造放行为空（null）"]) assert.ok(html.includes(raw), raw);
+  const env = environment(t); await respond(env); await choose(env); const html = env.html(); for (const raw of [at, saved, start, finish, "观察保存原时点", "原值为空，不作为收到时点", "原始异常说明", id(80), id(121), id(122), "来源需重核", "资格：未知", "启动授权：否", "制造放行：未提供"]) assert.ok(html.includes(raw), raw);
   assert.doesNotMatch(html, /来源已撤回|资源资格通过|已具名放行|must-not-dump-material|\bT[012]\b|confirmation_token|<pre/);
 });
 
 test("a readable preparation without observations does not fabricate statistics or a start event", async t => {
-  const env = environment(t), value = page(); value.items = [item(20, scope, false)]; value.next_cursor = null; value.items[0].pilot.statistics_basis = null; await respond(env, value); await choose(env); assert.match(env.html(), /本条已返回记录未含原始观察；原准备不代表已开工/); assert.match(env.html(), /原准备未提供统计声明（原值为空）/); assert.equal((env.html().match(/aria-label="试产观察 /g) ?? []).length, 0); assert.doesNotMatch(env.html(), /aria-label="服务器比例原值"|观察发生原时点/);
+  const env = environment(t), value = page(); value.items = [item(20, scope, false)]; value.next_cursor = null; value.items[0].pilot.statistics_basis = null; await respond(env, value); await choose(env); assert.match(env.html(), /还没有观察记录/); assert.match(env.html(), /原准备未提供统计声明（原值为空）/); assert.equal((env.html().match(/aria-label="试产观察 /g) ?? []).length, 0); assert.doesNotMatch(env.html(), /aria-label="服务器比例原值"|观察发生原时点/);
 });
 
 test("local switching replaces only the selected record and never dispatches a detail read", async t => {
@@ -124,26 +124,26 @@ test("local switching replaces only the selected record and never dispatches a d
 
 test("server next page and home replace content, clear selection and never accumulate a project total", async t => {
   const env = environment(t); await respond(env); await choose(env); await click(env, "下一页试产记录"); assert.equal(hasSelection(env), false); assert.doesNotMatch(env.html(), /合成固定试产20/); assert.equal(env.pending().route, `v1/categories/${scope.categoryId}/products/${scope.productId}/pilots?project_id=${scope.projectId}&history_cursor=${id(30)}`);
-  const next = page(); next.items = [item(40)]; next.next_cursor = null; await respond(env, next); assert.match(visibleText(env), /本页返回 1 条可读试产记录，非项目总数/); assert.doesNotMatch(env.html(), /合成固定试产20/); await click(env, "回首页"); await respond(env); assert.equal(hasSelection(env), false); assert.match(visibleText(env), /本页返回 2 条可读试产记录/);
+  const next = page(); next.items = [item(40)]; next.next_cursor = null; await respond(env, next); assert.match(visibleText(env), /本页 1 条/); assert.doesNotMatch(env.html(), /合成固定试产20/); await click(env, "回首页"); await respond(env); assert.equal(hasSelection(env), false); assert.match(visibleText(env), /本页 2 条/);
 });
 
 test("empty pages and failed cursors remain distinct, with explicit home recovery from an unreadable page", async t => {
-  const env = environment(t); await respond(env); await click(env, "下一页试产记录"); env.reject(env.pending(), Object.assign(Error("历史页读权限变化"), { status: 403 })); await env.flush(); assert.match(env.html(), /历史页读权限变化/); assert.doesNotMatch(env.html(), /本页返回 0|本页没有可展示/); await click(env, "回首页"); await respond(env); await click(env, "下一页试产记录"); const empty = page(); empty.items = []; empty.next_cursor = null; await respond(env, empty); assert.match(env.html(), /本页没有可展示的试产记录，不据此判断整个项目/); assert.equal(hasSelection(env), false);
+  const env = environment(t); await respond(env); await click(env, "下一页试产记录"); env.reject(env.pending(), Object.assign(Error("历史页读权限变化"), { status: 403 })); await env.flush(); assert.match(env.html(), /历史页读权限变化/); assert.doesNotMatch(env.html(), /本页 0|本页没有试产记录/); await click(env, "回首页"); await respond(env); await click(env, "下一页试产记录"); const empty = page(); empty.items = []; empty.next_cursor = null; await respond(env, empty); assert.match(env.html(), /本页没有试产记录/); assert.equal(hasSelection(env), false);
 });
 
 test("refresh and principal, category, product, project, API or readVersion changes immediately hide old selection and body", async t => {
-  const env = environment(t); await respond(env); await choose(env); await click(env, "刷新本页试产记录"); assert.equal(hasSelection(env), false); assert.doesNotMatch(env.html(), /合成固定试产20|固定更正原因/); await respond(env); assert.equal(hasSelection(env), false); await choose(env);
+  const env = environment(t); await respond(env); await choose(env); await click(env, "刷新"); assert.equal(hasSelection(env), false); assert.doesNotMatch(env.html(), /合成固定试产20|固定更正原因/); await respond(env); assert.equal(hasSelection(env), false); await choose(env);
   for (const next of [{ principalId: id(61) }, { categoryId: id(62) }, { productId: id(63) }, { projectId: id(64) }, { readVersion: 1 }]) { env.setProps(next); assert.equal(hasSelection(env), false); assert.doesNotMatch(env.html(), /合成固定试产20|固定更正原因/); await respond(env); await choose(env); }
   env.replaceApi(); assert.equal(hasSelection(env), false); assert.doesNotMatch(env.html(), /合成固定试产20/); await respond(env); assert.equal(hasSelection(env), false);
 });
 
 test("late page/API outcomes before passive cleanup and after layout teardown cannot reveal stale data", async t => {
-  const env = environment(t), first = env.pending(); await click(env, "刷新本页试产记录"); await respond(env); env.respond(first, page()); await env.flush(); assert.equal(hasSelection(env), false); await choose(env); await click(env, "刷新本页试产记录"); const old = env.pending(); env.replaceApi(false); env.reject(old, Object.assign(Error("旧API迟到403"), { status: 403 })); await env.flush(); assert.doesNotMatch(env.html(), /旧API迟到403|合成固定试产20/);
-  await click(env, "刷新本页试产记录"); const pending = env.pending(); env.unmountLayout(); env.respond(pending, page()); await env.flush(); assert.doesNotMatch(env.html(), /合成固定试产20/);
+  const env = environment(t), first = env.pending(); await click(env, "刷新"); await respond(env); env.respond(first, page()); await env.flush(); assert.equal(hasSelection(env), false); await choose(env); await click(env, "刷新"); const old = env.pending(); env.replaceApi(false); env.reject(old, Object.assign(Error("旧API迟到403"), { status: 403 })); await env.flush(); assert.doesNotMatch(env.html(), /旧API迟到403|合成固定试产20/);
+  await click(env, "刷新"); const pending = env.pending(); env.unmountLayout(); env.respond(pending, page()); await env.flush(); assert.doesNotMatch(env.html(), /合成固定试产20/);
 });
 
 test("failed reads or broken Current bindings never become successful empty records", async t => {
-  const env = environment(t); env.reject(env.pending(), Object.assign(Error("实际503读取失败"), { status: 503 })); await env.flush(); assert.match(env.html(), /实际503读取失败/); assert.doesNotMatch(env.html(), /本页返回 0|本页没有可展示/); await click(env, "重新读取本页试产记录"); const bad = page(); bad.items[0].current.epoch = 9; await respond(env, bad); assert.match(env.html(), /读取不完整/); assert.equal(hasSelection(env), false); assert.doesNotMatch(env.html(), /合成固定试产20/);
+  const env = environment(t); env.reject(env.pending(), Object.assign(Error("实际503读取失败"), { status: 503 })); await env.flush(); assert.match(env.html(), /实际503读取失败/); assert.doesNotMatch(env.html(), /本页 0|本页没有试产记录/); await click(env, "重试"); const bad = page(); bad.items[0].current.epoch = 9; await respond(env, bad); assert.match(env.html(), /读取不完整/); assert.equal(hasSelection(env), false); assert.doesNotMatch(env.html(), /合成固定试产20/);
 });
 
 test("wide source identities, raw counts and metrics use local keyboard-scrollable regions and no write controls", async t => {

@@ -13,10 +13,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.kernel.bindings import execution_key
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentRun, AgentSession
-from pdos_next.agent.kernel.persistence import KernelStore
-from pdos_next.agent.kernel.work_state_models import AgentWorkState
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.models import AgentRun, AgentSession
+from pdos_next.agent.session.run_store import KernelStore
+from pdos_next.agent.session.work_state_models import AgentWorkState
 from pdos_next.core.models import Artifact
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_run_continuation import path, scope, start
@@ -277,7 +277,7 @@ def test_unquoted_note_client_search_and_final_output_models_offline(monkeypatch
 
 
 def test_unquoted_search_candidate_guards_restored_notes_at_admission_and_before_model(setup):
-    from pdos_next.agent.kernel.models import AgentToolCall
+    from pdos_next.agent.session.models import AgentToolCall
     from tests.agent.enterprise_search.test_assistant_pg import execute, fixture
     from tests.agent.enterprise_search.test_retrieval_pg import index, register
 

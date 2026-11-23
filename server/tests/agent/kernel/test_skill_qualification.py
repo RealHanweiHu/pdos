@@ -8,17 +8,17 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.domain_bindings.tools import default_registry
+from pdos_next.agent.governance.policy import qualified
+from pdos_next.agent.governance.qualification_binding import model_identity, tool_identity
+from pdos_next.agent.governance.skill_qualification import recovery_digest
+from pdos_next.agent.session.models import (
     SkillQualification,
     TenantAdministrator,
     TenantPilotAdmission,
     TenantSkillEnablement,
 )
-from pdos_next.agent.kernel.policy import qualified
-from pdos_next.agent.kernel.qualification_binding import model_identity, tool_identity
-from pdos_next.agent.kernel.skill_qualification import recovery_digest
-from pdos_next.agent.kernel.skills import SkillCatalog
-from pdos_next.agent.kernel.tools import default_registry
 from pdos_next.core.contracts import Command
 from pdos_next.core.models import Audit, Confirmation, Outbox, Receipt, RequestKey
 from tests.agent.kernel.test_model_configuration_transactions import configured, submit
@@ -130,7 +130,7 @@ def eligible(f):
     skill, tools = SkillCatalog().configuration("public_research"), default_registry()
     current = reading(f)
     with human_session(f.setup) as session:
-        from pdos_next.agent.kernel.skill_qualification import current_model
+        from pdos_next.agent.governance.skill_qualification import current_model
 
         model = current_model(session, f.setup.tenant).metadata
         return qualified(
@@ -268,7 +268,7 @@ def test_revoke_survives_model_removal_and_trial_shutdown(f, monkeypatch):
     confirmed(f, grant_command(f, refs))
     with Session(f.setup.admin) as session, session.begin():
         session.get(TenantPilotAdmission, f.setup.tenant).active = False
-    from pdos_next.agent.kernel import skill_qualification
+    from pdos_next.agent.governance import skill_qualification
 
     monkeypatch.setattr(skill_qualification, "current_model", lambda *_args, **_kwargs: None)
     original_revoke, receipt, _ = confirmed(
@@ -351,7 +351,7 @@ def test_active_qualification_invalidates_on_actual_skill_tool_model_and_pilot_c
     confirmed(f, grant_command(f, refs))
     assert eligible(f)
     skill, tools = SkillCatalog().configuration("public_research"), default_registry()
-    from pdos_next.agent.kernel.skill_qualification import current_model
+    from pdos_next.agent.governance.skill_qualification import current_model
 
     with human_session(f.setup) as session:
         metadata = current_model(session, f.setup.tenant).metadata
@@ -382,8 +382,31 @@ def test_active_qualification_invalidates_on_actual_skill_tool_model_and_pilot_c
     assert not eligible(f)
 
 
+def test_history_candidate_requires_new_named_review_for_an_existing_grant(f, monkeypatch):
+    from pdos_next.agent.kernel.prompts import HISTORY_RECALL_VERSION, PromptCatalog
+
+    # Bind the grant to its historical prompt even after the candidate is deployed.
+    monkeypatch.setattr(PromptCatalog, "active", property(lambda catalog: catalog.version("1.1.0")))
+    _, _, refs = review(f)
+    confirmed(f, grant_command(f, refs))
+    assert eligible(f)
+    before = reading(f)
+    with monkeypatch.context() as candidate:
+        candidate.setattr(PromptCatalog, "active",
+                          property(lambda catalog: catalog.version(HISTORY_RECALL_VERSION)))
+        after = reading(f)
+        assert after["qualification"]["state"] == "stale" and not eligible(f)
+        assert after["skill_digest"] != before["skill_digest"]
+        assert after["prompt_digest"] != before["prompt_digest"]
+        assert after["tool_digest"] == before["tool_digest"]
+        assert after["model_digest"] == before["model_digest"]
+        rejected = post(f, grant_command(f, refs), "commands/preview")
+        assert rejected.status_code == 409
+    assert eligible(f)
+
+
 def test_case_or_qualification_failure_rolls_back_fact_state_and_consumed_proof(f, monkeypatch):
-    from pdos_next.agent.kernel import skill_qualification
+    from pdos_next.agent.governance import skill_qualification
 
     _, _, refs = review(f)
     original = post(f, grant_command(f, refs), "commands/preview").json()["command"]

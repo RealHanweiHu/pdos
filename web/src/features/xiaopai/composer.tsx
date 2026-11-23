@@ -15,6 +15,7 @@ export function PaiComposer({
   busy = false,
   inputDisabled = false,
   sendDisabled = false,
+  maxLength = 8000,
   placeholder = "发消息给小Pai…",
   hint,
   tools,
@@ -34,6 +35,7 @@ export function PaiComposer({
   busy?: boolean;
   inputDisabled?: boolean;
   sendDisabled?: boolean;
+  maxLength?: number;
   placeholder?: string;
   hint?: string;
   tools?: ReactNode;
@@ -59,7 +61,7 @@ export function PaiComposer({
         {onFileDrop && <div className={styles.dropHint} aria-hidden="true">松开即放到上传区，确认后随本条发送</div>}
         {attachments}
         <div className={styles.inputRow}>
-          <textarea ref={inputRef} aria-label="发消息给小Pai" required minLength={1} maxLength={8000} rows={2}
+          <textarea ref={inputRef} aria-label="发消息给小Pai" required minLength={1} maxLength={maxLength} rows={2}
             value={value} disabled={locked || inputDisabled} placeholder={placeholder}
             onChange={event => onChange(event.target.value)}
             onKeyDown={event => {

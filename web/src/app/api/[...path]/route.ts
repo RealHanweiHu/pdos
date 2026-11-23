@@ -6,15 +6,15 @@ import { candidateTransportOptions } from "@/lib/server/candidate-transport";
 const paths = /^(?:v1\/(?:session|products|commands(?:\/preview)?)|v1\/products\/[a-f0-9-]+\/(?:workspace|definitions|projects|configurations(?:\/bom-import\/inputs|\/boms\/[a-f0-9-]{36}\/review)?|builds|supply|supply-captures|costs|cost-captures|verification|verification-professional|verification-handoff|verification-launch(?:\/inputs)?|verification-results(?:\/(?:inputs|captures))?|sample-handoff|build-start(?:\/assessment-inputs)?|build-execution(?:\/compare)?|model-calls|variants(?:\/[a-f0-9-]+\/compare)?|original-lifecycle(?:\/[a-f0-9-]+\/candidate|\/intents\/[a-f0-9-]+\/reconcile)?|originals(?:\/[a-f0-9-]+\/(?:download|scan))?|receipts\/[a-f0-9-]+\/revert-preview))$/;
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const agentPaths = /^v1\/agent-runs(?:\/[a-f0-9-]{36}(?:\/(?:events|candidates(?:\/confirm)?|answers|cancel|reconciliation|process|feedback|continuation|calls\/[a-f0-9-]{36}\/recover))?)?$/i;
-const personalAgentPaths = /^v1\/personal\/agent-runs(?:\/[a-f0-9-]{36}(?:\/(?:events|answers|cancel|reconciliation|process|feedback|continuation|calls\/[a-f0-9-]{36}\/recover))?)?$/i;
-const personalViewPaths = /^v1\/personal\/(?:projects(?:\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?|run-activity|run-decisions|search|project-work|project-cockpit|agent-skills|agent-input-sources)$/i;
+const personalAgentPaths = /^v1\/personal\/agent-runs(?:\/[a-f0-9-]{36}(?:\/(?:events|category-draft-edits|answers|cancel|reconciliation|process|feedback|continuation|calls\/[a-f0-9-]{36}\/recover))?)?$/i;
+const personalViewPaths = /^v1\/personal\/(?:projects(?:\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?|run-activity|run-decisions|search|project-work|project-cockpit|agent-skills|agent-input-sources|recent-access)$/i;
 const preprojectPaths = /^v1\/(?:proposals(?:\/[a-f0-9-]{36}(?:\/(?:items|participants|handoff))?)?|g0-definitions\/[a-f0-9-]{36}|projects\/[a-f0-9-]{36}\/open-items)$/i;
 const proposalViewPaths = /^v1\/views\/(?:positioning|spec-benchmark|feature-config|definition-maturity)$/;
 const categoryKnowledgePaths = /^v1\/(?:knowledge|parameters)$/;
 const platformPaths = /^v1\/(?:platforms(?:\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?|products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/platform-links)$/i;
 const proposalClaimPaths = /^v1\/claims(?:\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?$/i;
 const resourceInspectPaths = /^v1\/products\/[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}\/builds\/[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}\/resources\/inspect$/;
-const projectPlanningPaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/projects\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}(?:\/(?:plan-comparison|npi(?:\/retry)?|overview|governance(?:\/review-inputs)?|forecast))?$/i;
+const projectPlanningPaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/projects\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}(?:\/(?:plan-comparison|npi(?:\/retry)?|specification|overview|governance(?:\/review-inputs)?|forecast))?$/i;
 // D47 supplier commitments per fixed Build (READ); records use the common command entry.
 const supplyCommitmentPaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/(?:builds\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/supply-commitments|supply-commitments\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i;
 // D47 (P95–P97, P120) read-only views: interfaces, fixture acceptances, CAPA effectiveness, alternates, customer acceptances.
@@ -30,7 +30,7 @@ const nativePilotPaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-
 const nativePilotCommands = new Set(["npi.pilot.create", "npi.pilot.result.record"]);
 const releasePaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/(?:release\/inputs|release-packages(?:\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?)$/i;
 const projectWorkPaths = /^v1\/products\/[a-f0-9-]{36}\/project-work(?:\/templates|\/status-cadence|\/activity|\/fulfillment(?:\/inputs)?|\/external-waits(?:\/inputs)?|\/risks(?:\/inputs)?|\/inputs)?$/i;
-const projectWorkCommands = new Set(["work.risk.followup.record", "work.external_wait.record", "work.task.create", "work.task.assign", "work.task.accept", "work.commitment.accept", "work.commitment.review", "work.task.start", "work.task.submit", "work.task.review", "work.status_update.create"]);
+const projectWorkCommands = new Set(["work.task.change.propose", "work.task.change.decide", "work.risk.followup.record", "work.external_wait.record", "work.task.create", "work.task.assign", "work.task.revise", "work.task.accept", "work.commitment.accept", "work.commitment.review", "work.task.start", "work.task.submit", "work.task.review", "work.status_update.create"]);
 const knowledgeExperiencePaths = /^v1\/(?:products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/)?experience(?:\/inputs)?$/i;
 const fieldFeedbackPaths = /^v1\/(?:products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/)?field-feedback(?:\/inputs)?$/i;
 const fieldCommands = new Set(["field.feedback.create", "field.feedback.locate", "field.feedback.action.record", "field.feedback.followup.link"]);
@@ -232,6 +232,31 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     return dingtalkRequest(request, dingPath);
   }
   const categoryId = forwardPath[0] === "v1" && forwardPath[1] === "categories" && uuid.test(forwardPath[2] ?? "") ? forwardPath[2] : undefined;
+  if (forwardPath[0] === "v1" && forwardPath.at(-1) === "stream"
+      && uuid.test(forwardPath.at(-2) ?? "") && forwardPath.at(-3) === "agent-runs"
+      && (categoryId && forwardPath.length === 6 || forwardPath[1] === "personal" && forwardPath.length === 5)) {
+    if (request.method !== "GET" || request.nextUrl.searchParams.size) {
+      return Response.json({ message: "流式入口只接受当前运行的读取请求。" }, { status: 400 });
+    }
+    const token = (await cookies()).get("pdos-next-session")?.value;
+    const base = process.env.PDOS_NEXT_API_URL;
+    if (!token || !base) return new Response(null, { status: token ? 503 : 401 });
+    const cursor = request.headers.get("last-event-id") ?? "0";
+    if (!/^\d{1,15}$/.test(cursor)) return new Response(null, { status: 400 });
+    try {
+      const upstream = await fetch(`${base}/${dingPath}?after=${cursor}`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: "text/event-stream" },
+        signal: request.signal, cache: "no-store", redirect: "error",
+      });
+      if (!upstream.ok || !upstream.headers.get("content-type")?.startsWith("text/event-stream")) {
+        return new Response(null, { status: upstream.ok ? 502 : upstream.status });
+      }
+      return new Response(upstream.body, { headers: {
+        "Content-Type": "text/event-stream", "Cache-Control": "no-store", "X-Accel-Buffering": "no",
+      } });
+    } catch { return new Response(null, { status: 503 }); }
+  }
+  const tenantModel = ["v1/model-configuration", "v1/model-configuration/preview", "v1/model-connections"].includes(forwardPath.join("/"));
   const categoryRoot = forwardPath.join("/") === "v1/categories";
   const categoryPreview = forwardPath.join("/") === "v1/categories/preview";
   const categorySeed = /^v1\/category-seeds\/(?:auto-tire-inflator|bicycle-pump)$/.test(forwardPath.join("/"));
@@ -249,15 +274,26 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   const projectSets = /^v1\/project-sets(?:\/move)?$/.test(forwardPath.join("/"));
   const roleCatalog = forwardPath.join("/") === "v1/role-catalog";
   const personalExport = forwardPath.join("/") === "v1/personal/exports/my-work";
-  const inbox = /^v1\/personal\/inbox\/(?:summaries|summary-options|states|conversations(?:\/[a-f0-9-]{36}\/messages)?)$/i.test(forwardPath.join("/"));
+  const inbox = /^v1\/personal\/inbox\/(?:reminders|summaries|summary-options|states|conversations(?:\/[a-f0-9-]{36}\/messages)?)$/i.test(forwardPath.join("/"));
   // P34 §8 / D73 / D74: personal notifications, state, settings, polling fallback and own handover items.
   const notifications = /^v1\/personal\/(?:notifications(?:\/state|\/changes)?|notification-preferences(?:\/[a-f0-9-]{36})?|handover)$/i.test(forwardPath.join("/"));
   const categoryMembers = categoryId && forwardPath.length === 4 && forwardPath[3] === "members";
-  if (!categoryId && !categoryRoot && !categoryPreview && !categorySeed && !personalAgent && !personalView && !knowledgeReminders && !personalWorkProducts && !workState && !memory && !enterpriseSearch && !assistantSource && !inbox && !notifications && !projectSets && !roleCatalog && !personalExport && forwardPath.join("/") !== "v1/session") return Response.json({ code: "NOT_FOUND", message: "此入口不可用。" }, { status: 404 });
+  // P125: the owner revokes a member; anyone in the category reads 小Pai's access there.
+  const categoryMemberRevoke = categoryId && forwardPath.length === 5 && forwardPath[3] === "members" && forwardPath[4] === "revoke";
+  const categoryXiaopaiAccess = categoryId && forwardPath.length === 4 && forwardPath[3] === "xiaopai-access";
+  // D674: the owner reads what removing one member would disturb before deciding.
+  const categoryMemberImpact = categoryId && forwardPath.length === 6 && forwardPath[3] === "members" && /^[a-f0-9-]{36}$/i.test(forwardPath[4]) && forwardPath[5] === "impact";
+  // P136: members read who holds the category; granting and revoking stay the owner's POST.
+  if (categoryMembers && !["GET", "POST"].includes(request.method)) return Response.json({ code: "VALIDATION_FAILED", message: "品类成员只支持读取和负责人授权。" }, { status: 405, headers: { Allow: "GET, POST" } });
+  if (categoryMemberRevoke && request.method !== "POST") return Response.json({ code: "VALIDATION_FAILED", message: "成员授权只支持负责人提交。" }, { status: 405, headers: { Allow: "POST" } });
+  if (categoryMemberImpact && request.method !== "GET") return Response.json({ code: "VALIDATION_FAILED", message: "收回影响只支持读取。" }, { status: 405, headers: { Allow: "GET" } });
+  if (categoryXiaopaiAccess && request.method !== "GET") return Response.json({ code: "VALIDATION_FAILED", message: "小Pai 授权状态只支持读取。" }, { status: 405, headers: { Allow: "GET" } });
+  if (!categoryId && !tenantModel && !categoryRoot && !categoryPreview && !categorySeed && !personalAgent && !personalView && !knowledgeReminders && !personalWorkProducts && !workState && !memory && !enterpriseSearch && !assistantSource && !inbox && !notifications && !projectSets && !roleCatalog && !personalExport && forwardPath.join("/") !== "v1/session") return Response.json({ code: "NOT_FOUND", message: "此入口不可用。" }, { status: 404 });
   const path = categoryId ? ["v1", ...forwardPath.slice(3)] : forwardPath;
   const pathname = path.join("/");
   const resourceInspect = resourceInspectPaths.test(pathname);
   const projectPlanning = projectPlanningPaths.test(pathname);
+  const npiFrameworks = /^v1\/npi-frameworks\/(?:new_product|derivative)(?:\/settings)?$/.test(pathname);
   const supplyCommitments = supplyCommitmentPaths.test(pathname) || d47ReadPaths.test(pathname);
   const exportView = exportPaths.test(pathname);
   const preproject = preprojectPaths.test(pathname);
@@ -269,7 +305,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   const standardMatch = pathname === "v1/standard-match";
   const proposalClaim = proposalClaimPaths.test(pathname);
   const agent = agentPaths.test(pathname) || personalAgent;
-  const modelConfiguration = pathname === "v1/model-configuration";
+  const modelConfiguration = pathname === "v1/model-configuration" || (tenantModel && pathname === "v1/model-configuration/preview");
   const modelConnections = pathname === "v1/model-connections";
   const providerAgreement = /^v1\/provider-agreements(?:\/recover)?$/.test(pathname);
   const skillQualification = /^v1\/agent-skill-(?:qualification(?:\/recover)?|quality(?:\/holds)?)$/.test(pathname);
@@ -298,7 +334,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   const automation = automationPaths.test(pathname);
   const factPath = capaFactPaths.test(pathname);
   const qualityFollowup = qualityFollowupPaths.test(pathname) || capaCandidatePaths.test(pathname) || factPath;
-  if (!categoryRoot && !categoryPreview && !categorySeed && !categoryMembers && !paths.test(pathname) && !qualityChange && !qualityFollowup && !manufacturingPreparation && !manufacturingPublication && !nativePilot && !release && !externalHandoff && !releaseException && !projectWork && !knowledgeExperience && !answerKnowledge && !knowledgeReminders && !fieldFeedback && !automation && !resourceInspect && !projectPlanning && !supplyCommitments && !exportView && !preproject && !proposalView && !proposalClaim && !agent && !modelConfiguration && !modelConnections && !providerAgreement && !mcpManagement && !agentSkill && !skillQualification && !agentBudget && !categoryKnowledge && !categoryMetadata && !categoryParticipants && !standardMatch && !platform && !personalView && !knowledgeReminders && !personalWorkProducts && !workState && !memory && !enterpriseSearch && !assistantSource && !inbox && !notifications && !projectSets && !roleCatalog && !projectTeam && !discussion && !scopeNotes) return Response.json({ code: "NOT_FOUND", message: "此入口不可用。" }, { status: 404 });
+  if (!categoryRoot && !categoryPreview && !categorySeed && !categoryMembers && !categoryMemberRevoke && !categoryMemberImpact && !categoryXiaopaiAccess && !paths.test(pathname) && !qualityChange && !qualityFollowup && !manufacturingPreparation && !manufacturingPublication && !nativePilot && !release && !externalHandoff && !releaseException && !projectWork && !knowledgeExperience && !answerKnowledge && !knowledgeReminders && !fieldFeedback && !automation && !resourceInspect && !projectPlanning && !npiFrameworks && !supplyCommitments && !exportView && !preproject && !proposalView && !proposalClaim && !agent && !modelConfiguration && !modelConnections && !providerAgreement && !mcpManagement && !agentSkill && !skillQualification && !agentBudget && !categoryKnowledge && !categoryMetadata && !categoryParticipants && !standardMatch && !platform && !personalView && !knowledgeReminders && !personalWorkProducts && !workState && !memory && !enterpriseSearch && !assistantSource && !inbox && !notifications && !projectSets && !roleCatalog && !projectTeam && !discussion && !scopeNotes) return Response.json({ code: "NOT_FOUND", message: "此入口不可用。" }, { status: 404 });
   const query = new URLSearchParams();
   if (assistantSource) {
     if (request.method !== "GET") return Response.json({ code: "VALIDATION_FAILED", message: "资料片段只支持读取。" }, { status: 405, headers: { Allow: "GET" } });
@@ -353,13 +389,14 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     const writing = pathname.endsWith("/state") || pathname === "v1/personal/notification-preferences";
     if (request.method !== (writing ? "POST" : "GET")) return Response.json({ code: "VALIDATION_FAILED", message: "通知入口不支持此操作。" }, { status: 405, headers: { Allow: writing ? "POST" : "GET" } });
     for (const [key, value] of request.nextUrl.searchParams) {
-      const valid = pathname === "v1/personal/notifications" ? key === "view" && ["inbox", "snoozed", "archived", "digest"].includes(value) || key === "category" && ["mention", "assigned", "decide", "agent", "follow"].includes(value) || key === "unread" && ["true", "false"].includes(value) || key === "before" && /^[1-9]\d*$/.test(value) || key === "page_size" && /^[1-9]\d*$/.test(value) && Number(value) <= 100
+      const valid = pathname === "v1/personal/notifications" ? key === "channel" && ["work", "automation", "following"].includes(value) || key === "view" && ["inbox", "snoozed", "archived", "digest"].includes(value) || key === "category" && ["mention", "assigned", "decide", "agent", "follow"].includes(value) || key === "unread" && ["true", "false"].includes(value) || key === "before" && /^[1-9]\d*$/.test(value) || key === "page_size" && /^[1-9]\d*$/.test(value) && Number(value) <= 100
         : pathname.endsWith("/changes") ? key === "since" && /^[0-9.]{0,64}$/.test(value) || key === "threads" && value.split(",").length <= 20 && value.split(",").every(item => uuid.test(item))
         : false;
       if (!valid || query.has(key)) return Response.json({ code: "VALIDATION_FAILED", message: "通知只按本人读取。" }, { status: 422 });
       query.set(key, value);
     }
   } else if (inbox) {
+    if (pathname.endsWith("/reminders") && request.method !== "GET") return Response.json({ code: "VALIDATION_FAILED", message: "自动提醒只支持本人读取。" }, { status: 405 });
     if ((pathname.endsWith("/summaries") || pathname.endsWith("/summary-options")) && request.method !== "GET") return Response.json({ code: "VALIDATION_FAILED", message: "摘要列表只支持本人读取。" }, { status: 405 });
     if (!["GET", "POST"].includes(request.method)) return Response.json({ code: "VALIDATION_FAILED", message: "此入口只支持读取与保存。" }, { status: 405 });
     for (const [key, value] of request.nextUrl.searchParams) {
@@ -419,6 +456,12 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
       query.set(key, value);
     }
     if (scopeKey && !query.has(scopeKey)) return Response.json({ code: "VALIDATION_FAILED", message: "请先选择要导出的范围。" }, { status: 422 });
+  } else if (npiFrameworks) {
+    if (request.method !== "GET") return Response.json({code:"VALIDATION_FAILED",message:"框架读取请使用 GET。"}, {status:405,headers:{Allow:"GET"}});
+    for (const [key,value] of request.nextUrl.searchParams) {
+      if (pathname.endsWith("/settings") || key !== "before_revision" || !/^[1-9]\d*$/.test(value) || query.has(key)) return Response.json({code:"VALIDATION_FAILED",message:"框架历史只接受唯一的版本分页位置。"}, {status:422});
+      query.set(key,value);
+    }
   } else if (projectPlanning || supplyCommitments) {
     const method = projectPlanning && pathname.endsWith("/npi/retry") ? "POST" : "GET";
     if (request.method !== method) return Response.json({ code: "VALIDATION_FAILED", message: "请使用此项目入口支持的请求方式。" }, { status: 405, headers: { Allow: method } });
@@ -451,6 +494,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
         : key === "cursor" && /^(?:category|project|product|proposal):[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}:[a-f0-9]{16}$/.test(value))
         : collection && (key === "page_size" ? /^[1-9]\d*$/.test(value) && Number(value) <= 200
         : key === "cursor" ? uuid.test(value)
+        : key === "view" ? pathname === "v1/personal/projects" && ["full", "navigation", "work", "pai"].includes(value)
         : key === "waiting" && pathname.endsWith("/run-activity") && ["true", "false"].includes(value));
       if (!valid || query.has(key)) return Response.json({ code: "VALIDATION_FAILED", message: "个人视图分页条件无效。" }, { status: 422 });
       query.set(key, value);
@@ -482,7 +526,8 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     if (!["GET", "POST"].includes(request.method)) return Response.json({ code: "VALIDATION_FAILED", message: "此入口仅支持读取与保存服务商。" }, { status: 405 });
     if (request.nextUrl.searchParams.size) return Response.json({ code: "VALIDATION_FAILED", message: "服务商配置只使用当前租户及请求正文。" }, { status: 422 });
   } else if (modelConfiguration) {
-    if (request.method !== "GET") return Response.json({ code: "VALIDATION_FAILED", message: "此入口仅用于读取。" }, { status: 405 });
+    const methods = tenantModel ? (pathname.endsWith("/preview") ? ["POST"] : ["GET", "POST"]) : ["GET"];
+    if (!methods.includes(request.method)) return Response.json({ code: "VALIDATION_FAILED", message: "模型设置不支持此操作。" }, { status: 405 });
     if (request.nextUrl.searchParams.size) return Response.json({ code: "VALIDATION_FAILED", message: "模型设置不接受额外查询条件。" }, { status: 422 });
   } else if (agent) {
     const agentPath = personalAgent ? ["v1", ...path.slice(2)] : path;
@@ -490,7 +535,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     const collection = agentPath.length === 2;
     const create = collection && request.method === "POST";
     // D77: a run's candidate package is one POST; each item still runs its own command.
-    const action = /\/(?:answers|cancel|recover|candidates\/confirm)$/.test(pathname);
+    const action = /\/(?:answers|category-draft-edits|cancel|recover|candidates\/confirm)$/.test(pathname);
     const reconciliation = pathname.endsWith("/reconciliation");
     const feedback = pathname.endsWith("/feedback");
     const method = create || action || (reconciliation || feedback) && request.method === "POST" ? "POST" : "GET";

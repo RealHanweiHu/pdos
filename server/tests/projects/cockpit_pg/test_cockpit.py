@@ -96,7 +96,7 @@ def test_overview_names_owners_of_open_work_and_admits_missing_stage_nodes(work)
         "label": "阶段节点未建",
         "reason": outcomes["reason"],
     }
-    assert "D36" in outcomes["reason"]
+    assert "固定框架阶段" in outcomes["reason"]
     # 需要办理: the assigned task waits for its named assignee.
     items = view["actions"]["items"]
     receive = [item for item in items if item["type"] == "task_assigned"]
@@ -181,7 +181,8 @@ def test_cockpit_compares_exit_conditions_from_the_list_source(setup, definition
         (c["key"], c["state"]) for c in list_governance["exit_conditions"]
     ]
     assert row["exit_conditions"] and all(c["state_label"] for c in row["exit_conditions"])
-    assert row["exit_outcomes"] == {"available": False, "label": "阶段节点未建"}
+    assert row["exit_outcomes"] == {"available": False, "label": "阶段节点未建",
+                                    "reason": "当前项目尚未采用带出口成果的固定框架阶段。"}
     # Compared by exit outcome, never by tasks or ratios (D76, P61-3).
     text = json.dumps(row, ensure_ascii=False)
     assert "task" not in json.dumps(list(row)) and "%" not in text
@@ -233,3 +234,32 @@ def test_cockpit_compares_exit_conditions_from_the_list_source(setup, definition
         "id": saved.json()["id"],
         "name": "合成驾驶舱项目集",
     }
+
+
+def test_npi_exit_outcomes_use_the_same_current_gate_in_overview_and_cockpit(setup):
+    from tests.projects.npi.test_automatic_pg import planning
+
+    project, root, _ = planning(setup)
+    from tests.projects.test_project_first_plan import cmd
+
+    accepted(setup, cmd(setup, "work.stage.adopt", {
+        "project_id": project.project_id, "expected_project_revision": 2,
+        "expected_governance_revision": 0, "template": "framework",
+        "reason": "Synthetic named framework adoption",
+    }))
+    governance = setup.client.get(root + "/governance", headers=setup.headers).json()
+    view = read_overview(setup, setup.product, project.project_id, setup.human)
+    output = view["next_node"]["exit_outcomes"]
+    assert output["available"] is True
+    assert output["framework"] == governance["template"]["framework"]
+    checks = {item["key"]: item for item in governance["gate"]["checks"]}
+    assert output["items"]
+    for item in output["items"]:
+        assert item["state"] == checks[item["key"]]["state"]
+        assert item["ref"] == checks[item["key"]]["ref"]
+        assert item["role"] and item["state_label"]
+    assert output["review_metrics"] == governance["gate"].get("review_metrics", [])
+    cockpit = row_for(read_cockpit(setup, setup.human), project.project_id)
+    assert cockpit["exit_outcomes"] == output
+    assert cockpit["health"] == governance["health"]
+    assert any(item["type"] == "specification_freeze" for item in view["actions"]["items"])

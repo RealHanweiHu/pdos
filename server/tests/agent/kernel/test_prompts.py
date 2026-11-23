@@ -5,9 +5,9 @@ from pathlib import Path
 import pytest
 
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.prompt_admin import create_draft, diff, register_draft
+from pdos_next.agent.governance.prompt_admin import create_draft, diff, register_draft
 from pdos_next.agent.kernel.prompts import PromptCatalog
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.domain_bindings.tools import default_registry
 
 PACKAGE = Path(__file__).resolve().parents[3] / "pdos_next/agent/prompt_packages"
 
@@ -23,7 +23,9 @@ def test_active_prompt_is_independent_code_and_composes_the_same_skill_directory
     active = catalog.active
     system, identity = active.compose([{"key": "synthetic", "purpose": "Synthetic only"}])
     # Pinned on purpose: activating another version has to show up in review here.
-    assert active.key == "xiaopai.main" and active.version == "1.1.0"
+    assert active.key == "xiaopai.main" and active.version == "1.5.1-grounded-reply-draft"
+    assert catalog.version("1.4.3-plain-answers-draft").status == "published"
+    assert catalog.version("1.5.0-native-output-draft").status == "draft"
     assert active.content.startswith("You are 小Pai, the single PDOS assistant.")
     expected_directory = '[{"key": "synthetic", "purpose": "Synthetic only"}]'
     assert system == active.content + "\nSkill directory:\n" + expected_directory
@@ -83,3 +85,17 @@ def test_prompt_registry_rejects_path_escape_and_active_content_edits(tmp_path):
         active.content + "Unregistered active edit.\n")
     with pytest.raises(ValueError, match="not registered"):
         _ = PromptCatalog(package).active
+
+def test_history_candidate_rejects_a_worker_catalog_built_for_another_contract():
+    from pdos_next.agent.kernel.prompts import HISTORY_RECALL_VERSION
+    from pdos_next.errors import DomainError
+
+    registry = default_registry()
+    prompts = PromptCatalog()
+    previous = AgentKernel(None, registry, prompt=prompts.version("1.1.0"))
+    candidate = prompts.version(HISTORY_RECALL_VERSION)
+    with pytest.raises(DomainError, match="技能上下文合同"):
+        AgentKernel(None, registry, catalog=previous.catalog, prompt=candidate)
+    current = AgentKernel(None, registry, prompt=candidate)
+    key = "public_research"
+    assert current.catalog.configuration(key).digest != previous.catalog.configuration(key).digest

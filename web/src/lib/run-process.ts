@@ -1,7 +1,14 @@
+import { skillTitle } from "./agent-skills";
 import type { ContextMetrics } from "./run-context-metrics";
 
 export type ContextIssue = { field: string; reason: string };
 export type ProcessStep = { id: string; sequence: number; at: string; kind: string; tool: string | null; skill: string | null; version: string | null; status: string | null; context_fields?: string[]; context_omitted?: ContextIssue[]; context_issues?: ContextIssue[]; context_metrics?: ContextMetrics };
+/** Why a failed run stopped, written by the server for the person who asked (11-19 P0-02). */
+export type RunFailureView = {
+  category: string | null; reason: string | null; stage: string | null; stage_label: string | null;
+  cause: string; next_step: string; retry: boolean;
+};
+
 export type RunProcessData = {
   run_id: string; status: string; reverted: boolean; error_code: string | null;
   started_at: string; observed_at: string; last_recorded_at: string | null; ended_at: string | null; elapsed_seconds: number | null;
@@ -11,8 +18,7 @@ export type RunProcessData = {
   receipts: { id: string; operation: string; subject_id: string; subject_revision: number }[];
   next_receipt_cursor: string | null; steps: ProcessStep[]; next_before: number | null;
 };
-const skills: Record<string, string> = { public_research: "公开研究", category_framing: "品类边界", proposal_drafting: "提案起草", rfq_extraction: "客户需求提取", competitor_comparison: "竞品对比", price_band: "价格带分析", review_pain_clustering: "用户痛点归纳", jtbd: "用户任务分析", option_comparison: "方案比较", opportunity_scoring: "机会评估", derivative_diff: "派生差异", gap_check: "缺口核对" };
-export function usedSkillName(key: string): string { return skills[key] ?? key; }
+export const usedSkillName = skillTitle;
 export function actionLabel(tool: string | null): string {
   if (!tool) return "已登记处理步骤";
   if (tool === "mcp.tools.list") return "核对已授权的外部工具";
@@ -27,13 +33,16 @@ export function actionLabel(tool: string | null): string {
 export function processStepLabel(step: ProcessStep): string {
   switch (step.kind) {
     case "accepted": return "工作已保存，等待执行";
-    case "skill_loaded": return `加载${skills[step.skill ?? ""] ?? "本次工作方法"}${step.version ? ` · ${step.version}` : ""}`;
+    case "skill_loaded": return `加载${step.skill ? usedSkillName(step.skill) : "本次工作方法"}${step.version ? ` · ${step.version}` : ""}`;
     case "context_projected": return step.status === "rejected" ? "所需资料合同不匹配，已保留核对原因" : `已按当前方法核对资料范围${step.context_omitted?.length ? ` · 省略 ${step.context_omitted.length} 个字段` : ""}`;
     case "context_observed": return "已记录本次上下文计量";
     case "context_admission_observed": return "必需上下文未装入，本次模型调用已停止";
     case "model_started": return "整理已取得的信息并选择下一步";
     case "tool_started": return actionLabel(step.tool);
     case "tool_finished": return `本步处理已返回 · ${actionLabel(step.tool)}`;
+    case "category_candidate": return "已准备品类草案";
+    case "domain_candidate": return "已准备待确认内容";
+    case "category_adopted": return "品类已由本人确认创建";
     case "needs_input": return "等待你的答复或确认";
     case "model_unavailable": return "模型暂不可用，已保留原工作";
     case "reconciliation_required": return "原调用结果待核对，不自动重发";
@@ -62,55 +71,83 @@ export function mergeProcessSteps(older: ProcessStep[], current: ProcessStep[]):
   return [...new Map([...older, ...current].map(row => [row.sequence, row])).values()].sort((a,b) => a.sequence-b.sequence);
 }
 
-export type ProgressEntry = { id: string; kind: "summary"; text: string } | {
-  id: string; kind: "tools"; actions: { id: string; tool: string | null; text: string; state: "started" | "returned" | "loaded" }[];
-};
+type ProgressEntry = { id: string; text: string; kind: "read" | "search" | "write" | "context" | "skill" | "issue" | "note"; returned: number; pending: number; tool?: string; steps: { id: string; at: string; label: string }[] };
 const conversationActions: Record<string, string> = {
+  "assistant.search": "查找公司资料", "memory.search": "查找个人记忆",
+  "assistant.read": "阅读检索结果", "project.read": "读取项目信息",
   "category.read": "读取品类资料", "category.list": "查看可访问品类",
   "category.parameters.list": "读取规格字典", "category.competitors.list": "读取竞品记录",
   "category.knowledge.list": "读取品类知识", "proposal.read": "读取提案",
   "proposal.items.read": "读取提案条目", "proposal.create": "准备立项提案",
   "proposal.item.patch": "准备提案修订", "evidence.search": "检索已绑定资料",
   "evidence.artifact.read": "读取选定资料", "research.search": "搜索公开资料",
-  "research.read": "阅读公开页面", "skill.load": "加载技能",
+  "category.create": "起草品类草案", "conversation.history": "回看之前的对话",
+  "research.fanout": "分项调研公开资料", "research.read": "阅读公开页面", "skill.load": "加载技能",
 };
 
-/** Public progress summaries use only persisted action metadata, never model text. */
+/** Preserve action order and pair each return with an observed start, even for interleaved tools. */
 export function conversationProgress(steps: ProcessStep[]): ProgressEntry[] {
-  const entries: ProgressEntry[] = [];
-  const pending = new Map<string | null, Extract<ProgressEntry, {kind: "tools"}>["actions"]>();
-  let modelSummaryShown = false;
+  const rows: ProgressEntry[] = [];
+  const pending = new Map<string, ProgressEntry[]>();
   for (const step of mergeProcessSteps([], steps)) {
-    if (step.kind === "model_started") {
-      if (modelSummaryShown) continue;
-      modelSummaryShown = true;
-    }
-    if (step.kind === "skill_loaded" || step.kind === "tool_started" || step.kind === "tool_finished") {
-      if (step.kind === "tool_finished") {
-        const previous = pending.get(step.tool)?.shift();
-        if (previous) { previous.state = "returned"; continue; }
+    const tool = step.tool ?? "";
+    const detail = { id: step.id, at: step.at, label: processStepLabel(step) };
+    if (step.kind === "tool_started" || step.kind === "tool_finished") {
+      if (tool === "skill.load") continue;
+      const text = conversationAction(step.tool);
+      const queue = pending.get(tool) ?? [];
+      const returned = step.kind === "tool_finished";
+      let row = returned ? queue.shift() : undefined;
+      if (!row) {
+        const last = rows.at(-1);
+        row = last?.text === text && last.tool === tool ? last : undefined;
       }
-      let group = entries.at(-1);
-      if (!group || group.kind !== "tools") { group = { id: step.id, kind: "tools", actions: [] }; entries.push(group); }
-      const action: Extract<ProgressEntry, {kind: "tools"}>["actions"][number] = {
-        id: step.id, tool: step.tool,
-        text: step.kind === "skill_loaded" ? usedSkillName(step.skill ?? "本次技能") : conversationActions[step.tool ?? ""] ?? actionLabel(step.tool),
-        state: step.kind === "skill_loaded" ? "loaded" : step.kind === "tool_finished" ? "returned" : "started",
-      };
-      group.actions.push(action);
-      if (action.state === "started") pending.set(step.tool, [...(pending.get(step.tool) ?? []), action]);
+      if (!row) {
+        const kind = /search|fanout/.test(tool) ? "search" : /create|patch|prepare|publish|record/.test(tool) ? "write" : "read";
+        row = { id: step.id, text, kind, tool, returned: 0, pending: 0, steps: [] };
+        rows.push(row);
+      }
+      row.steps.push(detail);
+      if (returned) { row.returned++; row.pending = Math.max(0, row.pending-1); }
+      else { row.pending++; queue.push(row); }
+      pending.set(tool, queue);
       continue;
     }
-    const text = step.kind === "accepted" ? "收到请求，准备处理。"
-      : step.kind === "context_projected" ? step.status === "rejected" ? "当前资料未通过检查，需要补充或调整后继续。" : "已核对本轮可用的上下文与资料范围。"
-      : step.kind === "model_started" ? "结合当前资料，整理回复并确定下一步。"
-      : step.kind === "needs_input" ? "需要你补充信息或确认，等待继续。"
-      : step.kind === "model_unavailable" ? "模型暂不可用，已有记录已保留。"
-      : step.kind === "reconciliation_required" ? "上一步的结果尚不确定，先核对已有记录。"
-      : step.kind === "run_reconciled" ? "已核对原运行，保留已提交的结果。"
-      : ["finished", "run_state"].includes(step.kind) ? ({ completed: "本轮处理已结束，回复如下。", partial: "已整理部分结果，仍有待完成事项。", cancelled: "已停止后续处理，已有结果保留。", failed: "本轮未能完成，已保留执行记录。", waiting_input: "等待补充信息或执行条件恢复。" } as Record<string, string>)[step.status ?? ""] : undefined;
-    const previous = entries.at(-1);
-    if (text && !(previous?.kind === "summary" && previous.text === text)) entries.push({ id: step.id, kind: "summary", text });
+    const skill = step.skill && usedSkillName(step.skill);
+    const cleanup = step.kind === "context_observed" && step.context_metrics?.cleanup?.applied;
+    const note = ({ category_candidate: "我把品类范围和初始资料整理成了草案，可以打开核对。", domain_candidate: "我已起草好待确认的内容，可以查看详情。", category_adopted: "你已确认创建，品类已保存。", needs_input: "我整理出了需要你决定的问题。" } as Record<string, string>)[step.kind];
+    const text = note ?? (step.kind === "skill_loaded" && skill && skill !== step.skill ? `使用「${skill}」`
+      : cleanup ? "整理了对话上下文"
+      : step.kind === "model_unavailable" ? "模型暂不可用"
+      : step.kind === "reconciliation_required" ? "调用结果待核对"
+      : step.kind === "context_admission_observed" || step.kind === "context_projected" && step.status === "rejected" ? "所需资料未能载入"
+      : null);
+    if (text) {
+      const last = rows.at(-1);
+      if (last?.text === text) { last.steps.push(detail); continue; }
+      rows.push({ id: step.id, text, kind: note ? "note" : cleanup ? "context" : step.kind === "skill_loaded" ? "skill" : "issue", returned: 0, pending: 0, steps: [detail] });
+    }
   }
-  return entries;
+  return rows;
+}
+
+export function conversationAction(tool: string | null) {
+  return tool && Object.hasOwn(conversationActions, tool) ? conversationActions[tool] : actionLabel(tool);
+}
+
+export function progressCounts(row: ProgressEntry, running: boolean) {
+  if (!row.returned && !row.pending) return "";
+  const pending = running ? "进行中" : "未见返回";
+  if (row.returned + row.pending === 1) return row.returned ? "已返回" : pending;
+  return [row.returned && `${row.returned} 次返回`, row.pending && `${row.pending} 次${pending}`].filter(Boolean).join(" · ");
+}
+
+export function progressTitle(value: RunProcessData, steps: ProcessStep[]) {
+  if (value.reverted) return "撤回已办理";
+  if (value.status === "running") {
+    const latest = steps.findLast(step => ["model_started", "tool_started", "tool_finished"].includes(step.kind));
+    return latest?.kind === "tool_started" ? `${conversationAction(latest.tool)}…` : "正在整理回复…";
+  }
+  if (value.status === "waiting_input") return value.error_code ? "等待恢复" : "等待你答复";
+  return ({ completed: "处理完成", queued: "等待处理", partial: "部分完成", failed: "处理未完成", cancelled: "已停止" } as Record<string, string>)[value.status] ?? "处理过程";
 }

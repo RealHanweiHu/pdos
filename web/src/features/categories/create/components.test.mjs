@@ -51,7 +51,7 @@ const { PaiScope } = load(path.join(directory, "../../xiaopai/pai-conversation.t
 const { RunContinuation } = load(path.join(directory, "../../xiaopai/run-continuation.tsx"));
 const { PersonalXiaopai } = load(path.join(directory, "personal-xiaopai.tsx"));
 const { SkillPicker } = load(path.join(directory, "../../xiaopai/skill-picker.tsx"));
-const { ClarificationForm, ClarificationDialog, panelVisible } = load(path.join(directory, "clarification.tsx"));
+const { QuestionCard, QuestionCardHeading, panelVisible } = load(path.join(directory, "clarification.tsx"));
 const { adoptedCategory, asCandidate, selectedInput, RequestRejected, personalApi } = load(path.join(directory, "contracts.ts"));
 const candidate = { type: "category_candidate", cancel_epoch: 0, candidate_digest: "a".repeat(64),
   input: { key: "test-pump", name: "合成气泵", purpose: "公开便携充气用途", groups: {
@@ -92,27 +92,61 @@ test("rendering makes no model or write requests and preserves sealed source rea
   let calls = 0; const api = () => { calls++; throw Error("render must not call API"); };
   const output = renderToStaticMarkup(React.createElement(CategoryCreateForm, { candidate, runId: "run-id", api, onCreated() {} }));
   for (const text of [candidate.input.name, candidate.input.purpose, candidate.candidate_digest, "model-id", "source-digest", "read-id"]) assert.ok(output.includes(text), text);
-  assert.equal((output.match(/type="checkbox"/g) ?? []).length, 4);
+  // 3 whole groups, de-identification, and the owner's 小Pai grant (P125), which is never prefilled.
+  assert.equal((output.match(/type="checkbox"/g) ?? []).length, 5);
+  assert.equal(elements(session(CategoryCreateForm, { candidate, runId: "run-id", api, onCreated() {} }).render(), e => e.type === "input" && e.props.type === "checkbox")[4].props.checked, false);
   assert.equal(output.includes("<textarea"), true);
   assert.equal(calls, 0);
   assert.ok(renderToStaticMarkup(React.createElement(PersonalXiaopai, { api, onCreated() {} })).includes("执行需要已配置的模型和运行授权"));
   assert.equal(calls, 0);
 });
-test("manual create previews key/name/purpose then separately confirms with server token", async () => {
+test("草案按业务字段展示规格与竞品，引用可以打开且零值仍可见", () => {
+  const { DraftMaterials } = load(path.join(directory, "draft-materials.tsx"));
+  const groups = {
+    ...candidate.input.groups,
+    knowledge: [{ kind: "competitor", content: { brand: "示例品牌", model: "型号甲", observation: "车载插座供电", comparison: "停车补气时需靠近车辆",
+      features: [{ value: 0, unit: "dB", nature: "claimed" }] },
+      source_refs: [{ type: "snapshot", id: "snapshot-id", quote: "产品原文" }] }],
+    parameters: [{ name: "供电方式", value_type: "enum", enum_values: ["外接电源", "内置电池"], direction: "neutral" }],
+  };
+  const value = { ...candidate, input: { ...candidate.input, groups } };
+  const tree = DraftMaterials({ candidate: value, sources: [{ snapshot_id: "snapshot-id", title: "型号规格页", url: "https://maker.example/specs" }], disabled: false });
+  const pane = tab => renderToStaticMarkup(elements(tree, el => el.props?.value === tab && el.props?.children?.type)[0].props.children);
+  const specifications = pane("parameters");
+  for (const word of ["供电方式", "外接电源、内置电池", "按用途选择"]) assert.ok(specifications.includes(word), word);
+  const competition = pane("research");
+  for (const word of ["示例品牌 · 型号甲", "车载插座供电", "停车补气时需靠近车辆", "0 dB", "产品原文", 'href="https://maker.example/specs"']) assert.ok(competition.includes(word), word);
+  assert.doesNotMatch(specifications + competition, /<pre|snapshot_id|value_type/);
+});
+test("guided candidate supplies the key and accepts name and purpose edits before confirmation", async () => {
   const calls = [], created = [];
-  const component = session(CategoryCreateForm, { api: async (path, dto) => { calls.push({ path, dto: structuredClone(dto) }); return path.endsWith("preview") ? preview(dto) : { subject_id: "new-category" }; }, onCreated: value => created.push(value) });
+  const component = session(CategoryCreateForm, { candidate, runId: "guided-run", api: async (path, dto) => { calls.push({ path, dto: structuredClone(dto) }); return path.endsWith("preview") ? preview(dto) : { subject_id: "new-category" }; }, onCreated: value => created.push(value) });
   const fields = elements(component.render(), e => (e.type === "input" && !e.props.type) || e.type === "textarea");
-  ["manual-key", "人工品类", "人工用途"].forEach((value, index) => fields[index].props.onChange({ target: { value } }));
-  check(component, 0);
+  ["人工品类", "人工用途"].forEach((value, index) => fields[index].props.onChange({ target: { value } }));
+  assert.equal(fields.length, 2);
+  check(component, 3);
   await click(component, "查看创建预览");
   assert.equal(calls.length, 1); assert.equal(calls[0].path, "v1/categories/preview");
-  assert.equal(calls[0].dto.key, "manual-key"); assert.equal(calls[0].dto.deidentified_confirmed, true);
-  assert.deepEqual(calls[0].dto.groups, { knowledge: [], parameters: [], snapshot_refs: [] });
+  assert.equal(calls[0].dto.key, candidate.input.key); assert.equal(calls[0].dto.deidentified_confirmed, true);
+  assert.deepEqual(calls[0].dto.groups, candidate.input.groups);
   assert.equal("confirmed" in calls[0].dto, false); assert.equal("confirmation_token" in calls[0].dto, false);
+  assert.equal("allow_xiaopai" in calls[0].dto, false);
   await click(component, "本人确认并创建品类");
   assert.equal(calls[1].path, "v1/categories"); assert.equal(calls[1].dto.confirmation_token, "server-token");
   assert.equal(calls[0].dto.idempotency_key, calls[1].dto.idempotency_key);
   assert.deepEqual(created, [{ id: "new-category", name: "人工品类", purpose: "人工用途" }]);
+});
+test("only the owner's own tick sends the 小Pai grant with the request (P125)", async () => {
+  const calls = [];
+  const component = session(CategoryCreateForm, { candidate, runId: "guided-run", api: async (path, dto) => { calls.push({ path, dto: structuredClone(dto) }); return path.endsWith("preview") ? { ...preview(dto), allow_xiaopai: dto.allow_xiaopai === true } : { subject_id: "new-category" }; }, onCreated() {} });
+  const fields = elements(component.render(), e => (e.type === "input" && !e.props.type) || e.type === "textarea");
+  ["人工品类", "人工用途"].forEach((value, index) => fields[index].props.onChange({ target: { value } }));
+  check(component, 3); check(component, 4);
+  await click(component, "查看创建预览");
+  assert.equal(calls[0].dto.allow_xiaopai, true);
+  assert.ok(elements(component.render(), e => e.type === "p" && String(e.props.children).includes("随创建一并授予")).length);
+  await click(component, "本人确认并创建品类");
+  assert.equal(calls[1].dto.allow_xiaopai, true);
 });
 test("whole-group adoption preserves sealed content, original run and digest across failed create retry", async () => {
   const calls = []; let attempts = 0;
@@ -312,8 +346,7 @@ const questions = [
 ];
 const visiblePanel = () => ({ isConnected: true, ownerDocument: { visibilityState: "visible", defaultView: { innerHeight: 800, innerWidth: 1200 } },
   closest: () => null, checkVisibility: () => true, getBoundingClientRect: () => ({ width: 600, height: 400, top: 0, left: 0, right: 600, bottom: 400 }) });
-const dialogue = component => elements(component.render(), e => e.type === ClarificationDialog)[0];
-const inlineQuestions = component => elements(component.render(), e => e.type === ClarificationForm)[0];
+const dialogue = component => elements(component.render(), e => e.type === QuestionCard)[0];
 async function startPersonal(component) {
   elements(component.render(), e => e.type === "textarea")[0].props.onChange({ target: { value: "新品类研究" } });
   elements(component.render(), e => e.type === "form")[0].props.onSubmit({ preventDefault() {} }); await tick();
@@ -326,9 +359,41 @@ function capturePoll(component) {
   assert.ok(poll); return async () => { poll(); await tick(); };
 }
 test("clarification exposes actual recommendation reasons and dependencies without selecting an answer", () => {
-  const html = renderToStaticMarkup(React.createElement(ClarificationForm, { questions, answers: {}, disabled: false, prefix: "test", onAnswer() {}, onSubmit() {} }));
-  for (const text of ["建议：", "欧盟", "已知用途集中在欧洲", "依赖问题：", "目标市场？", "补充答复"]) assert.ok(html.includes(text), text);
-  assert.equal(html.includes("checked="), false); assert.match(html, /<button[^>]*disabled=""/);
+  const html = renderToStaticMarkup(React.createElement(QuestionCard, { questions, answers: {}, open: true, disabled: false, onAnswer() {}, onSubmit() {}, onClose() {} }));
+  for (const text of ["推荐理由", "欧盟", "已知用途集中在欧洲", "目标市场？", "用于核对法规", "others", "1 / 2"]) assert.ok(html.includes(text), text);
+  assert.doesNotMatch(html, /aria-modal|type="radio"|提交答复/);
+  assert.match(html, /role="dialog"/);
+});
+
+test("category guide sends a clicked option immediately without a second submit", () => {
+  const sent = [];
+  const dialog = session(QuestionCard, { questions: [questions[0]], answers: {}, open: true,
+    onAnswer() {}, onSubmit: values => sent.push(values) });
+  const tree = dialog.render();
+  const option = questions[0].options[0];
+  const choice = elements(tree, e => e.key === option.value)[0];
+  assert.equal(elements(tree, e => e.type === "form").length, 0);
+  assert.equal(elements(tree, e => e.props?.["aria-label"] === "others").length, 1);
+  choice.props.onClick();
+  assert.deepEqual(sent, [{ [questions[0].id]: option.value }]);
+});
+
+test("category guide collects a question batch and sends others only on deliberate Enter", async () => {
+  const answers = {}, sent = [];
+  const dialog = session(QuestionCard, { questions, answers, open: true,
+    onAnswer: (key, value) => { answers[key] = value; }, onSubmit: values => sent.push(values) });
+  const option = questions[0].options[0];
+  elements(dialog.render(), e => e.key === option.value)[0].props.onClick();
+  assert.deepEqual(sent, []);
+  assert.ok(elements(dialog.render(), e => e.type === "p" && String(e.props.children).includes("目标市场？")).length);
+  const input = () => elements(dialog.render(), e => e.type === "input")[0];
+  const enter = nativeEvent => input().props.onKeyDown({ key: "Enter", nativeEvent, preventDefault() {} });
+  enter({});
+  input().props.onChange({ target: { value: " 自用 " } });
+  enter({ isComposing: true }); enter({ keyCode: 229 });
+  assert.deepEqual(sent, []);
+  enter({});
+  assert.deepEqual(sent, [{ [questions[0].id]: option.value, [questions[1].id]: "自用" }]);
 });
 test("panel visibility excludes background, detached, hidden and offscreen panels", () => {
   assert.equal(panelVisible(null), false); const panel = visiblePanel(); assert.equal(panelVisible(panel), true);
@@ -338,7 +403,7 @@ test("panel visibility excludes background, detached, hidden and offscreen panel
   panel.checkVisibility = () => true; panel.getBoundingClientRect = () => ({ width: 600, height: 400, top: 1000, bottom: 1400, left: 0, right: 600 });
   assert.equal(panelVisible(panel), false);
 });
-test("only a new live visible interrupt opens; closing, repeat polls and hidden delivery preserve inline answers", async () => {
+test("a new visible question opens once and drafts survive closing and polling", async () => {
   let status = "running", events = [];
   const component = session(PersonalXiaopai, { onCreated() {}, api: async (path, body) => {
     if (body) return { session_id: sessionId, run_id: runId };
@@ -349,17 +414,17 @@ test("only a new live visible interrupt opens; closing, repeat polls and hidden 
   const panel = visiblePanel(); component.render().props.ref.current = panel;
   await startPersonal(component); const poll = capturePoll(component);
   status = "waiting_input"; events = [{ sequence: 10, event: { type: "needs_input", questions } }]; await poll();
-  assert.equal(dialogue(component).props.open, true); assert.deepEqual(inlineQuestions(component).props.answers, {});
-  dialogue(component).props.onClose(); inlineQuestions(component).props.onAnswer("market", "us"); await poll();
-  assert.equal(dialogue(component).props.open, false); assert.equal(inlineQuestions(component).props.answers.market, "us");
+  assert.equal(dialogue(component).props.open, true); assert.deepEqual(dialogue(component).props.answers, {});
+  dialogue(component).props.onAnswer("market", "us"); dialogue(component).props.onClose(); await poll();
+  assert.equal(dialogue(component).props.open, false); assert.equal(dialogue(component).props.answers.market, "us");
   events = [{ sequence: 11, event: { type: "needs_input", questions } }]; await poll();
-  assert.equal(dialogue(component).props.open, true); assert.deepEqual(inlineQuestions(component).props.answers, {});
+  assert.equal(dialogue(component).props.open, true); assert.deepEqual(dialogue(component).props.answers, {});
   panel.ownerDocument.visibilityState = "hidden"; events = [{ sequence: 12, event: { type: "needs_input", questions } }]; await poll();
   assert.equal(dialogue(component).props.open, false);
   panel.ownerDocument.visibilityState = "visible"; await poll(); assert.equal(dialogue(component).props.open, false);
-  events.push({ sequence: 13, event: candidate }); await poll(); assert.equal(dialogue(component), undefined); assert.equal(inlineQuestions(component), undefined);
+  events.push({ sequence: 13, event: candidate }); await poll(); assert.equal(dialogue(component), undefined);
 });
-test("history and manual refresh restore unanswered questions inline without opening old dialogs", async () => {
+test("history and manual refresh keep old questions available to reopen", async () => {
   let sequence = 20;
   const component = session(PersonalXiaopai, { onCreated() {}, api: async path => {
     if (path.includes("?page_size=50")) return { items: [{ run_id: runId, goal: "已有个人任务", status: "waiting_input" }], next_cursor: null };
@@ -367,10 +432,10 @@ test("history and manual refresh restore unanswered questions inline without ope
     return { session_id: sessionId, run_id: runId, status: "waiting_input", cancel_epoch: 0, reverted: false };
   } });
   component.render().props.ref.current = visiblePanel(); await openHistory(component);
-  assert.equal(dialogue(component).props.open, false); assert.deepEqual(inlineQuestions(component).props.answers, {});
+  assert.equal(dialogue(component).props.open, false); assert.deepEqual(dialogue(component).props.answers, {});
   sequence++; await click(component, "刷新实际结果"); assert.equal(dialogue(component).props.open, false);
 });
-test("closed dialog answers use the actual original run and preserve a failed answer request for retry", async () => {
+test("reopened card answers use the actual original run and preserve a failed answer request for retry", async () => {
   const requests = []; let failed = false;
   const component = session(PersonalXiaopai, { onCreated() {}, api: async (path, body) => {
     if (body) {
@@ -383,9 +448,9 @@ test("closed dialog answers use the actual original run and preserve a failed an
     return { session_id: sessionId, run_id: runId, status: "waiting_input", cancel_epoch: 0, reverted: false };
   } });
   component.render().props.ref.current = visiblePanel(); await startPersonal(component);
-  assert.equal(dialogue(component).props.open, true); dialogue(component).props.onClose();
-  inlineQuestions(component).props.onAnswer("market", "us"); inlineQuestions(component).props.onAnswer("scope", "保留本人自由答复");
-  inlineQuestions(component).props.onSubmit(); await tick(); await click(component, "重试同一请求");
+  assert.equal(dialogue(component).props.open, true); dialogue(component).props.onClose(); await click(component, "回答问题");
+  dialogue(component).props.onAnswer("market", "us"); dialogue(component).props.onAnswer("scope", "保留本人自由答复");
+  dialogue(component).props.onSubmit(); await tick(); await click(component, "重试同一请求");
   assert.deepEqual(requests[1], requests[2]); assert.equal(requests[1].path, `v1/personal/agent-runs/${runId}/answers`);
   assert.deepEqual(requests[1].body.answers, { market: "us", scope: "保留本人自由答复" });
   assert.equal(dialogue(component).props.open, false);
@@ -404,8 +469,8 @@ test("late poll for a previous run cannot open or replace the current run questi
   component.render().props.ref.current = visiblePanel(); await startPersonal(component); const poll = capturePoll(component);
   oldPending = true; await poll(); await openHistory(component, "新的运行");
   resolveOld({ run_id: runId, status: "waiting_input", cancel_epoch: 0, reverted: false }); await tick();
-  assert.equal(dialogue(component).props.open, false); assert.equal(inlineQuestions(component).props.questions[0].id, "market");
-  inlineQuestions(component).props.onAnswer("market", "eu"); assert.equal(inlineQuestions(component).props.answers.market, "eu");
+  assert.equal(dialogue(component).props.open, false); assert.equal(dialogue(component).props.questions[0].id, "market");
+  await click(component, "回答问题"); dialogue(component).props.onAnswer("market", "eu"); assert.equal(dialogue(component).props.answers.market, "eu");
 });
 test("failed run refresh hides material but restores the original confirmation token and creation key", async () => {
   let readFails = false, creates = 0;
@@ -437,16 +502,17 @@ test("failed run refresh hides material but restores the original confirmation t
   assert.equal(button(anotherRun.render(), "使用原请求重试创建"), undefined);
   assert.equal(elements(anotherRun.render(), e => e.type === "input" && e.props.type === "checkbox").at(-1).props.checked, false);
 });
-test("dialog dismissal returns keyboard focus to inline answering without submitting", () => {
-  let closed = 0, focused = 0, prevented = 0, submitted = 0;
-  const tree = ClarificationDialog({ open: true, questions, answers: {}, disabled: false,
-    onAnswer() {}, onSubmit() { submitted++; }, onClose() { closed++; }, onReturnFocus() { focused++; } });
-  tree.props.onOpenChange(false);
-  elements(tree, e => e.props?.onCloseAutoFocus)[0].props.onCloseAutoFocus({ preventDefault() { prevented++; } });
-  assert.equal(closed, 1); assert.equal(focused, 1); assert.equal(prevented, 1); assert.equal(submitted, 0);
+test("close and Escape dismiss only this question card without answering", () => {
+  let closed = 0, stopped = 0, submitted = 0;
+  const tree = session(QuestionCard, { open: true, questions, answers: {}, disabled: false,
+    onAnswer() {}, onSubmit() { submitted++; }, onClose() { closed++; } }).render();
+  elements(tree, e => e.type === QuestionCardHeading)[0].props.onClose();
+  const section = elements(tree, e => e.props?.role === "dialog")[0];
+  section.props.onKeyDown({ key: "Escape", nativeEvent: {}, stopPropagation() { stopped++; } });
+  assert.equal(closed, 2); assert.equal(stopped, 1); assert.equal(submitted, 0);
 });
 
-test("personal background keeps the original run, issues no request and leaves later questions inline", async () => {
+test("personal background keeps the original run and leaves later questions available to reopen", async () => {
   let status = "running", events = [];
   const calls = [];
   const component = session(PersonalXiaopai, { onCreated() {}, api: async (path, body) => {
@@ -468,7 +534,7 @@ test("personal background keeps the original run, issues no request and leaves l
   assert.equal(calls.filter(call => call.body).length, 1);
   await click(component, "返回当前工作");
   assert.equal(dialogue(component).props.open, false);
-  assert.equal(inlineQuestions(component).props.questions[0].id, "market");
+  assert.equal(dialogue(component).props.questions[0].id, "market");
   assert.ok(calls.filter(call => !call.body && !call.path.includes("?page_size=50")).every(call => call.path.includes(runId)));
 });
 
@@ -489,31 +555,52 @@ test("个人对话的输入区停止仍只取消本人当前运行", async () =>
 });
 
 
-test("category creation preset sends the current enabled skill explicitly", async t => {
+test("guide opens with one question and only starts a skill-bound run after the first reply", async t => {
   const priorDocument = globalThis.document;
   globalThis.document = { visibilityState: "visible", addEventListener() {}, removeEventListener() {} };
   t.after(() => { globalThis.document = priorDocument; });
   const calls = [], choice = { skill_key: "category_framing", skill_version: "current@1", skill_digest: "a".repeat(64), enabled: true, available: true };
-  const component = session(PersonalXiaopai, { presetSkillKeys: ["category_framing"], onCreated() {}, api: async (path, body) => {
-    if (path === "v1/personal/agent-skills") return { items: [choice, { ...choice, skill_key: "disabled", enabled: false }] };
+  const component = session(PersonalXiaopai, { categoryGuide: true, onCreated() {}, api: async (path, body) => {
+    if (path === "v1/personal/agent-skills") return { items: [choice, { ...choice, skill_key: "public_research" }] };
     if (body) { calls.push(body); return { session_id: sessionId, run_id: "run" }; }
     if (path.includes("/events")) return { items: [], next_cursor: 0 };
     if (path.includes("?page_size=50")) return { items: [], next_cursor: null };
     return { session_id: sessionId, run_id: "run", status: "completed", cancel_epoch: 0, reverted: false };
   } });
-  component.render(); component.mountEffects(); await tick();
+  const opening = component.render();
+  assert.ok(elements(opening, e => e.type === "h3" && String(e.props.children).includes("你想建立哪一类产品")).length);
+  component.mountEffects(); await tick();
+  assert.equal(calls.length, 0);
   await startPersonal(component);
-  assert.deepEqual(calls[0].requested_skills, [{ key: choice.skill_key, version: choice.skill_version, digest: choice.skill_digest }]);
+  assert.equal(calls[0].goal, "创建品类并调研竞品\n新品类研究");
+  assert.deepEqual(calls[0].requested_skills, [choice.skill_key, "public_research"].map(key => ({ key, version: choice.skill_version, digest: choice.skill_digest })));
   component.unmount();
 });
 
-test("unavailable preset skills do not block a personal request", async t => {
+test("a disabled category skill explains how to enable the guide", async t => {
   const priorDocument = globalThis.document;
   globalThis.document = { visibilityState: "visible", addEventListener() {}, removeEventListener() {} };
   t.after(() => { globalThis.document = priorDocument; });
-  const calls = [];
-  const component = session(PersonalXiaopai, { presetSkillKeys: ["category_framing"], onCreated() {}, api: async (path, body) => {
-    if (path === "v1/personal/agent-skills") throw Error("unavailable");
+  const choice = { skill_key: "category_framing", skill_version: "current@1", skill_digest: "a".repeat(64), enabled: false, available: true };
+  const component = session(PersonalXiaopai, { categoryGuide: true, onCreated() {}, api: async path => {
+    if (path === "v1/personal/agent-skills") return { items: [choice] };
+    if (path.includes("?page_size=50")) return { items: [], next_cursor: null };
+    return { items: [], next_cursor: 0 };
+  } });
+  component.render(); component.mountEffects(); await tick();
+  const [status] = elements(component.render(), element => element.type === "p" && element.props?.role === "status");
+  assert.match(status.props.children, /请租户管理员检查「品类边界澄清」/);
+  assert.ok(button(component.render(), "重试品类引导"));
+  component.unmount();
+});
+
+test("guide keeps the answer through skill lookup failure and retry", async t => {
+  const priorDocument = globalThis.document;
+  globalThis.document = { visibilityState: "visible", addEventListener() {}, removeEventListener() {} };
+  t.after(() => { globalThis.document = priorDocument; });
+  const calls = []; let available = false;
+  const component = session(PersonalXiaopai, { categoryGuide: true, onCreated() {}, api: async (path, body) => {
+    if (path === "v1/personal/agent-skills") { if (!available) throw Error("unavailable"); return { items: [{ skill_key: "category_framing", skill_version: "v1", skill_digest: "d".repeat(64), enabled: true, available: true }] }; }
     if (body) { calls.push(body); return { session_id: sessionId, run_id: "run" }; }
     if (path.includes("/events")) return { items: [], next_cursor: 0 };
     if (path.includes("?page_size=50")) return { items: [], next_cursor: null };
@@ -521,6 +608,79 @@ test("unavailable preset skills do not block a personal request", async t => {
   } });
   component.render(); component.mountEffects(); await tick();
   await startPersonal(component);
-  assert.deepEqual(calls[0].requested_skills ?? [], []);
+  assert.deepEqual(calls, []);
+  available = true;
+  await click(component, "重试品类引导");
+  component.render(); component.mountEffects(); await tick();
+  assert.equal(elements(component.render(), e => e.type === "textarea")[0].props.value, "新品类研究");
+  // The separate research skill is unavailable. Only an explicit opt-out starts a skeleton.
+  elements(component.render(), e => e.type === "form")[0].props.onSubmit({ preventDefault() {} });
+  await tick(); assert.equal(calls.length, 0);
+  check(component, 0, false);
+  elements(component.render(), e => e.type === "form")[0].props.onSubmit({ preventDefault() {} }); await tick();
+  assert.equal(calls[0].goal, "创建品类\n新品类研究");
+  assert.equal(calls[0].requested_skills.length, 1);
+  assert.equal(calls[0].requested_skills[0].key, "category_framing");
   component.unmount();
+});
+
+test("a stale guide answer reconciles the draft wait and leaves only the composer stop", async () => {
+  let waitingForDraft = false;
+  const submissions = [];
+  const component = session(PersonalXiaopai, { onCreated() {}, api: async (path, body) => {
+    if (path.endsWith("/answers")) {
+      submissions.push(body);
+      waitingForDraft = true;
+      throw Object.assign(new Error("当前问题已结束"), { status: 409, code: "VERSION_CONFLICT" });
+    }
+    if (path.includes("/events?")) {
+      const items = [{ sequence: 7, event: { type: "needs_input", questions } }];
+      if (waitingForDraft) items.push({ sequence: 9, event: candidate });
+      return { items, next_cursor: items.at(-1).sequence, question_sequence: waitingForDraft ? null : 7 };
+    }
+    return { session_id: sessionId, run_id: runId, goal: "创建品类\nsup pump", status: "waiting_input", cancel_epoch: 0, reverted: false };
+  } });
+  component.render().props.ref.current = visiblePanel();
+  await startPersonal(component);
+  const dialog = elements(component.render(), node => node.type === QuestionCard)[0];
+  assert.ok(dialog.props.open);
+  dialog.props.onSubmit({ market: "us", scope: "公开" });
+  await tick();
+  const tree = component.render();
+  assert.equal(submissions.length, 1);
+  assert.equal(submissions[0].question_sequence, 7);
+  assert.equal(elements(tree, node => node.type === QuestionCard).length, 0);
+  for (const name of ["回答问题", "重试同一请求", "取消后续执行"]) assert.equal(button(tree, name), undefined);
+  assert.equal(elements(tree, node => node.props?.role === "alert").length, 0);
+  const continuation = elements(tree, node => node.type === RunContinuation)[0];
+  assert.equal(continuation.props.waitingLabel, "等待你确认草案");
+  assert.equal(typeof continuation.props.onStop, "function");
+});
+
+test("opening a pending draft moves discussion to the chat and keeps the draft across a follow-up", async () => {
+  const second = "99999999-9999-4999-8999-999999999999";
+  const root = "v1/personal/agent-runs", sends = [];
+  const component = session(PersonalXiaopai, { onCreated() {}, api: async (path, body) => {
+    if (path === root && body) { sends.push(body); return { run_id: second }; }
+    const first = path.startsWith(root + "/" + runId);
+    if (path.includes("/events?")) return { items: first ? [{ sequence: 1, event: candidate }] : [], next_cursor: 1 };
+    return { run_id: first ? runId : second, session_id: sessionId, status: first ? "waiting_input" : "completed", cancel_epoch: 0, reverted: false };
+  } });
+  await openHistory(component);
+  await click(component, "查看与编辑");
+  let tree = component.render();
+  assert.equal(elements(tree, node => node.type === RunContinuation).length, 0);
+  const target = elements(tree, node => node.type === "div" && node.props.className === "chatContinuation")[0];
+  target.props.ref({});
+  const edits = { name: candidate.input.name, purpose: "还在编辑的场景" };
+  let form = elements(component.render(), node => node.type === CategoryCreateForm)[0];
+  await form.props.chat.onSend("这个指标怎么测？", edits, []);
+  assert.equal(sends[0].session_id, sessionId);
+  assert.deepEqual(sends[0].category_revision, { run_id: runId, candidate_digest: candidate.candidate_digest, human_edits: edits });
+  tree = component.render();
+  form = elements(tree, node => node.type === CategoryCreateForm)[0];
+  assert.equal(form.props.runId, runId);
+  await form.props.chat.onSend("补充测试方法", edits, []);
+  assert.equal(sends[1].continue_from_run_id, second);
+  assert.equal(sends.length, 2);
 });

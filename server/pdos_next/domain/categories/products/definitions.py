@@ -3,12 +3,13 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
+from sqlalchemy import func, select
+
 from pdos_next.core.database import category_for_product
 from pdos_next.core.models import Artifact, Grant, Principal, now
 from pdos_next.core.request_proof import batch_read
 from pdos_next.errors import DomainError
 from pdos_next.schemas.products.definitions import DefinitionDraftPayload
-from sqlalchemy import func, select
 
 from .models import DefinitionRevision, DefinitionSource, DefinitionSpecCurrent, DefinitionSpecRow
 
@@ -278,13 +279,45 @@ def difference(previous: dict, current: dict) -> list[dict]:
 
 
 def definition_view(s, ctx, row) -> dict:
-    from pdos_next.core.request_proof import snapshot_rows
-    from pdos_next.core.service import require_access
-    from pdos_next.originals.security import source_status
     from sqlalchemy import inspect
     from sqlalchemy.orm import Session, load_only
 
+    from pdos_next.core.request_proof import scope_is_held, snapshot_rows
+    from pdos_next.core.service import require_access, source_for
+    from pdos_next.originals.security import source_status
+
     require_access(s, ctx, row.product_id)
+    batch = s.info.get("npi_activation_definitions")
+    reusable = (
+        batch is not None
+        and row.sealed
+        and batch["transaction"] is s.get_transaction()
+        and batch["scope"][:3] == (ctx.tenant_id, ctx.actor_id, ctx.requester_id)
+        and scope_is_held(s, batch["scope"][3])
+    )
+    cache_key = (row.id, row.revision)
+    cached = batch["views"].get(cache_key) if reusable else None
+    if cached is not None:
+        # A derived definition can refer to another model. Recheck that exact
+        # header under its current source/audience RLS before using sealed data.
+        readable = s.scalar(select(DefinitionRevision.id).where(
+            DefinitionRevision.tenant_id == ctx.tenant_id,
+            DefinitionRevision.category_id == ctx.category_id,
+            DefinitionRevision.product_id == row.product_id,
+            DefinitionRevision.id == row.id,
+            DefinitionRevision.revision == row.revision,
+            DefinitionRevision.sealed.is_(True),
+        ))
+        if readable is None:
+            raise DomainError("SOURCE_UNAVAILABLE", "固定定义的来源或受众需要重核。", 403)
+        from uuid import UUID
+
+        for reference in cached["sources"]:
+            source_for(
+                s, ctx, row.product_id,
+                UUID(reference["artifact_id"]), reference["expected_revision"],
+            )
+        return deepcopy(cached)
     if isinstance(s, Session) and s.info.get("read_snapshot") and inspect(row).unloaded:
         # Baseline selection first reads a header and authorizes that exact row.
         # Load the requested body once, rather than lazy-loading each field.
@@ -351,14 +384,25 @@ def definition_view(s, ctx, row) -> dict:
         raise DomainError(
             "SOURCE_UNAVAILABLE", "此定义引用权限已变化，重新核对前不展示派生内容。", 403
         )
+    # Materialize the authorized Current set once. A nested-loop plan otherwise
+    # repeats its recursive source RLS for every specification in this definition.
+    current_specs = (
+        select(DefinitionSpecCurrent.current_row_id)
+        .where(
+            DefinitionSpecCurrent.tenant_id == ctx.tenant_id,
+            DefinitionSpecCurrent.definition_id == row.id,
+            DefinitionSpecCurrent.removed.is_(False),
+        )
+        .cte("current_definition_specs")
+        .prefix_with("MATERIALIZED")
+    )
     specs, item_versions = [], []
     for spec in snapshot_rows(
         s,
         (DefinitionSpecRow, row.product_id, row.id),
         select(DefinitionSpecRow)
-        .join(DefinitionSpecCurrent, DefinitionSpecCurrent.current_row_id == DefinitionSpecRow.id)
+        .join(current_specs, current_specs.c.current_row_id == DefinitionSpecRow.id)
         .where(
-            DefinitionSpecCurrent.removed.is_(False),
             DefinitionSpecRow.tenant_id == ctx.tenant_id,
             DefinitionSpecRow.definition_id == row.id,
         )
@@ -406,7 +450,7 @@ def definition_view(s, ctx, row) -> dict:
                 "key": spec.key,
             }
         )
-    return {
+    value = {
         "item_versions": item_versions,
         "id": str(row.id),
         "category_id": str(row.category_id),
@@ -444,6 +488,9 @@ def definition_view(s, ctx, row) -> dict:
         if all(source["status"] == "active" for source in sources)
         else "needs_recheck",
     }
+    if reusable:
+        batch["views"][cache_key] = deepcopy(value)
+    return value
 
 
 def list_definitions(s, ctx, product_id):

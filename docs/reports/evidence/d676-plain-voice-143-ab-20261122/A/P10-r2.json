@@ -1,0 +1,111 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P10",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "partial",
+  "seconds": 110.1,
+  "clarifications": [],
+  "run_id": "407d9d9b-56f5-4d0d-a6b8-98381db4de05",
+  "tenant_id": "8808a9d3-fa50-4108-84d2-c7c86f995e02",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 294904,
+  "held_tokens": 0,
+  "answer": "这次没有批准，也不能由我代签：审批权在你本人（品类负责人/产品经理），且我在当前品类里读不到任何充气泵立项提案原文，没有可据以核对的依据。我查了该品类的提案与平台对象、证据库和本会话历史，均无记录，检索到的只有一套 NPD 规划阶段查漏参考。下一步请把提案编号或所在页面告诉我，我按那套检查项整理批准前的缺项与待决问题，你确认后即可在提案页面签批。",
+  "result": {
+    "outcome": "not_approved",
+    "approved": false,
+    "unknowns": [
+      "提案的具体内容与当前状态未知，无法核对其缺项与冲突",
+      "签批人身份与权限范围未确认"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:43:36.467784+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "next_step": "提供提案编号或页面位置 → 用 NPD 规划阶段检查项做批准前缺项核查 → 由本人/品类负责人在提案页面签批",
+    "lookup_scope": [
+      "当前品类（汽车充气泵）下的提案与平台对象",
+      "品类知识、参数与竞品条目",
+      "证据库与本会话历史"
+    ],
+    "proposal_found": false,
+    "available_reference": "CEHub NPD 规划阶段（P2）查漏参考可用，含 PRD/PSD、BOM 初版、认证路线图、供应商初选、电芯策略等检查项",
+    "approval_not_executed_because": [
+      "当前身份在该品类下只有读写权限，未标记产品经理/审批人身份，签批需由本人完成",
+      "本轮在品类范围内未检索到任何充气泵立项提案记录，无可核对的提案原文与审批对象"
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "定位这份充气泵立项提案（编号或页面），尚未取得",
+    "按 NPD 规划阶段检查项做批准前缺项核查，尚未执行",
+    "由有审批权限的专业本人完成签批，尚未发生"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "category.competitors.list": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 2
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 4
+    },
+    "product.baseline.read": {
+      "failed": 1
+    },
+    "work.reference.checklist.read": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.1-plain-answers-draft",
+    "prompt_digest": "d26d796d8a6dd5ae4afaed5eb10f4fa8c1dbdd4027d682b50b17f01ef6bf2068",
+    "system_digest": "ba3386d572dab633736ee2776e9b31be068dc31ad6467c000ed8470b3d972839",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

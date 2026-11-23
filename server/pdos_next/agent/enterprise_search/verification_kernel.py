@@ -9,8 +9,8 @@ from uuid import UUID
 from pydantic import ValidationError
 
 from pdos_next.agent.kernel.bindings import WriteSource, execution_key
-from pdos_next.agent.kernel.execution import check_run_binding
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.domain_bindings.execution import check_run_binding
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.database import tenant_session
 from pdos_next.core.service import Context
 from pdos_next.domain.verification.execution.schemas import PreparationRecordPayload

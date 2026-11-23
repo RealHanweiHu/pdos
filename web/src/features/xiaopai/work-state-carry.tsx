@@ -36,8 +36,9 @@ type Body =
 type Change = { expected_revision: number; request_key: string } & Body;
 
 /** Opening/refreshing reads only; an explicit delete creates a new server version. */
-export function WorkStateCarry({ api, root, sessionId, disabled = false, onUnavailable, background = false, contextControl, onChange, refreshVersion = 0 }: {
+export function WorkStateCarry({ api, root, sessionId, disabled = false, onUnavailable, background = false, contextControl, onChange, popoverId, children, refreshVersion = 0 }: {
   api: Api; root: string; sessionId: string; disabled?: boolean; onUnavailable?: () => void;
+  popoverId?: string; children?: ReactNode;
   background?: boolean; contextControl?: ReactNode; onChange?: (value: State) => void; refreshVersion?: number | string;
 }) {
   const resource = `${root.replace(/agent-runs$/, "agent-sessions")}/${sessionId}/work-state`;
@@ -84,14 +85,10 @@ export function WorkStateCarry({ api, root, sessionId, disabled = false, onUnava
       } else setReading({ resource, value, error: "修改结果待核对，请重试原请求或刷新查看。" });
     } finally { lock.current = false; if (own === generation.current) setBusy(false); }
   }
-  return <>
-    {background && value?.search_context?.scoped && value.search_preferences && <SearchScope label={value.search_context.label} kind={value.search_context.kind} value={value.search_preferences} persisted control={contextControl} disabled={disabled || busy || !!pending} onChange={preferences => void submit({ action: "set_search_scope", search_preferences: preferences })}/>}
-    {background && pending?.action === "set_search_scope" && reading.error && <div role="alert" className="text-xs break-words"><p>{reading.error}</p><Button type="button" size="sm" variant="outline" disabled={disabled || busy || !value} onClick={() => void submit(pending)}>核对并重试查找范围</Button></div>}
-    {background && value?.stale && <p role="status" className={styles.lookupNote}>{value.stale.parked || value.stale.idle_days < value.stale.limit_days ? "上次的工作状态没有自动带入。" : `上次的工作状态已闲置 ${value.stale.idle_days} 天，没有自动带入。`} <Button type="button" size="sm" variant="outline" disabled={disabled || busy || !!pending} onClick={() => void submit({ action: "restore_stale" })}>恢复上次的工作状态</Button></p>}
-    <details className={styles.carry}>
-    <summary aria-label="本次携带" title="本次携带"><Folder size={15} aria-hidden="true"/><span>本次携带</span>{value && value.constraints.length > 0 && <span>{value.constraints.length}</span>}{value && (value.pending_constraints ?? []).length > 0 && <span title="待你确认的约束">待确认 {(value.pending_constraints ?? []).length}</span>}</summary>
+  const content = (
     <div className="max-h-[60vh] overflow-y-auto break-words">
       <p>本次携带{value ? ` · 第 ${value.revision} 版` : ""}</p>
+      {children}
       {reading.error && <p role="alert">{reading.error}</p>}
       {!value && !reading.error && <p role="status">正在读取…</p>}
       {value && <>
@@ -118,5 +115,15 @@ export function WorkStateCarry({ api, root, sessionId, disabled = false, onUnava
       {pending && <Button type="button" size="sm" variant="outline" disabled={disabled || busy || !value} onClick={() => void submit(pending)}>核对并重试原请求</Button>}
       <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => { original.current = null; setPending(null); setRefresh(count => count + 1); }}><ArrowClockwise size={13} aria-hidden="true"/>刷新携带内容</Button>
     </div>
-  </details></>;
+  );
+  return <>
+    {background && value?.search_context?.scoped && value.search_preferences && <SearchScope label={value.search_context.label} kind={value.search_context.kind} value={value.search_preferences} persisted control={contextControl} disabled={disabled || busy || !!pending} onChange={preferences => void submit({ action: "set_search_scope", search_preferences: preferences })}/>}
+    {background && pending?.action === "set_search_scope" && reading.error && <div role="alert" className="text-xs break-words"><p>{reading.error}</p><Button type="button" size="sm" variant="outline" disabled={disabled || busy || !value} onClick={() => void submit(pending)}>核对并重试查找范围</Button></div>}
+    {background && value?.stale && <p role="status" className={styles.lookupNote}>{value.stale.parked || value.stale.idle_days < value.stale.limit_days ? "上次的工作状态没有自动带入。" : `上次的工作状态已闲置 ${value.stale.idle_days} 天，没有自动带入。`} <Button type="button" size="sm" variant="outline" disabled={disabled || busy || !!pending} onClick={() => void submit({ action: "restore_stale" })}>恢复上次的工作状态</Button></p>}
+    {popoverId && !!value?.pending_constraints?.length && <button type="button" className={styles.lookupNote} popoverTarget={popoverId}>待确认的约束 · {value.pending_constraints.length}</button>}
+    {popoverId ? <div id={popoverId} popover="auto" className={styles.carryPopover} aria-label="本次携带">{content}</div> : <details className={styles.carry}>
+    <summary aria-label="本次携带" title="本次携带"><Folder size={15} aria-hidden="true"/><span>本次携带</span>{value && value.constraints.length > 0 && <span>{value.constraints.length}</span>}{value && (value.pending_constraints ?? []).length > 0 && <span title="待你确认的约束">待确认 {(value.pending_constraints ?? []).length}</span>}</summary>
+      {content}
+    </details>}
+  </>;
 }

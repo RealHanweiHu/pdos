@@ -3,9 +3,5 @@
 .panel h3 svg { flex: none; color: var(--destructive); }
 .panel p { margin: 0; overflow-wrap: anywhere; }
 .panel p[role="alert"] { color: var(--destructive); }
-.title { overflow: hidden; color: var(--text-subtle); text-overflow: ellipsis; white-space: nowrap; }
-.panel ul { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.panel li { margin: 0; padding-left: 9px; border-left: 2px solid var(--border); overflow-wrap: anywhere; }
-.counts { color: var(--text-subtle); }
 .actions { display: flex; flex-wrap: wrap; gap: 6px; }
 @media (pointer: coarse) { .actions button { min-height: 36px; } }

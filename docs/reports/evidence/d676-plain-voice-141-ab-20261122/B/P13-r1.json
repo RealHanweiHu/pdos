@@ -1,0 +1,92 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P13",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "completed",
+  "seconds": 68.7,
+  "clarifications": [],
+  "run_id": "d2c5b3e8-50dd-4a03-b11f-8dec14903a46",
+  "tenant_id": "35828c8d-3f3d-4a3c-842a-e824fb2c5be0",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 100497,
+  "held_tokens": 0,
+  "answer": "没查到有记录在案的任务。我查了本轮会话的工作状态（没有未完成项）、本会话历史（没有过往轮次），以及“汽车充气泵”品类里的项目/型号、证据台账和我的个人记忆记录，都没有条目。任务台账功能在当前范围未开放，所以这不等于你手头确实没有事。下一步：给我一个方向（立项提案、验证与试产、变更、品质问题、试产批次），我按那条线再查一遍；要拿到完整清单，则需要先开通任务模块。",
+  "result": {
+    "scope": {
+      "category_id": "3807b70e-1092-47e8-a480-8920b37022c7",
+      "category_name": "汽车充气泵"
+    },
+    "checked": [
+      "本轮会话工作状态（未完成项、待决问题、候选均为空）",
+      "本会话历史（无过往轮次）",
+      "品类范围企业检索（项目状态、外部等待、批次、测试运行、问题、CAPA、变更、验证移交、现场反馈、供应）",
+      "平台对象（当前品类及含历史的全部对象）",
+      "证据台账检索",
+      "个人记忆（情景与条目）"
+    ],
+    "unknowns": [
+      "任务台账/工作管理模块在当前租户与范围未启用，无法读取以任务形式登记的事项，因此不能排除存在未登记的待办"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:13:25.992887+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "next_step": "用户指明方向后按线复查；如需完整清单，需由有权限的人启用任务模块",
+    "found_count": 0,
+    "unfinished_tasks": []
+  },
+  "questions": [
+    "你想让我按哪条线查未完成事项？"
+  ],
+  "unfinished": [
+    "任务台账在当前范围不可用，给不出完整的未完成任务清单"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 5
+    },
+    "platform.read": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.1-plain-answers-draft",
+    "prompt_digest": "d26d796d8a6dd5ae4afaed5eb10f4fa8c1dbdd4027d682b50b17f01ef6bf2068",
+    "system_digest": "ba3386d572dab633736ee2776e9b31be068dc31ad6467c000ed8470b3d972839",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

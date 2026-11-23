@@ -7,8 +7,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.api import ApiPorts, router
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.api import ApiPorts, router
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.models import Grant
 from pdos_next.errors import DomainError
 from tests.agent.kernel.graph_inline import InlineRun
@@ -176,8 +176,8 @@ def test_actual_default_bootstrap_binds_category_source_without_borrowing_agent_
 ):
     from uuid import UUID
 
-    from pdos_next.agent.kernel.models import AgentRun
-    from pdos_next.agent.kernel.persistence import KernelStore
+    from pdos_next.agent.session.models import AgentRun
+    from pdos_next.agent.session.run_store import KernelStore
     from tests.agent.kernel.test_domain_adapter_transactions import fixture
 
     source = fixture(setup)

@@ -37,6 +37,7 @@ export type WorkRow = {
   id: string;
   title: string;
   project: string;
+  projectId?: string;
   /** Who promised whom, for commitment rows. */
   party?: string;
   kind: WorkKind;
@@ -103,6 +104,7 @@ export function responsibilityRows(
           {
             id: `attention:${item.id}`,
             title: item.title,
+            projectId: item.project?.id,
             project: item.project?.name ?? item.category.name,
             kind: item.queue,
             state: stateNames[item.state] ?? "待办理",
@@ -115,10 +117,10 @@ export function responsibilityRows(
                 ? [["当前限制", item.blocked.message] as [string, string]]
                 : []),
               ...(item.due_at
-                ? [["期限原值", item.due_at] as [string, string]]
+                ? [["期限", new Date(item.due_at).toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" })] as [string, string]]
                 : []),
               ...(item.valid_until
-                ? [["授权有效至", item.valid_until] as [string, string]]
+                ? [["授权有效至", new Date(item.valid_until).toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" })] as [string, string]]
                 : []),
             ],
             target: { href },
@@ -216,6 +218,7 @@ export function commitmentRows(
       id: `test:${item.id}`,
       title: `${item.build.name} · 开始测试`,
       project: item.project.name,
+      projectId: item.project.id,
       kind: "test",
       state: {
         awaiting_start: "尚未登记开测",

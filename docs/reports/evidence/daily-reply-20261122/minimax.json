@@ -1,0 +1,25 @@
+{
+  "provider": "minimax",
+  "model": "MiniMax-M3",
+  "run_id": "8b16c5f1-2eac-44fd-a237-6b0889b6b84e",
+  "provider_request_id": "07524a478474564a384f6b91264dc321",
+  "answer": "2.54 厘米",
+  "stream_chunks": 1,
+  "first_persisted_public_delta_ms": 2457,
+  "last_persisted_public_delta_ms": 2457,
+  "finished_event_ms": 3489,
+  "native_timing": {
+    "streamed": true,
+    "total_ms": 1394,
+    "headers_ms": 1091,
+    "first_output_ms": 1122
+  },
+  "usage": {
+    "input_tokens": 276,
+    "output_tokens": 7,
+    "cache_read_tokens": 128,
+    "cache_creation_tokens": 0
+  },
+  "model_calls": 1,
+  "tool_count": 0
+}

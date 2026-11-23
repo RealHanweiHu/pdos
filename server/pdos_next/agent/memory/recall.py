@@ -115,10 +115,15 @@ def marks(session, episode_ids):
         elif row.kind in {"hide", "unhide"}:
             value["hidden"] = row.kind == "hide"
         elif row.kind == "correction":
+            from .corrections import routes
+
+            categories = list(row.body.get("categories", []))
             value["corrections"].append({
                 "recorded_at": row.created_at.isoformat(),
-                "categories": list(row.body.get("categories", [])),
-                "destination": row.body.get("destination"),
+                "categories": categories,
+                # Where the correction actually went (corrections.route_feedback), not the
+                # single label older marks stored, which named one place when both applied.
+                "routes": routes(categories),
                 "comment": row.body.get("comment", "")[:200],
             })
     return state
@@ -284,8 +289,8 @@ def _scope_title(session, ctx, episode):
 
 def recheck(session, run, episodes, *, limit):
     """Drop anything not readable now; return (cards input, access manifests)."""
-    from pdos_next.agent.kernel.conversation_acl import classify, manifests
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.conversation_acl import classify, manifests
+    from pdos_next.agent.session.models import AgentRun
     from pdos_next.core.models import Receipt
 
     if not episodes:
@@ -537,7 +542,7 @@ def catalog(session, run):
 
 def recheck_frozen(session, run):
     """Before each model call: stop sending recalled records whose sources were revoked."""
-    from pdos_next.agent.kernel.conversation_acl import classify
+    from pdos_next.agent.session.conversation_acl import classify
 
     access = (run.versions.get("memory_usage") or {}).get("access") or {}
     if not access:

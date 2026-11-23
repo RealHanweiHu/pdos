@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from pdos_next.agent.kernel.prompt_admin import (
+from pdos_next.agent.governance.prompt_admin import (
     activate,
     assert_evaluation_current,
     create_draft,
@@ -14,7 +14,7 @@ from pdos_next.agent.kernel.prompt_admin import (
     rollback,
 )
 from pdos_next.agent.kernel.prompts import PromptCatalog
-from pdos_next.agent.kernel.skills import SkillCatalog
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 
 PACKAGE = Path(__file__).resolve().parents[3] / "pdos_next/agent/prompt_packages"
 

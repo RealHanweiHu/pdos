@@ -10,12 +10,12 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.kernel.bindings import WriteSource, execution_key
-from pdos_next.agent.kernel.deterministic_proofs import resolve_compute_proof
-from pdos_next.agent.kernel.host import BoundHost, KernelAdapters
-from pdos_next.agent.kernel.m3_calculators import ENGINES, handlers
-from pdos_next.agent.kernel.models import AgentToolCall
-from pdos_next.agent.kernel.persistence import KernelStore, cancel_run
-from pdos_next.agent.kernel.read_execution import ReadSource
+from pdos_next.agent.domain_bindings.deterministic_proofs import resolve_compute_proof
+from pdos_next.agent.domain_bindings.host import BoundHost, KernelAdapters
+from pdos_next.agent.domain_bindings.m3_calculators import ENGINES, handlers
+from pdos_next.agent.session.models import AgentToolCall
+from pdos_next.agent.session.run_store import KernelStore, cancel_run
+from pdos_next.agent.kernel.bindings import ReadSource
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_domain_adapter_transactions import fixture
 from tests.agent.kernel.test_transactions import human_session
@@ -84,9 +84,9 @@ def test_real_compute_call_retains_complete_digest_and_exact_replay(setup):
 ])
 def test_sql_cannot_accept_forged_read_binding(setup, field, value):
     f = read_fixture(setup)
-    from pdos_next.agent.kernel.bindings import ModelBinding
-    from pdos_next.agent.kernel.deterministic_proofs import canonical_hash
-    from pdos_next.agent.kernel.read_execution import build_read_binding
+    from pdos_next.agent.session.model_binding import ModelBinding
+    from pdos_next.agent.domain_bindings.deterministic_proofs import canonical_hash
+    from pdos_next.agent.session.read_execution import build_read_binding
 
     computed = ENGINES[f.read_spec.name].calculate(f.read_arguments)
     with f.store.transaction(f.scope) as (_, run):
@@ -145,7 +145,7 @@ def test_original_agent_authority_is_rechecked_when_human_consumes_compute_proof
         session.execute(text("DELETE FROM grants WHERE tenant_id=:tenant AND principal_id=:agent"),
                         {"tenant": setup.tenant, "agent": setup.agent})
     with human_session(setup) as session:
-        from pdos_next.agent.kernel.models import AgentRun
+        from pdos_next.agent.session.models import AgentRun
 
         run = session.get(AgentRun, f.scope.run_id)
         with pytest.raises(DomainError):
@@ -201,8 +201,8 @@ def test_actual_domain_computed_claim_uses_complete_server_result(setup):
 
 def test_actual_computed_candidate_can_be_adopted_once_without_t0_qualification(setup):
     f = computed_candidate(setup)
-    from pdos_next.agent.kernel.bootstrap import Bootstrap
-    from pdos_next.agent.kernel.models import TenantSkillEnablement
+    from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+    from pdos_next.agent.session.models import TenantSkillEnablement
     from pdos_next.core.models import Claim, Receipt
 
     with Session(setup.admin) as session, session.begin():

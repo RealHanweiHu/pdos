@@ -21,7 +21,7 @@ from pdos_next.agent.enterprise_search.embedding_models import (
     EmbeddingCall,
 )
 from pdos_next.agent.enterprise_search.schemas import SearchInput
-from pdos_next.agent.kernel.models import AgentEvent
+from pdos_next.agent.session.models import AgentEvent
 from pdos_next.api import create_app
 from pdos_next.core.models import Audit, Outbox
 from tests.agent.enterprise_search.embedding_harness import (
@@ -33,14 +33,14 @@ from tests.agent.enterprise_search.embedding_harness import (
 from tests.agent.enterprise_search.test_retrieval_pg import index, register, session_for
 
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("TEST_DATABASE_URL") or not os.environ.get("PDOS_CHECKPOINT_DATABASE_URL"),
+    not os.environ.get("TEST_DATABASE_URL"),
     reason="Explicit verified PostgreSQL and actual checkpoint store required",
 )
 
 
 def execute_saved(setup, ports, receipt):
     activities = EmbeddingActivities(
-        setup.engine, ports, checkpoint_url=os.environ["PDOS_CHECKPOINT_DATABASE_URL"]
+        setup.engine, ports
     )
     plan = activities.plan(reference_for(setup, receipt))
     assert plan["batches"] and not plan["truncated"]
@@ -170,7 +170,7 @@ def test_actual_started_unknown_is_conservatively_charged_then_native_t1_reconci
     command = command_for(setup)
     receipt, _ = save_profile(setup, ports, command)
     activities = EmbeddingActivities(
-        setup.engine, ports, checkpoint_url=os.environ["PDOS_CHECKPOINT_DATABASE_URL"]
+        setup.engine, ports
     )
     plan = activities.plan(reference_for(setup, receipt))
     assert len(plan["batches"]) == 1

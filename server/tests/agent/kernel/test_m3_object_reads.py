@@ -11,9 +11,9 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy.dialects import postgresql
 
-from pdos_next.agent.kernel import m3_object_reads as module
-from pdos_next.agent.kernel.domain_adapter import DomainCommands
-from pdos_next.agent.kernel.models import AgentRun, PublicWebSnapshot
+from pdos_next.agent.domain_bindings import m3_object_reads as module
+from pdos_next.agent.domain_bindings.domain_adapter import DomainCommands
+from pdos_next.agent.session.models import AgentRun, PublicWebSnapshot
 from pdos_next.agent.kernel.types import RunScope
 from pdos_next.core.models import Artifact, Product, UploadedOriginal
 from pdos_next.domain.categories.preproject import root_sources

@@ -1,8 +1,10 @@
 import { useEffect, useRef, type ReactNode, type RefObject } from "react";
-import { ArrowUpRight, CaretDown, Check, DotsThree, FileText, Folder, Minus, SidebarSimple, Plus, Sparkle, Trash, X } from "@phosphor-icons/react";
+import { ArrowUpRight, Check, DotsThree, FileText, Folder, Minus, SidebarSimple, Plus, Sparkle, Trash, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
-import { usedSkillName } from "@/lib/run-process";
-import { AnswerSources } from "./answer-sources";
+import { usedSkillName, type RunFailureView } from "@/lib/run-process";
+import { ReplyText } from "./reply-text";
+import { AnswerSources, type Answer } from "./answer-sources";
+import type { WorkProductRun } from "./lib/work-products";
 import styles from "./pai-conversation.module.css";
 
 export type LoadedSkill = { key: string; version?: string };
@@ -34,9 +36,10 @@ export function loadedSkillFacts(events: { event: { type: string; key?: string; 
     ? [[`${event.key}:${event.version ?? ""}`, { key: event.key, version: event.version }] as const] : [])).values()];
 }
 
-export function PaiScope({ scope, skills, hasRun, title, historyOpen, onHistoryToggle, onNewConversation, onBackground, onDeleteSession, disabled, actions }: {
-  actions?: ReactNode;
+export function PaiScope({ scope, skills, hasRun, title, historyOpen, onHistoryToggle, onNewConversation, onBackground, onDeleteSession, onViewRecord, disabled, actions, children }: {
+  actions?: ReactNode; children?: ReactNode;
   onBackground?: () => void;
+  onViewRecord?: () => void;
   /** P121 第 8 项: opens the delete confirmation for the conversation on screen. */
   onDeleteSession?: () => void;
   scope: string; skills: LoadedSkill[]; hasRun: boolean; title?: string; historyOpen?: boolean; onHistoryToggle?: () => void; onNewConversation?: () => void; disabled?: boolean;
@@ -47,8 +50,10 @@ export function PaiScope({ scope, skills, hasRun, title, historyOpen, onHistoryT
     {onNewConversation && <Button size="sm" variant="ghost" className={styles.toolbarButton} aria-label="新建对话" title="新建对话" disabled={disabled} onClick={onNewConversation}><Plus size={16} aria-hidden="true" /></Button>}
     <details className={styles.conversationInfo} onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}><summary aria-label="会话信息" title="更多"><DotsThree size={18} aria-hidden="true"/></summary><div>
       {onBackground && <button type="button" className={styles.backgroundAction} aria-label="后台继续" disabled={disabled} title="收起对话，继续在后台处理" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); onBackground(); }}><Minus size={15} aria-hidden="true"/>后台继续</button>}
+      {onViewRecord && <button type="button" className={styles.backgroundAction} onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); onViewRecord(); }}>查看运行记录</button>}
       <p>范围：{scope}</p>
       {hasRun && <><p>已使用的技能</p>{skills.map(skill => <span key={`${skill.key}:${skill.version ?? ""}`} className={styles.skillChip}><Check size={11} aria-hidden="true" />{usedSkillName(skill.key)}{skill.version ? ` · ${skill.version}` : ""}</span>)}{!skills.length && <p>尚无加载记录</p>}</>}
+      {children}
       <PaiPolicy />
       {onDeleteSession && <button type="button" className={`${styles.backgroundAction} ${styles.deleteAction}`} disabled={disabled} title="删除这个会话" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); onDeleteSession(); }}><Trash size={15} aria-hidden="true"/>删除会话</button>}
     </div></details>{actions}
@@ -67,49 +72,93 @@ export function PaiHiddenResponse({ run }: { run: { hidden_message: string; reco
   return <div role="status"><p className={styles.response}>{run.hidden_message}</p><p className="text-xs text-muted-foreground">记录时间：<time dateTime={run.recorded_at} title={run.recorded_at}>{new Date(run.recorded_at).toLocaleString("zh-CN")}</time></p></div>;
 }
 
+type ResponseRun = {
+  status: string;
+  reverted: boolean;
+  error_code?: string | null;
+  failure?: RunFailureView | null;
+  result?: {
+    summary?: string;
+    unfinished?: string[];
+    result?: { assistant?: Answer; findings_count?: number; context_incomplete?: boolean; missing?: unknown } | null;
+  } | null;
+};
+
+/** Why a failed run stopped and what to do next: the server's words, not a pointer elsewhere. */
+export function PaiRunFailure({ failure, onRetry }: { failure: RunFailureView; onRetry?: () => void }) {
+  return <div className={styles.failure} role="status">
+    <p className={styles.response}>这次没能完成回复：{failure.cause}</p>
+    <p className={styles.failureNext}>{failure.next_step}</p>
+    {failure.stage_label && <p className={styles.failureMeta}>停在“{failure.stage_label}”这一步</p>}
+    {onRetry && failure.retry && <Button type="button" size="sm" variant="outline" onClick={onRetry}>再试一次</Button>}
+  </div>;
+}
+
 /** The conversation shows the answer; execution diagnostics stay in its disclosure. */
-export function PaiResponse({ run, collapsedCitationIds }: { collapsedCitationIds?: string[]; run: { status: string; reverted: boolean; error_code?: string | null; result?: { summary?: string; result?: { assistant?: { lookup?: string; notice?: string | null; sources?: unknown; unknowns?: unknown } } | null } | null } }) {
-  const summary = run.result?.summary;
-  const notLooked = run.status === "completed" && run.result?.result?.assistant?.lookup === "not_run";
-  const fallback = run.reverted ? "这次结果已撤回。可以新建对话继续。"
+export function PaiResponse({ run, collapsedCitationIds, onRetry }: { run: ResponseRun; collapsedCitationIds?: string[]; onRetry?: () => void }) {
+  const payload = run.result?.result;
+  const contextStopped = run.status === "partial" && payload?.context_incomplete === true;
+  const summary = run.reverted ? undefined : contextStopped
+    ? run.result?.summary?.replace(/^context_incomplete[：:]\s*/, "") : run.result?.summary;
+  const fallback = run.reverted ? "撤回已办理，实际结果与保留原因见运行记录。可以新建对话继续。"
     : run.error_code || run.status === "failed" ? "这次没能完成回复。具体原因可在运行记录中查看。"
     : run.status === "queued" ? "正在准备回复…"
     : run.status === "running" ? "正在处理…"
     : run.status === "waiting_input" ? "还需要你补充以下信息。"
     : run.status === "cancelled" ? "已停止。你可以继续补充想法。"
     : "这次回复没有返回正文，可以继续告诉我需要完善的内容。";
-  const split = summary && summary.length > 400 ? summary.indexOf("\n\n") : -1;
-  const evidence = !run.reverted && ["completed", "partial"].includes(run.status) ? <AnswerSources answer={run.result?.result?.assistant} collapsedCitationIds={collapsedCitationIds} /> : null;
-  if (summary && split > 0) return <><p className={styles.response}>{summary.slice(0, split)}</p><details className={styles.runDetails}><summary>展开完整回复</summary><p className={styles.response}>{summary.slice(split + 2)}</p></details>{notLooked && <p className={styles.lookupNote}>未查公司资料</p>}{evidence}</>;
-  return <><p className={styles.response} role={run.error_code || run.status === "failed" ? "status" : undefined}>{summary || fallback}</p>{notLooked && <p className={styles.lookupNote}>未查公司资料</p>}{evidence}</>;
-}
-
-export function PaiUnfinished({ items }: { items?: string[] }) {
-  if (!items?.length) return null;
-  return <details className={styles.runDetails}><summary>待完善 · {items.length} 项</summary><ul className="list-disc space-y-1 pl-4">{items.map((item, index) => <li key={index}>{item}</li>)}</ul></details>;
-}
-
-/** Reply context is separate from operational controls and diagnostic records. */
-export function PaiReplyDetails({ scope, skills = [], contextHref, children }: {
-  scope: string; skills?: LoadedSkill[]; contextHref?: string; children: ReactNode;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const names = [...new Set(skills.map(skill => usedSkillName(skill.key)))];
-  return <>
-    <details className={styles.replyDetails}>
-      <summary>对话详情<CaretDown size={10} aria-hidden="true" /></summary>
-      <p>上下文：{scope}。</p>
-      {names.length > 0 && <p>已加载技能：{names.join("、")}。</p>}
-      <div className={styles.replyLinks}>
-        {contextHref && <a href={contextHref}>查看关联页面<ArrowUpRight size={12} aria-hidden="true" /></a>}
-        <button type="button" onClick={() => dialog.current?.showModal()}>查看运行记录<ArrowUpRight size={12} aria-hidden="true" /></button>
-      </div>
+  const answer = payload?.assistant;
+  // Older budget stops also stored their diagnostic field names as unfinished work.
+  const diagnosticFields = new Set(contextStopped && Array.isArray(payload?.missing)
+    ? payload.missing.map(item => item?.field) : []);
+  const unfinished = run.reverted ? [] : [...new Set(run.result?.unfinished?.filter(item => item.trim() && !diagnosticFields.has(item)) ?? [])];
+  const showEvidence = !run.reverted && ["completed", "partial"].includes(run.status);
+  // An empty company search is only one part of a mixed result. Keep any other deliverable in front.
+  const onlyEmptySearch = run.status === "partial" && !run.error_code && !run.reverted && answer?.kind === "general"
+    && answer.lookup === "no_match" && answer.notice && !answer.project_basis && !answer.comparison && !answer.task_result
+    && !payload?.findings_count && (!Array.isArray(answer.sources) || answer.sources.length === 0)
+    && Object.keys(payload ?? {}).every(key => ["scope", "assistant", "findings_count", "searched_sources"].includes(key));
+  if (run.status === "failed" && run.failure && !run.reverted && !summary) return <PaiRunFailure failure={run.failure} onRetry={onRetry} />;
+  if (onlyEmptySearch && summary && unfinished.length) return <>
+    <p className={styles.response}>{answer.notice}</p>
+    <p className={styles.replyPending}><strong>待完成</strong>{unfinished[0]}</p>
+    <details className={styles.runDetails}><summary>查看完整回复</summary>
+      <ReplyText>{summary}</ReplyText>
+      {unfinished.length > 1 && <ul className="list-disc space-y-1 pl-4">{unfinished.slice(1).map(item => <li key={item}>{item}</li>)}</ul>}
+      <AnswerSources answer={answer} collapsedCitationIds={collapsedCitationIds} showNotice={false} />
     </details>
-    <dialog ref={dialog} className={styles.recordDialog} aria-label="运行记录">
-      <header><h2>运行记录</h2><Button size="sm" variant="ghost" aria-label="关闭运行记录" onClick={() => dialog.current?.close()}><X size={16} aria-hidden="true" /></Button></header>
-      <div className={styles.recordDialogBody}>{children}</div>
-    </dialog>
   </>;
+  return <>
+    {summary ? <ReplyText compact={run.status === "completed" && !run.error_code}>{summary}</ReplyText>
+      : <p className={styles.response} role={run.error_code || run.status === "failed" ? "status" : undefined}>{fallback}</p>}
+    {showEvidence && <AnswerSources answer={answer} collapsedCitationIds={collapsedCitationIds}
+      showNotice={answer?.lookup !== "incomplete" || answer.notice !== summary} />}
+    {unfinished.length > 0 && <details className={styles.runDetails}><summary>待完成 · {unfinished.length} 项</summary><ul className="list-disc space-y-1 pl-4">{unfinished.map(item => <li key={item}>{item}</li>)}</ul></details>}
+  </>;
+}
+
+export function replyLookup(run: WorkProductRun) {
+  const assistant = run.result?.result?.assistant;
+  if (assistant && typeof assistant === "object" && "lookup" in assistant && typeof assistant.lookup === "string") return assistant.lookup;
+}
+
+export function PaiRunRecord({ run, dialog, contextHref, actionsRef, children }: {
+  run: WorkProductRun;
+  dialog: RefObject<HTMLDialogElement | null>;
+  contextHref?: string;
+  actionsRef: (node: HTMLDivElement | null) => void;
+  children: ReactNode;
+}) {
+  return <dialog ref={dialog} className={styles.recordDialog} aria-label="运行记录">
+    <header><h2>运行记录</h2><Button size="sm" variant="ghost" aria-label="关闭运行记录" onClick={() => dialog.current?.close()}><X size={16} aria-hidden="true" /></Button></header>
+    <div className={styles.recordDialogBody}>
+      {!run.reverted && run.status === "completed" && replyLookup(run) === "not_run" && <p className={styles.lookupNote}>未查公司资料</p>}
+      {!run.reverted && run.status === "failed" && run.failure && <PaiRunFailure failure={run.failure} />}
+      {contextHref && <a className="underline" href={contextHref}>查看关联页面</a>}
+      {children}
+      <div ref={actionsRef} />
+    </div>
+  </dialog>;
 }
 
 export function PaiMobileWorkspaceSwitch({ view, onClick }: { view: "chat" | "editor"; onClick: () => void }) {
@@ -128,16 +177,6 @@ export function PaiDocumentCard({ title, metadata, action, onOpen, disabled, chi
       <span className={styles.documentAction}>{action}<ArrowUpRight size={14} aria-hidden="true"/></span>
     </button>{children}
   </article>;
-}
-
-export function PaiCarry({ scope, objects }: { scope: string; objects: string[] }) {
-  return <details className={styles.carry} aria-label="本次发送携带什么">
-    <summary aria-label="查看携带上下文" title={`携带：${scope}${objects.length ? ` · ${objects.length} 个对象` : ""}`}><Folder size={13}/>{objects.length > 0 && <span>{objects.length}</span>}</summary>
-    <div><p>本次发送携带什么</p><p>范围：{scope}</p>
-      <p>对象：{objects.length ? objects.join("；") : "未附加对象或原件"}</p>
-      <p>技能：发送后由服务器按本次目标加载，以运行中的实际记录为准。</p>
-    </div>
-  </details>;
 }
 
 export function PaiPolicy() {

@@ -1,0 +1,8 @@
+{
+  "git_head": "118f055f759030234e83ad283b8789b46f055bf0",
+  "dirty": true,
+  "manifest_sha256": "d61b85823050d85577a6feee4101ef6768d72c8c22797ee23d290cc93ee758cb",
+  "file_count": 2325,
+  "default": "1.4.3-plain-answers-draft",
+  "cases_sha256": "df4a5f3f2a3272bdda105f449d67e0f2e63e47a87c116850be22b478718da4ab"
+}

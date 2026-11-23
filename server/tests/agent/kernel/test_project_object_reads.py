@@ -10,10 +10,10 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy.dialects import postgresql
 
-from pdos_next.agent.kernel import project_object_reads as module
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.domain_adapter import DomainCommands
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.domain_bindings import project_object_reads as module
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.domain_adapter import DomainCommands
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.types import RunScope
 from pdos_next.domain.builds.models import Build
 from pdos_next.errors import DomainError
@@ -115,7 +115,10 @@ def test_registered_and_bootstrap_ports_include_revalidation():
         assert name not in {d["name"] for d in registry.definitions("extract")}
 
 
-@pytest.mark.parametrize("name", module.SCHEMAS)
+@pytest.mark.parametrize(
+    "name",
+    [name for name, schema in module.SCHEMAS.items() if issubclass(schema, module.PageInput)],
+)
 def test_sql_restricts_scope_and_never_selects_bodies(port, name):
     query, _ = module._query(port.scope, module.SCHEMAS[name](), name, private=False)
     sql = str(query.compile(dialect=postgresql.dialect()))
@@ -266,10 +269,54 @@ def test_project_read_module_imports_without_prior_common_model_import():
     from pathlib import Path
 
     result = subprocess.run(
-        [sys.executable, "-c", "import pdos_next.agent.kernel.project_object_reads"],
+        [sys.executable, "-c", "import pdos_next.agent.domain_bindings.project_object_reads"],
         env={**os.environ, "PYTHONPATH": str(Path(module.__file__).parents[3])},
         capture_output=True,
         text=True,
         timeout=30,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_specification_projection_keeps_identity_and_omits_review_and_spec_text(port, monkeypatch):
+    from pdos_next.domain.categories.products import freeze
+
+    port.product.id = port.scope.product_id
+    value = {
+        "definition": {"id": str(UUID(int=30)), "revision": 2, "title": "Private definition"},
+        "definition_digest": "a" * 64,
+        "framework": {"id": str(UUID(int=31)), "revision": 4},
+        "workflow_state": "in_review",
+        "review_revision": 1,
+        "review_policy_configured": True,
+        "receipt_id": None,
+        "checks": [
+            {
+                "role_key": "test_engineering",
+                "state": "accepted",
+                "candidates": [],
+                "review": {
+                    "id": str(UUID(int=32)),
+                    "revision": 1,
+                    "actor_id": str(UUID(int=33)),
+                    "receipt_id": str(UUID(int=34)),
+                    "declaration": {"reason": "Private professional statement"},
+                },
+            }
+        ],
+        "blockers": [
+            {
+                "content": {"key": "noise", "text": "Customer original wording"},
+                "blocker_reasons": ["unit_missing"],
+            }
+        ],
+    }
+    monkeypatch.setattr(freeze, "material", lambda *_: (None, None, value))
+    result = port.port.call(port.scope, {}, name="work.specification.read")
+    assert result["definition"] == {"id": str(UUID(int=30)), "revision": 2}
+    assert result["blockers"] == [{"key": "noise", "reasons": ["unit_missing"]}]
+    assert "Private" not in str(result) and "Customer" not in str(result)
+    assert port.port.restore(port.scope, {}, result, name="work.specification.read") == result
+    value["review_revision"] = 2
+    with pytest.raises(DomainError, match="当前版本"):
+        port.port.restore(port.scope, {}, result, name="work.specification.read")

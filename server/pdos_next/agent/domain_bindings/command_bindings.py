@@ -1,0 +1,191 @@
+"""CommandBindings for the worker and HTTP host."""
+
+from uuid import UUID
+
+from pydantic import ValidationError
+from sqlalchemy import select
+
+from pdos_next.agent.kernel.bindings import DomainBinding, WriteSource, execution_key
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
+from pdos_next.core.database import tenant_session
+from pdos_next.errors import DomainError
+
+from .execution import scope_for_run
+
+
+class CommandBindings:
+    def prepare_candidate(self, scope, spec, arguments, intent_key, *, source=None):
+        if spec.tier not in {"T0", "T1", "T2-prepare-only"}:
+            raise DomainError("FORBIDDEN_SCOPE", "该工具不是领域候选。", 403)
+        if spec.name == "work.plan.apply" and arguments.get("draft") is not None:
+            from pdos_next.domain.projects.npi.candidate import prepare
+
+            return prepare(self, scope, spec, arguments, intent_key)
+        if spec.name == "work.task.create":
+            from pdos_next.agent.enterprise_search.work_followup_candidates import prepare
+
+            candidate = prepare(self, scope, spec, arguments, intent_key)
+            if candidate is not None:
+                return candidate
+        if spec.name == "verification.preparation.record":
+            from pdos_next.agent.enterprise_search.verification_kernel import prepare
+
+            candidate = prepare(self, scope, spec, arguments, intent_key, source=source)
+            if candidate is not None:
+                return candidate
+        with self.commands.transaction(scope) as session:
+            self.store.authority(session, scope)
+            if spec.name == "category.create":
+                from .category_candidate import prepare
+
+                return prepare(session, scope, spec, arguments, intent_key, self)
+            if spec.name == "evidence.claim.record":
+                from .claim_candidate import prepare
+
+                return prepare(session, scope, spec, arguments, intent_key, self)
+            if spec.name == "research.snapshot.register":
+                from pdos_next.agent.subtasks.snapshot_command import prepare
+
+                session.info["domain_command_owner"] = self.commands
+                return prepare(session, scope, spec, arguments, intent_key, self)
+            from pdos_next.domain.categories.preproject.provenance import (
+                CONTENT_OPERATIONS,
+                prepare_from_intent,
+            )
+
+            if spec.name in CONTENT_OPERATIONS:
+                arguments = prepare_from_intent(
+                    session,
+                    scope,
+                    spec.name,
+                    arguments,
+                    intent_key,
+                    catalog=self.catalog,
+                    registry=self.registry,
+                    route=self.route,
+                )
+            command = self.commands.command(session, scope, spec.name, arguments, intent_key)
+            if spec.name in CONTENT_OPERATIONS and "expected_revision" in arguments:
+                # Question confirmation uses the proposal revision supplied in
+                # the actual model response, rather than the category revision.
+                command.expected_revision = arguments["expected_revision"]
+            if spec.name == "proposal.g0.submit":
+                from .domain_candidates import record_g0_submission
+
+                event_id = record_g0_submission(
+                    self, session, scope, command, arguments, intent_key,
+                )
+            elif spec.name == "work.status_update.create":
+                from .domain_candidates import record_status_update
+
+                event_id = record_status_update(
+                    self, session, scope, command, arguments, intent_key,
+                )
+            elif spec.name in CONTENT_OPERATIONS:
+                from .domain_candidates import record
+
+                event_id = record(session, scope, command, intent_key)
+            else:
+                event_id = None
+            from .proposal_tool_results import checked
+
+            return checked(spec.name, {
+                "command": command.model_dump(mode="json"),
+                "requires_human": True,
+                "write_tier": "T2" if spec.tier == "T2-prepare-only" else "T1",
+                # P44: the person handles a prepare-only T1 command on the page.
+                **({"prepare_only": True} if spec.prepare_only else {}),
+                "state": "candidate",
+                **({"event_id": str(event_id)} if event_id else {}),
+            })
+
+    def recover_call(self, ctx, run_id, call_id):
+        with tenant_session(
+            self.engine,
+            ctx.tenant_id,
+            actor_id=ctx.actor_id,
+            requester_id=ctx.requester_id,
+            category_id=ctx.category_id,
+        ) as session:
+            run, call = session.get(AgentRun, run_id), session.get(AgentToolCall, call_id)
+            if (
+                not run
+                or run.requester_id != ctx.requester_id
+                or run.category_id != ctx.category_id
+                or not call
+                or call.run_id != run.id
+                or call.state != "completed"
+            ):
+                raise DomainError("FORBIDDEN_SCOPE", "调用不在当前运行的可读范围。", 403)
+            try:
+                binding = DomainBinding.model_validate(call.execution_binding)
+                model = session.get(AgentToolCall, binding.model_call_id)
+                scope = scope_for_run(run)
+                original = model.result["calls"][binding.response_index]
+            except (ValidationError, AttributeError, IndexError, KeyError, TypeError):
+                raise DomainError("SOURCE_UNAVAILABLE", "原调用的可信模型账本不可用。") from None
+            source = WriteSource(
+                skill=binding.skill,
+                model_call_id=binding.model_call_id,
+                response_index=binding.response_index,
+            )
+        result = self.commands.recover(
+            scope,
+            self.registry.get(call.tool),
+            original["arguments"],
+            execution_key(run_id, source.model_call_id, source.response_index),
+            source=source,
+        )
+        if result is None:
+            raise DomainError("SOURCE_UNAVAILABLE", "原调用尚无已提交的领域回执。")
+        return result
+
+    def verify_result(self, scope, result, tool_results):
+        self.store.current(scope)
+        for tool in tool_results:
+            value = tool.get("value", {})
+            if tool.get("tier") == "T0" and isinstance(value, dict) and "id" in value:
+                with self.commands.transaction(scope) as session:
+                    from pdos_next.core.models import Receipt
+
+                    row = session.get(Receipt, UUID(value["id"]))
+                    if row is None:
+                        raise DomainError("FORBIDDEN_SCOPE", "结果没有当前可读的领域回执。", 403)
+                    self.commands.read_receipt(session, scope, row)
+        from pdos_next.agent.subtasks.assistant_result import attach as attach_assistant
+        from pdos_next.agent.subtasks.research_result import attach
+
+        if hasattr(self, "_assistant_adapter"):
+            from pdos_next.agent.enterprise_search.assistant_answer import (
+                attach as enterprise_answer,
+            )
+
+            verified = enterprise_answer(
+                self._assistant_adapter, scope, attach(result, tool_results), tool_results,
+            )
+        else:
+            verified = attach_assistant(attach(result, tool_results), tool_results)
+        from .project_current_context import attach as attach_project_basis
+        from .proposal_tool_results import attach_actions
+
+        return attach_project_basis(self.store, scope, attach_actions(verified, tool_results))
+
+    def research_messages(self, scope):
+        from pdos_next.agent.session.models import AgentInput
+
+        with self.store.transaction(scope) as (session, run):
+            answers = session.scalars(select(AgentInput).where(AgentInput.run_id == run.id)).all()
+            # Only persisted human input supplies URL grants; model text does not.
+            import json
+
+            return [run.goal, *[json.dumps(row.answers, ensure_ascii=False) for row in answers]]
+
+    def research_parameters(self, scope):
+        from pdos_next.agent.research.types import ParameterVersion
+        from pdos_next.domain.categories.preproject.category_models import ParameterCurrent
+
+        with self.store.transaction(scope) as (session, _):
+            return tuple(ParameterVersion(row.parameter_id, row.current_version) for row in
+                         session.scalars(select(ParameterCurrent).where(
+                             ParameterCurrent.category_id == scope.category_id,
+                         ))) if scope.category_id is not None else ()

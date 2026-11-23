@@ -21,7 +21,7 @@ class GovernanceEvent(Row, Base):
     review: Mapped[dict] = mapped_column(JSONB)
     command_id: Mapped[UUID]
     receipt_id: Mapped[UUID]
-    confirmation_id: Mapped[UUID]
+    confirmation_id: Mapped[UUID | None]
     __table_args__ = (
         UniqueConstraint("tenant_id", "id"),
         UniqueConstraint("tenant_id", "project_id", "revision"),

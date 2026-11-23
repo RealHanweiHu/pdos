@@ -1,0 +1,11 @@
+{
+  "histories": 15,
+  "workflow_types": [
+    "EnterpriseEmbedding",
+    "EnterpriseEmbeddingProjection",
+    "MemoryEpisodeVectors"
+  ],
+  "unregistered_types": [],
+  "failures": [],
+  "passed": true
+}

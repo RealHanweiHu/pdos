@@ -9,8 +9,8 @@ import pytest
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from fastapi.testclient import TestClient
-from pdos_next.agent.kernel import api, owner_history, session_views
-from pdos_next.agent.kernel.work_state import PAGE_MATERIAL_BOUNDARY
+from pdos_next.agent.session import api, owner_history, session_views
+from pdos_next.agent.session.work_state import PAGE_MATERIAL_BOUNDARY
 from pdos_next.core.service import Context
 from pdos_next.errors import DomainError
 from sqlalchemy import select

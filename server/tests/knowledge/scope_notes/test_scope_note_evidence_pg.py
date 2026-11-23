@@ -10,7 +10,7 @@ from uuid import uuid4
 
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.models import Artifact
 from tests.agent.kernel.test_run_continuation import synthetic_artifact
 from tests.agent.memory.support import start

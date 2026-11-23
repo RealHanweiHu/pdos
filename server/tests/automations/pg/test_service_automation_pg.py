@@ -13,9 +13,9 @@ from uuid import UUID, uuid4
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun, AgentToolCall
-from pdos_next.agent.kernel.persistence import KernelStore
-from pdos_next.agent.kernel.skills import SkillCatalog
+from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentToolCall
+from pdos_next.agent.session.run_store import KernelStore
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.core.dispatch.outbox import acknowledge, claim_events
 from pdos_next.core.models import Confirmation, Grant, now
 from pdos_next.core.safety import verify_test_target
@@ -264,7 +264,7 @@ def test_actual_t1_schedule_grant_single_tick_and_pause_keep_original_ai_run(set
     # stored agent actor. Missing adapters remain visible without a model call.
     import asyncio
 
-    from pdos_next.agent.kernel.temporal_port import dispatch_pending_runs
+    from pdos_next.agent.session.temporal_port import dispatch_pending_runs
     from tests.agent.kernel.graph_inline import InlineRun
 
     references = []

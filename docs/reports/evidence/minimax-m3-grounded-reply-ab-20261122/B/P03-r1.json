@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P03",
+  "inputs_sha256": "d84bee8752a2a6e2025511d6e290365bda5b264d3363d84b6b9610bdc70eb70e",
+  "status": "completed",
+  "seconds": 7.8,
+  "clarifications": [],
+  "run_id": "91a2a158-2578-4012-a3af-c611cae432d0",
+  "tenant_id": "288f0344-18b7-4db2-9157-ac21967a4e33",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 19540,
+  "held_tokens": 0,
+  "answer": "The samples have been shipped out and are expected to arrive on Friday.\n\n一些可选说法，看对方习惯：\n- 更正式：Samples have been dispatched and are due to arrive on Friday.\n- 强调在途：The samples are already in transit and should reach you by Friday.\n- 追加可追踪：The samples have been shipped out and are expected to arrive on Friday — I'll send the tracking number once I have it.",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.5.1-grounded-reply-draft",
+    "prompt_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
+    "system_digest": "56fc7e66d82769d94cdf944f391ca94df8f7f63189ab611ff6120c1671204f62",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

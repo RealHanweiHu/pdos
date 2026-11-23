@@ -4,11 +4,13 @@ import json
 from types import SimpleNamespace
 from uuid import NAMESPACE_URL, uuid5
 
-from pdos_next.agent.kernel.context_budget import estimate_tokens, fit_messages, measure
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.kernel.context_budget import estimate_tokens, measure
+from pdos_next.agent.session.context_admission import fit_messages
 from pdos_next.agent.kernel.graph import AgentKernel
 from pdos_next.agent.kernel.registry import ToolRegistry
-from pdos_next.agent.kernel.result_continuation import handle_for, page_view
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.subtasks.result_continuation import handle_for, page_view
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.types import WireAgentOutput
 
 TOOLS = ("category.read", "category.parameters.list", "assistant.search", "assistant.extract",
@@ -79,7 +81,7 @@ def compact_for_sizing(_name, value):
 def sizing_plan():
     """Pure arithmetic only; it is not a PG/runtime acceptance substitute."""
     selected = registry()
-    system = AgentKernel(None, selected).system
+    system = AgentKernel(None, selected, catalog=SkillCatalog()).system
     messages = batch(first_messages(), protected_controls(), number=0)
     after_first = batch(messages, [("category.parameters.list", capacity_result(i, {
         "items": [], "next_cursor": None,

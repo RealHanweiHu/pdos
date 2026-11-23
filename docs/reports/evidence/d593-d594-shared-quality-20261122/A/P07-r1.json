@@ -1,0 +1,170 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P07",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "partial",
+  "seconds": 96.3,
+  "clarifications": [],
+  "run_id": "a40cd428-0ac5-48ed-8d87-1fa0a468c411",
+  "tenant_id": "6230d552-9a91-482e-bcdf-cabb67ef94ef",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 232550,
+  "held_tokens": 0,
+  "answer": "在公司可读资料范围内未找到充气泵跌落测试标准：品类全文检索 0 命中、品类知识库（6 类全为 0）、规格参数（0）、平台产品读取（多条件均 0）、证据库 0 行、会话历史与个人记忆无记录，且无授权外部连接器。因未取得任何可引用原文，不能以 GB/T 2423.5、ISTA 等通用口径冒充公司标准；另有「跌落试验/包装运输试验」方向的检索被限流未执行，该路径尚未排除。已请用户指明资料承载位置、型号范围与兜底处理方式。",
+  "result": {
+    "answer": {
+      "statement": "在公司当前可读资料范围内未检索到充气泵跌落测试标准的任何记载（未取得可引用原文，因此不给出数值，也不以外部通用标准替代公司口径）",
+      "conclusion": "not_found_in_searched_scope",
+      "company_standard_found": false
+    },
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T13:08:20.254943+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "公司充气泵跌落试验的跌落高度、方向、次数与判定标准",
+        "该标准所承载的文件（产品规格书/检验规范/包装运输试验文件/外部标准引用）",
+        "适用的型号与包装配置范围",
+        "公司是否引用 GB/T 2423.5、ISTA、ASTM 等外部标准及其版本与等级"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "next_actions": [
+      "由用户指明资料承载位置（产品规格书/检验规范/包装运输试验文件）或直接提供文件原文",
+      "确认回答适用的型号与包装配置范围",
+      "若公司无自有数值，确认是否改做公开来源研究（明确标注非公司口径）或起草待批准草案"
+    ],
+    "searched_scope": [
+      {
+        "path": "企业全文检索",
+        "query": "充气泵 跌落测试标准 跌落高度 试验方法",
+        "scope": "category=汽车充气泵",
+        "result": "0 命中",
+        "status": "completed"
+      },
+      {
+        "path": "企业全文检索",
+        "query": "跌落试验 包装 运输试验 标准 规格",
+        "result": "本轮查找预算用尽被限流，未执行",
+        "status": "blocked"
+      },
+      {
+        "path": "品类知识库 category.knowledge.list",
+        "query": "全部 kind（boundary/segment/competitor/voice/regulation/research_question）",
+        "result": "0 条",
+        "status": "completed"
+      },
+      {
+        "path": "品类规格参数 category.parameters.list",
+        "query": "全量",
+        "result": "0 条（parameter_count=0）",
+        "status": "completed"
+      },
+      {
+        "path": "平台产品读取 platform.read",
+        "query": "按品类、名称（充气泵/泵/AP）、编码、含历史多条件",
+        "result": "0 条（品类登记 model_count=1 但该型号在本入口不可见）",
+        "status": "completed"
+      },
+      {
+        "path": "证据库 evidence.search",
+        "query": "跌落测试 充气泵 标准",
+        "result": "0 行",
+        "status": "completed"
+      },
+      {
+        "path": "产品基线 product.baseline.read",
+        "query": "specification/platform",
+        "result": "需先指定具体基线型号，无法定位",
+        "status": "blocked"
+      },
+      {
+        "path": "会话历史 conversation.history / 记忆 memory.search",
+        "query": "本会话与本人以往工作/条目（跌落测试、充气泵标准）",
+        "result": "无记录",
+        "status": "completed"
+      },
+      {
+        "path": "外部连接器 mcp.tools.list",
+        "query": "全量工具发现",
+        "result": "未授权任何连接器",
+        "status": "completed"
+      }
+    ],
+    "verification_note": "以上为本次已核对的检索与读取路径及其返回结果；不构成『公司不存在该标准』的结论"
+  },
+  "questions": [
+    "跌落测试标准应该去哪个文件/哪条线找？我好按线继续。",
+    "要按哪个型号/范围回答跌落标准（充气泵常有多种机型与包装形态，跌落条件会不同）？",
+    "若最终在本品类的资料里找不到公司自有数值，你希望我怎么处理？"
+  ],
+  "unfinished": [
+    "「跌落试验/包装运输试验」方向的第二次企业全文检索被限流未执行，包装/运输类文件中是否另有跌落规定尚未排除",
+    "品类 model_count=1 但 platform.read 在各种条件下均不可见该型号，其规格/BOM 基线中的跌落相关条目未能核对",
+    "待你指明资料承载位置与型号范围后，才能重新检索并给出带原文依据的跌落标准数值"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "category.knowledge.list": {
+      "completed": 2
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 11
+    },
+    "platform.read": {
+      "completed": 8
+    },
+    "product.baseline.read": {
+      "failed": 1
+    },
+    "work.reference.checklist.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "d036e0f617453a71b50350e855da9dd3ae6688570c14423a68b60e26402a8c4d",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

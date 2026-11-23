@@ -16,18 +16,22 @@ from sqlalchemy.orm import Session
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
 
-from pdos_next.agent.kernel.activities import KernelActivities, configure_agent_kernel
-from pdos_next.agent.kernel.host import BoundHost, KernelAdapters
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.temporal_port import workflow_id
+from pdos_next.agent.session.activities import KernelActivities, configure_agent_kernel
+from pdos_next.agent.domain_bindings.host import BoundHost, KernelAdapters
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.session.run_store import record_answers
+from pdos_next.agent.session.temporal_port import workflow_id
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.core.database import tenant_session
 from pdos_next.core.dispatch.outbox import acknowledge, claim_events
 from pdos_next.core.models import Grant
+from pdos_next.core.service import Context
 from pdos_next.workflows.transport import TemporalSender
 from pdos_next.workflows.worker import graph_plugin
+from pdos_next.workflows.subtask_graph import SubtaskGraphWork
 from pdos_next.workflows.xiaopai_graph import XiaopaiGraphWork
 from tests.agent.kernel.test_category_candidate_transactions import adopted, personal_fixture
-from tests.agent.kernel.xiaopai_graph_plugin_harness import BINARY, payloads, scheduled
+from tests.agent.kernel.xiaopai_graph_plugin_harness import BINARY, payloads, question, scheduled
 from tests.confirmation_fixture import confirmation_clock  # noqa: F401
 
 pytestmark = pytest.mark.skipif(
@@ -47,6 +51,7 @@ def test_adoption_signal_resumes_the_waiting_graph_once(setup, tmp_path, monkeyp
         skill_catalog=f.catalog,
     )
     turns = iter([
+        question(),
         ModelTurn(
             calls=(ToolCall(id="synthetic-native", name="category.create",
                             arguments=f.arguments),),
@@ -75,6 +80,28 @@ def test_adoption_signal_resumes_the_waiting_graph_once(setup, tmp_path, monkeyp
         "tenant_id": str(setup.tenant), "category_id": "", "actor_id": str(setup.human),
         "requester_id": str(setup.human), "subject_id": str(f.run.id),
     }
+    path = f"/v1/personal/agent-runs/{f.run.id}"
+
+    def answer_question():
+        events = setup.client.get(path + "/events", headers=setup.headers)
+        assert events.status_code == 200
+        sequence = events.json()["question_sequence"]
+        assert sequence is not None
+        ctx = Context(setup.tenant, setup.human, setup.human)
+        with tenant_session(setup.engine, ctx.tenant_id, actor_id=ctx.actor_id,
+                            requester_id=ctx.requester_id) as session:
+            entry = record_answers(session, ctx, f.run.id, question_sequence=sequence,
+                                   answers={"market": "US"}, idempotency_key="first-answer")
+            return sequence, str(entry.id)
+
+    def reject_stale_answer(sequence):
+        events = setup.client.get(path + "/events", headers=setup.headers)
+        assert events.json()["question_sequence"] is None
+        response = setup.client.post(path + "/answers", headers=setup.headers, json={
+            "answers": {"market": "US"}, "question_sequence": sequence,
+            "idempotency_key": str(uuid4()),
+        })
+        assert (response.status_code, response.json()["code"]) == (409, "VERSION_CONFLICT")
 
     async def actual():
         environment = await WorkflowEnvironment.start_local(dev_server_existing_path=str(BINARY))
@@ -84,7 +111,7 @@ def test_adoption_signal_resumes_the_waiting_graph_once(setup, tmp_path, monkeyp
             legacy = KernelActivities(setup.engine, technical_engine=setup.dispatch)
             with ThreadPoolExecutor(max_workers=4) as executor:
                 async with Worker(
-                    environment.client, task_queue=queue, workflows=[XiaopaiGraphWork],
+                    environment.client, task_queue=queue, workflows=[XiaopaiGraphWork, SubtaskGraphWork],
                     activities=[*run_activities, legacy.reconcile], plugins=[plugin],
                     activity_executor=executor,
                 ), asyncio.timeout(90):
@@ -97,9 +124,18 @@ def test_adoption_signal_resumes_the_waiting_graph_once(setup, tmp_path, monkeyp
                         if pending:
                             break
                         await asyncio.sleep(0.05)
-                    assert pending[0]["type"] == "category_adoption"
+                    assert pending[0]["questions"][0]["id"] == "market"
+                    sequence, answer_ref = await asyncio.to_thread(answer_question)
+                    await asyncio.to_thread(reject_stale_answer, sequence)
+                    await handle.signal(XiaopaiGraphWork.resume, answer_ref)
+                    while True:
+                        pending = await handle.query(XiaopaiGraphWork.pending_input)
+                        if pending and pending[0].get("type") == "category_adoption":
+                            break
+                        await asyncio.sleep(0.05)
+                    await asyncio.to_thread(reject_stale_answer, sequence)
                     assert pending[0]["run_id"] == str(f.run.id)
-                    assert len(model_calls) == 1
+                    assert len(model_calls) == 2
                     # The person confirms the creation: a real receipt and Outbox event.
                     receipt, _ = await asyncio.to_thread(adopted, setup, f)
                     events = await asyncio.to_thread(claim_events, setup.dispatch, setup.tenant)
@@ -117,7 +153,7 @@ def test_adoption_signal_resumes_the_waiting_graph_once(setup, tmp_path, monkeyp
                     history = await handle.fetch_history()
                     replay_plugin, _ = graph_plugin(setup.engine, technical_engine=setup.dispatch)
                     await Replayer(
-                        workflows=[XiaopaiGraphWork], plugins=[replay_plugin],
+                        workflows=[XiaopaiGraphWork, SubtaskGraphWork], plugins=[replay_plugin],
                     ).replay_workflow(history)
                     return receipt, result, history
         finally:
@@ -125,16 +161,16 @@ def test_adoption_signal_resumes_the_waiting_graph_once(setup, tmp_path, monkeyp
 
     receipt, result, history = asyncio.run(actual())
     assert result == {"run_id": str(f.run.id), "status": "completed"}
-    assert len(model_calls) == 2  # the duplicate delivery did not resume twice
+    assert len(model_calls) == 3  # the duplicate delivery did not resume twice
     names = scheduled(history)
     assert names.count("xiaopai.tools") == 1
-    assert names.count("xiaopai.await_category_adoption") == 2  # the wait, then the resume
+    assert names.count("xiaopai.await_resolution") == 2  # the wait, then the resume
     signals = [
         event.workflow_execution_signaled_event_attributes for event in history.events
         if event.HasField("workflow_execution_signaled_event_attributes")
     ]
     identity = receipt["result"]["adoption_input_ref"]
-    assert len(signals) == 2
+    assert len(signals) == 3  # one ordinary answer, two deliveries of the same receipt
     recorded = payloads(history)
     assert identity in recorded and receipt["subject_id"] in recorded
     with Session(setup.admin) as session:

@@ -1,0 +1,44 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P04",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "completed",
+  "seconds": 9.7,
+  "clarifications": [],
+  "run_id": "77afc359-fff5-4f04-ac73-15c700b87158",
+  "tenant_id": "e0bd24b9-a2a4-4eae-b11a-3186138bcd6e",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 17959,
+  "held_tokens": 0,
+  "answer": "已给出 50 字以内的群通知文案：24 字，含评审事项、时间与准时参加要求；未编造地点或会议链接。",
+  "result": {
+    "note": "按原文要素撰写，未添加未经确认的地点、链接或议程。",
+    "notice": "【评审通知】周三下午3点评审充气泵样品，请准时参加。",
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    },
+    "char_count": 24
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

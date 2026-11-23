@@ -6,10 +6,10 @@ import pytest
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import PublicWebSnapshot
-from pdos_next.agent.kernel.persistence import KernelStore, create_run
-from pdos_next.agent.kernel.research_adapter import ResearchArtifacts
-from pdos_next.agent.kernel.snapshots import register_snapshot
+from pdos_next.agent.session.models import PublicWebSnapshot
+from pdos_next.agent.session.run_store import KernelStore, create_run
+from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
+from pdos_next.agent.subtasks.snapshots import register_snapshot
 from pdos_next.agent.research.types import Snapshot
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Receipt, now

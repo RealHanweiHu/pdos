@@ -6,7 +6,7 @@ from pathlib import Path
 
 from migrations.candidates import project_native_footprint_lifecycle as candidate
 from migrations.schema_s0_0761 import GATE
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.models import Artifact, LifecycleObject
 
 

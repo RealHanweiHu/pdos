@@ -16,13 +16,13 @@ from pdos_next.agent.kernel.disclosure import (
     record_disclosure,
     skill_operations,
 )
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.session.models import (
     AgentEvent,
     AgentRun,
     AgentToolCall,
     TenantSkillEnablement,
 )
-from pdos_next.agent.kernel.qualification_binding import model_identity, tool_identity
+from pdos_next.agent.governance.qualification_binding import model_identity, tool_identity
 from pdos_next.core.models import (
     Artifact,
     Audit,
@@ -366,7 +366,7 @@ def test_whole_run_revert_blocks_changed_or_frozen_target_without_partial_undo(
 
 
 def test_whole_run_revert_tail_failure_rolls_back_claim_link_counter_and_proof(work, monkeypatch):
-    from pdos_next.agent.kernel import persistence
+    from pdos_next.agent.session import run_store as persistence
 
     evidence = ai_evidence_run(work, monkeypatch)
     checked = revert_preview(work, evidence)

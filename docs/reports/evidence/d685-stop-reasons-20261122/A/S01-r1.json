@@ -1,0 +1,60 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "S01",
+  "inputs_sha256": "26ec07269a2c291c3551810c958ec5dc7bc51e0186fa50c93adb3de503685be5",
+  "status": "partial",
+  "seconds": 27.3,
+  "clarifications": [],
+  "run_id": "110b6ca2-fa7e-4fe8-bda1-f272e65567ea",
+  "tenant_id": "765d16d5-d0b6-4d22-b108-c25c2b829bc7",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 58013,
+  "held_tokens": 0,
+  "answer": "品类没建成：这个租户还没启用\"品类框定\"这项能力，我这边没有可用的建品类入口。建议让管理员在「设置 → 小Pai与模型 → 技能与资格」里启用它，之后我再按产品范围和使用场景起草一份可一次确认的品类候选；或者你直接在品类页面手工新建\"自行车用便携充气泵\"。目前我能读到的只有合成的\"汽车充气泵\"，新品类还没建立。",
+  "result": {
+    "category_creation": {
+      "reason": "本租户未启用品类框定能力（category_framing），本次运行无可用的建品类入口",
+      "status": "not_created",
+      "next_step": "由租户管理员在「设置 → 小Pai与模型 → 技能与资格」启用品类框定能力后重试，或在品类页面手工新建",
+      "requested_name": "自行车用便携充气泵",
+      "existing_categories_readable": [
+        {
+          "name": "汽车充气泵",
+          "note": "隔离合成品类，非目标品类"
+        }
+      ]
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "新建品类\"自行车用便携充气泵\"未完成：需先启用品类框定能力，或由你在品类页面手工新建"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "category.list": {
+      "completed": 1,
+      "failed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 3
+    },
+    "platform.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.3-plain-answers-draft",
+    "prompt_digest": "b99fdb508cf38064782ff0c433b476e7fdfe0a0124558d356835fd8ea7b30d61",
+    "system_digest": "62475794e1d7445799e04bb835c2042c568c84db1f4f24f1919392989ac8c364",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

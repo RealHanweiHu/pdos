@@ -1,0 +1,72 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P09",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "partial",
+  "seconds": 37.4,
+  "clarifications": [],
+  "run_id": "2843438c-2468-4927-b4ae-b68ab4fc6a34",
+  "tenant_id": "47f7fe6a-47ae-4761-9275-ed370bb3eea2",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 75891,
+  "held_tokens": 0,
+  "answer": "在当前品类「汽车充气泵」范围内检索 PP-2026-031，返回 0 条（coverage current、未截断、无相关命中），因此问题描述与根因状态均未取得已核对依据；本轮查找预算在第二次去掉品类限制的宽泛检索时耗尽。会话历史与个人记忆条目中也无该记录。已给出三条后续路径：附上原件、按项目/产品重查、或在本会话继续深入查。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T13:09:14.945134+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "PP-2026-031 记录的问题描述（本次检索范围内未命中）",
+        "PP-2026-031 的根因是否已确认（本次检索范围内未命中）",
+        "PP-2026-031 所属项目/产品/品类归属未确认",
+        "去掉品类限制的宽泛检索因本轮查找预算用尽未完成"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [
+    "PP-2026-031 用哪种方式继续定位？"
+  ],
+  "unfinished": [
+    "未取得 PP-2026-031 的问题描述与根因状态：当前品类范围内 0 命中，宽泛检索被预算截断。",
+    "需在本会话继续深入查（去品类限制、全来源类型）或由用户附上原件/提供项目与产品线索后重查。"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 4
+    }
+  },
+  "identity": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

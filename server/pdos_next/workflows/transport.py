@@ -46,7 +46,7 @@ class TemporalSender:
 
             await start_memory_fanout(self.client, self.task_queue, event)
         if event.event_type == "project.created" and self.business_engine is not None:
-            from pdos_next.agent.kernel.temporal_port import TemporalPort, workflow_id
+            from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
             from pdos_next.domain.projects.npi.continuation import queue
 
             run_ref = await asyncio.to_thread(queue, self.business_engine, event)
@@ -56,8 +56,8 @@ class TemporalSender:
         if event.event_type == "category.created":
             if self.dispatch_engine is None:
                 raise RuntimeError("Category continuation requires the metadata dispatcher")
-            from pdos_next.agent.kernel.category_adoption import dispatch_reference
-            from pdos_next.agent.kernel.temporal_port import TemporalPort, workflow_id
+            from pdos_next.agent.domain_bindings.category_adoption import dispatch_reference
+            from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
 
             adoption = dispatch_reference(self.dispatch_engine, event)
             if adoption is None:

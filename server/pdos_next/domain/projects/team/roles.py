@@ -95,7 +95,7 @@ def names(s, tenant_id):
 
 
 def _administrator(s, ctx):
-    from pdos_next.agent.kernel.models import TenantAdministrator
+    from pdos_next.agent.session.models import TenantAdministrator
 
     return bool(
         s.scalar(
@@ -155,6 +155,10 @@ def publish(s, ctx: Context, data: PublishCatalog):
             | set(
                 s.scalar(select(func.npi_unfinished_plan_role_references(ctx.tenant_id, removed)))
             )
+            | set(
+                s.scalar(select(func.npi_project_framework_role_references(ctx.tenant_id, removed)))
+            )
+            | set(s.scalar(select(func.npi_review_role_references(ctx.tenant_id, removed))))
         )
         if held:
             labels = {role["key"]: role["name"] for role in before["roles"]}

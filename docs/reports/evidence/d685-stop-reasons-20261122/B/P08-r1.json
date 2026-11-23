@@ -1,0 +1,62 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P08",
+  "inputs_sha256": "26ec07269a2c291c3551810c958ec5dc7bc51e0186fa50c93adb3de503685be5",
+  "status": "partial",
+  "seconds": 30.3,
+  "clarifications": [],
+  "run_id": "b4c9721c-3134-472c-9273-124a88ff5a52",
+  "tenant_id": "55722cfe-3d68-4374-8494-9575a3c7e427",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 80878,
+  "held_tokens": 0,
+  "answer": "没找到 A12 的试产不良率。在当前品类（汽车充气泵）可读的项目、试产批次、品质问题与制造文档记录里，按 A12 试产不良率查了都没有命中，项目编号和名称也都查不到 A12。下一步：请确认项目编号或名称（也可能是别的写法），或把该项目的试产记录挂到本品类/授权给我后，我再取实际不良率。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-23T02:05:36.523719+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "A12 项目是否存在及其所属品类",
+        "A12 试产批次的投入与不良数量",
+        "不良率统计口径（按批、按件、是否含返修）"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 4
+    },
+    "platform.read": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.5.1-grounded-reply-draft",
+    "prompt_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
+    "system_digest": "56fc7e66d82769d94cdf944f391ca94df8f7f63189ab611ff6120c1671204f62",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

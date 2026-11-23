@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import pytest
 
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.models import Artifact, Claim, UploadedOriginal
 from pdos_next.domain.categories.preproject.category_service import _private_checks
 from pdos_next.domain.categories.preproject.evidence_models import EvidenceLink

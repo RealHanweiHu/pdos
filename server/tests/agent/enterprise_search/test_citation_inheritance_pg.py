@@ -12,7 +12,7 @@ from pdos_next.agent.enterprise_search import assistant_ledger as ledger
 from pdos_next.agent.enterprise_search.assistant_inheritance import page
 from pdos_next.agent.enterprise_search.assistant_schemas import CitationsInput
 from pdos_next.agent.enterprise_search.assistant_sources import human_snapshot
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.core.models import Artifact
 from pdos_next.errors import DomainError

@@ -8,11 +8,12 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
-from pdos_next.agent.kernel import snapshot_command as command
-from pdos_next.agent.kernel.bindings import ModelBinding, SkillBinding, WriteSource, execution_key
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun, AgentToolCall
-from pdos_next.agent.kernel.read_execution import ReadBinding
-from pdos_next.agent.kernel.research_read_ledger import page_result
+from pdos_next.agent.subtasks import snapshot_command as command
+from pdos_next.agent.kernel.bindings import SkillBinding, WriteSource, execution_key
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentToolCall
+from pdos_next.agent.session.read_execution import ReadBinding
+from pdos_next.agent.subtasks.research_read_ledger import page_result
 from pdos_next.agent.kernel.types import RunScope
 from pdos_next.agent.research.types import ReadPage, Snapshot
 from pdos_next.core.contracts import Command

@@ -7,10 +7,10 @@ from uuid import uuid4
 import pytest
 from pdos_next.agent.enterprise_search import assistant_inheritance as inheritance
 from pdos_next.agent.enterprise_search import assistant_ledger as ledger
-from pdos_next.agent.kernel import retrieval_feedback as feedback
-from pdos_next.agent.kernel import work_state
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.process_view import KINDS
+from pdos_next.agent.session import retrieval_feedback as feedback
+from pdos_next.agent.session import work_state
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.session.process_view import KINDS
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
 

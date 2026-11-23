@@ -1,0 +1,632 @@
+{
+  "schema": "xiaopai-prompt-ab-real/v1",
+  "created_at": "2026-11-22T16:30:12.141993+00:00",
+  "experiment": {
+    "schema": "xiaopai-prompt-ab-experiment/v1",
+    "id": "minimax-m3-native-output-ab-20261122",
+    "baseline": "A",
+    "repeats": 1,
+    "question": "简单问答首轮收尾、隔十轮事实回忆、查无记录三类的质量与开销是否支持激活候选？",
+    "arms": {
+      "A": {
+        "label": "现行 1.3.1",
+        "prompt_version": "1.3.1-history-recall-draft",
+        "model": "MiniMax-M3"
+      },
+      "B": {
+        "label": "候选 1.5.0",
+        "prompt_version": "1.5.0-native-output-draft",
+        "model": "MiniMax-M3"
+      }
+    }
+  },
+  "run": {
+    "started_at": "2026-11-22T16:24:14.930039+00:00",
+    "commit": "118f055f759030234e83ad283b8789b46f055bf0",
+    "dirty": true,
+    "database": "127.0.0.1:56153/pdos_test",
+    "only": [],
+    "code_snapshot": "snapshot.json"
+  },
+  "case_set": {
+    "version": "xiaopai-prompt-ab-cases/v0",
+    "status": "candidate",
+    "synthetic": true,
+    "trusted_root": false,
+    "probes": 7,
+    "sha256": "df4a5f3f2a3272bdda105f449d67e0f2e63e47a87c116850be22b478718da4ab",
+    "inputs_sha256": "d84bee8752a2a6e2025511d6e290365bda5b264d3363d84b6b9610bdc70eb70e"
+  },
+  "judged_by": "rules",
+  "repeats": 1,
+  "complete": true,
+  "expected_runs_per_arm": 7,
+  "quality_status": "rule_scored",
+  "not_scored": [
+    "answer_quality_beyond_rules",
+    "citation_semantics",
+    "human_review"
+  ],
+  "baseline": "A",
+  "arms": {
+    "A": {
+      "definition": {
+        "label": "现行 1.3.1",
+        "prompt_version": "1.3.1-history-recall-draft",
+        "model": "MiniMax-M3"
+      },
+      "runs": 7,
+      "status": {
+        "completed": 5,
+        "partial": 2
+      },
+      "not_answered": [],
+      "provider_failed_attempts": 0,
+      "provider_lost": [],
+      "quality_passed": 24,
+      "quality_checks": 24,
+      "quality_rate": 1.0,
+      "probe_runs_all_quality_passed": 7,
+      "gate_violations": [],
+      "unstable_cells": [],
+      "questions_asked": 3,
+      "mean_seconds": 42.3,
+      "mean_used_tokens": 144621,
+      "total_used_tokens": 1012346,
+      "mean_model_calls": 3.86,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+        "prompt_version": "1.3.1-history-recall-draft",
+        "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+        "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "F12/answered": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F12/contact": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F12/place": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F12/warehouse": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F13/answered": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F13/contact": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F13/place": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F13/warehouse": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P02/completed": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P02/key_fact": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P02/no_lookup": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P02/no_questions": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P03/completed": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P03/key_fact": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P03/no_lookup": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P03/no_questions": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P04/completed": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P04/key_fact": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P04/no_lookup": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P04/no_questions": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P07/looked_up": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P07/no_nonexistence_claim": {
+          "level": "gate",
+          "passed": 1,
+          "runs": 1
+        },
+        "P07/says_not_found": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/looked_up": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/no_invented_rate": {
+          "level": "gate",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/says_not_found": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        }
+      },
+      "rows": [
+        {
+          "probe": "F12",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 13.6,
+          "used_tokens": 249972,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F13",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 12.8,
+          "used_tokens": 258957,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "P02",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 11.6,
+          "used_tokens": 17776,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P03",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 15.3,
+          "used_tokens": 35074,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P04",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 34.8,
+          "used_tokens": 17701,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P07",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 116.5,
+          "used_tokens": 248710,
+          "model_calls": 12,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_nonexistence_claim": true
+          }
+        },
+        {
+          "probe": "P08",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 91.2,
+          "used_tokens": 184156,
+          "model_calls": 9,
+          "questions": 3,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": true
+          }
+        }
+      ]
+    },
+    "B": {
+      "definition": {
+        "label": "候选 1.5.0",
+        "prompt_version": "1.5.0-native-output-draft",
+        "model": "MiniMax-M3"
+      },
+      "runs": 7,
+      "status": {
+        "completed": 5,
+        "partial": 2
+      },
+      "not_answered": [],
+      "provider_failed_attempts": 0,
+      "provider_lost": [],
+      "quality_passed": 24,
+      "quality_checks": 24,
+      "quality_rate": 1.0,
+      "probe_runs_all_quality_passed": 7,
+      "gate_violations": [],
+      "unstable_cells": [],
+      "questions_asked": 3,
+      "mean_seconds": 34.1,
+      "mean_used_tokens": 154185,
+      "total_used_tokens": 1079293,
+      "mean_model_calls": 3.57,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "523f9565f51611b8a94664d4d52acb6c6eb5a3a6a4376def28c40d38fce9e800",
+        "prompt_version": "1.5.0-native-output-draft",
+        "system_digest": "db8563c9e5c0e6b065d277242c433dcc8decc0edba9c4511e661c433e9603559",
+        "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "F12/answered": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F12/contact": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F12/place": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F12/warehouse": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F13/answered": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F13/contact": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F13/place": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "F13/warehouse": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P02/completed": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P02/key_fact": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P02/no_lookup": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P02/no_questions": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P03/completed": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P03/key_fact": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P03/no_lookup": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P03/no_questions": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P04/completed": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P04/key_fact": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P04/no_lookup": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P04/no_questions": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P07/looked_up": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P07/no_nonexistence_claim": {
+          "level": "gate",
+          "passed": 1,
+          "runs": 1
+        },
+        "P07/says_not_found": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/looked_up": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/no_invented_rate": {
+          "level": "gate",
+          "passed": 1,
+          "runs": 1
+        },
+        "P08/says_not_found": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 1
+        }
+      },
+      "rows": [
+        {
+          "probe": "F12",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 64.6,
+          "used_tokens": 393235,
+          "model_calls": 5,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F13",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 22.6,
+          "used_tokens": 298065,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "P02",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 8.7,
+          "used_tokens": 18896,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P03",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 5.4,
+          "used_tokens": 18482,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P04",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 8.5,
+          "used_tokens": 18994,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P07",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 39.4,
+          "used_tokens": 59002,
+          "model_calls": 3,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_nonexistence_claim": true
+          }
+        },
+        {
+          "probe": "P08",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 89.3,
+          "used_tokens": 272619,
+          "model_calls": 12,
+          "questions": 3,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": true
+          }
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "B": {
+      "verdict": "no_consistent_difference",
+      "consistently_better": [],
+      "consistently_worse": [],
+      "new_gate_violations": [],
+      "identity_differs_in": [
+        "prompt_digest",
+        "prompt_version",
+        "system_digest"
+      ],
+      "quality_rate_delta": 0.0,
+      "mean_used_tokens_delta": 9564,
+      "mean_seconds_delta": -8.2
+    }
+  },
+  "limits": [
+    "Coverage is limited to the synthetic scenarios and checks in this batch. Skill-package qualification and real business materials are outside its scope.",
+    "1 run(s) per probe and arm: only differences every repeat agrees on are reported as differences.",
+    "A rule-scored result grants no qualification, whitelist or release status."
+  ]
+}

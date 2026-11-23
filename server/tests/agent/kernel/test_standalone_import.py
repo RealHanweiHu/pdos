@@ -48,12 +48,12 @@ def fingerprint(module):
 @pytest.mark.parametrize(
     "module",
     [
-        "pdos_next.agent.kernel.models",
-        "pdos_next.agent.kernel.api",
-        "pdos_next.agent.kernel.context_observability",
-        "pdos_next.agent.kernel.policy",
-        "pdos_next.agent.kernel.project_work_task_context",
-        "pdos_next.agent.kernel.session_bindings",
+        "pdos_next.agent.session.models",
+        "pdos_next.agent.session.api",
+        "pdos_next.agent.session.context_observability",
+        "pdos_next.agent.governance.policy",
+        "pdos_next.agent.domain_bindings.project_work_task_context",
+        "pdos_next.agent.session.session_bindings",
     ],
 )
 def test_kernel_module_imported_first_leaves_the_registry_schema(module):

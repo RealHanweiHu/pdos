@@ -9,9 +9,9 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.category_research_refs import CategoryResearchRefs
-from pdos_next.agent.kernel.models import AgentEvent, AgentToolCall, TenantSkillEnablement
-from pdos_next.agent.kernel.research_instruction import ResearchInstruction
+from pdos_next.agent.domain_bindings.category_research_refs import CategoryResearchRefs
+from pdos_next.agent.session.models import AgentEvent, AgentToolCall, TenantSkillEnablement
+from pdos_next.agent.subtasks.research_instruction import ResearchInstruction
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_category_candidate_transactions import personal_fixture
 from tests.agent.kernel.test_snapshot_proof_transactions import registered_page, registration

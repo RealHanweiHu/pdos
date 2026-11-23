@@ -1,0 +1,25 @@
+{
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "run_id": "782797de-00df-4ede-80f9-2d8bf1cc9bb0",
+  "provider_request_id": "req_999495ac7f45460196abd3bb0b434341",
+  "answer": "2.54 厘米",
+  "stream_chunks": 5,
+  "first_persisted_public_delta_ms": 3319,
+  "last_persisted_public_delta_ms": 3474,
+  "finished_event_ms": 4002,
+  "native_timing": {
+    "streamed": true,
+    "total_ms": 2613,
+    "headers_ms": 2319,
+    "first_output_ms": 2365
+  },
+  "usage": {
+    "input_tokens": 99,
+    "output_tokens": 9,
+    "cache_read_tokens": 0,
+    "cache_creation_tokens": 0
+  },
+  "model_calls": 1,
+  "tool_count": 0
+}

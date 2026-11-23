@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import replace
+from functools import partial
 from threading import RLock
 from types import SimpleNamespace
 from uuid import uuid4
@@ -14,11 +15,11 @@ from jsonschema import Draft202012Validator
 
 from pdos_next.agent.enterprise_search import assistant_depth as depth
 from pdos_next.agent.enterprise_search import assistant_ledger
-from pdos_next.agent.kernel.bindings import ModelBinding, execution_key
-from pdos_next.agent.kernel.models import AgentToolCall
-from pdos_next.agent.kernel.read_execution import ReadSource
+from pdos_next.agent.kernel.bindings import ReadSource, execution_key
 from pdos_next.agent.kernel.registry import ToolRegistry
 from pdos_next.agent.kernel.types import RunScope
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.core.service import Context, digest
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_bound_read_host import EmptyRows, MemorySession, make_host
@@ -69,21 +70,28 @@ def host_case(*, mode="quick"):
         with lock:
             yield
 
-    def callback(_scope, _args):
+    def callback(name, _scope, args, **_kwargs):
         f.callbacks += 1
         if getattr(f, "crash", False):
             raise WorkerLost("Synthetic process loss before settle")
-        return {"items": []}
+        if name == "assistant.search":
+            return {
+                "items": [], "returned": 0, "coverage": {"status": "current"}, "truncated": False,
+            }
+        return {
+            "rows": [], "row_count": 0, "partial": False,
+            "coverage": [{"citation_id": cid, "complete": True} for cid in args["citation_ids"]],
+            "failures": [], "rejected": [],
+        }
 
     def restore(_scope, _args, previous):
         f.restores += 1
         return deepcopy(previous)
 
+    readers = {name: partial(callback, name) for name in depth.TOOLS}
     f.store.composition_lock = fence
     f.host.adapters = replace(f.host.adapters, tool_registry=registry,
-        read_tools={name: callback for name in depth.TOOLS},
-        read_resumes={name: lambda bound, args, **_kwargs: callback(bound, args)
-                      for name in depth.TOOLS},
+        read_tools=readers, read_resumes=readers,
         read_restores={name: restore for name in depth.TOOLS})
     f.registry = registry
     return f
@@ -178,12 +186,13 @@ def test_fast_extract_budget_is_distinct_fixed_sources_across_actual_model_claim
 def test_actual_public_start_freezes_server_profile_before_workflow_dispatch(
     monkeypatch, requested, parent_present, expected,
 ):
-    from pdos_next.agent.kernel import api, conversation
+    from pdos_next.agent.session import api, conversation
 
     tenant, human, category = uuid4(), uuid4(), uuid4()
     ctx = Context(tenant, human, human, category_id=category)
     parent = SimpleNamespace(id=uuid4(), private_context=False, data_categories=["public"],
-                             customer_identities=(), session_id=uuid4()) if parent_present else None
+                             customer_identities=(), session_id=uuid4(), goal="核对资料",
+                             versions={}) if parent_present else None
     data = api.StartInput(goal="继续核对", idempotency_key="actual-start-depth",
                           continue_from_run_id=parent.id if parent else None,
                           lookup_depth=requested)
@@ -257,7 +266,7 @@ def test_concurrent_search_claims_share_one_fence_and_only_one_reaches_source_io
 
 
 def test_real_host_projects_frozen_depth_into_closed_dynamic_context_only(monkeypatch):
-    from pdos_next.agent.kernel import context_projection
+    from pdos_next.agent.session import context_projection
 
     f = host_case()
     f.run.versions["personal_preferences_context"] = {

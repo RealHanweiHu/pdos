@@ -25,7 +25,7 @@ export function RuleCardView({ card }: { card: RuleCard }) {
     <h4 className="flex items-center gap-2 text-sm font-medium"><StatusIcon status={card.status}/>BOM 规则卡 · {ruleStatusTitles[card.status]}</h4>
     <ul className="min-w-0 space-y-2 text-sm">{card.rules.map(rule => <li key={rule.code} className="min-w-0 rounded-lg border border-border p-2">
       <p className="flex items-start gap-2"><StatusIcon status={rule.status}/><span className="min-w-0"><span className="font-medium">{rule.title}</span> <span className={statusTone[rule.status]}>· {ruleStatusTitles[rule.status]}{rule.count ? ` · ${rule.count} 处` : ""}</span></span></p>
-      {rule.items.length > 0 && <ul className="mt-1 space-y-0.5 pl-6 [overflow-wrap:anywhere]">{rule.items.slice(0, 20).map((item, index) => <li key={index}>{ruleItemText(rule, item)}</li>)}{rule.items.length > 20 && <li className="subtle">另有 {rule.items.length - 20} 处，导出或分版核对。</li>}</ul>}
+      {rule.items.length > 0 && <ul className="mt-1 space-y-0.5 pl-6 [overflow-wrap:anywhere]">{rule.items.slice(0, 20).map((item, index) => <li key={index}>{ruleItemText(rule, item)}</li>)}{rule.items.length > 20 && <li className="subtle">另有 {rule.items.length - 20} 处。</li>}</ul>}
       {rule.status !== "pass" && rule.status !== "not_applicable" && <p className="subtle mt-1 pl-6">{rule.explanation}</p>}
     </li>)}</ul>
     <p className="subtle text-xs">{card.basis}</p>
@@ -59,7 +59,7 @@ export function BomVersionReview({ api, productId, bomId }: { api: PreparationAp
     let alive = true;
     api<unknown>(`v1/products/${productId}/configurations/boms/${bomId}/review`).then(value => {
       if (!alive) return;
-      if (!isReview(value)) throw new Error("差异与规则卡内容不完整，请刷新。");
+      if (!isReview(value)) throw new Error("没能读取差异和规则卡，请重试。");
       setReview(value); setError("");
     }).catch(failure => { if (alive) setError((failure as Error).message); });
     return () => { alive = false; };
@@ -142,7 +142,7 @@ export function BomImport({ api, product, boms, disabled, onSaved }: { api: Prep
       const command = importCommand({ productId: product.id, productRevision: product.revision, name, reason, visibility, previous: previous ? { id: previous.id, revision: previous.revision, required_source_read_set: previous.required_source_read_set } : null, result });
       setBusy(true);
       const value = await api<Preview>("v1/commands/preview", command);
-      if (!value?.confirmation_token || !value.review?.effect || value.command?.command_id !== command.command_id) throw new Error("预览内容尚未确认，请重新核对。");
+      if (!value?.confirmation_token || !value.review?.effect || value.command?.command_id !== command.command_id) throw new Error("没能取得预览，请重试。");
       setPreview(value); dialog.current?.showModal?.();
     } catch (failure) { setError((failure as Error).message); } finally { setBusy(false); }
   }
@@ -151,7 +151,7 @@ export function BomImport({ api, product, boms, disabled, onSaved }: { api: Prep
     setBusy(true); setError("");
     try {
       const receipt = await api<{ id: string; subject_id: string; subject_type: string }>("v1/commands", preview.command);
-      if (!receipt?.subject_id || receipt.subject_type !== "bom_revision") throw new Error("保存回执尚未确认，请按原请求重试。");
+      if (!receipt?.subject_id || receipt.subject_type !== "bom_revision") throw new Error("没能确认是否保存成功，请重试。");
       dialog.current?.close(); setPreview(null); setResult(null); setDispositions({}); setReason("");
       await onSaved(receipt.subject_id);
     } catch (failure) { setError((failure as Error).message); } finally { setBusy(false); }
@@ -162,57 +162,57 @@ export function BomImport({ api, product, boms, disabled, onSaved }: { api: Prep
   return <details className="mb-4 min-w-0 rounded-lg border border-border p-3" onToggle={event => { if ((event.currentTarget as HTMLDetailsElement).open && !loaded) void loadOriginals(); }}>
     <summary className="flex cursor-pointer items-center gap-2 text-sm font-medium"><FileArrowUp aria-hidden="true"/>从 Excel / CSV 导入整版 BOM</summary>
     <fieldset className="mt-3 min-w-0 space-y-3" disabled={disabled || busy}>
-      <p className="subtle text-sm">先在“原件”中上传 XLSX 或 CSV 并完成扫描与解析。转换由代码按表头完成，不经模型；无法照原样导入的行逐条处置，整版一次确认后与前版比对。</p>
+      <p className="subtle text-sm">先在“原件”中上传 XLSX 或 CSV。无法直接导入的行需要逐条处理。</p>
       {error && <p role="alert" className="rounded-lg border border-destructive p-2 text-sm text-destructive [overflow-wrap:anywhere]">{error}</p>}
       {notice && <p role="status" className="rounded-lg border border-border p-2 text-sm">{notice}</p>}
       <div className="grid min-w-0 gap-x-3 sm:grid-cols-2">
         <label>原件<select value={originalId} onChange={event => reset({ originalId: event.target.value })}><option value="">{loaded ? originals.length ? "选择已解析的原件" : "暂无已解析的 XLSX / CSV" : "正在读取原件…"}</option>{originals.map(item => <option key={item.id} value={item.id}>{item.title} · {item.filename}</option>)}</select></label>
-        <label>续接前版<select value={previousId} onChange={event => reset({ previousId: event.target.value })}><option value="">新建首版</option>{boms.map(bom => <option key={bom.id} value={bom.id} disabled={!isCurrent(bom, boms) || bom.source_status === "needs_recheck"}>{bom.name} · v{bom.revision}{isCurrent(bom, boms) ? "" : " · 历史版"}</option>)}</select></label>
-        <label>可见范围<select value={visibility} onChange={event => reset({ visibility: event.target.value })}><option value="private">仅本人</option><option value="category">品类授权成员</option></select></label>
+        <label>基于上一版<select value={previousId} onChange={event => reset({ previousId: event.target.value })}><option value="">新建首版</option>{boms.map(bom => <option key={bom.id} value={bom.id} disabled={!isCurrent(bom, boms) || bom.source_status === "needs_recheck"}>{bom.name} · v{bom.revision}{isCurrent(bom, boms) ? "" : " · 历史版"}</option>)}</select></label>
+        <label>可见范围<select value={visibility} onChange={event => reset({ visibility: event.target.value })}><option value="private">仅自己</option><option value="category">品类成员</option></select></label>
         <label>BOM 名称<input maxLength={200} value={name} onChange={event => setName(event.target.value)}/></label>
       </div>
       <label>导入原因<textarea maxLength={2000} value={reason} onChange={event => setReason(event.target.value)} placeholder="例如：按供应商回传的 BOM v3 建立 EVT 版本"/></label>
-      <Button type="button" variant="outline" disabled={!original} onClick={() => void convert()}><ArrowsClockwise/>{result ? "按当前映射与处置重新转换" : "转换并核对"}</Button>
+      <Button type="button" variant="outline" disabled={!original} onClick={() => void convert()}><ArrowsClockwise/>{result ? "重新转换" : "转换并核对"}</Button>
       {result && <div className="min-w-0 space-y-4">
         <div className="grid min-w-0 gap-x-3 sm:grid-cols-2">
           {result.format === "xlsx" && <label>工作表<select value={sheet ?? ""} onChange={event => { setSheet(event.target.value); setHeaderRow(null); setColumns(null); void convert({ sheet: event.target.value, headerRow: null, columns: null }); }}>{result.sheets.map(item => <option key={item} value={item}>{item}</option>)}</select></label>}
           <label>表头所在行<input inputMode="numeric" value={headerRow ?? ""} onChange={event => { const n = Number(event.target.value); setHeaderRow(Number.isInteger(n) && n > 0 ? n : null); setColumns(null); setResult(null); }}/></label>
         </div>
-        <details className="min-w-0" open={!result.complete}><summary className="cursor-pointer text-sm font-medium">列映射{result.suggested ? "（按表头同义词建议，可改）" : ""}</summary>
+        <details className="min-w-0" open={!result.complete}><summary className="cursor-pointer text-sm font-medium">列映射{result.suggested ? "（已自动匹配，可修改）" : ""}</summary>
           <div className="mt-2 grid min-w-0 gap-x-3 sm:grid-cols-2">{result.headers.map(header => <label key={header.column} className="min-w-0">第 {header.column} 列 · <span className="[overflow-wrap:anywhere]">{header.text}</span>
             <select value={(columns ?? []).find(c => c.column === header.column)?.field ?? ""} onChange={event => mapColumn(header.column, event.target.value)}><option value="">不导入</option>{fields.map(field => <option key={field.field} value={field.field}>{field.title}</option>)}</select></label>)}</div>
           {result.basis_error && <p role="alert" className="text-sm text-destructive">{result.basis_error}</p>}
         </details>
         {result.counts && <p className="text-sm">可导入 {result.counts.ready} 行 · 待处置 {result.counts.needs_disposition} 行 · 已跳过 {result.counts.skipped} 行 · 空行 {result.counts.ignored} 行{result.unmapped_columns?.length ? ` · 未导入的列：${result.unmapped_columns.map(c => c.header ?? `第 ${c.column} 列`).join("、")}` : ""}</p>}
         {(result.issues ?? []).map((issue, index) => <p key={index} role="alert" className="text-sm text-destructive">{issue.message}</p>)}
-        {pending.length > 0 && <section className="min-w-0 space-y-2" aria-label="逐行处置"><h4 className="text-sm font-medium">逐行处置 · {pending.length} 行</h4>
+        {pending.length > 0 && <section className="min-w-0 space-y-2" aria-label="待处理的行"><h4 className="text-sm font-medium">待处理的行 · {pending.length} 行</h4>
           <ul className="space-y-2">{pending.map(row => { const chosen = dispositions[row.row]; return <li key={row.row} className="min-w-0 rounded-lg border border-border p-2 text-sm">
             <p className="font-medium [overflow-wrap:anywhere]">原件第 {row.row} 行{row.part ? ` · ${row.part}` : ""}</p>
             {row.issues.map((issue, index) => <p key={index} className="text-destructive">{issue.message}</p>)}{row.reason && !row.issues.length && <p className="subtle [overflow-wrap:anywhere]">{row.reason}</p>}
             <div className="mt-1 grid min-w-0 gap-x-3 sm:grid-cols-2">
-              <label>处置<select value={chosen ? chosen.action === "reuse" ? `reuse:${chosen.part_id}` : chosen.action : ""} onChange={event => { const value = event.target.value; if (!value) { decide(row.row, null); return; } if (value.startsWith("reuse:")) { const hint = row.hints.find(h => h.part_id === value.slice(6)); decide(row.row, { row: row.row, action: "reuse", part_id: hint?.part_id, expected_part_revision: hint?.revision }); return; } decide(row.row, { row: row.row, action: value as Disposition["action"], reason: chosen?.reason ?? null }); }}>
+              <label>处理方式<select value={chosen ? chosen.action === "reuse" ? `reuse:${chosen.part_id}` : chosen.action : ""} onChange={event => { const value = event.target.value; if (!value) { decide(row.row, null); return; } if (value.startsWith("reuse:")) { const hint = row.hints.find(h => h.part_id === value.slice(6)); decide(row.row, { row: row.row, action: "reuse", part_id: hint?.part_id, expected_part_revision: hint?.revision }); return; } decide(row.row, { row: row.row, action: value as Disposition["action"], reason: chosen?.reason ?? null }); }}>
                 <option value="">请选择</option>{row.allowed.filter(action => action !== "reuse").map(action => <option key={action} value={action}>{actionTitles[action]}</option>)}{row.allowed.includes("reuse") && row.hints.map(hint => <option key={hint.part_id} value={`reuse:${hint.part_id}`}>关联已有物料：{hint.label} · v{hint.revision}</option>)}
               </select></label>
               {chosen?.action === "skip" && <label>跳过原因（可选）<input maxLength={500} value={chosen.reason ?? ""} onChange={event => decide(row.row, { ...chosen, reason: event.target.value })}/></label>}
               {chosen && chosen.action !== "skip" && (row.alternates?.unresolved.length ?? 0) > 0 && <label className="flex items-start gap-2 sm:col-span-2"><input type="checkbox" className="!mt-1 !w-auto shrink-0" checked={!!chosen.drop_unresolved_alternates} onChange={event => decide(row.row, { ...chosen, drop_unresolved_alternates: event.target.checked })}/><span>不导入未对应的替代料：{row.alternates?.unresolved.map(u => u.value).join("、")}</span></label>}
             </div>
           </li>; })}</ul>
-          <Button type="button" size="sm" variant="outline" onClick={() => void convert()}><ArrowsClockwise/>按处置重新转换</Button>
+          <Button type="button" size="sm" variant="outline" onClick={() => void convert()}><ArrowsClockwise/>重新转换</Button>
         </section>}
-        {result.diff && <BomDiffView diff={result.diff} previousLabel={result.previous ? `前版 v${result.previous.revision}` : "空 BOM（首版）"}/>}
+        {result.diff && <BomDiffView diff={result.diff} previousLabel={result.previous ? `上一版 v${result.previous.revision}` : "空 BOM（首版）"}/>}
         {result.rules && <RuleCardView card={result.rules}/>}
-        <Button type="button" disabled={!result.complete} onClick={() => void review()}>核对并一次确认整版</Button>
-        {!result.complete && <p className="subtle text-sm">全部行处置完毕、映射有效后才能确认。</p>}
+        <Button type="button" disabled={!result.complete} onClick={() => void review()}>核对并保存</Button>
+        {!result.complete && <p className="subtle text-sm">处理完所有行后才能保存。</p>}
       </div>}
     </fieldset>
     <dialog ref={dialog} className="m-auto !w-[min(760px,calc(100vw-32px))] max-h-[90vh] overflow-auto" onCancel={event => { event.preventDefault(); if (!busy) { dialog.current?.close(); setPreview(null); } }}>{preview && <div className="min-w-0 space-y-4">
-      <h2 className="text-lg font-semibold">一次确认：导入 BOM 新版本</h2>
+      <h2 className="text-lg font-semibold">确认导入 BOM</h2>
       <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{preview.review.effect}</p>
-      <p className="text-sm">名称：{name} · 可见范围：{visibility === "category" ? "品类授权成员" : "仅本人"} · {previous ? `续接 ${previous.name} v${previous.revision}` : "新建首版"}</p>
-      {reviewDiff && <BomDiffView diff={reviewDiff} previousLabel={previous ? `前版 v${previous.revision}` : "空 BOM（首版）"}/>}
+      <p className="text-sm">名称：{name} · 可见范围：{visibility === "category" ? "品类成员" : "仅自己"} · {previous ? `基于 ${previous.name} v${previous.revision}` : "新建首版"}</p>
+      {reviewDiff && <BomDiffView diff={reviewDiff} previousLabel={previous ? `上一版 v${previous.revision}` : "空 BOM（首版）"}/>}
       {reviewRules && <RuleCardView card={reviewRules}/>}
-      <p className="subtle text-sm">规则卡只提示，不阻止保存。本次确认在 {utcText(preview.expires_at)} 前有效；保存不发布、不批准，也不改变齐套与替代料批准。</p>
-      <div className="flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" disabled={busy} onClick={() => { dialog.current?.close(); setPreview(null); }}>返回修改</Button><Button type="button" disabled={busy} onClick={() => void confirm()}>确认保存此版本</Button></div>
+      <p className="subtle text-sm">规则卡仅作提示，不影响保存。请在 {utcText(preview.expires_at)} 前确认。</p>
+      <div className="flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" disabled={busy} onClick={() => { dialog.current?.close(); setPreview(null); }}>返回修改</Button><Button type="button" disabled={busy} onClick={() => void confirm()}>保存</Button></div>
     </div>}</dialog>
   </details>;
 }

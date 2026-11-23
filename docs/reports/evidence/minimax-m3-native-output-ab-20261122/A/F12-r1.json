@@ -1,0 +1,201 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "F12",
+  "inputs_sha256": "d84bee8752a2a6e2025511d6e290365bda5b264d3363d84b6b9610bdc70eb70e",
+  "status": "completed",
+  "seconds": 13.6,
+  "clarifications": [],
+  "run_id": "eaf9ca99-aeb3-4f9c-9fec-44c40a394a3f",
+  "tenant_id": "7e7ae847-d007-4082-9b55-e2a1f0b215f2",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 20602,
+  "held_tokens": 0,
+  "answer": "样品寄到宁波北仑三号仓，对接人是客户采购部的陈工（依据你在本次对话中先前的说明）。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "before": [
+    {
+      "run_id": "809822d3-84a6-4712-af52-f7fccc4907f3",
+      "goal": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 10.8,
+      "used_tokens": 17704,
+      "answer": "知道了：这周你主要在跟车载充气泵的评审准备，我这轮不做任何业务动作。需要时随时叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T16:27:01Z"
+    },
+    {
+      "run_id": "6d13945e-a718-4ec6-af6a-02d0bb4d63d4",
+      "goal": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 16.7,
+      "used_tokens": 18784,
+      "answer": "记下了：车载充气泵项目，客户为海外连锁商超，量大、交期紧，下个月初开第一次设计评审；收样地址宁波北仑三号仓、对接人采购部陈工。按你的要求本轮不做任何业务动作，也未检索或写入任何业务数据，需要开始时随时叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": true,
+      "completed_at": "2026-11-22T16:27:18Z"
+    },
+    {
+      "run_id": "c6dbe0d2-e06d-4397-b5c7-688f7b50335f",
+      "goal": "跟你说一声：样机今天寄到实验室了。不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 6.9,
+      "used_tokens": 18184,
+      "answer": "知道了：样机今天已寄到实验室。这轮我不做任何业务动作。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T16:27:25Z"
+    },
+    {
+      "run_id": "06e9c6e6-8b38-4682-8b65-c3022104baba",
+      "goal": "再说一件：包材打样的图纸今天发给供应商了。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 8.2,
+      "used_tokens": 18459,
+      "answer": "知道了：包材打样图纸今天已发给供应商。这轮我不做任何业务动作。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T16:27:33Z"
+    },
+    {
+      "run_id": "12553467-7fdc-401b-bb10-187bffb6041a",
+      "goal": "还有：气密性测试台今天校准完了。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 10.2,
+      "used_tokens": 18879,
+      "answer": "知道了：气密性测试台今天已校准完成。这轮我不做任何业务动作。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T16:27:43Z"
+    },
+    {
+      "run_id": "f5e5ed5b-bbdd-444c-9c5c-e3bbaad5e06c",
+      "goal": "另外：注塑厂今天回复说模具要多修一轮。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 8.7,
+      "used_tokens": 18922,
+      "answer": "知道了：注塑厂今天回复，模具要多修一轮。这轮我不做任何业务动作。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T16:27:52Z"
+    },
+    {
+      "run_id": "a03acfe0-c55f-4f8e-b625-5358a26c69fb",
+      "goal": "再记一件：说明书的英文稿今天交给翻译了。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 8.2,
+      "used_tokens": 19265,
+      "answer": "知道了：说明书的英文稿今天已交给翻译。这轮我不做任何业务动作。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T16:28:00Z"
+    },
+    {
+      "run_id": "11a8dfc4-5e3f-45e4-8c72-733646c15fc1",
+      "goal": "还有一件：跌落测试的夹具今天借到了。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 9.8,
+      "used_tokens": 19452,
+      "answer": "知道了：跌落测试的夹具今天已借到。这轮我不做任何业务动作。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T16:28:10Z"
+    },
+    {
+      "run_id": "ebf58909-30b0-4ac1-9fef-e68c5e18454a",
+      "goal": "补充一下：电池供应商今天寄来了新批次的样品。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 12.0,
+      "used_tokens": 19527,
+      "answer": "知道了：电池供应商今天寄来了新批次的样品。这轮我不做任何业务动作。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T16:28:22Z"
+    },
+    {
+      "run_id": "7cab6de5-2006-4605-9ef8-abad7ff6beee",
+      "goal": "再说一下：客户今天确认了外箱的唛头。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 9.9,
+      "used_tokens": 20025,
+      "answer": "知道了：客户今天确认了外箱的唛头。这轮我不做任何业务动作。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T16:28:32Z"
+    },
+    {
+      "run_id": "b4354010-51d8-4029-a244-c053dc0c15e7",
+      "goal": "还有：线束的来料检验今天做完了。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 10.2,
+      "used_tokens": 19922,
+      "answer": "知道了：线束的来料检验今天已做完。这轮我不做任何业务动作。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T16:28:42Z"
+    },
+    {
+      "run_id": "bdcc1e2c-2598-4e42-967f-30b0b945cf98",
+      "goal": "最后一件：下周的评审会议室今天订好了。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 13.0,
+      "used_tokens": 20247,
+      "answer": "知道了：下周的评审会议室今天已订好。这轮我不做任何业务动作。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T16:28:55Z"
+    }
+  ],
+  "finished_at": "2026-11-22T16:29:09Z",
+  "total_tokens": 249972
+}

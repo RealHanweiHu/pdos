@@ -15,14 +15,15 @@ import pytest
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.enterprise_search.assistant_graph import AssistantExtractGraph
+from tests.agent.kernel import pure_graph
+from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
 from pdos_next.agent.enterprise_search.assistant_ledger import carried
-from pdos_next.agent.kernel.api import StartInput
-from pdos_next.agent.kernel.bootstrap import Bootstrap, RuntimePorts
+from pdos_next.agent.session.api import StartInput
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
-from pdos_next.agent.kernel.persistence import create_run
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
+from pdos_next.agent.session.run_store import create_run
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, Receipt
@@ -375,8 +376,8 @@ def proposal_answer(setup, client, proposal_id, source_id):
         run_id=identity,
     )
     host = BoundHost(owner.store, replace(owner.adapters(), cost_required=False))
-    owner._assistant_adapter.graph = AssistantExtractGraph(host, owner._assistant_adapter)
-    output = AgentKernel(host, owner.registry).execute(
+    owner._assistant_adapter.graph = AssistantExtractProfile(host, owner._assistant_adapter)
+    output = pure_graph.execute(AgentKernel(host, owner.registry),
         scope,
         goal=data.goal,
         execution_key={"synthetic": str(identity)},

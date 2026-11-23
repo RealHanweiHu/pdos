@@ -17,6 +17,7 @@ type Waiting = {
 };
 type Props = { api: ProjectApi; product: { id: string; revision: number }; projectId: string; principalId: string; onSaved?: () => void | Promise<void> };
 const conclusionNames: Record<string, string> = { applicable: "适用", not_applicable: "不适用", unknown: "未知" };
+const statusNames: Record<string, string> = { closed: "已关闭", actioning: "措施中", awaiting_verification: "待验证有效性" };
 
 export function CapaEffectiveness({ api, product, projectId, principalId, onSaved }: Props) {
   const action = useNamedAction(api);
@@ -41,26 +42,26 @@ export function CapaEffectiveness({ api, product, projectId, principalId, onSave
   }
   return <section className="panel min-w-0 space-y-3" aria-label="CAPA 有效性决定">
     <h2 className="flex items-center gap-2 font-semibold"><ShieldCheck aria-hidden size={18}/>CAPA 有效性决定</h2>
-    <p className="subtle text-sm">品质具名办理；措施实施人不能判定自己措施的有效性。证据用已有的具名复核和观察记录。判有效即关闭问题，判无效回到根因与措施重新办理。</p>
+    <p className="subtle text-sm">由品质判定，措施实施人不能判定自己的措施。判有效即关闭问题，判无效则重新分析原因与措施。</p>
     {action.error && <p role="alert" className="text-sm text-destructive [overflow-wrap:anywhere]">{action.error}</p>}
     {action.notice && <p role="status" className="text-sm">{action.notice}</p>}
-    {items === null ? <p className="subtle text-sm">正在读取…</p> : items.length === 0 ? <p className="subtle text-sm">本项目没有待验证有效性的问题。</p> : <>
-      <label className="block text-sm">待验证的问题<select value={selected} onChange={e => { setSelected(e.target.value); setChosen([]); }}><option value="">选择问题</option>{items.map(row => <option key={row.issue_id} value={row.issue_id}>{row.title} · v{row.revision} · 观察至 {timeText(row.observation_until)}</option>)}</select></label>
+    {items === null ? <p className="subtle text-sm">正在加载…</p> : items.length === 0 ? <p className="subtle text-sm">没有待验证的问题。</p> : <>
+      <label className="block text-sm">待验证的问题<select value={selected} onChange={e => { setSelected(e.target.value); setChosen([]); }}><option value="">选择问题</option>{items.map(row => <option key={row.issue_id} value={row.issue_id}>{row.title} · 观察至 {timeText(row.observation_until)}</option>)}</select></label>
       {issue && <div className="space-y-2 text-sm">
         {executor && <p role="alert" className="text-destructive">你是本 CAPA 的措施实施人，不能判定有效性。</p>}
         <fieldset className="space-y-1"><legend className="font-medium">证据</legend>
-          {issue.reviews.map(r => <label key={r.id} className="flex gap-2 text-xs"><input type="checkbox" checked={chosen.includes(`review:${r.id}:${r.revision}`)} onChange={e => setChosen(e.target.checked ? [...chosen, `review:${r.id}:${r.revision}`] : chosen.filter(k => k !== `review:${r.id}:${r.revision}`))}/>具名复核 {r.id.slice(0, 8)} · {conclusionNames[r.conclusion ?? "unknown"] ?? r.conclusion}{r.current ? "" : "（已过期）"}</label>)}
+          {issue.reviews.map(r => <label key={r.id} className="flex gap-2 text-xs"><input type="checkbox" checked={chosen.includes(`review:${r.id}:${r.revision}`)} onChange={e => setChosen(e.target.checked ? [...chosen, `review:${r.id}:${r.revision}`] : chosen.filter(k => k !== `review:${r.id}:${r.revision}`))}/>复核 {r.id.slice(0, 8)} · {conclusionNames[r.conclusion ?? "unknown"] ?? r.conclusion}{r.current ? "" : "（已过期）"}</label>)}
           {issue.observations.map(o => <label key={o.id} className="flex gap-2 text-xs"><input type="checkbox" checked={chosen.includes(`observation:${o.id}:${o.revision}`)} onChange={e => setChosen(e.target.checked ? [...chosen, `observation:${o.id}:${o.revision}`] : chosen.filter(k => k !== `observation:${o.id}:${o.revision}`))}/>观察记录 {o.id.slice(0, 8)} · 至 {timeText(o.observed_until)}</label>)}
-          {issue.reviews.length + issue.observations.length === 0 && <p className="subtle text-xs">尚无具名复核或观察记录；只能延长观察。</p>}
+          {issue.reviews.length + issue.observations.length === 0 && <p className="subtle text-xs">还没有复核或观察记录，只能延长观察。</p>}
         </fieldset>
         <label className="block">结论<select value={outcome} onChange={e => setOutcome(e.target.value as typeof outcome)}>{Object.entries(outcomeNames).map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></label>
         {outcome === "extend_observation" && <label className="block">新的观察截止<input type="datetime-local" value={until} onChange={e => setUntil(e.target.value)}/></label>}
         <label className="block">结论说明<textarea value={text} maxLength={4000} onChange={e => setText(e.target.value)}/></label>
-        {!action.prepared && <Button size="sm" variant="outline" disabled={action.busy || executor} onClick={decide}>预览具名决定</Button>}
+        {!action.prepared && <Button size="sm" variant="outline" disabled={action.busy || executor} onClick={decide}>提交决定</Button>}
       </div>}
     </>}
     {action.prepared && <NamedCommandReview prepared={action.prepared} busy={action.busy} onCancel={action.cancel} onConfirm={() => void action.confirm("quality_issue", "有效性决定已保存。", async () => { await refresh(); await onSaved?.(); })}>
-      <p className="text-xs">决定后问题状态：{String(action.prepared.review.status_after)} · 观察截止：{timeText((action.prepared.review.observation as { after?: string })?.after)}</p>
+      <p className="text-xs">决定后问题状态：{statusNames[String(action.prepared.review.status_after)] ?? String(action.prepared.review.status_after)} · 观察截止：{timeText((action.prepared.review.observation as { after?: string })?.after)}</p>
     </NamedCommandReview>}
   </section>;
 }

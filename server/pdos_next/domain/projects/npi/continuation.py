@@ -6,11 +6,11 @@ from uuid import UUID
 from pydantic import Field
 from sqlalchemy import select, text
 
-from pdos_next.agent.kernel.api import reference
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun
-from pdos_next.agent.kernel.persistence import create_run
-from pdos_next.agent.kernel.policy import skill_enabled
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.governance.policy import skill_enabled
+from pdos_next.agent.session.api import reference
+from pdos_next.agent.session.models import AgentEvent, AgentRun
+from pdos_next.agent.session.run_store import create_run
 from pdos_next.core.contracts import SourceRead
 from pdos_next.core.database import tenant_session
 from pdos_next.core.dispatch.context import event_context
@@ -26,7 +26,8 @@ from .planning import current_definition
 
 GOAL = (
     "按项目固定的 NPI 框架和后附的项目规划依据，为刚立项的项目准备首版计划。"
-    "使用 work_management，一次生成完整任务与阶段成果映射，调用 work.plan.apply，填写 draft。"
+    "先用 skill.load 加载 work_management/plan，再生成完整任务与阶段成果映射，"
+    "调用 work.plan.apply，填写 draft。"
     "按框架检查反馈最多修正一次。负责角色依据项目角色目录，存在歧义请明确列出，"
     "无工期依据保留未知。"
 )
@@ -57,7 +58,9 @@ def _latest(s, ctx, project):
 def _retryable(run, events):
     if run is None:
         return True
-    if run.reverted_at or run.state not in {"failed", "partial", "completed", "cancelled"}:
+    if run.reverted_at:
+        return not run.held_tokens
+    if run.state not in {"failed", "partial", "completed", "cancelled"}:
         return False
     if run.held_tokens or run.error_code in {"TIMEOUT", "OUTCOME_UNKNOWN"}:
         return False
@@ -92,7 +95,7 @@ def run_view(s, ctx, project, run=None):
     return {
         "run_id": str(run.id),
         "session_id": str(run.session_id),
-        "state": run.state,
+        "state": "reverted" if run.reverted_at else run.state,
         "reason": run.error_code,
         "candidate": candidate,
         "failures": failures,

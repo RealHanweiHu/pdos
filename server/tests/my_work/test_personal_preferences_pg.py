@@ -11,7 +11,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.persistence import KernelStore
+from pdos_next.agent.session.run_store import KernelStore
 from pdos_next.core.clock import now
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Grant, Receipt

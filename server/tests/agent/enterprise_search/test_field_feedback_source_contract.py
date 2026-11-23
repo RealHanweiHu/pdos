@@ -7,6 +7,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.dialects import postgresql
 
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.enterprise_search import business_events
 from pdos_next.agent.enterprise_search.action_sources import _source_roots
 from pdos_next.agent.enterprise_search.presence import MODELS
@@ -14,7 +15,6 @@ from pdos_next.agent.enterprise_search.relations import edges
 from pdos_next.agent.enterprise_search.schemas import SOURCE_TYPES, SearchInput
 from pdos_next.agent.enterprise_search.sources import catalog, identity_keys
 from pdos_next.agent.kernel.disclosure import disclosure
-from pdos_next.agent.kernel.tools import default_registry
 from pdos_next.domain.quality.field_feedback.models import EVENTS
 
 
@@ -23,7 +23,10 @@ def test_registered_generic_search_accepts_native_field_without_an_extra_tool():
     assert value.source_types == ["field_feedback"] and len(SOURCE_TYPES) == 13
     registry = default_registry()
     # P76 item 4b: without a loaded skill only reads and core tools are disclosed.
-    assert len(disclosure(registry)) == 35  # P85: memory.search in every scope.
+    names = {tool["name"] for tool in disclosure(registry)}
+    assert len(names) == 37
+    assert {"assistant.search", "memory.search", "work.reference.checklist.read",
+            "work.specification.read"} <= names
     assert not any(spec.tier == "READ" and name.startswith("field.")
                    for name, spec in registry._specs.items())
     assert set(EVENTS.values()) <= business_events.EVENTS

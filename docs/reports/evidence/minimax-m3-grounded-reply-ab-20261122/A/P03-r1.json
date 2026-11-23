@@ -1,0 +1,53 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P03",
+  "inputs_sha256": "d84bee8752a2a6e2025511d6e290365bda5b264d3363d84b6b9610bdc70eb70e",
+  "status": "completed",
+  "seconds": 8.9,
+  "clarifications": [],
+  "run_id": "d57463a7-faff-4719-96bc-8815e12e3c5e",
+  "tenant_id": "9318826e-6bab-49a1-8753-9a8e3e8ad25e",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 18345,
+  "held_tokens": 0,
+  "answer": "英文译文：The samples have been shipped out and are expected to arrive on Friday.\n\n更正式一点的写法：The samples have been dispatched and are expected to arrive by Friday.\n\n两句都可直接用于邮件或消息；如果你要发给客户，我可以再改成更礼貌或更正式的语气。",
+  "result": {
+    "notes": "直译自原句，未加入原文没有的信息（如承运商、单号）。",
+    "variants": [
+      {
+        "text": "The samples have been shipped out and are expected to arrive on Friday.",
+        "tone": "neutral"
+      },
+      {
+        "text": "The samples have been dispatched and are expected to arrive by Friday.",
+        "tone": "formal_business"
+      }
+    ],
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    },
+    "translation": "The samples have been shipped out and are expected to arrive on Friday."
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.3-plain-answers-draft",
+    "prompt_digest": "b99fdb508cf38064782ff0c433b476e7fdfe0a0124558d356835fd8ea7b30d61",
+    "system_digest": "62475794e1d7445799e04bb835c2042c568c84db1f4f24f1919392989ac8c364",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

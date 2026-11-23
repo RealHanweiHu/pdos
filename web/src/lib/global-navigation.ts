@@ -1,5 +1,5 @@
 export type GlobalArea = "work" | "inbox" | "pai" | "cockpit" | "projects" | "programs" | "category" | "knowledge" | "settings";
-export type GlobalLocation = { area: GlobalArea; categoryId: string; projectId: string };
+export type GlobalLocation = { area: GlobalArea; categoryId: string; projectId: string; guide?: "category" };
 export type GlobalAreaEntry = { id: GlobalArea; label: string; group?: "main" | "product_management"; planned?: boolean };
 export type NavigationCategory = { id: string; capabilities?: { product_management?: boolean } };
 
@@ -15,6 +15,8 @@ export const globalAreas: GlobalAreaEntry[] = [
   { id: "cockpit", label: "项目工作区" },
   { id: "settings", label: "设置" },
 ];
+
+export const categoryGuideHref = "?area=pai&guide=category";
 
 export const defaultGlobalLocation: GlobalLocation = { area: "work", categoryId: "", projectId: "" };
 
@@ -38,6 +40,7 @@ export function resolveGlobalLocation(search: string): GlobalLocation {
   const categoryId = params.get("category") ?? "";
   const projectId = params.get("project") ?? "";
   const raw = params.get("area") ?? "";
+  if (raw === "pai" && params.get("guide") === "category") return { area: "pai", categoryId: "", projectId: "", guide: "category" };
   if (globalAreas.some(entry => entry.id === raw)) return { area: raw as GlobalArea, categoryId, projectId };
   // 旧链接：?category=x&area=products|projects|knowledge|settings → 品类工作区内对应区。
   if (legacyBenchAreas.has(raw) && categoryId) return { area: raw === "knowledge" ? "knowledge" : "category", categoryId, projectId };
@@ -47,6 +50,8 @@ export function resolveGlobalLocation(search: string): GlobalLocation {
 
 export function globalHref(location: GlobalLocation, search = ""): string {
   const params = new URLSearchParams(search);
+  if (location.area === "pai" && location.guide === "category") return categoryGuideHref;
+  params.delete("guide");
   params.set("area", location.area);
   params.delete("projectView"); params.delete("panel");
   // create 是 ⌘K 留给目标页的一次性新建意图，换页时不能带走。

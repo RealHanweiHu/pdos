@@ -55,6 +55,11 @@ def register_routes(app, engine, auth_dependency):
     def send(identity: UUID, data: service.NewMessage, ctx: Context = auth_dependency):
         return category_transaction(engine, ctx, lambda s: service.send(s, ctx, identity, data))
 
+    @app.get("/v1/personal/inbox/reminders")
+    def reminders(page: Annotated[Page, Query()], ctx: Context = auth_dependency):
+        with read(ctx) as s:
+            return service.reminders(s, ctx, page.cursor, page.page_size)
+
     @app.get("/v1/personal/inbox/states")
     def states(ctx: Context = auth_dependency):
         with read(ctx) as s:

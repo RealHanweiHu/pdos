@@ -15,7 +15,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import AgentEvent, AgentToolCall
+from pdos_next.agent.session.models import AgentEvent, AgentToolCall
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.providers.types import ProviderUsage
 from tests.agent.enterprise_search.test_assistant_pg import execute, fixture

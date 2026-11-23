@@ -1,0 +1,12 @@
+{
+  "scored_questions": 14,
+  "history_setup_runs": 48,
+  "total_runs": 62,
+  "distinct_model_calls": 101,
+  "all_observation_call_ids_equal_isolated_database_call_ids_since_start": true,
+  "provider_lost_attempts": 0,
+  "sum_input_output_tokens": 2091639,
+  "ledger_charge_micro_usd": 359777,
+  "registry_default_at_finish": "1.4.1-plain-answers-draft",
+  "registry_matches_start": false
+}

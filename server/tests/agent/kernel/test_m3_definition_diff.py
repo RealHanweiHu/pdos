@@ -5,7 +5,7 @@ from types import SimpleNamespace as NS
 from uuid import UUID, uuid4
 
 import pytest
-from pdos_next.agent.kernel import m3_definition_diff as module
+from pdos_next.agent.domain_bindings import m3_definition_diff as module
 from pdos_next.errors import DomainError
 from pydantic import ValidationError
 

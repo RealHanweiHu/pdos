@@ -11,7 +11,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.agent.memory.models import MemoryEpisode
 from pdos_next.core.database import tenant_session
 from tests.agent.memory.support import episode, finish, start

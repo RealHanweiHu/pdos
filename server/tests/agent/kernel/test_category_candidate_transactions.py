@@ -11,20 +11,21 @@ from sqlalchemy import event, func, select
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bindings import ModelBinding, SkillBinding, execution_key
-from pdos_next.agent.kernel.bootstrap import Bootstrap, RuntimePorts
+from pdos_next.agent.kernel.bindings import SkillBinding, execution_key
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
 from pdos_next.agent.kernel.disclosure import disclosure, skill_operations
-from pdos_next.agent.kernel.host import BoundHost, KernelAdapters
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.domain_bindings.host import BoundHost, KernelAdapters
+from pdos_next.agent.session.models import (
     AgentEvent,
     AgentSession,
     PublicWebSnapshot,
     TenantSkillEnablement,
 )
-from pdos_next.agent.kernel.persistence import KernelStore
-from pdos_next.agent.kernel.read_execution import ReadSource
-from pdos_next.agent.kernel.research_adapter import ResearchArtifacts
-from pdos_next.agent.kernel.research_read_ledger import page_result
+from pdos_next.agent.session.run_store import KernelStore
+from pdos_next.agent.kernel.bindings import ReadSource
+from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
+from pdos_next.agent.subtasks.research_read_ledger import page_result
 from pdos_next.agent.research.types import ReadPage, Snapshot
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Audit, Category, Grant, Outbox, Receipt, RequestKey
@@ -36,7 +37,7 @@ from pdos_next.domain.categories.preproject.category_models import KnowledgeEntr
 from tests.agent.kernel.test_execution_binding import ledger
 
 
-def personal_fixture(setup, tmp_path, *, sources=True):
+def personal_fixture(setup, tmp_path, *, sources=True, knowledge=None, goal="合成个人新品类研究", quote="公共证据 💡"):
     f = ledger()
     f.scope = replace(
         f.scope,
@@ -56,7 +57,7 @@ def personal_fixture(setup, tmp_path, *, sources=True):
         "proposal_id",
     ):
         setattr(f.run, name, getattr(f.scope, name))
-    f.run.trigger, f.run.goal = f.scope.trigger, "合成个人新品类研究"
+    f.run.trigger, f.run.goal = f.scope.trigger, goal
     f.run.intent_key, f.run.intent_digest = str(uuid4()), digest(str(uuid4()))
     f.run.read_sources = []
     skill = f.catalog._skills["category_framing"]
@@ -135,7 +136,9 @@ def personal_fixture(setup, tmp_path, *, sources=True):
         "name": "合成品类",
         "purpose": "明确范围",
         "groups": {
-            "knowledge": [{"kind": "boundary", "content": {"definition": "范围"}}],
+            "knowledge": knowledge if knowledge is not None else [
+                {"kind": "boundary", "content": {"definition": "范围"}},
+            ],
             "parameters": [
                 {
                     "key": "pressure",
@@ -148,7 +151,7 @@ def personal_fixture(setup, tmp_path, *, sources=True):
         },
     }
     if sources:
-        body = "Header\r\n公共证据 💡 repeat repeat\r\nUnread tail"
+        body = f"Header\r\n{quote} repeat repeat\r\nUnread tail"
         f.snapshot = Snapshot(
             uuid4(),
             "https://example.test/article",
@@ -213,7 +216,7 @@ def personal_fixture(setup, tmp_path, *, sources=True):
                 "id": str(f.snapshot.id),
                 "version": 1,
                 "line": 2,
-                "quote": "公共证据 💡",
+                "quote": quote,
             }
         ]
     f.model_id, _ = f.store.claim(
@@ -272,9 +275,31 @@ def counts(setup):
         )
 
 
+def test_blank_segment_region_survives_candidate_and_human_confirmation(setup, tmp_path):
+    f = personal_fixture(setup, tmp_path, sources=False, knowledge=[
+        {"kind": "segment", "content": {"segment": "试用人群", "regions": ""}},
+    ])
+    assert f.candidate["requires_human"]
+    assert f.arguments["groups"]["knowledge"][0]["content"]["regions"] == ""
+    assert f.candidate["payload"]["groups"]["knowledge"][0]["content"]["regions"] == []
+    receipt, _ = adopted(setup, f)
+    assert receipt["result"]["groups"]["knowledge"][0]["content"]["regions"] == []
+
+
 def test_personal_candidate_actual_t1_sources_signature_and_replay(setup, tmp_path):
     f = personal_fixture(setup, tmp_path)
     assert f.bootstrap.prepare_candidate(f.scope, f.spec, f.arguments, f.key) == f.candidate
+    response = setup.client.get(
+        f"/v1/personal/agent-runs/{f.run.id}/events", headers=setup.headers,
+    )
+    assert response.status_code == 200, response.json()
+    event_view = next(item for item in response.json()["items"]
+                      if item["event"]["type"] == "category_candidate")
+    assert event_view["public_sources"] == [{
+        "read_call_id": str(f.read_id), "snapshot_id": str(f.snapshot.id),
+        "title": f.snapshot.title, "url": f.snapshot.final_url,
+    }]
+    assert "public_sources" not in event_view["event"]
     before = counts(setup)
     receipt, payload = adopted(setup, f)
     assert tuple(b - a for a, b in zip(before, counts(setup), strict=True)) == (1,) * 8
@@ -398,3 +423,221 @@ def test_sql_cannot_insert_ai_category_without_actual_receipt_or_change_run_iden
             row = session.get(Category, UUID(receipt["subject_id"]))
             row.created_by_run_id = None
             session.flush()
+
+
+def test_editorial_fields_are_signed_applied_and_available_for_revision(setup, tmp_path):
+    from pdos_next.agent.session.api import StartInput
+    from pdos_next.agent.domain_bindings.category_revision import prepare_revision
+    from pdos_next.core.service import Context
+
+    f = personal_fixture(setup, tmp_path)
+    payload = deepcopy(f.candidate["payload"])
+    edits = {
+        "name": payload["name"],
+        "purpose": payload["purpose"],
+        "changes": [
+            {"group": "knowledge", "index": 0, "field": "includes", "value": ["电动桨板泵"]},
+            {"group": "parameters", "index": 0, "field": "method", "value": "从空板充至额定压力"},
+        ],
+    }
+    payload.update(deidentified_confirmed=True, human_edits=edits)
+    view = setup.client.post("/v1/categories/preview", headers=setup.headers, json=payload)
+    assert view.status_code == 200, view.text
+    result = view.json()["payload"]["groups"]
+    assert result["knowledge"][0]["content"]["includes"] == ["电动桨板泵"]
+    assert result["parameters"][0]["method"] == edits["changes"][1]["value"]
+    start = StartInput(
+        goal="把测试条件讲清楚",
+        idempotency_key=str(uuid4()),
+        category_revision={
+            "run_id": f.run.id,
+            "candidate_digest": payload["candidate_digest"],
+            "human_edits": edits,
+        },
+    )
+    with tenant_session(
+        setup.engine, setup.tenant, actor_id=setup.human, requester_id=setup.human
+    ) as s:
+        ctx = Context(setup.tenant, setup.human, setup.human)
+        s.info["category_candidate_owner"] = f.bootstrap
+        baseline = prepare_revision(s, ctx, start)
+        assert "从空板充至额定压力" in baseline and f.snapshot.final_url in baseline
+    accepted = setup.client.post(
+        "/v1/personal/agent-runs", headers=setup.headers, json=start.model_dump(mode="json")
+    )
+    assert accepted.status_code == 202, accepted.text
+    from pdos_next.agent.domain_bindings.execution import scope_for_run
+    from pdos_next.agent.session.models import AgentRun
+
+    with Session(setup.admin) as s:
+        revision_run = s.get(AgentRun, UUID(accepted.json()["run_id"]))
+        revision_scope = scope_for_run(revision_run)
+        assert revision_run.goal == start.goal
+        assert (
+            revision_run.versions["category_revision"]["candidate_digest"]
+            == payload["candidate_digest"]
+        )
+    context = f.bootstrap.project_context(revision_scope, start.goal)
+    assert "从空板充至额定压力" in context["goal"] and f.snapshot.final_url in context["goal"]
+    payload["confirmation_token"] = view.json()["confirmation_token"]
+    forged = deepcopy(payload)
+    forged["human_edits"]["changes"][1]["value"] = "其他条件"
+    assert (
+        setup.client.post("/v1/categories", headers=setup.headers, json=forged).status_code != 201
+    )
+    invalid = deepcopy(payload)
+    invalid["human_edits"]["changes"][0]["field"] = "source_refs"
+    assert (
+        setup.client.post("/v1/categories/preview", headers=setup.headers, json=invalid).status_code
+        == 422
+    )
+    diagnostics = []
+
+    def report(failure):
+        diagnostics.append(str(failure.original_exception))
+
+    event.listen(setup.engine, "handle_error", report)
+    try:
+        saved = setup.client.post("/v1/categories", headers=setup.headers, json=payload)
+    finally:
+        event.remove(setup.engine, "handle_error", report)
+    assert saved.status_code == 201, (saved.text, diagnostics)
+    receipt = saved.json()["result"]
+    assert receipt["groups"] == result and receipt["edited_by"] == str(setup.human)
+    with Session(setup.admin) as s:
+        k = s.get(KnowledgeEntry, UUID(receipt["knowledge"][0]["entry_id"]))
+        assert (
+            k.content["includes"] == ["电动桨板泵"] and k.source_refs[0]["quote"] == "公共证据 💡"
+        )
+
+
+def test_stopped_draft_keeps_personal_edits_without_reopening_or_adopting_run(setup, tmp_path):
+    from pdos_next.agent.session.models import AgentRun
+
+    f = personal_fixture(setup, tmp_path, sources=False)
+    with Session(setup.admin) as s, s.begin():
+        run = s.get(AgentRun, f.run.id)
+        run.state = "cancelled"
+        run.cancel_epoch += 1
+    root = f"/v1/personal/agent-runs/{f.run.id}"
+    digest_value = f.candidate["payload"]["candidate_digest"]
+    edits = {
+        "name": "本人修订",
+        "purpose": "核对已结束的工作",
+        "changes": [
+            {"group": "parameters", "index": 0, "field": "method", "value": "修改测试方法"}
+        ],
+    }
+    request = {"candidate_digest": digest_value, "expected_revision": 0, "human_edits": edits}
+    saved = setup.client.post(root + "/category-draft-edits", headers=setup.headers, json=request)
+    assert saved.status_code == 200, saved.text
+    assert (
+        setup.client.post(
+            root + "/category-draft-edits", headers=setup.headers, json=request
+        ).json()
+        == saved.json()
+    )
+    conflict = setup.client.post(
+        root + "/category-draft-edits",
+        headers=setup.headers,
+        json={**request, "human_edits": {**edits, "name": "另一个版本"}},
+    )
+    assert conflict.status_code == 409
+    restored = setup.client.get(root + "/events", headers=setup.headers).json()
+    assert restored["status"] == "cancelled"
+    assert (
+        next(e for e in restored["items"] if e["event"]["type"] == "category_candidate")[
+            "working_copy"
+        ]
+        == saved.json()
+    )
+    revision = setup.client.post(
+        "/v1/personal/agent-runs",
+        headers=setup.headers,
+        json={
+            "goal": "请根据草案修订",
+            "idempotency_key": str(uuid4()),
+            "category_revision": {
+                "run_id": str(f.run.id),
+                "candidate_digest": digest_value,
+                "human_edits": edits,
+            },
+        },
+    )
+    assert revision.status_code == 202, revision.text
+    assert revision.json()["run_id"] != str(f.run.id)
+    payload = {**f.candidate["payload"], "human_edits": edits, "deidentified_confirmed": True}
+    assert (
+        setup.client.post("/v1/categories/preview", headers=setup.headers, json=payload).status_code
+        != 200
+    )
+
+
+def test_discuss_open_draft_in_its_session_without_confirming_it(setup, tmp_path):
+    from pdos_next.agent.session.models import AgentRun
+
+    f = personal_fixture(setup, tmp_path, sources=False)
+    with Session(setup.admin) as s, s.begin():
+        s.get(AgentRun, f.run.id).state = "waiting_input"
+    revision = {
+        "run_id": str(f.run.id),
+        "candidate_digest": f.candidate["payload"]["candidate_digest"],
+        "human_edits": {"name": "手动修订的名称", "purpose": "核对指标"},
+    }
+    root = "/v1/personal/agent-runs"
+    message = {
+        "goal": "这个指标怎么测？",
+        "session_id": str(f.scope.session_id),
+        "category_revision": revision,
+        "memory_turn_off": True,
+        "idempotency_key": str(uuid4()),
+    }
+    other = {**message, "idempotency_key": str(uuid4()), "session_id": str(uuid4())}
+    assert setup.client.post(root, headers=setup.headers, json=other).status_code == 403
+    result = setup.client.post(root, headers=setup.headers, json=message)
+    assert result.status_code == 202, result.text
+    child = result.json()["run_id"]
+    assert result.json()["session_id"] == message["session_id"]
+    assert setup.client.post(root, headers=setup.headers, json=message).json()["run_id"] == child
+    duplicate = {**message, "idempotency_key": str(uuid4())}
+    assert setup.client.post(root, headers=setup.headers, json=duplicate).status_code == 409
+    with Session(setup.admin) as s, s.begin():
+        assert s.get(AgentRun, f.run.id).state == "waiting_input"
+        assert s.get(AgentRun, UUID(child)).versions["category_revision"]["human_edits"]["name"] == "手动修订的名称"
+        s.get(AgentRun, UUID(child)).state = "completed"
+    origin = setup.client.get(f"{root}/{f.run.id}", headers=setup.headers).json()
+    turn = setup.client.get(f"{root}/{child}", headers=setup.headers).json()
+    assert origin["conversation"]["next_run_id"] == child
+    assert turn["conversation"]["previous_run_id"] == str(f.run.id)
+    again = {**message, "continue_from_run_id": child, "idempotency_key": str(uuid4())}
+    del again["session_id"]
+    response = setup.client.post(root, headers=setup.headers, json=again)
+    assert response.status_code == 202, response.text
+    assert response.json()["continued_from_id"] == child
+    assert response.json()["session_id"] == message["session_id"]
+
+def test_competitor_analysis_is_saved_and_research_choice_survives_revision(setup, tmp_path):
+    from pdos_next.agent.session.models import AgentRun
+
+    quote = "Example X uses a 12 V car outlet."
+    content = {"brand": "Example", "model": "X", "observation": "使用车载 12 V 插座供电",
+               "comparison": "适合车旁补气，离车使用时需另配电源。"}
+    f = personal_fixture(setup, tmp_path, goal="创建品类并调研竞品\n车载气泵", quote=quote,
+                         knowledge=[{"kind": "competitor", "content": content}])
+    data = f.candidate["payload"]
+    row = data["groups"]["knowledge"][0]
+    assert row["source_refs"][0]["quote"] == quote
+    assert row["content"]["observation"] == content["observation"]
+    revision = setup.client.post("/v1/personal/agent-runs", headers=setup.headers, json={
+        "goal": "修订适用场景", "idempotency_key": str(uuid4()),
+        "category_revision": {"run_id": str(f.run.id), "candidate_digest": data["candidate_digest"]},
+    })
+    assert revision.status_code == 202, revision.text
+    with Session(setup.admin) as s:
+        child = s.get(AgentRun, UUID(revision.json()["run_id"]))
+        assert child.versions["category_research_required"] is True
+    receipt, _ = adopted(setup, f)
+    with Session(setup.admin) as s:
+        saved = s.get(KnowledgeEntry, UUID(receipt["result"]["knowledge"][0]["entry_id"]))
+        assert saved.content["comparison"] == content["comparison"]
+        assert saved.source_refs[0]["quote"] == quote

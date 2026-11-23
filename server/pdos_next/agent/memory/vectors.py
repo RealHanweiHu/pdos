@@ -56,7 +56,7 @@ def categories(origin):
 
 def plan(session, ctx, ref):
     from pdos_next.agent.enterprise_search.embedding_profiles import active
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
 
     profile, metadata = active(session, ctx.tenant_id, ref["profile_version_id"])
     if OWNER_SESSION not in metadata.data_categories:
@@ -124,7 +124,7 @@ def _locked(transaction, ctx, ref, *, secrets, pricing_for, client):
         bounded_inputs,
         validate_response,
     )
-    from pdos_next.agent.kernel import policy
+    from pdos_next.agent.governance import policy
     from pdos_next.agent.model_configuration.ports import SecretBinding
     from pdos_next.agent.model_configuration.service import secret_digest
     from pdos_next.providers.types import ProviderError
@@ -328,7 +328,7 @@ def active_versions(session):
 
 def _eligible(selected):
     """Same eligibility as memory_pending_vector_references, for the owner's own Runs."""
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
 
     conditions = [AgentRun.id == MemoryEpisode.run_id, ~AgentRun.private_context]
     if "customer" not in selected:

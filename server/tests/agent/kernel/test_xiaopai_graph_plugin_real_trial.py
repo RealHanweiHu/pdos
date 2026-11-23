@@ -27,12 +27,13 @@ from sqlalchemy.orm import Session
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
 
-from pdos_next.agent.kernel.activities import KernelActivities, configure_agent_kernel
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall, TenantAdministrator
-from pdos_next.agent.kernel.temporal_port import TemporalPort, workflow_id
+from pdos_next.agent.session.activities import KernelActivities, configure_agent_kernel
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.models import AgentRun, AgentToolCall, TenantAdministrator
+from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
 from pdos_next.api import create_app
 from pdos_next.workflows.worker import graph_plugin
+from pdos_next.workflows.subtask_graph import SubtaskGraphWork
 from pdos_next.workflows.xiaopai_graph import XiaopaiGraphWork
 from tests.agent.enterprise_search.test_retrieval_pg import index, register
 from tests.agent.kernel import test_budget_management as budgets
@@ -136,8 +137,6 @@ def test_real_provider_runs_on_the_plugin_path(setup, tmp_path, monkeypatch):
     path, model = host_config(tmp_path, setup.tenant)
     monkeypatch.setenv("PDOS_TENANT_RUNTIME_CONFIG", str(path))
     monkeypatch.setenv("PDOS_ENVIRONMENT", "development")
-    monkeypatch.setenv("PDOS_STATE_DB_PORT", os.environ["TEST_DATABASE_PORT"])
-    monkeypatch.setenv("PDOS_STATE_DB_MARKER", os.environ["TEST_DATABASE_MARKER"])
     from pdos_next.agent.model_configuration.host import runtime_ports
     from pdos_next.schemas.model_configuration import ModelMetadata
 
@@ -213,7 +212,7 @@ def test_real_provider_runs_on_the_plugin_path(setup, tmp_path, monkeypatch):
             with ThreadPoolExecutor(max_workers=4) as executor:
                 async with Worker(
                     environment.client, task_queue=port.task_queue,
-                    workflows=[XiaopaiGraphWork],
+                    workflows=[XiaopaiGraphWork, SubtaskGraphWork],
                     activities=[*run_activities, legacy.reconcile],
                     plugins=[plugin], activity_executor=executor,
                 ), httpx.AsyncClient(
@@ -271,7 +270,7 @@ def test_real_provider_runs_on_the_plugin_path(setup, tmp_path, monkeypatch):
             history = await environment.client.get_workflow_handle(
                 execution.id, run_id=execution.run_id,
             ).fetch_history()
-            await Replayer(workflows=[XiaopaiGraphWork], plugins=[plugin]).replay_workflow(history)
+            await Replayer(workflows=[XiaopaiGraphWork, SubtaskGraphWork], plugins=[plugin]).replay_workflow(history)
             histories.append(history)
         with Session(setup.admin) as session:
             run = session.get(AgentRun, run_id)

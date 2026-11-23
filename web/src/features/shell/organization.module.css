@@ -47,3 +47,5 @@ button:where(.titleLink,.card):focus-visible { outline:2px solid var(--ring); ou
 .titleLink { display:block; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .card p { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
 .page > header .actions { flex-wrap:nowrap; }
+
+.peekFoot { display:flex; justify-content:flex-end; margin-top:24px; padding-top:16px; border-top:1px solid var(--border-soft); }

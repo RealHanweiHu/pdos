@@ -5,8 +5,8 @@ from uuid import uuid4
 
 from sqlalchemy import case, func, select, text
 
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun, AgentToolCall
-from pdos_next.agent.kernel.persistence import create_run
+from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentToolCall
+from pdos_next.agent.session.run_store import create_run
 from pdos_next.core.models import now
 from pdos_next.core.service import digest, require_access
 from pdos_next.domain.categories.preproject.access import human

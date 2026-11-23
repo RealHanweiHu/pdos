@@ -11,29 +11,30 @@ import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 from pdos_agent_runtime.graph import registered_graph_context
 
-from pdos_next.agent.kernel.bindings import ModelBinding, SkillBinding, WriteSource, execution_key
-from pdos_next.agent.kernel.disclosure import binding_operations, disclosure, skill_operations
-from pdos_next.agent.kernel.execution import (
+from pdos_next.agent.domain_bindings.execution import (
     finish_domain_call,
     prepare_domain_call,
     recover_domain_call,
     validate_model_source,
     validate_skill_load,
 )
-from pdos_next.agent.kernel.gateway import AgentGateway
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.domain_bindings.tools import default_registry
+from pdos_next.agent.governance.gateway import AgentGateway
+from pdos_next.agent.governance.qualification_binding import model_identity, tool_identity
+from pdos_next.agent.kernel.bindings import SkillBinding, WriteSource, execution_key
+from pdos_next.agent.kernel.disclosure import binding_operations, disclosure, skill_operations
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.session.models import (
     AgentEvent,
     AgentRun,
     AgentToolCall,
     TenantPilotAdmission,
     TenantSkillEnablement,
 )
-from pdos_next.agent.kernel.persistence import KernelStore
-from pdos_next.agent.kernel.qualification_binding import model_identity, tool_identity
-from pdos_next.agent.kernel.skills import SkillCatalog
-from pdos_next.agent.kernel.tools import default_registry
-from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.session.run_store import KernelStore
 from pdos_next.core.models import Receipt, now
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
@@ -101,6 +102,35 @@ def test_missing_actual_model_ledger_cannot_execute_t0():
     )
     assert not host.writes
     assert state["tool_results"][0]["value"]["error"]["code"] == "SOURCE_UNAVAILABLE"
+
+
+def load_plan():
+    return ModelTurn(calls=(ToolCall(id="load-plan", name="skill.load",
+                                     arguments={"name": "work_management/plan"}),))
+
+
+def test_protected_npi_task_returns_to_one_confirmation_in_registered_graph():
+    from pdos_next.domain.projects.npi.automatic import needs_confirmation
+
+    class ProtectedNpi(WriterHost):
+        def write(self, *_args, **_kwargs):
+            needs_confirmation("Synthetic accepted task requires its assignee")
+
+    host = ProtectedNpi([load_plan(), ModelTurn(calls=(ToolCall(
+        id="maintain", name="work.task.revise", arguments={"action": "cancel"},
+    ),), ledger_call_id=uuid4()), final()])
+    pure_graph.execute(AgentKernel(host, default_registry()), scope(),
+                       goal="Synthetic protected work", preload=["work_management"])
+    assert len(host.prepared) == 1 and not host.writes
+
+
+def test_unqualified_npi_operation_stays_one_confirmation_in_registered_graph():
+    host = Host([load_plan(), ModelTurn(calls=(ToolCall(
+        id="adopt", name="work.stage.adopt", arguments={"template": "framework"},
+    ),), ledger_call_id=uuid4()), final()])
+    pure_graph.execute(AgentKernel(host, default_registry()), scope(),
+                       goal="Synthetic unqualified plan", preload=["work_management"])
+    assert len(host.prepared) == 1 and not host.writes
 
 
 def test_generic_store_cannot_claim_t0_in_its_separate_transaction():

@@ -1,0 +1,77 @@
+{
+  "observed_at": "2026-11-23T01:33:20.514669+00:00",
+  "environment": "local personal preview",
+  "schema_before": "s0_0941",
+  "schema_after": "s0_0942",
+  "kernel_read_guard_verified": true,
+  "candidate_api_preflight": "passed with same preview identity",
+  "open_maintenance_histories_replayed": 2,
+  "prior_run_before_cutover": {
+    "run_id": "1d28a46e-5e43-402e-83ef-eed52f71eaa8",
+    "state": "waiting_input",
+    "prompt": "1.0.0",
+    "adoption_inputs": 0,
+    "temporal_status": "RUNNING",
+    "pending_activities": 0,
+    "last_scheduled_activity": "xiaopai.await_category_adoption"
+  },
+  "cutover_status": "completed",
+  "prior_worker_query": "TMPRL1100 on pending_input: expected historical xiaopai.await_category_adoption, got xiaopai.model",
+  "daily_translation": {
+    "case": "P03",
+    "run_id": "e120a66b-afe0-4202-b189-f61cba44935b",
+    "state": "completed",
+    "prompt_override": false,
+    "profile": "daily-text/v1",
+    "prompt_identity": {
+      "key": "xiaopai.daily",
+      "version": "1.0.0",
+      "system_digest": "30babfd52d0bb38ba1ff8e4d9ccf7afe7b6d65350c869ca031b616dae59f7260",
+      "content_digest": "30babfd52d0bb38ba1ff8e4d9ccf7afe7b6d65350c869ca031b616dae59f7260"
+    },
+    "model": "MiniMax-M3",
+    "provider_request_id_recorded": true,
+    "model_calls": 1,
+    "answer": "The sample has been shipped out and is expected to arrive on Friday.",
+    "goal": "把这句话翻译成英文：样品已寄出，预计周五到。"
+  },
+  "completed_at": "2026-11-23T01:38:05.083999+00:00",
+  "prior_run_after_cutover": {
+    "state": "cancelled",
+    "temporal_status": "CANCELED",
+    "adoption_inputs": 0,
+    "legacy_build_used_to_deliver_cancellation": "11feb036"
+  },
+  "worker_task_and_activity_pollers_verified": true,
+  "api_health": "ok",
+  "default_entry": {
+    "endpoint": "POST /api/v1/personal/agent-runs",
+    "local_web_origin": "http://127.0.0.1:3038",
+    "case": "synthetic follow-up to P03",
+    "prompt_override": false,
+    "memory_off": "inherited from the synthetic session",
+    "sources": [],
+    "run_id": "d6e3238a-e419-40dd-a741-eca2940707f0",
+    "state": "completed",
+    "temporal_status": "COMPLETED",
+    "prompt_identity": {
+      "key": "xiaopai.main",
+      "version": "1.5.1-grounded-reply-draft",
+      "system_digest": "56fc7e66d82769d94cdf944f391ca94df8f7f63189ab611ff6120c1671204f62",
+      "content_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c"
+    },
+    "model": "MiniMax-M3",
+    "provider_request_id_recorded": true,
+    "model_call_ledger_prompt_digest": "56fc7e66d82769d94cdf944f391ca94df8f7f63189ab611ff6120c1671204f62",
+    "model_calls": 1,
+    "answer": "周五。",
+    "goal": "上一句里，样品预计星期几到？只回答星期几。",
+    "continue_from_run_id": "e120a66b-afe0-4202-b189-f61cba44935b",
+    "memory_turn_off": true
+  },
+  "registry_status": {
+    "1.4.3-plain-answers-draft": "published",
+    "1.5.0-native-output-draft": "draft",
+    "1.5.1-grounded-reply-draft": "active"
+  }
+}

@@ -7,8 +7,8 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from pdos_next.agent.kernel import claim_candidate as candidate
-from pdos_next.agent.kernel.models import AgentEvent, PublicWebSnapshot
+from pdos_next.agent.domain_bindings import claim_candidate as candidate
+from pdos_next.agent.session.models import AgentEvent, PublicWebSnapshot
 from pdos_next.core.contracts import Command
 from pdos_next.core.models import Artifact, Principal, Product, UploadedOriginal
 from pdos_next.core.service import Context

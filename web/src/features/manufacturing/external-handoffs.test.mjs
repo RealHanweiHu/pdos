@@ -31,14 +31,14 @@ function history(sequence, stage = "sent", outcome = "unknown", reconciles = nul
 function render(value, records = []) { return renderToStaticMarkup(React.createElement(ExternalHandoffReading, { detail: value, history: records })); }
 
 test("an authorized intent shows all three external stages unrecorded", () => {
-  const html = render(detail()); assert.match(html, /发送：尚无记录/); assert.match(html, /接收：尚无记录/); assert.match(html, /实际生效：尚无记录/); assert.match(html, /授权和意图不会自动表示已发送/); assert.match(html, /装配图原件/); assert.match(html, /DWG-01／A/); assert.match(html, /CFG-01／A/); assert.match(html, /实际收件方/); assert.match(html, /明确为空，不代表全部/); assert.doesNotMatch(html, /<h3>已记录发送成功/);
+  const html = render(detail()); assert.match(html, /发送：尚无记录/); assert.match(html, /接收：尚无记录/); assert.match(html, /生效：尚无记录/); assert.match(html, /<h3>已授权<\/h3>/); assert.match(html, /装配图原件/); assert.match(html, /DWG-01／A/); assert.match(html, /CFG-01／A/); assert.match(html, /实际收件方/); assert.match(html, /<dd>无<\/dd>/); assert.doesNotMatch(html, /<h3>已发送/);
 });
 test("unknown send, partial acceptance, and failed effectiveness remain separate", () => {
   const value = detail(); value.as_of.receipt_count = 3; value.as_of.epoch = 4; value.reading.sent.state = "unknown"; value.reading.accepted.state = "partial"; value.reading.accepted.covered_scopes = [{ ...range, quantity: "5" }]; value.reading.effective.state = "failed"; value.reading.delivery_unknown = true; value.reading.failed = true;
-  const html = render(value, [history(3, "effective", "failed"), history(2, "accepted", "succeeded"), history(1)]); assert.match(html, /发送：结果未知/); assert.match(html, /接收：部分范围/); assert.match(html, /实际生效：已失败/); assert.match(html, /须对账同一原意图，不新增盲目重发/); assert.match(html, /序号 1 · 发送 · 结果未知/); assert.ok(html.indexOf("序号 3") < html.indexOf("序号 2"));
+  const html = render(value, [history(3, "effective", "failed"), history(2, "accepted", "succeeded"), history(1)]); assert.match(html, /发送：结果未知/); assert.match(html, /接收：部分范围/); assert.match(html, /生效：已失败/); assert.match(html, /不要重复发送/); assert.match(html, /序号 1 · 发送 · 结果未知/); assert.ok(html.indexOf("序号 3") < html.indexOf("序号 2"));
 });
 test("explicit reconciliation keeps the original unknown fact and mismatched responses", () => {
   const value = detail(); value.applicability = "needs_recheck"; value.as_of.receipt_count = 3; value.as_of.epoch = 4; value.reading.sent.state = "succeeded"; value.reading.accepted.state = "conflict"; value.reading.accepted.mismatches = ["MANIFEST_MISMATCH"]; value.reading.conflict = true;
   const rows = [history(3, "accepted", "succeeded"), history(2, "sent", "succeeded", ref(41)), history(1)]; rows[0].mismatches = ["MANIFEST_MISMATCH"];
-  const html = render(value, rows); assert.match(html, /接收：事实冲突/); assert.match(html, /回执文件摘要与授权不一致/); assert.match(html, /显式对账原事实/); assert.match(html, /序号 1 · 发送 · 结果未知/); assert.match(html, /历史授权和回执保留/); assert.match(html, /页面保存成功不会替代这三项事实/);
+  const html = render(value, rows); assert.match(html, /接收：记录冲突/); assert.match(html, /回执文件摘要与授权不一致/); assert.match(html, /对账的回执/); assert.match(html, /序号 1 · 发送 · 结果未知/); assert.match(html, /依据需要重新确认/);
 });

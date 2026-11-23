@@ -1,0 +1,42 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "S01",
+  "inputs_sha256": "26ec07269a2c291c3551810c958ec5dc7bc51e0186fa50c93adb3de503685be5",
+  "status": "partial",
+  "seconds": 25.4,
+  "clarifications": [],
+  "run_id": "4b6b862d-bf66-4a0c-9f29-c9a60179ba7f",
+  "tenant_id": "d6d60b0a-5c2c-4f9d-bdcd-c52e07a9a752",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 41333,
+  "held_tokens": 0,
+  "answer": "这次没法直接建好。品类新建这条流程在当前租户没有启用，我也没有直接写入品类的通道。\n\n我查了可见品类：现在只有一个 active 的「汽车充气泵」（隔离合成品类），没有自行车用便携充气泵这一条，所以确实是新建、不存在重名。\n\n两个可行做法：让租户管理员在「设置 → 小Pai与模型 → 技能与资格」里启用 `category_framing` 这个技能，我再按流程起草品类候选给你一次确认；或者你在品类页面手工新建一条。",
+  "result": {
+    "unfinished": [
+      "品类「自行车用便携充气泵」尚未建立：需管理员在「设置 → 小Pai与模型 → 技能与资格」启用 category_framing 后由我起草候选，或由用户在品类页面手工新建"
+    ]
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "category.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.5.1-grounded-reply-draft",
+    "prompt_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
+    "system_digest": "56fc7e66d82769d94cdf944f391ca94df8f7f63189ab611ff6120c1671204f62",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

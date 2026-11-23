@@ -25,7 +25,7 @@ from sqlalchemy.orm import Session
 
 from pdos_next.agent.enterprise_search.indexing import project
 from pdos_next.agent.enterprise_search.similar_history_models import SimilarHistoryFeedback
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Receipt
 

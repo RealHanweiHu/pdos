@@ -1,0 +1,168 @@
+"use client";
+
+import { useMemo, useState, type ReactNode } from "react";
+import { CaretLeft, CaretRight } from "@phosphor-icons/react";
+import s from "./viz.module.css";
+
+/**
+ * Shared, dependency-free visualizations: a month calendar, a swimlane timeline and a stacked bar.
+ * They only draw dates the caller already has; items without a date are counted, never placed at a guessed day.
+ */
+export type VizTone = "neutral" | "success" | "warning" | "danger" | "primary" | "info";
+
+const DAY = 86_400_000;
+const pad = (n: number) => String(n).padStart(2, "0");
+/** Local calendar day for an ISO instant or a plain YYYY-MM-DD. */
+export function dayKey(value: string | Date): string | null {
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const time = Date.parse(value);
+  return Number.isFinite(time) ? dayKey(new Date(time)) : null;
+}
+const fromKey = (key: string) => { const [y, m, d] = key.split("-").map(Number); return new Date(y, m - 1, d); };
+const todayKey = () => dayKey(new Date())!;
+
+/* ---------------------------------------------------------------- Calendar */
+
+export type CalendarEvent = { id: string; date: string | null; title: string; tone?: VizTone; meta?: string; onOpen?: () => void };
+
+const weekdays = ["一", "二", "三", "四", "五", "六", "日"];
+
+export function MonthCalendar({ events, label = "日历", initialMonth, maxPerDay = 3 }: { events: CalendarEvent[]; label?: string; initialMonth?: string; maxPerDay?: number }) {
+  const dated = useMemo(() => {
+    const map = new Map<string, CalendarEvent[]>();
+    for (const event of events) { const key = event.date && dayKey(event.date); if (!key) continue; map.set(key, [...(map.get(key) ?? []), event]); }
+    return map;
+  }, [events]);
+  const undated = events.filter(event => !event.date || !dayKey(event.date)).length;
+  const firstDated = [...dated.keys()].sort().find(key => key >= todayKey()) ?? [...dated.keys()].sort().at(-1);
+  const start = initialMonth ?? (firstDated ?? todayKey()).slice(0, 7);
+  const [month, setMonth] = useState(start);
+  const [open, setOpen] = useState<string | null>(null);
+  const [year, mon] = month.split("-").map(Number);
+  const first = new Date(year, mon - 1, 1);
+  const lead = (first.getDay() + 6) % 7;
+  const days = new Date(year, mon, 0).getDate();
+  const cells = Array.from({ length: Math.ceil((lead + days) / 7) * 7 }, (_, index) => {
+    const date = new Date(year, mon - 1, index - lead + 1);
+    return { key: dayKey(date)!, day: date.getDate(), inMonth: date.getMonth() === mon - 1 };
+  });
+  const shift = (delta: number) => { const next = new Date(year, mon - 1 + delta, 1); setMonth(`${next.getFullYear()}-${pad(next.getMonth() + 1)}`); setOpen(null); };
+  const today = todayKey();
+  const monthEvents = cells.filter(cell => cell.inMonth && dated.has(cell.key));
+  const Chip = ({ event }: { event: CalendarEvent }) => {
+    const body = <><i className={s.dot} data-tone={event.tone ?? "neutral"} aria-hidden="true"/><span>{event.title}</span></>;
+    return event.onOpen ? <button type="button" className={s.chip} title={event.meta ? `${event.title} · ${event.meta}` : event.title} onClick={event.onOpen}>{body}</button> : <span className={s.chip} title={event.title}>{body}</span>;
+  };
+  return <section className={s.calendar} aria-label={label}>
+    <header className={s.calHead}>
+      <h3>{year}年{mon}月</h3>
+      <div className={s.calNav}>
+        <button type="button" onClick={() => shift(-1)} aria-label="上个月"><CaretLeft size={14}/></button>
+        <button type="button" onClick={() => { setMonth(today.slice(0, 7)); setOpen(null); }}>今天</button>
+        <button type="button" onClick={() => shift(1)} aria-label="下个月"><CaretRight size={14}/></button>
+      </div>
+      {undated > 0 && <span className={s.calNote}>另有 {undated} 项没有日期</span>}
+    </header>
+    <div className={s.grid} role="grid" aria-label={`${year}年${mon}月`}>
+      {weekdays.map(day => <div key={day} className={s.weekday} role="columnheader">{day}</div>)}
+      {cells.map(cell => { const list = dated.get(cell.key) ?? []; const shown = open === cell.key ? list : list.slice(0, maxPerDay); return <div key={cell.key} role="gridcell" className={s.cell} data-out={!cell.inMonth || undefined} data-today={cell.key === today || undefined} data-weekend={[5, 6].includes((fromKey(cell.key).getDay() + 6) % 7) || undefined}>
+        <span className={s.dayNum}>{cell.day}</span>
+        {shown.map(event => <Chip key={event.id} event={event}/>)}
+        {list.length > shown.length && <button type="button" className={s.more} onClick={() => setOpen(cell.key)}>还有 {list.length - shown.length} 项</button>}
+      </div>; })}
+    </div>
+    <ol className={s.agenda} aria-label={`${year}年${mon}月日程`}>
+      {monthEvents.length === 0 && <li className={s.agendaEmpty}>这个月没有安排。</li>}
+      {monthEvents.map(cell => <li key={cell.key}><span className={s.agendaDay} data-today={cell.key === today || undefined}>{mon}月{cell.day}日 · 周{weekdays[(fromKey(cell.key).getDay() + 6) % 7]}</span>{dated.get(cell.key)!.map(event => <Chip key={event.id} event={event}/>)}</li>)}
+    </ol>
+  </section>;
+}
+
+/* --------------------------------------------------------------- Swimlanes */
+
+export type LaneItem = { id: string; title: string; start?: string | null; end?: string | null; tone?: VizTone; meta?: string; onOpen?: () => void };
+export type Lane = { id: string; label: string; sub?: string; onOpen?: () => void; items: LaneItem[] };
+
+type Placed = LaneItem & { from: number; to: number; point: boolean; row: number };
+
+export function Swimlanes({ lanes, label = "泳道", minDays = 28, laneHeading = "", tickUnit }: { lanes: Lane[]; label?: string; minDays?: number; laneHeading?: string; /** Force the axis unit; by default weeks up to 16 weeks, then months. */ tickUnit?: "week" | "month" | "quarter" }) {
+  const today = fromKey(todayKey()).getTime();
+  const time = (value?: string | null) => { const key = value ? dayKey(value) : null; return key ? fromKey(key).getTime() : null; };
+  const all = lanes.flatMap(lane => lane.items.flatMap(item => [time(item.start), time(item.end)])).filter((value): value is number => value !== null);
+  let lo = Math.min(today, ...all), hi = Math.max(today, ...all);
+  lo -= ((new Date(lo).getDay() + 6) % 7) * DAY; // start on Monday
+  if (hi - lo < minDays * DAY) hi = lo + minDays * DAY;
+  hi += 7 * DAY;
+  const span = hi - lo;
+  const pct = (value: number) => ((value - lo) / span) * 100;
+  const weeks = Math.ceil(span / (7 * DAY));
+  const unit = tickUnit ?? (weeks > 16 ? "month" : "week");
+  const ticks: { at: number; label: string }[] = [];
+  if (unit === "quarter") { const d = new Date(lo); d.setDate(1); d.setMonth(Math.floor(d.getMonth() / 3) * 3 + 3); for (; d.getTime() < hi; d.setMonth(d.getMonth() + 3)) ticks.push({ at: d.getTime(), label: `${d.getFullYear()} Q${Math.floor(d.getMonth() / 3) + 1}` }); }
+  else if (unit === "month") { const d = new Date(lo); d.setDate(1); d.setMonth(d.getMonth() + 1); for (; d.getTime() < hi; d.setMonth(d.getMonth() + 1)) ticks.push({ at: d.getTime(), label: `${d.getMonth() + 1}月` }); }
+  else for (let at = lo; at < hi; at += 7 * DAY) { const d = new Date(at); ticks.push({ at, label: `${d.getMonth() + 1}/${d.getDate()}` }); }
+  const placed = lanes.map(lane => {
+    const rows: number[] = [];
+    const items: Placed[] = [];
+    let undated = 0;
+    for (const item of [...lane.items].sort((a, b) => (time(a.start ?? a.end) ?? 0) - (time(b.start ?? b.end) ?? 0))) {
+      const a = time(item.start), b = time(item.end);
+      if (a === null && b === null) { undated++; continue; }
+      const from = pct(a ?? b!), to = b !== null && a !== null ? pct(b + DAY) : from;
+      const point = a === null || b === null || a === b;
+      const width = point ? 0 : to - from;
+      // Greedy packing so overlapping bars get their own row instead of covering each other.
+      const need = from + Math.max(width, 14);
+      let row = rows.findIndex(end => end <= from);
+      if (row === -1) { row = rows.length; rows.push(need); } else rows[row] = need;
+      items.push({ ...item, from, to: point ? from : to, point, row });
+    }
+    return { lane, items, rows: Math.max(rows.length, 1), undated };
+  });
+  return <section className={s.lanes} aria-label={label}>
+    <div className={s.laneScroll}>
+      <div className={s.laneTable}>
+        <div className={s.axis}>
+          <div className={s.laneLabelHead}>{laneHeading}</div>
+          <div className={s.track}>
+            {ticks.map(tick => <span key={tick.at} className={s.tick} style={{ left: `${pct(tick.at)}%` }}>{tick.label}</span>)}
+          </div>
+        </div>
+        {placed.map(({ lane, items, rows, undated }) => <div key={lane.id} className={s.lane}>
+          <div className={s.laneLabel}>
+            {lane.onOpen ? <button type="button" onClick={lane.onOpen}>{lane.label}</button> : <strong>{lane.label}</strong>}
+            {(lane.sub || undated > 0) && <small>{[lane.sub, undated > 0 ? `${undated} 项无日期` : ""].filter(Boolean).join(" · ")}</small>}
+          </div>
+          <div className={s.track} style={{ height: rows * 30 + 12 }}>
+            {ticks.map(tick => <i key={tick.at} className={s.gridLine} style={{ left: `${pct(tick.at)}%` }} aria-hidden="true"/>)}
+            <i className={s.todayLine} style={{ left: `${pct(today)}%` }} aria-hidden="true"/>
+            {items.map(item => {
+              const style = { left: `${item.from}%`, top: item.row * 30 + 6, ...(item.point ? {} : { width: `${Math.max(item.to - item.from, 0.8)}%` }) };
+              const content = <>{item.point && <i className={s.diamond} aria-hidden="true"/>}<span>{item.title}</span></>;
+              const title = [item.title, item.meta].filter(Boolean).join(" · ");
+              return item.onOpen
+                ? <button type="button" key={item.id} className={item.point ? s.marker : s.bar} data-tone={item.tone ?? "neutral"} style={style} title={title} onClick={item.onOpen}>{content}</button>
+                : <span key={item.id} className={item.point ? s.marker : s.bar} data-tone={item.tone ?? "neutral"} style={style} title={title}>{content}</span>;
+            })}
+          </div>
+        </div>)}
+      </div>
+    </div>
+  </section>;
+}
+
+/* ------------------------------------------------------------- StackedBar */
+
+export function StackedBar({ segments, label, caption }: { segments: { key: string; label: string; value: number; tone: VizTone }[]; label: string; caption?: ReactNode }) {
+  const total = segments.reduce((sum, item) => sum + item.value, 0);
+  return <figure className={s.stacked} aria-label={label}>
+    <div className={s.stackTrack} role="img" aria-label={`${label}：${segments.map(item => `${item.label} ${item.value}`).join("，")}`}>
+      {total > 0 && segments.filter(item => item.value > 0).map(item => <i key={item.key} data-tone={item.tone} style={{ flexGrow: item.value }}/>)}
+    </div>
+    <figcaption className={s.legend}>
+      {segments.map(item => <span key={item.key}><i className={s.dot} data-tone={item.tone} aria-hidden="true"/>{item.label}<b>{item.value}</b></span>)}
+      {caption}
+    </figcaption>
+  </figure>;
+}

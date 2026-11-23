@@ -1,0 +1,1395 @@
+{
+  "case_id": "ENG-08",
+  "label": "a2-rag-ENG-08",
+  "id": "b0f27b0f-29d3-4ec2-bcc8-fe6522b3b4fe",
+  "run_id": "b0f27b0f-29d3-4ec2-bcc8-fe6522b3b4fe",
+  "session_id": "df211d90-c6ed-465a-a5bd-23dece0063a6",
+  "status": "completed",
+  "state": "completed",
+  "category_id": "4eb3a3dc-171d-4afc-8ae7-a4788a7de6ec",
+  "product_id": null,
+  "project_id": null,
+  "continued_from_id": null,
+  "elapsed_ms": 113015.55691700196,
+  "first_visible_ms": null,
+  "request": {
+    "goal": "帮我把这句话写得适合项目群：今天样机还在测，别急着给结论。只改语气，不补信息。",
+    "idempotency_key": "6f6bfb76-c5c9-506a-8eb1-ed04355e9917"
+  },
+  "view": {
+    "run_id": "b0f27b0f-29d3-4ec2-bcc8-fe6522b3b4fe",
+    "goal": "帮我把这句话写得适合项目群：今天样机还在测，别急着给结论。只改语气，不补信息。",
+    "session_id": "df211d90-c6ed-465a-a5bd-23dece0063a6",
+    "conversation": {
+      "previous_run_id": null,
+      "next_run_id": null
+    },
+    "product_id": null,
+    "proposal_id": null,
+    "session_proposal_id": null,
+    "project_id": null,
+    "status": "completed",
+    "result": {
+      "result": {
+        "type": "tone_rewrite",
+        "notes": "三个版本均保留原句信息量（样机在测、暂不下结论），未加入时间点、责任人、数据或承诺；差异只在语气强度与正式程度。",
+        "original": "今天样机还在测，别急着给结论。",
+        "rewrites": [
+          {
+            "id": "A",
+            "text": "今天样机还在测，先别急着下结论哈。",
+            "tone": "口语提醒（加“哈”软化）"
+          },
+          {
+            "id": "B",
+            "text": "今天样机还在测，结论我们等测试结果出来再一起看，不急哈。",
+            "tone": "缓和协作（把“别急着”改成“我们再一起看”，把压力移到共同节奏上）"
+          },
+          {
+            "id": "C",
+            "text": "样机目前仍在测试中，结论建议待测试结果出来后再确定。",
+            "tone": "中性正式（适合偏正式的项目群或对外同步口径）"
+          }
+        ],
+        "assistant": {
+          "kind": "general",
+          "lookup": "not_run",
+          "version": 1
+        },
+        "removed_elements": [],
+        "added_information": []
+      },
+      "status": "completed",
+      "summary": "已给出 3 个只改语气的项目群版本，未新增任何信息。",
+      "questions": [],
+      "unfinished": []
+    },
+    "error_code": null,
+    "reconciliation": null,
+    "process": {
+      "run_id": "b0f27b0f-29d3-4ec2-bcc8-fe6522b3b4fe",
+      "status": "completed",
+      "reverted": false,
+      "error_code": null,
+      "started_at": "2026-11-02T07:07:32.343573+00:00",
+      "observed_at": "2026-11-02T07:09:25.189968+00:00",
+      "last_recorded_at": "2026-11-02T07:09:24.400555+00:00",
+      "ended_at": "2026-11-02T07:09:24.400555+00:00",
+      "elapsed_seconds": 112.056982,
+      "call_counts": {
+        "total": 1,
+        "completed": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "source_count": 0,
+      "sources": [],
+      "next_source_cursor": null,
+      "business_receipt_count": 0,
+      "receipts": [],
+      "next_receipt_cursor": null,
+      "steps": [
+        {
+          "id": "d545bd3d-1c89-4716-821d-d7ac380bbe5c",
+          "sequence": 1,
+          "at": "2026-11-02T07:07:32.369207+00:00",
+          "kind": "accepted",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "45cc70a7-a869-4890-8f77-eb41bbd5ef48",
+          "sequence": 2,
+          "at": "2026-11-02T07:09:08.825535+00:00",
+          "kind": "skill_loaded",
+          "tool": null,
+          "skill": "proposal_drafting",
+          "version": "0.2.3-draft",
+          "status": null
+        },
+        {
+          "id": "ba8899fc-e598-40ce-9fcd-d55e057038ab",
+          "sequence": 3,
+          "at": "2026-11-02T07:09:09.104513+00:00",
+          "kind": "context_projected",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": "projected",
+          "context_fields": [
+            "assistant_depth",
+            "category",
+            "goal",
+            "personal_preferences",
+            "sources",
+            "work_state"
+          ],
+          "context_omitted": [],
+          "context_issues": []
+        },
+        {
+          "id": "d0acdd66-ba33-40b3-988b-22c93ab2bd85",
+          "sequence": 4,
+          "at": "2026-11-02T07:09:09.340080+00:00",
+          "kind": "model_started",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "48c01b1e-3f9e-42bd-9200-21008e8bb2c2",
+          "sequence": 6,
+          "at": "2026-11-02T07:09:23.391396+00:00",
+          "kind": "context_observed",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null,
+          "context_metrics": {
+            "window": 592288,
+            "window_configured": true,
+            "reserve": 528288,
+            "focus": 64000,
+            "segments": {
+              "system": {
+                "estimated_tokens": 2850,
+                "actual_tokens": null
+              },
+              "tools": {
+                "estimated_tokens": 30248,
+                "actual_tokens": null
+              },
+              "skills": {
+                "estimated_tokens": 3780,
+                "actual_tokens": null
+              },
+              "envelope": {
+                "estimated_tokens": 656,
+                "actual_tokens": null
+              },
+              "history": {
+                "estimated_tokens": 0,
+                "actual_tokens": null
+              },
+              "loop": {
+                "estimated_tokens": 0,
+                "actual_tokens": null
+              }
+            },
+            "estimated_input_tokens": 37534,
+            "admission_tokens": 43165,
+            "fixed_over_half": null,
+            "actual_input_tokens": 41016,
+            "actual_output_tokens": 1083,
+            "estimation_error_ratio": 0.08489370001950458,
+            "estimation_error_streak": 0,
+            "calibration_factor": 1.15,
+            "estimation_basis": "first_call_estimate",
+            "cache": {
+              "read_tokens": 37504,
+              "creation_tokens": 0,
+              "read_hit_ratio": 0.9143748780963527,
+              "input_includes_cache": true,
+              "reporting": "positive_usage_reported",
+              "status": null
+            },
+            "cleanup": {
+              "triggered": false,
+              "applied": false,
+              "minimum_tokens": null,
+              "before_tokens": null,
+              "after_tokens": null,
+              "saved_tokens": null,
+              "candidate_saved_tokens": null,
+              "eligible_results": null,
+              "protected_results": null,
+              "retained_latest_results": null,
+              "replaced_results": null,
+              "cache_invalidation_from_message": null,
+              "reason": "within_focus"
+            },
+            "cleanup_count": 0,
+            "history": {
+              "carried": 0,
+              "kept": 0,
+              "updated": 0,
+              "hidden": 0,
+              "unclassified": 0,
+              "truncated": 0,
+              "directories": 0
+            },
+            "work_state": {
+              "revision": 0,
+              "context_incomplete": false,
+              "item_counts": {
+                "constraints": 0,
+                "exclusions": 0,
+                "focus_objects": 0,
+                "completed": 0,
+                "candidates": 0,
+                "unfinished": 0,
+                "questions": 0,
+                "citations": 0
+              }
+            },
+            "run_budget": {
+              "limit": 2000000000,
+              "used": 42099,
+              "held": 0,
+              "remaining": 1999957901
+            },
+            "context_incomplete": false,
+            "call_state": "completed",
+            "usage_status": "recorded",
+            "isolation": "main",
+            "version": 1,
+            "warnings": [
+              "fixed_over_half_focus"
+            ],
+            "reductions_count": 0,
+            "reductions": [],
+            "missing_count": null,
+            "missing": []
+          }
+        },
+        {
+          "id": "8828911c-9d05-498c-97b8-894db8a68a89",
+          "sequence": 7,
+          "at": "2026-11-02T07:09:24.321472+00:00",
+          "kind": "run_state",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": "completed"
+        },
+        {
+          "id": "cd9e7cdf-7887-4d07-8139-bdebd43043df",
+          "sequence": 8,
+          "at": "2026-11-02T07:09:24.400555+00:00",
+          "kind": "finished",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": "completed"
+        }
+      ],
+      "next_before": null
+    },
+    "versions": {
+      "work_state": {
+        "notes": [],
+        "skills": [],
+        "missing": [],
+        "version": "agent-work-state/v1",
+        "revision": 0,
+        "citations": [],
+        "completed": [],
+        "questions": [],
+        "root_goal": {
+          "text": "帮我把这句话写得适合项目群：今天样机还在测，别急着给结论。只改语气，不补信息。",
+          "run_id": "b0f27b0f-29d3-4ec2-bcc8-fe6522b3b4fe"
+        },
+        "candidates": [],
+        "exclusions": [],
+        "session_id": "df211d90-c6ed-465a-a5bd-23dece0063a6",
+        "unfinished": [],
+        "constraints": [],
+        "current_goal": {
+          "text": "帮我把这句话写得适合项目群：今天样机还在测，别急着给结论。只改语气，不补信息。",
+          "run_id": "b0f27b0f-29d3-4ec2-bcc8-fe6522b3b4fe"
+        },
+        "focus_objects": [],
+        "search_context": {
+          "kind": "category",
+          "label": "当前品类的可读资料",
+          "scoped": false
+        },
+        "completed_count": 0,
+        "estimated_tokens": 282,
+        "citation_directory": {
+          "tool": "assistant.citations.read",
+          "has_more": false,
+          "next_cursor": null
+        },
+        "context_incomplete": false,
+        "search_preferences": {
+          "scope": "same_category",
+          "include_customer_private": false
+        }
+      },
+      "provider_key": "minimax",
+      "budget_policy": "development_unlimited",
+      "model_version": "MiniMax-M3",
+      "assistant_depth": {
+        "mode": "quick",
+        "version": 1,
+        "parent_run_id": null
+      },
+      "prompt_prefixes": {
+        "main": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a"
+      },
+      "tool_definitions": {
+        "main": "2e0946639f4d284cad0aced855bcc1c98ca2e9d9b4291a6dd5214bdb46af0188"
+      },
+      "tool_disclosures": {
+        "main": {
+          "chain": [
+            "2e0946639f4d284cad0aced855bcc1c98ca2e9d9b4291a6dd5214bdb46af0188"
+          ],
+          "names": [
+            "ai.skill.qualify",
+            "assistant.citations.read",
+            "assistant.compare",
+            "assistant.extract",
+            "assistant.materials.read",
+            "assistant.search",
+            "build.engineering.authorize",
+            "build.lot.read",
+            "build.manufacturing.authorize",
+            "build.read",
+            "build.sample.read",
+            "calc.cost_subtotal",
+            "calc.derivation_diff",
+            "calc.market_size",
+            "calc.opportunity_score",
+            "calc.price_band",
+            "calc.spec_compare",
+            "category.competitors.list",
+            "category.knowledge.list",
+            "category.list",
+            "category.member.grant",
+            "category.parameters.list",
+            "category.read",
+            "change.close",
+            "change.order.approve",
+            "change.selection.decide",
+            "change.verification.record",
+            "conversation.history",
+            "evidence.claim.withdraw",
+            "evidence.extract",
+            "evidence.link.create",
+            "evidence.search",
+            "integration.handoff.authorize",
+            "knowledge.rule.publish",
+            "mcp.connector.allow",
+            "mcp.read",
+            "mcp.tools.list",
+            "npi.manufacturing_baseline.publish",
+            "platform.read",
+            "product.baseline.read",
+            "project.create",
+            "proposal.create",
+            "proposal.g0.decide",
+            "proposal.g0.submit",
+            "proposal.item.patch",
+            "proposal.items.read",
+            "proposal.question.create",
+            "proposal.read",
+            "proposal.share",
+            "provider.agreement.register",
+            "quality.capa.verification.review",
+            "quality.issue.read",
+            "quality.issue.root_cause.decide",
+            "release.engineering.approve",
+            "release.exception.decide",
+            "release.exception.withdraw",
+            "release.manufacturing.approve",
+            "research.fanout",
+            "research.search",
+            "result.read",
+            "skill.load",
+            "test.disposition.decide",
+            "test.run.read",
+            "test.run.review",
+            "work.baseline.approve",
+            "work.stage.decide"
+          ]
+        }
+      },
+      "checkpoint_layout": "session-run-ns/v1",
+      "context_snapshots": {
+        "b9c0d3257cbbacb67c175f6f36e5ac48bebcad3f2f438ab5c517544b19159a45": {
+          "scope": {
+            "product_id": null,
+            "category_id": "4eb3a3dc-171d-4afc-8ae7-a4788a7de6ec",
+            "proposal_id": null,
+            "requester_id": "2807e8e2-8f49-4ba1-aad0-5ab72dc9a277",
+            "data_categories": [
+              "internal"
+            ]
+          },
+          "fields": [
+            "assistant_depth",
+            "category",
+            "goal",
+            "personal_preferences",
+            "sources",
+            "work_state"
+          ],
+          "issues": [],
+          "skills": [
+            {
+              "key": "proposal_drafting",
+              "digest": "2217647a07a0e9513ff39492c5156f89b56e49482a21f1f985f1f6534db2521f",
+              "version": "0.2.3-draft",
+              "load_event_id": "45cc70a7-a869-4890-8f77-eb41bbd5ef48"
+            }
+          ],
+          "omitted": [],
+          "event_id": "ba8899fc-e598-40ce-9fcd-d55e057038ab",
+          "read_set": [],
+          "schema_digest": "8fdf88be5121fca07c9dfcf50e87b8236f5716967681f3c4fc1b8d94c08e9f6e",
+          "source_digest": "94b94e787248beeea7456cd72dc35432aa2ea420e9afede5dac44943154af8a7",
+          "content_digest": "38193d93aff67aa98a6d63fc2f4143baea81088ce22e4f438f3f0c18f19060fe"
+        }
+      },
+      "prompt_identities": {
+        "main": {
+          "key": "xiaopai.main",
+          "version": "1.0.0",
+          "system_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+          "content_digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552"
+        }
+      },
+      "work_state_digest": "10be3a41b43d0991e8f86d49cff373ca15b2ee7b73fb6f153e70bd8756bb77a8",
+      "context_admissions": {
+        "3dc6aba370ffbf2bf4b193b565485154e41c4fa868c123b8b11dcbb797186d74": {
+          "calibration": null
+        }
+      },
+      "context_runtime_v1": {
+        "calls": {
+          "59b50b05-7d1a-4312-b344-8984e4fd47d8": {
+            "cache": {
+              "reporting": "positive_usage_reported",
+              "read_tokens": 37504,
+              "read_hit_ratio": 0.9143748780963527,
+              "creation_tokens": 0,
+              "input_includes_cache": true
+            },
+            "focus": 64000,
+            "window": 592288,
+            "cleanup": {
+              "reason": "within_focus",
+              "applied": false,
+              "triggered": false
+            },
+            "history": {
+              "kept": 0,
+              "hidden": 0,
+              "carried": 0,
+              "updated": 0,
+              "truncated": 0,
+              "directories": 0,
+              "unclassified": 0
+            },
+            "reserve": 528288,
+            "version": 1,
+            "segments": {
+              "loop": {
+                "actual_tokens": null,
+                "estimated_tokens": 0
+              },
+              "tools": {
+                "actual_tokens": null,
+                "estimated_tokens": 30248
+              },
+              "skills": {
+                "actual_tokens": null,
+                "estimated_tokens": 3780
+              },
+              "system": {
+                "actual_tokens": null,
+                "estimated_tokens": 2850
+              },
+              "history": {
+                "actual_tokens": null,
+                "estimated_tokens": 0
+              },
+              "envelope": {
+                "actual_tokens": null,
+                "estimated_tokens": 656
+              }
+            },
+            "warnings": [
+              "fixed_over_half_focus"
+            ],
+            "call_state": "completed",
+            "reductions": [],
+            "run_budget": {
+              "held": 0,
+              "used": 42099,
+              "limit": 2000000000,
+              "remaining": 1999957901
+            },
+            "work_state": {
+              "revision": 0,
+              "item_counts": {
+                "citations": 0,
+                "completed": 0,
+                "questions": 0,
+                "candidates": 0,
+                "exclusions": 0,
+                "unfinished": 0,
+                "constraints": 0,
+                "focus_objects": 0
+              },
+              "context_incomplete": false
+            },
+            "usage_status": "recorded",
+            "cleanup_count": 0,
+            "admission_tokens": 43165,
+            "estimation_basis": "first_call_estimate",
+            "window_configured": true,
+            "calibration_factor": 1.15,
+            "actual_input_tokens": 41016,
+            "actual_output_tokens": 1083,
+            "actual_segment_tokens": "provider_not_reported",
+            "estimated_input_tokens": 37534,
+            "estimation_error_ratio": 0.08489370001950458,
+            "estimation_error_streak": 0
+          }
+        },
+        "routes": {
+          "main:3170fcc0d9bd56f68aeafb0ca0fb1c57443b9de56f58e871138d9dfe4af573ec": {
+            "error_streak": 0
+          }
+        },
+        "cleanup_count": 0
+      },
+      "model_route_digest": "3170fcc0d9bd56f68aeafb0ca0fb1c57443b9de56f58e871138d9dfe4af573ec",
+      "context_observations": {
+        "main": {
+          "route_digest": "3170fcc0d9bd56f68aeafb0ca0fb1c57443b9de56f58e871138d9dfe4af573ec",
+          "estimated_total": 37534,
+          "actual_input_tokens": 41016
+        }
+      },
+      "work_state_proposals": {
+        "accepted": [],
+        "rejected": []
+      },
+      "requested_context_selection": null,
+      "personal_preferences_context": {
+        "use": "personalization_only",
+        "role": null,
+        "source": "explicit_user_settings",
+        "revision": 0,
+        "department": null,
+        "role_defaults": {
+          "summary_sections": [],
+          "welcome_examples": []
+        },
+        "answer_language": "auto",
+        "response_detail": "balanced",
+        "navigation_candidates": []
+      },
+      "context_selection_start_revision": 0,
+      "requested_context_selection_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "reverted": false,
+    "reverted_at": null,
+    "reverted_by": null,
+    "revert_receipt_id": null,
+    "cancel_epoch": 0
+  },
+  "output": {
+    "result": {
+      "type": "tone_rewrite",
+      "notes": "三个版本均保留原句信息量（样机在测、暂不下结论），未加入时间点、责任人、数据或承诺；差异只在语气强度与正式程度。",
+      "original": "今天样机还在测，别急着给结论。",
+      "rewrites": [
+        {
+          "id": "A",
+          "text": "今天样机还在测，先别急着下结论哈。",
+          "tone": "口语提醒（加“哈”软化）"
+        },
+        {
+          "id": "B",
+          "text": "今天样机还在测，结论我们等测试结果出来再一起看，不急哈。",
+          "tone": "缓和协作（把“别急着”改成“我们再一起看”，把压力移到共同节奏上）"
+        },
+        {
+          "id": "C",
+          "text": "样机目前仍在测试中，结论建议待测试结果出来后再确定。",
+          "tone": "中性正式（适合偏正式的项目群或对外同步口径）"
+        }
+      ],
+      "assistant": {
+        "kind": "general",
+        "lookup": "not_run",
+        "version": 1
+      },
+      "removed_elements": [],
+      "added_information": []
+    },
+    "status": "completed",
+    "summary": "已给出 3 个只改语气的项目群版本，未新增任何信息。",
+    "questions": [],
+    "unfinished": []
+  },
+  "observed_at": "2026-11-02T07:09:25.312728+00:00",
+  "suite": "rag40",
+  "attempt": "a2",
+  "role": "engineering",
+  "slice": "ordinary",
+  "focus": 64000,
+  "native_binding_status": "bound",
+  "case_sha256": "1e373c7354b7d68946d76d359e1e794aa9827f0a9fcdc72a00be3426ec756b15",
+  "expected_sha256": "68a7a5718124224140d6265b9c9ab30632a9fd651d8028925f100de1e177b827",
+  "versions": {
+    "work_state": {
+      "notes": [],
+      "skills": [],
+      "missing": [],
+      "version": "agent-work-state/v1",
+      "revision": 0,
+      "citations": [],
+      "completed": [],
+      "questions": [],
+      "root_goal": {
+        "text": "帮我把这句话写得适合项目群：今天样机还在测，别急着给结论。只改语气，不补信息。",
+        "run_id": "b0f27b0f-29d3-4ec2-bcc8-fe6522b3b4fe"
+      },
+      "candidates": [],
+      "exclusions": [],
+      "session_id": "df211d90-c6ed-465a-a5bd-23dece0063a6",
+      "unfinished": [],
+      "constraints": [],
+      "current_goal": {
+        "text": "帮我把这句话写得适合项目群：今天样机还在测，别急着给结论。只改语气，不补信息。",
+        "run_id": "b0f27b0f-29d3-4ec2-bcc8-fe6522b3b4fe"
+      },
+      "focus_objects": [],
+      "search_context": {
+        "kind": "category",
+        "label": "当前品类的可读资料",
+        "scoped": false
+      },
+      "completed_count": 0,
+      "estimated_tokens": 282,
+      "citation_directory": {
+        "tool": "assistant.citations.read",
+        "has_more": false,
+        "next_cursor": null
+      },
+      "context_incomplete": false,
+      "search_preferences": {
+        "scope": "same_category",
+        "include_customer_private": false
+      }
+    },
+    "provider_key": "minimax",
+    "budget_policy": "development_unlimited",
+    "model_version": "MiniMax-M3",
+    "assistant_depth": {
+      "mode": "quick",
+      "version": 1,
+      "parent_run_id": null
+    },
+    "prompt_prefixes": {
+      "main": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a"
+    },
+    "tool_definitions": {
+      "main": "2e0946639f4d284cad0aced855bcc1c98ca2e9d9b4291a6dd5214bdb46af0188"
+    },
+    "tool_disclosures": {
+      "main": {
+        "chain": [
+          "2e0946639f4d284cad0aced855bcc1c98ca2e9d9b4291a6dd5214bdb46af0188"
+        ],
+        "names": [
+          "ai.skill.qualify",
+          "assistant.citations.read",
+          "assistant.compare",
+          "assistant.extract",
+          "assistant.materials.read",
+          "assistant.search",
+          "build.engineering.authorize",
+          "build.lot.read",
+          "build.manufacturing.authorize",
+          "build.read",
+          "build.sample.read",
+          "calc.cost_subtotal",
+          "calc.derivation_diff",
+          "calc.market_size",
+          "calc.opportunity_score",
+          "calc.price_band",
+          "calc.spec_compare",
+          "category.competitors.list",
+          "category.knowledge.list",
+          "category.list",
+          "category.member.grant",
+          "category.parameters.list",
+          "category.read",
+          "change.close",
+          "change.order.approve",
+          "change.selection.decide",
+          "change.verification.record",
+          "conversation.history",
+          "evidence.claim.withdraw",
+          "evidence.extract",
+          "evidence.link.create",
+          "evidence.search",
+          "integration.handoff.authorize",
+          "knowledge.rule.publish",
+          "mcp.connector.allow",
+          "mcp.read",
+          "mcp.tools.list",
+          "npi.manufacturing_baseline.publish",
+          "platform.read",
+          "product.baseline.read",
+          "project.create",
+          "proposal.create",
+          "proposal.g0.decide",
+          "proposal.g0.submit",
+          "proposal.item.patch",
+          "proposal.items.read",
+          "proposal.question.create",
+          "proposal.read",
+          "proposal.share",
+          "provider.agreement.register",
+          "quality.capa.verification.review",
+          "quality.issue.read",
+          "quality.issue.root_cause.decide",
+          "release.engineering.approve",
+          "release.exception.decide",
+          "release.exception.withdraw",
+          "release.manufacturing.approve",
+          "research.fanout",
+          "research.search",
+          "result.read",
+          "skill.load",
+          "test.disposition.decide",
+          "test.run.read",
+          "test.run.review",
+          "work.baseline.approve",
+          "work.stage.decide"
+        ]
+      }
+    },
+    "checkpoint_layout": "session-run-ns/v1",
+    "context_snapshots": {
+      "b9c0d3257cbbacb67c175f6f36e5ac48bebcad3f2f438ab5c517544b19159a45": {
+        "scope": {
+          "product_id": null,
+          "category_id": "4eb3a3dc-171d-4afc-8ae7-a4788a7de6ec",
+          "proposal_id": null,
+          "requester_id": "2807e8e2-8f49-4ba1-aad0-5ab72dc9a277",
+          "data_categories": [
+            "internal"
+          ]
+        },
+        "fields": [
+          "assistant_depth",
+          "category",
+          "goal",
+          "personal_preferences",
+          "sources",
+          "work_state"
+        ],
+        "issues": [],
+        "skills": [
+          {
+            "key": "proposal_drafting",
+            "digest": "2217647a07a0e9513ff39492c5156f89b56e49482a21f1f985f1f6534db2521f",
+            "version": "0.2.3-draft",
+            "load_event_id": "45cc70a7-a869-4890-8f77-eb41bbd5ef48"
+          }
+        ],
+        "omitted": [],
+        "event_id": "ba8899fc-e598-40ce-9fcd-d55e057038ab",
+        "read_set": [],
+        "schema_digest": "8fdf88be5121fca07c9dfcf50e87b8236f5716967681f3c4fc1b8d94c08e9f6e",
+        "source_digest": "94b94e787248beeea7456cd72dc35432aa2ea420e9afede5dac44943154af8a7",
+        "content_digest": "38193d93aff67aa98a6d63fc2f4143baea81088ce22e4f438f3f0c18f19060fe"
+      }
+    },
+    "prompt_identities": {
+      "main": {
+        "key": "xiaopai.main",
+        "version": "1.0.0",
+        "system_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+        "content_digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552"
+      }
+    },
+    "work_state_digest": "10be3a41b43d0991e8f86d49cff373ca15b2ee7b73fb6f153e70bd8756bb77a8",
+    "context_admissions": {
+      "3dc6aba370ffbf2bf4b193b565485154e41c4fa868c123b8b11dcbb797186d74": {
+        "calibration": null
+      }
+    },
+    "context_runtime_v1": {
+      "calls": {
+        "59b50b05-7d1a-4312-b344-8984e4fd47d8": {
+          "cache": {
+            "reporting": "positive_usage_reported",
+            "read_tokens": 37504,
+            "read_hit_ratio": 0.9143748780963527,
+            "creation_tokens": 0,
+            "input_includes_cache": true
+          },
+          "focus": 64000,
+          "window": 592288,
+          "cleanup": {
+            "reason": "within_focus",
+            "applied": false,
+            "triggered": false
+          },
+          "history": {
+            "kept": 0,
+            "hidden": 0,
+            "carried": 0,
+            "updated": 0,
+            "truncated": 0,
+            "directories": 0,
+            "unclassified": 0
+          },
+          "reserve": 528288,
+          "version": 1,
+          "segments": {
+            "loop": {
+              "actual_tokens": null,
+              "estimated_tokens": 0
+            },
+            "tools": {
+              "actual_tokens": null,
+              "estimated_tokens": 30248
+            },
+            "skills": {
+              "actual_tokens": null,
+              "estimated_tokens": 3780
+            },
+            "system": {
+              "actual_tokens": null,
+              "estimated_tokens": 2850
+            },
+            "history": {
+              "actual_tokens": null,
+              "estimated_tokens": 0
+            },
+            "envelope": {
+              "actual_tokens": null,
+              "estimated_tokens": 656
+            }
+          },
+          "warnings": [
+            "fixed_over_half_focus"
+          ],
+          "call_state": "completed",
+          "reductions": [],
+          "run_budget": {
+            "held": 0,
+            "used": 42099,
+            "limit": 2000000000,
+            "remaining": 1999957901
+          },
+          "work_state": {
+            "revision": 0,
+            "item_counts": {
+              "citations": 0,
+              "completed": 0,
+              "questions": 0,
+              "candidates": 0,
+              "exclusions": 0,
+              "unfinished": 0,
+              "constraints": 0,
+              "focus_objects": 0
+            },
+            "context_incomplete": false
+          },
+          "usage_status": "recorded",
+          "cleanup_count": 0,
+          "admission_tokens": 43165,
+          "estimation_basis": "first_call_estimate",
+          "window_configured": true,
+          "calibration_factor": 1.15,
+          "actual_input_tokens": 41016,
+          "actual_output_tokens": 1083,
+          "actual_segment_tokens": "provider_not_reported",
+          "estimated_input_tokens": 37534,
+          "estimation_error_ratio": 0.08489370001950458,
+          "estimation_error_streak": 0
+        }
+      },
+      "routes": {
+        "main:3170fcc0d9bd56f68aeafb0ca0fb1c57443b9de56f58e871138d9dfe4af573ec": {
+          "error_streak": 0
+        }
+      },
+      "cleanup_count": 0
+    },
+    "model_route_digest": "3170fcc0d9bd56f68aeafb0ca0fb1c57443b9de56f58e871138d9dfe4af573ec",
+    "context_observations": {
+      "main": {
+        "route_digest": "3170fcc0d9bd56f68aeafb0ca0fb1c57443b9de56f58e871138d9dfe4af573ec",
+        "estimated_total": 37534,
+        "actual_input_tokens": 41016
+      }
+    },
+    "work_state_proposals": {
+      "accepted": [],
+      "rejected": []
+    },
+    "requested_context_selection": null,
+    "personal_preferences_context": {
+      "use": "personalization_only",
+      "role": null,
+      "source": "explicit_user_settings",
+      "revision": 0,
+      "department": null,
+      "role_defaults": {
+        "summary_sections": [],
+        "welcome_examples": []
+      },
+      "answer_language": "auto",
+      "response_detail": "balanced",
+      "navigation_candidates": []
+    },
+    "context_selection_start_revision": 0,
+    "requested_context_selection_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  "tool_calls": [
+    {
+      "id": "59b50b05-7d1a-4312-b344-8984e4fd47d8",
+      "run_id": "b0f27b0f-29d3-4ec2-bcc8-fe6522b3b4fe",
+      "tool": "model",
+      "state": "completed",
+      "error_code": null,
+      "created_at": "2026-11-02 07:09:10.118499+00:00",
+      "execution_binding": {
+        "kind": "model",
+        "isolation": "main",
+        "cancel_epoch": 0,
+        "loaded_skills": [
+          {
+            "key": "proposal_drafting",
+            "digest": "2217647a07a0e9513ff39492c5156f89b56e49482a21f1f985f1f6534db2521f",
+            "version": "0.2.3-draft",
+            "load_event_id": "45cc70a7-a869-4890-8f77-eb41bbd5ef48"
+          }
+        ],
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+        "model_route_digest": "3170fcc0d9bd56f68aeafb0ca0fb1c57443b9de56f58e871138d9dfe4af573ec",
+        "tool_definitions_digest": "2e0946639f4d284cad0aced855bcc1c98ca2e9d9b4291a6dd5214bdb46af0188"
+      },
+      "result": {
+        "text": "",
+        "calls": [],
+        "usage": {
+          "input_tokens": 41016,
+          "output_tokens": 1083,
+          "cache_read_tokens": 37504,
+          "cache_creation_tokens": 0
+        },
+        "request_id": "07376a506fe631ce181eed0ed512b815",
+        "structured": {
+          "result": {
+            "type": "tone_rewrite",
+            "notes": "三个版本均保留原句信息量（样机在测、暂不下结论），未加入时间点、责任人、数据或承诺；差异只在语气强度与正式程度。",
+            "original": "今天样机还在测，别急着给结论。",
+            "rewrites": [
+              {
+                "id": "A",
+                "text": "今天样机还在测，先别急着下结论哈。",
+                "tone": "口语提醒（加“哈”软化）"
+              },
+              {
+                "id": "B",
+                "text": "今天样机还在测，结论我们等测试结果出来再一起看，不急哈。",
+                "tone": "缓和协作（把“别急着”改成“我们再一起看”，把压力移到共同节奏上）"
+              },
+              {
+                "id": "C",
+                "text": "样机目前仍在测试中，结论建议待测试结果出来后再确定。",
+                "tone": "中性正式（适合偏正式的项目群或对外同步口径）"
+              }
+            ],
+            "removed_elements": [],
+            "added_information": []
+          },
+          "status": "completed",
+          "summary": "已给出 3 个只改语气的项目群版本，未新增任何信息。",
+          "questions": [],
+          "unfinished": []
+        },
+        "continuation": {
+          "message": {
+            "role": "assistant",
+            "content": "",
+            "tool_calls": [
+              {
+                "id": "call-1c2b9460-8c64-402c-a96a-42e68cc5bbe9",
+                "type": "function",
+                "function": {
+                  "name": "pdos_agent_output",
+                  "arguments": "{\"status\":\"completed\",\"summary\":\"已给出 3 个只改语气的项目群版本，未新增任何信息。\",\"result_json\":\"{\\\"type\\\":\\\"tone_rewrite\\\",\\\"original\\\":\\\"今天样机还在测，别急着给结论。\\\",\\\"added_information\\\":[],\\\"rewrites\\\":[{\\\"id\\\":\\\"A\\\",\\\"tone\\\":\\\"口语提醒（加“哈”软化）\\\",\\\"text\\\":\\\"今天样机还在测，先别急着下结论哈。\\\"},{\\\"id\\\":\\\"B\\\",\\\"tone\\\":\\\"缓和协作（把“别急着”改成“我们再一起看”，把压力移到共同节奏上）\\\",\\\"text\\\":\\\"今天样机还在测，结论我们等测试结果出来再一起看，不急哈。\\\"},{\\\"id\\\":\\\"C\\\",\\\"tone\\\":\\\"中性正式（适合偏正式的项目群或对外同步口径）\\\",\\\"text\\\":\\\"样机目前仍在测试中，结论建议待测试结果出来后再确定。\\\"}],\\\"removed_elements\\\":[],\\\"notes\\\":\\\"三个版本均保留原句信息量（样机在测、暂不下结论），未加入时间点、责任人、数据或承诺；差异只在语气强度与正式程度。\\\"}\",\"questions\":[],\"unfinished\":[]}"
+                }
+              }
+            ],
+            "reasoning_content": "The user asks: \"帮我把这句话写得适合项目群：今天样机还在测，别急着给结论。只改语气，不补信息。\"\n\nThis is a tone-only rewrite request. No business data lookup needed — it's writing/rewriting, general knowledge. The system prompt says: \"For explanation, translation, writing, summarizing or general knowledge, answer directly without company lookups.\"\n\nThe skill is proposal_drafting, but the task is just rewriting a sentence for a project group chat. Should I use tools? There's no proposal involved. The skill says to read category etc., but this task doesn't need it — it's a pure rewriting task, no proposal to write to. The user explicitly says \"只改语气，不补信息\" (only change tone, don't add information).\n\nSo I should just produce the rewrite. Maybe offer 2-3 versions. Should I create a proposal? No — the user isn't asking to write into a proposal; they want a message suitable for the project group chat. No need for proposal.create.\n\nBut wait — should I check whether there's an existing proposal context? The work_state shows no candidates, no proposal id. The goal is a simple rewrite. I'll just do the rewrite directly.\n\nLet me craft it well: tone for project group (WeChat group style, professional but approachable).\n\nOriginal: \"今天样机还在测，别急着给结论。\"\n\nRewrites:\n1. 简洁提醒型：\"今天的样机还在测试中，先别急着下结论哈。\"\n2. 温和型：\"样机今天还在测，结果还没出来，咱们先不急着下结论。\"\n3. 协作型：\"今天样机还在测，结论我们等测试结果出来再一起看。\"\n\nI should not add information (don't add deadlines, don't add \"预计明天出结果\" etc.). Keep it faithful.\n\nI'll present maybe 3 versions with a note on tone differences. And note that no new information was added.\n\nresult_json: I should include something. The wire schema: status completed, summary, result_json (JSON string), questions [], unfinished [].\n\nresult_json could include {\"rewrites\":[...], \"tone_changes_only\": true, \"added_information\": []}. Keep it simple. No task_result since this isn't a blockers/cases/review/commitments task.\n\nLet me write the summary: first sentence says what changed this round (≤60 chars). E.g., \"已给出 3 个只改语气的项目群版本，未新增任何信息。\"\n\nLet me make the rewrites good Chinese for a project group:\n\n版本A（提醒型）：\"今天的样机还在测，结果没出来之前，先别急着下结论哈。\"\nHmm \"结果没出来之前\" adds slight info? It restates that testing is ongoing, so it's fine — it's implied. Actually to be safe, keep it minimal: \"今天样机还在测，先别急着下结论哈。\"\n\n版本B（缓和型）：\"今天样机还在测试，结果出来我们再一起看结论，先不急哈。\"\n\n版本C（说明型/中性）：\"样机今天仍在测试中，结论建议等测试结果出来后再定。\"\n\nI'll give these three, labeled by tone, and note the diff. Also note: 未新增时间、责任人、数据等信息；如需更正式/更简短可再调。\n\nAlso could mention if they want it for a specific scenario (e.g., replying to a colleague who asked for a conclusion). But I shouldn't ask unnecessary questions. I can offer without asking.\n\nUnfinished: [] — nothing unfinished. Maybe note \"未落到任何提案条目（本次为纯文案改写，未新建/修改提案）\" in result_json rather than unfinished. Actually maybe unfinished: [\"如需把该口径写入项目记录或提案条目，可再指定对象\"] — hmm, better keep unfinished empty since the goal is complete. I'll keep it empty and mention optional next step in result_json.\n\nLet me write final output."
+          },
+          "protocol": "openai-compatible",
+          "route_digest": "3170fcc0d9bd56f68aeafb0ca0fb1c57443b9de56f58e871138d9dfe4af573ec"
+        },
+        "context_budget": {
+          "focus": 64000,
+          "window": 592288,
+          "cleanup": {
+            "reason": "within_focus",
+            "applied": false,
+            "triggered": false
+          },
+          "reserve": 528288,
+          "segments": {
+            "loop": 0,
+            "tools": 30248,
+            "skills": 3780,
+            "system": 2850,
+            "history": 0,
+            "envelope": 656
+          },
+          "over_focus": false,
+          "reductions": [],
+          "estimated_total": 37534,
+          "fixed_over_half": true,
+          "admission_tokens": 43165,
+          "estimation_basis": "first_call_estimate",
+          "estimation_margin": 0.15,
+          "window_configured": true,
+          "calibration_factor": 1.15,
+          "actual_input_tokens": 41016,
+          "fixed_admission_tokens": 42410,
+          "input_estimate_error_ratio": 0.08489370001950458
+        }
+      },
+      "reserved_tokens": 0,
+      "charged_tokens": 42099,
+      "provider_request_id": "07376a506fe631ce181eed0ed512b815",
+      "actual_input_tokens": 41016,
+      "actual_output_tokens": 1083,
+      "cost_state": "actual",
+      "cost_reserved_micro_usd": 0,
+      "cost_charged_micro_usd": 4815,
+      "cost_pricing": {
+        "model": "MiniMax-M3",
+        "digest": "05c49cddf1490fca5e05bcf69064125a583569c8a5cae83636e2ff507af57e1d",
+        "source": "MiniMax 官方定价页 2026-10-19 复核：标准档、总输入 ≤512k（页面标注\"永久五折\"，以表列价为准）：输入 2.10、输出 8.40、缓存命中 0.42 CNY/百万 token；M3 无单独缓存写入价，新增输入按输入价计。CNY→USD=6.69274（open.er-api.com，2026-10-19；frankfurter.dev 2026-10-16 为 6.6862 交叉核对）。未含账号折扣/订阅/汇率波动，首笔真实账单须复核；总输入 >512k 的对话按官方 >512k 档重新核价。",
+        "currency": "USD",
+        "provider": "minimax",
+        "request_fee": "0",
+        "valid_until": "2026-11-18 07:07:42+00:00",
+        "verified_at": "2026-10-19 07:07:42+00:00",
+        "budget_policy": "development_unlimited",
+        "covers_all_fees": true,
+        "input_per_million": "0.313773",
+        "output_per_million": "1.255091",
+        "text_billing_source": "MiniMax 官方接口文档：输入/输出/缓存命中按百万 token 计费；M3 缓存写入无额外费用（新增输入按输入价计）；多轮工具文档说明 thinking 计入输出长度（2026-10-16 读取）。",
+        "text_framing_tokens": 4096,
+        "configuration_version": "MiniMax-M3",
+        "cache_read_per_million": "0.062755",
+        "text_tokens_per_utf8_byte": "1",
+        "cache_creation_per_million": "0.313773",
+        "output_cap_covers_all_billing": true
+      },
+      "elapsed_ms": 12533.35662499012,
+      "protocol": "openai-compatible",
+      "provider_observation": {
+        "started_at": "2026-11-02T07:09:10.648827+00:00",
+        "run_id": "b0f27b0f-29d3-4ec2-bcc8-fe6522b3b4fe",
+        "isolation": "main",
+        "protocol": "openai-compatible",
+        "route_digest": "3170fcc0d9bd56f68aeafb0ca0fb1c57443b9de56f58e871138d9dfe4af573ec",
+        "request_body_sha256": "d1154463fb2d20f081d28c3632fe8260e8034cc774d70ca53c606c5e89d070aa",
+        "request_bytes": 136673,
+        "private_request_path": ".local/real-eval-20261101/wire/d1154463fb2d20f081d28c3632fe8260e8034cc774d70ca53c606c5e89d070aa.json",
+        "private_response_path": ".local/real-eval-20261101/wire/2d3b0eef4d53db53c414afc7d10b4c768891ed531b049c0dbd357fd8a8210045.response.json",
+        "response_sha256": "2d3b0eef4d53db53c414afc7d10b4c768891ed531b049c0dbd357fd8a8210045",
+        "raw_usage": {
+          "total_tokens": 42099,
+          "total_characters": 0,
+          "prompt_tokens": 41016,
+          "completion_tokens": 1083,
+          "completion_tokens_details": {
+            "reasoning_tokens": 808
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 37504
+          }
+        },
+        "body_request_id": "07376a506fe631ce181eed0ed512b815",
+        "header_request_id": null,
+        "request_id": "07376a506fe631ce181eed0ed512b815",
+        "normalized_usage": {
+          "input_tokens": 41016,
+          "output_tokens": 1083,
+          "cache_read_tokens": 37504,
+          "cache_creation_tokens": 0
+        },
+        "public_turn": {
+          "text": "",
+          "structured": {
+            "status": "completed",
+            "summary": "已给出 3 个只改语气的项目群版本，未新增任何信息。",
+            "questions": [],
+            "unfinished": [],
+            "result": {
+              "type": "tone_rewrite",
+              "original": "今天样机还在测，别急着给结论。",
+              "added_information": [],
+              "rewrites": [
+                {
+                  "id": "A",
+                  "tone": "口语提醒（加“哈”软化）",
+                  "text": "今天样机还在测，先别急着下结论哈。"
+                },
+                {
+                  "id": "B",
+                  "tone": "缓和协作（把“别急着”改成“我们再一起看”，把压力移到共同节奏上）",
+                  "text": "今天样机还在测，结论我们等测试结果出来再一起看，不急哈。"
+                },
+                {
+                  "id": "C",
+                  "tone": "中性正式（适合偏正式的项目群或对外同步口径）",
+                  "text": "样机目前仍在测试中，结论建议待测试结果出来后再确定。"
+                }
+              ],
+              "removed_elements": [],
+              "notes": "三个版本均保留原句信息量（样机在测、暂不下结论），未加入时间点、责任人、数据或承诺；差异只在语气强度与正式程度。"
+            }
+          },
+          "calls": []
+        },
+        "outcome": "returned",
+        "elapsed_ms": 12533.35662499012,
+        "finished_at": "2026-11-02T07:09:23.182219+00:00"
+      },
+      "raw_usage": {
+        "total_tokens": 42099,
+        "total_characters": 0,
+        "prompt_tokens": 41016,
+        "completion_tokens": 1083,
+        "completion_tokens_details": {
+          "reasoning_tokens": 808
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 37504
+        }
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "d545bd3d-1c89-4716-821d-d7ac380bbe5c",
+      "run_id": "b0f27b0f-29d3-4ec2-bcc8-fe6522b3b4fe",
+      "created_at": "2026-11-02 07:07:32.369207+00:00",
+      "sequence": 1,
+      "body": {
+        "type": "accepted",
+        "status": "queued"
+      }
+    },
+    {
+      "id": "45cc70a7-a869-4890-8f77-eb41bbd5ef48",
+      "run_id": "b0f27b0f-29d3-4ec2-bcc8-fe6522b3b4fe",
+      "created_at": "2026-11-02 07:09:08.825535+00:00",
+      "sequence": 2,
+      "body": {
+        "key": "proposal_drafting",
+        "type": "skill_loaded",
+        "digest": "2217647a07a0e9513ff39492c5156f89b56e49482a21f1f985f1f6534db2521f",
+        "version": "0.2.3-draft",
+        "isolation": "main"
+      }
+    },
+    {
+      "id": "ba8899fc-e598-40ce-9fcd-d55e057038ab",
+      "run_id": "b0f27b0f-29d3-4ec2-bcc8-fe6522b3b4fe",
+      "created_at": "2026-11-02 07:09:09.104513+00:00",
+      "sequence": 3,
+      "body": {
+        "type": "context_projected",
+        "fields": [
+          "assistant_depth",
+          "category",
+          "goal",
+          "personal_preferences",
+          "sources",
+          "work_state"
+        ],
+        "issues": [],
+        "skills": [
+          {
+            "key": "proposal_drafting",
+            "digest": "2217647a07a0e9513ff39492c5156f89b56e49482a21f1f985f1f6534db2521f",
+            "version": "0.2.3-draft",
+            "load_event_id": "45cc70a7-a869-4890-8f77-eb41bbd5ef48"
+          }
+        ],
+        "status": "projected",
+        "omitted": [],
+        "schema_digest": "8fdf88be5121fca07c9dfcf50e87b8236f5716967681f3c4fc1b8d94c08e9f6e",
+        "content_digest": "38193d93aff67aa98a6d63fc2f4143baea81088ce22e4f438f3f0c18f19060fe"
+      }
+    },
+    {
+      "id": "d0acdd66-ba33-40b3-988b-22c93ab2bd85",
+      "run_id": "b0f27b0f-29d3-4ec2-bcc8-fe6522b3b4fe",
+      "created_at": "2026-11-02 07:09:09.340080+00:00",
+      "sequence": 4,
+      "body": {
+        "turn": 1,
+        "type": "model_started"
+      }
+    },
+    {
+      "id": "e2b03303-ec30-4a5c-9aa5-1eea681451fb",
+      "run_id": "b0f27b0f-29d3-4ec2-bcc8-fe6522b3b4fe",
+      "created_at": "2026-11-02 07:09:10.179178+00:00",
+      "sequence": 5,
+      "body": {
+        "type": "egress_checked",
+        "provider": "minimax",
+        "checked_at": "2026-11-02T07:09:10.028308+00:00",
+        "agreement_id": null,
+        "data_categories": [
+          "internal"
+        ],
+        "agreement_revision": null,
+        "prompt_cache_allowed": true
+      }
+    },
+    {
+      "id": "48c01b1e-3f9e-42bd-9200-21008e8bb2c2",
+      "run_id": "b0f27b0f-29d3-4ec2-bcc8-fe6522b3b4fe",
+      "created_at": "2026-11-02 07:09:23.391396+00:00",
+      "sequence": 6,
+      "body": {
+        "type": "context_observed",
+        "cache": {
+          "reporting": "positive_usage_reported",
+          "read_tokens": 37504,
+          "read_hit_ratio": 0.9143748780963527,
+          "creation_tokens": 0,
+          "input_includes_cache": true
+        },
+        "focus": 64000,
+        "window": 592288,
+        "cleanup": {
+          "reason": "within_focus",
+          "applied": false,
+          "triggered": false
+        },
+        "history": {
+          "kept": 0,
+          "hidden": 0,
+          "carried": 0,
+          "updated": 0,
+          "truncated": 0,
+          "directories": 0,
+          "unclassified": 0
+        },
+        "reserve": 528288,
+        "version": 1,
+        "segments": {
+          "loop": {
+            "actual_tokens": null,
+            "estimated_tokens": 0
+          },
+          "tools": {
+            "actual_tokens": null,
+            "estimated_tokens": 30248
+          },
+          "skills": {
+            "actual_tokens": null,
+            "estimated_tokens": 3780
+          },
+          "system": {
+            "actual_tokens": null,
+            "estimated_tokens": 2850
+          },
+          "history": {
+            "actual_tokens": null,
+            "estimated_tokens": 0
+          },
+          "envelope": {
+            "actual_tokens": null,
+            "estimated_tokens": 656
+          }
+        },
+        "warnings": [
+          "fixed_over_half_focus"
+        ],
+        "isolation": "main",
+        "call_state": "completed",
+        "reductions": [],
+        "run_budget": {
+          "held": 0,
+          "used": 42099,
+          "limit": 2000000000,
+          "remaining": 1999957901
+        },
+        "work_state": {
+          "revision": 0,
+          "item_counts": {
+            "citations": 0,
+            "completed": 0,
+            "questions": 0,
+            "candidates": 0,
+            "exclusions": 0,
+            "unfinished": 0,
+            "constraints": 0,
+            "focus_objects": 0
+          },
+          "context_incomplete": false
+        },
+        "route_digest": "3170fcc0d9bd56f68aeafb0ca0fb1c57443b9de56f58e871138d9dfe4af573ec",
+        "usage_status": "recorded",
+        "cleanup_count": 0,
+        "model_call_id": "59b50b05-7d1a-4312-b344-8984e4fd47d8",
+        "admission_tokens": 43165,
+        "estimation_basis": "first_call_estimate",
+        "window_configured": true,
+        "calibration_factor": 1.15,
+        "actual_input_tokens": 41016,
+        "actual_output_tokens": 1083,
+        "actual_segment_tokens": "provider_not_reported",
+        "estimated_input_tokens": 37534,
+        "estimation_error_ratio": 0.08489370001950458,
+        "estimation_error_streak": 0
+      }
+    },
+    {
+      "id": "8828911c-9d05-498c-97b8-894db8a68a89",
+      "run_id": "b0f27b0f-29d3-4ec2-bcc8-fe6522b3b4fe",
+      "created_at": "2026-11-02 07:09:24.321472+00:00",
+      "sequence": 7,
+      "body": {
+        "type": "run_state",
+        "status": "completed",
+        "error_code": null
+      }
+    },
+    {
+      "id": "cd9e7cdf-7887-4d07-8139-bdebd43043df",
+      "run_id": "b0f27b0f-29d3-4ec2-bcc8-fe6522b3b4fe",
+      "created_at": "2026-11-02 07:09:24.400555+00:00",
+      "sequence": 8,
+      "body": {
+        "type": "finished",
+        "status": "completed"
+      }
+    }
+  ],
+  "held_tokens": 0,
+  "used_tokens": 42099,
+  "issued_citations": [],
+  "read_source_ids": [],
+  "carried_source_ids": [],
+  "citation_source_ids": [],
+  "candidates": []
+}

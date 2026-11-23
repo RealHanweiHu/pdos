@@ -24,6 +24,7 @@ def test_g0_native_task_lifecycle_preserves_private_sources_and_open_risk(work, 
     request = decide_request(work, proposal_id)
     request["payload"]["project"]["owner_id"] = str(work.human)
     for item in request["payload"]["dispositions"]:
+        item["due_date"] = (now().date() - timedelta(days=1)).isoformat()
         item["owner_id"] = str(performer)
     approved, _ = save(work, request, actor=work.peer)
     pid, project_id = approved["result"]["product_id"], approved["result"]["project_id"]
@@ -40,6 +41,20 @@ def test_g0_native_task_lifecycle_preserves_private_sources_and_open_risk(work, 
         )
         assert response.status_code == 200, response.text
         return response.json()
+
+    reminders = work.client.get("/v1/personal/inbox/reminders", headers=headers(performer))
+    assert reminders.status_code == 200, reminders.text
+    [deadline] = reminders.json()["items"]
+    assert (deadline["kind"], deadline["phase"], deadline["task_id"]) == (
+        "task_date",
+        "overdue",
+        None,
+    )
+    assert deadline["project_id"] == project_id
+    assert (
+        work.client.get("/v1/personal/inbox/reminders", headers=headers(work.human)).json()["items"]
+        == []
+    )
 
     def counts():
         with Session(work.admin) as s:

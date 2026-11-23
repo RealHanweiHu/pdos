@@ -37,7 +37,7 @@ function useSources(api: Api, scope: Scope, wanted: boolean) {
     let live = true;
     api<SourcesView>(sourcesPath(scope.categoryId, scope.anchor.kind, scope.anchor.id))
       .then(result => { if (live) { setSources(result); setFailed(""); } })
-      .catch(failure => { if (live) setFailed(message(failure, "可关联的对象读取失败。")); });
+      .catch(failure => { if (live) setFailed(message(failure, "没能读取可关联的记录。")); });
     return () => { live = false; };
   }, [api, scope.categoryId, scope.anchor.kind, scope.anchor.id, wanted, sources]);
   return { sources, failed };
@@ -57,18 +57,18 @@ function Fields({ draft, setDraft, view, editing, disabled, sources, sourcesFail
       <label>可信状态<select value={draft.epistemic} onChange={event => setDraft(old => ({ ...old, epistemic: event.target.value as Epistemic }))}>{(Object.keys(epistemicNames) as Epistemic[]).map(value => <option key={value} value={value}>{epistemicNames[value]}</option>)}</select></label>
       <label>生效日期（可不填，默认现在）<input type="date" value={draft.valid_from} onChange={event => setDraft(old => ({ ...old, valid_from: event.target.value }))}/></label>
     </div>
-    {draft.epistemic === "verified" && <p className={styles.hint}>“已核实”须已关联一条业务记录，或有两个相互独立的来源；否则保存会被拒绝。</p>}
+    {draft.epistemic === "verified" && <p className={styles.hint}>选“已核实”需要关联一条记录，或有两个独立来源。</p>}
     {view.customers?.length ? <label>客户标签（可不选）<select value={draft.customer} onChange={event => setDraft(old => ({ ...old, customer: event.target.value }))}><option value="">不加客户标签</option>{view.customers.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
       : (view.anchor.kind === "category" || view.anchor.kind === "product") && <label>客户标签（可不填）<input value={draft.customer} maxLength={80} placeholder="填了以后，只在同一客户的提案和项目里带入" onChange={event => setDraft(old => ({ ...old, customer: event.target.value }))}/></label>}
     <div className={styles.checks}>
-      <label><input type="checkbox" checked={draft.pinned} onChange={event => setDraft(old => ({ ...old, pinned: event.target.checked }))}/>置顶（优先带入小Pai 上下文）</label>
+      <label><input type="checkbox" checked={draft.pinned} onChange={event => setDraft(old => ({ ...old, pinned: event.target.checked }))}/>置顶（小Pai 会优先参考）</label>
       <label><input type="checkbox" checked={draft.discussion} onChange={event => setDraft(old => ({ ...old, discussion: event.target.checked }))}/>这只是讨论中的说法，团队还没约定</label>
     </div>
     {formalHere && <label>正式记录（决定或对象的当前版本）<select value={draft.formal} onChange={event => setDraft(old => ({ ...old, formal: event.target.value }))}>
       <option value="">不关联正式记录</option>
       {!formal.some(option => optionKey(option) === here) && <option value={here}>这个{view.anchor.kind_label}{view.anchor.title ? `：${view.anchor.title}` : ""}</option>}
       {draft.formal && !formal.some(option => optionKey(option) === draft.formal) && draft.formal !== here && <option value={draft.formal}>当前关联的对象</option>}
-      {formal.map(option => <option key={optionKey(option)} value={optionKey(option)}>{option.type_label}：{option.title ?? "当前不可读"}{option.version ? `（第 ${option.version} 版）` : ""}</option>)}
+      {formal.map(option => <option key={optionKey(option)} value={optionKey(option)}>{option.type_label}：{option.title ?? "无权查看"}{option.version ? `（第 ${option.version} 版）` : ""}</option>)}
     </select></label>}
     {formalHere && sourcesFailed && <p className={styles.hint}>{sourcesFailed} 仍可关联这个{view.anchor.kind_label}本身。</p>}
     {formalHere && !draft.formal && <p className={styles.hint}>不关联正式记录时，这条会标“未形成正式决定”。</p>}
@@ -81,7 +81,7 @@ function SimilarPicker({ similar, busy, onChoose, onCancel }: { similar: ScopeNo
     <p className={styles.strong}>已有 {similar.length} 条相似或矛盾的备忘，请选择怎么处理：</p>
     <ul>{similar.map(item => <li key={item.note_id}><span className={styles.chip} data-kind={item.kind}>{item.kind_label}</span><span className={styles.text}>{item.statement}</span><span className={styles.meta}>{item.anchor.kind_label} · {noteMeta(item)}</span></li>)}</ul>
     <fieldset className={styles.choices} disabled={busy}><legend className="sr-only">处理方式</legend>{(Object.keys(similarNames) as SimilarChoice[]).map(value => <label key={value}><input type="radio" name="scope-note-similar" checked={choice === value} onChange={() => setChoice(value)}/>{similarNames[value]}</label>)}</fieldset>
-    {choice === "supersede" && <p className={styles.hint}>按生效时间判断：新条目生效更晚时旧条目进历史；补录的更早信息只进历史，不替代现有条目。</p>}
+    {choice === "supersede" && <p className={styles.hint}>生效时间更晚的条目会替代旧条目，旧条目进入历史。</p>}
     <div className={styles.actions}><Button type="button" size="sm" disabled={busy} onClick={() => onChoose(choice)}>{busy ? "正在核对…" : "继续"}</Button><Button type="button" size="sm" variant="outline" disabled={busy} onClick={onCancel}>返回修改</Button></div>
   </div>;
 }
@@ -94,7 +94,7 @@ function ReviewCard({ prepared, busy, onConfirm, onBack, action }: { prepared: P
     {review.statement && <p className={styles.text}>{review.kind_label && <span className={styles.chip}>{review.kind_label}</span>} {review.statement}</p>}
     <dl>
       {review.audience && <><dt>谁能看到</dt><dd>{review.audience.text}</dd></>}
-      {review.zone && <><dt>小Pai 怎么用</dt><dd>{review.zone === "constraint" ? "作为约定约束做法和表达，不能当依据引用。" : "只作背景，不能当依据引用。"}</dd></>}
+      {review.zone && <><dt>小Pai 怎么用</dt><dd>{review.zone === "constraint" ? "作为团队约定参考，不当作依据。" : "只作背景参考。"}</dd></>}
       {review.formal_status === "no_formal_decision" && <><dt>正式记录</dt><dd>未关联，将标“未形成正式决定”。</dd></>}
       {review.customer && <><dt>客户标签</dt><dd>{review.customer}（只在同一客户的提案和项目里带入）</dd></>}
       {review.review_days && <><dt>复核</dt><dd>{review.review_days} 天后标“待复核”。</dd></>}
@@ -132,7 +132,7 @@ export function NoteForm({ api, scope, view, note, initial, sharedFrom, onDone, 
   async function confirm() {
     if (!prepared) return;
     setBusy(true); setError("");
-    try { await command.confirm(prepared); onDone(note ? "已保存修改，旧版本保留在历史里。" : "已保存，团队成员可以看到这条备忘。"); }
+    try { await command.confirm(prepared); onDone(note ? "已保存修改，旧版本保留在历史里。" : "已保存"); }
     catch (failure) { setPrepared(null); command.renew(); setError(message(failure, "保存未完成，填写内容仍保留，请重新核对。")); }
     finally { setBusy(false); }
   }
@@ -141,7 +141,7 @@ export function NoteForm({ api, scope, view, note, initial, sharedFrom, onDone, 
     {error && <p role="alert" className={styles.error}>{error}</p>}
     {prepared ? <ReviewCard prepared={prepared} busy={busy} action="确认保存" onConfirm={() => void confirm()} onBack={() => { setPrepared(null); command.renew(); }}/>
       : similar ? <SimilarPicker similar={similar} busy={busy} onChoose={choice => void preview(choice)} onCancel={() => setSimilar(null)}/>
-      : <div className={styles.actions}><Button type="submit" size="sm" disabled={busy}>{busy ? "正在核对…" : "下一步：核对受众"}</Button><Button type="button" size="sm" variant="outline" disabled={busy} onClick={onCancel}>取消</Button></div>}
+      : <div className={styles.actions}><Button type="submit" size="sm" disabled={busy}>{busy ? "正在核对…" : "下一步"}</Button><Button type="button" size="sm" variant="outline" disabled={busy} onClick={onCancel}>取消</Button></div>}
   </form>;
 }
 
@@ -174,29 +174,28 @@ function EvidenceForm({ api, scope, note, onDone, onCancel }: { api: Api; scope:
     finally { setBusy(false); }
   }
   return <form className={styles.form} aria-label="补充证据" onSubmit={(event: FormEvent) => { event.preventDefault(); void preview(); }}>
-    <p className={styles.hint}>{sources?.note ?? "只列你现在能读到的对象；保存时服务器按当前权限逐条再核对。"}</p>
-    {!sources && !failed && <p role="status" className={styles.meta}>正在读取可关联的对象…</p>}
+    {!sources && !failed && <p role="status" className={styles.meta}>正在读取可关联的记录…</p>}
     {failed && <p role="alert" className={styles.error}>{failed}</p>}
-    {sources && !options.length && <p className={styles.empty}>这个范围里暂时没有你能关联的对象。</p>}
+    {sources && !options.length && <p className={styles.empty}>没有可关联的记录。</p>}
     {sources && options.length > 0 && <fieldset className={styles.fields} disabled={busy || !!prepared}>
       <legend className="sr-only">证据来源</legend>
       {items.map((item, index) => <div key={index} className={styles.evidenceItem}>
         <label>来源<select value={item.key} onChange={event => update(index, { key: event.target.value })}>
           <option value="">选择一个对象</option>
-          {groups.map(group => <optgroup key={group} label={group}>{options.filter(option => option.type_label === group).map(option => <option key={optionKey(option)} value={optionKey(option)}>{option.title ?? "当前不可读"}{option.version ? `（第 ${option.version} 版）` : ""}</option>)}</optgroup>)}
+          {groups.map(group => <optgroup key={group} label={group}>{options.filter(option => option.type_label === group).map(option => <option key={optionKey(option)} value={optionKey(option)}>{option.title ?? "无权查看"}{option.version ? `（第 ${option.version} 版）` : ""}</option>)}</optgroup>)}
         </select></label>
         <div className={styles.pair}>
           <label>立场<select value={item.stance} onChange={event => update(index, { stance: event.target.value as Stance })}>{(Object.keys(stanceNames) as Stance[]).map(value => <option key={value} value={value}>{stanceNames[value]}</option>)}</select></label>
           <label>位置（可不填）<input value={item.where} maxLength={80} placeholder="例如：第 3 页、第 2 轮、表 4" onChange={event => update(index, { where: event.target.value })}/></label>
         </div>
-        <label>摘录（可不填；只存摘要，不存原文）<textarea rows={2} maxLength={2000} value={item.quote} onChange={event => update(index, { quote: event.target.value })}/></label>
+        <label>摘录（可不填）<textarea rows={2} maxLength={2000} value={item.quote} onChange={event => update(index, { quote: event.target.value })}/></label>
         {items.length > 1 && <Button type="button" size="xs" variant="ghost" onClick={() => setItems(old => old.filter((_item, at) => at !== index))}>去掉这条</Button>}
       </div>)}
       {items.length < 10 && <Button type="button" size="xs" variant="ghost" onClick={() => setItems(old => [...old, blankEvidence()])}><Plus size={12} aria-hidden/>再加一条</Button>}
     </fieldset>}
     {error && <p role="alert" className={styles.error}>{error}</p>}
     {prepared ? <ReviewCard prepared={prepared} busy={busy} action="确认补充" onConfirm={() => void confirm()} onBack={() => { setPrepared(null); command.renew(); }}/>
-      : <div className={styles.actions}><Button type="submit" size="sm" disabled={busy || !options.length}>{busy ? "正在核对…" : "下一步：核对"}</Button><Button type="button" size="sm" variant="outline" disabled={busy} onClick={onCancel}>取消</Button></div>}
+      : <div className={styles.actions}><Button type="submit" size="sm" disabled={busy || !options.length}>{busy ? "正在核对…" : "下一步"}</Button><Button type="button" size="sm" variant="outline" disabled={busy} onClick={onCancel}>取消</Button></div>}
   </form>;
 }
 
@@ -234,7 +233,7 @@ function Row({ api, scope, view, note, onChanged }: { api: Api; scope: Scope; vi
           {note.state === "active" && <span className={styles.state} data-tone={note.zone === "constraint" ? "primary" : "muted"}>{note.zone === "constraint" ? "约束做法" : "只作背景"}</span>}
           {note.flags.map(flag => <span key={flag} className={styles.state} data-tone="primary">{flagNames[flag]}</span>)}
         </p>
-        {note.formal && <p className={styles.meta}>正式记录：{note.formal.title ?? "当前不可读"} 第 {note.formal.version} 版{note.formal.updated ? "（已有新版本）" : ""}</p>}
+        {note.formal && <p className={styles.meta}>正式记录：{note.formal.title ?? "无权查看"} 第 {note.formal.version} 版{note.formal.updated ? "（已有新版本）" : ""}</p>}
         {note.reason && note.state !== "active" && <p className={styles.meta}>原因：{note.reason}</p>}
       </div>
       {mode === "view" && <div className={styles.rowActions}>
@@ -266,7 +265,7 @@ function Row({ api, scope, view, note, onChanged }: { api: Api; scope: Scope; vi
 }
 
 /** 驾驶舱、提案页、品类页共用的“团队备忘”区：查看、保存确认、停用或撤回、历史。 */
-export function ScopeNotesSection({ api = browserApi, categoryId, productId = null, anchor, readVersion = 0 }: { api?: Api; categoryId: string; productId?: string | null; anchor: { kind: AnchorKind; id: string }; readVersion?: number }) {
+export function ScopeNotesSection({ api = browserApi, categoryId, productId = null, anchor, readVersion = 0, embedded = false }: { api?: Api; categoryId: string; productId?: string | null; anchor: { kind: AnchorKind; id: string }; readVersion?: number; /** Inside a switch that already names it: heading for screen readers only. */ embedded?: boolean }) {
   const [view, setView] = useState<ScopeNotesView | null>(null);
   const [past, setPast] = useState<ScopeNote[] | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -288,18 +287,18 @@ export function ScopeNotesSection({ api = browserApi, categoryId, productId = nu
     try { setPast(splitNotes((await api<ScopeNotesView>(listPath(categoryId, anchor.kind, anchor.id, true))).notes).past); }
     catch (failure) { setError(message(failure, "历史备忘读取失败。")); }
   }
-  if (!view) return <section className={styles.section} aria-label="团队备忘"><div className={styles.head}><h3><NotePencil size={14} aria-hidden/> 团队备忘</h3></div>{error ? <><p role="alert" className={styles.error}>{error}</p><Button variant="outline" size="sm" onClick={() => setAttempt(n => n + 1)}>重新读取</Button></> : <p role="status" className={styles.meta}>正在读取团队备忘…</p>}</section>;
+  if (!view) return <section className={styles.section} aria-label="团队备忘"><div className={styles.head}><h3 className={embedded ? "sr-only" : undefined}><NotePencil size={14} aria-hidden/> 团队备忘</h3></div>{error ? <><p role="alert" className={styles.error}>{error}</p><Button variant="outline" size="sm" onClick={() => setAttempt(n => n + 1)}>重新读取</Button></> : <p role="status" className={styles.meta}>正在读取团队备忘…</p>}</section>;
   return <section className={styles.section} aria-label="团队备忘">
     <div className={styles.head}>
-      <h3><NotePencil size={14} aria-hidden/> 团队备忘<small>{view.notes.length} 条</small></h3>
+      <h3 className={embedded ? "sr-only" : undefined}><NotePencil size={14} aria-hidden/> 团队备忘<small>{view.notes.length} 条</small></h3>
       {view.can_write && !adding && <Button type="button" size="xs" variant="ghost" onClick={() => setAdding(true)}><Plus size={12} aria-hidden/>记一条</Button>}
     </div>
-    <p className={styles.note}>挂在这个{view.anchor.kind_label}上，随它的受众可见。备忘不是业务事实，不能作为判据或依据；和业务数据冲突时以业务数据为准。</p>
+    
     {notice && <p role="status" className={styles.notice}>{notice}</p>}
     {error && <p role="alert" className={styles.error}>{error}</p>}
     {adding && <NoteForm api={api} scope={scope} view={view} onDone={refresh} onCancel={() => setAdding(false)}/>}
     {view.notes.length ? <ul className={styles.list}>{view.notes.map(note => <Row key={`${note.note_id}:${note.revision}`} api={api} scope={scope} view={view} note={note} onChanged={refresh}/>)}</ul>
-      : !adding && <p className={styles.empty}>还没有团队备忘。{view.can_write ? "团队约定、客户关注点、决策背景可以记在这里。" : "你对这个范围只有读取权限。"}</p>}
+      : !adding && <p className={styles.empty}>还没有团队备忘。{view.can_write ? "可以记下团队约定、客户关注点或决策背景。" : ""}</p>}
     {view.inactive_count > 0 && <details className={styles.past} onToggle={event => { if ((event.target as HTMLDetailsElement).open && !past) void showPast(); }}>
       <summary>已停用、撤回或被替代（{view.inactive_count}）</summary>
       {past ? <ul className={styles.list}>{past.map(note => <Row key={`${note.note_id}:${note.revision}`} api={api} scope={scope} view={view} note={note} onChanged={refresh}/>)}</ul> : <p role="status" className={styles.meta}>正在读取…</p>}

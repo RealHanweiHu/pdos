@@ -21,9 +21,10 @@ export function ContinuedSkillPicker({
   disabled: boolean;
 }) {
   const inherited = continued.filter(skill => !requested.some(item => item.key === skill.key));
-  return <div className="flex min-w-0 flex-wrap items-center gap-2" role="group" aria-label="本轮技能">
-    {inherited.length > 0 && <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-      <span className="text-xs text-muted-foreground">沿用上轮</span>
+  const activeCount = inherited.filter(skill => !excluded.includes(skill.key)).length;
+  return <SkillPicker api={api} resource={resource} value={requested} onChange={onRequestedChange} disabled={disabled} inheritedCount={activeCount}>
+    {inherited.length > 0 && <div className="mb-3 space-y-1">
+      <p className="text-xs text-muted-foreground">沿用上轮</p>
       {inherited.map(skill => {
         const removed = excluded.includes(skill.key), title = skillTitle(skill.key);
         return <Button key={skill.key} type="button" size="sm" variant={removed ? "ghost" : "outline"}
@@ -36,6 +37,5 @@ export function ContinuedSkillPicker({
         </Button>;
       })}
     </div>}
-    <SkillPicker api={api} resource={resource} value={requested} onChange={onRequestedChange} disabled={disabled}/>
-  </div>;
+  </SkillPicker>;
 }

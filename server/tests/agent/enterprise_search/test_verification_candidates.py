@@ -17,16 +17,17 @@ from pdos_next.agent.enterprise_search.verification_candidates import (
     preparation_binding,
     resolve_draft,
 )
-from pdos_next.agent.kernel.bindings import ModelBinding, SkillBinding, WriteSource
+from pdos_next.agent.kernel.bindings import SkillBinding, WriteSource
+from pdos_next.agent.session.model_binding import ModelBinding
 from pdos_next.agent.kernel.disclosure import disclosure, skill_operations
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.session.models import (
     AgentEvent,
     AgentRun,
     AgentToolCall,
     TenantSkillEnablement,
 )
-from pdos_next.agent.kernel.skills import SkillCatalog
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.core.models import Principal, Receipt
 from pdos_next.core.service import Context, digest
 from pdos_next.domain.verification.execution.schemas import PreparationRecordPayload

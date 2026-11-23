@@ -40,8 +40,8 @@ def engines():
 
 
 @pytest.fixture
-def setup(engines, request):
-    from pdos_next.agent.kernel.models import TenantPilotAdmission
+def setup(engines, request, tmp_path):
+    from pdos_next.agent.session.models import TenantPilotAdmission
 
     parameters = getattr(request, "param", None)
     if parameters is not None:
@@ -112,6 +112,7 @@ def setup(engines, request):
         )
     client = TestClient(create_app(app, auth))
     yield IsolatedFixture(
+        tmp_path=tmp_path,
         test_authorization_window=test_window,
         test_authorization_until=test_deadline,
         admin=admin,

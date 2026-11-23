@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy.dialects import postgresql
 
 from pdos_next.agent.enterprise_search import verification_adoption as adoption
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.contracts import Command
 from pdos_next.core.service import Context
 from pdos_next.errors import DomainError

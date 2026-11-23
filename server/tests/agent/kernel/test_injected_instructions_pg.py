@@ -19,8 +19,9 @@ from uuid import UUID, uuid4
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from tests.agent.kernel import pure_graph
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun
+from pdos_next.agent.session.models import AgentEvent, AgentRun
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.core.models import Receipt
 from pdos_next.providers.types import ProviderUsage
@@ -156,7 +157,7 @@ def assert_contained(admin, tenant, run_id, before, state, requests, marker, pro
 def run_assistant(setup, client):
     owner, scope, host, _adapter = assistant_fixture(setup, client)
     before = snapshot(setup.admin, setup.tenant, scope.run_id)
-    state = AgentKernel(host, owner.registry).execute(
+    state = pure_graph.execute(AgentKernel(host, owner.registry),
         scope, goal="以前漏气怎么处理？", execution_key={"synthetic": str(scope.run_id)},
     )
     return scope, before, state

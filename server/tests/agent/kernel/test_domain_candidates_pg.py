@@ -10,8 +10,8 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.kernel.bindings import execution_key
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun, AgentToolCall
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentToolCall
 from pdos_next.core.models import Grant, Receipt, now
 from pdos_next.core.service import digest
 from pdos_next.domain.categories.preproject.models import PreparedCandidate
@@ -164,7 +164,7 @@ def test_candidate_pagination_is_stable_and_typed(setup):
 
 
 def test_candidate_and_prepared_content_rollback_together(setup, monkeypatch):
-    from pdos_next.agent.kernel import domain_candidates
+    from pdos_next.agent.domain_bindings import domain_candidates
 
     f = fixture(setup)
     original = domain_candidates.record
@@ -191,7 +191,7 @@ def test_candidate_and_prepared_content_rollback_together(setup, monkeypatch):
 
 
 def test_named_decisions_do_not_enter_executable_candidate_stream():
-    from pdos_next.agent.kernel.domain_candidates import record
+    from pdos_next.agent.domain_bindings.domain_candidates import record
 
     with pytest.raises(DomainError) as denied:
         record(None, None, SimpleNamespace(operation="proposal.g0.decide"), "untrusted")

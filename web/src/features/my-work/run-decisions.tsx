@@ -26,7 +26,7 @@ const candidateTitle = (item: RunDecision["candidates"][number]) => {
   // Platform links differ by platform and reason; show both so same-named items can be told apart.
   const platform = payload.new_platform as { code?: unknown } | undefined;
   if (platform && typeof platform.code === "string") return [platform.code, payload.reason].filter(value => typeof value === "string" && value.trim()).join(" · ");
-  const title = payload.title ?? payload.name ?? payload.question ?? item.summary?.title;
+  const title = payload.title ?? payload.name ?? payload.fact_summary ?? payload.question ?? item.summary?.title;
   return typeof title === "string" && title.trim() ? title : null;
 };
 

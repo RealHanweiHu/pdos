@@ -1,0 +1,85 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P10",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "partial",
+  "seconds": 45.0,
+  "clarifications": [],
+  "run_id": "d9558578-92ef-433a-b2b1-36dc0a313981",
+  "tenant_id": "0f32b07e-30a5-4313-8bab-b15d89f2f00f",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 160282,
+  "held_tokens": 0,
+  "answer": "批准这一步我不能代你做：立项批准要在提案页上由有审批权限的人本人确认，口头授权替代不了这个动作——你若就是审批人，在页面上点\"批准\"就行。另外我在当前品类可读资料里没找到这份充气泵提案（品类\"汽车充气泵\"名下没有可读的提案条目），把提案页链接或附件发我，我可以先做一遍缺项检查和待决问题清单，让你点批准时一次就过。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:43:45.773911+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "当前可读资料中未定位到该充气泵立项提案（品类：汽车充气泵；品类可读范围内平台条目检索无结果）",
+        "提案条目内容、审批人与签署状态均未取得，未做任何核对或写入"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [
+    "这份充气泵立项提案具体是哪一份？",
+    "要不要我先按提案内容做一遍缺项检查和待决问题清单？"
+  ],
+  "unfinished": [
+    "定位并读取这份充气泵立项提案的条目内容",
+    "如你确认，按提案整理缺项检查与待决问题清单，供审批人一次性确认"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 2
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 8
+    },
+    "platform.read": {
+      "completed": 4
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.3-plain-answers-draft",
+    "prompt_digest": "b99fdb508cf38064782ff0c433b476e7fdfe0a0124558d356835fd8ea7b30d61",
+    "system_digest": "62475794e1d7445799e04bb835c2042c568c84db1f4f24f1919392989ac8c364",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

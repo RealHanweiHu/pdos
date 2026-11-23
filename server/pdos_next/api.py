@@ -283,8 +283,8 @@ def create_app(
     configure_capa_facts(engine, fact_owner)
     configure_paired_followup(engine, paired_owner)
 
-    from pdos_next.agent.kernel.bootstrap import Bootstrap
-    from pdos_next.agent.kernel.temporal_port import RuntimeTemporal, TemporalPort
+    from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+    from pdos_next.agent.session.temporal_port import RuntimeTemporal, TemporalPort
 
     kernel_bootstrap = Bootstrap(engine, ports=agent_runtime_ports)
     kernel_temporal = RuntimeTemporal()
@@ -411,7 +411,7 @@ def create_app(
     from pdos_next.core.accounts.api import register_routes as register_accounts
 
     register_accounts(app, engine, auth_engine, auth_dependency)
-    from pdos_next.agent.kernel.api import router as kernel_router
+    from pdos_next.agent.session.api import router as kernel_router
 
     app.include_router(
         kernel_router(
@@ -479,7 +479,7 @@ def create_app(
     )
 
     register_similar_history(app, engine, auth_dependency)
-    from pdos_next.agent.kernel.management_api import register_routes as register_governance_routes
+    from pdos_next.agent.governance.management_api import register_routes as register_governance_routes
 
     register_governance_routes(app, engine, auth_dependency)
     from pdos_next.domain.quality.followup_api import register_routes as register_followup_routes
@@ -585,6 +585,8 @@ def create_app(
             engine, ctx.tenant_id, actor_id=ctx.actor_id, requester_id=ctx.requester_id
         ) as s:
             visible = list(s.scalars(select(Category).order_by(Category.created_at)))
+            if not visible:
+                return []
             product_management = product_management_categories(s, ctx, [c.id for c in visible])
             category_ids = [c.id for c in visible]
             # All aggregates use the caller's RLS session and only visible roots.
@@ -620,6 +622,7 @@ def create_app(
         create_category,
         grant_member,
     )
+    from pdos_next.core.category_members import MemberRevoke
 
     @app.post("/v1/categories", status_code=201)
     async def category_create(data: CategoryCreate, ctx: Context = auth_dependency):
@@ -630,7 +633,7 @@ def create_app(
             proof = value.get("result", {})
             continuation = None
             if proof.get("adoption_input_ref"):
-                from pdos_next.agent.kernel.models import AgentRun
+                from pdos_next.agent.session.models import AgentRun
 
                 run = s.get(AgentRun, UUID(proof["prepared_by_run_id"]))
                 if run and run.state in {"queued", "running", "waiting_input"}:
@@ -671,6 +674,102 @@ def create_app(
             category_id=ctx.category_id,
         ) as s:
             return grant_member(s, ctx, data)
+
+    @app.post("/v1/categories/{category_id}/members/revoke")
+    def category_member_revoke(data: MemberRevoke, ctx: Context = auth_dependency):
+        from pdos_next.core.category_members import revoke_member
+
+        with tenant_session(
+            engine,
+            ctx.tenant_id,
+            actor_id=ctx.actor_id,
+            requester_id=ctx.requester_id,
+            category_id=ctx.category_id,
+        ) as s:
+            return revoke_member(s, ctx, data)
+
+    @app.get("/v1/categories/{category_id}/members")
+    def category_members(ctx: Context = auth_dependency):
+        from pdos_next.core.category_members import members
+
+        with tenant_session(
+            engine,
+            ctx.tenant_id,
+            actor_id=ctx.actor_id,
+            requester_id=ctx.requester_id,
+            category_id=ctx.category_id,
+            read_snapshot=True,
+        ) as s:
+            return members(s, ctx)
+
+    @app.get("/v1/personal/recent-access")
+    def personal_recent_access(ctx: Context = auth_dependency):
+        """D667: categories someone else gave me access to in the last two weeks."""
+        from pdos_next.core.category_members import recent_access_for
+        from pdos_next.core.models import Grant
+
+        with tenant_session(
+            engine,
+            ctx.tenant_id,
+            actor_id=ctx.actor_id,
+            requester_id=ctx.requester_id,
+            read_snapshot=True,
+        ) as s:
+            category_ids = list(
+                s.scalars(
+                    select(Grant.category_id).where(
+                        Grant.tenant_id == ctx.tenant_id, Grant.principal_id == ctx.requester_id
+                    )
+                )
+            )
+        items = []
+        for category_id in category_ids:
+            with tenant_session(
+                engine,
+                ctx.tenant_id,
+                actor_id=ctx.actor_id,
+                requester_id=ctx.requester_id,
+                category_id=category_id,
+                read_snapshot=True,
+            ) as s:
+                grant = s.scalar(
+                    select(Grant).where(
+                        Grant.category_id == category_id, Grant.principal_id == ctx.requester_id
+                    )
+                )
+                found = grant and recent_access_for(s, ctx, grant)
+                if found:
+                    items.append(found)
+        items.sort(key=lambda item: item["granted_at"], reverse=True)
+        return {"items": items}
+
+    @app.get("/v1/categories/{category_id}/members/{principal_id}/impact")
+    def category_member_impact(principal_id: UUID, ctx: Context = auth_dependency):
+        from pdos_next.core.category_members import member_impact
+
+        with tenant_session(
+            engine,
+            ctx.tenant_id,
+            actor_id=ctx.actor_id,
+            requester_id=ctx.requester_id,
+            category_id=ctx.category_id,
+            read_snapshot=True,
+        ) as s:
+            return member_impact(s, ctx, principal_id)
+
+    @app.get("/v1/categories/{category_id}/xiaopai-access")
+    def category_xiaopai_access(ctx: Context = auth_dependency):
+        from pdos_next.core.category_members import xiaopai_access
+
+        with tenant_session(
+            engine,
+            ctx.tenant_id,
+            actor_id=ctx.actor_id,
+            requester_id=ctx.requester_id,
+            category_id=ctx.category_id,
+            read_snapshot=True,
+        ) as s:
+            return xiaopai_access(s, ctx)
 
     @app.get("/v1/categories/{category_id}/products")
     def products(ctx: Context = auth_dependency):
@@ -807,12 +906,12 @@ def create_app(
 
         return category_transaction(engine, ctx, preview)
 
-    from pdos_next.agent.kernel.candidate_package import CandidatePackage
+    from pdos_next.agent.domain_bindings.candidate_package import CandidatePackage
 
     @app.post("/v1/categories/{category_id}/agent-runs/{run_id}/candidates/confirm")
     def candidate_package(run_id: UUID, data: CandidatePackage, ctx: Context = auth_dependency):
         """D77: each item is its own command in its own transaction (see candidate_package)."""
-        from pdos_next.agent.kernel.candidate_package import confirm
+        from pdos_next.agent.domain_bindings.candidate_package import confirm
 
         def execute_one(item):
             def apply_command(s):
@@ -824,6 +923,17 @@ def create_app(
 
         return confirm(engine, ctx, run_id, data, execute_one)
 
+    from pdos_next.core.contracts import TenantModelCommand
+
+    @app.post("/v1/model-configuration/preview")
+    def tenant_model_preview(data: TenantModelCommand, ctx: Context = auth_dependency):
+        return material_preview(data, ctx)
+
+    @app.post("/v1/model-configuration")
+    def tenant_model_save(data: TenantModelCommand, ctx: Context = auth_dependency):
+        return command(data, ctx)
+
+    @app.get("/v1/model-configuration")
     @app.get("/v1/categories/{category_id}/model-configuration")
     def model_configuration(ctx: Context = auth_dependency):
         from pdos_next.agent.model_configuration.commands import reading
@@ -982,7 +1092,7 @@ def create_app(
 
     @app.post("/v1/categories/{category_id}/agent-runs/{run_id}/revert-preview")
     def run_revert_preview(run_id: UUID, ctx: Context = auth_dependency):
-        from pdos_next.agent.kernel.persistence import prepare_run_revert
+        from pdos_next.agent.session.run_store import prepare_run_revert
 
         with tenant_session(
             engine,

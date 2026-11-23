@@ -14,8 +14,8 @@ from sqlalchemy.orm import Session
 
 from pdos_next.agent.enterprise_search.embedding_sources import categories
 from pdos_next.agent.enterprise_search.sources import prepare_read, select_sources
-from pdos_next.agent.kernel.management import AgreementInput, register_agreement
-from pdos_next.agent.kernel.models import AgentToolCall, TenantAdministrator
+from pdos_next.agent.governance.management import AgreementInput, register_agreement
+from pdos_next.agent.session.models import AgentToolCall, TenantAdministrator
 from pdos_next.agent.kernel.types import ModelTurn
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, now

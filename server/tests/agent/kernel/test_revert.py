@@ -8,8 +8,8 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall, ValidationBudget
-from pdos_next.agent.kernel.persistence import (
+from pdos_next.agent.session.models import AgentRun, AgentToolCall, ValidationBudget
+from pdos_next.agent.session.run_store import (
     finish_run_revert,
     prepare_run_revert,
     record_answers,

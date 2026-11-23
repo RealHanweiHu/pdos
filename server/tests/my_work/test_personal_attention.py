@@ -79,7 +79,7 @@ def world():
                     )
                 )
                 if query._limit_clause is None
-                else NS(mappings=lambda: iter(state.rows))
+                else NS(mappings=lambda: iter(dict(row, total_records=len(state.rows)) for row in state.rows))
             )
 
     state.session = Session()
@@ -185,6 +185,18 @@ def test_page_is_current_source_based_and_preserves_stable_identity(world):
     world.anchor = None
     with pytest.raises(projection.DomainError, match="分页来源已变化"):
         projection.read(world.session, world.ctx, "receive", cursor)
+
+
+def test_no_visible_category_skips_only_first_page_sources(world, monkeypatch):
+    def scalar(query):
+        return AT if query.selected_columns[0].name == "transaction_timestamp" else None
+
+    monkeypatch.setattr(world.session, "scalar", scalar)
+    monkeypatch.setattr(projection, "records", lambda *_: pytest.fail("unnecessary source scan"))
+    for queue in projection.QUEUES:
+        page = projection.read(world.session, world.ctx, queue)
+        assert page["items"] == [] and page["total_records"] == 0 and page["next_cursor"] is None
+        assert page["principal_id"] == str(world.ctx.requester_id) and page["queue"] == queue
 
 
 def test_cursor_cannot_cross_queue_tenant_or_person(world):

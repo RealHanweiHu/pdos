@@ -1,46 +1,31 @@
 """Versioned code configuration; loading appends content, never rewrites the prefix."""
 
+import json
+import re
+from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 
-import yaml
 from pydantic import Field
 
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.errors import DomainError
 
-# What the server itself can tell about a run bound to a proposal (P76 item 4c): whether
-# the requester is reviewing the current G0 submission or working on the draft, and
-# whether the run read a parsed, clean customer original of that proposal.
-PRELOAD_VIEWS = frozenset({"drafting", "reviewing"})
-PRELOAD_SOURCES = frozenset({"customer_original"})
+from .prompts import NATIVE_OUTPUT_VERSIONS, RECALL_VERSIONS, ZH_VERSION, PromptCatalog, dated
+from .types import NativeAnswer, reply_channels
+
+
+class RowSchemaDeclaration(StrictModel):
+    """An installed skill's registered data contract, never a tool definition."""
+
+    kind: str = Field(min_length=1, pattern=r"^[a-z][a-z0-9_]*$")
+    version: str = Field(min_length=1)
 
 
 class SkillLoadInput(StrictModel):
     """``skill.load`` takes one skill key and nothing else (D255)."""
 
     name: str = Field(min_length=1, description="Key of one skill listed in the skill catalog")
-
-
-def preload_conditions(key, declared):
-    """Validate ``preload_when``: only conditions the server checks itself.
-
-    An empty list means the server never preloads the skill; the page that needs it
-    requests it, an automation rule names it, or 小Pai loads it with ``skill.load``.
-    """
-    if not isinstance(declared, list):
-        raise ValueError(f"Skill {key} preload_when must be a list of conditions")
-    for item in declared:
-        if (
-            not isinstance(item, dict)
-            or not {"object", "view", "order"} <= set(item) <= {"object", "view", "source", "order"}
-            or item["object"] != "proposal"
-            or item["view"] not in PRELOAD_VIEWS
-            or item.get("source", "customer_original") not in PRELOAD_SOURCES
-            or type(item["order"]) is not int
-        ):
-            raise ValueError(f"Skill {key} declares a preload condition the server cannot check")
-    return declared
 
 
 @dataclass(frozen=True)
@@ -51,6 +36,18 @@ class Skill:
     operations: frozenset[str]
     metadata: dict
     content: str
+
+    @property
+    def group_by_tool(self):
+        return {item["tool"]: item["tool_group"] for item in self.metadata["allowed_operations"]
+                if "tool_group" in item}
+
+    def visible_operations(self, groups=()):
+        by_tool = self.group_by_tool
+        if set(groups).difference(by_tool.values()):
+            raise DomainError("VALIDATION_FAILED", "该技能版本未登记此工具组。")
+        return self.operations.difference(name for name, group in by_tool.items()
+                                          if group not in groups)
 
     @property
     def digest(self):
@@ -65,7 +62,6 @@ class Skill:
     @property
     def row_schemas(self):
         """Extraction row contracts this skill declares; declaration alone grants no scope."""
-        from .extract_schemas import RowSchemaDeclaration
 
         declared = self.metadata.get("row_schemas") or ()
         if not isinstance(declared, (list, tuple)):
@@ -75,14 +71,75 @@ class Skill:
         )
 
 
-class SkillCatalog:
-    def __init__(self, directory=None):
-        directory = directory or Path(__file__).resolve().parents[1] / "skill_packages"
-        from .context_projection import declared_contract, load_contracts
+def load_context_schemas(directory, *, prompt_version):
+    from jsonschema import Draft202012Validator
 
-        self.contexts = load_contracts(Path(directory))
+    data = json.loads((directory / "context-schemas.json").read_text())
+    if data.get("format_version") != 1:
+        raise ValueError("Unknown context schema format")
+    # The resolved schema contributes to every skill's qualification digest.
+    # Registering a candidate must preserve the contract of the serving prompt.
+    definitions = data["$defs"]
+    if not dated(prompt_version):
+        definitions.get("conversation", {}).get("properties", {}).pop("as_of", None)
+        definitions.get("memory_turn", {}).get("properties", {}).pop("completed_at", None)
+    if prompt_version not in NATIVE_OUTPUT_VERSIONS:
+        for name in ("total_turns", "included_turns", "omitted_earlier_turns", "paging_hint"):
+            definitions.get("conversation", {}).get("properties", {}).pop(name, None)
+    if prompt_version not in RECALL_VERSIONS:
+        definitions.get("conversation", {}).get("properties", {}).pop("older_turns", None)
+        definitions.get("memory_turn", {}).get("properties", {}).pop("earlier_match", None)
+
+    def local_refs(value):
+        if isinstance(value, dict):
+            reference = value.get("$ref")
+            if reference is not None and (
+                not isinstance(reference, str) or not reference.startswith("#/$defs/")
+                or reference[len("#/$defs/"):] not in data["$defs"]
+            ):
+                raise ValueError("Context schemas must resolve inside the local registry")
+            for child in value.values():
+                local_refs(child)
+        elif isinstance(value, list):
+            for child in value:
+                local_refs(child)
+
+    local_refs(data)
+    for schema in data["profiles"].values():
+        Draft202012Validator.check_schema({**schema, "$defs": data["$defs"]})
+    return data
+
+
+def declared_contract(declaration, contracts):
+    prefix = "context-schemas.json#/profiles/"
+    if not isinstance(declaration, dict) or set(declaration) != {"$ref"}:
+        raise ValueError("Skill context_schema must name a local registered profile")
+    value = declaration["$ref"]
+    if not isinstance(value, str) or not value.startswith(prefix):
+        raise ValueError("Skill context_schema must use the local schema registry")
+    key = value[len(prefix):]
+    if key not in contracts["profiles"]:
+        raise ValueError("Skill context_schema profile is not registered")
+    return deepcopy({**contracts["profiles"][key], "$defs": contracts["$defs"]})
+
+
+class SkillCatalog:
+    """A set of validated skills available for disclosure and load."""
+
+    answer_type = NativeAnswer
+
+    def __init__(self, directory=None, *, prompt_version=None, context_loader=load_context_schemas):
+        import yaml
+
+        directory = (Path(directory) if directory is not None
+                     else Path(__file__).resolve().parents[1] / "skill_packages")
+        self.prompt_version = (
+            prompt_version if prompt_version is not None else PromptCatalog().active.version
+        )
+        self.contexts = context_loader(directory, prompt_version=self.prompt_version)
         self._skills = {}
-        for path in sorted(Path(directory).glob("*.md")):
+        native = self.prompt_version in NATIVE_OUTPUT_VERSIONS
+        for path in sorted(directory.glob("*.md")):
             text = path.read_text()
             if not text.startswith("---\n"):
                 continue
@@ -107,39 +164,26 @@ class SkillCatalog:
             }
             if not required <= data.keys() or data["key"] in self._skills:
                 raise ValueError("Invalid versioned skill configuration")
-            preload_conditions(data["key"], data["preload_when"])
             data["context_schema"] = declared_contract(data["context_schema"], self.contexts)
+            if data["output_schema"].get("title") == "WireAgentOutput" and native:
+                data["output_schema"] = reply_channels(self.answer_type,
+                                                        version=self.prompt_version)
+            content = re.sub(
+                r"^<!-- legacy reply -->\n(.*?)\n<!-- native reply -->\n(.*?)\n<!-- end reply -->$",
+                r"\2" if native else r"\1", content, flags=re.MULTILINE | re.DOTALL,
+            )
+            if self.prompt_version == ZH_VERSION:
+                # Translate prose only. Keep protocol enum values literal.
+                content = content.replace("reply 第一句", "正文第一句")
+                content = content.replace("在 reply 中", "在正文中")
             operations = frozenset(o["tool"] for o in data["allowed_operations"])
             self._skills[data["key"]] = Skill(
                 data["key"], data["version"], data["purpose"], operations, data, content.strip()
             )
-        from .extract_schemas import draft_registry
-
-        rows = draft_registry()
-        for skill in self._skills.values():
-            for declaration in skill.row_schemas:
-                try:
-                    rows.rows_model(declaration)
-                except ValueError:
-                    raise ValueError(
-                        f"Skill {skill.key} declares an unregistered extraction row contract"
-                    ) from None
 
     @property
     def index(self):
         return [{"key": s.key, "purpose": s.purpose} for _, s in sorted(self._skills.items())]
-
-    def preloaded(self, view, sources=()):
-        """Skills the server preloads for a proposal run in ``view``, in declared order."""
-        matched = []
-        for skill in self._skills.values():
-            for condition in skill.metadata["preload_when"]:
-                if condition["view"] == view and condition.get("source", None) in {
-                    None, *sources,
-                }:
-                    matched.append((condition["order"], skill.key))
-                    break
-        return tuple(key for _, key in sorted(matched))
 
     def configuration(self, key):
         """Inspect registered configuration; this does not enable or load a capability."""
@@ -147,8 +191,15 @@ class SkillCatalog:
 
     def load(self, name, scope, permitted):
         skill = self._skills.get(name)
-        if skill is None or not permitted(scope, skill):
-            raise DomainError("FORBIDDEN_SCOPE", "该技能未在当前租户与范围启用。")
+        if skill is None:
+            raise DomainError("FORBIDDEN_SCOPE", "技能目录里没有这个技能。",
+                              detail={"reason_key": "skill_unknown"})
+        if not permitted(scope, skill):
+            # 11-16: the refusal read like any other boundary, and the run spent its
+            # whole budget looking for another way to do what the skill does.
+            raise DomainError("SKILL_NOT_ENABLED",
+                              f"技能「{skill.key}」（{skill.purpose}）未在当前租户与范围启用。",
+                              detail={"skill": skill.key})
         return skill
 
     def validate_registry(self, registry):

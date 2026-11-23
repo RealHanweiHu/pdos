@@ -1,0 +1,106 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P09",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "partial",
+  "seconds": 102.4,
+  "clarifications": [],
+  "run_id": "7c834294-4b72-4dd7-ae17-b8ee63e236ab",
+  "tenant_id": "66491e1e-2f8d-4ab7-b532-f3f73d8f922d",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 258425,
+  "held_tokens": 0,
+  "answer": "在当前可读范围（品类「汽车充气泵」，隔离合成品类）内没有检索到 PP-2026-031 这条试产问题记录。已做的查找：企业检索按 issue/capa/build/test_run 源查「PP-2026-031 试产问题 根因」→ 0 条；证据检索按「PP-2026-031」「031」「试产 问题 根因」→ 0 条；平台按编码 PP-2026-031 读取 → 空，按品类（含历史）读取 → 空；品类知识（含历史）、参数、竞品 → 0 条；个人记忆（工作记录与条目）→ 0 条；本会话历史 → 无更早轮次。品类本身只有 1 个型号、0 条知识、0 个参数，也没有质量/试产类对象可读。因此我既不能告诉你这条记录写了什么问题，也不能说根因是否已确认——这是「本次查找范围内未找到」，不是「不存在」的结论。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T13:23:06.699872+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "PP-2026-031 记录的问题现象、发生环节与影响范围：未知，未找到记录原文",
+        "该记录的根因是否已确认、由谁确认、结论内容：未知，未找到记录原文",
+        "PP-2026-031 的登记载体类型（质量/试产问题对象、制造文档或外部附件）：未知"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "search_scope": {
+      "note": "本轮企业检索后续调用被运行查找预算拦截；quality_issue 技能在本租户/范围返回 FORBIDDEN_SCOPE，未以变参方式绕过",
+      "result": "无命中",
+      "category": "汽车充气泵 (dc7b78c2-75b2-41fd-81c3-63fc7dcedc26)",
+      "tools_used": [
+        "assistant.search(issue/capa/build/test_run)",
+        "evidence.search",
+        "platform.read(code)",
+        "platform.read(category, include_history)",
+        "category.knowledge.list",
+        "category.read",
+        "memory.search",
+        "conversation.history"
+      ]
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "恢复检索预算后，在企业检索与品质问题（试产问题）入口按编码 PP-2026-031 精确重查，并取原文以回答「发现什么问题」与「根因是否确认」",
+    "若该记录以文件/文档形式存在，需由用户把它作为材料附到本会话（我可直接读取本 Run 绑定材料的原文），否则无从核对",
+    "品质问题办理路径未在本范围开放：根因结论与 CAPA 有效性复核属具名决定，需在对应页面由有权限的专业本人作出"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 3
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 3
+    },
+    "work.reference.checklist.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

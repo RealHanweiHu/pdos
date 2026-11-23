@@ -7,9 +7,9 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.kernel.bindings import execution_key
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.work_state_models import AgentWorkState
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.session.work_state_models import AgentWorkState
 from pdos_next.core.models import Grant, now
 from tests.agent.kernel.test_category_candidate_transactions import adopted, personal_fixture
 from tests.agent.kernel.test_model_configuration_transactions import submit

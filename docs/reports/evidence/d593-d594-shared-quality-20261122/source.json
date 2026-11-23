@@ -1,0 +1,20 @@
+{
+  "base": "11feb03662e5ab773fab0689029c6c25afe5bbf1",
+  "tree": "snapshot of current shared working tree",
+  "product_file_count": 1115,
+  "product_sha256": "dd291d4eda364692e2dd87e7113b4afb6cd2a031244a159c5d26e8ea6b5f8eb3",
+  "cases_sha256": "2528b1e2ce80f0457e37ab094072e7193a023e65e46ec554036cc291dfbecf56",
+  "memory_source_sha256": "b243c6bf66acd3e65b87e0f37e24e11c736a17d5e67bce36285ad7a9713d2b1c",
+  "layout_source_sha256": "86d1e6d07522086ff0975e61651f63b0b48a3a24f81a7b51d69ae2b92e2db1de",
+  "ordinary_material_variants": [
+    "P09",
+    "P13"
+  ],
+  "arms_are_process_local": true,
+  "shared_files_changed_since_snapshot": [
+    "server/pdos_next/domain/categories/preproject/service.py"
+  ],
+  "shared_tree_active": "1.1.0",
+  "shared_admission_fingerprint_count": 72,
+  "shared_admission_fingerprints_changed": []
+}

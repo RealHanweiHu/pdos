@@ -65,15 +65,13 @@ function ScopedPreparation({ api, categoryId, productId, projectId }: Props) {
   const documents: Documents = { request: selected, reading: fixed, read: (baseline, binding) => setSelection({ api, page, baseline, binding }), close: () => setSelection(null) };
   return <section className={styles.panel} aria-label="本项目制造准备资料">
     <header className={styles.heading}><h2>制造准备资料</h2><Button type="button" size="xs" variant="outline" onClick={refresh}>刷新制造资料</Button></header>
-    {error ? <div className={styles.notice} role="alert"><p>制造准备资料暂不可读：{error}</p><div className={styles.actions}><Button type="button" size="xs" variant="outline" onClick={refresh}>重新读取制造资料</Button>{page.historyCursor !== undefined && <Button type="button" size="xs" variant="outline" onClick={() => setPage({})}>回历史首页</Button>}</div></div> : !data ? <p className={styles.notice} role="status">正在读取本项目制造准备草稿…{page.historyCursor !== undefined && "正在读取所选历史页；旧页和固定子文档已隐藏。"}</p> : <>
-      <p className={styles.note}>{page.historyCursor === undefined ? "历史首页" : "历史分页"}：本页重新取得当前版本及单页历史，不累加前页内容或不可读条数。</p>
-      <p className={styles.note}>本次可读的当前版本 {data.currentVersions.length} 条，按各资料系列分别保留；当前仅指该系列版本头。以下均为草稿资料，不能据此判断正式发布或当前就绪。</p>
-      {data.unavailableCount > 0 && <p className={styles.notice}>本次读集有 {data.unavailableCount} 条资料暂不可读；无法据此区分当前或历史版本，也不代表本项目缺项总数。</p>}
-      {data.hasMore && <p className={styles.notice}>尚有历史未读取；下一页只替换本页历史，当前版本每次由服务器重新返回。</p>}
-      {data.currentVersions.length ? <div>{data.currentVersions.map(value => <PreparationVersion key={value.id} value={value} documents={documents} />)}</div> : <p className={styles.notice}>本次没有可展示的当前版本资料。{data.hasMore ? "仍有历史未读取。" : "这不构成全部制造准备资料的否定结论。"}</p>}
-      <details className={styles.history}><summary>本次返回的历史版本（{data.returnedHistory.length} 条）</summary><p className={styles.context}>以下仅为本页历史，按各版保存时的固定配置、正文与引用展示，不以当前版本补齐历史。{!data.returnedHistory.length && "本页没有可展示的历史行，不推断从未保存历史。"}</p>{data.returnedHistory.map(value => <PreparationVersion key={value.id} value={value} documents={documents} />)}</details>
-      <div className={styles.pagination}><Button type="button" size="xs" variant="outline" disabled={page.historyCursor === undefined} onClick={() => setPage({})}>回历史首页</Button><Button type="button" size="xs" variant="outline" disabled={data.nextCursor === null} onClick={() => { if (data.nextCursor !== null) setPage({ historyCursor: data.nextCursor }); }}>下一页历史</Button><span>{data.hasMore ? "尚有历史未读取。" : "本页未提供下一页历史位置。"}</span></div>
-      <p className={styles.foot}>保存时缺项不会在此自动重算。正式发布、人员、工装、物料与库存资格不在本次读集内；未读取不等于未登记或未满足。</p>
+    {error ? <div className={styles.notice} role="alert"><p>没能读取制造准备资料：{error}</p><div className={styles.actions}><Button type="button" size="xs" variant="outline" onClick={refresh}>重新读取制造资料</Button>{page.historyCursor !== undefined && <Button type="button" size="xs" variant="outline" onClick={() => setPage({})}>回历史首页</Button>}</div></div> : !data ? <p className={styles.notice} role="status">{page.historyCursor !== undefined ? "正在读取所选历史页…" : "正在读取…"}</p> : <>
+      <p className={styles.note}>当前版本 {data.currentVersions.length} 条（均为草稿）</p>
+      {data.unavailableCount > 0 && <p className={styles.notice}>另有 {data.unavailableCount} 条资料暂不可读。</p>}
+      {data.hasMore && <p className={styles.notice}>尚有历史未读取。</p>}
+      {data.currentVersions.length ? <div>{data.currentVersions.map(value => <PreparationVersion key={value.id} value={value} documents={documents} />)}</div> : <p className={styles.notice}>本次没有可展示的当前版本资料。{data.hasMore ? "仍有历史未读取。" : ""}</p>}
+      <details className={styles.history}><summary>本次返回的历史版本（{data.returnedHistory.length} 条）</summary>{!data.returnedHistory.length && <p className={styles.context}>本页没有历史版本。</p>}{data.returnedHistory.map(value => <PreparationVersion key={value.id} value={value} documents={documents} />)}</details>
+      <div className={styles.pagination}><Button type="button" size="xs" variant="outline" disabled={page.historyCursor === undefined} onClick={() => setPage({})}>回历史首页</Button><Button type="button" size="xs" variant="outline" disabled={data.nextCursor === null} onClick={() => { if (data.nextCursor !== null) setPage({ historyCursor: data.nextCursor }); }}>下一页历史</Button></div>
     </>}
   </section>;
 }

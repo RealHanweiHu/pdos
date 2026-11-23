@@ -9,10 +9,10 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from pdos_next.agent.kernel import project_current_context as facts
-from pdos_next.agent.kernel.context_projection import combine_contracts, project
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.skills import SkillCatalog
+from pdos_next.agent.domain_bindings import project_current_context as facts
+from pdos_next.agent.session.context_projection import combine_contracts, project
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.agent.kernel.types import RunScope
 from pdos_next.core.models import Artifact, Principal
 from pdos_next.core.service import Context
@@ -502,3 +502,22 @@ def test_p32_original_source_update_is_a_notice_but_revocation_is_hidden(reading
     with pytest.raises(DomainError) as denied:
         facts.checked_result(f, f.ctx, f.run, original)
     assert denied.value.code == "FORBIDDEN_SCOPE"
+
+
+def test_review_indicators_are_carried_independently_from_the_stage_gate():
+    from types import SimpleNamespace
+
+    from pdos_next.agent.domain_bindings.project_current_context import Gate, _gate
+
+    assert "review_metrics" not in Gate(state="READY").model_dump(mode="json")
+    value = _gate(SimpleNamespace(), {
+        "stage_id": "fixed-stage", "state": "READY", "checks": [],
+        "review_metrics": [{"key": "evt_pass", "stage": "evt", "name": "EVT 合格率",
+                            "minimum_percent": 95, "state": "unmet", "percent": 90,
+                            "total": 20, "counts": {"pass": 18, "fail": 2, "indeterminate": 0},
+                            "rule_version": "fixed_test_coverage_pass_percent@1",
+                            "reason": "按固定测试覆盖项计算", "projections": []}],
+    }, set())
+    assert value.state == "READY"
+    assert value.review_metrics[0].state == "unmet"
+    assert value.review_metrics[0].percent == 90

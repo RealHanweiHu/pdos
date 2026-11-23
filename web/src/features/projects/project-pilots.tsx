@@ -39,7 +39,7 @@ function ScopedPilots({ api, categoryId, productId, projectId, principalId }: Pr
     void readProjectPilots(api, { categoryId, productId, projectId, principalId }, page.cursor).then(value => {
       if (isCurrent()) setReading({ api, page, data: value, error: "" });
     }).catch(failure => {
-      if (isCurrent()) setReading({ api, page, data: null, error: failure instanceof Error ? failure.message : "本页试产记录与原始统计未完整取得。" });
+      if (isCurrent()) setReading({ api, page, data: null, error: failure instanceof Error ? failure.message : "没能读取试产记录。" });
     });
     return () => { active = false; };
   }, [api, categoryId, productId, projectId, principalId, page]);
@@ -48,14 +48,14 @@ function ScopedPilots({ api, categoryId, productId, projectId, principalId }: Pr
   const selected = selection?.api === api && selection.page === page ? data?.items.find(item => item.pilot.id === selection.id) : undefined;
   const refresh = () => setPage({ cursor: page.cursor });
   return <section className={styles.panel} aria-label="本项目试产记录与原始统计">
-    <header className={styles.heading}><h2>试产记录与原始统计</h2><Button type="button" size="xs" variant="outline" onClick={refresh}>刷新本页试产记录</Button></header>
-    {error ? <div className={styles.notice} role="alert"><p>试产记录暂不可读：{error}</p><div className={styles.actions}><Button type="button" size="xs" variant="outline" onClick={refresh}>重新读取本页试产记录</Button>{page.cursor !== undefined && <Button type="button" size="xs" variant="outline" onClick={() => setPage({})}>回首页</Button>}</div></div> : !data ? <p className={styles.notice} role="status">正在读取本项目试产记录与原始统计…</p> : <>
-      <p className={styles.note}>本页返回 {data.items.length} 条可读试产记录，非项目总数。选择后展开本页已返回的固定资料和全部可读观察。</p>
-      {data.items.length ? <div className={styles.scroll} role="region" aria-label="本页可选试产记录" tabIndex={0}><table className={styles.table}><thead><tr><th>用途 / 固定记录</th><th>原准备 / 当前链</th><th>本页观察 / 来源</th><th>查看</th></tr></thead><tbody>{data.items.map(item => <tr key={item.pilot.id} data-selected={selected === item}><td><strong>{item.pilot.details.purpose}</strong><small>{item.pilot.id}</small></td><td>原准备 v{item.pilot.revision}<small>当前链 v{item.current.revision} · epoch {item.current.epoch}</small></td><td>{item.observations.length} 条观察<small>{sourceState(item.pilot.source_status)}</small></td><td><Button type="button" size="xs" variant={selected === item ? "secondary" : "outline"} aria-label={`展开试产记录 ${item.pilot.id}`} aria-pressed={selected === item} onClick={() => setSelection({ api, page, id: item.pilot.id })}>展开本页记录</Button></td></tr>)}</tbody></table></div> : <p className={styles.notice}>本页没有可展示的试产记录，不据此判断整个项目没有试产记录或观察。</p>}
-      <div className={styles.pagination}><Button type="button" size="xs" variant="outline" disabled={page.cursor === undefined} onClick={() => setPage({})}>回首页</Button><Button type="button" size="xs" variant="outline" disabled={data.nextCursor === null} onClick={() => { if (data.nextCursor) setPage({ cursor: data.nextCursor }); }}>下一页试产记录</Button><span>{data.nextCursor ? "仍有下一页，不合并为全部记录。" : "本页未提供下一页位置。"}</span></div>
-      {!selected && data.items.length > 0 && <p className={styles.notice}>请选择一条试产记录查看本页已返回内容。</p>}
+    <header className={styles.heading}><h2>试产记录</h2><Button type="button" size="xs" variant="outline" onClick={refresh}>刷新</Button></header>
+    {error ? <div className={styles.notice} role="alert"><p>没能读取试产记录：{error}</p><div className={styles.actions}><Button type="button" size="xs" variant="outline" onClick={refresh}>重试</Button>{page.cursor !== undefined && <Button type="button" size="xs" variant="outline" onClick={() => setPage({})}>回首页</Button>}</div></div> : !data ? <p className={styles.notice} role="status">正在读取…</p> : <>
+      <p className={styles.note}>本页 {data.items.length} 条</p>
+      {data.items.length ? <div className={styles.scroll} role="region" aria-label="本页可选试产记录" tabIndex={0}><table className={styles.table}><thead><tr><th>用途 / 固定记录</th><th>原准备 / 当前链</th><th>本页观察 / 来源</th><th>查看</th></tr></thead><tbody>{data.items.map(item => <tr key={item.pilot.id} data-selected={selected === item}><td><strong>{item.pilot.details.purpose}</strong><small>{item.pilot.id}</small></td><td>原准备 v{item.pilot.revision}<small>当前链 v{item.current.revision} · epoch {item.current.epoch}</small></td><td>{item.observations.length} 条观察<small>{sourceState(item.pilot.source_status)}</small></td><td><Button type="button" size="xs" variant={selected === item ? "secondary" : "outline"} aria-label={`展开试产记录 ${item.pilot.id}`} aria-pressed={selected === item} onClick={() => setSelection({ api, page, id: item.pilot.id })}>展开本页记录</Button></td></tr>)}</tbody></table></div> : <p className={styles.notice}>本页没有试产记录。</p>}
+      <div className={styles.pagination}><Button type="button" size="xs" variant="outline" disabled={page.cursor === undefined} onClick={() => setPage({})}>回首页</Button><Button type="button" size="xs" variant="outline" disabled={data.nextCursor === null} onClick={() => { if (data.nextCursor) setPage({ cursor: data.nextCursor }); }}>下一页试产记录</Button></div>
+      {!selected && data.items.length > 0 && <p className={styles.notice}>请选择一条试产记录。</p>}
       {selected && <PilotReading key={selected.pilot.id} item={selected} />}
-      <p className={styles.foot}>本读集保留资格未知（unknown）、启动授权为否（false）、制造放行为空（null）。记录、缺项或统计值不构成成熟度、资源资格、真实试模或放行结论。</p>
+      <p className={styles.foot}>资格：未知 · 启动授权：否 · 制造放行：未提供。试产记录不代表已放行。</p>
     </>}
   </section>;
 }
@@ -68,8 +68,7 @@ function PilotReading({ item }: { item: NativePilotItem }) {
     <dl className={styles.facts}><div><dt>固定产品定义</dt><dd><FixedReference value={engineering.definition} /></dd></div><div><dt>固定制造基线</dt><dd><FixedReference value={details.manufacturing_baseline} /></dd></div><div><dt>固定产线引用</dt><dd><FixedReference value={details.line} /></dd></div><div><dt>原准备保存时点</dt><dd>{original(record(root).created_at)}</dd></div></dl>
     <details className={styles.details}><summary>原准备统计声明与保存缺项</summary><StatisticsBasis value={root.statistics_basis} /><Gaps values={root.gaps} /><Source value={details.source} label="原准备固定依据" /></details>
     <details className={styles.details}><summary>原准备、当前指针与回执标识</summary><dl className={styles.identities}><div><dt>固定原准备</dt><dd>{root.id} · v{root.revision}</dd></div><div><dt>最新观察指针</dt><dd>{item.current.latest_observation_id ?? "原值为空，未指向观察"}</dd></div><div><dt>原准备回执</dt><dd>{root.receipt_id}</dd></div><div><dt>原准备记录属主</dt><dd>{original(record(root).owner_id)}</dd></div></dl></details>
-    <h4 className={styles.subheading}>原始观察与更正链</h4><p className={styles.context}>每条观察分别保留；更正不作为新增投入，不跨观察求和、平均或重算比例。</p>
-    {item.observations.length ? item.observations.map(observation => <ObservationReading key={observation.id} value={observation} latest={observation.id === item.current.latest_observation_id} />) : <p className={styles.context}>本条已返回记录未含原始观察；原准备不代表已开工。</p>}
+    <h4 className={styles.subheading}>原始观察与更正链</h4>    {item.observations.length ? item.observations.map(observation => <ObservationReading key={observation.id} value={observation} latest={observation.id === item.current.latest_observation_id} />) : <p className={styles.context}>还没有观察记录。</p>}
   </section>;
 }
 
@@ -87,12 +86,12 @@ function StatisticsBasis({ value }: { value: unknown }) {
 function ObservationReading({ value, latest }: { value: Observation; latest: boolean }) {
   const { record: raw, projection } = value, scope = record(raw.scope), observed = record(raw.observed), metrics = record(projection?.metrics);
   return <article className={styles.observation} aria-label={`试产观察 ${value.id}`}><div className={styles.recordHeading}><h4>观察记录 v{value.revision}</h4><span>{latest ? "当前指针所指观察" : "保留观察"} · {sourceState(value.source_status)}</span></div>
-    <p className={styles.context}>本条绑定 Pilot 预期 v{raw.expected_pilot_revision}；{raw.previous_observation_id === null ? "首条原始观察，无前驱。" : "更正续记，原观察仍保留。"}</p>
+    <p className={styles.context}>本条绑定 Pilot 预期 v{raw.expected_pilot_revision}；{raw.previous_observation_id === null ? "首条观察。" : "更正记录，原观察保留。"}</p>
     <dl className={styles.facts}><div><dt>观察发生原时点</dt><dd><time dateTime={original(observed.occurred_at)}>{original(observed.occurred_at)}</time></dd></div><div><dt>观察原时区</dt><dd>{original(observed.original_timezone)}</dd></div><div><dt>观察生效原时点</dt><dd>{original(observed.effective_at)}</dd></div><div><dt>观察保存原时点</dt><dd>{original(record(value).created_at)}</dd></div><div><dt>原统计窗口</dt><dd>{original(scope.window_start)} — {original(scope.window_end)}</dd></div><div><dt>原记录性质</dt><dd>{scope.nature === "synthetic" ? "合成（synthetic）" : scope.nature === "real" ? "真实（real，原记录字段）" : original(scope.nature)}</dd></div></dl>
     {raw.previous_observation_id !== null && <p className={styles.prose}>原更正原因：{original(raw.correction_reason)}</p>}
     <Counts value={raw.counts} label="原批次计数" />
     {raw.units.length > 0 && <UnitOutcomes value={raw.units} />}
-    <h5 className={styles.subheading}>服务器原统计投影</h5>{projection === null ? <p className={styles.context}>本观察投影为空，未提供良率结论；不补零，不以记录分数或其他观察替代。</p> : <><Rates value={metrics} /><details className={styles.details}><summary>服务器投影计数与原诊断</summary><Counts value={projection.counts} label="服务器投影计数" /><ul>{rows(metrics.warnings).map((warning, index) => <li key={index}>{original(warning)}</li>)}</ul><p>过程能力：{original(metrics.process_capability)} · 工厂资格：{original(metrics.factory_qualification)}</p><p>投影收到时间：{projection.received_at === null ? "原值为空，不作为收到时点" : original(projection.received_at)}</p></details></>}
+    <h5 className={styles.subheading}>服务器原统计投影</h5>{projection === null ? <p className={styles.context}>暂无良率统计。</p> : <><Rates value={metrics} /><details className={styles.details}><summary>服务器投影计数与原诊断</summary><Counts value={projection.counts} label="服务器投影计数" /><ul>{rows(metrics.warnings).map((warning, index) => <li key={index}>{original(warning)}</li>)}</ul><p>过程能力：{original(metrics.process_capability)} · 工厂资格：{original(metrics.factory_qualification)}</p><p>投影收到时间：{projection.received_at === null ? "原值为空，不作为收到时点" : original(projection.received_at)}</p></details></>}
     <details className={styles.details}><summary>本观察固定统计范围、成员与分母</summary><YieldScope value={scope} /><FixedStatistics value={value.fixed_scope} /></details>
     <details className={styles.details}><summary>异常、保存缺项、前驱与回执</summary>{raw.exceptions.length ? raw.exceptions.map((exception, index) => <section className={styles.exception} key={index}><h5>{original(exception.key)}</h5><p className={styles.prose}>{original(exception.description)}</p><p>固定关联问题：<FixedReference value={exception.issue} /></p><Source value={exception.source} label="异常固定依据" /><Source value={exception.disposition} label="处置固定依据" /></section>) : <p>本记录未列异常，不代表整个项目无异常。</p>}<Gaps values={value.gaps} /><dl className={styles.identities}><div><dt>本观察标识</dt><dd>{value.id} · v{value.revision}</dd></div><div><dt>固定前驱观察</dt><dd>{raw.previous_observation_id ?? "原值为空"}</dd></div><div><dt>本观察回执</dt><dd>{value.receipt_id}</dd></div></dl><Source value={raw.source} label="本观察固定原文" /><Source value={observed.source} label="观察时间固定依据" /></details>
   </article>;
@@ -117,7 +116,7 @@ function YieldScope({ value }: { value: unknown }) {
 function FixedStatistics({ value }: { value: unknown }) {
   if (value === null) return <p>本观察完整固定统计范围为空；保留原始值，不借用其他观察范围。</p>;
   const fixed = record(value), cohort = record(fixed.cohort);
-  return <><dl className={styles.facts}><div><dt>固定统计用途</dt><dd>{original(fixed.purpose)}</dd></div><div><dt>固定统计地点 / 原时区</dt><dd>{original(fixed.site)} · {original(fixed.original_timezone)}</dd></div><div><dt>固定成员范围</dt><dd>{cohortName(cohort.mode)}</dd></div><div><dt>母批数量</dt><dd>{original(cohort.population_count)}</dd></div><div><dt>固定投入分母</dt><dd>{original(cohort.fixed_input_count)}</dd></div><div><dt>分母政策原值</dt><dd>{original(cohort.denominator_policy)}</dd></div><div><dt>固定统计口径键</dt><dd>{original(cohort.statistics_basis_key)}</dd></div><div><dt>固定 Pilot 版本</dt><dd>{original(fixed.pilot_id)} · v{original(fixed.pilot_revision)}</dd></div></dl><ReferenceSet value={cohort.unit_refs} label="固定投入成员" /><Source value={cohort.source} label="固定成员分母依据" /></>;
+  return <><dl className={styles.facts}><div><dt>固定统计用途</dt><dd>{original(fixed.purpose)}</dd></div><div><dt>固定统计地点 / 原时区</dt><dd>{original(fixed.site)} · {original(fixed.original_timezone)}</dd></div><div><dt>固定成员范围</dt><dd>{cohortName(cohort.mode)}</dd></div><div><dt>母批数量</dt><dd>{original(cohort.population_count)}</dd></div><div><dt>投入数</dt><dd>{original(cohort.fixed_input_count)}</dd></div><div><dt>分母政策原值</dt><dd>{original(cohort.denominator_policy)}</dd></div><div><dt>固定统计口径键</dt><dd>{original(cohort.statistics_basis_key)}</dd></div><div><dt>固定 Pilot 版本</dt><dd>{original(fixed.pilot_id)} · v{original(fixed.pilot_revision)}</dd></div></dl><ReferenceSet value={cohort.unit_refs} label="固定投入成员" /><Source value={cohort.source} label="固定成员分母依据" /></>;
 }
 
 function UnitOutcomes({ value }: { value: Row[] }) {

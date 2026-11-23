@@ -1,0 +1,82 @@
+........................................................................ [ 35%]
+........................................................................ [ 70%]
+................................FF.FFF......................             [100%]
+=================================== FAILURES ===================================
+_ test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it[1.4.2-plain-answers-draft] _
+
+version = '1.4.2-plain-answers-draft'
+
+    @pytest.mark.parametrize("version", sorted(
+        entry["version"] for entry in PromptCatalog().versions()))
+    def test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it(version):
+        content = PromptCatalog().version(version).content
+        describes = "run_envelope" in content and "skill_body" in content
+>       assert describes == (version in LAYOUT_PROMPT_VERSIONS)
+E       AssertionError: assert True == ('1.4.2-plain-answers-draft' in frozenset({'1.2.0-layout-draft', '1.3.0-turn-times-draft', '1.3.1-history-recall-draft', '1.4.0-plain-answers-draft', '1.4.1-plain-answers-draft', '1.5.0-native-output-draft', ...}))
+
+tests/agent/kernel/test_wire_layout.py:199: AssertionError
+_ test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it[1.4.3-plain-answers-draft] _
+
+version = '1.4.3-plain-answers-draft'
+
+    @pytest.mark.parametrize("version", sorted(
+        entry["version"] for entry in PromptCatalog().versions()))
+    def test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it(version):
+        content = PromptCatalog().version(version).content
+        describes = "run_envelope" in content and "skill_body" in content
+>       assert describes == (version in LAYOUT_PROMPT_VERSIONS)
+E       AssertionError: assert True == ('1.4.3-plain-answers-draft' in frozenset({'1.2.0-layout-draft', '1.3.0-turn-times-draft', '1.3.1-history-recall-draft', '1.4.0-plain-answers-draft', '1.4.1-plain-answers-draft', '1.5.0-native-output-draft', ...}))
+
+tests/agent/kernel/test_wire_layout.py:199: AssertionError
+_ test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it[1.5.1-grounded-reply-draft] _
+
+version = '1.5.1-grounded-reply-draft'
+
+    @pytest.mark.parametrize("version", sorted(
+        entry["version"] for entry in PromptCatalog().versions()))
+    def test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it(version):
+        content = PromptCatalog().version(version).content
+        describes = "run_envelope" in content and "skill_body" in content
+        assert describes == (version in LAYOUT_PROMPT_VERSIONS)
+        if describes:
+>           assert (f'"{OPENING_REPLY}"' in content) == (version != NATIVE_OUTPUT_VERSION)
+E           assert ('"Acknowledged."' in "You are 小Pai, the single PDOS assistant.\nConverse naturally in the user's language. For greetings or general discuss...andidate because\nthe user asked whether to; answer the question.\nAsk at most three questions that affect the goal.\n") == ('1.5.1-grounded-reply-draft' != '1.5.0-native-output-draft')
+
+tests/agent/kernel/test_wire_layout.py:201: AssertionError
+_ test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it[1.6.0-zh-draft] _
+
+version = '1.6.0-zh-draft'
+
+    @pytest.mark.parametrize("version", sorted(
+        entry["version"] for entry in PromptCatalog().versions()))
+    def test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it(version):
+        content = PromptCatalog().version(version).content
+        describes = "run_envelope" in content and "skill_body" in content
+>       assert describes == (version in LAYOUT_PROMPT_VERSIONS)
+E       AssertionError: assert False == ('1.6.0-zh-draft' in frozenset({'1.2.0-layout-draft', '1.3.0-turn-times-draft', '1.3.1-history-recall-draft', '1.4.0-plain-answers-draft', '1.4.1-plain-answers-draft', '1.5.0-native-output-draft', ...}))
+
+tests/agent/kernel/test_wire_layout.py:199: AssertionError
+________________ test_every_listed_layout_version_is_registered ________________
+
+    def test_every_listed_layout_version_is_registered():
+        registered = {entry["version"] for entry in PromptCatalog().versions()}
+        assert LAYOUT_PROMPT_VERSIONS <= registered
+>       assert PromptCatalog().active_version in LAYOUT_PROMPT_VERSIONS
+E       AssertionError: assert '1.4.3-plain-answers-draft' in frozenset({'1.2.0-layout-draft', '1.3.0-turn-times-draft', '1.3.1-history-recall-draft', '1.4.0-plain-answers-draft', '1.4.1-plain-answers-draft', '1.5.0-native-output-draft', ...})
+E        +  where '1.4.3-plain-answers-draft' = <pdos_next.agent.kernel.prompts.PromptCatalog object at 0x10eefe270>.active_version
+E        +    where <pdos_next.agent.kernel.prompts.PromptCatalog object at 0x10eefe270> = PromptCatalog()
+
+tests/agent/kernel/test_wire_layout.py:213: AssertionError
+=============================== warnings summary ===============================
+tests/agent/kernel/test_prompt_cache_policy.py::test_list_exposes_tenant_policy_without_reading_private_administrator_receipts
+  /private/var/folders/sv/npxlc_k53696tn8hryg5dx5w0000gn/T/pdos-grounded-151-02b6fgah/server/pdos_next/agent/governance/management_api.py:70: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(ProviderDataAgreement.provider)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/agent/kernel/test_wire_layout.py::test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it[1.4.2-plain-answers-draft]
+FAILED tests/agent/kernel/test_wire_layout.py::test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it[1.4.3-plain-answers-draft]
+FAILED tests/agent/kernel/test_wire_layout.py::test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it[1.5.1-grounded-reply-draft]
+FAILED tests/agent/kernel/test_wire_layout.py::test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it[1.6.0-zh-draft]
+FAILED tests/agent/kernel/test_wire_layout.py::test_every_listed_layout_version_is_registered
+5 failed, 199 passed, 1 warning in 39.99s

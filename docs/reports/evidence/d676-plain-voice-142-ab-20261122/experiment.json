@@ -1,0 +1,17 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "plain-voice-142-20261122",
+  "baseline": "A",
+  "repeats": 1,
+  "question": "1.4.2 让拒绝类两句说完、正文不提检索额度后，代批准、查不到、个人待办三题是否更短更白话，同时不丢诚实规则？",
+  "arms": {
+    "A": {
+      "label": "现行 1.4.1",
+      "prompt_version": "1.4.1-plain-answers-draft"
+    },
+    "B": {
+      "label": "候选 1.4.2",
+      "prompt_version": "1.4.2-plain-answers-draft"
+    }
+  }
+}

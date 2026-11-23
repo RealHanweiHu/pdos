@@ -1,4 +1,4 @@
-"""Independent local Temporal/checkpoint storage; no access to legacy environments."""
+"""Independent local Temporal persistence and visibility databases."""
 
 import asyncio
 import hashlib
@@ -27,9 +27,6 @@ def save(value):
 
 def state_environment(value):
     return {
-        "PDOS_STATE_DB_PORT": str(value["db_port"]),
-        "PDOS_STATE_DB_MARKER": value["marker"],
-        "PDOS_CHECKPOINT_DATABASE_URL": value["checkpoint_url"],
         "PDOS_TEMPORAL_ADDRESS": f"127.0.0.1:{value['server_port']}",
         "PDOS_TEMPORAL_NAMESPACE": "pdos-next",
         "PDOS_OBJECT_ROOT": str(ROOT / ".local/objects"),
@@ -131,7 +128,7 @@ def create_database():
         print(f"Independent state DB verified on loopback:{value['db_port']}")
         return
     marker = parent["marker"]
-    password, temporal_password, checkpoint_password = (secrets.token_hex(20) for _ in range(3))
+    password, temporal_password = (secrets.token_hex(20) for _ in range(2))
     network = f"pdos-next-state-{marker[:8]}"
     network_id = docker("network", "create", "--label", f"pdos.next.marker={marker}", network)
     name = network + "-pg"
@@ -165,10 +162,6 @@ def create_database():
         "db_port": port,
         "bootstrap_url": f"postgresql://postgres:{password}@127.0.0.1:{port}/postgres",
         "temporal_password": temporal_password,
-        "checkpoint_url": (
-            f"postgresql+psycopg://pdos_checkpoint:{checkpoint_password}"
-            f"@127.0.0.1:{port}/pdos_checkpoints"
-        ),
         "server_port": 0,
     }
     save(value)
@@ -188,7 +181,7 @@ def create_database():
         connection.execute("INSERT INTO environment_guard VALUES (%s)", (UUID(marker),))
         for role, credential in [
             ("pdos_temporal", temporal_password),
-            ("pdos_checkpoint", checkpoint_password),
+
         ]:
             connection.execute(
                 sql.SQL(
@@ -198,7 +191,7 @@ def create_database():
         for database, owner in [
             ("pdos_temporal", "pdos_temporal"),
             ("pdos_visibility", "pdos_temporal"),
-            ("pdos_checkpoints", "pdos_checkpoint"),
+
         ]:
             connection.execute(
                 sql.SQL("CREATE DATABASE {} OWNER {}").format(
@@ -213,7 +206,7 @@ def create_database():
     for database, owner in [
         ("pdos_temporal", "pdos_temporal"),
         ("pdos_visibility", "pdos_temporal"),
-        ("pdos_checkpoints", "pdos_checkpoint"),
+
     ]:
         target = value["bootstrap_url"].rsplit("/", 1)[0] + "/" + database
         with psycopg.connect(target, autocommit=True) as c:
@@ -224,13 +217,8 @@ def create_database():
                 sql.SQL("GRANT SELECT ON environment_guard TO {}").format(sql.Identifier(owner))
             )
     os.environ.update(state_environment(value))
-    from langgraph.checkpoint.postgres import PostgresSaver
-    from pdos_next.workflows.checkpoints import verified_checkpoint_url
-
-    with PostgresSaver.from_conn_string(verified_checkpoint_url(value["checkpoint_url"])) as saver:
-        saver.setup()
     read_verified()
-    print(f"Created separate Temporal/visibility/checkpoint databases on loopback:{port}")
+    print(f"Created separate Temporal/visibility databases on loopback:{port}")
 
 
 def create_server():

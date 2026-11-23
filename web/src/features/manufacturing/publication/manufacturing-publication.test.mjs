@@ -135,9 +135,9 @@ async function ready(env, { versions = [], cursor = null, baselines, projects } 
   const selected = projectId || field(env, "项目").props.value;
   if (selected) { env.respond(env.pending("/manufacturing-preparations?"), preparation(selected, baselines)); env.respond(env.pending("/manufacturing-publications?"), history(versions, cursor)); await env.flush(); }
 }
-async function selectDraft(env) { await change(env, "固定制造基线", id(5)); await change(env, "本次发布说明", "本人保留固定范围与未知项"); }
+async function selectDraft(env) { await change(env, "制造基线", id(5)); await change(env, "发布说明", "本人保留固定范围与未知项"); }
 async function preview(env) {
-  await click(env, "核对具名发布");
+  await click(env, "核对并发布");
   const inputs = env.pending("/inputs"); assert.ok(inputs); assert.equal(validPublicationCommand(inputs.body), true);
   env.respond(inputs, { command: inputs.body, review: review(inputs.body) }); await env.flush();
   const call = env.pending("v1/commands/preview"); assert.ok(call);
@@ -150,20 +150,20 @@ test("failed initial reading stays an error and cannot become an empty successfu
   const env = environment(t); await env.flush();
   env.reject(env.pending("/projects"), new Error("项目读取失败，尚未核实")); await env.flush();
   assert.match(env.html(), /项目读取失败，尚未核实/);
-  assert.doesNotMatch(env.html(), /已取得第|已具名发布|尚无发布记录/);
-  assert.equal(button(env, "核对具名发布").props.disabled, true);
+  assert.doesNotMatch(env.html(), /已发布 v|尚无发布记录/);
+  assert.equal(button(env, "核对并发布").props.disabled, true);
   assert.ok(env.calls.every(call => call.body === undefined));
-  await click(env, "刷新发布资料"); await ready(env);
+  await click(env, "刷新"); await ready(env);
   assert.match(env.html(), /本项目固定基线/);
 });
 
 test("actual selections and inputs produce a visible named preview; no decision POST precedes explicit confirmation", async t => {
   const env = environment(t); await ready(env); await selectDraft(env); await preview(env);
   assert.equal(env.dialog.opens, 1);
-  assert.match(env.html(), /具名发布这版制造基线|资源要求仍未知|固定制造配置/);
+  assert.match(env.html(), /确认发布制造基线|资源要求仍未知|制造配置/);
   assert.equal(executions(env).length, 0);
   assert.equal(env.local().pending.stage, "preview");
-  await click(env, "本人确认并具名发布");
+  await click(env, "确认发布");
   assert.equal(executions(env).length, 1);
   const sent = executions(env)[0].body;
   assert.equal(env.local().pending.stage, "execute");
@@ -173,44 +173,44 @@ test("actual selections and inputs produce a visible named preview; no decision 
 
 test("UNKNOWN preserves exact command/key/token through refresh and remount without auto POST", async t => {
   const env = environment(t); await ready(env); await selectDraft(env); await preview(env);
-  await click(env, "本人确认并具名发布"); const first = executions(env)[0];
+  await click(env, "确认发布"); const first = executions(env)[0];
   env.reject(first, new Error("合成保存响应丢失")); await env.flush();
   const original = structuredClone(env.local());
-  assert.match(env.html(), /保存结果尚未核实/);
-  await click(env, "刷新发布资料"); await ready(env);
+  assert.match(env.html(), /没能确认是否发布成功/);
+  await click(env, "刷新"); await ready(env);
   assert.deepEqual(env.local(), original); assert.equal(executions(env).length, 1);
   env.remount(); await ready(env);
   assert.deepEqual(env.local(), original); assert.equal(executions(env).length, 1);
-  assert.match(env.html(), /核对原保存请求/);
-  await click(env, "核对原保存请求");
+  assert.match(env.html(), /重新提交/);
+  await click(env, "重新提交");
   assert.equal(executions(env).length, 2);
   assert.deepEqual(executions(env)[1].body, first.body);
 });
 
 for (const status of [401, 403]) test(`actual ${status} failure clears persisted and rendered private state`, async t => {
   const env = environment(t); await ready(env, { versions: [publication()] }); await selectDraft(env); await preview(env);
-  await click(env, "本人确认并具名发布");
+  await click(env, "确认发布");
   env.reject(executions(env)[0], Object.assign(new Error("当前权限已失效"), { status })); await env.flush();
   assert.equal(env.storage.getItem(env.key()), null);
-  assert.match(env.html(), /已清除本机私有材料/);
-  assert.doesNotMatch(env.html(), /本人保留固定范围与未知项|本项目固定基线|已发布的固定版本|具名发布这版制造基线/);
-  assert.equal(button(env, "核对具名发布").props.disabled, true);
+  assert.match(env.html(), /本机草稿已清除/);
+  assert.doesNotMatch(env.html(), /本人保留固定范围与未知项|本项目固定基线|已发布版本|确认发布制造基线/);
+  assert.equal(button(env, "核对并发布").props.disabled, true);
 });
 
 test("known success persists its receipt and performs only readonly refresh/remount/fixed-content reads", async t => {
-  const env = environment(t); await ready(env); await selectDraft(env); await preview(env); await click(env, "本人确认并具名发布");
+  const env = environment(t); await ready(env); await selectDraft(env); await preview(env); await click(env, "确认发布");
   env.respond(executions(env)[0], receipt()); await env.flush(); await ready(env, { versions: [publication()] });
   assert.equal(env.saved(), 1); assert.equal(env.local().pending, null); assert.deepEqual(env.local().receipt, receipt());
   const writes = executions(env).length;
   env.remount(); await ready(env, { versions: [publication()] });
-  await click(env, "回读固定内容"); env.respond(env.pending(`/manufacturing-publications/${id(21)}`), publication()); await env.flush();
-  assert.match(env.html(), /固定发布 v1|固定缺项仍保留/);
+  await click(env, "查看内容"); env.respond(env.pending(`/manufacturing-publications/${id(21)}`), publication()); await env.flush();
+  assert.match(env.html(), /发布 v1|固定缺项仍保留/);
   assert.equal(executions(env).length, writes);
   assert.ok(env.calls.slice(env.calls.findIndex(call => call.route === "v1/commands") + 1).every(call => call.body === undefined));
 });
 
 test("scope changes and unmount dispose inputs callbacks before they can preview, save or mutate the next scope", async t => {
-  const env = environment(t); await ready(env); await selectDraft(env); await click(env, "核对具名发布");
+  const env = environment(t); await ready(env); await selectDraft(env); await click(env, "核对并发布");
   const old = env.pending("/inputs"), original = structuredClone(env.local());
   env.setProps({ projectId: id(33) }); await ready(env);
   env.respond(old, { command: old.body, review: review(old.body) }); await env.flush();
@@ -218,7 +218,7 @@ test("scope changes and unmount dispose inputs callbacks before they can preview
   assert.equal(env.local(), null); assert.doesNotMatch(env.html(), /本人保留固定范围与未知项/);
   env.setProps({ projectId: scope.projectId }); await ready(env);
   assert.deepEqual(env.local(), original);
-  await click(env, "继续核对原请求"); const pending = env.pending("/inputs"); env.unmount();
+  await click(env, "继续核对"); const pending = env.pending("/inputs"); env.unmount();
   env.respond(pending, { command: pending.body, review: review(pending.body) }); await env.flush();
   assert.equal(env.calls.filter(call => call.route === "v1/commands/preview").length, 0); assert.equal(executions(env).length, 0);
 });
@@ -226,47 +226,47 @@ test("scope changes and unmount dispose inputs callbacks before they can preview
 test("storage failure prevents both first request submission and irreversible named execution", async t => {
   const env = environment(t); await ready(env); await selectDraft(env);
   env.storage.failSet = true;
-  assert.doesNotThrow(() => button(env, "核对具名发布").props.onClick()); await env.flush();
+  assert.doesNotThrow(() => button(env, "核对并发布").props.onClick()); await env.flush();
   assert.equal(env.calls.filter(call => call.body !== undefined).length, 0);
-  assert.match(env.html(), /本机无法保存原请求/);
+  assert.match(env.html(), /本机未能保存草稿/);
   env.storage.failSet = false; await preview(env);
   const original = structuredClone(env.local()); env.storage.failSet = true;
-  assert.doesNotThrow(() => button(env, "本人确认并具名发布").props.onClick()); await env.flush();
+  assert.doesNotThrow(() => button(env, "确认发布").props.onClick()); await env.flush();
   assert.equal(executions(env).length, 0); assert.deepEqual(env.local(), original);
-  assert.match(text(elements(env.tree(), node => node.type === "dialog")[0]), /本机无法保存原请求/);
+  assert.match(text(elements(env.tree(), node => node.type === "dialog")[0]), /本机未能保存草稿/);
 });
 
 test("403 with unavailable storage deletion still clears page state, denies actions and reports retained local data honestly", async t => {
   const env = environment(t); await ready(env, { versions: [publication()] }); await selectDraft(env); await preview(env);
-  await click(env, "本人确认并具名发布");
+  await click(env, "确认发布");
   const original = env.storage.getItem(env.key()); env.storage.failRemove = true;
   env.reject(executions(env)[0], Object.assign(new Error("合成权限失效"), { status: 403 })); await env.flush();
   assert.equal(env.storage.getItem(env.key()), original);
-  assert.match(env.html(), /页面私有材料已清除|浏览器存储暂无法清理/);
-  assert.doesNotMatch(env.html(), /已清除本机私有材料|本人保留固定范围与未知项|本项目固定基线|已发布的固定版本|具名发布这版制造基线/);
-  assert.equal(button(env, "核对具名发布").props.disabled, true);
+  assert.match(env.html(), /本页内容已清除；本机草稿未能清除/);
+  assert.doesNotMatch(env.html(), /本机草稿已清除|本人保留固定范围与未知项|本项目固定基线|已发布版本|确认发布制造基线/);
+  assert.equal(button(env, "核对并发布").props.disabled, true);
   assert.equal(env.saved(), 0); assert.equal(executions(env).length, 1);
 });
 
 test("storage failure when adopting inputs stops before preview and preserves the recoverable original phase", async t => {
-  const env = environment(t); await ready(env); await selectDraft(env); await click(env, "核对具名发布");
+  const env = environment(t); await ready(env); await selectDraft(env); await click(env, "核对并发布");
   const original = structuredClone(env.local()), inputs = env.pending("/inputs");
   env.storage.failSet = true;
   env.respond(inputs, { command: inputs.body, review: review(inputs.body) }); await env.flush();
   assert.equal(env.calls.filter(call => call.route === "v1/commands/preview").length, 0);
   assert.equal(executions(env).length, 0); assert.deepEqual(env.local(), original);
-  assert.match(env.html(), /原请求未能持久保留|本机无法保存原请求/);
+  assert.match(env.html(), /本机未能保存草稿/);
 });
 
 for (const stage of ["preview", "execute"]) test(`late ${stage} response cannot write state or storage after a different project mounts`, async t => {
   const env = environment(t); await ready(env); await selectDraft(env);
   let late;
   if (stage === "preview") {
-    await click(env, "核对具名发布"); const inputs = env.pending("/inputs");
+    await click(env, "核对并发布"); const inputs = env.pending("/inputs");
     env.respond(inputs, { command: inputs.body, review: review(inputs.body) }); await env.flush();
     late = env.pending("v1/commands/preview");
   } else {
-    await preview(env); await click(env, "本人确认并具名发布"); late = executions(env)[0];
+    await preview(env); await click(env, "确认发布"); late = executions(env)[0];
   }
   const originalKey = env.key(), original = env.storage.getItem(originalKey);
   env.setProps({ projectId: id(34) }); await ready(env);
@@ -274,17 +274,17 @@ for (const stage of ["preview", "execute"]) test(`late ${stage} response cannot 
   assert.equal(env.saved(), 0); assert.equal(env.local(), null);
   assert.equal(env.storage.getItem(originalKey), original);
   assert.equal(env.dialog.opens, stage === "preview" ? 0 : 1);
-  assert.doesNotMatch(env.html(), /已取得第|具名发布这版制造基线|已具名发布/);
+  assert.doesNotMatch(env.html(), /已发布 v|确认发布制造基线/);
 });
 
 test("historical paging preserves its actual project and exact original cursor, deduplicating saved versions", async t => {
   const env = environment(t), cursor = "原分页/+?=&空间"; await ready(env, { versions: [publication()], cursor });
-  await click(env, "读取更早发布记录");
+  await click(env, "加载更早的记录");
   const call = env.pending("history_cursor="), query = new URL(call.route, "https://example.test").searchParams;
   assert.equal(query.get("project_id"), scope.projectId); assert.equal(query.get("history_cursor"), cursor); assert.equal(call.body, undefined);
   env.respond(call, history([publication(), publication(22)], null)); await env.flush();
-  assert.equal(elements(env.tree(), node => typeof node.props?.onClick === "function" && text(node.props.children) === "回读固定内容").length, 2);
-  assert.equal(button(env, "读取更早发布记录"), undefined); assert.equal(executions(env).length, 0);
+  assert.equal(elements(env.tree(), node => typeof node.props?.onClick === "function" && text(node.props.children) === "查看内容").length, 2);
+  assert.equal(button(env, "加载更早的记录"), undefined); assert.equal(executions(env).length, 0);
 });
 
 test("reading v1 then v2 of the same baseline shows each fixed publication reason without changing history", async t => {
@@ -294,7 +294,7 @@ test("reading v1 then v2 of the same baseline shows each fixed publication reaso
   const fixedHistory = structuredClone([first, second]), env = environment(t);
   await ready(env, { versions: [first, second] });
   for (const [index, version] of [first, second].entries()) {
-    const reads = elements(env.tree(), node => typeof node.props?.onClick === "function" && text(node.props.children) === "回读固定内容");
+    const reads = elements(env.tree(), node => typeof node.props?.onClick === "function" && text(node.props.children) === "查看内容");
     assert.equal(reads.length, 2); assert.equal(reads[index].props.disabled, false);
     reads[index].props.onClick(); await env.flush();
     const call = env.pending(`/manufacturing-publications/${version.id}?revision=${version.revision}`);
@@ -309,35 +309,35 @@ test("reading v1 then v2 of the same baseline shows each fixed publication reaso
 test("only the current row can start a successor, whose preview and receipt keep the exact previous version", async t => {
   const current = publication(21, scope.projectId, 3), old = { ...publication(22, scope.projectId, 2), is_current: false };
   const env = environment(t); await ready(env, { versions: [current, old] });
-  assert.equal(elements(env.tree(), node => typeof node.props?.onClick === "function" && text(node.props.children) === "从此版续接").length, 1);
-  await click(env, "从此版续接");
+  assert.equal(elements(env.tree(), node => typeof node.props?.onClick === "function" && text(node.props.children) === "基于此版发布").length, 1);
+  await click(env, "基于此版发布");
   assert.deepEqual(env.local().previous, { id: current.id, revision: 3 });
-  assert.equal(field(env, "固定制造基线").props.value, current.baseline.id);
-  assert.match(env.html(), /将续接固定发布 v3，生成 v4/);
-  await change(env, "本次发布说明", "本人核对续接固定发布");
+  assert.equal(field(env, "制造基线").props.value, current.baseline.id);
+  assert.match(env.html(), /将基于 v3 发布 v4/);
+  await change(env, "发布说明", "本人核对续接固定发布");
   const approved = await preview(env);
   assert.equal(approved.payload.previous_id, current.id); assert.equal(approved.payload.expected_previous_revision, 3);
   assert.equal(executions(env).length, 0);
-  assert.equal(field(env, "项目").props.disabled, true); assert.equal(field(env, "固定制造基线").props.disabled, true);
-  assert.equal(button(env, "从此版续接").props.disabled, true);
-  await click(env, "本人确认并具名发布");
+  assert.equal(field(env, "项目").props.disabled, true); assert.equal(field(env, "制造基线").props.disabled, true);
+  assert.equal(button(env, "基于此版发布").props.disabled, true);
+  await click(env, "确认发布");
   assert.deepEqual(executions(env)[0].body, prepared(approved).command);
   env.respond(executions(env)[0], receipt(approved)); await env.flush();
   await ready(env, { versions: [publication(23, scope.projectId, 4), { ...current, is_current: false }] });
   assert.equal(env.local().receipt.subject_revision, 4); assert.equal(env.saved(), 1);
-  assert.match(env.html(), /已取得第4版发布回执/);
-  assert.match(env.html(), /已续接固定发布 v3，成功发布 v4/);
-  assert.doesNotMatch(env.html(), /将续接固定发布|所选前版已不是当前发布/);
-  assert.equal(button(env, "核对具名发布").props.disabled, true);
+  assert.match(env.html(), /已发布 v4。/);
+  assert.match(env.html(), /已基于 v3 发布 v4/);
+  assert.doesNotMatch(env.html(), /将基于 v|已不是当前版本/);
+  assert.equal(button(env, "核对并发布").props.disabled, true);
   const requests = env.calls.length, saved = structuredClone(env.local());
-  button(env, "核对具名发布").props.onClick(); await env.flush();
+  button(env, "核对并发布").props.onClick(); await env.flush();
   assert.equal(env.calls.length, requests); assert.deepEqual(env.local(), saved);
-  await click(env, "从此版续接");
+  await click(env, "基于此版发布");
   assert.equal(env.local().receipt, null); assert.equal(env.local().pending, null);
   assert.deepEqual(env.local().previous, { id: id(23), revision: 4 });
-  assert.match(env.html(), /将续接固定发布 v4，生成 v5/);
-  assert.equal(button(env, "核对具名发布").props.disabled, false);
-  await click(env, "核对具名发布");
+  assert.match(env.html(), /将基于 v4 发布 v5/);
+  assert.equal(button(env, "核对并发布").props.disabled, false);
+  await click(env, "核对并发布");
   assert.equal(env.pending("/inputs").body.payload.previous_id, id(23));
   assert.equal(env.pending("/inputs").body.payload.expected_previous_revision, 4);
   assert.equal(executions(env).length, 1);
@@ -347,11 +347,11 @@ test("a successor preserves an already selected baseline and allows another fixe
   const current = publication(21, scope.projectId, 4), other = baseline();
   other.id = id(42); other.revision = 2; other.title = other.body.input.title = "本项目另一版固定基线";
   const env = environment(t); await ready(env, { versions: [current], baselines: [baseline(), other] });
-  await change(env, "固定制造基线", other.id); await click(env, "从此版续接");
+  await change(env, "制造基线", other.id); await click(env, "基于此版发布");
   assert.equal(env.local().baseline, other.id);
   const previous = structuredClone(env.local().previous);
-  await change(env, "固定制造基线", id(5)); assert.deepEqual(env.local().previous, previous);
-  await change(env, "固定制造基线", other.id); await change(env, "本次发布说明", "续接并固定本项目另一版基线");
+  await change(env, "制造基线", id(5)); assert.deepEqual(env.local().previous, previous);
+  await change(env, "制造基线", other.id); await change(env, "发布说明", "续接并固定本项目另一版基线");
   const approved = await preview(env);
   assert.deepEqual(approved.payload.baseline, { kind: "manufacturing_baseline", id: other.id, revision: other.revision });
   assert.equal(approved.payload.previous_id, current.id); assert.equal(approved.payload.expected_previous_revision, 4);
@@ -360,16 +360,16 @@ test("a successor preserves an already selected baseline and allows another fixe
 
 for (const fault of ["missing", "historical", "revision"]) test(`a selected predecessor becoming ${fault} cannot silently submit an initial publication`, async t => {
   const current = publication(21, scope.projectId, 3), env = environment(t);
-  await ready(env, { versions: [current] }); await click(env, "从此版续接");
-  await change(env, "本次发布说明", "保留精确前版，等待当前状态核对");
+  await ready(env, { versions: [current] }); await click(env, "基于此版发布");
+  await change(env, "发布说明", "保留精确前版，等待当前状态核对");
   const original = structuredClone(env.local());
-  await click(env, "刷新发布资料");
+  await click(env, "刷新");
   const changed = fault === "missing" ? [] : [{ ...current, is_current: fault !== "historical", revision: fault === "revision" ? 4 : 3 }];
   await ready(env, { versions: changed });
-  assert.equal(button(env, "核对具名发布").props.disabled, true);
-  assert.match(env.html(), /所选前版已不是当前发布/);
+  assert.equal(button(env, "核对并发布").props.disabled, true);
+  assert.match(env.html(), /已不是当前版本/);
   // Invoke the actual event guard as well as checking the disabled control.
-  button(env, "核对具名发布").props.onClick(); await env.flush();
+  button(env, "核对并发布").props.onClick(); await env.flush();
   assert.deepEqual(env.local(), original); assert.equal(env.calls.filter(call => call.body !== undefined).length, 0);
 });
 
@@ -377,12 +377,12 @@ test("changing the project clears the predecessor and the next project starts wi
   const otherProject = id(33), projects = [{ id: scope.projectId, name: "原项目" }, { id: otherProject, name: "另一项目" }];
   const env = environment(t, { props: { projectId: undefined } }); await ready(env, { projects });
   await change(env, "项目", scope.projectId); await ready(env, { projects, versions: [publication(21, scope.projectId, 3)] });
-  await click(env, "从此版续接"); await change(env, "本次发布说明", "只属原项目的续接说明");
+  await click(env, "基于此版发布"); await change(env, "发布说明", "只属原项目的续接说明");
   await change(env, "项目", otherProject); await ready(env, { projects, baselines: [baseline(otherProject)] });
   assert.equal(env.local().project, otherProject); assert.equal(env.local().previous, null);
   assert.equal(env.local().baseline, ""); assert.equal(env.local().reason, "");
-  assert.doesNotMatch(env.html(), /将续接固定发布|只属原项目的续接说明/);
-  await selectDraft(env); await click(env, "核对具名发布");
+  assert.doesNotMatch(env.html(), /将基于 v|只属原项目的续接说明/);
+  await selectDraft(env); await click(env, "核对并发布");
   const command = env.pending("/inputs").body;
   assert.equal(command.payload.project_id, otherProject); assert.equal(command.payload.previous_id, null);
   assert.equal(command.payload.expected_previous_revision, null); assert.equal(executions(env).length, 0);
@@ -390,18 +390,18 @@ test("changing the project clears the predecessor and the next project starts wi
 
 test("successor drafts and UNKNOWN recovery preserve the predecessor and exact authorized command through remount", async t => {
   const current = publication(21, scope.projectId, 6), env = environment(t);
-  await ready(env, { versions: [current] }); await click(env, "从此版续接");
-  await change(env, "本次发布说明", "本人核对第七版固定内容");
+  await ready(env, { versions: [current] }); await click(env, "基于此版发布");
+  await change(env, "发布说明", "本人核对第七版固定内容");
   const draft = structuredClone(env.local()); env.remount(); await ready(env, { versions: [current] });
   assert.deepEqual(env.local(), draft); assert.equal(env.calls.filter(call => call.body !== undefined).length, 0);
-  await preview(env); await click(env, "本人确认并具名发布");
+  await preview(env); await click(env, "确认发布");
   const first = executions(env)[0]; env.reject(first, new Error("合成续版保存响应丢失")); await env.flush();
   const original = structuredClone(env.local());
   env.remount(); await ready(env, { versions: [{ ...current, is_current: false }, publication(24, scope.projectId, 7)] });
   assert.deepEqual(env.local(), original); assert.equal(executions(env).length, 1);
-  assert.equal(button(env, "从此版续接").props.disabled, true);
-  assert.equal(field(env, "固定制造基线").props.disabled, true); assert.equal(field(env, "项目").props.disabled, true);
-  await click(env, "核对原保存请求");
+  assert.equal(button(env, "基于此版发布").props.disabled, true);
+  assert.equal(field(env, "制造基线").props.disabled, true); assert.equal(field(env, "项目").props.disabled, true);
+  await click(env, "重新提交");
   assert.equal(executions(env).length, 2); assert.deepEqual(executions(env)[1].body, first.body);
   assert.equal(executions(env)[1].body.payload.previous_id, current.id);
   assert.equal(executions(env)[1].body.payload.expected_previous_revision, 6);
@@ -420,7 +420,7 @@ function savedPending({ previous, commandPrevious = null, projectId = scope.proj
 test("legacy initial UNKNOWN requests without a previous field recover their original key and token", async t => {
   const saved = savedPending(), env = environment(t, { storage: saved.local }); await ready(env);
   assert.equal(env.local().previous, null); assert.deepEqual(env.local().pending, saved.value.pending);
-  assert.equal(executions(env).length, 0); await click(env, "核对原保存请求");
+  assert.equal(executions(env).length, 0); await click(env, "重新提交");
   assert.deepEqual(executions(env)[0].body, saved.value.pending.command);
   assert.equal(executions(env)[0].body.payload.previous_id, null); assert.equal(executions(env)[0].body.payload.expected_previous_revision, null);
 });
@@ -429,9 +429,9 @@ for (const fault of ["legacy-successor", "id", "revision", "project"]) test(`sto
   const previous = { id: id(21), revision: 3 };
   const saved = savedPending({ previous: fault === "legacy-successor" ? undefined : previous, commandPrevious: fault === "id" ? { ...previous, id: id(22) } : fault === "revision" ? { ...previous, revision: 4 } : previous, projectId: fault === "project" ? id(33) : scope.projectId });
   const env = environment(t, { storage: saved.local }); await ready(env, { versions: [publication(21, scope.projectId, 3)] });
-  assert.equal(button(env, "核对原保存请求"), undefined); assert.equal(executions(env).length, 0);
-  assert.equal(field(env, "固定制造基线").props.value, "");
-  assert.doesNotMatch(env.html(), /将续接固定发布|保留本人的原发布请求/);
+  assert.equal(button(env, "重新提交"), undefined); assert.equal(executions(env).length, 0);
+  assert.equal(field(env, "制造基线").props.value, "");
+  assert.doesNotMatch(env.html(), /将基于 v|保留本人的原发布请求/);
   // Rejected storage remains available for explicit investigation; no new key is made.
   assert.deepEqual(env.local(), saved.value);
 });

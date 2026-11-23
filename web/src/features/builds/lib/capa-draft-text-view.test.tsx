@@ -153,7 +153,7 @@ test("real React component exposes only original action text controls, no identi
   assert.match(html, /准备材料并执行复验/);
   assert.match(html, /实际原责任人/);
   assert.match(html, /2026-10-04T02:20:00.123456\+00:00/);
-  assert.match(html, /核对并保存文本续版/);
+  assert.match(html, /保存修改/);
   assert.doesNotMatch(html, /增加|移除此|一次确认/);
   assert.match(html, /<button[^>]*disabled=""/); // Unchanged material never sends.
 });
@@ -162,5 +162,5 @@ test("pending/common lock disables real component text entry and server capabili
   assert.match(rendered(issue(), true), /<fieldset disabled=""/);
   const row = issue(); row.capabilities["quality.capa.draft"] = false;
   assert.match(rendered(row), /<fieldset disabled=""/);
-  assert.match(rendered(row), /以服务器最新核对为准/);
+  assert.match(rendered(row), /当前不能修改/);
 });

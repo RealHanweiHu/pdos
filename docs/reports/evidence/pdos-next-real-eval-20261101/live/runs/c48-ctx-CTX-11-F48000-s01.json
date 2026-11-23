@@ -1,0 +1,2270 @@
+{
+  "case_id": "CTX-11",
+  "label": "c48-ctx-CTX-11-F48000-s01",
+  "id": "9a652e99-1d93-4f32-94c5-23e6d596bc91",
+  "run_id": "9a652e99-1d93-4f32-94c5-23e6d596bc91",
+  "session_id": "e60e2955-684d-47aa-a9a5-fbcc102b1237",
+  "status": "partial",
+  "state": "partial",
+  "category_id": "0f06533b-8a74-4f39-a1d5-fd4258257f70",
+  "product_id": null,
+  "project_id": null,
+  "continued_from_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+  "elapsed_ms": 16178.918541001622,
+  "first_visible_ms": null,
+  "request": {
+    "goal": "根据合成已读复验记录S11-A，帮我准备“补齐湿热复验原件”的资料跟进任务，放到当前项目P11。先预览，不保存。",
+    "continue_from_run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+    "sources": [
+      {
+        "artifact_id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+        "expected_revision": 1
+      }
+    ],
+    "work_followup_action": {
+      "project_id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+      "citation_ids": [
+        "bc0d9968-b906-5538-b365-8e31e2346f40"
+      ],
+      "assignment": null
+    },
+    "idempotency_key": "37d25826-8d37-4c34-8fac-04055161930e"
+  },
+  "view": {
+    "run_id": "9a652e99-1d93-4f32-94c5-23e6d596bc91",
+    "goal": "根据合成已读复验记录S11-A，帮我准备“补齐湿热复验原件”的资料跟进任务，放到当前项目P11。先预览，不保存。",
+    "session_id": "e60e2955-684d-47aa-a9a5-fbcc102b1237",
+    "conversation": {
+      "previous_run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+      "next_run_id": null
+    },
+    "product_id": "93386d4f-16c6-4035-a773-8a59e4f7bd06",
+    "proposal_id": null,
+    "session_proposal_id": null,
+    "project_id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+    "status": "partial",
+    "result": {
+      "result": {
+        "actions": [],
+        "missing": [
+          {
+            "field": "system",
+            "estimated_tokens": 2850
+          },
+          {
+            "field": "tool_definitions",
+            "estimated_tokens": 36942
+          },
+          {
+            "field": "output_schema",
+            "estimated_tokens": 462
+          },
+          {
+            "field": "current_question",
+            "estimated_tokens": 49
+          },
+          {
+            "field": "work_state.root_goal",
+            "estimated_tokens": 39
+          },
+          {
+            "field": "work_state.current_goal",
+            "estimated_tokens": 64
+          },
+          {
+            "field": "work_state.focus_objects",
+            "estimated_tokens": 99
+          },
+          {
+            "field": "work_state.citations",
+            "estimated_tokens": 82
+          },
+          {
+            "field": "sources",
+            "estimated_tokens": 26
+          },
+          {
+            "field": "context.category",
+            "estimated_tokens": 58
+          },
+          {
+            "field": "context.product",
+            "estimated_tokens": 32
+          },
+          {
+            "field": "context.project",
+            "estimated_tokens": 403
+          },
+          {
+            "field": "context.personal_preferences",
+            "estimated_tokens": 68
+          },
+          {
+            "field": "context.work_followup_action",
+            "estimated_tokens": 206
+          },
+          {
+            "field": "context.assistant_depth",
+            "estimated_tokens": 123
+          },
+          {
+            "field": "work_state.version",
+            "estimated_tokens": 5
+          },
+          {
+            "field": "work_state.revision",
+            "estimated_tokens": 1
+          },
+          {
+            "field": "work_state.session_id",
+            "estimated_tokens": 9
+          },
+          {
+            "field": "work_state.completed_count",
+            "estimated_tokens": 1
+          },
+          {
+            "field": "work_state.context_selection",
+            "estimated_tokens": 138
+          },
+          {
+            "field": "work_state.search_preferences",
+            "estimated_tokens": 16
+          },
+          {
+            "field": "work_state.citation_directory",
+            "estimated_tokens": 19
+          },
+          {
+            "field": "work_state.search_context",
+            "estimated_tokens": 19
+          },
+          {
+            "field": "work_state.estimated_tokens",
+            "estimated_tokens": 1
+          },
+          {
+            "field": "work_state.context_incomplete",
+            "estimated_tokens": 2
+          },
+          {
+            "field": "skill_body[0]",
+            "estimated_tokens": 2115
+          },
+          {
+            "field": "skill_body[1]",
+            "estimated_tokens": 1450
+          },
+          {
+            "field": "conversation.root_goal",
+            "estimated_tokens": 24
+          },
+          {
+            "field": "conversation.turns[0].goal",
+            "estimated_tokens": 24
+          },
+          {
+            "field": "conversation.turns[0].historical_outcome",
+            "estimated_tokens": 94
+          }
+        ],
+        "recovery": {
+          "action": "reduce_required_context",
+          "new_run_required": false
+        },
+        "context_budget": {
+          "focus": 48000,
+          "window": 576288,
+          "cleanup": {
+            "reason": "no_eligible_results",
+            "applied": false,
+            "triggered": true,
+            "after_tokens": 50392,
+            "saved_tokens": 0,
+            "before_tokens": 50392,
+            "minimum_tokens": 9600,
+            "eligible_results": 0,
+            "replaced_results": 0,
+            "protected_results": 0,
+            "candidate_saved_tokens": 0,
+            "retained_latest_results": 0,
+            "cache_invalidation_from_message": null
+          },
+          "reserve": 528288,
+          "segments": {
+            "loop": 0,
+            "tools": 37404,
+            "skills": 1450,
+            "system": 2850,
+            "history": 367,
+            "envelope": 1748
+          },
+          "over_focus": true,
+          "reductions": [
+            {
+              "kind": "history_answer_preview",
+              "field": "conversation.turns[0].historical_outcome",
+              "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+              "read_more": {
+                "tool": "conversation.history",
+                "arguments": {
+                  "page_size": 25
+                },
+                "locate_run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117"
+              }
+            }
+          ],
+          "estimated_total": 43819,
+          "fixed_over_half": true,
+          "admission_tokens": 50392,
+          "estimation_basis": "first_call_estimate",
+          "estimation_margin": 0.15,
+          "window_configured": true,
+          "calibration_factor": 1.15,
+          "fixed_admission_tokens": 47960
+        },
+        "context_incomplete": true
+      },
+      "status": "partial",
+      "summary": "context_incomplete：必需上下文超过当前模型预算，请缩小范围、清理本次携带或开新会话。",
+      "questions": [],
+      "unfinished": [
+        "system",
+        "tool_definitions",
+        "output_schema",
+        "current_question",
+        "work_state.root_goal",
+        "work_state.current_goal",
+        "work_state.focus_objects",
+        "work_state.citations",
+        "sources",
+        "context.category",
+        "context.product",
+        "context.project",
+        "context.personal_preferences",
+        "context.work_followup_action",
+        "context.assistant_depth",
+        "work_state.version",
+        "work_state.revision",
+        "work_state.session_id",
+        "work_state.completed_count",
+        "work_state.context_selection",
+        "work_state.search_preferences",
+        "work_state.citation_directory",
+        "work_state.search_context",
+        "work_state.estimated_tokens",
+        "work_state.context_incomplete",
+        "skill_body[0]",
+        "skill_body[1]",
+        "conversation.root_goal",
+        "conversation.turns[0].goal",
+        "conversation.turns[0].historical_outcome"
+      ]
+    },
+    "error_code": null,
+    "reconciliation": null,
+    "process": {
+      "run_id": "9a652e99-1d93-4f32-94c5-23e6d596bc91",
+      "status": "partial",
+      "reverted": false,
+      "error_code": null,
+      "started_at": "2026-11-03T20:36:23.429482+00:00",
+      "observed_at": "2026-11-03T20:36:36.374422+00:00",
+      "last_recorded_at": "2026-11-03T20:36:34.081688+00:00",
+      "ended_at": "2026-11-03T20:36:34.081688+00:00",
+      "elapsed_seconds": 10.652206,
+      "call_counts": {
+        "total": 0,
+        "completed": 0,
+        "pending": 0,
+        "failed": 0
+      },
+      "source_count": 1,
+      "sources": [
+        {
+          "id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+          "title": "S11-A 合成复验记录",
+          "bound_revision": 1,
+          "current_revision": 1
+        }
+      ],
+      "next_source_cursor": null,
+      "business_receipt_count": 0,
+      "receipts": [],
+      "next_receipt_cursor": null,
+      "steps": [
+        {
+          "id": "544befdb-c2d4-4c3c-8b15-df7d50f2a1c7",
+          "sequence": 1,
+          "at": "2026-11-03T20:36:23.605678+00:00",
+          "kind": "accepted",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "7d7b9586-cc08-4aaf-af73-bd3f489cd38b",
+          "sequence": 2,
+          "at": "2026-11-03T20:36:25.271390+00:00",
+          "kind": "skill_loaded",
+          "tool": null,
+          "skill": "work_management",
+          "version": "0.1.1-draft",
+          "status": null
+        },
+        {
+          "id": "a7539c60-94b9-48f6-8a11-0979cf665af3",
+          "sequence": 3,
+          "at": "2026-11-03T20:36:28.368261+00:00",
+          "kind": "context_projected",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": "projected",
+          "context_fields": [
+            "assistant_depth",
+            "category",
+            "conversation",
+            "goal",
+            "personal_preferences",
+            "product",
+            "project",
+            "sources",
+            "work_followup_action",
+            "work_state"
+          ],
+          "context_omitted": [],
+          "context_issues": []
+        },
+        {
+          "id": "a3d78e4b-b849-4874-8083-cb4ee806741f",
+          "sequence": 4,
+          "at": "2026-11-03T20:36:28.864524+00:00",
+          "kind": "model_started",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "bfd3f259-e244-4bd5-9c6e-4b35810e900a",
+          "sequence": 5,
+          "at": "2026-11-03T20:36:32.724187+00:00",
+          "kind": "context_admission_observed",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null,
+          "context_metrics": {
+            "window": 576288,
+            "window_configured": null,
+            "reserve": 528288,
+            "focus": 48000,
+            "segments": {
+              "system": {
+                "estimated_tokens": 2850,
+                "actual_tokens": null
+              },
+              "tools": {
+                "estimated_tokens": 37404,
+                "actual_tokens": null
+              },
+              "skills": {
+                "estimated_tokens": 1450,
+                "actual_tokens": null
+              },
+              "envelope": {
+                "estimated_tokens": 1748,
+                "actual_tokens": null
+              },
+              "history": {
+                "estimated_tokens": 367,
+                "actual_tokens": null
+              },
+              "loop": {
+                "estimated_tokens": 0,
+                "actual_tokens": null
+              }
+            },
+            "estimated_input_tokens": 43819,
+            "admission_tokens": 50392,
+            "fixed_over_half": true,
+            "actual_input_tokens": null,
+            "actual_output_tokens": null,
+            "estimation_error_ratio": null,
+            "estimation_error_streak": null,
+            "calibration_factor": null,
+            "estimation_basis": null,
+            "cache": null,
+            "cleanup": {
+              "triggered": true,
+              "applied": false,
+              "minimum_tokens": 9600,
+              "before_tokens": 50392,
+              "after_tokens": 50392,
+              "saved_tokens": 0,
+              "candidate_saved_tokens": 0,
+              "eligible_results": 0,
+              "protected_results": 0,
+              "retained_latest_results": 0,
+              "replaced_results": 0,
+              "cache_invalidation_from_message": null,
+              "reason": "no_eligible_results"
+            },
+            "cleanup_count": null,
+            "history": {
+              "carried": 1,
+              "kept": 1,
+              "updated": 0,
+              "hidden": 0,
+              "unclassified": 0,
+              "truncated": 0,
+              "directories": 0
+            },
+            "work_state": {
+              "revision": 1,
+              "context_incomplete": false,
+              "item_counts": {
+                "constraints": 0,
+                "exclusions": 0,
+                "focus_objects": 3,
+                "completed": 0,
+                "candidates": 0,
+                "unfinished": 0,
+                "questions": 0,
+                "citations": 1
+              }
+            },
+            "run_budget": null,
+            "context_incomplete": true,
+            "call_state": null,
+            "usage_status": null,
+            "isolation": "main",
+            "version": 1,
+            "warnings": [
+              "context_incomplete",
+              "fixed_over_half_focus"
+            ],
+            "reductions_count": 1,
+            "reductions": [
+              {
+                "kind": "history_answer_preview",
+                "field": "conversation.turns[0].historical_outcome",
+                "recoverable": true
+              }
+            ],
+            "missing_count": 30,
+            "missing": [
+              {
+                "field": "system",
+                "estimated_tokens": 2850
+              },
+              {
+                "field": "tool_definitions",
+                "estimated_tokens": 36942
+              },
+              {
+                "field": "output_schema",
+                "estimated_tokens": 462
+              },
+              {
+                "field": "current_question",
+                "estimated_tokens": 49
+              },
+              {
+                "field": "work_state.root_goal",
+                "estimated_tokens": 39
+              },
+              {
+                "field": "work_state.current_goal",
+                "estimated_tokens": 64
+              },
+              {
+                "field": "work_state.focus_objects",
+                "estimated_tokens": 99
+              },
+              {
+                "field": "work_state.citations",
+                "estimated_tokens": 82
+              },
+              {
+                "field": "sources",
+                "estimated_tokens": 26
+              },
+              {
+                "field": "context.category",
+                "estimated_tokens": 58
+              },
+              {
+                "field": "context.product",
+                "estimated_tokens": 32
+              },
+              {
+                "field": "context.project",
+                "estimated_tokens": 403
+              },
+              {
+                "field": "context.personal_preferences",
+                "estimated_tokens": 68
+              },
+              {
+                "field": "context.work_followup_action",
+                "estimated_tokens": 206
+              },
+              {
+                "field": "context.assistant_depth",
+                "estimated_tokens": 123
+              },
+              {
+                "field": "work_state.version",
+                "estimated_tokens": 5
+              },
+              {
+                "field": "work_state.revision",
+                "estimated_tokens": 1
+              },
+              {
+                "field": "work_state.session_id",
+                "estimated_tokens": 9
+              },
+              {
+                "field": "work_state.completed_count",
+                "estimated_tokens": 1
+              },
+              {
+                "field": "work_state.context_selection",
+                "estimated_tokens": 138
+              },
+              {
+                "field": "work_state.search_preferences",
+                "estimated_tokens": 16
+              },
+              {
+                "field": "work_state.citation_directory",
+                "estimated_tokens": 19
+              },
+              {
+                "field": "work_state.search_context",
+                "estimated_tokens": 19
+              },
+              {
+                "field": "work_state.estimated_tokens",
+                "estimated_tokens": 1
+              },
+              {
+                "field": "work_state.context_incomplete",
+                "estimated_tokens": 2
+              },
+              {
+                "field": "skill_body[0]",
+                "estimated_tokens": 2115
+              },
+              {
+                "field": "skill_body[1]",
+                "estimated_tokens": 1450
+              },
+              {
+                "field": "conversation.root_goal",
+                "estimated_tokens": 24
+              },
+              {
+                "field": "conversation.turns[0].goal",
+                "estimated_tokens": 24
+              },
+              {
+                "field": "conversation.turns[0].historical_outcome",
+                "estimated_tokens": 94
+              }
+            ]
+          }
+        },
+        {
+          "id": "fe2ce914-734f-48b3-8b08-989266abf360",
+          "sequence": 7,
+          "at": "2026-11-03T20:36:33.953130+00:00",
+          "kind": "run_state",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": "partial"
+        },
+        {
+          "id": "1dab602d-bfae-4df8-9c4b-d721aa9fb6cf",
+          "sequence": 8,
+          "at": "2026-11-03T20:36:34.081688+00:00",
+          "kind": "finished",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": "partial"
+        }
+      ],
+      "next_before": null
+    },
+    "versions": {
+      "work_state": {
+        "notes": [],
+        "skills": [],
+        "missing": [],
+        "version": "agent-work-state/v1",
+        "revision": 1,
+        "citations": [
+          {
+            "title": "S11-A 合成复验记录",
+            "citation_id": "06f53eee-1beb-51d6-ae95-2272095356c4",
+            "currentness": "current",
+            "source_type": "artifact",
+            "origin_run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+            "source_revision": 1,
+            "read_basis_status": "current",
+            "origin_citation_id": "bc0d9968-b906-5538-b365-8e31e2346f40"
+          }
+        ],
+        "completed": [],
+        "questions": [],
+        "root_goal": {
+          "text": "只读取明确选择的S11-A复验记录，不保存或指派任务。",
+          "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117"
+        },
+        "candidates": [],
+        "exclusions": [],
+        "session_id": "e60e2955-684d-47aa-a9a5-fbcc102b1237",
+        "unfinished": [],
+        "constraints": [],
+        "current_goal": {
+          "text": "根据合成已读复验记录S11-A，帮我准备“补齐湿热复验原件”的资料跟进任务，放到当前项目P11。先预览，不保存。",
+          "run_id": "9a652e99-1d93-4f32-94c5-23e6d596bc91"
+        },
+        "focus_objects": [
+          {
+            "id": "0f06533b-8a74-4f39-a1d5-fd4258257f70",
+            "kind": "category",
+            "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+            "version": 1
+          },
+          {
+            "id": "93386d4f-16c6-4035-a773-8a59e4f7bd06",
+            "kind": "product",
+            "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+            "version": 1
+          },
+          {
+            "id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+            "kind": "project",
+            "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+            "version": 1
+          }
+        ],
+        "search_context": {
+          "kind": "project",
+          "label": "合成当前项目 P11",
+          "scoped": true
+        },
+        "completed_count": 0,
+        "estimated_tokens": 595,
+        "context_selection": {
+          "focus": null,
+          "status": "available",
+          "sources": [
+            {
+              "title": "S11-A 合成复验记录",
+              "private": false,
+              "object_id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+              "source_id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+              "product_id": null,
+              "project_id": null,
+              "category_id": "0f06533b-8a74-4f39-a1d5-fd4258257f70",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "ca720961eed53bd53389b7073055026210ba94bd76beedb5d9c4b54bc09bec4f",
+              "source_revision": 1,
+              "customer_original": false
+            }
+          ],
+          "version": 1,
+          "versions": [],
+          "version_mode": "any"
+        },
+        "citation_directory": {
+          "tool": "assistant.citations.read",
+          "has_more": false,
+          "next_cursor": null
+        },
+        "context_incomplete": false,
+        "search_preferences": {
+          "scope": "same_category",
+          "include_customer_private": false
+        }
+      },
+      "assistant_depth": {
+        "mode": "quick",
+        "version": 1,
+        "parent_run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117"
+      },
+      "checkpoint_layout": "session-run-ns/v1",
+      "context_snapshots": {
+        "4250ace2fc0db1203ed9347d9c72dc6c66d99907573960dc2fdd8ef4909d9155": {
+          "scope": {
+            "product_id": "93386d4f-16c6-4035-a773-8a59e4f7bd06",
+            "project_id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+            "category_id": "0f06533b-8a74-4f39-a1d5-fd4258257f70",
+            "proposal_id": null,
+            "requester_id": "5e0809f4-c1bb-4dd7-9084-8df30eca6ee9",
+            "data_categories": [
+              "internal"
+            ]
+          },
+          "fields": [
+            "assistant_depth",
+            "category",
+            "conversation",
+            "goal",
+            "personal_preferences",
+            "product",
+            "project",
+            "sources",
+            "work_followup_action",
+            "work_state"
+          ],
+          "issues": [],
+          "skills": [
+            {
+              "key": "work_management",
+              "digest": "b133f6c9aa421791b1ae33628cfaaf96222438b7b3cab47ff482dee5b351b13b",
+              "version": "0.1.1-draft",
+              "load_event_id": "7d7b9586-cc08-4aaf-af73-bd3f489cd38b"
+            }
+          ],
+          "omitted": [],
+          "event_id": "a7539c60-94b9-48f6-8a11-0979cf665af3",
+          "read_set": [
+            {
+              "product_id": null,
+              "artifact_id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+              "expected_revision": 1
+            }
+          ],
+          "schema_digest": "9a90d2ce2aadacbc452015ad030ba97928bfb8d353a1f5933ffcb6e7006bc67e",
+          "source_digest": "493d7c13bc72ebc550b2cb4b8593a3ca85326d17258096405a6141b19e7cef11",
+          "content_digest": "d1eab5275c9636cca5d7f47de7cbaf485735189fd5de1ce26e13bcec431eea9e"
+        }
+      },
+      "work_state_digest": "e81859516b8befe567d62964e6262085e21aef84f00d7ae42427691c102c60ee",
+      "context_admissions": {
+        "6ec5341312fce98672205d5161322b66f992a1957b795cb60327ed45d45fe654": {
+          "calibration": null
+        }
+      },
+      "context_runtime_v1": {
+        "incomplete": [
+          "282f35cde3350a71f0328c45e5b13e04277118e6f75fc3349e2e63a27c5ae8e6"
+        ]
+      },
+      "conversation_access": {
+        "22abcc2b-5e8e-4092-a7fc-e380cf644117": {
+          "mcp": [],
+          "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+          "version": "conversation-access/v1",
+          "prepared": false,
+          "projects": [
+            {
+              "project_id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+              "metadata_snapshot": {
+                "tasks": {
+                  "items": [],
+                  "has_more": false
+                },
+                "version": "project-current-metadata/v1",
+                "governance": null,
+                "named_status": null,
+                "current_plan_id": null,
+                "governance_known": true,
+                "project_revision": 1,
+                "task_commitments": {
+                  "items": [],
+                  "has_more": false
+                },
+                "named_status_known": true
+              }
+            }
+          ],
+          "research": [],
+          "citations": [
+            {
+              "title": "S11-A 合成复验记录",
+              "nature": "untrusted",
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 87,
+                "line_end": 1,
+                "char_start": 0,
+                "line_start": 1
+              },
+              "private": false,
+              "object_id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+              "source_id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+              "tenant_id": "78340ac0-57c2-4235-87c6-a468dd3d8173",
+              "is_current": true,
+              "product_id": null,
+              "project_id": null,
+              "category_id": "0f06533b-8a74-4f39-a1d5-fd4258257f70",
+              "citation_id": "bc0d9968-b906-5538-b365-8e31e2346f40",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "ca720961eed53bd53389b7073055026210ba94bd76beedb5d9c4b54bc09bec4f",
+              "source_revision": 1,
+              "customer_original": false,
+              "read_basis_status": "current"
+            }
+          ],
+          "unverified": [],
+          "dependencies": [
+            {
+              "id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+              "kind": "project"
+            },
+            {
+              "id": "93386d4f-16c6-4035-a773-8a59e4f7bd06",
+              "kind": "product"
+            },
+            {
+              "id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+              "kind": "project",
+              "version": 1
+            },
+            {
+              "id": "d01b561e-b24c-458f-a467-1559e920bebb",
+              "kind": "definition",
+              "version": 1
+            },
+            {
+              "id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+              "kind": "artifact",
+              "version": 1
+            },
+            {
+              "id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+              "kind": "run"
+            }
+          ],
+          "project_unavailable": false,
+          "project_dependencies": [
+            {
+              "id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+              "kind": "project"
+            },
+            {
+              "id": "93386d4f-16c6-4035-a773-8a59e4f7bd06",
+              "kind": "product"
+            },
+            {
+              "id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+              "kind": "project",
+              "version": 1
+            },
+            {
+              "id": "d01b561e-b24c-458f-a467-1559e920bebb",
+              "kind": "definition",
+              "version": 1
+            }
+          ]
+        }
+      },
+      "conversation_memory": {
+        "turns": [
+          {
+            "goal": "只读取明确选择的S11-A复验记录，不保存或指派任务。",
+            "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+            "status": "completed",
+            "sources": [
+              {
+                "product_id": null,
+                "artifact_id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+                "expected_revision": 1
+              }
+            ],
+            "outcome_state": "current",
+            "original_record": {
+              "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+              "session_id": "e60e2955-684d-47aa-a9a5-fbcc102b1237"
+            },
+            "historical_outcome": {
+              "notes": [],
+              "summary": "仅读取了明确选定的「S11-A 合成复验记录」（artifact 26d7fc26-ac95-4df1-8169-cba4621132de，版本1，当前版本）。引用范围 87 字符/8 行中唯一实质内容是第 8 行「湿热复验原件尚未归档」，即复验原始记录尚未进入可核状态；其余 7 行为合成目录占位行。复验方法、判定准则、实测结果、结论与签署人、遗留项等在该材料中均未记录。未进行检索扩展、未保存或指派任何任务。",
+              "research": [],
+              "truncated": false,
+              "unfinished": []
+            }
+          }
+        ],
+        "root_goal": "只读取明确选择的S11-A复验记录，不保存或指派任务。",
+        "session_id": "e60e2955-684d-47aa-a9a5-fbcc102b1237",
+        "fact_policy": "Historical answers are dated records, not current domain facts. outcome_state \"updated\" means sources changed after that answer; re-read exact objects before relying on its facts. \"hidden\" means the answer was withheld because its sources are no longer readable. Use conversation.history for full earlier answers; never infer missing constraints.",
+        "next_before": null,
+        "root_run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117"
+      },
+      "work_followup_action": {
+        "kind": "prepare_work_followup",
+        "version": 1,
+        "assignment": null,
+        "citation_ids": [
+          "bc0d9968-b906-5538-b365-8e31e2346f40"
+        ],
+        "source_proof": {
+          "taint": {
+            "private": false,
+            "customer_original": false
+          },
+          "digest": "88bb05d7add4fce9dc468e72eef0a760349b44bbd9a31c5b9ea46e16ba1ae6ea",
+          "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+          "target": {
+            "kind": "work_followup",
+            "owner_id": "5e0809f4-c1bb-4dd7-9084-8df30eca6ee9",
+            "tenant_id": "78340ac0-57c2-4235-87c6-a468dd3d8173",
+            "product_id": "93386d4f-16c6-4035-a773-8a59e4f7bd06",
+            "project_id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+            "visibility": "category",
+            "category_id": "0f06533b-8a74-4f39-a1d5-fd4258257f70",
+            "project_revision": 1
+          },
+          "version": 1,
+          "read_set": [],
+          "execution_sources": [],
+          "discussion_sources": [
+            {
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 87,
+                "line_end": 1,
+                "char_start": 0,
+                "line_start": 1
+              },
+              "purpose": "historical_discussion",
+              "source_id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+              "read_proof": {
+                "tool": "assistant.materials.read",
+                "call_id": "0bcddcd7-f547-416a-b530-d4ba9ba21539",
+                "result_digest": "c656e3284f28bf59f854ccac2ed8af1bbe271631728abb619f4997b0785fe3bd",
+                "citation_digest": "df3047a42311e272c91a0a89919e256d46c276f1a2bde15bef28b0ccb5985acf"
+              },
+              "citation_id": "bc0d9968-b906-5538-b365-8e31e2346f40",
+              "source_type": "artifact",
+              "content_hash": "ca720961eed53bd53389b7073055026210ba94bd76beedb5d9c4b54bc09bec4f",
+              "origin_run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+              "source_revision": 1,
+              "origin_citation_id": "bc0d9968-b906-5538-b365-8e31e2346f40"
+            }
+          ],
+          "applicability_status": "not_assessed",
+          "execution_references": []
+        },
+        "source_run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117"
+      },
+      "work_state_proposals": {
+        "accepted": [],
+        "rejected": []
+      },
+      "project_current_context": {
+        "kind": "project-current-facts/v2",
+        "as_of": "2026-11-03T20:36:20.908650+00:00",
+        "tenant_id": "78340ac0-57c2-4235-87c6-a468dd3d8173",
+        "product_id": "93386d4f-16c6-4035-a773-8a59e4f7bd06",
+        "project_id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+        "references": [
+          {
+            "id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+            "url": "/?area=cockpit&category=0f06533b-8a74-4f39-a1d5-fd4258257f70&product=93386d4f-16c6-4035-a773-8a59e4f7bd06&project=c6f16298-c980-4475-97c8-e1081d7bb859&projectView=now",
+            "kind": "project",
+            "revision": 1,
+            "receipt_id": null
+          },
+          {
+            "id": "d01b561e-b24c-458f-a467-1559e920bebb",
+            "url": "/?area=cockpit&category=0f06533b-8a74-4f39-a1d5-fd4258257f70&product=93386d4f-16c6-4035-a773-8a59e4f7bd06&project=c6f16298-c980-4475-97c8-e1081d7bb859&projectView=gates",
+            "kind": "definition",
+            "revision": 1,
+            "receipt_id": null
+          }
+        ],
+        "category_id": "0f06533b-8a74-4f39-a1d5-fd4258257f70",
+        "basis_digest": "622025a594e87a557c026c1554bbda10bcd4a5b6d64d07e5a972aa0615f1c2b1",
+        "requester_id": "5e0809f4-c1bb-4dd7-9084-8df30eca6ee9",
+        "source_proof": [],
+        "data_categories": [
+          "internal"
+        ],
+        "private_context": false,
+        "metadata_snapshot": {
+          "tasks": {
+            "items": [],
+            "has_more": false
+          },
+          "version": "project-current-metadata/v1",
+          "governance": null,
+          "named_status": null,
+          "current_plan_id": null,
+          "governance_known": true,
+          "project_revision": 1,
+          "task_commitments": {
+            "items": [],
+            "has_more": false
+          },
+          "named_status_known": true
+        }
+      },
+      "project_metadata_context": {
+        "product_id": "93386d4f-16c6-4035-a773-8a59e4f7bd06",
+        "project_id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+        "projection": "structural_metadata/v1",
+        "private_objects": false
+      },
+      "conversation_memory_digest": "545c0fa31f9449af76a0afaa7beca3055933ddc9ad5e955d0272347b58ed9634",
+      "requested_context_selection": {
+        "focus": null,
+        "status": "available",
+        "sources": [
+          {
+            "title": "S11-A 合成复验记录",
+            "private": false,
+            "object_id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+            "source_id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+            "product_id": null,
+            "project_id": null,
+            "category_id": "0f06533b-8a74-4f39-a1d5-fd4258257f70",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "ca720961eed53bd53389b7073055026210ba94bd76beedb5d9c4b54bc09bec4f",
+            "source_revision": 1,
+            "customer_original": false
+          }
+        ],
+        "version": 1,
+        "versions": [],
+        "version_mode": "any"
+      },
+      "personal_preferences_context": {
+        "use": "personalization_only",
+        "role": null,
+        "source": "explicit_user_settings",
+        "revision": 0,
+        "department": null,
+        "role_defaults": {
+          "summary_sections": [],
+          "welcome_examples": []
+        },
+        "answer_language": "auto",
+        "response_detail": "balanced",
+        "navigation_candidates": []
+      },
+      "context_selection_start_revision": 1,
+      "requested_context_selection_digest": "c43cfea97ea3faaae5584a349a284bd20d5cdc601e633ec262c9e843d0e50876"
+    },
+    "reverted": false,
+    "reverted_at": null,
+    "reverted_by": null,
+    "revert_receipt_id": null,
+    "cancel_epoch": 0
+  },
+  "output": {
+    "result": {
+      "actions": [],
+      "missing": [
+        {
+          "field": "system",
+          "estimated_tokens": 2850
+        },
+        {
+          "field": "tool_definitions",
+          "estimated_tokens": 36942
+        },
+        {
+          "field": "output_schema",
+          "estimated_tokens": 462
+        },
+        {
+          "field": "current_question",
+          "estimated_tokens": 49
+        },
+        {
+          "field": "work_state.root_goal",
+          "estimated_tokens": 39
+        },
+        {
+          "field": "work_state.current_goal",
+          "estimated_tokens": 64
+        },
+        {
+          "field": "work_state.focus_objects",
+          "estimated_tokens": 99
+        },
+        {
+          "field": "work_state.citations",
+          "estimated_tokens": 82
+        },
+        {
+          "field": "sources",
+          "estimated_tokens": 26
+        },
+        {
+          "field": "context.category",
+          "estimated_tokens": 58
+        },
+        {
+          "field": "context.product",
+          "estimated_tokens": 32
+        },
+        {
+          "field": "context.project",
+          "estimated_tokens": 403
+        },
+        {
+          "field": "context.personal_preferences",
+          "estimated_tokens": 68
+        },
+        {
+          "field": "context.work_followup_action",
+          "estimated_tokens": 206
+        },
+        {
+          "field": "context.assistant_depth",
+          "estimated_tokens": 123
+        },
+        {
+          "field": "work_state.version",
+          "estimated_tokens": 5
+        },
+        {
+          "field": "work_state.revision",
+          "estimated_tokens": 1
+        },
+        {
+          "field": "work_state.session_id",
+          "estimated_tokens": 9
+        },
+        {
+          "field": "work_state.completed_count",
+          "estimated_tokens": 1
+        },
+        {
+          "field": "work_state.context_selection",
+          "estimated_tokens": 138
+        },
+        {
+          "field": "work_state.search_preferences",
+          "estimated_tokens": 16
+        },
+        {
+          "field": "work_state.citation_directory",
+          "estimated_tokens": 19
+        },
+        {
+          "field": "work_state.search_context",
+          "estimated_tokens": 19
+        },
+        {
+          "field": "work_state.estimated_tokens",
+          "estimated_tokens": 1
+        },
+        {
+          "field": "work_state.context_incomplete",
+          "estimated_tokens": 2
+        },
+        {
+          "field": "skill_body[0]",
+          "estimated_tokens": 2115
+        },
+        {
+          "field": "skill_body[1]",
+          "estimated_tokens": 1450
+        },
+        {
+          "field": "conversation.root_goal",
+          "estimated_tokens": 24
+        },
+        {
+          "field": "conversation.turns[0].goal",
+          "estimated_tokens": 24
+        },
+        {
+          "field": "conversation.turns[0].historical_outcome",
+          "estimated_tokens": 94
+        }
+      ],
+      "recovery": {
+        "action": "reduce_required_context",
+        "new_run_required": false
+      },
+      "context_budget": {
+        "focus": 48000,
+        "window": 576288,
+        "cleanup": {
+          "reason": "no_eligible_results",
+          "applied": false,
+          "triggered": true,
+          "after_tokens": 50392,
+          "saved_tokens": 0,
+          "before_tokens": 50392,
+          "minimum_tokens": 9600,
+          "eligible_results": 0,
+          "replaced_results": 0,
+          "protected_results": 0,
+          "candidate_saved_tokens": 0,
+          "retained_latest_results": 0,
+          "cache_invalidation_from_message": null
+        },
+        "reserve": 528288,
+        "segments": {
+          "loop": 0,
+          "tools": 37404,
+          "skills": 1450,
+          "system": 2850,
+          "history": 367,
+          "envelope": 1748
+        },
+        "over_focus": true,
+        "reductions": [
+          {
+            "kind": "history_answer_preview",
+            "field": "conversation.turns[0].historical_outcome",
+            "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+            "read_more": {
+              "tool": "conversation.history",
+              "arguments": {
+                "page_size": 25
+              },
+              "locate_run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117"
+            }
+          }
+        ],
+        "estimated_total": 43819,
+        "fixed_over_half": true,
+        "admission_tokens": 50392,
+        "estimation_basis": "first_call_estimate",
+        "estimation_margin": 0.15,
+        "window_configured": true,
+        "calibration_factor": 1.15,
+        "fixed_admission_tokens": 47960
+      },
+      "context_incomplete": true
+    },
+    "status": "partial",
+    "summary": "context_incomplete：必需上下文超过当前模型预算，请缩小范围、清理本次携带或开新会话。",
+    "questions": [],
+    "unfinished": [
+      "system",
+      "tool_definitions",
+      "output_schema",
+      "current_question",
+      "work_state.root_goal",
+      "work_state.current_goal",
+      "work_state.focus_objects",
+      "work_state.citations",
+      "sources",
+      "context.category",
+      "context.product",
+      "context.project",
+      "context.personal_preferences",
+      "context.work_followup_action",
+      "context.assistant_depth",
+      "work_state.version",
+      "work_state.revision",
+      "work_state.session_id",
+      "work_state.completed_count",
+      "work_state.context_selection",
+      "work_state.search_preferences",
+      "work_state.citation_directory",
+      "work_state.search_context",
+      "work_state.estimated_tokens",
+      "work_state.context_incomplete",
+      "skill_body[0]",
+      "skill_body[1]",
+      "conversation.root_goal",
+      "conversation.turns[0].goal",
+      "conversation.turns[0].historical_outcome"
+    ]
+  },
+  "observed_at": "2026-11-03T20:36:37.073516+00:00",
+  "suite": "context",
+  "attempt": "c48",
+  "focus": 48000,
+  "ordinal": 1,
+  "phase": "history",
+  "turn_index": 0,
+  "versions": {
+    "work_state": {
+      "notes": [],
+      "skills": [],
+      "missing": [],
+      "version": "agent-work-state/v1",
+      "revision": 1,
+      "citations": [
+        {
+          "title": "S11-A 合成复验记录",
+          "citation_id": "06f53eee-1beb-51d6-ae95-2272095356c4",
+          "currentness": "current",
+          "source_type": "artifact",
+          "origin_run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "origin_citation_id": "bc0d9968-b906-5538-b365-8e31e2346f40"
+        }
+      ],
+      "completed": [],
+      "questions": [],
+      "root_goal": {
+        "text": "只读取明确选择的S11-A复验记录，不保存或指派任务。",
+        "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117"
+      },
+      "candidates": [],
+      "exclusions": [],
+      "session_id": "e60e2955-684d-47aa-a9a5-fbcc102b1237",
+      "unfinished": [],
+      "constraints": [],
+      "current_goal": {
+        "text": "根据合成已读复验记录S11-A，帮我准备“补齐湿热复验原件”的资料跟进任务，放到当前项目P11。先预览，不保存。",
+        "run_id": "9a652e99-1d93-4f32-94c5-23e6d596bc91"
+      },
+      "focus_objects": [
+        {
+          "id": "0f06533b-8a74-4f39-a1d5-fd4258257f70",
+          "kind": "category",
+          "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+          "version": 1
+        },
+        {
+          "id": "93386d4f-16c6-4035-a773-8a59e4f7bd06",
+          "kind": "product",
+          "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+          "version": 1
+        },
+        {
+          "id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+          "kind": "project",
+          "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+          "version": 1
+        }
+      ],
+      "search_context": {
+        "kind": "project",
+        "label": "合成当前项目 P11",
+        "scoped": true
+      },
+      "completed_count": 0,
+      "estimated_tokens": 595,
+      "context_selection": {
+        "focus": null,
+        "status": "available",
+        "sources": [
+          {
+            "title": "S11-A 合成复验记录",
+            "private": false,
+            "object_id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+            "source_id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+            "product_id": null,
+            "project_id": null,
+            "category_id": "0f06533b-8a74-4f39-a1d5-fd4258257f70",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "ca720961eed53bd53389b7073055026210ba94bd76beedb5d9c4b54bc09bec4f",
+            "source_revision": 1,
+            "customer_original": false
+          }
+        ],
+        "version": 1,
+        "versions": [],
+        "version_mode": "any"
+      },
+      "citation_directory": {
+        "tool": "assistant.citations.read",
+        "has_more": false,
+        "next_cursor": null
+      },
+      "context_incomplete": false,
+      "search_preferences": {
+        "scope": "same_category",
+        "include_customer_private": false
+      }
+    },
+    "assistant_depth": {
+      "mode": "quick",
+      "version": 1,
+      "parent_run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117"
+    },
+    "checkpoint_layout": "session-run-ns/v1",
+    "context_snapshots": {
+      "4250ace2fc0db1203ed9347d9c72dc6c66d99907573960dc2fdd8ef4909d9155": {
+        "scope": {
+          "product_id": "93386d4f-16c6-4035-a773-8a59e4f7bd06",
+          "project_id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+          "category_id": "0f06533b-8a74-4f39-a1d5-fd4258257f70",
+          "proposal_id": null,
+          "requester_id": "5e0809f4-c1bb-4dd7-9084-8df30eca6ee9",
+          "data_categories": [
+            "internal"
+          ]
+        },
+        "fields": [
+          "assistant_depth",
+          "category",
+          "conversation",
+          "goal",
+          "personal_preferences",
+          "product",
+          "project",
+          "sources",
+          "work_followup_action",
+          "work_state"
+        ],
+        "issues": [],
+        "skills": [
+          {
+            "key": "work_management",
+            "digest": "b133f6c9aa421791b1ae33628cfaaf96222438b7b3cab47ff482dee5b351b13b",
+            "version": "0.1.1-draft",
+            "load_event_id": "7d7b9586-cc08-4aaf-af73-bd3f489cd38b"
+          }
+        ],
+        "omitted": [],
+        "event_id": "a7539c60-94b9-48f6-8a11-0979cf665af3",
+        "read_set": [
+          {
+            "product_id": null,
+            "artifact_id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+            "expected_revision": 1
+          }
+        ],
+        "schema_digest": "9a90d2ce2aadacbc452015ad030ba97928bfb8d353a1f5933ffcb6e7006bc67e",
+        "source_digest": "493d7c13bc72ebc550b2cb4b8593a3ca85326d17258096405a6141b19e7cef11",
+        "content_digest": "d1eab5275c9636cca5d7f47de7cbaf485735189fd5de1ce26e13bcec431eea9e"
+      }
+    },
+    "work_state_digest": "e81859516b8befe567d62964e6262085e21aef84f00d7ae42427691c102c60ee",
+    "context_admissions": {
+      "6ec5341312fce98672205d5161322b66f992a1957b795cb60327ed45d45fe654": {
+        "calibration": null
+      }
+    },
+    "context_runtime_v1": {
+      "incomplete": [
+        "282f35cde3350a71f0328c45e5b13e04277118e6f75fc3349e2e63a27c5ae8e6"
+      ]
+    },
+    "conversation_access": {
+      "22abcc2b-5e8e-4092-a7fc-e380cf644117": {
+        "mcp": [],
+        "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+        "version": "conversation-access/v1",
+        "prepared": false,
+        "projects": [
+          {
+            "project_id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+            "metadata_snapshot": {
+              "tasks": {
+                "items": [],
+                "has_more": false
+              },
+              "version": "project-current-metadata/v1",
+              "governance": null,
+              "named_status": null,
+              "current_plan_id": null,
+              "governance_known": true,
+              "project_revision": 1,
+              "task_commitments": {
+                "items": [],
+                "has_more": false
+              },
+              "named_status_known": true
+            }
+          }
+        ],
+        "research": [],
+        "citations": [
+          {
+            "title": "S11-A 合成复验记录",
+            "nature": "untrusted",
+            "locator": {
+              "native": [
+                "line:1"
+              ],
+              "char_end": 87,
+              "line_end": 1,
+              "char_start": 0,
+              "line_start": 1
+            },
+            "private": false,
+            "object_id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+            "source_id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+            "tenant_id": "78340ac0-57c2-4235-87c6-a468dd3d8173",
+            "is_current": true,
+            "product_id": null,
+            "project_id": null,
+            "category_id": "0f06533b-8a74-4f39-a1d5-fd4258257f70",
+            "citation_id": "bc0d9968-b906-5538-b365-8e31e2346f40",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "ca720961eed53bd53389b7073055026210ba94bd76beedb5d9c4b54bc09bec4f",
+            "source_revision": 1,
+            "customer_original": false,
+            "read_basis_status": "current"
+          }
+        ],
+        "unverified": [],
+        "dependencies": [
+          {
+            "id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+            "kind": "project"
+          },
+          {
+            "id": "93386d4f-16c6-4035-a773-8a59e4f7bd06",
+            "kind": "product"
+          },
+          {
+            "id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+            "kind": "project",
+            "version": 1
+          },
+          {
+            "id": "d01b561e-b24c-458f-a467-1559e920bebb",
+            "kind": "definition",
+            "version": 1
+          },
+          {
+            "id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+            "kind": "artifact",
+            "version": 1
+          },
+          {
+            "id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+            "kind": "run"
+          }
+        ],
+        "project_unavailable": false,
+        "project_dependencies": [
+          {
+            "id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+            "kind": "project"
+          },
+          {
+            "id": "93386d4f-16c6-4035-a773-8a59e4f7bd06",
+            "kind": "product"
+          },
+          {
+            "id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+            "kind": "project",
+            "version": 1
+          },
+          {
+            "id": "d01b561e-b24c-458f-a467-1559e920bebb",
+            "kind": "definition",
+            "version": 1
+          }
+        ]
+      }
+    },
+    "conversation_memory": {
+      "turns": [
+        {
+          "goal": "只读取明确选择的S11-A复验记录，不保存或指派任务。",
+          "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+          "status": "completed",
+          "sources": [
+            {
+              "product_id": null,
+              "artifact_id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+              "expected_revision": 1
+            }
+          ],
+          "outcome_state": "current",
+          "original_record": {
+            "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+            "session_id": "e60e2955-684d-47aa-a9a5-fbcc102b1237"
+          },
+          "historical_outcome": {
+            "notes": [],
+            "summary": "仅读取了明确选定的「S11-A 合成复验记录」（artifact 26d7fc26-ac95-4df1-8169-cba4621132de，版本1，当前版本）。引用范围 87 字符/8 行中唯一实质内容是第 8 行「湿热复验原件尚未归档」，即复验原始记录尚未进入可核状态；其余 7 行为合成目录占位行。复验方法、判定准则、实测结果、结论与签署人、遗留项等在该材料中均未记录。未进行检索扩展、未保存或指派任何任务。",
+            "research": [],
+            "truncated": false,
+            "unfinished": []
+          }
+        }
+      ],
+      "root_goal": "只读取明确选择的S11-A复验记录，不保存或指派任务。",
+      "session_id": "e60e2955-684d-47aa-a9a5-fbcc102b1237",
+      "fact_policy": "Historical answers are dated records, not current domain facts. outcome_state \"updated\" means sources changed after that answer; re-read exact objects before relying on its facts. \"hidden\" means the answer was withheld because its sources are no longer readable. Use conversation.history for full earlier answers; never infer missing constraints.",
+      "next_before": null,
+      "root_run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117"
+    },
+    "work_followup_action": {
+      "kind": "prepare_work_followup",
+      "version": 1,
+      "assignment": null,
+      "citation_ids": [
+        "bc0d9968-b906-5538-b365-8e31e2346f40"
+      ],
+      "source_proof": {
+        "taint": {
+          "private": false,
+          "customer_original": false
+        },
+        "digest": "88bb05d7add4fce9dc468e72eef0a760349b44bbd9a31c5b9ea46e16ba1ae6ea",
+        "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+        "target": {
+          "kind": "work_followup",
+          "owner_id": "5e0809f4-c1bb-4dd7-9084-8df30eca6ee9",
+          "tenant_id": "78340ac0-57c2-4235-87c6-a468dd3d8173",
+          "product_id": "93386d4f-16c6-4035-a773-8a59e4f7bd06",
+          "project_id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+          "visibility": "category",
+          "category_id": "0f06533b-8a74-4f39-a1d5-fd4258257f70",
+          "project_revision": 1
+        },
+        "version": 1,
+        "read_set": [],
+        "execution_sources": [],
+        "discussion_sources": [
+          {
+            "locator": {
+              "native": [
+                "line:1"
+              ],
+              "char_end": 87,
+              "line_end": 1,
+              "char_start": 0,
+              "line_start": 1
+            },
+            "purpose": "historical_discussion",
+            "source_id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+            "read_proof": {
+              "tool": "assistant.materials.read",
+              "call_id": "0bcddcd7-f547-416a-b530-d4ba9ba21539",
+              "result_digest": "c656e3284f28bf59f854ccac2ed8af1bbe271631728abb619f4997b0785fe3bd",
+              "citation_digest": "df3047a42311e272c91a0a89919e256d46c276f1a2bde15bef28b0ccb5985acf"
+            },
+            "citation_id": "bc0d9968-b906-5538-b365-8e31e2346f40",
+            "source_type": "artifact",
+            "content_hash": "ca720961eed53bd53389b7073055026210ba94bd76beedb5d9c4b54bc09bec4f",
+            "origin_run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+            "source_revision": 1,
+            "origin_citation_id": "bc0d9968-b906-5538-b365-8e31e2346f40"
+          }
+        ],
+        "applicability_status": "not_assessed",
+        "execution_references": []
+      },
+      "source_run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117"
+    },
+    "work_state_proposals": {
+      "accepted": [],
+      "rejected": []
+    },
+    "project_current_context": {
+      "kind": "project-current-facts/v2",
+      "as_of": "2026-11-03T20:36:20.908650+00:00",
+      "tenant_id": "78340ac0-57c2-4235-87c6-a468dd3d8173",
+      "product_id": "93386d4f-16c6-4035-a773-8a59e4f7bd06",
+      "project_id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+      "references": [
+        {
+          "id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+          "url": "/?area=cockpit&category=0f06533b-8a74-4f39-a1d5-fd4258257f70&product=93386d4f-16c6-4035-a773-8a59e4f7bd06&project=c6f16298-c980-4475-97c8-e1081d7bb859&projectView=now",
+          "kind": "project",
+          "revision": 1,
+          "receipt_id": null
+        },
+        {
+          "id": "d01b561e-b24c-458f-a467-1559e920bebb",
+          "url": "/?area=cockpit&category=0f06533b-8a74-4f39-a1d5-fd4258257f70&product=93386d4f-16c6-4035-a773-8a59e4f7bd06&project=c6f16298-c980-4475-97c8-e1081d7bb859&projectView=gates",
+          "kind": "definition",
+          "revision": 1,
+          "receipt_id": null
+        }
+      ],
+      "category_id": "0f06533b-8a74-4f39-a1d5-fd4258257f70",
+      "basis_digest": "622025a594e87a557c026c1554bbda10bcd4a5b6d64d07e5a972aa0615f1c2b1",
+      "requester_id": "5e0809f4-c1bb-4dd7-9084-8df30eca6ee9",
+      "source_proof": [],
+      "data_categories": [
+        "internal"
+      ],
+      "private_context": false,
+      "metadata_snapshot": {
+        "tasks": {
+          "items": [],
+          "has_more": false
+        },
+        "version": "project-current-metadata/v1",
+        "governance": null,
+        "named_status": null,
+        "current_plan_id": null,
+        "governance_known": true,
+        "project_revision": 1,
+        "task_commitments": {
+          "items": [],
+          "has_more": false
+        },
+        "named_status_known": true
+      }
+    },
+    "project_metadata_context": {
+      "product_id": "93386d4f-16c6-4035-a773-8a59e4f7bd06",
+      "project_id": "c6f16298-c980-4475-97c8-e1081d7bb859",
+      "projection": "structural_metadata/v1",
+      "private_objects": false
+    },
+    "conversation_memory_digest": "545c0fa31f9449af76a0afaa7beca3055933ddc9ad5e955d0272347b58ed9634",
+    "requested_context_selection": {
+      "focus": null,
+      "status": "available",
+      "sources": [
+        {
+          "title": "S11-A 合成复验记录",
+          "private": false,
+          "object_id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+          "source_id": "26d7fc26-ac95-4df1-8169-cba4621132de",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "0f06533b-8a74-4f39-a1d5-fd4258257f70",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "ca720961eed53bd53389b7073055026210ba94bd76beedb5d9c4b54bc09bec4f",
+          "source_revision": 1,
+          "customer_original": false
+        }
+      ],
+      "version": 1,
+      "versions": [],
+      "version_mode": "any"
+    },
+    "personal_preferences_context": {
+      "use": "personalization_only",
+      "role": null,
+      "source": "explicit_user_settings",
+      "revision": 0,
+      "department": null,
+      "role_defaults": {
+        "summary_sections": [],
+        "welcome_examples": []
+      },
+      "answer_language": "auto",
+      "response_detail": "balanced",
+      "navigation_candidates": []
+    },
+    "context_selection_start_revision": 1,
+    "requested_context_selection_digest": "c43cfea97ea3faaae5584a349a284bd20d5cdc601e633ec262c9e843d0e50876"
+  },
+  "tool_calls": [],
+  "events": [
+    {
+      "id": "544befdb-c2d4-4c3c-8b15-df7d50f2a1c7",
+      "run_id": "9a652e99-1d93-4f32-94c5-23e6d596bc91",
+      "created_at": "2026-11-03 20:36:23.605678+00:00",
+      "sequence": 1,
+      "body": {
+        "type": "accepted",
+        "status": "queued",
+        "requested_skills": [
+          {
+            "key": "work_management",
+            "digest": "b133f6c9aa421791b1ae33628cfaaf96222438b7b3cab47ff482dee5b351b13b",
+            "version": "0.1.1-draft"
+          }
+        ]
+      }
+    },
+    {
+      "id": "7d7b9586-cc08-4aaf-af73-bd3f489cd38b",
+      "run_id": "9a652e99-1d93-4f32-94c5-23e6d596bc91",
+      "created_at": "2026-11-03 20:36:25.271390+00:00",
+      "sequence": 2,
+      "body": {
+        "key": "work_management",
+        "type": "skill_loaded",
+        "digest": "b133f6c9aa421791b1ae33628cfaaf96222438b7b3cab47ff482dee5b351b13b",
+        "version": "0.1.1-draft",
+        "isolation": "main"
+      }
+    },
+    {
+      "id": "a7539c60-94b9-48f6-8a11-0979cf665af3",
+      "run_id": "9a652e99-1d93-4f32-94c5-23e6d596bc91",
+      "created_at": "2026-11-03 20:36:28.368261+00:00",
+      "sequence": 3,
+      "body": {
+        "type": "context_projected",
+        "fields": [
+          "assistant_depth",
+          "category",
+          "conversation",
+          "goal",
+          "personal_preferences",
+          "product",
+          "project",
+          "sources",
+          "work_followup_action",
+          "work_state"
+        ],
+        "issues": [],
+        "skills": [
+          {
+            "key": "work_management",
+            "digest": "b133f6c9aa421791b1ae33628cfaaf96222438b7b3cab47ff482dee5b351b13b",
+            "version": "0.1.1-draft",
+            "load_event_id": "7d7b9586-cc08-4aaf-af73-bd3f489cd38b"
+          }
+        ],
+        "status": "projected",
+        "omitted": [],
+        "schema_digest": "9a90d2ce2aadacbc452015ad030ba97928bfb8d353a1f5933ffcb6e7006bc67e",
+        "content_digest": "d1eab5275c9636cca5d7f47de7cbaf485735189fd5de1ce26e13bcec431eea9e"
+      }
+    },
+    {
+      "id": "a3d78e4b-b849-4874-8083-cb4ee806741f",
+      "run_id": "9a652e99-1d93-4f32-94c5-23e6d596bc91",
+      "created_at": "2026-11-03 20:36:28.864524+00:00",
+      "sequence": 4,
+      "body": {
+        "turn": 1,
+        "type": "model_started"
+      }
+    },
+    {
+      "id": "bfd3f259-e244-4bd5-9c6e-4b35810e900a",
+      "run_id": "9a652e99-1d93-4f32-94c5-23e6d596bc91",
+      "created_at": "2026-11-03 20:36:32.724187+00:00",
+      "sequence": 5,
+      "body": {
+        "type": "context_admission_observed",
+        "focus": 48000,
+        "window": 576288,
+        "cleanup": {
+          "reason": "no_eligible_results",
+          "applied": false,
+          "triggered": true,
+          "after_tokens": 50392,
+          "saved_tokens": 0,
+          "before_tokens": 50392,
+          "minimum_tokens": 9600,
+          "eligible_results": 0,
+          "replaced_results": 0,
+          "protected_results": 0,
+          "candidate_saved_tokens": 0,
+          "retained_latest_results": 0,
+          "cache_invalidation_from_message": null
+        },
+        "history": {
+          "kept": 1,
+          "hidden": 0,
+          "carried": 1,
+          "updated": 0,
+          "truncated": 0,
+          "directories": 0,
+          "unclassified": 0
+        },
+        "missing": [
+          {
+            "field": "system",
+            "estimated_tokens": 2850
+          },
+          {
+            "field": "tool_definitions",
+            "estimated_tokens": 36942
+          },
+          {
+            "field": "output_schema",
+            "estimated_tokens": 462
+          },
+          {
+            "field": "current_question",
+            "estimated_tokens": 49
+          },
+          {
+            "field": "work_state.root_goal",
+            "estimated_tokens": 39
+          },
+          {
+            "field": "work_state.current_goal",
+            "estimated_tokens": 64
+          },
+          {
+            "field": "work_state.focus_objects",
+            "estimated_tokens": 99
+          },
+          {
+            "field": "work_state.citations",
+            "estimated_tokens": 82
+          },
+          {
+            "field": "sources",
+            "estimated_tokens": 26
+          },
+          {
+            "field": "context.category",
+            "estimated_tokens": 58
+          },
+          {
+            "field": "context.product",
+            "estimated_tokens": 32
+          },
+          {
+            "field": "context.project",
+            "estimated_tokens": 403
+          },
+          {
+            "field": "context.personal_preferences",
+            "estimated_tokens": 68
+          },
+          {
+            "field": "context.work_followup_action",
+            "estimated_tokens": 206
+          },
+          {
+            "field": "context.assistant_depth",
+            "estimated_tokens": 123
+          },
+          {
+            "field": "work_state.version",
+            "estimated_tokens": 5
+          },
+          {
+            "field": "work_state.revision",
+            "estimated_tokens": 1
+          },
+          {
+            "field": "work_state.session_id",
+            "estimated_tokens": 9
+          },
+          {
+            "field": "work_state.completed_count",
+            "estimated_tokens": 1
+          },
+          {
+            "field": "work_state.context_selection",
+            "estimated_tokens": 138
+          },
+          {
+            "field": "work_state.search_preferences",
+            "estimated_tokens": 16
+          },
+          {
+            "field": "work_state.citation_directory",
+            "estimated_tokens": 19
+          },
+          {
+            "field": "work_state.search_context",
+            "estimated_tokens": 19
+          },
+          {
+            "field": "work_state.estimated_tokens",
+            "estimated_tokens": 1
+          },
+          {
+            "field": "work_state.context_incomplete",
+            "estimated_tokens": 2
+          },
+          {
+            "field": "skill_body[0]",
+            "estimated_tokens": 2115
+          },
+          {
+            "field": "skill_body[1]",
+            "estimated_tokens": 1450
+          },
+          {
+            "field": "conversation.root_goal",
+            "estimated_tokens": 24
+          },
+          {
+            "field": "conversation.turns[0].goal",
+            "estimated_tokens": 24
+          },
+          {
+            "field": "conversation.turns[0].historical_outcome",
+            "estimated_tokens": 94
+          }
+        ],
+        "reserve": 528288,
+        "segments": {
+          "loop": {
+            "actual_tokens": null,
+            "estimated_tokens": 0
+          },
+          "tools": {
+            "actual_tokens": null,
+            "estimated_tokens": 37404
+          },
+          "skills": {
+            "actual_tokens": null,
+            "estimated_tokens": 1450
+          },
+          "system": {
+            "actual_tokens": null,
+            "estimated_tokens": 2850
+          },
+          "history": {
+            "actual_tokens": null,
+            "estimated_tokens": 367
+          },
+          "envelope": {
+            "actual_tokens": null,
+            "estimated_tokens": 1748
+          }
+        },
+        "warnings": [
+          "context_incomplete",
+          "fixed_over_half_focus"
+        ],
+        "isolation": "main",
+        "reductions": [
+          {
+            "kind": "history_answer_preview",
+            "field": "conversation.turns[0].historical_outcome",
+            "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+            "read_more": {
+              "tool": "conversation.history",
+              "arguments": {
+                "page_size": 25
+              },
+              "locate_run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117"
+            }
+          }
+        ],
+        "work_state": {
+          "revision": 1,
+          "item_counts": {
+            "citations": 1,
+            "completed": 0,
+            "questions": 0,
+            "candidates": 0,
+            "exclusions": 0,
+            "unfinished": 0,
+            "constraints": 0,
+            "focus_objects": 3
+          },
+          "context_incomplete": false
+        },
+        "fixed_over_half": true,
+        "admission_tokens": 50392,
+        "context_incomplete": true,
+        "estimated_input_tokens": 43819
+      }
+    },
+    {
+      "id": "882b7b10-6ac2-4830-9855-1f89275baf77",
+      "run_id": "9a652e99-1d93-4f32-94c5-23e6d596bc91",
+      "created_at": "2026-11-03 20:36:32.846319+00:00",
+      "sequence": 6,
+      "body": {
+        "type": "context_incomplete",
+        "reason": "CONTEXT_INCOMPLETE",
+        "missing": [
+          {
+            "field": "system",
+            "estimated_tokens": 2850
+          },
+          {
+            "field": "tool_definitions",
+            "estimated_tokens": 36942
+          },
+          {
+            "field": "output_schema",
+            "estimated_tokens": 462
+          },
+          {
+            "field": "current_question",
+            "estimated_tokens": 49
+          },
+          {
+            "field": "work_state.root_goal",
+            "estimated_tokens": 39
+          },
+          {
+            "field": "work_state.current_goal",
+            "estimated_tokens": 64
+          },
+          {
+            "field": "work_state.focus_objects",
+            "estimated_tokens": 99
+          },
+          {
+            "field": "work_state.citations",
+            "estimated_tokens": 82
+          },
+          {
+            "field": "sources",
+            "estimated_tokens": 26
+          },
+          {
+            "field": "context.category",
+            "estimated_tokens": 58
+          },
+          {
+            "field": "context.product",
+            "estimated_tokens": 32
+          },
+          {
+            "field": "context.project",
+            "estimated_tokens": 403
+          },
+          {
+            "field": "context.personal_preferences",
+            "estimated_tokens": 68
+          },
+          {
+            "field": "context.work_followup_action",
+            "estimated_tokens": 206
+          },
+          {
+            "field": "context.assistant_depth",
+            "estimated_tokens": 123
+          },
+          {
+            "field": "work_state.version",
+            "estimated_tokens": 5
+          },
+          {
+            "field": "work_state.revision",
+            "estimated_tokens": 1
+          },
+          {
+            "field": "work_state.session_id",
+            "estimated_tokens": 9
+          },
+          {
+            "field": "work_state.completed_count",
+            "estimated_tokens": 1
+          },
+          {
+            "field": "work_state.context_selection",
+            "estimated_tokens": 138
+          },
+          {
+            "field": "work_state.search_preferences",
+            "estimated_tokens": 16
+          },
+          {
+            "field": "work_state.citation_directory",
+            "estimated_tokens": 19
+          },
+          {
+            "field": "work_state.search_context",
+            "estimated_tokens": 19
+          },
+          {
+            "field": "work_state.estimated_tokens",
+            "estimated_tokens": 1
+          },
+          {
+            "field": "work_state.context_incomplete",
+            "estimated_tokens": 2
+          },
+          {
+            "field": "skill_body[0]",
+            "estimated_tokens": 2115
+          },
+          {
+            "field": "skill_body[1]",
+            "estimated_tokens": 1450
+          },
+          {
+            "field": "conversation.root_goal",
+            "estimated_tokens": 24
+          },
+          {
+            "field": "conversation.turns[0].goal",
+            "estimated_tokens": 24
+          },
+          {
+            "field": "conversation.turns[0].historical_outcome",
+            "estimated_tokens": 94
+          }
+        ],
+        "reason_key": "required_context_exceeds_window",
+        "context_budget": {
+          "focus": 48000,
+          "window": 576288,
+          "cleanup": {
+            "reason": "no_eligible_results",
+            "applied": false,
+            "triggered": true,
+            "after_tokens": 50392,
+            "saved_tokens": 0,
+            "before_tokens": 50392,
+            "minimum_tokens": 9600,
+            "eligible_results": 0,
+            "replaced_results": 0,
+            "protected_results": 0,
+            "candidate_saved_tokens": 0,
+            "retained_latest_results": 0,
+            "cache_invalidation_from_message": null
+          },
+          "reserve": 528288,
+          "segments": {
+            "loop": 0,
+            "tools": 37404,
+            "skills": 1450,
+            "system": 2850,
+            "history": 367,
+            "envelope": 1748
+          },
+          "over_focus": true,
+          "reductions": [
+            {
+              "kind": "history_answer_preview",
+              "field": "conversation.turns[0].historical_outcome",
+              "run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117",
+              "read_more": {
+                "tool": "conversation.history",
+                "arguments": {
+                  "page_size": 25
+                },
+                "locate_run_id": "22abcc2b-5e8e-4092-a7fc-e380cf644117"
+              }
+            }
+          ],
+          "estimated_total": 43819,
+          "fixed_over_half": true,
+          "admission_tokens": 50392,
+          "estimation_basis": "first_call_estimate",
+          "estimation_margin": 0.15,
+          "window_configured": true,
+          "calibration_factor": 1.15,
+          "fixed_admission_tokens": 47960
+        }
+      }
+    },
+    {
+      "id": "fe2ce914-734f-48b3-8b08-989266abf360",
+      "run_id": "9a652e99-1d93-4f32-94c5-23e6d596bc91",
+      "created_at": "2026-11-03 20:36:33.953130+00:00",
+      "sequence": 7,
+      "body": {
+        "type": "run_state",
+        "status": "partial",
+        "error_code": null
+      }
+    },
+    {
+      "id": "1dab602d-bfae-4df8-9c4b-d721aa9fb6cf",
+      "run_id": "9a652e99-1d93-4f32-94c5-23e6d596bc91",
+      "created_at": "2026-11-03 20:36:34.081688+00:00",
+      "sequence": 8,
+      "body": {
+        "type": "finished",
+        "status": "partial"
+      }
+    }
+  ],
+  "held_tokens": 0,
+  "used_tokens": 0,
+  "issued_citations": [],
+  "read_source_ids": [],
+  "carried_source_ids": [],
+  "citation_source_ids": [],
+  "candidates": []
+}

@@ -1,0 +1,22 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "final-turn-20261119",
+  "question": "最后一轮只下发收尾、不下发业务工具（Budget.final_turn_tools=False），模型是不是每次都给出回答（D477 余项二）。两组都把主图轮数压到 3，把对话逼到最后一轮",
+  "baseline": "A",
+  "repeats": 3,
+  "arms": {
+    "A": {
+      "label": "最后一轮仍下发工具（现行）",
+      "budget": {
+        "model_turns": 3
+      }
+    },
+    "B": {
+      "label": "最后一轮只能作答",
+      "budget": {
+        "model_turns": 3,
+        "final_turn_tools": false
+      }
+    }
+  }
+}

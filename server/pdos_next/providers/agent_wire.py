@@ -17,6 +17,42 @@ MINIMAX_CODEC = "minimax-functions/v1"
 FUNCTIONS_CODEC = "openai-functions/v1"
 FUNCTION_CODECS = {MINIMAX_CODEC, FUNCTIONS_CODEC}
 FINISH_TOOL = "pdos_agent_output"
+ASK_TOOL = "ask_clarifying_questions"
+
+
+def native_channels(schema):
+    return isinstance(schema, dict) and schema.get("title") in {
+        "PaiReplyChannels", "PaiGroundedReplyChannels",
+    }
+
+
+def cache_example(route, schema):
+    """A wire-only protocol example before varying run data, never an executable call."""
+    if (getattr(route, "agent_response_codec", None) != MINIMAX_CODEC
+            or getattr(route, "model", None) != "MiniMax-M3"
+            or not isinstance(schema, dict) or schema.get("title") != "PaiGroundedReplyChannels"):
+        return []
+    call_id = "pdos_protocol_example"
+    return [
+        {"role": "assistant", "content": "", "tool_calls": [{
+            "id": call_id, "type": "function", "function": {
+                "name": FINISH_TOOL, "arguments": '{"status":"completed","summary":"格式示例"}',
+            },
+        }]},
+        {"role": "tool", "tool_call_id": call_id,
+         "content": "协议示例结束。本次用户请求在下文；示例没有执行任何业务操作。"},
+    ]
+
+
+def report_tools(schema):
+    """The two non-executing functions, in the order registered by reply_channels."""
+    answer, questions = inline_refs(schema)["anyOf"]
+    return [
+        {"name": FINISH_TOOL, "description": "Report a structured answer or unfinished work.",
+         "parameters": answer},
+        {"name": ASK_TOOL, "description": "Ask the user for information needed to continue.",
+         "parameters": questions},
+    ]
 
 
 def response_codec(protocol, base_url, mode="auto"):
@@ -73,6 +109,40 @@ def inline_refs(schema):
         return schema
 
 
+def optional_objects(schema):
+    """Optional object parameters declared as ``anyOf [object, null]`` sent as the object.
+
+    MiniMax-M3 drops a large object under such a parameter: the model writes it (the
+    output tokens are billed) and the arguments come back with ``null`` in its place.
+    2026-11-22, D652: a 22-task plan draft under ``work.plan.apply`` came back null 3
+    of 5 times with the null branch and 0 of 5 without it, at the same output budget
+    (evidence: pdos-next-context-d642-20261122). Only a property that defaults to
+    null is changed, so leaving it out still means the same thing to the server, and
+    the registered schema it validates against is not touched.
+    """
+    if isinstance(schema, list):
+        return [optional_objects(item) for item in schema]
+    if not isinstance(schema, dict):
+        return schema
+    value = {key: optional_objects(item) for key, item in schema.items()}
+    properties = value.get("properties")
+    if isinstance(properties, dict):
+        for name, item in properties.items():
+            branches = item.get("anyOf") if isinstance(item, dict) else None
+            if (not isinstance(branches, list) or len(branches) != 2
+                    or {"type": "null"} not in branches or "default" not in item
+                    or item["default"] is not None):
+                continue
+            kept = next(branch for branch in branches if branch != {"type": "null"})
+            if not isinstance(kept, dict) or kept.get("type") != "object":
+                continue
+            properties[name] = {
+                **{key: part for key, part in item.items() if key not in {"anyOf", "default"}},
+                **kept,
+            }
+    return value
+
+
 def wire_schemas(route, tools, output_schema):
     """Tool definitions and the output schema as this route sends them.
 
@@ -81,10 +151,10 @@ def wire_schemas(route, tools, output_schema):
     if getattr(route, "agent_response_codec", None) != MINIMAX_CODEC:
         return tools, output_schema
     return [
-        {**tool, "parameters": inline_refs(tool["parameters"])}
+        {**tool, "parameters": optional_objects(inline_refs(tool["parameters"]))}
         if isinstance(tool, dict) and "parameters" in tool else tool
         for tool in tools or []
-    ], inline_refs(output_schema)
+    ], optional_objects(inline_refs(output_schema))
 
 
 def tool_name(name):
@@ -96,13 +166,16 @@ def business_name(name):
 
 
 def business_arguments(route, name, arguments):
-    """Read MiniMax-M3's explicit proposal array envelopes before domain validation."""
+    """Decode known MiniMax-M3 array envelopes before recording the domain call."""
     if (
         route.agent_response_codec != MINIMAX_CODEC
         or route.model != "MiniMax-M3"
-        or name != "proposal.create"
         or not isinstance(arguments, dict)
     ):
+        return arguments
+    if name == "category.create":
+        return _category_arguments(arguments)
+    if name != "proposal.create":
         return arguments
 
     groups = _json_container(arguments.get("groups"), dict)
@@ -122,6 +195,47 @@ def business_arguments(route, name, arguments):
     if "questions" in groups:
         groups["questions"] = _proposal_list(groups["questions"], empty_string=True)
     return {**arguments, "groups": groups}
+
+
+_CONTENT_LISTS = {
+    "boundary": ("includes", "excludes", "criteria", "edge_cases"),
+    "segment": ("jtbd", "buying_criteria", "channels", "regions"),
+}
+
+
+def _category_arguments(arguments, *, empty_fields=True):
+    groups = arguments.get("groups")
+    if not isinstance(groups, dict):
+        return arguments
+    groups = dict(groups)
+    parameters = groups.get("parameters")
+    if empty_fields and isinstance(parameters, list):
+        optional_text = {"unit", "standard_condition", "method", "acceptance_criterion"}
+        groups["parameters"] = [
+            {key: None if key in optional_text and value == {} else value
+             for key, value in item.items()} if isinstance(item, dict) else item
+            for item in parameters
+        ]
+    if not isinstance(groups.get("knowledge"), list):
+        return {**arguments, "groups": groups}
+    knowledge = []
+    for row in groups["knowledge"]:
+        if isinstance(row, dict) and isinstance(row.get("content"), dict):
+            content = row["content"]
+            decoded = {}
+            for field in _CONTENT_LISTS.get(str(row.get("kind")), ()):
+                wrapper = content.get(field)
+                if isinstance(wrapper, dict) and wrapper.keys() == {"item"}:
+                    item = wrapper["item"]
+                    if isinstance(item, (list, str, dict)):
+                        decoded[field] = item if isinstance(item, list) else [item]
+            if empty_fields and row.get("kind") == "competitor":
+                decoded.update({key: [] for key in ("metrics", "features", "prices")
+                                if content.get(key) == {}})
+            if decoded:
+                row = {**row, "content": {**content, **decoded}}
+        knowledge.append(row)
+    return {**arguments, "groups": {**groups, "knowledge": knowledge}}
 
 
 def _json_container(value, expected):
@@ -190,7 +304,7 @@ def private_continuation(route, message):
     return {"protocol": route.protocol, "route_digest": route.digest, "message": fields}
 
 
-def restore_assistant(route, message):
+def restore_assistant(route, message, *, native=False):
     saved = message.get("provider_continuation")
     if saved is None:
         return None
@@ -203,26 +317,29 @@ def restore_assistant(route, message):
             or message["role"] != "assistant"
         ):
             raise ValueError
-        native = saved["message"]
-        if set(native) - {"role", "content", "reasoning_content", "tool_calls"}:
+        wire_message = saved["message"]
+        if set(wire_message) - {"role", "content", "reasoning_content", "tool_calls"}:
             raise ValueError
-        if native.get("role") != "assistant":
+        if wire_message.get("role") != "assistant":
             raise ValueError
         text = (
-            public_text(native.get("content"))
+            public_text(wire_message.get("content"))
             if route.agent_response_codec == MINIMAX_CODEC
-            else (native.get("content") or "")
+            else (wire_message.get("content") or "")
         )
         if text != message.get("content", ""):
             raise ValueError
-        if "reasoning_content" in native and not isinstance(native["reasoning_content"], str):
+        if ("reasoning_content" in wire_message
+                and not isinstance(wire_message["reasoning_content"], str)):
             raise ValueError
         normal, finish_ids = [], []
-        for call in native.get("tool_calls") or []:
+        for call in wire_message.get("tool_calls") or []:
             if call["type"] != "function" or not isinstance(call["function"]["arguments"], str):
                 raise ValueError
-            if call["function"]["name"] == FINISH_TOOL:
-                if route.agent_response_codec not in FUNCTION_CODECS:
+            if call["function"]["name"] == FINISH_TOOL or (
+                native and call["function"]["name"] == ASK_TOOL
+            ):
+                if not native and route.agent_response_codec not in FUNCTION_CODECS:
                     raise ValueError
                 finish_ids.append(call["id"])
             else:
@@ -234,18 +351,27 @@ def restore_assistant(route, message):
                     }
                 )
         saved_calls = message.get("tool_calls", [])
-        # Old histories recorded the raw arguments. New histories record the
-        # decoded arguments, but still send MiniMax its original native message.
-        if normal != saved_calls and [
-            {**call, "arguments": business_arguments(route, call["name"], call["arguments"])}
-            for call in normal
-        ] != saved_calls:
+        # A historical batch can contain a decoded proposal and a still-raw
+        # category draft. Match each call in order and replay the native message.
+        if len(normal) != len(saved_calls):
             raise ValueError
+        for call, recorded in zip(normal, saved_calls, strict=True):
+            if call != recorded and {
+                **call, "arguments": business_arguments(route, call["name"], call["arguments"]),
+            } != recorded:
+                # Older category ledgers have only the lists decoded.
+                if not (route.agent_response_codec == MINIMAX_CODEC and route.model == "MiniMax-M3"
+                        and call["name"] == "category.create"
+                        and isinstance(call["arguments"], dict)
+                        and {**call, "arguments": _category_arguments(
+                            call["arguments"], empty_fields=False,
+                        )} == recorded):
+                    raise ValueError
         if (
-            finish_ids and (normal or len(finish_ids) != 1 or len(native["tool_calls"]) != 1)
+            finish_ids and (normal or len(finish_ids) != 1 or len(wire_message["tool_calls"]) != 1)
         ):
             raise ValueError
-        messages = [deepcopy(native)]
+        messages = [deepcopy(wire_message)]
         if finish_ids:
             # The function records output only. Acknowledge receipt before a later
             # user answer; this is not a domain receipt or approval.

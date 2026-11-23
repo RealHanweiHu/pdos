@@ -12,14 +12,14 @@ from uuid import uuid4, uuid5
 
 import pytest
 
-from pdos_next.agent.kernel.execution import check_run_binding
-from pdos_next.agent.kernel.host import BoundHost, KernelAdapters
-from pdos_next.agent.kernel.models import AgentToolCall
-from pdos_next.agent.kernel.read_execution import ReadSource
-from pdos_next.agent.kernel.research_adapter import ResearchArtifacts
-from pdos_next.agent.kernel.research_graph import ResearchGraph
-from pdos_next.agent.kernel.research_read_ledger import page_result, restore_page
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.domain_bindings.execution import check_run_binding
+from pdos_next.agent.domain_bindings.host import BoundHost, KernelAdapters
+from pdos_next.agent.session.models import AgentToolCall
+from pdos_next.agent.kernel.bindings import ReadSource
+from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
+from pdos_next.agent.subtasks.research_profile import ResearchProfile
+from pdos_next.agent.subtasks.research_read_ledger import page_result, restore_page
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.agent.research.service import ResearchChild
 from pdos_next.agent.research.tools import ReadInput
@@ -52,6 +52,7 @@ class ReadStore:
                 execution_binding=deepcopy(execution_binding), state="started",
             )
             self.calls[key] = call
+            self.f.session.rows[(AgentToolCall, call.id)] = call
         assert call.execution_binding == execution_binding
         assert call.input_digest == digest([tool, arguments])
         return call.id, deepcopy(call.result)
@@ -69,7 +70,15 @@ class ReadStore:
 
 
 def composed(tmp_path, *, with_artifacts=True):
+    from pdos_next.core.models import Principal
+
     f = fixture("research")
+    f.scope = replace(f.scope, category_id=None, proposal_id=None)
+    f.run.proposal_id = f.run.category_id = None
+    for identity in (f.scope.writer_id, f.scope.requester_id):
+        f.session.rows[(Principal, identity)] = Principal(
+            id=identity, tenant_id=f.scope.tenant_id, active=True,
+        )
     f.registry = default_registry()
     f.run.versions["tool_definitions"]["research"] = digest(f.registry.definitions("research"))
     f.model.execution_binding["tool_definitions_digest"] = (
@@ -110,7 +119,7 @@ def composed(tmp_path, *, with_artifacts=True):
 
     host.gateway = NS(turn=turn)
     artifacts = ResearchArtifacts(tmp_path, current=store.current)
-    graph = ResearchGraph(host, artifacts=artifacts if with_artifacts else None)
+    graph = ResearchProfile(host, artifacts=artifacts if with_artifacts else None)
     return f, store, graph, artifacts
 
 
@@ -223,7 +232,8 @@ def test_actual_bound_host_rejects_unbound_read_before_any_fetch(tmp_path, monke
             return self.host.read(scope, f.registry.get("research.search"),
                                   {"query": "pump"}, "unbound")
 
-    monkeypatch.setattr("pdos_next.agent.kernel.research_graph.AgentKernel", ProbeKernel)
+    monkeypatch.setattr("pdos_next.agent.subtasks.profiles.IsolationProfile.run",
+                        lambda profile: ProbeKernel(profile.host).execute(profile.scope))
     with pytest.raises(DomainError, match="读取须绑定"):
         asyncio.run(graph(child.task, child))
     assert not store.calls and not child._service.search_adapter.queries
@@ -250,7 +260,8 @@ def test_completed_bound_read_without_artifacts_never_falls_back_to_network(tmp_
                 {"url": "https://maker.example/specs"}, call.call_key, source=source,
             )
 
-    monkeypatch.setattr("pdos_next.agent.kernel.research_graph.AgentKernel", ProbeKernel)
+    monkeypatch.setattr("pdos_next.agent.subtasks.profiles.IsolationProfile.run",
+                        lambda profile: ProbeKernel(profile.host).execute(profile.scope))
     with pytest.raises(DomainError, match="原运行快照文件"):
         asyncio.run(graph(task, replay))
     assert not replay.pages and not replay._service.transport.requests
@@ -275,7 +286,8 @@ def test_unbound_harness_is_not_promoted_to_execution_authority(tmp_path, monkey
                                {"query": "pump"}, "unbound", source=f.source)
             return {"output": {"status": "completed", "result": {"rows": []}}}
 
-    monkeypatch.setattr("pdos_next.agent.kernel.research_graph.AgentKernel", ProbeKernel)
+    monkeypatch.setattr("pdos_next.agent.subtasks.profiles.IsolationProfile.run",
+                        lambda profile: ProbeKernel(profile.host).execute(profile.scope))
     assert asyncio.run(graph(child.task, child)) == []
 
 
@@ -302,7 +314,8 @@ def test_registered_port_dispatch_precedes_raw_fetch(tmp_path, monkeypatch):
             assert result is sentinel
             return {"output": {"status": "completed", "result": {"rows": []}}}
 
-    monkeypatch.setattr("pdos_next.agent.kernel.research_graph.AgentKernel", ProbeKernel)
+    monkeypatch.setattr("pdos_next.agent.subtasks.profiles.IsolationProfile.run",
+                        lambda profile: ProbeKernel(profile.host).execute(profile.scope))
     assert asyncio.run(graph(child.task, child)) == []
     assert seen == [(graph.host, child, "research.read",
                      {"url": "https://maker.example/specs"}, "dispatch-test", f.source)]
@@ -347,6 +360,10 @@ def test_registered_port_does_not_promote_pure_harness(tmp_path, monkeypatch):
             assert "execution_ref" not in raw and "execution_binding" not in raw
             return {"output": {"status": "completed", "result": {"rows": []}}}
 
-    monkeypatch.setattr("pdos_next.agent.kernel.research_graph.AgentKernel", ProbeKernel)
+    monkeypatch.setattr("pdos_next.agent.subtasks.profiles.IsolationProfile.run",
+                        lambda profile: ProbeKernel(profile.host).execute(profile.scope))
     assert asyncio.run(graph(child.task, child)) == []
     assert len(child._service.transport.requests) == 1
+
+
+pytestmark = pytest.mark.usefixtures("isolated_profiles")

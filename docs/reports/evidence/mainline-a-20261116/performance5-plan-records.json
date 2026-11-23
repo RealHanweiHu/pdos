@@ -1,0 +1,363 @@
+{
+  "nature": "Synthetic offline plan candidate, actual one-confirmation domain writes and replay. No live model or T0 qualification.",
+  "ids": {
+    "tenant_id": "6ca3f4ae-c3b0-491a-9a3a-641fed5f1ae8",
+    "category_id": "f94d9db2-94e2-49db-8781-8896b53e43b7",
+    "proposal_id": "08291574-d642-4092-b6f7-0d9d81ecbfea",
+    "owner_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+    "reviewer_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+    "engineer_id": "179aa347-aa2f-4471-9708-2f5d86b1fb4b",
+    "source_id": "684a1527-cc03-49c9-ab73-d40a8daf0b17",
+    "project_id": "4a1df17e-13b3-49dc-92ff-4ce20a0bb0d2",
+    "product_id": "74cd3a41-baed-4635-9a1a-e361e26ea4ce",
+    "definition_id": "242a495f-59e3-4d9c-b2f8-3db95266b5fd",
+    "g0_receipt_id": "99a5c537-ae1a-4849-8bb8-95dcfcaa3f78",
+    "run_id": "7760df40-51ee-4fee-86c3-29a08482ddd6"
+  },
+  "preview_seconds": 5.585,
+  "apply_seconds": 37.509,
+  "receipt": {
+    "id": "243bd9f6-0d60-417f-8a48-82fd2b59dce3",
+    "category_id": "f94d9db2-94e2-49db-8781-8896b53e43b7",
+    "product_id": "74cd3a41-baed-4635-9a1a-e361e26ea4ce",
+    "operation": "work.plan.apply",
+    "subject_type": "plan_revision",
+    "subject_id": "1d082f48-a512-47bb-be43-493078c90550",
+    "subject_revision": 1,
+    "writer_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+    "requester_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+    "created_at": "2026-11-18T19:41:34.506287+00:00",
+    "agent_run_id": "7760df40-51ee-4fee-86c3-29a08482ddd6",
+    "result": {
+      "id": "1d082f48-a512-47bb-be43-493078c90550",
+      "revision": 1,
+      "status": "applied",
+      "project_id": "4a1df17e-13b3-49dc-92ff-4ce20a0bb0d2",
+      "proposal_id": "cfdf29a9-63e1-4493-bda7-5be33bcbdc20",
+      "calendar_basis": {
+        "basis": "weekdays_estimate",
+        "basis_label": "按周一至周五估算，未扣节假日与停线",
+        "timezone": "Asia/Shanghai",
+        "shift_basis": "按当地 09:00–17:00 估算"
+      },
+      "work_package_ids": [
+        "30d163bf-ef4a-4aed-803d-6ea3cffa4e73",
+        "ec8c6cdb-7934-40f2-be30-3a3ff959d664"
+      ],
+      "task_ids": [
+        "98dfc032-bd2b-4c5b-8d1b-9dfd5b609b3d",
+        "7f17949a-8ca9-4ad1-a60a-c9e7b2d1b78b",
+        "d7d155c0-d422-44b5-b96b-28f9c9d88b11",
+        "31db62ac-6ed3-4fc4-a514-79c9420f32f5",
+        "ab791706-8463-45fa-9572-ae2a25c4f72d",
+        "62cf7b6f-6448-4feb-acb5-da851622bc0f",
+        "ed0171c0-1d8a-46e5-ad59-b132b32d0a48",
+        "c4890ece-fc97-452a-818e-8027c7651176",
+        "92e2325e-b76e-47aa-b98d-f1f051500fc1",
+        "345beafa-122d-4190-b0fc-f239c99ca2a6",
+        "5dcf5ccf-d46d-4fbe-ab64-3cecd8609d22",
+        "dd39f8e2-5841-41bf-a362-a18f89be217d",
+        "29d16b2b-612b-4e7d-8817-8f7466fe8633",
+        "b6c8f01d-0dc8-4795-9756-c89b01858ac0",
+        "0dfbb846-d258-4bfe-95e1-a5c8df5fb305",
+        "f29ef621-ef39-4cfa-a636-53113879e64e",
+        "38e8ad89-4e6e-4fa9-85a3-1e35343998ff"
+      ],
+      "origin": "ai_draft",
+      "adoption_id": "6c3005cb-2213-4ff9-adce-9e8a348819e1",
+      "writer_id": "b5efafaa-3807-423e-920f-7b392a96e1e4",
+      "confirmed_by": "86fc23f5-be3b-4163-9b92-eaae2228658f"
+    }
+  },
+  "tasks": [
+    {
+      "id": "79ca5290-bea3-40e6-a2d3-8800b83e7fb6",
+      "revision": 2,
+      "state": "assigned",
+      "assignee_id": "179aa347-aa2f-4471-9708-2f5d86b1fb4b",
+      "checked_plan_source": {
+        "key": "bom_review",
+        "framework": {
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2
+        },
+        "task": {
+          "id": "ab791706-8463-45fa-9572-ae2a25c4f72d",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "ad36a1e3-2f14-4b8f-a6cc-342cef3463dd",
+      "revision": 2,
+      "state": "assigned",
+      "assignee_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+      "checked_plan_source": {
+        "key": "eol_capability",
+        "framework": {
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2
+        },
+        "task": {
+          "id": "29d16b2b-612b-4e7d-8817-8f7466fe8633",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "8b655885-6802-4e78-8366-e71022f87f54",
+      "revision": 2,
+      "state": "assigned",
+      "assignee_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+      "checked_plan_source": {
+        "key": "eol_coverage",
+        "framework": {
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2
+        },
+        "task": {
+          "id": "dd39f8e2-5841-41bf-a362-a18f89be217d",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "1914f64f-e815-43ca-99ac-b9a4b12cd0de",
+      "revision": 2,
+      "state": "assigned",
+      "assignee_id": "179aa347-aa2f-4471-9708-2f5d86b1fb4b",
+      "checked_plan_source": {
+        "key": "eol_fixture",
+        "framework": {
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2
+        },
+        "task": {
+          "id": "5dcf5ccf-d46d-4fbe-ab64-3cecd8609d22",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "b260f596-fcfe-4112-98bb-fa1d4f28fe4a",
+      "revision": 2,
+      "state": "assigned",
+      "assignee_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+      "checked_plan_source": {
+        "key": "first_release",
+        "framework": {
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2
+        },
+        "task": {
+          "id": "38e8ad89-4e6e-4fa9-85a3-1e35343998ff",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "0cc656e6-fd69-4590-af1d-b1d96c39a59a",
+      "revision": 2,
+      "state": "assigned",
+      "assignee_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+      "checked_plan_source": {
+        "key": "flow_pressure",
+        "framework": {
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2
+        },
+        "task": {
+          "id": "ed0171c0-1d8a-46e5-ad59-b132b32d0a48",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "9af57160-bd2c-4bbd-9bdb-ab5ff088d428",
+      "revision": 2,
+      "state": "assigned",
+      "assignee_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "checked_plan_source": {
+        "key": "handover",
+        "framework": {
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2
+        },
+        "task": {
+          "id": "f29ef621-ef39-4cfa-a636-53113879e64e",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "0eda8834-4049-42ed-8ff9-820d1c60f529",
+      "revision": 2,
+      "state": "assigned",
+      "assignee_id": "179aa347-aa2f-4471-9708-2f5d86b1fb4b",
+      "checked_plan_source": {
+        "key": "mechanical_review",
+        "framework": {
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2
+        },
+        "task": {
+          "id": "7f17949a-8ca9-4ad1-a60a-c9e7b2d1b78b",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "34ce6a1b-9a5d-4668-87dc-c959ce24ae0d",
+      "revision": 2,
+      "state": "assigned",
+      "assignee_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+      "checked_plan_source": {
+        "key": "noise_duty",
+        "framework": {
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2
+        },
+        "task": {
+          "id": "c4890ece-fc97-452a-818e-8027c7651176",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "d292fae8-b37c-44f9-818b-bafce538e098",
+      "revision": 2,
+      "state": "assigned",
+      "assignee_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+      "checked_plan_source": {
+        "key": "performance",
+        "framework": {
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2
+        },
+        "task": {
+          "id": "92e2325e-b76e-47aa-b98d-f1f051500fc1",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "f6ef69d8-da23-4e8a-b359-68ce63417d2a",
+      "revision": 2,
+      "state": "assigned",
+      "assignee_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+      "checked_plan_source": {
+        "key": "pilot_review",
+        "framework": {
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2
+        },
+        "task": {
+          "id": "0dfbb846-d258-4bfe-95e1-a5c8df5fb305",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "99f5d3db-2da8-49aa-ad75-b298f8ad421c",
+      "revision": 2,
+      "state": "assigned",
+      "assignee_id": "179aa347-aa2f-4471-9708-2f5d86b1fb4b",
+      "checked_plan_source": {
+        "key": "process_plan",
+        "framework": {
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2
+        },
+        "task": {
+          "id": "345beafa-122d-4190-b0fc-f239c99ca2a6",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "8356d479-c0b3-4252-a2d4-b95e78d2e430",
+      "revision": 2,
+      "state": "assigned",
+      "assignee_id": "179aa347-aa2f-4471-9708-2f5d86b1fb4b",
+      "checked_plan_source": {
+        "key": "prototype_prepare",
+        "framework": {
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2
+        },
+        "task": {
+          "id": "62cf7b6f-6448-4feb-acb5-da851622bc0f",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "6f0d44c3-588f-4e96-a514-335093dc4fc1",
+      "revision": 2,
+      "state": "assigned",
+      "assignee_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "checked_plan_source": {
+        "key": "requirements",
+        "framework": {
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2
+        },
+        "task": {
+          "id": "98dfc032-bd2b-4c5b-8d1b-9dfd5b609b3d",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "91654ae7-5ad5-4a33-8494-46f3e537c3ca",
+      "revision": 2,
+      "state": "assigned",
+      "assignee_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "checked_plan_source": {
+        "key": "specification",
+        "framework": {
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2
+        },
+        "task": {
+          "id": "31db62ac-6ed3-4fc4-a514-79c9420f32f5",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "476e8557-e406-494e-859f-96a3189321d2",
+      "revision": 2,
+      "state": "assigned",
+      "assignee_id": "179aa347-aa2f-4471-9708-2f5d86b1fb4b",
+      "checked_plan_source": {
+        "key": "supply_ready",
+        "framework": {
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2
+        },
+        "task": {
+          "id": "b6c8f01d-0dc8-4795-9756-c89b01858ac0",
+          "revision": 1
+        }
+      }
+    },
+    {
+      "id": "ac05daf7-3e16-4258-b279-b8054c78659b",
+      "revision": 2,
+      "state": "assigned",
+      "assignee_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+      "checked_plan_source": {
+        "key": "test_strategy",
+        "framework": {
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2
+        },
+        "task": {
+          "id": "d7d155c0-d422-44b5-b96b-28f9c9d88b11",
+          "revision": 1
+        }
+      }
+    }
+  ]
+}

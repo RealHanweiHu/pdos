@@ -4,7 +4,7 @@ import asyncio
 from uuid import uuid4
 
 import pytest
-from pdos_next.agent.kernel.temporal_port import dispatch_pending_runs
+from pdos_next.agent.session.temporal_port import dispatch_pending_runs
 from pdos_next.core.database import tenant_session
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError

@@ -59,12 +59,13 @@ from sqlalchemy.orm import Session
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
 
-from pdos_next.agent.kernel.activities import KernelActivities, configure_agent_kernel
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall, TenantAdministrator
-from pdos_next.agent.kernel.temporal_port import TemporalPort, workflow_id
+from pdos_next.agent.session.activities import KernelActivities, configure_agent_kernel
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.models import AgentRun, AgentToolCall, TenantAdministrator
+from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
 from pdos_next.api import create_app
 from pdos_next.workflows.worker import graph_plugin
+from pdos_next.workflows.subtask_graph import SubtaskGraphWork
 from pdos_next.workflows.xiaopai_graph import XiaopaiGraphWork
 from tests.agent.kernel import test_budget_management as budgets
 from tests.agent.kernel.test_model_configuration_transactions import submit
@@ -133,8 +134,6 @@ def configure_model(setup, tmp_path, monkeypatch, group, state):
     path, model = host_config(tmp_path, setup.tenant)
     monkeypatch.setenv("PDOS_TENANT_RUNTIME_CONFIG", str(path))
     monkeypatch.setenv("PDOS_ENVIRONMENT", "development")
-    monkeypatch.setenv("PDOS_STATE_DB_PORT", os.environ["TEST_DATABASE_PORT"])
-    monkeypatch.setenv("PDOS_STATE_DB_MARKER", os.environ["TEST_DATABASE_MARKER"])
     from fastapi.testclient import TestClient
 
     from pdos_next.agent.model_configuration.host import runtime_ports
@@ -560,7 +559,7 @@ def test_real_model_answers_timeline_questions(setup, tmp_path, monkeypatch, gro
             with ThreadPoolExecutor(max_workers=4) as executor:
                 async with Worker(
                     environment.client, task_queue=port.task_queue,
-                    workflows=[XiaopaiGraphWork],
+                    workflows=[XiaopaiGraphWork, SubtaskGraphWork],
                     activities=[*run_activities, legacy.reconcile],
                     plugins=[plugin], activity_executor=executor,
                 ), httpx.AsyncClient(

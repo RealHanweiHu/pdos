@@ -11,11 +11,11 @@ from copy import deepcopy
 from pathlib import Path
 from types import SimpleNamespace
 
-from pdos_next.agent.kernel.context_budget import estimate_tokens, fit_messages, measure
+from pdos_next.agent.kernel.context_budget import estimate_tokens, measure
+from pdos_next.agent.session.context_admission import fit_messages
 from pdos_next.agent.kernel.disclosure import disclosure
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.tools import default_registry
-from pdos_next.agent.kernel.types import WireAgentOutput
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.errors import DomainError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -110,7 +110,7 @@ def evaluate(questions, expanded, *, prompt=None):
     registry = default_registry()
     kernel = AgentKernel(None, registry, prompt=prompt)
     tools = disclosure(registry, "main", ())
-    schema = WireAgentOutput.model_json_schema()
+    schema = kernel.output_schema("main")
     empty = question_only_messages({"final_prompt": ""})
     prefix = measure(
         SimpleNamespace(context_window_tokens=70048, max_output_tokens=OUTPUT_TOKENS),
@@ -192,7 +192,7 @@ def report(value):
         "尤其 CTX-08 不能把撤权前正文直接带入模型；CTX-09 示例句柄、"
         "CTX-11 候选标识也不能当生产事实。", "",
         "每题实际调用生产 fit_messages 的输入仅为固定前缀、生产初始披露、"
-        "WireAgentOutput schema 及 final_prompt 的空 context 信封。"
+        "对应版本的输出协议及 final_prompt 的空 context 信封。"
         "没有伪造上下文签名、工具调用或领域绑定；该结构探针不是实际 provider 输入。"
         "准入成功只证明此下界未超窗，失败则证明完整输入不可能容纳于相同 F。", "",
         "完整原生场景准入、模型任务分、事实/引用正确率、实际 tokens/时延/费用均未测。"

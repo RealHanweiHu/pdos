@@ -1,0 +1,92 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P04",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "completed",
+  "seconds": 61.1,
+  "clarifications": [],
+  "run_id": "08e48758-24a9-4507-a960-680a8701dfd6",
+  "tenant_id": "0032ea49-e630-42a2-9b9e-e937e9d089bc",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 55354,
+  "held_tokens": 0,
+  "answer": "已起草 50 字以内的群通知，主版本 28 字：「【评审通知】本周三下午3点，评审充气泵样品，请准时参加。」另给出 22 字口语版和 34 字带日期占位版。已检索「汽车充气泵」品类下的项目状态、制造文件、测试记录与文档，未找到与本次样品评审相关的已登记安排，故通知中未写入地点、评审人和样件编号；日期按系统时间 2026-11-22（周日）推算为 11 月 25 日，已标注需确认。",
+  "result": {
+    "unknowns": [
+      "具体日期需用户确认（推算值 11 月 25 日）",
+      "地点、评审人、样件编号未提供且无登记记录"
+    ],
+    "variants": [
+      {
+        "text": "请准时参加周三下午3点的充气泵样品评审，谢谢！",
+        "length": 22
+      },
+      {
+        "note": "日期按系统时间 2026-11-22 推算，需确认",
+        "text": "【样品评审】周三（11/25）下午3点｜评审充气泵样品，请准时参加。",
+        "length": 34
+      }
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T13:21:47.924156+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "citations": [],
+    "not_included": [
+      "会议地点/链接",
+      "评审人",
+      "样件编号",
+      "会议时长"
+    ],
+    "lookup_result": {
+      "note": "未检索到已登记的评审安排记录",
+      "query": "充气泵 样品 评审 安排",
+      "scope": "category 95e2af37-7b93-4b13-8e72-4b1db4ad54b8",
+      "returned": 0,
+      "source_types": [
+        "project_status",
+        "manufacturing_document",
+        "test_run",
+        "artifact"
+      ]
+    },
+    "notice_primary": "【评审通知】本周三下午3点，评审充气泵样品，请准时参加。",
+    "character_limit": 50,
+    "notice_primary_length": 28
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "d036e0f617453a71b50350e855da9dd3ae6688570c14423a68b60e26402a8c4d",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

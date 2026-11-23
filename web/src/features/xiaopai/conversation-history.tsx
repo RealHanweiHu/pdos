@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { PaiMessage, PaiUnfinished, PaiResponse, PaiReplyDetails, PaiGoal, PaiHiddenResponse } from "@/features/xiaopai/pai-conversation";
+import { PaiMessage, PaiResponse, PaiGoal, PaiHiddenResponse } from "@/features/xiaopai/pai-conversation";
 import { ResearchResult } from "./research-result";
 import { RunProcess } from "./run-process";
 import { MemoryUsage } from "./memory-usage";
@@ -32,11 +32,9 @@ type Props = {
   root: string;
   sessionId: string;
   previousRunId: string | null;
-  onOpen: (id: string) => void;
   onUnavailable: () => void;
   renderMaterials?: (run: ReadableMessage) => ReactNode;
-  scope?: string;
-  contextHref?: string;
+  renderProducts?: (run: ReadableMessage) => ReactNode;
 };
 
 /** Read earlier turns from the server-owned chain. Never infer, continue or adopt. */
@@ -54,11 +52,9 @@ function History({
   root,
   sessionId,
   previousRunId,
-  onOpen,
   onUnavailable,
   renderMaterials,
-  scope = "通用对话",
-  contextHref,
+  renderProducts,
 }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [cursor, setCursor] = useState(previousRunId);
@@ -155,7 +151,7 @@ function History({
           <PaiMessage from="pai">
             {item.status === "hidden" ? <PaiHiddenResponse run={item} /> : <>
             {item.reverted && (
-              <p className="text-xs text-muted-foreground">此轮结果已撤回</p>
+              <p className="text-xs text-muted-foreground">此轮撤回已办理</p>
             )}
             <RunProcess key={`progress:${item.run_id}`} value={item.process} api={api} root={root} presentation="conversation" onUnavailable={onUnavailable} />
             <PaiResponse run={item} />
@@ -163,18 +159,7 @@ function History({
       {!item.reverted && <MemoryCandidates api={api} root={root} runId={item.run_id} status={item.status} />}
             <ResearchResult value={item.result?.result?.research} />
             {renderMaterials?.(item)}
-            <PaiUnfinished items={item.result?.unfinished} />
-            <PaiReplyDetails scope={scope} contextHref={contextHref} skills={item.process?.steps.flatMap(step => step.kind === "skill_loaded" && step.skill ? [{ key: step.skill, version: step.version ?? undefined }] : [])}>
-              <p className="break-all">运行 {item.run_id}</p>
-              {item.error_code && <p>错误代码：{item.error_code}</p>}
-              {item.process && <RunProcess value={item.process} api={api} root={root} />}
-              <Button
-              size="xs"
-              variant="ghost"
-              onClick={() => onOpen(item.run_id)}
-            >
-              查看本轮成果与记录
-            </Button></PaiReplyDetails></>}
+            {renderProducts?.(item)}</>}
           </PaiMessage>
         </div>
       ))}

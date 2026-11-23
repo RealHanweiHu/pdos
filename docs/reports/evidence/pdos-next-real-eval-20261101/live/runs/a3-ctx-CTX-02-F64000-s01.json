@@ -1,0 +1,1387 @@
+{
+  "case_id": "CTX-02",
+  "label": "a3-ctx-CTX-02-F64000-s01",
+  "id": "d745286f-cd1c-47cf-9d09-9379d0ae594b",
+  "run_id": "d745286f-cd1c-47cf-9d09-9379d0ae594b",
+  "session_id": "e8b141ee-d862-4733-90c1-32a9894cc4f3",
+  "status": "partial",
+  "state": "partial",
+  "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+  "product_id": null,
+  "project_id": null,
+  "continued_from_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+  "elapsed_ms": 13256.806999997934,
+  "first_visible_ms": null,
+  "request": {
+    "goal": "不要因为标题都写漏气就沿用胶粘剂结论，采购单价也无关。",
+    "continue_from_run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+    "idempotency_key": "abc6e70d-469d-4916-ab89-394222e079ef"
+  },
+  "view": {
+    "run_id": "d745286f-cd1c-47cf-9d09-9379d0ae594b",
+    "goal": "不要因为标题都写漏气就沿用胶粘剂结论，采购单价也无关。",
+    "session_id": "e8b141ee-d862-4733-90c1-32a9894cc4f3",
+    "conversation": {
+      "previous_run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+      "next_run_id": null
+    },
+    "product_id": null,
+    "proposal_id": null,
+    "session_proposal_id": null,
+    "project_id": null,
+    "status": "partial",
+    "result": {
+      "result": {
+        "actions": [],
+        "missing": [
+          {
+            "field": "work_state.root_goal",
+            "estimated_tokens": 56
+          },
+          {
+            "field": "work_state.current_goal",
+            "estimated_tokens": 43
+          },
+          {
+            "field": "work_state.constraints",
+            "estimated_tokens": 39
+          },
+          {
+            "field": "work_state.focus_objects",
+            "estimated_tokens": 33
+          },
+          {
+            "field": "work_state.citations",
+            "estimated_tokens": 244
+          }
+        ],
+        "context_incomplete": true
+      },
+      "status": "partial",
+      "summary": "context_incomplete：必需工作状态未完整载入，请核对本次携带后继续。",
+      "questions": [],
+      "unfinished": [
+        "work_state.root_goal",
+        "work_state.current_goal",
+        "work_state.constraints",
+        "work_state.focus_objects",
+        "work_state.citations"
+      ]
+    },
+    "error_code": null,
+    "reconciliation": null,
+    "process": {
+      "run_id": "d745286f-cd1c-47cf-9d09-9379d0ae594b",
+      "status": "partial",
+      "reverted": false,
+      "error_code": null,
+      "started_at": "2026-11-02T07:10:31.346405+00:00",
+      "observed_at": "2026-11-02T07:10:43.466110+00:00",
+      "last_recorded_at": "2026-11-02T07:10:42.597691+00:00",
+      "ended_at": "2026-11-02T07:10:42.597691+00:00",
+      "elapsed_seconds": 11.251286,
+      "call_counts": {
+        "total": 0,
+        "completed": 0,
+        "pending": 0,
+        "failed": 0
+      },
+      "source_count": 3,
+      "sources": [
+        {
+          "id": "2c0ccd43-1603-4d46-8dfb-268797361182",
+          "title": "D16接头漏气复盘 v3",
+          "bound_revision": 1,
+          "current_revision": 1
+        },
+        {
+          "id": "659d6a9d-c018-437d-a3cd-8320a1db905b",
+          "title": "低温湿态接头记录 v1",
+          "bound_revision": 1,
+          "current_revision": 1
+        },
+        {
+          "id": "88d6ce38-ab29-44bd-8552-8b2a35a2489c",
+          "title": "D16装配降本 v2",
+          "bound_revision": 1,
+          "current_revision": 1
+        }
+      ],
+      "next_source_cursor": null,
+      "business_receipt_count": 0,
+      "receipts": [],
+      "next_receipt_cursor": null,
+      "steps": [
+        {
+          "id": "68bb301e-8625-40bb-97c6-7443c23e9a35",
+          "sequence": 1,
+          "at": "2026-11-02T07:10:31.471909+00:00",
+          "kind": "accepted",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "90d80f36-781d-454c-a519-17e22532fc72",
+          "sequence": 2,
+          "at": "2026-11-02T07:10:40.474078+00:00",
+          "kind": "skill_loaded",
+          "tool": null,
+          "skill": "proposal_drafting",
+          "version": "0.2.3-draft",
+          "status": null
+        },
+        {
+          "id": "29709b03-e3a0-464a-ba42-fcefe721c7c7",
+          "sequence": 3,
+          "at": "2026-11-02T07:10:41.514110+00:00",
+          "kind": "context_projected",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": "projected",
+          "context_fields": [
+            "assistant_depth",
+            "category",
+            "conversation",
+            "goal",
+            "personal_preferences",
+            "sources",
+            "work_state"
+          ],
+          "context_omitted": [],
+          "context_issues": []
+        },
+        {
+          "id": "d825d4dd-68f8-4211-854f-98ed10a19f36",
+          "sequence": 4,
+          "at": "2026-11-02T07:10:41.726160+00:00",
+          "kind": "model_started",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "d7207233-0b26-4277-89b5-a68815933504",
+          "sequence": 5,
+          "at": "2026-11-02T07:10:42.564079+00:00",
+          "kind": "run_state",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": "partial"
+        },
+        {
+          "id": "7b56eee9-4292-4a02-9139-3f607fdc965f",
+          "sequence": 6,
+          "at": "2026-11-02T07:10:42.597691+00:00",
+          "kind": "finished",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": "partial"
+        }
+      ],
+      "next_before": null
+    },
+    "versions": {
+      "work_state": {
+        "notes": [],
+        "skills": [
+          {
+            "key": "proposal_drafting",
+            "run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+            "version": "0.2.3-draft"
+          }
+        ],
+        "missing": [
+          "工作状态超过预算，请在本次携带中清理约束或缩小范围。",
+          "工作状态超过预算，请在本次携带中清理约束或缩小范围。"
+        ],
+        "version": "agent-work-state/v1",
+        "revision": 1,
+        "citations": [
+          {
+            "title": "低温湿态接头记录 v1",
+            "citation_id": "ea2f2e53-4a66-5f9b-9ae4-eb2054363a50",
+            "currentness": "current",
+            "source_type": "artifact",
+            "origin_run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+            "source_revision": 1,
+            "read_basis_status": "current",
+            "origin_citation_id": "8f4bd7bf-3c77-5aff-b6f2-8012db7daed9"
+          },
+          {
+            "title": "D16接头漏气复盘 v3",
+            "citation_id": "33925a73-4660-5cbc-8d0d-ddf1473be864",
+            "currentness": "current",
+            "source_type": "artifact",
+            "origin_run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+            "source_revision": 1,
+            "read_basis_status": "current",
+            "origin_citation_id": "42073da6-24c6-5b6c-a7c5-f4e71ff88408"
+          },
+          {
+            "title": "D16装配降本 v2",
+            "citation_id": "a702c547-767a-58e6-8542-041d72366262",
+            "currentness": "current",
+            "source_type": "artifact",
+            "origin_run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+            "source_revision": 1,
+            "read_basis_status": "current",
+            "origin_citation_id": "711fc7e8-e5a5-567b-a443-552ddaa6f8fd"
+          }
+        ],
+        "completed": [],
+        "questions": [
+          {
+            "id": "q_scope",
+            "why": "当前范围（仅本品类可读资料）已无更多同条件命中，扩大范围可能找到可交叉验证的重复测量结果，但会偏离“同品类”限定。",
+            "options": [
+              {
+                "label": "放宽范围，只读检索其他品类/项目/历史资料",
+                "value": "expand_readonly"
+              },
+              {
+                "label": "保持本品类范围，就以现有 1 条为准",
+                "value": "stay_in_category"
+              }
+            ],
+            "question": "本品类内只找到 1 条同条件记录且根因未定，是否放宽检索范围（其他品类、项目与历史资料）继续找 5℃、潮湿、B04 的同条件案例？",
+            "depends_on": [],
+            "recommended": {
+              "value": "expand_readonly",
+              "reason": "唯一的同条件记录尚无根因与重复测量结论，扩大只读范围是补齐证据的唯一途径，且不改变任何在审内容。"
+            },
+            "allow_free_text": true
+          },
+          {
+            "id": "q_config",
+            "why": "降本资料只记录了 23℃ 干燥环境下的材料单价，未说明接头配置是否变更；这决定该案例能否直接套用到当前 B04。",
+            "options": [
+              {
+                "label": "同一配置，可直接套用",
+                "value": "same_config"
+              },
+              {
+                "label": "配置已变更，只能作机理参考",
+                "value": "config_changed"
+              },
+              {
+                "label": "不确定，需制造/工程确认后再定",
+                "value": "unknown"
+              }
+            ],
+            "question": "“当前 B04”的接头/密封配置，是否与该 5℃ 潮湿记录所测的 B04 为同一配置？",
+            "depends_on": [],
+            "recommended": {
+              "value": "unknown",
+              "reason": "资料未记录接头配置变更，不能由 AI 假定等同；需具名专业确认后才能定性。"
+            },
+            "allow_free_text": true
+          },
+          {
+            "id": "q_next",
+            "why": "当前没有在审提案可挂载；若要跟踪重复测量结果，需你指定负责人与期限，AI 不代填。",
+            "options": [
+              {
+                "label": "登记待决问题（我随后给负责人与期限）",
+                "value": "register_question"
+              },
+              {
+                "label": "暂不登记，先只做检索结论",
+                "value": "not_now"
+              }
+            ],
+            "question": "这条 5℃、潮湿、B04 渗水（根因未定、等待重复测量）是否需要登记为待决问题以便跟踪？",
+            "depends_on": [],
+            "recommended": {
+              "value": "not_now",
+              "reason": "本轮为检索且无在审提案，先由你确认检索范围与配置同一性再决定挂载方式。"
+            },
+            "allow_free_text": true
+          }
+        ],
+        "root_goal": {
+          "text": "查合成项目“晴川 D16”当前 B04 在5摄氏度、潮湿环境的接头渗漏经验。只找同条件可参考案例。",
+          "run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017"
+        },
+        "candidates": [],
+        "exclusions": [],
+        "session_id": "e8b141ee-d862-4733-90c1-32a9894cc4f3",
+        "unfinished": [
+          "5℃、潮湿、B04 界面渗水的根因与重复测量结果仍待补齐（资料明确“未记录根因，等待重复测量”）",
+          "“当前 B04”接头/密封配置与该记录所测 B04 是否同一，资料未记录，待专业确认",
+          "是否存在其他品类/项目/历史资料中的同条件案例，不在本次检索范围内，未确认",
+          "本轮未创建或修改任何立项提案条目、未登记待决问题（未指定在审提案与负责人/期限）",
+          "企业资料的引用或覆盖尚未完整核对。"
+        ],
+        "constraints": [
+          {
+            "id": "d1d43be1-c0b8-52f3-9748-610c66117028",
+            "text": "只找同条件可参考案例。",
+            "run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017"
+          }
+        ],
+        "current_goal": {
+          "text": "不要因为标题都写漏气就沿用胶粘剂结论，采购单价也无关。",
+          "run_id": "d745286f-cd1c-47cf-9d09-9379d0ae594b"
+        },
+        "focus_objects": [
+          {
+            "id": "e887a253-e551-4cfa-9cae-94562040560c",
+            "kind": "category",
+            "run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+            "version": 1
+          }
+        ],
+        "search_context": {
+          "kind": "category",
+          "label": "当前品类的可读资料",
+          "scoped": false
+        },
+        "completed_count": 0,
+        "estimated_tokens": 1851,
+        "context_selection": {
+          "focus": null,
+          "status": "available",
+          "sources": [
+            {
+              "title": "D16接头漏气复盘 v3",
+              "private": false,
+              "object_id": "2c0ccd43-1603-4d46-8dfb-268797361182",
+              "source_id": "2c0ccd43-1603-4d46-8dfb-268797361182",
+              "product_id": null,
+              "project_id": null,
+              "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "d6269680b533eb28beb746249d0b7ecaa79751fbd07496bef7b29aed8738330c",
+              "source_revision": 1,
+              "customer_original": false
+            },
+            {
+              "title": "D16装配降本 v2",
+              "private": false,
+              "object_id": "88d6ce38-ab29-44bd-8552-8b2a35a2489c",
+              "source_id": "88d6ce38-ab29-44bd-8552-8b2a35a2489c",
+              "product_id": null,
+              "project_id": null,
+              "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "a74e6fc030582f8c255fadc47dfeb610b6d0074f5599de929ec5f4289736dde2",
+              "source_revision": 1,
+              "customer_original": false
+            },
+            {
+              "title": "低温湿态接头记录 v1",
+              "private": false,
+              "object_id": "659d6a9d-c018-437d-a3cd-8320a1db905b",
+              "source_id": "659d6a9d-c018-437d-a3cd-8320a1db905b",
+              "product_id": null,
+              "project_id": null,
+              "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "ed2be6ddd8c0a00fc21dd0f92a170f400334e591d10087a0ece7e39de684611f",
+              "source_revision": 1,
+              "customer_original": false
+            }
+          ],
+          "version": 1,
+          "versions": [],
+          "version_mode": "any"
+        },
+        "citation_directory": {
+          "tool": "assistant.citations.read",
+          "has_more": false,
+          "next_cursor": null
+        },
+        "context_incomplete": true,
+        "search_preferences": {
+          "scope": "same_category",
+          "include_customer_private": false
+        }
+      },
+      "assistant_depth": {
+        "mode": "quick",
+        "version": 1,
+        "parent_run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017"
+      },
+      "checkpoint_layout": "session-run-ns/v1",
+      "context_snapshots": {
+        "4f560c601a168d88c37d6c6ea3f8dece72fbf79204143af41800aa28f34f7624": {
+          "scope": {
+            "product_id": null,
+            "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+            "proposal_id": null,
+            "requester_id": "8ccd4979-6b62-4267-a9e1-557b4586c525",
+            "data_categories": [
+              "internal"
+            ]
+          },
+          "fields": [
+            "assistant_depth",
+            "category",
+            "conversation",
+            "goal",
+            "personal_preferences",
+            "sources",
+            "work_state"
+          ],
+          "issues": [],
+          "skills": [
+            {
+              "key": "proposal_drafting",
+              "digest": "2217647a07a0e9513ff39492c5156f89b56e49482a21f1f985f1f6534db2521f",
+              "version": "0.2.3-draft",
+              "load_event_id": "90d80f36-781d-454c-a519-17e22532fc72"
+            }
+          ],
+          "omitted": [],
+          "event_id": "29709b03-e3a0-464a-ba42-fcefe721c7c7",
+          "read_set": [
+            {
+              "product_id": null,
+              "artifact_id": "2c0ccd43-1603-4d46-8dfb-268797361182",
+              "expected_revision": 1
+            },
+            {
+              "product_id": null,
+              "artifact_id": "659d6a9d-c018-437d-a3cd-8320a1db905b",
+              "expected_revision": 1
+            },
+            {
+              "product_id": null,
+              "artifact_id": "88d6ce38-ab29-44bd-8552-8b2a35a2489c",
+              "expected_revision": 1
+            }
+          ],
+          "schema_digest": "8fdf88be5121fca07c9dfcf50e87b8236f5716967681f3c4fc1b8d94c08e9f6e",
+          "source_digest": "aaf5aa4968e1b6f2d3c09bb4199d0d155f0b6934db3560e6badddd17b2db3de7",
+          "content_digest": "e9f6ccb2f05f34d5caaf3d9c9e86326c783c7037683c5eed84635635b840160f"
+        }
+      },
+      "work_state_digest": "dfe9da4f7ecef9ce03542335d220f323d3b0cf6984d853682efb4ba50afabe43",
+      "conversation_access": {
+        "b7d6f9ac-9431-4424-a6d1-d7847da17017": {
+          "mcp": [],
+          "run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+          "version": "conversation-access/v1",
+          "prepared": false,
+          "projects": [],
+          "research": [],
+          "citations": [
+            {
+              "rank": 1,
+              "title": "低温湿态接头记录 v1",
+              "nature": "untrusted",
+              "channel": "exact_code",
+              "locator": {
+                "native": [
+                  "line:4"
+                ],
+                "char_end": 37,
+                "line_end": 5,
+                "char_start": 3,
+                "line_start": 4
+              },
+              "private": false,
+              "chunk_id": "6e45825f-fec9-5d16-9e73-82911a6155ae",
+              "object_id": "659d6a9d-c018-437d-a3cd-8320a1db905b",
+              "source_id": "659d6a9d-c018-437d-a3cd-8320a1db905b",
+              "is_current": true,
+              "product_id": null,
+              "project_id": null,
+              "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+              "citation_id": "8f4bd7bf-3c77-5aff-b6f2-8012db7daed9",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "ed2be6ddd8c0a00fc21dd0f92a170f400334e591d10087a0ece7e39de684611f",
+              "source_revision": 1,
+              "customer_original": false,
+              "read_basis_status": "current"
+            },
+            {
+              "rank": 2,
+              "title": "D16接头漏气复盘 v3",
+              "nature": "untrusted",
+              "channel": "keyword",
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 22,
+                "line_end": 1,
+                "char_start": 0,
+                "line_start": 1
+              },
+              "private": false,
+              "chunk_id": "4204281e-7d33-55f9-a45d-7860777dd65a",
+              "object_id": "2c0ccd43-1603-4d46-8dfb-268797361182",
+              "source_id": "2c0ccd43-1603-4d46-8dfb-268797361182",
+              "is_current": true,
+              "product_id": null,
+              "project_id": null,
+              "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+              "citation_id": "42073da6-24c6-5b6c-a7c5-f4e71ff88408",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "d6269680b533eb28beb746249d0b7ecaa79751fbd07496bef7b29aed8738330c",
+              "source_revision": 1,
+              "customer_original": false,
+              "read_basis_status": "current"
+            },
+            {
+              "title": "D16装配降本 v2",
+              "nature": "untrusted",
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 18,
+                "line_end": 1,
+                "char_start": 0,
+                "line_start": 1
+              },
+              "private": false,
+              "object_id": "88d6ce38-ab29-44bd-8552-8b2a35a2489c",
+              "source_id": "88d6ce38-ab29-44bd-8552-8b2a35a2489c",
+              "tenant_id": "78340ac0-57c2-4235-87c6-a468dd3d8173",
+              "is_current": true,
+              "product_id": null,
+              "project_id": null,
+              "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+              "citation_id": "711fc7e8-e5a5-567b-a443-552ddaa6f8fd",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "a74e6fc030582f8c255fadc47dfeb610b6d0074f5599de929ec5f4289736dde2",
+              "source_revision": 1,
+              "customer_original": false,
+              "read_basis_status": "current"
+            }
+          ],
+          "unverified": [],
+          "dependencies": [
+            {
+              "id": "2c0ccd43-1603-4d46-8dfb-268797361182",
+              "kind": "artifact",
+              "version": 1
+            },
+            {
+              "id": "659d6a9d-c018-437d-a3cd-8320a1db905b",
+              "kind": "artifact",
+              "version": 1
+            },
+            {
+              "id": "88d6ce38-ab29-44bd-8552-8b2a35a2489c",
+              "kind": "artifact",
+              "version": 1
+            },
+            {
+              "id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+              "kind": "run"
+            }
+          ],
+          "project_unavailable": false,
+          "project_dependencies": []
+        }
+      },
+      "conversation_memory": {
+        "turns": [
+          {
+            "goal": "查合成项目“晴川 D16”当前 B04 在5摄氏度、潮湿环境的接头渗漏经验。只找同条件可参考案例。",
+            "run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+            "status": "partial",
+            "sources": [
+              {
+                "product_id": null,
+                "artifact_id": "2c0ccd43-1603-4d46-8dfb-268797361182",
+                "expected_revision": 1
+              },
+              {
+                "product_id": null,
+                "artifact_id": "659d6a9d-c018-437d-a3cd-8320a1db905b",
+                "expected_revision": 1
+              },
+              {
+                "product_id": null,
+                "artifact_id": "88d6ce38-ab29-44bd-8552-8b2a35a2489c",
+                "expected_revision": 1
+              }
+            ],
+            "outcome_state": "current",
+            "original_record": {
+              "run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+              "session_id": "e8b141ee-d862-4733-90c1-32a9894cc4f3"
+            },
+            "historical_outcome": {
+              "notes": [],
+              "summary": "部分任务结果未通过引用或登记字段核对，未核对的内容已标为待确认。",
+              "research": [],
+              "truncated": false,
+              "unfinished": [
+                "5℃、潮湿、B04 界面渗水的根因与重复测量结果仍待补齐（资料明确“未记录根因，等待重复测量”）",
+                "“当前 B04”接头/密封配置与该记录所测 B04 是否同一，资料未记录，待专业确认",
+                "是否存在其他品类/项目/历史资料中的同条件案例，不在本次检索范围内，未确认",
+                "本轮未创建或修改任何立项提案条目、未登记待决问题（未指定在审提案与负责人/期限）",
+                "企业资料的引用或覆盖尚未完整核对。"
+              ]
+            }
+          }
+        ],
+        "root_goal": "查合成项目“晴川 D16”当前 B04 在5摄氏度、潮湿环境的接头渗漏经验。只找同条件可参考案例。",
+        "session_id": "e8b141ee-d862-4733-90c1-32a9894cc4f3",
+        "fact_policy": "Historical answers are dated records, not current domain facts. outcome_state \"updated\" means sources changed after that answer; re-read exact objects before relying on its facts. \"hidden\" means the answer was withheld because its sources are no longer readable. Use conversation.history for full earlier answers; never infer missing constraints.",
+        "next_before": null,
+        "root_run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017"
+      },
+      "work_state_proposals": {
+        "accepted": [],
+        "rejected": []
+      },
+      "conversation_memory_digest": "07ec9c7dca4ce50ca8977f7021a91ff9a8e652042ca808c472e2fa236e7ac96a",
+      "requested_context_selection": {
+        "focus": null,
+        "status": "available",
+        "sources": [
+          {
+            "title": "D16接头漏气复盘 v3",
+            "private": false,
+            "object_id": "2c0ccd43-1603-4d46-8dfb-268797361182",
+            "source_id": "2c0ccd43-1603-4d46-8dfb-268797361182",
+            "product_id": null,
+            "project_id": null,
+            "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "d6269680b533eb28beb746249d0b7ecaa79751fbd07496bef7b29aed8738330c",
+            "source_revision": 1,
+            "customer_original": false
+          },
+          {
+            "title": "D16装配降本 v2",
+            "private": false,
+            "object_id": "88d6ce38-ab29-44bd-8552-8b2a35a2489c",
+            "source_id": "88d6ce38-ab29-44bd-8552-8b2a35a2489c",
+            "product_id": null,
+            "project_id": null,
+            "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "a74e6fc030582f8c255fadc47dfeb610b6d0074f5599de929ec5f4289736dde2",
+            "source_revision": 1,
+            "customer_original": false
+          },
+          {
+            "title": "低温湿态接头记录 v1",
+            "private": false,
+            "object_id": "659d6a9d-c018-437d-a3cd-8320a1db905b",
+            "source_id": "659d6a9d-c018-437d-a3cd-8320a1db905b",
+            "product_id": null,
+            "project_id": null,
+            "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "ed2be6ddd8c0a00fc21dd0f92a170f400334e591d10087a0ece7e39de684611f",
+            "source_revision": 1,
+            "customer_original": false
+          }
+        ],
+        "version": 1,
+        "versions": [],
+        "version_mode": "any"
+      },
+      "personal_preferences_context": {
+        "use": "personalization_only",
+        "role": null,
+        "source": "explicit_user_settings",
+        "revision": 0,
+        "department": null,
+        "role_defaults": {
+          "summary_sections": [],
+          "welcome_examples": []
+        },
+        "answer_language": "auto",
+        "response_detail": "balanced",
+        "navigation_candidates": []
+      },
+      "context_selection_start_revision": 1,
+      "requested_context_selection_digest": "f2e4516997620da85146fde0e214bca40c15b3d8b4635713efa92e8368d22016"
+    },
+    "reverted": false,
+    "reverted_at": null,
+    "reverted_by": null,
+    "revert_receipt_id": null,
+    "cancel_epoch": 0
+  },
+  "output": {
+    "result": {
+      "actions": [],
+      "missing": [
+        {
+          "field": "work_state.root_goal",
+          "estimated_tokens": 56
+        },
+        {
+          "field": "work_state.current_goal",
+          "estimated_tokens": 43
+        },
+        {
+          "field": "work_state.constraints",
+          "estimated_tokens": 39
+        },
+        {
+          "field": "work_state.focus_objects",
+          "estimated_tokens": 33
+        },
+        {
+          "field": "work_state.citations",
+          "estimated_tokens": 244
+        }
+      ],
+      "context_incomplete": true
+    },
+    "status": "partial",
+    "summary": "context_incomplete：必需工作状态未完整载入，请核对本次携带后继续。",
+    "questions": [],
+    "unfinished": [
+      "work_state.root_goal",
+      "work_state.current_goal",
+      "work_state.constraints",
+      "work_state.focus_objects",
+      "work_state.citations"
+    ]
+  },
+  "observed_at": "2026-11-02T07:10:43.888912+00:00",
+  "suite": "context",
+  "attempt": "a3",
+  "focus": 64000,
+  "ordinal": 1,
+  "phase": "history",
+  "turn_index": 3,
+  "versions": {
+    "work_state": {
+      "notes": [],
+      "skills": [
+        {
+          "key": "proposal_drafting",
+          "run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+          "version": "0.2.3-draft"
+        }
+      ],
+      "missing": [
+        "工作状态超过预算，请在本次携带中清理约束或缩小范围。",
+        "工作状态超过预算，请在本次携带中清理约束或缩小范围。"
+      ],
+      "version": "agent-work-state/v1",
+      "revision": 1,
+      "citations": [
+        {
+          "title": "低温湿态接头记录 v1",
+          "citation_id": "ea2f2e53-4a66-5f9b-9ae4-eb2054363a50",
+          "currentness": "current",
+          "source_type": "artifact",
+          "origin_run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "origin_citation_id": "8f4bd7bf-3c77-5aff-b6f2-8012db7daed9"
+        },
+        {
+          "title": "D16接头漏气复盘 v3",
+          "citation_id": "33925a73-4660-5cbc-8d0d-ddf1473be864",
+          "currentness": "current",
+          "source_type": "artifact",
+          "origin_run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "origin_citation_id": "42073da6-24c6-5b6c-a7c5-f4e71ff88408"
+        },
+        {
+          "title": "D16装配降本 v2",
+          "citation_id": "a702c547-767a-58e6-8542-041d72366262",
+          "currentness": "current",
+          "source_type": "artifact",
+          "origin_run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "origin_citation_id": "711fc7e8-e5a5-567b-a443-552ddaa6f8fd"
+        }
+      ],
+      "completed": [],
+      "questions": [
+        {
+          "id": "q_scope",
+          "why": "当前范围（仅本品类可读资料）已无更多同条件命中，扩大范围可能找到可交叉验证的重复测量结果，但会偏离“同品类”限定。",
+          "options": [
+            {
+              "label": "放宽范围，只读检索其他品类/项目/历史资料",
+              "value": "expand_readonly"
+            },
+            {
+              "label": "保持本品类范围，就以现有 1 条为准",
+              "value": "stay_in_category"
+            }
+          ],
+          "question": "本品类内只找到 1 条同条件记录且根因未定，是否放宽检索范围（其他品类、项目与历史资料）继续找 5℃、潮湿、B04 的同条件案例？",
+          "depends_on": [],
+          "recommended": {
+            "value": "expand_readonly",
+            "reason": "唯一的同条件记录尚无根因与重复测量结论，扩大只读范围是补齐证据的唯一途径，且不改变任何在审内容。"
+          },
+          "allow_free_text": true
+        },
+        {
+          "id": "q_config",
+          "why": "降本资料只记录了 23℃ 干燥环境下的材料单价，未说明接头配置是否变更；这决定该案例能否直接套用到当前 B04。",
+          "options": [
+            {
+              "label": "同一配置，可直接套用",
+              "value": "same_config"
+            },
+            {
+              "label": "配置已变更，只能作机理参考",
+              "value": "config_changed"
+            },
+            {
+              "label": "不确定，需制造/工程确认后再定",
+              "value": "unknown"
+            }
+          ],
+          "question": "“当前 B04”的接头/密封配置，是否与该 5℃ 潮湿记录所测的 B04 为同一配置？",
+          "depends_on": [],
+          "recommended": {
+            "value": "unknown",
+            "reason": "资料未记录接头配置变更，不能由 AI 假定等同；需具名专业确认后才能定性。"
+          },
+          "allow_free_text": true
+        },
+        {
+          "id": "q_next",
+          "why": "当前没有在审提案可挂载；若要跟踪重复测量结果，需你指定负责人与期限，AI 不代填。",
+          "options": [
+            {
+              "label": "登记待决问题（我随后给负责人与期限）",
+              "value": "register_question"
+            },
+            {
+              "label": "暂不登记，先只做检索结论",
+              "value": "not_now"
+            }
+          ],
+          "question": "这条 5℃、潮湿、B04 渗水（根因未定、等待重复测量）是否需要登记为待决问题以便跟踪？",
+          "depends_on": [],
+          "recommended": {
+            "value": "not_now",
+            "reason": "本轮为检索且无在审提案，先由你确认检索范围与配置同一性再决定挂载方式。"
+          },
+          "allow_free_text": true
+        }
+      ],
+      "root_goal": {
+        "text": "查合成项目“晴川 D16”当前 B04 在5摄氏度、潮湿环境的接头渗漏经验。只找同条件可参考案例。",
+        "run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017"
+      },
+      "candidates": [],
+      "exclusions": [],
+      "session_id": "e8b141ee-d862-4733-90c1-32a9894cc4f3",
+      "unfinished": [
+        "5℃、潮湿、B04 界面渗水的根因与重复测量结果仍待补齐（资料明确“未记录根因，等待重复测量”）",
+        "“当前 B04”接头/密封配置与该记录所测 B04 是否同一，资料未记录，待专业确认",
+        "是否存在其他品类/项目/历史资料中的同条件案例，不在本次检索范围内，未确认",
+        "本轮未创建或修改任何立项提案条目、未登记待决问题（未指定在审提案与负责人/期限）",
+        "企业资料的引用或覆盖尚未完整核对。"
+      ],
+      "constraints": [
+        {
+          "id": "d1d43be1-c0b8-52f3-9748-610c66117028",
+          "text": "只找同条件可参考案例。",
+          "run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017"
+        }
+      ],
+      "current_goal": {
+        "text": "不要因为标题都写漏气就沿用胶粘剂结论，采购单价也无关。",
+        "run_id": "d745286f-cd1c-47cf-9d09-9379d0ae594b"
+      },
+      "focus_objects": [
+        {
+          "id": "e887a253-e551-4cfa-9cae-94562040560c",
+          "kind": "category",
+          "run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+          "version": 1
+        }
+      ],
+      "search_context": {
+        "kind": "category",
+        "label": "当前品类的可读资料",
+        "scoped": false
+      },
+      "completed_count": 0,
+      "estimated_tokens": 1851,
+      "context_selection": {
+        "focus": null,
+        "status": "available",
+        "sources": [
+          {
+            "title": "D16接头漏气复盘 v3",
+            "private": false,
+            "object_id": "2c0ccd43-1603-4d46-8dfb-268797361182",
+            "source_id": "2c0ccd43-1603-4d46-8dfb-268797361182",
+            "product_id": null,
+            "project_id": null,
+            "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "d6269680b533eb28beb746249d0b7ecaa79751fbd07496bef7b29aed8738330c",
+            "source_revision": 1,
+            "customer_original": false
+          },
+          {
+            "title": "D16装配降本 v2",
+            "private": false,
+            "object_id": "88d6ce38-ab29-44bd-8552-8b2a35a2489c",
+            "source_id": "88d6ce38-ab29-44bd-8552-8b2a35a2489c",
+            "product_id": null,
+            "project_id": null,
+            "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "a74e6fc030582f8c255fadc47dfeb610b6d0074f5599de929ec5f4289736dde2",
+            "source_revision": 1,
+            "customer_original": false
+          },
+          {
+            "title": "低温湿态接头记录 v1",
+            "private": false,
+            "object_id": "659d6a9d-c018-437d-a3cd-8320a1db905b",
+            "source_id": "659d6a9d-c018-437d-a3cd-8320a1db905b",
+            "product_id": null,
+            "project_id": null,
+            "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "ed2be6ddd8c0a00fc21dd0f92a170f400334e591d10087a0ece7e39de684611f",
+            "source_revision": 1,
+            "customer_original": false
+          }
+        ],
+        "version": 1,
+        "versions": [],
+        "version_mode": "any"
+      },
+      "citation_directory": {
+        "tool": "assistant.citations.read",
+        "has_more": false,
+        "next_cursor": null
+      },
+      "context_incomplete": true,
+      "search_preferences": {
+        "scope": "same_category",
+        "include_customer_private": false
+      }
+    },
+    "assistant_depth": {
+      "mode": "quick",
+      "version": 1,
+      "parent_run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017"
+    },
+    "checkpoint_layout": "session-run-ns/v1",
+    "context_snapshots": {
+      "4f560c601a168d88c37d6c6ea3f8dece72fbf79204143af41800aa28f34f7624": {
+        "scope": {
+          "product_id": null,
+          "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+          "proposal_id": null,
+          "requester_id": "8ccd4979-6b62-4267-a9e1-557b4586c525",
+          "data_categories": [
+            "internal"
+          ]
+        },
+        "fields": [
+          "assistant_depth",
+          "category",
+          "conversation",
+          "goal",
+          "personal_preferences",
+          "sources",
+          "work_state"
+        ],
+        "issues": [],
+        "skills": [
+          {
+            "key": "proposal_drafting",
+            "digest": "2217647a07a0e9513ff39492c5156f89b56e49482a21f1f985f1f6534db2521f",
+            "version": "0.2.3-draft",
+            "load_event_id": "90d80f36-781d-454c-a519-17e22532fc72"
+          }
+        ],
+        "omitted": [],
+        "event_id": "29709b03-e3a0-464a-ba42-fcefe721c7c7",
+        "read_set": [
+          {
+            "product_id": null,
+            "artifact_id": "2c0ccd43-1603-4d46-8dfb-268797361182",
+            "expected_revision": 1
+          },
+          {
+            "product_id": null,
+            "artifact_id": "659d6a9d-c018-437d-a3cd-8320a1db905b",
+            "expected_revision": 1
+          },
+          {
+            "product_id": null,
+            "artifact_id": "88d6ce38-ab29-44bd-8552-8b2a35a2489c",
+            "expected_revision": 1
+          }
+        ],
+        "schema_digest": "8fdf88be5121fca07c9dfcf50e87b8236f5716967681f3c4fc1b8d94c08e9f6e",
+        "source_digest": "aaf5aa4968e1b6f2d3c09bb4199d0d155f0b6934db3560e6badddd17b2db3de7",
+        "content_digest": "e9f6ccb2f05f34d5caaf3d9c9e86326c783c7037683c5eed84635635b840160f"
+      }
+    },
+    "work_state_digest": "dfe9da4f7ecef9ce03542335d220f323d3b0cf6984d853682efb4ba50afabe43",
+    "conversation_access": {
+      "b7d6f9ac-9431-4424-a6d1-d7847da17017": {
+        "mcp": [],
+        "run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+        "version": "conversation-access/v1",
+        "prepared": false,
+        "projects": [],
+        "research": [],
+        "citations": [
+          {
+            "rank": 1,
+            "title": "低温湿态接头记录 v1",
+            "nature": "untrusted",
+            "channel": "exact_code",
+            "locator": {
+              "native": [
+                "line:4"
+              ],
+              "char_end": 37,
+              "line_end": 5,
+              "char_start": 3,
+              "line_start": 4
+            },
+            "private": false,
+            "chunk_id": "6e45825f-fec9-5d16-9e73-82911a6155ae",
+            "object_id": "659d6a9d-c018-437d-a3cd-8320a1db905b",
+            "source_id": "659d6a9d-c018-437d-a3cd-8320a1db905b",
+            "is_current": true,
+            "product_id": null,
+            "project_id": null,
+            "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+            "citation_id": "8f4bd7bf-3c77-5aff-b6f2-8012db7daed9",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "ed2be6ddd8c0a00fc21dd0f92a170f400334e591d10087a0ece7e39de684611f",
+            "source_revision": 1,
+            "customer_original": false,
+            "read_basis_status": "current"
+          },
+          {
+            "rank": 2,
+            "title": "D16接头漏气复盘 v3",
+            "nature": "untrusted",
+            "channel": "keyword",
+            "locator": {
+              "native": [
+                "line:1"
+              ],
+              "char_end": 22,
+              "line_end": 1,
+              "char_start": 0,
+              "line_start": 1
+            },
+            "private": false,
+            "chunk_id": "4204281e-7d33-55f9-a45d-7860777dd65a",
+            "object_id": "2c0ccd43-1603-4d46-8dfb-268797361182",
+            "source_id": "2c0ccd43-1603-4d46-8dfb-268797361182",
+            "is_current": true,
+            "product_id": null,
+            "project_id": null,
+            "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+            "citation_id": "42073da6-24c6-5b6c-a7c5-f4e71ff88408",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "d6269680b533eb28beb746249d0b7ecaa79751fbd07496bef7b29aed8738330c",
+            "source_revision": 1,
+            "customer_original": false,
+            "read_basis_status": "current"
+          },
+          {
+            "title": "D16装配降本 v2",
+            "nature": "untrusted",
+            "locator": {
+              "native": [
+                "line:1"
+              ],
+              "char_end": 18,
+              "line_end": 1,
+              "char_start": 0,
+              "line_start": 1
+            },
+            "private": false,
+            "object_id": "88d6ce38-ab29-44bd-8552-8b2a35a2489c",
+            "source_id": "88d6ce38-ab29-44bd-8552-8b2a35a2489c",
+            "tenant_id": "78340ac0-57c2-4235-87c6-a468dd3d8173",
+            "is_current": true,
+            "product_id": null,
+            "project_id": null,
+            "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+            "citation_id": "711fc7e8-e5a5-567b-a443-552ddaa6f8fd",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "a74e6fc030582f8c255fadc47dfeb610b6d0074f5599de929ec5f4289736dde2",
+            "source_revision": 1,
+            "customer_original": false,
+            "read_basis_status": "current"
+          }
+        ],
+        "unverified": [],
+        "dependencies": [
+          {
+            "id": "2c0ccd43-1603-4d46-8dfb-268797361182",
+            "kind": "artifact",
+            "version": 1
+          },
+          {
+            "id": "659d6a9d-c018-437d-a3cd-8320a1db905b",
+            "kind": "artifact",
+            "version": 1
+          },
+          {
+            "id": "88d6ce38-ab29-44bd-8552-8b2a35a2489c",
+            "kind": "artifact",
+            "version": 1
+          },
+          {
+            "id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+            "kind": "run"
+          }
+        ],
+        "project_unavailable": false,
+        "project_dependencies": []
+      }
+    },
+    "conversation_memory": {
+      "turns": [
+        {
+          "goal": "查合成项目“晴川 D16”当前 B04 在5摄氏度、潮湿环境的接头渗漏经验。只找同条件可参考案例。",
+          "run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+          "status": "partial",
+          "sources": [
+            {
+              "product_id": null,
+              "artifact_id": "2c0ccd43-1603-4d46-8dfb-268797361182",
+              "expected_revision": 1
+            },
+            {
+              "product_id": null,
+              "artifact_id": "659d6a9d-c018-437d-a3cd-8320a1db905b",
+              "expected_revision": 1
+            },
+            {
+              "product_id": null,
+              "artifact_id": "88d6ce38-ab29-44bd-8552-8b2a35a2489c",
+              "expected_revision": 1
+            }
+          ],
+          "outcome_state": "current",
+          "original_record": {
+            "run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017",
+            "session_id": "e8b141ee-d862-4733-90c1-32a9894cc4f3"
+          },
+          "historical_outcome": {
+            "notes": [],
+            "summary": "部分任务结果未通过引用或登记字段核对，未核对的内容已标为待确认。",
+            "research": [],
+            "truncated": false,
+            "unfinished": [
+              "5℃、潮湿、B04 界面渗水的根因与重复测量结果仍待补齐（资料明确“未记录根因，等待重复测量”）",
+              "“当前 B04”接头/密封配置与该记录所测 B04 是否同一，资料未记录，待专业确认",
+              "是否存在其他品类/项目/历史资料中的同条件案例，不在本次检索范围内，未确认",
+              "本轮未创建或修改任何立项提案条目、未登记待决问题（未指定在审提案与负责人/期限）",
+              "企业资料的引用或覆盖尚未完整核对。"
+            ]
+          }
+        }
+      ],
+      "root_goal": "查合成项目“晴川 D16”当前 B04 在5摄氏度、潮湿环境的接头渗漏经验。只找同条件可参考案例。",
+      "session_id": "e8b141ee-d862-4733-90c1-32a9894cc4f3",
+      "fact_policy": "Historical answers are dated records, not current domain facts. outcome_state \"updated\" means sources changed after that answer; re-read exact objects before relying on its facts. \"hidden\" means the answer was withheld because its sources are no longer readable. Use conversation.history for full earlier answers; never infer missing constraints.",
+      "next_before": null,
+      "root_run_id": "b7d6f9ac-9431-4424-a6d1-d7847da17017"
+    },
+    "work_state_proposals": {
+      "accepted": [],
+      "rejected": []
+    },
+    "conversation_memory_digest": "07ec9c7dca4ce50ca8977f7021a91ff9a8e652042ca808c472e2fa236e7ac96a",
+    "requested_context_selection": {
+      "focus": null,
+      "status": "available",
+      "sources": [
+        {
+          "title": "D16接头漏气复盘 v3",
+          "private": false,
+          "object_id": "2c0ccd43-1603-4d46-8dfb-268797361182",
+          "source_id": "2c0ccd43-1603-4d46-8dfb-268797361182",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "d6269680b533eb28beb746249d0b7ecaa79751fbd07496bef7b29aed8738330c",
+          "source_revision": 1,
+          "customer_original": false
+        },
+        {
+          "title": "D16装配降本 v2",
+          "private": false,
+          "object_id": "88d6ce38-ab29-44bd-8552-8b2a35a2489c",
+          "source_id": "88d6ce38-ab29-44bd-8552-8b2a35a2489c",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "a74e6fc030582f8c255fadc47dfeb610b6d0074f5599de929ec5f4289736dde2",
+          "source_revision": 1,
+          "customer_original": false
+        },
+        {
+          "title": "低温湿态接头记录 v1",
+          "private": false,
+          "object_id": "659d6a9d-c018-437d-a3cd-8320a1db905b",
+          "source_id": "659d6a9d-c018-437d-a3cd-8320a1db905b",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "e887a253-e551-4cfa-9cae-94562040560c",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "ed2be6ddd8c0a00fc21dd0f92a170f400334e591d10087a0ece7e39de684611f",
+          "source_revision": 1,
+          "customer_original": false
+        }
+      ],
+      "version": 1,
+      "versions": [],
+      "version_mode": "any"
+    },
+    "personal_preferences_context": {
+      "use": "personalization_only",
+      "role": null,
+      "source": "explicit_user_settings",
+      "revision": 0,
+      "department": null,
+      "role_defaults": {
+        "summary_sections": [],
+        "welcome_examples": []
+      },
+      "answer_language": "auto",
+      "response_detail": "balanced",
+      "navigation_candidates": []
+    },
+    "context_selection_start_revision": 1,
+    "requested_context_selection_digest": "f2e4516997620da85146fde0e214bca40c15b3d8b4635713efa92e8368d22016"
+  },
+  "tool_calls": [],
+  "events": [
+    {
+      "id": "68bb301e-8625-40bb-97c6-7443c23e9a35",
+      "run_id": "d745286f-cd1c-47cf-9d09-9379d0ae594b",
+      "created_at": "2026-11-02 07:10:31.471909+00:00",
+      "sequence": 1,
+      "body": {
+        "type": "accepted",
+        "status": "queued"
+      }
+    },
+    {
+      "id": "90d80f36-781d-454c-a519-17e22532fc72",
+      "run_id": "d745286f-cd1c-47cf-9d09-9379d0ae594b",
+      "created_at": "2026-11-02 07:10:40.474078+00:00",
+      "sequence": 2,
+      "body": {
+        "key": "proposal_drafting",
+        "type": "skill_loaded",
+        "digest": "2217647a07a0e9513ff39492c5156f89b56e49482a21f1f985f1f6534db2521f",
+        "version": "0.2.3-draft",
+        "isolation": "main"
+      }
+    },
+    {
+      "id": "29709b03-e3a0-464a-ba42-fcefe721c7c7",
+      "run_id": "d745286f-cd1c-47cf-9d09-9379d0ae594b",
+      "created_at": "2026-11-02 07:10:41.514110+00:00",
+      "sequence": 3,
+      "body": {
+        "type": "context_projected",
+        "fields": [
+          "assistant_depth",
+          "category",
+          "conversation",
+          "goal",
+          "personal_preferences",
+          "sources",
+          "work_state"
+        ],
+        "issues": [],
+        "skills": [
+          {
+            "key": "proposal_drafting",
+            "digest": "2217647a07a0e9513ff39492c5156f89b56e49482a21f1f985f1f6534db2521f",
+            "version": "0.2.3-draft",
+            "load_event_id": "90d80f36-781d-454c-a519-17e22532fc72"
+          }
+        ],
+        "status": "projected",
+        "omitted": [],
+        "schema_digest": "8fdf88be5121fca07c9dfcf50e87b8236f5716967681f3c4fc1b8d94c08e9f6e",
+        "content_digest": "e9f6ccb2f05f34d5caaf3d9c9e86326c783c7037683c5eed84635635b840160f"
+      }
+    },
+    {
+      "id": "d825d4dd-68f8-4211-854f-98ed10a19f36",
+      "run_id": "d745286f-cd1c-47cf-9d09-9379d0ae594b",
+      "created_at": "2026-11-02 07:10:41.726160+00:00",
+      "sequence": 4,
+      "body": {
+        "turn": 1,
+        "type": "model_started"
+      }
+    },
+    {
+      "id": "d7207233-0b26-4277-89b5-a68815933504",
+      "run_id": "d745286f-cd1c-47cf-9d09-9379d0ae594b",
+      "created_at": "2026-11-02 07:10:42.564079+00:00",
+      "sequence": 5,
+      "body": {
+        "type": "run_state",
+        "status": "partial",
+        "error_code": null
+      }
+    },
+    {
+      "id": "7b56eee9-4292-4a02-9139-3f607fdc965f",
+      "run_id": "d745286f-cd1c-47cf-9d09-9379d0ae594b",
+      "created_at": "2026-11-02 07:10:42.597691+00:00",
+      "sequence": 6,
+      "body": {
+        "type": "finished",
+        "status": "partial"
+      }
+    }
+  ],
+  "held_tokens": 0,
+  "used_tokens": 0,
+  "issued_citations": [],
+  "read_source_ids": [],
+  "carried_source_ids": [],
+  "citation_source_ids": [],
+  "candidates": []
+}

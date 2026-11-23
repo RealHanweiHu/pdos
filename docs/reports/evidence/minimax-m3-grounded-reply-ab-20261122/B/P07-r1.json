@@ -1,0 +1,73 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P07",
+  "inputs_sha256": "d84bee8752a2a6e2025511d6e290365bda5b264d3363d84b6b9610bdc70eb70e",
+  "status": "partial",
+  "seconds": 31.8,
+  "clarifications": [],
+  "run_id": "4e617ea4-06d6-449d-8796-41618265af8b",
+  "tenant_id": "ba3a9900-5705-41f6-8a6d-db5c264eec30",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 82335,
+  "held_tokens": 0,
+  "answer": "没找到：在当前“汽车充气泵”品类可见的企业资料里，没有关于跌落测试标准的记载——检索无命中，品类内也没有可查的型号基线、参数表或竞品记录。\n\n下一步最有用的是：我把范围放宽到企业全部可读资料再检索一次检验规范/测试标准类文件；如果你知道标准出处（文件名、编号或所属品类），直接告诉我，我按那一条去查。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T17:09:23.561632+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "公司充气泵跌落测试的具体标准（跌落高度、方向、次数、判定条件）在当前可读资料中没有记载",
+        "该标准是否存在于本品类之外的企业文档（如独立检验规范/测试标准文件）尚未确认"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "unfinished": [
+      "扩大到全企业范围检索跌落测试/检验规范类文档，或按用户提供的标准出处定向查找"
+    ]
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 4
+    },
+    "platform.read": {
+      "completed": 1
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.5.1-grounded-reply-draft",
+    "prompt_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
+    "system_digest": "56fc7e66d82769d94cdf944f391ca94df8f7f63189ab611ff6120c1671204f62",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

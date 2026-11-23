@@ -28,16 +28,17 @@ from langgraph.checkpoint.memory import InMemorySaver
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.enterprise_search.comparison_graph import AssistantComparisonGraph
-from pdos_next.agent.kernel.bootstrap import Bootstrap, RuntimePorts
-from pdos_next.agent.kernel.extract_adapter import ExtractReadAdapter
-from pdos_next.agent.kernel.extract_graph import ExtractGraph
-from pdos_next.agent.kernel.extract_service import ExtractionService
+from tests.agent.kernel import pure_graph
+from pdos_next.agent.subtasks.assistant_compare_profile import AssistantCompareProfile
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
+from pdos_next.agent.subtasks.extract_adapter import ExtractReadAdapter
+from pdos_next.agent.subtasks.extract_profile import ExtractProfile
+from pdos_next.agent.subtasks.extract_service import ExtractionService
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall, ValidationBudget
-from pdos_next.agent.kernel.persistence import cancel_run, create_run
-from pdos_next.agent.kernel.research_graph import ResearchGraph
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.session.models import AgentRun, AgentToolCall, ValidationBudget
+from pdos_next.agent.session.run_store import cancel_run, create_run
+from pdos_next.agent.subtasks.research_profile import ResearchProfile
 from pdos_next.agent.kernel.run_lease import AttemptSuperseded, attempt_scope
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.agent.research import ResearchTask
@@ -171,8 +172,7 @@ class SimpleFixture:
 
 def research(f):
     """One fan-out with one task, on a host built as Bootstrap builds it (a new Worker)."""
-    graph = ResearchGraph(BoundHost(f.owner.store, f.adapters),
-                          checkpointer_factory=lambda: nullcontext(f.saver))
+    graph = ResearchProfile(BoundHost(f.owner.store, f.adapters))
     service = research_service(search=f.search, transport=f.transport)
     return asyncio.run(service.fanout(
         f.scope, [ResearchTask("maker", "public pump pressure")], graph, job_id=f.job_id,
@@ -246,7 +246,7 @@ def mcp_fixture(setup, tmp_path, hook):
 
 
 def mcp_execute(f):
-    return AgentKernel(f.host, f.bootstrap.registry).execute(
+    return pure_graph.execute(AgentKernel(f.host, f.bootstrap.registry),
         f.scope, goal="合成 MCP 只读查询", preload=("proposal_drafting",),
         execution_key={"synthetic": str(f.scope.run_id)}, checkpointer=f.main_saver,
     )
@@ -314,7 +314,7 @@ def compare_fixture(setup, hook):
         setup, "共同标题\n\n压力 10 bar\n", "共同标题\n\n压力 12 bar\n",
     )
     # As Bootstrap builds it: the child's host is not the Activity's host.
-    adapter.comparison_graph = AssistantComparisonGraph(
+    adapter.comparison_graph = AssistantCompareProfile(
         BoundHost(owner.store, host.adapters), adapter)
     original = client.turn
 
@@ -331,7 +331,7 @@ def compare_fixture(setup, hook):
 
 
 def compare_execute(f):
-    return AgentKernel(f.host, f.owner.registry).execute(
+    return pure_graph.execute(AgentKernel(f.host, f.owner.registry),
         f.scope, goal="以前漏气怎么处理？", execution_key={"synthetic": str(f.scope.run_id)},
         checkpointer=f.saver,
     )["output"]
@@ -396,7 +396,7 @@ def extract_case(work, security_work, hook):
     # As Bootstrap wires it: a startup host for the children, and a resumable call.
     adapter = ExtractReadAdapter(
         ExtractionService(owner.store, owner.commands, owner.catalog),
-        ExtractGraph(BoundHost(owner.store, adapters),
+        ExtractProfile(BoundHost(owner.store, adapters),
                      artifact_read=adapters.read_tools["evidence.artifact.read"]),
     )
     adapters.read_tools.update(adapter.handlers())
@@ -465,3 +465,6 @@ def test_extract_child_cancelled_mid_call_writes_no_late_result(work, security_w
     (parent,) = of(calls, "evidence.extract")
     assert cancelled_mid_call(parent)
     no_open_reservation(run, calls)
+
+
+pytestmark = pytest.mark.usefixtures("isolated_profiles")

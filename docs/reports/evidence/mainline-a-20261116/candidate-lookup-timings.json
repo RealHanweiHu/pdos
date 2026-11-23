@@ -1,0 +1,6 @@
+{
+  "nature": "Read-only exact candidate lookups under the actual application role and synthetic owner scope. No qualification or p95 inference.",
+  "migration_head": "s0_0936",
+  "lookups": 17,
+  "seconds": 0.266
+}

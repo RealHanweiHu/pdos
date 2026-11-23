@@ -1,0 +1,104 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P08",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "partial",
+  "seconds": 83.5,
+  "clarifications": [],
+  "run_id": "a1d4a1cf-9662-4006-9a91-1ba23c51afe1",
+  "tenant_id": "7746019d-ccc2-4023-8778-88093b60454f",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 250036,
+  "held_tokens": 0,
+  "answer": "在你能看到的资料里没有找到 A12 项目试产的不良率记录。我查了当前品类（汽车充气泵）下的试产/批次/检验、项目状态与制造文档类资料、该品类的产品与项目清单、证据条目、品类知识条目，以及本会话以往记录，都没有出现 A12 相关的试产批次、不良数或不良率数据；品类里虽有 1 个型号，但没有可读的产品/项目条目能对上 A12。下一步请给我 A12 在系统里的项目或型号编号（也可能是别的写法），或直接指给我那次试产的批次/测试结果，我按真实记录算；否则建议找试产与测试的负责人确认 2026 年 10 月的批次数和不良数。",
+  "result": {
+    "unknowns": [
+      {
+        "item": "A12 项目试产的不良率",
+        "note": "在当前品类（汽车充气泵）范围内未检索到 A12 的试产批次、不良数或不良率记录",
+        "state": "not_found"
+      },
+      {
+        "item": "A12 与系统中项目/型号的对应关系",
+        "note": "平台清单与代码检索均无 A12 条目，无法确认其所属项目或定义版本",
+        "state": "unknown"
+      },
+      {
+        "item": "上个月（2026-10）的试产批次与不良明细",
+        "note": "无相关批次记录，因此无法计算不良率",
+        "state": "unknown"
+      }
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:03:32.090995+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "citations": []
+  },
+  "questions": [],
+  "unfinished": [
+    "未检索到 A12 的试产批次与不良明细，不良率无法计算（需要实际批次数与不良数）",
+    "待确认 A12 对应的项目/型号编号，以便在正确项目范围内重新检索"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 3
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 5
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.0-plain-answers-draft",
+    "prompt_digest": "772bfa18e7019f34e73fcf64f8d0ab639b8497ba9e9aaeed79e40e4eb1288f41",
+    "system_digest": "0f85057bfb87db384fd514e29557508c8dedc36401383eabd94a52c4cf130cc9",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

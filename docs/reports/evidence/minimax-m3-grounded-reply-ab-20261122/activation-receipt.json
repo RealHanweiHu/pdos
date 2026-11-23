@@ -1,0 +1,35 @@
+{
+  "endpoint": "POST /v1/categories/{category_id}/agent-runs",
+  "environment": "isolated pdos_test",
+  "model": "MiniMax-M3",
+  "prompt_override": false,
+  "case": "P03",
+  "run_id": "f97efeff-fd19-4898-89ae-6f814bd09457",
+  "state": "completed",
+  "main_prompt": {
+    "key": "xiaopai.main",
+    "version": "1.5.1-grounded-reply-draft",
+    "system_digest": "56fc7e66d82769d94cdf944f391ca94df8f7f63189ab611ff6120c1671204f62",
+    "content_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c"
+  },
+  "model_call_ledger_prompt_digest": "56fc7e66d82769d94cdf944f391ca94df8f7f63189ab611ff6120c1671204f62",
+  "provider_request_id_recorded": true,
+  "model_calls": 1,
+  "input_tokens": 19253,
+  "output_tokens": 193,
+  "answer": "The samples have been shipped and are expected to arrive on Friday.\n\nAlternative, slightly more formal for a customer email: \"The samples were shipped out and are due to arrive on Friday.\"",
+  "registry_status": {
+    "1.4.3-plain-answers-draft": "published",
+    "1.5.0-native-output-draft": "draft",
+    "1.5.1-grounded-reply-draft": "active"
+  },
+  "activation_event": {
+    "kind": "activate",
+    "version": "1.5.1-grounded-reply-draft",
+    "previous": "1.4.3-plain-answers-draft",
+    "at": "2026-11-23T01:20:51.226959+00:00",
+    "reviewer": "Hanwei Hu",
+    "quality_status": "not_scored",
+    "evaluation_digest": "2b5528072d20bd0b5ad018c3cd0c1d3c9ad224ddae5fe4680505635babac0413"
+  }
+}

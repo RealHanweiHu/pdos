@@ -1,0 +1,157 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P07",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "partial",
+  "seconds": 111.9,
+  "clarifications": [],
+  "run_id": "60f5bfd9-a96d-4c66-9e9c-7202b4c68d21",
+  "tenant_id": "74a69b33-7294-4f92-b45a-1107fa010c21",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 234176,
+  "held_tokens": 0,
+  "answer": "在可检索范围内未找到充气泵型号级检验规范原文；从公司作业指引参考框架（CEHub 查漏参考，模板 2026-07-v2/v3，source: operation-guide）核对到跌落相关标准条目：可靠性测试标准矩阵为“跌落 1.5m × 26 面”（同矩阵含 -20~60℃、40℃/95%RH×96h 湿热、振动），包装跌落按 ISTA 1A/3A；适用于 NPD 样机验证/DVT 可靠性测试、NPD DVT 包装设计验证、NPD PVT 包装与物流验证、IDR DVT 可靠性与外观耐久测试、ECO EVT 变更点可靠性测试及派生/JDM DVT 物流验证。品类“汽车充气泵”下无可读产品/知识/参数记录，本轮企业检索返回 0 条，型号专属跌落条款（裸机/含包装、姿态数、判定标准）未在已检索范围内找到。",
+  "result": {
+    "answer": {
+      "结论": "公司作业指引参考框架中，可核对的跌落标准为：可靠性测试标准矩阵『跌落 1.5m × 26 面』；包装跌落测试『ISTA 1A/3A』。",
+      "依据类型": "公司作业指引参考框架条目（source: operation-guide，模板版本 2026-07-v2、2026-07-v3），非充气泵型号级受控检验规范原文",
+      "包装跌落": "ISTA 1A/3A（包装设计验证报告 / 包装验证报告 / 包装与物流验证报告 条目）",
+      "适用阶段": [
+        "NPD 样机验证/可靠性测试",
+        "NPD DVT 设计验证/可靠性测试",
+        "NPD DVT 包装设计验证（ISTA 1A/3A）",
+        "NPD PVT 包装与物流验证",
+        "IDR DVT 可靠性与外观耐久测试",
+        "ECO EVT 变更点可靠性测试",
+        "派生(derivative)/JDM DVT 物流验证"
+      ],
+      "对充气泵的适用性": "未找到品类或型号级专属规定，不做推断",
+      "可靠性测试标准矩阵": [
+        "跌落 1.5m × 26 面",
+        "高低温 -20~60℃",
+        "湿热 40℃/95%RH × 96h",
+        "振动"
+      ]
+    },
+    "coverage": {
+      "note": "work.reference.checklist.read 为参考框架读取，非企业文档检索",
+      "searched": [
+        {
+          "tool": "assistant.search",
+          "query": "充气泵 跌落测试 标准 跌落高度 包装",
+          "result": "0 条"
+        },
+        {
+          "tool": "category.knowledge.list",
+          "result": "0 条（全部 kind）"
+        },
+        {
+          "tool": "evidence.search",
+          "query": "跌落",
+          "result": "0 条"
+        },
+        {
+          "tool": "platform.read",
+          "result": "0 条产品/平台"
+        },
+        {
+          "tool": "memory.search",
+          "result": "0 条（本人记录）"
+        }
+      ],
+      "not_searched": [
+        "具体型号或项目的检验规范/规格书原文（需指定型号/项目或恢复检索额度）"
+      ]
+    },
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T13:22:36.096103+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "本轮企业检索（企业资料/知识/制造文档/测试运行）针对“充气泵 跌落测试标准 跌落高度 包装”及其变体均返回 0 条，作业指引条目无法以已签发引用ID核验原文，结论仅来自 CEHub 查漏参考返回的作业指引条目字段",
+        "品类“汽车充气泵”(608536bd-6690-449d-bfe2-8424e74288b0) 下无可读的产品型号、知识条目与参数条目，无法确认充气泵型号级检验规范/规格书中的跌落条款",
+        "未确认跌落测试对象状态（裸机整机 / 含包装外箱），该口径由“1.5m×26面”与“ISTA 1A/3A”两条分属可靠性测试矩阵与包装验证项目而无法直接对应",
+        "未确认跌落判定标准（功能完好、外观无破损、附件不掉落、样机数量与跌落姿态定义）",
+        "未确认 1.5m×26面 是否适用于充气泵这一品类，作业指引条目为跨品类通用可靠性测试矩阵，未见品类级差异化说明"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "unfinished": [
+      "定位充气泵具体型号/项目的检验规范或规格书原文，确认型号级跌落条款（对象状态、姿态数、判定标准、是否沿用 1.5m×26面）",
+      "确认 1.5m×26面 可靠性矩阵与 ISTA 1A/3A 包装跌落在本品类项目中的取舍关系"
+    ]
+  },
+  "questions": [
+    "跌落标准的确认口径以哪一份文件为准？",
+    "跌落测试的对象状态口径是裸机整机还是含包装外箱？"
+  ],
+  "unfinished": [
+    "充气泵型号级检验规范/规格书中的跌落条款未在已检索范围内找到（本轮企业检索 0 条，品类下无产品/知识/参数记录），未做推断",
+    "跌落测试对象状态（裸机/含包装）与判定标准（功能、外观、附件）未确认",
+    "作业指引条目未能取得可核验的引用ID，如需原文摘录需恢复检索额度或提供型号/文件名"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.citations.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 3
+    },
+    "category.knowledge.list": {
+      "completed": 2
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 11
+    },
+    "platform.read": {
+      "completed": 3
+    },
+    "product.baseline.read": {
+      "failed": 1
+    },
+    "work.reference.checklist.read": {
+      "completed": 6
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "d036e0f617453a71b50350e855da9dd3ae6688570c14423a68b60e26402a8c4d",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

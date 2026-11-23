@@ -19,7 +19,7 @@ from temporalio.client import Client
 from temporalio.service import RPCError
 from temporalio.worker import Worker
 
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.core.models import now
 from pdos_next.core.service import digest
 from pdos_next.domain.automations import service_runtime

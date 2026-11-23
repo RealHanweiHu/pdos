@@ -1,11 +1,13 @@
 .picker { min-width: 0; font-size: 12px; }
-.picker > summary { display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 5px 7px; border-radius: 6px; }
+.picker > summary { display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 5px 7px; border-radius: 6px; list-style:none; color:var(--text-subtle); }
 .picker > summary:hover { background: var(--muted); }
-.picker[open] { flex: 1 1 100%; }
-.panel { padding: 12px; margin-top: 5px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); }
+.picker > summary::-webkit-details-marker { display:none; }
+.picker > summary:focus-visible { outline:2px solid var(--ring); outline-offset:2px; }
+.picker > summary small { font-size:11px; font-variant-numeric:tabular-nums; }
+.panel { max-height:min(340px,45dvh); overflow:auto; overscroll-behavior:contain; padding:8px; }
 .title { font-weight: 600; }
 .note { margin: 6px 0 10px; color: var(--muted-foreground); line-height: 1.6; }
-.list { max-height: 240px; overflow: auto; overscroll-behavior: contain; }
+.list { min-width:0; }
 .list label { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .list input { flex: 0 0 16px; width: 16px; height: 16px; margin-top: 2px; accent-color: var(--primary); }
 .list span { min-width: 0; overflow-wrap: anywhere; }

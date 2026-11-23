@@ -1,10 +1,11 @@
 from typing import Literal, Self
 from uuid import UUID
 
+from pydantic import Field, model_serializer, model_validator
+
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.domain.projects.npi.rules import PlanBasis
 from pdos_next.schemas.planning import ScheduleInput
-from pydantic import Field, model_serializer, model_validator
 
 
 class ResourceDemand(StrictModel):
@@ -23,7 +24,18 @@ class PlanProposePayload(StrictModel):
     resource_demands: tuple[ResourceDemand, ...] = Field(default=(), max_length=1000)
     schedule: ScheduleInput
     npi: PlanBasis | None = None
+    activate_work: bool = False
+    execution_recipient_id: UUID | None = None
     reason: str = Field(min_length=3, max_length=2000)
+
+    @model_serializer(mode="wrap")
+    def serialize(self, handler):
+        value = handler(self)
+        if not self.activate_work:
+            value.pop("activate_work", None)
+        if self.execution_recipient_id is None:
+            value.pop("execution_recipient_id", None)
+        return value
 
     @model_validator(mode="after")
     def actual_work_packages(self) -> Self:

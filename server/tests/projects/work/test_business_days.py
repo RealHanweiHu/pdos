@@ -68,3 +68,33 @@ def test_every_result_says_it_is_an_estimate():
 def test_invalid_inputs_are_refused(bad):
     with pytest.raises(ValueError):
         days.add_weekdays(*bad)
+
+
+def test_tenant_calendar_deducts_holidays_and_reports_calendar_basis():
+    from datetime import date
+
+    from pdos_next.domain.work_calendar import rules as cal_rules
+
+    cal = cal_rules.Calendar(
+        calendar_id="00000000-0000-4000-8000-000000000001",
+        kind="factory",
+        name="工厂日历",
+        revision=2,
+        definition=cal_rules.Definition(
+            timezone="Asia/Shanghai",
+            working_weekdays=(1, 2, 3, 4, 5),
+            entries=(
+                cal_rules.Entry(
+                    kind="holiday",
+                    start=date(2026, 11, 10),
+                    end=date(2026, 11, 10),
+                    label="产线盘点假",
+                ),
+            ),
+        ),
+    )
+    # Monday Nov 9 + 1 working day skips Tuesday Nov 10 holiday -> Wednesday Nov 11
+    assert days.add_weekdays(at(2026, 11, 9, 10), 1, calendar=cal) == at(2026, 11, 11, 10)
+    assert not days.is_past(at(2026, 11, 9, 10), 1, at(2026, 11, 10, 18), calendar=cal)
+    assert days.is_past(at(2026, 11, 9, 10), 1, at(2026, 11, 11, 10), calendar=cal)
+    assert days.basis(calendar=cal)["basis"] == "tenant_calendar"

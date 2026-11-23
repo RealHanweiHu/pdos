@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from pdos_next.agent.kernel.context_projection import load_contracts
-from pdos_next.agent.kernel.skills import SkillCatalog
+from pdos_next.agent.session.context_projection import load_contracts
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.agent.memory import scope_assemble
 
 PACKAGES = Path(scope_assemble.__file__).resolve().parents[1] / "skill_packages"

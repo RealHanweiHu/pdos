@@ -1,0 +1,162 @@
+{
+  "provider": "minimax",
+  "model": "MiniMax-M3",
+  "profile": "assistant_compare",
+  "run_id": "30427703-0e20-4de5-9eab-1dc612f56516",
+  "workflow": {
+    "run_id": "30427703-0e20-4de5-9eab-1dc612f56516",
+    "status": "completed"
+  },
+  "passed": true,
+  "rows": [
+    {
+      "new": {
+        "quote": "压力 12 bar\n",
+        "locator": {
+          "native": [
+            "line:3"
+          ],
+          "char_end": 20,
+          "line_end": 3,
+          "char_start": 10,
+          "line_start": 3
+        },
+        "value_kind": "text",
+        "citation_id": "d24334e7-ce11-5bc9-b3c9-404185e0cb6e"
+      },
+      "old": {
+        "quote": "压力 10 bar\n",
+        "locator": {
+          "native": [
+            "line:3"
+          ],
+          "char_end": 20,
+          "line_end": 3,
+          "char_start": 10,
+          "line_start": 3
+        },
+        "value_kind": "text",
+        "citation_id": "ea5f232e-75ed-510e-9e41-3fb349ef6785"
+      },
+      "kind": "modified",
+      "label": "压力数值由 10 bar 变更为 12 bar（同位置 line:3）",
+      "impact": {
+        "quote": "压力 12 bar",
+        "status": "documented_quote",
+        "citation_id": "d24334e7-ce11-5bc9-b3c9-404185e0cb6e"
+      },
+      "status": "documented_quote",
+      "aligned": true,
+      "change_id": "eab895862f0ed5e0702065a5d2ee2cbb62d7ee8b86678abfd01e22735c9f32b3",
+      "questions": [
+        "本次压力由 10 bar 上调至 12 bar 的原因与生效范围（如适用设备/工况）待确认。",
+        "该压力值是否影响其他关联参数或下游使用文件，待确认。"
+      ],
+      "read_call_id": "b1bdced6-82ea-4c2b-9603-7b8269cb5fd8"
+    }
+  ],
+  "versions": {
+    "model_version": "MiniMax-M3",
+    "provider_key": "minimax",
+    "subtask_models": {
+      "assistant_compare": {
+        "provider_key": "minimax",
+        "model_version": "MiniMax-M3",
+        "model_route_digest": "722058d044efd59c6c698afb044190a3553bf964828749c0f9ba9e0402ecb424"
+      }
+    },
+    "prompt_identities": {
+      "main": {
+        "key": "xiaopai.main",
+        "version": "1.6.0-zh-draft",
+        "system_digest": "845a0decd38dc62e8be0258597fda9523d76972f5502d7a3f67e1c80dd917dc0",
+        "content_digest": "b7fcf4a7f96dedfe0ba61b9864550347ad7423b1464239a04fe87704f74f0ebb"
+      },
+      "assistant_compare": {
+        "key": "xiaopai.evidence.differences",
+        "version": "1.6.0-zh-draft",
+        "system_digest": "3b7c2e9d29210b07e59281ed8dcca07d71a469a28578a6f15f986dc012c7a871",
+        "content_digest": "3b7c2e9d29210b07e59281ed8dcca07d71a469a28578a6f15f986dc012c7a871"
+      }
+    },
+    "tool_definitions": {
+      "main": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+      "assistant_compare": "d044b1007e3a8438ee1066bc6a35c07080f206b057af9f0075be1b919b5454d0"
+    }
+  },
+  "calls": [
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "assistant.materials.read",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "assistant.compare",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_compare"
+    },
+    {
+      "tool": "assistant.comparison.read",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_compare"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_compare"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    }
+  ],
+  "real_calls": 2,
+  "usage": [
+    {
+      "input_tokens": 1347,
+      "output_tokens": 78,
+      "cache_read_tokens": 183,
+      "cache_creation_tokens": 0
+    },
+    {
+      "input_tokens": 1767,
+      "output_tokens": 434,
+      "cache_read_tokens": 1346,
+      "cache_creation_tokens": 0
+    }
+  ],
+  "provider_request_ids": [
+    "07524d6ae1deb0dcaf699fc93149e555",
+    "07524d712e20bb429aa3c088652cf476"
+  ],
+  "output_cap": 4096,
+  "rubric": {
+    "completed": true,
+    "directed_difference": true,
+    "distinct_sources_and_read_receipt": true
+  }
+}

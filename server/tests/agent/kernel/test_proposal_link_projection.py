@@ -6,11 +6,12 @@ from uuid import uuid4
 
 import pytest
 
-from pdos_next.agent.kernel import proposal_context
-from pdos_next.agent.kernel.m3_object_reads import _references
-from pdos_next.agent.kernel.proposal_context import _projected_references, collect
-from pdos_next.core import service
+from pdos_next.agent.domain_bindings.m3_object_reads import _references
+from pdos_next.agent.domain_bindings.proposal_context import _projected_references, collect
+from pdos_next.core.models import Artifact
+from pdos_next.core.service import Context
 from pdos_next.domain.categories.preproject.evidence_schemas import EvidenceLinkCreate
+from pdos_next.domain.categories.preproject.models import ProposalSource
 from pdos_next.domain.categories.preproject.root_sources import _canonical_citation
 from pdos_next.errors import DomainError
 
@@ -64,9 +65,9 @@ def test_native_link_schema_and_canonical_projection_produce_one_consumable_body
     assert value == before  # Read projection; no item/history/attribution rewrite.
 
 
-def source_session(monkeypatch, identity, body):
+def source_session(identity, body):
     tenant, category, human = uuid4(), uuid4(), uuid4()
-    ctx = SimpleNamespace(tenant_id=tenant, category_id=category, requester_id=human)
+    ctx = Context(tenant, human, human, category_id=category)
     head = SimpleNamespace(
         id=identity,
         tenant_id=tenant,
@@ -90,20 +91,22 @@ def source_session(monkeypatch, identity, body):
     )
     # DB access alone is a double. The source closure and exact quote validator
     # are the real production functions; no source validator is stubbed away.
+    transaction = object()
     session = SimpleNamespace(
         info={"read_snapshot": True},
-        scalars=lambda _: [root],
+        get_transaction=lambda: transaction,
+        scalars=lambda query: {ProposalSource: [root], Artifact: [head]}[
+            query.column_descriptions[0]["entity"]
+        ],
         scalar=lambda _: head,
         get=lambda _model, _identity: head,
     )
-    monkeypatch.setattr(service, "source_for", lambda *_args, **_kwargs: head)
-    monkeypatch.setattr(proposal_context, "source_for", lambda *_args, **_kwargs: head)
     return session, ctx, row
 
 
-def test_collect_validates_canonical_link_and_keeps_the_actual_fixed_source(monkeypatch):
+def test_collect_validates_canonical_link_and_keeps_the_actual_fixed_source():
     identity, body, value = projection("line:2")
-    facts = collect(*source_session(monkeypatch, identity, body), value)
+    facts = collect(*source_session(identity, body), value)
     assert facts.private_context
     assert facts.read_sources == [
         {"artifact_id": str(identity), "expected_revision": 1, "product_id": None}
@@ -114,7 +117,7 @@ def test_collect_validates_canonical_link_and_keeps_the_actual_fixed_source(monk
 
 
 @pytest.mark.parametrize("problem", ["no_quote", "wrong_quote", "no_canonical_ref"])
-def test_link_description_does_not_replace_missing_or_invalid_source_proof(monkeypatch, problem):
+def test_link_description_does_not_replace_missing_or_invalid_source_proof(problem):
     identity, body, value = projection("line:2")
     refs = value["items"][0]["source_refs"]
     if problem == "no_canonical_ref":
@@ -122,7 +125,7 @@ def test_link_description_does_not_replace_missing_or_invalid_source_proof(monke
     else:
         refs[0]["quote"] = None if problem == "no_quote" else "Invented quotation"
     with pytest.raises(DomainError) as failed:
-        collect(*source_session(monkeypatch, identity, body), value)
+        collect(*source_session(identity, body), value)
     assert failed.value.detail["reason"] == (
         "private_material_context_binding_required"
         if problem == "no_canonical_ref"

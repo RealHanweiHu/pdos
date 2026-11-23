@@ -4,7 +4,7 @@ from uuid import UUID
 
 from sqlalchemy import func, select
 
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.service import Context
 
 from . import assistant_ledger as ledger
@@ -15,7 +15,7 @@ from .sources import select_sources
 
 def read(session, scope, data, call_id):
     run = session.get(AgentRun, scope.run_id)
-    from pdos_next.agent.kernel.context_corrections import (
+    from pdos_next.agent.session.context_corrections import (
         accepts,
         frozen_condition,
         recheck,

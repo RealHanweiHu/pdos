@@ -8,7 +8,8 @@ from uuid import uuid4
 import pytest
 from temporalio.testing import ActivityEnvironment
 
-from pdos_next.agent.kernel.host import BoundHost
+from tests.agent.kernel import pure_graph
+from pdos_next.agent.domain_bindings.host import BoundHost
 from pdos_next.agent.kernel.run_lease import AttemptSuperseded, attempt_scope, check_attempt
 
 RUN = uuid4()
@@ -118,7 +119,7 @@ def test_parallel_reads_carry_the_attempt_signal_into_their_threads():
 
     from pdos_next.agent.kernel.graph import AgentKernel
     from pdos_next.agent.kernel.run_lease import current_attempt
-    from pdos_next.agent.kernel.tools import default_registry
+    from pdos_next.agent.domain_bindings.tools import default_registry
     from pdos_next.agent.kernel.types import ModelTurn, ToolCall
     from tests.agent.kernel.test_graph import Host, final, scope
 
@@ -134,7 +135,7 @@ def test_parallel_reads_carry_the_attempt_signal_into_their_threads():
         ToolCall(id="b", name="evidence.search", arguments={"query": "b"}),
     )), final()])
     with attempt_scope(signal):
-        AgentKernel(host, default_registry()).execute(scope(), goal="synthetic")
+        pure_graph.execute(AgentKernel(host, default_registry()), scope(), goal="synthetic")
     assert seen == [(True, True), (True, True)]
 
 

@@ -16,7 +16,9 @@ from langgraph.graph import StateGraph
 from langgraph.types import Command
 from pdos_agent_runtime.graph import registered_graph_context
 
-from pdos_next.agent.kernel import category_adoption, plugin_graph, process_view
+from pdos_next.agent.domain_bindings.node_host import PluginHooks
+from pdos_next.agent.session import resolution_inputs, process_view
+from pdos_next.agent.kernel import plugin_graph
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_category_wait import fixture, proof
 
@@ -38,10 +40,10 @@ def drive(monkeypatch, *, count=1, question=False):
     store, answers = Store(), {}
     monkeypatch.setattr(process_view, "record_state", lambda *_: None)
     monkeypatch.setattr(
-        category_adoption, "resolve", lambda _engine, bound, ref: answers[(bound.run_id, ref)],
+        resolution_inputs, "resolve", lambda _engine, bound, ref, verifiers: answers[(bound.run_id, ref)],
     )
     nodes = kernel.nodes(
-        scope, preload=("category_framing",), hooks=plugin_graph.PluginHooks(store, None),
+        scope, preload=("category_framing",), hooks=PluginHooks(store, None, kernel.registry.resolution_verifiers),
     )
     graph = StateGraph(plugin_graph.State)
     for name, node in nodes.items():
@@ -50,6 +52,7 @@ def drive(monkeypatch, *, count=1, question=False):
     async def gate(_state):
         return {}
 
+    graph.add_node("dispatch_subtasks", lambda _: {})
     graph.add_node("rollover_gate", gate)
     plugin_graph.wire(graph)
     app = graph.compile(checkpointer=InMemorySaver())
@@ -81,7 +84,7 @@ def test_candidates_are_adopted_by_reference_in_any_order(monkeypatch):
     done = run.invoke(run.commit(first))
     assert not done.interrupts and done.value["output"]["status"] == "completed"
     assert done.value["consumed_input_refs"] == [second.input_ref, first.input_ref]
-    assert done.value["pending_categories"] == []
+    assert done.value["pending_resolutions"] == []
     # Tools ran once; each wait was recorded and lifted.
     assert len(run.host.prepared) == 2 and len(run.host.prefixes) == 2
     assert run.store.states == ["waiting_input", "running", "waiting_input", "running"]
@@ -91,7 +94,7 @@ def test_candidates_are_adopted_by_reference_in_any_order(monkeypatch):
 @pytest.mark.parametrize("value", [{}, {"approved": True}, {"market": "US"}])
 def test_an_ordinary_answer_cannot_release_an_adoption_wait(monkeypatch, value):
     run = drive(monkeypatch)
-    with pytest.raises(DomainError, match="普通答复不能释放品类采用等待"):
+    with pytest.raises(DomainError, match="普通答复不能释放确认等待"):
         run.invoke(run.commit(value))
     assert len(run.host.prefixes) == 1
 
@@ -138,7 +141,7 @@ def test_resume_must_be_exactly_one_committed_reference(monkeypatch, payload):
 def test_wrong_or_malformed_adoption_cannot_release_the_wait(monkeypatch, key, value):
     run = drive(monkeypatch)
     adopted = proof(run.scope, run.host)
-    adopted.category_adoption[key] = value
+    adopted.receipt_envelope[key] = value
     # On the plugin path this stops the node, and the workflow closes the run as failed.
     with pytest.raises(DomainError):
         run.invoke(run.commit(adopted))

@@ -139,7 +139,8 @@ def world():
             self.check(query)
             return NS(
                 mappings=lambda: NS(
-                    first=lambda: deepcopy(state.anchor), all=lambda: deepcopy(state.rows)
+                    first=lambda: deepcopy(state.anchor),
+                    all=lambda: [dict(row, total_records=state.total) for row in state.rows],
                 )
             )
 
@@ -272,14 +273,11 @@ def test_page_lookahead_is_not_silently_truncated_and_count_is_whole_queue(world
     result = read(world, page_size=1)
     assert len(result["items"]) == 1 and result["total_records"] == 6
     assert result["next_cursor"] == str(world.rows[0]["task_task_id"])
-    count = next(query for query in world.queries if "count(" in str(query))
     page = world.queries[-1]
-    full = count.get_final_froms()[0].element
-    assert all(
-        a.compare(b) for a, b in zip(full._where_criteria, page._where_criteria, strict=True)
-    )
-    assert full._limit_clause is None and page._limit_clause.value == 2
+    assert page._limit_clause.value == 2
     sql = query_sql(page)
+    assert "count(*) OVER () AS total_records" in sql
+    assert len(world.queries) == 2  # transaction timestamp and counted page
     assert "ORDER BY work_task_versions.created_at DESC, work_task_versions.task_id DESC" in sql
 
 

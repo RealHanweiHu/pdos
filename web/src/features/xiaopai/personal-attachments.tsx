@@ -94,7 +94,7 @@ export function PersonalAttachments({ api, principalId, value, onChange, open, o
   };
   return <div className={picker.picker}>
     <Button type="button" variant="ghost" size="sm" className={picker.trigger} disabled={disabled} aria-expanded={open} aria-label="添加附件" title="添加附件" onClick={() => onOpenChange(!open)}>
-      <Paperclip size={14} aria-hidden="true" />附件{value.length > 0 && <span>{value.length}</span>}
+      <Paperclip size={16} aria-hidden="true" />{value.length > 0 && <span>{value.length}</span>}
     </Button>
     {open && <section className={picker.panel} aria-label="添加附件">
       <div className={picker.heading}><strong>添加附件</strong><Button type="button" variant="ghost" size="sm" onClick={() => onOpenChange(false)}>收起</Button></div>

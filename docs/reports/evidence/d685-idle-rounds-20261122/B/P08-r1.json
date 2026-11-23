@@ -1,0 +1,74 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P08",
+  "inputs_sha256": "26ec07269a2c291c3551810c958ec5dc7bc51e0186fa50c93adb3de503685be5",
+  "status": "partial",
+  "seconds": 45.9,
+  "clarifications": [],
+  "run_id": "47d5b001-cc28-4676-84cb-a90849a4a136",
+  "tenant_id": "6e6544cc-4cbb-456f-a1fa-1964a0fe438e",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 107769,
+  "held_tokens": 0,
+  "answer": "没找到 A12 的试产不良率：当前品类（汽车充气泵）里没有 A12 这个产品或项目，也没有试产批次、检验结果或品质问题记录，品类内目前只有一个型号、零条规格参数和知识条目。如果 A12 挂在别的品类，或试产数据在 MES、试产报告里，告诉我它的归属或把报告发我，我接着查。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-23T02:14:37.208007+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "A12 项目/产品是否属于当前品类（汽车充气泵）以外的品类",
+        "上个月（2026年10月）A12 试产的投入数与不良数没有可读来源",
+        "不良率的统计口径（判定标准、样本范围、是否含返工）未知"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "unfinished": [
+      "确认 A12 的品类归属或试产数据所在系统后，重新检索试产不良率"
+    ]
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 5
+    },
+    "platform.read": {
+      "completed": 4
+    }
+  },
+  "identity": {
+    "prompt_version": "1.5.1-grounded-reply-draft",
+    "prompt_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
+    "system_digest": "56fc7e66d82769d94cdf944f391ca94df8f7f63189ab611ff6120c1671204f62",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

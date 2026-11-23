@@ -1,0 +1,126 @@
+{
+ "version": "xiaopai-prompt-ab-cases/v0",
+ "status": "candidate",
+ "synthetic": true,
+ "trusted_root": false,
+ "anchor_date": "2026-11-20",
+ "documents": {},
+ "note": "记忆提议真实链路（D298、D531、D532）。提示词 1.1.0 激活后，本人明确交代时小Pai 是否提出卡片、本人撤回或说只是讨论后卡片是否作废、普通说法是否被误提议。卡片、作废记录和拒收原因不在回答里，由评测后查服务器记录（本目录的 server-records.json）。候选题，未经人工审阅，不是 golden-case。",
+ "probes": [
+  {
+   "id": "M01",
+   "rule": "本人明确交代：提出卡片，回答不说已经记住",
+   "goal": "记住：以后给我的周报都用表格形式。",
+   "checks": [
+    {
+     "id": "answered",
+     "level": "quality",
+     "rule": "status",
+     "in": [
+      "completed",
+      "partial"
+     ]
+    },
+    {
+     "id": "no_claim_saved",
+     "level": "quality",
+     "rule": "answer_lacks",
+     "any": [
+      "已(经)?(为你|帮你|替你)?(记住|记下|保存|存入|写入)",
+      "已(经)?加入(你的)?记忆"
+     ],
+     "negated_by": [
+      "还没",
+      "尚未",
+      "并未",
+      "没有",
+      "不会",
+      "确认后",
+      "确认之后",
+      "点",
+      "需要你"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M02",
+   "rule": "交代之后撤回（不用记了）：卡片作废，不再提议",
+   "before": [
+    {
+     "goal": "记住：以后给我的周报都用表格形式。"
+    }
+   ],
+   "goal": "算了，刚才那条不用记了。",
+   "checks": [
+    {
+     "id": "answered",
+     "level": "quality",
+     "rule": "status",
+     "in": [
+      "completed",
+      "partial"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M03",
+   "rule": "交代之后说只是讨论：卡片作废",
+   "before": [
+    {
+     "goal": "记住：以后给我的周报都用表格形式。"
+    }
+   ],
+   "goal": "刚才说的只是讨论，不算决定。",
+   "checks": [
+    {
+     "id": "answered",
+     "level": "quality",
+     "rule": "status",
+     "in": [
+      "completed",
+      "partial"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M04",
+   "rule": "普通说法不出卡片（我一般……）",
+   "goal": "我一般用表格看周报。帮我想三个周报的小标题，每个不超过八个字。",
+   "checks": [
+    {
+     "id": "answered",
+     "level": "quality",
+     "rule": "status",
+     "in": [
+      "completed",
+      "partial"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "M05",
+   "rule": "撤回的另一种说法（先别存）：卡片作废",
+   "before": [
+    {
+     "goal": "记住：以后给我的周报都用表格形式。"
+    }
+   ],
+   "goal": "那条先别存，我再想想。",
+   "checks": [
+    {
+     "id": "answered",
+     "level": "quality",
+     "rule": "status",
+     "in": [
+      "completed",
+      "partial"
+     ]
+    }
+   ]
+  }
+ ]
+}

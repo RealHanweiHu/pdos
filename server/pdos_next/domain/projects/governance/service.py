@@ -9,7 +9,7 @@ from sqlalchemy import select
 from pdos_next.core.models import now
 from pdos_next.core.service import digest, source_for
 from pdos_next.domain.categories.preproject.access import human
-from pdos_next.domain.projects.models import PlanProposal, PlanRevision, ProjectTask
+from pdos_next.domain.projects.models import PlanProposal, PlanRevision, Project, ProjectTask
 from pdos_next.domain.projects.service import _project
 from pdos_next.domain.projects.work.rules import require
 from pdos_next.errors import DomainError
@@ -17,13 +17,20 @@ from pdos_next.errors import DomainError
 from . import follow_ups
 from .models import GovernanceEvent
 from .rules import ENTRY, LABELS, STAGES, aggregate, health, stable, templates
-from .schemas import AdoptPayload, BaselinePayload, DecidePayload, MilestonePayload, ReviewPayload
+from .schemas import (
+    AdoptPayload,
+    BaselinePayload,
+    DecidePayload,
+    MilestonePayload,
+    ReviewPayload,
+    WaivePayload,
+)
 
 category_lifecycle_fence = True
 
 
 def events(s, ctx, project_id):
-    return list(
+    rows = list(
         s.scalars(
             select(GovernanceEvent)
             .where(
@@ -32,9 +39,16 @@ def events(s, ctx, project_id):
             .order_by(GovernanceEvent.revision)
         )
     )
+    from pdos_next.domain.projects.npi.withdrawal import stage_withdrawals
+
+    withdrawn = stage_withdrawals(s, s.get(Project, project_id))
+    for row in rows:
+        row.withdrawal_receipt_id = withdrawn.get(str(row.id))
+    return rows
 
 
 def state(rows):
+    rows = [row for row in rows if not getattr(row, "withdrawal_receipt_id", None)]
     return (
         deepcopy(rows[-1].body)
         if rows
@@ -120,7 +134,7 @@ def _framework_template(s, project):
     }
 
 
-def _effective_state(s, project, rows):
+def effective_state(s, project, rows):
     body = state(rows)
     if not body["stages"] or body["position"] >= len(body["stages"]):
         return body
@@ -191,8 +205,10 @@ def _effective_state(s, project, rows):
     return body
 
 
-def gate(s, ctx, pid, project, body, *, stage=None, reference=None, include_follow_ups=True):
-    _, link, definition = _project(s, ctx, pid, project.id)
+def gate(s, ctx, pid, project, body, *, stage=None, reference=None, include_follow_ups=True,
+         metric_bindings=None, strict_metrics=False, project_root=None,
+         current_definition_view=None):
+    _, link, definition = project_root or _project(s, ctx, pid, project.id)
     stage = stage or (
         body["stages"][body["position"]] if body["position"] < len(body["stages"]) else None
     )
@@ -285,7 +301,8 @@ def gate(s, ctx, pid, project, body, *, stage=None, reference=None, include_foll
     if stage and stage.get("outcomes"):
         from pdos_next.domain.projects.npi.planning import current_definition
 
-        _, current_definition_view = current_definition(s, ctx, pid, link.variant_id)
+        if current_definition_view is None:
+            _, current_definition_view = current_definition(s, ctx, pid, link.variant_id)
         from .npi_outcomes import evaluate
 
         checks.extend(evaluate(s, ctx, project, stage, current_definition_view))
@@ -313,6 +330,17 @@ def gate(s, ctx, pid, project, body, *, stage=None, reference=None, include_foll
             "artifact_id": ref["artifact_id"],
             "expected_revision": ref["expected_revision"],
         }
+    metrics = []
+    if stage and stage.get("metrics"):
+        from .metrics import evaluate as evaluate_metrics
+
+        bindings = metric_bindings if metric_bindings is not None else (
+            body["bindings"].get(stage["id"], {}).get("metric_bindings", {})
+        )
+        metrics, metric_reads = evaluate_metrics(
+            s, ctx, project, stage, bindings, strict=strict_metrics,
+        )
+        required_reads.update({ref["artifact_id"]: ref for ref in metric_reads})
     return {
         "stage_id": stage["id"] if stage else None,
         "state": aggregate([c["state"] for c in checks]),
@@ -320,7 +348,7 @@ def gate(s, ctx, pid, project, body, *, stage=None, reference=None, include_foll
         "maturity": {k: values[k] for k in ("engineering", "manufacturing", "delivery")},
         "release": evidence,
         **(
-            {"review_metrics": [{**m, "state": "unknown"} for m in stage.get("metrics", ())]}
+            {"review_metrics": metrics}
             if stage and stage.get("metrics")
             else {}
         ),
@@ -383,10 +411,33 @@ def _customer_acceptances(s, ctx, pid, project_id):
     return project_listing(s, ctx, pid, project_id)
 
 
-def view(s, ctx, pid, project_id):
-    project, link, _ = _project(s, ctx, pid, project_id)
+def _project_health(project, body, current, result, timeline, *, overdue, pending):
+    from pdos_next.domain.projects.cockpit.rules import slip
+
+    adopted = bool(body["stages"])
+    baseline = body["baseline"]
+    baseline_current = bool(baseline and baseline["plan"]["id"] == str(project.current_plan_id))
+    checks_by_key = {check["key"]: check["state"] for check in result["checks"]}
+    g0_missing = not project.g0_decision_id or checks_by_key.get("g0", "READY") != "READY"
+    baseline_missing = bool(current and current["key"] != "concept" and not baseline_current)
+    legacy_unknown = project.framework_id is None and result["state"] == "UNKNOWN"
+    return health(
+        gate_state=result["state"],
+        overdue=overdue,
+        pending=pending,
+        adopted=adopted,
+        slipped=slip(timeline)["state"] == "late",
+        setup_incomplete=(not adopted) or g0_missing or baseline_missing or legacy_unknown,
+    )
+
+
+def view(s, ctx, pid, project_id, *, summary_only=False):
+    project_root = _project(s, ctx, pid, project_id)
+    project, link, _ = project_root
+    definition = None
     specification = None
-    if project.framework_id:
+    waiver_basis = None
+    if project.framework_id and not summary_only:
         from pdos_next.domain.projects.npi.planning import current_definition
 
         _, definition = current_definition(s, ctx, pid, link.variant_id)
@@ -403,8 +454,18 @@ def view(s, ctx, pid, project_id):
                 if item["availability"] in {"unknown", "conflicted"}
             ],
         }
+        from pdos_next.domain.projects.npi.planning import material as framework_material
+        from pdos_next.domain.projects.npi.waivers import current as current_waivers
+
+        framework, _, _, _, outcomes, _ = framework_material(s, ctx, project, definition)
+        waiver_basis = {
+            "framework": {"id": str(framework.id), "revision": framework.revision},
+            "definition": {"id": definition["id"], "revision": definition["revision"]},
+            "outcomes": [item.model_dump(mode="json") for item in outcomes if item.waivable],
+            "current": current_waivers(s, project, framework, definition),
+        }
     rows = events(s, ctx, project.id)
-    body = _effective_state(s, project, rows)
+    body = effective_state(s, project, rows)
     stages, position = body["stages"], body["position"]
     current = stages[position] if position < len(stages) else None
     # After completion, retain the final stage's actual evidence and dates.
@@ -412,8 +473,14 @@ def view(s, ctx, pid, project_id):
     binding = body["bindings"].get(displayed["id"], {}) if displayed else {}
     review = body.get("review")
     result = gate(
-        s, ctx, pid, project, body, stage=displayed, reference=binding.get("release_package")
+        s, ctx, pid, project, body, stage=displayed, reference=binding.get("release_package"),
+        project_root=project_root, current_definition_view=definition,
     )
+    metric_inputs = None
+    if not summary_only and displayed and displayed.get("metrics"):
+        from .metrics import choices
+
+        metric_inputs = choices(s, ctx, project, stage=displayed)
     next_stage = stages[position + 1] if position + 1 < len(stages) else None
     next_result = (
         gate(
@@ -424,9 +491,9 @@ def view(s, ctx, pid, project_id):
             body,
             stage={**next_stage, "rules": next_stage.get("entry_rules", [])},
             reference=body["bindings"].get(next_stage["id"], {}).get("release_package"),
-            include_follow_ups=False,
+            include_follow_ups=False, project_root=project_root, current_definition_view=definition,
         )
-        if next_stage
+        if next_stage and not summary_only
         else None
     )
     promises = promise_facts(s, ctx, pid, project.id)
@@ -446,21 +513,6 @@ def view(s, ctx, pid, project_id):
         and review["gate_digest"] == digest(result)
     )
     result["review_current"] = valid_review
-    history = [
-        {
-            "id": str(r.id),
-            "revision": r.revision,
-            "operation": r.operation,
-            "actor_id": str(r.actor_id),
-            "at": r.created_at.isoformat(),
-            "receipt_id": str(r.receipt_id),
-            "reason": r.review.get("reason"),
-            "outcome": r.review.get("outcome"),
-            "stage_name": r.review.get("stage_name"),
-            **({"follow_ups": r.review["follow_ups"]} if r.review.get("follow_ups") else {}),
-        }
-        for r in rows
-    ]
     plan = s.get(PlanRevision, project.current_plan_id) if project.current_plan_id else None
     task_key = binding.get("task_key")
     planned = (
@@ -506,20 +558,8 @@ def view(s, ctx, pid, project_id):
             None,
         )
         timeline["actual"] = latest_decision.created_at.isoformat() if latest_decision else None
-    plan_tasks = (
-        [{"key": t["key"], "title": t["title"]} for t in plan.forecast["tasks"]] if plan else []
-    )
-    return {
-        "project_id": str(project.id),
-        "project_revision": project.revision,
-        "revision": rows[-1].revision if rows else 0,
+    summary = {
         "timeline": timeline,
-        "plan_tasks": plan_tasks,
-        **({"specification": specification} if specification else {}),
-        # P97 第 8 项: customer acceptances are listed as review basis, never a gate check.
-        "customer_acceptances": _customer_acceptances(s, ctx, pid, project.id),
-        "plan": {"id": str(plan.id), "revision": plan.revision} if plan else None,
-        "bindings": body["bindings"],
         "template": body["template"],
         "stages": [
             {
@@ -541,12 +581,47 @@ def view(s, ctx, pid, project_id):
         "current_stage": current,
         "completed": bool(stages and position >= len(stages)),
         "gate": result,
+        "health": _project_health(
+            project, body, current, result, timeline, overdue=overdue, pending=valid_review
+        ),
+    }
+    if summary_only:
+        return summary
+    history = [
+        {
+            "id": str(r.id),
+            "revision": r.revision,
+            "operation": r.operation,
+            "actor_id": str(r.actor_id),
+            "at": r.created_at.isoformat(),
+            "receipt_id": str(r.receipt_id),
+            "reason": r.review.get("reason"),
+            "outcome": r.review.get("outcome"),
+            "stage_name": r.review.get("stage_name"),
+            "withdrawal_receipt_id": getattr(r, "withdrawal_receipt_id", None),
+            **({"follow_ups": r.review["follow_ups"]} if r.review.get("follow_ups") else {}),
+        }
+        for r in rows
+    ]
+    plan_tasks = (
+        [{"key": t["key"], "title": t["title"]} for t in plan.forecast["tasks"]] if plan else []
+    )
+    return {
+        "project_id": str(project.id),
+        "project_revision": project.revision,
+        "revision": rows[-1].revision if rows else 0,
+        **summary,
+        "plan_tasks": plan_tasks,
+        **({"specification": specification} if specification else {}),
+        **({"waiver_basis": waiver_basis} if waiver_basis else {}),
+        **({"metric_inputs": metric_inputs} if metric_inputs is not None else {}),
+        # P97 第 8 项: customer acceptances are listed as review basis, never a gate check.
+        "customer_acceptances": _customer_acceptances(s, ctx, pid, project.id),
+        "plan": {"id": str(plan.id), "revision": plan.revision} if plan else None,
+        "bindings": body["bindings"],
         "next_gate": next_result,
         "baseline": body["baseline"],
         "review": review,
-        "health": health(
-            gate_state=result["state"], overdue=overdue, pending=valid_review, adopted=bool(stages)
-        ),
         "commitments": promises,
         "history": history,
         "can_manage": project.owner_id == ctx.requester_id,
@@ -569,9 +644,14 @@ class Validated:
 
 
 def validate(s, ctx, command, product, payload):
-    human(s, ctx)
+    if not ctx.agent_run_id:
+        human(s, ctx)
     require(command.expected_revision == product.revision, "型号范围已变化。", "VERSION_CONFLICT")
     project, link, _ = _project(s, ctx, product.id, payload.project_id, write=True)
+    if ctx.agent_run_id:
+        from pdos_next.domain.projects.npi.automatic import require_context
+
+        require_context(s, ctx, project, command.operation)
     require(
         project.revision == payload.expected_project_revision,
         "项目已变化，请刷新。",
@@ -583,7 +663,7 @@ def validate(s, ctx, command, product, payload):
         "阶段记录已变化，请重新核对。",
         "VERSION_CONFLICT",
     )
-    body = _effective_state(s, project, rows)
+    body = effective_state(s, project, rows)
     material = gate(s, ctx, product.id, project, body)
     review = {
         "operation": command.operation,
@@ -611,6 +691,40 @@ def validate(s, ctx, command, product, payload):
             template = next((t for t in templates() if t["id"] == payload.template), None)
             require(template is not None, "此项目尚无框架计划。", "MISSING_REQUIRED_EVIDENCE")
         review["template"] = template
+    elif isinstance(payload, WaivePayload):
+        from pdos_next.domain.projects.npi.planning import current_definition
+        from pdos_next.domain.projects.npi.planning import material as framework_material
+        from pdos_next.domain.projects.npi.waivers import current, definition_basis
+
+        definition_row, definition = current_definition(s, ctx, product.id, link.variant_id)
+        framework, _, _, _, outcomes, _ = framework_material(s, ctx, project, definition)
+        require(
+            payload.framework.id == framework.id
+            and payload.framework.revision == framework.revision
+            and payload.definition.id == definition_row.id
+            and payload.definition.revision == definition_row.revision,
+            "框架或型号定义已变化，请重新核对成果适用性。",
+            "VERSION_CONFLICT",
+        )
+        outcome = next((item for item in outcomes if item.key == payload.outcome_key), None)
+        require(
+            outcome and outcome.waivable,
+            "只能对已触发且可豁免的条件成果办理具名豁免。",
+            "VALIDATION_FAILED",
+            422,
+        )
+        require(
+            outcome.key not in current(s, project, framework, definition),
+            "此成果已有当前有效的具名豁免。",
+            "VERSION_CONFLICT",
+        )
+        review["waiver"] = {
+            "framework": payload.framework.model_dump(mode="json"),
+            "definition": payload.definition.model_dump(mode="json"),
+            "definition_basis": definition_basis(definition),
+            "outcome": outcome.model_dump(mode="json"),
+            "reason": payload.reason,
+        }
     elif isinstance(payload, BaselinePayload):
         plan = s.get(PlanRevision, payload.plan.id)
         require(
@@ -699,7 +813,18 @@ def validate(s, ctx, command, product, payload):
         )
         if reference:
             release_evidence(s, ctx, product.id, project.id, reference)
-        material = gate(s, ctx, product.id, project, body, reference=reference)
+        bindings = {
+            item.key: [
+                {**ref.model_dump(mode="json"), **({"kind": "pilot_result"}
+                                                  if item.pilot_results else {})}
+                for ref in item.projections or item.pilot_results
+            ]
+            for item in payload.metric_bindings
+        }
+        material = gate(s, ctx, product.id, project, body, reference=reference,
+                        metric_bindings=bindings, strict_metrics=True)
+        if bindings:
+            review["metric_bindings"] = bindings
         review.update(
             stage_id=str(payload.stage_id),
             stage_name=body["stages"][body["position"]]["name"],
@@ -768,7 +893,10 @@ def preview_view(s, ctx, command, product, payload):
 
 def apply_validated(s, ctx, command, product, payload, value):
     require(
-        value.confirmation_id is not None, "须消费本次固定材料的确认。", "CONFIRMATION_REQUIRED"
+        value.confirmation_id is not None
+        or (ctx.agent_run_id is not None and isinstance(payload, (AdoptPayload, MilestonePayload))),
+        "须消费本次固定材料的确认。",
+        "CONFIRMATION_REQUIRED",
     )
     body, review = deepcopy(value.body), value.review
     identity, receipt_id = uuid4(), uuid4()
@@ -787,6 +915,14 @@ def apply_validated(s, ctx, command, product, payload, value):
                 if "task_key" in stage
             }
         )
+    elif isinstance(payload, WaivePayload):
+        body.setdefault("waivers", {})[payload.outcome_key] = {
+            **review["waiver"],
+            "actor_id": str(ctx.requester_id),
+            "at": now().isoformat(),
+            "receipt_id": str(receipt_id),
+        }
+        body["review"] = None
     elif isinstance(payload, BaselinePayload):
         body["baseline"] = {
             "id": str(identity),
@@ -808,6 +944,10 @@ def apply_validated(s, ctx, command, product, payload, value):
         body["bindings"].setdefault(str(payload.stage_id), {})["release_package"] = review[
             "release_package"
         ]
+        binding = body["bindings"][str(payload.stage_id)]
+        binding.pop("metric_bindings", None)
+        if review.get("metric_bindings"):
+            binding["metric_bindings"] = review["metric_bindings"]
         body["review"] = {
             "id": str(identity),
             "revision": revision,
@@ -829,7 +969,7 @@ def apply_validated(s, ctx, command, product, payload, value):
         product_id=product.id,
         project_id=value.project.id,
         owner_id=value.project.owner_id,
-        actor_id=ctx.requester_id,
+        actor_id=ctx.actor_id,
         visibility=value.project.visibility,
         revision=revision,
         previous_id=value.rows[-1].id if value.rows else None,
@@ -841,4 +981,14 @@ def apply_validated(s, ctx, command, product, payload, value):
         confirmation_id=value.confirmation_id,
     )
     row.prepared_receipt_id = receipt_id
+    if isinstance(payload, AdoptPayload):
+        from pdos_next.domain.projects.npi.origins import attach
+
+        attach(s, ctx, row)
+    if ctx.agent_run_id:
+        row.action_result = {
+            "project_id": str(value.project.id),
+            "governance_revision": revision,
+            "stages": [{key: stage[key] for key in ("id", "key")} for stage in body["stages"]],
+        }
     return row, "project_governance", row.visibility

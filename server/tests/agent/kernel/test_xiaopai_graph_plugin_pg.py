@@ -4,6 +4,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from pdos_next.agent.domain_bindings.node_host import PluginHooks
 from pdos_next.core.models import Receipt
 from tests.agent.kernel import xiaopai_graph_plugin_harness as harness
 from tests.agent.kernel.xiaopai_graph_plugin_harness import final, prepare, serve, tool_turn
@@ -11,6 +12,50 @@ from tests.agent.kernel.xiaopai_graph_plugin_harness import final, prepare, serv
 pytestmark = pytest.mark.skipif(
     not harness.BINARY.is_file(), reason="Inspected local Temporal binary required",
 )
+
+
+def test_history_candidate_sends_off_page_user_quote_and_time_on_first_model_call(setup, monkeypatch):
+    import json
+    from pathlib import Path
+    from uuid import UUID, uuid4
+
+    from pdos_next.agent.kernel.prompts import HISTORY_RECALL_VERSION, PromptCatalog
+    from tests.agent.memory.support import episode, finish, start
+
+    cases = (Path(__file__).resolve().parents[4] / "docs/evaluations/xiaopai-prompt-ab-v0"
+             / "cases-d593-20261122.json")
+    probe = next(case for case in json.loads(cases.read_text())["probes"] if case["id"] == "F12")
+    monkeypatch.setattr(PromptCatalog, "active",
+                        property(lambda catalog: catalog.version(HISTORY_RECALL_VERSION)))
+    stack = prepare(setup, monkeypatch, [final()])
+    parent = fact = None
+    for index, turn in enumerate(probe["before"]):
+        options = {"continue_from_run_id": str(parent)} if parent else {}
+        if turn.get("memory_off"):
+            options["memory_turn_off"] = True
+        parent, _ = start(setup, goal=turn["goal"], **options)
+        finish(setup, parent)
+        if index == 1:
+            fact = parent
+    assert episode(setup, fact) is None
+
+    async def body(context):
+        response = await context.http.post(context.path, headers=setup.headers, json={
+            "goal": probe["goal"], "continue_from_run_id": str(parent),
+            "idempotency_key": str(uuid4()),
+        })
+        assert response.status_code == 202, response.text
+        return await context.result(UUID(response.json()["run_id"]))
+
+    assert serve(stack, body)["status"] == "completed"
+    assert stack.client.calls == 1
+    envelope = next(json.loads(message["content"]) for message in stack.client.requests[0]
+                    if message["role"] == "user" and '"type": "run_envelope"' in message["content"])
+    history = envelope["context"]["conversation"]
+    match = next(turn for turn in history["turns"] if turn.get("earlier_match"))
+    assert match["run_id"] == str(fact)
+    assert match["completed_at"] and match["completed_at"] <= history["as_of"]
+    assert "宁波北仑三号仓" in match["goal"] and "采购部的陈工" in match["goal"]
 
 
 def test_completed_run_executes_node_by_node_with_one_request_per_turn(setup, monkeypatch):
@@ -156,6 +201,11 @@ def test_failed_when_the_provider_refuses_and_the_request_is_not_repeated(setup,
     saved = harness.row(setup, run_id)
     assert (saved.state, saved.error_code) == ("failed", "SOURCE_UNAVAILABLE")
     assert saved.held_tokens == 0
+    # 11-19: the record said only that it failed. The stage and the server's own
+    # message now survive the node's ApplicationError into the closed run.
+    failure = saved.result["failure"]
+    assert failure["stage"] == "model" and failure["reason"] == "SOURCE_UNAVAILABLE"
+    assert failure["message"] == "模型调用未形成可用结果，请查看原调用回执。"
 
 
 def test_unknown_provider_outcome_goes_to_reconciliation_not_a_second_request(
@@ -228,7 +278,7 @@ def test_completed_request_is_replayed_from_the_ledger_when_its_result_was_lost(
     from pdos_next.agent.kernel import plugin_graph
 
     stack = prepare(setup, monkeypatch, [final()])
-    original, lost = plugin_graph.PluginHooks.dehydrate, []
+    original, lost = PluginHooks.dehydrate, []
 
     def lose_once(self, scope, messages):
         if not lost:
@@ -237,7 +287,7 @@ def test_completed_request_is_replayed_from_the_ledger_when_its_result_was_lost(
             raise OperationalError("synthetic", {}, Exception("connection lost"))
         return original(self, scope, messages)
 
-    monkeypatch.setattr(plugin_graph.PluginHooks, "dehydrate", lose_once)
+    monkeypatch.setattr(PluginHooks, "dehydrate", lose_once)
 
     async def body(context):
         run_id = await context.start()
@@ -412,7 +462,7 @@ def _blocking_read(monkeypatch, name="assistant.materials.read"):
     """Make one registered read wait inside the tools node until the test releases it."""
     import threading
 
-    from pdos_next.agent.kernel.host import BoundHost
+    from pdos_next.agent.domain_bindings.host import BoundHost
 
     entered, release = threading.Event(), threading.Event()
     original = BoundHost._registered_read
@@ -523,7 +573,7 @@ def test_run_reverted_while_the_model_is_answering_stops_and_is_not_opened_again
     assert reopened == {"run_id": str(run_id), "status": "cancelled", "reverted": True}
     assert harness.scheduled(second) == ["open_xiaopai_graph_run"]
     with Session(setup.admin) as session:
-        from pdos_next.agent.kernel.models import AgentRun
+        from pdos_next.agent.session.models import AgentRun
 
         run = session.get(AgentRun, run_id)
         assert run.reverted_at and run.cancel_epoch == 1 and run.held_tokens == 0
@@ -537,7 +587,7 @@ def test_retried_node_repeats_its_progress_event_but_no_ledger_call(setup, monke
 
     stack = prepare(setup, monkeypatch, [None, final()])
     stack.client.steps[0] = tool_turn(stack)
-    original, lost = plugin_graph.PluginHooks.dehydrate, []
+    original, lost = PluginHooks.dehydrate, []
 
     def lose_once(self, scope, messages):
         if not lost:
@@ -545,7 +595,7 @@ def test_retried_node_repeats_its_progress_event_but_no_ledger_call(setup, monke
             raise OperationalError("synthetic", {}, Exception("connection lost"))
         return original(self, scope, messages)
 
-    monkeypatch.setattr(plugin_graph.PluginHooks, "dehydrate", lose_once)
+    monkeypatch.setattr(PluginHooks, "dehydrate", lose_once)
 
     async def body(context):
         run_id = await context.start()

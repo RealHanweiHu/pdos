@@ -3,15 +3,15 @@ from datetime import timedelta
 from uuid import uuid4
 
 import pytest
-from pdos_next.agent.kernel.management import AgreementInput, register_agreement
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.governance.management import AgreementInput, register_agreement
+from pdos_next.agent.session.models import (
     AgentRun,
     AgentToolCall,
     ProviderDataAgreement,
     TenantAdministrator,
 )
-from pdos_next.agent.kernel.persistence import KernelStore, cancel_run, create_run
-from pdos_next.agent.kernel.policy import egress
+from pdos_next.agent.session.run_store import KernelStore, cancel_run, create_run
+from pdos_next.agent.governance.policy import egress
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Grant, now
 from pdos_next.errors import DomainError

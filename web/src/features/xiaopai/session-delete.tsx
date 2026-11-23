@@ -3,19 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { Trash } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
-import { deletedSummary, deletionPath, validDeleted, validPreview, type SessionDeleted, type SessionDeletionPreview } from "@/lib/session-deletion";
+import { deletionPath, validDeleted, validPreview, type SessionDeletionPreview } from "@/lib/session-deletion";
 import styles from "./session-delete.module.css";
 
 type Api = <T>(path: string, body?: unknown) => Promise<T>;
 
 /**
- * Confirmation for deleting one own Session (P121 第 8 项). The server's preview says
- * what goes now, what expires later and what stays; this panel shows it before the
- * owner confirms, and the same request key is reused if the result is unknown.
+ * Check eligibility before enabling confirmation. Reuse the request key if the result is unknown.
  */
 export function SessionDeleteConfirm({ api, categoryId, sessionId, title, disabled = false, onCancel, onDeleted }: {
   api: Api; categoryId: string | null; sessionId: string; title: string; disabled?: boolean;
-  onCancel: () => void; onDeleted: (result: SessionDeleted) => void;
+  onCancel: () => void; onDeleted: () => void;
 }) {
   const path = deletionPath(categoryId, sessionId);
   const [state, setState] = useState<{ path: string; preview?: SessionDeletionPreview; error?: string }>({ path });
@@ -50,7 +48,7 @@ export function SessionDeleteConfirm({ api, categoryId, sessionId, title, disabl
       const result = await api<unknown>(path, { request_key: requestKey.current });
       if (!validDeleted(result, sessionId)) throw new Error("删除结果无法核对，请刷新会话列表确认。");
       requestKey.current = null;
-      onDeleted(result);
+      onDeleted();
     } catch (error) {
       const status = (error as { status?: number }).status;
       // A definite refusal starts over; an unknown result keeps the same request key.
@@ -62,42 +60,14 @@ export function SessionDeleteConfirm({ api, categoryId, sessionId, title, disabl
     } finally { setBusy(false); }
   }
   return <section ref={panel} className={styles.panel} role="group" aria-label={`删除会话：${title}`}>
-    <h3><Trash size={13} aria-hidden="true"/>删除这个会话？</h3>
-    <p className={styles.title} title={title}>{title}</p>
-    {!preview && !loadError && <p role="status">正在核对会清除和保留的内容…</p>}
+    <h3><Trash size={13} aria-hidden="true"/>确定删除这个会话吗？</h3>
     {loadError && <p role="alert">{loadError}</p>}
-    {preview && <>
-      <ul>
-        <li>{preview.notice.now}</li>
-        <li>{preview.notice.by_retention}</li>
-        <li>{preview.notice.kept}</li>
-      </ul>
-      <p className={styles.counts}>{previewSummary(preview)}</p>
-      {preview.blocked && <p role="alert">{preview.blocked.message}</p>}
-    </>}
+    {preview?.blocked && <p role="alert">{preview.blocked.message}</p>}
     {failure && <p role="alert">{failure}</p>}
     <div className={styles.actions}>
-      <Button type="button" size="sm" variant="destructive" disabled={disabled || busy || !preview || !!preview.blocked} onClick={() => void confirm()}>{busy ? "正在删除…" : "删除会话"}</Button>
       <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={onCancel}>取消</Button>
+      <Button type="button" size="sm" variant="destructive" disabled={disabled || busy || !preview || !!preview.blocked} onClick={() => void confirm()}>{busy ? "正在删除…" : "删除"}</Button>
       {loadError && <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => setAttempt(value => value + 1)}>重新核对</Button>}
     </div>
-  </section>;
-}
-
-function previewSummary(preview: SessionDeletionPreview) {
-  const { will_remove: gone, kept } = preview;
-  return `这个会话有 ${kept.runs} 次运行。将清除情景记录 ${gone.episodes} 条、未采纳的记忆提议 ${gone.candidates} 条；保留运行记录 ${kept.runs} 次、操作回执 ${kept.receipts} 条${kept.adopted_notes ? `、已采纳的记忆条目 ${kept.adopted_notes} 条` : ""}。`;
-}
-
-/** Shown once after a deletion: the same three parts the confirmation showed. */
-export function SessionDeletedNotice({ result, onDismiss }: { result: SessionDeleted; onDismiss: () => void }) {
-  return <section className={styles.panel} role="status" aria-label="会话已删除">
-    <h3>会话已删除</h3>
-    <p className={styles.counts}>{deletedSummary(result)}</p>
-    <ul>
-      <li>{result.notice.by_retention}</li>
-      <li>{result.notice.kept}</li>
-    </ul>
-    <div className={styles.actions}><Button type="button" size="sm" variant="ghost" onClick={onDismiss}>知道了</Button></div>
   </section>;
 }

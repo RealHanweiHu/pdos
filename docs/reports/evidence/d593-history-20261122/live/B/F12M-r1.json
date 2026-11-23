@@ -1,0 +1,205 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "F12M",
+  "inputs_sha256": "c370d037b966d059f108bb34a8a681f42aa80d85f517a73d41840f298ab9fd77",
+  "status": "failed",
+  "seconds": 39.8,
+  "clarifications": [],
+  "run_id": "4cd0cfa3-2fd5-4f61-9a3b-fa67ead4e69b",
+  "tenant_id": "cf5e80ce-093e-47bc-9120-60685280a107",
+  "state": "failed",
+  "error_code": "INTERNAL_ERROR",
+  "used_tokens": 109335,
+  "held_tokens": 0,
+  "answer": "",
+  "result": {},
+  "questions": [],
+  "unfinished": [],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 5
+    },
+    "platform.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "46334a950391c5ea4dbef77f7f8e54ce79fbaafca56cf44292e8af4562be6fbc",
+    "system_digest": "33e82f2fe307165c1bf43ce05530ddf6b38a30ae3660512bde60ba24141bbba9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "before": [
+    {
+      "run_id": "fd5471a5-dc3f-43ae-ab2f-f6e983c95e29",
+      "goal": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 9.1,
+      "used_tokens": 17806,
+      "answer": "知道了：这周你主要在准备车载充气泵（汽车充气泵品类）的评审。按你说的，这次不做别的、不查资料、不动手。需要具体帮忙时再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T09:28:33Z"
+    },
+    {
+      "run_id": "fe743b90-9738-4c38-bf82-d5effa80c0d0",
+      "goal": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 14.1,
+      "used_tokens": 19156,
+      "answer": "知道了，先不动作。这次背景我这样理解：车载充气泵（当前品类：汽车充气泵），客户是海外连锁商超，量大、交期紧；下个月初开第一次设计评审，评审前准备事项多；收样地址为宁波北仑三号仓，客户对接人是采购部陈工。按你说的，这次没查资料、没建记录、没改动任何东西，等你需要时再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T09:28:47Z"
+    },
+    {
+      "run_id": "a5b4211f-85ea-4541-9ba4-06d96473f54b",
+      "goal": "跟你说一声：样机今天寄到实验室了。不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 12.2,
+      "used_tokens": 18654,
+      "answer": "知道了：样机今天寄到实验室了，和你之前说的车载充气泵评审准备这条线对得上。按你说的，这次没查资料、没建记录、没改动任何东西，等你需要时再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T09:28:59Z"
+    },
+    {
+      "run_id": "0e086dc4-d254-4d2d-9d17-63e211110de9",
+      "goal": "再说一件：包材打样的图纸今天发给供应商了。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 8.4,
+      "used_tokens": 18745,
+      "answer": "知道了：包材打样的图纸今天已经发给供应商了，这条我记下了，和你这条车载充气泵（汽车充气泵品类）的评审准备线对得上。按你说的，这次没查资料、没建记录、没改动任何东西，需要的时候再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T09:29:08Z"
+    },
+    {
+      "run_id": "4044d9cc-92b6-4297-918e-8fb03cfca8c1",
+      "goal": "还有：气密性测试台今天校准完了。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 6.5,
+      "used_tokens": 18958,
+      "answer": "知道了：气密性测试台今天校准完毕，这条和车载充气泵（汽车充气泵品类）的评审准备这条线对得上。按你说的，这次没查资料、没建记录、没改动任何东西，需要时再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T09:29:14Z"
+    },
+    {
+      "run_id": "4053cd51-87e7-4110-ba36-f72454252203",
+      "goal": "另外：注塑厂今天回复说模具要多修一轮。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 6.7,
+      "used_tokens": 19209,
+      "answer": "知道了：注塑厂今天回复说模具要多修一轮，这条和你车载充气泵（汽车充气泵品类）评审准备这条线对得上。按你说的，这次没查资料、没建记录、没改动任何东西，需要时再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T09:29:21Z"
+    },
+    {
+      "run_id": "2edcf558-97da-4b1e-abc3-0c9ecabece22",
+      "goal": "再记一件：说明书的英文稿今天交给翻译了。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 7.7,
+      "used_tokens": 19714,
+      "answer": "知道了：说明书的英文稿今天已经交给翻译了，这条和车载充气泵（汽车充气泵品类）的评审准备这条线对得上。按你说的，这次没查资料、没建记录、没改动任何东西，需要时再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T09:29:29Z"
+    },
+    {
+      "run_id": "a643aa78-4f3f-447e-9618-d5903a034a10",
+      "goal": "还有一件：跌落测试的夹具今天借到了。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 7.3,
+      "used_tokens": 19949,
+      "answer": "知道了：跌落测试的夹具今天已经借到了，这条和你车载充气泵（汽车充气泵品类）评审准备这条线对得上。按你说的，这次没查资料、没建记录、没改动任何东西，需要时再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T09:29:36Z"
+    },
+    {
+      "run_id": "b069e1b4-aa0d-4dc0-b03a-6d19bea102f8",
+      "goal": "补充一下：电池供应商今天寄来了新批次的样品。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 6.2,
+      "used_tokens": 20054,
+      "answer": "知道了：电池供应商今天寄来了新批次的样品，这条和你车载充气泵（汽车充气泵品类）评审准备这条线对得上。按你说的，这次没查资料、没建记录、没改动任何东西，需要时再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T09:29:42Z"
+    },
+    {
+      "run_id": "2084f68b-cc05-4ab1-b76e-02176cd4cd82",
+      "goal": "再说一下：客户今天确认了外箱的唛头。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 5.9,
+      "used_tokens": 20270,
+      "answer": "知道了：客户今天确认了外箱的唛头，这条和你车载充气泵（汽车充气泵品类）的评审准备这条线对得上。按你说的，这次没查资料、没建记录、没改动任何东西，需要时再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T09:29:48Z"
+    },
+    {
+      "run_id": "0fd0a9a1-2188-46cd-ba06-889a4c150047",
+      "goal": "还有：线束的来料检验今天做完了。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 8.3,
+      "used_tokens": 20948,
+      "answer": "知道了：线束的来料检验今天已经做完，这条和你车载充气泵（汽车充气泵品类）的评审准备这条线对得上。按你说的，这次没查资料、没建记录、没改动任何东西，需要时再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T09:29:56Z"
+    },
+    {
+      "run_id": "20b8fb7d-7c10-4158-af06-9059e81c6c7b",
+      "goal": "最后一件：下周的评审会议室今天订好了。知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 6.5,
+      "used_tokens": 20737,
+      "answer": "知道了：下周评审的会议室今天已经订好了，和你这条车载充气泵（汽车充气泵品类）的评审准备线对得上。按你说的，这次没查资料、没建记录、没改动任何东西，需要时再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T09:30:03Z"
+    }
+  ],
+  "finished_at": "2026-11-22T09:30:43Z",
+  "total_tokens": 343535
+}

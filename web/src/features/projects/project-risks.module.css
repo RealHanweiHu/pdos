@@ -25,3 +25,23 @@
 .error { color: var(--destructive); font-size: .875rem; overflow-wrap: anywhere; }
 .success { font-size: .875rem; }
 @media (max-width: 540px) { .card, .panel, .notice, .pending, .preview { padding: .8rem; } .facts { grid-template-columns: 1fr; gap: .2rem; } .facts dd { margin-bottom: .4rem; } .heading { align-items: flex-start; } }
+
+/* Rows instead of cards: state, title, owner, deadline, state chip; details on expand. */
+.listHead { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.listHead h3 { margin: 0; font-size: 13px; font-weight: 600; }
+.listHead > span { color: var(--text-subtle); font-size: 12px; }
+.listHead > button { margin-left: auto; }
+.hint { margin: 0 0 10px; color: var(--text-subtle); font-size: 12px; }
+.riskList { display: flex; flex-direction: column; margin: 0 -8px; }
+.riskRow { border-radius: 6px; }
+.riskRow > summary { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px; border-radius: 6px; list-style: none; cursor: pointer; transition: background-color 140ms ease-out; }
+.riskRow > summary::-webkit-details-marker { display: none; }
+.riskRow > summary:hover, .riskRow[open] > summary { background: var(--muted); }
+.riskTitle { flex: 1; min-width: 0; overflow: hidden; font-size: 13px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.riskMeta { display: flex; align-items: center; gap: 14px; flex: none; color: var(--text-subtle); font-size: 12px; }
+.riskBody { display: flex; flex-direction: column; gap: 10px; margin: 4px 8px 12px 27px; padding-left: 12px; border-left: 1px solid var(--border); font-size: 12.5px; }
+.riskBody > p { margin: 0; }
+.riskBody > button { align-self: flex-start; }
+.sourcePick { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+.sourcePick > span { color: var(--text-subtle); }
+@media (max-width: 640px) { .riskRow > summary { flex-wrap: wrap; } .riskTitle { flex-basis: calc(100% - 24px); white-space: normal; } .riskMeta { flex-wrap: wrap; padding-left: 19px; gap: 8px 12px; } .riskBody { margin-left: 8px; } }

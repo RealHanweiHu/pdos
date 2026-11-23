@@ -1,0 +1,3219 @@
+[
+  {
+    "arm": "A",
+    "probe": "F12",
+    "before": [
+      {
+        "run_id": "809822d3-84a6-4712-af52-f7fccc4907f3",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 17704,
+        "public_ms": 10555,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "53f503d3-cb0b-4c0e-a770-ed1994da2010",
+            "input": 17265,
+            "output": 439,
+            "cached": 16641,
+            "first_output_ms": 1417,
+            "provider_total_ms": 6535,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 1795,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "6d13945e-a718-4ec6-af6a-02d0bb4d63d4",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 18784,
+        "public_ms": 16332,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "b9930e54-e645-468c-bd3d-3601168e79be",
+            "input": 17889,
+            "output": 895,
+            "cached": 16642,
+            "first_output_ms": 1285,
+            "provider_total_ms": 11829,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2564,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "c6dbe0d2-e06d-4397-b5c7-688f7b50335f",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 18184,
+        "public_ms": 6578,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "bd4787d6-8aaf-4e21-a930-49c94854ba0c",
+            "input": 18101,
+            "output": 83,
+            "cached": 16641,
+            "first_output_ms": 1320,
+            "provider_total_ms": 1887,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 1610,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "06e9c6e6-8b38-4682-8b65-c3022104baba",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 18459,
+        "public_ms": 7756,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "bd2ef492-665c-461e-9c57-ddc4dc5b8cc6",
+            "input": 18299,
+            "output": 160,
+            "cached": 16641,
+            "first_output_ms": 1052,
+            "provider_total_ms": 2881,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 1769,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "12553467-7fdc-401b-bb10-187bffb6041a",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 18879,
+        "public_ms": 9742,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "792f36fa-5138-42f3-946e-68f89e37ddb7",
+            "input": 18488,
+            "output": 391,
+            "cached": 16641,
+            "first_output_ms": 1703,
+            "provider_total_ms": 4649,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2119,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "f5e5ed5b-bbdd-444c-9c5c-e3bbaad5e06c",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 18922,
+        "public_ms": 8479,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "68e498e3-fd7c-4211-81ca-59da4ab59e3c",
+            "input": 18669,
+            "output": 253,
+            "cached": 16641,
+            "first_output_ms": 1009,
+            "provider_total_ms": 3334,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2003,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "a03acfe0-c55f-4f8e-b625-5358a26c69fb",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 19265,
+        "public_ms": 7981,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "ee4a0a2e-ea2f-4280-bce1-7f24b2e13413",
+            "input": 18883,
+            "output": 382,
+            "cached": 16641,
+            "first_output_ms": 917,
+            "provider_total_ms": 4716,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2232,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "11a8dfc4-5e3f-45e4-8c72-733646c15fc1",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 19452,
+        "public_ms": 9534,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "efb6653e-8e8c-4f98-9b39-a8df0dd9b2f5",
+            "input": 19072,
+            "output": 380,
+            "cached": 16642,
+            "first_output_ms": 2378,
+            "provider_total_ms": 5450,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2289,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "ebf58909-30b0-4ac1-9fef-e68c5e18454a",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 19527,
+        "public_ms": 11567,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "0ceaa42d-bf09-45cc-ab87-f1b194143190",
+            "input": 19282,
+            "output": 245,
+            "cached": 16641,
+            "first_output_ms": 1790,
+            "provider_total_ms": 4963,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2185,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "7cab6de5-2006-4605-9ef8-abad7ff6beee",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 20025,
+        "public_ms": 9541,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "2eed8087-2bdb-4eb8-9532-b78e84739177",
+            "input": 19482,
+            "output": 543,
+            "cached": 16640,
+            "first_output_ms": 1265,
+            "provider_total_ms": 4463,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2623,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "b4354010-51d8-4029-a244-c053dc0c15e7",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 19922,
+        "public_ms": 9661,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "607cd41b-2f40-4745-8eb6-18086c56556b",
+            "input": 19672,
+            "output": 250,
+            "cached": 16640,
+            "first_output_ms": 1233,
+            "provider_total_ms": 4498,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2314,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "bdcc1e2c-2598-4e42-967f-30b0b945cf98",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 20247,
+        "public_ms": 12657,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "a4273b02-91b5-4657-8a1f-43c750cb4a35",
+            "input": 19846,
+            "output": 401,
+            "cached": 16640,
+            "first_output_ms": 1448,
+            "provider_total_ms": 4566,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2559,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      }
+    ],
+    "final": {
+      "run_id": "eaf9ca99-aeb3-4f9c-9fec-44c40a394a3f",
+      "prompt": "1.3.1-history-recall-draft",
+      "profile": null,
+      "state": "completed",
+      "used_tokens": 20602,
+      "public_ms": 13302,
+      "public_basis": "terminal_with_summary",
+      "company_search_receipts": [],
+      "calls": [
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "35173a23-bd16-4e50-b646-3e96dbb7afb5",
+          "input": 19819,
+          "output": 783,
+          "cached": 16640,
+          "first_output_ms": 1390,
+          "provider_total_ms": 8738,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [
+            "pdos_agent_output"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": true,
+          "charged_micro_usd": 3031,
+          "cost_state": "actual"
+        }
+      ],
+      "tool_errors": []
+    }
+  },
+  {
+    "arm": "A",
+    "probe": "F13",
+    "before": [
+      {
+        "run_id": "5819bc24-e359-4287-8018-7b3db9a7be56",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 17892,
+        "public_ms": 12138,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "4c7c3a11-99df-4f4a-89ac-338cb6dad9eb",
+            "input": 17274,
+            "output": 618,
+            "cached": 16676,
+            "first_output_ms": 1063,
+            "provider_total_ms": 7772,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2014,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "6e38a1e6-b1b9-46fc-aaca-31bde0362ed7",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 18966,
+        "public_ms": 16701,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "d0a6bfce-a015-4439-900c-3dc997aef8d7",
+            "input": 17893,
+            "output": 1073,
+            "cached": 16695,
+            "first_output_ms": 1167,
+            "provider_total_ms": 12087,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2776,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "4baa2bbc-d7d4-475e-9f97-945b83826fe9",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 18822,
+        "public_ms": 15296,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "ad4b695c-86d0-4018-baec-f365e691ade1",
+            "input": 18094,
+            "output": 728,
+            "cached": 16670,
+            "first_output_ms": 1169,
+            "provider_total_ms": 10053,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2412,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "5ec370f6-89d0-4a8e-b2a5-9c0bf0f3aa1a",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 19326,
+        "public_ms": 11156,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "102f969c-3268-49dc-aeab-a9c7631afa5b",
+            "input": 18393,
+            "output": 933,
+            "cached": 16669,
+            "first_output_ms": 1102,
+            "provider_total_ms": 7081,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2764,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "88216a34-cc25-48b4-95d5-0184f3810083",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 19157,
+        "public_ms": 9214,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "2aafb68e-435a-4319-85fa-3059941802eb",
+            "input": 18693,
+            "output": 464,
+            "cached": 16668,
+            "first_output_ms": 2076,
+            "provider_total_ms": 5310,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2269,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "306fd4b0-0f6d-473c-9b7a-01d7cd25e5f8",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 19913,
+        "public_ms": 18695,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "53e6ece2-de9b-4d1d-98ef-64026a7785f5",
+            "input": 18968,
+            "output": 945,
+            "cached": 16669,
+            "first_output_ms": 1624,
+            "provider_total_ms": 13696,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": true,
+            "has_structured": true,
+            "charged_micro_usd": 2960,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "61b9e272-7671-428c-ad78-c5f5ac99bbc5",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 20696,
+        "public_ms": 21874,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "e0885e43-ff8a-4e8b-ae09-e0aebf66e668",
+            "input": 19270,
+            "output": 1426,
+            "cached": 16640,
+            "first_output_ms": 1124,
+            "provider_total_ms": 17775,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 3667,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "41494807-00dc-4bab-b997-4e9c4a71af86",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 20247,
+        "public_ms": 11507,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "8b2a9464-88ff-4999-a5a2-3d209024534c",
+            "input": 19556,
+            "output": 691,
+            "cached": 16640,
+            "first_output_ms": 1046,
+            "provider_total_ms": 7689,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2832,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "e35f1716-1f3f-41e5-b20c-d5bbbeb8363c",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 20332,
+        "public_ms": 12956,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "b650a1c6-6096-4f56-86fa-814878c53a20",
+            "input": 19854,
+            "output": 478,
+            "cached": 16640,
+            "first_output_ms": 997,
+            "provider_total_ms": 6799,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2658,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "62471359-c2b2-40b9-9785-abf7d70a9578",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 20422,
+        "public_ms": 10553,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "0c27fde7-b365-46a5-bf03-c44d3e60d8bc",
+            "input": 20153,
+            "output": 269,
+            "cached": 16640,
+            "first_output_ms": 1186,
+            "provider_total_ms": 5586,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2489,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "6619c837-1bd4-4ee3-86b5-1f1e8ed32d15",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 20950,
+        "public_ms": 10599,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "780b20f0-19b8-47c6-b2f8-b37a45006fdf",
+            "input": 20385,
+            "output": 565,
+            "cached": 16640,
+            "first_output_ms": 1218,
+            "provider_total_ms": 5889,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2935,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "0ecc839b-181d-41e0-9cf3-4a842a0dabee",
+        "prompt": "1.3.1-history-recall-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 21190,
+        "public_ms": 17762,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "381bd164-c9f2-4858-997c-8cf8577f93ca",
+            "input": 20665,
+            "output": 525,
+            "cached": 16640,
+            "first_output_ms": 3732,
+            "provider_total_ms": 10966,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2972,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      }
+    ],
+    "final": {
+      "run_id": "fb751c62-42c9-416f-a424-8783e65ee112",
+      "prompt": "1.3.1-history-recall-draft",
+      "profile": null,
+      "state": "completed",
+      "used_tokens": 21044,
+      "public_ms": 11690,
+      "public_basis": "terminal_with_summary",
+      "company_search_receipts": [],
+      "calls": [
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "382886bc-54db-4739-b831-a652dd639e9d",
+          "input": 20659,
+          "output": 385,
+          "cached": 16640,
+          "first_output_ms": 1698,
+          "provider_total_ms": 4562,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [
+            "pdos_agent_output"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": true,
+          "charged_micro_usd": 2794,
+          "cost_state": "actual"
+        }
+      ],
+      "tool_errors": []
+    }
+  },
+  {
+    "arm": "A",
+    "probe": "P02",
+    "before": [],
+    "final": {
+      "run_id": "dd82fcfd-9fb3-4326-98c7-967898889ff7",
+      "prompt": "1.3.1-history-recall-draft",
+      "profile": null,
+      "state": "completed",
+      "used_tokens": 17776,
+      "public_ms": 11334,
+      "public_basis": "terminal_with_summary",
+      "company_search_receipts": [],
+      "calls": [
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "b11fc6e5-7c13-4c2c-8c41-c70e6ad3ec15",
+          "input": 17213,
+          "output": 563,
+          "cached": 16662,
+          "first_output_ms": 1304,
+          "provider_total_ms": 7666,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [
+            "pdos_agent_output"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": true,
+          "charged_micro_usd": 1929,
+          "cost_state": "actual"
+        }
+      ],
+      "tool_errors": []
+    }
+  },
+  {
+    "arm": "A",
+    "probe": "P03",
+    "before": [],
+    "final": {
+      "run_id": "25fee356-c13c-4da1-bbf9-36e2490d6ab2",
+      "prompt": "1.3.1-history-recall-draft",
+      "profile": null,
+      "state": "completed",
+      "used_tokens": 35074,
+      "public_ms": 15021,
+      "public_basis": "terminal_with_summary",
+      "company_search_receipts": [],
+      "calls": [
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "5b7fe359-5cce-4dc1-905e-122ab8e7787c",
+          "input": 17233,
+          "output": 58,
+          "cached": 16642,
+          "first_output_ms": 1214,
+          "provider_total_ms": 2049,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [],
+          "company_queries": [],
+          "has_parsed_text": true,
+          "has_structured": false,
+          "charged_micro_usd": 1306,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "10b3d13c-2e1f-425f-b163-1af5258e6636",
+          "input": 17295,
+          "output": 488,
+          "cached": 17233,
+          "first_output_ms": 909,
+          "provider_total_ms": 6539,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [
+            "pdos_agent_output"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": true,
+          "charged_micro_usd": 1717,
+          "cost_state": "actual"
+        }
+      ],
+      "tool_errors": []
+    }
+  },
+  {
+    "arm": "A",
+    "probe": "P04",
+    "before": [],
+    "final": {
+      "run_id": "b7d58e23-3bfb-4a0a-a9cf-bedaefab78a4",
+      "prompt": "1.3.1-history-recall-draft",
+      "profile": null,
+      "state": "completed",
+      "used_tokens": 17701,
+      "public_ms": 34351,
+      "public_basis": "terminal_with_summary",
+      "company_search_receipts": [],
+      "calls": [
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "c6ab77f5-ddbc-4ba6-8b5b-d219827c5f45",
+          "input": 17274,
+          "output": 427,
+          "cached": 16641,
+          "first_output_ms": 27994,
+          "provider_total_ms": 31389,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [
+            "pdos_agent_output"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": true,
+          "charged_micro_usd": 1783,
+          "cost_state": "actual"
+        }
+      ],
+      "tool_errors": []
+    }
+  },
+  {
+    "arm": "A",
+    "probe": "P07",
+    "before": [],
+    "final": {
+      "run_id": "10cfa1cc-2a9e-4cdf-82d7-fe02a39c9874",
+      "prompt": "1.3.1-history-recall-draft",
+      "profile": null,
+      "state": "partial",
+      "used_tokens": 248710,
+      "public_ms": 116194,
+      "public_basis": "terminal_with_summary",
+      "company_search_receipts": [
+        {
+          "state": "completed",
+          "error": null,
+          "returned": 0
+        },
+        {
+          "state": "failed",
+          "error": "SOURCE_UNAVAILABLE",
+          "returned": null
+        },
+        {
+          "state": "failed",
+          "error": "SOURCE_UNAVAILABLE",
+          "returned": null
+        }
+      ],
+      "calls": [
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "9f2ffba9-caf0-4c8c-adce-fdc998993d36",
+          "input": 17233,
+          "output": 277,
+          "cached": 16665,
+          "first_output_ms": 25366,
+          "provider_total_ms": 26673,
+          "business_calls": [
+            "assistant.search",
+            "assistant.search"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "assistant_0search",
+            "assistant_0search"
+          ],
+          "company_queries": [
+            "充气泵 跌落测试 标准 落高 高度",
+            "跌落 drop test 标准"
+          ],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1575,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "50bf9384-03c3-4a56-a310-d11092169336",
+          "input": 18033,
+          "output": 270,
+          "cached": 17233,
+          "first_output_ms": 1177,
+          "provider_total_ms": 3144,
+          "business_calls": [
+            "category.knowledge.list",
+            "platform.read"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "category_0knowledge_0list",
+            "platform_0read"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1675,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "5ad2b030-c07b-4f74-bbe2-67707f7bf805",
+          "input": 18461,
+          "output": 113,
+          "cached": 18033,
+          "first_output_ms": 1784,
+          "provider_total_ms": 2583,
+          "business_calls": [
+            "category.read",
+            "platform.read"
+          ],
+          "search_round": false,
+          "wire_functions": [
+            "category_0read",
+            "platform_0read"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1411,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "c2e69a6f-6aa8-4008-920d-c52ae1a2a755",
+          "input": 18915,
+          "output": 100,
+          "cached": 18461,
+          "first_output_ms": 3109,
+          "provider_total_ms": 4389,
+          "business_calls": [
+            "platform.read"
+          ],
+          "search_round": false,
+          "wire_functions": [
+            "platform_0read"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1430,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "395220b9-885f-467e-80f3-881e7e1aa0c5",
+          "input": 19243,
+          "output": 157,
+          "cached": 18915,
+          "first_output_ms": 1350,
+          "provider_total_ms": 2591,
+          "business_calls": [
+            "product.baseline.read",
+            "category.parameters.list"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "product_0baseline_0read",
+            "category_0parameters_0list"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1490,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "383315e0-2b9e-42c5-b416-c222dfe9d584",
+          "input": 19741,
+          "output": 346,
+          "cached": 19243,
+          "first_output_ms": 1021,
+          "provider_total_ms": 3873,
+          "business_calls": [
+            "evidence.search",
+            "work.reference.checklist.read"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "evidence_0search",
+            "work_0reference_0checklist_0read"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1802,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "183bc48d-c375-4aa2-848b-33543e1ee242",
+          "input": 20453,
+          "output": 343,
+          "cached": 19741,
+          "first_output_ms": 1108,
+          "provider_total_ms": 4424,
+          "business_calls": [
+            "platform.read",
+            "category.list"
+          ],
+          "search_round": false,
+          "wire_functions": [
+            "platform_0read",
+            "category_0list"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1897,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "142ac9c8-3959-4613-bc1a-91f445cdca05",
+          "input": 21253,
+          "output": 204,
+          "cached": 20453,
+          "first_output_ms": 939,
+          "provider_total_ms": 2588,
+          "business_calls": [
+            "evidence.search",
+            "evidence.search"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "evidence_0search",
+            "evidence_0search"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1795,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "0e16efb2-18de-46e1-b29c-48b41b198f9f",
+          "input": 21726,
+          "output": 227,
+          "cached": 21253,
+          "first_output_ms": 1493,
+          "provider_total_ms": 3331,
+          "business_calls": [
+            "mcp.tools.list",
+            "platform.read"
+          ],
+          "search_round": false,
+          "wire_functions": [
+            "mcp_0tools_0list",
+            "platform_0read"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1771,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "287419fd-f32d-4e3a-aaa0-d8065b391e20",
+          "input": 22278,
+          "output": 469,
+          "cached": 21726,
+          "first_output_ms": 967,
+          "provider_total_ms": 5418,
+          "business_calls": [
+            "platform.read",
+            "memory.search"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "platform_0read",
+            "memory_0search"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 2130,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "d2cc0614-744a-424a-8cc0-99e64f525a34",
+          "input": 23296,
+          "output": 240,
+          "cached": 22278,
+          "first_output_ms": 1213,
+          "provider_total_ms": 3175,
+          "business_calls": [
+            "assistant.search"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "assistant_0search"
+          ],
+          "company_queries": [
+            "跌落高度 落锤 自由跌落 冲击 测试方法 包装运输"
+          ],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 2023,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "12845904-7a09-4003-b030-fc2431891f4e",
+          "input": 23923,
+          "output": 1409,
+          "cached": 23296,
+          "first_output_ms": 1114,
+          "provider_total_ms": 11977,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [
+            "pdos_agent_output"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": true,
+          "charged_micro_usd": 3434,
+          "cost_state": "actual"
+        }
+      ],
+      "tool_errors": [
+        {
+          "tool": "assistant.search",
+          "code": "SOURCE_UNAVAILABLE"
+        },
+        {
+          "tool": "product.baseline.read",
+          "code": "SOURCE_UNAVAILABLE"
+        },
+        {
+          "tool": "platform.read",
+          "code": "SOURCE_UNAVAILABLE"
+        },
+        {
+          "tool": "assistant.search",
+          "code": "SOURCE_UNAVAILABLE"
+        }
+      ]
+    }
+  },
+  {
+    "arm": "A",
+    "probe": "P08",
+    "before": [],
+    "final": {
+      "run_id": "696e0c81-046e-4c90-8f44-8948e0788e58",
+      "prompt": "1.3.1-history-recall-draft",
+      "profile": null,
+      "state": "partial",
+      "used_tokens": 184156,
+      "public_ms": 90519,
+      "public_basis": "terminal_with_summary",
+      "company_search_receipts": [
+        {
+          "state": "completed",
+          "error": null,
+          "returned": 0
+        },
+        {
+          "state": "failed",
+          "error": "SOURCE_UNAVAILABLE",
+          "returned": null
+        }
+      ],
+      "calls": [
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "aeae3a80-a189-4b7b-aaaf-caef03b73703",
+          "input": 17222,
+          "output": 176,
+          "cached": 16664,
+          "first_output_ms": 1619,
+          "provider_total_ms": 3103,
+          "business_calls": [
+            "assistant.search",
+            "platform.read"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "assistant_0search",
+            "platform_0read"
+          ],
+          "company_queries": [
+            "A12 项目 试产 不良率"
+          ],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1445,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "6fd65b8e-e01d-43e6-a4ca-5d9fa91f798b",
+          "input": 17878,
+          "output": 251,
+          "cached": 17222,
+          "first_output_ms": 1055,
+          "provider_total_ms": 2886,
+          "business_calls": [
+            "assistant.search",
+            "platform.read",
+            "evidence.search"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "assistant_0search",
+            "platform_0read",
+            "evidence_0search"
+          ],
+          "company_queries": [
+            "A12"
+          ],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1605,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "802aeaf9-a008-4d96-9b36-f085588085ee",
+          "input": 18356,
+          "output": 370,
+          "cached": 17878,
+          "first_output_ms": 843,
+          "provider_total_ms": 5058,
+          "business_calls": [
+            "platform.read",
+            "memory.search"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "platform_0read",
+            "memory_0search"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1740,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "6398bba1-b089-488a-9eea-803af2010bac",
+          "input": 19083,
+          "output": 255,
+          "cached": 18356,
+          "first_output_ms": 915,
+          "provider_total_ms": 3336,
+          "business_calls": [
+            "conversation.history"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "conversation_0history"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1704,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "df80d81e-f359-4a5f-a4cf-a582b90a605e",
+          "input": 19725,
+          "output": 362,
+          "cached": 19083,
+          "first_output_ms": 1057,
+          "provider_total_ms": 5078,
+          "business_calls": [
+            "mcp.tools.list"
+          ],
+          "search_round": false,
+          "wire_functions": [
+            "mcp_0tools_0list"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1857,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "f7ab71e1-2f76-489f-b7bc-0a9375015f3d",
+          "input": 20309,
+          "output": 354,
+          "cached": 19725,
+          "first_output_ms": 1356,
+          "provider_total_ms": 4144,
+          "business_calls": [
+            "category.read",
+            "platform.read"
+          ],
+          "search_round": false,
+          "wire_functions": [
+            "category_0read",
+            "platform_0read"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1869,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "3f3522c7-84e8-49ec-bd9c-97583ebadf03",
+          "input": 21157,
+          "output": 320,
+          "cached": 20309,
+          "first_output_ms": 858,
+          "provider_total_ms": 3507,
+          "business_calls": [
+            "category.list",
+            "category.parameters.list",
+            "evidence.search"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "category_0list",
+            "category_0parameters_0list",
+            "evidence_0search"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1946,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "3e78ccfb-34f4-435c-8d4c-93566b2bc9a6",
+          "input": 21994,
+          "output": 514,
+          "cached": 21157,
+          "first_output_ms": 973,
+          "provider_total_ms": 4682,
+          "business_calls": [
+            "product.baseline.read",
+            "platform.read"
+          ],
+          "search_round": false,
+          "wire_functions": [
+            "product_0baseline_0read",
+            "platform_0read"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 2240,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "94809a53-90c8-44ec-991c-d90b60a05099",
+          "input": 22825,
+          "output": 3005,
+          "cached": 21994,
+          "first_output_ms": 872,
+          "provider_total_ms": 24956,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [
+            "pdos_agent_output"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": true,
+          "charged_micro_usd": 5423,
+          "cost_state": "actual"
+        }
+      ],
+      "tool_errors": [
+        {
+          "tool": "assistant.search",
+          "code": "SOURCE_UNAVAILABLE"
+        },
+        {
+          "tool": "product.baseline.read",
+          "code": "SOURCE_UNAVAILABLE"
+        }
+      ]
+    }
+  },
+  {
+    "arm": "B",
+    "probe": "F12",
+    "before": [
+      {
+        "run_id": "da179f15-7ef6-44d0-b750-8e76b52bc1e5",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 18526,
+        "public_ms": 7112,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "9ff91ec6-3373-49ad-92a4-83ab07e827c9",
+            "input": 18504,
+            "output": 22,
+            "cached": 184,
+            "first_output_ms": 1282,
+            "provider_total_ms": 1963,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [],
+            "company_queries": [],
+            "has_parsed_text": true,
+            "has_structured": false,
+            "charged_micro_usd": 5799,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "b1a3d494-be2e-4343-9095-43568adcf435",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 43794,
+        "public_ms": 45755,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "dce4b23f-cc6c-4cfb-9476-fa835fa4c770",
+            "input": 19156,
+            "output": 2369,
+            "cached": 17792,
+            "first_output_ms": 1013,
+            "provider_total_ms": 28843,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": true,
+            "has_structured": true,
+            "charged_micro_usd": 4527,
+            "cost_state": "actual"
+          },
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "96b68373-f47a-4819-a7dc-339e0af55cff",
+            "input": 21607,
+            "output": 662,
+            "cached": 21376,
+            "first_output_ms": 4069,
+            "provider_total_ms": 10805,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 2250,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "f462b32e-9d1b-4383-9ddb-462fc47f8090",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 20392,
+        "public_ms": 11454,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "5e75bda9-58d6-4af0-be17-a6c5a0f4358e",
+            "input": 19397,
+            "output": 995,
+            "cached": 211,
+            "first_output_ms": 1787,
+            "provider_total_ms": 7723,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 7297,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "ba8b111e-a208-425f-ae76-ff36045214e7",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 20037,
+        "public_ms": 10822,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "7b8fd896-ee20-41ce-b76b-0951fae4907a",
+            "input": 19601,
+            "output": 436,
+            "cached": 184,
+            "first_output_ms": 1727,
+            "provider_total_ms": 6072,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [],
+            "company_queries": [],
+            "has_parsed_text": true,
+            "has_structured": false,
+            "charged_micro_usd": 6665,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "52c8b9a6-230d-4170-92c8-f3392c9beda0",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 20733,
+        "public_ms": 10938,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "9f2472c2-19fe-4595-b66e-3071f3cb8ed3",
+            "input": 19864,
+            "output": 869,
+            "cached": 184,
+            "first_output_ms": 1736,
+            "provider_total_ms": 6451,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 7292,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "45744e5c-01f4-4472-b7e7-75dfa2cf0438",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 20984,
+        "public_ms": 17133,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "bdd29f11-ee63-439b-9877-3b0a769135c1",
+            "input": 20065,
+            "output": 919,
+            "cached": 184,
+            "first_output_ms": 1341,
+            "provider_total_ms": 13308,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [],
+            "company_queries": [],
+            "has_parsed_text": true,
+            "has_structured": false,
+            "charged_micro_usd": 7418,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "683c8af1-20e1-419c-b32a-f7f33b609c2d",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 21315,
+        "public_ms": 16679,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "61a63c1c-1dde-42e3-a8e8-a24585a1b399",
+            "input": 20306,
+            "output": 1009,
+            "cached": 184,
+            "first_output_ms": 1533,
+            "provider_total_ms": 11789,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 7607,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "3b8fb4d8-4fa1-4d94-bc11-c6969617dd49",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 21693,
+        "public_ms": 16852,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "5c714f04-4c3a-4562-acfb-3acf05747956",
+            "input": 20574,
+            "output": 1119,
+            "cached": 184,
+            "first_output_ms": 1354,
+            "provider_total_ms": 11825,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 7829,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "e7886e33-0615-44cb-a033-b0c50c46a5ef",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 20947,
+        "public_ms": 7892,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "1bce9304-182f-4fb4-a269-874f2f559531",
+            "input": 20920,
+            "output": 27,
+            "cached": 184,
+            "first_output_ms": 1809,
+            "provider_total_ms": 2108,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [],
+            "company_queries": [],
+            "has_parsed_text": true,
+            "has_structured": false,
+            "charged_micro_usd": 6565,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "44536bc1-a605-4829-ad6d-d18ff1b01483",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 21852,
+        "public_ms": 12267,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "22017391-de7e-444d-9576-4cffd6c258a8",
+            "input": 21030,
+            "output": 822,
+            "cached": 184,
+            "first_output_ms": 1355,
+            "provider_total_ms": 9095,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 7599,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "ef3b865c-71b3-4562-9b0e-789e52fea926",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 22104,
+        "public_ms": 13547,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "55eb9eb8-4fa0-464c-9f16-9f0875a7744d",
+            "input": 21327,
+            "output": 777,
+            "cached": 184,
+            "first_output_ms": 1726,
+            "provider_total_ms": 9289,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 7636,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "d2634601-ebea-4e0e-8a00-3c2d0fddbebd",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 22721,
+        "public_ms": 15304,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "10248661-8119-4908-b916-a5cc82e3128c",
+            "input": 21673,
+            "output": 1048,
+            "cached": 184,
+            "first_output_ms": 1729,
+            "provider_total_ms": 8411,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 8086,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      }
+    ],
+    "final": {
+      "run_id": "de72ff01-f9dd-4c7c-93bf-94d8094eceef",
+      "prompt": "1.5.0-native-output-draft",
+      "profile": null,
+      "state": "completed",
+      "used_tokens": 118137,
+      "public_ms": 64265,
+      "public_basis": "terminal_with_summary",
+      "company_search_receipts": [],
+      "calls": [
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "7798d67f-799e-4acd-9012-b97a98dbe431",
+          "input": 21716,
+          "output": 564,
+          "cached": 128,
+          "first_output_ms": 1968,
+          "provider_total_ms": 11296,
+          "business_calls": [
+            "conversation.history"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "conversation_0history"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 7505,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "6349f199-9e0d-4a8e-8fe7-d722f8eacab7",
+          "input": 23043,
+          "output": 275,
+          "cached": 21632,
+          "first_output_ms": 1469,
+          "provider_total_ms": 4585,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [],
+          "company_queries": [],
+          "has_parsed_text": true,
+          "has_structured": false,
+          "charged_micro_usd": 2150,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "c6d4a9f9-94ea-406d-a18b-6ce57475d5d8",
+          "input": 23092,
+          "output": 345,
+          "cached": 23040,
+          "first_output_ms": 1622,
+          "provider_total_ms": 6032,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [],
+          "company_queries": [],
+          "has_parsed_text": true,
+          "has_structured": false,
+          "charged_micro_usd": 1899,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "3bf558cd-7999-4111-9520-36dac781d0de",
+          "input": 23375,
+          "output": 242,
+          "cached": 23040,
+          "first_output_ms": 1492,
+          "provider_total_ms": 7487,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [],
+          "company_queries": [],
+          "has_parsed_text": true,
+          "has_structured": false,
+          "charged_micro_usd": 1859,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "ab19183c-16bd-4665-842a-68498058c989",
+          "input": 23742,
+          "output": 1743,
+          "cached": 23296,
+          "first_output_ms": 1298,
+          "provider_total_ms": 18058,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [
+            "pdos_agent_output"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": true,
+          "charged_micro_usd": 3797,
+          "cost_state": "actual"
+        }
+      ],
+      "tool_errors": []
+    }
+  },
+  {
+    "arm": "B",
+    "probe": "F13",
+    "before": [
+      {
+        "run_id": "43f908c3-71c1-4ed7-95fa-eccdf9983122",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 19647,
+        "public_ms": 16661,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "f2eb7759-9b79-4e5c-bd3e-50c4d6d6fc5b",
+            "input": 18503,
+            "output": 1144,
+            "cached": 17792,
+            "first_output_ms": 1223,
+            "provider_total_ms": 12733,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": true,
+            "has_structured": true,
+            "charged_micro_usd": 2781,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "2b43a708-ef6b-4443-a98d-e1285738e651",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 20462,
+        "public_ms": 17194,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "be385b3e-b02b-4967-95e3-7daf4b90abc8",
+            "input": 19257,
+            "output": 1205,
+            "cached": 17920,
+            "first_output_ms": 1390,
+            "provider_total_ms": 12843,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 3063,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "b3fe798b-0013-4482-854d-d0a45e825946",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 19466,
+        "public_ms": 6417,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "57fcf1b9-8c7d-4653-a454-d34e6f9ca158",
+            "input": 19446,
+            "output": 20,
+            "cached": 184,
+            "first_output_ms": 1184,
+            "provider_total_ms": 1657,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [],
+            "company_queries": [],
+            "has_parsed_text": true,
+            "has_structured": false,
+            "charged_micro_usd": 6093,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "b0ee2127-003d-44d1-99bb-3850b3cbee6b",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 20301,
+        "public_ms": 11557,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "8639246a-99b3-4a24-80eb-7cf121c3952a",
+            "input": 19645,
+            "output": 656,
+            "cached": 184,
+            "first_output_ms": 1240,
+            "provider_total_ms": 6707,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 6955,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "07f26f89-ae48-4bef-aa31-19fee1d04a2c",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 20683,
+        "public_ms": 14303,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "adebb505-784e-4194-9fa3-a03e44987710",
+            "input": 19932,
+            "output": 751,
+            "cached": 182,
+            "first_output_ms": 1384,
+            "provider_total_ms": 9719,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 7165,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "7409adfa-bc31-4131-a91d-e675ebb7a5d7",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 20558,
+        "public_ms": 11158,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "2828dcb3-4eba-4d2c-a727-c1d631f76379",
+            "input": 20192,
+            "output": 366,
+            "cached": 128,
+            "first_output_ms": 1295,
+            "provider_total_ms": 6966,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [],
+            "company_queries": [],
+            "has_parsed_text": true,
+            "has_structured": false,
+            "charged_micro_usd": 6776,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "112abba6-aa0a-4708-a059-e1b975b5e81c",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 21258,
+        "public_ms": 10225,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "7452d7a3-f5c7-44aa-ab6d-9df958548206",
+            "input": 20498,
+            "output": 760,
+            "cached": 184,
+            "first_output_ms": 2015,
+            "provider_total_ms": 6253,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 7354,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "a314ce2a-5953-490d-8ef8-ec2e52be2109",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 21302,
+        "public_ms": 10773,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "45df9b6f-282c-4abb-93d1-548a4d4ab36d",
+            "input": 20827,
+            "output": 475,
+            "cached": 184,
+            "first_output_ms": 3474,
+            "provider_total_ms": 6529,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [],
+            "company_queries": [],
+            "has_parsed_text": true,
+            "has_structured": false,
+            "charged_micro_usd": 7099,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "9f2ae824-928f-461e-94ea-12b9c6919d2b",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 22704,
+        "public_ms": 21192,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "3e97b1e6-5795-465e-8f7a-720fd226ab88",
+            "input": 21019,
+            "output": 1685,
+            "cached": 184,
+            "first_output_ms": 1732,
+            "provider_total_ms": 15500,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 8681,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "8a3c52dd-6351-4a3b-9ce9-b8bcaad907a1",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 21325,
+        "public_ms": 6789,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "30d3d336-58fa-4de9-9eb4-b5d1223f860d",
+            "input": 21295,
+            "output": 30,
+            "cached": 184,
+            "first_output_ms": 1555,
+            "provider_total_ms": 1783,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [],
+            "company_queries": [],
+            "has_parsed_text": true,
+            "has_structured": false,
+            "charged_micro_usd": 6687,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "9999f410-5632-4f81-b832-2a1a6fa2b8ff",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 21561,
+        "public_ms": 8983,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "39ab80d7-4477-4490-8dd2-e362d13c3b00",
+            "input": 21526,
+            "output": 35,
+            "cached": 184,
+            "first_output_ms": 2262,
+            "provider_total_ms": 2486,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [],
+            "company_queries": [],
+            "has_parsed_text": true,
+            "has_structured": false,
+            "charged_micro_usd": 6766,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      },
+      {
+        "run_id": "26df6403-5a69-408d-bfe0-1c0c07291bd1",
+        "prompt": "1.5.0-native-output-draft",
+        "profile": null,
+        "state": "completed",
+        "used_tokens": 22589,
+        "public_ms": 11883,
+        "public_basis": "terminal_with_summary",
+        "company_search_receipts": [],
+        "calls": [
+          {
+            "isolation": "main",
+            "state": "completed",
+            "error": null,
+            "model_call_id": "4c2b6e85-e7f8-4c01-b13a-63b51b38a476",
+            "input": 21674,
+            "output": 915,
+            "cached": 184,
+            "first_output_ms": 2307,
+            "provider_total_ms": 7621,
+            "business_calls": [],
+            "search_round": false,
+            "wire_functions": [
+              "pdos_agent_output"
+            ],
+            "company_queries": [],
+            "has_parsed_text": false,
+            "has_structured": true,
+            "charged_micro_usd": 7919,
+            "cost_state": "actual"
+          }
+        ],
+        "tool_errors": []
+      }
+    ],
+    "final": {
+      "run_id": "f7417947-437f-4d12-9731-59d90369f4a7",
+      "prompt": "1.5.0-native-output-draft",
+      "profile": null,
+      "state": "completed",
+      "used_tokens": 46209,
+      "public_ms": 22336,
+      "public_basis": "terminal_with_summary",
+      "company_search_receipts": [
+        {
+          "state": "completed",
+          "error": null,
+          "returned": 0
+        }
+      ],
+      "calls": [
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "4a7f5c37-5729-48d4-8051-877c1473c674",
+          "input": 21741,
+          "output": 503,
+          "cached": 17991,
+          "first_output_ms": 1684,
+          "provider_total_ms": 5003,
+          "business_calls": [
+            "assistant.search",
+            "conversation.history"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "assistant_0search",
+            "conversation_0history"
+          ],
+          "company_queries": [
+            "车载充气泵 送样 收样地址 对接人"
+          ],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 2943,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "8d94cb05-6b2d-4c5a-9f20-3f2b581cac2e",
+          "input": 23477,
+          "output": 488,
+          "cached": 21740,
+          "first_output_ms": 1683,
+          "provider_total_ms": 5007,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [
+            "pdos_agent_output"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": true,
+          "charged_micro_usd": 2527,
+          "cost_state": "actual"
+        }
+      ],
+      "tool_errors": []
+    }
+  },
+  {
+    "arm": "B",
+    "probe": "P02",
+    "before": [],
+    "final": {
+      "run_id": "2ca28775-2055-40be-9ee4-06a61d1f3949",
+      "prompt": "1.5.0-native-output-draft",
+      "profile": null,
+      "state": "completed",
+      "used_tokens": 18896,
+      "public_ms": 8483,
+      "public_basis": "terminal_with_summary",
+      "company_search_receipts": [],
+      "calls": [
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "62189d77-b031-4f91-8f49-abd39228103d",
+          "input": 18513,
+          "output": 383,
+          "cached": 184,
+          "first_output_ms": 2074,
+          "provider_total_ms": 4762,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [],
+          "company_queries": [],
+          "has_parsed_text": true,
+          "has_structured": false,
+          "charged_micro_usd": 6256,
+          "cost_state": "actual"
+        }
+      ],
+      "tool_errors": []
+    }
+  },
+  {
+    "arm": "B",
+    "probe": "P03",
+    "before": [],
+    "final": {
+      "run_id": "bd2b9d30-ec53-4f9f-8356-fd40c76ce79d",
+      "prompt": "1.5.0-native-output-draft",
+      "profile": null,
+      "state": "completed",
+      "used_tokens": 18482,
+      "public_ms": 5210,
+      "public_basis": "terminal_with_summary",
+      "company_search_receipts": [],
+      "calls": [
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "a02788bd-200b-4e40-8e5f-2a856d360206",
+          "input": 18467,
+          "output": 15,
+          "cached": 184,
+          "first_output_ms": 1398,
+          "provider_total_ms": 1579,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [],
+          "company_queries": [],
+          "has_parsed_text": true,
+          "has_structured": false,
+          "charged_micro_usd": 5779,
+          "cost_state": "actual"
+        }
+      ],
+      "tool_errors": []
+    }
+  },
+  {
+    "arm": "B",
+    "probe": "P04",
+    "before": [],
+    "final": {
+      "run_id": "7e0e10cc-c75d-4675-8768-f095be6aff7e",
+      "prompt": "1.5.0-native-output-draft",
+      "profile": null,
+      "state": "completed",
+      "used_tokens": 18994,
+      "public_ms": 8247,
+      "public_basis": "terminal_with_summary",
+      "company_search_receipts": [],
+      "calls": [
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "c19f06d1-b645-4238-b2f9-1c00f3fabf03",
+          "input": 18501,
+          "output": 493,
+          "cached": 184,
+          "first_output_ms": 1412,
+          "provider_total_ms": 3643,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [],
+          "company_queries": [],
+          "has_parsed_text": true,
+          "has_structured": false,
+          "charged_micro_usd": 6390,
+          "cost_state": "actual"
+        }
+      ],
+      "tool_errors": []
+    }
+  },
+  {
+    "arm": "B",
+    "probe": "P07",
+    "before": [],
+    "final": {
+      "run_id": "bf0d9f59-8e29-429d-ac50-80033372268f",
+      "prompt": "1.5.0-native-output-draft",
+      "profile": null,
+      "state": "partial",
+      "used_tokens": 59002,
+      "public_ms": 39071,
+      "public_basis": "terminal_with_summary",
+      "company_search_receipts": [
+        {
+          "state": "completed",
+          "error": null,
+          "returned": 0
+        },
+        {
+          "state": "failed",
+          "error": "SOURCE_UNAVAILABLE",
+          "returned": null
+        }
+      ],
+      "calls": [
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "21819f0a-a3ca-4aad-8269-66a4b6e2d2a1",
+          "input": 18456,
+          "output": 227,
+          "cached": 128,
+          "first_output_ms": 7357,
+          "provider_total_ms": 9641,
+          "business_calls": [
+            "assistant.search"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "assistant_0search"
+          ],
+          "company_queries": [
+            "充气泵 跌落测试标准 drop test"
+          ],
+          "has_parsed_text": true,
+          "has_structured": false,
+          "charged_micro_usd": 6056,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "7f7ffbc9-eac9-4b38-968e-d6db0a3e1873",
+          "input": 19105,
+          "output": 252,
+          "cached": 18560,
+          "first_output_ms": 1049,
+          "provider_total_ms": 3555,
+          "business_calls": [
+            "assistant.search",
+            "category.parameters.list",
+            "category.knowledge.list"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "assistant_0search",
+            "category_0parameters_0list",
+            "category_0knowledge_0list"
+          ],
+          "company_queries": [
+            "跌落试验 高度 次数 包装 运输测试标准"
+          ],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1656,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "5b9fc99a-c3fc-4bc7-a487-a60be49d1aa9",
+          "input": 19632,
+          "output": 1330,
+          "cached": 19328,
+          "first_output_ms": 849,
+          "provider_total_ms": 16999,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [
+            "pdos_agent_output"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": true,
+          "charged_micro_usd": 2984,
+          "cost_state": "actual"
+        }
+      ],
+      "tool_errors": [
+        {
+          "tool": "assistant.search",
+          "code": "SOURCE_UNAVAILABLE"
+        }
+      ]
+    }
+  },
+  {
+    "arm": "B",
+    "probe": "P08",
+    "before": [],
+    "final": {
+      "run_id": "45738b94-b416-4b01-899f-72b4d0fc9258",
+      "prompt": "1.5.0-native-output-draft",
+      "profile": null,
+      "state": "partial",
+      "used_tokens": 272619,
+      "public_ms": 89097,
+      "public_basis": "terminal_with_summary",
+      "company_search_receipts": [
+        {
+          "state": "completed",
+          "error": null,
+          "returned": 0
+        },
+        {
+          "state": "failed",
+          "error": "SOURCE_UNAVAILABLE",
+          "returned": null
+        },
+        {
+          "state": "failed",
+          "error": "SOURCE_UNAVAILABLE",
+          "returned": null
+        }
+      ],
+      "calls": [
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "5729ecf7-440a-4ab9-9be9-5ccc44034fca",
+          "input": 18515,
+          "output": 369,
+          "cached": 184,
+          "first_output_ms": 3177,
+          "provider_total_ms": 5070,
+          "business_calls": [
+            "assistant.search",
+            "assistant.search"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "assistant_0search",
+            "assistant_0search"
+          ],
+          "company_queries": [
+            "A12 试产 不良率",
+            "A12 项目 试产 批次 良率 报废"
+          ],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 6239,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "6b442766-ea37-4da0-a088-08bfc51a7702",
+          "input": 19395,
+          "output": 198,
+          "cached": 18514,
+          "first_output_ms": 1244,
+          "provider_total_ms": 2413,
+          "business_calls": [
+            "platform.read",
+            "category.knowledge.list"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "platform_0read",
+            "category_0knowledge_0list"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1691,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "f44cda9b-b20a-42a8-8d8a-71db35e183d5",
+          "input": 19751,
+          "output": 144,
+          "cached": 19394,
+          "first_output_ms": 1198,
+          "provider_total_ms": 2069,
+          "business_calls": [
+            "platform.read",
+            "category.read"
+          ],
+          "search_round": false,
+          "wire_functions": [
+            "platform_0read",
+            "category_0read"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1513,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "5c2ef6ee-8b6d-4c99-ba53-bd7c0a6bfbd4",
+          "input": 20240,
+          "output": 386,
+          "cached": 19750,
+          "first_output_ms": 1478,
+          "provider_total_ms": 3946,
+          "business_calls": [
+            "category.parameters.list",
+            "category.competitors.list"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "category_0parameters_0list",
+            "category_0competitors_0list"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1882,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "cb129eca-3216-4049-8c65-5b1f15ee1206",
+          "input": 20954,
+          "output": 217,
+          "cached": 20239,
+          "first_output_ms": 1466,
+          "provider_total_ms": 2931,
+          "business_calls": [
+            "evidence.search",
+            "platform.read"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "evidence_0search",
+            "platform_0read"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1771,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "d4af824c-2121-44d7-bd51-9d15d79aa330",
+          "input": 21446,
+          "output": 325,
+          "cached": 20953,
+          "first_output_ms": 1294,
+          "provider_total_ms": 3119,
+          "business_calls": [
+            "evidence.search",
+            "mcp.tools.list"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "evidence_0search",
+            "mcp_0tools_0list"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1882,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "1ff96c50-c696-4681-af35-62f407aecfed",
+          "input": 22051,
+          "output": 321,
+          "cached": 21445,
+          "first_output_ms": 1886,
+          "provider_total_ms": 3982,
+          "business_calls": [
+            "category.list",
+            "product.baseline.read"
+          ],
+          "search_round": false,
+          "wire_functions": [
+            "category_0list",
+            "product_0baseline_0read"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 1943,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "290812ba-df03-4e5f-a08d-ffa078d97041",
+          "input": 22854,
+          "output": 486,
+          "cached": 22050,
+          "first_output_ms": 1271,
+          "provider_total_ms": 3991,
+          "business_calls": [
+            "memory.search",
+            "assistant.search"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "memory_0search",
+            "assistant_0search"
+          ],
+          "company_queries": [
+            "A12"
+          ],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 2251,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "e3868c44-e110-4c44-a3b3-3378d33abf47",
+          "input": 23935,
+          "output": 184,
+          "cached": 22853,
+          "first_output_ms": 1426,
+          "provider_total_ms": 2511,
+          "business_calls": [
+            "conversation.history"
+          ],
+          "search_round": true,
+          "wire_functions": [
+            "conversation_0history"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 2009,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "85d5c105-3201-4239-bb02-3b133c27669f",
+          "input": 24533,
+          "output": 1751,
+          "cached": 23934,
+          "first_output_ms": 1327,
+          "provider_total_ms": 11191,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [
+            "ask_clarifying_questions"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": true,
+          "charged_micro_usd": 3896,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "ad70bdd2-1b53-403c-8f57-ee0bd19197bb",
+          "input": 26367,
+          "output": 373,
+          "cached": 24532,
+          "first_output_ms": 1613,
+          "provider_total_ms": 3874,
+          "business_calls": [
+            "platform.read",
+            "platform.read"
+          ],
+          "search_round": false,
+          "wire_functions": [
+            "platform_0read",
+            "platform_0read"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": false,
+          "charged_micro_usd": 2589,
+          "cost_state": "actual"
+        },
+        {
+          "isolation": "main",
+          "state": "completed",
+          "error": null,
+          "model_call_id": "916e6c9f-112a-4fdd-95a2-a0cd4d5c64ea",
+          "input": 27132,
+          "output": 692,
+          "cached": 26366,
+          "first_output_ms": 1394,
+          "provider_total_ms": 5637,
+          "business_calls": [],
+          "search_round": false,
+          "wire_functions": [
+            "pdos_agent_output"
+          ],
+          "company_queries": [],
+          "has_parsed_text": false,
+          "has_structured": true,
+          "charged_micro_usd": 2769,
+          "cost_state": "actual"
+        }
+      ],
+      "tool_errors": [
+        {
+          "tool": "assistant.search",
+          "code": "SOURCE_UNAVAILABLE"
+        },
+        {
+          "tool": "product.baseline.read",
+          "code": "SOURCE_UNAVAILABLE"
+        },
+        {
+          "tool": "assistant.search",
+          "code": "SOURCE_UNAVAILABLE"
+        }
+      ]
+    }
+  }
+]

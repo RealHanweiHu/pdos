@@ -17,10 +17,10 @@ from originals.test_original_security import withdraw_command
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel import conversation_acl as acl
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
-from pdos_next.agent.kernel.project_current_context import KEY
+from pdos_next.agent.session import conversation_acl as acl
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
+from pdos_next.agent.domain_bindings.project_current_context import KEY
 from pdos_next.agent.kernel.types import AgentOutput
 from pdos_next.core.models import OriginalSecurity
 from pdos_next.domain.projects.models import Project

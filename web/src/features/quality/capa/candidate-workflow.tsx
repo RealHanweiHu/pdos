@@ -40,9 +40,9 @@ const contentPresent = (value: ReactNode): boolean => Array.isArray(value) ? val
 /** Only the exact host scope is mounted. No GET, qualification, clock, or failure-pair construction. */
 export function CandidateWorkflow(props: CandidateWorkflowProps) {
   const identity = candidateIdentity(props.host);
-  if (!identity) return <section className="panel space-y-3" aria-label="复验候选办理">
-    <h3 className="font-semibold">复验候选办理</h3>
-    <p className="text-sm">当前固定问题、整改或访问范围尚不能核对，请先读取当前事实。</p>
+  if (!identity) return <section className="panel space-y-3" aria-label="保存复验材料">
+    <h3 className="font-semibold">保存复验材料</h3>
+    <p className="text-sm">问题或整改资料暂不可用，请刷新。</p>
   </section>;
   return <CandidateFlow key={identity} {...props} identity={identity} />;
 }
@@ -83,7 +83,7 @@ function CandidateFlow({ host, api, inputs, renderReview, onSaved, onRefresh, on
     if (hostAccessRejected && !privacyRejected.current) {
       const saved = current.current.outcome === "saved" || current.current.savedReceipt !== null;
       clearPrivate(saved);
-      setNotice(saved ? "已取得保存结果；当前访问不可用，私有材料已清除。不能重发已保存操作。" : "当前读取已失去原范围，私有材料与预览已清除，请重新核对访问范围。");
+      setNotice(saved ? "已保存。你已无权查看，本机草稿已清除。" : "你已无权查看，本机草稿已清除。");
     }
     if (initialBasis.current !== undefined && initialBasis.current !== basis) {
       save(candidateBasisChanged(current.current)); setPreview(null); setFormEpoch(epoch => epoch + 1);
@@ -98,7 +98,7 @@ function CandidateFlow({ host, api, inputs, renderReview, onSaved, onRefresh, on
       if (!restored.current) {
         restored.current = true;
         try { const stored = restoreCandidateLocal(JSON.parse(localStorage.getItem(storageKey) ?? "null"), identity);
-          if (stored) { current.current = stored; setLocal(stored); if (stored.outcome === "saved") { setReadRequired(true); setNotice("已取得保存回执，请只刷新读取，不重复提交。"); } }
+          if (stored) { current.current = stored; setLocal(stored); if (stored.outcome === "saved") { setReadRequired(true); setNotice("已保存，请刷新查看，不要重复提交。"); } }
         } catch { /* Invalid, different-scope or legacy drafts never become commands. */ }
       }
       setReady(true);
@@ -127,47 +127,47 @@ function CandidateFlow({ host, api, inputs, renderReview, onSaved, onRefresh, on
         if (privacyRejected.current) return;
         const command = candidateInputsCommand(result, stage.command);
         if (!mounted.current) return;
-        if (!command) { save({ ...current.current, pending: null }); setNotice("服务器返回当前缺项，候选尚未提交。请核对当前资料与职责。"); return; }
-        if (preparedBasis !== live.current.basis) { save(candidateBasisChanged(current.current)); setNotice("当前范围或材料已变化，请重新选择并核对；尚未提交候选。"); return; }
+        if (!command) { save({ ...current.current, pending: null }); setNotice("还有缺项或你没有权限，未提交。"); return; }
+        if (preparedBasis !== live.current.basis) { save(candidateBasisChanged(current.current)); setNotice("资料已变化，请重新选择，未提交。"); return; }
         stage = { stage: "preview", command }; save({ ...current.current, pending: stage });
       }
       if (stage.stage === "preview") {
         const result = await api<unknown>("v1/commands/preview", stage.command);
         if (privacyRejected.current) return;
         const prepared = candidatePrepared(result, stage.command);
-        if (!prepared) throw new Error("尚未取得与原命令、完整来源和选定材料一致的实质预览。");
+        if (!prepared) throw new Error("确认信息不一致，请重试。");
         if (!mounted.current) return;
-        if (preparedBasis !== live.current.basis) { save(candidateBasisChanged(current.current)); setNotice("当前事实已变化，旧预览已废弃；请重新核对实际材料。"); return; }
+        if (preparedBasis !== live.current.basis) { save(candidateBasisChanged(current.current)); setNotice("资料已变化，请重新选择。"); return; }
         setPreview(prepared); return;
       }
       const result = await api<unknown>("v1/commands", stage.command);
-      if (!candidateReceipt(result)) throw new Error("尚未取得本候选明确保存回执，请保留原请求恢复。");
+      if (!candidateReceipt(result)) throw new Error("保存结果未确认，请重试。");
       if (privacyRejected.current) {
         clearPrivate(true);
-        if (mounted.current) setNotice("已取得保存结果；当前访问不可用，私有材料已清除。不能重发已保存操作。");
+        if (mounted.current) setNotice("已保存。你已无权查看，本机草稿已清除。");
         return;
       }
       save(candidateSaved(current.current, result));
       if (!mounted.current) return;
       setPreview(null); setFormEpoch(epoch => epoch + 1); setReadRequired(true);
-      setNotice("候选已保存或读取原回执；适用性、独立核验和观察完整性仍待核对，未决定有效性或关闭。");
+      setNotice("复验材料已保存，等待独立复核。");
       await onSaved(result);
       if (mounted.current) setReadRequired(false);
     } catch (failure) {
       const outcome = candidateFailureOutcome(current.current, candidateErrorStatus(failure));
       if (outcome.clearPrivate) clearPrivate(outcome.saved);
       if (!mounted.current) return;
-      if (outcome.saved) setNotice(outcome.clearPrivate ? "已取得保存结果；当前访问不可用，私有材料已清除。不能重发已保存操作。" : "已取得保存回执；随后刷新失败，请只重试读取，不能重复提交。");
-      else if (outcome.clearPrivate) setNotice("当前访问范围或资格已不可用，私有材料和原预览已清除，请重新核对权限。");
-      else if (stage.stage === "execute") { setPreview(null); setNotice("尚未取得确定保存回执，完整原请求与原标识已保留。只能按原请求恢复，不能另造候选或重新确认。"); }
-      else setNotice("本次来源核对或完整预览尚未完成，请按原请求恢复；尚未提交候选。");
+      if (outcome.saved) setNotice(outcome.clearPrivate ? "已保存。你已无权查看，本机草稿已清除。" : "已保存，但刷新失败，请再刷新一次，不要重复提交。");
+      else if (outcome.clearPrivate) setNotice("你已无权办理，本机草稿已清除。");
+      else if (stage.stage === "execute") { setPreview(null); setNotice("保存结果未确认，请重试，不要重新提交。"); }
+      else setNotice("未完成，请重试。");
     } finally { locked.current = false; if (mounted.current) setBusy(false); }
   }
   function submit(payload: CandidateFormPayload) {
     if (locked.current || rejected || hostAccessRejected || blocked || readRequired || current.current.pending || !candidateCanPrepare(live.current.host)) return;
     try { const command = newCandidateCommand(live.current.host, payload, crypto.randomUUID(), crypto.randomUUID());
       void perform({ stage: "inputs", command }, live.current.basis);
-    } catch (failure) { setNotice(failure instanceof Error ? failure.message : "请重新核对固定材料。"); }
+    } catch (failure) { setNotice(failure instanceof Error ? failure.message : "请重新选择材料。"); }
   }
   function cancel() {
     if (locked.current || current.current.pending?.stage === "execute") return;
@@ -175,57 +175,54 @@ function CandidateFlow({ host, api, inputs, renderReview, onSaved, onRefresh, on
   }
   async function refresh() {
     if (locked.current) return; locked.current = true; setBusy(true);
-    try { await onRefresh(); if (mounted.current) { setReadRequired(false); setNotice(current.current.outcome === "saved" ? "已保存的候选已请求重新读取，请以服务器当前事实为准。" : "已请求重新读取当前事实；读取不发起业务操作。"); } }
+    try { await onRefresh(); if (mounted.current) { setReadRequired(false); setNotice(""); } }
     catch (failure) { const outcome = candidateFailureOutcome(current.current, candidateErrorStatus(failure)); if (outcome.clearPrivate) clearPrivate(outcome.saved);
-      if (mounted.current) setNotice(outcome.saved ? "已取得保存结果，当前事实仍读取失败；不能重复提交。" : "当前事实读取失败，本次读取尚未发起候选操作。"); }
+      if (mounted.current) setNotice(outcome.saved ? "已保存，但刷新失败，不要重复提交。" : "刷新失败，请重试。"); }
     finally { locked.current = false; if (mounted.current) setBusy(false); }
   }
   const review = preview && !rejected && !hostAccessRejected ? renderReview(preview.review, preview.command) : null;
   const completeReview = review?.complete === true && contentPresent(review.content);
   const canConfirm = !busy && !rejected && !hostAccessRejected && !blocked && !readRequired && completeReview && candidateCanPrepare(host) && preview !== null &&
     candidatePrepared(preview, local.pending?.command ?? preview.command) !== null;
-  if (!ready) return <section className="panel space-y-3" aria-busy="true"><h3 className="font-semibold">复验候选办理</h3><p className="text-sm">正在读取本机原请求，尚未发起操作。</p></section>;
-  if (rejected || hostAccessRejected) return <section className="panel space-y-3" aria-label="复验候选办理">
-    <h3 className="font-semibold">复验候选办理</h3><p role="status" className="text-sm">{notice}</p>
-    <p className="subtle">当前访问不可用，已隐藏资料与所有办理材料。</p>
-    <Button variant="outline" disabled={busy} onClick={() => void refresh()}><ArrowClockwise/>重试读取当前事实</Button>
+  if (!ready) return <section className="panel space-y-3" aria-busy="true"><h3 className="font-semibold">保存复验材料</h3><p className="text-sm">正在加载…</p></section>;
+  if (rejected || hostAccessRejected) return <section className="panel space-y-3" aria-label="保存复验材料">
+    <h3 className="font-semibold">保存复验材料</h3><p role="status" className="text-sm">{notice}</p>
+    <p className="subtle">你暂时无权查看这些资料。</p>
+    <Button variant="outline" disabled={busy} onClick={() => void refresh()}><ArrowClockwise/>重试</Button>
   </section>;
   return <div className={`space-y-4 ${wrap}`} aria-busy={busy}>
-    {host.authority.synthetic && <p className="rounded-lg border border-primary p-3 text-sm">本地合成演练：当前资格与候选用于核验流程，不代表生产资格或措施已有效。</p>}
+    {host.authority.synthetic && <p className="rounded-lg border border-primary p-3 text-sm">合成演练数据，不是真实生产记录。</p>}
     {notice && <p role="status" aria-live="polite" className={`flex items-start gap-2 rounded-lg border p-3 text-sm ${wrap}`}>
       {local.outcome === "saved" ? <CheckCircle className="mt-0.5 size-4 shrink-0 text-primary"/> : <WarningCircle className="mt-0.5 size-4 shrink-0"/>}<span>{notice}</span></p>}
     <section className="panel space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="font-semibold">复验候选办理</h3>
-        <Button variant="outline" disabled={busy} onClick={() => void refresh()}><ArrowClockwise/>重试读取当前事实</Button></div>
-      <p className="text-sm">{host.current_evaluation === "not_evaluated_historical" ? "历史固定版本，当前资格未评估，只读保留。" :
-        host.authority.qualified === null ? "当前专业资格尚不能核对。" : host.authority.qualified ? "服务器已返回本操作当前资格核对。" : "当前专业资格不满足，不能办理。"}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="font-semibold">保存复验材料</h3>
+        <Button variant="outline" disabled={busy} aria-label="刷新复验材料" onClick={() => void refresh()}><ArrowClockwise/>刷新</Button></div>
+      {host.current_evaluation === "not_evaluated_historical" ? <p className="text-sm">历史版本，只读。</p> :
+        host.authority.qualified === null ? <p className="text-sm">暂时无法确认你的办理权限。</p> : host.authority.qualified ? null : <p className="text-sm">你没有办理权限。</p>}
       {host.missing.length > 0 && <ul className="list-disc space-y-1 pl-5 text-sm">{host.missing.map((item, index) => <li key={`${item.code}:${index}`}>{item.detail}</li>)}</ul>}
       {local.pending && <div className="space-y-3 rounded-lg border border-primary p-3 text-sm">
-        <p>{local.pending.stage === "execute" ? "原提交回执尚待核对" : "原操作核对尚未完成"}</p>
-        <p>同一命令、完整材料和原标识已保留。当前输入锁定，不另造一次操作。</p>
-        <Button disabled={busy} onClick={() => void perform(local.pending!, live.current.basis)}><ArrowClockwise/>按原请求恢复</Button>
-        {local.pending.stage !== "execute" && <Button variant="outline" disabled={busy} onClick={cancel}>取消未提交的核对</Button>}
+        <p>{local.pending.stage === "execute" ? "保存结果未确认" : "上次提交未完成"}</p>
+        <Button disabled={busy} onClick={() => void perform(local.pending!, live.current.basis)}><ArrowClockwise/>重试</Button>
+        {local.pending.stage !== "execute" && <Button variant="outline" disabled={busy} onClick={cancel}>取消</Button>}
       </div>}
-      {local.savedReceipt && <p className="text-sm">已取得第 {local.savedReceipt.subject_revision} 版候选回执。固定候选不等于措施有效、问题关闭或成品放行。</p>}
+      {local.savedReceipt && <p className="text-sm">已保存第 {local.savedReceipt.subject_revision} 版。</p>}
     </section>
     <CandidateForm key={formEpoch} scope={host.scope} materials={host.materials}
       disabled={blocked || rejected || hostAccessRejected || readRequired || !candidateCanPrepare(host) || local.pending !== null || preview !== null}
       busy={busy} allowProductVisibility={host.allowProductVisibility}
-      disabledReason="当前范围、资格或原请求尚待核对，请先完成原请求恢复或刷新当前事实。"
+      disabledReason="暂不能填写：请先完成上次提交或刷新。"
       onChange={rememberDraft} onSubmit={submit}/>
     <dialog ref={dialog} onCancel={event => { event.preventDefault(); cancel(); }}
       className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto rounded-lg border border-border bg-background p-5 text-foreground backdrop:bg-black/50">
       {preview && <div className={`space-y-4 ${wrap}`}>
-        <div className="flex items-start justify-between gap-3"><h3 className="font-semibold">核对本次复验候选（一次确认）</h3>
-          <Button variant="ghost" size="icon" disabled={busy} aria-label="返回核对候选材料" onClick={cancel}><X/></Button></div>
-        <p className="text-sm">保存本次固定复验候选。适用性、独立核验和观察完整性仍保持未知，不作有效性或关闭决定。</p>
-        {completeReview ? review!.content : <p role="alert" className="text-sm">候选完整范围与原失败对应尚未显示，不能确认保存。请由宿主补齐实际核对内容。</p>}
-        <p className="subtle">发生时间和原值来自固定材料；保存时由服务器记录的接收时间不补成实际事件。候选保存后仍待独立核验。</p>
-        <p className="subtle">本次确认有效至 {preview.expires_at}。提交回执未知时仅恢复同一原请求。</p>
+        <div className="flex items-start justify-between gap-3"><h3 className="font-semibold">确认保存复验材料</h3>
+          <Button variant="ghost" size="icon" disabled={busy} aria-label="返回修改" onClick={cancel}><X/></Button></div>
+        {completeReview ? review!.content : <p role="alert" className="text-sm">内容未能完整显示，暂不能确认。</p>}
+        <p className="subtle">请在 {preview.expires_at} 前确认。</p>
         <div className="flex flex-wrap gap-3"><Button disabled={!canConfirm} onClick={() => {
           if (!canConfirm || !preview || !local.pending) return;
           void perform({ stage: "execute", command: preview.command }, live.current.basis);
-        }}><CheckCircle/>一次确认保存本次候选</Button><Button variant="outline" disabled={busy} onClick={cancel}>返回核对</Button></div>
+        }}><CheckCircle/>确认保存</Button><Button variant="outline" disabled={busy} onClick={cancel}>返回修改</Button></div>
       </div>}
     </dialog>
   </div>;

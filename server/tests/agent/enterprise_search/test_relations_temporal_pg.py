@@ -22,9 +22,8 @@ from tests.agent.enterprise_search.test_relations_pg import RelatedClient
 
 
 @pytest.mark.skipif(
-    not os.environ.get("PDOS_TEMPORAL_ADDRESS")
-    or not os.environ.get("PDOS_CHECKPOINT_DATABASE_URL"),
-    reason="Explicit verified local Temporal and checkpoint runtime required",
+    not os.environ.get("PDOS_TEMPORAL_ADDRESS"),
+    reason="Explicit verified local Temporal runtime required",
 )
 def test_registered_relationship_reaches_fixed_source_and_continues_without_new_search(
     change_work, monkeypatch

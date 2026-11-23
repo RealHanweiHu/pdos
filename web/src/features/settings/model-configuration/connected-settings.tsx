@@ -8,10 +8,10 @@ import type { ConfigurationReading, ModelConnection, ModelMetadata, SaveConfigur
 import { ConnectionEditor } from "./connection-editor";
 import { ModelConfigurationSettings } from "./settings";
 
-type Reading = { configuration: ConfigurationReading | null; category_revision: number; can_edit: boolean };
+type Reading = { configuration: ConfigurationReading | null; category_revision?: number; can_edit: boolean };
 type Preview = { command: Record<string, unknown>; expires_at: string; review: { next_revision: number; enabled: boolean; credential_status: string; metadata: ModelMetadata } };
 
-export function ConnectedModelSettings({ api }: { api: WorkspaceTransport }) {
+export function ConnectedModelSettings({ api, tenantWide = false }: { api: WorkspaceTransport; tenantWide?: boolean }) {
   const [reading, setReading] = useState<Reading | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [pending, setPending] = useState<Preview | null>(null);
@@ -46,10 +46,10 @@ export function ConnectedModelSettings({ api }: { api: WorkspaceTransport }) {
     if (!reading || locked.current || pending) return;
     locked.current = true; setBusy(true); setError(""); setNotice("");
     try {
-      const value = await api<Preview>("v1/commands/preview", {
+      const value = await api<Preview>(tenantWide ? "v1/model-configuration/preview" : "v1/commands/preview", {
         command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(),
         operation: "model.configuration.save", product_id: null,
-        expected_revision: reading.category_revision, source_read_set: [], payload: request,
+        expected_revision: tenantWide ? request.expected_revision : reading.category_revision, source_read_set: [], payload: request,
       });
       if (active.current) setPreview(value);
     } catch (failure) {
@@ -62,7 +62,7 @@ export function ConnectedModelSettings({ api }: { api: WorkspaceTransport }) {
     if (locked.current) return;
     locked.current = true; setBusy(true); setError("");
     try {
-      await api("v1/commands", original.command);
+      await api(tenantWide ? "v1/model-configuration" : "v1/commands", original.command);
     } catch (failure) {
       if (active.current) {
         setError((failure as Error).message);
@@ -88,9 +88,10 @@ export function ConnectedModelSettings({ api }: { api: WorkspaceTransport }) {
     {notice && <p role="status" className="text-sm">{notice}</p>}
     <Button variant="outline" disabled={busy} onClick={() => { setError(""); void load().catch(failure => setError((failure as Error).message)); }}>读取当前模型设置</Button>
     <section className="space-y-3 rounded-lg border border-border bg-card p-4" aria-label="已保存的模型服务商">
-      <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-base font-semibold">模型服务商</h2><Button variant="outline" disabled={!reading?.can_edit || busy || !!pending || !!preview || adding} onClick={() => setAdding(true)}>添加服务商</Button></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-base font-semibold">选择小Pai模型</h2><p className="mt-1 text-sm text-muted-foreground">选择后确认切换，对当前租户生效。</p></div><Button variant="outline" disabled={!reading?.can_edit || busy || !!pending || !!preview || adding} onClick={() => setAdding(true)}>添加服务商</Button></div>
       {connectionError && <p role="status" className="text-sm text-muted-foreground">{connectionError}</p>}
-      {!connectionError && connections.length === 0 && <p className="text-sm text-muted-foreground">尚未添加服务商。</p>}
+      {!reading && !error && <p role="status" className="text-sm text-muted-foreground">正在读取模型…</p>}
+      {reading && !connectionError && connections.length === 0 && <p className="text-sm text-muted-foreground">还没有可选模型。点击「添加服务商」保存第一个模型连接。</p>}
       <ul className="divide-y divide-border">{connections.map((connection, index) => {
         const current = reading?.configuration;
         const selected = !!current?.enabled && (connection.id ? current.metadata.connection_id === connection.id : !current.metadata.connection_id && current.metadata.protocol === connection.metadata.protocol && current.metadata.base_url.replace(/\/$/, "") === connection.metadata.base_url.replace(/\/$/, "") && current.metadata.model === connection.metadata.model && current.metadata.model_version === connection.metadata.model_version);

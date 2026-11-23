@@ -11,12 +11,18 @@ export type CategoryCandidate = {
   cancel_epoch: number;
   source: Record<string, unknown>;
   snapshots: Record<string, unknown>[];
+  public_sources?: Record<string, unknown>[]; working_copy?: WorkingCopy;
 };
+export type DraftChange = { group: "knowledge" | "parameters"; index: number; field: string; value: string | string[] | null };
+export type WorkingCopy = { revision: number; edits: HumanEdits };
+export type HumanEdits = { name: string; purpose: string; changes?: DraftChange[] };
 export type CategoryCreateDTO = CategoryInput & {
-  human_edits?: { name: string; purpose: string };
+  human_edits?: HumanEdits;
   deidentified_confirmed: boolean;
   prepared_by_run_id?: string;
   candidate_digest?: string;
+  /** P125: the owner's own choice, never prefilled; omitted when not chosen. */
+  allow_xiaopai?: boolean;
   idempotency_key: string;
   confirmation_token?: string;
 };
@@ -25,6 +31,12 @@ export type CategoryAdopted = {
   type: "category_adopted"; proof_version: 1; run_id: string; category_id: string;
   receipt_id: string; candidate_digest: string; candidate_event_id: string; input_ref: string; cancel_epoch: number;
 };
+export function candidateCard(stopped: boolean, reverted = false) {
+  if (reverted) return { metadata: "品类 · 已撤回", action: "查看草案" };
+  return stopped
+    ? { metadata: "品类 · 原运行已结束", action: "查看与编辑" }
+    : { metadata: "品类 · 小Pai 起草 · 待确认", action: "查看与编辑" };
+}
 export function adoptedCategory(value: unknown, runId: string): CategoryAdopted | null {
   if (!value || typeof value !== "object") return null;
   const event = value as Partial<CategoryAdopted>;
@@ -40,6 +52,7 @@ export type CategoryPreview = {
   expires_at: string;
   origin: string;
   writer_id: string;
+  allow_xiaopai?: boolean;
   groups: Record<keyof Groups, { selected_count: number; available_count: number }>;
   candidate?: { checks: Record<string, boolean>; sources: Record<string, unknown>[] } | null;
 };
@@ -48,10 +61,9 @@ export type CategoryConfirmationDraft = {
 };
 export type Api = <T>(path: string, body?: unknown) => Promise<T>;
 export const groupNames: Record<keyof Groups, string> = {
-  knowledge: "初始知识", parameters: "参数字典", snapshot_refs: "公开研究快照",
+  knowledge: "品类知识", parameters: "规格参数", snapshot_refs: "公开来源",
 };
 export const groupKeys = Object.keys(groupNames) as (keyof Groups)[];
-export const emptyGroups = (): Groups => ({ knowledge: [], parameters: [], snapshot_refs: [] });
 export class RequestRejected extends Error {}
 
 export async function personalApi<T>(path: string, body?: unknown): Promise<T> {
@@ -65,7 +77,7 @@ export async function personalApi<T>(path: string, body?: unknown): Promise<T> {
     const message = typeof result.message === "string" ? result.message : "请求未完成，请重试或检查当前权限。";
     const error = [403, 422].includes(response.status) || result.code === "CONFIRMATION_REQUIRED"
       ? new RequestRejected(message) : new Error(message);
-    throw Object.assign(error, { status: response.status });
+    throw Object.assign(error, { status: response.status, code: result.code });
   }
   return result;
 }
@@ -93,7 +105,7 @@ function knowledgeReferences(item: Record<string, unknown>): unknown[] {
   return refs;
 }
 
-export function asCandidate(value: unknown): CategoryCandidate | null {
+export function asCandidate(value: unknown, sources?: Record<string, unknown>[], workingCopy?: WorkingCopy): CategoryCandidate | null {
   if (!value || typeof value !== "object") return null;
   const event = value as Partial<CategoryCandidate>;
   if (event.type !== "category_candidate" || typeof event.candidate_digest !== "string"
@@ -101,5 +113,5 @@ export function asCandidate(value: unknown): CategoryCandidate | null {
     || !event.input || ![event.input.key, event.input.name, event.input.purpose].every(item => typeof item === "string")
     || !event.input.groups || !groupKeys.every(key => Array.isArray(event.input!.groups[key]))
     || !event.source || typeof event.source !== "object" || !Array.isArray(event.snapshots)) return null;
-  return event as CategoryCandidate;
+  return { ...event as CategoryCandidate, ...(sources ? {public_sources: sources} : {}), ...(workingCopy ? {working_copy: workingCopy} : {}) };
 }

@@ -7,7 +7,7 @@ from uuid import uuid4
 from pydantic import SecretStr
 from sqlalchemy import select, text
 
-from pdos_next.agent.kernel.models import TenantAdministrator
+from pdos_next.agent.session.models import TenantAdministrator
 from pdos_next.core.clock import now
 from pdos_next.core.database import require_context, tenant_session
 from pdos_next.core.models import Principal
@@ -61,7 +61,7 @@ def credential(runtime, app):
 
 def save_application(session, ctx, data, runtime):
     administrator(session, ctx)
-    from pdos_next.agent.kernel.bootstrap import Bootstrap
+    from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 
     service_id = Bootstrap.writer_for(session, ctx)
     row = session.scalar(

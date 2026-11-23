@@ -144,7 +144,8 @@ def authorize(session, ctx, host):
     from pdos_next.agent.model_configuration.ports import ManagementContext
     from pdos_next.core.service import require_access
 
-    require_access(session, ctx, None, write=True)
+    if ctx.category_id is not None:
+        require_access(session, ctx, None, write=True)
     if not CurrentAdministrator(session, ctx).is_current_human_admin(
         ManagementContext(ctx.tenant_id, ctx.actor_id)
     ):
@@ -157,6 +158,7 @@ def register_routes(app, engine, auth_dependency, bootstrap):
     from pdos_next.core.database import tenant_session
     from pdos_next.core.service import Context
 
+    @app.get("/v1/model-connections")
     @app.get("/v1/categories/{category_id}/model-connections")
     def model_connections(ctx: Context = auth_dependency):
         with tenant_session(engine, ctx.tenant_id, actor_id=ctx.actor_id,
@@ -165,6 +167,7 @@ def register_routes(app, engine, auth_dependency, bootstrap):
             authorize(session, ctx, host)
             return readings(host, ctx.tenant_id)
 
+    @app.post("/v1/model-connections")
     @app.post("/v1/categories/{category_id}/model-connections")
     def add_model_connection(data: AddConnection, ctx: Context = auth_dependency):
         with tenant_session(engine, ctx.tenant_id, actor_id=ctx.actor_id,

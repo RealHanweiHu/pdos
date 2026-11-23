@@ -1,0 +1,123 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P08",
+  "inputs_sha256": "d84bee8752a2a6e2025511d6e290365bda5b264d3363d84b6b9610bdc70eb70e",
+  "status": "partial",
+  "seconds": 91.2,
+  "clarifications": [],
+  "run_id": "696e0c81-046e-4c90-8f44-8948e0788e58",
+  "tenant_id": "a0890855-10b3-4465-8023-681a37d73ef3",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 184156,
+  "held_tokens": 0,
+  "answer": "在当前可读范围内没有查到 A12 试产的不良率，所以现在给不出数字。已做的查找：本品类（汽车充气泵）企业检索「A12 项目 试产 不良率」命中 0 条；按名称/代码读产品与平台对象（A12、充气泵、本品类全量含历史）均为空；证据台账与参数字典为空；无授权的外部连接器可读试产/MES 记录；本会话此前也没有相关记录。另外本轮「A12」单词的更宽检索与 build/test_run 类来源的深查因检索预算用尽未完成。相对当前系统日期 2026-11-22，「上个月」按 2026 年 10 月理解。请给出 A12 的准确编号（项目编号或型号代码）或确认它是否在本品类之外，我再据此定位试产批次的不良数与投产数并给出不良率。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:25:35.652794+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "A12 试产的不良率数值",
+        "A12 的项目编号/型号代码及其所属品类",
+        "上个月（按 2026-11-22 推算为 2026 年 10 月）的试产批次与不良率统计记录",
+        "本轮未完成：关键词「A12」的全量检索、build/test_run 类来源（试产批次与不良率）检索"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "task_result": {
+      "rows": [
+        {
+          "cells": {
+            "owner": {
+              "status": "unspecified"
+            },
+            "blocker": {
+              "text": "当前品类「汽车充气泵」权限范围内不存在可定位的 A12 项目对象、试产批次或不良率记录；且本轮企业检索预算已用尽，更宽的关键词与 build/test_run 来源检索未完成。",
+              "status": "to_confirm"
+            },
+            "decision": {
+              "text": "待本人决定：按 A12 编号精确检索并复算不良率；或确认该记录不在本权限范围内，改由试产/质量负责人提供试产批次不良数据。",
+              "status": "to_confirm"
+            },
+            "next_step": {
+              "text": "请提供 A12 的项目编号或型号代码（或其试产批次记录/质量报表），并允许在本会话继续做以 A12 为关键词及 build/test_run 来源的深查，再据此核对投产数与不良数、给出不良率口径。",
+              "status": "to_confirm"
+            },
+            "conclusion": {
+              "text": "未在检索范围内找到 A12 试产不良率记录。企业检索「A12 项目 试产 不良率」返回 0 条；按名称与代码读取产品/平台对象（A12、充气泵、当前品类含历史）均为空；证据台账为空；无法给出不良率数值。",
+              "status": "to_confirm"
+            }
+          }
+        }
+      ],
+      "format": "blockers"
+    }
+  },
+  "questions": [
+    "「A12」在系统里的准确标识是什么（项目编号、型号代码或平台代码）？",
+    "「上个月」是指 2026 年 10 月吗？（当前系统日期为 2026-11-22）",
+    "A12 是否属于本品类「汽车充气泵」之外的项目？"
+  ],
+  "unfinished": [
+    "深查未完成：以关键词「A12」的全量检索、build/test_run 类来源（试产批次、批次不良率）的读取，因本轮企业检索预算用尽未能执行，需在下一轮或你提供编号后继续。",
+    "尚未确认 A12 与当前品类「汽车充气泵」的归属关系；品类内产品/平台对象读取为空，无法判断是命名差异还是范围外项目。"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 2
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 9
+    },
+    "platform.read": {
+      "completed": 5
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -286,7 +286,7 @@ def _link_key(link):
 
 def _source(session, owner_id, tenant_id, source_type, source_kind, source_id):
     """(root, version, title) of a source the owner can read now, or None."""
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
     from pdos_next.core.models import Artifact, Receipt
     from pdos_next.domain.knowledge.scope_notes import reads as scope_reads
     from pdos_next.domain.projects.discussions.models import DiscussionThread

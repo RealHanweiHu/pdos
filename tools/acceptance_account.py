@@ -107,7 +107,7 @@ def _scope(session, state):
         return tenant, category, False
     # Imported here: the kernel models resolve their FK metadata through
     # pdos_next.core.models, so they cannot be imported before it.
-    from pdos_next.agent.kernel.models import TenantPilotAdmission
+    from pdos_next.agent.session.models import TenantPilotAdmission
 
     tenant, category, person = uuid4(), uuid4(), uuid4()
     session.add(Principal(id=person, tenant_id=tenant, name="验收环境负责人", kind="human"))
@@ -252,7 +252,7 @@ def admit(args):
     synthetic local environment holds no real pilot approval, and the reference
     says exactly that; it never stands in for one.
     """
-    from pdos_next.agent.kernel.models import TenantPilotAdmission
+    from pdos_next.agent.session.models import TenantPilotAdmission
 
     state, admin = verified_state(args.state)
     at_head(admin)

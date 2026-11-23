@@ -19,7 +19,9 @@ type ActivityCommon = {
   link: { view: ActivityView; label: string } | null;
 };
 export const activityRunStates = { queued: "等待执行", running: "执行中", waiting_input: "待本人答复", completed: "已完成", partial: "部分结果", cancelled: "已取消", failed: "未完成" } as const;
-const runEvents = { accepted: "小Pai 工作已受理", needs_input: "小Pai 工作等待本人答复", model_unavailable: "小Pai 模型服务暂不可用", reconciliation_required: "小Pai 原调用结果待核对", run_reconciled: "小Pai 原调用已核对", finished: "小Pai 工作已记录结果", run_state: "小Pai 工作状态已记录" } as const;
+// Wording the API used before 2026-11-22; still accepted so an older server does not break the feed.
+const legacyRunEvents: Record<string, string> = { accepted: "小Pai 工作已受理", needs_input: "小Pai 工作等待本人答复", model_unavailable: "小Pai 模型服务暂不可用", reconciliation_required: "小Pai 原调用结果待核对", run_reconciled: "小Pai 原调用已核对", finished: "小Pai 工作已记录结果", run_state: "小Pai 工作状态已记录" };
+const runEvents = { accepted: "开始处理", needs_input: "等你回复", model_unavailable: "暂时无法使用，稍后再试", reconciliation_required: "结果需要确认", run_reconciled: "结果已确认", finished: "完成了工作", run_state: "更新了进度" } as const;
 export type ProjectActivityItem = ActivityCommon & (
   { record_kind: "domain_receipt"; status: null; receipt_id: string; run_id: string | null }
   | { record_kind: "run_event"; status: keyof typeof activityRunStates | null; receipt_id: null; run_id: string }
@@ -43,19 +45,19 @@ function item(v: unknown, scope: WorkScope): v is ProjectActivityItem {
   if (v.record_kind === "domain_receipt") return workUuid(v.receipt_id) && (v.run_id === null || workUuid(v.run_id)) && v.status === null && v.operation !== "agent.run.record" && !v.event_type.startsWith("agent.run.") && v.subject.kind !== "agent_run";
   if (v.record_kind !== "run_event") return false;
   const event = v.event_type.slice("agent.run.".length);
-  return v.operation === "agent.run.record" && v.event_type.startsWith("agent.run.") && Object.hasOwn(runEvents, event) && v.summary === runEvents[event as keyof typeof runEvents]
+  return v.operation === "agent.run.record" && v.event_type.startsWith("agent.run.") && Object.hasOwn(runEvents, event) && (v.summary === runEvents[event as keyof typeof runEvents] || v.summary === legacyRunEvents[event])
     && v.receipt_id === null && workUuid(v.run_id) && v.subject.id === v.run_id && v.subject.kind === "agent_run" && v.subject.title === null
     && workRecord(v.requester) && v.requester.id === scope.principalId && instant(v.occurred_at) && v.occurred_at === v.recorded_at && v.original_timezone === null
     && v.next_steps === null && v.sources.length === 0 && v.task_refs.length === 0 && v.link === null && (v.status === null || (typeof v.status === "string" && Object.hasOwn(activityRunStates, v.status)))
     && Object.keys(v).every(key => ["id", "record_kind", "status", "operation", "event_type", "recorded_at", "occurred_at", "original_timezone", "subject", "actor", "requester", "summary", "next_steps", "receipt_id", "run_id", "sources", "task_refs", "link"].includes(key));
 }
 export function parseProjectActivity(value: unknown, scope: WorkScope): ProjectActivityPage {
-  if (!workRecord(value) || value.version !== "project-activity/v1" || value.category_id !== scope.categoryId || value.product_id !== scope.productId || value.principal_id !== scope.principalId || !ref(value.project) || value.project.id !== scope.projectId || !text(value.project.name) || !instant(value.as_of) || !Array.isArray(value.items) || value.items.length > 20 || !value.items.every(row => item(row, scope)) || !unique(value.items.map(row => row.id)) || !unique(value.items.flatMap(row => row.receipt_id === null ? [] : [row.receipt_id])) || value.items.some(row => Date.parse(row.recorded_at) > Date.parse(value.as_of as string)) || !(value.next_cursor === null || cursorValid(value.next_cursor)) || (value.next_cursor !== null && value.items.length === 0)) throw new Error("项目动态资料未完整取得，请刷新后重试。");
+  if (!workRecord(value) || value.version !== "project-activity/v1" || value.category_id !== scope.categoryId || value.product_id !== scope.productId || value.principal_id !== scope.principalId || !ref(value.project) || value.project.id !== scope.projectId || !text(value.project.name) || !instant(value.as_of) || !Array.isArray(value.items) || value.items.length > 20 || !value.items.every(row => item(row, scope)) || !unique(value.items.map(row => row.id)) || !unique(value.items.flatMap(row => row.receipt_id === null ? [] : [row.receipt_id])) || value.items.some(row => Date.parse(row.recorded_at) > Date.parse(value.as_of as string)) || !(value.next_cursor === null || cursorValid(value.next_cursor)) || (value.next_cursor !== null && value.items.length === 0)) throw new Error("项目动态没能完整读取，请刷新后重试。");
   return value as ProjectActivityPage;
 }
 export function projectActivityPath(scope: WorkScope, cursor?: string) {
   const query = new URLSearchParams({ project_id: scope.projectId, page_size: "20" });
-  if (cursor !== undefined) { if (!cursorValid(cursor)) throw new Error("分页游标不完整，请刷新项目动态。"); query.set("cursor", cursor); }
+  if (cursor !== undefined) { if (!cursorValid(cursor)) throw new Error("动态没能继续加载，请刷新后重试。"); query.set("cursor", cursor); }
   return `${workRoot(scope)}/project-work/activity?${query}`;
 }
 export function projectActivityHref(scope: WorkScope, view: ActivityView) {
@@ -93,10 +95,10 @@ export function useProjectActivity(api: ProjectWorkApi, scope: WorkScope, readVe
       const requestScope = { categoryId, productId, projectId, principalId };
       const page = parseProjectActivity(await api<unknown>(projectActivityPath(requestScope, cursor)), requestScope);
       if (generation !== epoch.current) return;
-      if (page.as_of !== previous.as_of || (page.next_cursor !== null && [cursor, ...current.cursors].includes(page.next_cursor)) || page.items.some(row => previous.items.some(old => row.id === old.id || (row.receipt_id !== null && row.receipt_id === old.receipt_id)))) throw new Error("分页记录或读取时点不一致，已保留原页，请刷新或重试。");
+      if (page.as_of !== previous.as_of || (page.next_cursor !== null && [cursor, ...current.cursors].includes(page.next_cursor)) || page.items.some(row => previous.items.some(old => row.id === old.id || (row.receipt_id !== null && row.receipt_id === old.receipt_id)))) throw new Error("加载更多时数据有变化，请刷新后重试。");
       setStored({ ...current, page: { ...page, items: [...previous.items, ...page.items] }, cursors: [...current.cursors, cursor], loadingMore: false, moreError: "" });
     } catch (failure) {
-      if (generation === epoch.current) setStored(denied(failure) ? { ...base(), status: "error", error: "项目访问已失效，已清除已读取的动态。" } : { ...current, loadingMore: false, moreError: failureMessage(failure) });
+      if (generation === epoch.current) setStored(denied(failure) ? { ...base(), status: "error", error: "你已无权查看这个项目的动态。" } : { ...current, loadingMore: false, moreError: failureMessage(failure) });
     } finally { if (generation === epoch.current) loading.current = false; }
   }, [api, categoryId, productId, projectId, principalId, current, base]);
   const refresh = useCallback(() => setAttempt(value => value + 1), []);

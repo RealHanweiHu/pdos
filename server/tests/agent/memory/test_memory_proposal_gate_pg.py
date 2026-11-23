@@ -14,8 +14,8 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.persistence import KernelStore
-from pdos_next.agent.kernel.work_state import PAGE_MATERIAL_BOUNDARY
+from pdos_next.agent.session.run_store import KernelStore
+from pdos_next.agent.session.work_state import PAGE_MATERIAL_BOUNDARY
 from pdos_next.agent.memory import candidates, triggers
 from pdos_next.agent.memory.index import index_episode
 from pdos_next.agent.memory.models import (

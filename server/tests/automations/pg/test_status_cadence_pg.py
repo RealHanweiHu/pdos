@@ -15,9 +15,9 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import AgentRun, AgentSession
-from pdos_next.agent.kernel.persistence import KernelStore
-from pdos_next.agent.kernel.skills import SkillCatalog
+from pdos_next.agent.session.models import AgentRun, AgentSession
+from pdos_next.agent.session.run_store import KernelStore
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.core.models import now
 from pdos_next.domain.automations import service_runtime
 from pdos_next.domain.automations.schemas import ACTIVATE, DRAFT_SAVE

@@ -7,9 +7,9 @@ import pytest
 from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun
-from pdos_next.agent.kernel.persistence import cancel_run
-from pdos_next.agent.kernel.process_view import read_process, record_state
+from pdos_next.agent.session.models import AgentEvent, AgentRun
+from pdos_next.agent.session.run_store import cancel_run
+from pdos_next.agent.session.process_view import read_process, record_state
 from pdos_next.core.clock import now, using_clock
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, Grant
@@ -231,7 +231,7 @@ def test_state_and_record_rollback_as_one_transaction(setup):
 def test_personal_run_process_is_readable_only_in_its_personal_entry(setup):
     from dataclasses import replace
 
-    from pdos_next.agent.kernel.persistence import create_run
+    from pdos_next.agent.session.run_store import create_run
 
     ctx = replace(setup.ctx, category_id=None)
     with tenant_session(

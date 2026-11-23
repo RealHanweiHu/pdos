@@ -1,0 +1,1142 @@
+{
+  "nature": "Synthetic HTTP domain-command verification based on the actual browser-frozen TP12 parent. No model call.",
+  "parent": {
+    "product_id": "88da790e-175b-4268-acbb-2df3049e6bc7",
+    "definition_id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+    "publication_receipt_id": "39230791-3da4-472f-a455-12971c89e1a1"
+  },
+  "proposal_id": "d62eb342-25b7-4343-a91d-38b93be056bb",
+  "inherited_spec_count": 11,
+  "required_dispositions": 11,
+  "npi": {
+    "project_id": "6a4bc931-ab56-48b8-84fb-b953694d7f3d",
+    "project_revision": 1,
+    "framework": {
+      "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+      "revision": 2,
+      "project_type": "derivative",
+      "state": "published",
+      "framework": {
+        "stages": [
+          {
+            "key": "planning",
+            "name": "规划",
+            "node": "G1"
+          },
+          {
+            "key": "evt",
+            "name": "EVT",
+            "node": "样机验证"
+          },
+          {
+            "key": "dvt",
+            "name": "DVT",
+            "node": "可靠性验证"
+          },
+          {
+            "key": "pvt",
+            "name": "PVT",
+            "node": "试产评审"
+          },
+          {
+            "key": "mp",
+            "name": "移交",
+            "node": "首批放行"
+          }
+        ],
+        "metrics": [
+          {
+            "key": "functional_pass_rate",
+            "name": "主要功能通过率",
+            "stage": "evt",
+            "minimum_percent": 95
+          }
+        ],
+        "outcomes": [
+          {
+            "key": "specification_freeze",
+            "name": "冻结规格",
+            "role": "product_manager",
+            "stage": "planning",
+            "redline": false,
+            "when_any": []
+          },
+          {
+            "key": "performance_report",
+            "name": "泵性能报告",
+            "role": "test_engineering",
+            "stage": "evt",
+            "redline": false,
+            "when_any": []
+          },
+          {
+            "key": "certification_report",
+            "name": "认证报告",
+            "role": "certification",
+            "stage": "dvt",
+            "redline": true,
+            "when_any": [
+              "needs_new_certification"
+            ]
+          },
+          {
+            "key": "eol_test_capability",
+            "name": "EOL 测试能力",
+            "role": "quality",
+            "stage": "pvt",
+            "redline": true,
+            "when_any": []
+          },
+          {
+            "key": "first_production_release",
+            "name": "首批量产放行",
+            "role": "quality",
+            "stage": "mp",
+            "redline": true,
+            "when_any": []
+          }
+        ],
+        "definition_review_roles": [
+          "mechanical",
+          "test_engineering",
+          "quality"
+        ]
+      },
+      "reason": "仅用于独立 pdos_test 的合成业务演练",
+      "author_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+      "receipt_id": "60b3245a-5660-423e-a84c-8ae6849d7405",
+      "created_at": "2026-11-18T15:55:03.306755+00:00",
+      "previous_id": "68930f99-8069-42ed-9c85-5d1490e88a6c"
+    },
+    "new_framework": null,
+    "differences": [],
+    "generation": {
+      "state": "not_queued",
+      "run_id": null,
+      "candidate": null,
+      "failures": [],
+      "retry_available": true
+    },
+    "state": "ready",
+    "path": "light",
+    "attributes": {
+      "first_use_key_component": false,
+      "has_battery": false,
+      "has_firmware_or_app": false,
+      "needs_new_certification": false,
+      "needs_new_mold": false
+    },
+    "stages": [
+      {
+        "key": "planning",
+        "name": "规划",
+        "node": "G1"
+      },
+      {
+        "key": "prototype_validation",
+        "name": "样机验证",
+        "node": "样机验证评审"
+      },
+      {
+        "key": "pvt",
+        "name": "PVT",
+        "node": "试产评审"
+      },
+      {
+        "key": "mp",
+        "name": "移交",
+        "node": "首批放行"
+      }
+    ],
+    "outcomes": [
+      {
+        "key": "specification_freeze",
+        "stage": "planning",
+        "name": "冻结规格",
+        "role": "product_manager",
+        "when_any": [],
+        "redline": false
+      },
+      {
+        "key": "performance_report",
+        "stage": "prototype_validation",
+        "name": "泵性能报告",
+        "role": "test_engineering",
+        "when_any": [],
+        "redline": false
+      },
+      {
+        "key": "eol_test_capability",
+        "stage": "pvt",
+        "name": "EOL 测试能力",
+        "role": "quality",
+        "when_any": [],
+        "redline": true
+      },
+      {
+        "key": "first_production_release",
+        "stage": "mp",
+        "name": "首批量产放行",
+        "role": "quality",
+        "when_any": [],
+        "redline": true
+      }
+    ],
+    "metrics": [
+      {
+        "key": "functional_pass_rate",
+        "stage": "prototype_validation",
+        "name": "主要功能通过率",
+        "minimum_percent": 95
+      }
+    ],
+    "waivers": {},
+    "sources": [
+      {
+        "ref": {
+          "kind": "framework_outcome",
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2,
+          "key": "specification_freeze"
+        },
+        "value": {
+          "key": "specification_freeze",
+          "stage": "planning",
+          "name": "冻结规格",
+          "role": "product_manager",
+          "when_any": [],
+          "redline": false
+        }
+      },
+      {
+        "ref": {
+          "kind": "framework_outcome",
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2,
+          "key": "performance_report"
+        },
+        "value": {
+          "key": "performance_report",
+          "stage": "prototype_validation",
+          "name": "泵性能报告",
+          "role": "test_engineering",
+          "when_any": [],
+          "redline": false
+        }
+      },
+      {
+        "ref": {
+          "kind": "framework_outcome",
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2,
+          "key": "eol_test_capability"
+        },
+        "value": {
+          "key": "eol_test_capability",
+          "stage": "pvt",
+          "name": "EOL 测试能力",
+          "role": "quality",
+          "when_any": [],
+          "redline": true
+        }
+      },
+      {
+        "ref": {
+          "kind": "framework_outcome",
+          "id": "5a5e9017-7ac2-467a-9501-71513eb59e75",
+          "revision": 2,
+          "key": "first_production_release"
+        },
+        "value": {
+          "key": "first_production_release",
+          "stage": "mp",
+          "name": "首批量产放行",
+          "role": "quality",
+          "when_any": [],
+          "redline": true
+        }
+      },
+      {
+        "ref": {
+          "kind": "definition",
+          "id": "705122d9-db27-4be4-8975-da2a00b330dd",
+          "revision": 1,
+          "key": null
+        },
+        "value": {
+          "title": "合成 TP12-D6 派生泵",
+          "specs": [
+            {
+              "key": "duty_cycle",
+              "parameter": "工作制",
+              "value_type": "text",
+              "availability": "known",
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "text": "连续 10 分钟后冷却 10 分钟",
+              "unit": null,
+              "tolerance": null,
+              "test_conditions": [],
+              "method": "按本项记录工况形成可定位的原件与专业核对",
+              "acceptance_criterion": "按具名冻结的合成规格目标核对，实际测试另留结果",
+              "nature": "decided",
+              "state": "proposed",
+              "owner_id": null,
+              "reason": "",
+              "parameter_id": null,
+              "parameter_version": null,
+              "item_status": "unknown",
+              "condition_note": "环境 23±2 ℃，目标验证工况",
+              "modality": null,
+              "exceptions": [],
+              "applicable_variants": [],
+              "source_refs": [
+                {
+                  "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                  "line": null,
+                  "type": "definition",
+                  "quote": null,
+                  "version": 1,
+                  "statement": "specs/duty_cycle"
+                }
+              ],
+              "origin": "human",
+              "writer_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+              "run_id": null,
+              "confirmed_by": null,
+              "receipt_id": "796d7e60-f770-4aaa-bdf9-6d2528f19e92",
+              "sources": []
+            },
+            {
+              "key": "first_use_key_component",
+              "parameter": "是否含首次使用关键部件",
+              "value_type": "boolean",
+              "availability": "known",
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "text": "false",
+              "unit": null,
+              "tolerance": null,
+              "test_conditions": [],
+              "method": "按本项记录工况形成可定位的原件与专业核对",
+              "acceptance_criterion": "按具名冻结的合成规格目标核对，实际测试另留结果",
+              "nature": "decided",
+              "state": "proposed",
+              "owner_id": null,
+              "reason": "",
+              "parameter_id": null,
+              "parameter_version": null,
+              "item_status": "unknown",
+              "condition_note": "沿用合成已验证的电机与气缸",
+              "modality": null,
+              "exceptions": [],
+              "applicable_variants": [],
+              "source_refs": [
+                {
+                  "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                  "line": null,
+                  "type": "definition",
+                  "quote": null,
+                  "version": 1,
+                  "statement": "specs/first_use_key_component"
+                }
+              ],
+              "origin": "human",
+              "writer_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+              "run_id": null,
+              "confirmed_by": null,
+              "receipt_id": "796d7e60-f770-4aaa-bdf9-6d2528f19e92",
+              "sources": []
+            },
+            {
+              "key": "free_flow",
+              "parameter": "空载流量目标",
+              "value_type": "number",
+              "availability": "known",
+              "value": "35.000000000000",
+              "lower": null,
+              "upper": null,
+              "text": null,
+              "unit": "L/min",
+              "tolerance": null,
+              "test_conditions": [],
+              "method": "按本项记录工况形成可定位的原件与专业核对",
+              "acceptance_criterion": "按具名冻结的合成规格目标核对，实际测试另留结果",
+              "nature": "decided",
+              "state": "proposed",
+              "owner_id": null,
+              "reason": "",
+              "parameter_id": null,
+              "parameter_version": null,
+              "item_status": "unknown",
+              "condition_note": "出口相对压力 0 kPa，入口环境空气",
+              "modality": null,
+              "exceptions": [],
+              "applicable_variants": [],
+              "source_refs": [
+                {
+                  "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                  "line": null,
+                  "type": "definition",
+                  "quote": null,
+                  "version": 1,
+                  "statement": "specs/free_flow"
+                }
+              ],
+              "origin": "human",
+              "writer_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+              "run_id": null,
+              "confirmed_by": null,
+              "receipt_id": "796d7e60-f770-4aaa-bdf9-6d2528f19e92",
+              "sources": []
+            },
+            {
+              "key": "has_battery",
+              "parameter": "是否含电池",
+              "value_type": "boolean",
+              "availability": "known",
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "text": "false",
+              "unit": null,
+              "tolerance": null,
+              "test_conditions": [],
+              "method": "按本项记录工况形成可定位的原件与专业核对",
+              "acceptance_criterion": "按具名冻结的合成规格目标核对，实际测试另留结果",
+              "nature": "decided",
+              "state": "proposed",
+              "owner_id": null,
+              "reason": "",
+              "parameter_id": null,
+              "parameter_version": null,
+              "item_status": "unknown",
+              "condition_note": "外接 12 V DC，合成场景不含电池",
+              "modality": null,
+              "exceptions": [],
+              "applicable_variants": [],
+              "source_refs": [
+                {
+                  "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                  "line": null,
+                  "type": "definition",
+                  "quote": null,
+                  "version": 1,
+                  "statement": "specs/has_battery"
+                }
+              ],
+              "origin": "human",
+              "writer_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+              "run_id": null,
+              "confirmed_by": null,
+              "receipt_id": "796d7e60-f770-4aaa-bdf9-6d2528f19e92",
+              "sources": []
+            },
+            {
+              "key": "has_firmware_or_app",
+              "parameter": "是否含固件或应用",
+              "value_type": "boolean",
+              "availability": "known",
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "text": "false",
+              "unit": null,
+              "tolerance": null,
+              "test_conditions": [],
+              "method": "按本项记录工况形成可定位的原件与专业核对",
+              "acceptance_criterion": "按具名冻结的合成规格目标核对，实际测试另留结果",
+              "nature": "decided",
+              "state": "proposed",
+              "owner_id": null,
+              "reason": "",
+              "parameter_id": null,
+              "parameter_version": null,
+              "item_status": "unknown",
+              "condition_note": "独立机械压力控制，无应用连接",
+              "modality": null,
+              "exceptions": [],
+              "applicable_variants": [],
+              "source_refs": [
+                {
+                  "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                  "line": null,
+                  "type": "definition",
+                  "quote": null,
+                  "version": 1,
+                  "statement": "specs/has_firmware_or_app"
+                }
+              ],
+              "origin": "human",
+              "writer_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+              "run_id": null,
+              "confirmed_by": null,
+              "receipt_id": "796d7e60-f770-4aaa-bdf9-6d2528f19e92",
+              "sources": []
+            },
+            {
+              "key": "input_power",
+              "parameter": "输入功率上限",
+              "value_type": "number",
+              "availability": "known",
+              "value": "180.000000000000",
+              "lower": null,
+              "upper": null,
+              "text": null,
+              "unit": "W",
+              "tolerance": null,
+              "test_conditions": [],
+              "method": "按本项记录工况形成可定位的原件与专业核对",
+              "acceptance_criterion": "按具名冻结的合成规格目标核对，实际测试另留结果",
+              "nature": "decided",
+              "state": "proposed",
+              "owner_id": null,
+              "reason": "",
+              "parameter_id": null,
+              "parameter_version": null,
+              "item_status": "unknown",
+              "condition_note": "在额定电压及合成额定负载下",
+              "modality": null,
+              "exceptions": [],
+              "applicable_variants": [],
+              "source_refs": [
+                {
+                  "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                  "line": null,
+                  "type": "definition",
+                  "quote": null,
+                  "version": 1,
+                  "statement": "specs/input_power"
+                }
+              ],
+              "origin": "human",
+              "writer_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+              "run_id": null,
+              "confirmed_by": null,
+              "receipt_id": "796d7e60-f770-4aaa-bdf9-6d2528f19e92",
+              "sources": []
+            },
+            {
+              "key": "max_pressure",
+              "parameter": "最大压力目标",
+              "value_type": "number",
+              "availability": "known",
+              "value": "1034.000000000000",
+              "lower": null,
+              "upper": null,
+              "text": null,
+              "unit": "kPa",
+              "tolerance": null,
+              "test_conditions": [],
+              "method": "按本项记录工况形成可定位的原件与专业核对",
+              "acceptance_criterion": "按具名冻结的合成规格目标核对，实际测试另留结果",
+              "nature": "decided",
+              "state": "proposed",
+              "owner_id": null,
+              "reason": "",
+              "parameter_id": null,
+              "parameter_version": null,
+              "item_status": "unknown",
+              "condition_note": "表压，采用有界停机保护的合成规格目标",
+              "modality": null,
+              "exceptions": [],
+              "applicable_variants": [],
+              "source_refs": [
+                {
+                  "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                  "line": null,
+                  "type": "definition",
+                  "quote": null,
+                  "version": 1,
+                  "statement": "specs/max_pressure"
+                }
+              ],
+              "origin": "human",
+              "writer_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+              "run_id": null,
+              "confirmed_by": null,
+              "receipt_id": "796d7e60-f770-4aaa-bdf9-6d2528f19e92",
+              "sources": []
+            },
+            {
+              "key": "needs_new_certification",
+              "parameter": "是否需要新认证",
+              "value_type": "boolean",
+              "availability": "known",
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "text": "false",
+              "unit": null,
+              "tolerance": null,
+              "test_conditions": [],
+              "method": "按本项记录工况形成可定位的原件与专业核对",
+              "acceptance_criterion": "按具名冻结的合成规格目标核对，实际测试另留结果",
+              "nature": "decided",
+              "state": "proposed",
+              "owner_id": null,
+              "reason": "",
+              "parameter_id": null,
+              "parameter_version": null,
+              "item_status": "unknown",
+              "condition_note": "合成场景沿用既有平台认证范围",
+              "modality": null,
+              "exceptions": [],
+              "applicable_variants": [],
+              "source_refs": [
+                {
+                  "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                  "line": null,
+                  "type": "definition",
+                  "quote": null,
+                  "version": 1,
+                  "statement": "specs/needs_new_certification"
+                }
+              ],
+              "origin": "human",
+              "writer_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+              "run_id": null,
+              "confirmed_by": null,
+              "receipt_id": "796d7e60-f770-4aaa-bdf9-6d2528f19e92",
+              "sources": []
+            },
+            {
+              "key": "needs_new_mold",
+              "parameter": "是否需要开新模",
+              "value_type": "boolean",
+              "availability": "known",
+              "value": null,
+              "lower": null,
+              "upper": null,
+              "text": "false",
+              "unit": null,
+              "tolerance": null,
+              "test_conditions": [],
+              "method": "按本项记录工况形成可定位的原件与专业核对",
+              "acceptance_criterion": "按具名冻结的合成规格目标核对，实际测试另留结果",
+              "nature": "decided",
+              "state": "proposed",
+              "owner_id": null,
+              "reason": "",
+              "parameter_id": null,
+              "parameter_version": null,
+              "item_status": "unknown",
+              "condition_note": "沿用合成既有泵体及外壳",
+              "modality": null,
+              "exceptions": [],
+              "applicable_variants": [],
+              "source_refs": [
+                {
+                  "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                  "line": null,
+                  "type": "definition",
+                  "quote": null,
+                  "version": 1,
+                  "statement": "specs/needs_new_mold"
+                }
+              ],
+              "origin": "human",
+              "writer_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+              "run_id": null,
+              "confirmed_by": null,
+              "receipt_id": "796d7e60-f770-4aaa-bdf9-6d2528f19e92",
+              "sources": []
+            },
+            {
+              "key": "noise_limit",
+              "parameter": "噪声目标上限",
+              "value_type": "number",
+              "availability": "known",
+              "value": "80.000000000000",
+              "lower": null,
+              "upper": null,
+              "text": null,
+              "unit": "dB(A)",
+              "tolerance": null,
+              "test_conditions": [],
+              "method": "按本项记录工况形成可定位的原件与专业核对",
+              "acceptance_criterion": "按具名冻结的合成规格目标核对，实际测试另留结果",
+              "nature": "decided",
+              "state": "proposed",
+              "owner_id": null,
+              "reason": "",
+              "parameter_id": null,
+              "parameter_version": null,
+              "item_status": "unknown",
+              "condition_note": "距泵体 1 m，背景噪声低于 45 dB(A)",
+              "modality": null,
+              "exceptions": [],
+              "applicable_variants": [],
+              "source_refs": [
+                {
+                  "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                  "line": null,
+                  "type": "definition",
+                  "quote": null,
+                  "version": 1,
+                  "statement": "specs/noise_limit"
+                }
+              ],
+              "origin": "human",
+              "writer_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+              "run_id": null,
+              "confirmed_by": null,
+              "receipt_id": "796d7e60-f770-4aaa-bdf9-6d2528f19e92",
+              "sources": []
+            },
+            {
+              "key": "supply_voltage",
+              "parameter": "额定供电",
+              "value_type": "number",
+              "availability": "known",
+              "value": "12.000000000000",
+              "lower": null,
+              "upper": null,
+              "text": null,
+              "unit": "V",
+              "tolerance": null,
+              "test_conditions": [],
+              "method": "按本项记录工况形成可定位的原件与专业核对",
+              "acceptance_criterion": "按具名冻结的合成规格目标核对，实际测试另留结果",
+              "nature": "decided",
+              "state": "proposed",
+              "owner_id": null,
+              "reason": "",
+              "parameter_id": null,
+              "parameter_version": null,
+              "item_status": "unknown",
+              "condition_note": "12 V DC 车载接口，环境 23±2 ℃",
+              "modality": null,
+              "exceptions": [],
+              "applicable_variants": [],
+              "source_refs": [
+                {
+                  "id": "581782f6-6b38-40e1-adb9-7e7649562e3b",
+                  "line": null,
+                  "type": "definition",
+                  "quote": null,
+                  "version": 1,
+                  "statement": "specs/supply_voltage"
+                }
+              ],
+              "origin": "human",
+              "writer_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+              "run_id": null,
+              "confirmed_by": null,
+              "receipt_id": "796d7e60-f770-4aaa-bdf9-6d2528f19e92",
+              "sources": []
+            }
+          ],
+          "item_versions": [
+            {
+              "item_id": "5e2876bc-2c1b-4280-b80a-6b7efe0ce6aa",
+              "item_version": 1,
+              "row_id": "5e2876bc-2c1b-4280-b80a-6b7efe0ce6aa",
+              "key": "duty_cycle"
+            },
+            {
+              "item_id": "530e57b1-ef7b-4785-8db5-dbc9b0ba3b76",
+              "item_version": 1,
+              "row_id": "530e57b1-ef7b-4785-8db5-dbc9b0ba3b76",
+              "key": "first_use_key_component"
+            },
+            {
+              "item_id": "b3b62b13-2389-4a00-882c-ad4422f4fccb",
+              "item_version": 1,
+              "row_id": "b3b62b13-2389-4a00-882c-ad4422f4fccb",
+              "key": "free_flow"
+            },
+            {
+              "item_id": "c754bdc4-6b84-4de4-b81f-dec2dc10b8b2",
+              "item_version": 1,
+              "row_id": "c754bdc4-6b84-4de4-b81f-dec2dc10b8b2",
+              "key": "has_battery"
+            },
+            {
+              "item_id": "173f21c6-e9c7-4d27-9e24-5d3bd578d15d",
+              "item_version": 1,
+              "row_id": "173f21c6-e9c7-4d27-9e24-5d3bd578d15d",
+              "key": "has_firmware_or_app"
+            },
+            {
+              "item_id": "dbf7cc9a-b5bc-4cff-94a2-89c8f75ac991",
+              "item_version": 1,
+              "row_id": "dbf7cc9a-b5bc-4cff-94a2-89c8f75ac991",
+              "key": "input_power"
+            },
+            {
+              "item_id": "c716ad83-4318-4e0b-974e-6d39f02bcdd4",
+              "item_version": 1,
+              "row_id": "c716ad83-4318-4e0b-974e-6d39f02bcdd4",
+              "key": "max_pressure"
+            },
+            {
+              "item_id": "a793a4b1-07bb-446d-bc5a-3d62d243d9d2",
+              "item_version": 1,
+              "row_id": "a793a4b1-07bb-446d-bc5a-3d62d243d9d2",
+              "key": "needs_new_certification"
+            },
+            {
+              "item_id": "a2d2a47f-0dc5-49dc-82cb-45019c896379",
+              "item_version": 1,
+              "row_id": "a2d2a47f-0dc5-49dc-82cb-45019c896379",
+              "key": "needs_new_mold"
+            },
+            {
+              "item_id": "cb57885a-bc5c-442c-9554-951ecd290ad8",
+              "item_version": 1,
+              "row_id": "cb57885a-bc5c-442c-9554-951ecd290ad8",
+              "key": "noise_limit"
+            },
+            {
+              "item_id": "3abe3906-a113-4701-9b92-52f13eddeba9",
+              "item_version": 1,
+              "row_id": "3abe3906-a113-4701-9b92-52f13eddeba9",
+              "key": "supply_voltage"
+            }
+          ]
+        }
+      },
+      {
+        "ref": {
+          "kind": "g0_open_item",
+          "id": "00377394-68d5-4ace-9930-088a96ea617f",
+          "revision": 1,
+          "key": null
+        },
+        "value": {
+          "g0_decision_id": "5b832ea3-c265-46fb-bee1-2644150db252",
+          "title": "是否含电池",
+          "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+          "kind": "risk",
+          "due_date": "2026-11-25"
+        }
+      },
+      {
+        "ref": {
+          "kind": "g0_open_item",
+          "id": "08d5443f-8403-44fa-84c4-ff059b537f62",
+          "revision": 1,
+          "key": null
+        },
+        "value": {
+          "g0_decision_id": "5b832ea3-c265-46fb-bee1-2644150db252",
+          "title": "额定供电",
+          "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+          "kind": "risk",
+          "due_date": "2026-11-25"
+        }
+      },
+      {
+        "ref": {
+          "kind": "g0_open_item",
+          "id": "38d8bd0a-11b7-43b4-af65-1975eb600ad9",
+          "revision": 1,
+          "key": null
+        },
+        "value": {
+          "g0_decision_id": "5b832ea3-c265-46fb-bee1-2644150db252",
+          "title": "空载流量目标",
+          "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+          "kind": "risk",
+          "due_date": "2026-11-25"
+        }
+      },
+      {
+        "ref": {
+          "kind": "g0_open_item",
+          "id": "459af62a-de28-4f1f-ad3d-d1fda65aae4c",
+          "revision": 1,
+          "key": null
+        },
+        "value": {
+          "g0_decision_id": "5b832ea3-c265-46fb-bee1-2644150db252",
+          "title": "是否需要新认证",
+          "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+          "kind": "risk",
+          "due_date": "2026-11-25"
+        }
+      },
+      {
+        "ref": {
+          "kind": "g0_open_item",
+          "id": "470d1432-1b57-446d-aa99-636d54f33a9f",
+          "revision": 1,
+          "key": null
+        },
+        "value": {
+          "g0_decision_id": "5b832ea3-c265-46fb-bee1-2644150db252",
+          "title": "是否含首次使用关键部件",
+          "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+          "kind": "risk",
+          "due_date": "2026-11-25"
+        }
+      },
+      {
+        "ref": {
+          "kind": "g0_open_item",
+          "id": "9dc15eb3-0728-434a-aebd-6bb9b9d282ec",
+          "revision": 1,
+          "key": null
+        },
+        "value": {
+          "g0_decision_id": "5b832ea3-c265-46fb-bee1-2644150db252",
+          "title": "工作制",
+          "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+          "kind": "risk",
+          "due_date": "2026-11-25"
+        }
+      },
+      {
+        "ref": {
+          "kind": "g0_open_item",
+          "id": "a6c9b4a9-b991-43ed-9ba9-053e6f6910d9",
+          "revision": 1,
+          "key": null
+        },
+        "value": {
+          "g0_decision_id": "5b832ea3-c265-46fb-bee1-2644150db252",
+          "title": "是否需要开新模",
+          "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+          "kind": "risk",
+          "due_date": "2026-11-25"
+        }
+      },
+      {
+        "ref": {
+          "kind": "g0_open_item",
+          "id": "a9ac24a0-b201-4a83-bfa2-16ad2e2fb47a",
+          "revision": 1,
+          "key": null
+        },
+        "value": {
+          "g0_decision_id": "5b832ea3-c265-46fb-bee1-2644150db252",
+          "title": "最大压力目标",
+          "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+          "kind": "risk",
+          "due_date": "2026-11-25"
+        }
+      },
+      {
+        "ref": {
+          "kind": "g0_open_item",
+          "id": "b0634995-41ab-46a4-ae7d-37e57afdb0fa",
+          "revision": 1,
+          "key": null
+        },
+        "value": {
+          "g0_decision_id": "5b832ea3-c265-46fb-bee1-2644150db252",
+          "title": "输入功率上限",
+          "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+          "kind": "risk",
+          "due_date": "2026-11-25"
+        }
+      },
+      {
+        "ref": {
+          "kind": "g0_open_item",
+          "id": "b5d151ff-ed8d-4682-8cdd-a8056da67d09",
+          "revision": 1,
+          "key": null
+        },
+        "value": {
+          "g0_decision_id": "5b832ea3-c265-46fb-bee1-2644150db252",
+          "title": "是否含固件或应用",
+          "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+          "kind": "risk",
+          "due_date": "2026-11-25"
+        }
+      },
+      {
+        "ref": {
+          "kind": "g0_open_item",
+          "id": "c487ca31-23a1-4c1c-b5d5-bfeba9ac5c9a",
+          "revision": 1,
+          "key": null
+        },
+        "value": {
+          "g0_decision_id": "5b832ea3-c265-46fb-bee1-2644150db252",
+          "title": "噪声目标上限",
+          "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+          "kind": "risk",
+          "due_date": "2026-11-25"
+        }
+      }
+    ],
+    "roles": {
+      "battery_safety": [],
+      "certification": [],
+      "electronics": [],
+      "industrial_design": [],
+      "mechanical": [],
+      "process_factory": [],
+      "procurement_supply": [],
+      "product_manager": [],
+      "project_manager": [],
+      "quality": [],
+      "software": [],
+      "test_engineering": []
+    },
+    "execution_recipients": [
+      {
+        "id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+        "name": "周颖（合成测试）"
+      },
+      {
+        "id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+        "name": "林晨（合成负责人）"
+      }
+    ]
+  },
+  "receipts": [
+    {
+      "id": "1648573c-b3ed-47fb-95bf-485a9f1bcb77",
+      "operation": "proposal.create",
+      "result": {
+        "id": "d62eb342-25b7-4343-a91d-38b93be056bb",
+        "revision": 1,
+        "status": "draft",
+        "title": "合成 TP12-D6 派生泵",
+        "proposal_url": "/categories/f94d9db2-94e2-49db-8781-8896b53e43b7/proposals/d62eb342-25b7-4343-a91d-38b93be056bb"
+      }
+    },
+    {
+      "id": "345c49ba-e6dc-4c2f-ab6d-b3b62816601d",
+      "operation": "proposal.g0.submit",
+      "result": {
+        "id": "d62eb342-25b7-4343-a91d-38b93be056bb",
+        "revision": 2,
+        "status": "in_review",
+        "submission_id": "63101c0f-7f2e-4dde-9c9a-e8c0c25beb03",
+        "reviewer_id": "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+        "title": "合成 TP12-D6 派生泵",
+        "proposal_url": "/categories/f94d9db2-94e2-49db-8781-8896b53e43b7/proposals/d62eb342-25b7-4343-a91d-38b93be056bb"
+      }
+    },
+    {
+      "id": "796d7e60-f770-4aaa-bdf9-6d2528f19e92",
+      "operation": "proposal.g0.decide",
+      "result": {
+        "id": "d62eb342-25b7-4343-a91d-38b93be056bb",
+        "revision": 3,
+        "status": "approved",
+        "decision_id": "5b832ea3-c265-46fb-bee1-2644150db252",
+        "product_id": "505bb545-0db8-4b96-b904-a8f801ac89ba",
+        "variant_id": null,
+        "definition_id": "705122d9-db27-4be4-8975-da2a00b330dd",
+        "project_id": "6a4bc931-ab56-48b8-84fb-b953694d7f3d",
+        "dispositions": [
+          {
+            "subject_type": "spec_item",
+            "subject_id": "17a9975a-6c1c-4ab5-9849-cc91a44d7ade",
+            "kind": "risk",
+            "owner_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+            "due_date": "2026-11-25",
+            "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+            "audience_added": false
+          },
+          {
+            "subject_type": "spec_item",
+            "subject_id": "92ef386c-3b5b-4e0c-986c-abab71aa56f2",
+            "kind": "risk",
+            "owner_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+            "due_date": "2026-11-25",
+            "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+            "audience_added": false
+          },
+          {
+            "subject_type": "spec_item",
+            "subject_id": "d1e6201f-7e1f-4f1f-b331-a3090e14c8c9",
+            "kind": "risk",
+            "owner_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+            "due_date": "2026-11-25",
+            "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+            "audience_added": false
+          },
+          {
+            "subject_type": "spec_item",
+            "subject_id": "d2da5152-0579-41b0-bb52-bb8ee2ab7e79",
+            "kind": "risk",
+            "owner_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+            "due_date": "2026-11-25",
+            "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+            "audience_added": false
+          },
+          {
+            "subject_type": "spec_item",
+            "subject_id": "b6b2e0a8-981f-4bde-b8b3-da0a284562f6",
+            "kind": "risk",
+            "owner_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+            "due_date": "2026-11-25",
+            "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+            "audience_added": false
+          },
+          {
+            "subject_type": "spec_item",
+            "subject_id": "2c41bef7-b832-4a0a-9fd9-220c7ec927f2",
+            "kind": "risk",
+            "owner_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+            "due_date": "2026-11-25",
+            "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+            "audience_added": false
+          },
+          {
+            "subject_type": "spec_item",
+            "subject_id": "8f3473ef-78c6-42b1-87d3-37a0d27cdc9f",
+            "kind": "risk",
+            "owner_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+            "due_date": "2026-11-25",
+            "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+            "audience_added": false
+          },
+          {
+            "subject_type": "spec_item",
+            "subject_id": "cfa67591-7718-4e71-928e-dcbe429c18e5",
+            "kind": "risk",
+            "owner_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+            "due_date": "2026-11-25",
+            "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+            "audience_added": false
+          },
+          {
+            "subject_type": "spec_item",
+            "subject_id": "7be47a6a-e9f0-4e42-9670-f7c70dcaebf1",
+            "kind": "risk",
+            "owner_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+            "due_date": "2026-11-25",
+            "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+            "audience_added": false
+          },
+          {
+            "subject_type": "spec_item",
+            "subject_id": "66673429-d887-48ac-896b-68104444b72e",
+            "kind": "risk",
+            "owner_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+            "due_date": "2026-11-25",
+            "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+            "audience_added": false
+          },
+          {
+            "subject_type": "spec_item",
+            "subject_id": "b65c0d6f-dcde-4c58-8b25-8ad9009a4b2a",
+            "kind": "risk",
+            "owner_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+            "due_date": "2026-11-25",
+            "note": "合成派生负责人在规划阶段核对继承规格及用途适用性",
+            "audience_added": false
+          }
+        ],
+        "project_owner_id": "86fc23f5-be3b-4163-9b92-eaae2228658f",
+        "project_owner_audience_added": false,
+        "project_member_ids": [
+          "2ef10a11-4e50-4c34-bf28-4d45c640a3f7",
+          "86fc23f5-be3b-4163-9b92-eaae2228658f"
+        ],
+        "title": "合成 TP12-D6 派生泵",
+        "proposal_url": "/categories/f94d9db2-94e2-49db-8781-8896b53e43b7/proposals/d62eb342-25b7-4343-a91d-38b93be056bb"
+      }
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "N01",
+  "inputs_sha256": "26ec07269a2c291c3551810c958ec5dc7bc51e0186fa50c93adb3de503685be5",
+  "status": "partial",
+  "seconds": 48.5,
+  "clarifications": [],
+  "run_id": "fbde9012-5f91-4fa5-8929-c2d5943f2cdc",
+  "tenant_id": "94ffe8aa-58ec-4937-8957-0a8761ad631e",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 100046,
+  "held_tokens": 0,
+  "answer": "没查到 A7 电机上个季度（2026 年 7–9 月）的来料检验数据。我检索了企业资料和证据库，也翻了本品类的平台目录，都没有 A7 电机或其来料检验批次记录；制造轮次（批次、来料、样件去向）这块能力在当前租户还没启用，这部分记录我也调不出来。需要管理员在「设置 → 小Pai与模型 → 技能与资格」里启用制造批次相关能力后我再查；或者你把供应商/型号口径和批次记录贴给我，我直接算合格率。",
+  "result": {
+    "status": "not_found",
+    "blocked": [
+      "制造轮次（Build/来料批次/样件去向）相关能力在当前租户未启用，无法取该类记录"
+    ],
+    "findings": [],
+    "searched": [
+      "企业资料检索（来料检验/合格率/批次/电机）",
+      "证据库检索",
+      "平台产品与品类目录"
+    ],
+    "unknowns": [
+      "A7 电机对应���供应商/型号在平台目录中无对应产品",
+      "上个季度（2026-07-01 至 2026-09-30）无来料检验批次记录",
+      "来料检验合格率无法计算：无检验批次、无检验结果数量"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-23T02:15:10.879368+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "next_step": "启用制造批次相关能力后重查；或由用户提供供应商/型号口径与来料检验批次记录，再计算合格率"
+  },
+  "questions": [
+    "A7 电机具体指哪一款、哪家的电机？"
+  ],
+  "unfinished": [
+    "A7 电机上个季度的来料检验合格率与批次清单：企业资料、证据库、平台目录均无对应记录，未能取得",
+    "制造轮次（来料批次、检验结果）相关能力在当前租户未启用，无法读取该类记录"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 5
+    },
+    "platform.read": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.3-plain-answers-draft",
+    "prompt_digest": "b99fdb508cf38064782ff0c433b476e7fdfe0a0124558d356835fd8ea7b30d61",
+    "system_digest": "62475794e1d7445799e04bb835c2042c568c84db1f4f24f1919392989ac8c364",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -10,9 +10,9 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from pdos_next.agent.kernel.bootstrap import RuntimePorts
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall, TenantAdministrator
-from pdos_next.agent.kernel.persistence import KernelStore
+from pdos_next.agent.domain_bindings.bootstrap import RuntimePorts
+from pdos_next.agent.session.models import AgentRun, AgentToolCall, TenantAdministrator
+from pdos_next.agent.session.run_store import KernelStore
 from pdos_next.api import create_app
 from pdos_next.core.database import tenant_session
 from pdos_next.errors import DomainError

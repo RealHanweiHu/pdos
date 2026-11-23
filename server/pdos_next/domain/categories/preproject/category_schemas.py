@@ -79,6 +79,8 @@ class SegmentRef(StrictModel):
 class CompetitorContent(StrictModel):
     brand: str = Field(min_length=1)
     model: str = Field(min_length=1)
+    observation: str | None = Field(default=None, min_length=1)
+    comparison: str | None = Field(default=None, min_length=1)
     metrics: list[CompetitorMetric] = Field(default_factory=list)
     features: list[CompetitorMetric] = Field(default_factory=list)
     prices: list[PriceObservation] = Field(default_factory=list)
@@ -95,9 +97,10 @@ class CompetitorContent(StrictModel):
     def preserve_legacy_content(self, handler):
         result = handler(self)
         # Existing candidate and replay digests include the old defaults. Only
-        # this new field is absent when omitted; an explicit [] remains a clear.
-        if "segment_refs" not in self.model_fields_set:
-            result.pop("segment_refs", None)
+        # explicitly supplied additions belong in their serialized content.
+        for field in ("segment_refs", "observation", "comparison"):
+            if field not in self.model_fields_set:
+                result.pop(field, None)
         return result
 
 

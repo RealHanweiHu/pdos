@@ -54,7 +54,7 @@ function decimal(value: unknown, allowZero = true): value is string {
   return !!match && (allowZero || /[1-9]/.test(match[1]));
 }
 const sameRef = (a: { id: string; revision: number }, b: { id: string; revision: number }) => a.id === b.id && a.revision === b.revision;
-function invalid(): never { throw new Error("所选 Build 的固定工程配置、定义、BOM 或物料版本无法核对，请刷新后重新选择。不能用其他轮次或最新版本补齐。"); }
+function invalid(): never { throw new Error("所选 Build 的配置、定义或 BOM 版本没能确认，请刷新后重新选择。"); }
 function source(value: unknown): value is ProjectBuildEngineeringSource {
   return record(value) && uuid(value.artifact_id) && positive(value.expected_revision) && positive(value.line) && text(value.quote);
 }

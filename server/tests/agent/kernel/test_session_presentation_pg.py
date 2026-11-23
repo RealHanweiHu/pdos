@@ -46,16 +46,16 @@ from pdos_next.errors import DomainError
 
 # Initialize common business models before kernel children.
 # isort: split
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.session.models import (
     AgentEvent,
     AgentInput,
     AgentRun,
     AgentSession,
     AgentToolCall,
 )
-from pdos_next.agent.kernel.persistence import cancel_run, create_run
-from pdos_next.agent.kernel.session_presentation import PresentationInput, change
-from pdos_next.agent.kernel.session_presentation_models import AgentSessionPresentation
+from pdos_next.agent.session.run_store import cancel_run, create_run
+from pdos_next.agent.session.session_presentation import PresentationInput, change
+from pdos_next.agent.session.session_presentation_models import AgentSessionPresentation
 from tests.g0_fixture import create_g0_project
 from tests.team_fixture import remove_member
 

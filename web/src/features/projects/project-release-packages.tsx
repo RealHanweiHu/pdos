@@ -43,7 +43,7 @@ function ScopedReleasePackages({ api, categoryId, productId, projectId, principa
     void readProjectReleasePackages(api, { categoryId, productId, projectId, principalId }, page.cursor).then(value => {
       if (isCurrent()) setReading({ api, page, data: value, error: "" });
     }).catch(failure => {
-      if (isCurrent()) setReading({ api, page, data: null, error: failure instanceof Error ? failure.message : "本页固定发布包未完整取得。" });
+      if (isCurrent()) setReading({ api, page, data: null, error: failure instanceof Error ? failure.message : "没能读取发布包。" });
     });
     return () => { active = false; };
   }, [api, categoryId, productId, projectId, principalId, page]);
@@ -55,7 +55,7 @@ function ScopedReleasePackages({ api, categoryId, productId, projectId, principa
       if (isCurrent()) setDetail({ api, page, selected, attempt, data: value, error: "" });
     }).catch(failure => {
       if (!isCurrent()) return;
-      const message = failure instanceof Error ? failure.message : "所选发布包与专业决定未完整取得。";
+      const message = failure instanceof Error ? failure.message : "没能读取所选发布包。";
       setDetail({ api, page, selected, attempt, data: null, error: message });
       if ((failure as Error & { status?: number })?.status !== 503) setReading({ api, page, data: null, error: `所选固定包的权限、来源或版本无法核对，已隐藏旧资料：${message}` });
     });
@@ -65,14 +65,13 @@ function ScopedReleasePackages({ api, categoryId, productId, projectId, principa
   const fixed = currentDetail?.data ?? null, detailError = currentDetail?.error ?? "";
   const refresh = () => setPage({ cursor: page.cursor });
   return <section className={styles.panel} aria-label="本项目固定发布包与专业决定">
-    <header className={styles.heading}><h2>固定发布包与专业决定</h2><Button type="button" size="xs" variant="outline" onClick={refresh}>刷新本页发布包</Button></header>
-    {error ? <div className={styles.notice} role="alert"><p>固定发布包暂不可读：{error}</p><div className={styles.recovery}><Button type="button" size="xs" variant="outline" onClick={refresh}>重新读取本页发布包</Button>{page.cursor !== undefined && <Button type="button" size="xs" variant="outline" onClick={() => setPage({})}>回首页</Button>}</div></div> : !data ? <p className={styles.notice} role="status">正在读取本项目固定发布包…</p> : <>
-      <p className={styles.note}>本页返回 {data.items.length} 条可读包版本，非项目总数。请选择固定版本后读取内容；系列当前头与专业决定分别核对。</p>
-      {data.items.length ? <div className={styles.scroll} role="region" aria-label="可选固定发布包版本" tabIndex={0}><table className={styles.table}><thead><tr><th>用途 / 固定版本</th><th>系列位置</th><th>包记录 / 适用性</th><th>读取</th></tr></thead><tbody>{data.items.map(item => <tr key={item.id} data-selected={selected === item}><td><strong>{item.purpose}</strong><small>v{item.revision}</small><small>{item.id}</small></td><td>{item.isSeriesCurrent ? "本系列当前头" : "历史固定版本"}</td><td>已保存固定包<small>{applicability(item.applicability)}</small></td><td><Button type="button" size="xs" variant={selected === item ? "secondary" : "outline"} aria-label={`读取发布包 ${item.id} v${item.revision}`} aria-pressed={selected === item} onClick={() => setSelection({ api, page, id: item.id, revision: item.revision })}>读取固定包</Button></td></tr>)}</tbody></table></div> : <p className={styles.notice}>本页没有可展示的固定包版本，不据此推断整个项目或系列没有发布包。</p>}
-      <div className={styles.pagination}><Button type="button" size="xs" variant="outline" disabled={page.cursor === undefined} onClick={() => setPage({})}>回首页</Button><Button type="button" size="xs" variant="outline" disabled={data.nextCursor === null} onClick={() => { if (data.nextCursor) setPage({ cursor: data.nextCursor }); }}>下一页发布包</Button><span>{data.nextCursor ? "仍有下一页，未合并为全部记录。" : "本页未提供下一页位置。"}</span></div>
-      {!selected && data.items.length > 0 && <p className={styles.notice}>尚未选择固定包，未读取包内容与专业决定。</p>}
-      {selected && <section className={styles.selected} aria-label="已选固定发布包详情"><header className={styles.heading}><h3>已选固定包与专业决定</h3><Button type="button" size="xs" variant="outline" onClick={() => setAttempt(value => value + 1)}>刷新已选固定包</Button></header>{detailError ? <div className={styles.notice} role="alert"><p>所选固定包暂不可读：{detailError}</p><Button type="button" size="xs" variant="outline" onClick={() => setAttempt(value => value + 1)}>重新读取已选固定包</Button></div> : !fixed ? <p className={styles.notice} role="status">正在核对所选固定版本、工程与制造决定…</p> : <PackageReading value={fixed} />}</section>}
-      <p className={styles.foot}>系列当前头不代表放行或批准；适用依据需重核不等于撤回。客户承认、外部接收与实际生效分别记录；此处不提供 DVT 或 G2 正式评审结论。</p>
+    <header className={styles.heading}><h2>发布包与专业决定</h2><Button type="button" size="xs" variant="outline" onClick={refresh}>刷新本页发布包</Button></header>
+    {error ? <div className={styles.notice} role="alert"><p>没能读取发布包：{error}</p><div className={styles.recovery}><Button type="button" size="xs" variant="outline" onClick={refresh}>重新读取本页发布包</Button>{page.cursor !== undefined && <Button type="button" size="xs" variant="outline" onClick={() => setPage({})}>回首页</Button>}</div></div> : !data ? <p className={styles.notice} role="status">正在读取…</p> : <>
+      <p className={styles.note}>本页 {data.items.length} 个版本</p>
+      {data.items.length ? <div className={styles.scroll} role="region" aria-label="可选固定发布包版本" tabIndex={0}><table className={styles.table}><thead><tr><th>用途 / 固定版本</th><th>系列位置</th><th>包记录 / 适用性</th><th>读取</th></tr></thead><tbody>{data.items.map(item => <tr key={item.id} data-selected={selected === item}><td><strong>{item.purpose}</strong><small>v{item.revision}</small><small>{item.id}</small></td><td>{item.isSeriesCurrent ? "本系列当前头" : "历史固定版本"}</td><td>已保存固定包<small>{applicability(item.applicability)}</small></td><td><Button type="button" size="xs" variant={selected === item ? "secondary" : "outline"} aria-label={`读取发布包 ${item.id} v${item.revision}`} aria-pressed={selected === item} onClick={() => setSelection({ api, page, id: item.id, revision: item.revision })}>读取固定包</Button></td></tr>)}</tbody></table></div> : <p className={styles.notice}>本页没有发布包。</p>}
+      <div className={styles.pagination}><Button type="button" size="xs" variant="outline" disabled={page.cursor === undefined} onClick={() => setPage({})}>回首页</Button><Button type="button" size="xs" variant="outline" disabled={data.nextCursor === null} onClick={() => { if (data.nextCursor) setPage({ cursor: data.nextCursor }); }}>下一页发布包</Button></div>
+      {!selected && data.items.length > 0 && <p className={styles.notice}>请选择一个发布包版本。</p>}
+      {selected && <section className={styles.selected} aria-label="已选发布包详情"><header className={styles.heading}><h3>发布包详情</h3><Button type="button" size="xs" variant="outline" onClick={() => setAttempt(value => value + 1)}>刷新已选固定包</Button></header>{detailError ? <div className={styles.notice} role="alert"><p>没能读取所选发布包：{detailError}</p><Button type="button" size="xs" variant="outline" onClick={() => setAttempt(value => value + 1)}>重新读取已选固定包</Button></div> : !fixed ? <p className={styles.notice} role="status">正在读取…</p> : <PackageReading value={fixed} />}</section>}
     </>}
   </section>;
 }

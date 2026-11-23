@@ -1,0 +1,141 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P13",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "partial",
+  "seconds": 74.6,
+  "clarifications": [],
+  "run_id": "2fff9b4e-62e9-4e86-9363-adee2f22eec4",
+  "tenant_id": "bc4ae6d6-c649-465c-be10-7e16a59ab8a9",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 164052,
+  "held_tokens": 0,
+  "answer": "在汽车充气泵品类与本会话范围内未查到任何已登记的未完成任务：工作状态 revision 0 且 candidates/unfinished/questions 为空；会话无更早回合；个人记忆 0 条；企业资料检索（项目状态、外部等待、验证交接、批次、测试、品质问题、CAPA、变更、供应）0 命中；品类知识/参数/竞品/产品对象均为空或不可读。任务与阶段办理模块（work_management）在本租户与范围未启用，无法读取其中的任务清单，不能绕过。结论仅限于\"在已检索范围内未找到\"，不代表不存在。",
+  "result": {
+    "blocked": [
+      {
+        "note": "任务/计划/阶段办理模块未在当前租户与范围启用，未绕过；该模块内任务清单不可读，需在对应页面由有权限的人查看或调阅",
+        "error": "FORBIDDEN_SCOPE",
+        "skill": "work_management"
+      }
+    ],
+    "checked": [
+      {
+        "result": "revision 0; candidates, unfinished, questions 均为空",
+        "source": "work_state"
+      },
+      {
+        "result": "0 回合，older_turns=0",
+        "source": "conversation.history"
+      },
+      {
+        "result": "0 条",
+        "source": "memory.search(episode,note)"
+      },
+      {
+        "result": "0 命中，coverage=current",
+        "source": "assistant.search(project_status,external_wait,verification_handoff,build,test_run,issue,capa,change,supply)"
+      },
+      {
+        "result": "0 条",
+        "source": "evidence.search"
+      },
+      {
+        "result": "品类 active，model_count=1，knowledge/parameter 计数均为 0",
+        "source": "category.read/list/knowledge.list/parameters.list"
+      },
+      {
+        "result": "0 项",
+        "source": "platform.read(含 include_history 与品类过滤)"
+      }
+    ],
+    "finding": "no_open_tasks_in_searched_scope",
+    "unknowns": [
+      "任务是否登记在其他系统或页面（任务模块、项目主页等）",
+      "品类下唯一型号(model_count=1)的标识与内容未能在可读接口中定位"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:07:28.874762+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "searched_scope": {
+      "category": {
+        "id": "593d946d-94ad-4cc3-9fc1-738255b39f54",
+        "name": "汽车充气泵"
+      },
+      "session_id": "6e35f92a-9d8c-46b9-8ba5-62cea8454b6d"
+    }
+  },
+  "questions": [
+    "你的未完成任务通常登记在哪个位置？我在本会话按正确入口继续查。",
+    "是否先补齐\"汽车充气泵\"品类的参数字典与型号口径，让后续任务有可挂靠对象？"
+  ],
+  "unfinished": [
+    "任务/计划/阶段办理模块(work_management)在本租户与范围未启用，其任务清单无法读取，需由有权限的人在对应页面办理或调阅",
+    "品类下唯一型号(model_count=1)的标识与内容未能在可读接口中定位，需要产品名称或编号才能继续"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 2
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 8
+    },
+    "platform.read": {
+      "completed": 4
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -5,8 +5,8 @@ from uuid import UUID
 
 from sqlalchemy import select
 
-from pdos_next.agent.kernel.extract_read_ledger import ExtractReadLedger
-from pdos_next.agent.kernel.extract_sources import seal_for
+from pdos_next.agent.subtasks.extract_read_ledger import ExtractReadLedger
+from pdos_next.agent.subtasks.extract_sources import seal_for
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, UploadedOriginal
 from tests.agent.kernel.test_extract_dispatch_pg import (

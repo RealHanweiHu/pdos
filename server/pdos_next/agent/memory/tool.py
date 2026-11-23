@@ -10,7 +10,7 @@ from .recall import MemorySearchInput, search, unavailable
 
 def _started_call(session, run, arguments):
     """The single started memory.search call these exact arguments belong to."""
-    from pdos_next.agent.kernel.models import AgentToolCall
+    from pdos_next.agent.session.models import AgentToolCall
 
     rows = session.scalars(select(AgentToolCall.id).where(
         AgentToolCall.run_id == run.id, AgentToolCall.tool == "memory.search",

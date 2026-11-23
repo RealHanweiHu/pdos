@@ -3,7 +3,7 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import Field, model_validator
+from pydantic import Field, StringConstraints, model_validator
 
 from pdos_next.core.schema_base import StrictModel
 
@@ -40,7 +40,9 @@ class CitationsInput(StrictModel):
 class EvidenceDraft(StrictModel):
     citation_id: UUID
     statement: str = Field(min_length=1, max_length=1000)
-    quote: str = Field(min_length=1, max_length=1000)
+    quote: Annotated[str, StringConstraints(strip_whitespace=False, pattern=r"\S")] = Field(
+        min_length=1, max_length=1000
+    )
 
 
 class MaterialsInput(StrictModel):
@@ -70,6 +72,14 @@ class DifferenceDraft(StrictModel):
     impact_citation_id: UUID | None = None
     impact_quote: str | None = Field(default=None, min_length=1, max_length=500)
     questions: list[str] = Field(default_factory=list, max_length=4)
+
+
+class ExtractedEvidence(StrictModel):
+    rows: list[EvidenceDraft] = Field(max_length=12)
+
+
+class ComparedEvidence(StrictModel):
+    differences: list[DifferenceDraft] = Field(max_length=4)
 
 
 class TaskCellDraft(StrictModel):

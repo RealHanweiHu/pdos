@@ -10,8 +10,8 @@ from sqlalchemy import event, func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap, RuntimePorts
-from pdos_next.agent.kernel.models import TenantAdministrator
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
+from pdos_next.agent.session.models import TenantAdministrator
 from pdos_next.agent.model_configuration.persistence import (
     ModelConfigurationHead,
     ModelConfigurationVersion,
@@ -39,10 +39,11 @@ class SyntheticSecrets:
         return SecretMaterial(binding, SecretStr("synthetic-fixture-only"))
 
 
-def configured(setup):
+def configured(setup, secrets=None):
     with Session(setup.admin) as s, s.begin():
         s.add(TenantAdministrator(tenant_id=setup.tenant, principal_id=setup.human))
-    secrets = SyntheticSecrets(setup.tenant)
+    if secrets is None:
+        secrets = SyntheticSecrets(setup.tenant)
     ports = RuntimePorts(secrets=secrets)
     client = TestClient(create_app(setup.engine, setup.auth, agent_runtime_ports=ports))
     command = {
@@ -198,4 +199,76 @@ def test_direct_configuration_dml_cannot_bypass_confirmation_atom(setup):
         assert s.get(ModelConfigurationHead, setup.tenant).revision == 1
         assert not s.scalar(
             text("SELECT has_table_privilege('pdos_agent','model_configuration_versions','INSERT')")
+        )
+
+
+def test_tenant_admin_without_category_switches_model_with_common_proof(setup, tmp_path):
+    from datetime import timedelta
+
+    from pdos_next.core.models import Grant, RequestKey, now
+    from tests.agent.model_configuration.test_connections import KEY, configured_host
+    from tests.agent.model_configuration.test_connections import request as new_connection
+
+    host, _ = configured_host(tmp_path, setup.tenant)
+    client, _, request = configured(setup, host)
+    with Session(setup.admin) as s, s.begin():
+        grant = s.scalar(
+            select(Grant).where(
+                Grant.category_id == setup.category, Grant.principal_id == setup.human
+            )
+        )
+        grant.expires_at = now() - timedelta(minutes=1)
+    assert client.get("/v1/categories", headers=setup.headers).json() == []
+    path = "/v1/model-configuration"
+    assert client.get(path, headers=setup.headers).json() == {
+        "configuration": None,
+        "can_edit": True,
+    }
+    assert client.post(path + "/preview", json=request, headers=setup.headers).status_code == 422
+    request.pop("category_id")
+    request["expected_revision"] = 0
+    for identity in (setup.peer, setup.other_human):
+        headers = {"Authorization": "Bearer " + setup.tokens[identity]}
+        assert client.get(path, headers=headers).status_code == 403
+        assert client.get("/v1/model-connections", headers=headers).status_code == 403
+        assert client.post(path + "/preview", json=request, headers=headers).status_code == 403
+    connection = new_connection().model_dump(mode="json")
+    saved_connection = client.post(
+        "/v1/model-connections", json={**connection, "api_key": KEY}, headers=setup.headers
+    )
+    assert saved_connection.status_code == 200, saved_connection.text
+    listed = client.get("/v1/model-connections", headers=setup.headers)
+    assert saved_connection.json() in listed.json()["connections"] and KEY not in listed.text
+    request["payload"]["metadata"] = saved_connection.json()["metadata"]
+    assert client.post(path, json=request, headers=setup.headers).status_code == 409
+    assert (
+        client.post(
+            path + "/preview",
+            json={**request, "operation": "ai.skill.enable"},
+            headers=setup.headers,
+        ).status_code
+        == 422
+    )
+    prepared = client.post(path + "/preview", json=request, headers=setup.headers)
+    assert prepared.status_code == 200, prepared.text
+    confirmed = prepared.json()["command"]
+    tampered = {**confirmed, "payload": {**confirmed["payload"], "enabled": False}}
+    assert client.post(path, json=tampered, headers=setup.headers).status_code == 409
+    saved = client.post(path, json=confirmed, headers=setup.headers)
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["category_id"] is None
+    assert client.post(path, json=confirmed, headers=setup.headers).json() == saved.json()
+    active = client.get(path, headers=setup.headers).json()["configuration"]
+    assert (
+        active["revision"] == 1
+        and active["metadata"]["connection_id"] == saved_connection.json()["id"]
+    )
+    assert client.get("/v1/categories", headers=setup.headers).json() == []
+    with Session(setup.admin) as s:
+        for table in (Confirmation, Receipt, Audit, RequestKey, Outbox):
+            row = s.scalars(select(table).where(table.tenant_id == setup.tenant)).one()
+            assert row.category_id is None
+        assert (
+            s.scalar(select(Receipt.confirmation_id).where(Receipt.tenant_id == setup.tenant))
+            is not None
         )

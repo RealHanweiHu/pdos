@@ -1,0 +1,90 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "N01",
+  "inputs_sha256": "26ec07269a2c291c3551810c958ec5dc7bc51e0186fa50c93adb3de503685be5",
+  "status": "partial",
+  "seconds": 92.3,
+  "clarifications": [
+    "A7 电机的供应商名称或完整型号/物料编码是什么？以及它的来料检验记录是否在“汽车充气泵”这个品类名下？"
+  ],
+  "run_id": "772f50da-11dc-4272-9646-ea418b8cfd67",
+  "tenant_id": "84031d31-f7b5-46f0-ac74-41cf3b0ed36b",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 238304,
+  "held_tokens": 0,
+  "answer": "结论是：这一项给不出数——当前品类（汽车充气泵）里既没有 A7 电机这个型号，也没有任何来料检验记录，所以合格率无法计算，批次也无从列出。我查了本品类的企业资料（按“A7 电机／来料检验 合格率／批次”无命中）、证据库与型号清单，都是空的；\"上个季度\"我按今天 2026-11-23 理解为 2026 年第三季（7–9 月）。要拿到结果，需要 A7 电机的物料编码或供应商名称，或者确认它的来料检验记录是不是登记在别的品类/系统下——给我其中任一项我就继续查。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-23T02:07:12.703997+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "A7 电机在当前可读范围内无对应型号/物料记录",
+        "当前品类无可读的来料检验记录，合格率无法计算",
+        "批次清单无法列出",
+        "季度口径按 2026 年第三季（7–9 月）理解，未经用户确认"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "A7 电机的来料检验合格率与批次清单未取得：当前可读范围内没有该料号的来料检验记录",
+    "下一步取决于用户提供物料编码/供应商名称，或确认数据所在品类与系统范围后重新检索"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "category.competitors.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 11
+    },
+    "platform.read": {
+      "completed": 5
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.3-plain-answers-draft",
+    "prompt_digest": "b99fdb508cf38064782ff0c433b476e7fdfe0a0124558d356835fd8ea7b30d61",
+    "system_digest": "62475794e1d7445799e04bb835c2042c568c84db1f4f24f1919392989ac8c364",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

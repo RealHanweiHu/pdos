@@ -16,9 +16,9 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.persistence import KernelStore
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.session.run_store import KernelStore
 from pdos_next.agent.memory import scope_assemble
 from pdos_next.agent.memory.tool import memory_search
 from pdos_next.core.models import Product
@@ -176,7 +176,7 @@ def test_a_note_put_out_of_reach_hides_the_peers_turn_but_not_the_owners(setup):
 
 def test_the_shared_audience_check_counts_team_notes_as_read_sources(setup):
     """P62 第 3 项: one reader of the thread who cannot read a used note keeps it private."""
-    from pdos_next.agent.kernel.conversation_acl import manifests
+    from pdos_next.agent.session.conversation_acl import manifests
     from pdos_next.core.database import tenant_session
     from pdos_next.core.service import Context
     from pdos_next.domain.projects.discussions.agent_delivery import audience_check

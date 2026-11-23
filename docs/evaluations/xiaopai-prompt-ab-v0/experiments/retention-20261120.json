@@ -1,0 +1,16 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "retention-20261120",
+  "question": "用户在第一轮交代的做法，隔若干轮之后还在不在（D593）",
+  "baseline": "A",
+  "repeats": 3,
+  "arms": {
+    "A": {
+      "label": "现行（1.1.0，已激活）"
+    },
+    "B": {
+      "label": "1.2.0-layout-draft 新摆放",
+      "prompt_version": "1.2.0-layout-draft"
+    }
+  }
+}

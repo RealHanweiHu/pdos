@@ -5,8 +5,9 @@ from types import SimpleNamespace as NS
 from uuid import uuid4
 
 import pytest
-from pdos_next.agent.kernel import conversation_acl as acl
-from pdos_next.agent.kernel import project_history_metadata as pointers
+from pdos_next.agent.session import conversation_acl as acl
+from pdos_next.agent.session import conversation_permissions
+from pdos_next.agent.domain_bindings import project_history_metadata as pointers
 from pdos_next.core.service import digest
 from sqlalchemy.dialects import postgresql
 
@@ -168,9 +169,9 @@ def test_project_source_hash_is_a_frozen_dependency_and_change_is_annotated(monk
     deps, _ = acl.project_context(value, run)
     artifact = next(item for item in deps if item["kind"] == "artifact")
     assert artifact["content_hash"] == "old-content"
-    monkeypatch.setattr(acl, "metadata", lambda *_: {
+    monkeypatch.setattr(conversation_permissions, "metadata", lambda *_: {
         ("artifact", source): [{"revision": 3, "content_hash": "new-content", "status": "active"}]})
     access = {"origin": {"dependencies": [artifact], "citations": []}}
     assert acl.classify(None, access) == {"origin": "updated"}
-    monkeypatch.setattr(acl, "metadata", lambda *_: {})
+    monkeypatch.setattr(conversation_permissions, "metadata", lambda *_: {})
     assert acl.classify(None, access) == {"origin": "hidden"}

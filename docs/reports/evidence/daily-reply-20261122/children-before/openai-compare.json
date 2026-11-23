@@ -1,0 +1,87 @@
+{
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "profile": "assistant_compare",
+  "run_id": "550eb104-a093-49cc-bddc-391972d2012a",
+  "workflow": {
+    "run_id": "550eb104-a093-49cc-bddc-391972d2012a",
+    "status": "partial"
+  },
+  "passed": false,
+  "rows": [],
+  "calls": [
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "assistant.materials.read",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "assistant.compare",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_compare"
+    },
+    {
+      "tool": "assistant.comparison.read",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_compare"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_compare"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    }
+  ],
+  "real_calls": 2,
+  "usage": [
+    {
+      "input_tokens": 3249,
+      "output_tokens": 65,
+      "cache_read_tokens": 0,
+      "cache_creation_tokens": 3246
+    },
+    {
+      "input_tokens": 3656,
+      "output_tokens": 191,
+      "cache_read_tokens": 3246,
+      "cache_creation_tokens": 407
+    }
+  ],
+  "provider_request_ids": [
+    "req_2c1a612e27164ed18d8f1811519a890f",
+    "req_16a5f1517e254ab49ddc8c2dd2b70db2"
+  ],
+  "output_cap": 4096,
+  "rubric": {
+    "completed": false,
+    "directed_difference": false,
+    "distinct_sources_and_read_receipt": false
+  }
+}

@@ -8,10 +8,10 @@ from uuid import uuid4
 
 import pytest
 
-from pdos_next.agent.kernel.context_budget import fit_messages
-from pdos_next.agent.kernel.context_observability import record_incomplete
-from pdos_next.agent.kernel.models import AgentEvent
-from pdos_next.agent.kernel.process_view import public_context_metrics
+from pdos_next.agent.session.context_admission import fit_messages
+from pdos_next.agent.session.context_observability import record_incomplete
+from pdos_next.agent.session.models import AgentEvent
+from pdos_next.agent.session.process_view import public_context_metrics
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_gateway import configured_route
 from tests.agent.kernel.test_graph import scope

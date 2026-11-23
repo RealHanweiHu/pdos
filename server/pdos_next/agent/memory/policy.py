@@ -111,7 +111,7 @@ def episode_vectors(session):
 
 def statistics(session, ctx):
     """Administrator view: switch states and counts only (P86 第 9 项)."""
-    from pdos_next.agent.kernel.mcp_management import administrator
+    from pdos_next.agent.subtasks.mcp_management import administrator
 
     administrator(session, ctx)
     counts = session.execute(text("SELECT * FROM public.memory_note_statistics(:t)"),
@@ -127,7 +127,7 @@ def statistics(session, ctx):
 
 
 def change(session, ctx, data):
-    from pdos_next.agent.kernel.mcp_management import administrator
+    from pdos_next.agent.subtasks.mcp_management import administrator
 
     administrator(session, ctx)
     session.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:key,0))"),

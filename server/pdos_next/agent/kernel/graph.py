@@ -1,29 +1,34 @@
 """The sole 小Pai graph. Domain and provider ports remain server bound on every node."""
 
 import json
-import re
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
-from copy import deepcopy
 from dataclasses import dataclass
 from typing import Protocol, TypedDict
 from uuid import UUID, uuid4
 
-from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 from pydantic import ValidationError
 
 from pdos_next.errors import DomainError
 
-from .bindings import SkillBinding, WriteSource, execution_key
-from .disclosure import disclosure, skill_operations
-from .prompts import PromptCatalog
-from .read_execution import ReadSource
+from . import daily_reply
+from .bindings import (
+    DeferredRead,
+    PendingResolution,
+    ReadSource,
+    SkillBinding,
+    VerifiedResolution,
+    WriteSource,
+    execution_key,
+)
+from .disclosure import disclosure
+from .prompts import GROUNDED_REPLY_VERSION, NATIVE_OUTPUT_VERSIONS, PromptCatalog, history_contract
 from .registry import ToolRegistry
 from .skills import SkillCatalog, SkillLoadInput
 from .tool_arguments import tool_arguments
 from .tool_failures import annotate as annotate_failure
-from .types import AgentOutput, ModelTurn, RunScope, ToolCall, WireAgentOutput
+from .types import AgentOutput, ModelTurn, RunScope, ToolCall, WireAgentOutput, reply_channels
 from .wire_layout import typed
 
 
@@ -40,6 +45,9 @@ class HostPorts(Protocol):
         self, scope: RunScope, spec, arguments: dict, intent_key: str,
         *, source: ReadSource | None = None,
     ) -> dict: ...
+    def prepare_subtask(self, scope: RunScope, spec, arguments: dict, intent: str,
+                        *, source: ReadSource) -> DeferredRead | dict: ...
+    def collect_subtask(self, scope: RunScope, work: dict) -> dict: ...
     def prepare(
         self, scope: RunScope, spec, arguments: dict, intent_key: str,
         *, source: WriteSource | None = None,
@@ -54,61 +62,6 @@ class HostPorts(Protocol):
     def verify(self, scope: RunScope, result: dict, tool_results: list[dict]) -> dict: ...
     def emit(self, scope: RunScope, event: dict) -> UUID: ...
     def finish(self, scope: RunScope, result: dict) -> None: ...
-
-
-@dataclass(frozen=True)
-class VerifiedCategoryAdoption:
-    """Construct only after the Activity validates the persisted adoption/receipt.
-
-    A dictionary from the public answers endpoint never acquires this server type.
-    Only the JSON envelope, not this in-memory witness, enters graph checkpoints.
-    """
-
-    input_ref: str
-    category_adoption: dict
-
-    def envelope(self):
-        value = {"input_ref": self.input_ref, "category_adoption": deepcopy(self.category_adoption)}
-        adoption = value["category_adoption"]
-        try:
-            if not isinstance(adoption, dict) or set(adoption) != {
-                "candidate_event_id", "candidate_digest", "run_id", "receipt_id",
-                "category_id", "cancel_epoch",
-            }:
-                raise ValueError
-            for identity in [value["input_ref"], *[adoption[key] for key in (
-                "candidate_event_id", "run_id", "receipt_id", "category_id",
-            )]]:
-                if not isinstance(identity, str) or str(UUID(identity)) != identity:
-                    raise ValueError
-            if (type(adoption["cancel_epoch"]) is not int or adoption["cancel_epoch"] < 0
-                    or not isinstance(adoption["candidate_digest"], str)
-                    or re.fullmatch(r"[a-f0-9]{64}", adoption["candidate_digest"]) is None):
-                raise ValueError
-        except (KeyError, TypeError, ValueError):
-            raise DomainError("FORBIDDEN_SCOPE", "采用证明不是服务器核对的完整引用。") from None
-        return value
-
-
-def _match_adoption(scope, pending, envelope):
-    adoption = envelope["category_adoption"]
-    if (
-        not pending or adoption["candidate_event_id"] != pending["event_id"]
-        or adoption["candidate_digest"] != pending["candidate_digest"]
-        or adoption["run_id"] != pending["run_id"] or adoption["run_id"] != str(scope.run_id)
-        or adoption["cancel_epoch"] != scope.cancel_epoch
-    ):
-        raise DomainError("FORBIDDEN_SCOPE", "采用证明不属于当前运行的待采用候选。")
-
-
-def _adoption_index(scope, pending, envelope):
-    # Human confirmations and durable signals may arrive in any candidate order.
-    event_id = envelope["category_adoption"]["candidate_event_id"]
-    for index, candidate in enumerate(pending):
-        if candidate["event_id"] == event_id:
-            _match_adoption(scope, candidate, envelope)
-            return index
-    raise DomainError("FORBIDDEN_SCOPE", "采用证明不属于当前运行的待采用候选。")
 
 
 class GraphState(TypedDict, total=False):
@@ -126,8 +79,13 @@ class GraphState(TypedDict, total=False):
     validation_failures: int
     tool_results: list[dict]
     exhausted: bool
-    pending_categories: list[dict]
+    pending_subtasks: list[dict]
+    batch_answers: dict
+    pending_resolutions: list[PendingResolution]
     consumed_input_refs: list[str]
+    retrieval_progress: dict
+    history_reads_only: bool
+    answered_question: bool
 
 
 @dataclass(frozen=True)
@@ -140,8 +98,42 @@ class Budget:
 # P122 (D477): told to the model on its last turn of the main graph, at the context tail.
 FINAL_TURN = (
     "运行预算只剩这最后一轮。不要再调用任何工具（这一轮的工具调用不会执行），也不要再追问；"
-    "请只依据已经取得的结果给出最终答复：写明核对到了什么、没有查到什么。"
+    "依据已取得的结果，先用一两句回答用户的问题。没有找到记录时，说清查找范围；"
+    "还有缺口时，给出具体的下一步。按用户要求的详略补充必要依据，工具过程留在运行记录里。"
+    "summary、unknowns 和 unfinished 各写各自的信息，避免反复解释同一限制。"
 )
+# What ran out, in the person's words (11-16 assessment §2): a spent personal budget
+# needs an administrator, a provider rate limit needs a short wait, and a spent run
+# allowance only needs a follow-up. They used to share one sentence.
+STOPPED = {
+    "RUN_BUDGET_EXHAUSTED": "本次运行的 token 额度已用完，可以继续追问，从这里接着做",
+    "PERSONAL_BUDGET_EXHAUSTED": (
+        "你的个人模型预算（费用、调用次数或 token）已用完，请联系租户管理员调整预算后再继续"
+    ),
+    "MODEL_PROVIDER_RATE_LIMITED": "模型服务暂时限流，请稍等一两分钟再试",
+    "MODEL_BUDGET_EXCEEDED": "本轮查找预算已用完，可以继续追问，让小Pai接着深入查",
+}
+# A run that learns nothing new for this many complete rounds in a row will not
+# find more (11-20: 4 of 26 no-result questions ran all 12 turns into the budget).
+# The next turn is then the last one, whatever the prompt version says.
+STALL_ROUNDS = 3
+FINAL_TURN_STALLED = (
+    "连续几轮查找都没有得到新的结果（查无记录或读取失败），继续查找不会更好，这是本次运行的最后一轮。"
+    "不要再调用任何工具（这一轮的工具调用不会执行），也不要再追问；"
+    "先用一两句说清查过哪些范围、没有找到什么、哪些读取没有成功，再给出具体的下一步"
+    "（例如换个说法、补充资料，或请有权限的人确认）。"
+    "summary、unknowns 和 unfinished 各写各自的信息，避免反复解释同一限制。"
+)
+STALLED_STOP = "连续几轮查找都没有得到新的结果，已停止继续查找，保留已完成动作与已核对结果。"
+
+
+def stalled_search(state):
+    """The rounds just before this turn learned nothing new STALL_ROUNDS times in a row."""
+    progress = state.get("retrieval_progress") or {}
+    return (progress.get("turn") == state["turns"]
+            and progress.get("idle_rounds", 0) >= STALL_ROUNDS)
+
+
 # D597: the result of every call in a batch that exceeds the run's tool allowance.
 TOOLS_SPENT = "本次运行的工具调用额度已用完，这一批调用都没有执行。"
 # P122 (D477): appended when format repair ran out and the model's own summary is kept.
@@ -164,69 +156,67 @@ def without_questions(output):
                            *(f"待你确认：{question}" for question in asked)]}
 
 
-class NodeHooks:
-    """What a node body leaves to its caller; these defaults keep everything in state.
-
-    The main graph runs with ``plugin_graph.PluginHooks``: a human answer arrives as a
-    committed reference and is read from the database, and large or provider-private
-    values stay in the run's ledger instead of graph state. Isolated children, which
-    never wait for a person, use the defaults.
-    """
-
-    def answer(self, scope, wait):
-        return wait()
-
-    def adoption(self, scope, wait):
-        # (answer, server-verified adoption). No witness exists without the database.
-        return wait(), None
-
-    def hydrate(self, scope, messages):
-        return messages
-
-    def dehydrate(self, scope, messages):
-        return messages
-
-    def pack(self, scope, entry):
-        return entry
-
-    def unpack(self, scope, entries):
-        return entries
-
-    def final(self, scope, output):
-        return output
-
-
 class AgentKernel:
     def __init__(self, ports, registry: ToolRegistry, catalog=None, budget=None, prompt=None):
         self.ports, self.registry = ports, registry
-        self.catalog, self.budget = catalog or SkillCatalog(), budget or Budget()
         self.prompt = prompt or PromptCatalog().active
+        if catalog is None and registry.catalog_factory is not None:
+            catalog = registry.catalog_factory(prompt_version=self.prompt.version)
+        if catalog is None:
+            catalog = getattr(ports, "catalog", None)
+        self.catalog = catalog if catalog is not None else SkillCatalog(
+            prompt_version=self.prompt.version
+        )
+        bound_version = getattr(self.catalog, "prompt_version", self.prompt.version)
+        if history_contract(bound_version) != history_contract(self.prompt.version):
+            raise DomainError(
+                "VERSION_CONFLICT", "技能上下文合同与当前提示词不一致，请重新加载运行配置。"
+            )
+        self.budget = budget or Budget()
         self.system, self.prompt_identity = self.prompt.compose(self.catalog.index)
-        # The full registry snapshot. What a call discloses is derived per turn from
-        # the skills loaded then (see compile.disclosed); loading never rewrites the
-        # system prefix, and nothing here is sent to the model as-is.
-        self.definitions = self.registry.definitions()
 
-    def nodes(self, scope: RunScope, *, preload=(), hooks=None):
+    def output_schema(self, isolation):
+        evidence = self.prompt.evidence_type(self.catalog, isolation)
+        if evidence is not None:
+            return evidence.model_json_schema()
+        if isolation == "main" and self.prompt.version in NATIVE_OUTPUT_VERSIONS:
+            return reply_channels(self.catalog.answer_type, version=self.prompt.version)
+        return WireAgentOutput.model_json_schema()
+
+    def nodes(self, scope: RunScope, *, preload=(), hooks):
         """The node bodies bound to one run, by graph node name."""
         ports, registry, catalog, budget = self.ports, self.registry, self.catalog, self.budget
-        hooks = hooks or NodeHooks()
+
+        native = scope.isolation == "main" and self.prompt.version in NATIVE_OUTPUT_VERSIONS
+        grounded = native and self.prompt.version == GROUNDED_REPLY_VERSION
+        daily = scope.daily_reply and scope.isolation == "main"
+        output_schema = daily_reply.SCHEMA if daily else self.output_schema(scope.isolation)
+
+        evidence = self.prompt.evidence_type(catalog, scope.isolation)
+        system, identity = self.system, self.prompt_identity
+        if daily:
+            system, identity = daily_reply.SYSTEM, daily_reply.IDENTITY
+        elif evidence is not None:
+            system, identity = self.prompt.evidence_prompt(evidence)
 
         def server_message(kind, source, body, *, legacy):
             # Typed JSON under message layout 2, the released text otherwise (D595).
             return typed(self.prompt.version, scope.isolation, kind, source, body,
                          legacy=legacy)
 
-        def disclosed(loaded):
+        def disclosed(loaded, bindings):
             """Only the loaded skills' commands reach the model this turn.
 
             Derived per model call, never captured once: a mid-run skill.load
             widens it, and the server is the only author. Anything callable
             without a loaded skill stays disclosed (see .disclosure).
             """
-            return json.loads(json.dumps(disclosure(
-                registry, scope.isolation, skill_operations(loaded.values()), scope,
-            )))
+            operations = set()
+            for binding in bindings:
+                operations.update(loaded[binding["key"]].visible_operations(
+                    binding.get("tool_groups", ()),
+                ))
+            return json.loads(json.dumps(disclosure(registry, scope.isolation, operations, scope)))
 
         def load_binding(skill):
             event_id = ports.emit(scope, {
@@ -260,12 +250,12 @@ class AgentKernel:
             ports.current(scope)
             loaded = {}
             skills = []
-            for name in preload:
+            for name in (() if daily else preload):
                 skill = catalog.load(name, scope, ports.enabled)
                 loaded[name] = load_binding(skill)
                 skills.append(skill)
             project_context = getattr(ports, "skill_context", None)
-            context = project_context(scope, state["goal"], bindings=tuple(
+            context = {} if daily else project_context(scope, state["goal"], bindings=tuple(
                 SkillBinding.model_validate(binding) for binding in loaded.values()
             )) if callable(project_context) else {"context": ports.context(scope, state["goal"])}
             envelope = {"goal": state["goal"], **context}
@@ -275,6 +265,14 @@ class AgentKernel:
                 envelope["row_schemas"] = row_schemas
             messages = [{"role": "user", "content": json.dumps(envelope, ensure_ascii=False)},
                         *({"role": "user", "content": skill.content} for skill in skills)]
+            for key in loaded:
+                hook = registry.skill_hooks.get(key)
+                if hook:
+                    for instruction in hook.on_prepare_messages(scope, state["goal"]):
+                        messages.append(server_message(
+                            "server_instruction", "runtime_state", {"instruction": instruction},
+                            legacy=instruction,
+                        ))
             return {
                 "run_id": str(scope.run_id),
                 "messages": messages,
@@ -286,7 +284,7 @@ class AgentKernel:
                 "tools_used": 0,
                 "validation_failures": 0,
                 "tool_results": [],
-                "pending_categories": [],
+                "pending_resolutions": [],
                 "consumed_input_refs": [],
                 "exhausted": False,
                 "output": {},
@@ -317,13 +315,16 @@ class AgentKernel:
             # so at the context tail; the tool definitions and the prefix do not change.
             # Calls it makes on this turn anyway are not run (user 2026-11-14): no turn
             # is left to use their results.
-            last = main and (tools_out or state["turns"] == budget.model_turns - 1)
+            spent = tools_out or state["turns"] == budget.model_turns - 1
+            stalled = main and not spent and stalled_search(state)
+            last = main and (spent or stalled)
             ports.emit(scope, {"type": "model_started", "turn": state["turns"] + 1})
             messages = hooks.hydrate(scope, state["messages"])
-            if last:
+            if last and not daily:
+                final = FINAL_TURN_STALLED if stalled else FINAL_TURN
                 messages = [*messages, server_message(
-                    "server_instruction", "runtime_state", {"instruction": FINAL_TURN},
-                    legacy=FINAL_TURN,
+                    "server_instruction", "runtime_state", {"instruction": final},
+                    legacy=final,
                 )]
             try:
                 envelope = json.loads(state["messages"][0]["content"])
@@ -332,7 +333,7 @@ class AgentKernel:
                     from .context_budget import required_items
 
                     missing = [item for item in required_items(
-                        self.system, disclosed(loaded), messages,
+                        self.system, disclosed(loaded, state["loaded"]), messages,
                     ) if item["field"] in {
                         "work_state.root_goal", "work_state.current_goal", "work_state.constraints",
                         "work_state.exclusions", "work_state.focus_objects", "work_state.citations",
@@ -341,7 +342,7 @@ class AgentKernel:
                         state, "context_incomplete：必需工作状态未完整载入，请核对本次携带后继续。"
                     )
                     stopped["output"].update(
-                        unfinished=[item["field"] for item in missing] or work_state["missing"],
+                        unfinished=[] if missing else work_state.get("missing", []),
                         result={"context_incomplete": True, "missing": missing,
                                 "actions": state["tool_results"]},
                     )
@@ -349,12 +350,12 @@ class AgentKernel:
                 model_step = getattr(ports, "model_step", None)
                 response = (model_step if callable(model_step) else ports.model)(
                     scope,
-                    system=self.system,
-                    messages=messages,
-                    tools=disclosed(loaded),
-                    output_schema=WireAgentOutput.model_json_schema(),
+                    system=system,
+                    messages=[{"role": "user", "content": state["goal"]}] if daily else messages,
+                    tools=[] if daily else disclosed(loaded, state["loaded"]),
+                    output_schema=output_schema,
                     loaded_skills=tuple(SkillBinding.model_validate(b) for b in state["loaded"]),
-                    prompt_identity=self.prompt_identity,
+                    prompt_identity=identity,
                 )
                 turn, admitted_messages = response if callable(model_step) else (
                     response, messages,
@@ -364,7 +365,7 @@ class AgentKernel:
                     missing = error.detail.get("missing", [])
                     stopped = partial(state, "context_incomplete：" + error.message)
                     stopped["output"].update(
-                        unfinished=[item["field"] for item in missing],
+                        unfinished=[],
                         result={"context_incomplete": True, "missing": missing,
                                 "context_budget": error.detail.get("context_budget", {}),
                                 "recovery": error.recovery,
@@ -378,9 +379,18 @@ class AgentKernel:
                     )
                 if error.code != "RATE_LIMITED":
                     raise
-                return partial(state, "服务限流或运行预算不足，保留已完成动作与已核对结果。")
+                stopped = partial(state, STOPPED.get(error.reason, error.message.rstrip("。"))
+                                  + "。已完成的动作和已核对的结果都已保留。")
+                stopped["output"]["result"]["stopped_by"] = error.reason
+                return stopped
             if not isinstance(turn, ModelTurn):
                 raise DomainError("VALIDATION_FAILED", "模型未返回登记的结构。")
+            if daily:
+                if turn.calls or not turn.text.strip():
+                    raise DomainError("VALIDATION_FAILED", "日常问答未收到可显示的正文。")
+                return {"calls": [], "turns": 1, "output": {
+                    "status": "completed", "summary": turn.text, "result": {},
+                }, "model_call_id": str(turn.ledger_call_id) if turn.ledger_call_id else None}
             calls = [c.model_dump(mode="json") for c in turn.calls]
             if len({c.id for c in turn.calls}) != len(turn.calls):
                 raise DomainError("VALIDATION_FAILED", "模型回复含重复协议调用身份。")
@@ -389,16 +399,43 @@ class AgentKernel:
                 assistant["provider_continuation"] = turn.continuation
             if calls and last:
                 # The last turn, or the tool allowance is spent: these calls are not run.
-                stopped = partial(state)
+                stopped = partial(state, STALLED_STOP) if stalled else partial(state)
                 stopped["turns"] = state["turns"] + 1
                 return stopped
+            for key in loaded if calls else ():
+                hook = registry.skill_hooks.get(key)
+                question = (
+                    hook.intercept_tool_calls(scope, state["goal"], turn.calls, state)
+                    if hook
+                    else None
+                )
+                if question:
+                    # No tool from this turn has run. Keep the question in the dialogue;
+                    # replaying a native tool request here would leave it without a result.
+                    return {
+                        "messages": hooks.dehydrate(scope, [
+                            *admitted_messages,
+                            {"role": "assistant", "content": question.model_dump_json()},
+                        ]),
+                        "calls": [], "turns": state["turns"] + 1,
+                        "output": {
+                            "status": "needs_input", "summary": "", "result": {},
+                            "questions": [question.model_dump(mode="json")], "unfinished": [],
+                        },
+                    }
             if calls:
                 assistant["tool_calls"] = calls
             output = turn.structured or {}
+            if evidence is not None and not calls:
+                output = {"status": "completed", "summary": "", "result": output}
+            if (native and scope.trigger == "conversation" and not calls
+                    and (not state["tools_used"] or grounded and state.get("history_reads_only"))
+                    and turn.structured is None and turn.text.strip()):
+                output = {"status": "completed", "summary": turn.text}
             if last and not calls and output.get("status") == "needs_input":
                 output = without_questions(output)
             if (main and not calls and not output and turn.text.strip()
-                    and state["turns"] + 1 >= budget.model_turns):
+                    and (stalled or state["turns"] + 1 >= budget.model_turns)):
                 # D617: the model answered in the reply's text instead of the final-answer
                 # form, and no turn is left to ask for it. The text goes to verify as a
                 # result without the registered structure, which keeps it under P122:
@@ -437,6 +474,7 @@ class AgentKernel:
                 ))
                 ports.current(scope)
                 return {
+                    "answered_question": True,
                     "messages": [
                         *state["messages"],
                         server_message(
@@ -447,6 +485,14 @@ class AgentKernel:
                     "output": {},
                 }
             return {}
+
+        def registered(name):
+            # A name the model made up is that call's own error, returned to the model
+            # by ``call_tool`` below; it never fails the rest of the batch (D479).
+            try:
+                return registry.get(name)
+            except DomainError:
+                return None
 
         def tools(state):
             ports.current(scope)
@@ -504,9 +550,24 @@ class AgentKernel:
                 if call.name == "skill.load":
                     registry.authorize(scope, call.name, call.arguments, loaded, ports.enabled)
                     request = tool_arguments(SkillLoadInput, call.arguments)
-                    skill = catalog.load(request.name, scope, ports.enabled)
+                    key, separator, group = request.name.partition("/")
+                    skill = catalog.load(key, scope, ports.enabled)
+                    if separator:
+                        if key not in bindings or group not in skill.group_by_tool.values():
+                            raise DomainError("VALIDATION_FAILED",
+                                              "请先加载技能，再选择其中列出的工具组。")
+                        groups = set(bindings[key].get("tool_groups", ()))
+                        groups.add(group)
+                        bindings[key] = {**bindings[key], "tool_groups": sorted(groups)}
+                        names = sorted(name for name, owner in skill.group_by_tool.items()
+                                       if owner == group and registry.get(name).available_in(scope))
+                        return registry.check_result(call.name, {
+                            "skill": key, "version": skill.version,
+                            "content": f"{group} 已加载，下一轮可用：" + "、".join(names),
+                        })
                     loaded[skill.key] = skill
-                    bindings[skill.key] = load_binding(skill)
+                    if skill.key not in bindings or not skill.group_by_tool:
+                        bindings[skill.key] = load_binding(skill)
                     result = {"skill": skill.key, "version": skill.version,
                               "content": skill.content}
                     if rows := extraction_declarations(skill):
@@ -516,12 +577,26 @@ class AgentKernel:
                         result.update(project_context(scope, state["goal"], bindings=tuple(
                             SkillBinding.model_validate(binding) for binding in bindings.values()
                         )))
-                    return result
+                    return registry.check_result(call.name, result)
                 spec = registry.authorize(scope, call.name, call.arguments, loaded, ports.enabled)
+                # A group loaded by a sibling call first becomes visible on the next turn.
+                # Use the binding that actually generated this call, including for T1/T2.
+                sources = [
+                    skill for skill in loaded.values()
+                    if (bound := model_skills.get(skill.key))
+                    and bound["load_event_id"] == bindings[skill.key]["load_event_id"]
+                    and spec.name in skill.visible_operations(bound.get("tool_groups", ()))
+                ] if spec.requires_loaded_skill else []
+                if not sources and spec.requires_loaded_skill:
+                    for skill in loaded.values():
+                        if group := skill.group_by_tool.get(spec.name):
+                            raise DomainError("FORBIDDEN_SCOPE",
+                                              f"请先用 skill.load 加载 {skill.key}/{group}。")
                 ports.emit(scope, {"type": "tool_started", "tool": spec.name, "call_id": call.id})
                 if spec.kind != "write":
                     if state["model_call_id"]:
-                        result = ports.read(
+                        read = ports.prepare_subtask if spec.subtask else ports.read
+                        result = read(
                             scope, spec, call.arguments, intent,
                             source=ReadSource(
                                 model_call_id=UUID(state["model_call_id"]), response_index=index,
@@ -532,19 +607,15 @@ class AgentKernel:
                         # BoundHost refuses this path; it never creates trusted reads.
                         result = ports.read(scope, spec, call.arguments, intent)
                 elif spec.tier in {"T1", "T2-prepare-only"}:
-                    if spec.name == "verification.preparation.record":
-                        # A preparation candidate retains the actual completed model
-                        # response and the method disclosed before this turn.
-                        binding = model_skills.get("test_verification")
-                        skill = loaded.get("test_verification")
-                        if (not binding or skill is None or spec.name not in skill.operations
-                            or bindings[skill.key] != binding):
+                    if spec.prepare_requires_source:
+                        binding = model_skills[sources[0].key] if sources else None
+                        if not binding:
                             raise DomainError(
-                                "FORBIDDEN_SCOPE", "复验准备须来自实际已加载方法的模型调用。",
+                                "FORBIDDEN_SCOPE", "准备动作须来自实际已加载方法的模型调用。"
                             )
                         if not state["model_call_id"]:
                             raise DomainError(
-                                "SOURCE_UNAVAILABLE", "复验准备缺少实际模型调用账本。",
+                                "SOURCE_UNAVAILABLE", "准备动作缺少实际模型调用账本。",
                             )
                         source = WriteSource(
                             skill=SkillBinding.model_validate(binding),
@@ -557,10 +628,7 @@ class AgentKernel:
                     skill = next(
                         (
                             s
-                            for s in loaded.values()
-                            if spec.name in s.operations
-                            and bindings[s.key] == model_skills.get(s.key)
-                            and ports.qualified(scope, s, spec.name)
+                            for s in sources if ports.qualified(scope, s, spec.name)
                         ),
                         None,
                     )
@@ -570,33 +638,25 @@ class AgentKernel:
                         if not state["model_call_id"]:
                             raise DomainError("SOURCE_UNAVAILABLE", "T0 缺少实际模型调用账本。")
                         source = WriteSource(
-                            skill=SkillBinding.model_validate(bindings[skill.key]),
+                            skill=SkillBinding.model_validate(model_skills[skill.key]),
                             model_call_id=UUID(state["model_call_id"]), response_index=index,
                         )
                         try:
                             result = ports.write(scope, spec, call.arguments, intent, source=source)
                         except DomainError as error:
-                            if spec.name != "proposal.item.patch" or (
-                                error.code != "CONFIRMATION_REQUIRED"
-                                or error.detail.get("reason") not in {
-                                    "human_value_protected", "question_confirmation_required",
-                                }
-                            ):
+                            if (error.code != "CONFIRMATION_REQUIRED"
+                                or not spec.fallback_to_prepare_on_confirmation
+                                or error.detail.get("allow_prepare_fallback") is not True):
                                 raise
                             result = ports.prepare(scope, spec, call.arguments, intent)
                         else:
                             result = ports.receipt(scope, result)
                 ports.current(scope)
-                ports.emit(scope, {"type": "tool_finished", "tool": spec.name, "call_id": call.id})
+                if not isinstance(result, DeferredRead):
+                    ports.emit(
+                        scope, {"type": "tool_finished", "tool": spec.name, "call_id": call.id}
+                    )
                 return result
-
-            def registered(name):
-                # A name the model made up is that call's own error, returned to the model
-                # by ``call_tool`` below; it never fails the rest of the batch (D479).
-                try:
-                    return registry.get(name)
-                except DomainError:
-                    return None
 
             # Authorization always happens in each worker before its fresh query.
             parallel, serial = [], []
@@ -613,6 +673,8 @@ class AgentKernel:
                     try:
                         answers[call.id] = futures[call.id].result()
                     except DomainError as exc:
+                        if exc.code == "CANCELLED_RUN":
+                            raise
                         answers[call.id] = {"error": exc.payload()}
             for index, call in serial:
                 try:
@@ -621,35 +683,73 @@ class AgentKernel:
                     if exc.code == "CANCELLED_RUN":
                         raise
                     answers[call.id] = {"error": exc.payload()}
+            deferred = [{**value.descriptor, "tool_call_id": key}
+                        for key, value in answers.items() if isinstance(value, DeferredRead)]
+            if deferred:
+                ordinary = {}
+                for call in calls:
+                    value = answers[call.id]
+                    if not isinstance(value, DeferredRead):
+                        spec = registered(call.name)
+                        ordinary[call.id] = hooks.pack(
+                            scope,
+                            {
+                                "value": value,
+                                "tool": call.name,
+                                "tier": spec.tier if spec else "READ",
+                            },
+                        )
+                return {"pending_subtasks": deferred, "batch_answers": ordinary,
+                        "loaded": list(bindings.values())}
+            return finish_batch(state, calls, answers, bindings, registered)
+
+        def collect_subtasks(state):
+            ports.current(scope)
+            calls = [ToolCall.model_validate(c) for c in state["calls"]]
+            answers = {key: hooks.unpack(scope, [entry])[0]["value"]
+                       for key, entry in state["batch_answers"].items()}
+            names = {call.id: call.name for call in calls}
+            for work in state["pending_subtasks"]:
+                call_id = work["tool_call_id"]
+                try:
+                    answers[call_id] = ports.collect_subtask(scope, work)
+                    ports.emit(
+                        scope, {"type": "tool_finished", "tool": names[call_id], "call_id": call_id}
+                    )
+                except DomainError as error:
+                    if error.code == "CANCELLED_RUN":
+                        raise
+                    answers[call_id] = {"error": error.payload()}
+            bindings = {b["key"]: b for b in state["loaded"]}
+            return {**finish_batch(state, calls, answers, bindings, registered),
+                    "pending_subtasks": [], "batch_answers": {}}
+
+        def finish_batch(state, calls, answers, bindings, registered):
             # Each failure says what to do next, and stops a repeated one (D246).
             history = list(state["tool_results"])
             for call in calls:
-                answers[call.id] = annotate_failure(answers[call.id], call.name, history)
+                answers[call.id] = annotate_failure(
+                    answers[call.id], call.name, history, classifier=registry.error_classifier
+                )
                 history.append({"tool": call.name, "value": answers[call.id]})
-            pending = list(state.get("pending_categories", []))
+            pending = list(state.get("pending_resolutions", []))
             for call in calls:
                 value = answers[call.id]
-                if (call.name != "category.create" or not isinstance(value, dict)
-                        or value.get("requires_human") is not True):
+                spec = registered(call.name)
+                if (
+                    not spec
+                    or not spec.resolution_kind
+                    or not isinstance(value, dict)
+                    or value.get("requires_human") is not True
+                ):
                     continue
-                try:
-                    event_id = value["event_id"]
-                    payload = value["payload"]
-                    fingerprint = payload["candidate_digest"]
-                    if (
-                        not isinstance(event_id, str) or str(UUID(event_id)) != event_id
-                        or payload["prepared_by_run_id"] != str(scope.run_id)
-                        or not isinstance(fingerprint, str)
-                        or re.fullmatch(r"[a-f0-9]{64}", fingerprint) is None
-                    ):
-                        raise ValueError
-                except (KeyError, TypeError, ValueError):
-                    raise DomainError(
-                        "SOURCE_UNAVAILABLE", "品类候选缺少服务器等待引用。",
-                    ) from None
-                item = {"event_id": event_id, "run_id": str(scope.run_id),
-                        "candidate_digest": fingerprint}
-                same = [row for row in pending if row["event_id"] == event_id]
+                verifier = registry.resolution_verifiers.get(spec.resolution_kind)
+                if verifier is None:
+                    raise DomainError("SOURCE_UNAVAILABLE", "工具缺少已登记的确认回执核验器。")
+                ref = verifier.pending(scope, value)
+                item = PendingResolution(kind=spec.resolution_kind, tool=call.name, reference=ref)
+                same = [row for row in pending if row["kind"] == item["kind"]
+                        and verifier.key(row["reference"]) == verifier.key(ref)]
                 if same and same != [item]:
                     raise DomainError("DUPLICATE_INTENT_CONFLICT", "候选等待引用已变化。")
                 if not same:
@@ -675,17 +775,52 @@ class AgentKernel:
                     for c in calls
                 ],
             ]
-            from .context_runtime import progress_message
+            from .context_runtime import idle_progress, progress_message, retrieval_progress
 
+            retrieval = {}
+            # Counted for every main run, so the stall stop does not depend on the prompt
+            # version; only the native prompts are also given D602's hint below.
+            main = scope.isolation == "main"
+            if main:
+                previous = state.get("retrieval_progress", {})
+                if previous.get("turn") != state["turns"] - 1:
+                    previous = {}
+                # D602's stricter count resets on any round it cannot judge; a reset
+                # round stores no ``sources``, so the next one starts it afresh.
+                strict = retrieval_progress(
+                    {key: previous[key] for key in ("sources", "zero_gain_rounds")
+                     if key in previous},
+                    calls, answers, registry.search_sources,
+                ) if registry.search_sources else {}
+                retrieval = {**strict, **idle_progress(previous, calls, answers,
+                                                        registry.search_sources),
+                             "turn": state["turns"]}
             tokens = getattr(ports, "runtime_budget", None)
             progress = progress_message(
                 messages=messages, goal=state["goal"], turn=state["turns"],
                 tools_used=state["tools_used"] + len(calls),
                 model_limit=budget.model_turns, tool_limit=budget.tool_calls,
+                zero_gain_rounds=retrieval.get("zero_gain_rounds", 0) if native else 0,
                 token_remaining=tokens(scope) if state["turns"] >= 4 and callable(tokens) else None,
             )
             if progress:
                 messages.append(progress)
+            history_reads_only = False
+            if grounded:
+                only_history_before = (not state["tools_used"]
+                                       or state.get("history_reads_only", False))
+                history_reads_only = only_history_before and all(
+                    c.name == "conversation.history" and isinstance(answers[c.id], dict)
+                    and isinstance(answers[c.id].get("turns"), list) and answers[c.id]["turns"]
+                    and "error" not in answers[c.id] for c in calls
+                )
+                instruction = (
+                    "可以直接用正文回答本会话先前说过的内容。"
+                    if history_reads_only else
+                    "有充分依据就调用 pdos_agent_output 交付；读取失败的查询没有返回命中数。"
+                )
+                messages.append(server_message("server_instruction", "runtime_state",
+                                               {"instruction": instruction}, legacy=instruction))
             return {
                 "messages": messages,
                 "loaded": list(bindings.values()),
@@ -709,37 +844,47 @@ class AgentKernel:
                     ],
                 ],
                 "tools_used": state["tools_used"] + len(calls),
-                "pending_categories": pending,
+                "pending_resolutions": pending,
+                **({"retrieval_progress": retrieval} if main else {}),
+                **({"history_reads_only": history_reads_only} if grounded else {}),
             }
 
-        def await_category_adoption(state):
+        def await_resolution(state):
             ports.current(scope)
-            pending = state.get("pending_categories", [])
+            pending = state.get("pending_resolutions", [])
             if not pending:
                 return {}
             current = pending[0]
-            answer, trusted = hooks.adoption(
-                scope, lambda: interrupt({"type": "category_adoption", **current}),
+            answer, trusted = hooks.resolution(
+                scope, lambda: interrupt({**current["reference"], "type": current["kind"]}),
             )
             ports.current(scope)
-            if not isinstance(trusted, VerifiedCategoryAdoption):
-                raise DomainError("FORBIDDEN_SCOPE", "普通答复不能代替实际品类采用回执。")
+            if not isinstance(trusted, VerifiedResolution):
+                raise DomainError("FORBIDDEN_SCOPE", "普通答复不能代替服务器回执。")
             envelope = trusted.envelope()
-            if answer != envelope or envelope["input_ref"] in state.get("consumed_input_refs", []):
-                raise DomainError("FORBIDDEN_SCOPE", "采用输入未核对或已被消费。")
-            adopted_index = _adoption_index(scope, pending, envelope)
+            if answer != envelope or trusted.input_ref in state.get("consumed_input_refs", []):
+                raise DomainError("FORBIDDEN_SCOPE", "确认输入未核对或已被消费。")
+            verifier = registry.resolution_verifiers.get(trusted.kind)
+            if verifier is None:
+                raise DomainError("FORBIDDEN_SCOPE", "当前运行没有登记此确认回执类型。")
+            resolved_index = next((index for index, item in enumerate(pending)
+                                  if item["kind"] == trusted.kind and
+                                  verifier.matches(scope, item["reference"], trusted)), None)
+            if resolved_index is None:
+                raise DomainError("FORBIDDEN_SCOPE", "确认回执不属于本次运行的待确认候选。")
+            selected = pending[resolved_index]
             return {
-                "pending_categories": pending[:adopted_index] + pending[adopted_index + 1:],
+                "pending_resolutions": pending[:resolved_index] + pending[resolved_index + 1:],
                 "consumed_input_refs": [
                     *state.get("consumed_input_refs", []), envelope["input_ref"],
                 ],
                 "messages": [*state["messages"], server_message(
-                    "category_adoption", "server", envelope,
+                    trusted.kind, "server", envelope,
                     legacy=json.dumps(envelope, ensure_ascii=False),
                 )],
                 "tool_results": [*state["tool_results"], {
-                    "tool": "category.create", "tier": "T1", "taint": "trusted",
-                    "value": {"state": "adopted", **envelope},
+                    "tool": selected["tool"], "tier": "T1", "taint": "trusted",
+                    "value": {"state": verifier.result_state, **envelope},
                 }],
             }
 
@@ -749,13 +894,17 @@ class AgentKernel:
             try:
                 try:
                     result = AgentOutput.model_validate(state["output"]).model_dump(mode="json")
+                    if evidence is not None and not state.get("exhausted"):
+                        result["result"] = evidence.model_validate(result["result"]).model_dump(
+                            mode="json"
+                        )
                 except ValidationError:
                     structural = True  # Never reached reference verification.
                     raise
                 if state.get("exhausted") and result["result"].get("context_incomplete"):
                     return {"output": result}
                 if scope.isolation != "main":
-                    from .result_continuation import incomplete_views
+                    from pdos_next.agent.kernel.disclosure import incomplete_views
 
                     pending = incomplete_views(hooks.unpack(scope, state["tool_results"]))
                     if pending:
@@ -775,7 +924,7 @@ class AgentKernel:
             except (ValueError, ValidationError, DomainError) as error:
                 failures = state["validation_failures"] + 1
                 main = scope.isolation == "main"
-                spent = main and state["turns"] >= budget.model_turns  # No turn left to repair.
+                spent = daily or main and state["turns"] >= budget.model_turns
                 if failures > budget.validation_retries or state.get("exhausted") or spent:
                     # P122 (D477): a result that only failed the structure check keeps the
                     # model's own summary, marked as unverified. One that reference
@@ -827,76 +976,8 @@ class AgentKernel:
             "model": model,
             "route": route,
             "tools": tools,
-            "await_category_adoption": await_category_adoption,
+            "collect_subtasks": collect_subtasks,
+            "await_resolution": await_resolution,
             "verify": verify,
             "finalize": finalize,
         }
-
-    def compile(self, scope: RunScope, *, checkpointer=None, preload=()):
-        """The in-process graph of an isolated child task.
-
-        The main graph is assembled by ``plugin_graph`` and run by Temporal (P100).
-        """
-        def choose(state):
-            if state["calls"]:
-                return "tools"
-            return "model" if not state["output"] else "verify"
-
-        graph = StateGraph(GraphState)
-        for name, node in self.nodes(scope, preload=preload).items():
-            graph.add_node(name, node)
-        graph.add_edge(START, "prepare_context")
-        graph.add_edge("prepare_context", "model")
-        graph.add_edge("model", "route")
-        graph.add_conditional_edges("route", choose, ["tools", "model", "verify"])
-        def after_tools(state):
-            return "await_category_adoption" if state.get("pending_categories") else "model"
-
-        graph.add_conditional_edges("tools", after_tools, ["await_category_adoption", "model"])
-        graph.add_conditional_edges(
-            "await_category_adoption", after_tools, ["await_category_adoption", "model"]
-        )
-        graph.add_conditional_edges("verify", lambda s: "finalize" if s["output"] else "model")
-        graph.add_edge("finalize", END)
-        return graph.compile(checkpointer=checkpointer)
-
-    def execute(self, scope, *, goal=None, checkpointer=None, preload=(), execution_key=None):
-        """Run an isolated child task to its end inside the caller's tool call.
-
-        With a checkpointer, a child that was cut off resumes from its last checkpoint
-        and a finished one returns its stored result. A child cannot be answered: if
-        its graph stops to ask, the caller sees the interruption and treats it as
-        unfinished.
-        """
-        from pdos_agent_runtime.graph import registered_graph_context
-
-        self.ports.current(scope)
-        compiled = self.compile(scope, checkpointer=checkpointer, preload=preload)
-        thread_id = f"xiaopai:{scope.tenant_id}:{scope.session_id}:{scope.run_id}"
-        if scope.isolation != "main":
-            from pdos_next.core.service import digest
-
-            if execution_key is None:
-                raise DomainError("VALIDATION_FAILED", "隔离子任务须绑定服务器执行引用。")
-            thread_id += ":" + digest([scope.run_id, scope.isolation, execution_key])
-        config = {
-            "configurable": {"thread_id": thread_id},
-            "recursion_limit": 200,
-        }
-        saved = compiled.get_state(config) if checkpointer is not None else None
-        if saved and saved.values:
-            if saved.values.get("run_id", str(scope.run_id)) != str(scope.run_id):
-                raise DomainError("FORBIDDEN_SCOPE", "原检查点属于其他运行，不能恢复。", 403)
-            restore_checkpoint = getattr(self.ports, "restore_checkpoint", None)
-            if callable(restore_checkpoint):
-                restore_checkpoint(scope, saved.values)
-            if not saved.next:
-                return saved.values
-            interruptions = [i for task in saved.tasks for i in task.interrupts]
-            if interruptions:
-                return {**saved.values, "__interrupt__": interruptions}
-            payload = None
-        else:
-            payload = {"goal": goal, "run_id": str(scope.run_id)}
-        with registered_graph_context("xiaopai"):
-            return compiled.invoke(payload, config)

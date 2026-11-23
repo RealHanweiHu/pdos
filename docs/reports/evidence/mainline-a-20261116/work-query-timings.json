@@ -1,0 +1,7 @@
+{
+  "nature": "Read-only actual app-role duplicate lookup for an uncreated key in the 17-task derived project. Current/source RLS remains enabled.",
+  "seconds": {
+    "nested_current": 1.054,
+    "materialized_current": 0.833
+  }
+}

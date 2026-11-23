@@ -121,6 +121,8 @@ function actionsEnv(t, { personal = false, storage = memory() } = {}) {
 
 test("personal completed answer requires an explicit current target and keeps the actual original run", async t => {
   const e = actionsEnv(t, { personal: true }); await e.flush();
+  assert.equal(e.calls.length, 0, "Merely reading an answer does not list categories");
+  e.tree().props.onToggle({ currentTarget: { open: true } }); await e.flush();
   assert.equal(e.calls.length, 1); assert.equal(e.calls[0].route, "v1/categories");
   assert.equal(e.find("存为公司知识").props.disabled, true);
   e.calls[0].resolve([{ id: category, name: "合成品类" }]); await e.flush();

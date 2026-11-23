@@ -10,7 +10,7 @@ from dataclasses import replace
 
 from sqlalchemy import String, cast, func, or_, select
 
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun
+from pdos_next.agent.session.models import AgentEvent, AgentRun
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Category, RequestKey
 from pdos_next.domain.categories.preproject.models import Proposal
@@ -79,7 +79,7 @@ def _visible(session, ctx, run):
         from pdos_next.domain.categories.preproject.access import proposal
 
         proposal(session, ctx, run.proposal_id)
-    from pdos_next.agent.kernel.project_scope import require_project
+    from pdos_next.agent.domain_bindings.project_scope import require_project
 
     require_project(session, ctx, run.project_id, run.product_id)
 
@@ -88,18 +88,10 @@ def _questions(session, run):
     if run.state != "waiting_input" or run.error_code in REVIEW_CODES:
         return None, None
     from pdos_next.agent.enterprise_search.assistant_answer import checked_sources
+    from pdos_next.agent.session.run_store import pending_question
 
     checked_sources(session, run)
-    event = session.scalar(
-        select(AgentEvent)
-        .where(
-            AgentEvent.tenant_id == run.tenant_id,
-            AgentEvent.run_id == run.id,
-            AgentEvent.body["type"].astext == "needs_input",
-        )
-        .order_by(AgentEvent.sequence.desc())
-        .limit(1)
-    )
+    event = pending_question(session, run)
     raw = event.body.get("questions") if event else None
     if not isinstance(raw, list):
         return None, None
@@ -154,7 +146,7 @@ def _candidate(item):
 
 
 def _group(session, ctx, run, category):
-    from pdos_next.agent.kernel.domain_candidates import project_rows
+    from pdos_next.agent.domain_bindings.domain_candidates import project_rows
 
     _visible(session, ctx, run)
     candidates = []

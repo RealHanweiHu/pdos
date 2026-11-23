@@ -40,7 +40,7 @@ export function BuildSupplyCommitments({ api, product, build, principalId, mater
     lock.current = true; setBusy(true); setError(""); setNotice(""); setPending(command);
     try {
       const receipt = await api<Receipt>("v1/commands", command);
-      if (!receipt.id || receipt.subject_type !== "supply_commitment") throw new Error("本次回执尚未确认，请按原请求重试。");
+      if (!receipt.id || receipt.subject_type !== "supply_commitment") throw new Error("没能确认是否登记成功，请点“重新提交”核对。");
       if (!alive.current) return;
       setPending(null); setEditing(null); setNotice(done);
       if (command.payload.record.action === "create") setDraft(blankPromise());
@@ -62,7 +62,7 @@ export function BuildSupplyCommitments({ api, product, build, principalId, mater
     </header>
     {error && <p role="alert" className="rounded-lg border border-destructive p-3 text-sm text-destructive [overflow-wrap:anywhere]">{error}</p>}
     {notice && <p role="status" className="rounded-lg border border-border p-3 text-sm">{notice}</p>}
-    {pending && <div className="rounded-lg border border-primary p-3 text-sm"><p>上一次登记的结果尚未确认；原请求与原标识已保留，重试不会重复登记。</p><Button className="mt-2" size="sm" disabled={busy} onClick={() => void send(pending, "已按原请求完成登记。")}>按原请求重试</Button></div>}
+    {pending && <div className="rounded-lg border border-primary p-3 text-sm"><p>上次登记没有确认结果，重新提交不会重复登记。</p><Button className="mt-2" size="sm" disabled={busy} onClick={() => void send(pending, "已登记。")}>重新提交</Button></div>}
     {loading && !board && <p role="status" className="subtle text-sm">正在读取本轮的需求、承诺与实到…</p>}
     {board && <div className="overflow-x-auto"><table className="w-full min-w-[520px] text-sm"><thead><tr className="text-left subtle"><th className="py-2 pr-3 font-medium">物料</th><th className="py-2 pr-3 font-medium">本轮需求</th><th className="py-2 pr-3 font-medium">供方承诺</th><th className="py-2 font-medium">实到（快照）</th></tr></thead><tbody>
       {board.lines.map(line => <tr key={line.item_id} className="border-t border-border align-top"><td className="py-2 pr-3">{(line.material_id && names.get(line.material_id)) ?? line.item_id}</td><td className="py-2 pr-3">{quantityText(line.required_quantity, line.unit)}</td><td className="py-2 pr-3">{line.commitments.length ? `${line.open_commitments} 条跟进中${line.check_due ? ` · ${line.check_due} 条已到检查日` : ""}` : "无"}</td><td className="py-2">到货：{actualText(line.actual.received)}<br/><span className="subtle">库存：{actualText(line.actual.on_hand)}</span></td></tr>)}

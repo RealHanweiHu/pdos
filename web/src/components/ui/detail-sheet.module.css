@@ -13,3 +13,15 @@
 .sheet[data-size="wide"] { width:min(880px,100vw); }
 .workBody { overflow:auto; min-height:0; flex:1; padding:20px 24px 32px; font-size:13px; }
 @media(max-width:640px) { .workBody { padding:16px; } }
+
+/* Floating panel: inset from the edges, soft depth, slides in from the right. */
+@keyframes sheet-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes sheet-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (min-width: 641px) {
+  .sheet { inset: 8px 8px 8px auto; height: calc(100dvh - 16px); max-height: calc(100dvh - 16px); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 24px 64px rgb(24 24 27 / .16), 0 2px 8px rgb(24 24 27 / .06); }
+  :global(.dark) .sheet { box-shadow: 0 24px 64px rgb(0 0 0 / .55), 0 2px 8px rgb(0 0 0 / .4); }
+}
+.sheet[open] { animation: sheet-in 240ms cubic-bezier(.2, .7, .2, 1) both; }
+.sheet[open]::backdrop { animation: sheet-fade 200ms ease-out both; background: rgb(24 24 27 / 22%); }
+.sheet > header { font-size: 12.5px; font-weight: 550; color: var(--foreground); }
+@media (prefers-reduced-motion: reduce) { .sheet[open], .sheet[open]::backdrop { animation: none; } }

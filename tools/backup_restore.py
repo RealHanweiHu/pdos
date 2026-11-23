@@ -263,7 +263,7 @@ def source_stores() -> list[dict]:
         state = workflow_environment.read_verified(ignore_native=True)
         base = state["bootstrap_url"].rsplit("/", 1)[0]
         for name, database in (
-            ("checkpoints", "pdos_checkpoints"),
+            *([("checkpoints", "pdos_checkpoints")] if state.get("checkpoint_url") else []),
             ("temporal", "pdos_temporal"),
             ("temporal_visibility", "pdos_visibility"),
         ):
@@ -580,7 +580,7 @@ def restore(backup_dir: Path) -> Path:
     }
     private_json(directory / "runtime.json", runtime)
 
-    # Temporal persistence, visibility and LangGraph checkpoints share one state container.
+    # Older archives can include the former checkpoint database alongside Temporal.
     state_names = [
         name for name in ("checkpoints", "temporal", "temporal_visibility") if name in databases
     ]
@@ -598,7 +598,7 @@ def restore(backup_dir: Path) -> Path:
         bootstrap = f"postgresql://postgres:{state_password}@127.0.0.1:{holder['port']}/postgres"
         wait_ready(bootstrap)
         state_passwords = apply_roles(
-            bootstrap, (backup_dir / manifest["roles"]["checkpoints"]).read_text(), "postgres"
+            bootstrap, (backup_dir / manifest["roles"][state_names[0]]).read_text(), "postgres"
         )
         owners = {
             "checkpoints": "pdos_checkpoint",
@@ -635,11 +635,14 @@ def restore(backup_dir: Path) -> Path:
             "db_container_id": holder["container_id"],
             "db_port": holder["port"],
             "bootstrap_url": bootstrap,
-            "checkpoint_url": f"postgresql+psycopg://pdos_checkpoint:{state_passwords['pdos_checkpoint']}"
-            f"@127.0.0.1:{holder['port']}/pdos_checkpoints",
             "temporal_password": state_passwords.get("pdos_temporal"),
             "server_port": 0,
         }
+        if "checkpoints" in databases:
+            workflows["checkpoint_url"] = (
+                f"postgresql+psycopg://pdos_checkpoint:{state_passwords['pdos_checkpoint']}"
+                f"@127.0.0.1:{holder['port']}/pdos_checkpoints"
+            )
         private_json(directory / "workflows.json", workflows)
 
     if "agent_runtime" in databases:
@@ -713,10 +716,11 @@ def restore_urls(directory: Path) -> dict:
     if workflows.exists():
         base = json.loads(workflows.read_text())["bootstrap_url"].rsplit("/", 1)[0]
         urls.update(
-            checkpoints=f"{base}/pdos_checkpoints",
             temporal=f"{base}/pdos_temporal",
             temporal_visibility=f"{base}/pdos_visibility",
         )
+        if json.loads(workflows.read_text()).get("checkpoint_url"):
+            urls["checkpoints"] = f"{base}/pdos_checkpoints"
     runtime = directory / "agent-runtime.json"
     if runtime.exists():
         urls["agent_runtime"] = json.loads(runtime.read_text())["environment"][

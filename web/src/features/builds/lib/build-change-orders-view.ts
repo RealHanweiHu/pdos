@@ -8,7 +8,7 @@ import { qualityReads, qualityRecord, qualityRevision, qualitySame, qualitySourc
 
 export type OrderApi = <T>(path: string, body?: unknown) => Promise<T>;
 export type OrderOperation = "change.selection.decide" | "change.order.prepare";
-export const orderNames: Record<OrderOperation, string> = { "change.selection.decide": "具名决定逐项适用性", "change.order.prepare": "准备变更令与明确生效计划" };
+export const orderNames: Record<OrderOperation, string> = { "change.selection.decide": "适用性判断", "change.order.prepare": "准备变更令" };
 export const orderRecord = qualityRecord, orderSame = qualitySame, orderSource = qualitySource, orderSourceKey = qualitySourceKey;
 export type OrderSource = QualitySource;
 export type OrderItem = CommandPlan["items"][number];
@@ -71,9 +71,9 @@ export function orderSelectionUsable(row: OrderSelection, now = Date.now()): boo
 export function fieldPlanRequest(context: OrderContext, draft: FieldPlanDraft, productId: string, now = Date.now()): MaterialRequest {
   const feedback = context.field_basis_options?.find(row => fieldBasisKey(row) === draft.feedbackKey), executor = context.executor_options?.find(row => row.id === draft.executorId), object = context.object_options.find(row => orderRefKey(row.ref) === draft.objectKey), expectedKind = draft.kind === "new_engineering_configuration" ? "engineering_configuration" : "manufacturing_configuration";
   const oldBuild = draft.adoptionMode ? context.old_builds?.find(row => orderRefKey(row.ref) === draft.oldBuildKey) : null;
-  if (draft.adoptionMode && (!oldBuild || !context.adoption_condition)) throw new Error("请明确选择服务器列出的真实前轮 Build，并采用固定的继任开发 Build 条件。");
+  if (draft.adoptionMode && (!oldBuild || !context.adoption_condition)) throw new Error("请选择列表中的前轮 Build。");
   const conditions = draft.adoptionMode ? [context.adoption_condition!] : draft.conditions.split(/\r?\n/).map(row => row.trim()).filter(Boolean), description = draft.description.trim(), verification = draft.verification.trim(), reason = draft.reason.trim(), deadline = draft.validUntil.trim();
-  if (!feedback || !executor || !object || object.ref.kind !== expectedKind || !uuid(draft.itemId) || !uuid(draft.intentId) || !conditions.length || !description || !verification || !reason || [description, verification, reason, ...conditions].some(value => value.length > 2000) || !["applicable", "not_applicable", "unknown"].includes(draft.status) || deadline && (!qualityTime(deadline) || Date.parse(deadline) <= now)) throw new Error("请明确选择实际反馈、配置和执行人，填写未来实施意图、条件、复验要求与具名适用性判断；不采用已发生处置冒充未来计划。");
+  if (!feedback || !executor || !object || object.ref.kind !== expectedKind || !uuid(draft.itemId) || !uuid(draft.intentId) || !conditions.length || !description || !verification || !reason || [description, verification, reason, ...conditions].some(value => value.length > 2000) || !["applicable", "not_applicable", "unknown"].includes(draft.status) || deadline && (!qualityTime(deadline) || Date.parse(deadline) <= now)) throw new Error("请选择反馈、配置和执行人，并填写实施意图、适用条件、复验要求和适用性判断。");
   const fixed = { ...object.ref, key: object.ref.key ?? null }, identity = `${fixed.kind}:${fixed.id}:${fixed.revision}:${fixed.key ?? ""}`;
   const item: OrderItem = { id: draft.itemId, discipline: expectedKind === "engineering_configuration" ? "engineering" : "manufacturing", selection: { objects: [fixed], units: [`object:${identity}`], conditions, sources: [{ ...object.source }] }, intent: { id: draft.intentId, kind: draft.kind, basis: [{ ...fixed }, ...(oldBuild ? [{ ...oldBuild.ref, key: null }] : [])], description }, verification_requirement: verification };
   return { path: `v1/products/${productId}/change-execution/selection-material`, body: { change_id: context.change.change_id, expected_change_revision: context.change.revision, field_intent: { kind: "field_intent", feedback: { ...feedback.feedback }, executor_id: executor.id }, item, status: draft.status, valid_until: deadline || null, reason } };
@@ -120,23 +120,23 @@ export function validOrderPreview(value: unknown, command: OrderCommand, now = D
 }
 export function validOrderReceipt(value: unknown, command: OrderCommand): value is { id: string; subject_id: string } { return qualityRecord(value) && uuid(value.id) && uuid(value.subject_id) && value.operation === command.operation && value.subject_type === (command.operation === "change.selection.decide" ? "change_selection_fact" : "change_request"); }
 export function orderPreparePayload(context: OrderContext, draft: OrderDraft, now = Date.now()): Record<string, unknown> {
-  if (!context.policy || !["analysis", "review"].includes(context.change.status)) throw new Error("先取得本项目当前正式政策与固定影响评估。");
+  if (!context.policy || !["analysis", "review"].includes(context.change.status)) throw new Error("还没有变更政策或影响评估。");
   const assessments = context.change.request.assessments, assessment = Array.isArray(assessments) ? assessments.at(-1) : null;
-  if (!qualityRecord(assessment) || !uuid(assessment.id) || !uuid(draft.planId) || !draft.reason.trim() || draft.reason.trim().length > 2000) throw new Error("请核对最新影响评估、稳定计划标识与具名准备原因。");
+  if (!qualityRecord(assessment) || !uuid(assessment.id) || !uuid(draft.planId) || !draft.reason.trim() || draft.reason.trim().length > 2000) throw new Error("请填写准备原因，并确认影响评估是最新的。");
   const chosen = draft.selectedSelectionIds.map(id => context.selections.find(row => row.id === id));
-  if (!chosen.length || new Set(draft.selectedSelectionIds).size !== chosen.length || chosen.some(row => !row || !orderSelectionUsable(row, now))) throw new Error("只能明确选择服务器核对的当前、适用且未过期的具名计划项。");
+  if (!chosen.length || new Set(draft.selectedSelectionIds).size !== chosen.length || chosen.some(row => !row || !orderSelectionUsable(row, now))) throw new Error("只能选择已判断为适用且仍有效的计划项。");
   const items = chosen.map(row => row!.item);
-  if (new Set(items.map(row => row.id)).size !== items.length) throw new Error("同一计划项不能重复采用两个适用性版本。");
+  if (new Set(items.map(row => row.id)).size !== items.length) throw new Error("同一计划项不能选择两个适用性版本。");
   const selectedIds = new Set(items.map(row => row.id));
-  if (!context.object_options.length) throw new Error("尚未读取全部已知影响对象，不能补造空处置。");
+  if (!context.object_options.length) throw new Error("没能读取全部受影响对象，请刷新。");
   const dispositions = context.object_options.map(option => {
     const row = draft.dispositions[orderRefKey(option.ref)];
-    if (!row || !["covered_by_plan", "reviewed_no_change", "unknown"].includes(row.handling) || !row.rationale.trim() || row.rationale.trim().length > 2000 || !validQualitySource(row.source)) throw new Error("逐一填写已知对象的明确处置、具名原因和精确原文；未知不能补为无需更改。");
-    if (row.handling === "covered_by_plan" ? !row.itemIds.length || new Set(row.itemIds).size !== row.itemIds.length || row.itemIds.some(id => !selectedIds.has(id)) : row.itemIds.length > 0) throw new Error("实施处置须关联本次真实计划项，其他处置不携带实施项。");
+    if (!row || !["covered_by_plan", "reviewed_no_change", "unknown"].includes(row.handling) || !row.rationale.trim() || row.rationale.trim().length > 2000 || !validQualitySource(row.source)) throw new Error("请为每个受影响对象填写处理方式、理由和依据。");
+    if (row.handling === "covered_by_plan" ? !row.itemIds.length || new Set(row.itemIds).size !== row.itemIds.length || row.itemIds.some(id => !selectedIds.has(id)) : row.itemIds.length > 0) throw new Error("“由计划项覆盖”须关联计划项；其他处理方式不能关联。");
     return { object: { ...option.ref }, handling: row.handling, item_ids: [...row.itemIds], rationale: row.rationale.trim(), sources: [{ ...row.source }] };
   });
   const expires = draft.expiresAt.trim();
-  if (expires && (!qualityTime(expires) || Date.parse(expires) <= now)) throw new Error("计划到期时间须含时区且晚于当前时点；留空表示不另设计划到期，不延长上游事实期限。");
+  if (expires && (!qualityTime(expires) || Date.parse(expires) <= now)) throw new Error("有效期须含时区且晚于现在；留空则不设期限。");
   return { change_id: context.change.change_id, expected_change_revision: context.change.revision, visibility: context.change.visibility, assessment_id: assessment.id, plan: { id: draft.planId, items: structuredClone(items), expires_at: expires || null, dispositions }, reason: draft.reason.trim() };
 }
 export function makeOrderPrepare(product: { id: string; revision: number }, payload: Record<string, unknown>, id: string, key: string): OrderCommand { return { command_id: id, idempotency_key: key, product_id: product.id, expected_revision: product.revision, operation: "change.order.prepare", payload, source_read_set: [] }; }
@@ -169,8 +169,8 @@ export function orderPlanReading(plan: CommandPlan, audience: string[]): Effecti
 }
 export function orderError(value: unknown, reading = false): { status?: number; message: string } {
   const status = qualityRecord(value) && typeof value.status === "number" ? value.status : undefined;
-  if (reading && qualityRecord(value) && value.code === "SOURCE_UNAVAILABLE") return { status, message: "所选变更的原件来源或安全扫描当前不可用，请在文件中核对来源后刷新。已保存版本可在上方记录详情中查看；本次未保存或批准。" };
-  return { status, message: reading ? "当前项目变更、政策或真实适用性材料读取失败，请刷新核对；本次读取未保存或批准。" : status === 401 || status === 403 ? "当前项目、原文或具名专业权限不可用。原请求已保留，请刷新当前权限与范围，再核对回执。" : "尚未取得确定回执；原请求继续保留，请核对回执，不重复办理。" };
+  if (reading && qualityRecord(value) && value.code === "SOURCE_UNAVAILABLE") return { status, message: "变更的原件暂不可用（可能仍在安全扫描），请稍后刷新。" };
+  return { status, message: reading ? "没能读取变更，请刷新重试。" : status === 401 || status === 403 ? "你没有权限或资料不可用，请刷新后重试。" : "没能确认是否提交成功，请点“重新提交”核对。" };
 }
 export async function readOrderScope(api: OrderApi, productId: string, changeId: string, projectId: string, current: () => boolean, fixedChangeId = ""): Promise<{ changes: OrderChange[]; sources: DefinitionSource[]; context: OrderContext | null; contextUnavailable?: boolean } | null> {
   if (fixedChangeId && (fixedChangeId !== changeId || !uuid(fixedChangeId))) throw new Error("本次正式办理须保留原已选变更。");

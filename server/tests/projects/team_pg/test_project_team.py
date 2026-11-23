@@ -11,7 +11,7 @@ from sqlalchemy import select, text, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import TenantAdministrator
+from pdos_next.agent.session.models import TenantAdministrator
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Grant, ObjectAudience, Principal, Product, now
 from pdos_next.core.service import Context
@@ -361,16 +361,43 @@ def test_database_guards_and_no_agent_access(setup):
                     text("SELECT has_table_privilege('pdos_agent',:t,:p)"),
                     {"t": table, "p": privilege},
                 )
-    # An agent-acting session on behalf of the owner sees and changes nothing.
-    with tenant_session(
-        setup.engine,
-        setup.tenant,
-        actor_id=setup.agent,
-        requester_id=setup.human,
-        category_id=setup.category,
-    ) as s:
+    # s0_0915 (P33 ④, 按角色分派): 小Pai acting for the project owner may read that
+    # project's members and roles so server-side NPI commands can check the team. It
+    # reads nothing else, nothing when acting for anyone but the owner, and writes nothing.
+    def agent_for(requester):
+        return tenant_session(
+            setup.engine,
+            setup.tenant,
+            actor_id=setup.agent,
+            requester_id=requester,
+            category_id=setup.category,
+        )
+
+    with agent_for(setup.human) as s:
+        rows = s.scalars(select(ProjectMember).where(ProjectMember.tenant_id == setup.tenant))
+        assert {(row.project_id, row.principal_id) for row in rows} == {
+            (UUID(str(project.project_id)), setup.human),
+            (UUID(str(project.project_id)), setup.peer),
+        }
+        assert s.scalars(select(TeamChange).where(TeamChange.tenant_id == setup.tenant)).all() == []
+    with agent_for(setup.peer) as s:
         for model in (TeamChange, ProjectMember, MemberRole, RoleCatalogVersion):
             assert s.scalars(select(model).where(model.tenant_id == setup.tenant)).all() == []
+    # No write policy: the row-level filter leaves the agent nothing to update.
+    with agent_for(setup.human) as s:
+        changed = s.execute(
+            update(ProjectMember)
+            .where(ProjectMember.project_id == project.project_id)
+            .values(left_at=now())
+        )
+        assert changed.rowcount == 0
+    with Session(setup.admin) as s:
+        assert all(
+            row.left_at is None
+            for row in s.scalars(
+                select(ProjectMember).where(ProjectMember.project_id == project.project_id)
+            )
+        )
 
     def owner_session():
         return tenant_session(
@@ -646,3 +673,48 @@ def test_pending_items_count_an_actual_assigned_task(work):
             "external_waits": 0,
         }
         assert service.pending_items(s, ctx, project, setup.human)["tasks"] == 0
+
+
+def test_joining_a_team_or_a_category_reaches_the_person_who_joined(setup):
+    """D667: the person added hears it; the owner who added them does not."""
+    project = create_g0_project(setup, visibility="private")
+    newcomer = add_category_human(setup, name="合成新成员")
+    notes = "/v1/personal/notifications"
+
+    def items(person):
+        response = setup.client.get(notes, headers=headers(setup, person))
+        assert response.status_code == 200, response.text
+        return response.json()["items"]
+
+    assert items(newcomer) == []
+    response, _ = change(setup, project, [{"action": "add", "principal_id": str(newcomer)}])
+    assert response.status_code == 200, response.text
+    joined = items(newcomer)
+    assert [(n["category"], n["reason"], n["reason_label"]) for n in joined] == [
+        ("assigned", "team.joined", "把你加入了项目团队")
+    ]
+    assert all(n["reason"] != "team.joined" for n in items(setup.human))
+
+    # A category grant has no project, so it is read back as recent access instead.
+    recent = "/v1/personal/recent-access"
+    assert setup.client.get(recent, headers=headers(setup, newcomer)).json()["items"] == []
+    members_path = f"/v1/categories/{setup.category}/members"
+    revision = setup.client.get(members_path, headers=setup.headers).json()["category_revision"]
+    granted = setup.client.post(
+        members_path,
+        headers=setup.headers,
+        json={
+            "principal_id": str(newcomer),
+            "can_write": False,
+            "expected_revision": revision,
+            "idempotency_key": str(uuid4()),
+            "decision": "批准",
+        },
+    )
+    assert granted.status_code == 200, granted.text
+    found = setup.client.get(recent, headers=headers(setup, newcomer)).json()["items"]
+    assert len(found) == 1
+    assert found[0]["category_id"] == str(setup.category)
+    assert found[0]["can_write"] is False and found[0]["granted_by"]
+    # The owner granted it themself, so it is not news to them.
+    assert setup.client.get(recent, headers=setup.headers).json()["items"] == []

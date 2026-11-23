@@ -70,17 +70,21 @@ def guarded(body):
 
 def test_node_shell_stops_on_a_domain_error_and_retries_only_a_lost_database():
     def refused(*_):
-        raise DomainError("FORBIDDEN_SCOPE", "synthetic")
+        raise DomainError("FORBIDDEN_SCOPE", "private source detail")
 
     with pytest.raises(ApplicationError) as error:
         guarded(refused)
     assert error.value.type == "FORBIDDEN_SCOPE" and error.value.non_retryable
 
-    def lost(*_):
-        raise OperationalError("synthetic", {}, ConnectionError())
+    assert "private source detail" not in str(error.value)
 
-    with pytest.raises(OperationalError):  # Temporal retries this one
+    def lost(*_):
+        raise OperationalError("synthetic", {"value": "private parameter"}, ConnectionError())
+
+    with pytest.raises(ApplicationError) as error:
         guarded(lost)
+    assert error.value.type == "DATABASE_UNAVAILABLE" and not error.value.non_retryable
+    assert "private parameter" not in str(error.value) and error.value.__suppress_context__
 
     def broken(*_):
         raise RuntimeError("private detail must not travel")

@@ -32,8 +32,8 @@ def human(s, ctx):
         fail("NAMED_DECISION_REQUIRED", "human_only", "此操作只由具名本人办理。", 403)
 
 
-def member(s, ctx, person_id, *, reviewer=False):
-    result = s.execute(
+def member(s, ctx, person_id, *, reviewer=False, lock=True):
+    query = (
         select(Principal, Grant)
         .join(
             Grant, (Grant.tenant_id == Principal.tenant_id) & (Grant.principal_id == Principal.id)
@@ -43,8 +43,8 @@ def member(s, ctx, person_id, *, reviewer=False):
             Principal.id == person_id,
             Grant.category_id == ctx.category_id,
         )
-        .with_for_update(read=True)
-    ).first()
+    )
+    result = s.execute(query.with_for_update(read=True) if lock else query).first()
     if (
         not result
         or not result[0].active

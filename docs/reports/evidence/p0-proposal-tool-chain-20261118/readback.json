@@ -1,0 +1,47 @@
+{
+  "run_id": "0d292721-a489-4ea7-9b1e-3d2169c878b9",
+  "candidate_event_id": "a006639f-0b5c-44ce-a8e2-ba843660eec4",
+  "search_citation_id": "2dead126-c381-5c89-910a-94a568aa4bf6",
+  "extract_citation_id": "2dead126-c381-5c89-910a-94a568aa4bf6",
+  "extracted_locator": {
+    "native": [
+      "line:2"
+    ],
+    "char_end": 37,
+    "line_end": 2,
+    "char_start": 12,
+    "line_start": 2
+  },
+  "stored_reference": {
+    "id": "7a36cdad-e8f4-4536-8de0-f328ade1c9ff",
+    "line": 2,
+    "type": "artifact",
+    "quote": "  额定值 “12.50” kPa / A\\B  ",
+    "version": 1,
+    "statement": null
+  },
+  "candidate_item_keys_in_order": [
+    "worth_it",
+    "summary"
+  ],
+  "saved_item_keys_sorted_by_key": [
+    "summary",
+    "worth_it"
+  ],
+  "candidate_reference_equals_saved_reference": true,
+  "extracted_quote_equals_saved_quote_and_item_text": true,
+  "proposal": {
+    "id": "2cf3906e-a4d1-4792-b6f9-575d427b356f",
+    "status": "draft",
+    "visibility": "private",
+    "revision": 1
+  },
+  "receipt": {
+    "id": "57f46084-fa7d-41c3-b6fa-1f3085bc508a",
+    "subject_id": "2cf3906e-a4d1-4792-b6f9-575d427b356f",
+    "subject_revision": 1
+  },
+  "replayed_receipt_id": "57f46084-fa7d-41c3-b6fa-1f3085bc508a",
+  "proposal_count_for_run": 1,
+  "create_receipt_count_for_run": 1
+}

@@ -1,0 +1,443 @@
+{
+  "namespace": "p133-drain-b5e4453fd6dc",
+  "temporal_address": "127.0.0.1:52263",
+  "queue": "pdos-next-domain-v1",
+  "database": "pdos_test",
+  "database_port": 52576,
+  "database_head": "s0_0941",
+  "baseline_commit": "11feb03662e5ab773fab0689029c6c25afe5bbf1",
+  "candidate_sha256": {
+    "pdos_next/agent/kernel/plugin_graph.py": "f8f8a3716e369c31fffb03f7db602115d7b23667ae18027a25391ac07f9b5173",
+    "pdos_next/workflows/worker.py": "fa4bd38a01f91a7df9a448b19fe73f4708d45999405b2b751ee5bf2bef788906",
+    "pdos_next/workflows/graph_worker.py": "5600d420765f7fb33e37b3eecef8be272c9ffdb7113263cdad6fe0969b83cfab",
+    "pdos_next/workflows/xiaopai_graph.py": "90d886b312d479dd07d50b3d4e59b2a03b9c247a2efa61412907a60ab91e62a3",
+    "pdos_next/workflows/subtask_graph.py": "68d8f0ed01d778adcf2bcb8460a6cc00c208f229c8d6f1fc1cced52da160792f",
+    "pdos_next/workflows/maintenance.py": "b290d0cb150f2f8a1a55a2a7b7c1371fc1144eb48461c94da82bcde8d21e0a0c"
+  },
+  "phases": {
+    "old": {
+      "captured_actions": [
+        {
+          "phase": "old",
+          "action": "intake_paused",
+          "pid": 37174,
+          "open_graphs": 2,
+          "refused_starts": 1,
+          "states": [
+            "running",
+            "waiting_input"
+          ]
+        },
+        {
+          "phase": "old",
+          "action": "handover_blocked",
+          "natural": "completed",
+          "server_wait": "category_adoption",
+          "active_build_replay": [
+            {
+              "workflow_type": "XiaopaiGraphWork",
+              "events": 34,
+              "matched": true
+            },
+            {
+              "workflow_type": "TenantMaintenance",
+              "events": 11,
+              "matched": true
+            }
+          ],
+          "other_build_replay": [
+            {
+              "workflow_type": "XiaopaiGraphWork",
+              "events": 34,
+              "matched": false,
+              "error": "NondeterminismError",
+              "detail": "Workflow activation completion failed: Failure { failure: Some(Failure { message: \"[TMPRL1100] Nondeterminism error: Activity type of scheduled event 'xiaopai.await_category_adoption' does not match activity type of activity command 'xiaopai.model'\", source: \"\", stack_trace: \"\", encoded_attributes: None, cause: None, failure_info: Some(ApplicationFailureInfo(ApplicationFailureInfo { r#type: \"\", non_retryable: false, details: None, next_retry_delay: None, category: Unspecified })) }), force_cause: NonDeterministicError }"
+            },
+            {
+              "workflow_type": "TenantMaintenance",
+              "events": 11,
+              "matched": true
+            }
+          ]
+        },
+        {
+          "phase": "old",
+          "action": "drained",
+          "run_ids": [
+            "a3c10346-682a-41d1-8932-c41b033fc3e7",
+            "39b03565-0f6a-40b3-b93c-584a9293d7c0"
+          ],
+          "graph_statuses": [
+            "completed",
+            "completed"
+          ],
+          "open_graphs": 0,
+          "receipt": "762d565c-55cd-4235-bab5-1cdd25375fe4",
+          "signals": 2,
+          "tool_executions": 1,
+          "wait_node": "xiaopai.await_category_adoption",
+          "next_build_replay": [
+            {
+              "workflow_type": "TenantMaintenance",
+              "events": 11,
+              "matched": true
+            }
+          ]
+        },
+        {
+          "phase": "old",
+          "action": "worker_stopped",
+          "pid": 37174
+        }
+      ],
+      "temporal_histories": {
+        "a3c10346-682a-41d1-8932-c41b033fc3e7": {
+          "execution_run_id": "01a2033a-1161-7e73-a60a-a25ff6f0db22",
+          "status": "COMPLETED",
+          "first_event_utc": "2026-11-22T12:27:46.913947+00:00",
+          "close_utc": "2026-11-22T12:27:51.039152+00:00",
+          "worker_identities": [
+            "p133-old-37174"
+          ],
+          "scheduled": [
+            "open_xiaopai_graph_run",
+            "xiaopai.prepare_context",
+            "xiaopai.model",
+            "xiaopai.verify",
+            "xiaopai.finalize"
+          ]
+        },
+        "39b03565-0f6a-40b3-b93c-584a9293d7c0": {
+          "execution_run_id": "01a2033a-116a-72bf-a5c5-bbfd45db38ed",
+          "status": "COMPLETED",
+          "first_event_utc": "2026-11-22T12:27:46.922181+00:00",
+          "close_utc": "2026-11-22T12:28:10.802064+00:00",
+          "worker_identities": [
+            "p133-old-37174"
+          ],
+          "scheduled": [
+            "open_xiaopai_graph_run",
+            "xiaopai.prepare_context",
+            "xiaopai.model",
+            "xiaopai.tools",
+            "xiaopai.await_category_adoption",
+            "xiaopai.await_category_adoption",
+            "xiaopai.model",
+            "xiaopai.verify",
+            "xiaopai.finalize"
+          ]
+        }
+      },
+      "target_release_cli_replay_after_drain": {
+        "histories": 1,
+        "workflow_types": [
+          "TenantMaintenance"
+        ],
+        "unregistered_types": [],
+        "failures": [],
+        "passed": true
+      }
+    },
+    "candidate": {
+      "captured_actions": [
+        {
+          "phase": "candidate",
+          "action": "intake_paused",
+          "pid": 37295,
+          "open_graphs": 2,
+          "refused_starts": 1,
+          "states": [
+            "running",
+            "waiting_input"
+          ]
+        },
+        {
+          "phase": "candidate",
+          "action": "handover_blocked",
+          "natural": "completed",
+          "server_wait": "category_adoption",
+          "active_build_replay": [
+            {
+              "workflow_type": "XiaopaiGraphWork",
+              "events": 34,
+              "matched": true
+            },
+            {
+              "workflow_type": "TenantMaintenance",
+              "events": 11,
+              "matched": true
+            }
+          ],
+          "other_build_replay": [
+            {
+              "workflow_type": "XiaopaiGraphWork",
+              "events": 34,
+              "matched": false,
+              "error": "NondeterminismError",
+              "detail": "Workflow activation completion failed: Failure { failure: Some(Failure { message: \"[TMPRL1100] Nondeterminism error: Activity type of scheduled event 'xiaopai.await_resolution' does not match activity type of activity command 'xiaopai.model'\", source: \"\", stack_trace: \"\", encoded_attributes: None, cause: None, failure_info: Some(ApplicationFailureInfo(ApplicationFailureInfo { r#type: \"\", non_retryable: false, details: None, next_retry_delay: None, category: Unspecified })) }), force_cause: NonDeterministicError }"
+            },
+            {
+              "workflow_type": "TenantMaintenance",
+              "events": 11,
+              "matched": true
+            }
+          ]
+        },
+        {
+          "phase": "candidate",
+          "action": "drained",
+          "run_ids": [
+            "fceccfce-f12d-4ffc-86f2-c683e19e8cd9",
+            "5769c065-cf0b-49ca-aa7e-40ed2bf40665"
+          ],
+          "graph_statuses": [
+            "completed",
+            "completed"
+          ],
+          "open_graphs": 0,
+          "receipt": "a9572d54-6c73-4a97-9e1f-c54c3de5f628",
+          "signals": 2,
+          "tool_executions": 1,
+          "wait_node": "xiaopai.await_resolution",
+          "next_build_replay": [
+            {
+              "workflow_type": "TenantMaintenance",
+              "events": 11,
+              "matched": true
+            }
+          ]
+        },
+        {
+          "phase": "candidate",
+          "action": "worker_stopped",
+          "pid": 37295
+        }
+      ],
+      "temporal_histories": {
+        "fceccfce-f12d-4ffc-86f2-c683e19e8cd9": {
+          "execution_run_id": "01a20357-0104-73fb-a4cf-8505736a4b8b",
+          "status": "COMPLETED",
+          "first_event_utc": "2026-11-22T12:59:23.268262+00:00",
+          "close_utc": "2026-11-22T12:59:25.831421+00:00",
+          "worker_identities": [
+            "p133-candidate-37295"
+          ],
+          "scheduled": [
+            "open_xiaopai_graph_run",
+            "xiaopai.prepare_context",
+            "xiaopai.model",
+            "xiaopai.verify",
+            "xiaopai.finalize"
+          ]
+        },
+        "5769c065-cf0b-49ca-aa7e-40ed2bf40665": {
+          "execution_run_id": "01a20357-0116-7da8-99fd-5c26285392ea",
+          "status": "COMPLETED",
+          "first_event_utc": "2026-11-22T12:59:23.286896+00:00",
+          "close_utc": "2026-11-22T12:59:43.549262+00:00",
+          "worker_identities": [
+            "p133-candidate-37295"
+          ],
+          "scheduled": [
+            "open_xiaopai_graph_run",
+            "xiaopai.prepare_context",
+            "xiaopai.model",
+            "xiaopai.tools",
+            "xiaopai.await_resolution",
+            "xiaopai.await_resolution",
+            "xiaopai.model",
+            "xiaopai.verify",
+            "xiaopai.finalize"
+          ]
+        }
+      },
+      "target_release_cli_replay_after_drain": {
+        "histories": 1,
+        "workflow_types": [
+          "TenantMaintenance"
+        ],
+        "unregistered_types": [],
+        "failures": [],
+        "passed": true
+      }
+    },
+    "rollback": {
+      "captured_actions": [
+        {
+          "phase": "rollback",
+          "action": "intake_paused",
+          "pid": 37612,
+          "open_graphs": 2,
+          "refused_starts": 1,
+          "states": [
+            "running",
+            "waiting_input"
+          ]
+        },
+        {
+          "phase": "rollback",
+          "action": "handover_blocked",
+          "natural": "completed",
+          "server_wait": "category_adoption",
+          "active_build_replay": [
+            {
+              "workflow_type": "XiaopaiGraphWork",
+              "events": 34,
+              "matched": true
+            },
+            {
+              "workflow_type": "TenantMaintenance",
+              "events": 11,
+              "matched": true
+            }
+          ],
+          "other_build_replay": [
+            {
+              "workflow_type": "XiaopaiGraphWork",
+              "events": 34,
+              "matched": false,
+              "error": "NondeterminismError",
+              "detail": "Workflow activation completion failed: Failure { failure: Some(Failure { message: \"[TMPRL1100] Nondeterminism error: Activity type of scheduled event 'xiaopai.await_category_adoption' does not match activity type of activity command 'xiaopai.model'\", source: \"\", stack_trace: \"\", encoded_attributes: None, cause: None, failure_info: Some(ApplicationFailureInfo(ApplicationFailureInfo { r#type: \"\", non_retryable: false, details: None, next_retry_delay: None, category: Unspecified })) }), force_cause: NonDeterministicError }"
+            },
+            {
+              "workflow_type": "TenantMaintenance",
+              "events": 11,
+              "matched": true
+            }
+          ]
+        },
+        {
+          "phase": "rollback",
+          "action": "drained",
+          "run_ids": [
+            "cb6676f8-4dc0-475b-a3e9-1052d44a5c4c",
+            "5ad30dd7-0488-4f62-a4c3-5b193f684def"
+          ],
+          "graph_statuses": [
+            "completed",
+            "completed"
+          ],
+          "open_graphs": 0,
+          "receipt": "885756b1-1adb-4df8-9ba8-04ed6d3554d6",
+          "signals": 2,
+          "tool_executions": 1,
+          "wait_node": "xiaopai.await_category_adoption",
+          "next_build_replay": [
+            {
+              "workflow_type": "TenantMaintenance",
+              "events": 11,
+              "matched": true
+            }
+          ]
+        },
+        {
+          "phase": "rollback",
+          "action": "worker_stopped",
+          "pid": 37612
+        }
+      ],
+      "temporal_histories": {
+        "cb6676f8-4dc0-475b-a3e9-1052d44a5c4c": {
+          "execution_run_id": "01a20357-b3b3-7055-bafa-c3d16b4f9f2e",
+          "status": "COMPLETED",
+          "first_event_utc": "2026-11-22T13:00:09.011023+00:00",
+          "close_utc": "2026-11-22T13:00:12.026618+00:00",
+          "worker_identities": [
+            "p133-rollback-37612"
+          ],
+          "scheduled": [
+            "open_xiaopai_graph_run",
+            "xiaopai.prepare_context",
+            "xiaopai.model",
+            "xiaopai.verify",
+            "xiaopai.finalize"
+          ]
+        },
+        "5ad30dd7-0488-4f62-a4c3-5b193f684def": {
+          "execution_run_id": "01a20357-b3b7-7478-9d00-853c03c61c84",
+          "status": "COMPLETED",
+          "first_event_utc": "2026-11-22T13:00:09.015294+00:00",
+          "close_utc": "2026-11-22T13:00:34.103094+00:00",
+          "worker_identities": [
+            "p133-rollback-37612"
+          ],
+          "scheduled": [
+            "open_xiaopai_graph_run",
+            "xiaopai.prepare_context",
+            "xiaopai.model",
+            "xiaopai.tools",
+            "xiaopai.await_category_adoption",
+            "xiaopai.await_category_adoption",
+            "xiaopai.model",
+            "xiaopai.verify",
+            "xiaopai.finalize"
+          ]
+        }
+      }
+    }
+  },
+  "after_rollback_read_with_old_build": {
+    "reader_commit": "11feb03662e5ab773fab0689029c6c25afe5bbf1",
+    "business_head": "s0_0941",
+    "after_rollback": [
+      {
+        "consumed_native_confirmations": 1,
+        "creation_receipts_for_run": 1,
+        "candidate_digest_and_epoch_match": true,
+        "phase": "old",
+        "ordinary": "completed",
+        "human": "completed",
+        "adoption_inputs": 1,
+        "receipts_per_command": 1,
+        "named_actor_matches_requester": true
+      },
+      {
+        "consumed_native_confirmations": 1,
+        "creation_receipts_for_run": 1,
+        "candidate_digest_and_epoch_match": true,
+        "phase": "candidate",
+        "ordinary": "completed",
+        "human": "completed",
+        "adoption_inputs": 1,
+        "receipts_per_command": 1,
+        "named_actor_matches_requester": true
+      },
+      {
+        "consumed_native_confirmations": 1,
+        "creation_receipts_for_run": 1,
+        "candidate_digest_and_epoch_match": true,
+        "phase": "rollback",
+        "ordinary": "completed",
+        "human": "completed",
+        "adoption_inputs": 1,
+        "receipts_per_command": 1,
+        "named_actor_matches_requester": true
+      }
+    ]
+  },
+  "committed_before_freeze": {
+    "run_id": "438c33b5-b547-472d-8f03-69614466be7d",
+    "http_status": 202,
+    "ledger_while_paused": "queued",
+    "temporal_while_paused": "NOT_FOUND",
+    "refused_start_attempts": 2,
+    "blocked_sweep": {
+      "delivered": 0,
+      "unavailable": 1
+    },
+    "resumed_sweep": {
+      "delivered": 1,
+      "unavailable": 0
+    },
+    "final": "completed",
+    "synthetic_model_calls": 1
+  },
+  "diagnostic_sample_owner_cancel": {
+    "scope": "isolated initial diagnostic namespace",
+    "namespace": "p133-drain-22e1d1ce57f2",
+    "run_id": "be9bc514-2078-4447-ab1c-2dd941d32cdb",
+    "business": "cancelled",
+    "temporal": "CANCELED",
+    "creation_receipts": 0
+  }
+}

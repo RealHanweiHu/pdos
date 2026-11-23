@@ -8,8 +8,8 @@ import pytest
 from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import AgentEvent, AgentInput, AgentToolCall
-from pdos_next.agent.kernel.skills import SkillCatalog
+from pdos_next.agent.session.models import AgentEvent, AgentInput, AgentToolCall
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.core.clock import now
 from pdos_next.core.models import Grant, Receipt
 from tests.agent.kernel.test_transactions import run
@@ -202,7 +202,7 @@ def test_failed_append_rolls_back_and_retry_keeps_original_request(setup):
 
 
 def test_personal_unavailable_work_accepts_own_feedback_without_fabricated_versions(setup):
-    from pdos_next.agent.kernel.persistence import create_run
+    from pdos_next.agent.session.run_store import create_run
     from pdos_next.core.database import tenant_session
     from pdos_next.core.service import Context
 
@@ -225,7 +225,7 @@ def test_personal_unavailable_work_accepts_own_feedback_without_fabricated_versi
 
 
 def test_private_feedback_does_not_enter_process_or_model_projected_context(setup):
-    from pdos_next.agent.kernel.bootstrap import Bootstrap
+    from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 
     _, scope, _ = sample(setup)
     body = {**request(), "comment": "PRIVATE-FEEDBACK-CUSTOMER-MARKER"}
@@ -239,7 +239,7 @@ def test_private_feedback_does_not_enter_process_or_model_projected_context(setu
 
 
 def test_feedback_is_not_an_agent_write_port_and_reads_only_run_identity_columns(setup):
-    from pdos_next.agent.kernel.run_feedback import FeedbackInput, lookup, record
+    from pdos_next.agent.session.run_feedback import FeedbackInput, lookup, record
     from pdos_next.core.database import tenant_session
     from pdos_next.core.service import Context
     from pdos_next.errors import DomainError

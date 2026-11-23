@@ -240,6 +240,9 @@
     "memory_turn": {
       "type": "object",
       "properties": {
+        "earlier_match": {
+          "type": "boolean"
+        },
         "run_id": {
           "type": "string"
         },
@@ -276,6 +279,12 @@
             "session_id"
           ],
           "additionalProperties": false
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
@@ -307,6 +316,10 @@
             "$ref": "#/$defs/memory_turn"
           }
         },
+        "older_turns": {
+          "type": "integer",
+          "minimum": 0
+        },
         "next_before": {
           "type": [
             "string",
@@ -314,6 +327,24 @@
           ]
         },
         "fact_policy": {
+          "type": "string"
+        },
+        "as_of": {
+          "type": "string"
+        },
+        "total_turns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "included_turns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "omitted_earlier_turns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "paging_hint": {
           "type": "string"
         }
       },
@@ -471,6 +502,466 @@
         },
         "current_facts": {
           "$ref": "#/$defs/project_current_facts"
+        },
+        "npi_planning": {
+          "type": "object",
+          "properties": {
+            "project_id": {
+              "type": "string"
+            },
+            "project_revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "state": {
+              "enum": [
+                "ready",
+                "framework_unavailable"
+              ]
+            },
+            "framework": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "project_type": {
+                      "enum": [
+                        "new_product",
+                        "derivative"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "draft",
+                        "published",
+                        "retired"
+                      ]
+                    },
+                    "framework": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "stages": {
+                          "items": {
+                            "$ref": "#/$defs/npi_Stage"
+                          },
+                          "maxItems": 16,
+                          "minItems": 1,
+                          "title": "Stages",
+                          "type": "array"
+                        },
+                        "outcomes": {
+                          "items": {
+                            "$ref": "#/$defs/npi_Outcome"
+                          },
+                          "maxItems": 200,
+                          "minItems": 1,
+                          "title": "Outcomes",
+                          "type": "array"
+                        },
+                        "metrics": {
+                          "default": [],
+                          "items": {
+                            "$ref": "#/$defs/npi_Metric"
+                          },
+                          "maxItems": 30,
+                          "title": "Metrics",
+                          "type": "array"
+                        },
+                        "definition_review_roles": {
+                          "anyOf": [
+                            {
+                              "items": {
+                                "pattern": "^[a-z][a-z0-9_]{1,63}$",
+                                "type": "string"
+                              },
+                              "maxItems": 30,
+                              "minItems": 1,
+                              "type": "array"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "title": "Definition Review Roles"
+                        }
+                      },
+                      "required": [
+                        "stages",
+                        "outcomes"
+                      ],
+                      "title": "Framework",
+                      "type": "object"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "author_id": {
+                      "type": "string"
+                    },
+                    "receipt_id": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "previous_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "revision",
+                    "project_type",
+                    "state",
+                    "framework",
+                    "author_id",
+                    "receipt_id",
+                    "created_at",
+                    "previous_id",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "new_framework": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "project_type": {
+                      "enum": [
+                        "new_product",
+                        "derivative"
+                      ]
+                    },
+                    "state": {
+                      "enum": [
+                        "draft",
+                        "published",
+                        "retired"
+                      ]
+                    },
+                    "framework": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "stages": {
+                          "items": {
+                            "$ref": "#/$defs/npi_Stage"
+                          },
+                          "maxItems": 16,
+                          "minItems": 1,
+                          "title": "Stages",
+                          "type": "array"
+                        },
+                        "outcomes": {
+                          "items": {
+                            "$ref": "#/$defs/npi_Outcome"
+                          },
+                          "maxItems": 200,
+                          "minItems": 1,
+                          "title": "Outcomes",
+                          "type": "array"
+                        },
+                        "metrics": {
+                          "default": [],
+                          "items": {
+                            "$ref": "#/$defs/npi_Metric"
+                          },
+                          "maxItems": 30,
+                          "title": "Metrics",
+                          "type": "array"
+                        },
+                        "definition_review_roles": {
+                          "anyOf": [
+                            {
+                              "items": {
+                                "pattern": "^[a-z][a-z0-9_]{1,63}$",
+                                "type": "string"
+                              },
+                              "maxItems": 30,
+                              "minItems": 1,
+                              "type": "array"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "default": null,
+                          "title": "Definition Review Roles"
+                        }
+                      },
+                      "required": [
+                        "stages",
+                        "outcomes"
+                      ],
+                      "title": "Framework",
+                      "type": "object"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "author_id": {
+                      "type": "string"
+                    },
+                    "receipt_id": {
+                      "type": "string"
+                    },
+                    "created_at": {
+                      "type": "string"
+                    },
+                    "previous_id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "revision",
+                    "project_type",
+                    "state",
+                    "framework",
+                    "author_id",
+                    "receipt_id",
+                    "created_at",
+                    "previous_id",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "differences": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "section": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "type": "string"
+                  },
+                  "before": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "description": "Exact authorized NPI domain payload from the named reference; its own domain schema and current-source guards remain authoritative."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "after": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "description": "Exact authorized NPI domain payload from the named reference; its own domain schema and current-source guards remain authoritative."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "section",
+                  "key",
+                  "before",
+                  "after"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "path": {
+              "enum": [
+                "light",
+                "full"
+              ]
+            },
+            "attributes": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "stages": {
+              "items": {
+                "$ref": "#/$defs/npi_Stage"
+              },
+              "maxItems": 16,
+              "minItems": 1,
+              "title": "Stages",
+              "type": "array"
+            },
+            "outcomes": {
+              "items": {
+                "$ref": "#/$defs/npi_Outcome"
+              },
+              "maxItems": 200,
+              "minItems": 1,
+              "title": "Outcomes",
+              "type": "array"
+            },
+            "metrics": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/npi_Metric"
+              },
+              "maxItems": 30,
+              "title": "Metrics",
+              "type": "array"
+            },
+            "waivers": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "Exact authorized NPI domain payload from the named reference; its own domain schema and current-source guards remain authoritative."
+            },
+            "sources": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "ref": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "framework_outcome",
+                          "definition",
+                          "category_knowledge",
+                          "parameter",
+                          "test_template",
+                          "g0_open_item",
+                          "artifact"
+                        ],
+                        "title": "Kind",
+                        "type": "string"
+                      },
+                      "id": {
+                        "format": "uuid",
+                        "title": "Id",
+                        "type": "string"
+                      },
+                      "revision": {
+                        "minimum": 1,
+                        "title": "Revision",
+                        "type": "integer"
+                      },
+                      "key": {
+                        "anyOf": [
+                          {
+                            "pattern": "^[a-z][a-z0-9_]{1,63}$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "title": "Key"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "id",
+                      "revision"
+                    ],
+                    "title": "Source",
+                    "type": "object"
+                  },
+                  "value": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "description": "Exact authorized NPI domain payload from the named reference; its own domain schema and current-source guards remain authoritative."
+                  }
+                },
+                "required": [
+                  "ref",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "roles": {
+              "type": "object",
+              "additionalProperties": {
+                "enum": [
+                  "unique",
+                  "ambiguous",
+                  "missing"
+                ]
+              }
+            },
+            "execution_recipients": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "project_id",
+            "project_revision",
+            "state",
+            "framework",
+            "new_framework",
+            "differences"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -1115,6 +1606,13 @@
             "$ref": "#/$defs/project_current_GateCheck"
           },
           "title": "Checks",
+          "type": "array"
+        },
+        "review_metrics": {
+          "items": {
+            "$ref": "#/$defs/project_current_ReviewMetric"
+          },
+          "title": "Review Metrics",
           "type": "array"
         }
       },
@@ -1964,6 +2462,220 @@
         }
       },
       "title": "TaskPlan",
+      "type": "object"
+    },
+    "project_current_ReviewMetric": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "minimum_percent": {
+          "title": "Minimum Percent",
+          "type": "integer"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        },
+        "rule_version": {
+          "title": "Rule Version",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "percent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Percent"
+        },
+        "total": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total"
+        },
+        "counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Counts",
+          "type": "object"
+        },
+        "projections": {
+          "items": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "object"
+          },
+          "title": "Projections",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "minimum_percent",
+        "state",
+        "rule_version",
+        "reason"
+      ],
+      "title": "ReviewMetric",
+      "type": "object"
+    },
+    "npi_Metric": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9_]{1,63}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "stage": {
+          "pattern": "^[a-z][a-z0-9_]{1,63}$",
+          "title": "Stage",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "minimum_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Minimum Percent",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "key",
+        "stage",
+        "name",
+        "minimum_percent"
+      ],
+      "title": "Metric",
+      "type": "object"
+    },
+    "npi_Outcome": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9_]{1,63}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "stage": {
+          "pattern": "^[a-z][a-z0-9_]{1,63}$",
+          "title": "Stage",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "role": {
+          "pattern": "^[a-z][a-z0-9_]{1,63}$",
+          "title": "Role",
+          "type": "string"
+        },
+        "when_any": {
+          "default": [],
+          "items": {
+            "enum": [
+              "has_battery",
+              "needs_new_mold",
+              "needs_new_certification",
+              "first_use_key_component",
+              "has_lithium_battery",
+              "has_pressurized_chamber",
+              "has_firmware_or_app"
+            ],
+            "type": "string"
+          },
+          "title": "When Any",
+          "type": "array"
+        },
+        "redline": {
+          "default": false,
+          "title": "Redline",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "key",
+        "stage",
+        "name",
+        "role"
+      ],
+      "title": "Outcome",
+      "type": "object"
+    },
+    "npi_Stage": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[a-z][a-z0-9_]{1,63}$",
+          "title": "Key",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "node": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Node",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "node"
+      ],
+      "title": "Stage",
       "type": "object"
     }
   },

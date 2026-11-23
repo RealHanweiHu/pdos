@@ -10,14 +10,15 @@ from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 from pydantic import ValidationError
 from sqlalchemy import func, select
 
-from pdos_next.agent.kernel.bindings import ModelBinding, WriteSource, execution_key
-from pdos_next.agent.kernel.execution import (
+from pdos_next.agent.kernel.bindings import WriteSource, execution_key
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.domain_bindings.execution import (
     check_run_binding,
     scope_for_run,
     validate_skill_load,
     verify_source,
 )
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun, AgentToolCall
+from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentToolCall
 from pdos_next.core.contracts import Command, SourceRead
 from pdos_next.core.database import require_context, tenant_session
 from pdos_next.core.models import Receipt, RequestKey

@@ -1,0 +1,16 @@
+2026-11-18 local preview, s0_0937
+Populated fixture, same principal: full portfolio (7 projects) 123.4 s before, 28.8 s after. Web proxy previously timed out at 60 s.
+Personal project index (6 entries) 2.08 s; work portfolio (7 entries) 2.29 s. HTTP 200.
+Compared visible ids on a populated project under three member identities and an identity with no grants, across 7 child tables before/after. Matched. Policy roles, commands, WITH CHECK unchanged.
+Fresh workspace, one browser pass from click to page-specific content: projects 1601 ms, inbox heading 105 ms, personal Pai composer 618 ms, my-work project empty state 916 ms. No failed API responses in the pass.
+Backend personal view, project-work and attention regression tests: 68 passed. Frontend project/navigation/my-work tests: 39 passed. TypeScript passed.
+Manual acceptance uses a separate local workspace. No business objects or sample conversations seeded.
+
+Work page follow-up, 2026-11-18. Personal local preview with no visible categories, tasks, proposals or projects. Existing workspace and AI worker retained. Browser did not create any business records.
+Same Chrome click path before and after, fresh browser context for each pass. Measured from entry/click until the attention list, continue proposals and continue projects all displayed their results and loading notices were gone. Before (development preview): first entry 7326 ms; three Projects → My Work returns 2382, 2372, 2365 ms. After (prebuilt local preview): 915 ms; 322, 226, 330 ms. Both runs recorded zero failed API responses.
+The pending list now waits for the memory review as well. No visible category ends the first attention page within the caller's read snapshot; cursor reads still validate their anchor. Test-start commitments load when their tab is selected. Project load failures are distinguishable from an empty list.
+Candidate passed production frontend build with TypeScript, 18 targeted frontend checks and 41 targeted backend checks (independent pdos_test). These interactive timings cover the current personal workspace only.
+
+Category directory follow-up, 2026-11-18. Verified original preview with ordinary session and category reads: local administrator, zero visible and managed categories. Restricted local personal-preview directory is available after both reads return. No category memberships were changed.
+Built with TypeScript and ran 60 targeted navigation, command palette and category form checks. The protected category-detail and proposal routes still require an applicable grant.
+At the original 3038 URL, Chrome (1440×960 and 390×844) opened the category directory from My Work. Desktop direct reload, blank manual-create form, and opening the personal Pai composer all passed. The browser measured no failed API responses and no mutating API requests other than establishing the local browser session. The user has not submitted or accepted a category as part of these checks.

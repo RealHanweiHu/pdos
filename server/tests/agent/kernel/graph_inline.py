@@ -15,8 +15,8 @@ from langgraph.types import Command
 from temporalio.exceptions import ApplicationError
 
 from pdos_next.agent.kernel import plugin_graph
-from pdos_next.agent.kernel.graph_activities import GraphRunActivities
-from pdos_next.agent.kernel.persistence import KernelStore
+from pdos_next.agent.session.graph_activities import GraphRunActivities
+from pdos_next.agent.session.run_store import KernelStore
 from pdos_next.domain.my_work import summary_plugin_graph
 from pdos_next.workflows import graph_nodes
 
@@ -27,10 +27,27 @@ async def _no_rollover(_state):
     return {}
 
 
+async def _inline_dispatch(state, runtime):
+    from pdos_next.agent.subtasks.plugin_graph import build
+    child = build().compile(checkpointer=InMemorySaver())
+
+    async def run(work):
+        config = {"configurable": {"thread_id": work["call_id"]}, "recursion_limit": 200}
+        try:
+            result = await child.ainvoke(
+                {"work": work, "epoch": state["cancel_epoch"]}, config, context=runtime.context
+            )
+            return result["work"]
+        except ApplicationError:
+            return {**work, "failed": True}
+
+    return {"pending_subtasks": list(await asyncio.gather(*(run(work) for work in state["pending_subtasks"])))}
+
+
 def _compiled(kind):
     graph = (
         summary_plugin_graph.build() if kind == "personal_summary"
-        else plugin_graph.build(gate=_no_rollover)
+        else plugin_graph.build(gate=_no_rollover, dispatch=_inline_dispatch)
     )
     return graph.compile(checkpointer=InMemorySaver())
 
@@ -43,7 +60,9 @@ def advance(engine, reference, *, technical_engine=None):
     run_id = reference["subject_id"]
     if opened["status"] != "running":
         return opened
-    graph_nodes.configure_graph_dependencies(kernel_store=KernelStore(engine))
+    from pdos_next.agent.domain_bindings.node_host import run_node
+
+    graph_nodes.configure_graph_dependencies(kernel_node=run_node, kernel_store=KernelStore(engine))
     app = _runs.get(run_id)
     config = {"configurable": {"thread_id": run_id}, "recursion_limit": 200}
     if app is None:
@@ -77,16 +96,16 @@ def advance(engine, reference, *, technical_engine=None):
 def graph_worker(client, task_queue, engine, executor, *, technical_engine=None,
                  activities=(), workflows=(), **options):
     """A worker with the plugin, the 小Pai workflow and its bookkeeping Activities."""
-    from temporalio.worker import Worker
-
-    from pdos_next.agent.kernel.activities import KernelActivities
+    from pdos_next.agent.session.activities import KernelActivities
+    from pdos_next.workflows.graph_worker import GraphWorker
     from pdos_next.workflows.worker import graph_plugin
+    from pdos_next.workflows.subtask_graph import SubtaskGraphWork
     from pdos_next.workflows.xiaopai_graph import XiaopaiGraphWork
 
     plugin, run_activities = graph_plugin(engine, technical_engine=technical_engine)
     legacy = KernelActivities(engine, technical_engine=technical_engine)
-    return Worker(
-        client, task_queue=task_queue, workflows=[XiaopaiGraphWork, *workflows],
+    return GraphWorker(
+        client, task_queue=task_queue, workflows=[XiaopaiGraphWork, SubtaskGraphWork, *workflows],
         activities=[*run_activities, legacy.reconcile, *activities], plugins=[plugin],
         activity_executor=executor, **options,
     )
@@ -100,3 +119,10 @@ class InlineRun:
 
     def advance(self, reference):
         return advance(self.engine, reference, technical_engine=self.technical_engine)
+
+def embedding_plugin(activities):
+    from temporalio.langgraph import LangGraphPlugin
+    from pdos_next.agent.enterprise_search.embedding_plugin import graphs
+
+    graph_nodes.configure_graph_dependencies(embedding_activities=activities)
+    return LangGraphPlugin(graphs=graphs())

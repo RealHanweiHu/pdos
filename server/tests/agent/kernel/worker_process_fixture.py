@@ -7,7 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 from uuid import UUID
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap, RuntimePorts
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.agent.model_configuration.ports import SecretBinding
 from pdos_next.core.database import configured_engines

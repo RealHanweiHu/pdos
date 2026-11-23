@@ -13,8 +13,8 @@ proves it before the old worker is stopped. See docs/runbooks/release-and-rollba
 
 The Temporal address and namespace come from PDOS_TEMPORAL_ADDRESS and
 PDOS_TEMPORAL_NAMESPACE, or from this worktree's local workflow environment with
---local. Histories contain workflow inputs (identifiers only, never model text or
-credentials), and are written with owner-only permissions.
+--local. Histories may contain user messages and model output. Files are written with
+owner-only permissions.
 """
 
 import argparse
@@ -80,6 +80,8 @@ async def replay(directory: Path, classes=None) -> dict:
         WorkflowHistory.from_json(row["workflow_id"], (directory / row["file"]).read_text())
         for row in index
     ]
+    from pdos_next.workflows.worker import registered_graph_plugin
+
     classes = classes or workflows()
     known = {cls.__temporal_workflow_definition.name for cls in classes}
     unknown = sorted({row["workflow_type"] for row in index} - known)
@@ -90,7 +92,7 @@ async def replay(directory: Path, classes=None) -> dict:
             for history in histories:
                 yield history
 
-        results = await Replayer(workflows=classes).replay_workflows(
+        results = await Replayer(workflows=classes, plugins=[registered_graph_plugin()]).replay_workflows(
             stream(), raise_on_replay_failure=False
         )
         for workflow_run_id, error in results.replay_failures.items():

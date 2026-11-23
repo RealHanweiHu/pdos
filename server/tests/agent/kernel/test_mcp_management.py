@@ -10,8 +10,8 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.mcp import McpPorts, McpService
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.subtasks.mcp import McpPorts, McpService
+from pdos_next.agent.session.models import (
     McpControlRecord,
     McpToolGrant,
     TenantAdministrator,
@@ -418,7 +418,7 @@ def test_legacy_zero_revision_grant_can_be_revoked_without_inheriting_access(set
 
 
 def test_failed_control_write_rolls_back_state_proof_receipt_and_history(admitted, monkeypatch):
-    from pdos_next.agent.kernel import mcp_management
+    from pdos_next.agent.subtasks import mcp_management
 
     s = admitted.setup
     original = prepared(s, allow(s, revision=1, active=False, tools=[]))["command"]

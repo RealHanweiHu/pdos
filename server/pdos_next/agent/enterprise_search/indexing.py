@@ -7,7 +7,7 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 from sqlalchemy import case, delete, func, select, text
 from sqlalchemy.dialects.postgresql import insert
 
-from pdos_next.agent.kernel.extract_sources import seal_for
+from pdos_next.agent.subtasks.extract_sources import seal_for
 from pdos_next.core.clock import now
 from pdos_next.core.database import require_context
 from pdos_next.core.service import digest
@@ -103,7 +103,7 @@ def chunks(body, *, seal=None):
 def _locator(start, end, first, last, seal):
     native = []
     if seal:
-        from pdos_next.agent.kernel.extract_pages import locator_text
+        from pdos_next.agent.subtasks.extract_pages import locator_text
 
         native = list(
             dict.fromkeys(

@@ -163,7 +163,11 @@ preload_when:
 
 ## 实际运行输出与授权
 
+<!-- legacy reply -->
 原生输出必须遵守 `WireAgentOutput`：`status` 为 completed / partial / needs_input，`summary` 为回复正文，`result_json` 为 JSON 对象序列化后的字符串，`questions` 与 `unfinished` 始终为数组。额外展示信息放在 result_json 内；工具参数按当前 ToolRegistry 下发的 DTO，不能把展示候选当工具参数。工具调用和真实回执决定是否完成，输出文字不能替代执行。
+<!-- native reply -->
+日常回答可直接交付正文。结构化结果通过 pdos_agent_output 的 result 对象交付，追问使用 ask_clarifying_questions。工具参数按 ToolRegistry 下发的 DTO，完成业务动作须有真实回执。
+<!-- end reply -->
 
 需要澄清时用 status=needs_input，questions 为 1–3 条；不需要时为 []。每题完整提供 `id, question, why, options[{value,label}], recommended{value,reason}, allow_free_text, depends_on`；无推荐时 recommended=null。推荐 value 必须来自选项，只标推荐和理由，不代表用户选择、不预选，不输出 preselected 字段。依赖尚未回答的问题本轮先不问。用户说先不管或拒答时写明假设与回看方式，不循环追问。恢复时沿用原问题和答案，不再生成同一 interrupt。
 
@@ -187,7 +191,11 @@ preload_when:
 
 proposal.create 的业务参数为 title、entry_kind、target_kind、固定基线 baseline_product_id/baseline_definition_id/baseline_definition_revision（按入口适用）、brief、source_refs、context_refs、groups。使用 ToolRegistry 当前下发 schema，不在模型参数中填写租户、Run、prepared_by_run_id、candidate_digest 或 confirmation_token。客户资料按服务器当前范围及出站策略处理，不能用输入字段扩展模型可见范围。
 
+<!-- legacy reply -->
 合同展示候选的 sections、commercial_target、spec_items、options、differences、risks、assumptions 显式映射为 groups.items 中对应 kind 的 `{kind,content,source_refs}`；questions 映射为 groups.questions。sections 使用实际 key/text；spec 使用当前 SpecItem DTO 的数值/文本、未知值、来源与状态规则；基线引用和 context_refs 保留实际身份与版本。人的 decision_notes 仅展示真实记录或待人填写，不编造决定。展示信息放 result_json.candidate，不能把整个展示对象直接传 proposal.create。
+<!-- native reply -->
+合同展示候选的 sections、commercial_target、spec_items、options、differences、risks、assumptions 显式映射为 groups.items 中对应 kind 的 `{kind,content,source_refs}`；questions 映射为 groups.questions。sections 使用实际 key/text；spec 使用当前 SpecItem DTO 的数值/文本、未知值、来源与状态规则；基线引用和 context_refs 保留实际身份与版本。人的 decision_notes 仅展示真实记录或待人填写，不编造决定。展示信息放 result.candidate，不能把整个展示对象直接传 proposal.create。
+<!-- end reply -->
 
 proposal.item.patch 接收当前 DTO 的 proposal_id、ops、source_refs 等字段，ops 才是 `{op,item_id,kind,content,source_refs,base_version}`；说明性 reason 放展示结果，具体 content 内允许的 reason 按该内容 DTO。proposal.question.create 用实际 question DTO，包含 proposal_id、expected_revision、question、owner_id、due_date，负责人和期限明确后只产 T1 候选。未明确时先用 questions 澄清或保留缺口，不造负责人/期限。
 

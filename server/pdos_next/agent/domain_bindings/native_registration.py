@@ -1,0 +1,63 @@
+"""Register native agent bindings."""
+
+
+def register_agent_bindings(registrar):
+    owner, adapters = registrar.owner, registrar.adapters
+    from .domain_reads import DomainReads
+    from .m3_calculators import ENGINES, handlers
+    from .m3_definition_diff import DefinitionDiffReads
+    from .m3_object_reads import M3ObjectReads
+    from .m3_spec_compare import SpecCompareReads
+    from .npi_reference_reads import NpiReferenceReads
+    from .platform_reads import PlatformReads
+    from .project_object_reads import ProjectObjectReads
+    from .project_work_reads import ProjectWorkReads
+
+    domain_reads = DomainReads(owner.store, owner.commands)
+    definition_diff = DefinitionDiffReads(owner.store, owner.commands, domain_reads)
+    spec_compare = SpecCompareReads(owner.store, owner.commands, owner.catalog)
+    platform_reads = PlatformReads(owner.store, owner.commands)
+    project_reads = ProjectObjectReads(owner.store, owner.commands)
+    project_work_reads = ProjectWorkReads(owner.store, owner.commands)
+    npi_references = NpiReferenceReads(owner.store, owner.commands)
+    local_reads = {
+        **domain_reads.handlers(),
+        **definition_diff.handlers(),
+        **M3ObjectReads(owner.store, owner.commands).handlers(),
+        **handlers,
+        **spec_compare.handlers(),
+        **platform_reads.handlers(),
+        **project_reads.handlers(),
+        **project_work_reads.handlers(),
+        **npi_references.handlers(),
+    }
+
+    owner._history_readers = {
+        name: (lambda scope, args, previous, consumer, callback=callback: callback(scope, args))
+        for name, callback in local_reads.items()
+        if name not in owner.ports.read_tools  # Custom host callbacks are not proven local.
+    }
+    owner._history_readers.update(
+        {
+            name: (lambda scope, args, previous, consumer, engine=engine: engine.calculate(args))
+            for name, engine in ENGINES.items()
+        }
+    )
+    adapters.read_tools.update({**local_reads, **owner.ports.read_tools})
+    adapters.compute_engines.update(ENGINES)
+    for reader in (
+        domain_reads,
+        spec_compare,
+        definition_diff,
+        platform_reads,
+        project_reads,
+        project_work_reads,
+        npi_references,
+    ):
+        adapters.read_restores.update(
+            {
+                name: callback
+                for name, callback in reader.restores().items()
+                if reader is not domain_reads or name not in owner.ports.read_tools
+            }
+        )

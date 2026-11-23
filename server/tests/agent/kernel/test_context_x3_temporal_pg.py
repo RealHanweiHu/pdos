@@ -14,10 +14,10 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy import select
 
-from pdos_next.agent.kernel.context_runtime import protected_result
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun, AgentToolCall
-from pdos_next.agent.kernel.plugin_graph import PluginHooks
-from pdos_next.agent.kernel.temporal_port import workflow_id
+from pdos_next.agent.session.context_cleanup import protected_result
+from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentToolCall
+from pdos_next.agent.domain_bindings.node_host import PluginHooks
+from pdos_next.agent.session.temporal_port import workflow_id
 from pdos_next.core.database import tenant_session
 from pdos_next.core.service import digest
 from tests.agent.enterprise_search.test_retrieval_pg import index
@@ -34,7 +34,7 @@ from tests.categories.preproject.test_g0 import post, request
 pytestmark = pytest.mark.skipif(
     not os.environ.get('TEST_DATABASE_URL')
     or not os.environ.get('PDOS_TEMPORAL_ADDRESS')
-    or not os.environ.get('PDOS_CHECKPOINT_DATABASE_URL'),
+,
     reason='Root-owned verified isolated PG/checkpoint/local Temporal environment required',
 )
 
@@ -73,7 +73,7 @@ async def actual_state(runtime, identity):
         tenant_id=person.tenant, requester_id=person.human, writer_id=writer,
         category_id=person.category, run_id=identity,
     )
-    state['tool_results'] = PluginHooks(store, person.engine).unpack(
+    state['tool_results'] = PluginHooks(store, person.engine, {}).unpack(
         scope, state['tool_results'],
     )
     assert state['run_id'] == str(identity)

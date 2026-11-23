@@ -7,6 +7,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.dialects import postgresql
 
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.enterprise_search import business_events
 from pdos_next.agent.enterprise_search.presence import MODELS
 from pdos_next.agent.enterprise_search.relations import edges
@@ -16,7 +17,6 @@ from pdos_next.agent.enterprise_search.role_native_sources import FAMILIES
 from pdos_next.agent.enterprise_search.schemas import SOURCE_TYPES, SearchInput
 from pdos_next.agent.enterprise_search.sources import catalog, identity_keys
 from pdos_next.agent.kernel.disclosure import disclosure
-from pdos_next.agent.kernel.tools import default_registry
 from pdos_next.core.service import EVENTS
 
 
@@ -28,7 +28,10 @@ def test_native_role_records_use_generic_sources_and_full_tool_disclosure():
     assert len(SOURCE_TYPES) == 13 and FAMILIES <= set(SOURCE_TYPES)
     assert SearchInput(query="fixed record", source_types=sorted(FAMILIES)).source_types
     # P76 item 4b: without a loaded skill only reads and core tools are disclosed.
-    assert len(disclosure(default_registry())) == 35  # P85: memory.search in every scope.
+    names = {tool["name"] for tool in disclosure(default_registry())}
+    assert len(names) == 37
+    assert {"assistant.search", "memory.search", "work.reference.checklist.read",
+            "work.specification.read"} <= names
     assert {EVENTS[name] for name in OPERATIONS} <= business_events.EVENTS
     assert {model.__tablename__ for model in MODELS["manufacturing_document"]} == {
         "manufacturing_preparation_versions",

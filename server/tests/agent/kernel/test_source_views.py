@@ -7,7 +7,7 @@ from uuid import uuid4
 import pytest
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
-from pdos_next.agent.kernel import source_views as views
+from pdos_next.agent.session import source_views as views
 from pdos_next.core.service import Context
 from pdos_next.errors import DomainError
 from pydantic import ValidationError
@@ -158,7 +158,7 @@ def test_get_only_router_uses_current_context_and_read_snapshot(monkeypatch):
         seen.append((ctx, page))
         return {"version": "personal-agent-input-sources/v1"}
 
-    from pdos_next.agent.kernel import personal_source_views
+    from pdos_next.agent.session import personal_source_views
 
     monkeypatch.setattr(views, "read_list", listing)
     monkeypatch.setattr(views, "read_bindings", bindings)

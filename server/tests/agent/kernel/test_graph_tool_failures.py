@@ -5,10 +5,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from pdos_next.agent.kernel import domain_adapter
+from pdos_next.agent.domain_bindings import domain_adapter
 from pdos_next.agent.kernel.graph import AgentKernel
 from pdos_next.agent.kernel.read_failures import NOTE, attach
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.errors import DomainError
 from tests.agent.kernel import pure_graph
@@ -173,7 +173,7 @@ def test_an_unregistered_name_is_told_to_use_the_disclosed_tools():
 
 
 def test_classify_uses_the_reason_where_the_category_misleads():
-    from pdos_next.agent.kernel.tool_failures import CITATION_HINT, classify
+    from pdos_next.agent.domain_bindings.tool_recovery import CITATION_HINT, classify
 
     citation = {"code": "FORBIDDEN_SCOPE",
                 "detail": {"reason": "FORBIDDEN_SCOPE", "reason_key": "assistant_unknown_citation"}}

@@ -9,17 +9,18 @@ import pytest
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bindings import ModelBinding, WriteSource, execution_key
-from pdos_next.agent.kernel.bootstrap import Bootstrap, RuntimePorts
+from pdos_next.agent.kernel.bindings import WriteSource, execution_key
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
 from pdos_next.agent.kernel.disclosure import binding_operations, disclosure_digest
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.m3_calculators import ENGINES
-from pdos_next.agent.kernel.models import AgentRun, PublicWebSnapshot, TenantSkillEnablement
-from pdos_next.agent.kernel.read_execution import ReadSource
-from pdos_next.agent.kernel.registered_snapshot_reads import RegisteredSnapshotReads
-from pdos_next.agent.kernel.research_adapter import ResearchArtifacts
-from pdos_next.agent.kernel.research_read_ledger import page_result as raw_page_result
-from pdos_next.agent.kernel.snapshot_read_ledger import validate_snapshot_read
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.domain_bindings.m3_calculators import ENGINES
+from pdos_next.agent.session.models import AgentRun, PublicWebSnapshot, TenantSkillEnablement
+from pdos_next.agent.kernel.bindings import ReadSource
+from pdos_next.agent.subtasks.registered_snapshot_reads import RegisteredSnapshotReads
+from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
+from pdos_next.agent.subtasks.research_read_ledger import page_result as raw_page_result
+from pdos_next.agent.subtasks.snapshot_read_ledger import validate_snapshot_read
 from pdos_next.agent.research.service import ResearchChild, ResearchService
 from pdos_next.agent.research.types import ReadPage, ResearchTask, Snapshot
 from pdos_next.agent.research.web import ResourceLimits

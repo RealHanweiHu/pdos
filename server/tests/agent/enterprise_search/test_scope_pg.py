@@ -9,7 +9,7 @@ from uuid import UUID
 import pytest
 from sqlalchemy import event
 
-from pdos_next.agent.kernel.search_preferences import SearchPreferences, configure_start
+from pdos_next.agent.session.search_preferences import SearchPreferences, configure_start
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.errors import DomainError
 from pdos_next.originals.security import configure
@@ -93,7 +93,7 @@ def test_category_fallback_keeps_internal_private_but_customer_private_needs_hum
     chosen = ScopeClient("PRIVATESCOPE-9101")
     owner, scope, host, adapter = fixture(setup, chosen, project_id=project)
     with session_for(setup) as session:
-        from pdos_next.agent.kernel.models import AgentRun
+        from pdos_next.agent.session.models import AgentRun
 
         run = session.get(AgentRun, scope.run_id)
         configure_start(session, setup.ctx, run,

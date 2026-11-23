@@ -23,6 +23,7 @@ from pdos_next.core.contracts import (
     ClaimPayload,
     Command,
     RevertPayload,
+    TenantModelCommand,
 )
 from pdos_next.core.models import (
     Artifact,
@@ -93,6 +94,7 @@ EVENTS = {
     "work.baseline.approve": "baseline.approved",
     "work.stage.review.submit": "stage.review_submitted",
     "work.stage.decide": "stage.decided",
+    "work.outcome.waive": "project.outcome_waived",
     "field.feedback.create": "field.feedback_created",
     "field.feedback.locate": "field.feedback_located",
     "field.feedback.action.record": "field.feedback_action_recorded",
@@ -147,6 +149,8 @@ EVENTS = {
     "product.definition.draft": "definition.draft_created",
     "product.definition.item.patch": "definition.item_patched",
     "product.definition.update": "definition.updated",
+    "product.definition.review": "definition.reviewed",
+    "product.definition.publish": "definition.published",
     "engineering.interface.update": "interface.updated",
     "npi.tooltrial.create": "tooltrial.created",
     "customer.acceptance.record": "customer.acceptance_recorded",
@@ -167,6 +171,9 @@ EVENTS = {
     "work.task.start": "task.started",
     "work.task.submit": "task.submitted",
     "work.task.review": "task.reviewed",
+    "work.task.revise": "task.revised",
+    "work.task.change.propose": "task.change_proposed",
+    "work.task.change.decide": "task.change_decided",
     "work.status_update.create": "project.status_updated",
     "work.plan.propose": "plan.proposed",
     "work.plan.apply": "plan.applied",
@@ -307,6 +314,10 @@ def command_scope(s, ctx, command, *, lock=False):
     """Only registered category owners can operate without a model."""
     from pdos_next.core.command_handlers import CATEGORY_OPERATIONS
 
+    if isinstance(command, TenantModelCommand):
+        from pdos_next.agent.model_configuration.commands import tenant_scope
+
+        return tenant_scope(s, ctx)
     if command.product_id is None and command.operation not in CATEGORY_OPERATIONS:
         raise DomainError("FORBIDDEN_SCOPE", "此操作须绑定型号。", 403)
     module = handler(command.operation)
@@ -386,6 +397,8 @@ def command_scope(s, ctx, command, *, lock=False):
 
 def confirmation_subject(s, ctx, command, scope, payload, module):
     """A registered owner resolves the actual category/model/proposal to confirm."""
+    if isinstance(command, TenantModelCommand):
+        return "tenant_model", ctx.tenant_id, scope.revision
     if hasattr(module, "confirmation_subject"):
         kind, row = module.confirmation_subject(s, ctx, command, scope, payload)
         if kind in {"parameter", "category_knowledge"}:
@@ -581,7 +594,7 @@ def prove_sources(s, ctx, product_id, reads):
 def receipt_view(r):
     return {
         "id": str(r.id),
-        "category_id": str(r.category_id),
+        "category_id": str(r.category_id) if r.category_id is not None else None,
         "product_id": str(r.product_id) if r.product_id is not None else None,
         "operation": r.operation,
         "subject_type": r.subject_type,
@@ -659,7 +672,7 @@ def append_receipt(s, ctx, command, subject_type, subject, request_digest, inten
                 subject_id=subject.id,
                 subject_revision=subject.revision,
                 actor_id=ctx.actor_id,
-                correlation_id=ctx.agent_run_id or ctx.run_id or command.command_id,
+                correlation_id=r.agent_run_id or ctx.run_id or command.command_id,
             ),
         ]
     )
@@ -668,7 +681,7 @@ def append_receipt(s, ctx, command, subject_type, subject, request_digest, inten
 
 def check_run(s, ctx, product_id):
     if ctx.agent_run_id:
-        from pdos_next.agent.kernel.execution import command_run
+        from pdos_next.agent.domain_bindings.execution import command_run
 
         return command_run(s, ctx, product_id)
     if ctx.run_id is None:
@@ -691,7 +704,7 @@ def check_qualification(s, ctx, operation, run, synthetic_mode):
     if not run:
         raise DomainError("FORBIDDEN_SCOPE", "AI 必须使用服务器绑定的运行身份。", 403)
     if ctx.agent_run_id:
-        from pdos_next.agent.kernel.execution import qualify_command
+        from pdos_next.agent.domain_bindings.execution import qualify_command
 
         qualify_command(s, ctx, operation, run)
         return
@@ -1065,19 +1078,20 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
         remember_key(s, ctx, command.idempotency_key, request_digest, old)
         return receipt_view(old)
 
-    require_access(
-        s,
-        ctx,
-        product.id,
-        write=module.requires_category_write(command)
-        if hasattr(module, "requires_category_write")
-        else True,
-        lock=True,
-    )
+    if not isinstance(command, TenantModelCommand):
+        require_access(
+            s,
+            ctx,
+            product.id,
+            write=module.requires_category_write(command)
+            if hasattr(module, "requires_category_write")
+            else True,
+            lock=True,
+        )
     run = check_run(s, ctx, product.id)
     check_qualification(s, ctx, command.operation, run, synthetic_mode)
     if ctx.agent_run_id:
-        from pdos_next.agent.kernel.execution import check_command_digest
+        from pdos_next.agent.domain_bindings.execution import check_command_digest
 
         check_command_digest(s, ctx, command.operation, request_digest)
     prove_sources(s, ctx, product.id, command.source_read_set)
@@ -1140,13 +1154,15 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
                 write_phase, prepared_review = module.prepare_write_review(
                     s, ctx, command, product, payload
                 )
-        # This exception is validated under the plan owner's locked project,
-        # after the registered Run/Call and its current qualification checks.
-        qualified_initial_plan = (
-            command.operation == "work.plan.apply" and ctx.agent_run_id is not None
-            and ctx.agent_call_id is not None and getattr(payload, "draft", None) is not None
+        # Each NPI owner has validated its locked project and operation case.
+        # The common executor has already checked the actual model call and qualification.
+        from pdos_next.domain.projects.npi.automatic import OPERATIONS as NPI_AUTOMATIC
+
+        qualified_npi = (
+            command.operation in NPI_AUTOMATIC and ctx.agent_run_id is not None
+            and ctx.agent_call_id is not None
         )
-        if not direct_confirmation and not qualified_initial_plan and (
+        if not direct_confirmation and not qualified_npi and (
             command.operation in T1_OPERATIONS | T2_OPERATIONS
             or (hasattr(module, "needs_confirmation") and module.needs_confirmation(payload))
         ):
@@ -1188,6 +1204,7 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
         else:
             subject, subject_type, visibility = module.apply(s, ctx, command, product, payload)
         if material_confirmation is not None and command.operation in {
+            "model.configuration.save",
             "proposal.create",
             "proposal.item.patch",
             "proposal.question.create",

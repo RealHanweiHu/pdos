@@ -14,13 +14,14 @@ from pdos_agent_runtime.graph import in_registered_agent_graph
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from tests.agent.kernel import pure_graph
 from pdos_next.agent.enterprise_search.indexing import project
-from pdos_next.agent.kernel.bootstrap import Bootstrap, RuntimePorts
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
 from pdos_next.agent.kernel.disclosure import disclosure
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall, WireAgentOutput
 from pdos_next.core.models import Artifact
 from pdos_next.domain.categories.preproject.category_models import KnowledgeEntry
@@ -180,7 +181,12 @@ def execute(setup, identity, goal, focus, provider):
         assert run.state == "queued"
         run.token_limit = 2_000_000
     host = BoundHost(owner.store, replace(owner.adapters(), cost_required=False))
-    result = AgentKernel(host, owner.registry).execute(bound, goal=goal)
+    if provider.extract:
+        from tests.agent.kernel.xiaopai_graph_plugin_harness import finish_search_with_worker
+
+        output = finish_search_with_worker(setup, bound, host)
+    else:
+        output = pure_graph.execute(AgentKernel(host, owner.registry), bound, goal=goal)["output"]
     with Session(setup.admin) as session:
         run = session.get(AgentRun, identity)
         context = deepcopy(run.versions.get("work_state"))
@@ -196,7 +202,7 @@ def execute(setup, identity, goal, focus, provider):
     for budget in budgets:
         assert budget["focus"] == focus and not budget["over_focus"]
         assert budget["window"] == focus + 2048 + 4000
-    return {"run_id": str(identity), "output": result["output"], "work_state": context,
+    return {"run_id": str(identity), "output": output, "work_state": context,
             "context_budget": budgets, "reads": reads, "provider_dispatches": provider.calls,
             "requests": provider.requests, "values": provider.values}
 

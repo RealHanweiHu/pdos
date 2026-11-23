@@ -27,6 +27,8 @@ const fields: Record<string, string> = {
   value_type: "数值类型", tolerance: "公差", text_value: "文本或选择值", modality: "要求强度",
   exceptions: "例外", nature: "要求性质", related_item_ids: "关联条目", status: "状态",
   answer: "答复", supersedes_item_id: "替代条目", type: "来源类型", id: "记录编号",
+  fact_summary: "本期进展", next_steps: "下一步", task_refs: "引用任务版本",
+  declaration: "申报内容", project: "项目",
 };
 const values: Record<string, string> = { ...candidateLabels, attach: "关联", detach: "解除", unknown: "未知", ai_draft: "AI 草稿", known: "已知", upsert: "新增或修订", remove: "移除", new_product: "自主新品", customer_requirement: "客户需求", derivative: "派生迭代", private: "私有", category: "品类授权成员", section: "说明章节", option: "备选方案", spec: "规格要求", new: "新方案", do_nothing: "保持现状", worth_it: "立项价值", number: "数值", boolean: "是或否", decided: "已作产品决定", open: "待处理", human: "具名人员" };
 const internal = new Set(["confirmation_token", "prepared_by_run_id", "candidate_digest", "prepared_event_id"]);

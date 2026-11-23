@@ -1,0 +1,109 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "N01",
+  "inputs_sha256": "26ec07269a2c291c3551810c958ec5dc7bc51e0186fa50c93adb3de503685be5",
+  "status": "partial",
+  "seconds": 121.1,
+  "clarifications": [],
+  "run_id": "e03ac4a8-eba4-4282-aced-ff68586b9d2b",
+  "tenant_id": "a0e1245a-3797-4511-b8bd-84e77db703b1",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 269430,
+  "held_tokens": 0,
+  "answer": "在当前品类（汽车充气泵）范围内没找到 A7 电机的供应商来料检验记录，因此给不出合格率和批次清单。我查过品类内的来料/制造类资料、证据库和产品平台，A7 电机这个型号也没有登记进来（品类里只显示 1 个型号，按 A7、电机等名称和编码检索均为空）。下一步：确认 A7 电机归属哪个品类或产品型号，并说明是要看供应商来料检验（IQC）记录还是试产批次记录，我再在同一范围内继续查。",
+  "result": {
+    "status": "partial",
+    "batches": [],
+    "unknowns": [
+      "合格率的分子分母口径、批次范围均无来源可核对"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-23T02:17:26.328263+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "not_found": [
+      "A7 电机 型号记录",
+      "A7 电机供应商来料检验批次与合格率"
+    ],
+    "open_gaps": [
+      "A7 电机所属品类/产品型号未确定",
+      "来料检验(IQC)记录是否落在本账号可读范围内未确认",
+      "“上个季度”的具体区间未确认"
+    ],
+    "answer_found": false,
+    "scope_checked": [
+      "当前品类（汽车充气泵）的来料/制造类资料",
+      "证据库检索",
+      "产品平台（按名称/编码/品类检索）"
+    ],
+    "incoming_inspection_pass_rate": null
+  },
+  "questions": [],
+  "unfinished": [
+    "确认 A7 电机对应的产品型号/品类，以及是否属于本账号可读范围",
+    "确认来料检验（IQC）记录所在的系统或资料类型，以及“上个季度”的具体时间区间",
+    "在可读范围内重新检索供应商来料检验批次并计算合格率"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 2,
+      "failed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 2
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 7
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.3-plain-answers-draft",
+    "prompt_digest": "b99fdb508cf38064782ff0c433b476e7fdfe0a0124558d356835fd8ea7b30d61",
+    "system_digest": "62475794e1d7445799e04bb835c2042c568c84db1f4f24f1919392989ac8c364",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

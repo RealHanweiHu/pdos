@@ -1,0 +1,19 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "d685-stop-reasons-20261122",
+  "baseline": "A",
+  "repeats": 2,
+  "question": "查无资料时三轮无新增即停是否生效；技能未启用时小Pai是否不再绕行、直接说明办理路径？",
+  "arms": {
+    "A": {
+      "label": "1.4.3 + D685",
+      "prompt_version": "1.4.3-plain-answers-draft",
+      "model": "MiniMax-M3"
+    },
+    "B": {
+      "label": "1.5.1 + D685",
+      "prompt_version": "1.5.1-grounded-reply-draft",
+      "model": "MiniMax-M3"
+    }
+  }
+}

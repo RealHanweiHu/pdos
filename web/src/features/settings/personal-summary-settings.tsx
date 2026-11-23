@@ -4,7 +4,7 @@ import { SummaryDingTalkSettings } from "./summary-dingtalk-settings";
 import type { WorkspaceApi } from "@/lib/automation-rules";
 import { Button } from "@/components/ui/button";
 import type { AutomationForm } from "@/lib/automation-rules";
-import type { PortfolioProject } from "@/lib/portfolio-reads";
+import type { ProjectIndexEntry } from "@/lib/portfolio-reads";
 import { applySummaryTemplate, parseSummarySelection, selectedSummaryTemplate, summaryGroups, summaryKinds, summarySchedule, type SummaryGroupId, type SummaryOptions } from "@/lib/personal-summary";
 const input = "mt-1 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm";
 export function summaryFormPatch(categoryId: string, options?: SummaryOptions | null): Partial<AutomationForm> {
@@ -13,7 +13,7 @@ export function summaryFormPatch(categoryId: string, options?: SummaryOptions | 
   const choice = parseSummarySelection({ category_ids: [categoryId] }), template = options?.templates.find(t => t.id === options.default_template);
   return { skills: [], budgetId: "", amount: "0", input: "0", output: "0", calls: "0", tokens: "1", cooldown: "0", cascade: "0", personalSummary: template ? applySummaryTemplate(choice, template) : choice, triggerKind: "schedule", calendar: "weekly_monday", firstAt: schedule.first_at, timezone: zone, interval: "", summaryClock: "09:00", name: "我的工作摘要", goal: "按本人当前可读范围整理变化、本人关系、具名下一步与原事项链接。", purpose: "本人查看工作变化与下一步。", stop: "本次摘要生成结束，或当前授权和来源不可读取时停止。", maxRuns: "52" };
 }
-export function PersonalSummarySettings({ form, change, projects, readProjects, error, onError, options, readOptions, api, principalId }: { form: AutomationForm; change: (patch: Partial<AutomationForm>) => void; projects: PortfolioProject[] | null; readProjects: () => void; error: string; onError: (message: string) => void; options?: SummaryOptions | null; readOptions?: () => void; api?: WorkspaceApi; principalId?: string }) {
+export function PersonalSummarySettings({ form, change, projects, readProjects, error, onError, options, readOptions, api, principalId }: { form: AutomationForm; change: (patch: Partial<AutomationForm>) => void; projects: ProjectIndexEntry[] | null; readProjects: () => void; error: string; onError: (message: string) => void; options?: SummaryOptions | null; readOptions?: () => void; api?: WorkspaceApi; principalId?: string }) {
   const choice = form.personalSummary;
   if (!choice) return null;
   function frequency(calendar: string, zone = form.timezone, clock = form.summaryClock) { const c = summarySchedule(calendar as "weekly_monday" | "weekdays", zone, clock); change({ calendar, timezone: zone, summaryClock: clock, firstAt: c.first_at, interval: "", triggerKind: "schedule" }); }

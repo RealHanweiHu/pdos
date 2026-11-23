@@ -9,9 +9,9 @@ import pytest
 from sqlalchemy import select
 
 from pdos_next.agent.kernel.bindings import execution_key
-from pdos_next.agent.kernel.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.kernel.disclosure import disclosure_digest
-from pdos_next.agent.kernel.qualification_binding import model_identity, tool_identity
+from pdos_next.agent.governance.qualification_binding import model_identity, tool_identity
 from pdos_next.core.category_scope import MemberGrant, grant_member
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Category, Claim, Consumption

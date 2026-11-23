@@ -7,8 +7,8 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.activities import KernelActivities
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.session.activities import KernelActivities
+from pdos_next.agent.session.models import (
     AgentEvent,
     AgentInput,
     AgentRun,
@@ -16,8 +16,8 @@ from pdos_next.agent.kernel.models import (
     TenantAdministrator,
     ValidationBudget,
 )
-from pdos_next.agent.kernel.persistence import KernelStore
-from pdos_next.agent.kernel.run_reconciliation import finalize, mark_required
+from pdos_next.agent.session.run_store import KernelStore
+from pdos_next.agent.governance.run_reconciliation import finalize, mark_required
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, Claim, Receipt, RequestKey
 from pdos_next.core.service import digest

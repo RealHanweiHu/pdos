@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.model_configuration.persistence import ModelConfigurationVersion
 from pdos_next.api import create_app
 from pdos_next.core.models import Confirmation

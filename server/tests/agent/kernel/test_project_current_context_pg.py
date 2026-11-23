@@ -10,11 +10,11 @@ from projects.test_project_first_plan import accepted, cmd, post
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.domain_reads import DomainReads
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
-from pdos_next.agent.kernel.project_current_context import KEY
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.domain_reads import DomainReads
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
+from pdos_next.agent.domain_bindings.project_current_context import KEY
 from pdos_next.agent.kernel.types import AgentOutput
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Grant, now
@@ -121,7 +121,7 @@ def test_native_project_footprint_does_not_expand_d3_explicit_evidence_search(
 
 
 def test_actual_native_update_requires_fresh_current_context_but_history_is_preserved(project_work):
-    from pdos_next.agent.kernel.project_current_context import checked_result
+    from pdos_next.agent.domain_bindings.project_current_context import checked_result
 
     work, setup = project_work, project_work.setup
     prepare(work)

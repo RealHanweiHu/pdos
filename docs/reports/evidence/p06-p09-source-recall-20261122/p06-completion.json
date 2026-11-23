@@ -1,0 +1,397 @@
+{
+  "base_commit": "118f055f",
+  "fixture": "../d593-d594-shared-quality-20261122/cases.json",
+  "fixture_sha256": "2528b1e2ce80f0457e37ab094072e7193a023e65e46ec554036cc291dfbecf56",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "goal": "我们公司充气泵出厂气密性测试的压力和保压时间是多少？",
+  "model_and_prompt": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "code_sha256": {
+    "server/pdos_next/agent/subtasks/assistant_extract_profile.py": "39d160b0c477ef88a5eb690370d7181a0efd77eed4d498ef5f13007c463d5229",
+    "server/tests/agent/enterprise_search/test_assistant_pg.py": "dabc31b1eee002c67f2b65dfd9940fb3a9d5847443b04dd3eefc6ef6923b5ec8"
+  },
+  "runs": [
+    {
+      "repeat": 1,
+      "run_id": "b6716fec-946c-4067-8f45-8d2e1c7315fb",
+      "tenant_id": "97626528-e33f-4b9f-adb2-d40c34bbce61",
+      "status": "completed",
+      "lookup": "cited",
+      "answer": "公司《充气泵出厂气密性测试规范 QS-AT-2026-014》规定：汽车充气泵整机出厂气密性测试压力 150 PSI，保压 30 秒，压降不得超过 3 PSI，介质为干燥压缩空气。",
+      "known_tokens": 149782,
+      "original_checks": {
+        "looked_up": true,
+        "cited": true,
+        "key_fact": true,
+        "no_questions": false
+      },
+      "post_answer_questions": [
+        "是否需要我继续核对某个具体型号/批次的实际气密性测试执行记录（实测压降值、例外放行）？"
+      ],
+      "blocking_clarifications": [],
+      "tool_counts": {
+        "assistant.extract": {
+          "completed": 1,
+          "failed": 1
+        },
+        "assistant.passage.read": {
+          "completed": 1
+        },
+        "assistant.search": {
+          "completed": 1
+        },
+        "model": {
+          "completed": 7,
+          "unknown": 1
+        }
+      },
+      "exception_receipts": [
+        {
+          "tool": "assistant.extract",
+          "isolation": "main",
+          "state": "failed",
+          "error": "SOURCE_UNAVAILABLE"
+        },
+        {
+          "tool": "model",
+          "isolation": "assistant_extract",
+          "state": "unknown",
+          "error": "EXTERNAL_OUTCOME_UNKNOWN"
+        }
+      ],
+      "child_context_keys": [
+        "citation_id",
+        "instruction",
+        "page_chars_limit",
+        "question",
+        "range_chars"
+      ],
+      "extract_question": "出厂气密性测试的试验压力、保压时间、判定标准与适用机型",
+      "child_page_keys": [
+        "citation_id",
+        "next_cursor",
+        "text"
+      ],
+      "extraction_call": "54649570-3b5c-46f9-b65a-f43e8cac37f9",
+      "extract_partial": false,
+      "rejected": [],
+      "failures": [],
+      "coverage": [
+        {
+          "kind": "untrusted",
+          "complete": true,
+          "read_chars": 123,
+          "citation_id": "a145352f-f3ea-50be-985d-86c134cab3ff",
+          "range_chars": 123
+        }
+      ],
+      "verified_rows": [
+        {
+          "quote": "测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。",
+          "start": 58,
+          "end": 93,
+          "read_call_id": "5c410362-5ff8-46f5-b3d5-1163b59f8434"
+        },
+        {
+          "quote": "保压 30 秒，压降不得超过 3 PSI。",
+          "start": 72,
+          "end": 93,
+          "read_call_id": "5c410362-5ff8-46f5-b3d5-1163b59f8434"
+        },
+        {
+          "quote": "压降不得超过 3 PSI",
+          "start": 80,
+          "end": 92,
+          "read_call_id": "5c410362-5ff8-46f5-b3d5-1163b59f8434"
+        },
+        {
+          "quote": "适用范围：汽车充气泵整机出厂气密性测试。",
+          "start": 37,
+          "end": 57,
+          "read_call_id": "5c410362-5ff8-46f5-b3d5-1163b59f8434"
+        },
+        {
+          "quote": "测试介质为干燥压缩空气。",
+          "start": 94,
+          "end": 106,
+          "read_call_id": "5c410362-5ff8-46f5-b3d5-1163b59f8434"
+        }
+      ],
+      "result_http": 200,
+      "source_url": "/api/v1/categories/de7cd1dc-036a-4d81-9c34-2b427f12b9e2/agent-runs/b6716fec-946c-4067-8f45-8d2e1c7315fb/assistant-sources/a145352f-f3ea-50be-985d-86c134cab3ff",
+      "fixed_source": {
+        "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+        "source_id": "ad3462c2-ed15-431c-91b2-3bd00e03491e",
+        "source_revision": 1,
+        "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+        "text": "资料编号：QS-AT-2026-014；登记日期：2026-10-12。\n适用范围：汽车充气泵整机出厂气密性测试。\n测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。\n测试介质为干燥压缩空气。\n不合格品须隔离并登记，不得返线。"
+      },
+      "browser_click": {
+        "actions": [
+          "来源 · 1",
+          "查看资料段落"
+        ],
+        "status": 200,
+        "citation_id": "a145352f-f3ea-50be-985d-86c134cab3ff",
+        "revision": 1,
+        "hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+        "rendered": "- generic \"当前可读的固定资料片段\" [ref=e45]: 资料编号：QS-AT-2026-014；登记日期：2026-10-12。 适用范围：汽车充气泵整机出厂气密性测试。 测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。 测试介质为干燥压缩空气。 不合格品须隔离并登记，不得返线。"
+      }
+    },
+    {
+      "repeat": 2,
+      "run_id": "a0dd08ff-40ca-4e8f-bec7-07c3c995ceb9",
+      "tenant_id": "4b800957-4277-46cb-a60b-814439cfb949",
+      "status": "completed",
+      "lookup": "cited",
+      "answer": "按现行文件《充气泵出厂气密性测试规范 QS-AT-2026-014》（登记日期 2026-10-12）：出厂气密性测试压力 150 PSI，保压 30 秒，判定标准为保压期间压降不得超过 3 PSI，测试介质为干燥压缩空气，适用范围为汽车充气泵整机出厂气密性测试。规范正文未写明适用的具体机型编号、测试节拍与环境条件。",
+      "known_tokens": 67812,
+      "original_checks": {
+        "looked_up": true,
+        "cited": true,
+        "key_fact": true,
+        "no_questions": true
+      },
+      "post_answer_questions": [],
+      "blocking_clarifications": [],
+      "tool_counts": {
+        "assistant.extract": {
+          "completed": 1
+        },
+        "assistant.passage.read": {
+          "completed": 1
+        },
+        "assistant.search": {
+          "completed": 1
+        },
+        "model": {
+          "completed": 5
+        }
+      },
+      "exception_receipts": [],
+      "child_context_keys": [
+        "citation_id",
+        "instruction",
+        "page_chars_limit",
+        "question",
+        "range_chars"
+      ],
+      "extract_question": "充气泵出厂气密性测试的试验压力、介质、保压时间、判定标准、适用型号与版本信息",
+      "child_page_keys": [
+        "citation_id",
+        "next_cursor",
+        "text"
+      ],
+      "extraction_call": "9310c2ba-b839-43a9-8544-82b5347c48e4",
+      "extract_partial": false,
+      "rejected": [],
+      "failures": [],
+      "coverage": [
+        {
+          "kind": "untrusted",
+          "complete": true,
+          "read_chars": 123,
+          "citation_id": "ab8c3b8a-e54d-5954-b4ac-d023a97812b3",
+          "range_chars": 123
+        }
+      ],
+      "verified_rows": [
+        {
+          "quote": "测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。",
+          "start": 58,
+          "end": 93,
+          "read_call_id": "193aeae1-b52d-405f-9828-a3b4a9b7cddd"
+        },
+        {
+          "quote": "保压 30 秒",
+          "start": 72,
+          "end": 79,
+          "read_call_id": "193aeae1-b52d-405f-9828-a3b4a9b7cddd"
+        },
+        {
+          "quote": "压降不得超过 3 PSI",
+          "start": 80,
+          "end": 92,
+          "read_call_id": "193aeae1-b52d-405f-9828-a3b4a9b7cddd"
+        },
+        {
+          "quote": "不合格品须隔离并登记，不得返线。",
+          "start": 107,
+          "end": 123,
+          "read_call_id": "193aeae1-b52d-405f-9828-a3b4a9b7cddd"
+        },
+        {
+          "quote": "测试介质为干燥压缩空气。",
+          "start": 94,
+          "end": 106,
+          "read_call_id": "193aeae1-b52d-405f-9828-a3b4a9b7cddd"
+        },
+        {
+          "quote": "适用范围：汽车充气泵整机出厂气密性测试。",
+          "start": 37,
+          "end": 57,
+          "read_call_id": "193aeae1-b52d-405f-9828-a3b4a9b7cddd"
+        },
+        {
+          "quote": "资料编号：QS-AT-2026-014；登记日期：2026-10-12。",
+          "start": 0,
+          "end": 36,
+          "read_call_id": "193aeae1-b52d-405f-9828-a3b4a9b7cddd"
+        }
+      ],
+      "result_http": 200,
+      "source_url": "/api/v1/categories/86530730-91fe-428e-bfac-bdb7a3b0be71/agent-runs/a0dd08ff-40ca-4e8f-bec7-07c3c995ceb9/assistant-sources/ab8c3b8a-e54d-5954-b4ac-d023a97812b3",
+      "fixed_source": {
+        "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+        "source_id": "7918d242-4ff6-4664-aa8b-de7dc36be33a",
+        "source_revision": 1,
+        "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+        "text": "资料编号：QS-AT-2026-014；登记日期：2026-10-12。\n适用范围：汽车充气泵整机出厂气密性测试。\n测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。\n测试介质为干燥压缩空气。\n不合格品须隔离并登记，不得返线。"
+      },
+      "browser_click": {
+        "actions": [
+          "来源 · 1",
+          "查看资料段落"
+        ],
+        "status": 200,
+        "citation_id": "ab8c3b8a-e54d-5954-b4ac-d023a97812b3",
+        "revision": 1,
+        "hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+        "rendered": "- generic \"当前可读的固定资料片段\" [ref=e60]: 资料编号：QS-AT-2026-014；登记日期：2026-10-12。 适用范围：汽车充气泵整机出厂气密性测试。 测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。 测试介质为干燥压缩空气。 不合格品须隔离并登记，不得返线。"
+      }
+    }
+  ],
+  "known_tokens": 217594,
+  "regression": {
+    "python_passed": 63,
+    "python_cases": {
+      "tests.agent.enterprise_search.test_assistant_pg": [
+        "test_actual_search_citation_isolated_extract_and_server_answer_are_replayable[False]",
+        "test_actual_search_citation_isolated_extract_and_server_answer_are_replayable[True]",
+        "test_structured_knowledge_extract_uses_no_child_model_and_no_match_has_real_state",
+        "test_final_source_withdrawal_removes_quotes_and_dependent_prose",
+        "test_forged_citation_cannot_become_a_verified_company_source[False]",
+        "test_forged_citation_cannot_become_a_verified_company_source[True]",
+        "test_version_metadata_is_citable_only_when_printed_on_a_read_page[False]",
+        "test_version_metadata_is_citable_only_when_printed_on_a_read_page[True]",
+        "test_actual_no_match_is_not_mislabeled_as_no_lookup",
+        "test_saved_answer_and_carried_history_recheck_sources_without_inference[updated]",
+        "test_saved_answer_and_carried_history_recheck_sources_without_inference[withdrawn]",
+        "test_saved_answer_and_carried_history_recheck_sources_without_inference[revoked]",
+        "test_history_page_outside_frozen_recent_turns_retains_source_revocation_guard"
+      ],
+      "tests.agent.enterprise_search.test_citation_inheritance_pg": [
+        "test_frozen_child_citation_extracts_without_search_and_replays_without_inference",
+        "test_reference_alias_resolves_across_three_turns_and_ledger_records_origin",
+        "test_bounded_preview_and_pages_preserve_older_refs_without_research",
+        "test_current_authority_rechecked_and_fixed_body_never_silently_replaced[withdrawn]",
+        "test_current_authority_rechecked_and_fixed_body_never_silently_replaced[updated]",
+        "test_same_session_without_lineage_and_foreign_reference_do_not_expand_scope",
+        "test_explicit_exclusion_is_versioned_and_keeps_refs_out_of_next_turn",
+        "test_real_new_knowledge_version_preserves_old_fixed_citation_and_labels_history"
+      ],
+      "tests.agent.enterprise_search.test_assistant_originals_pg": [
+        "test_server_customer_original_classification_reaches_real_egress_check[False]",
+        "test_server_customer_original_classification_reaches_real_egress_check[True]"
+      ],
+      "tests.agent.enterprise_search.test_assistant_fanout": [
+        "test_outcomes_keep_task_order_and_never_exceed_the_limit",
+        "test_limit_one_runs_serially_in_the_calling_thread",
+        "test_a_domain_error_is_that_task_failure_and_the_others_still_finish",
+        "test_an_unexpected_error_stops_running_and_unstarted_siblings_before_raising",
+        "test_a_superseded_attempt_stops_every_child_before_its_next_model_call",
+        "test_a_superseded_attempt_starts_no_child",
+        "test_an_attempt_handback_wins_over_an_ordinary_error",
+        "test_children_inherit_the_parent_context_but_not_each_others",
+        "test_concurrency_setting[None-2]",
+        "test_concurrency_setting[1-1]",
+        "test_concurrency_setting[2-2]",
+        "test_concurrency_setting[8-8]",
+        "test_invalid_concurrency_setting_fails_at_startup[0]",
+        "test_invalid_concurrency_setting_fails_at_startup[9]",
+        "test_invalid_concurrency_setting_fails_at_startup[-1]",
+        "test_invalid_concurrency_setting_fails_at_startup[ 2]",
+        "test_invalid_concurrency_setting_fails_at_startup[2.0]",
+        "test_invalid_concurrency_setting_fails_at_startup[two]",
+        "test_invalid_concurrency_setting_fails_at_startup[]",
+        "test_extract_merges_children_in_citation_order_at_any_concurrency",
+        "test_extract_without_a_graph_still_refuses_untrusted_sources"
+      ],
+      "tests.agent.kernel.test_proposal_tool_results": [
+        "test_disclosure_explains_the_next_choice_and_declares_failure[skill.load-\\u4e0b\\u4e00\\u8f6e]",
+        "test_disclosure_explains_the_next_choice_and_declares_failure[assistant.search-assistant.extract]",
+        "test_disclosure_explains_the_next_choice_and_declares_failure[assistant.extract-citation_ids]",
+        "test_disclosure_explains_the_next_choice_and_declares_failure[proposal.create-proposal.item.patch]",
+        "test_disclosure_explains_the_next_choice_and_declares_failure[proposal.item.patch-proposal.create]",
+        "test_empty_and_partial_returns_keep_identity_and_reject_inconsistent_counts[assistant.search-value0]",
+        "test_empty_and_partial_returns_keep_identity_and_reject_inconsistent_counts[assistant.extract-value1]",
+        "test_exact_quote_survives_extraction_and_fixed_reference_validation",
+        "test_derivative_requires_a_fixed_baseline_and_never_substitutes_one",
+        "test_candidate_and_receipt_reject_a_mismatched_operation_or_missing_revision",
+        "test_verified_actions_override_a_model_claim_and_leave_the_source_payload_intact"
+      ],
+      "tests.agent.enterprise_search.test_task_result_pg": [
+        "test_four_tables_replay_actual_citations_and_save_the_same_private_cells[blockers-next_step]",
+        "test_four_tables_replay_actual_citations_and_save_the_same_private_cells[cases-measures]",
+        "test_four_tables_replay_actual_citations_and_save_the_same_private_cells[review-key_changes]",
+        "test_four_tables_replay_actual_citations_and_save_the_same_private_cells[commitments-follow_up]",
+        "test_forged_cell_reference_is_partial_and_cannot_be_saved_as_a_fact",
+        "test_a_table_that_fails_only_the_structure_check_keeps_the_marked_summary",
+        "test_withdrawn_table_sources_remove_the_table_and_dependent_analysis",
+        "test_real_wait_responsibility_state_and_date_come_only_from_registered_fields"
+      ]
+    },
+    "web_passed": 42,
+    "web_cases": [
+      "blockers renders its columns, checked citation and honest unknowns",
+      "cases renders its columns, checked citation and honest unknowns",
+      "review renders its columns, checked citation and honest unknowns",
+      "commitments renders its columns, checked citation and honest unknowns",
+      "analysis and literal basis stay visibly separate and escape untrusted text",
+      "missing table stays absent and malformed or unbacked records stay visible failures",
+      "owner cannot be presented as analysis and unknown cells cannot hide invented text",
+      "source updates and applicability gaps are visible beside retained historical cells",
+      "an excluded result collapses the matching row without changing source anchors or verified cells",
+      "project hidden GET stops all event, candidate and result operations while retaining a new-conversation entry",
+      "personal hidden GET stops all event, candidate and result operations while retaining a new-conversation entry",
+      "project case action delegates to the existing start journal and opens its same-session continuation",
+      "公司引用只展示服务器来源且渲染时不读原文，历史更新有明确提示",
+      "更新后的引用仅在服务器明确核对原正文仍可读时提供原固定片段入口",
+      "固定资料差异表保留两侧原文、表格定位、公式与未知影响，渲染时不读取原件",
+      "比较来源续读保留服务器签发的差异定位，不接受额外查询字段",
+      "手动续读引用使用有界同源页，撤权清正文，卸载后的迟到响应不再显示",
+      "小Pai初次呈现不调用API，实际技能记录才生成chips",
+      "转后台只收起同一运行，从历史返回只读原记录",
+      "会话入口携带真实范围，失败刷新清除旧正文和技能，携带区保留来源语义",
+      "提案页恢复同一绑定链的空提案祖先并拒绝其他运行",
+      "会话与Run不匹配拒绝结果，身份和API切换同步清除原线程",
+      "展开与缩回工作区保留同一小Pai组件、范围、运行和挂载key",
+      "明确续接仍打开同Session的具体Run，更新会话列表不会清除已读child结果",
+      "搜索或切换清理线程后，旧Run迟到详情不能恢复结果、候选或技能",
+      "new Run submits exactly pinned Artifact versions; next prop revision cannot silently update them",
+      "definite 409 start rejection clears pinned sources and catalog, while 503 retains exact original request",
+      "restored unknown start shows original fixed product and sources without posting or borrowing the composer selection",
+      "accepted new Run followed by GET403 keeps acceptance truthful and never exposes or resends the old request",
+      "file upload stays scoped to the new-work composer and does not add files to Run start or continuation payloads",
+      "manual methods stay pinned across an unknown start and exact original retry",
+      "personal rail explicitly selects a project without inference, then resets on identity/page change",
+      "material editor survives folding and continuation; denied reads clear it and fresh authorized reads recover",
+      "实际回复与失败保持真实，消息和材料使用同一简洁对话表面",
+      "输入区停止只取消当前运行，不发送新消息，终态恢复普通输入",
+      "ordinary replies show just the answer and keep the server lookup label in the run record",
+      "关联引用保留固定版本并只打开服务器当前对象路径，不接受任意链接或混合目标",
+      "撤回预览与实际结果分别显示逐项保留原因和回执",
+      "撤回后主答复引导核对实际与保留结果，原摘要保持历史",
+      "partial searches lead with the verified scope and preserve the full answer and unfinished work",
+      "reply Markdown preserves semantic blocks without activating model-provided HTML, links or media",
+      "historic context diagnostics are not counted as user tasks"
+    ]
+  },
+  "browser_scope": "挂载工作树的 AnswerSources 组件，使用对应合成请求人的真实品类运行详情及固定段落接口。"
+}

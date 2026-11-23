@@ -48,7 +48,7 @@ test("personal routes preserve the real unscoped URL, body, credentials and pagi
   for (const [endpoint, method, query] of [
     [root, "GET", `page_size=50&cursor=${run}`], [root, "POST", ""], [`${root}/${run}`, "GET", ""],
     [`${root}/${run}/events`, "GET", "after=0&page_size=200"], [`${root}/${run}/answers`, "POST", ""],
-    [`${root}/${run}/cancel`, "POST", ""], [`${root}/${run}/calls/${call}/recover`, "POST", ""],
+    [`${root}/${run}/category-draft-edits`, "POST", ""], [`${root}/${run}/cancel`, "POST", ""], [`${root}/${run}/calls/${call}/recover`, "POST", ""],
   ]) {
     const body = method === "POST" ? JSON.stringify({ goal: "合成输入", idempotency_key: "same-request" }) : undefined;
     const response = await h.send(endpoint, { method, query, body }); assert.equal(response.status, 200);
@@ -63,7 +63,7 @@ test("personal UUID, path and method violations cannot reach the backend", async
     [`${root}/${"-".repeat(36)}`, "GET"], [`${root}/${run}/calls/${"a".repeat(36)}/recover`, "POST"],
     [`${root}/not-a-run`, "GET"], [`${root}/${run}/events/extra`, "GET"], [`${root}/${run}/model`, "POST"],
     [`${root}/${run}`, "POST"], [`${root}/${run}/events`, "POST"], [`${root}/${run}/answers`, "GET"],
-    [`${root}/${run}/cancel`, "GET"], [root, "DELETE"],
+    [`${root}/${run}/category-draft-edits`, "GET"], [`${root}/${run}/cancel`, "GET"], [root, "DELETE"],
   ]) assert.ok([404, 405, 422].includes((await h.send(endpoint, { method })).status), `${method} ${endpoint}`);
   assert.equal(h.calls.length, 0);
 });

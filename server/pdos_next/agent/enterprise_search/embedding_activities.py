@@ -4,8 +4,6 @@ from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from uuid import UUID
 
-from langgraph.checkpoint.postgres import PostgresSaver
-from langgraph.graph import END, START, StateGraph
 from sqlalchemy import and_, select
 from temporalio import activity
 
@@ -14,11 +12,10 @@ from pdos_next.core.dispatch.context import event_context
 from pdos_next.core.models import Outbox, Principal, Receipt
 from pdos_next.core.service import Context, require_access
 from pdos_next.errors import DomainError
-from pdos_next.workflows.checkpoints import verified_checkpoint_url
 
 from .embedding_jobs import plan
 from .embedding_models import EmbeddingProfile, EmbeddingProfileHead
-from .embedding_runtime import batch_readiness, context_value, execute_batch
+from .embedding_runtime import context_value, execute_batch
 
 
 @dataclass(frozen=True)
@@ -29,9 +26,8 @@ class EmbeddingPorts:
 
 
 class EmbeddingActivities:
-    def __init__(self, engine, ports, *, checkpoint_url):
+    def __init__(self, engine, ports):
         self.engine, self.ports = engine, ports
-        self.checkpoint = verified_checkpoint_url(checkpoint_url)
 
     @contextmanager
     def transaction(self, ctx):
@@ -188,28 +184,9 @@ class EmbeddingActivities:
 
         ref = memory_reference(reference)
         ctx = owner_context(ref)
-        graph = StateGraph(dict)
-
-        def dispatch(_state):
+        with registered_graph_context("xiaopai"):
             return execute(self.transaction, ctx, reference, secrets=self.ports.secrets,
                            pricing_for=self.ports.pricing_for, client=self.ports.client)
-
-        graph.add_node("memory_vector_dispatch", dispatch)
-        graph.add_edge(START, "memory_vector_dispatch")
-        graph.add_edge("memory_vector_dispatch", END)
-        from pdos_next.core.service import digest
-
-        thread = digest([str(item) for item in ref["episode_ids"]])[:32]
-        with PostgresSaver.from_conn_string(self.checkpoint) as saver:
-            compiled = graph.compile(checkpointer=saver)
-            config = {"configurable": {
-                "thread_id": f"xiaopai:memory-vectors:{ctx.tenant_id}:{ctx.requester_id}:{thread}",
-            }}
-            with registered_graph_context("xiaopai"):
-                saved = compiled.get_state(config)
-                if saved.values and not saved.next:
-                    return saved.values
-                return compiled.invoke(None if saved.values else {"started": True}, config)
 
     @activity.defn(name="embed_enterprise_batch")
     def embed(self, reference):
@@ -225,31 +202,8 @@ class EmbeddingActivities:
             category_id=UUID(value["category_id"]),
         )
         identity = UUID(reference["batch_id"])
-        graph = StateGraph(dict)
-
-        def dispatch(_state):
+        with registered_graph_context("xiaopai"):
             return execute_batch(
-                self.transaction,
-                ctx,
-                identity,
-                secrets=self.ports.secrets,
-                pricing_for=self.ports.pricing_for,
-                client=self.ports.client,
+                self.transaction, ctx, identity, secrets=self.ports.secrets,
+                pricing_for=self.ports.pricing_for, client=self.ports.client,
             )
-
-        graph.add_node("embedding_dispatch", dispatch)
-        graph.add_edge(START, "embedding_dispatch")
-        graph.add_edge("embedding_dispatch", END)
-        with PostgresSaver.from_conn_string(self.checkpoint) as saver:
-            compiled = graph.compile(checkpointer=saver)
-            config = {
-                "configurable": {
-                    "thread_id": f"xiaopai:embedding:{ctx.tenant_id}:{identity}",
-                }
-            }
-            with registered_graph_context("xiaopai"):
-                saved = compiled.get_state(config)
-                if saved.values and not saved.next:
-                    return batch_readiness(self.transaction, ctx, identity)
-                payload = None if saved.values else {"batch_id": str(identity)}
-                return compiled.invoke(payload, config)

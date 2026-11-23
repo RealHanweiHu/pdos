@@ -208,11 +208,11 @@ test("malformed capture values always render pending without a crash", () => {
 test("component exposes eight readable facets and complete unknowns without write controls", () => {
   const input = fixture(250); addAssessment(input, [{ node: null, facet: "engineering", reason: "缺边仍按影响 UNKNOWN 保留" }]);
   const html = renderToStaticMarkup(createElement(ChangeCoverageReading, input));
-  assert.equal((html.match(/scope="row"/g) ?? []).length, 8); assert.ok(html.includes("250 个固定对象")); assert.ok(html.includes("缺边仍按影响 UNKNOWN 保留")); assert.ok(html.includes("服务器摘要未在读取中提供")); assert.ok(html.includes("固定图身份与期限"));
+  assert.equal((html.match(/scope="row"/g) ?? []).length, 8); assert.ok(html.includes("250 个对象")); assert.ok(html.includes("缺边仍按影响 UNKNOWN 保留")); assert.ok(html.includes("<dd class=\"break-all font-mono\">未提供</dd>")); assert.ok(html.includes("版本与有效期"));
   assert.doesNotMatch(html, /<(?:button|input|select|form)\b/); assert.doesNotMatch(html, /已批准|已放行|资格已核对/);
 });
 test("component shows malformed and legacy material as pending, not zero coverage", () => {
-  const input = fixture(); delete record(input.capture.graph).coverage; const html = renderToStaticMarkup(createElement(ChangeCoverageReading, input)); assert.ok(html.includes("待核对")); assert.ok(html.includes("UNKNOWN")); assert.doesNotMatch(html, /0 个固定对象/);
+  const input = fixture(); delete record(input.capture.graph).coverage; const html = renderToStaticMarkup(createElement(ChangeCoverageReading, input)); assert.ok(html.includes("待核对")); assert.ok(html.includes("未知")); assert.doesNotMatch(html, /0 个对象/);
 });
 test("component preserves the actual fixed hash and escaped unknown text", () => {
   const input = fixture(); record(input.capture).graph_sha256 = "d".repeat(64); addAssessment(input, [{ node: null, facet: "training", reason: "<script>not executable</script>" }]); const html = renderToStaticMarkup(createElement(ChangeCoverageReading, input)); assert.ok(html.includes("d".repeat(64))); assert.ok(html.includes("&lt;script&gt;")); assert.doesNotMatch(html, /<script>/);

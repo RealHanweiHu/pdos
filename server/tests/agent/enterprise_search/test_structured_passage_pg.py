@@ -8,8 +8,8 @@ from projects.external_wait_pg.test_workflow import execute as wait_execute
 from sqlalchemy import select
 
 from pdos_next.agent.kernel.context_budget import estimate_tokens
-from pdos_next.agent.kernel.models import AgentToolCall
-from pdos_next.agent.kernel.result_continuation import serialized
+from pdos_next.agent.session.models import AgentToolCall
+from pdos_next.agent.subtasks.result_continuation import serialized
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.core.service import digest
 from pdos_next.domain.projects.external_wait.schemas import Create

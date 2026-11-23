@@ -10,10 +10,11 @@ import httpx
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
-from pdos_next.agent.kernel.context_layout import compare, outline
-from pdos_next.agent.kernel.context_observability import RUNTIME_KEY, record_call
+from tests.agent.kernel import pure_graph
+from pdos_next.agent.session.context_layout import compare, outline
+from pdos_next.agent.session.context_observability import RUNTIME_KEY, record_call
 from pdos_next.agent.kernel.graph import AgentKernel, Budget
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.core.service import digest
 from pdos_next.providers.agent_client import AgentProviderClient, request_body
@@ -144,7 +145,7 @@ def test_consecutive_requests_of_one_run_share_a_byte_identical_prefix():
     Six model calls, so the round-4 progress note is in the loop as well.
     """
     host = Host([*(read(name) for name in "abcde"), final()])
-    AgentKernel(host, default_registry(), budget=Budget()).execute(
+    pure_graph.execute(AgentKernel(host, default_registry(), budget=Budget()),
         scope(), goal="Synthetic question", checkpointer=InMemorySaver(),
         execution_key="prefix-replay")
     selected = route("openai-compatible")

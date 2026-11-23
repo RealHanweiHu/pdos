@@ -13,11 +13,11 @@ from sqlalchemy import event, func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel import work_state
-from pdos_next.agent.kernel.models import AgentEvent, AgentToolCall
-from pdos_next.agent.kernel.persistence import KernelStore
-from pdos_next.agent.kernel.retrieval_feedback import KIND
-from pdos_next.agent.kernel.work_state_models import AgentWorkState
+from pdos_next.agent.session import work_state
+from pdos_next.agent.session.models import AgentEvent, AgentToolCall
+from pdos_next.agent.session.run_store import KernelStore
+from pdos_next.agent.session.retrieval_feedback import KIND
+from pdos_next.agent.session.work_state_models import AgentWorkState
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Receipt
 from tests.agent.enterprise_search.test_assistant_pg import SyntheticClient, execute, fixture
@@ -219,7 +219,7 @@ def test_exclusion_does_not_change_process_business_truth_or_model_context(setup
         assert after[field] == before[field]
     assert all(step["kind"] != KIND for step in after["steps"])
     child, _response = start(setup, continue_from_run_id=str(run_id), goal="继续核对。")
-    from pdos_next.agent.kernel.bootstrap import Bootstrap
+    from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 
     context = Bootstrap(setup.engine).project_context(scope(setup, child), "继续核对。")
     assert context["work_state"]["exclusions"][0]["id"] == artifact

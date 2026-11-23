@@ -7,12 +7,12 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 
 from sqlalchemy import select
 
-from pdos_next.agent.kernel.deterministic_proofs import (
+from pdos_next.agent.domain_bindings.deterministic_proofs import (
     _historical_read,
     archived_citation_read,
     reconciled_epoch,
 )
-from pdos_next.agent.kernel.models import AgentToolCall
+from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
 
@@ -113,7 +113,7 @@ def search_issued(session, scope, *, archive=False):
 
 
 def issued(session, scope, *, archive=False):
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
 
     from .assistant_inheritance import expand
 
@@ -129,7 +129,7 @@ def issued(session, scope, *, archive=False):
         refs.extend(call.result["items"])
     if refs:
         result.update(expand(session, run, refs))
-    from pdos_next.agent.kernel.context_corrections import accepts, frozen_condition
+    from pdos_next.agent.session.context_corrections import accepts, frozen_condition
 
     condition = frozen_condition(run)
     return {cid: item for cid, item in result.items() if accepts(item, condition)}
@@ -149,9 +149,9 @@ def carried(session, scope):
 
 
 def _carried(session, scope):
-    from pdos_next.agent.kernel.execution import scope_for_run
-    from pdos_next.agent.kernel.models import AgentRun
-    from pdos_next.agent.kernel.work_state_models import AgentWorkState
+    from pdos_next.agent.domain_bindings.execution import scope_for_run
+    from pdos_next.agent.session.models import AgentRun
+    from pdos_next.agent.session.work_state_models import AgentWorkState
 
     run = session.get(AgentRun, scope.run_id)
     if run is None:
@@ -218,7 +218,7 @@ def _carried(session, scope):
     # update must not invalidate their frozen metadata; extraction still requires
     # the exact original body. Revocation/withdrawal/scan checks remain current.
     inherited = {cid for cid, item in own.items() if "origin_run_id" in item}
-    from pdos_next.agent.kernel.context_corrections import frozen_condition
+    from pdos_next.agent.session.context_corrections import frozen_condition
 
     if frozen_condition(run):
         # Historical conversation prose is still a dated record. A new answer

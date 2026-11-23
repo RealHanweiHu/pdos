@@ -11,9 +11,8 @@ from tests.g0_fixture import create_g0_project
 
 
 @pytest.mark.skipif(
-    not os.environ.get("PDOS_TEMPORAL_ADDRESS")
-    or not os.environ.get("PDOS_CHECKPOINT_DATABASE_URL"),
-    reason="Explicit verified local Temporal and checkpoint runtime required",
+    not os.environ.get("PDOS_TEMPORAL_ADDRESS"),
+    reason="Explicit verified local Temporal runtime required",
 )
 def test_server_category_fallback_and_group_survive_durable_continuation(setup, monkeypatch):
     project = create_g0_project(setup, visibility="category")

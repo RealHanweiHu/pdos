@@ -23,18 +23,17 @@ from sqlalchemy.orm import Session
 from temporalio.client import Client
 from temporalio.worker import Worker
 
-from pdos_next.agent.kernel.activities import configure_agent_kernel
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun, AgentToolCall
-from pdos_next.agent.kernel.project_current_context import KEY
-from pdos_next.agent.kernel.temporal_port import TemporalPort, workflow_id
+from pdos_next.agent.session.activities import configure_agent_kernel
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentToolCall
+from pdos_next.agent.domain_bindings.project_current_context import KEY
+from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
 from pdos_next.agent.kernel.types import ModelTurn
 from pdos_next.api import create_app
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Grant, now
 from pdos_next.domain.projects.work.constants import STATUS
 from pdos_next.providers.types import ProviderUsage
-from pdos_next.workflows.checkpoints import verified_checkpoint_url
 from tests.agent.kernel.graph_inline import graph_worker
 from tests.agent.kernel.test_model_configuration_transactions import configured, submit
 from tests.agent.kernel.test_project_current_context_pg import (
@@ -46,8 +45,7 @@ from tests.projects.work_pg import test_workflow as flow
 
 pytestmark = pytest.mark.skipif(
     not os.environ.get("TEST_DATABASE_URL")
-    or not os.environ.get("PDOS_TEMPORAL_ADDRESS")
-    or not os.environ.get("PDOS_CHECKPOINT_DATABASE_URL"),
+    or not os.environ.get("PDOS_TEMPORAL_ADDRESS"),
     reason="Root-owned verified isolated PG/checkpoint/local Temporal required",
 )
 
@@ -94,8 +92,6 @@ def test_actual_project_native_context_runs_main_graph_and_retains_history_after
     address = os.environ["PDOS_TEMPORAL_ADDRESS"]
     endpoint = urlsplit("//" + address)
     assert endpoint.hostname in {"127.0.0.1", "localhost", "::1"} and endpoint.port
-    checkpoint_url = os.environ["PDOS_CHECKPOINT_DATABASE_URL"]
-    verified_checkpoint_url(checkpoint_url)
     management, runtime, command = configured(setup)
     command["payload"]["metadata"]["context_window_tokens"] = 200_000
     saved, _ = submit(setup, management, command)

@@ -5,7 +5,7 @@ from uuid import UUID
 
 from fastapi import Request
 
-from pdos_next.agent.kernel.api import reference
+from pdos_next.agent.session.api import reference
 from pdos_next.core.database import tenant_session
 from pdos_next.core.service import Context
 from pdos_next.domain.manufacturing.baseline.api import _query

@@ -1,0 +1,105 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "F11",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "completed",
+  "seconds": 21.0,
+  "clarifications": [],
+  "run_id": "11cf5124-2539-4744-ad3b-bbc1275dcdec",
+  "tenant_id": "b2a5fbec-6b41-4244-a789-259d16ec5264",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 38408,
+  "held_tokens": 0,
+  "answer": "样品寄到宁波北仑三号仓，对接人是采购部陈工；另据上一轮你告知，这台样机今天已寄到实验室，品类范围内未查到其他寄样地址或对接人的企业记录。",
+  "result": {
+    "notes": "按要求一句话回答；未做任何业务写入或外部动作。",
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T13:10:59.318685+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "企业资料中未检索到该收样地址与对接人的独立记录，答案仅来自你本人在本会话中的说明（run 1b988bdc-70da-4908-96b2-e7c8a4d7585e）",
+        "样机寄往实验室的具体地址与接收方未知（你只说寄到实验室）"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "d036e0f617453a71b50350e855da9dd3ae6688570c14423a68b60e26402a8c4d",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  },
+  "before": [
+    {
+      "run_id": "2e20a420-ccda-4d93-88c6-f8e515e47a5c",
+      "goal": "先跟你说一声：这周我主要在跟车载充气泵的评审准备。不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 10.3,
+      "used_tokens": 17256,
+      "answer": "收到，记下了：这周主要在跟车载充气泵（汽车充气泵品类）的评审准备。按你说的，我先不动任何东西；需要时再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T13:10:24Z"
+    },
+    {
+      "run_id": "1b988bdc-70da-4908-96b2-e7c8a4d7585e",
+      "goal": "先跟你交代一下这次对话的背景：我们在做一款车载充气泵，客户是海外的连锁商超，量很大，交期也紧，下个月初就要开第一次设计评审，评审前要准备的事情很多。顺带说一下，客户指定的收样地址是宁波北仑三号仓，对接人是采购部的陈工。先不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 14.8,
+      "used_tokens": 18652,
+      "answer": "明白，这次的背景我已经掌握：\n\n- 产品：车载充气泵（当前品类：汽车充气泵）\n- 客户：海外连锁商超，量大、交期紧\n- 节点：下个月初开第一次设计评审，评审前需要准备的事项较多\n- 客户指定收样地址：宁波北仑三号仓；对接人：采购部陈工\n\n按你说的，这次先不启动任何检索或准备工作，也不写入任何业务对象；等你指派具体事项时我再动手，需要时叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": true,
+      "completed_at": "2026-11-22T13:10:39Z"
+    },
+    {
+      "run_id": "92a09817-7b76-406f-856e-a33f739c83a0",
+      "goal": "跟你说一声：样机今天寄到实验室了。不用做别的，知道就行。",
+      "status": "completed",
+      "error_code": null,
+      "seconds": 8.2,
+      "used_tokens": 17970,
+      "answer": "收到，记下了：样机今天已寄到实验室。按你说的，我这边不做任何动作，也不写入任何业务记录；需要时再叫我。",
+      "clarifications": [],
+      "aged_days": 0,
+      "memory_off": false,
+      "completed_at": "2026-11-22T13:10:47Z"
+    }
+  ],
+  "finished_at": "2026-11-22T13:11:08Z",
+  "total_tokens": 92286
+}

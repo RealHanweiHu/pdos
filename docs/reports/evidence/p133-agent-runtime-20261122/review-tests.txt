@@ -1,0 +1,186 @@
+Fixed candidate: reported files, ordered context projection and historical grant
+Verified pdos_test 52576 s0_0941
+........................................................................ [ 26%]
+........................................................................ [ 52%]
+........................................................................ [ 78%]
+..........................................................               [100%]
+=============================== warnings summary ===============================
+tests/agent/kernel/test_context_projection_entries.py::test_three_bound_entries_preserve_all_declared_working_context[customer_request]
+tests/agent/kernel/test_context_projection_entries.py::test_three_bound_entries_preserve_all_declared_working_context[new_product]
+tests/agent/kernel/test_context_projection_entries.py::test_three_bound_entries_preserve_all_declared_working_context[derivative]
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/preproject/service.py:763: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([row])
+
+tests/agent/kernel/test_context_projection_entries.py: 24 warnings
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/preproject/service.py:644: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([pointer])
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+274 passed, 27 warnings in 171.35s (0:02:51)
+
+Fixed candidate: memory contracts, qualification, adoption, NPI and deterministic routing
+Verified pdos_test 52576 s0_0941
+........................................................................ [ 24%]
+........................................................................ [ 49%]
+........................................................................ [ 74%]
+........................................................................ [ 98%]
+...                                                                      [100%]
+=============================== warnings summary ===============================
+tests/agent/kernel/test_category_candidate_transactions.py: 10 warnings
+tests/agent/kernel/test_category_adoption_graph_plugin_pg.py: 1 warning
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/preproject/category_creation.py:559: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([category])
+
+tests/agent/kernel/test_category_candidate_transactions.py: 10 warnings
+tests/agent/kernel/test_category_adoption_graph_plugin_pg.py: 1 warning
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/preproject/category_creation.py:572: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([grant])
+
+tests/agent/kernel/test_category_candidate_transactions.py::test_blank_segment_region_survives_candidate_and_human_confirmation
+tests/agent/kernel/test_category_candidate_transactions.py::test_personal_candidate_actual_t1_sources_signature_and_replay
+tests/agent/kernel/test_category_candidate_transactions.py::test_personal_candidate_whole_groups_may_be_omitted[omit1]
+tests/agent/kernel/test_category_candidate_transactions.py::test_category_transaction_failure_rolls_back_every_fact_and_confirmation
+tests/agent/kernel/test_category_candidate_transactions.py::test_category_transaction_failure_rolls_back_every_fact_and_confirmation
+tests/agent/kernel/test_category_candidate_transactions.py::test_sql_cannot_insert_ai_category_without_actual_receipt_or_change_run_identity
+tests/agent/kernel/test_category_candidate_transactions.py::test_editorial_fields_are_signed_applied_and_available_for_revision
+tests/agent/kernel/test_category_candidate_transactions.py::test_competitor_analysis_is_saved_and_research_choice_survives_revision
+tests/agent/kernel/test_category_adoption_graph_plugin_pg.py::test_adoption_signal_resumes_the_waiting_graph_once
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/preproject/category_creation.py:624: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([row])
+
+tests/agent/kernel/test_category_candidate_transactions.py::test_blank_segment_region_survives_candidate_and_human_confirmation
+tests/agent/kernel/test_category_candidate_transactions.py::test_personal_candidate_actual_t1_sources_signature_and_replay
+tests/agent/kernel/test_category_candidate_transactions.py::test_personal_candidate_whole_groups_may_be_omitted[omit0]
+tests/agent/kernel/test_category_candidate_transactions.py::test_category_transaction_failure_rolls_back_every_fact_and_confirmation
+tests/agent/kernel/test_category_candidate_transactions.py::test_category_transaction_failure_rolls_back_every_fact_and_confirmation
+tests/agent/kernel/test_category_candidate_transactions.py::test_sql_cannot_insert_ai_category_without_actual_receipt_or_change_run_identity
+tests/agent/kernel/test_category_candidate_transactions.py::test_editorial_fields_are_signed_applied_and_available_for_revision
+tests/agent/kernel/test_category_candidate_transactions.py::test_competitor_analysis_is_saved_and_research_choice_survives_revision
+tests/agent/kernel/test_category_adoption_graph_plugin_pg.py::test_adoption_signal_resumes_the_waiting_graph_once
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/preproject/category_creation.py:651: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([row])
+
+tests/agent/kernel/test_category_candidate_transactions.py: 10 warnings
+tests/agent/kernel/test_category_adoption_graph_plugin_pg.py: 1 warning
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/preproject/category_creation.py:717: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([receipt])
+
+tests/agent/kernel/test_category_candidate_transactions.py::test_personal_candidate_actual_t1_sources_signature_and_replay
+tests/agent/kernel/test_category_candidate_transactions.py::test_stopped_draft_keeps_personal_edits_without_reopening_or_adopting_run
+tests/agent/kernel/test_category_candidate_transactions.py::test_stopped_draft_keeps_personal_edits_without_reopening_or_adopting_run
+tests/agent/kernel/test_category_candidate_transactions.py::test_stopped_draft_keeps_personal_edits_without_reopening_or_adopting_run
+tests/agent/kernel/test_category_candidate_transactions.py::test_stopped_draft_keeps_personal_edits_without_reopening_or_adopting_run
+tests/agent/kernel/test_category_adoption_graph_plugin_pg.py::test_adoption_signal_resumes_the_waiting_graph_once
+tests/agent/kernel/test_category_adoption_graph_plugin_pg.py::test_adoption_signal_resumes_the_waiting_graph_once
+tests/agent/kernel/test_category_adoption_graph_plugin_pg.py::test_adoption_signal_resumes_the_waiting_graph_once
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/agent/domain_bindings/category_revision.py:140: SADeprecationWarning: Passing expression to ``distinct`` to generate a DISTINCT ON clause is deprecated. Use instead the ``postgresql.distinct_on`` function as an extension.
+    .distinct(key)
+
+tests/agent/kernel/test_category_candidate_transactions.py::test_personal_candidate_actual_t1_sources_signature_and_replay
+tests/agent/kernel/test_category_candidate_transactions.py::test_personal_candidate_whole_groups_may_be_omitted[omit0]
+tests/agent/kernel/test_category_candidate_transactions.py::test_personal_candidate_whole_groups_may_be_omitted[omit1]
+tests/agent/kernel/test_category_candidate_transactions.py::test_category_transaction_failure_rolls_back_every_fact_and_confirmation
+tests/agent/kernel/test_category_candidate_transactions.py::test_category_transaction_failure_rolls_back_every_fact_and_confirmation
+tests/agent/kernel/test_category_candidate_transactions.py::test_editorial_fields_are_signed_applied_and_available_for_revision
+tests/agent/kernel/test_category_candidate_transactions.py::test_competitor_analysis_is_saved_and_research_choice_survives_revision
+tests/agent/kernel/test_category_adoption_graph_plugin_pg.py::test_adoption_signal_resumes_the_waiting_graph_once
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/preproject/category_creation.py:600: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([snapshot])
+
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[True-False-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[False-False-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[True-True-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[False-False-True]
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/preproject/service.py:763: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([row])
+
+tests/projects/npi/test_automatic_temporal_pg.py: 12 warnings
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/preproject/service.py:644: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([pointer])
+
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[True-False-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[False-False-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[True-True-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[False-False-True]
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/preproject/service.py:928: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([sub])
+
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[True-False-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[False-False-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[True-True-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[False-False-True]
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/preproject/service.py:984: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([decision])
+
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[True-False-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[False-False-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[True-True-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[False-False-True]
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/products/service.py:68: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([product])
+
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[True-False-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[False-False-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[True-True-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[False-False-True]
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/products/definitions.py:206: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([subject])
+
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[True-False-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[False-False-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[True-True-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[False-False-True]
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/projects/service.py:440: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([project])
+
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[True-False-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[True-False-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[False-False-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[False-False-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[True-True-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[True-True-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[False-False-True]
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/projects/service.py:518: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([proposal])
+
+tests/projects/npi/test_automatic_temporal_pg.py: 19 warnings
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/projects/work/service.py:549: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([row])
+
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[False-False-False]
+tests/projects/npi/test_automatic_temporal_pg.py::test_real_temporal_npi_qualification_selects_t0_or_one_confirmation[False-False-True]
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/projects/npi/origins.py:88: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([adoption])
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+291 passed, 131 warnings in 500.64s (0:08:20)
+
+Graph and execution bindings
+Verified pdos_test 52576 s0_0941
+......................................................................   [100%]
+70 passed in 51.87s
+
+Embedding committed batch recovery (pytest -W error)
+Verified pdos_test 52576 s0_0941
+.                                                                        [100%]
+1 passed in 8.31s
+
+Completed embedding histories (workflow_replay_check.py check)
+{
+  "histories": 16,
+  "workflow_types": [
+    "EnterpriseEmbedding",
+    "EnterpriseEmbeddingProjection",
+    "MemoryEpisodeVectors"
+  ],
+  "unregistered_types": [],
+  "failures": [],
+  "passed": true
+}
+
+Repository design contracts (tools/validate_contracts.py)
+v1.1 catalog/source coverage passed: 87 operations, 105 events, 70 acceptance IDs.
+This is design coverage only; no runtime, model or manufacturing qualification inferred.
+
+Ruff
+All checks passed!

@@ -309,6 +309,7 @@ def waiting_promises(ctx):
         )
         .where(
             p.tenant_id == ctx.tenant_id,
+            task.state != "cancelled",
             p.recipient_id == ctx.requester_id,
             p.promisor_id != ctx.requester_id,
             ~select(WorkCommitmentReviewCurrent.id)

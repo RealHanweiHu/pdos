@@ -1,0 +1,24 @@
+2026-11-19 · P127 品类创建引导
+
+本地浏览器检查
+Desktop guide opens and preserves draft
+Synthetic browser flow: reply → one inline question → reply → draft → confirmation preview
+Mobile guide opens and preserves draft
+浏览器中的运行、首答、追问和草案使用合成响应；实际技能目录、目录按钮和页面跳转使用本地预览服务。没有向模型服务商发送测试内容，没有在个人预览中创建品类。
+
+前端组件、应用导航、快捷命令、回答恢复与小Pai对话
+✔ guided candidate supplies the key and accepts name and purpose edits before confirmation (31.814375ms)
+✔ guide opens with one question and only starts a skill-bound run after the first reply (4.919292ms)
+✔ a disabled category skill explains how to enable the guide (6.306125ms)
+✔ guide keeps the answer through skill lookup failure and retry (15.539833ms)
+ℹ tests 105
+ℹ pass 105
+ℹ fail 0
+
+隔离数据库 pdos_test / 51443
+test_category_wait, test_category_candidate, test_category_candidate_transactions, test_category_candidate_service, test_m3_skill_contracts
+FAILED tests/agent/kernel/test_m3_skill_contracts.py::test_every_skill_operation_declares_the_registered_tier[work_management]
+1 failed, 177 passed, 36 warnings in 131.29s (0:02:11)
+既有失败位于 work_management，T2 与注册工具标注的 T2-prepare-only 不一致。
+
+最终本地预览 3038 已通过桌面与移动入口检查，当前已启用技能为 0.4.0-draft。前端构建、类型检查、相关 lint 与设计合同校验通过。

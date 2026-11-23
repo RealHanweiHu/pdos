@@ -1,49 +1,83 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ArrowUpRight, Plus } from "@phosphor-icons/react";
+import { Plus } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { Dot, Person, type Tone } from "@/components/ui/list-rows";
+import { StackedBar, Swimlanes, type Lane, type LaneItem } from "@/components/ui/viz";
 import s from "./project-directory-view.module.css";
 
 export type ProjectDirectoryDate = { label: string; position?: number; description?: string };
+/** Raw milestone instants. The four times stay separate; a missing one is null, never filled in. */
+export type ProjectMilestones = { baseline: string | null; forecastEarliest: string | null; forecastLatest: string | null; commitments: string[]; actual: string | null };
 export type ProjectDirectoryEntry = {
   id: string; name: string; code?: string; phase: string | null; health: string | null;
   lead: string; next: string | null; gateDates: string; note: string;
   stages?: string[]; at?: number;
   dates: Record<"基线" | "预测" | "承诺" | "实际", ProjectDirectoryDate>;
+  milestones?: ProjectMilestones;
 };
 
 type Props = {
-  entries: ProjectDirectoryEntry[]; phaseOrder?: string[]; timeScale: string[];
+  entries: ProjectDirectoryEntry[]; phaseOrder?: string[];
+  /** Kept for callers that still pass it; the timeline now draws its own axis from the dates. */
+  timeScale?: string[];
   onOpenProject: (id: string) => void; onOpenPlan: (id: string) => void;
   onStartProposal?: () => void; children?: ReactNode;
   /** The manager cockpit (P75-2): a fourth reading of the same projects, shown only when given. */
-  cockpit?: ReactNode; initialView?: string;
+  cockpit?: ReactNode; initialView?: string; onViewChange?: (name: string) => void;
 };
 
+function healthTone(health: string | null): Tone {
+  if (!health || /未知|待核对/.test(health)) return "hollow";
+  if (/正常/.test(health)) return "success";
+  if (/阻塞|严重|逾期/.test(health)) return "danger";
+  return "warning";
+}
+
+const healthNames = { success: "正常", warning: "需关注", danger: "阻塞", hollow: "未知" } as const;
+
+const valid = (value: string | null | undefined): value is string => !!value && Number.isFinite(Date.parse(value));
+/** Same calendar day the list column shows (UTC month/day). */
+const md = (value: string) => { const date = new Date(value); return `${date.getUTCMonth() + 1}月${date.getUTCDate()}日`; };
+
+/** One lane per project: baseline, forecast range, each commitment and the actual date, each drawn on its own. */
+function projectLane(p: ProjectDirectoryEntry, onOpenProject: (id: string) => void, onOpenPlan: (id: string) => void): Lane {
+  const m = p.milestones, plan = () => onOpenPlan(p.id), items: LaneItem[] = [];
+  if (m) {
+    if (valid(m.baseline)) items.push({ id: "baseline", title: `基线 ${md(m.baseline)}`, start: m.baseline, tone: "neutral", meta: "批准基线 · 点开查看计划", onOpen: plan });
+    const earliest = valid(m.forecastEarliest) ? m.forecastEarliest : null, latest = valid(m.forecastLatest) ? m.forecastLatest : null;
+    if (earliest && latest ? Date.parse(earliest) <= Date.parse(latest) : earliest || latest)
+      items.push({ id: "forecast", title: "预测", start: earliest ?? latest, end: earliest && latest ? latest : null, tone: "info", meta: `${p.dates.预测.label} · 点开查看计划`, onOpen: plan });
+    m.commitments.filter(valid).forEach((at, index) => items.push({ id: `commitment-${index}`, title: `承诺 ${md(at)}`, start: at, tone: "primary", meta: "责任人的承诺 · 点开查看计划", onOpen: plan }));
+    if (valid(m.actual)) items.push({ id: "actual", title: `实际 ${md(m.actual)}`, start: m.actual, tone: "success", meta: "实际完成 · 点开查看计划", onOpen: plan });
+  }
+  return { id: p.id, label: p.name, sub: [p.phase ?? "阶段未提供", items.length ? "" : "日期未知"].filter(Boolean).join(" · "), onOpen: () => onOpenProject(p.id), items };
+}
+
 /** The approved ui-lab project surface and the live directory share this presentation. */
-export function ProjectDirectoryView({ entries, phaseOrder = [], timeScale, onOpenProject, onOpenPlan, onStartProposal, children, cockpit, initialView = "列表" }: Props) {
+export function ProjectDirectoryView({ entries, phaseOrder = [], onOpenProject, onOpenPlan, onStartProposal, children, cockpit, onViewChange, initialView = "列表" }: Props) {
   const [view, setView] = useState(cockpit || initialView !== "驾驶舱" ? initialView : "列表");
   const views = cockpit ? ["列表", "看板", "时间轴", "驾驶舱"] : ["列表", "看板", "时间轴"];
   const phases = [...new Set([...phaseOrder, ...entries.map(p => p.phase ?? "阶段未提供")])];
+  const health = (["success", "warning", "danger", "hollow"] as const).map(tone => ({ tone, value: entries.filter(p => healthTone(p.health) === tone).length }));
+  const lanes = view === "时间轴" ? entries.map(p => projectLane(p, onOpenProject, onOpenPlan)) : [];
   return <div className={s.page}>
     <header className={s.heading}>
       <div><h1>项目</h1><p>查看阶段、负责人和下一门禁。</p></div>
       {onStartProposal && <Button variant="outline" onClick={onStartProposal}><Plus aria-hidden="true"/>从提案开始</Button>}
     </header>
     <div className={s.tabs} role="group" aria-label="项目视图">
-      {views.map(name => <button type="button" key={name} aria-pressed={view === name} onClick={() => setView(name)}>{name}</button>)}
+      {views.map(name => <button type="button" key={name} aria-pressed={view === name} onClick={() => { setView(name); onViewChange?.(name); }}>{name}</button>)}
     </div>
     {view === "驾驶舱" && cockpit}
     {view !== "驾驶舱" && children}
-    {view !== "驾驶舱" && entries.length > 0 && (view === "列表" ? <div className={s.tableWrap}>
-      <table><thead><tr>{["项目", "阶段", "健康度", "负责人", "下一门禁", "承诺 / 预测"].map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
-        <tbody>{entries.map(p => <tr key={p.id}>
-          <td><button type="button" onClick={() => onOpenProject(p.id)}>{p.name}<ArrowUpRight size={12} aria-hidden="true"/></button></td>
-          <td>{p.phase ?? "未提供"}</td><td>{p.health ?? "未知"}</td><td>{p.lead}</td><td>{p.next ?? "未提供"}</td><td>{p.gateDates}</td>
-        </tr>)}</tbody>
-      </table>
-    </div> : view === "看板" ? <div className={s.board}>
+    {view !== "驾驶舱" && entries.length > 0 && <div className={s.health}><StackedBar label="项目健康度" segments={health.map(({ tone, value }) => ({ key: tone, label: healthNames[tone], value, tone: tone === "hollow" ? "neutral" : tone }))}/></div>}
+    {view !== "驾驶舱" && entries.length > 0 && (view === "列表" ? <ul className="workspace-rows" aria-label="项目列表">{entries.map(p => <li key={p.id}><button type="button" className="workspace-row" onClick={() => onOpenProject(p.id)}>
+      <span className="workspace-row-lead"><Dot tone={healthTone(p.health)} label={`健康度：${p.health ?? "未知"}`}/></span>
+      <span className="workspace-row-main"><span className="workspace-row-title">{p.name}</span>{p.next && <span className="workspace-row-sub">下一门禁 · {p.next}</span>}</span>
+      <span className="workspace-row-meta"><span className="workspace-chip">{p.phase ?? "阶段未提供"}</span><span>{p.health ?? "健康度未知"}</span><Person name={p.lead}/><span className="workspace-row-date" title="承诺 / 预测">{p.gateDates}</span></span>
+    </button></li>)}</ul> : view === "看板" ? <div className={s.board}>
       {phases.map(phase => <section key={phase} aria-label={`${phase}看板`}>
         <h2 className={s.sectionTitle}>{phase}</h2>
         {entries.filter(p => (p.phase ?? "阶段未提供") === phase).map(p => <button type="button" key={p.id} onClick={() => onOpenProject(p.id)}>
@@ -54,15 +88,9 @@ export function ProjectDirectoryView({ entries, phaseOrder = [], timeScale, onOp
           </span>}
         </button>)}
       </section>)}
-    </div> : <div className={s.timeline}>
-      {entries.map(p => <section key={p.id} aria-label={`${p.name}四时间`}>
-        <div className={s.sectionTitle}><h2>{p.name}</h2><button type="button" className={s.textLink} onClick={() => onOpenPlan(p.id)}>查看计划<ArrowUpRight size={13} aria-hidden="true"/></button></div>
-        <div className={s.timeScale}>{timeScale.map((date, index) => <span key={index}>{date}</span>)}</div>
-        {(["基线", "预测", "承诺", "实际"] as const).map(name => { const date = p.dates[name]; return <div className={s.timeRow} key={name}>
-          <span>{name}</span><div>{date.position === undefined ? <em title={date.description}>{date.label}</em> : <span className={s.timeMark} data-kind={name} title={date.description} style={{ left: `${date.position}%` }}>{date.label}</span>}</div>
-        </div>; })}
-      </section>)}
-    </div>)}
-    {view !== "驾驶舱" && <p className={s.footnote}>阶段表示所在位置。看板用于查看；推进阶段需进入门禁评审。</p>}
+    </div> : lanes.some(lane => lane.items.length) ? <div className={s.timeline}>
+      <p className={s.legend}><span data-kind="基线"><i/>基线</span><span data-kind="预测"><i/>预测</span><span data-kind="承诺"><i/>承诺</span><span data-kind="实际"><i/>实际</span><small>点项目名打开项目，点日期查看计划。</small></p>
+      <Swimlanes label="项目时间轴" laneHeading="项目" lanes={lanes}/>
+    </div> : <p className={s.emptyNote} role="status">还没有带日期的里程碑。</p>)}
   </div>;
 }

@@ -23,41 +23,22 @@ const render = props => renderToStaticMarkup(React.createElement(WorkProductActi
 const children = tree => !tree || typeof tree !== "object" ? [] : Array.isArray(tree) ? tree.flatMap(children) : [tree, ...children(tree.props?.children)];
 const text = tree => typeof tree === "string" ? tree : Array.isArray(tree) ? tree.map(text).join("") : tree && typeof tree === "object" ? text(tree.props?.children) : "";
 
-for (const [name, assistant] of [["task_result", { task_result: task }], ["comparison", { comparison }]]) {
-  test(`${name} without summary Markdown exposes a table save and the actual table callback`, () => {
-    const current = structured(assistant), opened = [];
-    assert.ok(!current.result.summary.includes("|"));
-    const html = render({ run: current }); assert.match(html, /保存为文档/); assert.match(html, /保存为表格/);
-    const tree = WorkProductActions({ run: current, items: [], busy: false, onOpen: kind => opened.push(kind) });
-    assert.deepEqual(opened, [], "rendering does not save anything");
-    const table = children(tree).find(node => node.type === "button" && text(node) === "保存为表格");
-    assert.ok(table); table.props.onClick(); assert.deepEqual(opened, ["table"]);
-  });
-  test(`${name} with an existing private table exposes open, and busy state disables it`, () => {
-    const saved = { id: "table-1", root_id: "table-1", run_id: "run", kind: "table", revision: 1 };
-    const html = render({ run: structured(assistant), items: [saved], busy: true });
-    assert.match(html, /打开表格/); assert.doesNotMatch(html, /保存为表格/);
-    const tree = WorkProductActions({ run: structured(assistant), items: [saved], busy: true, onOpen() {} });
-    assert.equal(children(tree).find(node => node.type === "button" && text(node) === "打开表格").props.disabled, true);
-  });
-}
-
-test("structured tables preserve completed, reverted and nonempty summary boundaries", () => {
-  const current = structured({ task_result: task, comparison });
-  for (const change of [{ status: "partial" }, { status: "failed" }, { status: "running" }, { reverted: true }, { result: { ...current.result, summary: "  " } }, { result: { result: current.result.result } }]) {
-    assert.equal(render({ run: { ...current, ...change } }), "");
-  }
+test("plain answers and unsaved tables have no output buttons", () => {
+  assert.equal(render({ run }), "");
+  for (const assistant of [{ task_result: task }, { comparison }]) assert.equal(render({ run: structured(assistant) }), "");
 });
 
-test("ordinary Markdown tables remain available and unrecognized result objects do not imply tables", () => {
-  assert.match(render({ run: { ...run, result: { summary: "| 案例 | 措施 |\n| --- | --- |\n| A | 复核 |" } } }), /保存为表格/);
-  for (const assistant of [{ task_result: {} }, { task_result: { ...task, version: 2 } }, { task_result: { ...task, format: "unregistered" } }, { task_result: { ...task, rows: [] } }, { comparison: {} }, { comparison: { ...comparison, rows: "model prose" } }, { arbitrary_table: task }]) {
-    const html = render({ run: structured(assistant) }); assert.match(html, /保存为文档/); assert.doesNotMatch(html, /保存为表格/);
-  }
-  assert.doesNotMatch(render({ run: structured({ task_result: task }), items: [{ run_id: "another", kind: "table", revision: 1 }] }), /打开表格/);
-});
-
-test("server tables with explicit unknown or incomplete coverage remain saveable", () => {
-  assert.match(render({ run: structured({ task_result: { ...task, verified: false, unknown_count: 1 } }) }), /保存为表格/);
-  assert.match(render({ run: structured({ comparison: { ...comparison, complete: false, unmatched: [{ reason: "incomplete_parse" }] } }) }), /保存为表格/);
+test("only existing results from this turn open, using the latest saved revision", () => {
+  const document = { id: "doc", run_id: run.run_id, kind: "document", title: "规格草案", revision: 2 };
+  const table = { id: "table", run_id: run.run_id, kind: "table", title: "比较表", revision: 1 };
+  const items = [{ ...document, title: "旧版", revision: 1 }, document, table, { ...table, run_id: "another", title: "其他回答" }];
+  const opened = [];
+  const tree = WorkProductActions({ run, items, busy: false, onOpen: value => opened.push(value) });
+  const buttons = children(tree).filter(node => node.type === "button");
+  assert.deepEqual(buttons.map(node => text(node)), ["规格草案", "比较表"]);
+  assert.deepEqual(opened, []);
+  buttons.forEach(node => node.props.onClick());
+  assert.deepEqual(opened, [document, table]);
+  assert.equal(render({ run: { ...run, reverted: true }, items }), "");
+  assert.match(render({ run, items, busy: true }), /disabled/);
 });

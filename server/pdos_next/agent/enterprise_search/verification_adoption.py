@@ -7,7 +7,7 @@ The native command owners still enforce every T1 and professional domain rule.
 
 from sqlalchemy import Text, and_, cast, select
 
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun
+from pdos_next.agent.session.models import AgentEvent, AgentRun
 from pdos_next.core.contracts import Command
 from pdos_next.core.models import Receipt
 from pdos_next.errors import DomainError

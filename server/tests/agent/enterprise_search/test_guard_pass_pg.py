@@ -12,10 +12,10 @@ from sqlalchemy import event
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.enterprise_search import assistant_ledger as ledger
-from pdos_next.agent.kernel import deterministic_proofs
-from pdos_next.agent.kernel.conversation import lineage
-from pdos_next.agent.kernel.execution import scope_for_run
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.domain_bindings import deterministic_proofs
+from pdos_next.agent.session.conversation import lineage
+from pdos_next.agent.domain_bindings.execution import scope_for_run
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.models import Artifact
 from pdos_next.errors import DomainError
 from tests.agent.enterprise_search.test_assistant_pg import SyntheticClient, execute, fixture

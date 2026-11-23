@@ -85,7 +85,7 @@ def test_empty_intersection_is_an_empty_sql_allowlist_not_omission(monkeypatch):
     captured = []
     session = SimpleNamespace(get=lambda *_: run)
     scope = SimpleNamespace(run_id=run.id, project_id=None, proposal_id=None)
-    monkeypatch.setattr("pdos_next.agent.kernel.context_corrections.recheck", lambda *_: condition)
+    monkeypatch.setattr("pdos_next.agent.session.context_corrections.recheck", lambda *_: condition)
     monkeypatch.setattr(assistant_scope, "_verified", lambda _session, value: value)
     monkeypatch.setattr(
         assistant_scope, "search", lambda *_args, **kwargs: captured.append(kwargs) or {"items": []}

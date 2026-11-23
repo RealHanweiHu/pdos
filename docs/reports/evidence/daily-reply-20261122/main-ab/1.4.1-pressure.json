@@ -1,0 +1,19 @@
+{
+  "case": "pressure",
+  "goal": "合成摘录：旧版压力 10 bar，新版压力 12 bar。只用一句话告诉新同事数值怎样变化，变化量是多少。",
+  "prompt": "1.4.1-plain-answers-draft",
+  "model": "gpt-6-luna",
+  "run_id": "40d2989a-33ab-417b-b103-e623237ced5a",
+  "status": "completed",
+  "answer": "压力从旧版的 10 bar 增至新版的 12 bar，增加了 2 bar。",
+  "request_id": "req_34d6f643479e46de9371cb1a5e23ac29",
+  "usage": {
+    "input_tokens": 10022,
+    "output_tokens": 56,
+    "cache_read_tokens": 0,
+    "cache_creation_tokens": 10019
+  },
+  "charges_micro_usd": 1281,
+  "tools": [],
+  "wall_ms": 5185
+}

@@ -46,7 +46,7 @@ const confirmHint = "打开新建表单，本人确认后才保存";
 function href(values: Record<string, string>) { return `?${new URLSearchParams(values)}`; }
 
 /** 与侧栏同源：全局入口对所有人可见，产品管理入口只给持有当前产品管理授权的人。 */
-function navigation(signals: PaletteSignals): PaletteCommand[] {
+function navigation(signals: PaletteSignals, previewCategorySetup: boolean): PaletteCommand[] {
   const go = (id: string, label: string, keywords: string, values: Record<string, string>): PaletteCommand => ({ id: `go:${id}`, group: "navigate", label, hint: "跳转", keywords, href: href(values) });
   const items = [
     go("work", "我的工作", "待办 承诺 已完成 work", { area: "work" }),
@@ -57,8 +57,9 @@ function navigation(signals: PaletteSignals): PaletteCommand[] {
     go("knowledge", "知识", "资料 知识 knowledge", { area: "knowledge" }),
   ];
   const managed = signals.productManagement;
-  if (managed.length) {
+  if (managed.length || previewCategorySetup)
     items.push(go("category", "品类", "产品管理 品类 category", { area: "category" }));
+  if (managed.length) {
     items.push(go("proposals", "立项提案", "产品管理 提案 立项 proposal", { area: "category", category: managed[0].id, focus: "proposals" }));
   }
   items.push(go("settings", "设置", "偏好 主题 设置 settings", { area: "settings" }));
@@ -66,7 +67,7 @@ function navigation(signals: PaletteSignals): PaletteCommand[] {
 }
 
 /** 快速创建按服务器权限收窄：无权限的命令不生成，而不是生成后报错。 */
-function quickCreate(signals: PaletteSignals): PaletteCommand[] {
+function quickCreate(signals: PaletteSignals, previewCategorySetup: boolean): PaletteCommand[] {
   const items: PaletteCommand[] = [];
   const project = signals.project;
   if (project?.canWrite && uuid.test(project.categoryId) && uuid.test(project.projectId)) {
@@ -77,12 +78,12 @@ function quickCreate(signals: PaletteSignals): PaletteCommand[] {
   const managed = signals.productManagement.filter(item => uuid.test(item.id));
   for (const category of managed) items.push({ id: `create:proposal:${category.id}`, group: "create", operation: "proposal.create", label: `新建立项提案 · ${category.name}`, hint: confirmHint, keywords: `新建 创建 立项 提案 proposal ${category.name}`, href: href({ area: "category", category: category.id, focus: "proposals", [createIntentParam]: "proposal" }) });
   // 页面入口在产品管理的品类列表里，可见条件与之相同；能否创建仍由服务器在本人确认时判定。
-  if (managed.length) items.push({ id: "create:category", group: "create", operation: "category.create", label: "新建品类", hint: confirmHint, keywords: "新建 创建 品类 category", href: href({ area: "category", [createIntentParam]: "category" }) });
+  if (managed.length || previewCategorySetup) items.push({ id: "create:category", group: "create", operation: "category.create", label: "创建品类", hint: "小Pai逐步提问，草案由你确认", keywords: "新建 创建 品类 小Pai category", href: href({ area: "pai", guide: "category" }) });
   return items;
 }
 
-export function paletteCommands(signals: PaletteSignals): PaletteCommand[] {
-  return [...quickCreate(signals), ...navigation(signals)];
+export function paletteCommands(signals: PaletteSignals, previewCategorySetup = false): PaletteCommand[] {
+  return [...quickCreate(signals, previewCategorySetup), ...navigation(signals, previewCategorySetup)];
 }
 
 /** 输入完整编号时只做定位，不附带任何命令；其余按全部关键词匹配。 */

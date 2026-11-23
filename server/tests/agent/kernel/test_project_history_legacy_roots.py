@@ -4,7 +4,8 @@ from uuid import uuid4
 
 import pytest
 
-from pdos_next.agent.kernel import conversation_acl as acl
+from pdos_next.agent.session import conversation_acl as acl
+from pdos_next.agent.session import conversation_permissions
 from tests.agent.kernel.test_conversation_acl import batch_session, manifest, native_ledger
 
 
@@ -48,6 +49,7 @@ def test_legacy_project_upgrade_checks_original_scan_and_retains_frozen_read_roo
     monkeypatch.setattr(acl, "metadata", lambda _session, dependencies: {
         (dep["kind"], dep["id"]): rows[dep["kind"], dep["id"]]
         for dep in dependencies if (dep["kind"], dep["id"]) in rows})
+    monkeypatch.setattr(conversation_permissions, "metadata", acl.metadata)
     monkeypatch.setattr(acl, "definition_edges", lambda _session, _dependencies:
                         {definition: [project_root]} if project_source == "definition" else {})
     rebuilt = acl.manifests(batch_session(calls, [run], frozen=[frozen_row]), [run])[str(run.id)]
@@ -101,6 +103,7 @@ def test_legacy_basic_project_metadata_is_not_a_claimed_native_fact_projection(
     monkeypatch.setattr(acl, "metadata", lambda _session, dependencies: {
         (dep["kind"], dep["id"]): rows[dep["kind"], dep["id"]]
         for dep in dependencies if (dep["kind"], dep["id"]) in rows})
+    monkeypatch.setattr(conversation_permissions, "metadata", acl.metadata)
     access = acl.manifests(batch_session(calls, [run], frozen=frozen), [run])
     manifest = access[str(run.id)]
     assert manifest["project_unavailable"] is (expected == "hidden")

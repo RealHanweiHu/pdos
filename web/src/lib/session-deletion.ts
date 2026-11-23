@@ -34,8 +34,3 @@ export function validDeleted(value: unknown, sessionId: string): value is Sessio
   return record(value) && value.version === "agent-session-deletion/v1" && value.session_id === sessionId && value.deleted === true
     && text(value.deleted_at) && counts(value.removed) && notice(value.notice);
 }
-
-export function deletedSummary(result: SessionDeleted): string {
-  const gone = result.removed;
-  return `已清除情景记录 ${gone.episodes} 条、标记 ${gone.marks} 条、检索索引 ${gone.index_rows} 条、向量 ${gone.vectors} 条、未采纳的记忆提议 ${gone.candidates} 条。它不再出现在会话列表、搜索和小Pai 的回忆里。`;
-}

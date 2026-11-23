@@ -1,0 +1,21 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "last-turn-text-20261120",
+  "question": "被逼到最后一轮时，模型把答案写成正文的那种情况，D617 之后答案是否保留（两组只是轮数不同，都用现行 1.1.0）",
+  "baseline": "A",
+  "repeats": 3,
+  "arms": {
+    "A": {
+      "label": "主图 3 轮",
+      "budget": {
+        "model_turns": 3
+      }
+    },
+    "B": {
+      "label": "主图 2 轮",
+      "budget": {
+        "model_turns": 2
+      }
+    }
+  }
+}

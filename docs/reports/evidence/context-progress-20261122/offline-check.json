@@ -1,0 +1,104 @@
+{
+  "date": "2026-11-22",
+  "base_commit": "11feb03662e5ab773fab0689029c6c25afe5bbf1",
+  "source": "current working tree, including uncommitted changes",
+  "sha256": {
+    "server/pdos_next/agent/kernel/tools.py": "cef802dd1f29180c586e138fa636f5f1ae38e8fcb72be46b5b64e8e2352b7364",
+    "server/pdos_next/agent/skill_packages/context-schemas.json": "c95e04489dce37d5418c9a882ee54f431d72ecde5f242e226b9c69f6558bbfe0",
+    "tools/tests/test_xiaopai_context_admission.py": "213c0efe8bf1eac0e15c2da08a867dff80801f6156bd8b1bfa37b23753fff273",
+    "tools/xiaopai_context_admission_baseline.py": "4f2d759fbab967cb005ea553d865fa578b0ff99dffb8be4e89a31a686abb422c"
+  },
+  "test_command": "env -u TEST_DATABASE_URL PYTHONPATH=server:packages/pdos-agent-runtime/src server/.venv/bin/python -m pytest -q -p no:cacheprovider tools/tests/test_xiaopai_context_admission.py",
+  "pytest": {
+    "passed": 3,
+    "failed": 1,
+    "failure": "test_production_prefix_rejects_old_profiles_and_admits_large_lower_bounds",
+    "assertion": "assert 37 == 35"
+  },
+  "additional_read_tools_in_offline_control": {
+    "work.reference.checklist.read": "READ",
+    "work.specification.read": "READ"
+  },
+  "admission_scope": "fixed prefix and question only, zero loaded skills, no runtime scope binding",
+  "admission": {
+    "1.1.0": {
+      "fixed_prefix": {
+        "source": "AgentKernel(None, default_registry()).system; disclosure(main, ())",
+        "prompt_identity": {
+          "key": "xiaopai.main",
+          "version": "1.1.0",
+          "content_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+          "system_digest": "d036e0f617453a71b50350e855da9dd3ae6688570c14423a68b60e26402a8c4d"
+        },
+        "loaded_skills": [],
+        "tool_count": 37,
+        "system_sha256": "d036e0f617453a71b50350e855da9dd3ae6688570c14423a68b60e26402a8c4d",
+        "tool_definitions_sha256": "499756a0bf7af32cb688392aec837386f63996dea82a783b3197a8854cc450ab",
+        "output_schema_sha256": "96edee73b127e50aaac5fe9f61239a65f3007f5863369cacd2f839796bf9737d",
+        "system_estimated_tokens": 3399,
+        "tools_and_output_schema_estimated_tokens": 11911,
+        "fixed_admission_tokens": 17607,
+        "calibration": "first_call_estimate_with_production_15_percent_margin"
+      },
+      "case_count": 12,
+      "profile_results": {
+        "8192": {
+          "CONTEXT_INCOMPLETE": 12
+        },
+        "16384": {
+          "CONTEXT_INCOMPLETE": 12
+        },
+        "48000": {
+          "admitted_lower_bound_only": 12
+        },
+        "64000": {
+          "admitted_lower_bound_only": 12
+        }
+      },
+      "provider_calls": 0,
+      "database_operations": 0
+    },
+    "1.2.0-layout-draft": {
+      "fixed_prefix": {
+        "source": "AgentKernel(None, default_registry()).system; disclosure(main, ())",
+        "prompt_identity": {
+          "key": "xiaopai.main",
+          "version": "1.2.0-layout-draft",
+          "content_digest": "23bd922b9472260836961b36187b3adbef3cc27b57bcfcd256030af12651a816",
+          "system_digest": "88b27cead280f725770fecd0a62c1d5a1fb9dda0173d91074a942167ba0f76b4"
+        },
+        "loaded_skills": [],
+        "tool_count": 37,
+        "system_sha256": "88b27cead280f725770fecd0a62c1d5a1fb9dda0173d91074a942167ba0f76b4",
+        "tool_definitions_sha256": "499756a0bf7af32cb688392aec837386f63996dea82a783b3197a8854cc450ab",
+        "output_schema_sha256": "96edee73b127e50aaac5fe9f61239a65f3007f5863369cacd2f839796bf9737d",
+        "system_estimated_tokens": 3723,
+        "tools_and_output_schema_estimated_tokens": 11911,
+        "fixed_admission_tokens": 17980,
+        "calibration": "first_call_estimate_with_production_15_percent_margin"
+      },
+      "case_count": 12,
+      "profile_results": {
+        "8192": {
+          "CONTEXT_INCOMPLETE": 12
+        },
+        "16384": {
+          "CONTEXT_INCOMPLETE": 12
+        },
+        "48000": {
+          "admitted_lower_bound_only": 12
+        },
+        "64000": {
+          "admitted_lower_bound_only": 12
+        }
+      },
+      "provider_calls": 0,
+      "database_operations": 0
+    }
+  },
+  "skill_catalog": {
+    "registered": 18,
+    "declaring_x_memory": 0,
+    "declaring_scope_note_operation": 0
+  }
+}

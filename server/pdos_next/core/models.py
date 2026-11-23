@@ -553,6 +553,7 @@ class Qualification(Row, Base):
 
 class Receipt(Row, Base):
     __tablename__ = "action_receipts"
+    category_id: Mapped[UUID | None] = mapped_column(index=True, server_default=FetchedValue())
     product_id: Mapped[UUID | None]
     command_id: Mapped[UUID]
     actor_id: Mapped[UUID]
@@ -569,6 +570,17 @@ class Receipt(Row, Base):
     confirmation_id: Mapped[UUID | None]
     result: Mapped[dict] = mapped_column(JSONB)
     __table_args__ = (
+        CheckConstraint(
+            "category_id IS NOT NULL OR (operation='model.configuration.save' "
+            "AND product_id IS NULL "
+            "AND subject_type='model_configuration' "
+            "AND visibility='private' "
+            "AND confirmation_id IS NOT NULL "
+            "AND actor_id=requester_id "
+            "AND run_id IS NULL "
+            "AND agent_run_id IS NULL)",
+            name="ck_action_receipts_tenant_model",
+        ),
         UniqueConstraint("tenant_id", "id"),
         UniqueConstraint("tenant_id", "confirmation_id", name="material_receipt_confirmation_once"),
         ForeignKeyConstraint(
@@ -615,7 +627,7 @@ class RequestKey(Row, Base):
     key: Mapped[str] = mapped_column(String(160))
     digest: Mapped[str] = mapped_column(String(64))
     receipt_id: Mapped[UUID]
-    category_id: Mapped[UUID] = mapped_column(index=True, server_default=FetchedValue())
+    category_id: Mapped[UUID | None] = mapped_column(index=True, server_default=FetchedValue())
     __table_args__ = (
         UniqueConstraint("tenant_id", "actor_id", "key"),
         ForeignKeyConstraint(["tenant_id", "actor_id"], ["principals.tenant_id", "principals.id"]),
@@ -629,10 +641,14 @@ class RequestKey(Row, Base):
 class Audit(Row, Base):
     __tablename__ = "audit_entries"
     receipt_id: Mapped[UUID]
-    category_id: Mapped[UUID] = mapped_column(index=True, server_default=FetchedValue())
+    category_id: Mapped[UUID | None] = mapped_column(index=True, server_default=FetchedValue())
     actor_id: Mapped[UUID]
     operation: Mapped[str] = mapped_column(String(80))
     __table_args__ = (
+        CheckConstraint(
+            "category_id IS NOT NULL OR (operation='model.configuration.save')",
+            name="ck_audit_entries_tenant_model",
+        ),
         ForeignKeyConstraint(
             ["tenant_id", "receipt_id"],
             ["action_receipts.tenant_id", "action_receipts.id"],
@@ -643,7 +659,7 @@ class Audit(Row, Base):
 class Outbox(Row, Base):
     __tablename__ = "outbox_events"
     receipt_id: Mapped[UUID]
-    category_id: Mapped[UUID] = mapped_column(index=True, server_default=FetchedValue())
+    category_id: Mapped[UUID | None] = mapped_column(index=True, server_default=FetchedValue())
     type: Mapped[str] = mapped_column(String(80))
     subject_id: Mapped[UUID]
     subject_revision: Mapped[int] = mapped_column(Integer)
@@ -656,6 +672,10 @@ class Outbox(Row, Base):
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     last_error: Mapped[str | None] = mapped_column(String(80))
     __table_args__ = (
+        CheckConstraint(
+            "category_id IS NOT NULL OR (type='model.configuration_saved')",
+            name="ck_outbox_events_tenant_model",
+        ),
         UniqueConstraint("tenant_id", "id"),
         ForeignKeyConstraint(
             ["tenant_id", "receipt_id"],
@@ -666,6 +686,7 @@ class Outbox(Row, Base):
 
 class Confirmation(Row, Base):
     __tablename__ = "confirmations"
+    category_id: Mapped[UUID | None] = mapped_column(index=True, server_default=FetchedValue())
     product_id: Mapped[UUID | None]
     actor_id: Mapped[UUID]
     subject_id: Mapped[UUID]
@@ -680,6 +701,13 @@ class Confirmation(Row, Base):
     payload_digest: Mapped[str | None] = mapped_column(String(64))
     snapshot: Mapped[dict | None] = mapped_column(JSONB)
     __table_args__ = (
+        CheckConstraint(
+            "category_id IS NOT NULL OR (operation='model.configuration.save' "
+            "AND product_id IS NULL "
+            "AND subject_type='tenant_model' "
+            "AND subject_id=tenant_id)",
+            name="ck_confirmations_tenant_model",
+        ),
         UniqueConstraint("tenant_id", "id", name="uq_confirmations_tenant_id_id_capa"),
         CheckConstraint(
             "expires_at IS NOT NULL OR operation IN ("
@@ -1253,9 +1281,9 @@ for _name in (
     )
 
 # The Agent kernel owns its category scope and composite identity constraints.
-import pdos_next.agent.kernel.models  # noqa: E402,F401
-import pdos_next.agent.kernel.session_presentation_models  # noqa: E402,F401
-import pdos_next.agent.kernel.work_state_models  # noqa: E402,F401
+import pdos_next.agent.session.models  # noqa: E402,F401
+import pdos_next.agent.session.session_presentation_models  # noqa: E402,F401
+import pdos_next.agent.session.work_state_models  # noqa: E402,F401
 import pdos_next.agent.memory.models  # noqa: E402,F401
 import pdos_next.agent.enterprise_search.models  # noqa: E402,F401
 
@@ -1307,6 +1335,11 @@ import pdos_next.domain.projects.fulfillment.models  # noqa: E402,F401
 
 # projects.framework_id references this table (D34, s0_0889).
 import pdos_next.domain.projects.npi.models  # noqa: E402,F401
+import pdos_next.domain.projects.npi.withdrawal_models  # noqa: E402,F401
+import pdos_next.domain.projects.npi.origin_models  # noqa: E402,F401
+import pdos_next.domain.projects.npi.derivation_models  # noqa: E402,F401
+import pdos_next.domain.categories.products.freeze_models  # noqa: E402,F401
+import pdos_next.agent.domain_bindings.project_context_models  # noqa: E402,F401
 
 import pdos_next.domain.projects.external_wait.models  # noqa: E402,F401
 import pdos_next.domain.projects.risk.models  # noqa: E402,F401
@@ -1337,6 +1370,7 @@ import pdos_next.integrations.dingtalk.models  # noqa: E402,F401
 import pdos_next.integrations.dingtalk.summary_models  # noqa: E402,F401
 
 import pdos_next.domain.projects.team.models  # noqa: E402,F401
+import pdos_next.domain.projects.work.change_models  # noqa: E402,F401
 
 # D56 export audit rows (append-only; human reader only).
 import pdos_next.domain.exports.models  # noqa: E402,F401

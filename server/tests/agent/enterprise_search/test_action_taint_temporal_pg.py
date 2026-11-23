@@ -19,9 +19,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from verification.handoff.fixtures import known_configuration
 
-from pdos_next.agent.kernel import gateway
-from pdos_next.agent.kernel.management import AgreementInput, register_agreement
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
+from pdos_next.agent.governance import gateway
+from pdos_next.agent.governance.management import AgreementInput, register_agreement
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import now
 from pdos_next.errors import DomainError
@@ -40,8 +40,7 @@ from tests.agent.enterprise_search.verification_negative_fixture import private_
 from tests.originals.test_original_security import parsed, security_work, uploaded
 
 pytestmark = [pytest.mark.skipif(
-    not os.environ.get("PDOS_TEMPORAL_ADDRESS")
-    or not os.environ.get("PDOS_CHECKPOINT_DATABASE_URL"),
+    not os.environ.get("PDOS_TEMPORAL_ADDRESS"),
     reason="Explicit guarded PG, local Temporal and verified checkpoint runtime required",
 ), pytest.mark.parametrize("setup", [{"test_authorization_hours": 4}], indirect=True)]
 

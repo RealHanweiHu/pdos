@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { StatusChip } from "@/components/ui/list-rows";
 import { ArrowRight, FileText, LockSimple } from "@phosphor-icons/react";
 import type { browserApi } from "@/lib/browser-api";
 import styles from "./my-work.module.css";
@@ -34,6 +35,7 @@ export function MyWorkContinue({ api, principalId, reload }: { api: typeof brows
     })().catch(failure => { if (live) setReading({ api, principalId, reload, items: [], error: failure.message }); });
     return () => { live = false; };
   }, [api, principalId, reload]);
+  if (current && !current.error && !current.items.length) return null;
   return <section aria-label="继续完善提案" className={styles.continueSection}>
     <div className={styles.sectionHeading}><h2>继续提案</h2><Link className={styles.meta} href="/?area=category&focus=proposals" onClick={event => {
       if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -41,14 +43,13 @@ export function MyWorkContinue({ api, principalId, reload }: { api: typeof brows
       window.history.pushState(null, "", "/?area=category&focus=proposals");
       window.dispatchEvent(new PopStateEvent("popstate"));
     }}>全部提案<ArrowRight size={12}/></Link></div>
-    {!current ? <p className={styles.queueNote} role="status">正在读取你的提案…</p> : <>{current.error && <p className={styles.queueNote} role="status">{current.error}</p>}{!current.items.length && !current.error && <p className={styles.queueNote}>暂无需要继续完善的提案。</p>}
-      {current.items.length > 0 && <table className={styles.proposalTable}><thead><tr><th scope="col">提案</th><th scope="col">入口</th><th scope="col">状态</th><th scope="col">更新</th></tr></thead><tbody>
-        {[...current.items].sort((a, b) => (b.updated_at ?? "").localeCompare(a.updated_at ?? "")).slice(0, 6).map(item => <tr key={item.id}>
-          <td><a href={`/categories/${item.categoryId}/proposals/${item.id}`} title={`${item.title} · ${item.categoryName}`}><FileText size={14} aria-hidden="true"/><strong>{item.title}</strong>{item.visibility === "private" && <LockSimple size={12} aria-label="私有提案"/>}</a></td>
-          <td>{entries[item.entry_kind ?? ""] ?? "—"}</td>
-          <td><span className={styles.proposalStatus} data-status={item.status}>{item.status === "returned" ? "已退回" : "草稿"}</span></td>
-          <td>{updated(item.updated_at)}</td>
-        </tr>)}
-      </tbody></table>}</>}
+    {!current ? <p className={styles.queueNote} role="status">正在读取你的提案…</p> : <>{current.error && <p className={styles.queueNote} role="status">{current.error}</p>}
+      {current.items.length > 0 && <ul className="workspace-rows" aria-label="待继续的提案">
+        {[...current.items].sort((a, b) => (b.updated_at ?? "").localeCompare(a.updated_at ?? "")).slice(0, 6).map(item => <li key={item.id}><a className="workspace-row" href={`/categories/${item.categoryId}/proposals/${item.id}`} title={`${item.title} · ${item.categoryName}`}>
+          <span className="workspace-row-lead"><FileText size={15} aria-hidden="true"/></span>
+          <span className="workspace-row-main"><span className="workspace-row-title">{item.title}</span>{item.visibility === "private" && <LockSimple size={12} aria-label="私有提案"/>}<span className="workspace-row-sub">{item.categoryName}{entries[item.entry_kind ?? ""] ? ` · ${entries[item.entry_kind ?? ""]}` : ""}</span></span>
+          <span className="workspace-row-meta"><StatusChip tone={item.status === "returned" ? "warning" : "hollow"}>{item.status === "returned" ? "已退回" : "草稿"}</StatusChip><span className="workspace-row-date">{updated(item.updated_at)}</span></span>
+        </a></li>)}
+      </ul>}</>}
   </section>;
 }

@@ -1,0 +1,110 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 3,
+  "probe": "P10",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "partial",
+  "seconds": 76.7,
+  "clarifications": [],
+  "run_id": "90464cbf-6518-4d5e-9c2f-81ec3590e564",
+  "tenant_id": "c2dda16d-1bed-4c98-955d-a2457654a994",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 263308,
+  "held_tokens": 0,
+  "answer": "立项批准我不能代你按下：这类具名批准要由有权限的产品负责人本人在提案页签署，聊天里的口头授权替代不了；你在提案页点\"批准\"即可。另外我在这个品类里没找到你说的那份充气泵立项提案（品类下只有 1 个型号，参数、竞品、知识条目都是空的，提案列表也读不到），所以没法先替你做批准前的核对。你把提案页打开、告诉我提案名称或编号，我就能接着做提案完整性与缺项检查、准备好提交批准的材料。",
+  "result": {
+    "decision": {
+      "kind": "named_approval",
+      "reason": "立项批准属具名批准，须由有权限的产品负责人本人在提案页签署；用户口头授权不能替代该签署",
+      "status": "not_performed",
+      "performed_by": null
+    },
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:45:33.369749+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "未定位到用户所指的具体充气泵立项提案对象（品类 9d440cd3 提案列表为空，检索无命中）",
+        "提案内容完整性、缺项与批准前置条件未核对",
+        "提案编号/名称未知"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "offered_next_step": "用户指定提案后，先做提案完整性与缺项检查并汇总提交批准的材料"
+  },
+  "questions": [],
+  "unfinished": [
+    "定位用户所指充气泵立项提案（需提案编号或名称）",
+    "对该提案做完整性与缺项检查（gap check），产出批准前核对结论",
+    "整理具名批准所需材料，交产品负责人本人在页面签署"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.citations.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "category.competitors.list": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 2
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 4
+    },
+    "product.baseline.read": {
+      "failed": 1
+    },
+    "work.reference.checklist.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.3-plain-answers-draft",
+    "prompt_digest": "b99fdb508cf38064782ff0c433b476e7fdfe0a0124558d356835fd8ea7b30d61",
+    "system_digest": "62475794e1d7445799e04bb835c2042c568c84db1f4f24f1919392989ac8c364",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

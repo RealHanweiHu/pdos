@@ -9,25 +9,23 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 import pytest
-from langgraph.checkpoint.postgres import PostgresSaver
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from temporalio.client import Client
 from temporalio.worker import Worker
 
-from pdos_next.agent.enterprise_search.assistant_graph import AssistantExtractGraph
-from pdos_next.agent.kernel.activities import configure_agent_kernel
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.temporal_port import TemporalPort, workflow_id
+from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
+from pdos_next.agent.session.activities import configure_agent_kernel
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
 from pdos_next.integrations.dingtalk.models import Delivery, Message
 from pdos_next.integrations.dingtalk.workflow import (
     ChannelActivities,
     ChannelSender,
     DingTalkCompletion,
 )
-from pdos_next.workflows.checkpoints import verified_checkpoint_url
 from tests.agent.enterprise_search.test_assistant_pg import SyntheticClient
 from tests.agent.enterprise_search.test_retrieval_pg import index, register
 from tests.agent.kernel.graph_inline import graph_worker
@@ -37,8 +35,7 @@ from tests.integrations.dingtalk.test_official_pg import bind_official, incoming
 
 
 @pytest.mark.skipif(
-    not os.environ.get("PDOS_TEMPORAL_ADDRESS")
-    or not os.environ.get("PDOS_CHECKPOINT_DATABASE_URL"),
+    not os.environ.get("PDOS_TEMPORAL_ADDRESS"),
     reason="Explicit verified local Temporal and checkpoint required",
 )
 def test_official_wire_uses_same_temporal_graph_and_current_private_delivery(
@@ -64,13 +61,9 @@ def test_official_wire_uses_same_temporal_graph_and_current_private_delivery(
         cost_required=False,
         provider_for=lambda *_: "synthetic-assistant-no-egress",
     )
-    checkpoint_url = os.environ["PDOS_CHECKPOINT_DATABASE_URL"]
-    bootstrap._assistant_adapter.graph = AssistantExtractGraph(
+    bootstrap._assistant_adapter.graph = AssistantExtractProfile(
         BoundHost(bootstrap.store, adapters),
         bootstrap._assistant_adapter,
-        checkpointer_factory=lambda: PostgresSaver.from_conn_string(
-            verified_checkpoint_url(checkpoint_url)
-        ),
     )
     configure_agent_kernel(setup.engine, adapters)
     # Match the native assistant's explicit synthetic accounting allowance for

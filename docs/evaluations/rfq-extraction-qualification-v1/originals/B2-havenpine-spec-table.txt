@@ -1,0 +1,15 @@
+Spec sheet - AirLeaf desktop purifier (synthetic buyer: Haven & Pine Homeware Ltd.)
+Rev 1 / 2026-11-14
+
+| Item | Requirement | Comment |
+|---|---|---|
+| CADR (particles) | >= 250 | |
+| Noise | <= 50 | high speed |
+| Filter life | 12 months | |
+| Standby power | < 1 | |
+| Room size | up to 35 m² | |
+| Weight | <= 3.5 kg | |
+| Ionizer | not allowed | |
+| Ozone emission | <= 0.05 ppm | per UL 2998? to be confirmed |
+| Plug | UK BS 1363 | |
+| Colour | white / sage green | |

@@ -7,9 +7,9 @@ from copy import deepcopy
 import pytest
 from pydantic import ValidationError
 
-from pdos_next.agent.kernel.category_candidate import CategoryCandidateInput
-from pdos_next.agent.kernel.skills import SkillCatalog
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.domain_bindings.category_candidate import CategoryCandidateInput
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.types import WireAgentOutput
 from pdos_next.agent.research.tools import FanoutInput
 from pdos_next.domain.categories.preproject.evidence_schemas import ClaimWithdraw
@@ -31,7 +31,10 @@ def example(key, contract):
 def test_skill_declares_actual_native_wire_schema(key):
     current = skill(key)
     assert current.metadata["output_schema"] == WireAgentOutput.model_json_schema()
-    expected = {"proposal_drafting": "0.2.4-draft", "public_research": "0.2.4-draft"}
+    expected = {
+        "category_framing": "0.5.0-draft", "proposal_drafting": "0.2.4-draft",
+        "public_research": "0.2.4-draft",
+    }
     assert current.version == expected.get(key, "0.2.3-draft")
     registry = default_registry()
     for operation in current.metadata["allowed_operations"]:

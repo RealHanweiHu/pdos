@@ -1,0 +1,16 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "memory-path-20261120",
+  "question": "提示词 1.1.0 激活后，记忆提议、撤回和“只是讨论”的真实链路是否按设计工作（D298、D531、D532）",
+  "baseline": "A",
+  "repeats": 3,
+  "arms": {
+    "A": {
+      "label": "现行（1.1.0，已激活）"
+    },
+    "B": {
+      "label": "1.2.0-layout-draft 新摆放",
+      "prompt_version": "1.2.0-layout-draft"
+    }
+  }
+}

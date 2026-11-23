@@ -61,7 +61,7 @@ def audience_check(engine, ctx, run, manifest, audience):
 
     Returns (covered, receipt). The receipt holds counts and source kinds only.
     """
-    from pdos_next.agent.kernel.conversation_acl import classify
+    from pdos_next.agent.session.conversation_acl import classify
     from pdos_next.core.database import tenant_session
 
     customer = bool(run.customer_identities) or bool(set(run.data_categories or ()) & CUSTOMER)
@@ -119,9 +119,9 @@ def deliver(engine, dispatch_engine, tenant_id, request_id):
     """One idempotent delivery attempt for a request whose Run has ended."""
     from sqlalchemy import text
 
-    from pdos_next.agent.kernel.conversation import lineage
-    from pdos_next.agent.kernel.conversation_acl import manifests
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.conversation import lineage
+    from pdos_next.agent.session.conversation_acl import manifests
+    from pdos_next.agent.session.models import AgentRun
     from pdos_next.core.clock import now
     from pdos_next.core.database import tenant_session
     from pdos_next.core.service import Context

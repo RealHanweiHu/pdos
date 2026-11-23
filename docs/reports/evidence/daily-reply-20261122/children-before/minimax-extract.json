@@ -1,0 +1,100 @@
+{
+  "provider": "minimax",
+  "model": "MiniMax-M3",
+  "profile": "assistant_extract",
+  "run_id": "845ba489-2f55-47fd-8f6f-d744866b2ba5",
+  "workflow": {
+    "run_id": "845ba489-2f55-47fd-8f6f-d744866b2ba5",
+    "status": "completed"
+  },
+  "passed": false,
+  "rows": [],
+  "calls": [
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "assistant.materials.read",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_extract"
+    },
+    {
+      "tool": "assistant.passage.read",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_extract"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_extract"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_extract"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    }
+  ],
+  "real_calls": 3,
+  "usage": [
+    {
+      "input_tokens": 3592,
+      "output_tokens": 132,
+      "cache_read_tokens": 183,
+      "cache_creation_tokens": 0
+    },
+    {
+      "input_tokens": 3790,
+      "output_tokens": 400,
+      "cache_read_tokens": 3591,
+      "cache_creation_tokens": 0
+    },
+    {
+      "input_tokens": 4270,
+      "output_tokens": 3568,
+      "cache_read_tokens": 3789,
+      "cache_creation_tokens": 0
+    }
+  ],
+  "provider_request_ids": [
+    "07524b74e48dbde70bc5796a60c3dfc8",
+    "07524b8210deb7946bd1ab8d1f06b32e",
+    "07524b8bf864784d320dd35fb9d62b74"
+  ],
+  "output_cap": 4096,
+  "rubric": {
+    "completed": true,
+    "literal_quote_and_read_receipt": false,
+    "value_and_unit": false
+  }
+}

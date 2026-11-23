@@ -13,19 +13,20 @@ import pytest
 from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.gateway import AgentGateway
+from tests.agent.kernel import pure_graph
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.governance.gateway import AgentGateway
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.m3_object_reads import M3ObjectReads
-from pdos_next.agent.kernel.management import register_agreement
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.domain_bindings.m3_object_reads import M3ObjectReads
+from pdos_next.agent.governance.management import register_agreement
+from pdos_next.agent.session.models import (
     AgentRun,
     AgentToolCall,
     TenantAdministrator,
     TenantSkillEnablement,
 )
-from pdos_next.agent.kernel.proposal_context import KEY
+from pdos_next.agent.domain_bindings.proposal_context import KEY
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.core.models import Artifact, Grant, now
 from pdos_next.errors import DomainError
@@ -266,7 +267,7 @@ def test_registered_graph_reads_private_proposal_and_continues_with_actual_tool_
         provider_client=client,
         cost_required=False,
     )
-    result = AgentKernel(BoundHost(owner.store, adapters), owner.registry).execute(
+    result = pure_graph.execute(AgentKernel(BoundHost(owner.store, adapters), owner.registry),
         scope, goal="Synthetic private proposal gap check", preload=("gap_check",),
     )
     assert result["output"]["status"] == "completed" and client.calls == 2, result["output"]
@@ -347,7 +348,7 @@ def test_source_revocation_while_model_runs_does_not_release_result_and_frees_re
 def test_bound_egress_check_compares_metadata_without_reopening_upstream_body(
     work, security_work, monkeypatch
 ):
-    from pdos_next.agent.kernel import proposal_context
+    from pdos_next.agent.domain_bindings import proposal_context
     from pdos_next.domain.categories.preproject import views
 
     owner, scope = start(work, security_work, "customer_request")

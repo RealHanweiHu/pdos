@@ -54,9 +54,11 @@ CATEGORY_OPERATIONS = frozenset(
 
 T2_OPERATIONS = frozenset(
     {
+        "product.definition.publish",
         "work.framework.publish",
         "work.baseline.approve",
         "work.stage.decide",
+        "work.outcome.waive",
         "knowledge.rule.publish",
         "integration.handoff.authorize",
         "release.exception.decide",
@@ -87,6 +89,9 @@ T2_OPERATIONS = frozenset(
 
 T1_OPERATIONS = frozenset(
     {
+        "work.task.change.propose",
+        "work.task.change.decide",
+        "product.definition.review",
         "work.framework.draft",
         "embedding.profile.save",
         "embedding.call.reconcile",
@@ -100,6 +105,7 @@ T1_OPERATIONS = frozenset(
         "work.stage.adopt",
         "work.stage.review.submit",
         "work.task.assign",
+        "work.task.revise",
         "work.task.accept",
         "work.commitment.accept",
         "work.commitment.review",
@@ -267,6 +273,10 @@ LIVE_CONSUMPTION_OPERATIONS = PHASED_MATERIAL_OPERATIONS - {"quality.capa.follow
 
 
 def handler(operation):
+    if operation in {"work.task.change.propose", "work.task.change.decide"}:
+        from pdos_next.domain.projects.work import changes
+
+        return changes
     if operation in {"work.framework.draft", "work.framework.publish"}:
         from pdos_next.domain.projects.npi import catalog
 
@@ -279,8 +289,16 @@ def handler(operation):
         from pdos_next.agent.enterprise_search import embedding_profiles
 
         return embedding_profiles
-    if operation in {"work.stage.milestone.bind", "work.stage.adopt", "work.baseline.approve", "work.stage.review.submit", "work.stage.decide"}:
+    if operation in {
+        "work.stage.milestone.bind",
+        "work.stage.adopt",
+        "work.baseline.approve",
+        "work.stage.review.submit",
+        "work.stage.decide",
+        "work.outcome.waive",
+    }:
         from pdos_next.domain.projects.governance import service
+
         return service
     if operation in {
         "field.feedback.create",
@@ -324,6 +342,7 @@ def handler(operation):
     if operation in {
         "work.task.create",
         "work.task.assign",
+        "work.task.revise",
         "work.task.accept",
         "work.commitment.accept",
         "work.task.start",
@@ -359,23 +378,23 @@ def handler(operation):
 
         return native_service
     if operation in {"mcp.connector.allow", "mcp.tool.grant"}:
-        from pdos_next.agent.kernel import mcp_management
+        from pdos_next.agent.subtasks import mcp_management
 
         return mcp_management
     if operation in {"ai.skill.qualify", "ai.skill.review.record"}:
-        from pdos_next.agent.kernel import skill_qualification
+        from pdos_next.agent.governance import skill_qualification
 
         return skill_qualification
     if operation in {"ai.skill.spot_check.record", "ai.skill.eval_set.register"}:
-        from pdos_next.agent.kernel import skill_quality_records
+        from pdos_next.agent.governance import skill_quality_records
 
         return skill_quality_records
     if operation == "ai.budget.configure":
-        from pdos_next.agent.kernel import budget_management
+        from pdos_next.agent.governance import budget_management
 
         return budget_management
     if operation == "ai.skill.enable":
-        from pdos_next.agent.kernel import skill_management
+        from pdos_next.agent.governance import skill_management
 
         return skill_management
     if operation == "platform.link.create":
@@ -414,12 +433,16 @@ def handler(operation):
         from pdos_next.domain.categories.products import definition_update
 
         return definition_update
+    if operation in {"product.definition.review", "product.definition.publish"}:
+        from pdos_next.domain.categories.products import freeze
+
+        return freeze
     if operation == "product.definition.item.patch":
         from pdos_next.domain.categories.products import definition_items
 
         return definition_items
     if operation == "research.snapshot.register":
-        from pdos_next.agent.kernel import snapshot_command
+        from pdos_next.agent.subtasks import snapshot_command
 
         return snapshot_command
     if operation in {"evidence.link.create", "evidence.claim.withdraw", "proposal.share"}:
@@ -436,7 +459,7 @@ def handler(operation):
 
         return category_service
     if operation == "evidence.claim.record":
-        from pdos_next.agent.kernel import claim_candidate
+        from pdos_next.agent.domain_bindings import claim_candidate
 
         return claim_candidate
     if operation == "model.configuration.save":

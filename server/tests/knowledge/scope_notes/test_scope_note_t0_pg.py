@@ -17,8 +17,8 @@ from sqlalchemy.orm import Session
 
 from pdos_next.agent.kernel.bindings import execution_key
 from pdos_next.agent.kernel.disclosure import disclosure_digest
-from pdos_next.agent.kernel.models import AgentToolCall
-from pdos_next.agent.kernel.qualification_binding import model_identity, tool_identity
+from pdos_next.agent.session.models import AgentToolCall
+from pdos_next.agent.governance.qualification_binding import model_identity, tool_identity
 from pdos_next.core.models import Receipt
 from pdos_next.domain.knowledge.scope_notes.models import ScopeNoteEvidence, ScopeNoteVersion
 from pdos_next.errors import DomainError

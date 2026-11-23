@@ -22,6 +22,16 @@ class Command(StrictModel):
     payload: dict
 
 
+class TenantModelCommand(Command):
+    """The dedicated tenant endpoint accepts only the language-model settings command."""
+
+    operation: Literal["model.configuration.save"]
+    category_id: None = None
+    product_id: None = None
+    expected_revision: int = Field(ge=0)
+    source_read_set: list[SourceRead] = Field(default_factory=list, max_length=0)
+
+
 class ArtifactPayload(StrictModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
     title: str = Field(min_length=1, max_length=200)
@@ -111,7 +121,7 @@ from pdos_next.domain.categories.preproject.evidence_schemas import (  # noqa: E
 PAYLOADS.update(PREPROJECT_EVIDENCE_PAYLOADS)
 ClaimPayload = PAYLOADS["evidence.claim.record"]
 
-from pdos_next.agent.kernel.snapshot_command import SnapshotRegister  # noqa: E402
+from pdos_next.agent.subtasks.snapshot_command import SnapshotRegister  # noqa: E402
 
 PAYLOADS["research.snapshot.register"] = SnapshotRegister
 
@@ -119,12 +129,12 @@ from pdos_next.agent.model_configuration.commands import SavePayload  # noqa: E4
 
 PAYLOADS["model.configuration.save"] = SavePayload
 
-from pdos_next.agent.kernel.skill_management import EnableSkill  # noqa: E402
+from pdos_next.agent.governance.skill_management import EnableSkill  # noqa: E402
 
 PAYLOADS["ai.skill.enable"] = EnableSkill
 
-from pdos_next.agent.kernel.mcp_management import AllowConnector, GrantTool  # noqa: E402
-from pdos_next.agent.kernel.skill_qualification import QualifySkill, RecordReviews  # noqa: E402
+from pdos_next.agent.subtasks.mcp_management import AllowConnector, GrantTool  # noqa: E402
+from pdos_next.agent.governance.skill_qualification import QualifySkill, RecordReviews  # noqa: E402
 
 PAYLOADS["mcp.connector.allow"] = AllowConnector
 PAYLOADS["mcp.tool.grant"] = GrantTool
@@ -132,7 +142,7 @@ PAYLOADS["mcp.tool.grant"] = GrantTool
 PAYLOADS["ai.skill.qualify"] = QualifySkill
 PAYLOADS["ai.skill.review.record"] = RecordReviews
 
-from pdos_next.agent.kernel.skill_quality_records import (  # noqa: E402
+from pdos_next.agent.governance.skill_quality_records import (  # noqa: E402
     RecordSpotCheck,
     RegisterEvalSet,
 )
@@ -140,7 +150,7 @@ from pdos_next.agent.kernel.skill_quality_records import (  # noqa: E402
 PAYLOADS["ai.skill.spot_check.record"] = RecordSpotCheck
 PAYLOADS["ai.skill.eval_set.register"] = RegisterEvalSet
 
-from pdos_next.agent.kernel.budget_management import ConfigureBudget  # noqa: E402
+from pdos_next.agent.governance.budget_management import ConfigureBudget  # noqa: E402
 
 PAYLOADS["ai.budget.configure"] = ConfigureBudget
 
@@ -539,7 +549,9 @@ from pdos_next.domain.quality.field_feedback.schemas import PAYLOADS as FIELD_PA
 
 PAYLOADS.update(FIELD_PAYLOADS)
 
-from pdos_next.domain.projects.governance.schemas import OPERATIONS as GOVERNANCE_OPERATIONS
+from pdos_next.domain.projects.governance.schemas import (  # noqa: E402
+    OPERATIONS as GOVERNANCE_OPERATIONS,
+)
 
 PAYLOADS.update({op: value[0] for op, value in GOVERNANCE_OPERATIONS.items()})
 
@@ -580,6 +592,14 @@ from pdos_next.originals.source_withdraw_schemas import (  # noqa: E402
 from pdos_next.schemas.products.definition_update import DefinitionUpdatePayload  # noqa: E402
 
 PAYLOADS["product.definition.update"] = DefinitionUpdatePayload
+from pdos_next.domain.categories.products import freeze_schemas as definition_freeze  # noqa: E402
+
+PAYLOADS["product.definition.publish"] = definition_freeze.PublishPayload
+PAYLOADS["product.definition.review"] = definition_freeze.ReviewPayload
+from pdos_next.domain.projects.work import change_schemas as task_changes  # noqa: E402
+
+PAYLOADS[task_changes.PROPOSE] = task_changes.ProposePayload
+PAYLOADS[task_changes.DECIDE] = task_changes.DecidePayload
 PAYLOADS.update(INTERFACE_PAYLOADS)
 PAYLOADS.update(FIXTURE_ACCEPTANCE_PAYLOADS)
 PAYLOADS.update(SOURCE_WITHDRAW_PAYLOADS)

@@ -1,7 +1,11 @@
 from copy import deepcopy
 from uuid import uuid4
 
-from pdos_next.domain.projects.work.constants import ASSIGN, CREATE
+from sqlalchemy.orm import Session
+
+from pdos_next.domain.projects.work.constants import CREATE
+from pdos_next.domain.projects.work.models import WorkTaskVersion
+from pdos_next.domain.projects.work.schemas import TaskSnapshot
 from pdos_next.domain.projects.work.templates import catalog
 from tests.projects.work_pg.test_workflow import (
     execute,
@@ -15,38 +19,48 @@ from tests.projects.work_pg.test_workflow import (
 )
 
 
-def test_template_task_persists_real_phase_outcomes_and_survives_assignment(work):  # noqa: F811
+def test_template_creation_is_retired_and_historical_shape_stays_readable(work):  # noqa: F811
+    from projects.test_project_first_plan import cmd
+
     response = work.setup.client.get(
         root(work) + f"/project-work/templates?project_id={work.project_id}", headers=headers(work)
     )
     assert response.status_code == 200, response.text
+    assert response.json()["reference_only"] is True
+    assert response.json()["retired_for_creation"] is True
     template = next(row for row in response.json()["items"] if row["checks"])
-    command, receipt = execute(
-        work,  # noqa: F401
+    refused = send(
+        work,
+        cmd(
+            work.setup,
+            CREATE,
+            payload(
+                work,
+                title=template["title"],
+                goal=template["goal"],
+                outcomes=template["checks"],
+                npi_template=template["reference"],
+            ),
+        ),
+    )
+    assert refused.status_code == 409, refused.text
+    assert "已退役" in refused.json()["message"]
+    _, created = execute(
+        work,
         CREATE,
         payload(
-            work,  # noqa: F401
-            title=template["title"],
-            goal=template["goal"],
-            outcomes=template["checks"],
-            npi_template=template["reference"],
+            work,
+            title="Independent project task",
+            goal="Deliver the actual project result",
+            outcomes=[{"key": "report", "text": "Actual result", "required": True}],
         ),
     )
-    assert send(work, command).json()["id"] == receipt["id"]
-    task = workspace(work)["tasks"][0]
-    assert task["npi_template"] == template["reference"]
-    assert task["outcomes"] == template["checks"]
-    execute(
-        work,  # noqa: F401
-        ASSIGN,
-        payload(
-            work,  # noqa: F401
-            task={"id": task["id"], "revision": task["revision"]},
-            assignee_id=str(work.setup.peer),
-            recipient_id=str(work.setup.human),
-        ),
-    )
-    assert workspace(work)["tasks"][0]["npi_template"] == template["reference"]
+    with Session(work.setup.admin) as session:
+        row = session.get(WorkTaskVersion, created["subject_id"])
+        historical_body = {**row.body, "npi_template": template["reference"]}
+        historical = TaskSnapshot.model_validate(historical_body)
+        assert historical.npi_template.model_dump(mode="json") == template["reference"]
+    assert workspace(work)["tasks"][0]["npi_template"] is None
 
 
 def test_template_cannot_forge_phase_or_replace_project_evidence(work):  # noqa: F811

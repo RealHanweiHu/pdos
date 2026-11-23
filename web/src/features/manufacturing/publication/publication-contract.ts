@@ -52,8 +52,8 @@ export function validPublicationCommand(value: unknown): value is PublicationCom
   return mpUuid(p.project_id) && mpRecord(p.baseline) && p.baseline.kind === "manufacturing_baseline" && mpUuid(p.baseline.id) && mpRevision(p.baseline.revision) && typeof p.purpose === "string" && !!p.purpose.trim() && typeof p.reason === "string" && !!p.reason.trim() && mpRecord(p.applicability) && Array.isArray(p.applicability.sources) && p.applicability.sources.length > 0 && p.applicability.sources.every(validMpSource) && Array.isArray(p.sources) && p.sources.length > 0 && p.sources.every(validMpSource) && Array.isArray(p.requirements) && ["private", "category", "audience"].includes(String(p.visibility)) && ((p.previous_id === null && p.expected_previous_revision === null) || (mpUuid(p.previous_id) && mpRevision(p.expected_previous_revision))) && (p.approval_token === undefined || (typeof p.approval_token === "string" && p.approval_token.length >= 20));
 }
 export function newPublicationCommand(categoryId: string, productId: string, productRevision: number, baseline: MpVersion, reason: string, previous: PublicationPrevious | null = null): PublicationCommand {
-  if (baseline.kind !== "manufacturing_baseline") throw new Error("请选择一版固定制造基线。");
-  if (previous && (!mpUuid(previous.id) || !mpRevision(previous.revision) || previous.project_id !== baseline.project_id || previous.is_current !== true)) throw new Error("请明确选择本项目当前发布版续接。");
+  if (baseline.kind !== "manufacturing_baseline") throw new Error("请选择制造基线。");
+  if (previous && (!mpUuid(previous.id) || !mpRevision(previous.revision) || previous.project_id !== baseline.project_id || previous.is_current !== true)) throw new Error("请选择本项目的当前发布版。");
   const rawSite = baseline.body.process_snapshot.site;
   return {
     category_id: categoryId, command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(),
@@ -84,25 +84,25 @@ export function publicationVersion(value: unknown, projectId: string): value is 
   return mpRecord(value) && value.schema_version === "pdos-manufacturing-publication-v1" && mpUuid(value.id) && mpRevision(value.revision) && value.project_id === projectId && value.status === "published" && typeof value.is_current === "boolean" && ["current", "needs_recheck"].includes(String(value.source_status)) && value.qualification === "unknown" && value.manufacturing_release === null && typeof value.purpose === "string" && mpRecord(value.body) && value.body.qualification === "unknown" && value.body.manufacturing_release === null && mpRecord(value.baseline) && value.baseline.kind === "manufacturing_baseline" && mpUuid(value.baseline.id) && mpRevision(value.baseline.revision) && mpRecord(value.process) && mpUuid(value.process.id) && mpRevision(value.process.revision) && Array.isArray(value.gaps) && value.gaps.every(v => mpRecord(v) && typeof v.code === "string" && typeof v.detail === "string") && mpUuid(value.receipt_id);
 }
 export async function runPublicationRequest(api: PublicationApi, pending: PublicationPending, principalId: string, onStage: (next: PublicationPending) => void, active: () => boolean) {
-  if (!validPublicationCommand(pending.command) || !["inputs", "preview", "execute"].includes(pending.stage) || (pending.stage === "execute" ? !pending.command.payload.approval_token : pending.command.payload.approval_token !== undefined)) throw new Error("原发布请求的阶段或固定材料不一致。");
+  if (!validPublicationCommand(pending.command) || !["inputs", "preview", "execute"].includes(pending.stage) || (pending.stage === "execute" ? !pending.command.payload.approval_token : pending.command.payload.approval_token !== undefined)) throw new Error("提交内容已变化，请重新核对。");
   let step = pending;
   if (!active()) return null;
   if (step.stage === "inputs") {
     const result = await api<unknown>(`v1/products/${step.command.product_id}/manufacturing-publications/inputs`, step.command);
     if (!active()) return null;
     const command = publicationInputs(result, step.command, principalId);
-    if (!command) throw new Error("服务器未返回与原请求和本人一致的完整发布材料。");
+    if (!command) throw new Error("核对结果不完整，请重试。");
     step = { stage: "preview", command }; onStage(step);
   }
   if (step.stage === "preview") {
     const result = await api<unknown>("v1/commands/preview", step.command);
     if (!active()) return null;
     const prepared = publicationPrepared(result, step.command, principalId);
-    if (!prepared) throw new Error("尚未取得本次具名发布的完整预览。");
+    if (!prepared) throw new Error("没能取得有效的预览，请重试。");
     return { stage: "preview" as const, prepared };
   }
   const result = await api<unknown>("v1/commands", step.command);
   if (!active()) return null;
-  if (!publicationReceipt(result, step.command)) throw new Error("保存结果尚未核实，请保留原请求核对。");
+  if (!publicationReceipt(result, step.command)) throw new Error("没能确认是否发布成功，请点“重新提交”核对。");
   return { stage: "saved" as const, receipt: result };
 }

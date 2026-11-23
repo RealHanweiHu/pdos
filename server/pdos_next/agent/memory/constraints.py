@@ -55,7 +55,7 @@ def prompt_version(run):
 
 def admissible(run, proposals, goals, removed, *, page_material):
     """Return (pending items, rejected reasons). Deterministic; no model call."""
-    from pdos_next.agent.kernel.work_state import user_goal
+    from pdos_next.agent.session.work_state import user_goal
 
     if not proposals:
         return [], []
@@ -100,10 +100,17 @@ def admissible(run, proposals, goals, removed, *, page_material):
 
 def page_material(goals):
     """The untrusted page-material part of each message (after the boundary)."""
-    from pdos_next.agent.kernel.work_state import PAGE_MATERIAL_BOUNDARY
+    from pdos_next.agent.session.work_state import PAGE_MATERIAL_BOUNDARY
 
     return [value.partition(PAGE_MATERIAL_BOUNDARY)[2].strip() for value in goals.values()
             if PAGE_MATERIAL_BOUNDARY in value]
+
+
+def _keep(body, item):
+    """Append the owner's constraint; an active copy of the same words gives way to it."""
+    from pdos_next.agent.session.work_state import merge_constraints
+
+    body["constraints"] = merge_constraints([*body["constraints"], item], [])[0]
 
 
 def add(body, *, session_id, run_id, text):
@@ -112,8 +119,7 @@ def add(body, *, session_id, run_id, text):
     # The owner re-adding a deleted constraint is the owner's own decision.
     body["removed_constraints"] = sorted(set(body["removed_constraints"]) - {identity})
     if not any(item["id"] == identity for item in body["constraints"]):
-        body["constraints"].append({"id": identity, "run_id": run_id, "text": text,
-                                    "origin": "human"})
+        _keep(body, {"id": identity, "run_id": run_id, "text": text, "origin": "human"})
 
 
 def confirm(body, identity):
@@ -123,8 +129,8 @@ def confirm(body, identity):
         raise DomainError("NOT_FOUND", "这条待确认的约束已不存在。", 404)
     body["pending_constraints"] = [value for value in pending if value["id"] != identity]
     if not any(value["id"] == identity for value in body["constraints"]):
-        body["constraints"].append({"id": identity, "run_id": item["run_id"],
-                                    "text": item["text"], "origin": "human_confirmed"})
+        _keep(body, {"id": identity, "run_id": item["run_id"], "text": item["text"],
+                     "origin": "human_confirmed"})
 
 
 def dismiss(body, identity):

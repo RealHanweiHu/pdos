@@ -10,9 +10,10 @@ from sqlalchemy import bindparam, func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
+from tests.agent.kernel import pure_graph
 from pdos_next.agent.kernel.bindings import execution_key
-from pdos_next.agent.kernel.domain_adapter import DomainCommands
-from pdos_next.agent.kernel.models import AgentSession, AgentToolCall, TenantSkillEnablement
+from pdos_next.agent.domain_bindings.domain_adapter import DomainCommands
+from pdos_next.agent.session.models import AgentSession, AgentToolCall, TenantSkillEnablement
 from pdos_next.core.contracts import Command
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Grant
@@ -737,7 +738,7 @@ def test_t1_candidate_tampering_rejected(work):
 
 
 def test_t1_patch_requires_confirmation_without_t0_qualification(work):
-    from pdos_next.agent.kernel.models import TenantSkillEnablement
+    from pdos_next.agent.session.models import TenantSkillEnablement
 
     proposal_id, _ = create(work)
     item = read(work, proposal_id).json()["items"][0]
@@ -784,7 +785,7 @@ def test_t1_patch_requires_confirmation_without_t0_qualification(work):
 
 
 def test_t1_run_cancelled_after_preview_cannot_be_consumed(work):
-    from pdos_next.agent.kernel.models import AgentRun
+    from pdos_next.agent.session.models import AgentRun
 
     data = payload(work)
     data["groups"]["items"][4]["content"]["item_status"] = "ai_draft"
@@ -960,7 +961,7 @@ def test_source_type_database_constraint_rejects_noncanonical_value(work):
     "operation", ["proposal.create", "proposal.item.patch", "proposal.question.create"]
 )
 def test_registered_host_preparation_preserves_model_source(work, operation):
-    from pdos_next.agent.kernel.bootstrap import Bootstrap
+    from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 
     proposal_id = None
     if operation == "proposal.create":
@@ -1002,7 +1003,7 @@ def test_registered_host_preparation_preserves_model_source(work, operation):
 
 def test_registered_graph_protected_t0_becomes_t1_candidate():
     from pdos_next.agent.kernel.graph import AgentKernel
-    from pdos_next.agent.kernel.tools import default_registry
+    from pdos_next.agent.domain_bindings.tools import default_registry
     from pdos_next.agent.kernel.types import ModelTurn, ToolCall
     from pdos_next.domain.categories.preproject.access import fail
     from tests.agent.kernel.test_graph import Host, final, scope
@@ -1026,7 +1027,7 @@ def test_registered_graph_protected_t0_becomes_t1_candidate():
         fail("CONFIRMATION_REQUIRED", "human_value_protected", "合成人工值受保护")
 
     host.write = protected
-    result = AgentKernel(host, default_registry()).execute(
+    result = pure_graph.execute(AgentKernel(host, default_registry()),
         scope(), goal="Synthetic protected value", preload=["proposal_drafting"]
     )
     assert len(host.prepared) == 1

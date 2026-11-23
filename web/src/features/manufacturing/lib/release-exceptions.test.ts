@@ -36,7 +36,7 @@ test("client declarations reject extra authority facts, repeated checks, and con
   for (const extra of ["project_id", "visibility", "issuer", "qualified"]) assert.throws(() => parseExceptionPayload({ ...payload(), [extra]: "client-assertion" }, exceptionOperations[0]));
   assert.throws(() => parseExceptionPayload({ ...payload(), check_keys: ["check-1", "check-1"] }, exceptionOperations[0]));
   assert.throws(() => newExceptionCommand(scope, 3, exceptionOperations[0], { ...payload(), sources: [source, { ...source, revision: 2 }] }), /两个版本/);
-  assert.throws(() => newExceptionCommand(scope, 3, exceptionOperations[0], { ...payload(), approval_token: "self-selected-approval-token" }), /共同预览/);
+  assert.throws(() => newExceptionCommand(scope, 3, exceptionOperations[0], { ...payload(), approval_token: "self-selected-approval-token" }), /本次预览/);
 });
 test("preview permits no deadline and rejects any changed fixed policy, controls, signer or command", () => {
   const p = waiting(); assert.ok(exceptionPrepared(preview(p), p, scope));

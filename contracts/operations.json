@@ -2,7 +2,7 @@
   "provenance": {
     "kind": "derived_from_consolidated_markdown",
     "source": "docs/design/2026-10-08-pdos-complete-target-architecture-v1.1.md",
-    "sha256": "f8c85a547b51c74b4d56089cf504e33b8d61ed4b4d0457a34f026e8c0edd5e72",
+    "sha256": "82184c4805aff73fec79920d3bf818e90178848d24e293a8811326310bf1ab80",
     "original_contract_package_received": false,
     "revision": "v1.1 (approved 2026-10-08)",
     "previous_source": "docs/design/2026-10-02-pdos-complete-target-architecture-v1.md",
@@ -81,8 +81,9 @@
       "ai_execution": "仅准备/不可代决定",
       "event": "definition.published",
       "stage": "S1",
-      "implementation": "not_implemented",
-      "note": "= 规格冻结（T2）"
+      "implementation": "implemented_local_slice",
+      "note": "= 规格冻结（T2）",
+      "payload_schema": "payloads.schema.json"
     },
     {
       "operation": "product.variant.derive",
@@ -109,7 +110,8 @@
       "event": "task.created",
       "stage": "S1",
       "implementation": "implemented_local_slice",
-      "payload_schema": "payloads.schema.json"
+      "payload_schema": "payloads.schema.json",
+      "note": "P49/P66 基线前固定框架情形可按实际租户、技能包、模型版本及当前范围的资格执行 T0。未获资格或超出情形时沿一次确认。任务分派复核唯一项目角色及已具名指定的成果接收人。"
     },
     {
       "operation": "work.task.assign",
@@ -118,7 +120,8 @@
       "event": "task.assigned",
       "stage": "S1",
       "implementation": "implemented_local_slice",
-      "payload_schema": "payloads.schema.json"
+      "payload_schema": "payloads.schema.json",
+      "note": "P49/P66 基线前固定框架情形可按实际租户、技能包、模型版本及当前范围的资格执行 T0。未获资格或超出情形时沿一次确认。任务分派复核唯一项目角色及已具名指定的成果接收人。"
     },
     {
       "operation": "work.commitment.accept",
@@ -146,7 +149,7 @@
       "stage": "S1",
       "implementation": "implemented_local_slice",
       "payload_schema": "payloads.schema.json",
-      "note": "框架计划支持完整 draft 的一次确认，或应用固定 proposal_id。P33/P49 的首版 T0 执行路径待资格白名单和按运行撤回闭环后验收。"
+      "note": "P49/P66 基线前固定框架情形可按实际租户、技能包、模型版本及当前范围的资格执行 T0。未获资格或超出情形时沿一次确认。任务分派复核唯一项目角色及已具名指定的成果接收人。"
     },
     {
       "operation": "work.baseline.approve",
@@ -600,7 +603,8 @@
       "event": "ai.run_reverted",
       "stage": "S0",
       "implementation": "implemented_local_slice",
-      "payload_schema": "payloads.schema.json"
+      "payload_schema": "payloads.schema.json",
+      "note": "同一运行的六类 NPI 写入支持具名部分撤回，回执逐条列出实际改变和保留原因。T1 计划起源与混合领域运行继续实施，其他领域保留既有撤回守卫。"
     },
     {
       "operation": "ai.automation.activate",

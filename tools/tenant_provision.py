@@ -104,7 +104,7 @@ def _options(args):
 
 
 def create(args):
-    from pdos_next.agent.kernel.models import TenantAdministrator
+    from pdos_next.agent.session.models import TenantAdministrator
 
     state, admin = verified_state(args.state)
     head = at_head(admin)

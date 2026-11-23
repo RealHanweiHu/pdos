@@ -15,8 +15,8 @@ export type ProfessionalOperation = typeof professionalOperations[number];
 export type ProfessionalPayload = CreateProfessionalPayload | MethodProfessionalPayload | ScheduleProfessionalPayload;
 export type ProfessionalCommand = { command_id: string; idempotency_key: string; product_id: string; expected_revision: number; operation: ProfessionalOperation; source_read_set: SourceRead[]; payload: ProfessionalPayload };
 export type PendingProfessional = { stage: "preview" | "execute"; command: ProfessionalCommand };
-export const methodStatusNames: Record<MethodStatus, string> = { applicable: "方法适用（具名核对）", not_applicable: "方法不适用", unknown: "适用性未知 · 待核对" };
-export const professionalRequestStateNames = { draft: "正式请求草稿", offered: "已提出交样", accepted: "已部分或全部接收", scheduled: "已具名承诺，尚未实际开测", executing: "已记录实际开测，测试结果尚未登记", reported: "已登记最终结果，专业处置另行核对", disposed: "已登记具名处置" } as const;
+export const methodStatusNames: Record<MethodStatus, string> = { applicable: "方法适用（本人核对）", not_applicable: "方法不适用", unknown: "适用性未知 · 待核对" };
+export const professionalRequestStateNames = { draft: "正式请求草稿", offered: "已提出交样", accepted: "已部分或全部接收", scheduled: "已承诺，尚未开测", executing: "已记录实际开测，测试结果尚未登记", reported: "已登记最终结果，专业处置另行核对", disposed: "已处置" } as const;
 export type ProfessionalRequestStatus = keyof typeof professionalRequestStateNames;
 export const professionalOperationNames: Record<ProfessionalOperation, string> = { "verification.request.create": "建立正式验证草稿请求", "verification.method.prepare": "逐项方法适用核对", "verification.schedule.propose": "保存资源意向窗口" };
 export const resourceKindNames: Record<ResourceIntent["kind"], string> = { equipment: "设备", fixture: "夹具", person: "人员", line: "产线", tooling: "工装" };
@@ -33,14 +33,14 @@ export function professionalTime(value: unknown): string | null {
   return new Date(Date.parse(value.replace(/\.\d+(?=Z|[+-]\d{2}:\d{2}$)/i, ""))).toISOString().replace(/\.000Z$/, `${fraction ? `.${fraction}` : ""}Z`);
 }
 export function professionalZone(value: string): string { const zone = value.trim(); if (!zone || zone.length > 120) throw new Error("请保留有效 IANA 原时区，例如 America/Los_Angeles。"); try { new Intl.DateTimeFormat("zh-CN", { timeZone: zone }); } catch { throw new Error("请填写有效的 IANA 原时区。"); } return zone; }
-export function professionalReason(value: string): string { const result = value.trim(); if (!result || result.length > 2000) throw new Error("请填写 1–2000 字的具名核对原因。"); return result; }
+export function professionalReason(value: string): string { const result = value.trim(); if (!result || result.length > 2000) throw new Error("请填写核对原因（1–2000 字）。"); return result; }
 export function professionalReferenceKey(ref: DefinitionReference): string { return JSON.stringify([ref.artifact_id, ref.expected_revision, ref.line, ref.quote]); }
 export function preciseProfessionalReference(source: DefinitionSource, line: number, quote: string): DefinitionReference {
   const cleaned = quote.trim(); if (source.status !== "active" || !Number.isSafeInteger(line) || line < 1 || !cleaned || cleaned.length > 4000 || !source.content.split(/\r?\n/)[line - 1]?.includes(cleaned)) throw new Error("请选择当前有效资料，并在所选原文行保留可精确核对的摘录。");
   return { artifact_id: source.id, expected_revision: source.revision, line, quote: cleaned };
 }
 export function professionalReads(...sets: SourceRead[][]): SourceRead[] {
-  const reads = new Map<string, number>(); for (const read of sets.flat()) { if (!read.artifact_id || !Number.isSafeInteger(read.expected_revision) || read.expected_revision < 1) throw new Error("来源读集尚不完整，请刷新固定请求与职责事实。"); if (reads.has(read.artifact_id) && reads.get(read.artifact_id) !== read.expected_revision) throw new Error("同一资料的固定版本不一致，请先重新核对。"); reads.set(read.artifact_id, read.expected_revision); }
+  const reads = new Map<string, number>(); for (const read of sets.flat()) { if (!read.artifact_id || !Number.isSafeInteger(read.expected_revision) || read.expected_revision < 1) throw new Error("资料还没读取完整，请刷新。"); if (reads.has(read.artifact_id) && reads.get(read.artifact_id) !== read.expected_revision) throw new Error("同一份资料引用了不同版本，请重新选择。"); reads.set(read.artifact_id, read.expected_revision); }
   return [...reads].sort(([a], [b]) => a.localeCompare(b)).map(([artifact_id, expected_revision]) => ({ artifact_id, expected_revision }));
 }
 export const professionalReferenceReads = (refs: DefinitionReference[]): SourceRead[] => professionalReads(refs.map(ref => ({ artifact_id: ref.artifact_id, expected_revision: ref.expected_revision })));
@@ -96,16 +96,16 @@ export const emptyProfessional: ProfessionalList = { requests: [], preparations:
 export function professionalCapability(value: unknown, key: string): boolean { return professionalRecord(value) && value[key] === true; }
 export function professionalAuthorityReads(authority: ProfessionalAuthority | undefined): SourceRead[] { return authority ? professionalReads(authority.required_source_read_set ?? []) : []; }
 export function professionalCreate(preparation: ProfessionalPreparation, requestId: string, reason: string): CreateProfessionalPayload {
-  if (!professionalCapability(preparation.capabilities, "request_create") || preparation.source_status !== "current") throw new Error("当前固定准备版没有服务器授予的建请求能力，请核对职责、资格与来源。");
-  if (!/^[0-9a-f]{64}$/.test(preparation.sha256)) throw new Error("固定准备内容摘要尚未取得，请刷新核对。");
+  if (!professionalCapability(preparation.capabilities, "request_create") || preparation.source_status !== "current") throw new Error("你暂时不能为这个准备版发起请求，请确认职责与资料。");
+  if (!/^[0-9a-f]{64}$/.test(preparation.sha256)) throw new Error("准备内容还没读取完整，请刷新。");
   return { request_id: requestId, preparation_id: preparation.id, expected_preparation_revision: preparation.revision, preparation_sha256: preparation.sha256, reason: professionalReason(reason) };
 }
 export function professionalMethods(request: ProfessionalRequest, draft: MethodDraft[], reason: string): MethodProfessionalPayload {
   if (["reported", "disposed"].includes(request.status) || !professionalCapability(request.capabilities, "method_prepare") || !request.is_current || request.source_status !== "current") throw new Error("当前请求版不允许专业方法核对，请刷新资格、来源与请求版本。");
-  if (draft.length !== request.items.length || new Set(draft.map(row => row.itemId)).size !== draft.length || draft.some(row => !request.items.some(item => item.id === row.itemId))) throw new Error("必须逐项覆盖固定请求的全部测试项，不能替换或扩大测试范围。");
+  if (draft.length !== request.items.length || new Set(draft.map(row => row.itemId)).size !== draft.length || draft.some(row => !request.items.some(item => item.id === row.itemId))) throw new Error("须覆盖请求中的全部测试项，不能替换或扩大测试范围。");
   return { request_id: request.request_id, expected_request_revision: request.revision, assessments: draft.map(row => {
     if (!Object.hasOwn(methodStatusNames, row.status)) throw new Error("请明确选择适用、不适用或未知。");
-    if (row.status === "applicable" && !row.references.length) throw new Error("具名确认方法适用需要可精确核验的原文依据。");
+    if (row.status === "applicable" && !row.references.length) throw new Error("确认方法适用需要引用原文依据。");
     const conditions = row.conditions.split(/\r?\n/).map(value => value.trim()).filter(Boolean); if (conditions.some(value => value.length > 2000)) throw new Error("每条条件不超过 2000 字。");
     return { item_id: row.itemId, status: row.status, conditions, reason: professionalReason(row.reason), sources: row.references.map(ref => ({ ...ref })) };
   }), reason: professionalReason(reason) };
@@ -113,7 +113,7 @@ export function professionalMethods(request: ProfessionalRequest, draft: MethodD
 export function professionalSchedule(request: ProfessionalRequest, draft: ScheduleDraft, now = Date.now()): ScheduleProfessionalPayload {
   if (["reported", "disposed"].includes(request.status) || !professionalCapability(request.capabilities, "schedule_propose") || !request.is_current || request.source_status !== "current") throw new Error("当前请求版不允许资源意向窗口，请核对当前职责、资格和来源。");
   const start = professionalTime(draft.start.trim()), finish = professionalTime(draft.finish.trim());
-  if (!start || !finish || Date.parse(start) < now || Date.parse(finish) <= Date.parse(start)) throw new Error("请填写带时区且尚未开始的明确窗口，结束须晚于开始；最终以服务器时钟核对。");
+  if (!start || !finish || Date.parse(start) < now || Date.parse(finish) <= Date.parse(start)) throw new Error("请填写还没开始的时间段（含时区），结束须晚于开始。");
   return { request_id: request.request_id, expected_request_revision: request.revision, start, finish, original_timezone: professionalZone(draft.timezone), resource_intents: draft.resources.map(resource => {
     const label = resource.label.trim(); if (!label || label.length > 2000 || !Object.hasOwn(resourceKindNames, resource.kind)) throw new Error("每个资源意向须有真实名称和明确类型，缺资源身份仍保留未知。");
     return { kind: resource.kind, label, resource_id: null, expected_revision: null, units: professionalUnits(resource.units) };
@@ -148,7 +148,7 @@ export function professionalOccupancyState(request: ProfessionalRequest): Profes
 }
 export function normalizeProfessional(value: unknown, projectId = ""): ProfessionalList {
   if (!professionalRecord(value) || !Array.isArray(value.requests) || !Array.isArray(value.preparations) || !professionalRecord(value.current_by_request)) throw new Error("专业验证读模型尚未完整取得，请刷新核对。");
-  if (value.requests.some(row => !professionalRecord(row) || typeof row.id !== "string" || typeof row.request_id !== "string" || !Number.isSafeInteger(row.revision) || !Array.isArray(row.items) || !Array.isArray(row.documents) || !Object.hasOwn(professionalRequestStateNames, String(row.status)) || typeof row.zero_occupancy !== "boolean" || (!["reported", "disposed"].includes(String(row.status)) && row.zero_occupancy !== (row.status !== "executing"))) || value.preparations.some(row => !professionalRecord(row) || typeof row.id !== "string" || typeof row.sha256 !== "string" || !Array.isArray(row.items))) throw new Error("固定请求或准备版缺少关键范围信息，未启用写入。");
+  if (value.requests.some(row => !professionalRecord(row) || typeof row.id !== "string" || typeof row.request_id !== "string" || !Number.isSafeInteger(row.revision) || !Array.isArray(row.items) || !Array.isArray(row.documents) || !Object.hasOwn(professionalRequestStateNames, String(row.status)) || typeof row.zero_occupancy !== "boolean" || (!["reported", "disposed"].includes(String(row.status)) && row.zero_occupancy !== (row.status !== "executing"))) || value.preparations.some(row => !professionalRecord(row) || typeof row.id !== "string" || typeof row.sha256 !== "string" || !Array.isArray(row.items))) throw new Error("请求或准备版信息不完整，暂时不能办理。");
   return { requests: (value.requests as ProfessionalRequest[]).filter(row => !projectId || row.project_id === projectId), preparations: (value.preparations as ProfessionalPreparation[]).filter(row => !projectId || row.project_id === projectId), current_by_request: value.current_by_request as ProfessionalList["current_by_request"], capabilities: professionalRecord(value.capabilities) ? value.capabilities as Record<string, boolean> : {}, blockers: Array.isArray(value.blockers) ? value.blockers : [], authority_by_project: Array.isArray(value.authority_by_project) ? value.authority_by_project : [], has_more: value.has_more === true, unavailable_count: typeof value.unavailable_count === "number" ? value.unavailable_count : 0 };
 }
-export function professionalError(failure: unknown): { status?: number; message: string } { const value = professionalRecord(failure) ? failure : {}, status = typeof value.status === "number" ? value.status : undefined; return { status, message: status === 401 || status === 403 ? "当前请求或专业职责范围不可用，请重新核对授权与资格。" : [400, 404, 409, 410, 422].includes(status ?? 0) ? "当前请求、来源、资格或时间窗口不符合办理条件，请刷新后核对具体缺项。" : "尚未取得确定回执，请保留原请求与原标识核对，不另造一次操作。" }; }
+export function professionalError(failure: unknown): { status?: number; message: string } { const value = professionalRecord(failure) ? failure : {}, status = typeof value.status === "number" ? value.status : undefined; return { status, message: status === 401 || status === 403 ? "当前请求或专业职责范围不可用，请重新核对授权与资格。" : [400, 404, 409, 410, 422].includes(status ?? 0) ? "当前请求、来源、资格或时间窗口不符合办理条件，请刷新后核对具体缺项。" : "还不确定是否保存成功，请重试这次提交，不要重新登记。" }; }

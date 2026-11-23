@@ -213,9 +213,9 @@ def _lock(s, key):
 
 def _requested_skills(s, ctx, subject_type):
     """Preload the skill package of the thread's object type when the tenant enabled it."""
-    from pdos_next.agent.kernel.policy import skill_enabled
-    from pdos_next.agent.kernel.requested_skills import RequestedSkill
-    from pdos_next.agent.kernel.skills import SkillCatalog
+    from pdos_next.agent.governance.policy import skill_enabled
+    from pdos_next.agent.domain_bindings.requested_skills import RequestedSkill
+    from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 
     key = SKILLS_BY_SUBJECT.get(subject_type)
     if key is None:
@@ -229,15 +229,15 @@ def _requested_skills(s, ctx, subject_type):
 def invoke(s, ctx, project, thread, message, *, private_only, ports, full_project):
     """Start one 小Pai Run for this message; return its fixed Temporal reference."""
     from pdos_next.agent.enterprise_search.assistant_depth import starting_profile
-    from pdos_next.agent.kernel.api import StartInput, reference
-    from pdos_next.agent.kernel.context_corrections import (
+    from pdos_next.agent.session.api import StartInput, reference
+    from pdos_next.agent.session.context_corrections import (
         configure_start as configure_context_start,
     )
-    from pdos_next.agent.kernel.conversation import merge_binding, prepare
-    from pdos_next.agent.kernel.models import AgentEvent, AgentRun
-    from pdos_next.agent.kernel.persistence import create_run
-    from pdos_next.agent.kernel.requested_skills import validate_start
-    from pdos_next.agent.kernel.search_preferences import configure_start
+    from pdos_next.agent.session.conversation import merge_binding, prepare
+    from pdos_next.agent.session.models import AgentEvent, AgentRun
+    from pdos_next.agent.session.run_store import create_run
+    from pdos_next.agent.domain_bindings.requested_skills import validate_start
+    from pdos_next.agent.session.search_preferences import configure_start
     from pdos_next.agent.memory.mode import configure_start as configure_memory
     from pdos_next.core.models import Principal
 
@@ -485,7 +485,7 @@ def _without_runs(manifest):
 
 def covered(s, manifest):
     """True when the reader of this transaction can read every frozen source now."""
-    from pdos_next.agent.kernel.conversation_acl import classify
+    from pdos_next.agent.session.conversation_acl import classify
 
     if not manifest or manifest.get("unavailable") or manifest.get("unverified"):
         return False

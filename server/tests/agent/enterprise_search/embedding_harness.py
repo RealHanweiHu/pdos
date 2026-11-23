@@ -14,7 +14,7 @@ from pdos_next.agent.enterprise_search.embedding_schemas import (
     EmbeddingMetadata,
     EmbeddingResponse,
 )
-from pdos_next.agent.kernel.models import TenantAdministrator
+from pdos_next.agent.session.models import TenantAdministrator
 from pdos_next.agent.model_configuration.ports import SecretBinding, SecretMaterial
 from pdos_next.api import create_app
 from pdos_next.core.models import Category, Outbox, Receipt

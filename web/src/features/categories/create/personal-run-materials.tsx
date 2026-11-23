@@ -2,15 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { PaiDocumentCard } from "@/features/xiaopai/pai-conversation";
-import { adoptedCategory, asCandidate } from "./contracts";
+import { adoptedCategory, asCandidate, candidateCard } from "./contracts";
 import type { Api, CategoryAdopted, CategoryCandidate, CreatedCategory } from "./contracts";
 
-type Event = { sequence: number; event: unknown };
+type Event = { sequence: number; working_copy?: CategoryCandidate["working_copy"]; public_sources?: Record<string, unknown>[]; event: unknown };
 type Adoption = { proof: CategoryAdopted; category: CreatedCategory };
 
-export function PersonalRunMaterials({ api, runId, onOpenCandidate, onOpenCategory, onUnavailable }: {
+export function PersonalRunMaterials({ api, runId, stopped = false, reverted = false, onOpenCandidate, onOpenCategory, onUnavailable }: {
   api: Api;
   runId: string;
+  stopped?: boolean; reverted?: boolean;
   onOpenCandidate: (runId: string, candidate: CategoryCandidate) => void;
   onOpenCategory: (runId: string, proof: CategoryAdopted, category: CreatedCategory) => void;
   onUnavailable: () => void;
@@ -28,7 +29,7 @@ export function PersonalRunMaterials({ api, runId, onOpenCandidate, onOpenCatego
           if (page.items.length < 200 || page.next_cursor <= after) break;
           after = page.next_cursor;
         }
-        const candidates = events.flatMap(item => { const candidate = asCandidate(item.event); return candidate ? [candidate] : []; });
+        const candidates = events.flatMap(item => { const candidate = asCandidate(item.event, item.public_sources, item.working_copy); return candidate ? [candidate] : []; });
         const proofs = events.flatMap(item => { const proof = adoptedCategory(item.event, runId); return proof ? [proof] : []; });
         let directory: CreatedCategory[] = [];
         if (proofs.length) {
@@ -54,5 +55,5 @@ export function PersonalRunMaterials({ api, runId, onOpenCandidate, onOpenCatego
   if (!current) return <p className="subtle" role="status">正在恢复本次成果…</p>;
   if (current.error) return <p role="alert">{current.error}</p>;
   return <>{current.adoptions.map(({ proof, category }) => <PaiDocumentCard key={proof.receipt_id} title={category.name} metadata="品类 · 已保存" action="返回编辑" onOpen={() => onOpenCategory(runId, proof, category)} />)}
-    {current.candidates.map(candidate => <PaiDocumentCard key={candidate.candidate_digest} title={candidate.input.name} metadata="品类 · 小Pai 起草 · 待确认" action="查看与编辑" onOpen={() => onOpenCandidate(runId, candidate)} />)}</>;
+    {current.candidates.map(candidate => <PaiDocumentCard key={candidate.candidate_digest} title={candidate.working_copy?.edits.name ?? candidate.input.name} {...candidateCard(stopped, reverted)} onOpen={() => onOpenCandidate(runId, candidate)} />)}</>;
 }

@@ -20,9 +20,8 @@ from tests.agent.enterprise_search.test_business_sources_pg import NativeClient,
 
 
 @pytest.mark.skipif(
-    not os.environ.get("PDOS_TEMPORAL_ADDRESS")
-    or not os.environ.get("PDOS_CHECKPOINT_DATABASE_URL"),
-    reason="Explicit verified local Temporal and checkpoint runtime required",
+    not os.environ.get("PDOS_TEMPORAL_ADDRESS"),
+    reason="Explicit verified local Temporal runtime required",
 )
 def test_native_issue_question_is_durable_and_uses_no_extraction_model(change_work, monkeypatch):
     work = change_work

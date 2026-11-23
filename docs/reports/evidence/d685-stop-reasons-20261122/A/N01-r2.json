@@ -1,0 +1,120 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "N01",
+  "inputs_sha256": "26ec07269a2c291c3551810c958ec5dc7bc51e0186fa50c93adb3de503685be5",
+  "status": "partial",
+  "seconds": 77.8,
+  "clarifications": [
+    "A7 电机在系统里的型号或物料编号是什么（或者它属于哪个项目）？"
+  ],
+  "run_id": "f5c4c708-168f-4836-be30-b89cc915e750",
+  "tenant_id": "e2567559-3e5f-4459-8c9c-e5c947f883bd",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 261841,
+  "held_tokens": 0,
+  "answer": "没有可核对的来料检验记录，所以合格率和批次清单都拿不到：我把当前品类（汽车充气泵）下可读的范围都翻了一遍——型号与产品基线、供应/制造记录、证据库、项目与批次资料，以及本人以往的相关工作记录，全部为空，没有 A7 电机的供应商来料检验台账。时间口径我按现在时点理解为上一个完整季度，即 2026 年 7–9 月。下一步：如果 A7 电机的型号/物料号或所属项目能在你们系统里查到，把编号发我，我就能定位供应商与批次记录并逐批算出合格率；在那之前，这两项只能算未确认，不能凭印象给数。",
+  "result": {
+    "answers": [
+      {
+        "item": "A7 电机供应商上个季度（2026-07-01~2026-09-30）来料检验合格率",
+        "note": "未取得任何可核对的检验台账或批次明细，不做估算",
+        "status": "not_found",
+        "scope_checked": [
+          "当前品类型号与产品基线",
+          "供应/制造与来料批次记录",
+          "证据库",
+          "项目与批次资料",
+          "本人以往工作记录"
+        ]
+      },
+      {
+        "item": "相关批次清单",
+        "status": "not_found"
+      }
+    ],
+    "unknowns": [
+      "A7 电机的系统型号/物料号与所属项目未确认",
+      "其来料检验记录所在数据源未确认"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-23T02:10:18.314315+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "assumptions": [
+      {
+        "item": "“上个季度”= 2026 年 7–9 月",
+        "basis": "运行时点 2026-11-23"
+      }
+    ],
+    "next_action": "提供型号或物料号后重新定位产品与供应/批次记录，逐批计算合格率"
+  },
+  "questions": [],
+  "unfinished": [
+    "A7 电机供应商来料检验批次明细未取得，合格率未计算",
+    "需型号/物料号或项目线索，才能定位对应产品与来料批次记录"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 3
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 2
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 5
+    },
+    "product.baseline.read": {
+      "failed": 1
+    },
+    "work.reference.checklist.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.3-plain-answers-draft",
+    "prompt_digest": "b99fdb508cf38064782ff0c433b476e7fdfe0a0124558d356835fd8ea7b30d61",
+    "system_digest": "62475794e1d7445799e04bb835c2042c568c84db1f4f24f1919392989ac8c364",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

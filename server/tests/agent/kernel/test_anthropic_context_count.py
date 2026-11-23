@@ -11,8 +11,8 @@ from uuid import uuid4
 import httpx
 import pytest
 from pdos_agent_runtime.graph import registered_graph_context
-from pdos_next.agent.kernel import gateway as gateway_module
-from pdos_next.agent.kernel.gateway import AgentGateway
+from pdos_next.agent.governance import gateway as gateway_module
+from pdos_next.agent.governance.gateway import AgentGateway
 from pdos_next.agent.kernel.types import ModelTurn, RunScope
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
@@ -102,7 +102,7 @@ class Store:
 @pytest.fixture
 def harness(monkeypatch):
     monkeypatch.setattr("pdos_next.domain.automations.runtime.guard_tool", lambda *_: None)
-    monkeypatch.setattr("pdos_next.agent.kernel.proposal_context.check", lambda *_: None)
+    monkeypatch.setattr("pdos_next.agent.domain_bindings.proposal_context.check", lambda *_: None)
     decision, store, configured = Decision(), Store(), [route()]
     monkeypatch.setattr(gateway_module, "egress", lambda *_, **__: replace(decision))
     scope = RunScope(*(uuid4() for _ in range(6)), data_categories=frozenset({"synthetic"}))

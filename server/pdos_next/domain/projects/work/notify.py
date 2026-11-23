@@ -14,7 +14,7 @@ from pdos_next.domain.my_work.notifications import agent_mentions
 from pdos_next.domain.my_work.notifications import service as notifications
 from pdos_next.domain.projects.team import handover
 
-from .constants import ACCEPT, ASSIGN, COMMIT, CREATE, REVIEW, START, STATUS, SUBMIT
+from .constants import ACCEPT, ASSIGN, COMMIT, CREATE, REVIEW, REVISE, START, STATUS, SUBMIT
 
 TASK_REASONS = {
     ASSIGN: "task.assigned",
@@ -22,6 +22,7 @@ TASK_REASONS = {
     START: "task.started",
     SUBMIT: "task.submitted",
     REVIEW: "task.reviewed",
+    REVISE: "task.revised",
 }
 
 
@@ -42,6 +43,28 @@ def after_task(s, ctx, operation, row):
     if operation == CREATE:
         if human:
             notifications.follow(s, ctx, ctx.actor_id, "work_task", task_id, project_id, "created")
+            # A member's new task waits for the project owner to assign it (D659); without
+            # this the owner only learns of it if someone @-mentions them.
+            if row.state == "proposed":
+                from pdos_next.domain.projects.models import Project
+
+                owner = s.scalar(
+                    select(Project.owner_id).where(
+                        Project.tenant_id == ctx.tenant_id, Project.id == project_id
+                    )
+                )
+                if owner is not None:
+                    notifications.emit(
+                        s,
+                        ctx,
+                        owner,
+                        "decide",
+                        "task.proposed",
+                        project_id=project_id,
+                        kind="work_task",
+                        subject_id=task_id,
+                        latest=latest,
+                    )
         return
     exclude = [ctx.actor_id]
     if operation == ASSIGN and assignee:
@@ -85,13 +108,29 @@ def after_task(s, ctx, operation, row):
             latest=latest,
         )
         exclude.append(recipient)
+    returned = operation == REVIEW and row.state != "completed"
+    if returned and assignee:
+        # A returned result is work back on the assignee, not a passing change: it
+        # lands in their "分派给我" and replaces an unread assignment note (D658).
+        notifications.emit(
+            s,
+            ctx,
+            assignee,
+            "assigned",
+            "task.returned",
+            project_id=project_id,
+            kind="work_task",
+            subject_id=task_id,
+            latest=latest,
+        )
+        exclude.append(assignee)
     if human:
         notifications.follow(s, ctx, ctx.actor_id, "work_task", task_id, project_id, "commented")
     notifications.emit_followers(
         s,
         ctx,
         [("work_task", task_id)],
-        TASK_REASONS[operation],
+        "task.returned" if returned else TASK_REASONS[operation],
         project_id=project_id,
         kind="work_task",
         subject_id=task_id,
@@ -99,7 +138,7 @@ def after_task(s, ctx, operation, row):
         important=True,
         exclude=exclude,
     )
-    if operation in {ASSIGN, REVIEW}:
+    if operation in {ASSIGN, REVIEW, REVISE}:
         handover.settle(s, ctx, project_id)
 
 

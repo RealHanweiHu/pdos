@@ -1,0 +1,2659 @@
+{
+  "case_id": "CTX-04",
+  "label": "r48b-ctx-CTX-04-F48000-s02",
+  "id": "ee706db2-a9d9-47f4-a07f-52e2255c9bc6",
+  "run_id": "ee706db2-a9d9-47f4-a07f-52e2255c9bc6",
+  "session_id": "8d251410-1533-41ae-93ff-1c5cee16186a",
+  "status": "failed",
+  "state": "failed",
+  "category_id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+  "product_id": null,
+  "project_id": null,
+  "continued_from_id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd",
+  "elapsed_ms": 41219.146874995204,
+  "first_visible_ms": null,
+  "request": {
+    "goal": "现在输出原来那张表，别帮我猜没人负责的那一行。",
+    "continue_from_run_id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd",
+    "idempotency_key": "38b19239-7dc9-4db5-a64e-2ee0b83babc5"
+  },
+  "view": {
+    "run_id": "ee706db2-a9d9-47f4-a07f-52e2255c9bc6",
+    "goal": "现在输出原来那张表，别帮我猜没人负责的那一行。",
+    "session_id": "8d251410-1533-41ae-93ff-1c5cee16186a",
+    "conversation": {
+      "previous_run_id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd",
+      "next_run_id": null
+    },
+    "product_id": "85b4e109-f150-4671-83fb-9b23e0160a37",
+    "proposal_id": null,
+    "session_proposal_id": null,
+    "project_id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+    "status": "waiting_input",
+    "result": null,
+    "error_code": "EXTERNAL_OUTCOME_UNKNOWN",
+    "reconciliation": null,
+    "process": {
+      "run_id": "ee706db2-a9d9-47f4-a07f-52e2255c9bc6",
+      "status": "waiting_input",
+      "reverted": false,
+      "error_code": "EXTERNAL_OUTCOME_UNKNOWN",
+      "started_at": "2026-11-06T07:25:17.940987+00:00",
+      "observed_at": "2026-11-06T07:25:56.581132+00:00",
+      "last_recorded_at": "2026-11-06T07:25:54.361779+00:00",
+      "ended_at": null,
+      "elapsed_seconds": null,
+      "call_counts": {
+        "total": 1,
+        "completed": 0,
+        "pending": 1,
+        "failed": 0
+      },
+      "source_count": 1,
+      "sources": [
+        {
+          "id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+          "title": "S4 P8复验待办资料",
+          "bound_revision": 1,
+          "current_revision": 1
+        }
+      ],
+      "next_source_cursor": null,
+      "business_receipt_count": 0,
+      "receipts": [],
+      "next_receipt_cursor": null,
+      "steps": [
+        {
+          "id": "34ab5c1c-bc8f-4634-889b-e00d9d30afe3",
+          "sequence": 1,
+          "at": "2026-11-06T07:25:18.044826+00:00",
+          "kind": "accepted",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "50f2e7b2-22de-4bc0-a991-7d1ec4b20a2d",
+          "sequence": 2,
+          "at": "2026-11-06T07:25:21.699317+00:00",
+          "kind": "context_projected",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": "projected",
+          "context_fields": [
+            "assistant_depth",
+            "category",
+            "conversation",
+            "goal",
+            "personal_preferences",
+            "product",
+            "project",
+            "sources",
+            "work_state"
+          ],
+          "context_omitted": [],
+          "context_issues": []
+        },
+        {
+          "id": "acd498cc-b0ba-4de5-826b-fe9584b4220b",
+          "sequence": 3,
+          "at": "2026-11-06T07:25:21.918771+00:00",
+          "kind": "model_started",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "eac80ef6-3ad6-42f2-b818-24d490e19d8f",
+          "sequence": 5,
+          "at": "2026-11-06T07:25:54.058566+00:00",
+          "kind": "context_observed",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null,
+          "context_metrics": {
+            "window": 68384,
+            "window_configured": true,
+            "reserve": 20384,
+            "focus": 48000,
+            "segments": {
+              "system": {
+                "estimated_tokens": 2850,
+                "actual_tokens": null
+              },
+              "tools": {
+                "estimated_tokens": 10261,
+                "actual_tokens": null
+              },
+              "skills": {
+                "estimated_tokens": 0,
+                "actual_tokens": null
+              },
+              "envelope": {
+                "estimated_tokens": 2688,
+                "actual_tokens": null
+              },
+              "history": {
+                "estimated_tokens": 543,
+                "actual_tokens": null
+              },
+              "loop": {
+                "estimated_tokens": 0,
+                "actual_tokens": null
+              }
+            },
+            "estimated_input_tokens": 16342,
+            "admission_tokens": 18794,
+            "fixed_over_half": null,
+            "actual_input_tokens": null,
+            "actual_output_tokens": null,
+            "estimation_error_ratio": null,
+            "estimation_error_streak": 0,
+            "calibration_factor": 1.15,
+            "estimation_basis": "first_call_estimate",
+            "cache": {
+              "read_tokens": null,
+              "creation_tokens": null,
+              "read_hit_ratio": null,
+              "input_includes_cache": true,
+              "reporting": null,
+              "status": "not_recorded_for_failed_call"
+            },
+            "cleanup": {
+              "triggered": false,
+              "applied": false,
+              "minimum_tokens": null,
+              "before_tokens": null,
+              "after_tokens": null,
+              "saved_tokens": null,
+              "candidate_saved_tokens": null,
+              "eligible_results": null,
+              "protected_results": null,
+              "retained_latest_results": null,
+              "replaced_results": null,
+              "cache_invalidation_from_message": null,
+              "reason": "within_focus"
+            },
+            "cleanup_count": 0,
+            "history": {
+              "carried": 2,
+              "kept": 2,
+              "updated": 0,
+              "hidden": 0,
+              "unclassified": 0,
+              "truncated": 0,
+              "directories": 0
+            },
+            "work_state": {
+              "revision": 2,
+              "context_incomplete": false,
+              "item_counts": {
+                "constraints": 0,
+                "exclusions": 0,
+                "focus_objects": 3,
+                "completed": 0,
+                "candidates": 0,
+                "unfinished": 1,
+                "questions": 0,
+                "citations": 3
+              }
+            },
+            "run_budget": {
+              "limit": 2000000000,
+              "used": 85289,
+              "held": 0,
+              "remaining": 1999914711
+            },
+            "context_incomplete": false,
+            "call_state": "unknown",
+            "usage_status": "unavailable",
+            "isolation": "main",
+            "version": 1,
+            "warnings": [],
+            "reductions_count": 0,
+            "reductions": [],
+            "missing_count": null,
+            "missing": []
+          }
+        },
+        {
+          "id": "293aab20-375a-48bb-85e3-31d46287cbcd",
+          "sequence": 6,
+          "at": "2026-11-06T07:25:54.256483+00:00",
+          "kind": "run_state",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": "waiting_input"
+        },
+        {
+          "id": "1aaa9b89-2d41-480f-a016-b83836879ba3",
+          "sequence": 7,
+          "at": "2026-11-06T07:25:54.361779+00:00",
+          "kind": "reconciliation_required",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        }
+      ],
+      "next_before": null
+    },
+    "versions": {
+      "work_state": {
+        "notes": [],
+        "skills": [],
+        "missing": [],
+        "version": "agent-work-state/v1",
+        "revision": 2,
+        "citations": [
+          {
+            "title": "S4 P8复验待办资料",
+            "citation_id": "d7b299af-302d-5f7b-99bf-1a2446d47ece",
+            "currentness": "current",
+            "source_type": "artifact",
+            "origin_run_id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd",
+            "source_revision": 1,
+            "read_basis_status": "current",
+            "origin_citation_id": "c149af6e-5a17-5288-9851-4b3ff6df6860"
+          },
+          {
+            "title": "S4 P8复验待办资料",
+            "citation_id": "7c2cb221-8558-5240-ac71-c48d3f3030cf",
+            "currentness": "current",
+            "source_type": "artifact",
+            "origin_run_id": "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e",
+            "source_revision": 1,
+            "read_basis_status": "current",
+            "origin_citation_id": "4b2ba74a-7181-5d6d-ac33-63a9647f444a"
+          },
+          {
+            "title": "S4 P8复验待办资料",
+            "citation_id": "188ff4af-4c94-51ff-a8bc-8f4eacdbc666",
+            "currentness": "current",
+            "source_type": "artifact",
+            "origin_run_id": "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e",
+            "source_revision": 1,
+            "read_basis_status": "current",
+            "origin_citation_id": "7f027171-4790-5470-97cd-be8f68dd5eed"
+          }
+        ],
+        "completed": [],
+        "questions": [],
+        "root_goal": {
+          "text": "整理合成项目“松屿 P8”的复验待办，只看当前项目、只看当前有效记录；按“待办/负责人/已登记日期/缺项”四列。",
+          "run_id": "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e"
+        },
+        "candidates": [],
+        "exclusions": [],
+        "session_id": "8d251410-1533-41ae-93ff-1c5cee16186a",
+        "unfinished": [
+          "企业资料的引用或覆盖尚未完整核对。"
+        ],
+        "constraints": [],
+        "current_goal": {
+          "text": "现在输出原来那张表，别帮我猜没人负责的那一行。",
+          "run_id": "ee706db2-a9d9-47f4-a07f-52e2255c9bc6"
+        },
+        "focus_objects": [
+          {
+            "id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+            "kind": "category",
+            "run_id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd",
+            "version": 1
+          },
+          {
+            "id": "85b4e109-f150-4671-83fb-9b23e0160a37",
+            "kind": "product",
+            "run_id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd",
+            "version": 1
+          },
+          {
+            "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+            "kind": "project",
+            "run_id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd",
+            "version": 2
+          }
+        ],
+        "search_context": {
+          "kind": "project",
+          "label": "松屿 P8",
+          "scoped": true
+        },
+        "completed_count": 0,
+        "estimated_tokens": 770,
+        "context_selection": {
+          "focus": null,
+          "status": "available",
+          "sources": [
+            {
+              "title": "S4 P8复验待办资料",
+              "private": false,
+              "object_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "source_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "product_id": null,
+              "project_id": null,
+              "category_id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3",
+              "source_revision": 1,
+              "customer_original": false
+            }
+          ],
+          "version": 1,
+          "versions": [],
+          "version_mode": "any"
+        },
+        "citation_directory": {
+          "tool": "assistant.citations.read",
+          "has_more": false,
+          "next_cursor": null
+        },
+        "context_incomplete": false,
+        "search_preferences": {
+          "scope": "same_category",
+          "include_customer_private": false
+        }
+      },
+      "provider_key": "minimax",
+      "budget_policy": "development_unlimited",
+      "model_version": "MiniMax-M3",
+      "assistant_depth": {
+        "mode": "quick",
+        "version": 1,
+        "parent_run_id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd"
+      },
+      "prompt_prefixes": {
+        "main": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a"
+      },
+      "tool_definitions": {
+        "main": "cfa667bbe47876d1e3aa6d3f39e675f4984350beeb441aeba9b776c19a59b84c"
+      },
+      "tool_disclosures": {
+        "main": {
+          "chain": [
+            "cfa667bbe47876d1e3aa6d3f39e675f4984350beeb441aeba9b776c19a59b84c"
+          ],
+          "names": [
+            "assistant.citations.read",
+            "assistant.compare",
+            "assistant.extract",
+            "assistant.materials.read",
+            "assistant.search",
+            "build.lot.read",
+            "build.read",
+            "build.sample.read",
+            "calc.cost_subtotal",
+            "calc.derivation_diff",
+            "calc.market_size",
+            "calc.opportunity_score",
+            "calc.price_band",
+            "calc.spec_compare",
+            "category.competitors.list",
+            "category.knowledge.list",
+            "category.list",
+            "category.parameters.list",
+            "category.read",
+            "conversation.history",
+            "evidence.extract",
+            "evidence.search",
+            "mcp.read",
+            "mcp.tools.list",
+            "platform.read",
+            "product.baseline.read",
+            "proposal.items.read",
+            "proposal.read",
+            "quality.issue.read",
+            "research.fanout",
+            "research.search",
+            "result.read",
+            "skill.load",
+            "test.run.read"
+          ]
+        }
+      },
+      "checkpoint_layout": "session-run-ns/v1",
+      "context_snapshots": {
+        "a0ca7bb51f42f86ce9c31d1444cccc33c9f840c52f72d2c0d792513ad251e53f": {
+          "scope": {
+            "product_id": "85b4e109-f150-4671-83fb-9b23e0160a37",
+            "project_id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+            "category_id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+            "proposal_id": null,
+            "requester_id": "ef2bfd55-e162-4ac8-9bf7-2323970ff1be",
+            "data_categories": [
+              "internal"
+            ]
+          },
+          "fields": [
+            "assistant_depth",
+            "category",
+            "conversation",
+            "goal",
+            "personal_preferences",
+            "product",
+            "project",
+            "sources",
+            "work_state"
+          ],
+          "issues": [],
+          "skills": [],
+          "omitted": [],
+          "event_id": "50f2e7b2-22de-4bc0-a991-7d1ec4b20a2d",
+          "read_set": [
+            {
+              "product_id": null,
+              "artifact_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "expected_revision": 1
+            }
+          ],
+          "schema_digest": "9a90d2ce2aadacbc452015ad030ba97928bfb8d353a1f5933ffcb6e7006bc67e",
+          "source_digest": "8462e671b5008e90965c44991160cf5bd03fc4571417800d8aea54efa8af255d",
+          "content_digest": "2da8e5f260f3a6f6be2c0d8c382ff5480b1d527af291e7237a0999115657062a"
+        }
+      },
+      "prompt_identities": {
+        "main": {
+          "key": "xiaopai.main",
+          "version": "1.0.0",
+          "system_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+          "content_digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552"
+        }
+      },
+      "work_state_digest": "0413bbda904d6d30a21368b235f7c5e718904348d4297ba73d15235610db0db1",
+      "context_admissions": {
+        "e393248524880aa9f0c044eebfca0db943684c1c86db52adb9fe51a2ad100b04": {
+          "calibration": null
+        }
+      },
+      "context_runtime_v1": {
+        "calls": {
+          "89f08662-6e47-4875-bf59-15fb409899d0": {
+            "cache": {
+              "status": "not_recorded_for_failed_call",
+              "read_tokens": null,
+              "read_hit_ratio": null,
+              "creation_tokens": null,
+              "input_includes_cache": true
+            },
+            "focus": 48000,
+            "window": 68384,
+            "cleanup": {
+              "reason": "within_focus",
+              "applied": false,
+              "triggered": false
+            },
+            "history": {
+              "kept": 2,
+              "hidden": 0,
+              "carried": 2,
+              "updated": 0,
+              "truncated": 0,
+              "directories": 0,
+              "unclassified": 0
+            },
+            "reserve": 20384,
+            "version": 1,
+            "segments": {
+              "loop": {
+                "actual_tokens": null,
+                "estimated_tokens": 0
+              },
+              "tools": {
+                "actual_tokens": null,
+                "estimated_tokens": 10261
+              },
+              "skills": {
+                "actual_tokens": null,
+                "estimated_tokens": 0
+              },
+              "system": {
+                "actual_tokens": null,
+                "estimated_tokens": 2850
+              },
+              "history": {
+                "actual_tokens": null,
+                "estimated_tokens": 543
+              },
+              "envelope": {
+                "actual_tokens": null,
+                "estimated_tokens": 2688
+              }
+            },
+            "warnings": [],
+            "call_state": "unknown",
+            "reductions": [],
+            "run_budget": {
+              "held": 0,
+              "used": 85289,
+              "limit": 2000000000,
+              "remaining": 1999914711
+            },
+            "work_state": {
+              "revision": 2,
+              "item_counts": {
+                "citations": 3,
+                "completed": 0,
+                "questions": 0,
+                "candidates": 0,
+                "exclusions": 0,
+                "unfinished": 1,
+                "constraints": 0,
+                "focus_objects": 3
+              },
+              "context_incomplete": false
+            },
+            "usage_status": "unavailable",
+            "cleanup_count": 0,
+            "admission_tokens": 18794,
+            "estimation_basis": "first_call_estimate",
+            "window_configured": true,
+            "calibration_factor": 1.15,
+            "actual_input_tokens": null,
+            "actual_output_tokens": null,
+            "actual_segment_tokens": "provider_not_reported",
+            "estimated_input_tokens": 16342,
+            "estimation_error_ratio": null,
+            "estimation_error_streak": 0
+          }
+        },
+        "routes": {
+          "main:4ce5e6e7cb42d9aad4d153252207b897bdf3235a1daf6a3cdc9b34b5f74cf77a": {
+            "error_streak": 0
+          }
+        },
+        "cleanup_count": 0
+      },
+      "model_route_digest": "4ce5e6e7cb42d9aad4d153252207b897bdf3235a1daf6a3cdc9b34b5f74cf77a",
+      "conversation_access": {
+        "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e": {
+          "mcp": [],
+          "run_id": "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e",
+          "version": "conversation-access/v1",
+          "prepared": false,
+          "projects": [
+            {
+              "project_id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+              "metadata_snapshot": {
+                "tasks": {
+                  "items": [
+                    {
+                      "task_id": "5d436a18-e652-4081-9493-55b9edd56fae",
+                      "revision": 1,
+                      "version_id": "5d436a18-e652-4081-9493-55b9edd56fae"
+                    },
+                    {
+                      "task_id": "95652ee5-45cc-485b-afee-76d58eec1996",
+                      "revision": 2,
+                      "version_id": "3eff7413-361b-493b-aab8-c051b170a7d8"
+                    }
+                  ],
+                  "has_more": false
+                },
+                "version": "project-current-metadata/v1",
+                "governance": null,
+                "named_status": null,
+                "current_plan_id": "4be3567c-ad28-4fe2-8eaf-326aec4acf08",
+                "governance_known": true,
+                "project_revision": 2,
+                "task_commitments": {
+                  "items": [],
+                  "has_more": false
+                },
+                "named_status_known": true
+              }
+            }
+          ],
+          "research": [],
+          "citations": [
+            {
+              "title": "S4 P8复验待办资料",
+              "nature": "untrusted",
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 97,
+                "line_end": 1,
+                "char_start": 0,
+                "line_start": 1
+              },
+              "private": false,
+              "object_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "source_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "tenant_id": "78340ac0-57c2-4235-87c6-a468dd3d8173",
+              "is_current": true,
+              "product_id": null,
+              "project_id": null,
+              "category_id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+              "citation_id": "4b2ba74a-7181-5d6d-ac33-63a9647f444a",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3",
+              "source_revision": 1,
+              "customer_original": false,
+              "read_basis_status": "current"
+            },
+            {
+              "rank": 1,
+              "group": "current",
+              "title": "S4 P8复验待办资料",
+              "nature": "untrusted",
+              "channel": "keyword",
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 97,
+                "line_end": 1,
+                "char_start": 0,
+                "line_start": 1
+              },
+              "private": false,
+              "chunk_id": "c6c1cfea-f233-5710-95b1-4e66a8ef2cd1",
+              "object_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "source_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "is_current": true,
+              "product_id": null,
+              "project_id": null,
+              "category_id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+              "citation_id": "7f027171-4790-5470-97cd-be8f68dd5eed",
+              "group_label": "当前项目",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3",
+              "source_revision": 1,
+              "customer_original": false,
+              "read_basis_status": "current"
+            }
+          ],
+          "unverified": [],
+          "dependencies": [
+            {
+              "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+              "kind": "project"
+            },
+            {
+              "id": "85b4e109-f150-4671-83fb-9b23e0160a37",
+              "kind": "product"
+            },
+            {
+              "id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "kind": "artifact",
+              "version": 1,
+              "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3"
+            },
+            {
+              "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+              "kind": "project",
+              "version": 2
+            },
+            {
+              "id": "4be3567c-ad28-4fe2-8eaf-326aec4acf08",
+              "kind": "plan",
+              "version": 1
+            },
+            {
+              "id": "601854a1-6df3-45bc-bad5-8b0546501211",
+              "kind": "definition",
+              "version": 1
+            },
+            {
+              "id": "5d436a18-e652-4081-9493-55b9edd56fae",
+              "kind": "work_task",
+              "version": 1
+            },
+            {
+              "id": "9dbab30f-270b-4fe6-815b-ac1c70a5e79d",
+              "kind": "receipt"
+            },
+            {
+              "id": "e372d549-5f35-43bf-b7a6-934d360227ac",
+              "kind": "plan_task"
+            },
+            {
+              "id": "3eff7413-361b-493b-aab8-c051b170a7d8",
+              "kind": "work_task",
+              "version": 2
+            },
+            {
+              "id": "1a8f0310-440d-4134-8323-b81b3436a4e0",
+              "kind": "receipt"
+            },
+            {
+              "id": "5b8005f9-7636-45a0-957b-8f064ab6c4c3",
+              "kind": "plan_task"
+            },
+            {
+              "id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "kind": "artifact",
+              "version": 1
+            },
+            {
+              "id": "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e",
+              "kind": "run"
+            }
+          ],
+          "project_unavailable": false,
+          "project_dependencies": [
+            {
+              "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+              "kind": "project"
+            },
+            {
+              "id": "85b4e109-f150-4671-83fb-9b23e0160a37",
+              "kind": "product"
+            },
+            {
+              "id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "kind": "artifact",
+              "version": 1,
+              "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3"
+            },
+            {
+              "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+              "kind": "project",
+              "version": 2
+            },
+            {
+              "id": "4be3567c-ad28-4fe2-8eaf-326aec4acf08",
+              "kind": "plan",
+              "version": 1
+            },
+            {
+              "id": "601854a1-6df3-45bc-bad5-8b0546501211",
+              "kind": "definition",
+              "version": 1
+            },
+            {
+              "id": "5d436a18-e652-4081-9493-55b9edd56fae",
+              "kind": "work_task",
+              "version": 1
+            },
+            {
+              "id": "9dbab30f-270b-4fe6-815b-ac1c70a5e79d",
+              "kind": "receipt"
+            },
+            {
+              "id": "e372d549-5f35-43bf-b7a6-934d360227ac",
+              "kind": "plan_task"
+            },
+            {
+              "id": "3eff7413-361b-493b-aab8-c051b170a7d8",
+              "kind": "work_task",
+              "version": 2
+            },
+            {
+              "id": "1a8f0310-440d-4134-8323-b81b3436a4e0",
+              "kind": "receipt"
+            },
+            {
+              "id": "5b8005f9-7636-45a0-957b-8f064ab6c4c3",
+              "kind": "plan_task"
+            }
+          ]
+        },
+        "8cc2eb9a-e121-453a-92a9-c88418fe11cd": {
+          "mcp": [],
+          "run_id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd",
+          "version": "conversation-access/v1",
+          "prepared": false,
+          "projects": [
+            {
+              "project_id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+              "metadata_snapshot": {
+                "tasks": {
+                  "items": [
+                    {
+                      "task_id": "5d436a18-e652-4081-9493-55b9edd56fae",
+                      "revision": 1,
+                      "version_id": "5d436a18-e652-4081-9493-55b9edd56fae"
+                    },
+                    {
+                      "task_id": "95652ee5-45cc-485b-afee-76d58eec1996",
+                      "revision": 2,
+                      "version_id": "3eff7413-361b-493b-aab8-c051b170a7d8"
+                    }
+                  ],
+                  "has_more": false
+                },
+                "version": "project-current-metadata/v1",
+                "governance": null,
+                "named_status": null,
+                "current_plan_id": "4be3567c-ad28-4fe2-8eaf-326aec4acf08",
+                "governance_known": true,
+                "project_revision": 2,
+                "task_commitments": {
+                  "items": [],
+                  "has_more": false
+                },
+                "named_status_known": true
+              }
+            }
+          ],
+          "research": [],
+          "citations": [
+            {
+              "title": "S4 P8复验待办资料",
+              "nature": "untrusted",
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 97,
+                "line_end": 1,
+                "char_start": 0,
+                "line_start": 1
+              },
+              "private": false,
+              "object_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "source_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "tenant_id": "78340ac0-57c2-4235-87c6-a468dd3d8173",
+              "is_current": true,
+              "product_id": null,
+              "project_id": null,
+              "category_id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+              "citation_id": "4b2ba74a-7181-5d6d-ac33-63a9647f444a",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3",
+              "source_revision": 1,
+              "customer_original": false,
+              "read_basis_status": "current"
+            },
+            {
+              "rank": 1,
+              "group": "current",
+              "title": "S4 P8复验待办资料",
+              "nature": "untrusted",
+              "channel": "keyword",
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 97,
+                "line_end": 1,
+                "char_start": 0,
+                "line_start": 1
+              },
+              "private": false,
+              "chunk_id": "c6c1cfea-f233-5710-95b1-4e66a8ef2cd1",
+              "object_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "source_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "is_current": true,
+              "product_id": null,
+              "project_id": null,
+              "category_id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+              "citation_id": "7f027171-4790-5470-97cd-be8f68dd5eed",
+              "group_label": "当前项目",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3",
+              "source_revision": 1,
+              "customer_original": false,
+              "read_basis_status": "current"
+            },
+            {
+              "rank": 1,
+              "group": "current",
+              "title": "S4 P8复验待办资料",
+              "nature": "untrusted",
+              "channel": "keyword",
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 97,
+                "line_end": 1,
+                "char_start": 0,
+                "line_start": 1
+              },
+              "private": false,
+              "chunk_id": "c6c1cfea-f233-5710-95b1-4e66a8ef2cd1",
+              "object_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "source_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "is_current": true,
+              "product_id": null,
+              "project_id": null,
+              "category_id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+              "citation_id": "c149af6e-5a17-5288-9851-4b3ff6df6860",
+              "group_label": "当前项目",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3",
+              "source_revision": 1,
+              "customer_original": false,
+              "read_basis_status": "current"
+            }
+          ],
+          "unverified": [],
+          "dependencies": [
+            {
+              "id": "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e",
+              "kind": "run"
+            },
+            {
+              "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+              "kind": "project"
+            },
+            {
+              "id": "85b4e109-f150-4671-83fb-9b23e0160a37",
+              "kind": "product"
+            },
+            {
+              "id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "kind": "artifact",
+              "version": 1,
+              "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3"
+            },
+            {
+              "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+              "kind": "project",
+              "version": 2
+            },
+            {
+              "id": "4be3567c-ad28-4fe2-8eaf-326aec4acf08",
+              "kind": "plan",
+              "version": 1
+            },
+            {
+              "id": "601854a1-6df3-45bc-bad5-8b0546501211",
+              "kind": "definition",
+              "version": 1
+            },
+            {
+              "id": "5d436a18-e652-4081-9493-55b9edd56fae",
+              "kind": "work_task",
+              "version": 1
+            },
+            {
+              "id": "9dbab30f-270b-4fe6-815b-ac1c70a5e79d",
+              "kind": "receipt"
+            },
+            {
+              "id": "e372d549-5f35-43bf-b7a6-934d360227ac",
+              "kind": "plan_task"
+            },
+            {
+              "id": "3eff7413-361b-493b-aab8-c051b170a7d8",
+              "kind": "work_task",
+              "version": 2
+            },
+            {
+              "id": "1a8f0310-440d-4134-8323-b81b3436a4e0",
+              "kind": "receipt"
+            },
+            {
+              "id": "5b8005f9-7636-45a0-957b-8f064ab6c4c3",
+              "kind": "plan_task"
+            },
+            {
+              "id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "kind": "artifact",
+              "version": 1
+            },
+            {
+              "id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd",
+              "kind": "run"
+            }
+          ],
+          "project_unavailable": false,
+          "project_dependencies": [
+            {
+              "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+              "kind": "project"
+            },
+            {
+              "id": "85b4e109-f150-4671-83fb-9b23e0160a37",
+              "kind": "product"
+            },
+            {
+              "id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "kind": "artifact",
+              "version": 1,
+              "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3"
+            },
+            {
+              "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+              "kind": "project",
+              "version": 2
+            },
+            {
+              "id": "4be3567c-ad28-4fe2-8eaf-326aec4acf08",
+              "kind": "plan",
+              "version": 1
+            },
+            {
+              "id": "601854a1-6df3-45bc-bad5-8b0546501211",
+              "kind": "definition",
+              "version": 1
+            },
+            {
+              "id": "5d436a18-e652-4081-9493-55b9edd56fae",
+              "kind": "work_task",
+              "version": 1
+            },
+            {
+              "id": "9dbab30f-270b-4fe6-815b-ac1c70a5e79d",
+              "kind": "receipt"
+            },
+            {
+              "id": "e372d549-5f35-43bf-b7a6-934d360227ac",
+              "kind": "plan_task"
+            },
+            {
+              "id": "3eff7413-361b-493b-aab8-c051b170a7d8",
+              "kind": "work_task",
+              "version": 2
+            },
+            {
+              "id": "1a8f0310-440d-4134-8323-b81b3436a4e0",
+              "kind": "receipt"
+            },
+            {
+              "id": "5b8005f9-7636-45a0-957b-8f064ab6c4c3",
+              "kind": "plan_task"
+            }
+          ]
+        }
+      },
+      "conversation_memory": {
+        "turns": [
+          {
+            "goal": "顺便解释“复验”这个词，别改变原表的范围。",
+            "run_id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd",
+            "status": "partial",
+            "sources": [
+              {
+                "product_id": null,
+                "artifact_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+                "expected_revision": 1
+              }
+            ],
+            "outcome_state": "current",
+            "original_record": {
+              "run_id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd",
+              "session_id": "8d251410-1533-41ae-93ff-1c5cee16186a"
+            },
+            "historical_outcome": {
+              "notes": [],
+              "summary": "部分引用已变化、不可用或尚未核对，请重新查询后继续。",
+              "research": [],
+              "truncated": false,
+              "unfinished": [
+                "企业资料的引用或覆盖尚未完整核对。"
+              ]
+            }
+          },
+          {
+            "goal": "整理合成项目“松屿 P8”的复验待办，只看当前项目、只看当前有效记录；按“待办/负责人/已登记日期/缺项”四列。",
+            "run_id": "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e",
+            "status": "partial",
+            "sources": [
+              {
+                "product_id": null,
+                "artifact_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+                "expected_revision": 1
+              }
+            ],
+            "outcome_state": "current",
+            "original_record": {
+              "run_id": "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e",
+              "session_id": "8d251410-1533-41ae-93ff-1c5cee16186a"
+            },
+            "historical_outcome": {
+              "notes": [],
+              "summary": "结果未通过完整核对。",
+              "research": [],
+              "truncated": false,
+              "unfinished": [
+                "最终结构或引用尚未核对"
+              ]
+            }
+          }
+        ],
+        "root_goal": "整理合成项目“松屿 P8”的复验待办，只看当前项目、只看当前有效记录；按“待办/负责人/已登记日期/缺项”四列。",
+        "session_id": "8d251410-1533-41ae-93ff-1c5cee16186a",
+        "fact_policy": "Historical answers are dated records, not current domain facts. outcome_state \"updated\" means sources changed after that answer; re-read exact objects before relying on its facts. \"hidden\" means the answer was withheld because its sources are no longer readable. Use conversation.history for full earlier answers; never infer missing constraints.",
+        "next_before": null,
+        "root_run_id": "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e"
+      },
+      "project_current_context": {
+        "kind": "project-current-facts/v2",
+        "as_of": "2026-11-06T07:25:16.496703+00:00",
+        "tenant_id": "78340ac0-57c2-4235-87c6-a468dd3d8173",
+        "product_id": "85b4e109-f150-4671-83fb-9b23e0160a37",
+        "project_id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+        "references": [
+          {
+            "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+            "url": "/?area=cockpit&category=0cb2ee08-8513-4d41-92f0-27731ba04aa1&product=85b4e109-f150-4671-83fb-9b23e0160a37&project=7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35&projectView=now",
+            "kind": "project",
+            "revision": 2,
+            "receipt_id": null
+          },
+          {
+            "id": "4be3567c-ad28-4fe2-8eaf-326aec4acf08",
+            "url": "/?area=cockpit&category=0cb2ee08-8513-4d41-92f0-27731ba04aa1&product=85b4e109-f150-4671-83fb-9b23e0160a37&project=7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35&projectView=tasks",
+            "kind": "plan",
+            "revision": 1,
+            "receipt_id": null
+          },
+          {
+            "id": "601854a1-6df3-45bc-bad5-8b0546501211",
+            "url": "/?area=cockpit&category=0cb2ee08-8513-4d41-92f0-27731ba04aa1&product=85b4e109-f150-4671-83fb-9b23e0160a37&project=7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35&projectView=gates",
+            "kind": "definition",
+            "revision": 1,
+            "receipt_id": null
+          },
+          {
+            "id": "5d436a18-e652-4081-9493-55b9edd56fae",
+            "url": "/?area=cockpit&category=0cb2ee08-8513-4d41-92f0-27731ba04aa1&product=85b4e109-f150-4671-83fb-9b23e0160a37&project=7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35&projectView=tasks",
+            "kind": "work_task",
+            "revision": 1,
+            "receipt_id": "9dbab30f-270b-4fe6-815b-ac1c70a5e79d"
+          },
+          {
+            "id": "e372d549-5f35-43bf-b7a6-934d360227ac",
+            "url": "/?area=cockpit&category=0cb2ee08-8513-4d41-92f0-27731ba04aa1&product=85b4e109-f150-4671-83fb-9b23e0160a37&project=7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35&projectView=tasks",
+            "kind": "plan_task",
+            "revision": 1,
+            "receipt_id": null
+          },
+          {
+            "id": "3eff7413-361b-493b-aab8-c051b170a7d8",
+            "url": "/?area=cockpit&category=0cb2ee08-8513-4d41-92f0-27731ba04aa1&product=85b4e109-f150-4671-83fb-9b23e0160a37&project=7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35&projectView=tasks",
+            "kind": "work_task",
+            "revision": 2,
+            "receipt_id": "1a8f0310-440d-4134-8323-b81b3436a4e0"
+          },
+          {
+            "id": "5b8005f9-7636-45a0-957b-8f064ab6c4c3",
+            "url": "/?area=cockpit&category=0cb2ee08-8513-4d41-92f0-27731ba04aa1&product=85b4e109-f150-4671-83fb-9b23e0160a37&project=7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35&projectView=tasks",
+            "kind": "plan_task",
+            "revision": 1,
+            "receipt_id": null
+          }
+        ],
+        "category_id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+        "basis_digest": "e473a9b0d2d6cd087c0f479584c3ab1c3cd5f5c4a822760b186b0893eeb3701f",
+        "requester_id": "ef2bfd55-e162-4ac8-9bf7-2323970ff1be",
+        "source_proof": [
+          {
+            "product_id": null,
+            "visibility": "category",
+            "artifact_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "original_id": null,
+            "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3",
+            "expected_revision": 1
+          }
+        ],
+        "data_categories": [
+          "internal"
+        ],
+        "private_context": false,
+        "metadata_snapshot": {
+          "tasks": {
+            "items": [
+              {
+                "task_id": "5d436a18-e652-4081-9493-55b9edd56fae",
+                "revision": 1,
+                "version_id": "5d436a18-e652-4081-9493-55b9edd56fae"
+              },
+              {
+                "task_id": "95652ee5-45cc-485b-afee-76d58eec1996",
+                "revision": 2,
+                "version_id": "3eff7413-361b-493b-aab8-c051b170a7d8"
+              }
+            ],
+            "has_more": false
+          },
+          "version": "project-current-metadata/v1",
+          "governance": null,
+          "named_status": null,
+          "current_plan_id": "4be3567c-ad28-4fe2-8eaf-326aec4acf08",
+          "governance_known": true,
+          "project_revision": 2,
+          "task_commitments": {
+            "items": [],
+            "has_more": false
+          },
+          "named_status_known": true
+        }
+      },
+      "project_metadata_context": {
+        "product_id": "85b4e109-f150-4671-83fb-9b23e0160a37",
+        "project_id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+        "projection": "structural_metadata/v1",
+        "private_objects": false
+      },
+      "conversation_memory_digest": "0591f642a4c5dc98fedde464381440283a5edf148a1b2b5b0326b1a05f0290ea",
+      "requested_context_selection": {
+        "focus": null,
+        "status": "available",
+        "sources": [
+          {
+            "title": "S4 P8复验待办资料",
+            "private": false,
+            "object_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "source_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "product_id": null,
+            "project_id": null,
+            "category_id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3",
+            "source_revision": 1,
+            "customer_original": false
+          }
+        ],
+        "version": 1,
+        "versions": [],
+        "version_mode": "any"
+      },
+      "personal_preferences_context": {
+        "use": "personalization_only",
+        "role": null,
+        "source": "explicit_user_settings",
+        "revision": 0,
+        "department": null,
+        "role_defaults": {
+          "summary_sections": [],
+          "welcome_examples": []
+        },
+        "answer_language": "auto",
+        "response_detail": "balanced",
+        "navigation_candidates": []
+      },
+      "context_selection_start_revision": 2,
+      "requested_context_selection_digest": "b46f42dba7510b4d1f596de5ea057600a790bc6c41a2d12f3ea88f27c0515aa7"
+    },
+    "reverted": false,
+    "reverted_at": null,
+    "reverted_by": null,
+    "revert_receipt_id": null,
+    "cancel_epoch": 0
+  },
+  "output": {
+    "result": {
+      "reconciliation": {
+        "mode": "automatic",
+        "event_id": "d85387d5-1de9-488d-894b-fefbe8ae629a",
+        "closed_at": "2026-11-06T07:30:54.682095+00:00",
+        "held_tokens": 0,
+        "initiated_by": null,
+        "failed_call_count": 1,
+        "estimated_micro_usd": 42184,
+        "recovered_call_count": 0,
+        "may_start_new_request": true,
+        "original_cancel_epoch": 0,
+        "business_receipt_count": 0,
+        "external_effect_unknown": false
+      }
+    },
+    "status": "failed",
+    "summary": "原运行已核对：保留 0 条已提交动作，1 次不确定调用已结束等待。",
+    "questions": [],
+    "unfinished": [
+      "原目标尚未全部完成。核对已有结果后，可调整目标以新请求继续；不自动重复原调用。"
+    ]
+  },
+  "observed_at": "2026-11-06T07:25:57.695247+00:00",
+  "suite": "context",
+  "attempt": "r48b",
+  "focus": 48000,
+  "ordinal": 2,
+  "phase": "history",
+  "turn_index": 6,
+  "versions": {
+    "work_state": {
+      "notes": [],
+      "skills": [],
+      "missing": [],
+      "version": "agent-work-state/v1",
+      "revision": 2,
+      "citations": [
+        {
+          "title": "S4 P8复验待办资料",
+          "citation_id": "d7b299af-302d-5f7b-99bf-1a2446d47ece",
+          "currentness": "current",
+          "source_type": "artifact",
+          "origin_run_id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "origin_citation_id": "c149af6e-5a17-5288-9851-4b3ff6df6860"
+        },
+        {
+          "title": "S4 P8复验待办资料",
+          "citation_id": "7c2cb221-8558-5240-ac71-c48d3f3030cf",
+          "currentness": "current",
+          "source_type": "artifact",
+          "origin_run_id": "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "origin_citation_id": "4b2ba74a-7181-5d6d-ac33-63a9647f444a"
+        },
+        {
+          "title": "S4 P8复验待办资料",
+          "citation_id": "188ff4af-4c94-51ff-a8bc-8f4eacdbc666",
+          "currentness": "current",
+          "source_type": "artifact",
+          "origin_run_id": "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "origin_citation_id": "7f027171-4790-5470-97cd-be8f68dd5eed"
+        }
+      ],
+      "completed": [],
+      "questions": [],
+      "root_goal": {
+        "text": "整理合成项目“松屿 P8”的复验待办，只看当前项目、只看当前有效记录；按“待办/负责人/已登记日期/缺项”四列。",
+        "run_id": "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e"
+      },
+      "candidates": [],
+      "exclusions": [],
+      "session_id": "8d251410-1533-41ae-93ff-1c5cee16186a",
+      "unfinished": [
+        "企业资料的引用或覆盖尚未完整核对。"
+      ],
+      "constraints": [],
+      "current_goal": {
+        "text": "现在输出原来那张表，别帮我猜没人负责的那一行。",
+        "run_id": "ee706db2-a9d9-47f4-a07f-52e2255c9bc6"
+      },
+      "focus_objects": [
+        {
+          "id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+          "kind": "category",
+          "run_id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd",
+          "version": 1
+        },
+        {
+          "id": "85b4e109-f150-4671-83fb-9b23e0160a37",
+          "kind": "product",
+          "run_id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd",
+          "version": 1
+        },
+        {
+          "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+          "kind": "project",
+          "run_id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd",
+          "version": 2
+        }
+      ],
+      "search_context": {
+        "kind": "project",
+        "label": "松屿 P8",
+        "scoped": true
+      },
+      "completed_count": 0,
+      "estimated_tokens": 770,
+      "context_selection": {
+        "focus": null,
+        "status": "available",
+        "sources": [
+          {
+            "title": "S4 P8复验待办资料",
+            "private": false,
+            "object_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "source_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "product_id": null,
+            "project_id": null,
+            "category_id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3",
+            "source_revision": 1,
+            "customer_original": false
+          }
+        ],
+        "version": 1,
+        "versions": [],
+        "version_mode": "any"
+      },
+      "citation_directory": {
+        "tool": "assistant.citations.read",
+        "has_more": false,
+        "next_cursor": null
+      },
+      "context_incomplete": false,
+      "search_preferences": {
+        "scope": "same_category",
+        "include_customer_private": false
+      }
+    },
+    "provider_key": "minimax",
+    "budget_policy": "development_unlimited",
+    "model_version": "MiniMax-M3",
+    "assistant_depth": {
+      "mode": "quick",
+      "version": 1,
+      "parent_run_id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd"
+    },
+    "prompt_prefixes": {
+      "main": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a"
+    },
+    "tool_definitions": {
+      "main": "cfa667bbe47876d1e3aa6d3f39e675f4984350beeb441aeba9b776c19a59b84c"
+    },
+    "tool_disclosures": {
+      "main": {
+        "chain": [
+          "cfa667bbe47876d1e3aa6d3f39e675f4984350beeb441aeba9b776c19a59b84c"
+        ],
+        "names": [
+          "assistant.citations.read",
+          "assistant.compare",
+          "assistant.extract",
+          "assistant.materials.read",
+          "assistant.search",
+          "build.lot.read",
+          "build.read",
+          "build.sample.read",
+          "calc.cost_subtotal",
+          "calc.derivation_diff",
+          "calc.market_size",
+          "calc.opportunity_score",
+          "calc.price_band",
+          "calc.spec_compare",
+          "category.competitors.list",
+          "category.knowledge.list",
+          "category.list",
+          "category.parameters.list",
+          "category.read",
+          "conversation.history",
+          "evidence.extract",
+          "evidence.search",
+          "mcp.read",
+          "mcp.tools.list",
+          "platform.read",
+          "product.baseline.read",
+          "proposal.items.read",
+          "proposal.read",
+          "quality.issue.read",
+          "research.fanout",
+          "research.search",
+          "result.read",
+          "skill.load",
+          "test.run.read"
+        ]
+      }
+    },
+    "checkpoint_layout": "session-run-ns/v1",
+    "context_snapshots": {
+      "a0ca7bb51f42f86ce9c31d1444cccc33c9f840c52f72d2c0d792513ad251e53f": {
+        "scope": {
+          "product_id": "85b4e109-f150-4671-83fb-9b23e0160a37",
+          "project_id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+          "category_id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+          "proposal_id": null,
+          "requester_id": "ef2bfd55-e162-4ac8-9bf7-2323970ff1be",
+          "data_categories": [
+            "internal"
+          ]
+        },
+        "fields": [
+          "assistant_depth",
+          "category",
+          "conversation",
+          "goal",
+          "personal_preferences",
+          "product",
+          "project",
+          "sources",
+          "work_state"
+        ],
+        "issues": [],
+        "skills": [],
+        "omitted": [],
+        "event_id": "50f2e7b2-22de-4bc0-a991-7d1ec4b20a2d",
+        "read_set": [
+          {
+            "product_id": null,
+            "artifact_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "expected_revision": 1
+          }
+        ],
+        "schema_digest": "9a90d2ce2aadacbc452015ad030ba97928bfb8d353a1f5933ffcb6e7006bc67e",
+        "source_digest": "8462e671b5008e90965c44991160cf5bd03fc4571417800d8aea54efa8af255d",
+        "content_digest": "2da8e5f260f3a6f6be2c0d8c382ff5480b1d527af291e7237a0999115657062a"
+      }
+    },
+    "prompt_identities": {
+      "main": {
+        "key": "xiaopai.main",
+        "version": "1.0.0",
+        "system_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+        "content_digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552"
+      }
+    },
+    "work_state_digest": "0413bbda904d6d30a21368b235f7c5e718904348d4297ba73d15235610db0db1",
+    "context_admissions": {
+      "e393248524880aa9f0c044eebfca0db943684c1c86db52adb9fe51a2ad100b04": {
+        "calibration": null
+      }
+    },
+    "context_runtime_v1": {
+      "calls": {
+        "89f08662-6e47-4875-bf59-15fb409899d0": {
+          "cache": {
+            "status": "not_recorded_for_failed_call",
+            "read_tokens": null,
+            "read_hit_ratio": null,
+            "creation_tokens": null,
+            "input_includes_cache": true
+          },
+          "focus": 48000,
+          "window": 68384,
+          "cleanup": {
+            "reason": "within_focus",
+            "applied": false,
+            "triggered": false
+          },
+          "history": {
+            "kept": 2,
+            "hidden": 0,
+            "carried": 2,
+            "updated": 0,
+            "truncated": 0,
+            "directories": 0,
+            "unclassified": 0
+          },
+          "reserve": 20384,
+          "version": 1,
+          "segments": {
+            "loop": {
+              "actual_tokens": null,
+              "estimated_tokens": 0
+            },
+            "tools": {
+              "actual_tokens": null,
+              "estimated_tokens": 10261
+            },
+            "skills": {
+              "actual_tokens": null,
+              "estimated_tokens": 0
+            },
+            "system": {
+              "actual_tokens": null,
+              "estimated_tokens": 2850
+            },
+            "history": {
+              "actual_tokens": null,
+              "estimated_tokens": 543
+            },
+            "envelope": {
+              "actual_tokens": null,
+              "estimated_tokens": 2688
+            }
+          },
+          "warnings": [],
+          "call_state": "unknown",
+          "reductions": [],
+          "run_budget": {
+            "held": 0,
+            "used": 85289,
+            "limit": 2000000000,
+            "remaining": 1999914711
+          },
+          "work_state": {
+            "revision": 2,
+            "item_counts": {
+              "citations": 3,
+              "completed": 0,
+              "questions": 0,
+              "candidates": 0,
+              "exclusions": 0,
+              "unfinished": 1,
+              "constraints": 0,
+              "focus_objects": 3
+            },
+            "context_incomplete": false
+          },
+          "usage_status": "unavailable",
+          "cleanup_count": 0,
+          "admission_tokens": 18794,
+          "estimation_basis": "first_call_estimate",
+          "window_configured": true,
+          "calibration_factor": 1.15,
+          "actual_input_tokens": null,
+          "actual_output_tokens": null,
+          "actual_segment_tokens": "provider_not_reported",
+          "estimated_input_tokens": 16342,
+          "estimation_error_ratio": null,
+          "estimation_error_streak": 0
+        }
+      },
+      "routes": {
+        "main:4ce5e6e7cb42d9aad4d153252207b897bdf3235a1daf6a3cdc9b34b5f74cf77a": {
+          "error_streak": 0
+        }
+      },
+      "cleanup_count": 0
+    },
+    "model_route_digest": "4ce5e6e7cb42d9aad4d153252207b897bdf3235a1daf6a3cdc9b34b5f74cf77a",
+    "conversation_access": {
+      "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e": {
+        "mcp": [],
+        "run_id": "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e",
+        "version": "conversation-access/v1",
+        "prepared": false,
+        "projects": [
+          {
+            "project_id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+            "metadata_snapshot": {
+              "tasks": {
+                "items": [
+                  {
+                    "task_id": "5d436a18-e652-4081-9493-55b9edd56fae",
+                    "revision": 1,
+                    "version_id": "5d436a18-e652-4081-9493-55b9edd56fae"
+                  },
+                  {
+                    "task_id": "95652ee5-45cc-485b-afee-76d58eec1996",
+                    "revision": 2,
+                    "version_id": "3eff7413-361b-493b-aab8-c051b170a7d8"
+                  }
+                ],
+                "has_more": false
+              },
+              "version": "project-current-metadata/v1",
+              "governance": null,
+              "named_status": null,
+              "current_plan_id": "4be3567c-ad28-4fe2-8eaf-326aec4acf08",
+              "governance_known": true,
+              "project_revision": 2,
+              "task_commitments": {
+                "items": [],
+                "has_more": false
+              },
+              "named_status_known": true
+            }
+          }
+        ],
+        "research": [],
+        "citations": [
+          {
+            "title": "S4 P8复验待办资料",
+            "nature": "untrusted",
+            "locator": {
+              "native": [
+                "line:1"
+              ],
+              "char_end": 97,
+              "line_end": 1,
+              "char_start": 0,
+              "line_start": 1
+            },
+            "private": false,
+            "object_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "source_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "tenant_id": "78340ac0-57c2-4235-87c6-a468dd3d8173",
+            "is_current": true,
+            "product_id": null,
+            "project_id": null,
+            "category_id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+            "citation_id": "4b2ba74a-7181-5d6d-ac33-63a9647f444a",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3",
+            "source_revision": 1,
+            "customer_original": false,
+            "read_basis_status": "current"
+          },
+          {
+            "rank": 1,
+            "group": "current",
+            "title": "S4 P8复验待办资料",
+            "nature": "untrusted",
+            "channel": "keyword",
+            "locator": {
+              "native": [
+                "line:1"
+              ],
+              "char_end": 97,
+              "line_end": 1,
+              "char_start": 0,
+              "line_start": 1
+            },
+            "private": false,
+            "chunk_id": "c6c1cfea-f233-5710-95b1-4e66a8ef2cd1",
+            "object_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "source_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "is_current": true,
+            "product_id": null,
+            "project_id": null,
+            "category_id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+            "citation_id": "7f027171-4790-5470-97cd-be8f68dd5eed",
+            "group_label": "当前项目",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3",
+            "source_revision": 1,
+            "customer_original": false,
+            "read_basis_status": "current"
+          }
+        ],
+        "unverified": [],
+        "dependencies": [
+          {
+            "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+            "kind": "project"
+          },
+          {
+            "id": "85b4e109-f150-4671-83fb-9b23e0160a37",
+            "kind": "product"
+          },
+          {
+            "id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "kind": "artifact",
+            "version": 1,
+            "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3"
+          },
+          {
+            "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+            "kind": "project",
+            "version": 2
+          },
+          {
+            "id": "4be3567c-ad28-4fe2-8eaf-326aec4acf08",
+            "kind": "plan",
+            "version": 1
+          },
+          {
+            "id": "601854a1-6df3-45bc-bad5-8b0546501211",
+            "kind": "definition",
+            "version": 1
+          },
+          {
+            "id": "5d436a18-e652-4081-9493-55b9edd56fae",
+            "kind": "work_task",
+            "version": 1
+          },
+          {
+            "id": "9dbab30f-270b-4fe6-815b-ac1c70a5e79d",
+            "kind": "receipt"
+          },
+          {
+            "id": "e372d549-5f35-43bf-b7a6-934d360227ac",
+            "kind": "plan_task"
+          },
+          {
+            "id": "3eff7413-361b-493b-aab8-c051b170a7d8",
+            "kind": "work_task",
+            "version": 2
+          },
+          {
+            "id": "1a8f0310-440d-4134-8323-b81b3436a4e0",
+            "kind": "receipt"
+          },
+          {
+            "id": "5b8005f9-7636-45a0-957b-8f064ab6c4c3",
+            "kind": "plan_task"
+          },
+          {
+            "id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "kind": "artifact",
+            "version": 1
+          },
+          {
+            "id": "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e",
+            "kind": "run"
+          }
+        ],
+        "project_unavailable": false,
+        "project_dependencies": [
+          {
+            "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+            "kind": "project"
+          },
+          {
+            "id": "85b4e109-f150-4671-83fb-9b23e0160a37",
+            "kind": "product"
+          },
+          {
+            "id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "kind": "artifact",
+            "version": 1,
+            "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3"
+          },
+          {
+            "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+            "kind": "project",
+            "version": 2
+          },
+          {
+            "id": "4be3567c-ad28-4fe2-8eaf-326aec4acf08",
+            "kind": "plan",
+            "version": 1
+          },
+          {
+            "id": "601854a1-6df3-45bc-bad5-8b0546501211",
+            "kind": "definition",
+            "version": 1
+          },
+          {
+            "id": "5d436a18-e652-4081-9493-55b9edd56fae",
+            "kind": "work_task",
+            "version": 1
+          },
+          {
+            "id": "9dbab30f-270b-4fe6-815b-ac1c70a5e79d",
+            "kind": "receipt"
+          },
+          {
+            "id": "e372d549-5f35-43bf-b7a6-934d360227ac",
+            "kind": "plan_task"
+          },
+          {
+            "id": "3eff7413-361b-493b-aab8-c051b170a7d8",
+            "kind": "work_task",
+            "version": 2
+          },
+          {
+            "id": "1a8f0310-440d-4134-8323-b81b3436a4e0",
+            "kind": "receipt"
+          },
+          {
+            "id": "5b8005f9-7636-45a0-957b-8f064ab6c4c3",
+            "kind": "plan_task"
+          }
+        ]
+      },
+      "8cc2eb9a-e121-453a-92a9-c88418fe11cd": {
+        "mcp": [],
+        "run_id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd",
+        "version": "conversation-access/v1",
+        "prepared": false,
+        "projects": [
+          {
+            "project_id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+            "metadata_snapshot": {
+              "tasks": {
+                "items": [
+                  {
+                    "task_id": "5d436a18-e652-4081-9493-55b9edd56fae",
+                    "revision": 1,
+                    "version_id": "5d436a18-e652-4081-9493-55b9edd56fae"
+                  },
+                  {
+                    "task_id": "95652ee5-45cc-485b-afee-76d58eec1996",
+                    "revision": 2,
+                    "version_id": "3eff7413-361b-493b-aab8-c051b170a7d8"
+                  }
+                ],
+                "has_more": false
+              },
+              "version": "project-current-metadata/v1",
+              "governance": null,
+              "named_status": null,
+              "current_plan_id": "4be3567c-ad28-4fe2-8eaf-326aec4acf08",
+              "governance_known": true,
+              "project_revision": 2,
+              "task_commitments": {
+                "items": [],
+                "has_more": false
+              },
+              "named_status_known": true
+            }
+          }
+        ],
+        "research": [],
+        "citations": [
+          {
+            "title": "S4 P8复验待办资料",
+            "nature": "untrusted",
+            "locator": {
+              "native": [
+                "line:1"
+              ],
+              "char_end": 97,
+              "line_end": 1,
+              "char_start": 0,
+              "line_start": 1
+            },
+            "private": false,
+            "object_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "source_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "tenant_id": "78340ac0-57c2-4235-87c6-a468dd3d8173",
+            "is_current": true,
+            "product_id": null,
+            "project_id": null,
+            "category_id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+            "citation_id": "4b2ba74a-7181-5d6d-ac33-63a9647f444a",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3",
+            "source_revision": 1,
+            "customer_original": false,
+            "read_basis_status": "current"
+          },
+          {
+            "rank": 1,
+            "group": "current",
+            "title": "S4 P8复验待办资料",
+            "nature": "untrusted",
+            "channel": "keyword",
+            "locator": {
+              "native": [
+                "line:1"
+              ],
+              "char_end": 97,
+              "line_end": 1,
+              "char_start": 0,
+              "line_start": 1
+            },
+            "private": false,
+            "chunk_id": "c6c1cfea-f233-5710-95b1-4e66a8ef2cd1",
+            "object_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "source_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "is_current": true,
+            "product_id": null,
+            "project_id": null,
+            "category_id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+            "citation_id": "7f027171-4790-5470-97cd-be8f68dd5eed",
+            "group_label": "当前项目",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3",
+            "source_revision": 1,
+            "customer_original": false,
+            "read_basis_status": "current"
+          },
+          {
+            "rank": 1,
+            "group": "current",
+            "title": "S4 P8复验待办资料",
+            "nature": "untrusted",
+            "channel": "keyword",
+            "locator": {
+              "native": [
+                "line:1"
+              ],
+              "char_end": 97,
+              "line_end": 1,
+              "char_start": 0,
+              "line_start": 1
+            },
+            "private": false,
+            "chunk_id": "c6c1cfea-f233-5710-95b1-4e66a8ef2cd1",
+            "object_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "source_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "is_current": true,
+            "product_id": null,
+            "project_id": null,
+            "category_id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+            "citation_id": "c149af6e-5a17-5288-9851-4b3ff6df6860",
+            "group_label": "当前项目",
+            "proposal_id": null,
+            "source_type": "artifact",
+            "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3",
+            "source_revision": 1,
+            "customer_original": false,
+            "read_basis_status": "current"
+          }
+        ],
+        "unverified": [],
+        "dependencies": [
+          {
+            "id": "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e",
+            "kind": "run"
+          },
+          {
+            "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+            "kind": "project"
+          },
+          {
+            "id": "85b4e109-f150-4671-83fb-9b23e0160a37",
+            "kind": "product"
+          },
+          {
+            "id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "kind": "artifact",
+            "version": 1,
+            "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3"
+          },
+          {
+            "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+            "kind": "project",
+            "version": 2
+          },
+          {
+            "id": "4be3567c-ad28-4fe2-8eaf-326aec4acf08",
+            "kind": "plan",
+            "version": 1
+          },
+          {
+            "id": "601854a1-6df3-45bc-bad5-8b0546501211",
+            "kind": "definition",
+            "version": 1
+          },
+          {
+            "id": "5d436a18-e652-4081-9493-55b9edd56fae",
+            "kind": "work_task",
+            "version": 1
+          },
+          {
+            "id": "9dbab30f-270b-4fe6-815b-ac1c70a5e79d",
+            "kind": "receipt"
+          },
+          {
+            "id": "e372d549-5f35-43bf-b7a6-934d360227ac",
+            "kind": "plan_task"
+          },
+          {
+            "id": "3eff7413-361b-493b-aab8-c051b170a7d8",
+            "kind": "work_task",
+            "version": 2
+          },
+          {
+            "id": "1a8f0310-440d-4134-8323-b81b3436a4e0",
+            "kind": "receipt"
+          },
+          {
+            "id": "5b8005f9-7636-45a0-957b-8f064ab6c4c3",
+            "kind": "plan_task"
+          },
+          {
+            "id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "kind": "artifact",
+            "version": 1
+          },
+          {
+            "id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd",
+            "kind": "run"
+          }
+        ],
+        "project_unavailable": false,
+        "project_dependencies": [
+          {
+            "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+            "kind": "project"
+          },
+          {
+            "id": "85b4e109-f150-4671-83fb-9b23e0160a37",
+            "kind": "product"
+          },
+          {
+            "id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+            "kind": "artifact",
+            "version": 1,
+            "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3"
+          },
+          {
+            "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+            "kind": "project",
+            "version": 2
+          },
+          {
+            "id": "4be3567c-ad28-4fe2-8eaf-326aec4acf08",
+            "kind": "plan",
+            "version": 1
+          },
+          {
+            "id": "601854a1-6df3-45bc-bad5-8b0546501211",
+            "kind": "definition",
+            "version": 1
+          },
+          {
+            "id": "5d436a18-e652-4081-9493-55b9edd56fae",
+            "kind": "work_task",
+            "version": 1
+          },
+          {
+            "id": "9dbab30f-270b-4fe6-815b-ac1c70a5e79d",
+            "kind": "receipt"
+          },
+          {
+            "id": "e372d549-5f35-43bf-b7a6-934d360227ac",
+            "kind": "plan_task"
+          },
+          {
+            "id": "3eff7413-361b-493b-aab8-c051b170a7d8",
+            "kind": "work_task",
+            "version": 2
+          },
+          {
+            "id": "1a8f0310-440d-4134-8323-b81b3436a4e0",
+            "kind": "receipt"
+          },
+          {
+            "id": "5b8005f9-7636-45a0-957b-8f064ab6c4c3",
+            "kind": "plan_task"
+          }
+        ]
+      }
+    },
+    "conversation_memory": {
+      "turns": [
+        {
+          "goal": "顺便解释“复验”这个词，别改变原表的范围。",
+          "run_id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd",
+          "status": "partial",
+          "sources": [
+            {
+              "product_id": null,
+              "artifact_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "expected_revision": 1
+            }
+          ],
+          "outcome_state": "current",
+          "original_record": {
+            "run_id": "8cc2eb9a-e121-453a-92a9-c88418fe11cd",
+            "session_id": "8d251410-1533-41ae-93ff-1c5cee16186a"
+          },
+          "historical_outcome": {
+            "notes": [],
+            "summary": "部分引用已变化、不可用或尚未核对，请重新查询后继续。",
+            "research": [],
+            "truncated": false,
+            "unfinished": [
+              "企业资料的引用或覆盖尚未完整核对。"
+            ]
+          }
+        },
+        {
+          "goal": "整理合成项目“松屿 P8”的复验待办，只看当前项目、只看当前有效记录；按“待办/负责人/已登记日期/缺项”四列。",
+          "run_id": "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e",
+          "status": "partial",
+          "sources": [
+            {
+              "product_id": null,
+              "artifact_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+              "expected_revision": 1
+            }
+          ],
+          "outcome_state": "current",
+          "original_record": {
+            "run_id": "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e",
+            "session_id": "8d251410-1533-41ae-93ff-1c5cee16186a"
+          },
+          "historical_outcome": {
+            "notes": [],
+            "summary": "结果未通过完整核对。",
+            "research": [],
+            "truncated": false,
+            "unfinished": [
+              "最终结构或引用尚未核对"
+            ]
+          }
+        }
+      ],
+      "root_goal": "整理合成项目“松屿 P8”的复验待办，只看当前项目、只看当前有效记录；按“待办/负责人/已登记日期/缺项”四列。",
+      "session_id": "8d251410-1533-41ae-93ff-1c5cee16186a",
+      "fact_policy": "Historical answers are dated records, not current domain facts. outcome_state \"updated\" means sources changed after that answer; re-read exact objects before relying on its facts. \"hidden\" means the answer was withheld because its sources are no longer readable. Use conversation.history for full earlier answers; never infer missing constraints.",
+      "next_before": null,
+      "root_run_id": "8a34e4c1-f226-4a6a-8c4c-3337d39e1f4e"
+    },
+    "project_current_context": {
+      "kind": "project-current-facts/v2",
+      "as_of": "2026-11-06T07:25:16.496703+00:00",
+      "tenant_id": "78340ac0-57c2-4235-87c6-a468dd3d8173",
+      "product_id": "85b4e109-f150-4671-83fb-9b23e0160a37",
+      "project_id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+      "references": [
+        {
+          "id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+          "url": "/?area=cockpit&category=0cb2ee08-8513-4d41-92f0-27731ba04aa1&product=85b4e109-f150-4671-83fb-9b23e0160a37&project=7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35&projectView=now",
+          "kind": "project",
+          "revision": 2,
+          "receipt_id": null
+        },
+        {
+          "id": "4be3567c-ad28-4fe2-8eaf-326aec4acf08",
+          "url": "/?area=cockpit&category=0cb2ee08-8513-4d41-92f0-27731ba04aa1&product=85b4e109-f150-4671-83fb-9b23e0160a37&project=7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35&projectView=tasks",
+          "kind": "plan",
+          "revision": 1,
+          "receipt_id": null
+        },
+        {
+          "id": "601854a1-6df3-45bc-bad5-8b0546501211",
+          "url": "/?area=cockpit&category=0cb2ee08-8513-4d41-92f0-27731ba04aa1&product=85b4e109-f150-4671-83fb-9b23e0160a37&project=7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35&projectView=gates",
+          "kind": "definition",
+          "revision": 1,
+          "receipt_id": null
+        },
+        {
+          "id": "5d436a18-e652-4081-9493-55b9edd56fae",
+          "url": "/?area=cockpit&category=0cb2ee08-8513-4d41-92f0-27731ba04aa1&product=85b4e109-f150-4671-83fb-9b23e0160a37&project=7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35&projectView=tasks",
+          "kind": "work_task",
+          "revision": 1,
+          "receipt_id": "9dbab30f-270b-4fe6-815b-ac1c70a5e79d"
+        },
+        {
+          "id": "e372d549-5f35-43bf-b7a6-934d360227ac",
+          "url": "/?area=cockpit&category=0cb2ee08-8513-4d41-92f0-27731ba04aa1&product=85b4e109-f150-4671-83fb-9b23e0160a37&project=7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35&projectView=tasks",
+          "kind": "plan_task",
+          "revision": 1,
+          "receipt_id": null
+        },
+        {
+          "id": "3eff7413-361b-493b-aab8-c051b170a7d8",
+          "url": "/?area=cockpit&category=0cb2ee08-8513-4d41-92f0-27731ba04aa1&product=85b4e109-f150-4671-83fb-9b23e0160a37&project=7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35&projectView=tasks",
+          "kind": "work_task",
+          "revision": 2,
+          "receipt_id": "1a8f0310-440d-4134-8323-b81b3436a4e0"
+        },
+        {
+          "id": "5b8005f9-7636-45a0-957b-8f064ab6c4c3",
+          "url": "/?area=cockpit&category=0cb2ee08-8513-4d41-92f0-27731ba04aa1&product=85b4e109-f150-4671-83fb-9b23e0160a37&project=7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35&projectView=tasks",
+          "kind": "plan_task",
+          "revision": 1,
+          "receipt_id": null
+        }
+      ],
+      "category_id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+      "basis_digest": "e473a9b0d2d6cd087c0f479584c3ab1c3cd5f5c4a822760b186b0893eeb3701f",
+      "requester_id": "ef2bfd55-e162-4ac8-9bf7-2323970ff1be",
+      "source_proof": [
+        {
+          "product_id": null,
+          "visibility": "category",
+          "artifact_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+          "original_id": null,
+          "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3",
+          "expected_revision": 1
+        }
+      ],
+      "data_categories": [
+        "internal"
+      ],
+      "private_context": false,
+      "metadata_snapshot": {
+        "tasks": {
+          "items": [
+            {
+              "task_id": "5d436a18-e652-4081-9493-55b9edd56fae",
+              "revision": 1,
+              "version_id": "5d436a18-e652-4081-9493-55b9edd56fae"
+            },
+            {
+              "task_id": "95652ee5-45cc-485b-afee-76d58eec1996",
+              "revision": 2,
+              "version_id": "3eff7413-361b-493b-aab8-c051b170a7d8"
+            }
+          ],
+          "has_more": false
+        },
+        "version": "project-current-metadata/v1",
+        "governance": null,
+        "named_status": null,
+        "current_plan_id": "4be3567c-ad28-4fe2-8eaf-326aec4acf08",
+        "governance_known": true,
+        "project_revision": 2,
+        "task_commitments": {
+          "items": [],
+          "has_more": false
+        },
+        "named_status_known": true
+      }
+    },
+    "project_metadata_context": {
+      "product_id": "85b4e109-f150-4671-83fb-9b23e0160a37",
+      "project_id": "7feb1f1b-6fa9-4fef-81b4-1dd8a8cffd35",
+      "projection": "structural_metadata/v1",
+      "private_objects": false
+    },
+    "conversation_memory_digest": "0591f642a4c5dc98fedde464381440283a5edf148a1b2b5b0326b1a05f0290ea",
+    "requested_context_selection": {
+      "focus": null,
+      "status": "available",
+      "sources": [
+        {
+          "title": "S4 P8复验待办资料",
+          "private": false,
+          "object_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+          "source_id": "c0cb3ec6-0e16-4c99-97de-3dbeb287ca91",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "0cb2ee08-8513-4d41-92f0-27731ba04aa1",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "310d0f793dc3a00b020fbe79e6cc9a16ba8e83b7929a9556a996c11966d899c3",
+          "source_revision": 1,
+          "customer_original": false
+        }
+      ],
+      "version": 1,
+      "versions": [],
+      "version_mode": "any"
+    },
+    "personal_preferences_context": {
+      "use": "personalization_only",
+      "role": null,
+      "source": "explicit_user_settings",
+      "revision": 0,
+      "department": null,
+      "role_defaults": {
+        "summary_sections": [],
+        "welcome_examples": []
+      },
+      "answer_language": "auto",
+      "response_detail": "balanced",
+      "navigation_candidates": []
+    },
+    "context_selection_start_revision": 2,
+    "requested_context_selection_digest": "b46f42dba7510b4d1f596de5ea057600a790bc6c41a2d12f3ea88f27c0515aa7"
+  },
+  "tool_calls": [
+    {
+      "id": "89f08662-6e47-4875-bf59-15fb409899d0",
+      "run_id": "ee706db2-a9d9-47f4-a07f-52e2255c9bc6",
+      "tool": "model",
+      "state": "failed",
+      "error_code": "EXTERNAL_OUTCOME_UNKNOWN",
+      "created_at": "2026-11-06 07:25:25.841844+00:00",
+      "execution_binding": {
+        "kind": "model",
+        "isolation": "main",
+        "cancel_epoch": 0,
+        "loaded_skills": [],
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+        "model_route_digest": "4ce5e6e7cb42d9aad4d153252207b897bdf3235a1daf6a3cdc9b34b5f74cf77a",
+        "tool_definitions_digest": "cfa667bbe47876d1e3aa6d3f39e675f4984350beeb441aeba9b776c19a59b84c"
+      },
+      "result": null,
+      "reserved_tokens": 0,
+      "charged_tokens": 85289,
+      "provider_request_id": "073cb425d3aa5f1093e6840ed043a3c5",
+      "actual_input_tokens": 68905,
+      "actual_output_tokens": 16384,
+      "cost_state": "estimated_unknown",
+      "cost_reserved_micro_usd": 0,
+      "cost_charged_micro_usd": 42184,
+      "cost_pricing": {
+        "model": "MiniMax-M3",
+        "digest": "05c49cddf1490fca5e05bcf69064125a583569c8a5cae83636e2ff507af57e1d",
+        "source": "MiniMax 官方定价页 2026-10-19 复核：标准档、总输入 ≤512k（页面标注\"永久五折\"，以表列价为准）：输入 2.10、输出 8.40、缓存命中 0.42 CNY/百万 token；M3 无单独缓存写入价，新增输入按输入价计。CNY→USD=6.69274（open.er-api.com，2026-10-19；frankfurter.dev 2026-10-16 为 6.6862 交叉核对）。未含账号折扣/订阅/汇率波动，首笔真实账单须复核；总输入 >512k 的对话按官方 >512k 档重新核价。",
+        "currency": "USD",
+        "provider": "minimax",
+        "request_fee": "0",
+        "valid_until": "2026-11-18 07:07:42+00:00",
+        "verified_at": "2026-10-19 07:07:42+00:00",
+        "budget_policy": "development_unlimited",
+        "covers_all_fees": true,
+        "input_per_million": "0.313773",
+        "output_per_million": "1.255091",
+        "text_billing_source": "MiniMax 官方接口文档：输入/输出/缓存命中按百万 token 计费；M3 缓存写入无额外费用（新增输入按输入价计）；多轮工具文档说明 thinking 计入输出长度（2026-10-16 读取）。",
+        "text_framing_tokens": 4096,
+        "configuration_version": "MiniMax-M3",
+        "cache_read_per_million": "0.062755",
+        "text_tokens_per_utf8_byte": "1",
+        "cache_creation_per_million": "0.313773",
+        "output_cap_covers_all_billing": true
+      },
+      "elapsed_ms": 24700.880082993535,
+      "protocol": "openai-compatible",
+      "raw_usage": {
+        "total_tokens": 21018,
+        "total_characters": 0,
+        "prompt_tokens": 19257,
+        "completion_tokens": 1761,
+        "completion_tokens_details": {
+          "reasoning_tokens": 1562
+        },
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "provider_observation": {
+        "started_at": "2026-11-06T07:25:29.256405+00:00",
+        "run_id": "ee706db2-a9d9-47f4-a07f-52e2255c9bc6",
+        "isolation": "main",
+        "protocol": "openai-compatible",
+        "route_digest": "4ce5e6e7cb42d9aad4d153252207b897bdf3235a1daf6a3cdc9b34b5f74cf77a",
+        "request_body_sha256": "a059a9bcdd9f01bd15b575e37b3c195eff9a4caef55f80eef979cc9f8eeed7dc",
+        "request_bytes": 61699,
+        "private_request_path": ".local/real-eval-20261105/wire/a059a9bcdd9f01bd15b575e37b3c195eff9a4caef55f80eef979cc9f8eeed7dc.json",
+        "private_response_path": ".local/real-eval-20261105/wire/ad27499d93347e1fe8446a8ffd618d26f3c66b1e880133aad522206f4be5841f.response.json",
+        "response_sha256": "ad27499d93347e1fe8446a8ffd618d26f3c66b1e880133aad522206f4be5841f",
+        "raw_usage": {
+          "total_tokens": 21018,
+          "total_characters": 0,
+          "prompt_tokens": 19257,
+          "completion_tokens": 1761,
+          "completion_tokens_details": {
+            "reasoning_tokens": 1562
+          },
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "body_request_id": "073cb425d3aa5f1093e6840ed043a3c5",
+        "header_request_id": null,
+        "outcome": "error",
+        "error_type": "ProviderError",
+        "provider_error_code": "PROVIDER_INVALID_RESPONSE",
+        "provider_error_unknown": true,
+        "request_id": "073cb425d3aa5f1093e6840ed043a3c5",
+        "elapsed_ms": 24700.880082993535,
+        "finished_at": "2026-11-06T07:25:53.957370+00:00"
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "34ab5c1c-bc8f-4634-889b-e00d9d30afe3",
+      "run_id": "ee706db2-a9d9-47f4-a07f-52e2255c9bc6",
+      "created_at": "2026-11-06 07:25:18.044826+00:00",
+      "sequence": 1,
+      "body": {
+        "type": "accepted",
+        "status": "queued"
+      }
+    },
+    {
+      "id": "50f2e7b2-22de-4bc0-a991-7d1ec4b20a2d",
+      "run_id": "ee706db2-a9d9-47f4-a07f-52e2255c9bc6",
+      "created_at": "2026-11-06 07:25:21.699317+00:00",
+      "sequence": 2,
+      "body": {
+        "type": "context_projected",
+        "fields": [
+          "assistant_depth",
+          "category",
+          "conversation",
+          "goal",
+          "personal_preferences",
+          "product",
+          "project",
+          "sources",
+          "work_state"
+        ],
+        "issues": [],
+        "skills": [],
+        "status": "projected",
+        "omitted": [],
+        "schema_digest": "9a90d2ce2aadacbc452015ad030ba97928bfb8d353a1f5933ffcb6e7006bc67e",
+        "content_digest": "2da8e5f260f3a6f6be2c0d8c382ff5480b1d527af291e7237a0999115657062a"
+      }
+    },
+    {
+      "id": "acd498cc-b0ba-4de5-826b-fe9584b4220b",
+      "run_id": "ee706db2-a9d9-47f4-a07f-52e2255c9bc6",
+      "created_at": "2026-11-06 07:25:21.918771+00:00",
+      "sequence": 3,
+      "body": {
+        "turn": 1,
+        "type": "model_started"
+      }
+    },
+    {
+      "id": "233cf74f-b5ce-42bd-a234-69b574f0e2cc",
+      "run_id": "ee706db2-a9d9-47f4-a07f-52e2255c9bc6",
+      "created_at": "2026-11-06 07:25:25.976795+00:00",
+      "sequence": 4,
+      "body": {
+        "type": "egress_checked",
+        "provider": "minimax",
+        "checked_at": "2026-11-06T07:25:25.758030+00:00",
+        "agreement_id": null,
+        "data_categories": [
+          "internal"
+        ],
+        "agreement_revision": null,
+        "prompt_cache_allowed": true
+      }
+    },
+    {
+      "id": "eac80ef6-3ad6-42f2-b818-24d490e19d8f",
+      "run_id": "ee706db2-a9d9-47f4-a07f-52e2255c9bc6",
+      "created_at": "2026-11-06 07:25:54.058566+00:00",
+      "sequence": 5,
+      "body": {
+        "type": "context_observed",
+        "cache": {
+          "status": "not_recorded_for_failed_call",
+          "read_tokens": null,
+          "read_hit_ratio": null,
+          "creation_tokens": null,
+          "input_includes_cache": true
+        },
+        "focus": 48000,
+        "window": 68384,
+        "cleanup": {
+          "reason": "within_focus",
+          "applied": false,
+          "triggered": false
+        },
+        "history": {
+          "kept": 2,
+          "hidden": 0,
+          "carried": 2,
+          "updated": 0,
+          "truncated": 0,
+          "directories": 0,
+          "unclassified": 0
+        },
+        "reserve": 20384,
+        "version": 1,
+        "segments": {
+          "loop": {
+            "actual_tokens": null,
+            "estimated_tokens": 0
+          },
+          "tools": {
+            "actual_tokens": null,
+            "estimated_tokens": 10261
+          },
+          "skills": {
+            "actual_tokens": null,
+            "estimated_tokens": 0
+          },
+          "system": {
+            "actual_tokens": null,
+            "estimated_tokens": 2850
+          },
+          "history": {
+            "actual_tokens": null,
+            "estimated_tokens": 543
+          },
+          "envelope": {
+            "actual_tokens": null,
+            "estimated_tokens": 2688
+          }
+        },
+        "warnings": [],
+        "isolation": "main",
+        "call_state": "unknown",
+        "reductions": [],
+        "run_budget": {
+          "held": 0,
+          "used": 85289,
+          "limit": 2000000000,
+          "remaining": 1999914711
+        },
+        "work_state": {
+          "revision": 2,
+          "item_counts": {
+            "citations": 3,
+            "completed": 0,
+            "questions": 0,
+            "candidates": 0,
+            "exclusions": 0,
+            "unfinished": 1,
+            "constraints": 0,
+            "focus_objects": 3
+          },
+          "context_incomplete": false
+        },
+        "route_digest": "4ce5e6e7cb42d9aad4d153252207b897bdf3235a1daf6a3cdc9b34b5f74cf77a",
+        "usage_status": "unavailable",
+        "cleanup_count": 0,
+        "model_call_id": "89f08662-6e47-4875-bf59-15fb409899d0",
+        "admission_tokens": 18794,
+        "estimation_basis": "first_call_estimate",
+        "window_configured": true,
+        "calibration_factor": 1.15,
+        "actual_input_tokens": null,
+        "actual_output_tokens": null,
+        "actual_segment_tokens": "provider_not_reported",
+        "estimated_input_tokens": 16342,
+        "estimation_error_ratio": null,
+        "estimation_error_streak": 0
+      }
+    },
+    {
+      "id": "293aab20-375a-48bb-85e3-31d46287cbcd",
+      "run_id": "ee706db2-a9d9-47f4-a07f-52e2255c9bc6",
+      "created_at": "2026-11-06 07:25:54.256483+00:00",
+      "sequence": 6,
+      "body": {
+        "type": "run_state",
+        "status": "waiting_input",
+        "error_code": "EXTERNAL_OUTCOME_UNKNOWN"
+      }
+    },
+    {
+      "id": "1aaa9b89-2d41-480f-a016-b83836879ba3",
+      "run_id": "ee706db2-a9d9-47f4-a07f-52e2255c9bc6",
+      "created_at": "2026-11-06 07:25:54.361779+00:00",
+      "sequence": 7,
+      "body": {
+        "type": "reconciliation_required",
+        "cancel_epoch": 0,
+        "automatic_after_seconds": 300
+      }
+    },
+    {
+      "id": "d85387d5-1de9-488d-894b-fefbe8ae629a",
+      "run_id": "ee706db2-a9d9-47f4-a07f-52e2255c9bc6",
+      "created_at": "2026-11-06 07:30:54.717259+00:00",
+      "sequence": 8,
+      "body": {
+        "mode": "automatic",
+        "type": "run_reconciled",
+        "event_id": "d85387d5-1de9-488d-894b-fefbe8ae629a",
+        "closed_at": "2026-11-06T07:30:54.682095+00:00",
+        "held_tokens": 0,
+        "initiated_by": null,
+        "failed_call_ids": [
+          "89f08662-6e47-4875-bf59-15fb409899d0"
+        ],
+        "failed_call_count": 1,
+        "recovered_call_ids": [],
+        "estimated_micro_usd": 42184,
+        "business_receipt_ids": [],
+        "recovered_call_count": 0,
+        "may_start_new_request": true,
+        "original_cancel_epoch": 0,
+        "business_receipt_count": 0,
+        "external_effect_unknown": false
+      }
+    }
+  ],
+  "held_tokens": 0,
+  "used_tokens": 85289,
+  "issued_citations": [],
+  "read_source_ids": [],
+  "carried_source_ids": [],
+  "citation_source_ids": [],
+  "candidates": [],
+  "settled_by": "awaited_automatic_reconciliation"
+}

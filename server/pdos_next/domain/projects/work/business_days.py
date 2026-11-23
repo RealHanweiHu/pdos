@@ -28,8 +28,14 @@ def _zone(timezone):
         raise ValueError("An actual IANA timezone is required") from exc
 
 
-def add_weekdays(at: datetime, days: int, timezone: str = DEFAULT_TIMEZONE) -> datetime:
-    """Return the UTC instant `days` working days after `at` in `timezone`."""
+def add_weekdays(
+    at: datetime, days: int, timezone: str = DEFAULT_TIMEZONE, *, calendar=None
+) -> datetime:
+    """Return the UTC instant `days` working days after `at` in `timezone` or `calendar`."""
+    if calendar is not None:
+        from pdos_next.domain.work_calendar import rules as calendar_rules
+
+        return calendar_rules.add_working_days(calendar, at, days)
     if not isinstance(at, datetime) or at.utcoffset() is None:
         raise ValueError("An aware instant is required")
     if type(days) is not int or not 0 <= days <= MAX_DAYS:
@@ -45,12 +51,18 @@ def add_weekdays(at: datetime, days: int, timezone: str = DEFAULT_TIMEZONE) -> d
     return local.replace(tzinfo=zone).astimezone(UTC)
 
 
-def is_past(anchor: datetime, days: int, at: datetime, timezone: str = DEFAULT_TIMEZONE) -> bool:
+def is_past(
+    anchor: datetime, days: int, at: datetime, timezone: str = DEFAULT_TIMEZONE, *, calendar=None
+) -> bool:
     """Whether `at` is at or after `days` working days from `anchor`."""
-    return at >= add_weekdays(anchor, days, timezone)
+    return at >= add_weekdays(anchor, days, timezone, calendar=calendar)
 
 
-def basis(timezone: str = DEFAULT_TIMEZONE) -> dict:
-    """What every result built on this estimate carries (D17 / P41 item 10)."""
+def basis(timezone: str = DEFAULT_TIMEZONE, *, calendar=None) -> dict:
+    """What every result built on this estimate or tenant calendar carries (D17 / P41 / P144)."""
+    if calendar is not None:
+        from pdos_next.domain.work_calendar import rules as calendar_rules
+
+        return calendar_rules.basis(calendar)
     _zone(timezone)
     return {"basis": BASIS, "basis_label": BASIS_LABEL, "timezone": timezone}

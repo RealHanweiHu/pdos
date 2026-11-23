@@ -5,6 +5,7 @@ from dataclasses import asdict
 from pydantic import Field
 
 from pdos_next.agent.kernel.registry import ToolSpec
+from pdos_next.agent.subtasks.profiles import isolations
 from pdos_next.agent.kernel.tool_arguments import tool_arguments
 from pdos_next.core.schema_base import StrictModel
 
@@ -41,7 +42,7 @@ def research_tools():
             {"type": "object"},
             "research",
             "READ",
-            taint="external_metadata",
+            taint="external_metadata", isolations=isolations("research.search"),
             parallel_safe=True,
         ),
         ToolSpec(
@@ -51,7 +52,7 @@ def research_tools():
             {"type": "object"},
             "research",
             "READ",
-            taint="untrusted_external",
+            taint="untrusted_external", isolations=isolations("research.read"),
             parallel_safe=True,
         ),
         ToolSpec(
@@ -61,7 +62,7 @@ def research_tools():
             {"type": "object"},
             "research",
             "READ",
-            taint="verified_external_rows",
+            taint="verified_external_rows", subtask=True,
             parallel_safe=True,
         ),
     ]

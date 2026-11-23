@@ -8,7 +8,7 @@ import { ProjectCurrentBasis } from "./project-current-basis";
 import styles from "./pai-conversation.module.css";
 
 type Source = { knowledge_review?: { state: string; label: string; review_due_at: string; applicability_scope: string }; citation_id: string; title: string; quote: string; source_revision: number; currentness?: string; read_basis_status?: string; fixed_body_available?: boolean; locator?: Record<string, unknown>; url?: string; object_url?: string; object_label?: string; relation?: unknown; group?: string; group_label?: string };
-type Answer = { lookup?: string; notice?: string | null; sources?: unknown; unknowns?: unknown; comparison?: unknown; task_result?: unknown; project_basis?: unknown };
+export type Answer = { kind?: string; lookup?: string; notice?: string | null; sources?: unknown; unknowns?: unknown; comparison?: unknown; task_result?: unknown; project_basis?: unknown };
 const uuid = /^[a-f0-9-]{36}$/i;
 const sourcePath = /^\/api\/v1\/(?:personal|categories\/[a-f0-9-]{36})\/agent-runs\/[a-f0-9-]{36}\/assistant-sources\/[a-f0-9-]{36}(?:\?change_id=[a-f0-9]{64})?$/i;
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
@@ -97,7 +97,7 @@ function SourceCard({ source, anchorId, collapsed = false }: { source: Source; a
   return <li id={anchorId} className={styles.answerSource}>{collapsed ? <details><summary>已收起不相关结果</summary>{content}</details> : content}</li>;
 }
 
-export function AnswerSources({ answer, collapsedCitationIds = [] }: { answer?: Answer; collapsedCitationIds?: string[] }) {
+export function AnswerSources({ answer, collapsedCitationIds = [], showNotice = true }: { answer?: Answer; collapsedCitationIds?: string[]; showNotice?: boolean }) {
   const sourceDetails = useRef<HTMLDetailsElement>(null);
   if (!answer || answer.lookup === "not_run") return null;
   const rows = sources(answer.sources);
@@ -106,8 +106,9 @@ export function AnswerSources({ answer, collapsedCitationIds = [] }: { answer?: 
     <ProjectCurrentBasis value={answer.project_basis}/>
     <AnswerComparison value={answer.comparison}/>
     <AnswerTaskResult value={answer.task_result} sources={rows} collapsedCitationIds={collapsedCitationIds} onSource={() => { if (sourceDetails.current) sourceDetails.current.open = true; }}/>
-    {answer.notice && <p className={styles.lookupNote}>{answer.notice}</p>}
+    {showNotice && answer.notice && <p className={styles.lookupNote}>{answer.notice}</p>}
     {rows.length > 0 && <details ref={sourceDetails} className={styles.runDetails}><summary>来源 · {new Set(rows.map(row => row.citation_id)).size}</summary><ol className={styles.answerSources}>{rows.map((row, index) => <SourceCard key={`${row.citation_id}:${index}`} anchorId={`assistant-source-${row.citation_id}-${index}`} source={row} collapsed={collapsedCitationIds.includes(row.citation_id)} />)}</ol></details>}
-    {unknowns.length > 0 && <p className={styles.lookupNote}>待确认：{unknowns.join("；")}</p>}
+    {unknowns.length === 1 && <p className={styles.lookupNote}>待确认：{unknowns[0]}</p>}
+    {unknowns.length > 1 && <details className={styles.runDetails}><summary>待确认 · {unknowns.length} 项</summary><ul className="list-disc space-y-1 pl-4">{unknowns.map((item, index) => <li key={index}>{item}</li>)}</ul></details>}
   </div>;
 }

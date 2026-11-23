@@ -8,8 +8,8 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.dialects import postgresql
 
-from pdos_next.agent.kernel import project_current_context as facts
-from pdos_next.agent.kernel import project_work_task_context as work
+from pdos_next.agent.domain_bindings import project_current_context as facts
+from pdos_next.agent.domain_bindings import project_work_task_context as work
 from pdos_next.core.models import Artifact, OriginalSecurity, Product, UploadedOriginal
 from pdos_next.core.service import Context, digest
 from pdos_next.domain.categories.preproject.models import ProjectOpenItem
@@ -275,7 +275,8 @@ def test_sql_scope_keyset_order_and_actual_plan_are_closed():
     query = work.task_query(reading.ctx, reading.project)
     sql = str(query.compile(dialect=postgresql.dialect()))
     assert all("work_task_currents." + name + " =" in sql for name in work.SCOPE)
-    assert "ORDER BY work_task_currents.task_id" in sql and "FOR UPDATE" not in sql
+    assert "ORDER BY CASE WHEN (work_task_currents.state IN" in sql
+    assert "work_task_currents.task_id" in sql and "FOR UPDATE" not in sql
     assert "principals.active" not in sql  # Assigned identity survives deactivation.
     assert 21 in query.compile().params.values()
     assert "project_tasks.id AS" in sql and "plan_revisions.id AS" in sql

@@ -6,12 +6,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from pdos_next.agent.kernel.context_budget import fit_messages
-from pdos_next.agent.kernel.context_runtime import progress_message, protected_result
+from pdos_next.agent.domain_bindings.tools import default_registry
+from pdos_next.agent.kernel.context_runtime import progress_message
 from pdos_next.agent.kernel.disclosure import disclosure
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.result_continuation import page_view
-from pdos_next.agent.kernel.tools import default_registry
+from pdos_next.agent.kernel.prompts import PromptCatalog
+from pdos_next.agent.session.context_admission import fit_messages
+from pdos_next.agent.session.context_cleanup import protected_result
+from pdos_next.agent.subtasks.result_continuation import page_view
 from pdos_next.errors import DomainError
 from tests.agent.kernel.context_x3_capacity import (
     ROUTE,
@@ -35,7 +37,22 @@ def test_restricted_face_reuses_exact_existing_read_specs_and_fixed_system():
     for name in TOOLS:
         assert restricted.get(name) == original.get(name)
         assert restricted.get(name).tier == 'READ'
-    assert AgentKernel(None, restricted).system == AgentKernel(None, original).system
+    restricted_kernel = AgentKernel(None, restricted)
+    original_kernel = AgentKernel(None, original)
+    assert restricted_kernel.catalog.index
+    assert restricted_kernel.system == original_kernel.system
+
+
+def test_default_skill_digests_follow_the_selected_prompt():
+    prompt = PromptCatalog().version("1.1.0")
+    installed = AgentKernel(None, default_registry(), prompt=prompt)
+    fallback = AgentKernel(None, registry(), prompt=prompt)
+    assert fallback.prompt_identity == installed.prompt_identity
+    assert fallback.catalog.prompt_version == installed.catalog.prompt_version == prompt.version
+    for entry in installed.catalog.index:
+        key = entry["key"]
+        expected_digest = installed.catalog.configuration(key).digest
+        assert fallback.catalog.configuration(key).digest == expected_digest
 
 
 def test_capacity_is_bounded_ordinary_transport_not_evidence_or_business_facts():

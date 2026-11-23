@@ -27,6 +27,7 @@ class RevertPlan:
     subjects: tuple
     epoch: int | None
     item_plan: object | None = None
+    npi_plan: object | None = None
 
 
 @command_inputs_once
@@ -39,7 +40,7 @@ def prepared(s, ctx, command, scope, payload):
         if command.expected_revision != claim.revision:
             raise DomainError("VERSION_CONFLICT", "待撤回记录已变化。")
         return RevertPlan(claim, (receipt,), (claim,), None)
-    from pdos_next.agent.kernel.persistence import prepare_run_revert
+    from pdos_next.agent.session.run_store import prepare_run_revert
     from pdos_next.domain.categories.preproject.evidence_models import EvidenceLink
 
     run, receipts = prepare_run_revert(s, ctx, payload.run_id, lock=True)
@@ -49,6 +50,18 @@ def prepared(s, ctx, command, scope, payload):
         or command.expected_revision != run.cancel_epoch + 1
     ):
         raise DomainError("VERSION_CONFLICT", "运行范围或撤回状态已变化，请重新核对。")
+    from pdos_next.domain.projects.npi.automatic import OPERATIONS as NPI_AUTOMATIC
+
+    if any(receipt.operation in NPI_AUTOMATIC for receipt in receipts):
+        from pdos_next.domain.projects.npi.withdrawal import prepare
+
+        return RevertPlan(
+            run,
+            tuple(receipts),
+            (),
+            run.cancel_epoch,
+            npi_plan=prepare(s, ctx, command, run, receipts),
+        )
     from pdos_next.domain.categories.products import definition_items
 
     item_plan = (
@@ -204,12 +217,37 @@ def preview_view(s, ctx, command, scope, payload):
             }
             for r in plan.receipts
         ],
-        "effect": "撤回全部尚未被后续工作消费的草稿，原文、运行结果与历史回执保留。",
+        **({"npi": plan.npi_plan.body} if plan.npi_plan else {}),
+        "effect": (
+            "逐项撤回符合条件的生成计划、任务与阶段设置，所列受保护结果及原始回执保留。"
+            if plan.npi_plan
+            else "撤回全部尚未被后续工作消费的草稿，原文、运行结果与历史回执保留。"
+        ),
     }
 
 
 def apply(s, ctx, command, scope, payload):
     plan = prepared(s, ctx, command, scope, payload)
+    if plan.npi_plan:
+        from pdos_next.domain.projects.npi.withdrawal import apply as withdraw_planning
+
+        changes = withdraw_planning(s, ctx, command, scope, plan.npi_plan)
+        return (
+            SimpleNamespace(
+                id=plan.target.id,
+                revision=plan.epoch + 1,
+                status="reverted",
+                npi_prepared=plan.npi_plan,
+                action_result={
+                    "receipt_ids": [str(receipt.id) for receipt in plan.receipts],
+                    "execution_state": plan.target.state,
+                    "npi_changes": changes,
+                    "retained_items": plan.npi_plan.body["retained"],
+                },
+            ),
+            "agent_run",
+            "private",
+        )
     from pdos_next.domain.categories.preproject.evidence_models import EvidenceLink
 
     receipt_id = uuid4()
@@ -246,8 +284,12 @@ def apply(s, ctx, command, scope, payload):
 
 
 def finalize_receipt(s, ctx, command, scope, payload, subject, receipt):
+    if getattr(subject, "npi_prepared", None):
+        from pdos_next.domain.projects.npi.withdrawal import finalize
+
+        finalize(s, ctx, command, subject.npi_prepared, receipt)
     if payload.run_id:
-        from pdos_next.agent.kernel.persistence import finish_run_revert
+        from pdos_next.agent.session.run_store import finish_run_revert
 
         finish_run_revert(
             s,
@@ -258,6 +300,6 @@ def finalize_receipt(s, ctx, command, scope, payload, subject, receipt):
         )
     # P41 item 8 / P109: a withdrawal can push a pilot T0 qualification over its
     # threshold; the database records the hold from the facts in this transaction.
-    from pdos_next.agent.kernel.skill_quality import record_breaches
+    from pdos_next.agent.governance.skill_quality import record_breaches
 
     record_breaches(s, ctx.tenant_id)

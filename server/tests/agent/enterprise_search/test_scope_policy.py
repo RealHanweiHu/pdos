@@ -6,8 +6,8 @@ from uuid import uuid4
 import pytest
 from pdos_next.agent.enterprise_search import assistant_scope as policy
 from pdos_next.agent.enterprise_search.assistant_schemas import AssistantSearchInput
-from pdos_next.agent.kernel.search_preferences import SearchPreferences
-from pdos_next.agent.kernel.work_state import ChangeInput
+from pdos_next.agent.session.search_preferences import SearchPreferences
+from pdos_next.agent.session.work_state import ChangeInput
 from pdos_next.core.service import digest
 from pydantic import ValidationError
 

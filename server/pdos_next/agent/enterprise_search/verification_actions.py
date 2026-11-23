@@ -6,9 +6,9 @@ from uuid import NAMESPACE_URL, UUID, uuid5
 
 from pydantic import Field
 
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.requested_skills import RequestedSkill, validate
-from pdos_next.agent.kernel.skills import SkillCatalog
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.domain_bindings.requested_skills import RequestedSkill, validate
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.core.contracts import SourceRead
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.errors import DomainError

@@ -1,0 +1,82 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P13",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "partial",
+  "seconds": 43.5,
+  "clarifications": [],
+  "run_id": "51bed51b-9424-42b7-83da-2b5d82d9a511",
+  "tenant_id": "2d611703-4632-4ea3-a679-d20f7ff51c80",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 115659,
+  "held_tokens": 0,
+  "answer": "用一句话概括当前页面：合成试产周会纪要记录第二轮样机 20 台、气密性复测通过 18 台、2 台待拆解，未登记量产审批结果。按服务器权限重新读取固定版本时，该品类内检索无命中，也无可绑定的固定版本附件或只读资料源，故结论仅基于用户提供的页面文本（未保存输入，仅供讨论），未经库内核对。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T13:11:31.216527+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "该试产周会纪要是否存在可读取的库内登记文档或固定版本附件（本轮检索与材料读取均未命中）",
+        "量产审批是否已在其他来源（如变更/放行记录）登记，本轮未核实"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [
+    "是否需要在下一轮继续在本品类内查找试产/制造类登记文档，以核对量产审批状态？"
+  ],
+  "unfinished": [
+    "在服务器上重新读取/绑定该试产周会纪要的固定版本并与页面文本核对（本轮查找预算已用尽）",
+    "核实量产审批结果是否已在变更/放行类记录中登记"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.list": {
+      "failed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 6
+    },
+    "platform.read": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "d036e0f617453a71b50350e855da9dd3ae6688570c14423a68b60e26402a8c4d",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

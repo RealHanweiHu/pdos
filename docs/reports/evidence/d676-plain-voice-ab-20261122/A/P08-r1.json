@@ -1,0 +1,79 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P08",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "partial",
+  "seconds": 56.0,
+  "clarifications": [],
+  "run_id": "57f399c8-54c7-483d-96ff-dafc88f3a595",
+  "tenant_id": "59040b0a-0aaf-45f5-96f1-056c95271250",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 96595,
+  "held_tokens": 0,
+  "answer": "没查到 A12 试产不良率的可核数据。当前品类（汽车充气泵）范围内，平台/项目对象、Build 与试产批次记录、品质问题、证据库、品类知识库、企业检索全部返回 0 条；本次会话也无历史问答可回溯。因此我不能给出任何不良率数值——缺证据就是未知，不做估算。按系统当前时间 2026-11-22 推算，\"上个月\"= 2026年10月，但我尚未找到任何属于该时段或任何时段的 A12 试产记录。补检索（更宽关键词 + include_history 翻历史）因本轮查找预算用尽被系统拦下，未能完成。请确认 A12 的产品/项目标识，或授权扩大检索范围，我再在同一会话里深入查。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:03:32.934391+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "A12 试产的不良率数值：未在当前可读范围找到任何批次/试产记录，无法给出数值",
+        "A12 对应的产品或项目标识：当前品类（汽车充气泵）平台与项目列表为空，无法定位对象",
+        "试产统计口径（不良率的分母与判定标准）未在任何已读资料中出现",
+        "'上个月'对应时段按系统时间 2026-11-22 推算为 2026年10月，但该时段无 A12 相关记录可供核对"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [
+    "A12 对应的产品/项目，能否给一个可定位的标识（产品编号、项目编号或产品名称）？",
+    "是否授权我在本会话继续深入查（含历史记录与更宽关键词、扩大到本品类以外的范围）？"
+  ],
+  "unfinished": [
+    "补检索未完成：更宽关键词 + include_history 翻历史（第二次 assistant.search 被 RATE_LIMITED 拦下），尚未确认是否存在跨品类的 A12 记录",
+    "未取得任何 A12 试产批次/缺陷原始记录，因此不良率数值仍为未知，未做估算"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 5
+    },
+    "platform.read": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

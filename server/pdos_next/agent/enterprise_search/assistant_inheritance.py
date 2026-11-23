@@ -6,9 +6,9 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import defer
 
-from pdos_next.agent.kernel.conversation import lineage
-from pdos_next.agent.kernel.execution import scope_for_run
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.conversation import lineage
+from pdos_next.agent.domain_bindings.execution import scope_for_run
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
 
@@ -48,7 +48,7 @@ def registry(session, run, *, include_self=False):
     if set(by_id) != set(identities):
         ledger.deny("lineage_unreadable")
     ordered = ([run] if include_self else []) + [by_id[identity] for identity in identities]
-    from pdos_next.agent.kernel.context_restart import citation_roots
+    from pdos_next.agent.session.context_restart import citation_roots
 
     roots = citation_roots(session, run)
     for origin in ordered:
@@ -157,7 +157,7 @@ def page(session, run, data, *, excluded=()):
     # Updated metadata establishes ongoing ACL only. fixed() keeps the original
     # revision/hash/locator; extract must still read that exact body or fail closed.
     actual, _missing = current(session, selected, allow_updated=set(selected))
-    from pdos_next.agent.kernel.context_corrections import accepts, frozen_condition
+    from pdos_next.agent.session.context_corrections import accepts, frozen_condition
 
     condition = frozen_condition(run)
     readable = [cid for cid in keys if cid in actual

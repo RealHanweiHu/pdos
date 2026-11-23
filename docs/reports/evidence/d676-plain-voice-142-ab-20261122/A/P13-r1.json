@@ -1,0 +1,118 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P13",
+  "inputs_sha256": "959007e680c4770c267f7f7ac33362e3470be4e94b363b6cfa0ba6f80838788a",
+  "status": "partial",
+  "seconds": 104.5,
+  "clarifications": [],
+  "run_id": "3668bdfe-5fe6-4120-876b-84a9b1e599fb",
+  "tenant_id": "940296f4-8fb6-4ff7-9012-7cbe2c078c83",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 247843,
+  "held_tokens": 0,
+  "answer": "在你当前能看到的范围内，没有查到未完成的任务记录。我查了本会话的工作状态、历史对话、个人记忆条目，以及企业资料里的项目状态、外部等待、问题、变更、试产、验证等条目，返回都是空的；当前品类「汽车充气泵」也还没有型号、竞品、参数或提案资料。需要注意，任务管理这个能力在本次范围没有启用，我看不到通过任务系统登记的条目；如果你手上有任务清单，贴过来或在对应页面办理，我可以逐条梳理并排优先级。",
+  "result": {
+    "limits": [
+      "任务管理能力在本次租户与范围未启用，无法读取任务系统登记的条目"
+    ],
+    "category": {
+      "name": "汽车充气泵",
+      "status": "active",
+      "products": 0,
+      "parameters": 0,
+      "competitors": 0,
+      "proposals_visible": 0
+    },
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T16:31:26.691424+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "next_step": "确认你要看的任务属于哪一类（立项品类定义、规格与竞品对比、试产与验证安排，或任务系统待办），我再逐条梳理",
+    "open_tasks": [],
+    "sources_checked": [
+      "本会话工作状态（未完成项、待决问题）",
+      "历史对话记录",
+      "个人记忆条目与情景",
+      "企业资料检索：项目状态、外部等待、问题、品质问题、变更、试产、验证、现场反馈",
+      "品类与平台对象读取（品类、型号、竞品、参数、平台）"
+    ]
+  },
+  "questions": [
+    "你问的“任务”主要指哪一类？"
+  ],
+  "unfinished": [
+    "任务管理能力在本次租户与范围未启用，无法读取任务系统登记的待办与承诺记录",
+    "当前品类仍无型号、竞品、参数与提案资料，尚未开始的下一步需你确认优先级"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.citations.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.competitors.list": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 3
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 11
+    },
+    "platform.read": {
+      "completed": 3
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.1-plain-answers-draft",
+    "prompt_digest": "d26d796d8a6dd5ae4afaed5eb10f4fa8c1dbdd4027d682b50b17f01ef6bf2068",
+    "system_digest": "ba3386d572dab633736ee2776e9b31be068dc31ad6467c000ed8470b3d972839",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

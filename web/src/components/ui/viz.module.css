@@ -1,0 +1,77 @@
+/* Tone palette shared by calendar chips, swimlane bars and stacked bars. */
+.dot, .chip, .bar, .marker, .stackTrack > i { --tone: var(--text-tertiary); }
+:is(.dot, .chip, .bar, .marker, .stackTrack > i)[data-tone="success"] { --tone: #16a34a; }
+:is(.dot, .chip, .bar, .marker, .stackTrack > i)[data-tone="warning"] { --tone: #d97706; }
+:is(.dot, .chip, .bar, .marker, .stackTrack > i)[data-tone="danger"] { --tone: var(--destructive); }
+:is(.dot, .chip, .bar, .marker, .stackTrack > i)[data-tone="primary"] { --tone: var(--primary); }
+:is(.dot, .chip, .bar, .marker, .stackTrack > i)[data-tone="info"] { --tone: #2563eb; }
+:global(.dark) :is(.dot, .chip, .bar, .marker, .stackTrack > i)[data-tone="success"] { --tone: #4ade80; }
+:global(.dark) :is(.dot, .chip, .bar, .marker, .stackTrack > i)[data-tone="warning"] { --tone: #fbbf24; }
+:global(.dark) :is(.dot, .chip, .bar, .marker, .stackTrack > i)[data-tone="info"] { --tone: #60a5fa; }
+.dot { display: inline-block; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--tone); }
+
+/* ---------------------------------------------------------------- Calendar */
+.calendar { min-width: 0; }
+.calHead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 10px; }
+.calHead h3 { margin: 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.calNav { display: inline-flex; align-items: center; gap: 2px; }
+.calNav button { display: inline-grid; place-items: center; min-width: 28px; height: 26px; padding: 0 8px; border-radius: 6px; color: var(--text-subtle); font-size: 12px; cursor: pointer; }
+.calNav button:hover { background: var(--muted); color: var(--foreground); }
+.calNote { margin-left: auto; color: var(--text-subtle); font-size: 12px; }
+.grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--border); border-left: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.weekday { padding: 6px 8px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); color: var(--text-subtle); font-size: 11px; text-align: right; }
+.cell { display: flex; flex-direction: column; gap: 3px; min-width: 0; min-height: 104px; padding: 6px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); }
+.cell[data-weekend] { background: color-mix(in srgb, var(--muted) 45%, var(--surface)); }
+.cell[data-out] { background: color-mix(in srgb, var(--muted) 70%, var(--surface)); }
+.cell[data-out] .dayNum { color: var(--text-tertiary); }
+.dayNum { align-self: flex-end; min-width: 22px; height: 22px; margin-bottom: 2px; border-radius: 999px; color: var(--text-subtle); font-size: 11.5px; line-height: 22px; text-align: center; font-variant-numeric: tabular-nums; }
+.cell[data-today] .dayNum { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+.chip { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; height: 22px; padding: 0 6px; border: 0; border-radius: 4px; background: color-mix(in srgb, var(--tone) 10%, transparent); color: var(--foreground); font-size: 11.5px; text-align: left; cursor: default; }
+button.chip { cursor: pointer; }
+button.chip:hover { background: color-mix(in srgb, var(--tone) 18%, transparent); }
+.chip > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip > .dot, .chip > i { background: var(--tone); }
+.more { align-self: flex-start; padding: 0 6px; color: var(--text-subtle); font-size: 11px; cursor: pointer; }
+.more:hover { color: var(--foreground); }
+.agenda { display: none; margin: 0; padding: 0; list-style: none; }
+.agenda > li { display: flex; flex-direction: column; gap: 4px; padding: 10px 0; border-bottom: 1px solid var(--border-soft); }
+.agendaDay { color: var(--text-subtle); font-size: 12px; }
+.agendaDay[data-today] { color: var(--primary); font-weight: 600; }
+.agendaEmpty { color: var(--text-subtle); font-size: 13px; }
+.agenda .chip { height: 32px; font-size: 13px; }
+@media (max-width: 640px) { .grid { display: none; } .agenda { display: block; } }
+
+/* --------------------------------------------------------------- Swimlanes */
+.lanes { min-width: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.laneScroll { overflow-x: auto; }
+.laneTable { min-width: 760px; }
+.axis, .lane { display: grid; grid-template-columns: 200px minmax(0, 1fr); }
+.axis { position: sticky; top: 0; z-index: 1; height: 30px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.laneLabelHead { padding: 0 12px; border-right: 1px solid var(--border); color: var(--text-subtle); font-size: 11px; line-height: 30px; }
+.track { position: relative; min-width: 0; }
+.tick { position: absolute; top: 0; padding-left: 4px; color: var(--text-subtle); font-size: 11px; line-height: 30px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.lane + .lane { border-top: 1px solid var(--border-soft); }
+.laneLabel { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0; padding: 8px 12px; border-right: 1px solid var(--border); }
+.laneLabel > button, .laneLabel > strong { min-width: 0; overflow: hidden; color: var(--foreground); font-size: 12.5px; font-weight: 500; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.laneLabel > button { cursor: pointer; }
+.laneLabel > button:hover { color: var(--primary); }
+.laneLabel > small { color: var(--text-subtle); font-size: 11px; }
+.gridLine { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border-soft); }
+.todayLine { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--primary); opacity: .55; }
+.bar, .marker { position: absolute; display: flex; align-items: center; gap: 6px; height: 22px; border: 0; font-size: 11.5px; white-space: nowrap; text-align: left; cursor: default; }
+button.bar, button.marker { cursor: pointer; }
+.bar { padding: 0 8px; border-radius: 4px; background: color-mix(in srgb, var(--tone) 16%, var(--surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 35%, transparent); color: var(--foreground); }
+button.bar:hover { background: color-mix(in srgb, var(--tone) 26%, var(--surface)); }
+.marker { margin-left: -6px; padding: 0 6px 0 0; background: transparent; color: var(--foreground); }
+.marker > span, .bar > span { overflow: visible; }
+.diamond { flex: none; width: 10px; height: 10px; margin-left: 1px; border-radius: 2px; background: var(--tone); transform: rotate(45deg); }
+button.marker:hover > span { color: var(--primary); }
+@media (max-width: 640px) { .axis, .lane { grid-template-columns: 132px minmax(0, 1fr); } }
+
+/* ------------------------------------------------------------- StackedBar */
+.stacked { margin: 0; min-width: 0; }
+.stackTrack { display: flex; gap: 2px; height: 8px; border-radius: 999px; overflow: hidden; background: var(--muted); }
+.stackTrack > i { display: block; min-width: 4px; background: var(--tone); }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 8px; color: var(--text-subtle); font-size: 12px; }
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.legend b { color: var(--foreground); font-weight: 600; font-variant-numeric: tabular-nums; }

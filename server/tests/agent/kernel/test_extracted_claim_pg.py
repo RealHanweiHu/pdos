@@ -6,8 +6,9 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy import select
 
-from pdos_next.agent.kernel.bindings import ModelBinding, SkillBinding, WriteSource, execution_key
-from pdos_next.agent.kernel.models import AgentEvent, AgentToolCall
+from pdos_next.agent.kernel.bindings import SkillBinding, WriteSource, execution_key
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.session.models import AgentEvent, AgentToolCall
 from pdos_next.core.models import Claim, Receipt
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_extract_dispatch_pg import (

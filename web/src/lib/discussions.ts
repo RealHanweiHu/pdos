@@ -122,7 +122,7 @@ export function mentionChoices(options: Mentionable | null, query: string): Choi
   const all: Choice[] = options.can_mention_all && match("全体") ? [{ key: "all", kind: "all", label: "全体", detail: "本项目全部成员", token: mentionToken("all", "全体"), disabled: false }] : [];
   // 小Pai is offered first when available; it is never a person or a recipient.
   const agent: Choice[] = (match("小Pai") || match("xiaopai") || match("pai")) ? [{
-    key: "agent", kind: "agent", label: "小Pai", detail: options.agent.available ? "按你的权限发起一次运行" : "当前不可用",
+    key: "agent", kind: "agent", label: "小Pai", detail: options.agent.available ? "让小Pai 回答" : "当前不可用",
     token: mentionToken("agent", "小Pai"), disabled: !options.agent.available, reason: options.agent.note || undefined,
   }] : [];
   return [...agent, ...people, ...roles, ...all].slice(0, 12);
@@ -155,7 +155,7 @@ export function cardNote(card: AgentCard): string | null {
   if (card.delivery === "private") {
     const who = card.own ? "你" : card.requester_name;
     if (card.share_mode === "body") return `${who}已把回复正文分享到串里。`;
-    if (card.share_mode === "link") return card.own ? "你已分享回复链接；成员打开时按各自权限核对全部来源。" : `${who}分享了回复链接；打开前按你的权限核对全部来源。`;
+    if (card.share_mode === "link") return card.own ? "你已分享回复链接。" : `${who}分享了回复链接；打开前按你的权限核对全部来源。`;
     return `回复只给${who}看${card.reason_label ? `：${card.reason_label}` : ""}。`;
   }
   if (card.delivery === "none") return card.reason_label ? `${card.reason_label}。` : "这次没有回复。";

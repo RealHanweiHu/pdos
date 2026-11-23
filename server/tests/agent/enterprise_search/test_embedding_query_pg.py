@@ -18,10 +18,10 @@ from pdos_next.agent.enterprise_search.assistant_adapter import AssistantReadAda
 from pdos_next.agent.enterprise_search.embedding_profiles import active
 from pdos_next.agent.enterprise_search.embedding_query import QueryEmbedding, QueryPorts
 from pdos_next.agent.enterprise_search.embedding_query_binding import TOOL, bind, key, payload
-from pdos_next.agent.kernel.bindings import ModelBinding
-from pdos_next.agent.kernel.models import AgentToolCall, ValidationBudget
-from pdos_next.agent.kernel.persistence import KernelStore
-from pdos_next.agent.kernel.read_execution import build_read_binding
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.session.models import AgentToolCall, ValidationBudget
+from pdos_next.agent.session.run_store import KernelStore
+from pdos_next.agent.session.read_execution import build_read_binding
 from tests.agent.enterprise_search.embedding_harness import command_for, ports_for, save_profile
 from tests.agent.kernel import test_domain_adapter_transactions as native
 from tests.agent.kernel.test_cost_budget import wallet

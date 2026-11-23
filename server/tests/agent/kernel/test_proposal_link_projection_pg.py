@@ -8,9 +8,9 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
-from pdos_next.agent.kernel.proposal_context import KEY
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
+from pdos_next.agent.domain_bindings.proposal_context import KEY
 from pdos_next.core.models import Grant, Receipt, now
 from pdos_next.domain.categories.preproject.evidence_models import EvidenceLink
 from pdos_next.errors import DomainError

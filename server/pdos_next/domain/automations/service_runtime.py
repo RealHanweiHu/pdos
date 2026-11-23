@@ -3,7 +3,7 @@
 from datetime import timedelta
 from uuid import UUID, uuid4
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Outbox, Receipt, now
 from pdos_next.core.service import Context, digest, require_access

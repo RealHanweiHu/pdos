@@ -5,9 +5,9 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.persistence import KernelStore
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.session.run_store import KernelStore
 from pdos_next.agent.memory.index import index_episode
 from pdos_next.agent.memory.recall import catalog, frozen_catalog
 from pdos_next.agent.memory.tool import memory_search
@@ -181,7 +181,7 @@ def test_cross_session_history_returns_no_page_material_and_no_words_of_an_uncov
 
     from sqlalchemy import text
 
-    from pdos_next.agent.kernel.work_state import PAGE_MATERIAL_BOUNDARY
+    from pdos_next.agent.session.work_state import PAGE_MATERIAL_BOUNDARY
 
     marker, private_words = "PAGE-MATERIAL-7F3A", "私有提案的目标成本"
     earlier, first = start(setup, goal="比较三家气泵供应商的报价和交期"
@@ -233,7 +233,7 @@ def test_recent_catalog_is_background_same_scope_and_never_for_personal_runs(set
     ) as (s, run):
         assert catalog(s, run) is None
     # The catalog fits the combined context contract and lands in the envelope.
-    from pdos_next.agent.kernel.context_projection import project
+    from pdos_next.agent.session.context_projection import project
     from pdos_next.agent.memory.recall import CONTEXT_SCHEMA
 
     schema = {"type": "object", "properties": {"memory": CONTEXT_SCHEMA},
@@ -241,7 +241,7 @@ def test_recent_catalog_is_background_same_scope_and_never_for_personal_runs(set
     projected, omitted, issues = project({"memory": value}, schema)
     assert projected == {"memory": value} and omitted == issues == []
     host = Bootstrap(setup.engine)
-    from pdos_next.agent.kernel.host import BoundHost
+    from pdos_next.agent.domain_bindings.host import BoundHost
 
     envelope = BoundHost(host.store, host.adapters()).skill_context(
         scope(setup, current), "继续", bindings=())
@@ -261,9 +261,10 @@ def test_dingtalk_and_automation_runs_read_no_personal_memory():
     assert unavailable(service, None)[0] == "not_conversation"
 
 
-def test_revoked_source_hides_the_episode_and_stops_further_sending(setup):
+def test_revoked_source_hides_the_episode_and_stops_further_sending(setup, monkeypatch, tmp_path):
     from pdos_next.core.models import ObjectAudience
-    from tests.agent.enterprise_search.test_assistant_pg import SyntheticClient, execute, fixture
+    from tests.agent.enterprise_search.test_assistant_pg import SyntheticClient, fixture
+    from tests.agent.kernel.xiaopai_graph_plugin_harness import finish_search_with_worker
     from tests.agent.enterprise_search.test_retrieval_pg import index
     from tests.categories.preproject.test_g0 import post, request
 
@@ -281,8 +282,10 @@ def test_revoked_source_hides_the_episode_and_stops_further_sending(setup):
         session.flush()
         audience_id = audience.id
     index(setup, identity)
+    monkeypatch.setenv("PDOS_OBJECT_ROOT", str(tmp_path))
     _reader, actual, main_host, _adapter = fixture(setup, SyntheticClient())
-    assert execute(_reader, actual, main_host)["status"] == "completed"
+    output = finish_search_with_worker(setup, actual, main_host)
+    assert output["status"] == "completed", output
     origin = indexed(setup, actual.run_id)
     assert origin.goal == "以前漏气怎么处理？"
     current, _ = start(setup, personal=True, goal="漏气")

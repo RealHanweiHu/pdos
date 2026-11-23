@@ -5,14 +5,11 @@ from uuid import UUID
 
 from pydantic import ConfigDict, Field
 
-from pdos_next.agent.kernel.bindings import ModelBinding
-from pdos_next.agent.kernel.execution import check_run_binding
-from pdos_next.agent.kernel.models import AgentToolCall
-from pdos_next.agent.kernel.read_execution import (
-    ReadBinding,
-    ReadSource,
-    build_read_binding,
-)
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.domain_bindings.execution import check_run_binding
+from pdos_next.agent.session.models import AgentToolCall
+from pdos_next.agent.session.read_execution import ReadBinding, build_read_binding
+from pdos_next.agent.kernel.bindings import ReadSource
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
@@ -45,7 +42,7 @@ class QueryBinding(StrictModel):
 
 def source(session, scope, run, identity, arguments):
     """The actual READ and its completed model reply own query text and identity."""
-    from pdos_next.agent.kernel.tools import default_registry
+    from pdos_next.agent.domain_bindings.tools import default_registry
 
     check_run_binding(run, scope)
     parent = session.get(AgentToolCall, identity)

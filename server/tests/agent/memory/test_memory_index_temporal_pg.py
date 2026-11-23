@@ -25,7 +25,7 @@ from temporalio.api.workflowservice.v1 import DescribeNamespaceRequest
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
 
-from pdos_next.agent.kernel.persistence import KernelStore
+from pdos_next.agent.session.run_store import KernelStore
 from pdos_next.agent.memory.index import dispatch_pending, workflow_id
 from pdos_next.agent.memory.index_workflow import MemoryEpisodeIndex
 from pdos_next.agent.memory.models import MemoryIndexEntry

@@ -8,7 +8,7 @@ from security_fixture import ensure_scanned, secured_runtime  # noqa: F401
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import AgentRun
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.models import (
     Artifact,
     Grant,

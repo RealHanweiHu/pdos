@@ -11,7 +11,7 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from pdos_next.agent.kernel import context_corrections, conversation, work_state
+from pdos_next.agent.session import context_corrections, conversation, work_state
 from pdos_next.core.contracts import SourceRead
 from pdos_next.core.service import Context, digest
 from pdos_next.errors import DomainError
@@ -21,12 +21,12 @@ from tests.agent.kernel.test_context_corrections import case
 def patched_api(tmp_path):
     # In the integrated tree the root applies the public API hook itself. The
     # stage alone leaves api.py immutable and validates its separate patch here.
-    from pdos_next.agent.kernel import api as actual
+    from pdos_next.agent.session import api as actual
 
     if "context_revision" in actual.StartInput.model_fields:
         return actual
     stage = Path(__file__).parents[4]
-    relative = Path("server/pdos_next/agent/kernel/api.py")
+    relative = Path("server/pdos_next/agent/session/api.py")
     target = tmp_path / relative
     target.parent.mkdir(parents=True)
     target.write_bytes((stage / relative).read_bytes())
@@ -122,22 +122,10 @@ def test_actual_start_freezes_only_original_human_sources_before_dispatch(monkey
         and len(run.versions["requested_context_selection"]["sources"]) == 1
     )
 
-    legacy = data.model_dump(
-        exclude={
-            "idempotency_key",
-            "project_id",
-            "requested_skills",
-            "search_preferences",
-            "verification_action",
-            "lookup_depth",
-            "context_revision",
-            "work_followup_action",
-            "restart_from_run_id",
-            "excluded_continued_skills",
-            "memory_off",
-            "memory_turn_off",
-        }
-    )
+    # Fixed fields of the original start request, including its null defaults.
+    legacy = data.model_dump(include={
+        "goal", "session_id", "continue_from_run_id", "product_id", "proposal_id", "sources",
+    })
     assert run.intent_digest == digest({"category_id": ctx.category_id, "request": legacy})
     monkeypatch.setattr(
         context_corrections,

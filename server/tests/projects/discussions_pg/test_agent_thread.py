@@ -17,7 +17,7 @@ from sqlalchemy import select, text, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun
+from pdos_next.agent.session.models import AgentEvent, AgentRun
 from pdos_next.agent.memory.models import MemorySessionSetting
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, ObjectAudience
@@ -625,8 +625,8 @@ def test_dispatcher_starts_one_delivery_per_ended_run(setup):
 
 def test_thread_content_reaches_the_model_context_as_a_dynamic_field(setup):
     """The registered host appends the frozen thread after the fixed prefix; no memory."""
-    from pdos_next.agent.kernel.bootstrap import Bootstrap
-    from pdos_next.agent.kernel.host import BoundHost
+    from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+    from pdos_next.agent.domain_bindings.host import BoundHost
 
     project = create_g0_project(setup, visibility="private")
     started = post_topic(setup, project, setup.human, "先说背景：模具延期两天")

@@ -19,7 +19,7 @@ import httpx
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.integrations.dingtalk.accounts import credential
 from pdos_next.integrations.dingtalk.models import Delivery, Message
 from pdos_next.integrations.dingtalk.official import OfficialAdapter

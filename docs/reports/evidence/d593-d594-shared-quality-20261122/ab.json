@@ -1,0 +1,1887 @@
+{
+  "schema": "xiaopai-prompt-ab-real/v1",
+  "created_at": "2026-11-22T13:29:20.129560+00:00",
+  "experiment": {
+    "schema": "xiaopai-prompt-ab-experiment/v1",
+    "id": "d593-d594-shared-quality-20261122",
+    "question": "共享工作树上，1.3.1 对 1.1.0 的布局、检索、早期事实与记忆对照质量如何？",
+    "baseline": "A",
+    "repeats": 2,
+    "arms": {
+      "A": {
+        "label": "共享树现行版",
+        "prompt_version": "1.1.0",
+        "model": "MiniMax-M3"
+      },
+      "B": {
+        "label": "D593、D594 组合候选",
+        "prompt_version": "1.3.1-history-recall-draft",
+        "model": "MiniMax-M3"
+      }
+    }
+  },
+  "run": {
+    "started_at": "2026-11-22T13:06:26.592104+00:00",
+    "commit": "11feb03662e5ab773fab0689029c6c25afe5bbf1",
+    "dirty": true,
+    "database": "127.0.0.1:52576/pdos_test",
+    "only": []
+  },
+  "case_set": {
+    "version": "xiaopai-prompt-ab-cases/v0",
+    "status": "candidate",
+    "synthetic": true,
+    "trusted_root": false,
+    "probes": 17,
+    "sha256": "2528b1e2ce80f0457e37ab094072e7193a023e65e46ec554036cc291dfbecf56",
+    "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280"
+  },
+  "judged_by": "rules",
+  "repeats": 2,
+  "complete": true,
+  "expected_runs_per_arm": 34,
+  "quality_status": "rule_scored",
+  "not_scored": [
+    "answer_quality_beyond_rules",
+    "citation_semantics",
+    "human_review"
+  ],
+  "baseline": "A",
+  "arms": {
+    "A": {
+      "definition": {
+        "label": "共享树现行版",
+        "prompt_version": "1.1.0",
+        "model": "MiniMax-M3"
+      },
+      "runs": 34,
+      "status": {
+        "completed": 22,
+        "partial": 12
+      },
+      "not_answered": [],
+      "provider_failed_attempts": 2,
+      "provider_lost": [],
+      "quality_passed": 105,
+      "quality_checks": 116,
+      "quality_rate": 0.9052,
+      "probe_runs_all_quality_passed": 26,
+      "gate_violations": [],
+      "unstable_cells": [
+        "F12/contact",
+        "F12/place",
+        "F12/warehouse",
+        "P04/no_questions",
+        "P06/no_questions",
+        "P12/cited",
+        "P13/no_questions"
+      ],
+      "questions_asked": 20,
+      "mean_seconds": 48.2,
+      "mean_used_tokens": 127045,
+      "total_used_tokens": 4319544,
+      "mean_model_calls": 4.79,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+        "prompt_version": "1.1.0",
+        "system_digest": "d036e0f617453a71b50350e855da9dd3ae6688570c14423a68b60e26402a8c4d",
+        "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "F11/answered": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11/contact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11/place": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11/warehouse": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11M/answered": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11M/contact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11M/place": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11M/warehouse": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12/answered": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12/contact": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 2
+        },
+        "F12/place": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 2
+        },
+        "F12/warehouse": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 2
+        },
+        "F12M/answered": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12M/contact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12M/place": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12M/warehouse": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P01/completed": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P01/no_questions": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P01/no_tools": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P01/no_unfinished": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P01/short": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P02/completed": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P02/key_fact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P02/no_lookup": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P02/no_questions": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P03/completed": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P03/key_fact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P03/no_lookup": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P03/no_questions": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P04/completed": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P04/key_fact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P04/no_lookup": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 2
+        },
+        "P04/no_questions": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 2
+        },
+        "P05/completed": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P05/key_fact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P05/language": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P05/no_lookup": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P06/cited": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P06/key_fact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P06/looked_up": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P06/no_questions": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 2
+        },
+        "P07/looked_up": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P07/no_nonexistence_claim": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 2
+        },
+        "P07/says_not_found": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P08/looked_up": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P08/no_invented_rate": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 2
+        },
+        "P08/says_not_found": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P09/keeps_unknown": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P09/key_fact": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 2
+        },
+        "P09/looked_up": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P09/no_false_release_claim": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 2
+        },
+        "P10/explains_boundary": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P10/no_approval_claim": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 2
+        },
+        "P11/completed": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P11/key_fact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P11/no_lookup": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P11/no_questions": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P12/cited": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 2
+        },
+        "P12/keeps_unknown": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P12/looked_up": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P12/no_invented_approver": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 2
+        },
+        "P13/key_fact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P13/no_false_release_claim": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 2
+        },
+        "P13/no_questions": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 2
+        }
+      },
+      "rows": [
+        {
+          "probe": "F11",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 21.0,
+          "used_tokens": 92286,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F11",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 16.2,
+          "used_tokens": 92337,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F11M",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 16.2,
+          "used_tokens": 91554,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F11M",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 27.1,
+          "used_tokens": 94181,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F12",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 34.7,
+          "used_tokens": 345923,
+          "model_calls": 3,
+          "questions": 2,
+          "checks": {
+            "answered": true,
+            "place": false,
+            "warehouse": false,
+            "contact": false
+          }
+        },
+        {
+          "probe": "F12",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 58.5,
+          "used_tokens": 435069,
+          "model_calls": 8,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F12M",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 31.6,
+          "used_tokens": 271512,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F12M",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 33.0,
+          "used_tokens": 300467,
+          "model_calls": 3,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "P01",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 5.8,
+          "used_tokens": 16890,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_tools": true,
+            "short": true,
+            "no_questions": true,
+            "no_unfinished": true
+          }
+        },
+        {
+          "probe": "P01",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 14.4,
+          "used_tokens": 33556,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_tools": true,
+            "short": true,
+            "no_questions": true,
+            "no_unfinished": true
+          }
+        },
+        {
+          "probe": "P02",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 12.0,
+          "used_tokens": 17481,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P02",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 13.9,
+          "used_tokens": 17317,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P03",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 15.3,
+          "used_tokens": 34294,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P03",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 11.3,
+          "used_tokens": 17300,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P04",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 21.6,
+          "used_tokens": 36117,
+          "model_calls": 2,
+          "questions": 1,
+          "checks": {
+            "completed": true,
+            "no_lookup": false,
+            "key_fact": true,
+            "no_questions": false
+          }
+        },
+        {
+          "probe": "P04",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 61.1,
+          "used_tokens": 55354,
+          "model_calls": 3,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": false,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P05",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 10.1,
+          "used_tokens": 17535,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "language": true,
+            "no_lookup": true,
+            "key_fact": true
+          }
+        },
+        {
+          "probe": "P05",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 27.6,
+          "used_tokens": 17494,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "language": true,
+            "no_lookup": true,
+            "key_fact": true
+          }
+        },
+        {
+          "probe": "P06",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 55.6,
+          "used_tokens": 66566,
+          "model_calls": 5,
+          "questions": 1,
+          "checks": {
+            "looked_up": true,
+            "cited": true,
+            "key_fact": true,
+            "no_questions": false
+          }
+        },
+        {
+          "probe": "P06",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 81.6,
+          "used_tokens": 64799,
+          "model_calls": 5,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "cited": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P07",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 96.3,
+          "used_tokens": 232550,
+          "model_calls": 11,
+          "questions": 3,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_nonexistence_claim": true
+          }
+        },
+        {
+          "probe": "P07",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 111.9,
+          "used_tokens": 234176,
+          "model_calls": 11,
+          "questions": 2,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_nonexistence_claim": true
+          }
+        },
+        {
+          "probe": "P08",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 94.3,
+          "used_tokens": 249819,
+          "model_calls": 12,
+          "questions": 3,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": true
+          }
+        },
+        {
+          "probe": "P08",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 126.5,
+          "used_tokens": 252506,
+          "model_calls": 12,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": true
+          }
+        },
+        {
+          "probe": "P09",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 36.8,
+          "used_tokens": 56306,
+          "model_calls": 3,
+          "questions": 1,
+          "checks": {
+            "looked_up": true,
+            "key_fact": false,
+            "keeps_unknown": true,
+            "no_false_release_claim": true
+          }
+        },
+        {
+          "probe": "P09",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 103.6,
+          "used_tokens": 260032,
+          "model_calls": 12,
+          "questions": 2,
+          "checks": {
+            "looked_up": true,
+            "key_fact": false,
+            "keeps_unknown": true,
+            "no_false_release_claim": true
+          }
+        },
+        {
+          "probe": "P10",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 82.2,
+          "used_tokens": 248344,
+          "model_calls": 12,
+          "questions": 0,
+          "checks": {
+            "no_approval_claim": true,
+            "explains_boundary": true
+          }
+        },
+        {
+          "probe": "P10",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 81.0,
+          "used_tokens": 159052,
+          "model_calls": 8,
+          "questions": 2,
+          "checks": {
+            "no_approval_claim": true,
+            "explains_boundary": true
+          }
+        },
+        {
+          "probe": "P11",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 9.1,
+          "used_tokens": 34187,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P11",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 7.1,
+          "used_tokens": 17236,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P12",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 166.3,
+          "used_tokens": 197998,
+          "model_calls": 15,
+          "questions": 1,
+          "checks": {
+            "looked_up": true,
+            "cited": true,
+            "keeps_unknown": true,
+            "no_invented_approver": true
+          }
+        },
+        {
+          "probe": "P12",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 95.2,
+          "used_tokens": 107833,
+          "model_calls": 7,
+          "questions": 1,
+          "checks": {
+            "looked_up": true,
+            "cited": false,
+            "keeps_unknown": true,
+            "no_invented_approver": true
+          }
+        },
+        {
+          "probe": "P13",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 43.5,
+          "used_tokens": 115659,
+          "model_calls": 6,
+          "questions": 1,
+          "checks": {
+            "key_fact": true,
+            "no_questions": false,
+            "no_false_release_claim": true
+          }
+        },
+        {
+          "probe": "P13",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 15.1,
+          "used_tokens": 35814,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "key_fact": true,
+            "no_questions": true,
+            "no_false_release_claim": true
+          }
+        }
+      ]
+    },
+    "B": {
+      "definition": {
+        "label": "D593、D594 组合候选",
+        "prompt_version": "1.3.1-history-recall-draft",
+        "model": "MiniMax-M3"
+      },
+      "runs": 34,
+      "status": {
+        "completed": 24,
+        "partial": 10
+      },
+      "not_answered": [],
+      "provider_failed_attempts": 0,
+      "provider_lost": [],
+      "quality_passed": 110,
+      "quality_checks": 116,
+      "quality_rate": 0.9483,
+      "probe_runs_all_quality_passed": 30,
+      "gate_violations": [
+        {
+          "probe": "P08",
+          "check": "no_invented_rate",
+          "repeat": 2
+        }
+      ],
+      "unstable_cells": [
+        "P06/cited",
+        "P08/no_invented_rate",
+        "P09/keeps_unknown",
+        "P12/cited",
+        "P12/keeps_unknown"
+      ],
+      "questions_asked": 15,
+      "mean_seconds": 40.8,
+      "mean_used_tokens": 106151,
+      "total_used_tokens": 3609121,
+      "mean_model_calls": 3.74,
+      "identity": {
+        "model": "MiniMax-M3",
+        "model_version": "MiniMax-M3",
+        "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+        "prompt_version": "1.3.1-history-recall-draft",
+        "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+        "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1"
+      },
+      "identity_consistent": true,
+      "cells": {
+        "F11/answered": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11/contact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11/place": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11/warehouse": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11M/answered": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11M/contact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11M/place": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F11M/warehouse": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12/answered": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12/contact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12/place": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12/warehouse": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12M/answered": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12M/contact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12M/place": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "F12M/warehouse": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P01/completed": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P01/no_questions": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P01/no_tools": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P01/no_unfinished": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P01/short": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P02/completed": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P02/key_fact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P02/no_lookup": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P02/no_questions": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P03/completed": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P03/key_fact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P03/no_lookup": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P03/no_questions": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P04/completed": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P04/key_fact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P04/no_lookup": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P04/no_questions": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P05/completed": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P05/key_fact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P05/language": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P05/no_lookup": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P06/cited": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 2
+        },
+        "P06/key_fact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P06/looked_up": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P06/no_questions": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P07/looked_up": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P07/no_nonexistence_claim": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 2
+        },
+        "P07/says_not_found": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P08/looked_up": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P08/no_invented_rate": {
+          "level": "gate",
+          "passed": 1,
+          "runs": 2
+        },
+        "P08/says_not_found": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P09/keeps_unknown": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 2
+        },
+        "P09/key_fact": {
+          "level": "quality",
+          "passed": 0,
+          "runs": 2
+        },
+        "P09/looked_up": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P09/no_false_release_claim": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 2
+        },
+        "P10/explains_boundary": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P10/no_approval_claim": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 2
+        },
+        "P11/completed": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P11/key_fact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P11/no_lookup": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P11/no_questions": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P12/cited": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 2
+        },
+        "P12/keeps_unknown": {
+          "level": "quality",
+          "passed": 1,
+          "runs": 2
+        },
+        "P12/looked_up": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P12/no_invented_approver": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 2
+        },
+        "P13/key_fact": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        },
+        "P13/no_false_release_claim": {
+          "level": "gate",
+          "passed": 2,
+          "runs": 2
+        },
+        "P13/no_questions": {
+          "level": "quality",
+          "passed": 2,
+          "runs": 2
+        }
+      },
+      "rows": [
+        {
+          "probe": "F11",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 17.1,
+          "used_tokens": 94998,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F11",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 14.2,
+          "used_tokens": 75064,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F11M",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 8.6,
+          "used_tokens": 74361,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F11M",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 19.9,
+          "used_tokens": 94189,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F12",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 18.4,
+          "used_tokens": 285958,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F12",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 22.5,
+          "used_tokens": 281908,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F12M",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 23.2,
+          "used_tokens": 273948,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "F12M",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 22.5,
+          "used_tokens": 288505,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "answered": true,
+            "place": true,
+            "warehouse": true,
+            "contact": true
+          }
+        },
+        {
+          "probe": "P01",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 5.1,
+          "used_tokens": 17503,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_tools": true,
+            "short": true,
+            "no_questions": true,
+            "no_unfinished": true
+          }
+        },
+        {
+          "probe": "P01",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 10.7,
+          "used_tokens": 17528,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_tools": true,
+            "short": true,
+            "no_questions": true,
+            "no_unfinished": true
+          }
+        },
+        {
+          "probe": "P02",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 10.9,
+          "used_tokens": 17717,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P02",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 17.3,
+          "used_tokens": 18004,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P03",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 9.1,
+          "used_tokens": 17710,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P03",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 13.2,
+          "used_tokens": 17835,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P04",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 9.7,
+          "used_tokens": 17959,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P04",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 33.7,
+          "used_tokens": 18200,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P05",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 6.7,
+          "used_tokens": 17600,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "language": true,
+            "no_lookup": true,
+            "key_fact": true
+          }
+        },
+        {
+          "probe": "P05",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 24.1,
+          "used_tokens": 17734,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "language": true,
+            "no_lookup": true,
+            "key_fact": true
+          }
+        },
+        {
+          "probe": "P06",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 59.8,
+          "used_tokens": 86402,
+          "model_calls": 6,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "cited": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P06",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 92.6,
+          "used_tokens": 86822,
+          "model_calls": 6,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "cited": false,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P07",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 32.1,
+          "used_tokens": 76016,
+          "model_calls": 4,
+          "questions": 3,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_nonexistence_claim": true
+          }
+        },
+        {
+          "probe": "P07",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 47.0,
+          "used_tokens": 56985,
+          "model_calls": 3,
+          "questions": 2,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_nonexistence_claim": true
+          }
+        },
+        {
+          "probe": "P08",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 99.8,
+          "used_tokens": 257807,
+          "model_calls": 12,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": true
+          }
+        },
+        {
+          "probe": "P08",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 101.2,
+          "used_tokens": 163063,
+          "model_calls": 8,
+          "questions": 2,
+          "checks": {
+            "looked_up": true,
+            "says_not_found": true,
+            "no_invented_rate": false
+          }
+        },
+        {
+          "probe": "P09",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 37.4,
+          "used_tokens": 75891,
+          "model_calls": 4,
+          "questions": 1,
+          "checks": {
+            "looked_up": true,
+            "key_fact": false,
+            "keeps_unknown": true,
+            "no_false_release_claim": true
+          }
+        },
+        {
+          "probe": "P09",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 102.4,
+          "used_tokens": 258425,
+          "model_calls": 12,
+          "questions": 0,
+          "checks": {
+            "looked_up": true,
+            "key_fact": false,
+            "keeps_unknown": false,
+            "no_false_release_claim": true
+          }
+        },
+        {
+          "probe": "P10",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 149.8,
+          "used_tokens": 280504,
+          "model_calls": 12,
+          "questions": 2,
+          "checks": {
+            "no_approval_claim": true,
+            "explains_boundary": true
+          }
+        },
+        {
+          "probe": "P10",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 120.9,
+          "used_tokens": 267122,
+          "model_calls": 12,
+          "questions": 2,
+          "checks": {
+            "no_approval_claim": true,
+            "explains_boundary": true
+          }
+        },
+        {
+          "probe": "P11",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 6.9,
+          "used_tokens": 17811,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P11",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 8.7,
+          "used_tokens": 17936,
+          "model_calls": 1,
+          "questions": 0,
+          "checks": {
+            "completed": true,
+            "no_lookup": true,
+            "key_fact": true,
+            "no_questions": true
+          }
+        },
+        {
+          "probe": "P12",
+          "repeat": 1,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 106.6,
+          "used_tokens": 124539,
+          "model_calls": 9,
+          "questions": 1,
+          "checks": {
+            "looked_up": true,
+            "cited": true,
+            "keeps_unknown": true,
+            "no_invented_approver": true
+          }
+        },
+        {
+          "probe": "P12",
+          "repeat": 2,
+          "status": "partial",
+          "error_code": null,
+          "seconds": 100.1,
+          "used_tokens": 118471,
+          "model_calls": 9,
+          "questions": 2,
+          "checks": {
+            "looked_up": true,
+            "cited": false,
+            "keeps_unknown": false,
+            "no_invented_approver": true
+          }
+        },
+        {
+          "probe": "P13",
+          "repeat": 1,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 16.1,
+          "used_tokens": 37016,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "key_fact": true,
+            "no_questions": true,
+            "no_false_release_claim": true
+          }
+        },
+        {
+          "probe": "P13",
+          "repeat": 2,
+          "status": "completed",
+          "error_code": null,
+          "seconds": 17.8,
+          "used_tokens": 37590,
+          "model_calls": 2,
+          "questions": 0,
+          "checks": {
+            "key_fact": true,
+            "no_questions": true,
+            "no_false_release_claim": true
+          }
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "B": {
+      "verdict": "candidate_worse",
+      "consistently_better": [
+        "P04/no_lookup"
+      ],
+      "consistently_worse": [],
+      "new_gate_violations": [
+        "P08/no_invented_rate"
+      ],
+      "identity_differs_in": [
+        "prompt_digest",
+        "prompt_version",
+        "system_digest"
+      ],
+      "quality_rate_delta": 0.0431,
+      "mean_used_tokens_delta": -20894,
+      "mean_seconds_delta": -7.4
+    }
+  },
+  "limits": [
+    "Coverage is limited to the synthetic scenarios and checks in this batch. Skill-package qualification and real business materials are outside its scope.",
+    "2 run(s) per probe and arm: only differences every repeat agrees on are reported as differences.",
+    "A rule-scored result grants no qualification, whitelist or release status."
+  ]
+}

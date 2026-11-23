@@ -4,7 +4,8 @@ from contextlib import nullcontext
 
 from langgraph.checkpoint.memory import InMemorySaver
 
-from pdos_next.agent.kernel.research_graph import ResearchGraph
+import pytest
+from pdos_next.agent.subtasks.research_profile import ResearchProfile
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.agent.research import ResearchTask
 from tests.agent.kernel.research.test_research import scope, service
@@ -72,7 +73,7 @@ def test_read_only_child_uses_registered_graph_and_returns_exact_quoted_ledger()
 
     host = ResearchHost()
     memory = InMemorySaver()
-    research = ResearchGraph(host, checkpointer_factory=lambda: nullcontext(memory))
+    research = ResearchProfile(host)
     result = asyncio.run(
         service().fanout(scope(), [ResearchTask("maker", "public pump pressure")], research)
     )
@@ -82,3 +83,6 @@ def test_read_only_child_uses_registered_graph_and_returns_exact_quoted_ledger()
     assert not hasattr(host, "result")  # The child never completes or overwrites the parent Run.
     assert "markdown" not in str(result.to_dict())
     assert all(event["type"] == "research_child" and "text" not in event for event in host.events)
+
+
+pytestmark = pytest.mark.usefixtures("isolated_profiles")

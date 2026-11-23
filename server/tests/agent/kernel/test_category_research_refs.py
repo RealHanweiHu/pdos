@@ -10,11 +10,11 @@ from uuid import uuid4
 import pytest
 
 from pdos_next.agent.kernel.bindings import execution_key
-from pdos_next.agent.kernel.category_research_refs import CategoryResearchRefs
-from pdos_next.agent.kernel.execution import check_run_binding, scope_for_run
-from pdos_next.agent.kernel.models import AgentToolCall, PublicWebSnapshot
-from pdos_next.agent.kernel.persistence import KernelStore
-from pdos_next.agent.kernel.research_read_ledger import page_result as ordinary_page
+from pdos_next.agent.domain_bindings.category_research_refs import CategoryResearchRefs
+from pdos_next.agent.domain_bindings.execution import check_run_binding, scope_for_run
+from pdos_next.agent.session.models import AgentToolCall, PublicWebSnapshot
+from pdos_next.agent.session.run_store import KernelStore
+from pdos_next.agent.subtasks.research_read_ledger import page_result as ordinary_page
 from pdos_next.agent.research.types import ReadPage, Snapshot
 from pdos_next.core.models import Grant, Principal
 from pdos_next.core.service import digest

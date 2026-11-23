@@ -21,11 +21,11 @@ from sqlalchemy import event, select, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.project_current_context import KEY, KIND, _link, checked_result
-from pdos_next.agent.kernel.project_work_task_context import collect
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.domain_bindings.project_current_context import KEY, KIND, _link, checked_result
+from pdos_next.agent.domain_bindings.project_work_task_context import collect
 from pdos_next.agent.kernel.types import AgentOutput
 from pdos_next.core.models import Grant, now
 from pdos_next.domain.projects.models import ProjectTask

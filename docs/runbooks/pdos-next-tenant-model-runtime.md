@@ -49,6 +49,21 @@ API Key 只在专用密码字段中提交，页面不读取原值，也不写入
 
 按用户批准的[本地开发 MiniMax 策略](../design/2026-10-23-local-development-minimax-policy.md)，指定模型记录可显式设置 `development_unlimited_budget: true`。仅已核对的独立本地 `pdos_test` 接受；新旧预算的额度数字和历史保留，实际费用、尝试次数及 token 继续记账，当前 MiniMax 开发调用不应用这些额度，停用活动记录仍停止后续调用。此配置默认关闭，不适用于其他模型或生产，也不授予资格。升级至 `s0_0814` 后才能记录超出旧额度的开发用量；已有开发使用记录时迁移拒绝回退。
 
+### 只读子任务选择模型（D124）
+
+`PDOS_TENANT_RUNTIME_CONFIG` 的可选数组 `subtask_models` 为每个租户和主模型分别选取较小的模型。可配置的隔离类型为 `assistant_extract`（固定引用摘录）、`assistant_compare`（固定资料比较）和 `extract`（技能包来源抽取）。未登记的类型继续使用租户主模型。
+
+| 配置字段 | 从何取得 |
+| --- | --- |
+| `tenant_id`、`isolation` | 实际租户与已评测的隔离类型，每种类型独立登记 |
+| `main_digest` | 当前启用的租户主配置的 `binding_digest` |
+| `configuration_id`、`candidate_digest` | 同租户已登记且启用的候选配置版本 ID 及其 `binding_digest`。同一协议的不同凭据使用各自的托管连接 |
+| `prompt_digest`、`tool_definitions_digest` | 同题评测运行中该隔离类型的 `versions.prompt_prefixes`、`versions.tool_definitions` |
+| `output_schema_digest` | 对该次实际发送的模型输出合同按服务端 `digest(schema)` 取摘要 |
+| `evaluation_ref`、`scores` | 可复核的同题证据路径及逐项得分。每项按 `[主模型得分, 候选得分]` 填写，范围 0–1，各项候选得分须大于零且不得下降 |
+
+先按同一材料、提示、工具和评分标准完成两组回归，再原子替换宿主文件。新运行的主模型记录在 `versions.model_version`，子模型记录在 `versions.subtask_models[isolation]`。实际发送合同变化时重新评测。移除配置后，新运行恢复主模型；已固定模型的运行遇到身份变化会停止。部署先迁移至 `s0_0942` 或以上，以便数据库按发起读取的模型回执核对来源。试点资格仍按 P28 办理。[同题样例与评分脚本](../reports/evidence/daily-reply-20261122/README.md)
+
 ### 出站代理（D614）
 
 模型网关不读取 `HTTPS_PROXY` 等环境变量（`trust_env=False`），环境里的代理不会悄悄改变模型流量的去向。某个服务商只能经代理或网关到达时（如本机访问 `api.openai.com`），在同一份宿主配置里按**精确主机名**登记：

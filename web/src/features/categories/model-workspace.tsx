@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { browserApi } from "@/lib/browser-api";
 import { categoryTransport } from "@/lib/category-transport";
-import { readPortfolio } from "@/lib/portfolio-reads";
+import { readProjectIndex } from "@/lib/portfolio-reads";
 import { isLatestDefinition, type DefinitionList, type DefinitionRevision } from "@/lib/product-view";
 import { kindLabels, type Variant, type VariantList } from "./lib/variant-view";
 import type { PlatformList } from "./lib/platform-view";
@@ -57,7 +57,7 @@ export function ModelWorkspace({ categoryId, productId, onBack, onPaiContext }: 
       settle(api<DefinitionList>(`v1/products/${productId}/definitions`)),
       settle(api<VariantList>(`v1/products/${productId}/variants`)),
       settle(api<PlatformList>(`v1/products/${productId}/platform-links?page_size=200`)),
-      settle(readPortfolio(browserApi).then(portfolio => {
+      settle(readProjectIndex(browserApi).then(portfolio => {
         if (portfolio.readErrors.length) throw new Error(portfolio.readErrors[0].message);
         return portfolio.projects.filter(entry => entry.product.id === productId).map(entry => ({ id: entry.project.id, name: entry.project.name, categoryId: entry.category.id, status: entry.project.status }));
       })),

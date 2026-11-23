@@ -37,7 +37,7 @@ def external_pending(receipt_count, sent, accepted, effective):
 
 
 def _g0(ctx):
-    from pdos_next.agent.kernel.models import TenantPilotAdmission
+    from pdos_next.agent.session.models import TenantPilotAdmission
 
     submission = ProposalSubmission
     # P27: in an active pilot the owner may review their own proposal. A self-review

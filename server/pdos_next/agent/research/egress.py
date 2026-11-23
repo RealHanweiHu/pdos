@@ -6,8 +6,8 @@ from uuid import UUID
 
 from sqlalchemy import select
 
-from pdos_next.agent.kernel import policy
-from pdos_next.agent.kernel.models import AgentToolCall
+from pdos_next.agent.governance import policy
+from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.core.models import Product, UploadedOriginal
 from pdos_next.core.service import Context, source_for
 from pdos_next.domain.categories.preproject.deidentification import normalized, strings

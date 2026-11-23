@@ -928,3 +928,16 @@ REASONS.update(
         "LAST_ADMINISTRATOR": "VALIDATION_FAILED",
     }
 )
+
+# Why a 小Pai run stopped, told apart (11-16 assessment §2, 11-19 P0-02): a spent run
+# allowance, a spent or missing personal budget, a provider rate limit and a skill the
+# tenant has not enabled used to share one category and one sentence.
+REASONS.update(
+    {
+        "RUN_BUDGET_EXHAUSTED": "RATE_LIMITED",
+        "PERSONAL_BUDGET_EXHAUSTED": "RATE_LIMITED",
+        "PERSONAL_BUDGET_MISSING": "SOURCE_UNAVAILABLE",
+        "MODEL_PROVIDER_RATE_LIMITED": "RATE_LIMITED",
+        "SKILL_NOT_ENABLED": "FORBIDDEN_SCOPE",
+    }
+)

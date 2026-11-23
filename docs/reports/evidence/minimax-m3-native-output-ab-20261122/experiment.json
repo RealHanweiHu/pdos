@@ -1,0 +1,19 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "minimax-m3-native-output-ab-20261122",
+  "baseline": "A",
+  "repeats": 1,
+  "question": "简单问答首轮收尾、隔十轮事实回忆、查无记录三类的质量与开销是否支持激活候选？",
+  "arms": {
+    "A": {
+      "label": "现行 1.3.1",
+      "prompt_version": "1.3.1-history-recall-draft",
+      "model": "MiniMax-M3"
+    },
+    "B": {
+      "label": "候选 1.5.0",
+      "prompt_version": "1.5.0-native-output-draft",
+      "model": "MiniMax-M3"
+    }
+  }
+}

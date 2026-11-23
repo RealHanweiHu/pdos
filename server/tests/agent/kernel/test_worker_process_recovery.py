@@ -19,10 +19,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from temporalio.client import Client
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.management import AgreementInput, register_agreement
-from pdos_next.agent.kernel.models import AgentRun, TenantSkillEnablement
-from pdos_next.agent.kernel.temporal_port import workflow_id
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.governance.management import AgreementInput, register_agreement
+from pdos_next.agent.session.models import AgentRun, TenantSkillEnablement
+from pdos_next.agent.session.temporal_port import workflow_id
 from pdos_next.api import create_app
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Claim, Receipt, now
@@ -53,9 +53,6 @@ class WorkerProcess:
         self.environment.update(
             PDOS_WORKFLOW_TENANTS=str(setup.tenant),
             PDOS_WORKFLOWS_ENABLED="1",
-            PDOS_CHECKPOINT_DATABASE_URL=os.environ["M2_TEST_CHECKPOINT_URL"].replace(
-                "postgresql://", "postgresql+psycopg://", 1
-            ),
             PDOS_OBJECT_ROOT=str(directory / "objects"),
             PDOS_OBJECT_LIFECYCLE_PROFILE="local-synthetic-v1",
         )

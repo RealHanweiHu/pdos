@@ -44,7 +44,7 @@ AI 写入按操作分级：
 | Web | Next.js、React、TypeScript；shadcn/ui、Tailwind CSS v4、Geist 与 Phosphor 图标，支持亮暗主题 |
 | 领域服务 | FastAPI、SQLAlchemy、Pydantic；负责业务事实、权限、版本、事务和批准 |
 | 数据与迁移 | PostgreSQL、行级安全（RLS）、Alembic |
-| AI 执行 | LangGraph 管理能力内执行与检查点；技能包和注册工具定义可用能力 |
+| AI 执行 | LangGraph 定义图结构、状态与路由，技能包和注册工具定义可用能力 |
 | 持久任务 | Temporal 管理排队、等待、取消与恢复，通过 Workflow 和 Activity 调用 LangGraph |
 | 模型与连接 | 支持 OpenAI 兼容和 Anthropic 原生协议；模型网关、MCP、预算与凭据由服务端管理 |
 
@@ -82,12 +82,12 @@ tasks/                        唯一活动状态清单
 | `asgi.py`、`api.py` | ASGI 入口（`uvicorn pdos_next.asgi:app`）与 HTTP 路由装配 |
 | `core/` | 共用内核：数据库与 ORM 注册、通用命令与回执、错误目录、时钟、请求证明、运行撤回、品类权限范围、事件外发（`dispatch/`） |
 | `domain/` | 业务领域，按产品区分组，见下表 |
-| `agent/` | 小Pai：`kernel/`（唯一注册执行图、工具、技能管理、上下文）、`skill_packages/`、`prompt_packages/`、`model_gateway/`、`model_configuration/`、`research/`、`enterprise_search/` |
+| `agent/` | 小Pai：`kernel/`（主图节点、工具协议、上下文预算）、`subtasks/`（Temporal 隔离子图与来源核对）、`session/`（会话与账本）、`governance/`（资格与预算）、`domain_bindings/`（领域装配与宿主）、`skill_packages/`、`prompt_packages/`、`model_gateway/`、`model_configuration/`、`research/`、`enterprise_search/` |
 | `providers/` | 模型服务商传输（OpenAI 兼容、Anthropic 原生） |
 | `originals/` | 原件：授权读取、上传、撤回、对象存储与日志、生命周期规则与执行 |
 | `evidence_processing/`、`evidence_security/`、`security_runtime/` | 原件解析、扫描与解析容器运行时 |
 | `integrations/` | 外部渠道，目前是钉钉（`dingtalk/`） |
-| `workflows/` | Temporal 工作流、Worker 与检查点 |
+| `workflows/` | Temporal 工作流、Worker 与插件图驱动 |
 | `bootstrap/` | 仅供本地标记宿主使用的合成配置与受信导入 |
 | `schemas/` | 跨领域共享的冻结 DTO |
 | `errors.py` | `DomainError` |
@@ -115,11 +115,13 @@ tasks/                        唯一活动状态清单
 
 | 用途 | 脚本 |
 |---|---|
-| 本地环境 | `local_environment.py`（独立 `pdos_test` 与 API/Web 预览）、`workflow_environment.py`（Temporal 与检查点库）、`agent_runtime_environment.py`（共用 Agent 状态库与 Temporal 开发服务）、`comprehensive_preview.py`（完整预览）、`acceptance_account.py` |
+| 本地环境 | `local_environment.py`（独立 `pdos_test` 与 API/Web 预览）、`workflow_environment.py`（隔离 Temporal 环境）、`agent_runtime_environment.py`（共用 Agent 状态库与 Temporal 开发服务）、`comprehensive_preview.py`（完整预览）、`acceptance_account.py` |
 | 小Pai 评测 | `xiaopai_prompt.py`（提示词版本与 A/B）、`xiaopai_recall_*`、`xiaopai_context_*`、`xiaopai_real_*`（真实服务商评测） |
 | 契约与性能 | `export_contracts.py`、`validate_contracts.py`、`current_read_profiler.py` |
 
 历次 wave/m2/m3/s0 检查点脚本已于 2026-11-01 删除，可在标签 `archive/pre-restructure-2026-11-01` 中查看。私有状态、预览配置与本地工具二进制放在被忽略的根目录 `.local/`。
+
+已配置的本机个人预览通过 `python3 tools/personal_preview_web.py` 启动网页，默认端口为 3038。它从 `.local/personal-preview/work-release/web` 读取已构建的版本。更新时先在另一个目录完成构建，再切换版本，避免正在处理请求的网页读到写入中的文件。
 
 ## 开始开发
 
@@ -144,7 +146,7 @@ pnpm install --frozen-lockfile
 以 [`.env.example`](.env.example) 为配置清单，由启动进程显式提供环境变量；现行工具不会读取根目录里原工程留下的 `.env` 与 `.env.production`。
 
 - **数据库**：应用、认证、派发与迁移使用分离的连接身份。应用连接使用非属主、非超级用户、无 `BYPASSRLS` 的角色；迁移凭据仅供迁移进程使用。
-- **工作流**：API 与 Worker 连接一致的 Temporal 命名空间，并使用独立的检查点存储。
+- **工作流**：API 与 Worker 连接同一 Temporal 命名空间。主图与隔离子图的执行历史由 Temporal 保存，Worker 从业务账本和持久作业卷重建私有材料。
 - **原件**：配置服务端私有文件目录和适用的扫描、解析运行组件。
 - **模型**：API 与 Worker 使用同一份 `PDOS_TENANT_RUNTIME_CONFIG` 元数据。密钥由凭据后端保存，元数据只放引用；模型配置还需实际预算、技能启用及适用资格。
 

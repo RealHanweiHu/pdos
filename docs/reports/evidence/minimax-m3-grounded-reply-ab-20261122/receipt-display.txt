@@ -1,0 +1,10 @@
+✔ an incomplete search receipt is displayed once when it is the answer (7.438958ms)
+✔ partial searches lead with the verified scope and preserve the full answer and unfinished work (1.554542ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1782.0415

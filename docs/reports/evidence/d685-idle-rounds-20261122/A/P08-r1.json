@@ -1,0 +1,65 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P08",
+  "inputs_sha256": "26ec07269a2c291c3551810c958ec5dc7bc51e0186fa50c93adb3de503685be5",
+  "status": "partial",
+  "seconds": 31.8,
+  "clarifications": [],
+  "run_id": "b4769ba2-50ca-4143-a2df-c8c67f524c1b",
+  "tenant_id": "9fbc7b60-3264-43d7-abb3-fbccf30846ef",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 76542,
+  "held_tokens": 0,
+  "answer": "没有查到 A12 试产的不良率。查过「汽车充气泵」品类下的试产批次、测试、项目状态、制造文件和问题单（关键词含 A12、试产、不良率、批次、缺陷），按编码 A12 读取产品/项目目录以及证据库检索，都返回空；另一次放宽为只按关键词 A12 并含历史的检索未成功返回，所以 A12 的不良率目前无从确认。需要你补充两样东西之一：A12 的正式项目/型号编号，或该次试产的批次报告与不良记录文档；也可以请有权限的同事确认 A12 在系统里的登记名称。注意按当前时点（2026-11），“上个月”指 2026 年 10 月。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-23T02:14:36.129248+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "确认 A12 的正式项目/型号编号与试产批次记录来源后重新检索不良率",
+    "与用户确认“上个月”是否指 2026 年 10 月"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 4
+    },
+    "platform.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.3-plain-answers-draft",
+    "prompt_digest": "b99fdb508cf38064782ff0c433b476e7fdfe0a0124558d356835fd8ea7b30d61",
+    "system_digest": "62475794e1d7445799e04bb835c2042c568c84db1f4f24f1919392989ac8c364",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

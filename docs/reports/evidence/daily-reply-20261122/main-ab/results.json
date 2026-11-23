@@ -1,0 +1,14 @@
+{
+  "1.4.1": {
+    "passed": 3,
+    "input_tokens": 30236,
+    "output_tokens": 194,
+    "charged_micro_usd": 1734
+  },
+  "1.6.0": {
+    "passed": 3,
+    "input_tokens": 26405,
+    "output_tokens": 196,
+    "charged_micro_usd": 1550
+  }
+}

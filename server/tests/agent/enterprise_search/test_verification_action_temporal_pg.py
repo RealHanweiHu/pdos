@@ -15,7 +15,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from verification.handoff.fixtures import artifact, handoff_work, known_configuration
 
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun, AgentToolCall, TenantSkillEnablement
+from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentToolCall, TenantSkillEnablement
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Receipt
 from pdos_next.domain.verification.execution.models import VerificationPreparation
@@ -39,8 +39,7 @@ from tests.agent.enterprise_search.verification_negative_fixture import (
 )
 
 pytestmark = pytest.mark.skipif(
-    not os.environ.get("PDOS_TEMPORAL_ADDRESS")
-    or not os.environ.get("PDOS_CHECKPOINT_DATABASE_URL"),
+    not os.environ.get("PDOS_TEMPORAL_ADDRESS"),
     reason="Explicit guarded PG, verified local Temporal and checkpoint runtime required",
 )
 

@@ -153,6 +153,15 @@ class WorkTaskVersion(_Fact, Base):
 
     __table_args__ = (
         *_fact(g0_task=True, npi=True),
+        Index(
+            "npi_work_task_key_once",
+            "tenant_id",
+            "project_id",
+            text("(source_basis #>> '{npi_plan_task,plan_id}'::text[])"),
+            text("(source_basis #>> '{npi_plan_task,key}'::text[])"),
+            unique=True,
+            postgresql_where=text("revision=1 AND source_basis ? 'npi_plan_task'"),
+        ),
         UniqueConstraint("tenant_id", "product_id", "task_id", "revision"),
         UniqueConstraint(*BINDING, "task_id", "id", "revision"),
         _fk(
@@ -181,10 +190,10 @@ class WorkTaskVersion(_Fact, Base):
             "(revision=1 AND action='create' AND state='proposed' AND previous_id IS NULL AND previous_revision IS NULL) OR (revision>1 AND previous_id IS NOT NULL AND previous_id<>id AND previous_revision=revision-1)"
         ),
         CheckConstraint(
-            "(action='create' AND operation='work.task.create' AND confirmation_id IS NULL) OR (action IN ('assign','accept','start','submit','review') AND operation='work.task.'||action AND confirmation_id IS NOT NULL AND actor_id=requester_id)"
+            "(action='create' AND operation='work.task.create' AND confirmation_id IS NULL) OR (action IN ('assign','accept','start','submit','review','revise') AND operation='work.task.'||action AND confirmation_id IS NOT NULL AND actor_id=requester_id) OR (action IN ('assign','revise') AND operation='work.task.'||action AND confirmation_id IS NULL AND actor_id<>requester_id)"
         ),
         CheckConstraint(
-            "state IN ('proposed','assigned','accepted','in_progress','submitted','completed')"
+            "state IN ('proposed','assigned','accepted','in_progress','submitted','completed','cancelled')"
         ),
     )
 
@@ -204,7 +213,7 @@ class WorkTaskCurrent(_Scope, Base):
             (*BINDING, "task_id", "id", "revision"),
         ),
         CheckConstraint(
-            "revision>0 AND state IN ('proposed','assigned','accepted','in_progress','submitted','completed')"
+            "revision>0 AND state IN ('proposed','assigned','accepted','in_progress','submitted','completed','cancelled')"
         ),
     )
 

@@ -1,0 +1,132 @@
+{
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "profile": "assistant_extract",
+  "run_id": "741425c0-2e6c-4e35-9f05-ba0ac5b6e7ea",
+  "workflow": {
+    "run_id": "741425c0-2e6c-4e35-9f05-ba0ac5b6e7ea",
+    "status": "completed"
+  },
+  "passed": true,
+  "rows": [
+    {
+      "quote": "压力 12 bar",
+      "locator": {
+        "native": [
+          "line:3"
+        ],
+        "char_end": 19,
+        "line_end": 3,
+        "char_start": 10,
+        "line_start": 3
+      },
+      "statement": "压力为 12 bar。",
+      "citation_id": "d3ceaba5-d48e-58b0-8248-5cba0bd8c00d",
+      "read_call_id": "598b6997-9e01-40a6-9433-ba4e931cbce5"
+    }
+  ],
+  "rubric": {
+    "completed": true,
+    "literal_quote_and_read_receipt": true,
+    "value_and_unit": true
+  },
+  "versions": {
+    "model_version": "gpt-6-luna",
+    "provider_key": "openai",
+    "subtask_models": {
+      "assistant_extract": {
+        "provider_key": "openai",
+        "model_version": "gpt-6-luna",
+        "model_route_digest": "cc1beebb993e9077c93febfdb94850306f6160386f57aca198a450d9423a2400"
+      }
+    },
+    "prompt_identities": {
+      "main": {
+        "key": "xiaopai.main",
+        "version": "1.6.0-zh-draft",
+        "system_digest": "845a0decd38dc62e8be0258597fda9523d76972f5502d7a3f67e1c80dd917dc0",
+        "content_digest": "b7fcf4a7f96dedfe0ba61b9864550347ad7423b1464239a04fe87704f74f0ebb"
+      },
+      "assistant_extract": {
+        "key": "xiaopai.evidence.rows",
+        "version": "1.6.0-zh-draft",
+        "system_digest": "335f0a5819172bd20c9b85cb29a9ac10421fe82f2722e66ebd7e7395353f04ff",
+        "content_digest": "335f0a5819172bd20c9b85cb29a9ac10421fe82f2722e66ebd7e7395353f04ff"
+      }
+    },
+    "tool_definitions": {
+      "main": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+      "assistant_extract": "e1a1e75437ec82235d951fb3727e943e8a89bf7bb56d278c75b6810f80ca1f37"
+    }
+  },
+  "calls": [
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "assistant.materials.read",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_extract"
+    },
+    {
+      "tool": "assistant.passage.read",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_extract"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_extract"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    }
+  ],
+  "real_calls": 2,
+  "usage": [
+    {
+      "input_tokens": 796,
+      "output_tokens": 59,
+      "cache_read_tokens": 0,
+      "cache_creation_tokens": 0
+    },
+    {
+      "input_tokens": 927,
+      "output_tokens": 64,
+      "cache_read_tokens": 0,
+      "cache_creation_tokens": 0
+    }
+  ],
+  "provider_request_ids": [
+    "req_497c0070849342b49f093e8e24b2ceee",
+    "req_98e3e9e869c745e2875d8def271e1ddd"
+  ],
+  "output_cap": 4096
+}

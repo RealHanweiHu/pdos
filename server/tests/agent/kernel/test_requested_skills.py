@@ -6,9 +6,9 @@ from uuid import uuid4
 
 import pytest
 
-from pdos_next.agent.kernel import requested_skills
-from pdos_next.agent.kernel.requested_skills import RequestedSkill
-from pdos_next.agent.kernel.skills import SkillCatalog
+from pdos_next.agent.domain_bindings import requested_skills
+from pdos_next.agent.domain_bindings.requested_skills import RequestedSkill
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.errors import DomainError
 
 

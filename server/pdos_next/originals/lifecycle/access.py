@@ -69,6 +69,14 @@ NON_CONSUMING = frozenset(
         "project_members",
         "project_member_roles",
         "project_member_audiences",
+        # Source consumption stays with definitions, plan proposals, work facts
+        # and the run. These journals retain signatures and attribution only.
+        "definition_signoffs",
+        "project_planning_withdrawals",
+        "project_plan_adoptions",
+        "project_context_advances",
+        "project_work_derivations",
+        "work_task_changes",
         # P34 discussions and notifications: human messages and personal delivery
         # state. Opaque subject IDs never establish source references.
         "discussion_threads",

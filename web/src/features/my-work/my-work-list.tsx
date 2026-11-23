@@ -1,7 +1,8 @@
 "use client";
-import { CaretRight, Circle, SlidersHorizontal } from "@phosphor-icons/react";
+import { CaretRight, CheckCircle, Circle, SlidersHorizontal } from "@phosphor-icons/react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { EmptyState, ListSkeleton } from "@/components/ui/list-states";
 import {
   workKindNames,
   type WorkKind,
@@ -32,8 +33,10 @@ export function MyWorkList({
   groups,
   onOpenProject,
   onOpenRun,
+  askAbout,
 }: {
   rows: WorkRow[];
+  askAbout?: (row: WorkRow) => (() => void) | undefined;
   readings: WorkReading[];
   groups?: WorkGroup[];
   onOpenProject: (categoryId: string, projectId: string) => void;
@@ -61,9 +64,8 @@ export function MyWorkList({
             ? !!row.due && row.due > now && row.due <= day(end)
             : !row.due || row.due > day(end))),
   );
-  const incomplete = readings.some(
-    (item) => item.loading || item.error || item.more,
-  );
+  const loading = readings.some((item) => item.loading);
+  const incomplete = loading || readings.some((item) => item.error || item.more);
   // Undated items such as a 小Pai run follow the 稍后与未定 period, like undated rows.
   const extras = new Map(
     (groups ?? []).map((group) => [
@@ -79,7 +81,9 @@ export function MyWorkList({
     (total, item) => total + (item?.count ?? 0),
     0,
   );
-  const renderRow = (row: WorkRow) => (
+  const renderRow = (row: WorkRow) => {
+    const ask = askAbout?.(row);
+    return (
     <details key={row.id} className={styles.row}>
       <summary>
         <Circle size={14} className={styles.taskCircle} aria-hidden="true"/>
@@ -128,9 +132,11 @@ export function MyWorkList({
             {"runId" in row.target ? "继续对话" : "进入项目办理"}
           </Button>
         )}
+        {ask && <Button size="xs" variant="ghost" onClick={ask}>问小Pai</Button>}
       </div>
     </details>
-  );
+    );
+  };
   const grouped = groups?.map((group) => ({
     group,
     rows: filtered.filter((row) => group.kinds.includes(row.kind)),
@@ -140,9 +146,12 @@ export function MyWorkList({
     ? filtered.filter((row) => !groups.some((group) => group.kinds.includes(row.kind)))
     : filtered;
   const shown = filtered.length + extraCount;
+  const countText = incomplete
+    ? shown ? `已读到 ${shown} 项需要关注` : loading ? "正在汇总待办" : "待办数量待确认"
+    : `${shown} 项需要关注`;
   return (
     <section className={styles.list} aria-label="责任与期限清单">
-      <div className={styles.toolbar}><span>{shown} 项需要关注{incomplete ? " · 已加载" : ""}</span><small>按责任与期限排列</small><details className={styles.filters}><summary aria-label="搜索与筛选我的工作" title="搜索与筛选"><SlidersHorizontal size={15}/></summary><div>
+      <div className={styles.toolbar}><span>{countText}</span><small>按责任与期限排列</small><details className={styles.filters}><summary aria-label="搜索与筛选我的工作" title="搜索与筛选"><SlidersHorizontal size={15}/></summary><div>
         <input
           type="search"
           aria-label="搜索我的工作"
@@ -200,15 +209,11 @@ export function MyWorkList({
         ) : null,
       )}
       {ungrouped.map(renderRow)}
-      {!shown && (
-        <p className={styles.notice} role="status">
-          {readings.some((item) => item.loading)
-            ? "正在读取…"
-            : incomplete
-              ? "已加载记录中暂无匹配项；部分资料尚未取得。"
-              : "当前没有符合条件的工作。"}
-        </p>
-      )}
+      {!shown && (loading
+        ? <ListSkeleton label="正在读取…" rows={3}/>
+        : incomplete
+          ? <p className={styles.notice} role="status">已加载记录中暂无匹配项；部分资料尚未取得。</p>
+          : <EmptyState compact icon={<CheckCircle/>} title="当前没有符合条件的工作" hint="新的任务、决定和验证分到你名下时会出现在这里。"/>)}
       {readings.some((item) => item.more) && (
         <div className={styles.notice}>
           <Button

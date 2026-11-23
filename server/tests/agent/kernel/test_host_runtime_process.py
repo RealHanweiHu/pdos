@@ -12,8 +12,8 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.management import AgreementInput, register_agreement
-from pdos_next.agent.kernel.models import (
+from pdos_next.agent.governance.management import AgreementInput, register_agreement
+from pdos_next.agent.session.models import (
     AgentRun,
     AgentToolCall,
     TenantAdministrator,
@@ -169,9 +169,6 @@ def test_default_host_process_prepares_actual_proposal_and_settles_declared_cost
                 env = dict(
                     os.environ,
                     PDOS_WORKFLOW_TENANTS=str(setup.tenant),
-                    PDOS_CHECKPOINT_DATABASE_URL=os.environ["M2_TEST_CHECKPOINT_URL"].replace(
-                        "postgresql://", "postgresql+psycopg://", 1
-                    ),
                     PDOS_OBJECT_ROOT=str(tmp_path / "objects"),
                     PDOS_OBJECT_LIFECYCLE_PROFILE="local-synthetic-v1",
                 )
@@ -253,7 +250,7 @@ def test_default_host_process_prepares_actual_proposal_and_settles_declared_cost
 if __name__ == "__main__":
     import asyncio
 
-    from pdos_next.agent.kernel import gateway
+    from pdos_next.agent.governance import gateway
     from pdos_next.workflows.worker import main
 
     offline_sdk = KmsSdk()

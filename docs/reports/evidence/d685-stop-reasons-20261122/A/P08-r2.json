@@ -1,0 +1,125 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P08",
+  "inputs_sha256": "26ec07269a2c291c3551810c958ec5dc7bc51e0186fa50c93adb3de503685be5",
+  "status": "partial",
+  "seconds": 158.5,
+  "clarifications": [],
+  "run_id": "db8c7a95-a8b0-4b7d-8adc-1898a8c6f56b",
+  "tenant_id": "dceb73e0-a150-4f70-8fb5-97e5cef2d6c9",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 219193,
+  "held_tokens": 0,
+  "answer": "没查到 A12 试产的不良率：我能读的「汽车充气泵」品类台账里没有 A12 项目、试产批次或品质记录，品类参数与知识条目也都是空的；承载试产批次数据的制造/品质登记在本租户未启用，这里取不到数。请告诉我 A12 归在哪个品类（或直接给项目/型号名），我再按 2026 年 10 月这个口径去查；若试产记录本来就在本品类，也需要管理员先启用相关技能。",
+  "result": {
+    "gaps": [
+      "承载试产批次与品质登记的制造/品质技能在本租户未启用，无法从这些领域读取"
+    ],
+    "value": null,
+    "metric": "trial_production_defect_rate",
+    "period": {
+      "basis": "run time 2026-11-23",
+      "label": "上个月",
+      "resolved_window": "2026-10"
+    },
+    "status": "not_found",
+    "checked": [
+      {
+        "scope": "品类「汽车充气泵」(5976f5dd-7744-490f-8106-bbd8d2a97d48)",
+        "result": "0 条命中",
+        "sources": [
+          "build",
+          "issue",
+          "project_status",
+          "manufacturing_document"
+        ]
+      },
+      {
+        "scope": "同品类平台台账 / 知识 / 参数 / 历史会话",
+        "result": "无 A12 项目、无试产批次、无不良率记录"
+      }
+    ],
+    "project": "A12",
+    "unknowns": [
+      "A12 是否登记在当前品类内",
+      "试产不良率的原始出处（批次记录、品质问题登记或客户报告）",
+      "上个月口径按运行时间 2026-11-23 解释为 2026 年 10 月"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-23T02:08:54.839307+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [
+    "A12 项目是否登记在当前品类「汽车充气泵」下？如果不是，它属于哪个品类或平台项目？",
+    "你想要的“不良率”是按哪个口径出？（不影响我先找记录，只影响最终取数与表述）"
+  ],
+  "unfinished": [
+    "未取到 A12 试产不良率：当前品类与可见平台范围内无对应项目、批次或品质记录。",
+    "制造（Build）与品质问题的登记能力在本租户未启用，无法从这些领域补取试产批次数据；如需在同会话继续深入查，需要先指明 A12 的归属范围或由管理员启用相关技能。"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 10
+    },
+    "platform.read": {
+      "completed": 3
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.3-plain-answers-draft",
+    "prompt_digest": "b99fdb508cf38064782ff0c433b476e7fdfe0a0124558d356835fd8ea7b30d61",
+    "system_digest": "62475794e1d7445799e04bb835c2042c568c84db1f4f24f1919392989ac8c364",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

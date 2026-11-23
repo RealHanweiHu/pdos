@@ -8,7 +8,7 @@ import httpx
 import pytest
 from sqlalchemy.engine import Connection, Engine
 
-from pdos_next.agent.kernel.models import PublicWebSnapshot
+from pdos_next.agent.session.models import PublicWebSnapshot
 from pdos_next.core.contracts import Command
 from pdos_next.core.models import Claim
 from pdos_next.core.service import Context

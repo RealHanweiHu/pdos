@@ -1,0 +1,315 @@
+{
+  "verified_utc": "2026-11-22T14:08:58.851548+00:00",
+  "workspace_head": "118f055f759030234e83ad283b8789b46f055bf0",
+  "database": {
+    "host": "127.0.0.1",
+    "port": 52576,
+    "database": "pdos_test",
+    "revision": "s0_0941"
+  },
+  "first_expanded_run": {
+    "tests": 564,
+    "outcomes": {
+      "passed": 562,
+      "failure": 2
+    },
+    "failures": [
+      "customer_request after proposal_link_projection (quote_not_in_source)",
+      "historical qualification compared the active version to itself"
+    ]
+  },
+  "final_groups": {
+    "prefix_and_historical_grant": 274,
+    "remaining_modules": 291,
+    "overlap": 1,
+    "graph_and_execution_bindings": 70
+  },
+  "reported_files": {
+    "tests/agent/kernel/test_context_x3_capacity.py": {
+      "before": {
+        "failure": 1,
+        "passed": 5
+      },
+      "after": {
+        "passed": 7
+      }
+    },
+    "tests/agent/kernel/test_m3_default_preload.py": {
+      "before": {
+        "error": 41
+      },
+      "after": {
+        "passed": 41
+      }
+    },
+    "tests/agent/model_configuration/test_host_runtime.py": {
+      "before": {
+        "passed": 21,
+        "failure": 4
+      },
+      "after": {
+        "passed": 25
+      }
+    },
+    "tests/agent/kernel/test_work_state_candidates.py": {
+      "before": {
+        "passed": 11,
+        "failure": 3
+      },
+      "after": {
+        "passed": 14
+      }
+    },
+    "tests/agent/kernel/test_bound_read_host.py": {
+      "before": {
+        "passed": 25,
+        "failure": 2
+      },
+      "after": {
+        "passed": 27
+      }
+    },
+    "tests/agent/kernel/test_registered_snapshot_reads.py": {
+      "before": {
+        "failure": 24,
+        "passed": 3
+      },
+      "after": {
+        "passed": 27
+      }
+    },
+    "tests/agent/enterprise_search/test_assistant_depth_integration.py": {
+      "before": {
+        "failure": 8,
+        "passed": 3
+      },
+      "after": {
+        "passed": 11
+      }
+    },
+    "tests/agent/kernel/test_m3_skill_contracts.py": {
+      "before": {
+        "passed": 53,
+        "failure": 1
+      },
+      "after": {
+        "passed": 54
+      }
+    },
+    "tests/agent/kernel/test_proposal_link_projection.py": {
+      "before": {
+        "passed": 6,
+        "failure": 3
+      },
+      "after": {
+        "passed": 9
+      }
+    },
+    "tests/agent/enterprise_search/test_role_native_source_contract.py": {
+      "before": {
+        "failure": 1,
+        "passed": 6
+      },
+      "after": {
+        "passed": 7
+      }
+    },
+    "tests/agent/enterprise_search/test_field_feedback_source_contract.py": {
+      "before": {
+        "failure": 1,
+        "passed": 5
+      },
+      "after": {
+        "passed": 6
+      }
+    },
+    "tests/agent/kernel/test_context_correction_start.py": {
+      "before": {
+        "failure": 1,
+        "passed": 1
+      },
+      "after": {
+        "passed": 2
+      }
+    }
+  },
+  "additional_tests": {
+    "tests/agent/kernel/test_architecture.py": {
+      "passed": 1
+    },
+    "tests/agent/kernel/test_prompts.py": {
+      "passed": 5
+    },
+    "tests/agent/kernel/test_disclosure.py": {
+      "passed": 19
+    },
+    "tests/agent/kernel/test_tool_scope_disclosure.py": {
+      "passed": 9
+    },
+    "tests/agent/kernel/test_context_projection.py": {
+      "passed": 6
+    },
+    "tests/agent/kernel/test_context_projection_entries.py": {
+      "passed": 3
+    },
+    "tests/knowledge/scope_notes/test_memory_recipe.py": {
+      "passed": 10
+    },
+    "tests/agent/kernel/test_verification_kernel.py": {
+      "passed": 18
+    },
+    "tests/agent/kernel/test_proposal_tool_results.py": {
+      "passed": 11
+    },
+    "tests/agent/kernel/test_work_skill_contracts.py": {
+      "passed": 29
+    },
+    "tests/agent/kernel/test_skill_qualification.py": {
+      "passed": 20
+    },
+    "tests/agent/kernel/test_category_candidate.py": {
+      "passed": 97
+    },
+    "tests/agent/kernel/test_category_adoption.py": {
+      "passed": 52
+    },
+    "tests/agent/kernel/test_category_candidate_transactions.py": {
+      "passed": 16
+    },
+    "tests/agent/kernel/test_category_adoption_graph_plugin_pg.py": {
+      "passed": 1
+    },
+    "tests/agent/kernel/test_plugin_graph_waits.py": {
+      "passed": 18
+    },
+    "tests/workflows/test_xiaopai_graph_determinism.py": {
+      "passed": 15
+    },
+    "tests/projects/npi/test_automatic_temporal_pg.py": {
+      "passed": 4
+    },
+    "tests/agent/kernel/test_graph.py": {
+      "passed": 21
+    },
+    "tests/agent/kernel/test_execution_binding.py": {
+      "passed": 49
+    }
+  },
+  "unique_pytest_results": {
+    "reported_files": 230,
+    "additional": 404,
+    "embedding_restart_strict": 1
+  },
+  "ruff": {
+    "initial_E501": 43,
+    "source_roots": [
+      "pdos_next/agent/kernel",
+      "pdos_next/agent/subtasks",
+      "pdos_next/agent/session",
+      "pdos_next/agent/governance",
+      "pdos_next/agent/domain_bindings",
+      "pdos_next/workflows"
+    ],
+    "test_files": [
+      "tests/agent/kernel/test_context_x3_capacity.py",
+      "tests/agent/kernel/test_m3_default_preload.py",
+      "tests/agent/model_configuration/test_host_runtime.py",
+      "tests/agent/kernel/test_work_state_candidates.py",
+      "tests/agent/kernel/test_bound_read_host.py",
+      "tests/agent/kernel/test_registered_snapshot_reads.py",
+      "tests/agent/enterprise_search/test_assistant_depth_integration.py",
+      "tests/agent/kernel/test_m3_skill_contracts.py",
+      "tests/agent/kernel/test_proposal_link_projection.py",
+      "tests/agent/enterprise_search/test_role_native_source_contract.py",
+      "tests/agent/enterprise_search/test_field_feedback_source_contract.py",
+      "tests/agent/kernel/test_context_correction_start.py",
+      "tests/agent/kernel/test_skill_qualification.py"
+    ],
+    "result": "All checks passed!"
+  },
+  "contracts": "v1.1 catalog/source coverage passed: 87 operations, 105 events, 70 acceptance IDs.",
+  "source_sha256": {
+    "server/pdos_next/agent/domain_bindings/category_adoption.py": "c802078fba9ad17c7d76786cfd7c74f7910d3bec08ced5bafd646df0d0cb0b8f",
+    "server/pdos_next/agent/domain_bindings/category_candidate.py": "75223c7d80987efd03f45c42890997b5eb7abcab23be12ad1fc476e37f7619ee",
+    "server/pdos_next/agent/domain_bindings/category_interview.py": "60fbc788361989261a27655b7610f703e74233d14e0c6f7bca809b07b19fc1f5",
+    "server/pdos_next/agent/domain_bindings/category_revision.py": "c5438e6dad2359000d2ced8d4faebd2baff9465b45f9bf2a885b4bc0b6e61a1a",
+    "server/pdos_next/agent/domain_bindings/host.py": "0a22476b1603b958a5f49cb481270d57b180ddb3342ae8b0e601bb5b00d1f2db",
+    "server/pdos_next/agent/domain_bindings/skill_catalog.py": "9cd190c2fa142416f31cfa51c327514b6ca0cd8ac529e6c1a0111c577f81f6e9",
+    "server/pdos_next/agent/domain_bindings/tools.py": "1dfba5cdc941d1c70517b189b3a98741ece15b86f0949b7059e7648c00be82e4",
+    "server/pdos_next/agent/kernel/graph.py": "59dd7c0bcac26591392a2273ff731ea9f10c6769d4eab521035423339bbc68c5",
+    "server/pdos_next/agent/kernel/skills.py": "8ddca9832d4d1fd735a7022b33618f2d003eb48edfca50998416e742f172d16a",
+    "server/pdos_next/agent/prompt_packages/registry.json": "5672acfd66175d06cdde0df46ce969c17a1f6b47618df148a77ded8ffb2dbe4d",
+    "server/pdos_next/agent/session/api.py": "80f82f72500c3424c2c8bc0eea33975b43b12b1b7fb471926e86f872d0b54b98",
+    "server/pdos_next/agent/session/context_projection.py": "427d01dfafcc848d8b0d633c876832b72f26e432554d1961e49c45d152023769",
+    "server/pdos_next/agent/session/conversation.py": "1774f04ebde71e70dc1f4b0a979321c5e1bb50db61189656281e34700ecfb8d4",
+    "server/pdos_next/agent/session/session_context.py": "fc66144fd97143464a9d2cc0a9ce4e726c11ea0b3b309c9cbeaa18826fe83865",
+    "server/pdos_next/agent/skill_packages/work_management.md": "999efc1635efc3d94d6b5ab781ca1868002d25a97125d48634adfcbdce0862f2",
+    "server/pdos_next/agent/subtasks/extract_service.py": "1adc783c1a47b6ccd9115e5240bfb740627de68d6c0502d91fe6cf32ccf1e9fe",
+    "server/pdos_next/agent/subtasks/research_result.py": "03fafe59fb757ca1af88db476e445c5b905724fb649d901b4bfd8f16980bca2f",
+    "server/pdos_next/workflows/graph_nodes.py": "0a903955b352691931ca9712b089df25f4735edff4684f2c7ef6efe5931e0b92",
+    "server/pdos_next/workflows/worker.py": "97aca8b9a8f245dbc9d51f8a673b5c4a71398839e313bcade6ae577520f866df",
+    "server/tests/agent/enterprise_search/test_assistant_depth_integration.py": "ad3c9587a53bd427620bcd2fdfe5b7539a5fdb6e9e19f43ed7d25d0cd9946bb5",
+    "server/tests/agent/enterprise_search/test_field_feedback_source_contract.py": "cd066ca438f2812919fde7833c0cdc790029fcba07c568ca71be8bd76e04e330",
+    "server/tests/agent/enterprise_search/test_role_native_source_contract.py": "e68d4f7cc749f602dcf15911b822aeb381e61b92f37cb10a1e3ff747f0477048",
+    "server/tests/agent/kernel/test_bound_read_host.py": "54f755e61c758c8e440c714ce6c40dfe687db27200f16906809261321972a268",
+    "server/tests/agent/kernel/test_context_correction_start.py": "a3319206c69a41a1444091839c25cdbd5965d9dc7c0cd753903ca967a324330b",
+    "server/tests/agent/kernel/test_context_x3_capacity.py": "19bca140fc36be726afa55b14ccdd718a55eefdb8127d91fc6e1aa13b6fb1682",
+    "server/tests/agent/kernel/test_m3_default_preload.py": "a45bd27225f57374470ec20c631e31207233d8725dda2f8bc4e307e35622c564",
+    "server/tests/agent/kernel/test_m3_skill_contracts.py": "a6286febceb851989e146e5f1a75829a3550cfda7549f5089ac6b55b7cc44ddc",
+    "server/tests/agent/kernel/test_proposal_link_projection.py": "839c0787d84023d3114b374ac75460c47bdf5e5c0356d3d4f678e6deb7c843d8",
+    "server/tests/agent/kernel/test_registered_snapshot_reads.py": "313a4119c0b9af153ab5b42135c11974ec89bade10ebe27c098297f7133a2b31",
+    "server/tests/agent/kernel/test_skill_qualification.py": "3a9f2384ba80c766269bcf414a5a536f725cebcab48de1a310589992ffe39cf7",
+    "server/tests/agent/kernel/test_work_state_candidates.py": "da56e7b5c5b0b7757ad1350de0720b09860ca3a7ae7bfc5a940f014c92bcc585",
+    "server/tests/agent/model_configuration/test_host_runtime.py": "395ad440c3c7198b9cf78ae5337c2d64bf8599cec56cf3076a8e6b65e4f1ef10"
+  },
+  "catalog": {
+    "prompts": [
+      {
+        "prompt": "1.3.1-history-recall-draft",
+        "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+        "matching_skill_digests": 18
+      },
+      {
+        "prompt": "1.1.0",
+        "system_digest": "d036e0f617453a71b50350e855da9dd3ae6688570c14423a68b60e26402a8c4d",
+        "matching_skill_digests": 18
+      }
+    ],
+    "skill_version": "0.1.13-draft",
+    "npi_automatic_operations": [
+      "work.plan.apply",
+      "work.stage.adopt",
+      "work.stage.milestone.bind",
+      "work.task.assign",
+      "work.task.create",
+      "work.task.revise"
+    ],
+    "definition_publish_tier": "T2-prepare-only",
+    "definition_publish_executable": false
+  },
+  "embedding_replay": {
+    "histories": 16,
+    "workflow_types": [
+      "EnterpriseEmbedding",
+      "EnterpriseEmbeddingProjection",
+      "MemoryEpisodeVectors"
+    ],
+    "unregistered_types": [],
+    "failures": [],
+    "passed": true
+  },
+  "personal_preview_read_only": {
+    "observed_utc": "2026-11-22T13:45:13.607975+00:00",
+    "namespace": "pdos-personal-preview-20261118",
+    "run_id": "1d28a46e-5e43-402e-83ef-eed52f71eaa8",
+    "db_nonterminal_counts": {
+      "waiting_input": 1
+    },
+    "state": "waiting_input",
+    "adoption_inputs": 0,
+    "open_main_workflows": 1,
+    "temporal_status": "RUNNING",
+    "last_scheduled_activity": "xiaopai.await_category_adoption",
+    "pending_activities": 0
+  }
+}

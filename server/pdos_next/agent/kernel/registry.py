@@ -7,29 +7,9 @@ from dataclasses import dataclass, field
 
 from pdos_next.errors import DomainError
 
-from .command_usage import require
-from .types import RunScope, Tier
+from .tool_failures import classify
+from .types import BOUND_SCOPE_SELECTORS, RunScope, Tier
 
-# Commands 小Pai only prepares and never carries out. A T2 one keeps its T2 tier; a T1 one
-# (proposal.share) keeps T1 and is marked ``prepare_only``, because "only prepare" says
-# what 小Pai may do and the tier says how the person handles it (P44 item 3).
-# proposal.g0.submit left this list under P44 item 1: 小Pai prefills it, the owner confirms.
-PREPARE_ONLY = frozenset(
-    {
-        "proposal.share",
-        "proposal.g0.decide",
-        "category.member.grant",
-        "project.create",
-        "provider.agreement.register",
-    }
-)
-ISOLATED = {
-    "research.read": "research",
-    "evidence.artifact.read": "extract",
-    "mcp.result.read": "mcp",
-    "assistant.passage.read": "assistant_extract",
-    "assistant.comparison.read": "assistant_compare",
-}
 SCOPE_KEYS = frozenset(
     {
         "tenant_id",
@@ -94,7 +74,30 @@ class ToolSpec:
     # (P44 item 2). T2 preparation is told by its tier, so this marks T1 ones only.
     prepare_only: bool = False
 
+    isolations: frozenset[str] = frozenset({"main"})
+    subtask: bool = False
+    prepare_requires_source: bool = False
+    fallback_to_prepare_on_confirmation: bool = False
+    resolution_kind: str | None = None
+    server_only_fields: frozenset[str] = frozenset()
+    target_fields: frozenset[str] = frozenset()
+    allowed_scope_echo_fields: frozenset[str] = frozenset()
+    allow_null_scope_echo: bool = False
+    private_context_allowed: bool = True
+
     def __post_init__(self):
+        if self.isolations - {"main"} and self.tier != "READ":
+            raise ValueError("Only read tools can be disclosed to isolated tasks")
+        if self.subtask and self.tier != "READ":
+            raise ValueError("Only reads may dispatch an isolated subtask")
+        if self.resolution_kind and self.tier != "T1":
+            raise ValueError("Only T1 preparations may await human resolution")
+        if self.target_fields - {"run_id"} or self.target_fields and self.tier != "T1":
+            raise ValueError("Only a human-confirmed target run may be selected")
+        if self.allowed_scope_echo_fields - RunScope.__dataclass_fields__.keys():
+            raise ValueError("A scope selector must name a server-bound field")
+        if self.allowed_scope_echo_fields and self.tier != "READ":
+            raise ValueError("Only reads may narrow scope selectors")
         if type(self.max_result_tokens) is not int or self.max_result_tokens < 512:
             raise ValueError("Tool result limit must fit a continuation envelope")
         if self.prepare_only and self.tier != "T1":
@@ -126,8 +129,18 @@ class ToolSpec:
         return self.tier == "T2-prepare-only" or self.prepare_only
 
 
+
 class ToolRegistry:
-    def __init__(self, specs=()):
+    def __init__(
+        self, specs=(), *, skill_hooks=None, resolution_verifiers=None, catalog_factory=None,
+        error_classifier=classify, check_result=lambda name, value: value, search_sources=None,
+    ):
+        self.error_classifier = error_classifier
+        self.catalog_factory = catalog_factory
+        self.check_result = check_result
+        self.search_sources = search_sources
+        self.skill_hooks = dict(skill_hooks or {})
+        self.resolution_verifiers = dict(resolution_verifiers or {})
         self._specs = {}
         for spec in specs:
             self.add(spec)
@@ -149,24 +162,21 @@ class ToolRegistry:
 
     def definitions(self, isolation="main"):
         # A child has a physically separate read-only list, not a model-visible write switch.
-        allowed = {
-            "research": {"research.search", "research.read", "result.read"},
-            "extract": {"evidence.artifact.read", "result.read"},
-            "mcp": {"mcp.result.read", "result.read"},
-            "assistant_extract": {"assistant.passage.read", "result.read"},
-            "assistant_compare": {"assistant.comparison.read", "result.read"},
-        }
         return [
             self._specs[n].definition()
             for n in sorted(self._specs)
-            if (n in allowed[isolation] if isolation != "main" else n not in ISOLATED)
+            if isolation in self._specs[n].isolations
         ]
 
     @property
     def version(self):
         body = [
-            {**s.definition(), "tier": s.tier, "version": s.version,
-             "max_result_tokens": s.max_result_tokens}
+            {
+                **s.definition(), "tier": s.tier, "version": s.version,
+                "max_result_tokens": s.max_result_tokens,
+                **({"output_schema": s.output_schema} if s.output_schema != {"type": "object"}
+                   else {}),
+            }
             for _, s in sorted(self._specs.items())
         ]
         return hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
@@ -175,34 +185,23 @@ class ToolRegistry:
         spec = self.get(name)
         if not spec.available_in(scope):
             raise DomainError(
-                "FORBIDDEN_SCOPE", "此工具须在绑定了相应项目、型号和品类的运行中使用。",
+                "FORBIDDEN_SCOPE", "当前运行缺少此工具所需的范围。",
                 detail={"reason_key": "tool_scope_required"},
             )
-        authority = SCOPE_KEYS.intersection(arguments) if isinstance(arguments, Mapping) else set()
-        if spec.name == "ai.run.revert" and spec.tier == "T1":
-            # This is a Human-confirmed business target, never the execution scope.
-            authority = authority - {"run_id"}
+        authority = ((SCOPE_KEYS - spec.target_fields) | spec.server_only_fields).intersection(
+            arguments if isinstance(arguments, Mapping) else ()
+        )
         if not isinstance(arguments, Mapping) or authority:
             raise DomainError("FORBIDDEN_SCOPE", "模型参数不能声明运行权限或身份。")
-        for key in ("category_id", "product_id", "proposal_id"):
-            if name == "assistant.search" and spec.tier == "READ" and (
-                arguments.get(key) is None or getattr(scope, key) is None
-                or str(arguments[key]) == str(getattr(scope, key))
+        for key in arguments.keys() & (BOUND_SCOPE_SELECTORS | spec.allowed_scope_echo_fields):
+            bound = getattr(scope, key)
+            if key in spec.allowed_scope_echo_fields and (
+                bound is None or (spec.allow_null_scope_echo and arguments[key] is None)
             ):
-                continue  # The adapter narrows selectors against actual requester RLS.
-            if (
-                key == "product_id"
-                and name in {"product.baseline.read", "platform.read"}
-                and scope.product_id is None
-                and scope.category_id is not None
-                and spec.tier == "READ"
-            ):
-                # This is a read selector inside the actual category. The port
-                # rechecks ordinary product RLS; it never changes Run authority.
                 continue
-            if key in arguments and str(arguments[key]) != str(getattr(scope, key)):
+            if str(arguments[key]) != str(bound):
                 raise DomainError("FORBIDDEN_SCOPE", "工具对象与服务器绑定范围不同。")
-        if name in ISOLATED and scope.isolation != ISOLATED[name]:
+        if scope.isolation not in spec.isolations and scope.isolation == "main":
             raise DomainError(
                 "FORBIDDEN_SCOPE",
                 "原文只能在隔离子任务读取。",
@@ -223,61 +222,10 @@ class ToolRegistry:
                     "FORBIDDEN_SCOPE", "写工具需要已加载并已启用的技能包。",
                     detail={"reason_key": "write_skill_required"},
                 )
-        if scope.private_context and name in {
-            "category.knowledge.add",
-        }:
+        if scope.private_context and not spec.private_context_allowed:
             raise DomainError(
                 "FORBIDDEN_SCOPE",
-                "私有运行中的发现保持在提案受众内。",
+                "当前私有上下文的受众范围不允许此工具。",
                 detail={"reason_key": "private_context_run"},
             )
         return spec
-
-
-def command_tools(payloads=None, tiers=None, handlers=None):
-    if payloads is None:
-        from pdos_next.core.command_handlers import tier_of
-        from pdos_next.core.contracts import PAYLOADS
-
-        payloads = PAYLOADS
-        # tier_of refuses an unregistered operation; a new payload cannot become T0 by omission.
-        tiers = {
-            key: "T2-prepare-only" if tier_of(key) == "T2" else tier_of(key) for key in payloads
-        }
-    handlers = handlers or {}
-    # The calling note is a required part of registering a command (see .command_usage).
-    usage = require(sorted(payloads))
-    specs = []
-    for operation, schema in sorted(payloads.items()):
-        tier = "T1" if operation == "ai.run.revert" else tiers[operation]
-        # The project owner binds the only T0 case at execution time.
-        if operation == "work.plan.apply" and tiers[operation] == "T1":
-            tier = "T0"
-        if operation in PREPARE_ONLY and tier != "T1":
-            tier = "T2-prepare-only"
-        prepare_only = operation in PREPARE_ONLY and tier == "T1"
-        raw = schema.model_json_schema()
-        # Confirmation credentials and server scope can never be supplied by a model.
-        for key in tuple(raw.get("properties", {})):
-            target_run = operation == "ai.run.revert" and key == "run_id"
-            if (key in SCOPE_KEYS and not target_run) or key in {
-                "confirmation_token",
-                "human_edits",
-            }:
-                raw["properties"].pop(key)
-                raw["required"] = [v for v in raw.get("required", []) if v != key]
-        prepares = prepare_only or tier == "T2-prepare-only"
-        specs.append(
-            ToolSpec(
-                operation,
-                usage[operation].description(operation, tier, prepare_only=prepare_only),
-                raw,
-                {"type": "object"},
-                "write",
-                tier,
-                None if prepares else operation,
-                handler=handlers.get(operation),
-                prepare_only=prepare_only,
-            )
-        )
-    return specs

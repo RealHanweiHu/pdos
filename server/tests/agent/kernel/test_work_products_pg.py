@@ -7,7 +7,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import AgentRun, AgentWorkProduct
+from pdos_next.agent.session.models import AgentRun, AgentWorkProduct
 from pdos_next.core.models import Grant
 from tests.agent.kernel.test_run_continuation import finish, start
 

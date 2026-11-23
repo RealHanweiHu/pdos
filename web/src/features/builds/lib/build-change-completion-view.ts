@@ -6,7 +6,7 @@ import { proofClockCurrent } from "@/lib/proof-clock";
 
 export const completionOperations = ["change.effectivity.record", "change.verification.record", "change.close"] as const;
 export type CompletionOperation = typeof completionOperations[number];
-export const completionNames: Record<CompletionOperation, string> = { "change.effectivity.record": "记录开发 Build 实际采用", "change.verification.record": "具名独立验证本变更", "change.close": "分别具名关闭本变更" };
+export const completionNames: Record<CompletionOperation, string> = { "change.effectivity.record": "记录 Build 采用", "change.verification.record": "独立验证变更", "change.close": "关闭变更" };
 export const completionTier = (operation: CompletionOperation): "T1" | "T2" => operation === "change.effectivity.record" ? "T1" : "T2";
 export type FixedNativeRef = { id: string; revision: number };
 export type RunScopeMapping = { item_id: string; run: Ref; sample_id: string; test_item_id: string; method: OrderReadSource; requirement_sha256: string; rationale: string };
@@ -40,37 +40,37 @@ const source = (value: unknown): value is OrderReadSource => fixed(value) && qua
 const gaps = (value: unknown): value is OrderMissing[] => Array.isArray(value) && value.every(row => qualityRecord(row) && typeof row.code === "string" && typeof row.detail === "string");
 const unique = <T>(values: T[], key: (row: T) => string): boolean => new Set(values.map(key)).size === values.length;
 export function normalizeCompletionContext(value: unknown, changeId: string, projectId = ""): CompletionContext {
-  if (!qualityRecord(value) || value.change_id !== changeId || !uuid(changeId) || !qualityRevision(value.change_revision) || !qualityRevision(value.product_revision) || !uuid(value.project_id) || projectId && value.project_id !== projectId || !["private", "category", "audience"].includes(String(value.visibility)) || !(value.order_id === null || uuid(value.order_id)) || !(value.content_digest === null || text(value.content_digest)) || typeof value.status !== "string" || !Array.isArray(value.items) || !Array.isArray(value.adoptions) || !Array.isArray(value.runs) || !qualityRecord(value.capabilities) || !("closure" in value) || !Array.isArray(value.required_source_read_set)) throw new Error("本变更的当前版本、项目或办理范围尚未完整取得，请重新读取。");
+  if (!qualityRecord(value) || value.change_id !== changeId || !uuid(changeId) || !qualityRevision(value.change_revision) || !qualityRevision(value.product_revision) || !uuid(value.project_id) || projectId && value.project_id !== projectId || !["private", "category", "audience"].includes(String(value.visibility)) || !(value.order_id === null || uuid(value.order_id)) || !(value.content_digest === null || text(value.content_digest)) || typeof value.status !== "string" || !Array.isArray(value.items) || !Array.isArray(value.adoptions) || !Array.isArray(value.runs) || !qualityRecord(value.capabilities) || !("closure" in value) || !Array.isArray(value.required_source_read_set)) throw new Error("没能读取变更，请重试。");
   const capabilities = value.capabilities;
-  if (completionOperations.some(operation => !qualityRecord(capabilities[operation]) || typeof capabilities[operation].allowed !== "boolean" || !gaps(capabilities[operation].blockers))) throw new Error("实际采用、独立验证或关闭的逐操作条件尚未完整返回。");
-  if (value.items.some(row => !qualityRecord(row) || !qualityRecord(row.item) || !uuid(row.item.id) || !qualityRecord(row.item.selection) || !Array.isArray(row.item.selection.objects) || !row.item.selection.objects.every(fixed) || !qualityRecord(row.item.intent) || !uuid(row.item.intent.id) || !text(row.item.intent.description) || !text(row.item.verification_requirement) || !hash(row.requirement_sha256) || typeof row.effectivity_recorded !== "boolean" || !Array.isArray(row.implemented_outputs) || !row.implemented_outputs.every(ref => reference(ref))) || !unique(value.items, row => String(row.item.id))) throw new Error("固定计划项、核验要求或实际实施输出尚未完整返回。");
-  if (value.adoptions.some(row => !qualityRecord(row) || !fixed(row.lot) || !fixed(row.build) || !text(row.build_name) || !qualityTime(row.occurred_at) || !Array.isArray(row.samples) || row.samples.some(sample => !qualityRecord(sample) || !reference(sample.ref, "sample") || !text(sample.label)) || !unique(row.samples, sample => completionRefKey(sample.ref))) || !unique(value.adoptions, row => completionRefKey(row.lot))) throw new Error("实际开发 Build、批次或样件候选缺少准确版本。");
-  if (value.runs.some(row => !qualityRecord(row) || !reference(row.run, "test_run") || !text(row.label) || !fixed(row.build) || !Array.isArray(row.mappings) || row.mappings.some(pair => !qualityRecord(pair) || !uuid(pair.sample_id) || typeof pair.test_item_id !== "string" || !pair.test_item_id || pair.test_item_id.length > 120 || !text(pair.test_item_label) || !source(pair.method)) || !unique(row.mappings, completionPairKey)) || !unique(value.runs, row => completionRefKey(row.run))) throw new Error("真实测试运行及样件、测试项、固定方法候选尚未完整返回。");
+  if (completionOperations.some(operation => !qualityRecord(capabilities[operation]) || typeof capabilities[operation].allowed !== "boolean" || !gaps(capabilities[operation].blockers))) throw new Error("没能读取采用、验证或关闭的条件，请重试。");
+  if (value.items.some(row => !qualityRecord(row) || !qualityRecord(row.item) || !uuid(row.item.id) || !qualityRecord(row.item.selection) || !Array.isArray(row.item.selection.objects) || !row.item.selection.objects.every(fixed) || !qualityRecord(row.item.intent) || !uuid(row.item.intent.id) || !text(row.item.intent.description) || !text(row.item.verification_requirement) || !hash(row.requirement_sha256) || typeof row.effectivity_recorded !== "boolean" || !Array.isArray(row.implemented_outputs) || !row.implemented_outputs.every(ref => reference(ref))) || !unique(value.items, row => String(row.item.id))) throw new Error("没能读取计划项、核验要求或实施结果，请重试。");
+  if (value.adoptions.some(row => !qualityRecord(row) || !fixed(row.lot) || !fixed(row.build) || !text(row.build_name) || !qualityTime(row.occurred_at) || !Array.isArray(row.samples) || row.samples.some(sample => !qualityRecord(sample) || !reference(sample.ref, "sample") || !text(sample.label)) || !unique(row.samples, sample => completionRefKey(sample.ref))) || !unique(value.adoptions, row => completionRefKey(row.lot))) throw new Error("Build、批次或样件缺少版本信息，请重试。");
+  if (value.runs.some(row => !qualityRecord(row) || !reference(row.run, "test_run") || !text(row.label) || !fixed(row.build) || !Array.isArray(row.mappings) || row.mappings.some(pair => !qualityRecord(pair) || !uuid(pair.sample_id) || typeof pair.test_item_id !== "string" || !pair.test_item_id || pair.test_item_id.length > 120 || !text(pair.test_item_label) || !source(pair.method)) || !unique(row.mappings, completionPairKey)) || !unique(value.runs, row => completionRefKey(row.run))) throw new Error("没能读取测试运行、样件或测试项，请重试。");
   qualityReads(value.required_source_read_set as SourceRead[]);
   return value as unknown as CompletionContext;
 }
 export async function readCompletionContext(api: OrderApi, productId: string, changeId: string, projectId: string, current: () => boolean): Promise<CompletionContext | null> {
-  if (!uuid(productId) || !uuid(changeId) || projectId && !uuid(projectId)) throw new Error("请选择明确的产品、项目与变更。");
+  if (!uuid(productId) || !uuid(changeId) || projectId && !uuid(projectId)) throw new Error("请选择产品、项目和变更。");
   if (!current()) return null;
   const value = await api<unknown>(`v1/products/${productId}/change-execution/completion-context?change_id=${encodeURIComponent(changeId)}`);
   return current() ? normalizeCompletionContext(value, changeId, projectId) : null;
 }
 export function completionMaterial(context: CompletionContext, operation: CompletionOperation, draft: CompletionDraft): CompletionMaterial {
-  if (!context.order_id || !context.content_digest || !context.capabilities[operation].allowed) throw new Error("当前操作尚有范围、真实事实或具名职责缺项，请重新核对。");
+  if (!context.order_id || !context.content_digest || !context.capabilities[operation].allowed) throw new Error("还有缺项，暂不能办理。");
   const target: Target = { change_id: context.change_id, expected_change_revision: context.change_revision, visibility: context.visibility };
   if (operation === "change.effectivity.record") {
     const item = context.items.find(row => row.item.id === draft.itemId), adoption = context.adoptions.find(row => completionRefKey(row.lot) === draft.adoptionKey), samples = draft.sampleKeys.map(key => adoption?.samples.find(row => completionRefKey(row.ref) === key));
-    if (!item || item.effectivity_recorded || !item.implemented_outputs.length || !adoption || !samples.length || samples.some(row => !row) || new Set(draft.sampleKeys).size !== draft.sampleKeys.length) throw new Error("请明确选择本项已实施计划、真实开发 Build 批次及其实际样件。");
+    if (!item || item.effectivity_recorded || !item.implemented_outputs.length || !adoption || !samples.length || samples.some(row => !row) || new Set(draft.sampleKeys).size !== draft.sampleKeys.length) throw new Error("请选择已实施的计划项、Build 批次和样件。");
     return { operation, payload: { ...target, item_id: item.item.id, lot: { ...adoption.lot }, sample_refs: samples.map(row => ({ ...row!.ref })) } };
   }
-  if (operation === "change.close") { if (!text(draft.closeText.trim())) throw new Error("请填写本次独立的具名关闭说明。"); return { operation, payload: { ...target, text: draft.closeText.trim() } }; }
-  if (!text(draft.verificationText.trim()) || !draft.mappings.length) throw new Error("请填写具名验证说明，逐项选择真实 Run 与样件、测试项的对应依据。");
+  if (operation === "change.close") { if (!text(draft.closeText.trim())) throw new Error("请填写关闭说明。"); return { operation, payload: { ...target, text: draft.closeText.trim() } }; }
+  if (!text(draft.verificationText.trim()) || !draft.mappings.length) throw new Error("请填写验证说明，并为每个计划项选择测试运行、样件和测试项。");
   const mappings = draft.mappings.map(row => {
     const item = context.items.find(item => item.item.id === row.itemId), run = context.runs.find(run => completionRefKey(run.run) === row.runKey), pair = run?.mappings.find(pair => completionPairKey(pair) === row.pairKey);
-    if (!item || !run || !pair || !text(row.rationale.trim())) throw new Error("每条对应均须明确计划项、固定 Run、实际样件和测试项，以及覆盖该核验要求的理由。");
+    if (!item || !run || !pair || !text(row.rationale.trim())) throw new Error("每条对应都要选择计划项、测试运行、样件和测试项，并填写覆盖理由。");
     return { item_id: item.item.id, run: { ...run.run }, sample_id: pair.sample_id, test_item_id: pair.test_item_id, method: { ...pair.method }, requirement_sha256: item.requirement_sha256, rationale: row.rationale.trim() };
   });
-  if (!unique(mappings, row => JSON.stringify([row.item_id, completionRefKey(row.run), row.sample_id, row.test_item_id])) || context.items.some(row => !mappings.some(mapping => mapping.item_id === row.item.id))) throw new Error("请逐一覆盖全部批准计划项，不重复采用同一条对应。");
+  if (!unique(mappings, row => JSON.stringify([row.item_id, completionRefKey(row.run), row.sample_id, row.test_item_id])) || context.items.some(row => !mappings.some(mapping => mapping.item_id === row.item.id))) throw new Error("请覆盖全部计划项，同一条对应不能重复使用。");
   return { operation, payload: { ...target, mappings, text: draft.verificationText.trim() } };
 }
 function validMaterial(value: unknown, changeId: string, tokens = false): value is CompletionMaterial & Record<string, unknown> {
@@ -90,9 +90,9 @@ export function validCompletionCommand(value: unknown, productId: string, change
 }
 function intent(value: CompletionMaterial): CompletionMaterial { const { confirmation_token: _confirm, approval_token: _approve, ...payload } = value.payload as EffectivityPayload & VerificationPayload; void _confirm; void _approve; return { operation: value.operation, payload } as CompletionMaterial; }
 export function preparedCompletion(value: unknown, request: CompletionMaterial, productId: string, productRevision: number): CompletionCommand | null {
-  if (!qualityRecord(value) || typeof value.allowed !== "boolean" || !qualityRecord(value.review)) throw new Error("尚未取得同一操作的服务器实际核对，本次未提交。");
+  if (!qualityRecord(value) || typeof value.allowed !== "boolean" || !qualityRecord(value.review)) throw new Error("核对未完成，本次未提交。");
   if (!value.allowed) return null;
-  if (!validCompletionCommand(value.command, productId, request.payload.change_id) || value.command.expected_revision !== productRevision || !qualitySame(intent(value.command), intent(request)) || (value.command.payload as EffectivityPayload).confirmation_token != null || (value.command.payload as ClosePayload).approval_token != null) throw new Error("服务器材料未保留本次准确输入、固定版本和操作，请保留原请求核对。");
+  if (!validCompletionCommand(value.command, productId, request.payload.change_id) || value.command.expected_revision !== productRevision || !qualitySame(intent(value.command), intent(request)) || (value.command.payload as EffectivityPayload).confirmation_token != null || (value.command.payload as ClosePayload).approval_token != null) throw new Error("核对结果与提交内容不一致，请重试。");
   return value.command;
 }
 export function validCompletionPreview(value: unknown, original: CompletionCommand, context: CompletionContext, principalId: string, now = Date.now()): value is CompletionPreview {

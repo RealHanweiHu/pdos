@@ -7,9 +7,9 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.management import AgreementInput, register_agreement
-from pdos_next.agent.kernel.models import TenantAdministrator
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.governance.management import AgreementInput, register_agreement
+from pdos_next.agent.session.models import TenantAdministrator
 from pdos_next.core.models import now
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_research_runtime import configuration

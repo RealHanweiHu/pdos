@@ -8,8 +8,9 @@ from pathlib import Path
 import pytest
 
 from pdos_next.agent.kernel import context_calibration
-from pdos_next.agent.kernel.context_budget import fit_messages, measure
-from pdos_next.agent.kernel.gateway import AgentGateway
+from pdos_next.agent.session.context_admission import fit_messages
+from pdos_next.agent.kernel.context_budget import measure
+from pdos_next.agent.governance.gateway import AgentGateway
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_bound_read_host import make_host
 from tests.agent.kernel.test_gateway import configured_route

@@ -18,14 +18,16 @@ import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 from pydantic import SecretStr
 
-from pdos_next.agent.kernel.context_budget import estimate_tokens, fit_messages
-from pdos_next.agent.kernel.context_runtime import protected_result
+from pdos_next.agent.domain_bindings.tools import default_registry
+from pdos_next.agent.kernel.context_budget import estimate_tokens
 from pdos_next.agent.kernel.disclosure import disclosure, record_disclosure
 from pdos_next.agent.kernel.graph import AgentKernel
+from pdos_next.agent.kernel.prompts import PromptCatalog
 from pdos_next.agent.kernel.registry import ToolSpec
-from pdos_next.agent.kernel.result_continuation import handle_for, page_view
-from pdos_next.agent.kernel.tools import default_registry
 from pdos_next.agent.kernel.types import ModelTurn, RunScope, ToolCall, WireAgentOutput
+from pdos_next.agent.session.context_admission import fit_messages
+from pdos_next.agent.session.context_cleanup import protected_result
+from pdos_next.agent.subtasks.result_continuation import handle_for, page_view
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
 from pdos_next.providers.types import ProviderRoute
@@ -228,32 +230,33 @@ class OfflineHost:
         pytest.fail("Capacity transport must never execute a business action")
 
 
-def padded_registry():
-    """The actual zero-skill face plus synthetic reads, back to the pre-P76 ~27k tokens.
-
-    At 64k the fixed part must stay just over F/2 (the asserted >50%F warning) while
-    six capacity results still fit and nine trigger the cleanup; 12 x 1,360 does both.
-    The padding has been retuned as the real face grew: 1,450 left 64 tokens of focus on
-    the fourth call and broke when memory added ~200 tokens of tool definitions; 1,420
-    stopped fitting when prompt 1.1.0 (565 more system tokens) became the active one.
-    Under 1.1.0 the range that keeps both properties is about 1,340 to 1,390.
-    """
+def padded_registry(bound):
+    """Keep the historical fixed prefix plus tools constant across prompt versions."""
     registry = default_registry()
-    for index in range(12):
-        registry.add(ToolSpec(
-            f"synthetic.padding.read.{index:02}", "合成只读工具。" + "宽" * 1_360,
-            {"type": "object"}, {"type": "object"}, "read", "READ",
-        ))
+    actual = disclosure(registry, "main", (), scope=bound)
+    actual_tokens = estimate_tokens(json.dumps(actual, ensure_ascii=False, sort_keys=True))
+    prompts = PromptCatalog()
+    index = registry.catalog_factory(prompt_version=prompts.active_version).index
+    previous, _ = prompts.version("1.1.0").compose(index)
+    current, _ = prompts.active.compose(index)
+    padding = 26_450 - actual_tokens + estimate_tokens(previous) - estimate_tokens(current)
+    assert padding >= 0
+    registry.add(ToolSpec(
+        "synthetic.padding.read", "合成只读工具。" + "宽" * padding,
+        {"type": "object"}, {"type": "object"}, "read", "READ",
+    ))
     return registry
 
 
-@pytest.mark.parametrize("window, focus", [(64_000, 58_976), (200_000, 64_000)])
+# The second window is the smallest whose W - R reaches 64k; a 200k window now gets the
+# 128k cap (P139), where this scripted run never needs a cleanup.
+@pytest.mark.parametrize("window, focus", [(64_000, 58_976), (69_024, 64_000)])
 def test_full_initial_disclosure_long_run_cleans_and_resumes_at_declared_window(window, focus):
-    registry = padded_registry()
+    bound = RunScope(*(uuid4() for _ in range(6)))
+    registry = padded_registry(bound)
     provider = ScriptedProvider(registry=registry)
     host, saver = OfflineHost(window, provider, registry), InMemorySaver()
     kernel = AgentKernel(host, host.registry)
-    bound = RunScope(*(uuid4() for _ in range(6)))
     provider.scope = bound
     baseline = deepcopy(disclosure(host.registry, "main", (), scope=bound))
     paused = pure_graph.execute(kernel, bound, goal=GOAL, checkpointer=saver)
@@ -351,6 +354,7 @@ def test_oversized_initial_disclosure_32k_stops_registered_graph_before_fake_pro
     state = pure_graph.execute(AgentKernel(host, host.registry), bound, goal=GOAL)
     output = state["output"]
     assert output["status"] == "partial" and output["result"]["context_incomplete"]
+    assert output["result"]["missing"] and output["unfinished"] == []
     budget = output["result"]["context_budget"]
     assert budget["window"] == 32_000 and budget["focus"] == 26_976
     assert budget["window_configured"] == (window is not None)

@@ -76,6 +76,7 @@ def environment(monkeypatch):
         resource_demands=(),
         # A plan written directly (mainline A): no framework basis, based on no plan yet.
         base_plan_id=None,
+        execution_recipient_id=None,
         npi=None,
         schedule={},
     )

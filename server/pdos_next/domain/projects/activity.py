@@ -11,7 +11,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import aliased
 from sqlalchemy.types import NullType
 
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun
+from pdos_next.agent.session.models import AgentEvent, AgentRun
 from pdos_next.core.database import require_context
 from pdos_next.core.models import Outbox, Principal, Receipt
 from pdos_next.core.service import EVENTS
@@ -21,13 +21,13 @@ from pdos_next.errors import DomainError
 
 VERSION = "project-activity/v1"
 RUN_EVENTS = {
-    "accepted": "小Pai 工作已受理",
-    "needs_input": "小Pai 工作等待本人答复",
-    "model_unavailable": "小Pai 模型服务暂不可用",
-    "reconciliation_required": "小Pai 原调用结果待核对",
-    "run_reconciled": "小Pai 原调用已核对",
-    "finished": "小Pai 工作已记录结果",
-    "run_state": "小Pai 工作状态已记录",
+    "accepted": "开始处理",
+    "needs_input": "等你回复",
+    "model_unavailable": "暂时无法使用，稍后再试",
+    "reconciliation_required": "结果需要确认",
+    "run_reconciled": "结果已确认",
+    "finished": "完成了工作",
+    "run_state": "更新了进度",
 }
 RUN_STATES = {"queued", "running", "waiting_input", "completed", "partial", "cancelled", "failed"}
 LINK_LABELS = {

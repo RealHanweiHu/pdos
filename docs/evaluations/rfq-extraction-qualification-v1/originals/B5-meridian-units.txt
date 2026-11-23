@@ -1,0 +1,8 @@
+From: procurement@meridianhome.example (synthetic: Meridian Home Goods Inc.)
+Subject: Purifier - additional requirements
+
+- CADR must be at least 180 CFM (smoke).
+- Noise: no louder than 35 dB on sleep mode, measured at 1 m.
+- Must comply with all applicable local regulations in the destination market.
+- Filter replacement cost to end user: below USD 30 per year.
+- Energy Star certified preferred.

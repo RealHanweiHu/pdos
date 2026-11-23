@@ -33,7 +33,7 @@ export type NativeApi = <T>(path: string, body?: unknown) => Promise<T>;
 export type NativeCreateDraft = { pilotId: string; lotId: string; publicationId: string; line: NativeRef | null; source: NativeSource | null; statistics: Record<string, unknown> | null; visibility: "private" | "category" | "audience" };
 export type NativeLocal = { schema_version: 1; scope: NativeScope; create: NativeCreateDraft; selectedPilotId: string; results: Record<string, NativeRecord>; pending: NativePending | null; receipt: NativeReceipt | null };
 export const nativeCountFields = ["input_count", "output_count", "first_pass", "first_failed", "first_unknown", "final_good", "reworked_good", "scrap", "rework_pending", "undecided", "unprocessed", "rework_cycles"] as const;
-export const nativeCountNames: Record<typeof nativeCountFields[number], string> = { input_count: "固定投入", output_count: "已加工产出", first_pass: "首遍合格", first_failed: "首遍失败", first_unknown: "首遍未知", final_good: "最终合格", reworked_good: "返工后合格", scrap: "报废", rework_pending: "返工待定", undecided: "最终未决", unprocessed: "未加工", rework_cycles: "返工次数（不计新增投入）" };
+export const nativeCountNames: Record<typeof nativeCountFields[number], string> = { input_count: "投入数", output_count: "已加工产出", first_pass: "首遍合格", first_failed: "首遍失败", first_unknown: "首遍未知", final_good: "最终合格", reworked_good: "返工后合格", scrap: "报废", rework_pending: "返工待定", undecided: "最终未决", unprocessed: "未加工", rework_cycles: "返工次数（不计新增投入）" };
 const clone = <T,>(value: T): T => structuredClone(value);
 const ref = (v: unknown, kind?: string): v is NativeRef => mpRecord(v) && mpUuid(v.id) && mpRevision(v.revision) && typeof v.kind === "string" && (!kind || v.kind === kind);
 const nullableRef = (v: unknown, kind?: string) => v === null || ref(v, kind);
@@ -124,9 +124,9 @@ export function nativeReceipt(v: unknown, command: NativeCommand): v is NativeRe
 export async function runNativeRequest(api: NativeApi, pending: NativePending, scope: NativeScope, purpose: string, onStage: (value: NativePending) => void, active: () => boolean) {
   if (!validNativeCommand(pending.command) || !["inputs", "preview", "execute"].includes(pending.stage) || pending.command.category_id !== scope.categoryId || pending.command.product_id !== scope.productId || ("project_id" in pending.command.payload && pending.command.payload.project_id !== scope.projectId) || (pending.stage === "execute" ? !token(pending.command.payload.confirmation_token) : pending.command.payload.confirmation_token != null)) throw new Error("原试产请求范围或阶段不一致。");
   let step = pending; if (!active()) return null;
-  if (step.stage === "inputs") { const raw = await api<unknown>(`v1/products/${scope.productId}/pilots/inputs`, step.command); if (!active()) return null; const command = nativeInputs(raw, step.command, scope, purpose); if (!command) throw new Error("服务器未返回与本次范围和本人一致的完整材料。"); step = { stage: "preview", command }; onStage(step); }
+  if (step.stage === "inputs") { const raw = await api<unknown>(`v1/products/${scope.productId}/pilots/inputs`, step.command); if (!active()) return null; const command = nativeInputs(raw, step.command, scope, purpose); if (!command) throw new Error("提交内容对不上，请重试。"); step = { stage: "preview", command }; onStage(step); }
   if (step.stage === "preview") { const raw = await api<unknown>("v1/commands/preview", step.command); if (!active()) return null; const prepared = nativePrepared(raw, step.command, scope, purpose); if (!prepared) throw new Error("尚未取得本次完整一次确认预览。"); return { stage: "preview" as const, prepared }; }
-  const raw = await api<unknown>("v1/commands", step.command); if (!active()) return null; if (!nativeReceipt(raw, step.command)) throw new Error("原提交结果尚未核实，请保留原请求。"); return { stage: "saved" as const, receipt: raw };
+  const raw = await api<unknown>("v1/commands", step.command); if (!active()) return null; if (!nativeReceipt(raw, step.command)) throw new Error("还不确定是否保存成功，请重试这次提交。"); return { stage: "saved" as const, receipt: raw };
 }
 export function nativeItem(v: unknown, projectId: string): v is NativePilotItem {
   if (!mpRecord(v) || v.schema_version !== "pdos-native-pilot-v1" || v.project_id !== projectId || !conservative(v) || !mpRecord(v.pilot) || !mpUuid(v.pilot.id) || v.pilot.revision !== 1 || !validDetails(v.pilot.details) || v.pilot.id !== v.pilot.details.pilot_id || !gapRows(v.pilot.gaps) || !mpUuid(v.pilot.receipt_id) || !mpRecord(v.current) || !mpRevision(v.current.revision) || v.current.epoch !== v.current.revision || !Array.isArray(v.observations)) return false;
@@ -171,7 +171,7 @@ export async function importNativeResult(source: DefinitionSource, line: number,
 }
 export async function requireNativeOriginal(record: NativeRecord, pilotId: string, sources: DefinitionSource[]) {
   const row = sources.find(s => s.id === record.source.id && s.revision === record.source.revision);
-  if (!row) throw new Error("原观察资料当前不可读取，请刷新后重核。");
+  if (!row) throw new Error("没能读取观察记录，请刷新。");
   const line = Number(record.source.position.split(";")[0].slice(5)), original = await originalLine(row, line);
   if (!mpSame(original.ref, record.source) || !mpSame(original.value, nativeOriginalResult(pilotId, record))) throw new Error("当前录入值与已登记原文不一致；请准备对应实际原件后重新选择。");
 }
@@ -181,3 +181,5 @@ export function makeNativeDetails(id: string, purpose: string, build: Build, lot
   return detailsSemantic({ pilot_id: id, purpose, basis: { build: named("build", build), lot: named("build_lot", lot), actual_configuration: named("actual_configuration", actual), engineering_configuration: named("engineering_configuration", actual.actual.engineering_configuration), process_revision: named("process_revision", actual.actual.manufacturing_configuration), unit: lot.unit }, manufacturing_baseline: publication, line, source }) as NativeDetails;
 }
 export function nativeRate(value: unknown): string { if (!mpRecord(value) || value.value == null || value.state !== "known" || value.partition_complete !== true || typeof value.denominator !== "number" || value.denominator <= 0) return "未知"; const n = Number(value.value); return Number.isFinite(n) ? `${(n * 100).toFixed(2)}%（${String(value.numerator)} / ${String(value.denominator)}）` : "未知"; }
+
+export const nativePilotMetricWarnings: Record<string, string> = { UNKNOWN_DENOMINATOR: "分母未知", ZERO_DENOMINATOR: "分母为零，良率未定义", INSUFFICIENT_SAMPLE: "样本未达到最小数量", MISSING_COUNTS: "实际计数缺失", FIRST_RESULT_UNKNOWN: "首遍结果仍有未知", INCOMPLETE_FINAL_RESULTS: "最终结果尚未完整", FIXED_DENOMINATOR_UNKNOWN: "分母未知", REPORTED_INPUT_UNKNOWN: "原件投入未知", FIRST_PASS_PARTITION_NOT_FINAL: "首遍分区未完整", FINAL_GOOD_PARTITION_NOT_FINAL: "最终合格分区未完整", COHORT_MEMBERSHIP_NOT_ENUMERATED: "实际成员全集尚未枚举" };

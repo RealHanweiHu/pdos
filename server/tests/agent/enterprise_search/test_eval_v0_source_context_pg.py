@@ -18,13 +18,14 @@ from pdos_agent_runtime.graph import in_registered_agent_graph
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.enterprise_search.assistant_graph import AssistantExtractGraph
-from pdos_next.agent.kernel.bootstrap import Bootstrap, RuntimePorts
+from tests.agent.kernel import pure_graph
+from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
 from pdos_next.agent.kernel.context_budget import TOOL_RESULT_RESERVE, budget_for, measure
 from pdos_next.agent.kernel.disclosure import disclosure
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.host import BoundHost
-from pdos_next.agent.kernel.models import AgentRun, AgentToolCall
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall, WireAgentOutput
 from pdos_next.core.models import Artifact, ObjectAudience
 from pdos_next.providers.types import ProviderUsage
@@ -117,7 +118,7 @@ def ctx12_queries(case):
 
 
 def pinned_control():
-    from pdos_next.agent.kernel.work_state import STATE_TOKENS
+    from pdos_next.agent.session.work_state import STATE_TOKENS
 
     if not PINNED_DIAGNOSTIC.is_file():
         return {"diagnostic": str(PINNED_DIAGNOSTIC.relative_to(ROOT)), "available": False}
@@ -476,9 +477,9 @@ def run_native(
         run_id=identity,
     )
     host = BoundHost(owner.store, replace(owner.adapters(), cost_required=False))
-    owner._assistant_adapter.graph = AssistantExtractGraph(host, owner._assistant_adapter)
+    owner._assistant_adapter.graph = AssistantExtractProfile(host, owner._assistant_adapter)
     kernel = AgentKernel(host, owner.registry)
-    output = kernel.execute(scope, goal=goal, execution_key={"native_context": str(identity)})[
+    output = pure_graph.execute(kernel, scope, goal=goal, execution_key={"native_context": str(identity)})[
         "output"
     ]
     main = [item for item in provider.requests if item["isolation"] == "main"]
@@ -815,7 +816,7 @@ def test_output_is_exclusive_and_does_not_create_unapproved_directory(tmp_path):
 
 
 def test_result_pages_require_every_original_fragment_before_decoding():
-    from pdos_next.agent.kernel.result_continuation import page_view
+    from pdos_next.agent.subtasks.result_continuation import page_view
 
     original = {"rows": [{"quote": "隔离原句" * 800}], "coverage": {"complete": True}}
     handle = "result:00000000-0000-0000-0000-000000000001:" + "a" * 64

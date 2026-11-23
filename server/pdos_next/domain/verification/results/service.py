@@ -1628,6 +1628,45 @@ def _next_owners(s, ctx, pid, project_id):
     return result
 
 
+def stage_projection(s, ctx, project, identity, revision):
+    """Read a fixed projection only while its actual test/source basis is current."""
+    row = s.scalar(select(TestResultProjection).where(
+        TestResultProjection.tenant_id == ctx.tenant_id,
+        TestResultProjection.product_id == project.product_id,
+        TestResultProjection.project_id == project.id,
+        TestResultProjection.id == identity,
+    ))
+    if row is None or row.revision != revision:
+        raise DomainError("SOURCE_UNAVAILABLE", "固定测试结果不在当前项目范围。", 403)
+    if project.visibility != "private" and row.visibility != "category":
+        from pdos_next.core.models import ObjectAudience
+
+        def audience(table, identity, owner):
+            return {owner, *s.scalars(select(ObjectAudience.principal_id).where(
+                ObjectAudience.tenant_id == ctx.tenant_id,
+                ObjectAudience.category_id == ctx.category_id,
+                ObjectAudience.object_type == table, ObjectAudience.subject_id == identity,
+            ))}
+
+        if not (
+            project.visibility == row.visibility == "audience"
+            and audience("projects", project.id, project.owner_id)
+            <= audience("test_result_projections", row.id, row.owner_id)
+        ):
+            raise DomainError("FORBIDDEN_SCOPE", "评审指标的测试依据须覆盖项目受众。", 403)
+    _, current = launch._current(s, ctx, project.product_id, run_id=row.run_id)
+    if current is None or current.project_id != project.id:
+        raise DomainError("SOURCE_UNAVAILABLE", "测试执行的当前版本不可读。", 403)
+    run, plan = launch._snapshot(current)
+    if (
+        _basis_sha(run, plan) != row.basis_sha256
+        or launch._read_evidence(s, ctx, project.product_id, current) != "current"
+        or launch._read_evidence(s, ctx, project.product_id, row) != "current"
+    ):
+        raise DomainError("SOURCE_STALE", "固定测试结果的当前依据已变化。")
+    return {**_projection_view(row), "final": run.final_result is not None}
+
+
 def list_results(s, ctx, product_id, *, build_id=None, run_id=None):
     launch._human(s, ctx, product_id)
     if build_id is not None:

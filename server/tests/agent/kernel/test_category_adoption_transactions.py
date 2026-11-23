@@ -10,9 +10,9 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.category_adoption import dispatch_reference, resolve
-from pdos_next.agent.kernel.graph import VerifiedCategoryAdoption
-from pdos_next.agent.kernel.models import AgentEvent, AgentInput
+from pdos_next.agent.domain_bindings.category_adoption import dispatch_reference, resolve
+from pdos_next.agent.kernel.graph import VerifiedResolution
+from pdos_next.agent.session.models import AgentEvent, AgentInput
 from pdos_next.core.database import tenant_session
 from pdos_next.core.dispatch.outbox import acknowledge, claim_events, delivery_unknown
 from pdos_next.core.models import Grant, Outbox
@@ -28,8 +28,8 @@ def test_adoption_resolves_without_agent_grant_and_dispatches_same_reference(set
     receipt, _ = adopted(setup, f)
     identity = receipt["result"]["adoption_input_ref"]
     witness = resolve(setup.engine, f.scope, identity)
-    assert isinstance(witness, VerifiedCategoryAdoption)
-    assert witness.category_adoption["category_id"] == receipt["subject_id"]
+    assert isinstance(witness, VerifiedResolution)
+    assert witness.receipt_envelope["category_id"] == receipt["subject_id"]
     events = claim_events(setup.dispatch, setup.tenant)
     assert len(events) == 1
     reference = dispatch_reference(setup.dispatch, events[0])

@@ -47,9 +47,9 @@ export function WorkspacePanel({ name, children }: { name: string; children: Rea
 
 type PlannedDescription = { summary: string; items: string[]; next: [WorkspaceArea, string, string?]; action: string };
 const plannedDescriptions: Record<string, PlannedDescription> = {
-  competitors: { summary: "把竞品放在相同工况与参数口径下比较。当前可先登记资料和来源事实。", items: ["可比参数与工况", "来源、未知与冲突", "对比结论进入定义候选"], next: ["products", "research", "sources"], action: "整理竞品资料" },
-  issues: { summary: "将确定失败接入问题分诊、CAPA 与变更。公共工作区正在接入；不确定结果仍需调查。", items: ["失败与原始证据", "分诊、遏制与纠正", "变更、复验及分别关闭"], next: ["projects", "verification", "results"], action: "查看原结果与处置" },
-  reviews: { summary: "集中核对交付缺项、专业结论与具名决定。正式评审与交付工作区尚未接入。", items: ["版本与交付缺项", "分别具名评审", "交接与接收记录"], next: ["projects", "verification", "handoff"], action: "查看已实现的样件交接" },
+  competitors: { summary: "在相同工况和参数下比较竞品。", items: ["可比参数与工况", "来源、未知与冲突", "对比结论进入定义草稿"], next: ["products", "research", "sources"], action: "整理竞品资料" },
+  issues: { summary: "测试失败的分诊、CAPA 与变更。", items: ["失败与原始证据", "分诊、遏制与纠正", "变更、复验与关闭"], next: ["projects", "verification", "results"], action: "查看原结果与处置" },
+  reviews: { summary: "交付缺项、专业结论与签字评审。", items: ["版本与交付缺项", "各专业签字评审", "交接与接收记录"], next: ["projects", "verification", "handoff"], action: "查看已实现的样件交接" },
 };
 
 function ThemeOptions() {
@@ -155,10 +155,10 @@ export function WorkspaceExperience({ categoryId, projectId = "", embeddedPanel,
       {workspaceSections[location.area].map(item => { const Icon = entryIcons[item.id] ?? SquaresFour; return <a key={item.id} href={href(location.area, item.id)} aria-current={location.section === item.id ? "page" : undefined} onClick={event => follow(event, location.area, item.id)}><Icon size={15} aria-hidden="true"/><span>{item.label}</span>{item.planned && <span className="workspace-planned-dot" aria-label="尚未接入"/>}</a>; })}
     </nav>
     <div ref={content} className="workspace-bench" tabIndex={-1}>
-      <div className="workspace-page-heading"><div className="min-w-0"><h1>{location.area === "products" && location.section === "overview" ? product?.name ?? "型号" : section.label}</h1><p>{location.area === "products" && location.section === "overview" ? product?.purpose : location.area === "settings" ? "个人外观与低频运行管理。" : `当前范围：${product?.name ?? "请选择型号"}`}</p></div>{location.area === "products" && <Button variant="outline" disabled={locked} onClick={onCreateProduct}><SquaresFour/>新建型号</Button>}</div>
+      <div className="workspace-page-heading"><div className="min-w-0"><h1>{location.area === "products" && location.section === "overview" ? product?.name ?? "型号" : section.label}</h1><p>{location.area === "products" && location.section === "overview" ? product?.purpose : location.area === "settings" ? "外观与偏好设置。" : `当前范围：${product?.name ?? "请选择型号"}`}</p></div>{location.area === "products" && <Button variant="outline" disabled={locked} onClick={onCreateProduct}><SquaresFour/>新建型号</Button>}</div>
       {tasks && <nav className="workspace-task-nav" aria-label="当前办理步骤">{tasks.map(item => <a key={item.id} href={href(location.area, location.section, item.id)} aria-current={location.task === item.id ? "page" : undefined} onClick={event => follow(event, location.area, location.section, item.id)}>{item.label}{item.planned && <span className="workspace-planned-dot" aria-label="尚未接入"/>}</a>)}</nav>}
       {entry.planned && planned && <section className="workspace-future" aria-label={`${entry.label}接入状态`}><div className="workspace-future-heading">{(() => { const Icon = entryIcons[entry.id] ?? (entry.id === "competitors" ? ChartBar : Users); return <Icon size={24} aria-hidden="true"/>; })()}<h2>{entry.label}</h2><span className="workspace-state">{entry.id === "issues" ? "正在接入" : "尚未接入"}</span></div><p>{planned.summary}</p><ul>{planned.items.map(item => <li key={item}><CaretRight size={14} aria-hidden="true"/>{item}</li>)}</ul><Button variant="outline" onClick={() => navigate(...planned.next)}>{planned.action}<ArrowRight/></Button></section>}
-      {location.area === "knowledge" && <p className="workspace-scope-note"><Books size={16} aria-hidden="true"/>当前显示此型号中已授权的来源与原件。跨型号知识检索尚未接入。</p>}
+      {location.area === "knowledge" && <p className="workspace-scope-note"><Books size={16} aria-hidden="true"/>显示此型号中你有权查看的资料。</p>}
       {location.area === "settings" && location.section === "preferences" && <section className="workspace-preferences"><h2>界面外观</h2><div className="workspace-preference-row"><div><p>主题</p><p className="subtle">选择适合当前工作环境的显示方式</p></div><ThemeOptions/></div></section>}
       {children}
       {location.section === "overview" && ["products", "projects"].includes(location.area) && currentData && <WorkspaceOverview key={`${session?.principal_id}:${productId}:${location.area}`} area={location.area as "products" | "projects"} data={currentData} api={api} navigate={navigate}/>}

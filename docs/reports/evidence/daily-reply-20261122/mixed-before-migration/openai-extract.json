@@ -1,0 +1,97 @@
+{
+  "provider": "openai",
+  "model": "gpt-6-luna",
+  "profile": "assistant_extract",
+  "run_id": "c58a3680-27f3-42a1-9c52-61553a283178",
+  "workflow": {
+    "run_id": "c58a3680-27f3-42a1-9c52-61553a283178",
+    "status": "partial"
+  },
+  "passed": false,
+  "rows": [],
+  "rubric": {
+    "completed": false,
+    "literal_quote_and_read_receipt": false,
+    "value_and_unit": false
+  },
+  "versions": {
+    "model_version": "MiniMax-M3",
+    "provider_key": "minimax",
+    "subtask_models": {
+      "assistant_extract": {
+        "provider_key": "openai",
+        "model_version": "gpt-6-luna",
+        "model_route_digest": "2b8e87712fc9ca85e211f40c3d309bff544bdae04ab719189dbe19e43114be0d"
+      }
+    },
+    "prompt_identities": {
+      "main": {
+        "key": "xiaopai.main",
+        "version": "1.6.0-zh-draft",
+        "system_digest": "845a0decd38dc62e8be0258597fda9523d76972f5502d7a3f67e1c80dd917dc0",
+        "content_digest": "b7fcf4a7f96dedfe0ba61b9864550347ad7423b1464239a04fe87704f74f0ebb"
+      },
+      "assistant_extract": {
+        "key": "xiaopai.evidence.rows",
+        "version": "1.6.0-zh-draft",
+        "system_digest": "335f0a5819172bd20c9b85cb29a9ac10421fe82f2722e66ebd7e7395353f04ff",
+        "content_digest": "335f0a5819172bd20c9b85cb29a9ac10421fe82f2722e66ebd7e7395353f04ff"
+      }
+    },
+    "tool_definitions": {
+      "main": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+      "assistant_extract": "e1a1e75437ec82235d951fb3727e943e8a89bf7bb56d278c75b6810f80ca1f37"
+    }
+  },
+  "calls": [
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "assistant.materials.read",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "failed",
+      "error": "SOURCE_UNAVAILABLE",
+      "isolation": "main"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "assistant_extract"
+    },
+    {
+      "tool": "model",
+      "state": "completed",
+      "error": null,
+      "isolation": "main"
+    }
+  ],
+  "real_calls": 1,
+  "usage": [
+    {
+      "input_tokens": 793,
+      "output_tokens": 56,
+      "cache_read_tokens": 0,
+      "cache_creation_tokens": 0
+    }
+  ],
+  "provider_request_ids": [
+    "req_780a8f9c3b4f4f9592ab56c2cc170274"
+  ],
+  "output_cap": 4096
+}

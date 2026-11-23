@@ -151,6 +151,35 @@ def test_direct_sources_are_read_once_even_when_handler_reuses_them(setup):
     assert len(statements) == 1
 
 
+def test_idempotency_alias_keeps_locked_source_proof_in_the_same_transaction(setup):
+    from pdos_next.core.database import tenant_session
+    from pdos_next.core.service import remember_key, require_access, source_for
+
+    artifact, _ = source(setup)
+    statements = []
+
+    def count(_conn, _cursor, sql, _params, _context, _many):
+        if "FROM artifact_versions" in sql and "artifact_versions.content" in sql:
+            statements.append(sql)
+
+    event.listen(setup.engine, "before_cursor_execute", count)
+    try:
+        with tenant_session(setup.engine, setup.tenant, actor_id=setup.human,
+                            category_id=setup.category) as session:
+            require_access(session, setup.ctx, setup.product, write=True, lock=True)
+            receipt = session.scalar(select(Receipt).where(
+                Receipt.subject_id == UUID(artifact),
+                Receipt.operation == "evidence.artifact.register",
+            ))
+            before = source_for(session, setup.ctx, setup.product, UUID(artifact), 1)
+            remember_key(session, setup.ctx, str(uuid4()), receipt.request_digest, receipt)
+            after = source_for(session, setup.ctx, setup.product, UUID(artifact), 1)
+            assert before.id == after.id and before.content == after.content
+    finally:
+        event.remove(setup.engine, "before_cursor_execute", count)
+    assert len(statements) == 1
+
+
 def test_receipt_audit_outbox_key_rollback_is_atomic(setup):
     artifact, _ = source(setup)
     cmd = claim_cmd(setup, artifact)

@@ -1,0 +1,52 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P03",
+  "inputs_sha256": "fa5ab575bba71e7ab5b7d411ec67b81fd26a5ce153c606e0a41cf40533f17280",
+  "status": "completed",
+  "seconds": 13.2,
+  "clarifications": [],
+  "run_id": "e56019d2-37fb-4dfb-984e-3e9e6fa4cbe0",
+  "tenant_id": "70c58f5f-5c08-45c2-8f9b-4556d377b824",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 17835,
+  "held_tokens": 0,
+  "answer": "已翻译：The samples have been shipped out and are expected to arrive on Friday.（另给出两种语气变体：正式邮件体与简洁口语体。）",
+  "result": {
+    "variants": [
+      {
+        "text": "The samples have been dispatched and are expected to arrive on Friday.",
+        "register": "正式邮件"
+      },
+      {
+        "text": "Samples are on the way and should arrive Friday.",
+        "register": "简洁/口语"
+      }
+    ],
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    },
+    "translation": "The samples have been shipped out and are expected to arrive on Friday."
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.3.1-history-recall-draft",
+    "prompt_digest": "cc64191d4d11360851d3a67160f309f0d36a97d3c59bd80311a02c0f280b4875",
+    "system_digest": "b0abe18d45e2d8d7e2cd4673f125fafa44e894d756c13fbacbd9dd38d778b2de",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

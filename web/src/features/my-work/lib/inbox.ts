@@ -1,4 +1,4 @@
-export type InboxKind = "conversation" | "run" | "project";
+export type InboxKind = "conversation" | "run" | "project" | "reminder";
 export type InboxState = {
   kind: InboxKind;
   target_id: string;

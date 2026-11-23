@@ -1,0 +1,19 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "d685-idle-rounds-20261122",
+  "baseline": "A",
+  "repeats": 2,
+  "question": "第二版早停（失败和空结果也算无新增、重复读取不算新）是否在查无资料题上生效，且不损害回答？",
+  "arms": {
+    "A": {
+      "label": "1.4.3 + D685 v2",
+      "prompt_version": "1.4.3-plain-answers-draft",
+      "model": "MiniMax-M3"
+    },
+    "B": {
+      "label": "1.5.1 + D685 v2",
+      "prompt_version": "1.5.1-grounded-reply-draft",
+      "model": "MiniMax-M3"
+    }
+  }
+}

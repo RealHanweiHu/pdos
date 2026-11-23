@@ -38,9 +38,9 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.models import AgentRun
-from pdos_next.agent.kernel.persistence import KernelStore
-from pdos_next.agent.kernel.work_state import PAGE_MATERIAL_BOUNDARY, user_goal
+from pdos_next.agent.session.models import AgentRun
+from pdos_next.agent.session.run_store import KernelStore
+from pdos_next.agent.session.work_state import PAGE_MATERIAL_BOUNDARY, user_goal
 from pdos_next.agent.memory import assemble
 from pdos_next.agent.memory.index import index_episode
 from pdos_next.agent.memory.models import MemoryCandidate, MemoryEpisode, MemoryNote
@@ -237,7 +237,7 @@ class Replay:
     def domain(self, probe):
         """The domain truth a question rests on, read through the registered tool in a new Run."""
         if self._reads is None:
-            from pdos_next.agent.kernel.bootstrap import Bootstrap, RuntimePorts
+            from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
 
             self._reads = Bootstrap(self.setup.engine, ports=RuntimePorts()).adapters().read_tools
         run_id = self.begin(probe["actor"], probe["goal"], off=self.off(probe))

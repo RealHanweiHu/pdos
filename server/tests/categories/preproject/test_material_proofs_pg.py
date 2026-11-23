@@ -10,7 +10,7 @@ from sqlalchemy import event, select, text
 from sqlalchemy.exc import DBAPIError
 
 from pdos_next.agent.kernel.disclosure import disclosure_digest
-from pdos_next.agent.kernel.qualification_binding import model_identity, tool_identity
+from pdos_next.agent.governance.qualification_binding import model_identity, tool_identity
 from pdos_next.core.contracts import Command
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Confirmation, Receipt
@@ -435,7 +435,7 @@ def execute_t0_material(fixture, arguments, source=None):
 
 
 def assert_no_t0_material_write(work, fixture):
-    from pdos_next.agent.kernel.models import AgentToolCall
+    from pdos_next.agent.session.models import AgentToolCall
 
     with human_session(work) as session:
         assert (
@@ -460,7 +460,7 @@ def assert_no_t0_material_write(work, fixture):
 
 
 def test_t0_material_actual_controlled_call_adds_replays_and_supersedes_ai_draft(work, monkeypatch):
-    from pdos_next.agent.kernel.models import AgentToolCall
+    from pdos_next.agent.session.models import AgentToolCall
 
     arguments = knowledge()
     fixture = t0_material_fixture(work, monkeypatch, arguments)

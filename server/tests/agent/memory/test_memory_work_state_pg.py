@@ -7,10 +7,10 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bootstrap import Bootstrap
-from pdos_next.agent.kernel.models import AgentEvent, AgentRun
-from pdos_next.agent.kernel.persistence import KernelStore
-from pdos_next.agent.kernel.work_state import PAGE_MATERIAL_BOUNDARY
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.models import AgentEvent, AgentRun
+from pdos_next.agent.session.run_store import KernelStore
+from pdos_next.agent.session.work_state import PAGE_MATERIAL_BOUNDARY
 from pdos_next.agent.memory import constraints, policy
 from pdos_next.agent.memory.tool import memory_search
 from tests.agent.memory.support import episode, scope, start
@@ -55,7 +55,7 @@ def recorded(setup, run_id):
 
 def model_context(setup, run_id):
     """What the model is sent: the raw context after the skill context contract."""
-    from pdos_next.agent.kernel.host import BoundHost
+    from pdos_next.agent.domain_bindings.host import BoundHost
 
     owner = Bootstrap(setup.engine)
     return BoundHost(owner.store, owner.adapters()).context(scope(setup, run_id), "继续")
@@ -124,7 +124,7 @@ def test_tenant_administrator_sets_the_idle_limit_and_others_cannot(setup, monke
     data = {"expected_revision": 0, "request_key": str(uuid4()), "work_state_idle_days": 7}
     refused = setup.client.post(path, headers=setup.headers, json=data)
     assert refused.status_code == 403
-    from pdos_next.agent.kernel.models import TenantAdministrator
+    from pdos_next.agent.session.models import TenantAdministrator
 
     with Session(setup.admin) as session, session.begin():
         session.add(TenantAdministrator(tenant_id=setup.tenant, principal_id=setup.human,

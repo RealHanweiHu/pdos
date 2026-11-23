@@ -4,7 +4,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.persistence import KernelStore
+from pdos_next.agent.session.run_store import KernelStore
 from pdos_next.core.models import Grant, Principal, now
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_revoked_terminal import close

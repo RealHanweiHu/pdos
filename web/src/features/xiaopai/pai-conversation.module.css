@@ -676,7 +676,7 @@
 .conversationInfo > summary { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; cursor: pointer; border-radius: 6px; list-style: none; }
 .conversationInfo > summary::-webkit-details-marker { display: none; }
 .conversationInfo > summary:hover { background: var(--muted); }
-.conversationInfo > div { position: absolute; z-index: 60; top: 100%; right: 12px; width: min(300px, calc(100% - 24px)); padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: 11.5px; line-height: 1.7; }
+.conversationInfo > div { max-height: min(70dvh,540px); overflow-y:auto; position: absolute; z-index: 60; top: 100%; right: 12px; width: min(300px, calc(100% - 24px)); padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); font-size: 11.5px; line-height: 1.7; }
 .conversationInfo p { margin-bottom: 7px; overflow-wrap: anywhere; }
 .conversationInfo .skillChip { margin: 0 4px 8px 0; }
 .layout { grid-template-columns: minmax(0, 1fr); }
@@ -703,8 +703,6 @@
 .composerHint { margin: 0 0 6px; font-size: 11px; color: var(--text-subtle); }
 .composerError { margin: 0 0 6px; font-size: 12px; color: var(--destructive); overflow-wrap: anywhere; }
 .composerRecovery { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; padding: 8px 0; font-size: 12px; }
-.composerTools > .carry { max-width: 100%; }
-.chatContinuation .composerTools > .carry { flex: 1; margin-left: 0; }
 .carry > summary { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .attachments > summary { display: flex; align-items: center; gap: 5px; padding: 5px 7px; cursor: pointer; font-size: 12px; border-radius: 6px; }
 .attachments > summary:hover { background: var(--muted); }
@@ -783,16 +781,28 @@
 
 /* The same transcript layout applies before and after an actual response. */
 .message { flex-shrink:0; gap:8px; }
+.replyText { min-width:0; line-height:1.65; overflow-wrap:anywhere; }
+.replyText > * + *, .replyText li > p + p { margin-top:.55em; }
+.replyText :is(h1,h2,h3,h4,h5,h6) { font-size:1em; font-weight:650; }
+.replyText p { white-space:pre-line; }
+.replyText ul { list-style:disc; padding-inline-start:1.4em; }
+.replyText ol { list-style:decimal; padding-inline-start:1.55em; }
+.replyText li + li { margin-top:.2em; }
+.replyText code { font-family:var(--font-geist-mono),monospace; font-size:.9em; }
+.replyText :not(pre) > code { padding:.08em .25em; border-radius:3px; background:var(--muted); }
+.replyText pre { max-width:100%; overflow:auto; padding:10px; border-radius:6px; background:var(--muted); white-space:pre; }
+.replyText table { display:block; max-width:100%; overflow:auto; border-collapse:collapse; }
+.replyText :is(td,th) { padding:4px 8px; border:1px solid var(--border); text-align:start; }
+.replyText blockquote { padding-inline-start:10px; color:var(--text-subtle); border-inline-start:1px solid var(--border); }
+.replyPending { display:flex; align-items:baseline; gap:8px; overflow-wrap:anywhere; }
+.replyPending > strong { flex:none; font-size:12px; font-weight:550; color:var(--text-subtle); }
 .response { white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; line-height:1.75; }
-.replyDetails { margin-top:10px; color:var(--text-subtle); font-size:11px; }
-.replyDetails > summary { display:flex; align-items:center; gap:6px; width:fit-content; padding:4px 0; list-style:none; cursor:pointer; }
-.replyDetails > summary::-webkit-details-marker { display:none; }
-.replyDetails[open] > summary > svg { transform:rotate(180deg); }
-.replyDetails > p { margin:8px 0; font-size:11px; line-height:1.8; overflow-wrap:anywhere; }
-.replyLinks { display:flex; flex-wrap:wrap; gap:8px 16px; }
-.replyLinks > a, .replyLinks > button { display:inline-flex; align-items:center; gap:5px; min-height:28px; padding:0; color:inherit; font-size:11px; cursor:pointer; }
-.replyLinks > a:hover, .replyLinks > button:hover { color:var(--foreground); }
-.replyDetails > summary:focus-visible, .replyLinks > :focus-visible { outline:2px solid var(--ring); outline-offset:3px; border-radius:3px; }
+.failure { display:grid; justify-items:start; gap:4px; }
+.failureNext { font-size:13px; line-height:1.6; color:var(--text-secondary); overflow-wrap:anywhere; }
+.failureMeta { font-size:12px; color:var(--text-subtle); }
+.failure > button { margin-top:4px; }
+.carryPopover { position:fixed; inset:0; width:min(360px,calc(100vw - 32px)); height:fit-content; margin:auto; padding:16px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--foreground); font-size:12px; line-height:1.7; }
+.carryPopover::backdrop { background:rgb(0 0 0 / .15); }
 .recordDialog { position:fixed; inset:0; width:min(640px,calc(100vw - 32px)); max-height:calc(100dvh - 48px); margin:auto; padding:0; border:1px solid var(--border); border-radius:8px; background:var(--background); color:var(--foreground); overflow:hidden; }
 .recordDialog[open] { display:flex; flex-direction:column; }
 .recordDialog::backdrop { background:rgb(0 0 0 / .28); }
@@ -815,9 +825,7 @@
 .documentIdentity strong { display:block; font-size:13px; font-weight:550; overflow-wrap:anywhere; }
 .documentIdentity small { display:block; margin-top:5px; color:var(--text-subtle); font-size:11px; }
 .documentAction { display:flex; align-items:center; justify-content:space-between; width:100%; gap:12px; font-size:12px; }
-.chatContinuation .composerTools > .carry { flex:0 0 auto; }
 .continuationSkills { display:inline-flex; align-items:center; gap:6px; font-size:12px; color:var(--text-subtle); }
-.chatContinuation .composerTools > button { margin-left:auto; }
 .runDetails > summary { display:flex; align-items:center; gap:8px; width:fit-content; list-style:none; }
 .runDetails > summary::-webkit-details-marker { display:none; }
 .runDetails > summary::after { content:""; width:5px; height:5px; border-right:1px solid currentColor; border-bottom:1px solid currentColor; transform:rotate(45deg); margin-top:-3px; }
@@ -868,3 +876,5 @@
 .composerBox[data-dragging] > .dropHint { display:flex; }
 .dropHint { position:absolute; inset:0; z-index:2; display:none; align-items:center; justify-content:center; padding:12px; border-radius:inherit; background:color-mix(in srgb, var(--background) 88%, var(--primary)); color:var(--primary); font-size:12px; pointer-events:none; text-align:center; }
 .backgroundAction.deleteAction { margin:8px 0 0; color:var(--destructive); }
+
+.composer:has([data-pai-project-picker][open]) { overflow: visible; }
