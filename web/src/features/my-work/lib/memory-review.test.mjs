@@ -42,7 +42,7 @@ test("further routes are offered only on my own first-level corrections", () => 
   assert.deepEqual(routeChoices(item({ source: "staleness", kind: "object_updated" })), []);
 });
 
-test("a lesson prefill parses only with its locked conditions and a T0 draft (P153)", () => {
+test("a lesson prefill parses only with its locked conditions and a T0 draft (P160)", () => {
   const lesson = {
     kind: "case_record", status: "candidate", phenomenon: "跌落后气嘴漏气", root_cause: "O 圈压缩量不足",
     actions: ["纠正：O 圈线径改 2.0"], effectiveness: { result: "effective", text: "复测通过", decided_at: "2026-11-15T00:00:00+00:00" },

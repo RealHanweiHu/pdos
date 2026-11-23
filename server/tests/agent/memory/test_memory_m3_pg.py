@@ -385,7 +385,7 @@ def test_distillation_trigger_is_held_while_the_skill_is_a_draft(setup):
 
 
 # ---------------------------------------------------------------------------
-# 品质问题关闭后的知识候选预填 (P153, D692): no model, the owner confirms.
+# 品质问题关闭后的知识候选预填 (P160, D692): no model, the owner confirms.
 
 
 def lesson_event(work, receipt_id):

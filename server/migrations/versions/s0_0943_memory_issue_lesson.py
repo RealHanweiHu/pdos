@@ -1,4 +1,4 @@
-"""品质问题关闭后的经验沉淀预填：记忆复核项增加 distillation/lesson 与系统规则函数（P153，D692）。
+"""品质问题关闭后的经验沉淀预填：记忆复核项增加 distillation/lesson 与系统规则函数（P160，D692）。
 
 若主线先占用了 s0_0943，集成时按真实 head 重排：revision、down_revision、快照文件
 schema_s0_0943.py 的文件名与降级守卫文字一起改（不可协商项 3）。

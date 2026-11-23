@@ -1,4 +1,4 @@
-"""s0_0943 品质问题关闭后的经验沉淀预填 (P153; D692; memory design §7.5, §14.6).
+"""s0_0943 品质问题关闭后的经验沉淀预填 (P160; D692; memory design §7.5, §14.6).
 
 ``memory_review_items`` gets a fourth source: ``distillation`` with the one kind
 ``lesson`` on a ``quality_issue``. Such an item is inserted only by
@@ -41,7 +41,7 @@ _COLUMNS = ("id, tenant_id, created_at, source, kind, assignee_id, raised_by, ru
             "note_kind, note_id, note_revision, target_kind, target_key, target_version, reasons, text, "
             "proposed_kind, event_id, dedupe_key, request_key")
 
-# 品质问题关闭 → 预填知识候选 (P153): references only, for the issue owner, once per closure.
+# 品质问题关闭 → 预填知识候选 (P160): references only, for the issue owner, once per closure.
 PREFILL_SQL = f"""
 CREATE FUNCTION public.memory_prefill_issue_lesson(t uuid, event uuid) RETURNS integer
  LANGUAGE plpgsql {_OWNER} AS $m3$

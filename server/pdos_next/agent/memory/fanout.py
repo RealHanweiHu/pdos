@@ -10,7 +10,7 @@ under (task, event, event digest):
   wrote it; the owner for a personal note) gets a 待复核 item in 我的工作. This
   is a system-rule write in SQL, keyed on the outbox event; no model.
 * ``distillation`` (经验沉淀): asks the preset rules (``distillation.dispatch``).
-  品质问题关闭 is a deterministic prefill for the issue owner (P153, a system-rule
+  品质问题关闭 is a deterministic prefill for the issue owner (P160, a system-rule
   function; no model). The drafting rules are held with their reason while the
   skill is a draft.
 * ``scope_recent`` (范围近况): computed when read, so there is no cache to drop.

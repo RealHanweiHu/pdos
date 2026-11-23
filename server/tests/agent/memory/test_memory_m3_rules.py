@@ -278,7 +278,7 @@ def test_correction_routes_follow_both_kinds_of_category():
 
 
 # ---------------------------------------------------------------------------
-# 品质问题关闭的经验沉淀 (P153, D692): a deterministic prefill, no model, no skill gate.
+# 品质问题关闭的经验沉淀 (P160, D692): a deterministic prefill, no model, no skill gate.
 
 
 class RecordingSession:

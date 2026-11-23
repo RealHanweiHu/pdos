@@ -3,7 +3,7 @@
 /* 我的工作 · 要我复核（记忆）: one card per item. Facts are fixed in the business object, not in
    memory; a personal card becomes a note only when I click 记下; a team card is saved on the
    team memo (scope_note.save, audience shown there) and dismissed or marked here. A lesson
-   prefilled from a closed quality issue (P153) enters the knowledge store only when I submit
+   prefilled from a closed quality issue (P160) enters the knowledge store only when I submit
    it myself as a knowledge candidate. My own corrections can add a personal card, propose a
    team note, or go to the object's owner. */
 import { useState } from "react";

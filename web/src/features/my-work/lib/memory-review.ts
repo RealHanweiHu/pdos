@@ -1,6 +1,6 @@
 /* 我的工作 · 要我复核（记忆 M3, P88; memory design §14.9; D508): review items assigned to
    me (corrections routed to me, 待复核 flags after an object revision, hand-overs after an
-   author left, and (P153) a knowledge candidate prefilled from a quality issue I own that
+   author left, and (P160) a knowledge candidate prefilled from a quality issue I own that
    closed) and the routes I raised from my own corrections. Nothing changes until the
    assignee acts; adopting a personal card writes it as a note through the owner's own
    "我的记忆" path, a team card is saved through scope_note.save on the team memo, and a
@@ -16,7 +16,7 @@ export type LessonCommand = {
   operation: "knowledge.candidate.create"; category_id: string; product_id: string; expected_revision: number;
   source_read_set: { artifact_id: string; expected_revision: number }[]; payload: Record<string, unknown> & { title: string; lesson: string };
 };
-/* Computed by the server from the closed issue when I read it (P153); never stored as text. */
+/* Computed by the server from the closed issue when I read it (P160); never stored as text. */
 export type Lesson = {
   kind: "case_record"; status: "candidate"; phenomenon: string; root_cause: string; actions: string[];
   effectiveness: { result: "effective" | "ineffective"; text: string; decided_at: string };

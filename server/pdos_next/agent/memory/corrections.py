@@ -264,7 +264,7 @@ ALLOWED = {
     "team": {"adopted", "dismissed"},
     "object_updated": {"resolved", "dismissed"},
     "author_departed": {"resolved", "dismissed"},
-    # P153: adopted only after the owner's own knowledge.candidate.create from the prefill.
+    # P160: adopted only after the owner's own knowledge.candidate.create from the prefill.
     "lesson": {"adopted", "dismissed"},
 }
 
@@ -276,7 +276,7 @@ class DecisionInput(StrictModel):
     note_id: UUID | None = None
     # 个人条目: the same three choices as the "我的记忆" page when similar notes exist.
     conflict: dict | None = None
-    # 问题关闭预填 (P153): the knowledge candidate the assignee submitted themself.
+    # 问题关闭预填 (P160): the knowledge candidate the assignee submitted themself.
     candidate_id: UUID | None = None
 
 

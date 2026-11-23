@@ -1,4 +1,4 @@
-"""品质问题关闭后的知识候选预填 (P153; D692; memory design §7.5, §14.6; T22, T25, T26).
+"""品质问题关闭后的知识候选预填 (P160; D692; memory design §7.5, §14.6; T22, T25, T26).
 
 The system rule ``distill_issue_closed`` leaves the issue owner one review item that
 holds references only (issue, closing revision, event). This module turns it into a
@@ -180,7 +180,7 @@ def _draft(version, issue, product, locks, originals, actions, effectiveness):
                 f"单个案例，只适用于：{where}。未在其他型号、Build 或工况验证，不作通则。")[:4000],
             "result_receipts": [],
             "sources": sources,
-            "reason": "品质问题关闭后由问题记录预填（P153），问题负责人核对后提交。",
+            "reason": "品质问题关闭后由问题记录预填（P160），问题负责人核对后提交。",
         },
     }
 

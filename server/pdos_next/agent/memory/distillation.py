@@ -1,4 +1,4 @@
-"""“经验沉淀”技能包与系统自动化规则 (memory design §7.5, §14.6; P88 第 1 项; P153).
+"""“经验沉淀”技能包与系统自动化规则 (memory design §7.5, §14.6; P88 第 1 项; P160).
 
 The mechanism, without any qualification:
 
@@ -8,7 +8,7 @@ The mechanism, without any qualification:
   run would read and write no wider than that owner's current scope.
 * **触发**: the business-event fan-out (``fanout.py``) asks ``dispatch`` once per
   event. Deterministic rules never call a model: 改版标待复核 runs in the
-  fan-out's staleness handler; 品质问题关闭 (P153) runs here as a prefill, through
+  fan-out's staleness handler; 品质问题关闭 (P160) runs here as a prefill, through
   the database system-rule function named by ``Rule.prefill``, without the skill
   gate. Drafting rules would start an automation run that loads the skill package
   ``experience_distillation``; that run goes through the registered graph like
@@ -59,7 +59,7 @@ RULES = {
     rule.key: rule for rule in (
         Rule("distill_g0", ("proposal.g0_decided",), "scope_note_candidates", "proposal_owner",
              "G0 评审结束：起草品类或同客户标签的备忘候选，由提案负责人确认"),
-        # P153: issues close through the effectiveness decision in production; issue.closed
+        # P160: issues close through the effectiveness decision in production; issue.closed
         # is kept for the lineage path. No model and no skill gate (D692).
         Rule("distill_issue_closed", ("capa.effectiveness_decided", "issue.closed"), None,
              "issue_owner",
@@ -212,7 +212,7 @@ def rules_view(session, tenant_id):
         "skill": {"key": SKILL_KEY, "state": skill_state(session, tenant_id) or "available",
                   "note": "经验沉淀只登记为草稿：未启用、无 T0 资格；"
                           "上线前须 golden-case 与资格。品质问题关闭的预填不调用模型，"
-                          "不受此限（P153）。"},
+                          "不受此限（P160）。"},
         "rules": [{"key": rule.key, "label": rule.label, "events": list(rule.events),
                    "calls_model": rule.drafts is not None, "prefills": rule.prefill is not None,
                    "confirmer": rule.confirmer, "enabled": enabled(session, tenant_id, rule.key)}

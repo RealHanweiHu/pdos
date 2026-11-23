@@ -7,7 +7,7 @@ tables is memory, a business fact, a skill package or a prompt:
 * ``memory_review_items``: what a person should look at. Four sources:
   a correction routed one of the four ways of §14.9 (事实错误 / 做法问题 /
   个人偏好 / 团队约定), a deterministic 待复核 flag after an object revision,
-  a review hand-over after an author left, and (P153) a knowledge-candidate
+  a review hand-over after an author left, and (P160) a knowledge-candidate
   prefill after a quality issue closed with a decided effectiveness. Correction
   routes are written by the human who corrected, acting for themself; flags,
   hand-overs and prefills only by the database's own system-rule functions. The
@@ -49,7 +49,7 @@ SOURCES = ("correction", "staleness", "departure", "distillation")
 # 纠正四路 (§14.9); staleness/departure items use the review kinds.
 ROUTES = ("fact", "skill", "personal", "team")
 REVIEW_KINDS = ("object_updated", "author_departed")
-# 品质问题关闭后的知识候选预填 (P153): computed on read from the closed issue version.
+# 品质问题关闭后的知识候选预填 (P160): computed on read from the closed issue version.
 LESSON = "lesson"
 ITEM_KINDS = (*ROUTES, *REVIEW_KINDS, LESSON)
 SCOPE_KINDS = ("global", "category", "product", "proposal", "project")
