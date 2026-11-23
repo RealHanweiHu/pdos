@@ -49,6 +49,7 @@ READS = frozenset(
         "assistant.passage.read",
         "memory.search",
         "project.team.read",
+        "supply.commitment.read",
         "work.commitment.read",
         "work.external_wait.read",
         "work.plan.read",

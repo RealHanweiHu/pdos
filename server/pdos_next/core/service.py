@@ -814,6 +814,9 @@ def preview_command(s, ctx, command):
     actor = s.get(Principal, ctx.actor_id)
     if ctx.run_id or ctx.agent_run_id or actor.kind != "human" or ctx.actor_id != ctx.requester_id:
         raise DomainError("NAMED_DECISION_REQUIRED", "此确认只由具名本人执行。", 403)
+    from pdos_next.agent.domain_bindings.intake_candidates import check_command
+
+    check_command(s, ctx, command)
     prove_sources(s, ctx, product.id, command.source_read_set)
     module = handler(command.operation)
     if command.operation in MINIMAL_CURRENT_OPERATIONS:
@@ -1094,6 +1097,11 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
         from pdos_next.agent.domain_bindings.execution import check_command_digest
 
         check_command_digest(s, ctx, command.operation, request_digest)
+    else:
+        from pdos_next.agent.domain_bindings.intake_candidates import check_command
+
+        # P149: a confirmed intake candidate must still match its run and content.
+        check_command(s, ctx, command)
     prove_sources(s, ctx, product.id, command.source_read_set)
     if isinstance(payload, DefinitionDraftPayload):
         from pdos_next.domain.categories.products.definitions import validate

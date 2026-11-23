@@ -48,7 +48,7 @@ def test_written_notes_never_claim_an_unregistered_effect():
                                 "企业 RAG 设计 v0.4 §8.1", "企业 RAG 设计 v0.4 §10.1",
                                 "企业 RAG 设计 v0.4 §7.9、§11.10", "企业 RAG 设计 v0.4 §7.9、§8.3",
                                 "企业 RAG 设计 v0.4 §7.9", "企业 RAG 设计 v0.4 §7.5–7.8 / P30",
-                                "确认稿 P33、P60、P83", "确认稿 P143"}
+                                "确认稿 P33、P60、P83", "确认稿 P143", "确认稿 P149"}
         assert usage.tier in {"T0", "T1", "T2", "T2-prepare-only", "READ"}
 
 

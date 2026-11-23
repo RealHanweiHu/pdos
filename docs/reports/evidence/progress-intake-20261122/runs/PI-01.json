@@ -1,0 +1,250 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PI-01",
+  "status": "completed",
+  "seconds": 167.9,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.1-draft",
+    "digest": "ee08f19c3e14ea6a99ba17c43003787721a0511e83c222080bf4a2407e7580f4"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "ab612dca-02ac-4c3a-8f79-e76187df3598",
+      "手柄卡扣出图": "2d7c1c36-cde1-41a1-9e13-a742e9acfa8b",
+      "包装结构图": "d7e6845f-4fe0-42af-a857-24c883b2bc03"
+    },
+    "people": {
+      "self": "017e07ca-24b4-49ad-b143-36f8be4f49c4",
+      "周工": "a34d5421-c592-49fa-a5d0-0b1f1e6187af"
+    }
+  },
+  "run_id": "47f6fef3-0ec9-4ac3-b3e0-d10d74b4a41f",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 271699,
+  "held_tokens": 0,
+  "answer": "这段消息里抽出 3 条事实：3 条已备候选（都是供方的交期/数量声称），0 条记为观察。候选已生成，等你在候选区逐条确认后才会写入。\n\n**外壳料**（计划，数量不变）：供方称交期改到下周三，原 11 月 25 日改期——推算为 2026-12-02，数量仍 500 套。\n\n**电池盖**（计划，改成分两批）：\n- 首批 200 套：下周一——推算 2026-11-30（改期自原 11 月 24 日 500 套那条）\n- 余量 300 套：月底前——推算 2026-11-30，现有承诺未覆盖余量，另立一条\n\n相对日期按今天 2026-11-23（周一）推算，时区按 Asia/Shanghai（成员实际时区未知）。三条都只是供方承诺，不等于货已到，不计入齐套，也没有登记样件就绪。原文没给料号，物料是按 BOM 名称（外壳料、电池盖）对上的，请核对这两处匹配和日期推算。",
+  "unfinished": [],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:1",
+      "quote": "外壳料改到下周三交，数量不变",
+      "kind": "supplier_commitment",
+      "missing": [
+        "具体日期",
+        "数量",
+        "外壳料对应的料号/型号/批次"
+      ],
+      "speaker": "王经理（华通塑胶）",
+      "subject": "外壳料",
+      "assertion": "planned",
+      "date_text": "下周三",
+      "statement": "王经理（华通塑胶）称外壳料交期改到下周三交，数量不变。",
+      "quantity_text": "数量不变"
+    },
+    {
+      "locator": "line:2",
+      "quote": "电池盖下周一先到 200 套",
+      "kind": "supplier_commitment",
+      "missing": [
+        "具体日期",
+        "电池盖对应的料号/型号/批次"
+      ],
+      "speaker": "王经理",
+      "subject": "电池盖",
+      "assertion": "planned",
+      "date_text": "下周一",
+      "statement": "王经理称电池盖下周一先到 200 套。",
+      "quantity_text": "200 套"
+    },
+    {
+      "locator": "line:2",
+      "quote": "剩下 300 套月底前",
+      "kind": "supplier_commitment",
+      "missing": [
+        "具体日期",
+        "电池盖对应的料号/型号/批次"
+      ],
+      "speaker": "王经理",
+      "subject": "电池盖",
+      "assertion": "planned",
+      "date_text": "月底前",
+      "statement": "王经理称电池盖剩下 300 套月底前到。",
+      "quantity_text": "300 套"
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "supply.commitment.record",
+      "payload": {
+        "reason": "供方通知交期由 11 月 25 日改为下周三，数量维持 500 套不变。",
+        "record": {
+          "text": "外壳料改到下周三交，数量不变",
+          "unit": "ea",
+          "action": "revise",
+          "quantity": "500",
+          "promised_at": "2026-12-02T01:00:00Z",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "a6cecbfc-b3d7-43a0-88fb-9f13ae37a385",
+            "kind": "artifact",
+            "position": "line:1;quote_sha256:8cf46b9de30ffb240e1de9aa6a64324b973708c74ec87a74a9cdb51b63b9321a",
+            "revision": 1
+          }
+        ],
+        "statement": "王经理（华通塑胶）称外壳料交期改到下周三交，数量不变。",
+        "commitment": {
+          "id": "3b9cac9b-c263-45a3-888a-f0275da2d903",
+          "revision": 1
+        }
+      },
+      "facts": [
+        {
+          "kind": "supplier_commitment",
+          "quote": "外壳料改到下周三交，数量不变",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "planned",
+          "statement": "王经理（华通塑胶）称外壳料交期改到下周三交，数量不变。",
+          "artifact_id": "a6cecbfc-b3d7-43a0-88fb-9f13ae37a385"
+        }
+      ]
+    },
+    {
+      "operation": "supply.commitment.record",
+      "payload": {
+        "reason": "供方把电池盖改为分批交付，首批 200 套改为下周一到，原 500 套 11 月 24 日的承诺相应改期。",
+        "record": {
+          "text": "电池盖下周一先到 200 套",
+          "unit": "ea",
+          "action": "revise",
+          "quantity": "200",
+          "promised_at": "2026-11-30T01:00:00Z",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "a6cecbfc-b3d7-43a0-88fb-9f13ae37a385",
+            "kind": "artifact",
+            "position": "line:2;quote_sha256:e97ac7a33c51c46a07263d5efc73bb7d7a14b683dec9e9cde1d871a81ee5e624",
+            "revision": 1
+          }
+        ],
+        "statement": "王经理称电池盖下周一先到 200 套。",
+        "commitment": {
+          "id": "a41175a1-c394-478b-b9d7-814a91856d14",
+          "revision": 1
+        }
+      },
+      "facts": [
+        {
+          "kind": "supplier_commitment",
+          "quote": "电池盖下周一先到 200 套",
+          "locator": "line:2",
+          "revision": 1,
+          "assertion": "planned",
+          "statement": "王经理称电池盖下周一先到 200 套。",
+          "artifact_id": "a6cecbfc-b3d7-43a0-88fb-9f13ae37a385"
+        }
+      ]
+    },
+    {
+      "operation": "supply.commitment.record",
+      "payload": {
+        "reason": "电池盖分批交付的第二批，现有承诺未覆盖余量，故另立一条承诺。",
+        "record": {
+          "text": "剩下 300 套月底前",
+          "unit": "ea",
+          "action": "create",
+          "build_id": "763d0504-b686-4709-9a7b-c543a669eaa5",
+          "quantity": "300",
+          "material_id": "6c40b5e2-00cf-4902-af72-9796f2c28204",
+          "promised_at": "2026-11-30T01:00:00Z",
+          "supplier_ref": "SYN-SUPPLIER",
+          "original_timezone": "Asia/Shanghai",
+          "expected_build_revision": 1
+        },
+        "sources": [
+          {
+            "id": "a6cecbfc-b3d7-43a0-88fb-9f13ae37a385",
+            "kind": "artifact",
+            "position": "line:2;quote_sha256:e97ac7a33c51c46a07263d5efc73bb7d7a14b683dec9e9cde1d871a81ee5e624",
+            "revision": 1
+          }
+        ],
+        "statement": "王经理称电池盖剩下 300 套月底前到。",
+        "commitment": null
+      },
+      "facts": [
+        {
+          "kind": "supplier_commitment",
+          "quote": "剩下 300 套月底前",
+          "locator": "line:2",
+          "revision": 1,
+          "assertion": "planned",
+          "statement": "王经理称电池盖剩下 300 套月底前到。",
+          "artifact_id": "a6cecbfc-b3d7-43a0-88fb-9f13ae37a385"
+        }
+      ]
+    }
+  ],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 9
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    },
+    "product.baseline.read": {
+      "completed": 1
+    },
+    "build.read": {
+      "completed": 1
+    },
+    "supply.commitment.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.1-draft"
+    }
+  ]
+}

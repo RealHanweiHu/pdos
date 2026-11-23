@@ -60,8 +60,20 @@ def test_proposal_default_is_selector_not_a_source_grant():
 
 
 def test_category_requires_explicit_ids_without_assuming_privacy_from_row_kind():
-    with pytest.raises(ValidationError):
-        ExtractInput(row_schema=RFQ)
+    from types import SimpleNamespace
+
+    from pdos_next.agent.subtasks.extract_service import ExtractionService
+    from pdos_next.errors import DomainError
+
+    # None means the run's own bound sources (P149); a run bound to neither a proposal
+    # nor a project is refused by the server binding, before any source is touched.
+    assert ExtractInput(row_schema=RFQ).artifact_version_ids is None
+    category_run = SimpleNamespace(proposal_id=None, project_id=None, product_id=None)
+    with pytest.raises(DomainError) as refused:
+        ExtractionService(None, None, None)._bind(
+            None, None, category_run, None, ExtractInput(row_schema=RFQ)
+        )
+    assert refused.value.code == "FORBIDDEN_SCOPE"
     parsed = ExtractInput(artifact_version_ids=[uuid4()], row_schema=RFQ)
     assert parsed.proposal_id is None
     # This merely parses an explicit selector. Actual category-visible imported

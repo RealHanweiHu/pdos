@@ -77,12 +77,18 @@ class ProjectTeamReadInput(StrictModel):
     role_key: str | None = Field(default=None, min_length=1, max_length=64)
 
 
+class SupplyCommitmentReadInput(StrictModel):
+    build_id: UUID = Field(description="本项目某个 Build 的 id，来自 build.read")
+
+
 SCHEMAS = {
     "work.task.read": TaskReadInput,
     "work.plan.read": PlanReadInput,
     "work.commitment.read": CommitmentReadInput,
     "work.external_wait.read": ExternalWaitReadInput,
     "project.team.read": ProjectTeamReadInput,
+    # P149: progress intake revises an existing supplier commitment instead of a duplicate.
+    "supply.commitment.read": SupplyCommitmentReadInput,
 }
 
 PLAN_FORECAST_KEYS = (
@@ -265,7 +271,52 @@ class ProjectWorkReads:
             return self._read_tasks(session, ctx, project, product, payload, allow_private)
         if name == "work.commitment.read":
             return self._read_commitments(session, ctx, project, product, payload, allow_private)
+        if name == "supply.commitment.read":
+            return self._read_supply(session, ctx, project, product, payload, allow_private)
         return self._read_waits(session, ctx, project, product, payload, allow_private)
+
+    def _read_supply(self, session, ctx, project, product, payload, allow_private):
+        from pdos_next.domain.builds.models import Build
+        from pdos_next.domain.manufacturing.supply_commitments.service import build_view
+
+        build = session.scalar(select(Build).where(
+            Build.tenant_id == ctx.tenant_id,
+            Build.category_id == ctx.category_id,
+            Build.product_id == product.id,
+            Build.project_id == project.id,
+            Build.id == payload.build_id,
+            _visible(Build, allow_private),
+        ))
+        if build is None:
+            raise DomainError("FORBIDDEN_SCOPE", "对象不在本次运行的可读出站范围。", 403)
+        view = build_view(session, ctx, product.id, build.id)
+        items = {line["material_id"]: line["item_id"] for line in view["lines"]}
+        commitments = []
+        for row in view["commitments"]:
+            body = row["body"]
+            commitments.append({
+                "commitment_id": row["commitment_id"], "revision": row["revision"],
+                "state": row["state"], "material_id": row["material_id"],
+                "item_id": items.get(row["material_id"]),
+                "supplier_ref": body.get("supplier_ref"), "quantity": body.get("quantity"),
+                "unit": body.get("unit"), "promised_at": body.get("promised_at"),
+                "check_at": body.get("check_at"), "text": (body.get("text") or "")[:300],
+                "check_due": row["follow_up"].get("check_due"), "ai_written": row["ai_written"],
+            })
+        return {
+            "project_id": str(project.id),
+            "product_id": str(product.id),
+            "projection": PROJECTION,
+            "build": {"id": view["build"]["id"], "revision": view["build"]["revision"],
+                      "name": view["build"]["name"]},
+            "demand_status": view["demand_status"],
+            "lines": [{key: line[key] for key in (
+                "item_id", "material_id", "unit", "required_quantity", "open_commitments")}
+                for line in view["lines"]],
+            "commitments": commitments,
+            "has_more": view["has_more"],
+            "kit_rule": view["kit_rule"],
+        }
 
     def _read_plan(self, session, ctx, project, product, payload, allow_private):
         target_plan_id = payload.plan_id or project.current_plan_id

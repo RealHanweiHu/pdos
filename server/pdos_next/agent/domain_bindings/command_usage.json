@@ -1415,6 +1415,13 @@
       "limit": "仅本人普通 RLS 可见的项目成员与角色归属。",
       "tier": "READ",
       "source": "确认稿 P143"
+    },
+    "supply.commitment.read": {
+      "when": "登记或修订供方承诺前，读取本项目某个 Build 的物料行与当前供方承诺（承诺 id、版本、物料、交期、数量）",
+      "produces": null,
+      "limit": "仅本人可读范围内的结构化承诺；承诺不是到货，不计入齐套。",
+      "tier": "READ",
+      "source": "确认稿 P149"
     }
   }
 }

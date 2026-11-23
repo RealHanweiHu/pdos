@@ -41,8 +41,8 @@ class ExtractInput(StrictModel):
 
     @model_validator(mode="after")
     def explicit_category_sources(self):
-        if self.proposal_id is None and not self.artifact_version_ids:
-            raise ValueError("Category extraction requires an explicit artifact version list")
+        # None means every source the server bound to this proposal or project run (P149);
+        # the binding refuses a run bound to neither, so None never widens a category run.
         ids = self.artifact_version_ids
         if ids is not None and len(ids) != len(set(ids)):
             raise ValueError("Artifact version selectors must be unique")
@@ -122,6 +122,31 @@ class VoiceDraftRow(CitationDraft):
     language: str | None = None
 
 
+class ProgressFactRow(CitationDraft):
+    """One progress fact as the original states it (P149); routing is the main loop's job.
+
+    Every value stays verbatim: dates such as “周五”, quantities and names are not
+    resolved here. ``assertion`` separates what someone claims or plans from what
+    actually happened, because a supplier's promise is not an arrival.
+    """
+
+    kind: Literal[
+        "supplier_commitment", "external_wait", "task_progress", "sample_status",
+        "test_reading", "risk", "decision", "action_item", "other",
+    ]
+    statement: NonBlank
+    assertion: Literal["claimed", "actual", "planned", "unknown"]
+    speaker: str | None = Field(default=None, description="Who says it, as the original names them")
+    subject: str | None = Field(
+        default=None, description="What it is about, as named: part, sample, task, supplier"
+    )
+    date_text: str | None = Field(default=None, description="Any date or time, verbatim")
+    quantity_text: str | None = Field(
+        default=None, description="Any quantity with its unit, verbatim"
+    )
+    missing: list[NonBlank] = Field(default_factory=list)
+
+
 class RowSchemaRegistry:
     """Host-installed data DTOs only; requests cannot register tools or schemas.
 
@@ -190,6 +215,7 @@ def draft_registry():
     registry = RowSchemaRegistry()
     registry.register(RowSchemaDeclaration(kind="rfq_requirement", version="1"), RFQDraftRow)
     registry.register(RowSchemaDeclaration(kind="user_voice", version="1"), VoiceDraftRow)
+    registry.register(RowSchemaDeclaration(kind="progress_fact", version="1"), ProgressFactRow)
     return registry
 
 

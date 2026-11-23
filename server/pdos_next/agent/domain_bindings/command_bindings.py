@@ -27,6 +27,15 @@ class CommandBindings:
             candidate = prepare(self, scope, spec, arguments, intent_key)
             if candidate is not None:
                 return candidate
+        from .intake_candidates import OPERATIONS as INTAKE_OPERATIONS
+
+        if spec.name in INTAKE_OPERATIONS:
+            from .intake_candidates import prepare as prepare_intake
+
+            # P149: a fact routed by progress_intake persists as a confirmable candidate.
+            candidate = prepare_intake(self, scope, spec, arguments, intent_key)
+            if candidate is not None:
+                return candidate
         if spec.name == "verification.preparation.record":
             from pdos_next.agent.enterprise_search.verification_kernel import prepare
 

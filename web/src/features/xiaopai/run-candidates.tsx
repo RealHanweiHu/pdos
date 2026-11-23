@@ -11,7 +11,9 @@ import { boundCandidateCommand, candidateLabels, matchesPendingCandidate, sameCa
 
 import { detail, display, platformReview, snapshotReview } from "./candidate-review";
 import { WorkFollowupCandidate } from "./work-followup-candidate";
+import { IntakeCandidate } from "./intake-candidate";
 import { RunCandidateBatch } from "./run-candidate-batch";
+import { intakeKind } from "@/lib/progress-intake";
 import { VerificationPreparationCandidate } from "./verification-preparation-candidate";
 import { professionalAuthorityReads, professionalCommand, professionalCreate, professionalReads, validProfessionalReceipt, type ProfessionalCommand, type ProfessionalPreparation, type ProfessionalRequest } from "@/lib/verification-professional";
 
@@ -184,6 +186,7 @@ function CandidatePanel({ api, categoryId, categoryName, materialContexts, editi
     {loading && <p className="subtle" role="status">正在核对候选与已保存回执…</p>}
     {!loading && items.length === 0 && !error && <p className="subtle">当前没有领域候选。</p>}
     {items.map(item => {
+      if (intakeKind(item)) return <IntakeCandidate key={item.event_id} api={api} categoryId={categoryId} candidate={item} disabled={!canAct} onRefresh={() => { void load(); }} onUnavailable={onUnavailable}/>;
       if (item.kind === "work_followup") return <WorkFollowupCandidate key={item.event_id} api={api} categoryId={categoryId} principalId={principalId} candidate={item} disabled={!canAct} onRefresh={() => { void load(); }} onUnavailable={onUnavailable}/>;
       if (item.operation === "verification.preparation.record" && !verificationPreparationCandidate(item)) return <p key={item.event_id} role="alert">复验准备暂不可核对，请刷新。</p>;
       if (verificationPreparationCandidate(item) && (item.state === "pending" || item.state === "adopted")) return <VerificationPreparationCandidate key={item.event_id} api={api} categoryId={categoryId} candidate={item} pendingRequestId={pending?.eventId === item.event_id && pending.kind === "verification_request" ? String(pending.command.payload.request_id) : undefined} readVersion={readVersion} disabled={!canAct} onUnavailable={onUnavailable} onPreview={element => void prepare(item, element)} onCreate={(preparation, product, element) => createRequest(item, preparation, product, element)} onRequestRead={value => requestRead(item, value)}/>;

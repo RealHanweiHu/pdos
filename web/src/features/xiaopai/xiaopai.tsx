@@ -30,6 +30,7 @@ import { useHistoryRail } from "@/features/xiaopai/use-history-rail";
 import { SessionHistory } from "@/features/xiaopai/session-history";
 import { FileUpload, type DroppedFile, type UploadedSource } from "@/features/xiaopai/file-upload";
 import { SkillPicker } from "@/features/xiaopai/skill-picker";
+import { ProgressIntakeStart } from "@/features/xiaopai/progress-intake-start";
 import type { RequestedSkill } from "@/lib/run-start-intent";
 import { RunSourceBindings, SourcePicker, sourcePickerScope } from "@/features/xiaopai/source-picker";
 import { WorkProductActions } from "@/features/xiaopai/work-product-actions";
@@ -346,6 +347,7 @@ function ScopedXiaopai({ api, productId, onComposeChange, initialRunId, category
           {pending && run?.status !== "hidden" && !busy && <div className="rounded-lg border p-3 text-sm"><p>原请求仍待核对，输入暂时保留。</p>{pendingStart && <><p className="mt-2 text-xs">原请求携带 {(pendingStart.body.sources ?? []).length} 份固定来源；以下是原请求范围，不是当前输入框的选择。</p><details className="mt-2 text-xs"><summary>原请求固定范围与来源</summary><p className="break-all">品类：{categoryId}</p><p className="break-all">原绑定型号：{pendingStart.body.product_id ?? pendingStart.body.verification_action?.selection.product_id ?? "未关联型号"}</p><p className="break-all">原绑定提案：{pendingStart.body.proposal_id ?? "未关联提案"}</p><p className="break-all">原绑定项目：{pendingStart.body.project_id ?? pendingStart.body.verification_action?.selection.project_id ?? "未关联项目"}</p>{(pendingStart.body.sources ?? []).map(source => <p className="break-all" key={source.artifact_id}>登记来源 {source.artifact_id} · 固定版本 {source.expected_revision}</p>)}</details></>}<Button variant="outline" className="mt-3" disabled={busy} onClick={() => { if (request.current) void send(request.current); }}>重试原请求</Button></div>}
           {!run && selectedRunId && <Button variant="outline" disabled={busy || !!pending} onClick={() => void read(() => readRun(selectedRunId))}>核对所选运行</Button>}
           {!run && <PaiWelcome scope={requestScope} onSuggest={value => { setGoal(value); onComposeChange(true); }}/>}
+          {!run && projectId && productId && !proposalId && <ProgressIntakeStart api={api} principalId={principalId} categoryId={categoryId} productId={productId} projectId={projectId} disabled={busy || !!pending} onStart={intent => { void send(intent); }}/>}
           {run && backgroundRun === run.run_id && <div className="rounded-lg border p-3 text-sm"><p>工作已保留 · {labels[run.status] ?? "状态待核对"}</p><p className={styles.runId}>运行 {run.run_id}</p><Button className="mt-2" size="sm" variant="outline" onClick={() => setBackgroundRun(null)}>返回当前工作</Button></div>}
     {run?.status === "hidden" && <><PaiMessage from="user"><PaiGoal value={run.goal}/></PaiMessage><PaiMessage from="pai"><PaiHiddenResponse run={run}/></PaiMessage></>}
     {run && run.status !== "hidden" && backgroundRun !== run.run_id && <div className="contents">

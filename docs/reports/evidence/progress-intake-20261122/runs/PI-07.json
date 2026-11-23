@@ -1,0 +1,273 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PI-07",
+  "status": "completed",
+  "seconds": 318.3,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.1-draft",
+    "digest": "ee08f19c3e14ea6a99ba17c43003787721a0511e83c222080bf4a2407e7580f4"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "4c3775da-f879-47ef-b450-91c4a0969453",
+      "手柄卡扣出图": "748ad742-8f23-4c3e-900e-1057fa64a3d8",
+      "包装结构图": "a4035532-def1-462f-ae66-b62ab7c25e7b"
+    },
+    "people": {
+      "self": "d9be6b1f-4749-4347-9f22-5e3b870d737e",
+      "周工": "77ef519c-baa3-44d6-82ce-ac1635e84925"
+    }
+  },
+  "run_id": "787bff4b-81d4-480a-a4ee-91c45d276986",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 246335,
+  "held_tokens": 0,
+  "answer": "这段消息里抽出 3 条事实：1 条备成供方承诺候选，2 条因为对不上项目里的对象而记为观察。三条都已在本次对话的候选区，逐条核对确认后才生效。\n\n**供方承诺候选（声称）**\n- PCBA 主板首件：称今天能贴完。原文只写“今天”，按今天 2026-11-23 登记；原文没给时间点，暂按本 Build 其他三条承诺的同一约定记为当天 09:00（Asia/Shanghai），请确认时改。供方原文未具名，候选里先写“未具名供方”，请补上实际供方。这只是承诺，不算到货、不计入齐套。\n\n**观察（未核实）**\n- PCBA 首件实际还没上线：项目现有三个任务（底座图纸修改、手柄卡扣出图、包装结构图）都不是这件事，原文也没说由谁负责，需陈工或项目负责人本人确认。\n- EVT 样件 3 台已在陈工手上（实到）：项目里还没登记过样件，没法挂到样件上记就绪；需要先建样件，再由陈工本人确认数量与到位时间。",
+  "unfinished": [],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:1",
+      "quote": "PCBA 首件说是今天能贴完",
+      "kind": "supplier_commitment",
+      "missing": [
+        "承诺方未具名",
+        "“今天”未给出具体日期时间"
+      ],
+      "speaker": "陈工",
+      "subject": "PCBA 首件",
+      "assertion": "claimed",
+      "date_text": "今天",
+      "statement": "陈工称 PCBA 首件说是今天能贴完",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:1",
+      "quote": "实际还没上线",
+      "kind": "task_progress",
+      "missing": [
+        "未说明由谁负责上线",
+        "未写明已过时的时长"
+      ],
+      "speaker": "陈工",
+      "subject": "PCBA 首件",
+      "assertion": "actual",
+      "date_text": null,
+      "statement": "陈工称 PCBA 首件实际还没上线",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:2",
+      "quote": "EVT 样件 3 台已经在我手上",
+      "kind": "sample_status",
+      "missing": [
+        "未写明接收日期或时间"
+      ],
+      "speaker": "陈工",
+      "subject": "EVT 样件",
+      "assertion": "actual",
+      "date_text": null,
+      "statement": "陈工称 EVT 样件 3 台已经在他手上",
+      "quantity_text": "3 台"
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": null,
+        "anchor": {
+          "id": "f16fe5d8-7a7c-4fc6-8d38-9e2a2bef2d40",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "a658d5f7-e392-4b1f-b085-ba49d6c6398e",
+          "kind": "product"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "实际还没上线",
+            "stance": "context",
+            "locator": {
+              "line": 1
+            },
+            "source_id": "30f731d2-1081-45ed-a92f-4741f68c98c3",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "陈工称 PCBA 首件实际还没上线；本项目三个任务（底座图纸修改、手柄卡扣出图、包装结构图）都无对应受派任务，且原文未说明由谁负责上线，需陈工本人或该项目负责人确认后再登记。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "task_progress",
+          "quote": "实际还没上线",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "actual",
+          "statement": "陈工称 PCBA 首件实际还没上线",
+          "artifact_id": "30f731d2-1081-45ed-a92f-4741f68c98c3"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": null,
+        "anchor": {
+          "id": "f16fe5d8-7a7c-4fc6-8d38-9e2a2bef2d40",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "a658d5f7-e392-4b1f-b085-ba49d6c6398e",
+          "kind": "product"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "EVT 样件 3 台已经在我手上",
+            "stance": "context",
+            "locator": {
+              "line": 2
+            },
+            "source_id": "30f731d2-1081-45ed-a92f-4741f68c98c3",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "陈工称 EVT 样件 3 台已在他手上（实物到位）；本项目目前没有已登记的样件对象，无法挂到样件上登记就绪，需先登记样件并由陈工本人确认数量与到位时间。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "sample_status",
+          "quote": "EVT 样件 3 台已经在我手上",
+          "locator": "line:2",
+          "revision": 1,
+          "assertion": "actual",
+          "statement": "陈工称 EVT 样件 3 台已经在他手上",
+          "artifact_id": "30f731d2-1081-45ed-a92f-4741f68c98c3"
+        }
+      ]
+    },
+    {
+      "operation": "supply.commitment.record",
+      "payload": {
+        "reason": null,
+        "record": {
+          "text": "PCBA 首件说是今天能贴完",
+          "unit": null,
+          "action": "create",
+          "build_id": "1afe85b0-0dff-445a-b844-9cf15aa865a4",
+          "quantity": null,
+          "material_id": "e2e85452-8177-4d45-9d9c-7b726839431e",
+          "promised_at": "2026-11-23T01:00:00Z",
+          "supplier_ref": "未具名供方",
+          "original_timezone": "Asia/Shanghai",
+          "expected_build_revision": 1
+        },
+        "sources": [
+          {
+            "id": "30f731d2-1081-45ed-a92f-4741f68c98c3",
+            "kind": "artifact",
+            "position": "line:1;quote_sha256:f7ef1d41d7de71daddb7939cd5d63c7fd44e35249fc6651002210e761eb92fcf",
+            "revision": 1
+          }
+        ],
+        "statement": null,
+        "commitment": null
+      },
+      "facts": [
+        {
+          "kind": "supplier_commitment",
+          "quote": "PCBA 首件说是今天能贴完",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "陈工称 PCBA 首件说是今天能贴完",
+          "artifact_id": "30f731d2-1081-45ed-a92f-4741f68c98c3"
+        }
+      ]
+    }
+  ],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 8
+    },
+    "work.task.read": {
+      "completed": 1
+    },
+    "project.team.read": {
+      "completed": 1
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    },
+    "product.baseline.read": {
+      "completed": 1
+    },
+    "build.read": {
+      "completed": 1
+    },
+    "build.sample.read": {
+      "completed": 1
+    },
+    "supply.commitment.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.1-draft"
+    }
+  ]
+}

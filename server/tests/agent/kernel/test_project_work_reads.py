@@ -248,3 +248,36 @@ def test_active_first_task_context_query_orders_active_states_before_completed()
     sql = str(task_ctx.task_query(ctx, project).compile(dialect=postgresql.dialect()))
     assert "ORDER BY CASE WHEN (work_task_currents.state IN" in sql
     assert "work_task_currents.task_id" in sql
+
+
+def test_supply_commitments_are_read_per_project_build_without_raw_history(harness, monkeypatch):
+    """P149: intake revises the current supplier commitment instead of adding a duplicate."""
+    from pdos_next.domain.manufacturing.supply_commitments import service as supply
+
+    build_id = UUID(int=301)
+    with pytest.raises(DomainError, match="可读出站范围"):
+        harness.port.call(harness.scope, {"build_id": str(build_id)},
+                          name="supply.commitment.read")
+    harness.scalar_value = NS(id=build_id)
+    material = str(UUID(int=401))
+    monkeypatch.setattr(supply, "build_view", lambda *_: {
+        "build": {"id": str(build_id), "revision": 2, "name": "EVT-1", "owner_id": "x"},
+        "demand_status": "current",
+        "lines": [{"item_id": "shell", "material_id": material, "unit": "ea",
+                   "required_quantity": "10", "commitments": ["c"], "open_commitments": 1,
+                   "check_due": 0, "actual": {}}],
+        "commitments": [{"commitment_id": "c", "revision": 1, "state": "open",
+                         "material_id": material, "ai_written": False,
+                         "follow_up": {"check_due": False},
+                         "body": {"supplier_ref": "SYN", "quantity": "500", "unit": "ea",
+                                  "promised_at": "2026-11-25T01:00:00+00:00",
+                                  "check_at": None, "text": "外壳料 11 月 25 日交 500 套",
+                                  "sources": ["never returned"]}}],
+        "has_more": False, "kit_rule": "承诺不计入库存与齐套。",
+    })
+    value = harness.port.call(harness.scope, {"build_id": str(build_id)},
+                              name="supply.commitment.read")
+    [item] = value["commitments"]
+    assert item["item_id"] == "shell" and item["commitment_id"] == "c" and item["revision"] == 1
+    assert "sources" not in item and "body" not in item and "history" not in item
+    assert value["build"] == {"id": str(build_id), "revision": 2, "name": "EVT-1"}

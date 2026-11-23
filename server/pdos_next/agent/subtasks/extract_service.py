@@ -58,10 +58,17 @@ class ExtractionService:
             skills.append(skill)
         return skills
 
+    def _project_skill(self, skill):
+        """P149: a project run may extract only with a skill bound to the project context."""
+        profile = self.catalog.contexts["profiles"].get("project")
+        schema = skill.metadata.get("context_schema") or {}
+        return profile is not None and schema.get("properties") == profile.get("properties")
+
     def _bind(self, session, ctx, scope, run, payload: ExtractInput):
         proposal_id = payload.proposal_id or scope.proposal_id
-        if proposal_id is None:
-            raise DomainError("FORBIDDEN_SCOPE", "抽取须绑定当前提案。", 403)
+        project_id = getattr(scope, "project_id", None)
+        if proposal_id is None and (project_id is None or scope.product_id is None):
+            raise DomainError("FORBIDDEN_SCOPE", "抽取须绑定当前提案或项目。", 403)
         reads = {UUID(ref["artifact_id"]): ref for ref in run.read_sources}
         if not reads:
             raise DomainError("FORBIDDEN_SCOPE", "本次运行未绑定原件。", 403)
@@ -106,6 +113,13 @@ class ExtractionService:
         elif isinstance(payload.focus, str):
             focus = {"text": payload.focus}
         skill = matching[-1]  # The most recently loaded declaration wins.
+        if proposal_id is None and not self._project_skill(skill):
+            raise DomainError(
+                "FORBIDDEN_SCOPE",
+                "项目运行只能用项目范围的技能抽取。",
+                403,
+                detail={"reason_key": "row_schema_not_project"},
+            )
         seals = {}
         for identity in target_ids:
             seal, _ = seal_for(
@@ -121,7 +135,10 @@ class ExtractionService:
             skill_content=skill.content,
             focus=focus,
         )
-        return SimpleNamespace(proposal_id=proposal_id, task=task, seals=seals)
+        return SimpleNamespace(
+            proposal_id=proposal_id, project_id=None if proposal_id else project_id,
+            task=task, seals=seals,
+        )
 
     def extract(self, scope, arguments, *, graph):
         payload = tool_arguments(ExtractInput, arguments)
@@ -189,6 +206,7 @@ class ExtractionService:
         return {
             "row_schema": binding.task.declaration.model_dump(mode="json"),
             "proposal_id": str(binding.proposal_id),
+            **({"project_id": str(binding.project_id)} if binding.project_id else {}),
             "skill": {
                 "key": binding.task.skill_key,
                 "version": binding.task.skill_version,
@@ -213,6 +231,11 @@ class ExtractionService:
         proposal_id = payload.proposal_id or scope.proposal_id
         if previous.get("proposal_id") != str(proposal_id):
             raise DomainError("SOURCE_STALE", "原抽取结果属于不同的提案。")
+        project_id = getattr(scope, "project_id", None)
+        if proposal_id is None and previous.get("project_id") != (
+            str(project_id) if project_id else None
+        ):
+            raise DomainError("SOURCE_STALE", "原抽取结果属于不同的项目。")
         with self.store.transaction(scope) as (session, run):
             ctx = self.commands.context(scope)
             reads = {UUID(ref["artifact_id"]): ref for ref in run.read_sources}

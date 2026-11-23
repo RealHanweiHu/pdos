@@ -20,6 +20,7 @@ G0_SUBMIT = "proposal.g0.submit"
 G0_KIND = "g0_submit"
 STATUS_OP = "work.status_update.create"
 STATUS_KIND = "status_update"
+INTAKE_KIND = "progress_intake"
 
 
 def record(session, scope, command, intent_key):
@@ -388,7 +389,7 @@ def project_rows(session, ctx, run, page):
         UUID(event.body["candidate_id"])
         for event in page
         if event.body["type"] == "domain_candidate"
-        and event.body.get("kind") not in {"work_followup", G0_KIND, STATUS_KIND}
+        and event.body.get("kind") not in {"work_followup", G0_KIND, STATUS_KIND, INTAKE_KIND}
     ]
     candidates = {
         row.id: row
@@ -411,7 +412,7 @@ def project_rows(session, ctx, run, page):
             else _bound(event, candidates.get(UUID(event.body["candidate_id"])), run)
         )
         for event in page if event.body["type"] != "verification_candidate"
-        and event.body.get("kind") != "work_followup"
+        and event.body.get("kind") not in {"work_followup", INTAKE_KIND}
     }
     keys = {
         row.key: row
@@ -438,6 +439,11 @@ def project_rows(session, ctx, run, page):
             from pdos_next.agent.enterprise_search.work_followup_candidates import item as work_item
 
             items.append(work_item(session, ctx, run, event))
+            continue
+        if event.body.get("kind") == INTAKE_KIND:
+            from .intake_candidates import item as intake_item
+
+            items.append(intake_item(session, ctx, run, event))
             continue
         if event.body["type"] == "verification_candidate":
             from pdos_next.agent.enterprise_search.verification_candidate_views import (

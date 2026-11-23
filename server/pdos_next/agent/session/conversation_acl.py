@@ -84,6 +84,8 @@ OTHER = frozenset({"conversation.history", "result.read", "skill.load", "memory.
 
 CURRENT_ONLY = frozenset({
     "work.specification.read", "work.reference.checklist.read", "project.team.read",
+    # P149: supplier commitments change often; a later turn reads them again.
+    "supply.commitment.read",
 })
 
 READ_TOOLS = (ASSISTANT | CATEGORY | OBJECTS | PROJECT.keys() | PROJECT_VIEWS | EVIDENCE
