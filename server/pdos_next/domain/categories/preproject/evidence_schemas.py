@@ -101,7 +101,12 @@ class ClaimRecord(StrictModel):
             if self.visibility is None:
                 self.visibility = "private"
         elif any(value is not None for value in legacy) or "visibility" in self.model_fields_set:
-            raise ValueError("Canonical source cannot include legacy source or visibility fields")
+            # D718: the model mixed both shapes 20 times in a row on 2026-11-23; say how to fix it.
+            raise ValueError(
+                "写了 source 就不要再写 artifact_id、line、quote、statement 或 visibility："
+                "原件、定位和引文都放在 source 里（kind、id、version、line 或 locator、quote），"
+                "需求内容放在 content 里；不写 source 时才用 artifact_id、line、quote、statement。"
+            )
         if self.vendor_claimed and self.nature != "extracted":
             raise ValueError("Only extracted claims can be vendor-claimed")
         if self.content:

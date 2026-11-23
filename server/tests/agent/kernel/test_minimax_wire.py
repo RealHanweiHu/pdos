@@ -556,12 +556,15 @@ def test_final_arguments_that_are_not_json_are_a_known_turn_sent_to_format_repai
     assert sent[1]["role"] == "tool" and sent[1]["tool_call_id"] == sent[0]["tool_calls"][0]["id"]
 
 
-def test_business_arguments_that_are_not_json_are_still_an_unknown_outcome():
+def test_business_arguments_that_are_not_json_are_a_known_turn_that_runs_nothing():
+    # D718 replaces D611's rule here: the reply is complete and nothing has run, so the
+    # call comes back marked and the graph answers it with a validation error.
+    from pdos_next.agent.kernel.types import UNPARSED_ARGUMENTS
+
     value = reply("openai-compatible", tools=True)
     value["choices"][0]["message"]["tool_calls"][0]["function"]["arguments"] = '{"category_id":'
-    with pytest.raises(ProviderError) as failure:
-        parse_turn(value, minimax())
-    assert failure.value.code == "PROVIDER_INVALID_RESPONSE" and failure.value.unknown
+    turn = parse_turn(value, minimax())
+    assert [set(call.arguments) for call in turn.calls] == [{UNPARSED_ARGUMENTS}]
 
 
 def test_a_broken_final_call_beside_another_call_is_still_an_unknown_outcome():

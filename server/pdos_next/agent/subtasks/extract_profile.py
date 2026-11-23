@@ -13,7 +13,7 @@ from pydantic import ValidationError
 
 from pdos_next.agent.kernel.bindings import ReadSource
 from pdos_next.agent.kernel.graph import Budget
-from pdos_next.agent.kernel.tool_arguments import tool_arguments
+from pdos_next.agent.kernel.tool_arguments import tool_arguments, validation_fields
 from pdos_next.agent.subtasks.profiles import IsolationProfile, ReadOnlySubtaskHost
 from pdos_next.errors import DomainError
 
@@ -119,15 +119,21 @@ class ExtractProfile:
                         "row_schema": task.declaration.model_dump(mode="json"),
                         **({"focus": task.focus} if task.focus else {}),
                     },
+                    # The declared name alone told the child nothing about the fields
+                    # it is checked against, so real models invented their own and the
+                    # host rejected every row (D716). The contract is static per row kind.
                     "output_contract": {
-                        "rows": "array of rows matching the declared row schema",
+                        "rows": "array of rows; each row validates against row_contract",
+                        "row_contract": task.row_model.model_json_schema(),
                     },
                     "instruction": (
                         "Read the assigned original only through evidence.artifact.read, "
-                        "page by page. Return result.rows matching the declared row "
-                        "contract; every row quotes an exact substring at a location you "
-                        "actually read. Coverage and unreadable ranges are reported by "
-                        "the host, never by your rows."
+                        "page by page. Return result.rows; every row must validate against "
+                        "output_contract.row_contract exactly, with no fields outside it: "
+                        "artifact_version_id is this task's artifact_version_id, locator is "
+                        'the location string you read (line:N, page:N or cell:["sheet","B2"]), '
+                        "and quote is an exact substring at that location. Coverage and "
+                        "unreadable ranges are reported by the host, never by your rows."
                     ),
                     "extraction_skill": task.skill_content,
                 }
@@ -199,8 +205,12 @@ class ExtractProfile:
                 for index, raw in enumerate(output["result"].get("rows", [])):
                     try:
                         draft = task.row_model.model_validate(raw)
-                    except ValidationError:
-                        rejected.append({"index": index, "code": "invalid_extraction_row"})
+                    except ValidationError as error:
+                        # Which fields failed, so the main loop can say why (no row text).
+                        rejected.append({
+                            "index": index, "code": "invalid_extraction_row",
+                            "fields": validation_fields(error, raw, limit=6),
+                        })
                         continue
                     verified = ledger.verify_rows(
                         [

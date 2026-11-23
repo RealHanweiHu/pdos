@@ -1,5 +1,7 @@
 """Model-supplied tool arguments: an invalid shape is a tool error the model can fix."""
 
+import re
+
 from pydantic import ValidationError
 
 from pdos_next.errors import DomainError
@@ -19,14 +21,25 @@ def tool_arguments(schema, arguments, *, message=MESSAGE):
     try:
         return schema.model_validate(arguments)
     except ValidationError as error:
-        submitted = _strings(arguments)
-        fields = []
-        for item in error.errors(include_input=False, include_url=False):
-            field = {"path": ".".join(str(part) for part in item["loc"]), "type": item["type"]}
-            if not any(text in item["msg"] for text in submitted):
-                field["message"] = item["msg"]
-            fields.append(field)
+        fields = validation_fields(error, arguments)
         raise DomainError("VALIDATION_FAILED", message, 422, detail={"fields": fields}) from error
+
+
+def validation_fields(error, submitted, *, limit=None):
+    """Each failing field's path and error type, without echoing submitted text.
+
+    A validator's message is added only when it repeats none of the submitted text.
+    """
+    texts = _strings(submitted)
+    fields = []
+    for item in error.errors(include_input=False, include_url=False):
+        field = {"path": ".".join(str(part) for part in item["loc"]), "type": item["type"]}
+        if not any(text in item["msg"] for text in texts):
+            field["message"] = item["msg"]
+        fields.append(field)
+        if limit is not None and len(fields) == limit:
+            break
+    return fields
 
 
 def _strings(value):
@@ -39,4 +52,8 @@ def _strings(value):
     if isinstance(value, list | tuple):
         return {text for item in value for text in _strings(item)}
     text = value if isinstance(value, str) else None
-    return {text} if text is not None and len(text) >= 4 else set()
+    # A lowercase identifier ("artifact", "extracted") is an enumerated choice, not
+    # submitted text; treating it as one hid every message that names a field (D718).
+    if text is None or len(text) < 4 or re.fullmatch(r"[a-z][a-z0-9_]*", text):
+        return set()
+    return {text}

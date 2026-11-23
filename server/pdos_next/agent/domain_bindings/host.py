@@ -179,7 +179,7 @@ class BoundHost:
 
             from .tools import default_registry
 
-            return policy.qualified(
+            if policy.qualified(
                 session,
                 scope,
                 skill,
@@ -192,7 +192,12 @@ class BoundHost:
                     )
                     or run.versions.get("prompt_prefixes", {}).get(scope.isolation)
                 ),
-            )
+            ):
+                return True
+            from . import private_drafts
+
+            # P165: the requester's own private draft needs no qualification.
+            return private_drafts.exempt(session, scope, skill, operation)
 
     def model(self, scope, **kwargs):
         turn, _ = self.model_step(scope, **kwargs)

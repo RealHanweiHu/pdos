@@ -28,7 +28,15 @@ from .registry import ToolRegistry
 from .skills import SkillCatalog, SkillLoadInput
 from .tool_arguments import tool_arguments
 from .tool_failures import annotate as annotate_failure
-from .types import AgentOutput, ModelTurn, RunScope, ToolCall, WireAgentOutput, reply_channels
+from .types import (
+    UNPARSED_ARGUMENTS,
+    AgentOutput,
+    ModelTurn,
+    RunScope,
+    ToolCall,
+    WireAgentOutput,
+    reply_channels,
+)
 from .wire_layout import typed
 
 
@@ -518,6 +526,16 @@ class AgentKernel:
             def call_tool(index, call):
                 nonlocal loaded
                 ports.current(scope)
+                if UNPARSED_ARGUMENTS in call.arguments:
+                    # D718: the provider wrote this call's arguments as broken JSON; it
+                    # runs nothing, not even a T0 recovery, and the model may resend it.
+                    raise DomainError(
+                        "VALIDATION_FAILED",
+                        "这次调用的参数不是合法的 JSON，没有执行；请按工具定义重新发出这次调用，"
+                        "参数较多时分几次调用。",
+                        422, detail={"reason_key": "arguments_not_json",
+                                     "shape": call.arguments[UNPARSED_ARGUMENTS]},
+                    )
                 intent = execution_key(
                     scope.run_id, state["model_call_id"] or state["tool_batch_id"], index
                 )

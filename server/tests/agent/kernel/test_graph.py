@@ -490,3 +490,32 @@ def test_wrong_skill_name_type_is_returned_as_a_repairable_tool_error(name):
     answer = next(msg for msg in host.captured_model_messages[1] if msg["role"] == "tool")
     assert json.loads(answer["content"])["error"]["code"] == "VALIDATION_FAILED"
     assert result["output"]["status"] == "completed"
+
+
+def test_a_call_whose_arguments_did_not_parse_runs_nothing_and_asks_for_a_resend():
+    """D718: broken business-call JSON is a validation error, not an unknown outcome."""
+    from pdos_next.agent.kernel.types import UNPARSED_ARGUMENTS
+
+    class Recording(Host):
+        def read(self, *args):
+            raise AssertionError("A call with unparsed arguments must not run")
+
+        def prepare(self, *args):
+            raise AssertionError("A call with unparsed arguments must not be prepared")
+
+    host = Recording([
+        ModelTurn(calls=(ToolCall(id="broken", name="proposal.item.patch",
+                                  arguments={UNPARSED_ARGUMENTS: True}),
+                         ToolCall(id="fine", name="skill.load",
+                                  arguments={"name": "rfq_extraction"}))),
+        final(),
+    ])
+    result = pure_graph.execute(
+        AgentKernel(host, default_registry()), scope(), goal="Synthetic broken arguments"
+    )
+    answers = {msg["tool_call_id"]: json.loads(msg["content"])
+               for msg in host.captured_model_messages[1] if msg["role"] == "tool"}
+    assert answers["broken"]["error"]["code"] == "VALIDATION_FAILED"
+    assert answers["broken"]["error"]["detail"]["reason_key"] == "arguments_not_json"
+    assert "error" not in answers["fine"]
+    assert not host.writes and result["output"]["status"] == "completed"

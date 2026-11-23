@@ -434,21 +434,27 @@ def test_registered_graph_records_product_source_adopts_reads_and_completes(work
     agree(work, f.scope, f.scope.data_categories)
     claim_id = None
 
+    def tool_result(kwargs):
+        # The runtime may append its own instruction after the tool result.
+        return json.loads(
+            next(m for m in reversed(kwargs["messages"]) if m.get("role") == "tool")["content"]
+        )
+
     def answer(kwargs):
         nonlocal claim_id
         step = client.calls
         if step == 1:
             tool, args = "evidence.claim.record", claim_args(f)
         elif step == 2:
-            receipt = json.loads(kwargs["messages"][-1]["content"])
+            receipt = tool_result(kwargs)
             assert "error" not in receipt, receipt
             claim_id = receipt["subject_id"]
             tool, args = "proposal.item.patch", patch_args(f, claim_id)
         elif step == 3:
-            assert "error" not in json.loads(kwargs["messages"][-1]["content"])
+            assert "error" not in tool_result(kwargs)
             tool, args = "proposal.items.read", {"proposal_id": str(f.scope.proposal_id)}
         else:
-            value = json.loads(kwargs["messages"][-1]["content"])
+            value = tool_result(kwargs)
             assert any(
                 item["content"].get("text") == "Synthetic adoption" for item in value["items"]
             ), value

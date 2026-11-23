@@ -450,4 +450,62 @@ def test_focus_reaches_the_child_context():
     assert "额定压力" not in json.dumps(seen["context"]["extraction_task"], ensure_ascii=False)
 
 
+def test_child_is_given_the_fields_its_rows_are_checked_against():
+    """D716: with only the declared name, a real model invented its own row fields."""
+    item = seal()
+    seen = {}
+
+    class Observer(ExtractHost):
+        def model(self, bound, **kwargs):
+            seen["context"] = json.loads(kwargs["messages"][0]["content"])["context"]
+            return ModelTurn(structured={"status": "completed", "summary": "空",
+                                         "result": {"rows": []}, "questions": [],
+                                         "unfinished": []})
+
+    bound = task()
+    run_graph(Observer(item, []), item, bound_task=bound)
+    contract = seen["context"]["output_contract"]["row_contract"]
+    assert contract == bound.row_model.model_json_schema()
+    assert {"artifact_version_id", "locator", "quote", "kind", "statement", "spec"} <= set(
+        contract["properties"])
+    assert contract["additionalProperties"] is False
+
+
+# One row as MiniMax-M3 actually returned it on 2026-11-22 (synthetic RFQ, RFQ-A1):
+# flat spec fields, an object locator and the row kind's name in ``kind``.
+FLAT_ROW = {
+    "kind": "rfq_requirement", "note": "原文措辞 shall", "unit": "psi", "lower": 120,
+    "quote": "额定压力 20 psi", "upper": None, "value": None,
+    "locator": {"type": "line", "value": "line:1"}, "missing": ["未给出测量方法"],
+    "req_key": "R02", "version": "1", "modality": "must", "condition": None,
+    "row_index": 2, "exceptions": [], "requirement_class": "spec",
+    "verification_method": None, "acceptance_criterion": None,
+}
+
+
+def test_a_rejected_row_says_which_fields_failed_without_its_text():
+    item = seal()
+
+    class Flat(ExtractHost):
+        def model(self, bound, **kwargs):
+            if not hasattr(self, "read_done"):
+                self.read_done = True
+                return ModelTurn(calls=(ToolCall(
+                    id="page-1", name="evidence.artifact.read",
+                    arguments={"artifact_version_id": item.artifact_id, "cursor": 0,
+                               "page_size": 200}),))
+            return ModelTurn(structured={"status": "completed", "summary": "合成抽取",
+                                         "result": {"rows": [FLAT_ROW]}, "questions": [],
+                                         "unfinished": []})
+
+    (rows, rejected), _ = run_graph(Flat(item, []), item)
+    assert rows == []
+    [entry] = rejected
+    assert entry["code"] == "invalid_extraction_row"
+    assert 0 < len(entry["fields"]) <= 6
+    assert {"path": "artifact_version_id", "type": "missing"} in [
+        {key: field[key] for key in ("path", "type")} for field in entry["fields"]]
+    assert "额定压力" not in json.dumps(entry, ensure_ascii=False)
+
+
 pytestmark = pytest.mark.usefixtures("isolated_profiles")

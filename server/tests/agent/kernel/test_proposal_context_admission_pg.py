@@ -314,9 +314,15 @@ def test_newly_admitted_claim_withdrawal_still_stops_original_run(work, monkeypa
         read(f.owner, f.scope)
 
 
+@pytest.mark.parametrize("drafting", ["qualified", "private_draft", "paused"])
 def test_registered_graph_records_new_claim_adopts_it_and_finishes_without_new_run(
-    work, monkeypatch
+    work, monkeypatch, drafting
 ):
+    """``private_draft`` and ``paused`` have no qualification for the drafting skill (P165).
+
+    The proposal is the requester's own private, never-submitted draft, so the item patch
+    is saved without one; an administrator's quality hold turns it back into a candidate.
+    """
     import json
 
     from pdos_next.agent.session.api import StartInput
@@ -388,9 +394,22 @@ def test_registered_graph_records_new_claim_adopts_it_and_finishes_without_new_r
                     for i in range(10)
                 ],
             )
+            if drafting == "qualified"
+            else TenantSkillEnablement(
+                tenant_id=work.tenant,
+                skill_key=skill.key,
+                enabled=True,
+                quality_paused=drafting == "paused",
+            )
         )
     agree(work, scope, scope.data_categories)
     turns, claim_id = [], None
+
+    def tool_result(kwargs):
+        # The runtime may append its own instruction after the tool result.
+        return json.loads(
+            next(m for m in reversed(kwargs["messages"]) if m.get("role") == "tool")["content"]
+        )
 
     def answer(kwargs):
         nonlocal claim_id
@@ -412,7 +431,7 @@ def test_registered_graph_records_new_claim_adopts_it_and_finishes_without_new_r
                 },
             )
         elif len(turns) == 2:
-            receipt = json.loads(kwargs["messages"][-1]["content"])
+            receipt = tool_result(kwargs)
             assert "error" not in receipt, receipt
             claim_id = receipt["subject_id"]
             call = ToolCall(
@@ -430,18 +449,20 @@ def test_registered_graph_records_new_claim_adopts_it_and_finishes_without_new_r
                 },
             )
         elif len(turns) == 3:
-            assert "error" not in json.loads(kwargs["messages"][-1]["content"])
+            patched = tool_result(kwargs)
+            assert "error" not in patched, patched
+            assert (patched.get("state") == "candidate") == (drafting == "paused"), patched
             call = ToolCall(
                 id="read",
                 name="proposal.items.read",
                 arguments={"proposal_id": str(scope.proposal_id)},
             )
         else:
-            value = json.loads(kwargs["messages"][-1]["content"])
+            value = tool_result(kwargs)
             assert any(
                 item["content"].get("text") == "Synthetic evidence adopted"
                 for item in value["items"]
-            ), value
+            ) == (drafting != "paused"), value
             return ModelTurn(
                 structured={
                     "status": "completed",
@@ -472,6 +493,21 @@ def test_registered_graph_records_new_claim_adopts_it_and_finishes_without_new_r
             facts.data_categories
         )
         assert any(ref["id"] == claim_id for ref in run.versions[KEY]["references"])
+    with Session(work.admin) as session:
+        from pdos_next.core.models import Receipt
+
+        saved = session.scalars(
+            select(Receipt).where(
+                Receipt.tenant_id == work.tenant,
+                Receipt.agent_run_id == run_id,
+                Receipt.operation == "proposal.item.patch",
+            )
+        ).all()
+        # Saved without a confirmation only as 小Pai's own signed write; a hold saves nothing.
+        assert len(saved) == (0 if drafting == "paused" else 1)
+        assert all(
+            row.actor_id == work.agent and row.requester_id == work.human for row in saved
+        )
     print(
         json.dumps(
             {

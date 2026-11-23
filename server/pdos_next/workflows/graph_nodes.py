@@ -12,6 +12,7 @@ credentials stay in the worker-level dependencies below and never enter either.
 
 import asyncio
 import logging
+import re
 import traceback
 from contextvars import copy_context
 from threading import Event
@@ -30,8 +31,17 @@ _dependencies = {}
 
 def failure_detail(error: DomainError):
     """What a closed run may record of a node's refusal: its registered reason and the
-    server's own message. Both are written for people; neither holds secrets."""
-    return {"reason": error.reason, "message": error.message[:200]}
+    server's own message. Both are written for people; neither holds secrets.
+
+    D718: a failed model call also keeps the provider's code and the local cause (both
+    short identifiers), so an "unknown outcome" can be told apart after the fact.
+    """
+    detail = {"reason": error.reason, "message": error.message[:200]}
+    for key in ("provider_reason", "provider_cause"):
+        value = (error.detail or {}).get(key)
+        if isinstance(value, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,63}", value):
+            detail[key] = value
+    return detail
 
 
 def configure_graph_dependencies(**values):

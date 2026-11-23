@@ -226,7 +226,11 @@ class ProviderError(Exception):
         unknown: bool = False,
         usage: ProviderUsage | None = None,
         request_id: str | None = None,
+        cause: str | None = None,
     ):
         self.code, self.unknown = code, unknown
         self.usage, self.request_id = usage, request_id
+        # D718: which local condition produced an unknown outcome (an exception class or a
+        # fixed tag such as "stream_incomplete"), never response text or a URL.
+        self.cause = cause
         super().__init__(code)

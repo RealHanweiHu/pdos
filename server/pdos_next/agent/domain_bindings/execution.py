@@ -22,6 +22,8 @@ from pdos_next.core.models import Principal, Receipt
 from pdos_next.core.service import Context, digest, receipt_view
 from pdos_next.errors import DomainError
 
+from . import private_drafts
+
 
 def scope_for_run(run):
     return RunScope(
@@ -136,15 +138,19 @@ def qualify_command(session, ctx, operation, run):
         or binding.model_version != model.model_version
         or binding.model_route_digest != model.model_route_digest
         or binding.tool_definitions_digest != model.tool_definitions_digest
-        or not policy.qualified(
-            session,
-            scope,
-            skill,
-            model.model_version,
-            model_digest=model_identity(actual_route),
-            tool_digest=tool_identity(skill, owner.registry),
-            prompt_digest=model.prompt_digest,
-            lock=True,
+        or not (
+            policy.qualified(
+                session,
+                scope,
+                skill,
+                model.model_version,
+                model_digest=model_identity(actual_route),
+                tool_digest=tool_identity(skill, owner.registry),
+                prompt_digest=model.prompt_digest,
+                lock=True,
+            )
+            # P165: the requester's own private draft needs no qualification.
+            or private_drafts.exempt(session, scope, skill, operation, lock=True)
         )
     ):
         raise DomainError("QUALIFICATION_REQUIRED", "此技能与实际模型没有当前自动执行资格。", 403)
@@ -446,7 +452,7 @@ def prepare_domain_call(
         tool_digest=tool_identity(skill, registry),
         prompt_digest=model.prompt_digest,
         lock=True,
-    ):
+    ) and not private_drafts.exempt(session, scope, skill, spec.operation_key, lock=True):
         raise DomainError("QUALIFICATION_REQUIRED", "所选技能与实际模型尚无当前资格。")
     if call:
         # This path has no network side effect. Caller can retry the rolled-back UOW.

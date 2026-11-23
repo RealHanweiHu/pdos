@@ -440,7 +440,8 @@ class AgentGateway:
                 "MODEL_PROVIDER_RATE_LIMITED" if code == "RATE_LIMITED" else code,
                 "模型服务暂时限流。" if code == "RATE_LIMITED"
                 else "模型调用未形成可用结果，请查看原调用回执。",
-                detail={"provider_reason": error.code, "call_id": str(call_id)},
+                detail={"provider_reason": error.code, "call_id": str(call_id),
+                        **({"provider_cause": error.cause} if error.cause else {})},
             ) from None
         except DomainError as error:
             self.store.release_call(

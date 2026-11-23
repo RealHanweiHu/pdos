@@ -13,9 +13,81 @@ from pdos_next.errors import DomainError
 
 from . import assistant_ledger as ledger
 from .assistant_sources import current
+from .locations import span
 
 # D541: appended when the answer's table failed only the structure check and was dropped.
 TABLE_UNVERIFIED = "\n\n（系统说明：随附的表格没有通过结构核对，已去掉；这段文字未经系统核对。）"
+
+
+def extraction_rows(session, scope):
+    """This run's own evidence.extract rows, as the host verified and stored them."""
+    rows = []
+    calls = session.scalars(select(AgentToolCall).where(
+        AgentToolCall.tenant_id == scope.tenant_id, AgentToolCall.run_id == scope.run_id,
+        AgentToolCall.tool == "evidence.extract", AgentToolCall.state == "completed",
+        AgentToolCall.execution_binding["isolation"].astext == "main",
+    ).order_by(AgentToolCall.created_at, AgentToolCall.id)).all()
+    for call in calls:
+        result = call.result if isinstance(call.result, dict) else {}
+        hashes = {
+            (item.get("artifact_id"), item.get("revision")): item.get("content_hash")
+            for item in result.get("coverage") or [] if isinstance(item, dict)
+        }
+        for row in result.get("rows") or []:
+            key = (row.get("artifact_id"), row.get("revision"))
+            if isinstance(row.get("quote"), str) and hashes.get(key):
+                rows.append({**row, "content_hash": hashes[key]})
+    return rows
+
+
+def _line_bounds(body, number):
+    offset = 0
+    for index, fragment in enumerate(body.splitlines(keepends=True), 1):
+        if index == number:
+            return offset, offset + len(fragment)
+        offset += len(fragment)
+    return None
+
+
+def bridged_evidence(rows, citations, actual):
+    """Extraction rows as literal evidence of the issued citation for the same original.
+
+    D717, P170: a skill run reads a customer original through evidence.extract, whose rows the
+    host already checked against the sealed parsed text, and cites that original by the
+    citation assistant.materials.read issued for it. Those rows were not evidence of the
+    citation, so every such answer failed the reference check and was discarded. A row
+    counts only for an issued artifact citation of the same version and content hash,
+    and only where its quote is found again, at its own line, in the body read now.
+    """
+    evidence = []
+    for cid, item in citations.items():
+        source = actual.get(cid)
+        if source is None or item.get("source_type") != "artifact":
+            continue
+        body = source.get("body")
+        if not isinstance(body, str):
+            continue
+        for row in rows:
+            if (row["artifact_id"], row["revision"], row["content_hash"]) != (
+                item.get("source_id"), item.get("source_revision"), item.get("content_hash")
+            ):
+                continue
+            quote, locator = row["quote"], row.get("locator")
+            start = -1
+            if isinstance(locator, str) and locator.startswith("line:"):
+                try:
+                    bounds = _line_bounds(body, int(locator[5:]))
+                except ValueError:
+                    bounds = None
+                if bounds is not None:
+                    start = body.find(quote, bounds[0], bounds[1])
+            elif body.count(quote) == 1:
+                start = body.find(quote)
+            if start < 0:
+                continue
+            evidence.append({"citation_id": cid, "quote": quote,
+                             "locator": span(source, start, start + len(quote))})
+    return evidence
 
 
 def readable_runs(session, runs):
@@ -131,6 +203,7 @@ def attach(adapter, scope, output, tool_results):
             coverage = search_coverage(attempts)
         calls = ledger.completed(session, scope)
         citations = ledger.issued(session, scope)
+        extracted_rows = extraction_rows(session, scope)
         attempted = (
             session.scalar(
                 select(AgentToolCall.id)
@@ -185,6 +258,7 @@ def attach(adapter, scope, output, tool_results):
             if "values" in row and row["values"] != source["structured"]:
                 continue
             evidence.append(row)
+    evidence.extend(bridged_evidence(extracted_rows, citations, actual))
     from .comparison_result import assemble
 
     comparison, compared_evidence, compared_unknowns = assemble(calls, citations, actual)

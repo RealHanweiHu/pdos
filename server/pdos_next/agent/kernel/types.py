@@ -51,6 +51,11 @@ class ToolCall(StrictModel):
     arguments: dict
 
 
+# D718: the only arguments of a business call whose JSON the provider wrote broken. The
+# graph answers such a call with a validation error and runs nothing; no tool accepts it.
+UNPARSED_ARGUMENTS = "__pdos_unparsed_arguments__"
+
+
 class ClarifyOption(StrictModel):
     value: str
     label: str

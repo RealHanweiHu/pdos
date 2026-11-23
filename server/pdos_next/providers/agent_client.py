@@ -11,6 +11,7 @@ The host authorizes every attempt; this transport never retries a possibly sent 
 """
 
 import json
+import re
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import replace
@@ -19,7 +20,7 @@ from time import monotonic
 import httpx
 
 from pdos_next.agent.kernel.daily_reply import SCHEMA as DAILY_TEXT
-from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.kernel.types import UNPARSED_ARGUMENTS, ModelTurn, ToolCall
 from pdos_next.errors import DomainError
 from pdos_next.providers.agent_wire import (
     ASK_TOOL,
@@ -41,6 +42,23 @@ from pdos_next.providers.agent_wire import (
 from pdos_next.providers.client import _identifier, _usage, json_value
 from pdos_next.providers.types import ProviderError, ProviderRoute, ProviderTokenCount
 
+# D718: a streamed reply may use this many times response_bytes in raw SSE bytes; the
+# assembled body is still held to response_bytes itself.
+STREAM_FRAMING_ALLOWANCE = 16
+# D718: the longest silence allowed between streamed bytes of one reply.
+STREAM_READ_SECONDS = 180
+# D718: a reply requested whole (a route with streaming off) arrives only when
+# generation ends, so its read limit covers the whole generation.
+WHOLE_READ_SECONDS = 300
+# D718: which structural check refused a complete reply (an identifier, no text).
+_PARSE_CAUSES = {
+    "Output function cannot mix with business calls": "report_mixed_with_calls",
+    "Duplicate call ids": "duplicate_call_ids",
+    "Output over the requested limit": "output_over_limit",
+    "One choice required": "choice_count",
+    "Native function required": "non_function_call",
+    "Unsupported model output block": "unsupported_block",
+}
 _PROMPT_CACHE_ALLOWED = ContextVar("pdos_anthropic_prompt_cache_allowed", default=True)
 
 
@@ -314,6 +332,7 @@ def parse_turn(body, route, request_id=None, *, output_schema=None):
                 raise ProviderError("PROVIDER_REFUSAL", usage=usage)
             minimax = route.agent_response_codec == MINIMAX_CODEC
             text = public_text(message.get("content")) if minimax else message.get("content") or ""
+            unparsed = {}
             for call in message.get("tool_calls") or []:
                 if call["type"] != "function":
                     raise ValueError("Native function required")
@@ -332,8 +351,15 @@ def parse_turn(body, route, request_id=None, *, output_schema=None):
                     # function runs nothing, so arguments that are not JSON (MiniMax-M3
                     # has cut them off mid-object, D610) are a known, billable turn. An
                     # empty result sends it to the graph's bounded format repair, as a
-                    # badly written result_json does (D244). A business call written
-                    # this way is still an unknown outcome.
+                    # badly written result_json does (D244). D718: a business call
+                    # written this way has run nothing either, so it is answered with a
+                    # validation error the model can act on, not an unknown outcome.
+                    if not finishing and isinstance(call["function"]["arguments"], str):
+                        marked = {UNPARSED_ARGUMENTS: _broken_shape(call["function"]["arguments"])}
+                        calls.append(ToolCall(id=call["id"], name=business_name(wire_name),
+                                              arguments=marked))
+                        unparsed[call["id"]] = json.dumps(marked)
+                        continue
                     if (
                         not finishing
                         or len(message["tool_calls"]) != 1
@@ -363,6 +389,15 @@ def parse_turn(body, route, request_id=None, *, output_schema=None):
                         arguments=business_arguments(route, name, arguments),
                     )
                 )
+            if unparsed:
+                # The stored native message is replayed to the provider with the results
+                # and must decode to the recorded call, so it carries the same marker
+                # where the broken text was; the broken text itself is not kept.
+                message = {**message, "tool_calls": [
+                    {**item, "function": {**item["function"], "arguments": unparsed[item["id"]]}}
+                    if item["id"] in unparsed else item
+                    for item in message["tool_calls"]
+                ]}
             if (
                 native or route.agent_response_codec in FUNCTION_CODECS
                 or message.get("reasoning_content") is not None
@@ -394,11 +429,10 @@ def parse_turn(body, route, request_id=None, *, output_schema=None):
                     )
                 else:
                     raise ValueError("Unsupported model output block")
-        if (
-            len({c.id for c in calls}) != len(calls)
-            or usage.output_tokens > route.max_output_tokens
-        ):
-            raise ValueError("Duplicate call or output limit")
+        if len({c.id for c in calls}) != len(calls):
+            raise ValueError("Duplicate call ids")
+        if usage.output_tokens > route.max_output_tokens:
+            raise ValueError("Output over the requested limit")
         if native:
             structured = None
             if report:
@@ -440,10 +474,31 @@ def parse_turn(body, route, request_id=None, *, output_schema=None):
     except ProviderError as error:
         error.request_id = error.request_id or valid_request_id
         raise
-    except (ValueError, TypeError, KeyError, AttributeError, RecursionError):
+    except (ValueError, TypeError, KeyError, AttributeError, RecursionError) as error:
         raise ProviderError(
-            "PROVIDER_INVALID_RESPONSE", unknown=True, request_id=valid_request_id
+            "PROVIDER_INVALID_RESPONSE", unknown=True, request_id=valid_request_id,
+            cause=_PARSE_CAUSES.get(str(error), type(error).__name__),
         ) from None
+
+
+def _broken_shape(text):
+    """How a call's argument JSON broke, with no argument text (D718).
+
+    The decoder's own label and position tell a reply cut off mid-object ("Unterminated
+    string") from text written twice or resent whole ("Extra data") or a bad escape.
+    """
+    try:
+        json.loads(text)
+    except json.JSONDecodeError as error:
+        shape = {"error": re.sub(r"[^A-Za-z ]+", "", error.msg).strip()[:40],
+                 "at": error.pos, "length": len(text)}
+        if error.msg.startswith("Extra data"):
+            head = text[: min(16, error.pos)]
+            shape["restarts"] = bool(head) and text[error.pos:].lstrip().startswith(head)
+        return shape
+    except (ValueError, RecursionError) as error:
+        return {"error": type(error).__name__, "length": len(text)}
+    return {"error": "rejected after decoding", "length": len(text)}
 
 
 def _final_object(content):
@@ -746,8 +801,14 @@ class AgentProviderClient:
             return None if moment is None else round((moment - started) * 1000)
 
         try:
+            # D718: a streamed reply can go quiet while the provider composes one long
+            # function argument (a final report or a batch of extraction rows), and the
+            # 30-second read limit ended those calls as unknown outcomes. Connecting and
+            # sending keep the route's limit; only the wait between streamed bytes grows.
+            timeout = httpx.Timeout(route.timeout_seconds, read=max(
+                route.timeout_seconds, STREAM_READ_SECONDS if streaming else WHOLE_READ_SECONDS))
             with client.stream(
-                "POST", route.target_url, json=body, headers=headers, timeout=route.timeout_seconds
+                "POST", route.target_url, json=body, headers=headers, timeout=timeout
             ) as response:
                 headers_at = monotonic()
                 request_id = _identifier(
@@ -775,12 +836,18 @@ class AgentProviderClient:
                     route.protocol, public.feed if public else listener,
                     minimax=minimax,
                 )
+                # D718: response_bytes bounds the response itself. A streamed reply also
+                # carries per-packet SSE framing (ids, roles, indices) around every few
+                # tokens, so its raw bytes run several times the assembled body; counting
+                # them against the same limit cut off the longest structured outputs.
+                limit = route.response_bytes * (STREAM_FRAMING_ALLOWANCE if streaming else 1)
                 for chunk in response.iter_bytes():
                     if cancelled():
                         raise ProviderError("MODEL_CANCELLED", unknown=True)
                     size += len(chunk)
-                    if size > route.response_bytes:
-                        raise ProviderError("PROVIDER_RESPONSE_TOO_LARGE", unknown=True)
+                    if size > limit:
+                        raise ProviderError("PROVIDER_RESPONSE_TOO_LARGE", unknown=True,
+                                            cause="raw_stream" if streaming else "raw_body")
                     raw.extend(chunk)
                     if streaming:
                         # Native SSE may use LF or CRLF. Normalize only complete CRLFs,
@@ -800,11 +867,25 @@ class AgentProviderClient:
                     # MiniMax can close normally after its identified success/usage
                     # summary without [DONE]. Never accept a partial SSE packet.
                     if raw.strip() or not (accumulator.stopped or accumulator.minimax_final):
+                        # D718: name what had arrived when the stream ended, so a stream
+                        # cut before its usage can be told from one that only lacked a
+                        # terminal marker. Neither is accepted as complete.
+                        choices = accumulator.body.get("choices") or [{}]
+                        usage = accumulator.body.get("usage") or {}
+                        cause = "stream_partial" if raw.strip() else "stream_incomplete"
+                        cause += "_finish" if choices[0].get("finish_reason") else "_nofinish"
+                        cause += "_usage" if "completion_tokens" in usage else "_nousage"
                         raise ProviderError(
                             "PROVIDER_RESULT_UNKNOWN", unknown=True,
-                            request_id=_identifier(accumulator.body.get("id")),
+                            request_id=_identifier(accumulator.body.get("id")), cause=cause,
                         )
                     payload = accumulator.body
+                    assembled = len(json.dumps(payload, ensure_ascii=False).encode())
+                    if assembled > route.response_bytes:
+                        raise ProviderError(
+                            "PROVIDER_RESPONSE_TOO_LARGE", unknown=True,
+                            request_id=_identifier(payload.get("id")), cause="assembled_body",
+                        )
                 else:
                     payload = json_value(raw)
                 result = parse_turn(
@@ -832,7 +913,10 @@ class AgentProviderClient:
             if request_id:
                 error.detail = {**error.detail, "provider_request_id": request_id}
             raise
-        except (httpx.HTTPError, ValueError, UnicodeDecodeError, KeyError):
+        except (httpx.HTTPError, ValueError, UnicodeDecodeError, KeyError) as error:
+            # The class name tells a read timeout from a dropped connection or a reply
+            # that did not parse; its message can carry response text, so it is left out.
             raise ProviderError(
-                "PROVIDER_RESULT_UNKNOWN", unknown=True, request_id=request_id
+                "PROVIDER_RESULT_UNKNOWN", unknown=True, request_id=request_id,
+                cause=type(error).__name__,
             ) from None
