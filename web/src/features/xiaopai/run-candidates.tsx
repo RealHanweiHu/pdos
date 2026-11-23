@@ -11,6 +11,7 @@ import { boundCandidateCommand, candidateLabels, matchesPendingCandidate, sameCa
 
 import { detail, display, platformReview, snapshotReview } from "./candidate-review";
 import { WorkFollowupCandidate } from "./work-followup-candidate";
+import { RunCandidateBatch } from "./run-candidate-batch";
 import { VerificationPreparationCandidate } from "./verification-preparation-candidate";
 import { professionalAuthorityReads, professionalCommand, professionalCreate, professionalReads, validProfessionalReceipt, type ProfessionalCommand, type ProfessionalPreparation, type ProfessionalRequest } from "@/lib/verification-professional";
 
@@ -179,6 +180,7 @@ function CandidatePanel({ api, categoryId, categoryName, materialContexts, editi
     {requestNotice && <p role="status" className="text-sm">{requestNotice}</p>}
     {pending && <div className="rounded-lg border p-3 space-y-2"><p>保存结果待核对，已保留原请求。可以刷新后继续恢复。</p>{!pendingItem && cursor !== null && <p className="subtle">原候选尚未读到，请继续查看更多候选以核对回执。</p>}<Button variant="outline" disabled={!canBrowse || !canReplay} onClick={() => void confirm(pending)}>核对原请求</Button></div>}
     {receipt && <div role="status" className="rounded-lg border p-3 space-y-2"><p>{candidateLabels[receipt.operation] ?? "候选"}已保存，回执可查。</p>{receipt.subject_type === "proposal" && <Link className="underline" href={`/categories/${categoryId}/proposals/${receipt.subject_id}`}>打开立项提案</Link>}<details><summary className="cursor-pointer">查看保存回执</summary><p className="subtle break-all mt-2">{receipt.id}</p></details></div>}
+    <RunCandidateBatch api={api} categoryId={categoryId} runId={runId} items={items} disabled={!canAct} onChanged={() => { void load(); }}/>
     {loading && <p className="subtle" role="status">正在核对候选与已保存回执…</p>}
     {!loading && items.length === 0 && !error && <p className="subtle">当前没有领域候选。</p>}
     {items.map(item => {
