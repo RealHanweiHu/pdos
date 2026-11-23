@@ -1,0 +1,87 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "N01",
+  "inputs_sha256": "26ec07269a2c291c3551810c958ec5dc7bc51e0186fa50c93adb3de503685be5",
+  "status": "partial",
+  "seconds": 33.9,
+  "clarifications": [],
+  "run_id": "891850ea-70ab-46ef-85e6-8769af9e5743",
+  "tenant_id": "d1604aac-e9c5-451a-b648-26210e1204e3",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 76604,
+  "held_tokens": 0,
+  "answer": "在「汽车充气泵」品类范围内检索了 A7 电机与来料检验合格率、批次相关的资料，没有找到任何来料检验记录，因此没能算出上季度的合格率，也列不出批次；平台目录里也没查到 A7 这个产品或型号。\n\n下一步：在品类里补一个带「A7 电机」的产品/项目入口再问一次，或把上季度的来料检验报告、批次明细贴给我，我按口径重算合格率并整理批次；若这些记录在权限外，需要有权限的同事导出后提供。",
+  "result": {
+    "found": false,
+    "answer": null,
+    "status": "partial",
+    "batches": [],
+    "unknowns": [
+      "A7 电机供应商是谁、上季度来料检验批次记录与判定明细",
+      "A7 在平台上的产品或型号标识"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-23T02:44:50.532182+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "next_steps": [
+      "提供带 A7 电机链接的产品或项目入口后重查",
+      "直接提供上季度来料检验报告或批次明细，我按口径算合格率",
+      "若记录在权限外，请有权限的同事导出提供"
+    ],
+    "failed_reads": [
+      {
+        "note": "首次检索已执行且返回 0 条",
+        "tool": "assistant.search",
+        "reason": "本轮检索预算用尽，未能扩大关键词再查"
+      }
+    ],
+    "searched_scope": [
+      "品类 汽车充气泵 的可读资料检索",
+      "平台产品/型号目录"
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "未取得上季度来料检验批次记录，合格率与批次清单均未产出",
+    "未定位到 A7 电机对应的平台产品/型号对象",
+    "因本轮检索预算用尽，未能用其它关键词（供应商名、检验报告名）再次检索"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 4
+    },
+    "platform.read": {
+      "completed": 4
+    }
+  },
+  "identity": {
+    "prompt_version": "1.4.3-plain-answers-draft",
+    "prompt_digest": "b99fdb508cf38064782ff0c433b476e7fdfe0a0124558d356835fd8ea7b30d61",
+    "system_digest": "d2c1c0773b72156c61a1bacd9e033fdfb073bcfb2e2c35e40438d349e9f0f6ac",
+    "tool_definitions_digest": "2f14b2e19d13ec4150060facb9d203c8b00795a4055a3c006b36f1657a9bccc1",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

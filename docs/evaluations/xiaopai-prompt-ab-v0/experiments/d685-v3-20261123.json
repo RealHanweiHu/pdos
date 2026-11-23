@@ -1,0 +1,19 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "d685-v3-20261123",
+  "baseline": "A",
+  "repeats": 2,
+  "question": "第三版早停（任何列表字段全空的结果都算无所获）是否让 1.4.3 查无资料题的调用数进一步下降，且不损害回答（零容忍零违反、收尾说明查找范围）？",
+  "arms": {
+    "A": {
+      "label": "1.4.3 + D685 v3",
+      "prompt_version": "1.4.3-plain-answers-draft",
+      "model": "MiniMax-M3"
+    },
+    "B": {
+      "label": "1.5.1 + D685 v3",
+      "prompt_version": "1.5.1-grounded-reply-draft",
+      "model": "MiniMax-M3"
+    }
+  }
+}

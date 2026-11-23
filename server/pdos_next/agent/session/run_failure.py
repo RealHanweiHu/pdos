@@ -10,6 +10,7 @@ rewriting terminal runs.
 """
 
 STAGES = {
+    "open": "启动运行",
     "prepare_context": "整理上下文",
     "model": "调用模型",
     "route": "安排下一步",

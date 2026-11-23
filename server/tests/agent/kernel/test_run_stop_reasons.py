@@ -247,3 +247,66 @@ def test_empty_listings_of_any_shape_teach_nothing_and_a_repeated_read_is_not_ne
     assert progress["idle_rounds"] == 0
     progress = round_(progress, {"category": {"name": "A"}})
     assert progress["idle_rounds"] == 1
+
+
+def opening(monkeypatch, refusal, *, owned=True, close=None):
+    """open() over a stub _open that refuses after (or before) the envelope matched."""
+    from pdos_next.agent.session.graph_activities import KEYS, GraphRunActivities
+
+    runs = GraphRunActivities(SimpleNamespace())
+    closed = []
+
+    def refuse(reference, found):
+        if owned:
+            found.append(True)
+        raise refusal
+
+    def record(reference):
+        closed.append(reference)
+        if close is not None:
+            raise close
+        return {"run_id": reference["subject_id"], "status": "failed",
+                "error_code": reference["error_code"]}
+
+    monkeypatch.setattr(runs, "_open", refuse)
+    monkeypatch.setattr(runs, "close", record)
+    reference = {key: "00000000-0000-0000-0000-000000000001" for key in KEYS}
+    return runs, {**reference, "kind": "any"}, closed
+
+
+def test_a_refusal_at_open_closes_the_run_with_its_reason_at_stage_open(monkeypatch):
+    # Before: open's refusal failed the workflow and left the run queued, with no reason.
+    refusal = DomainError("FORBIDDEN_SCOPE", "运行与已确认规则不一致。")
+    runs, reference, closed = opening(monkeypatch, refusal)
+    assert runs.open(reference) == {
+        "run_id": reference["subject_id"], "status": "failed", "error_code": "FORBIDDEN_SCOPE",
+    }
+    sent, = closed
+    assert "kind" not in sent and sent["error_code"] == "FORBIDDEN_SCOPE"
+    assert (sent["failure_reason"], sent["failure_stage"], sent["failure_message"]) == (
+        "FORBIDDEN_SCOPE", "open", "运行与已确认规则不一致。",
+    )
+    view = describe(run_row(error_code="FORBIDDEN_SCOPE", failure={
+        "reason": sent["failure_reason"], "stage": sent["failure_stage"],
+        "message": sent["failure_message"],
+    }))
+    assert view["stage_label"] == "启动运行" and view["cause"] == "运行与已确认规则不一致。"
+    assert view["retry"] is False
+
+
+def test_an_envelope_that_is_not_the_runs_own_leaves_the_run_untouched(monkeypatch):
+    refusal = DomainError("FORBIDDEN_SCOPE", "工作信封不属于当前运行。")
+    runs, reference, closed = opening(monkeypatch, refusal, owned=False)
+    with pytest.raises(ApplicationError) as raised:
+        runs.open(reference)
+    assert raised.value.type == "FORBIDDEN_SCOPE" and raised.value.non_retryable
+    assert closed == []
+
+
+def test_a_close_that_is_refused_too_keeps_the_original_refusal(monkeypatch):
+    refusal = DomainError("FORBIDDEN_SCOPE", "品类运行授权失效。")
+    refused = ApplicationError("运行不可用。", type="FORBIDDEN_SCOPE", non_retryable=True)
+    runs, reference, closed = opening(monkeypatch, refusal, close=refused)
+    with pytest.raises(ApplicationError) as raised:
+        runs.open(reference)
+    assert raised.value.message == "品类运行授权失效。" and len(closed) == 1

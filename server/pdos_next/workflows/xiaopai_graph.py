@@ -57,7 +57,8 @@ class XiaopaiGraphWork:
             self.answers.seen = set(carried["seen"])
         else:
             # A reference this workflow may not run fails here and leaves the run as
-            # it was; only a failure inside the graph closes the run.
+            # it was. A refusal after the envelope matched the run comes back closed
+            # (status "failed", reason recorded at stage "open") and is returned below.
             while True:
                 opened = await workflow.execute_activity(
                     "open_xiaopai_graph_run", {**reference, "kind": "any"}, **OPEN,

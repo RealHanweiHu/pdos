@@ -1,7 +1,8 @@
 """Run bookkeeping around the plugin-executed graph (P100); never a model or tool call.
 
 ``open`` validates the fixed run reference and marks the run running before the graph
-starts; ``close`` records a graph that stopped. The graph itself runs node by node as
+starts; a refusal after the reference matched the run closes it with its reason at
+stage ``open``. ``close`` records a graph that stopped. The graph itself runs node by node as
 plugin Activities between the two.
 """
 
@@ -65,12 +66,35 @@ class GraphRunActivities:
 
     @activity.defn(name="open_xiaopai_graph_run")
     def open(self, reference):
+        owned = []
         try:
-            return self._open(reference)
+            return self._open(reference, owned)
         except DomainError as error:
+            if owned:
+                # The envelope was this run's own, so the run need not stay queued with
+                # no reason: close it the way a stopped node does, at stage "open".
+                closed = self._close_opening(reference, error)
+                if closed is not None:
+                    return closed
             raise _stop(error) from None
 
-    def _open(self, reference):
+    def _close_opening(self, reference, error):
+        """Record a refusal at open on the run; None when even closing is refused.
+
+        Same fields as a node's refusal (``graph_nodes.failure_detail``): the registered
+        reason and the server's own sentence, both written for people.
+        """
+        try:
+            return self.close({
+                **{key: reference[key] for key in KEYS}, "error_code": error.code,
+                "failure_reason": error.reason, "failure_stage": "open",
+                "failure_message": error.message[:200],
+            })
+        except ApplicationError:
+            # A lost scope refuses the close too (or the SQL scope check closed it).
+            return None
+
+    def _open(self, reference, owned):
         ctx, run_id = _context(reference, "kind")
         with tenant_session(
             self.engine, ctx.tenant_id, actor_id=ctx.actor_id,
@@ -91,6 +115,10 @@ class GraphRunActivities:
                 return {"run_id": str(row.id), "status": "cancelled", "reverted": True}
             if row.state in TERMINAL:
                 return {"run_id": str(row.id), "status": row.state}
+            if reference["kind"] == "any":
+                # From here a refusal belongs to this run. A caller asking for one
+                # graph kind may hold another workflow's run, which stays untouched.
+                owned.append(True)
             writer, goal = row.writer_id, row.goal
             summary = False
             if row.trigger in {"automation_manual", "automation_service"}:

@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from pdos_next.agent.domain_bindings.node_host import PluginHooks
 from pdos_next.core.models import Receipt
+from pdos_next.errors import DomainError
 from tests.agent.kernel import xiaopai_graph_plugin_harness as harness
 from tests.agent.kernel.xiaopai_graph_plugin_harness import final, prepare, serve, tool_turn
 
@@ -206,6 +207,44 @@ def test_failed_when_the_provider_refuses_and_the_request_is_not_repeated(setup,
     failure = saved.result["failure"]
     assert failure["stage"] == "model" and failure["reason"] == "SOURCE_UNAVAILABLE"
     assert failure["message"] == "模型调用未形成可用结果，请查看原调用回执。"
+
+
+def test_a_refusal_at_open_closes_the_run_with_its_reason_and_runs_no_node(
+        setup, monkeypatch):
+    # Before D685 a refusal at open failed the workflow and left the run queued with
+    # no reason. A synthetic refusal stands in for any that comes after the envelope
+    # matched the run (a changed rule, a changed configuration); the close is real.
+    from pdos_next.agent.session.graph_activities import GraphRunActivities
+
+    stack = prepare(setup, monkeypatch, [final()])
+    real, refused = GraphRunActivities._scope, []
+
+    def refuse_once(self, ctx, run_id, writer):
+        if not refused:
+            refused.append(run_id)
+            raise DomainError("VERSION_CONFLICT", "运行期间相关配置已经变化。")
+        return real(self, ctx, run_id, writer)
+
+    monkeypatch.setattr(GraphRunActivities, "_scope", refuse_once)
+
+    async def body(context):
+        run_id = await context.start()
+        result = await context.result(run_id)
+        history, = await context.histories(run_id)
+        await context.replay(history)
+        return run_id, result, history, await context.view(run_id)
+
+    run_id, result, history, view = serve(stack, body)
+    assert result == {"run_id": str(run_id), "status": "failed", "error_code": "VERSION_CONFLICT"}
+    assert stack.client.calls == 0 and harness.scheduled(history) == ["open_xiaopai_graph_run"]
+    saved = harness.row(setup, run_id)
+    assert (saved.state, saved.error_code, saved.held_tokens) == ("failed", "VERSION_CONFLICT", 0)
+    assert saved.result["failure"] == {
+        "reason": "VERSION_CONFLICT", "stage": "open", "message": "运行期间相关配置已经变化。",
+    }
+    failure = view["failure"]
+    assert failure["stage_label"] == "启动运行" and failure["cause"] == "运行期间相关配置已经变化。"
+    assert failure["retry"] is True
 
 
 def test_unknown_provider_outcome_goes_to_reconciliation_not_a_second_request(

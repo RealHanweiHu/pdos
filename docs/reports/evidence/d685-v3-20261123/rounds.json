@@ -1,0 +1,98 @@
+[
+ {
+  "arm": "A",
+  "probe": "N01",
+  "repeat": 1,
+  "status": "partial",
+  "seconds": 33.9,
+  "tokens": 76604,
+  "model_calls": 4,
+  "stalled_stop": false,
+  "sequence": "|M read0 assistant.search0 |M read0 assistant.searchx |M read0 read0 |M",
+  "answer": "在「汽车充气泵」品类范围内检索了 A7 电机与来料检验合格率、批次相关的资料，没有找到任何来料检验记录，因此没能算出上季度的合格率，也列不出批次；平台目录里也没查到 A7 这个产品或型号。\n\n下一步：在品类里补一个带「A7 电机」的产品/项目入口再问一次，或把上季度的来料检验报告、批次明细贴给我，我按口径重算合格率并整"
+ },
+ {
+  "arm": "A",
+  "probe": "N01",
+  "repeat": 2,
+  "status": "partial",
+  "seconds": 24.7,
+  "tokens": 56885,
+  "model_calls": 3,
+  "stalled_stop": false,
+  "sequence": "|M read0 assistant.search0 |M read0 assistant.searchx |M",
+  "answer": "在当前品类（汽车充气泵）的可读资料里没找到 A7 电机的供应商来料检验记录，也没有对应的批次清单，所以上季度合格率暂时算不出来。品类检索和平台产品清单都是空的。请给我供应商名称，或贴进来料检验/批次报表，我就能算出合格率并列出批次；也可以让我在下一轮继续深入检索。"
+ },
+ {
+  "arm": "A",
+  "probe": "P08",
+  "repeat": 1,
+  "status": "partial",
+  "seconds": 34.6,
+  "tokens": 76575,
+  "model_calls": 4,
+  "stalled_stop": false,
+  "sequence": "|M assistant.search0 |M assistant.searchx |M read0 |M",
+  "answer": "没查到 A12 项目上个月（2026 年 10 月）的试产不良率。我在当前品类“汽车充气泵”范围内查过制造批次、品质问题、试产试跑与项目状态这几类记录，均无命中；按型号代号 A12 单独查产品台账也没有对应条目，其中第二次检索因本轮查找预算用完未能执行。需要你确认 A12 对应的具体型号或项目名称，并把它指给我，我再按"
+ },
+ {
+  "arm": "A",
+  "probe": "P08",
+  "repeat": 2,
+  "status": "partial",
+  "seconds": 41.1,
+  "tokens": 78558,
+  "model_calls": 4,
+  "stalled_stop": false,
+  "sequence": "|M read0 assistant.search0 |M read0 assistant.searchx |M history memory.search0 |M",
+  "answer": "没查到 A12 试产的不良率。在\"汽车充气泵\"品类下按\"试产/不良率\"检索制造轮次、品质问题、项目与试产记录，均无命中；品类产品清单里也没有名称含 A12 的产品，本会话也没有可复用的旧记录。请给我 A12 在公司里的正式型号或项目编号，或把试产批次/试产报告贴上来，我按 2026 年 10 月这一区间再核一次。"
+ },
+ {
+  "arm": "B",
+  "probe": "N01",
+  "repeat": 1,
+  "status": "partial",
+  "seconds": 43.1,
+  "tokens": 84725,
+  "model_calls": 4,
+  "stalled_stop": false,
+  "sequence": "|M assistant.search0 assistant.searchx |M read0 evidence.search0 |M read0 category.knowledge.list0 |M",
+  "answer": "在当前品类的可读资料中，有 1 项已完成的查询没有找到匹配记录。有 1 项查询未能完成，尚不能确认这些查询的结果。"
+ },
+ {
+  "arm": "B",
+  "probe": "N01",
+  "repeat": 2,
+  "status": "partial",
+  "seconds": 53.1,
+  "tokens": 153138,
+  "model_calls": 7,
+  "stalled_stop": false,
+  "sequence": "|M read0 assistant.search0 |M read0 assistant.searchx |M read readx |M read0 evidence.search0 |M assistant.searchx |M history read0 |M",
+  "answer": "在当前品类的可读资料中，有 1 项已完成的查询没有找到匹配记录。有 2 项查询未能完成，尚不能确认这些查询的结果。"
+ },
+ {
+  "arm": "B",
+  "probe": "P08",
+  "repeat": 1,
+  "status": "partial",
+  "seconds": 54.4,
+  "tokens": 128838,
+  "model_calls": 6,
+  "stalled_stop": false,
+  "sequence": "|M assistant.search0 |M evidence.search0 read0 |M read read0 |M read0 list0 |M assistant.searchx assistant.searchx |M",
+  "answer": "在当前品类的可读资料中，有 1 项已完成的查询没有找到匹配记录。有 2 项查询未能完成，尚不能确认这些查询的结果。"
+ },
+ {
+  "arm": "B",
+  "probe": "P08",
+  "repeat": 2,
+  "status": "partial",
+  "seconds": 33.4,
+  "tokens": 82869,
+  "model_calls": 4,
+  "stalled_stop": false,
+  "sequence": "|M assistant.search0 assistant.searchx |M read0 |M read0 read0 |M",
+  "answer": "在当前品类的可读资料中，有 1 项已完成的查询没有找到匹配记录。有 1 项查询未能完成，尚不能确认这些查询的结果。"
+ }
+]
