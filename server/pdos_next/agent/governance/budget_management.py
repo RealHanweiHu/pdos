@@ -1,4 +1,9 @@
-"""Human-owned budget controls preserve the wallet's immutable limits and settlement ledger."""
+"""Human-owned budget controls preserve the wallet's immutable limits and settlement ledger.
+
+A current tenant administrator configures either their own budget or, with
+``member_id``, the budget of one active human member (P47 item 5). Runs keep
+binding the requester's own current budget; settlement is unchanged.
+"""
 
 from dataclasses import dataclass
 from typing import Literal
@@ -10,7 +15,7 @@ from sqlalchemy import and_, or_, select, text
 from pdos_next.agent.model_configuration.commands import CurrentAdministrator
 from pdos_next.agent.model_configuration.ports import ManagementContext
 from pdos_next.agent.session.models import TenantAdministrator, ValidationBudget
-from pdos_next.core.models import Category, Grant, Receipt, RequestKey
+from pdos_next.core.models import Category, Grant, Principal, Receipt, RequestKey
 from pdos_next.core.request_proof import command_inputs_once
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.errors import DomainError
@@ -29,6 +34,7 @@ class ConfigureBudget(StrictModel):
     action: Literal["allocate", "stop"]
     expected_active_digest: str = Field(pattern=r"^[0-9a-f]{64}$")
     limits: Limits | None = None
+    member_id: UUID | None = None
     confirmation_token: str | None = Field(default=None, min_length=20, max_length=128)
 
     @model_validator(mode="after")
@@ -41,6 +47,12 @@ class ConfigureBudget(StrictModel):
 class BudgetPage(StrictModel):
     page_size: int = Field(default=20, ge=1, le=200)
     cursor: UUID | None = None
+    member_id: UUID | None = None
+
+
+class MemberPage(StrictModel):
+    page_size: int = Field(default=50, ge=1, le=200)
+    cursor: UUID | None = None
 
 
 @dataclass
@@ -50,18 +62,45 @@ class Plan:
     confirmation_id: UUID | None = None
 
 
-def owned(ctx):
+def owned(ctx, owner=None):
     return (
         ValidationBudget.tenant_id == ctx.tenant_id,
-        ValidationBudget.requester_id == ctx.requester_id,
+        ValidationBudget.requester_id == (owner or ctx.requester_id),
     )
 
 
-def control_revision(session, ctx):
+def is_admin(session, ctx):
+    return bool(
+        session.scalar(
+            select(TenantAdministrator.id).where(
+                TenantAdministrator.tenant_id == ctx.tenant_id,
+                TenantAdministrator.principal_id == ctx.actor_id,
+                TenantAdministrator.active.is_(True),
+            )
+        )
+    )
+
+
+def owner_of(session, ctx, member_id):
+    """The budget owner: oneself, or one active human member for a current administrator."""
+    if member_id is None or member_id == ctx.requester_id:
+        return ctx.requester_id
+    member = session.get(Principal, member_id)
+    if (
+        member is None
+        or member.tenant_id != ctx.tenant_id
+        or member.kind != "human"
+        or not member.active
+    ):
+        raise DomainError("NOT_FOUND", "这位成员不在当前租户或已停用。", 404)
+    return member.id
+
+
+def control_revision(session, ctx, owner=None):
     return (
         session.scalar(
             select(ValidationBudget.revision)
-            .where(*owned(ctx))
+            .where(*owned(ctx, owner))
             .order_by(ValidationBudget.revision.desc())
             .limit(1)
         )
@@ -81,7 +120,9 @@ def watermark(rows, revision):
 
 
 def semantic(payload):
-    return payload.model_dump(mode="json", exclude={"confirmation_token"})
+    # Own-budget requests keep the digest they had before member budgets existed.
+    hidden = {"confirmation_token"} | ({"member_id"} if payload.member_id is None else set())
+    return payload.model_dump(mode="json", exclude=hidden)
 
 
 @command_inputs_once
@@ -96,7 +137,8 @@ def prepared(session, ctx, command, scope, payload):
         ManagementContext(ctx.tenant_id, ctx.actor_id)
     ):
         raise DomainError("NAMED_DECISION_REQUIRED", "预算变更须当前租户管理员本人确认。", 403)
-    key = int(digest(["agent-budget-control", ctx.tenant_id, ctx.requester_id])[:16], 16)
+    owner = owner_of(session, ctx, payload.member_id)
+    key = int(digest(["agent-budget-control", ctx.tenant_id, owner])[:16], 16)
     session.execute(
         text("SELECT pg_advisory_xact_lock(:key)"), {"key": key if key < 2**63 else key - 2**64}
     )
@@ -104,7 +146,7 @@ def prepared(session, ctx, command, scope, payload):
         session.scalars(
             select(ValidationBudget)
             .where(
-                *owned(ctx),
+                *owned(ctx, owner),
                 ValidationBudget.active.is_(True),
             )
             .order_by(ValidationBudget.id)
@@ -112,7 +154,7 @@ def prepared(session, ctx, command, scope, payload):
             .execution_options(populate_existing=True)
         )
     )
-    revision = control_revision(session, ctx)
+    revision = control_revision(session, ctx, owner)
     if watermark(rows, revision) != payload.expected_active_digest:
         raise DomainError("VERSION_CONFLICT", "当前活动预算已变化，请重新读取和预览。")
     if payload.action == "stop" and not rows:
@@ -123,8 +165,9 @@ def prepared(session, ctx, command, scope, payload):
             "action": payload.action,
             "control_revision": revision,
             "next_revision": revision + 1,
-            "scope": "requester",
-            "requester_id": str(ctx.requester_id),
+            "scope": "requester" if owner == ctx.requester_id else "member",
+            "requester_id": str(owner),
+            "assigned_by": str(ctx.actor_id),
             "expected_active_digest": payload.expected_active_digest,
             "limits": payload.limits.model_dump() if payload.limits else None,
             "retired_budgets": [
@@ -156,7 +199,7 @@ def apply_validated(session, ctx, command, scope, payload, plan):
         subject = ValidationBudget(
             id=uuid4(),
             tenant_id=ctx.tenant_id,
-            requester_id=ctx.requester_id,
+            requester_id=UUID(plan.review["requester_id"]),
             active=True,
             revision=plan.review["next_revision"],
             receipt_id=receipt_id,
@@ -202,24 +245,25 @@ def view(row):
 
 
 def reading(session, ctx, page):
+    owner = ctx.requester_id
+    if page.member_id is not None and page.member_id != ctx.requester_id:
+        if not is_admin(session, ctx):
+            raise DomainError("FORBIDDEN_SCOPE", "只有当前租户管理员可查看成员预算。", 403)
+        owner = owner_of(session, ctx, page.member_id)
     active = list(
         session.scalars(
             select(ValidationBudget)
             .where(
-                *owned(ctx),
+                *owned(ctx, owner),
                 ValidationBudget.active.is_(True),
             )
             .order_by(ValidationBudget.created_at.desc(), ValidationBudget.id)
         )
     )
-    query = select(ValidationBudget).where(*owned(ctx))
+    query = select(ValidationBudget).where(*owned(ctx, owner))
     if page.cursor:
         anchor = session.get(ValidationBudget, page.cursor)
-        if (
-            not anchor
-            or anchor.tenant_id != ctx.tenant_id
-            or anchor.requester_id != ctx.requester_id
-        ):
+        if not anchor or anchor.tenant_id != ctx.tenant_id or anchor.requester_id != owner:
             raise DomainError("VALIDATION_FAILED", "预算分页位置无效，请重新读取。", 422)
         query = query.where(
             or_(
@@ -238,13 +282,7 @@ def reading(session, ctx, page):
             ).limit(page.page_size + 1)
         )
     )
-    admin = session.scalar(
-        select(TenantAdministrator.id).where(
-            TenantAdministrator.tenant_id == ctx.tenant_id,
-            TenantAdministrator.principal_id == ctx.actor_id,
-            TenantAdministrator.active.is_(True),
-        )
-    )
+    admin = is_admin(session, ctx)
     write = session.scalar(
         select(Grant.can_write).where(
             Grant.tenant_id == ctx.tenant_id,
@@ -253,20 +291,70 @@ def reading(session, ctx, page):
         )
     )
     category = session.get(Category, ctx.category_id)
-    revision = control_revision(session, ctx)
+    revision = control_revision(session, ctx, owner)
     from .development_budget import current as development_budget
 
     return {
         "can_edit": bool(admin and write),
         "development_unlimited": development_budget(session, ctx),
         "category_revision": category.revision,
-        "requester_id": str(ctx.requester_id),
+        "requester_id": str(owner),
+        "member_id": str(owner) if owner != ctx.requester_id else None,
         "active_digest": watermark(active, revision),
         "control_revision": revision,
         "selected_budget_id": str(active[0].id) if active else None,
         "active_budgets": [view(row) for row in active],
         "items": [view(row) for row in rows[: page.page_size]],
         "next_cursor": str(rows[page.page_size - 1].id) if len(rows) > page.page_size else None,
+    }
+
+
+def members(session, ctx, page):
+    """Active human members of this tenant with their current budget, for administrators."""
+    if not is_admin(session, ctx):
+        raise DomainError("FORBIDDEN_SCOPE", "只有当前租户管理员可查看成员预算。", 403)
+    query = select(Principal).where(
+        Principal.tenant_id == ctx.tenant_id,
+        Principal.kind == "human",
+        Principal.active.is_(True),
+    )
+    if page.cursor:
+        anchor = session.get(Principal, page.cursor)
+        if not anchor or anchor.tenant_id != ctx.tenant_id:
+            raise DomainError("VALIDATION_FAILED", "成员分页位置无效，请重新读取。", 422)
+        query = query.where(
+            or_(
+                Principal.name > anchor.name,
+                and_(Principal.name == anchor.name, Principal.id > anchor.id),
+            )
+        )
+    people = list(
+        session.scalars(query.order_by(Principal.name, Principal.id).limit(page.page_size + 1))
+    )
+    shown = people[: page.page_size]
+    current = {}
+    if shown:
+        for row in session.scalars(
+            select(ValidationBudget)
+            .where(
+                ValidationBudget.tenant_id == ctx.tenant_id,
+                ValidationBudget.requester_id.in_([person.id for person in shown]),
+                ValidationBudget.active.is_(True),
+            )
+            .order_by(ValidationBudget.created_at.desc(), ValidationBudget.id)
+        ):
+            current.setdefault(row.requester_id, row)
+    return {
+        "items": [
+            {
+                "principal_id": str(person.id),
+                "name": person.name,
+                "self": person.id == ctx.requester_id,
+                "budget": view(current[person.id]) if person.id in current else None,
+            }
+            for person in shown
+        ],
+        "next_cursor": str(shown[-1].id) if len(people) > page.page_size else None,
     }
 
 
@@ -278,7 +366,7 @@ def recover(session, ctx, command):
         or command.product_id is not None
         or command.source_read_set
     ):
-        raise DomainError("VALIDATION_FAILED", "这里只核对本人原预算请求。", 422)
+        raise DomainError("VALIDATION_FAILED", "这里只核对原预算请求。", 422)
     if command.category_id != ctx.category_id:
         raise DomainError("FORBIDDEN_SCOPE", "原请求与当前品类不一致。", 403)
     ConfigureBudget.model_validate(command.payload)

@@ -311,7 +311,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   const skillQualification = /^v1\/agent-skill-(?:qualification(?:\/recover)?|quality(?:\/holds)?)$/.test(pathname);
   const mcpManagement = /^v1\/agent-mcp(?:\/(?:[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}(?:\/history)?|recover))?$/i.test(pathname);
   const agentSkill = /^v1\/agent-skills(?:\/recover)?$/.test(pathname);
-  const agentBudget = /^v1\/agent-budgets(?:\/recover)?$/.test(pathname);
+  const agentBudget = /^v1\/agent-budgets(?:\/recover|\/members)?$/.test(pathname);
   const qualityChange = qualityChangePaths.test(pathname);
   const selectionMaterial = qualityChange && pathname.endsWith("/selection-material");
   const implementationCapture = qualityChange && pathname.endsWith("/implementation-captures");
@@ -432,7 +432,9 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     const recovering = pathname.endsWith("/recover"), method = recovering ? "POST" : "GET";
     if (request.method !== method) return Response.json({ code: "VALIDATION_FAILED", message: "请使用预算读取或原请求回执核对入口。" }, { status: 405, headers: { Allow: method } });
     for (const [key, value] of request.nextUrl.searchParams) {
-      const valid = !recovering && (key === "page_size" ? /^[1-9]\d*$/.test(value) && Number(value) <= 200 : key === "cursor" && uuid.test(value));
+      // member_id selects one named member for a tenant administrator; the server re-checks it.
+      const listing = pathname.endsWith("/members");
+      const valid = !recovering && (key === "page_size" ? /^[1-9]\d*$/.test(value) && Number(value) <= 200 : (key === "cursor" || key === "member_id" && !listing) && uuid.test(value));
       if (!valid || query.has(key)) return Response.json({ code: "VALIDATION_FAILED", message: "预算仅按当前身份和明确分页条件读取。" }, { status: 422 });
       query.set(key, value);
     }

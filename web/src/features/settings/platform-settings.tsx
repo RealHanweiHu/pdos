@@ -7,7 +7,7 @@ import { ConnectedModelSettings } from "./model-configuration/connected-settings
 import { ConnectedEmbeddingSettings } from "./model-configuration/embedding-settings";
 import { ConnectedAgentSkills } from "./model-configuration/agent-skills";
 import { useQualityHolds } from "./model-configuration/skill-quality";
-import { ConnectedAgentBudgets } from "./model-configuration/agent-budgets";
+import { ConnectedAgentBudgets, MemberAgentBudgets } from "./model-configuration/agent-budgets";
 import { ConnectedMcpManagement } from "./model-configuration/mcp-management";
 import { ConnectedProviderAgreements } from "./model-configuration/provider-agreements";
 import { ConnectedAutomationRules } from "./automation-rules";
@@ -80,7 +80,7 @@ function ScopedSettings({ categoryId, principalId, tab, onOpenRun, modelView, ad
     <Retained active={tab === "pai"}>
       <Retained active={tab === "pai" && modelView === "embedding"}><ConnectedEmbeddingSettings api={api} categoryId={categoryId} principalId={principalId}/></Retained>
       <Retained active={tab === "pai" && modelView === "skills"}><ConnectedAgentSkills api={api} principalId={principalId} categoryId={categoryId}/></Retained>
-      <Retained active={tab === "pai" && modelView === "budgets"}><ConnectedAgentBudgets api={api} principalId={principalId} categoryId={categoryId}/></Retained>
+      <Retained active={tab === "pai" && modelView === "budgets"}><div className="space-y-4"><ConnectedAgentBudgets api={api} principalId={principalId} categoryId={categoryId}/>{administrator && <MemberAgentBudgets api={api} principalId={principalId} categoryId={categoryId}/>}</div></Retained>
       <Retained active={tab === "pai" && modelView === "rules"}><ConnectedAutomationRules api={browserApi} principalId={principalId} categoryId={categoryId} onOpenRun={onOpenRun}/></Retained>
       {administrator && <Retained active={tab === "pai" && modelView === "memory"}><div className="space-y-4"><MemoryPolicySettings key={`memory-policy:${principalId}`}/><SkillRevisions key={`skill-revisions:${principalId}`}/></div></Retained>}
     </Retained>
@@ -104,7 +104,7 @@ export function PlatformSettings({ categories, initialCategoryId, principalId, p
   const modelTabs = [["model", "模型选择"], ["embedding", "Embedding 索引"], ["skills", holds?.length ? `技能与资格 · ${holds.length} 待复审` : "技能与资格"], ["budgets", "预算与用量"], ["rules", "自动化规则"], ...(administrator ? [["memory", "记忆策略"]] : [])];
   const needsCategory = !tenantTabs.has(tab) && !(tab === "pai" && modelView === "model");
   return <section className={styles.page} aria-label="设置">
-    <div className="workspace-page-heading"><div><h1>设置</h1><p>低频配置集中管理，日常工作保持简洁。</p></div></div>
+    <div className="workspace-page-heading"><div><h1>设置</h1></div></div>
     <nav className={styles.tabs} aria-label="设置视图">{[tabs[0], ...(administrator ? [["accounts", "账户与邀请"] as const] : []), ["calendar", "工作日历"] as const, ["roles", "项目角色"] as const, ...tabs.slice(1)].map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav>
     <div hidden={tab !== "preferences"} className={styles.retained}>{preferences}<PersonalPreferences key={principalId}/><PersonalMemory key={`memory:${principalId}`}/><DingTalkSettings key={`dingtalk:${principalId}`} principalId={principalId}/></div>
     {administrator && <Retained active={tab === "accounts"}><AccountManagement key={`accounts:${principalId}`}/></Retained>}

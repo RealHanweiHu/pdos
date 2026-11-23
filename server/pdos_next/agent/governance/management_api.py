@@ -241,7 +241,17 @@ def register_routes(app, engine, auth_dependency):
             human(session, ctx)
             return mcp_history_reading(session, ctx, connector_id, page)
 
-    from .budget_management import BudgetPage
+    from .budget_management import BudgetPage, MemberPage
+
+    @app.get("/v1/categories/{category_id}/agent-budgets/members")
+    def budget_members(
+        category_id: UUID, page: Annotated[MemberPage, Query()], ctx: Context = auth_dependency
+    ):
+        from .budget_management import members as member_budgets
+
+        with scope(ctx) as session:
+            human(session, ctx)
+            return member_budgets(session, ctx, page)
 
     @app.get("/v1/categories/{category_id}/agent-budgets")
     def budgets(

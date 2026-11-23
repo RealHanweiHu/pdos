@@ -38,3 +38,18 @@ test("receipt matching preserves original owner, scope, state watermark and exac
   assert.ok(matchBudgetReceipt(stoppedReceipt, stopped, "human", "category"));
   assert.equal(matchBudgetReceipt({ ...stoppedReceipt, subject_revision: 3 }, stopped, "human", "category"), false);
 });
+
+test("member budgets keep their own recovery key and only accept the named member's receipt", () => {
+  const member = "member", forMember: BudgetCommand = { ...original, payload: { ...original.payload, member_id: member } };
+  assert.notEqual(budgetPendingKey("human", "category", member), budgetPendingKey("human", "category"));
+  assert.deepEqual(parseBudgetPending(JSON.stringify(forMember), "category", member), forMember);
+  assert.throws(() => parseBudgetPending(JSON.stringify(forMember), "category"));
+  assert.throws(() => parseBudgetPending(JSON.stringify(forMember), "category", "someone-else"));
+  assert.throws(() => parseBudgetPending(JSON.stringify(original), "category", member));
+  const assigned: BudgetReceipt = { ...receipt, result: { ...receipt.result, scope: "member", requester_id: member, assigned_by: "human" } };
+  assert.ok(matchBudgetReceipt(assigned, forMember, "human", "category", member));
+  assert.equal(matchBudgetReceipt(assigned, forMember, "human", "category"), false);
+  assert.equal(matchBudgetReceipt({ ...assigned, result: { ...assigned.result, assigned_by: "other" } }, forMember, "human", "category", member), false);
+  assert.equal(matchBudgetReceipt({ ...assigned, result: { ...assigned.result, requester_id: "human" } }, forMember, "human", "category", member), false);
+  assert.equal(matchBudgetReceipt(receipt, forMember, "human", "category", member), false);
+});
