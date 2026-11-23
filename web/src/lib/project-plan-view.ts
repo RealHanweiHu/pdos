@@ -54,17 +54,26 @@ export type ProjectCommand = {
 };
 export type FrameworkDiff = {
   section: string; key: string;
-  before: { name: string; redline?: boolean } | null;
-  after: { name: string; redline?: boolean } | null;
+  before: { name?: string; title?: string; mode?: string; redline?: boolean } | null;
+  after: { name?: string; title?: string; mode?: string; redline?: boolean } | null;
+};
+export type StandardPlan = {
+  activation_mode: "all" | "stage_gated";
+  path: "full" | "light";
+  start_utc: string;
+  tasks: PlanTaskInput[];
+  npi: Record<string, unknown>;
 };
 export type RoleException = { task_key: string; role: string; reason: "role_missing" | "role_ambiguous" };
 export type NpiPlanning = {
   project_id: string;
   project_revision: number;
   framework: { id: string; revision: number; project_type: "new_product" | "derivative" } | null;
-  new_framework: { id: string; revision: number } | null;
+  new_framework: { id: string; revision: number; project_type?: "new_product" | "derivative" } | null;
+  activation_mode?: "all" | "stage_gated";
   path?: "full" | "light";
   differences: FrameworkDiff[];
+  standard_plan?: StandardPlan | null;
   execution_recipients?: {id:string;name:string}[];
   generation: {
     run_id: string | null; state: string; reason?: string | null;
@@ -215,6 +224,34 @@ export function utcText(value: string | null): string {
 }
 export function durationText(minimum: number | null, maximum: number | null): string {
   return `${minimum === null ? "未知" : minimum} ～ ${maximum === null ? "未知" : maximum} 分钟`;
+}
+
+export function frameworkDiffLabel(change: FrameworkDiff): string {
+  if (change.section === "definition_review_roles") return "规格协审专业";
+  if (change.section === "activation_mode") return "阶段任务解锁方式";
+  return change.after?.name ?? change.after?.title ?? change.before?.name ?? change.before?.title ?? change.key;
+}
+
+export function draftFromStandardPlan(draft: ProjectDraft, project: Project, standard: StandardPlan): ProjectDraft {
+  return {
+    ...draft,
+    projectId: project.id,
+    basePlanId: project.plan?.id ?? null,
+    activateWork: true,
+    startUtc: draft.startUtc || standard.start_utc.slice(0, 16),
+    npiBasis: JSON.stringify(standard.npi, null, 2),
+    tasks: standard.tasks.map(t => ({
+      key: t.key,
+      title: t.title,
+      discipline: t.discipline,
+      depends_on: [...t.depends_on],
+      minimum: t.duration_min_minutes?.toString() ?? "",
+      maximum: t.duration_max_minutes?.toString() ?? "",
+      basis: t.estimate_source ?? "",
+      ...(t.not_before ? { notBefore: t.not_before.slice(0, 16) } : {}),
+    })),
+    reason: draft.reason.trim().length >= 3 ? draft.reason : project.plan ? "按品类标准 NPI 流程更新计划" : "采用品类标准确定性 NPI 流程计划",
+  };
 }
 
 export function draftFromPlan(draft: ProjectDraft, project: Project): ProjectDraft {

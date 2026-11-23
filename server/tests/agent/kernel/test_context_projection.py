@@ -83,3 +83,31 @@ def test_g0_planning_context_and_versioned_stage_metrics_have_declared_fields():
     _, omitted, _ = project(original, schema)
     assert omitted == [{"field": "/project/npi_planning/client_authority",
                         "reason": "outside_skill_context_schema"}]
+    del original["project"]["npi_planning"]["client_authority"]
+
+    from pdos_next.domain.projects.npi.starter import presets
+
+    for kind in ("new_product", "derivative"):
+        for entry in presets(kind):
+            sample = deepcopy(original)
+            sample["project"]["npi_planning"].update(
+                state="ready",
+                activation_mode="stage_gated",
+                framework={
+                    "id": "fw-1",
+                    "revision": 1,
+                    "project_type": kind,
+                    "state": "published",
+                    "framework": entry["framework"],
+                    "reason": "preset",
+                    "author_id": "admin",
+                    "receipt_id": "rcpt",
+                    "created_at": "2026-11-22T00:00:00Z",
+                    "previous_id": None,
+                },
+                stages=entry["framework"]["stages"],
+                outcomes=entry["framework"]["outcomes"],
+                metrics=entry["framework"]["metrics"],
+            )
+            projected, omitted, issues = project(sample, schema)
+            assert projected == sample and not omitted and not issues

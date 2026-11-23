@@ -28,7 +28,7 @@ import { defaultTaskView, emptyFilters, filterLabels, newViewId, readSavedViews,
 import { TaskStateIcon } from "./task-view/state-icon";
 import styles from "./project-work.module.css";
 
-type Props = WorkScope & { onCloseEditor?: () => void; view?: "all" | "tasks" | "plan" | "updates"; planSection?: "resources" | "commitments"; api: ProjectWorkApi; productRevision: number; onRefresh?: () => void | Promise<void>; readVersion?: number; onOpenRun?: (runId: string) => void; onAskPai?: () => void };
+type Props = WorkScope & { onCloseEditor?: () => void; view?: "all" | "tasks" | "plan" | "updates"; planSection?: "resources" | "commitments"; api: ProjectWorkApi; productRevision: number; onRefresh?: () => void | Promise<void>; readVersion?: number; onOpenRun?: (runId: string) => void; onAskPai?: (prompt?: string) => void };
 const states: Record<WorkTask["state"], string> = { proposed: "待分派", assigned: "待接受", accepted: "已承接", in_progress: "进行中", submitted: "待验收", completed: "已验收", cancelled: "已取消" };
 const print = (v: unknown) => v == null || v === "" ? "未知" : String(v);
 const json = (v: unknown) => JSON.stringify(v, null, 2);
@@ -147,16 +147,44 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
   // Saved views load after mount (the server has no browser storage); a failed read leaves only “全部任务”.
   useEffect(() => { let active = true; void Promise.resolve().then(() => { if (active) setSavedViews(readSavedViews(viewsKey)); }); return () => { active = false; }; }, [viewsKey]);
 
-  async function run(pending: WorkPending) {
+  async function run(pending: WorkPending, autoConfirm = false) {
     if (lock.current || !alive.current || !storageOk || denied) return;
     lock.current = true; setBusy(true); setError(""); const generation = epoch.current, active = () => alive.current && generation === epoch.current;
     try {
-      const result = await runProjectWorkRequest(api, pending, scope, step => { if (!active()) return; persist({ ...localRef.current, pending: step, receipt: null, completed: null }); }, active);
+      const result = await runProjectWorkRequest(api, pending, scope, step => { if (!active()) return; persist({ ...localRef.current, pending: step, receipt: null, completed: null }); }, active, autoConfirm);
       if (!active() || !result) return;
       if (result.stage === "preview") { setPrepared(result.prepared); setNotice("请确认后保存。"); }
       else { persist({ ...localRef.current, pending: null, receipt: result.receipt, completed: result.command }); setPrepared(null); setNotice("已保存。"); setFlash(`${result.receipt.operation}:${result.receipt.id}`); setAttempt(value => value + 1); try { await onRefresh?.(); } catch { if (active()) setNotice("已保存，列表稍后刷新，请勿重复提交。"); } }
     } catch (failure) { if (active()) { const e = failure as Error & { status?: number }; if ([401, 403].includes(e.status ?? 0)) clearPrivate(e.message); else { setError(e.message); setNotice(pending.stage === "execute" || localRef.current.pending?.stage === "execute" ? "还不确定是否保存成功，请重试这次提交。" : "还没有完成确认，填写内容已保留。"); } } }
     finally { if (active()) { lock.current = false; setBusy(false); } }
+  }
+  function quickAct(operation: "work.task.start" | "work.task.accept", selected: WorkTask) {
+    if (!editable || !taskActions(selected, principalId, data?.project.owner_id ?? "").includes(operation)) return;
+    try {
+      const quickDraft = draftFor(selected);
+      if (operation === "work.task.start") {
+        quickDraft.actualAt = localNow();
+        quickDraft.timezone = zone();
+        quickDraft.reason = "本人一键登记现在开工";
+      } else {
+        const planned = selected.plan_task ? plan?.project?.tasks.find(row => (row.lineage_ids ?? [row.id]).includes(selected.plan_task!.id)) : undefined;
+        const finish = selected.time_basis ? selected.time_basis.forecast_finish : planned?.forecast.latest_finish;
+        if (finish) {
+          quickDraft.promisedAt = new Date(finish).toISOString().slice(0, 16);
+          quickDraft.timezone = zone();
+          quickDraft.reason = "本人一键承接并采用当前预测完成时间";
+        } else {
+          quickDraft.datePending = "yes";
+          quickDraft.reason = "本人一键承接任务（承诺日期待定）";
+        }
+      }
+      const nextLocal: WorkLocal = { ...localRef.current, operation, taskId: selected.id, draft: quickDraft, receipt: null, completed: null };
+      const command = newWorkCommand(scope, data?.product_revision ?? productRevision, operation, draftPayload(nextLocal, selected, scope), selected);
+      const pending: WorkPending = { stage: "inputs", command };
+      if (saveEvent({ ...nextLocal, pending })) void run(pending, true);
+    } catch (failure) {
+      setError((failure as Error).message);
+    }
   }
   function start() { if (!editable || !mayAct) return; try { const command = newWorkCommand(scope, data?.product_revision ?? productRevision, local.operation, draftPayload(local, task, scope), task), pending: WorkPending = { stage: "inputs", command }; if (saveEvent({ ...localRef.current, pending, receipt: null, completed: null })) void run(pending); } catch (failure) { setError((failure as Error).message); } }
   function confirm() { if (!prepared || busy || !workPreviewCurrent(prepared)) { setError("确认已过期，请重新确认。"); return; } const pending: WorkPending = { stage: "execute", command: prepared.command }; if (saveEvent({ ...localRef.current, pending, receipt: null, completed: null })) { setPrepared(null); void run(pending); } }
@@ -327,7 +355,13 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
       {mode === "sheet" && <><div className={styles.detailBar} id="task-detail-top"><span className={styles.detailCrumb}><TaskStateIcon state={row.state} label={states[row.state]}/>{states[row.state]}<span aria-hidden="true">·</span>{sourceLabel(row)}</span>{nav}</div>
         <h2 className={styles.detailTitle}>{row.title}</h2></>}
       {actions.length > 0 && <div className={styles.detailActions}>
-        {(mode === "sheet" ? primary : actions).map((operation, index) => <Button type="button" size="sm" variant={index === 0 && mode === "sheet" ? "default" : "outline"} key={operation} disabled={!editable} onClick={act(operation)}>{label(operation)}</Button>)}
+        {actions.includes("work.task.start") && <Button type="button" size="sm" disabled={!editable} onClick={() => quickAct("work.task.start", row)}>现在开工</Button>}
+        {actions.includes("work.task.accept") && <Button type="button" size="sm" disabled={!editable} onClick={() => quickAct("work.task.accept", row)}>一键承接</Button>}
+        {(mode === "sheet" ? primary : actions).map((operation, index) => <Button type="button" size="sm" variant={index === 0 && mode === "sheet" && !actions.includes("work.task.start") && !actions.includes("work.task.accept") ? "default" : "outline"} key={operation} disabled={!editable} onClick={act(operation)}>{label(operation)}</Button>)}
+        {onAskPai && !["completed", "cancelled"].includes(row.state) && <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => {
+          setInspectedId(null);
+          onAskPai(`请围绕当前任务「${row.title}」（task_id=${row.id}, revision=${row.revision}，目标：${row.goal}，需交付成果：${row.outcomes.map(o => o.text || o.key).join("、")}）协助拆解具体执行检查项、核对已登记原件证据并准备交付初稿。`);
+        }}><Sparkle aria-hidden="true"/>委托小Pai准备</Button>}
         {mode === "sheet" && secondary.length > 0 && <OverflowMenu label="更多任务操作">{secondary.map(operation => <Button type="button" size="sm" variant="ghost" key={operation} disabled={!editable} onClick={act(operation)}><PencilSimpleLine aria-hidden="true"/>{label(operation)}</Button>)}</OverflowMenu>}
       </div>}
       {row.goal && <p className={styles.description}>{row.goal}</p>}
@@ -496,7 +530,7 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
             <DisplayMenu display={taskView.display} onChange={setDisplay} groupable={layout === "list"}/>
             <span className={styles.toolDivider} aria-hidden="true"/>
             <div className={styles.viewSwitch} role="group" aria-label="任务显示方式"><button type="button" aria-pressed={layout === "list"} onClick={() => setLayout("list")}><List size={14} aria-hidden="true"/>列表</button><button type="button" aria-pressed={layout === "board"} onClick={() => setLayout("board")}><Columns size={14} aria-hidden="true"/>看板</button><button type="button" aria-pressed={layout === "calendar"} onClick={() => setLayout("calendar")}><CalendarBlank size={14} aria-hidden="true"/>日历</button></div>
-            <label className={styles.search}><MagnifyingGlass size={14} aria-hidden="true"/><input aria-label="搜索项目任务" type="search" placeholder="搜索任务" value={query} onChange={event => setQuery(event.target.value)}/></label>{view === "tasks" && <><span className={styles.taskCount}>{planTasks.length + visibleTasks.length} 项</span>{onAskPai && <Button size="sm" variant="outline" className={styles.askPai} title="让小Pai拆解" onClick={onAskPai}><Sparkle aria-hidden="true"/>让小Pai拆解</Button>}<Button size="sm" disabled={!editable} onClick={() => select("work.task.create")}><Plus aria-hidden="true"/>新建任务</Button><ToolbarMenu label={<DotsThree size={16} weight="bold" aria-hidden="true"/>} triggerLabel="更多任务操作" triggerClassName={`${menuStyles.toolButton} ${styles.moreTrigger}`} panelLabel="更多任务操作" panelClassName={styles.morePanel}>{close => {
+            <label className={styles.search}><MagnifyingGlass size={14} aria-hidden="true"/><input aria-label="搜索项目任务" type="search" placeholder="搜索任务" value={query} onChange={event => setQuery(event.target.value)}/></label>{view === "tasks" && <><span className={styles.taskCount}>{planTasks.length + visibleTasks.length} 项</span>{onAskPai && <Button size="sm" variant="outline" className={styles.askPai} title="让小Pai拆解" onClick={() => onAskPai()}><Sparkle aria-hidden="true"/>让小Pai拆解</Button>}<Button size="sm" disabled={!editable} onClick={() => select("work.task.create")}><Plus aria-hidden="true"/>新建任务</Button><ToolbarMenu label={<DotsThree size={16} weight="bold" aria-hidden="true"/>} triggerLabel="更多任务操作" triggerClassName={`${menuStyles.toolButton} ${styles.moreTrigger}`} panelLabel="更多任务操作" panelClassName={styles.morePanel}>{close => {
               const item = (icon: ReactNode, text: string, onClick: () => void, disabled = false) => <button type="button" role="menuitem" data-menu-item className={menuStyles.item} disabled={disabled} onClick={() => { close(); onClick(); }}>{icon}<span>{text}</span></button>;
               return <div className={menuStyles.list}>
                 {!showEditor && Boolean(local.taskId || local.draft.title || local.draft.factSummary) && item(<PencilSimpleLine size={14} aria-hidden="true"/>, "继续编辑", () => setEditorOpen(true))}

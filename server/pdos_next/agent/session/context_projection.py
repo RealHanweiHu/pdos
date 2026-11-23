@@ -75,7 +75,69 @@ def combine_contracts(catalog, skills):
             project_schema = deepcopy(definitions["project"])
             planning = project_schema["properties"]["npi_planning"]["properties"]
             planning["historical_durations"] = skill.metadata["npi_history_schema"]
-            definitions = {**definitions, "project": project_schema}
+            planning["activation_mode"] = {"enum": ["all", "stage_gated"]}
+            key_str = {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,63}$"}
+            extra_fw_props = {
+                "activation_mode": {"enum": ["all", "stage_gated"]},
+                "custom_attributes": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "key": key_str,
+                            "name": {"type": "string"},
+                            "affects_full_path": {"type": "boolean"},
+                        },
+                        "required": ["key", "name", "affects_full_path"],
+                        "additionalProperties": False,
+                    },
+                },
+                "task_blueprints": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "key": key_str,
+                            "title": {"type": "string"},
+                            "stage": key_str,
+                            "role": key_str,
+                            "deliverable": {"type": "string"},
+                            "discipline": {"enum": ["engineering", "npi"]},
+                            "outcome_keys": {"type": "array", "items": key_str},
+                            "depends_on": {"type": "array", "items": key_str},
+                            "when_any": {"type": "array", "items": key_str},
+                            "min_days": {"type": "integer", "minimum": 1, "maximum": 365},
+                            "max_days": {"type": "integer", "minimum": 1, "maximum": 365},
+                        },
+                        "required": [
+                            "key",
+                            "title",
+                            "stage",
+                            "role",
+                            "deliverable",
+                            "discipline",
+                            "min_days",
+                            "max_days",
+                        ],
+                        "additionalProperties": False,
+                    },
+                },
+            }
+            for fw_field in ("framework", "new_framework"):
+                fw_obj = planning[fw_field]["anyOf"][0]["properties"]["framework"]["properties"]
+                fw_obj.update(deepcopy(extra_fw_props))
+            outcome_schema = deepcopy(definitions["npi_Outcome"])
+            outcome_schema["properties"]["when_any"] = {"type": "array", "items": key_str}
+            outcome_schema["properties"]["waivable"] = {"type": "boolean"}
+            outcome_schema["properties"]["collaborator_roles"] = {
+                "type": "array",
+                "items": key_str,
+            }
+            definitions = {
+                **definitions,
+                "project": project_schema,
+                "npi_Outcome": outcome_schema,
+            }
     return {"type": "object", "properties": properties, "required": sorted(required),
             "additionalProperties": False, "$defs": definitions}
 

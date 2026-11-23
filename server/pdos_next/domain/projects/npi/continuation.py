@@ -26,10 +26,12 @@ from .planning import current_definition
 
 GOAL = (
     "按项目固定的 NPI 框架和后附的项目规划依据，为刚立项的项目准备首版计划。"
-    "先用 skill.load 加载 work_management/plan，再生成完整任务与阶段成果映射，"
-    "调用 work.plan.apply，填写 draft。"
-    "按框架检查反馈最多修正一次。负责角色依据项目角色目录，存在歧义请明确列出，"
-    "无工期依据保留未知。"
+    "先用 skill.load 加载 work_management/plan；若框架含 task_blueprints，优先沿用其适用任务键、"
+    "阶段归属、依赖与标准工期（estimate_source 用 framework_blueprint 或 category_historical），"
+    "首版排期不要逐页遍历 687 条参考检查清单。"
+    "schedule.start 须为 UTC 时间（Z 或 +00:00），任务 discipline 仅取 engineering 或 npi。"
+    "调用 work.plan.apply，填写 draft。按框架检查反馈最多修正一次。"
+    "负责角色依据项目角色目录，存在歧义请明确列出，无工期依据保留未知。"
 )
 
 

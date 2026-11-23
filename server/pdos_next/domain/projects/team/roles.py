@@ -149,6 +149,19 @@ def publish(s, ctx: Context, data: PublishCatalog):
     ]
     removed = sorted({role["key"] for role in before["roles"]} - {role["key"] for role in roles})
     if removed:
+        from pdos_next.domain.projects.npi.models import FrameworkRevision
+
+        bp_roles = {
+            bp.get("role")
+            for doc in s.scalars(
+                select(FrameworkRevision.document).where(
+                    FrameworkRevision.tenant_id == ctx.tenant_id,
+                    FrameworkRevision.state != "retired",
+                )
+            )
+            for bp in (doc or {}).get("task_blueprints", ())
+            if bp.get("role") in removed
+        }
         held = sorted(
             set(s.scalar(select(func.project_role_references(ctx.tenant_id, removed))))
             | set(s.scalar(select(func.npi_framework_role_references(ctx.tenant_id, removed))))
@@ -159,6 +172,7 @@ def publish(s, ctx: Context, data: PublishCatalog):
                 s.scalar(select(func.npi_project_framework_role_references(ctx.tenant_id, removed)))
             )
             | set(s.scalar(select(func.npi_review_role_references(ctx.tenant_id, removed))))
+            | bp_roles
         )
         if held:
             labels = {role["key"]: role["name"] for role in before["roles"]}

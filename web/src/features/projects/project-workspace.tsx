@@ -24,7 +24,7 @@ import styles from "./project-views.module.css";
 
 type Props = {
   initialView?: ProjectViewId;
-  onAskPai?: () => void;
+  onAskPai?: (prompt?: string) => void;
   api: typeof browserApi; onRefresh?: () => void; readAt?: string | null; readVersion?: number;
   entry: PortfolioProject; session: { name: string; principal_id: string }; today: string;
   onBack: () => void;
@@ -80,7 +80,7 @@ export function ProjectWorkspace({ entry, api, session, onOpenRun, onAskPai, onR
         </div>
         <div className="workspace-page-actions">
           {onRefresh && <Button size="icon-xs" variant="ghost" aria-label="刷新项目" title="刷新项目" onClick={onRefresh}><ArrowClockwise/></Button>}
-          {onAskPai && <Button size="sm" variant="ghost" onClick={onAskPai}><Sparkle/>问小Pai</Button>}
+          {onAskPai && <Button size="sm" variant="ghost" onClick={() => onAskPai()}><Sparkle/>问小Pai</Button>}
         </div>
       </div>
     </header>
@@ -95,7 +95,7 @@ export function ProjectWorkspace({ entry, api, session, onOpenRun, onAskPai, onR
       </ProjectOverviewView>}
       {tab === "meetings" && <ProjectMeetings onOpenOverview={() => chooseTab("now")} onOpenTasks={() => chooseTab("tasks")} onWriteUpdate={() => setWritingUpdate(true)}/>}
       {tab === "team" && <ProjectTeam api={api} categoryId={category.id} productId={product.id} projectId={project.id} principalId={session.principal_id} readVersion={readVersion}/>}
-      {tab === "gates" && <ProjectGovernance api={api} categoryId={category.id} productId={product.id} projectId={project.id} principalId={session.principal_id} readVersion={readVersion} onSaved={onRefresh}/>}
+      {tab === "gates" && <ProjectGovernance api={api} categoryId={category.id} productId={product.id} projectId={project.id} principalId={session.principal_id} readVersion={readVersion} onSaved={onRefresh} onAskPai={onAskPai}/>}
       {tab === "plan" && <div className={styles.planView}><nav className="workspace-view-tabs" aria-label="计划视图">{([["milestones","里程碑"],["resources","资源需求"],["commitments","承诺与外部等待"]] as const).map(([id,label]) => <button key={id} aria-pressed={planView === id} onClick={() => setPlanView(id)}>{label}</button>)}</nav><div hidden={planView !== "milestones"}><ConnectedProjectPlanning compact api={api} categoryId={category.id} productId={product.id} projectId={project.id} principalId={session.principal_id} onSaved={() => onRefresh?.()}/></div><div hidden={planView === "milestones"}>{planView === "resources" && <ProjectPlanResources api={scoped} productId={product.id} projectId={project.id} readVersion={readVersion}/>}<ProjectWork view="plan" planSection={planView === "resources" ? "resources" : "commitments"} api={api} categoryId={category.id} productId={product.id} projectId={project.id} principalId={session.principal_id} productRevision={0} readVersion={readVersion} onRefresh={onRefresh}/></div></div>}
       {lastProfessional && <div hidden={!isProfessionalView(tab)} className={styles.professionalSlot}><ProjectProfessional onSaved={onRefresh} productName={product.name} view={lastProfessional} categoryId={category.id} productId={product.id} projectId={project.id} principalId={session.principal_id} api={api} readVersion={readVersion} initialPanel={typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("panel") ?? ""}/></div>}
 

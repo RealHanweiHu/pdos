@@ -61,3 +61,109 @@ export function checkView(value: unknown, projectId: string): asserts value is F
   const view = value as ForecastView;
   if (!view || typeof view !== "object" || view.project?.id !== projectId || !Array.isArray(view.history)) throw new Error("预测暂时无法读取，请刷新。");
 }
+
+export type SlippageDriver = {
+  key: string;
+  shiftMinutes: number;
+  introducedMinutes: number;
+  critical: boolean;
+  nearCritical: boolean;
+  issues: string[];
+};
+
+export type SandboxSimulation = {
+  drivers: SlippageDriver[];
+  baseTotalShiftMinutes: number;
+  projectedDeltaMinutes: number;
+  projectedTotalShiftMinutes: number;
+  taskAdjustedShiftMinutes: Record<string, number>;
+};
+
+const MINUTES_PER_WORKDAY = 480;
+
+export function simulateWhatIf(
+  result: ForecastResult,
+  deltaWorkdaysByKey: Record<string, number> = {},
+): SandboxSimulation {
+  const byKey = new Map(result.tasks.map(task => [task.key, task]));
+  const criticalSet = new Set(result.critical_path);
+
+  // Compute root-cause incremental delay introduced at each task (D683)
+  const drivers: SlippageDriver[] = [];
+  for (const task of result.tasks) {
+    const shift = task.shift_minutes ?? 0;
+    const maxPredShift = task.depends_on.reduce((acc, predKey) => {
+      const pred = byKey.get(predKey);
+      return Math.max(acc, pred?.shift_minutes ?? 0);
+    }, 0);
+    const introduced = shift - Math.max(0, maxPredShift);
+    const isCrit = Boolean(task.critical) || criticalSet.has(task.key);
+    const nearCrit = !isCrit && task.working_float_minutes != null && task.working_float_minutes <= MINUTES_PER_WORKDAY;
+    if (introduced > 0 || (isCrit && shift > 0) || task.issues.length > 0 || nearCrit) {
+      drivers.push({
+        key: task.key,
+        shiftMinutes: shift,
+        introducedMinutes: introduced,
+        critical: isCrit,
+        nearCritical: nearCrit,
+        issues: task.issues,
+      });
+    }
+  }
+  drivers.sort((a, b) => b.introducedMinutes - a.introducedMinutes || Number(b.critical) - Number(a.critical) || b.shiftMinutes - a.shiftMinutes);
+
+  // Topological forward propagation of What-If workday deltas taking float absorption into account
+  const visited = new Set<string>();
+  const ordered: ForecastTask[] = [];
+  function visit(key: string) {
+    if (visited.has(key)) return;
+    visited.add(key);
+    const node = byKey.get(key);
+    if (!node) return;
+    for (const dep of node.depends_on) visit(dep);
+    ordered.push(node);
+  }
+  for (const task of result.tasks) visit(task.key);
+
+  // cumulativeDelta[k] = net working-minute shift at task k's finish due to sandbox adjustments
+  const cumulativeDelta: Record<string, number> = {};
+  const taskAdjustedShiftMinutes: Record<string, number> = {};
+  for (const task of ordered) {
+    const ownDelta = Math.round((deltaWorkdaysByKey[task.key] ?? 0) * MINUTES_PER_WORKDAY);
+    let upstreamPush = 0;
+    if (task.depends_on.length > 0) {
+      upstreamPush = Math.max(...task.depends_on.map(dep => cumulativeDelta[dep] ?? 0));
+    }
+    const totalDelta = upstreamPush + ownDelta;
+    cumulativeDelta[task.key] = totalDelta;
+    taskAdjustedShiftMinutes[task.key] = (task.shift_minutes ?? 0) + totalDelta;
+  }
+
+  // Project finish impact: a path with working float F absorbs up to F minutes before pushing project finish,
+  // while shortening a zero-float critical path pulls project finish earlier until constrained by parallel paths!
+  const baseTotalShiftMinutes =
+    result.planned_finish && result.project_finish.latest
+      ? Math.round((Date.parse(result.project_finish.latest) - Date.parse(result.planned_finish)) / 60000)
+      : Math.max(0, ...result.tasks.filter(t => t.critical || criticalSet.has(t.key)).map(t => t.shift_minutes ?? 0));
+
+  const dependedBy = new Set(result.tasks.flatMap(t => t.depends_on));
+  const sinks = result.tasks.filter(t => !dependedBy.has(t.key));
+  const candidates = sinks.length > 0 ? sinks : result.tasks;
+  // Relative to current project finish (= 0), each sink currently sits at -(working_float_minutes ?? 0)
+  const projectedDeltaMinutes = candidates.length
+    ? Math.max(
+        ...candidates.map(sink => {
+          const floatMin = sink.critical || criticalSet.has(sink.key) ? 0 : (sink.working_float_minutes ?? 0);
+          return -floatMin + (cumulativeDelta[sink.key] ?? 0);
+        }),
+      )
+    : 0;
+
+  return {
+    drivers,
+    baseTotalShiftMinutes,
+    projectedDeltaMinutes,
+    projectedTotalShiftMinutes: baseTotalShiftMinutes + projectedDeltaMinutes,
+    taskAdjustedShiftMinutes,
+  };
+}

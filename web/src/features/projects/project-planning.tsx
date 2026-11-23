@@ -6,7 +6,7 @@ import styles from "./project-plan-compact.module.css";
 import { ProjectForecastRefresh } from "./project-forecast-refresh";
 import { PlanAlternatives } from "./project-plan-alternatives";
 import { ResourceInputs, ResourceResults } from "./project-plan-resources";
-import { draftFromPlan } from "@/lib/project-plan-view";
+import { draftFromPlan, draftFromStandardPlan, frameworkDiffLabel } from "@/lib/project-plan-view";
 import { PlanTaskEditor } from "./plan-task-editor";
 import { PlanBoard } from "./plan/plan-board";
 import { Button } from "@/components/ui/button";
@@ -178,6 +178,63 @@ function ProjectPanel({ compact = false, product, categoryId, projectId = "", pr
     const payload: ApplyPlanPayload = { project_id: target.id, proposal_id: proposal.id, expected_project_revision: target.revision };
     void run({ stage: "preview", command: command("work.plan.apply", payload, proposal.input_snapshot.npi?.checked.source_read_set ?? target.required_source_read_set) }, element);
   }
+  function applySandboxToDraft(target: Project, deltaMinutesByKey: Record<string, number>, summaryReason: string) {
+    if (target.owner_id !== principalId) return;
+    const base = draftFromPlan(draft, target);
+    const adjustedTasks = base.tasks.map(task => {
+      const delta = deltaMinutesByKey[task.key] ?? 0;
+      if (!delta) return task;
+      const minVal = task.minimum ? Math.max(60, Number(task.minimum) + delta) : Math.max(60, 480 + delta);
+      const maxVal = task.maximum ? Math.max(minVal, Number(task.maximum) + delta) : Math.max(minVal, minVal + 480);
+      return {
+        ...task,
+        minimum: String(minVal),
+        maximum: String(maxVal),
+        basis: "human_estimate",
+      };
+    });
+    edit({ ...base, tasks: adjustedTasks, reason: summaryReason });
+    setEditorOpen(true);
+    setNotice("已将关键路径沙盒方案载入计划编排草稿，核对后点击「保存并计算预测」即可生成对比候选。");
+  }
+  function openStandardSkeleton() {
+    const target = scoped ?? project;
+    if (!target || !npi?.standard_plan || target.owner_id !== principalId) return;
+    edit(draftFromStandardPlan(draft, target, npi.standard_plan));
+    setEditorOpen(true);
+    setNotice("已载入本品类标准 NPI 任务与阶段里程碑骨架，可按需微调工时后提交。");
+  }
+  function applyStandardPlan(element: HTMLElement) {
+    const target = scoped ?? project;
+    if (!target || !npi?.standard_plan || target.owner_id !== principalId) { setError("请由项目负责人本人确认采用计划。"); return; }
+    if (target.source_status !== "current") { setError("产品定义的依据已变化，请先更新定义。"); return; }
+    try {
+      const preparedDraft = draftFromStandardPlan(draft, target, npi.standard_plan);
+      const draftPayload: ProposePlanPayload = {
+        project_id: target.id,
+        expected_project_revision: target.revision,
+        base_plan_id: target.plan?.id ?? null,
+        resource_demands: [],
+        schedule: buildSchedule(preparedDraft),
+        npi: structuredClone(npi.standard_plan.npi),
+        activate_work: true,
+        ...(executionRecipient ? { execution_recipient_id: executionRecipient } : {}),
+        reason: npi.framework
+          ? "采用本品类标准确定性 NPI 流程计划"
+          : `补挂品类发布框架 v${npi.new_framework?.revision ?? 1} 并采用标准确定性 NPI 计划`,
+      };
+      const payload: ApplyPlanPayload = {
+        project_id: target.id,
+        draft: draftPayload,
+        expected_project_revision: target.revision,
+      };
+      setPlanIssues([]);
+      const reads = planSourceReads(draftPayload.npi, target.plan?.input_snapshot?.npi?.checked.source_read_set ?? target.required_source_read_set);
+      void run({ stage: "preview", command: command("work.plan.apply", payload, reads) }, element);
+    } catch (failure) {
+      setError((failure as Error).message);
+    }
+  }
   function prepareFrameworkUpgrade() {
     const target = npi?.new_framework;
     const old = npi?.framework;
@@ -230,8 +287,10 @@ function ProjectPanel({ compact = false, product, categoryId, projectId = "", pr
   const scoped = projectId ? projects.find(item => item.id === projectId) : undefined;
   const generation = npi?.generation, candidate = generation?.candidate;
   const firstPlanPending = !!npi?.framework && !projects[0]?.plan;
-  const frameworkLabel = npi?.framework ? `${npi.framework.project_type === "derivative" ? "派生" : "新品"}框架 · ${npi.path === "light" ? "轻量路径" : "完整路径"}` : "";
-  const editBlocked = Boolean(npi?.framework && !draft.npiBasis);
+  const standardPlan = npi?.standard_plan ?? null;
+  const modeLabel = (npi?.activation_mode ?? standardPlan?.activation_mode) === "stage_gated" ? " · 按门禁逐级解锁" : "";
+  const frameworkLabel = npi?.framework ? `${npi.framework.project_type === "derivative" ? "派生" : "新品"}框架 · ${npi.path === "light" ? "轻量路径" : "完整路径"}${modeLabel}` : "";
+  const editBlocked = Boolean(npi?.framework && !draft.npiBasis && !standardPlan);
   const stateParts: ReactNode[] = projectId
     ? !scoped ? [loading ? "正在读取计划…" : "计划暂不可读"] : [
       <strong key="state">{scoped.plan ? "已采用" : "还没有计划"}</strong>,
@@ -254,9 +313,15 @@ function ProjectPanel({ compact = false, product, categoryId, projectId = "", pr
     <header className={styles.planHeader}>
       <p className={styles.planState} role={loading ? "status" : undefined}>{stateParts.map((part, index) => <span key={index}>{part}</span>)}</p>
       <div className={styles.planActions}>
-        <Button size="sm" variant={showEditor || scoped?.plan || candidate || editBlocked || !projectId ? "outline" : "default"} title={editBlocked && !showEditor ? "按框架编排的计划由小Pai 起草" : undefined} disabled={busy || !!pending || !!preview || editBlocked} aria-expanded={showEditor} aria-controls={`project-editor-pane-${product.id}`} onClick={() => setEditorOpen(!showEditor)}><CalendarBlank/>{showEditor ? "收起编排" : projectId && scoped && !scoped.plan ? "为这个项目编排计划" : "编辑计划"}</Button>
+        <Button size="sm" variant={showEditor || scoped?.plan || candidate || editBlocked || !projectId ? "outline" : "default"} title={editBlocked && !showEditor ? "按框架编排的计划由小Pai 起草" : undefined} disabled={busy || !!pending || !!preview || editBlocked} aria-expanded={showEditor} aria-controls={`project-editor-pane-${product.id}`} onClick={() => {
+          if (!showEditor && npi?.framework && !draft.npiBasis && standardPlan && (scoped ?? project)) {
+            edit(draftFromStandardPlan(draft, (scoped ?? project)!, standardPlan));
+          }
+          setEditorOpen(!showEditor);
+        }}><CalendarBlank/>{showEditor ? "收起编排" : projectId && scoped && !scoped.plan ? "为这个项目编排计划" : "编辑计划"}</Button>
         <OverflowMenu label="更多计划操作">
           {project?.plan && owner && <button type="button" role="menuitem" disabled={!editable} onClick={() => { edit(draftFromPlan(draft, project)); setEditorOpen(true); setNotice("已复制当前计划，修改后保存可与原计划对比。"); }}><PencilSimple aria-hidden/>基于当前计划修改</button>}
+          {standardPlan && (scoped ?? project) && (scoped ?? project)?.owner_id === principalId && <button type="button" role="menuitem" disabled={!editable} onClick={openStandardSkeleton}><CalendarBlank aria-hidden/>载入品类标准骨架</button>}
           {npi?.framework && npi.new_framework && project?.plan && owner && <button type="button" role="menuitem" disabled={!editable} onClick={prepareFrameworkUpgrade}><ArrowsClockwise aria-hidden/>升级到新版框架</button>}
           {npi?.framework && generation?.retry_available && !firstPlanPending && <button type="button" role="menuitem" disabled={!editable} onClick={() => void retryNpi()}><Sparkle aria-hidden/>让小Pai 重试</button>}
           <button type="button" role="menuitem" disabled={busy || !!preview} onClick={reload}><ArrowClockwise aria-hidden/>刷新</button>
@@ -266,12 +331,17 @@ function ProjectPanel({ compact = false, product, categoryId, projectId = "", pr
 
     {npiError && <p role="alert" className={styles.notice} data-tone="danger">{npiError}</p>}
     {npi && !npi.framework && !projects[0]?.plan && <div className={styles.notice} aria-label="项目适用框架" role="status">
-      <p>这个项目没有 NPI 框架，计划需要手动编排。{categoryId && <small>以后立项想自动生成计划，请管理员在<a href={`/?area=settings&category=${categoryId}`}>设置 → NPI 框架</a>发布一版。</small>}</p>
+      <p>{npi.new_framework && standardPlan ? `立项时本品类尚未发布框架；现已发布 v${npi.new_framework.revision}（${standardPlan.path === "light" ? "轻量路径" : "完整路径"} · ${standardPlan.tasks.length} 项标准任务），可一键补挂并采用确定性计划。` : <>这个项目没有 NPI 框架，计划需要手动编排。{categoryId && <small>以后立项想自动生成计划，请管理员在<a href={`/?area=settings&category=${categoryId}`}>设置 → NPI 框架</a>发布一版。</small>}</>}</p>
+      {npi.new_framework && standardPlan && scoped?.owner_id === principalId && <div className={styles.noticeActions}>
+        <label>成果接收人<select value={executionRecipient} disabled={!editable} onChange={event => setExecutionRecipient(event.target.value)}><option value="">暂不分派</option>{npi.execution_recipients?.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label>
+        <Button size="sm" disabled={!editable} onClick={event => applyStandardPlan(event.currentTarget)}>补挂框架并采用标准计划</Button>
+        <Button size="sm" variant="outline" disabled={!editable} onClick={openStandardSkeleton}>按标准骨架微调</Button>
+      </div>}
     </div>}
-    {firstPlanPending && <div className={styles.notice} data-tone={candidate ? "primary" : undefined} aria-label="小Pai 起草计划">
-      <p>{generationText}{generationReason && <small>{generationReason}</small>}</p>
+    {firstPlanPending && <div className={styles.notice} data-tone={candidate || standardPlan ? "primary" : undefined} aria-label="小Pai 起草计划">
+      <p>{generationText}{generationReason && <small>{generationReason}</small>}{standardPlan && <small> · 已就绪品类确定性标准计划（{standardPlan.tasks.length} 项任务{standardPlan.activation_mode === "stage_gated" ? "，首阶段先建策划任务，过门禁逐级解锁" : ""}）</small>}</p>
       <div className={styles.noticeActions}>
-        {candidate && <label>成果接收人<select value={executionRecipient} disabled={!editable} onChange={event => setExecutionRecipient(event.target.value)}><option value="">暂不分派</option>{npi?.execution_recipients?.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label>}
+        {(candidate || standardPlan) && <label>成果接收人<select value={executionRecipient} disabled={!editable} onChange={event => setExecutionRecipient(event.target.value)}><option value="">暂不分派</option>{npi?.execution_recipients?.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label>}
         {candidate && <Button size="sm" disabled={!editable} onClick={event => {
           const current = npi?.generation?.candidate;
           if (!current) return;
@@ -281,6 +351,8 @@ function ProjectPanel({ compact = false, product, categoryId, projectId = "", pr
           }
           void run({stage: "preview", command: proposed}, event.currentTarget);
         }}>查看并采用计划</Button>}
+        {standardPlan && scoped?.owner_id === principalId && <Button size="sm" variant={candidate ? "outline" : "default"} disabled={!editable} onClick={event => applyStandardPlan(event.currentTarget)}>采用品类标准计划</Button>}
+        {standardPlan && scoped?.owner_id === principalId && <Button size="sm" variant="outline" disabled={!editable} onClick={openStandardSkeleton}>按标准骨架微调</Button>}
         {generation?.retry_available && <Button size="sm" variant="outline" disabled={!editable} onClick={() => void retryNpi()}>让小Pai 重试</Button>}
       </div>
       {!!generation?.failures.length && <details>
@@ -295,7 +367,7 @@ function ProjectPanel({ compact = false, product, categoryId, projectId = "", pr
     {npi?.framework && npi.new_framework && <div className={styles.notice} aria-label="框架新版本">
       <p>框架有新版本{project?.plan && owner ? "，可在右上角「…」里升级" : ""}</p>
       <details><summary>查看 {npi.differences.length} 项变化</summary>
-        <ul>{npi.differences.map(change => <li key={`${change.section}:${change.key}`}>{!change.before ? "新增" : !change.after ? "移除" : "修改"}{change.after?.redline ? "红线" : ""} · {change.section === "definition_review_roles" ? "规格协审专业" : change.after?.name ?? change.before?.name}</li>)}</ul>
+        <ul>{npi.differences.map(change => <li key={`${change.section}:${change.key}`}>{!change.before ? "新增" : !change.after ? "移除" : "修改"}{change.after?.redline ? "红线" : ""} · {frameworkDiffLabel(change)}</li>)}</ul>
       </details>
     </div>}
 
@@ -327,11 +399,11 @@ function ProjectPanel({ compact = false, product, categoryId, projectId = "", pr
       {projectId ? <section hidden={showEditor} className="min-w-0 space-y-5" aria-label="已保存项目与计划">
         {scoped && (scoped.plan ? <PlanBoard value={scoped.plan.forecast} governance={scoped.governance}/> : <EmptyState compact icon={<CalendarBlank/>} title="还没有计划" hint={npi?.framework ? candidate ? "确认小Pai 起草的计划后，时间线会显示在这里。" : generation?.retry_available ? "让小Pai 重试，起草好后会请你确认。" : "小Pai 起草好计划后，会请你确认。" : scoped.owner_id === principalId ? "点「为这个项目编排计划」，按任务和估时排出时间线。" : "负责人编排计划后，时间线会显示在这里。"}/>)}
         {scoped && scoped.source_status !== "current" && <p className={styles.notice}>产品定义的依据已变化，更新后才能采用计划。</p>}
-        {scoped?.plan && <ProjectForecastRefresh api={api} product={product} projectId={scoped.id} titles={Object.fromEntries(scoped.plan.forecast.tasks.map(task => [task.key, task.title]))}/>}
+        {scoped?.plan && <ProjectForecastRefresh api={api} product={product} projectId={scoped.id} titles={Object.fromEntries(scoped.plan.forecast.tasks.map(task => [task.key, task.title]))} onApplySandbox={scoped.owner_id === principalId ? (deltas, text) => applySandboxToDraft(scoped, deltas, text) : undefined}/>}
         {scoped && <PlanAlternatives project={scoped} api={api} productId={product.id} editable={editable && scoped.owner_id === principalId} onApply={(proposal, element) => applyPlan(scoped, proposal, element)}/>}
       </section>
       : <section hidden={showEditor} className="min-w-0 space-y-4" aria-label="已保存项目与计划"><h3 className="font-semibold">已保存项目</h3>{!loading && !error && hidden === 0 && projects.length === 0 && <EmptyState compact title="还没有项目" hint="立项评审通过后，项目会出现在这里。"/>}{projects.map(item => <article key={item.id} className="panel space-y-4"><details hidden={compact} open><summary className="cursor-pointer text-xs text-muted-foreground">项目范围与定义</summary><div className="mt-3"><div className="flex flex-wrap items-start justify-between gap-2"><h4 className="break-words font-semibold">{item.name}</h4><span className="subtle">{item.owner_id === principalId ? "本人负责" : "仅查看"} · {item.visibility === "private" ? "仅本人" : item.visibility === "audience" ? "指定评审人" : "品类授权成员"}</span></div><p className="mt-2 whitespace-pre-wrap break-words text-sm">{item.purpose}</p><p className="subtle mt-2 break-words">{item.definition.title} · 未发布</p><details className="mt-2 text-sm"><summary className="cursor-pointer">查看研发范围</summary><p className="mt-2 whitespace-pre-wrap break-words">{item.scope}</p></details>{item.source_status !== "current" && <p className="mt-2 text-sm">产品定义的依据已变化，更新后才能采用计划。</p>}</div></details><details hidden={compact} className="text-xs text-muted-foreground"><summary>时间口径</summary><TimelineFacts/></details>
-        {item.plan ? <section className="min-w-0 space-y-3"><p hidden={compact} className="flex items-center gap-2 font-medium"><CheckCircle className="text-primary"/>计划已采用</p><p className="subtle">{item.tasks.length} 项任务</p>{compact ? <PlanBoard value={item.plan.forecast} governance={item.governance}/> : <Forecast value={item.plan.forecast}/>}<ProjectForecastRefresh api={api} product={product} projectId={item.id} titles={Object.fromEntries(item.plan.forecast.tasks.map(task => [task.key, task.title]))}/></section> : <><p className="subtle">还没有采用计划。</p>{item.owner_id === principalId && <Button disabled={!editable} variant="outline" onClick={() => { setEditorOpen(true); edit({ ...draft, projectId: item.id }); setNotice("已选择这个项目。"); }}>为这个项目编排计划</Button>}</>}
+        {item.plan ? <section className="min-w-0 space-y-3"><p hidden={compact} className="flex items-center gap-2 font-medium"><CheckCircle className="text-primary"/>计划已采用</p><p className="subtle">{item.tasks.length} 项任务</p>{compact ? <PlanBoard value={item.plan.forecast} governance={item.governance}/> : <Forecast value={item.plan.forecast}/>}<ProjectForecastRefresh api={api} product={product} projectId={item.id} titles={Object.fromEntries(item.plan.forecast.tasks.map(task => [task.key, task.title]))} onApplySandbox={item.owner_id === principalId ? (deltas, text) => applySandboxToDraft(item, deltas, text) : undefined}/></section> : <><p className="subtle">还没有采用计划。</p>{item.owner_id === principalId && <Button disabled={!editable} variant="outline" onClick={() => { setEditorOpen(true); edit({ ...draft, projectId: item.id }); setNotice("已选择这个项目。"); }}>为这个项目编排计划</Button>}</>}
         <PlanAlternatives project={item} api={api} productId={product.id} editable={editable && item.owner_id === principalId} onApply={(proposal, element) => applyPlan(item, proposal, element)}/>
       </article>)}</section>}
     </div>
@@ -339,7 +411,7 @@ function ProjectPanel({ compact = false, product, categoryId, projectId = "", pr
       {preview && <div className="min-w-0 space-y-5">
         <header className="space-y-1"><h2 id={`project-review-${product.id}`} className="text-base font-semibold">确认采用计划</h2><p className="subtle break-words !text-[12.5px]">{preview.review.effect}</p></header>
         <div className="space-y-2 text-sm"><p className="break-words font-medium">{preview.review.name}</p>{preview.review.definition && <p className="subtle break-words">产品定义：{preview.review.definition.title} · {preview.review.definition.status === "published" ? "已冻结" : "未冻结"}</p>}{preview.review.purpose && <div><p className="subtle">用途</p><p className="whitespace-pre-wrap break-words">{preview.review.purpose}</p></div>}{preview.review.scope && <div><p className="subtle">研发范围</p><p className="whitespace-pre-wrap break-words">{preview.review.scope}</p></div>}{preview.review.visibility && <p>可见范围：{preview.review.visibility === "private" ? "仅本人" : preview.review.visibility === "audience" ? "指定评审人" : "品类授权成员"}。负责人为当前本人。</p>}{preview.review.execution_recipient && <p>成果接收人 · {preview.review.execution_recipient.name}。角色明确的任务会同时分派，等成员本人承接。</p>}{preview.review.reason && <div><p className="subtle">计划说明</p><p className="whitespace-pre-wrap break-words">{preview.review.reason}</p></div>}</div>
-        {preview.review.framework_upgrade && <div className="space-y-1 text-sm"><p className="font-medium">框架升级</p><ul className="subtle list-inside list-disc">{preview.review.framework_upgrade.differences.map(change => <li key={`${change.section}:${change.key}`}>{change.before ? change.after ? "修改" : "移除" : "新增"}{change.after?.redline ? "红线" : ""} · {change.section === "definition_review_roles" ? "规格协审专业" : change.after?.name ?? change.before?.name}</li>)}</ul></div>}
+        {preview.review.framework_upgrade && <div className="space-y-1 text-sm"><p className="font-medium">框架升级</p><ul className="subtle list-inside list-disc">{preview.review.framework_upgrade.differences.map(change => <li key={`${change.section}:${change.key}`}>{change.before ? change.after ? "修改" : "移除" : "新增"}{change.after?.redline ? "红线" : ""} · {frameworkDiffLabel(change)}</li>)}</ul></div>}
         {preview.review.input_snapshot && <CalendarSnapshot value={preview.review.input_snapshot} basis={preview.review.forecast?.calendar_basis}/>}{preview.review.resources && <ResourceResults value={preview.review.resources}/>} {preview.review.forecast && <><Forecast value={preview.review.forecast}/><details className="text-xs text-muted-foreground"><summary>时间口径</summary><TimelineFacts/></details></>}
         <footer className="sticky bottom-0 -mx-6 flex flex-wrap items-center justify-end gap-2 border-t border-border bg-[var(--surface)] px-6 py-4"><p className="subtle mr-auto">{preview.review.activate_work ? "确认后会采用这份计划，并为其中的任务建立草稿。" : "确认后会采用这份计划。"}</p><Button disabled={busy || !!pending} variant="outline" onClick={closePreview}>返回编辑</Button><Button disabled={busy || !!pending} onClick={() => void run({ stage: "execute", command: preview.command })}>确认采用</Button></footer>
       </div>}

@@ -143,7 +143,13 @@ def validate(s, ctx, command, product, payload):
             from .npi.automatic import needs_confirmation
 
             needs_confirmation("自动执行须逐项取得领域工具回执，整次接续由负责人一次确认。")
-        if project.framework_id is None:
+        if (
+            project.framework_id is None
+            and getattr(
+                payload.draft if isinstance(payload, PlanApplyPayload) else payload, "npi", None
+            )
+            is None
+        ):
             raise DomainError("CONFIRMATION_REQUIRED", "计划接续须由负责人核对后一次确认。")
     from pdos_next.schemas.planning import ScheduleInput
 
@@ -309,7 +315,17 @@ def preview_view(s, ctx, command, product, payload):
         "reason": proposal.reason,
         "forecast": proposal.forecast,
         "effect": (
-            ("创建尚未接续的执行任务草稿，按所示框架采用阶段路径；" if activate_work else "")
+            (
+                "创建当前阶段执行任务草稿（后续阶段随门禁批准逐级解锁），按所示框架采用阶段路径；"
+                if activate_work
+                and ((proposal.input_snapshot.get("npi") or {}).get("checked") or {}).get(
+                    "activation_mode"
+                )
+                == "stage_gated"
+                else "创建尚未接续的执行任务草稿，按所示框架采用阶段路径；"
+                if activate_work
+                else ""
+            )
             + (
                 "按当前无歧义角色分派新建任务，等待受派人承接；"
                 if recipient_id and activate_work

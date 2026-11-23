@@ -34,8 +34,11 @@ def register_routes(app, engine, auth_dependency):
         from pdos_next.core.category_scope import category_scope
 
         from .npi import catalog as framework_catalog
+        from .npi.rules import BUILTIN_ATTRIBUTES
+        from .npi.starter import presets as framework_presets
         from .npi.starter import starter as framework_starter
         from .team.roles import _administrator
+        from .team.roles import current as current_roles
 
         with tenant_session(
             engine,
@@ -59,9 +62,14 @@ def register_routes(app, engine, auth_dependency):
                     )
                 ),
                 "items": (items := framework_catalog.history(s, ctx, project_type)),
-                # P137: with nothing drafted or published yet, offer the standard framework
-                # as the first draft. Saving and publishing stay the administrator's commands.
+                # P137 / P152: offer category presets and visual role/attribute catalog.
                 "starter": None if items else framework_starter(project_type),
+                "presets": framework_presets(project_type),
+                "builtin_attributes": [
+                    {"key": key, "name": label, "affects_full_path": full}
+                    for key, label, full in BUILTIN_ATTRIBUTES
+                ],
+                "roles": [r for r in current_roles(s, ctx.tenant_id)["roles"] if r["active"]],
             }
 
     @app.get("/v1/categories/{category_id}/npi-frameworks/{project_type}")
@@ -203,4 +211,23 @@ def register_routes(app, engine, auth_dependency):
                 )
                 if proposal
                 else None,
+                "role_capacity": _role_capacity(s, ctx),
             }
+
+    @app.get("/v1/categories/{category_id}/role-capacity")
+    def category_role_capacity_view(ctx: Context = auth_dependency):
+        with tenant_session(
+            engine,
+            ctx.tenant_id,
+            actor_id=ctx.actor_id,
+            requester_id=ctx.requester_id,
+            category_id=ctx.category_id,
+            read_snapshot=True,
+        ) as s:
+            return _role_capacity(s, ctx)
+
+
+def _role_capacity(s, ctx):
+    from .team.capacity import category_role_capacity
+
+    return category_role_capacity(s, ctx)

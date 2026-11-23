@@ -104,3 +104,36 @@ test("stage review binds the selected fixed metric projections and their source 
   assert.equal(writes[0].operation,"work.stage.review.submit");
  });
 });
+
+test("D682 gate preflight summarizes missing exit checks/metrics and hands structured prompt to Pai",async()=>{
+ const { summarizeGatePreflight } = load(path.join(webRoot,"src/lib/project-governance.ts"));
+ const stage={id:"stage-dvt",key:"dvt",name:"DVT 设计验证",rules:[],status:"current"};
+ const sample={
+  ...structuredClone(data),
+  current_stage:stage,
+  stages:[stage],
+  plan:{id:"plan-1",revision:2},
+  baseline:null,
+  specification:{id:"def-1",revision:1,title:"规格书",state:"draft",receipt_id:null,source_status:"current",open_items:[]},
+  gate:{
+   ...gate,
+   state:"BLOCKED",
+   stage_id:stage.id,
+   checks:[
+    {key:"bom",label:"BOM v1.0",state:"READY",detail:"已通过"},
+    {key:"rel",label:"可靠性报告",state:"UNKNOWN",detail:"尚缺高低温报告"},
+    {key:"cert",label:"强制认证报告",state:"BLOCKED",detail:"EMC 辐射超标未闭环"},
+   ],
+   review_metrics:[{key:"fpy",name:"首测直通率",minimum_percent:95,state:"unmet",percent:88.5}],
+  },
+ };
+ const preflight=summarizeGatePreflight(sample);
+ assert.equal(preflight.readyCount,1);
+ assert.equal(preflight.totalChecks,3);
+ assert.equal(preflight.blockedChecks.length,1);
+ assert.equal(preflight.unknownChecks.length,1);
+ assert.equal(preflight.specUnfrozen,true);
+ assert.equal(preflight.baselineUnapproved,true);
+ assert.match(preflight.paiPrompt,/EMC 辐射超标未闭环/);
+ assert.match(preflight.paiPrompt,/首测直通率/);
+});

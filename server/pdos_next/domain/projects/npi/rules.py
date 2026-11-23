@@ -4,40 +4,42 @@ from graphlib import CycleError, TopologicalSorter
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import Field, StrictBool, model_validator
+from pydantic import Field, StrictBool, model_serializer, model_validator
 
 from pdos_next.core.schema_base import StrictModel
 
 Key = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{1,63}$")]
 ProjectType = Literal["new_product", "derivative"]
-Risk = Literal[
-    "has_battery",
-    "needs_new_mold",
-    "needs_new_certification",
-    "first_use_key_component",
-    "has_lithium_battery",
-    "has_pressurized_chamber",
-    "has_firmware_or_app",
-    "has_id_enclosure_change",
-    "has_pcba_change",
-    "is_line_transfer",
-]
-PATH_FIELDS = (
-    "has_battery",
-    "needs_new_mold",
-    "needs_new_certification",
-    "first_use_key_component",
+ActivationMode = Literal["all", "stage_gated"]
+
+BUILTIN_ATTRIBUTES: tuple[tuple[str, str, bool], ...] = (
+    ("has_battery", "含电池", True),
+    ("needs_new_mold", "需开新模/改模", True),
+    ("needs_new_certification", "需新增法规认证", True),
+    ("first_use_key_component", "首用关键元器件/新工艺", True),
+    ("has_lithium_battery", "含锂电池", False),
+    ("has_pressurized_chamber", "含承压/高温腔体", False),
+    ("has_firmware_or_app", "含固件/App软件", False),
+    ("has_id_enclosure_change", "含外观/壳体变更", False),
+    ("has_pcba_change", "含主板/PCBA变更", False),
+    ("is_line_transfer", "产线转移/新工厂导入", False),
+    ("has_rf_wireless", "含无线射频/天线", False),
+    ("has_water_or_food_contact", "含涉水/食品接触材料", False),
+    ("has_motor_acoustics", "含电机传动/声学指标", False),
 )
-RISK_FIELDS = (
-    *PATH_FIELDS,
-    "has_lithium_battery",
-    "has_pressurized_chamber",
-    "has_firmware_or_app",
-    "has_id_enclosure_change",
-    "has_pcba_change",
-    "is_line_transfer",
-)
+
+PATH_FIELDS = tuple(key for key, _label, full in BUILTIN_ATTRIBUTES if full)
+RISK_FIELDS = tuple(key for key, _label, _full in BUILTIN_ATTRIBUTES)
+# Backward-compatible type alias; custom category attributes are validated on Framework.
+Risk = Key
 PERMANENT = {"eol_test_capability": "pvt", "first_production_release": "mp"}
+MINUTES_PER_WORKDAY = 480
+
+
+class CategoryAttribute(StrictModel):
+    key: Key
+    name: str = Field(min_length=1, max_length=80)
+    affects_full_path: StrictBool = False
 
 
 class Stage(StrictModel):
@@ -51,7 +53,7 @@ class Outcome(StrictModel):
     stage: Key
     name: str = Field(min_length=1, max_length=200)
     role: Key
-    when_any: tuple[Risk, ...] = ()
+    when_any: tuple[Key, ...] = ()
     redline: StrictBool = False
 
     @property
@@ -66,6 +68,30 @@ class Metric(StrictModel):
     minimum_percent: int = Field(ge=0, le=100, strict=True)
 
 
+class TaskBlueprint(StrictModel):
+    key: Key
+    stage: Key
+    title: str = Field(min_length=1, max_length=200)
+    deliverable: str = Field(min_length=1, max_length=500)
+    role: Key
+    discipline: Literal["engineering", "npi"] = "npi"
+    outcome_keys: tuple[Key, ...] = ()
+    depends_on: tuple[Key, ...] = ()
+    when_any: tuple[Key, ...] = ()
+    min_days: int = Field(default=3, ge=1, le=365, strict=True)
+    max_days: int = Field(default=5, ge=1, le=365, strict=True)
+
+    @model_validator(mode="after")
+    def valid_bounds(self) -> Self:
+        if self.min_days > self.max_days:
+            raise ValueError("任务蓝图最短天数不能大于最长天数")
+        if len(set(self.outcome_keys)) != len(self.outcome_keys):
+            raise ValueError("任务蓝图关联成果键不能重复")
+        if len(set(self.depends_on)) != len(self.depends_on) or self.key in self.depends_on:
+            raise ValueError("任务蓝图前置依赖不能重复或自引用")
+        return self
+
+
 class Framework(StrictModel):
     stages: tuple[Stage, ...] = Field(min_length=1, max_length=16)
     outcomes: tuple[Outcome, ...] = Field(min_length=1, max_length=200)
@@ -73,6 +99,30 @@ class Framework(StrictModel):
     definition_review_roles: tuple[Key, ...] | None = Field(
         default=None, min_length=1, max_length=30
     )
+    activation_mode: ActivationMode = "all"
+    custom_attributes: tuple[CategoryAttribute, ...] = Field(default=(), max_length=40)
+    task_blueprints: tuple[TaskBlueprint, ...] = Field(default=(), max_length=300)
+
+    @property
+    def known_attribute_keys(self) -> frozenset[str]:
+        return frozenset(RISK_FIELDS) | {attr.key for attr in self.custom_attributes}
+
+    @property
+    def extra_path_fields(self) -> tuple[str, ...]:
+        return tuple(attr.key for attr in self.custom_attributes if attr.affects_full_path)
+
+    @model_serializer(mode="wrap")
+    def omit_legacy_defaults(self, handler):
+        data = handler(self)
+        if self.definition_review_roles is None:
+            data.pop("definition_review_roles", None)
+        if self.activation_mode == "all":
+            data.pop("activation_mode", None)
+        if not self.custom_attributes:
+            data.pop("custom_attributes", None)
+        if not self.task_blueprints:
+            data.pop("task_blueprints", None)
+        return data
 
     @model_validator(mode="after")
     def consistent(self) -> Self:
@@ -80,6 +130,10 @@ class Framework(StrictModel):
             self.definition_review_roles
         ):
             raise ValueError("规格协审专业不能重复")
+        custom_keys = [attr.key for attr in self.custom_attributes]
+        if len(custom_keys) != len(set(custom_keys)):
+            raise ValueError("品类条件特征键不能重复")
+        allowed_attrs = self.known_attribute_keys
         stages = [stage.key for stage in self.stages]
         if len(stages) != len(set(stages)) or stages[0] != "planning" or "pvt" not in stages:
             raise ValueError("框架须以规划开始，保留独立 PVT 评审，阶段键不能重复")
@@ -91,6 +145,9 @@ class Framework(StrictModel):
             keys = [item.key for item in items]
             if len(keys) != len(set(keys)) or any(item.stage not in stages for item in items):
                 raise ValueError("成果和指标各自须有唯一键，并引用框架内的阶段")
+        for outcome in self.outcomes:
+            if any(cond not in allowed_attrs for cond in outcome.when_any):
+                raise ValueError(f"成果条件引用了未声明的特征键：{outcome.key}")
         by_key = {outcome.key: outcome for outcome in self.outcomes}
         for key, stage in PERMANENT.items():
             entry = by_key.get(key)
@@ -99,6 +156,34 @@ class Framework(StrictModel):
         freeze = by_key.get("specification_freeze")
         if freeze is None or freeze.stage != "planning" or freeze.when_any:
             raise ValueError("规划阶段须包含规格冻结")
+        if self.task_blueprints:
+            bp_keys = [bp.key for bp in self.task_blueprints]
+            if len(bp_keys) != len(set(bp_keys)) or any(
+                bp.key in stages for bp in self.task_blueprints
+            ):
+                raise ValueError("任务蓝图键须唯一且不能与阶段键同名")
+            bp_map = {bp.key: bp for bp in self.task_blueprints}
+            stage_idx = {s: idx for idx, s in enumerate(stages)}
+            graph = {}
+            for bp in self.task_blueprints:
+                if bp.stage not in stage_idx:
+                    raise ValueError(f"任务蓝图引用未知阶段：{bp.key}")
+                if any(ok not in by_key for ok in bp.outcome_keys):
+                    raise ValueError(f"任务蓝图引用未知成果：{bp.key}")
+                if any(by_key[ok].stage != bp.stage for ok in bp.outcome_keys):
+                    raise ValueError(f"任务蓝图关联成果须属于同一阶段：{bp.key}")
+                if any(cond not in allowed_attrs for cond in bp.when_any):
+                    raise ValueError(f"任务蓝图条件引用未声明的特征键：{bp.key}")
+                for dep in bp.depends_on:
+                    if dep not in bp_map:
+                        raise ValueError(f"任务蓝图前置任务不存在：{bp.key} -> {dep}")
+                    if stage_idx[bp_map[dep].stage] > stage_idx[bp.stage]:
+                        raise ValueError(f"任务蓝图不能依赖后续阶段任务：{bp.key} -> {dep}")
+                graph[bp.key] = set(bp.depends_on)
+            try:
+                list(TopologicalSorter(graph).static_order())
+            except CycleError as exc:
+                raise ValueError("任务蓝图存在循环依赖") from exc
         return self
 
 
@@ -124,8 +209,16 @@ class Source(StrictModel):
 class TaskBasis(StrictModel):
     role: Key
     deliverable: str = Field(min_length=1, max_length=500)
+    stage: Key | None = None
     outcome_keys: tuple[Key, ...] = Field(default=(), max_length=40)
     sources: tuple[Source, ...] = Field(min_length=1, max_length=30)
+
+    @model_serializer(mode="wrap")
+    def omit_none_stage(self, handler):
+        data = handler(self)
+        if self.stage is None:
+            data.pop("stage", None)
+        return data
 
 
 class PlanBasis(StrictModel):
@@ -135,13 +228,14 @@ class PlanBasis(StrictModel):
     milestones: dict[Key, str] = Field(max_length=16)
 
 
-def attributes(definition):
+def attributes(definition, framework: Framework | None = None):
     """Only canonical, known definition fields count. Contradictory data stays unknown."""
+    allowed = framework.known_attribute_keys if framework is not None else frozenset(RISK_FIELDS)
     observations = {}
     labels = {"是": True, "yes": True, "true": True, "否": False, "no": False, "false": False}
     for spec in definition["specs"]:
         key = spec["key"]
-        if key not in RISK_FIELDS:
+        if key not in allowed:
             continue
         value = labels.get(spec.get("text")) if spec["availability"] == "known" else None
         observations.setdefault(key, set()).add(value)
@@ -152,18 +246,18 @@ def attributes(definition):
     }
 
 
-def path_for(facts, *, force_full=False):
+def path_for(facts, *, force_full=False, extra_path_fields: tuple[str, ...] = ()):
+    required = PATH_FIELDS + tuple(extra_path_fields)
     return (
-        "light"
-        if not force_full and all(facts.get(key) is False for key in PATH_FIELDS)
-        else "full"
+        "light" if not force_full and all(facts.get(key) is False for key in required) else "full"
     )
 
 
-def applicable(framework, facts, path):
-    def stage_key(key):
-        return "prototype_validation" if path == "light" and key in {"evt", "dvt"} else key
+def _stage_key_for_path(key: str, path: str) -> str:
+    return "prototype_validation" if path == "light" and key in {"evt", "dvt"} else key
 
+
+def applicable(framework: Framework, facts, path):
     stages = [
         (
             Stage(key="prototype_validation", name="样机验证", node="样机验证评审")
@@ -174,14 +268,68 @@ def applicable(framework, facts, path):
         if stage.key != "dvt" or path != "light"
     ]
     outcomes = [
-        outcome.model_copy(update={"stage": stage_key(outcome.stage)})
+        outcome.model_copy(update={"stage": _stage_key_for_path(outcome.stage, path)})
         for outcome in framework.outcomes
         if not outcome.when_any or any(facts.get(key) is not False for key in outcome.when_any)
     ]
     metrics = [
-        metric.model_copy(update={"stage": stage_key(metric.stage)}) for metric in framework.metrics
+        metric.model_copy(update={"stage": _stage_key_for_path(metric.stage, path)})
+        for metric in framework.metrics
     ]
     return stages, outcomes, metrics
+
+
+def applicable_blueprints(
+    framework: Framework,
+    facts: dict,
+    path: str,
+    waived_keys: set[str] | frozenset[str] = frozenset(),
+) -> list[TaskBlueprint]:
+    """Filter blueprints by conditions/waivers and bridge dependencies across pruned tasks."""
+    if not framework.task_blueprints:
+        return []
+    raw_parents = {bp.key: list(bp.depends_on) for bp in framework.task_blueprints}
+    kept: dict[str, TaskBlueprint] = {}
+    for bp in framework.task_blueprints:
+        if bp.when_any and all(facts.get(cond) is False for cond in bp.when_any):
+            continue
+        active_outcomes = tuple(k for k in bp.outcome_keys if k not in waived_keys)
+        if bp.outcome_keys and not active_outcomes:
+            continue
+        kept[bp.key] = bp.model_copy(
+            update={
+                "stage": _stage_key_for_path(bp.stage, path),
+                "outcome_keys": active_outcomes,
+            }
+        )
+
+    memo: dict[str, tuple[str, ...]] = {}
+
+    def resolved_deps(key: str) -> tuple[str, ...]:
+        if key in memo:
+            return memo[key]
+        acc: list[str] = []
+        for parent in raw_parents.get(key, ()):
+            targets = (parent,) if parent in kept else resolved_deps(parent)
+            for item in targets:
+                if item != key and item not in acc:
+                    acc.append(item)
+        memo[key] = tuple(acc)
+        return memo[key]
+
+    return [bp.model_copy(update={"depends_on": resolved_deps(bp.key)}) for bp in kept.values()]
+
+
+def blueprint_estimates(
+    framework: Framework, facts: dict, path: str
+) -> dict[tuple[str, str], tuple[int, int]]:
+    return {
+        ("framework_blueprint", bp.key): (
+            bp.min_days * MINUTES_PER_WORKDAY,
+            bp.max_days * MINUTES_PER_WORKDAY,
+        )
+        for bp in applicable_blueprints(framework, facts, path)
+    }
 
 
 def metric_result(metric, value):
@@ -229,6 +377,8 @@ def check(
             continue
         if task.key in stage_keys or task.duration_min_minutes == task.duration_max_minutes == 0:
             issue("STAGE_NODE_AS_TASK", task.key)
+        if entry.stage is not None and entry.stage not in stage_keys:
+            issue("STAGE_NODE_AS_TASK", task.key)
         if entry.role not in role_keys:
             issue("ROLE_UNAVAILABLE", task.key)
         refs = {source.ref for source in entry.sources}
@@ -243,6 +393,10 @@ def check(
             if outcome_roles.get(key) == entry.role:
                 owner_covered.add(key)
         bounds = (task.duration_min_minutes, task.duration_max_minutes)
+        blueprint_ok = (
+            task.estimate_source == "framework_blueprint"
+            and estimates.get(("framework_blueprint", task.key)) == bounds
+        )
         human_ok = (
             allow_human_estimate
             and task.estimate_source == "human_estimate"
@@ -250,19 +404,17 @@ def check(
             and type(bounds[1]) is int
             and 0 < bounds[0] <= bounds[1] <= 525600
         )
-        historical_ok = (
-            task.estimate_source == "category_historical"
-            and (
-                estimates.get(("category_historical", task.key)) == bounds
-                or any(
-                    estimates.get(("category_historical_outcome", key)) == bounds
-                    for key in entry.outcome_keys
-                )
-                or estimates.get(("category_historical_role", entry.role)) == bounds
+        historical_ok = task.estimate_source == "category_historical" and (
+            estimates.get(("category_historical", task.key)) == bounds
+            or any(
+                estimates.get(("category_historical_outcome", key)) == bounds
+                for key in entry.outcome_keys
             )
+            or estimates.get(("category_historical_role", entry.role)) == bounds
         )
         if (
             bounds != (None, None)
+            and not blueprint_ok
             and not human_ok
             and not historical_ok
             and not any(
@@ -284,11 +436,8 @@ def check(
         if outcome.key not in covered:
             issue("REDLINE_UNCOVERED" if outcome.redline else "OUTCOME_UNCOVERED", outcome.key)
         elif outcome.key not in owner_covered:
-            # P142: cross-functional contributing tasks may share an outcome_key as long as
-            # at least one task owned by the outcome's accountable role delivers it.
             issue("OUTCOME_ROLE_MISMATCH", outcome.key)
 
-    # A milestone points at actual work whose predecessor chain covers its exit.
     outputs = {}
     for key in ordered:
         entry = basis.tasks.get(key)

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { DetailSheet } from "@/components/ui/detail-sheet";
 import { categoryTransport } from "@/lib/category-transport";
 import { utcText, type ProjectApi } from "@/lib/project-plan-view";
-import { gateStateNames, type Governance, type GateFact, type GateCheck, type StageFollowUp } from "@/lib/project-governance";
+import { gateStateNames, summarizeGatePreflight, type Governance, type GateFact, type GateCheck, type StageFollowUp } from "@/lib/project-governance";
 import { nativePilotMetricWarnings } from "@/lib/native-pilots";
 import styles from "./project-governance.module.css";
 import { SpecificationFreeze } from "./specification-freeze";
@@ -23,7 +23,27 @@ function FrameworkReview({value}:{value:GateFact}) {
 function Checks({value}:{value:GateFact}) {return <div className={styles.checks}>{value.checks.map(c=><details key={c.key}><summary><span>{c.label}</span><span data-state={c.state}>{gateStateNames[c.state]}</span></summary><p>{c.detail}</p>{c.key.startsWith("follow_up:") && c.ref != null && <p>期限 {(c.ref as StageFollowUp).due_date}</p>}{c.assessment&&<ul>{[...c.assessment.blocked,...c.assessment.unknown].map((v,i)=><li key={i}>{v}</li>)}</ul>}{c.scope&&<p>{c.purpose} · {c.scope.quantity??"数量未知"} {c.scope.unit} · {c.scope.site??c.scope.regions?.join("、")??"地点未知"}</p>}</details>)}</div>;}
 function Maturity({name,value}:{name:string;value:GateCheck}) {return <section><h3>{name}</h3><p data-state={value.state} title={value.detail}>{gateStateNames[value.state]}</p>{!!value.decisions?.length&&<small>{value.decisions.length} 项签核</small>}</section>;}
 
-export function ProjectGovernance({api,categoryId,productId,projectId,principalId,onSaved,readVersion=0}:{api:ProjectApi;categoryId:string;productId:string;projectId:string;principalId:string;onSaved?:()=>void;readVersion?:number}) {
+function GatePreflight({data,onAskPai,onPrefillReady}:{data:Governance;onAskPai?:(prompt?:string)=>void;onPrefillReady?:(summary:string)=>void}) {
+ const preflight = summarizeGatePreflight(data);
+ if (!preflight) return null;
+ return <section className={styles.history} aria-label="门禁评审预检">
+  <div className={styles.titleRow}>
+   <h3>门禁前置确定性预检 · {preflight.stageName}</h3>
+   <span>{`出口项 ${preflight.readyCount}/${preflight.totalChecks} 就绪${preflight.metricsTotal ? ` · 指标 ${preflight.metricsMet}/${preflight.metricsTotal} 达标` : ""}`}</span>
+  </div>
+  <p className={styles.muted}>
+   {preflight.readyForSubmit
+    ? "本阶段硬性出口条件已齐备，可生成评审摘要并提交阶段评审（具名决定仍由负责人本人 T2 签批）。"
+    : `尚有 ${preflight.blockedChecks.length} 项阻塞、${preflight.unknownChecks.length} 项待补齐证据${preflight.pendingMetrics.length ? `、${preflight.pendingMetrics.length} 项指标未达标` : ""}${preflight.specUnfrozen ? "（规格尚未冻结）" : ""}${preflight.baselineUnapproved ? "（计划基线待批准）" : ""}。`}
+  </p>
+  <div className={styles.actions}>
+   {onAskPai && <Button type="button" size="sm" variant={preflight.readyForSubmit ? "outline" : "default"} onClick={() => onAskPai(preflight.paiPrompt)}>{preflight.readyForSubmit ? "让小Pai起草评审提交包" : "让小Pai追讨缺项并打包评审"}</Button>}
+   {preflight.readyForSubmit && data.can_manage && onPrefillReady && <Button type="button" size="sm" variant="ghost" onClick={() => onPrefillReady(`${preflight.stageName}阶段预检通过：出口条件 ${preflight.readyCount}/${preflight.totalChecks} 就绪${preflight.metricsTotal ? `，指标 ${preflight.metricsMet}/${preflight.metricsTotal} 满足` : ""}，提请门禁评审。`)}>填入标准评审说明</Button>}
+  </div>
+ </section>;
+}
+
+export function ProjectGovernance({api,categoryId,productId,projectId,principalId,onSaved,onAskPai,readVersion=0}:{api:ProjectApi;categoryId:string;productId:string;projectId:string;principalId:string;onSaved?:()=>void;onAskPai?:(prompt?:string)=>void;readVersion?:number}) {
  const scoped=useMemo(()=>categoryTransport(categoryId,api),[api,categoryId]);
  const storageKey=`pdos:governance:${principalId}:${categoryId}:${productId}:${projectId}`;
  const [data,setData]=useState<Governance|null>(null),[error,setError]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[attempt,setAttempt]=useState(0);
@@ -92,6 +112,7 @@ export function ProjectGovernance({api,categoryId,productId,projectId,principalI
  <SpecificationFreeze api={api} categoryId={categoryId} productId={productId} projectId={projectId} principalId={principalId} readVersion={readVersion} onSaved={()=>{setAttempt(value=>value+1);onSaved?.();}}/>
  {data&&<>
  <div className={styles.titleRow}><h3>{data.current_stage?`${data.current_stage.name} · 出口条件`:data.completed?"全部阶段已完成":"尚未采用阶段模板"}</h3><span title={data.health.reason}>{data.health.label}</span></div>
+ {data.current_stage&&<GatePreflight data={data} onAskPai={onAskPai} onPrefillReady={text=>{setReason(text);remember(pending,text);}}/>}
  {data.current_stage&&<Checks value={data.gate}/>}
  <FrameworkReview value={data.gate}/>
  {data.can_manage && data.waiver_basis && !!data.waiver_basis.outcomes.length && <details className={styles.history}><summary>豁免条件成果</summary>

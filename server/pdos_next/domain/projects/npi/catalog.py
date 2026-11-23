@@ -121,6 +121,7 @@ def validate(s, ctx, command, scope, payload):
         keys = {role["key"] for role in current(s, ctx.tenant_id)["roles"]}
         referenced = {outcome.role for outcome in definition.outcomes}
         referenced.update(definition.definition_review_roles or ())
+        referenced.update(bp.role for bp in definition.task_blueprints)
         missing = sorted(referenced - keys)
         if missing:
             raise DomainError(
@@ -170,6 +171,17 @@ def apply_validated(s, ctx, command, scope, payload, value):
 
 def difference(old, new):
     changes = []
+    old_mode = old.get("activation_mode", "all")
+    new_mode = new.get("activation_mode", "all")
+    if old_mode != new_mode:
+        changes.append(
+            {
+                "section": "activation_mode",
+                "key": "activation_mode",
+                "before": {"mode": old_mode},
+                "after": {"mode": new_mode},
+            }
+        )
     if old.get("definition_review_roles") != new.get("definition_review_roles"):
         changes.append(
             {
@@ -183,7 +195,7 @@ def difference(old, new):
                 else None,
             }
         )
-    for section in ("stages", "outcomes", "metrics"):
+    for section in ("stages", "outcomes", "metrics", "custom_attributes", "task_blueprints"):
         before = {entry["key"]: entry for entry in old.get(section, ())}
         after = {entry["key"]: entry for entry in new.get(section, ())}
         for key in sorted(before.keys() | after.keys()):

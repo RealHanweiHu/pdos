@@ -28,7 +28,16 @@ from pdos_next.schemas.planning import Calendar
 
 from .catalog import difference, effective, project_type, view
 from .models import FrameworkRevision
-from .rules import Framework, Source, applicable, attributes, check, path_for
+from .rules import (
+    Framework,
+    Source,
+    applicable,
+    attributes,
+    blueprint_estimates,
+    check,
+    path_for,
+)
+from .spine import compile_standard_plan
 from .waivers import current as current_waivers
 
 
@@ -60,11 +69,14 @@ def material(s, ctx, project, definition, *, framework_id=None):
     ):
         raise DomainError("SOURCE_UNAVAILABLE", "项目尚未绑定可核对的框架版本。")
     decision = s.get(ProposalDecision, project.g0_decision_id)
-    risk = attributes(definition)
+    fw = Framework.model_validate(row.document)
+    risk = attributes(definition, fw)
     path = path_for(
-        risk, force_full=bool(decision and decision.creation.get("force_full_npi_path"))
+        risk,
+        force_full=bool(decision and decision.creation.get("force_full_npi_path")),
+        extra_path_fields=fw.extra_path_fields,
     )
-    stages, outcomes, metrics = applicable(Framework.model_validate(row.document), risk, path)
+    stages, outcomes, metrics = applicable(fw, risk, path)
     return row, path, risk, stages, outcomes, metrics
 
 
@@ -338,6 +350,21 @@ def _historical_durations(s, ctx):
     return estimates, summary
 
 
+def _open_items(s, ctx, project):
+    return [
+        {"id": str(row.id), "title": row.title, "note": row.note}
+        for row in s.scalars(
+            select(ProjectOpenItem)
+            .where(
+                ProjectOpenItem.tenant_id == ctx.tenant_id,
+                ProjectOpenItem.project_id == project.id,
+                ProjectOpenItem.g0_decision_id == project.g0_decision_id,
+            )
+            .order_by(ProjectOpenItem.id)
+        )
+    ]
+
+
 def read(s, ctx, project, link):
     result = {
         "project_id": str(project.id),
@@ -358,25 +385,57 @@ def read(s, ctx, project, link):
                     {"stages": [], "outcomes": [], "metrics": []}, latest.document
                 ),
             )
+            if link is not None:
+                _, definition = current_definition(s, ctx, project.product_id, link.variant_id)
+                _, historical = _historical_durations(s, ctx)
+                decision = s.get(ProposalDecision, project.g0_decision_id)
+                result.update(
+                    standard_plan=compile_standard_plan(
+                        framework_id=latest.id,
+                        framework_revision=latest.revision,
+                        framework_doc=latest.document,
+                        definition=definition,
+                        force_full=bool(decision and decision.creation.get("force_full_npi_path")),
+                        g0_open_items=_open_items(s, ctx, project),
+                        historical_durations=historical,
+                    ),
+                    roles=assignments(s, ctx, project),
+                    execution_recipients=execution_recipients(s, ctx, project),
+                )
         return result | {"state": "framework_unavailable"}
     _, definition = current_definition(s, ctx, project.product_id, link.variant_id)
     row, path, risk, stages, outcomes, metrics = material(s, ctx, project, definition)
+    fw = Framework.model_validate(row.document)
     latest = effective(s, ctx, row.project_type)
     if latest and latest.id != row.id:
         result.update(
             new_framework=view(latest), differences=difference(row.document, latest.document)
         )
     _, historical = _historical_durations(s, ctx)
+    waivers = current_waivers(s, project, row, definition)
+    decision = s.get(ProposalDecision, project.g0_decision_id)
+    standard_plan = compile_standard_plan(
+        framework_id=row.id,
+        framework_revision=row.revision,
+        framework_doc=row.document,
+        definition=definition,
+        force_full=bool(decision and decision.creation.get("force_full_npi_path")),
+        waived_keys=frozenset(waivers.keys()),
+        g0_open_items=_open_items(s, ctx, project),
+        historical_durations=historical,
+    )
     return result | {
         "state": "ready",
         "framework": view(row),
+        "activation_mode": fw.activation_mode,
         "path": path,
         "attributes": risk,
         "stages": [item.model_dump(mode="json") for item in stages],
         "outcomes": [item.model_dump(mode="json") for item in outcomes],
         "metrics": [item.model_dump(mode="json") for item in metrics],
-        "waivers": current_waivers(s, project, row, definition),
+        "waivers": waivers,
         "historical_durations": historical,
+        "standard_plan": standard_plan,
         "sources": [
             {"ref": ref.model_dump(mode="json"), "value": value}
             for ref, value in _sources(s, ctx, project, definition, row, outcomes)
@@ -422,15 +481,17 @@ def validate_plan(s, ctx, project, link, plan_basis, schedule, reads, *, allow_u
             "differences": difference(pinned.document, latest.document),
         }
     _, definition = current_definition(s, ctx, project.product_id, link.variant_id)
-    row, path, _, stages, outcomes, metrics = material(
+    row, path, risk, stages, outcomes, metrics = material(
         s, ctx, project, definition, framework_id=plan_basis.framework_id
     )
     if row.revision != plan_basis.framework_revision:
         raise DomainError("VERSION_CONFLICT", "框架版本不匹配。")
+    fw = Framework.model_validate(row.document)
     pairs = _sources(s, ctx, project, definition, row, outcomes)
     authorized = {ref.ref for ref, _ in pairs}
     claimed = {ref.ref for task in plan_basis.tasks.values() for ref in task.sources}
     estimates, _ = _historical_durations(s, ctx)
+    estimates.update(blueprint_estimates(fw, risk, path))
     read_versions = {str(source.artifact_id): source.expected_revision for source in reads}
     for kind, identity, revision, key in sorted(claimed, key=str):
         if kind != "artifact" or key is not None or read_versions.get(identity) != revision:
@@ -501,6 +562,7 @@ def validate_plan(s, ctx, project, link, plan_basis, schedule, reads, *, allow_u
     )
     return {
         "framework": {"id": str(row.id), "revision": row.revision},
+        **({"activation_mode": fw.activation_mode} if fw.activation_mode != "all" else {}),
         **({"framework_upgrade": upgrade} if upgrade else {}),
         "path": path,
         "definition_basis": definition_basis,

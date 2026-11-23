@@ -992,3 +992,19 @@ def apply_validated(s, ctx, command, product, payload, value):
             "stages": [{key: stage[key] for key in ("id", "key")} for stage in body["stages"]],
         }
     return row, "project_governance", row.visibility
+
+
+def finalize_receipt(s, ctx, command, product, payload, subject, receipt):
+    if command.operation != "work.stage.decide" or payload.outcome != "approved":
+        return
+    from pdos_next.domain.projects.npi.execution import unlock_stage_tasks
+
+    unlock_stage_tasks(
+        s,
+        ctx,
+        command,
+        product,
+        subject.project_id,
+        stage_position=subject.body["position"],
+        confirmed=subject.confirmation_id is not None,
+    )

@@ -104,6 +104,7 @@ class SessionBindings:
                     project, link, _ = _project(session, ctx, scope.product_id, scope.project_id)
                     npi = read_npi(session, ctx, project, link)
                     npi.pop("generation", None)
+                    npi.pop("standard_plan", None)
                     npi["roles"] = {
                         role: "unique" if len(people) == 1 else "ambiguous" if people else "missing"
                         for role, people in npi.get("roles", {}).items()

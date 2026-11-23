@@ -190,11 +190,16 @@ def test_p142_collaborative_roles_human_and_historical_durations_and_starter_rev
     new_keys = {item["key"] for item in starter("new_product")["outcomes"]}
     assert {"initial_process_fixture_plan", "pfmea_fixture_acceptance"} <= new_keys
 
-    stages, outcomes, _ = applicable(Framework.model_validate(FRAMEWORK), dict.fromkeys(PATH_FIELDS, False), "light")
+    stages, outcomes, _ = applicable(
+        Framework.model_validate(FRAMEWORK), dict.fromkeys(PATH_FIELDS, False), "light"
+    )
     framework_id = uuid4()
-    src = lambda key: [{"kind": "framework_outcome", "id": str(framework_id), "revision": 1, "key": key}]
-    # Contributing role ("electronics") may share outcome_keys with accountable role ("product_manager"),
-    # while missing the accountable role triggers OUTCOME_ROLE_MISMATCH.
+
+    def src(key):
+        return [{"kind": "framework_outcome", "id": str(framework_id), "revision": 1, "key": key}]
+
+    # Contributing role may share outcome_keys with accountable role;
+    # missing the accountable role triggers OUTCOME_ROLE_MISMATCH.
     basis = PlanBasis.model_validate(
         {
             "framework_id": framework_id,
@@ -241,7 +246,12 @@ def test_p142_collaborative_roles_human_and_historical_durations_and_starter_rev
     )
     authorized = {
         ("framework_outcome", str(framework_id), 1, key)
-        for key in ("specification_freeze", "performance_report", "eol_test_capability", "first_production_release")
+        for key in (
+            "specification_freeze",
+            "performance_report",
+            "eol_test_capability",
+            "first_production_release",
+        )
     }
     roles = {"electronics", "product_manager", "test_engineering", "quality"}
     plan_tasks = [
@@ -267,7 +277,7 @@ def test_p142_collaborative_roles_human_and_historical_durations_and_starter_rev
         PlanTask(key="eol", title="EOL 验证", discipline="npi", depends_on=("perf",)),
         PlanTask(key="mp_rel", title="量产放行", discipline="npi", depends_on=("eol",)),
     ]
-    # Automated T0 cannot self-claim human_estimate; human confirmation allows it alongside category_historical.
+    # Automated T0 cannot self-claim human_estimate; human confirmation allows it.
     auto_issues = check(
         stages=stages,
         outcomes=outcomes,
@@ -290,3 +300,306 @@ def test_p142_collaborative_roles_human_and_historical_durations_and_starter_rev
         allow_human_estimate=True,
     )
     assert human_issues == []
+
+
+def test_p152_category_presets_custom_attributes_and_blueprint_pruning():
+    from pdos_next.domain.projects.npi.rules import applicable_blueprints, attributes, path_for
+    from pdos_next.domain.projects.npi.starter import PRESET_CATALOG, presets
+    from pdos_next.domain.projects.team.roles import DEFAULT_ROLES
+
+    valid_roles = {key for key, _ in DEFAULT_ROLES}
+    assert {item["key"] for item in PRESET_CATALOG} == {
+        "smart_appliance",
+        "iot_connected",
+        "structural_accessory",
+        "regulated_safety",
+    }
+    for kind in ("new_product", "derivative"):
+        entries = presets(kind)
+        assert len(entries) == 4
+        for entry in entries:
+            fw = Framework.model_validate(entry["framework"])
+            assert fw.activation_mode == "stage_gated"
+            assert len(fw.task_blueprints) >= 4
+            assert {o.role for o in fw.outcomes} <= valid_roles
+            assert {bp.role for bp in fw.task_blueprints} <= valid_roles
+
+    # Custom category attribute drives full/light path & bridges pruned blueprint dependencies
+    custom_fw = Framework.model_validate(
+        {
+            "activation_mode": "stage_gated",
+            "custom_attributes": [
+                {"key": "has_laser_radar", "name": "含激光雷达", "affects_full_path": True},
+            ],
+            "stages": [
+                {"key": "planning", "name": "策划", "node": "G1"},
+                {"key": "evt", "name": "工程验证", "node": "G2"},
+                {"key": "dvt", "name": "设计验证", "node": "G3"},
+                {"key": "pvt", "name": "试产验证", "node": "G4"},
+                {"key": "mp", "name": "量产导入", "node": "G5"},
+            ],
+            "outcomes": [
+                {
+                    "key": "specification_freeze",
+                    "stage": "planning",
+                    "name": "规格书",
+                    "role": "product_manager",
+                },
+                {
+                    "key": "lidar_cal",
+                    "stage": "evt",
+                    "name": "雷达标定",
+                    "role": "electronics",
+                    "when_any": ["has_laser_radar"],
+                },
+                {
+                    "key": "sys_test",
+                    "stage": "dvt",
+                    "name": "整机联调",
+                    "role": "test_engineering",
+                },
+                {
+                    "key": "eol_test_capability",
+                    "stage": "pvt",
+                    "name": "产线终检能力",
+                    "role": "quality",
+                    "redline": True,
+                },
+                {
+                    "key": "first_production_release",
+                    "stage": "mp",
+                    "name": "首批放行",
+                    "role": "quality",
+                    "redline": True,
+                },
+            ],
+            "metrics": [],
+            "task_blueprints": [
+                {
+                    "key": "t_spec",
+                    "title": "规格编制",
+                    "stage": "planning",
+                    "discipline": "npi",
+                    "role": "product_manager",
+                    "deliverable": "规格书",
+                    "outcome_keys": ["specification_freeze"],
+                    "depends_on": [],
+                    "min_days": 2,
+                    "max_days": 4,
+                },
+                {
+                    "key": "t_lidar",
+                    "title": "雷达标定验证",
+                    "stage": "evt",
+                    "discipline": "engineering",
+                    "role": "electronics",
+                    "deliverable": "雷达报告",
+                    "outcome_keys": ["lidar_cal"],
+                    "depends_on": ["t_spec"],
+                    "min_days": 3,
+                    "max_days": 5,
+                    "when_any": ["has_laser_radar"],
+                },
+                {
+                    "key": "t_sys",
+                    "title": "整机系统测试",
+                    "stage": "dvt",
+                    "discipline": "engineering",
+                    "role": "test_engineering",
+                    "deliverable": "整机报告",
+                    "outcome_keys": ["sys_test"],
+                    "depends_on": ["t_lidar"],
+                    "min_days": 4,
+                    "max_days": 6,
+                },
+            ],
+        }
+    )
+    def spec_item(key: str, flag: bool) -> dict:
+        return {"key": key, "availability": "known", "text": "true" if flag else "false"}
+
+    all_false_specs = [spec_item(k, False) for k in (*PATH_FIELDS, "has_laser_radar")]
+    facts_light = attributes({"specs": all_false_specs}, custom_fw)
+    path_light = path_for(facts_light, extra_path_fields=custom_fw.extra_path_fields)
+    assert path_light == "light"
+    bps_light = applicable_blueprints(custom_fw, facts_light, path_light)
+    assert [bp.key for bp in bps_light] == ["t_spec", "t_sys"]
+    # Pruned t_lidar bridges directly to t_spec, and dvt remaps to prototype_validation
+    assert bps_light[1].depends_on == ("t_spec",)
+    assert bps_light[1].stage == "prototype_validation"
+
+    facts_full = attributes(
+        {
+            "specs": [
+                *[spec_item(k, False) for k in PATH_FIELDS],
+                spec_item("has_laser_radar", True),
+            ]
+        },
+        custom_fw,
+    )
+    assert path_for(facts_full, extra_path_fields=custom_fw.extra_path_fields) == "full"
+
+
+def test_p153_deterministic_plan_compiler_passes_framework_check_and_stage_gating():
+    from datetime import UTC, datetime
+
+    from pdos_next.domain.projects.npi.execution import _allowed_stages
+    from pdos_next.domain.projects.npi.rules import BUILTIN_ATTRIBUTES, blueprint_estimates
+    from pdos_next.domain.projects.npi.spine import compile_standard_plan
+    from pdos_next.domain.projects.npi.starter import presets
+    from pdos_next.domain.projects.npi.task_details import fixed
+    from pdos_next.domain.projects.planning.scheduling import schedule
+    from pdos_next.domain.projects.team.roles import DEFAULT_ROLES
+    from pdos_next.schemas.planning import Calendar, ScheduleInput, WorkInterval
+
+    valid_roles = {key for key, _ in DEFAULT_ROLES}
+    cal = Calendar(
+        key="test",
+        version="v1",
+        timezone="Asia/Shanghai",
+        working_weekdays=(0, 1, 2, 3, 4),
+        intervals=(WorkInterval(start_minute=540, end_minute=1020),),
+    )
+
+    for entry in presets("new_product"):
+        fw_id = uuid4()
+        def_id = str(uuid4())
+        fw = Framework.model_validate(entry["framework"])
+        all_attr_keys = [k for k, _, _ in BUILTIN_ATTRIBUTES] + [
+            a.key for a in fw.custom_attributes
+        ]
+        for spec_flag in (False, True):
+            definition = {
+                "id": def_id,
+                "revision": 1,
+                "specs": [
+                    {
+                        "key": k,
+                        "availability": "known",
+                        "text": "true" if spec_flag else "false",
+                    }
+                    for k in all_attr_keys
+                ],
+            }
+            open_item_id = str(uuid4())
+            compiled = compile_standard_plan(
+                framework_id=fw_id,
+                framework_revision=1,
+                framework_doc=entry["framework"],
+                definition=definition,
+                g0_open_items=[{"id": open_item_id, "title": "核实关键器件交期", "note": None}]
+                if spec_flag
+                else [],
+                start_at=datetime(2026, 11, 23, 1, 0, tzinfo=UTC),
+            )
+            basis = PlanBasis.model_validate(compiled["npi"])
+            sched_in = ScheduleInput(
+                start=datetime.fromisoformat(compiled["start_utc"]),
+                calendar=cal,
+                tasks=tuple(PlanTask.model_validate(t) for t in compiled["tasks"]),
+            )
+            forecast = schedule(sched_in).model_dump(mode="json")
+            assert forecast["earliest_finish"] is not None
+            assert forecast["latest_finish"] is not None
+
+            facts = {k: spec_flag for k in all_attr_keys}
+            stages, outcomes, _ = applicable(fw, facts, compiled["path"])
+            sources = (
+                {("framework_outcome", str(fw_id), 1, o.key) for o in outcomes}
+                | {("definition", def_id, 1, None)}
+                | ({("g0_open_item", open_item_id, 1, None)} if spec_flag else set())
+            )
+            issues = check(
+                stages=stages,
+                outcomes=outcomes,
+                tasks=sched_in.tasks,
+                basis=basis,
+                sources=sources,
+                role_keys=valid_roles,
+                estimates=blueprint_estimates(fw, facts, compiled["path"]),
+                allow_human_estimate=True,
+            )
+            assert issues == [], f"{entry['key']} ({compiled['path']}) failed: {issues}"
+
+            # Verify stage-gated task assignment metadata & progressive unlocking
+            checked = {
+                "activation_mode": fw.activation_mode,
+                "stages": [s.model_dump(mode="json") for s in stages],
+                "outcomes": [o.model_dump(mode="json") for o in outcomes],
+                "assignments": dict.fromkeys(basis.tasks, None),
+            }
+            details = fixed(
+                SimpleNamespace(
+                    input_snapshot={"npi": {"basis": compiled["npi"], "checked": checked}},
+                    forecast=forecast,
+                )
+            )
+            stage_0 = _allowed_stages(checked, 0)
+            assert stage_0 == {"planning"}
+            unlocked_0 = [k for k, row in details.items() if row["primary_stage"] in stage_0]
+            assert len(unlocked_0) >= 1
+            assert len(unlocked_0) < len(details)
+            stage_1 = _allowed_stages(checked, 1)
+            assert stages[1].key in stage_1
+            assert _allowed_stages({**checked, "activation_mode": "all"}, 0) is None
+
+
+def test_d684_cross_project_role_capacity_and_d681_g0_goal_constraints():
+    from datetime import date
+
+    from pdos_next.domain.projects.npi.continuation import GOAL
+    from pdos_next.domain.projects.team.capacity import aggregate_role_capacity
+
+    assert "UTC" in GOAL
+    assert "framework_blueprint" in GOAL
+    assert "687" in GOAL
+
+    res = aggregate_role_capacity(
+        role_labels={"electronics": "电子", "certification": "认证", "mechanical": "结构"},
+        role_headcounts={"electronics": 1, "mechanical": 2},
+        tasks=[
+            {
+                "project_id": "p1",
+                "project_name": "车载充气泵 A1",
+                "task_key": "pcb_a1",
+                "task_title": "主板原理图与 PCB",
+                "role": "electronics",
+                "earliest_start": "2026-11-23T01:00:00Z",
+                "latest_finish": "2026-11-28T09:00:00Z",
+                "duration_max_minutes": 30 * 60,
+            },
+            {
+                "project_id": "p2",
+                "project_name": "便携气垫泵 B2",
+                "task_key": "pcb_b2",
+                "task_title": "射频与电源板改版",
+                "role": "electronics",
+                "earliest_start": "2026-11-24T01:00:00Z",
+                "latest_finish": "2026-11-29T09:00:00Z",
+                "duration_max_minutes": 25 * 60,
+            },
+            {
+                "project_id": "p1",
+                "project_name": "车载充气泵 A1",
+                "task_key": "cert_a1",
+                "task_title": "安规预扫送检",
+                "role": "certification",
+                "earliest_start": "2026-11-23T01:00:00Z",
+                "latest_finish": "2026-11-27T09:00:00Z",
+                "duration_max_minutes": 16 * 60,
+            },
+        ],
+        anchor_day=date(2026, 11, 24),
+        weeks=4,
+    )
+    assert len(res["weeks"]) == 4
+    assert res["collision_count"] >= 2
+    by_role = {row["role"]: row for row in res["roles"]}
+    # Electronics: 1 person (40h/week) hit by 2 projects > 40h -> overloaded + collision
+    elec_w0 = by_role["electronics"]["weeks"][0]
+    assert elec_w0["multi_project_collision"] is True
+    assert elec_w0["overloaded"] is True
+    assert elec_w0["project_names"] == ["便携气垫泵 B2", "车载充气泵 A1"]
+    # Certification: 0 staffed members with active planned work -> overloaded due to vacancy
+    assert by_role["certification"]["headcount"] == 0
+    assert by_role["certification"]["weeks"][0]["overloaded"] is True

@@ -13,7 +13,7 @@ import type { CreatedCategory } from "@/features/categories/create/contracts";
 import styles from "./pai-conversation.module.css";
 
 export type PaiSource = { id: string; title: string; revision: number; status: string };
-export type PaiContext = { categoryId: string; categoryName?: string; productId: string; projectId?: string; projectName?: string; sources: PaiSource[]; material?: MaterialContext };
+export type PaiContext = { categoryId: string; categoryName?: string; productId: string; projectId?: string; projectName?: string; sources: PaiSource[]; material?: MaterialContext; promptRevision?: number };
 
 /** 全局入口是个人对话；只有用户选择的对象或历史运行提供业务范围。 */
 export function PaiRail({ open, onClose, categoryName, paiContext, focusRun, session, onCreated, categoryGuide, standalone = false }: {
@@ -45,7 +45,7 @@ export function PaiRail({ open, onClose, categoryName, paiContext, focusRun, ses
   return <aside className={`workspace-pai-rail ${styles.rail}${expanded ? ` ${styles.expanded}` : ""}${standalone ? ` ${styles.standalone}` : ""}`} aria-label={expanded ? "小Pai 对话工作区" : "小Pai 工作栏"} hidden={!open}>
     <div className={`workspace-pai-rail-body ${styles.railBody}`}>
       {transport
-        ? <Xiaopai fullPage={standalone || expanded} contextControl={contextControl} headerActions={headerActions} key={`rail:${session.principal_id}:${selectedCategoryId}:${inContext?.projectId ?? ""}`} api={transport} categoryId={selectedCategoryId} categoryName={selectedCategoryName} principalId={session.principal_id} productId={inContext?.productId ?? ""} projectId={inContext?.projectId} projectName={inContext?.projectName} sources={inContext?.sources ?? []} materialContext={inContext && "material" in inContext ? inContext.material : undefined} composeOpen={composeOpen} onComposeChange={next => setCompose({ scope, open: next })} initialRunId={focusRunId} onBackground={onClose} />
+        ? <Xiaopai fullPage={standalone || expanded} contextControl={contextControl} headerActions={headerActions} key={`rail:${session.principal_id}:${selectedCategoryId}:${inContext?.projectId ?? ""}:${inContext && "promptRevision" in inContext ? inContext.promptRevision ?? 0 : 0}`} api={transport} categoryId={selectedCategoryId} categoryName={selectedCategoryName} principalId={session.principal_id} productId={inContext?.productId ?? ""} projectId={inContext?.projectId} projectName={inContext?.projectName} sources={inContext?.sources ?? []} materialContext={inContext && "material" in inContext ? inContext.material : undefined} composeOpen={composeOpen} onComposeChange={next => setCompose({ scope, open: next })} initialRunId={focusRunId} onBackground={onClose} />
         : <PersonalXiaopai categoryGuide={chosen === undefined && categoryGuide} fullPage={standalone || expanded} contextControl={contextControl} headerActions={headerActions} key={`rail-personal:${session.principal_id}`} principalId={session.principal_id} onCreated={onCreated} initialRunId={chosen === undefined && focusRun && !focusRun.categoryId ? focusRun.runId : undefined} onBackground={onClose} />}
     </div>
   </aside>;

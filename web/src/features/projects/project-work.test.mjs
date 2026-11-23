@@ -271,3 +271,45 @@ test("secondary project records open from 更多 in their own sheet instead of s
   await more(env, "周报记录"); assert.match(env.html(), /还没有周报/);
   assert.ok(env.calls.every(call => call.body === undefined));
 });
+
+test("1-click inline 现在开工 executes inputs -> preview -> command in a single click and 委托小Pai准备 passes structured task prompt", async t => {
+  let delegatedPrompt = "";
+  const env = environment(t, new Map(), { onAskPai: prompt => { delegatedPrompt = prompt ?? ""; } });
+  await ready(env, view("accepted"));
+
+  // Delegate task preparation to Pai in 1 click
+  await click(env, "委托小Pai准备");
+  assert.match(delegatedPrompt, /合成报告任务/);
+  assert.match(delegatedPrompt, /实测报告/);
+
+  // 1-click inline start without opening multi-field form modal
+  await click(env, "现在开工");
+  const inputCall = env.pending("/inputs");
+  assert.ok(inputCall);
+  assert.equal(inputCall.body.operation, "work.task.start");
+  env.respond(inputCall, {
+    payload: workSemantic(inputCall.body.operation, inputCall.body.payload),
+    required_source_read_set: inputCall.body.source_read_set,
+    review: { operation: "work.task.start" },
+  });
+  await env.flush();
+
+  const previewCall = env.pending("/commands/preview");
+  assert.ok(previewCall);
+  env.respond(previewCall, {
+    command: { ...previewCall.body, payload: { ...previewCall.body.payload, confirmation_token: "fast-track-start-token-0001" } },
+    confirmation_token: "fast-track-start-token-0001",
+    expires_at: "2099-01-01T00:00:00Z",
+    review: { operation: "work.task.start" },
+  });
+  await env.flush();
+
+  // Auto-confirmed straight into /commands without an extra modal click!
+  const execCall = env.calls.find(c => !c.done && c.route.endsWith("/commands"));
+  assert.ok(execCall);
+  assert.equal(execCall.body.operation, "work.task.start");
+  env.respond(execCall, { id: id(55), operation: "work.task.start", subject_id: id(6), subject_revision: 3, subject_type: "task" });
+  await env.flush();
+  await ready(env, view("in_progress"));
+  assert.match(env.html(), /已开始任务/);
+});

@@ -1,15 +1,15 @@
 """Continue a confirmed generated plan through the ordinary work commands."""
 
-from uuid import uuid5
+from uuid import UUID, uuid5
 
 from sqlalchemy import select, text
 
 from pdos_next.core.contracts import Command
-from pdos_next.core.models import Principal
+from pdos_next.core.models import Grant, Principal, now
 from pdos_next.core.service import execute, preview_command
 from pdos_next.domain.categories.preproject.access import member
 from pdos_next.domain.projects.governance.service import events, state
-from pdos_next.domain.projects.models import Project, ProjectTask
+from pdos_next.domain.projects.models import PlanProposal, PlanRevision, Project, ProjectTask
 from pdos_next.domain.projects.team.models import ProjectMember
 from pdos_next.domain.projects.work.models import WorkTaskCurrent, WorkTaskVersion
 from pdos_next.domain.projects.work.rules import require
@@ -61,15 +61,62 @@ def activate(s, ctx, parent, product, plan, proposal, *, adoption=None):
             s.info[key] = previous
 
 
-def _activate(s, ctx, parent, product, plan, proposal):
-    require(
-        ctx.agent_run_id is None and plan.confirmation_id is not None,
-        "计划接续须固定负责人的一次确认。",
-        "CONFIRMATION_REQUIRED",
+def _valid_recipient_id(s, ctx, project, raw_id) -> str | None:
+    if not raw_id:
+        return None
+    identity = UUID(str(raw_id))
+    person = s.get(Principal, identity)
+    if not person or not person.active or person.kind != "human":
+        return None
+    can_write = s.scalar(
+        select(Grant.can_write).where(
+            Grant.tenant_id == ctx.tenant_id,
+            Grant.category_id == ctx.category_id,
+            Grant.principal_id == identity,
+            Grant.expires_at.is_(None) | (Grant.expires_at > now()),
+        )
     )
+    team_member = s.scalar(
+        select(ProjectMember.id).where(
+            ProjectMember.tenant_id == ctx.tenant_id,
+            ProjectMember.project_id == project.id,
+            ProjectMember.principal_id == identity,
+            ProjectMember.left_at.is_(None),
+        )
+    )
+    return str(identity) if can_write and team_member else None
+
+
+def _allowed_stages(checked: dict, stage_position: int) -> set[str] | None:
+    if checked.get("activation_mode", "all") != "stage_gated":
+        return None
+    stages = checked.get("stages") or ()
+    if not stages:
+        return None
+    cutoff = min(max(stage_position, 0), len(stages) - 1)
+    return {item["key"] for item in stages[: cutoff + 1]}
+
+
+def _task_primary_stage(task, checked: dict) -> str:
+    explicit = task.forecast.get("primary_stage")
+    if explicit:
+        return explicit
+    stage_keys = set(task.forecast.get("stage_keys") or ())
+    for item in checked.get("stages") or ():
+        if item["key"] in stage_keys:
+            return item["key"]
+    return checked["stages"][0]["key"]
+
+
+def _instantiate_eligible_tasks(
+    s, ctx, parent, product, project, plan, proposal, *, stage_position: int, live_roles: bool
+):
+    from .planning import assignments as live_assignments
+
     checked = proposal.input_snapshot["npi"]["checked"]
     outcomes = {item["key"]: item for item in checked["outcomes"]}
-    project = s.get(Project, plan.project_id)
+    allowed = _allowed_stages(checked, stage_position)
+    people = live_assignments(s, ctx, project) if live_roles else None
     tasks = s.scalars(
         select(ProjectTask)
         .where(
@@ -121,12 +168,18 @@ def _activate(s, ctx, parent, product, plan, proposal):
         existing.update(
             basis["npi_plan_task"]["key"] for basis in bases if basis.get("npi_plan_task")
         )
-    s.info["npi_activation_definitions"]["uncreated_tasks"] = {
-        task.id for task in tasks if task.key not in existing
-    }
-    for task in tasks:
-        if task.key in existing:
-            continue
+    eligible = [
+        task
+        for task in tasks
+        if task.key not in existing
+        and (allowed is None or _task_primary_stage(task, checked) in allowed)
+    ]
+    s.info["npi_activation_definitions"]["uncreated_tasks"] = {task.id for task in eligible}
+    raw_recipient = proposal.input_snapshot.get("execution_recipient_id")
+    recipient_id = (
+        _valid_recipient_id(s, ctx, project, raw_recipient) if live_roles else raw_recipient
+    )
+    for task in eligible:
         mapped = [
             {
                 "key": key,
@@ -162,8 +215,12 @@ def _activate(s, ctx, parent, product, plan, proposal):
                 },
             ),
         )
-        assignee_id = checked["assignments"].get(task.key)
-        recipient_id = proposal.input_snapshot.get("execution_recipient_id")
+        role_key = task.forecast.get("role")
+        if people is not None:
+            candidates = people.get(role_key, ()) if role_key else ()
+            assignee_id = candidates[0] if len(candidates) == 1 else None
+        else:
+            assignee_id = checked["assignments"].get(task.key)
         if assignee_id and recipient_id:
             # The ordinary task atom checks its exact Current. Verify the fully
             # receipted creation before appending assignment in this same UOW.
@@ -191,8 +248,29 @@ def _activate(s, ctx, parent, product, plan, proposal):
             )
             prepared = preview_command(s, ctx, assignment)
             execute(s, ctx, Command.model_validate(prepared["command"]))
+
+
+def _activate(s, ctx, parent, product, plan, proposal):
+    require(
+        ctx.agent_run_id is None and plan.confirmation_id is not None,
+        "计划接续须固定负责人的一次确认。",
+        "CONFIRMATION_REQUIRED",
+    )
+    project = s.get(Project, plan.project_id)
     rows = events(s, ctx, project.id)
-    if state(rows)["stages"]:
+    gov_state = state(rows)
+    _instantiate_eligible_tasks(
+        s,
+        ctx,
+        parent,
+        product,
+        project,
+        plan,
+        proposal,
+        stage_position=gov_state["position"],
+        live_roles=False,
+    )
+    if gov_state["stages"]:
         return
     identity = uuid5(parent.command_id, "stage-adoption")
     adopt = Command(
@@ -213,3 +291,54 @@ def _activate(s, ctx, parent, product, plan, proposal):
     )
     prepared = preview_command(s, ctx, adopt)
     execute(s, ctx, Command.model_validate(prepared["command"]))
+
+
+def unlock_stage_tasks(
+    s, ctx, parent, product, project_id, *, stage_position: int, confirmed: bool
+):
+    """Deterministically instantiate & assign next-stage tasks upon T2 gate approval (P153)."""
+    project = s.get(Project, project_id)
+    if project is None or project.current_plan_id is None:
+        return
+    plan = s.get(PlanRevision, project.current_plan_id)
+    proposal = s.get(PlanProposal, plan.proposal_id) if plan else None
+    if not proposal or not proposal.input_snapshot.get("activate_work"):
+        return
+    checked = (proposal.input_snapshot.get("npi") or {}).get("checked")
+    if not checked or checked.get("activation_mode") != "stage_gated":
+        return
+    require(
+        ctx.agent_run_id is None and confirmed,
+        "阶段解锁执行任务须基于负责人具名门禁决定。",
+        "CONFIRMATION_REQUIRED",
+    )
+    key = "npi_activation_definitions"
+    previous = s.info.get(key)
+    s.info[key] = {
+        "transaction": s.get_transaction(),
+        "scope": (ctx.tenant_id, ctx.actor_id, ctx.requester_id, product.id),
+        "plan_id": str(plan.id),
+        "views": {},
+        "adoption": None,
+    }
+    try:
+        s.execute(
+            text("SELECT pg_advisory_xact_lock(hashtextextended(:key,0))"),
+            {"key": f"project-role-catalog:{ctx.tenant_id}"},
+        )
+        _instantiate_eligible_tasks(
+            s,
+            ctx,
+            parent,
+            product,
+            project,
+            plan,
+            proposal,
+            stage_position=stage_position,
+            live_roles=True,
+        )
+    finally:
+        if previous is None:
+            s.info.pop(key, None)
+        else:
+            s.info[key] = previous

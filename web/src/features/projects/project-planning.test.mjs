@@ -291,3 +291,117 @@ test("the adopted plan opens on the timeline, flags late and unestimated tasks a
   const none = renderToStaticMarkup(React.createElement(PlanBoard, { value, governance: { ...governance, timeline: { ...governance.timeline, commitments: [] } } }));
   assert.match(none, /<span>承诺<\/span><p>暂无/); assert.doesNotMatch(none, /晚于门禁/);
 });
+
+test("1-click category standard NPI plan adoption works deterministically even when AI generation failed", async () => {
+  const calls = [];
+  const standardPlan = {
+    activation_mode: "stage_gated",
+    path: "light",
+    start_utc: "2026-11-23T01:00:00+00:00",
+    tasks: [
+      { key: "prd_freeze", title: "PRD 与规格冻结", discipline: "npi", depends_on: [], duration_min_minutes: 960, duration_max_minutes: 1920, estimate_source: "framework_blueprint" },
+      { key: "proto_verify", title: "样机验证评审", discipline: "engineering", depends_on: ["prd_freeze"], duration_min_minutes: 1440, duration_max_minutes: 2880, estimate_source: "framework_blueprint" },
+    ],
+    npi: {
+      framework_id: "33333333-3333-4333-8333-333333333333",
+      framework_revision: 2,
+      tasks: {
+        prd_freeze: { role: "product_manager", stage: "planning", deliverable: "规格书", outcome_keys: ["specification_freeze"], sources: [{ kind: "framework_outcome", id: "33333333-3333-4333-8333-333333333333", revision: 2, key: "specification_freeze" }] },
+        proto_verify: { role: "test_engineering", stage: "prototype_validation", deliverable: "样机报告", outcome_keys: ["performance_report"], sources: [{ kind: "framework_outcome", id: "33333333-3333-4333-8333-333333333333", revision: 2, key: "performance_report" }] },
+      },
+      milestones: { planning: "prd_freeze", prototype_validation: "proto_verify" },
+    },
+  };
+  const npiView = {
+    project_id: project.id,
+    project_revision: project.revision,
+    framework: { id: "33333333-3333-4333-8333-333333333333", revision: 2, project_type: "new_product" },
+    new_framework: null,
+    activation_mode: "stage_gated",
+    path: "light",
+    differences: [],
+    standard_plan: standardPlan,
+    execution_recipients: [{ id: principal, name: "项目负责人" }],
+    generation: { run_id: "failed-run", state: "failed", reason: "模型上下文超限", retry_available: true, candidate: null, failures: [] },
+  };
+  const forecast = {
+    calendar_ref: { key: "manual", version: "retained-v3", timezone: "Asia/Shanghai" },
+    tasks: [],
+    earliest_finish: "2026-11-28T09:00:00Z",
+    latest_finish: "2026-12-03T09:00:00Z",
+    warnings: [],
+  };
+  await mounted({ draft: { ...draft, npiBasis: undefined }, pending: null }, async (reqPath, body) => {
+    calls.push({ path: reqPath, body });
+    if (reqPath.endsWith("/npi")) return npiView;
+    if (!body) return { items: [project], has_more: false, unavailable_count: 0 };
+    if (reqPath.endsWith("preview")) {
+      return {
+        command: { ...body, payload: { ...body.payload, confirmation_token: "std-token" } },
+        confirmation_token: "std-token",
+        expires_at: "2099-01-01T00:00:00Z",
+        review: { operation: "work.plan.apply", name: project.name, effect: "按阶段门禁逐级解锁", forecast, input_snapshot: body.payload.draft.schedule, activate_work: true },
+      };
+    }
+    return { id: "std-receipt", subject_type: "plan_revision", subject_id: "std-plan" };
+  }, async component => {
+    const tree = component.render();
+    // Header edit button is no longer deadlocked even when draft.npiBasis was initially undefined
+    const headerEdit = elements(tree, e => e.props?.["aria-controls"] === `project-editor-pane-${product.id}`)[0];
+    assert.equal(headerEdit.props.disabled, false);
+
+    // 1-click deterministic standard plan adoption
+    const adoptBtn = elements(tree, e => e.props?.children === "采用品类标准计划")[0];
+    assert.ok(adoptBtn);
+    adoptBtn.props.onClick({ currentTarget: { focus() {} } });
+    await tick();
+
+    const confirmBtn = elements(component.render(), e => e.props?.children === "确认采用")[0];
+    assert.ok(confirmBtn);
+    confirmBtn.props.onClick();
+    await tick();
+
+    const writes = calls.filter(c => c.body);
+    assert.equal(writes.length, 2);
+    assert.equal(writes[0].path, "v1/commands/preview");
+    assert.equal(writes[0].body.operation, "work.plan.apply");
+    assert.equal(writes[0].body.payload.draft.activate_work, true);
+    assert.equal(writes[0].body.payload.draft.schedule.tasks.length, 2);
+    assert.deepEqual(writes[0].body.payload.draft.npi, standardPlan.npi);
+    assert.equal(writes[1].path, "v1/commands");
+  }, { projectId: project.id });
+});
+
+test("D683 critical-path slippage attribution isolates root-cause node and respects float absorption in What-If sandbox", () => {
+  const { simulateWhatIf } = load(path.join(webRoot, "src/lib/project-forecast.ts"));
+  const result = {
+    status: "complete",
+    float_status: "calculated",
+    critical_path: ["mold_t1", "dvt_rel"],
+    project_finish: { earliest: "2026-12-10T09:00:00Z", latest: "2026-12-15T09:00:00Z" },
+    planned_finish: "2026-12-10T09:00:00Z",
+    as_of: "2026-11-23T00:00:00Z",
+    as_of_day: "2026-11-23",
+    calendar: { key: "factory", version: "v1", timezone: "Asia/Shanghai", label: "工厂日历" },
+    tasks: [
+      { key: "mold_t1", task_id: "t1", origin: "actual_and_remaining", status: "range", start: { earliest: null, latest: null }, finish: { earliest: null, latest: null }, float_minutes: 0, working_float_minutes: 0, critical: true, issues: [], depends_on: [], planned_finish: null, planned_latest_finish: null, shift_minutes: 2400 },
+      { key: "dvt_rel", task_id: "t2", origin: "estimate", status: "range", start: { earliest: null, latest: null }, finish: { earliest: null, latest: null }, float_minutes: 0, working_float_minutes: 0, critical: true, issues: [], depends_on: ["mold_t1"], planned_finish: null, planned_latest_finish: null, shift_minutes: 2400 },
+      { key: "pkg_drop", task_id: "t3", origin: "estimate", status: "range", start: { earliest: null, latest: null }, finish: { earliest: null, latest: null }, float_minutes: 1440, working_float_minutes: 1440, critical: false, issues: [], depends_on: [], planned_finish: null, planned_latest_finish: null, shift_minutes: 0 },
+    ],
+    commitments: [],
+    issues: [],
+    effect: "",
+    plan: { id: "p1", revision: 1 },
+  };
+  const baseSim = simulateWhatIf(result, {});
+  // mold_t1 introduced +2400 min (+5 workdays); dvt_rel merely inherited it (introducedMinutes === 0)
+  assert.equal(baseSim.drivers[0].key, "mold_t1");
+  assert.equal(baseSim.drivers[0].introducedMinutes, 2400);
+  const dvtDriver = baseSim.drivers.find(d => d.key === "dvt_rel");
+  assert.equal(dvtDriver.introducedMinutes, 0);
+
+  // Delaying non-critical pkg_drop by +2 workdays (960m < 1440m float) causes 0 project finish delay!
+  assert.equal(simulateWhatIf(result, { pkg_drop: 2 }).projectedDeltaMinutes, 0);
+  // Compressing critical mold_t1 by -4 workdays (-1920m) is capped at -1440m (-3 workdays) because pkg_drop becomes critical!
+  assert.equal(simulateWhatIf(result, { mold_t1: -4 }).projectedDeltaMinutes, -1440);
+});
