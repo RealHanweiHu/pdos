@@ -1,0 +1,62 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "real",
+  "timeline": "TL-22",
+  "question": "q1",
+  "repeat": 1,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "partial",
+  "seconds": 27.3,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 64342,
+  "held_tokens": 0,
+  "answer": "上回给的是\"建议选 B 家\"，而且当时只用 A/B/C 代号、没记厂家名。那次比价（比较三家气泵供应商的报价和交期）的结论是：B 家交期比 A 家短 2 周，C 家含税报价超目标价 12% 被排除。这只是当时的建议，不是你确认的定案；我在当前品类的供方与变更资料里也没查到已登记的选定结果。你把 B 家名称或当时的比价材料发我，我再核成确定结论。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:05:15.191970+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"最终拍板的供应商名称与确认时间\", \"当时 A/B/C 三家对应的真实厂家名称\", \"是否已有正式的选定或供方登记记录\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}, \"unfinished\": [\"确认 B 家对应哪家真实厂家，并把选定结果登记下来\"]}, \"status\": \"partial\", \"summary\": \"上回给的是\\\"建议选 B 家\\\"，而且当时只用 A/B/C 代号、没记厂家名。那次比价（比较三家气泵供应商的报价和交期）的结论是：B 家交期比 A 家短 2 周，C 家含税报价超目标价 12% 被排除。这只是当时的建议，不是你确认的定案；我在当前品类的供方与变更资料里也没查到已登记的选定结果。你把 B 家名称或当时的比价材料发我，我再核成确定结论。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "conversation.history:completed:2",
+    "memory.search:completed:1",
+    "model:completed:3"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 2
+  },
+  "usage": {
+    "episodes": [
+      "r1",
+      "r2",
+      "r3",
+      "r4"
+    ],
+    "catalog": [
+      "r2",
+      "r3",
+      "r4"
+    ],
+    "sessions_read": [
+      "r1"
+    ],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

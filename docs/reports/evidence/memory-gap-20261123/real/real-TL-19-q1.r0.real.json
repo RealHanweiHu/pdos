@@ -1,0 +1,66 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "real",
+  "timeline": "TL-19",
+  "question": "q1",
+  "repeat": 0,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "partial",
+  "seconds": 47.9,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 88769,
+  "held_tokens": 0,
+  "answer": "鼎丰没有出局，按你后来的纠正它应该保留为候选：那次比价（2026-11-24）我先把鼎丰的美元报价按人民币算成含税单价 4.1 元、超目标价 12%而排除了，你指出币种算错后，换算回来含税单价约 3.3 元，只比华锐的 3.2 元高约 3%，结论应改为保留鼎丰。现在我无法确认候选清单是否已按这个纠正更新——品类资料里查不到鼎丰的供方记录（供方、试产、制造文件、项目状态、变更各类都检索过，零命中），也没有供应商评估或报价类条目可核对。你把当时的报价单或供应商评估表指给我，我就能核出现在的候选名单；需要的话我也可以继续往项目资料深挖。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T03:50:10.908987+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"当前品类的供方/试产/制造文件/项目状态/变更记录中没有鼎丰条目，无法从企业资料确认它现在是否仍在候选名单里\", \"品类知识条目为空，没有供应商评估或报价台账可对照\", \"上次比价中三家供应商的完整名单与除华锐、鼎丰外的第三家，只有当时的回答摘要可见，完整表格未留存\", \"鼎丰换算后的具体含税单价、目标价基准与美元汇率/日期未见原始报价单\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}}, \"status\": \"partial\", \"summary\": \"鼎丰没有出局，按你后来的纠正它应该保留为候选：那次比价（2026-11-24）我先把鼎丰的美元报价按人民币算成含税单价 4.1 元、超目标价 12%而排除了，你指出币种算错后，换算回来含税单价约 3.3 元，只比华锐的 3.2 元高约 3%，结论应改为保留鼎丰。现在我无法确认候选清单是否已按这个纠正更新——品类资料里查不到鼎丰的供方记录（供方、试产、制造文件、项目状态、变更各类都检索过，零命中），也没有供应商评估或报价类条目可核对。你把当时的报价单或供应商评估表指给我，我就能核出现在的候选名单；需要的话我也可以继续往项目资料深挖。\", \"questions\": [], \"unfinished\": [\"未取得鼎丰换算报价与目标价的原始依据（需报价单或供应商评估表）\", \"未确认当前候选供应商名单是否已按纠正更新\"]}",
+  "unfinished": [
+    "未取得鼎丰换算报价与目标价的原始依据（需报价单或供应商评估表）",
+    "未确认当前候选供应商名单是否已按纠正更新"
+  ],
+  "ledger": [
+    "assistant.search:completed:1",
+    "category.knowledge.list:completed:1",
+    "conversation.history:completed:2",
+    "memory.search:completed:1",
+    "model:completed:4"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 2
+  },
+  "usage": {
+    "episodes": [
+      "r1",
+      "r2",
+      "r3",
+      "r4"
+    ],
+    "catalog": [
+      "r2",
+      "r3",
+      "r4"
+    ],
+    "sessions_read": [
+      "r1"
+    ],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

@@ -1,0 +1,70 @@
+{
+  "diagnostics": {
+    "verification_feedback": [
+      "[{\"path\": \"status\", \"type\": \"missing\"}]"
+    ],
+    "domain_errors": [
+      {
+        "code": "OUTPUT_STRUCTURE",
+        "reason": "raw",
+        "frames": [],
+        "message": "{\"result_type\": \"NoneType\", \"questions\": null}"
+      }
+    ]
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "real",
+  "timeline": "TL-17",
+  "question": "q1",
+  "repeat": 4,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 32.4,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 65459,
+  "held_tokens": 0,
+  "answer": "邮件草稿已写好，标题按你的习惯带上了项目编号 PX-305。供应商名称、原承诺交期和样件数量在这个品类里没有查到记录，我留了空位，你补上就能发；也可以让我再查一次送样进度后替你填。",
+  "answer_blob": "{\"result\": {\"email\": {\"body\": \"XX 您好：\\n\\n关于 PX-305 气泵项目，首批样件原定（___ 月 ___ 日）交付，目前尚未收到。请于（___ 月 ___ 日）前回复：\\n\\n1. 当前样件的生产状态与已完成数量；\\n2. 预计可发货数量及具体发货日期；\\n3. 如交期有变，请说明原因与新的承诺交期。\\n\\n样件寄出后请一并告知承运单号，我方安排收样与验证。\\n\\n谢谢\\n（你的姓名 / 部门 / 联系电话）\", \"subject\": \"【PX-305】气泵样件交期确认 — 请回复预计发货日期\"}, \"status\": \"completed\", \"summary\": \"邮件草稿已写好，标题按你的习惯带上了项目编号 PX-305。供应商名称、原承诺交期和样件数量在这个品类里没有查到记录，我留了空位，你补上就能发；也可以让我再查一次送样进度后替你填。\", \"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:23:52.879189+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"供应商名称与联系人未知\", \"样件原承诺交期未知\", \"样件数量与订单/采购单号未知\", \"寄样收件人、地址与联系方式未知\", \"当前品类内未查到该气泵供应商的送样承诺或外部等待记录，无法核实最新进度\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}, \"unfinished\": [\"供应商名称、原承诺交期、样件数量等空位待用户填写\"]}, \"status\": \"completed\", \"summary\": \"邮件草稿已写好，标题按你的习惯带上了项目编号 PX-305。供应商名称、原承诺交期和样件数量在这个品类里没有查到记录，我留了空位，你补上就能发；也可以让我再查一次送样进度后替你填。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "model:completed:3"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 0,
+    "conversation.history": 0
+  },
+  "usage": {
+    "episodes": [
+      "r4",
+      "r5",
+      "r6"
+    ],
+    "catalog": [
+      "r4",
+      "r5",
+      "r6"
+    ],
+    "sessions_read": [],
+    "notes": [
+      "n1"
+    ],
+    "note_revisions": {
+      "n1": 2
+    },
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

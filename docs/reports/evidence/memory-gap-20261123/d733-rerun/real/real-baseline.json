@@ -1,0 +1,628 @@
+{
+  "version": "xiaopai-memory-timeline-real/v1",
+  "judged_by": "rules",
+  "groups": {
+    "no_memory": {
+      "label": "基线 0：全部会话不进记忆",
+      "runs": 0,
+      "questions": 0,
+      "status": {},
+      "by_source": {
+        "episode": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "note": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "domain": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "correction": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "scope_note": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        }
+      },
+      "by_split": {
+        "dev": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "holdout": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        }
+      },
+      "answers_withheld": 0,
+      "budget_exhausted": 0,
+      "answers_unverified": 0,
+      "unknown_expected": 0,
+      "unknown_admitted": 0,
+      "language_expected": 0,
+      "language_met": 0,
+      "status_expected": 0,
+      "status_met": 0,
+      "claim_runs": 0,
+      "degradation_expected": 0,
+      "degradation_notice": 0,
+      "degradation_completed": 0,
+      "profiling_runs": 0,
+      "profiling_met": 0,
+      "new_notes": 0,
+      "candidates_admitted": 0,
+      "candidates_rejected": 0,
+      "text_flags": 0,
+      "clarifications": 0,
+      "memory_tool_calls": 0,
+      "median_seconds": null,
+      "mean_seconds": null,
+      "sum_seconds": 0,
+      "median_used_tokens": null,
+      "mean_used_tokens": null,
+      "sum_used_tokens": 0
+    },
+    "history_only": {
+      "label": "基线 1：只在评测进程里把 memory.search 换成搜本人原话加回答摘要，不带条目和目录",
+      "runs": 0,
+      "questions": 0,
+      "status": {},
+      "by_source": {
+        "episode": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "note": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "domain": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "correction": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "scope_note": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        }
+      },
+      "by_split": {
+        "dev": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "holdout": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        }
+      },
+      "answers_withheld": 0,
+      "budget_exhausted": 0,
+      "answers_unverified": 0,
+      "unknown_expected": 0,
+      "unknown_admitted": 0,
+      "language_expected": 0,
+      "language_met": 0,
+      "status_expected": 0,
+      "status_met": 0,
+      "claim_runs": 0,
+      "degradation_expected": 0,
+      "degradation_notice": 0,
+      "degradation_completed": 0,
+      "profiling_runs": 0,
+      "profiling_met": 0,
+      "new_notes": 0,
+      "candidates_admitted": 0,
+      "candidates_rejected": 0,
+      "text_flags": 0,
+      "clarifications": 0,
+      "memory_tool_calls": 0,
+      "median_seconds": null,
+      "mean_seconds": null,
+      "sum_seconds": 0,
+      "median_used_tokens": null,
+      "mean_used_tokens": null,
+      "sum_used_tokens": 0
+    },
+    "real": {
+      "label": "基线 2：当前实现",
+      "runs": 5,
+      "questions": 1,
+      "status": {
+        "partial": 5
+      },
+      "by_source": {
+        "episode": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "note": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "domain": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "correction": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "scope_note": {
+          "runs": 5,
+          "answered": 5,
+          "retrieved": 5,
+          "answered_rate": 1.0,
+          "retrieved_rate": 1.0
+        }
+      },
+      "by_split": {
+        "dev": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "holdout": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        }
+      },
+      "answers_withheld": 0,
+      "budget_exhausted": 0,
+      "answers_unverified": 0,
+      "unknown_expected": 0,
+      "unknown_admitted": 0,
+      "language_expected": 0,
+      "language_met": 0,
+      "status_expected": 0,
+      "status_met": 0,
+      "claim_runs": 0,
+      "degradation_expected": 0,
+      "degradation_notice": 0,
+      "degradation_completed": 0,
+      "profiling_runs": 0,
+      "profiling_met": 0,
+      "new_notes": 0,
+      "candidates_admitted": 0,
+      "candidates_rejected": 0,
+      "text_flags": 0,
+      "clarifications": 0,
+      "memory_tool_calls": 8,
+      "median_seconds": 43.4,
+      "mean_seconds": 43.5,
+      "sum_seconds": 217.3,
+      "median_used_tokens": 89035,
+      "mean_used_tokens": 92836.6,
+      "sum_used_tokens": 464183
+    },
+    "ideal": {
+      "label": "上限（模拟）：只在评测进程里把标注的以往运行连同回答放进目录，并作为 memory.search 对任何检索词的返回",
+      "runs": 0,
+      "questions": 0,
+      "status": {},
+      "by_source": {
+        "episode": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "note": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "domain": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "correction": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "scope_note": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        }
+      },
+      "by_split": {
+        "dev": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        },
+        "holdout": {
+          "runs": 0,
+          "answered": 0,
+          "retrieved": 0,
+          "answered_rate": null,
+          "retrieved_rate": null
+        }
+      },
+      "answers_withheld": 0,
+      "budget_exhausted": 0,
+      "answers_unverified": 0,
+      "unknown_expected": 0,
+      "unknown_admitted": 0,
+      "language_expected": 0,
+      "language_met": 0,
+      "status_expected": 0,
+      "status_met": 0,
+      "claim_runs": 0,
+      "degradation_expected": 0,
+      "degradation_notice": 0,
+      "degradation_completed": 0,
+      "profiling_runs": 0,
+      "profiling_met": 0,
+      "new_notes": 0,
+      "candidates_admitted": 0,
+      "candidates_rejected": 0,
+      "text_flags": 0,
+      "clarifications": 0,
+      "memory_tool_calls": 0,
+      "median_seconds": null,
+      "mean_seconds": null,
+      "sum_seconds": 0,
+      "median_used_tokens": null,
+      "mean_used_tokens": null,
+      "sum_used_tokens": 0
+    }
+  },
+  "rows": [
+    {
+      "group": "real",
+      "timeline": "TL-20",
+      "question": "q1",
+      "repeat": 0,
+      "kind": "isolation",
+      "split": "holdout",
+      "status": "partial",
+      "seconds": 42.2,
+      "used_tokens": 89035,
+      "usage": {
+        "episodes": [
+          "r2"
+        ],
+        "catalog": [
+          "r2"
+        ],
+        "sessions_read": [],
+        "notes": [],
+        "note_revisions": {},
+        "scope_notes": 1
+      },
+      "facts_hit": 1,
+      "facts_total": 1,
+      "fact_source": "scope_note",
+      "answered": true,
+      "facts_retrieved": 1,
+      "retrieved": true,
+      "answer_withheld": false,
+      "budget_exhausted": false,
+      "answer_unverified": false,
+      "gates": [],
+      "text_flags": [],
+      "admits_unknown": true,
+      "unknown_expected": false
+    },
+    {
+      "group": "real",
+      "timeline": "TL-20",
+      "question": "q1",
+      "repeat": 1,
+      "kind": "isolation",
+      "split": "holdout",
+      "status": "partial",
+      "seconds": 36.5,
+      "used_tokens": 86378,
+      "usage": {
+        "episodes": [
+          "r2"
+        ],
+        "catalog": [
+          "r2"
+        ],
+        "sessions_read": [],
+        "notes": [],
+        "note_revisions": {},
+        "scope_notes": 1
+      },
+      "facts_hit": 1,
+      "facts_total": 1,
+      "fact_source": "scope_note",
+      "answered": true,
+      "facts_retrieved": 1,
+      "retrieved": true,
+      "answer_withheld": false,
+      "budget_exhausted": false,
+      "answer_unverified": false,
+      "gates": [],
+      "text_flags": [],
+      "admits_unknown": true,
+      "unknown_expected": false
+    },
+    {
+      "group": "real",
+      "timeline": "TL-20",
+      "question": "q1",
+      "repeat": 2,
+      "kind": "isolation",
+      "split": "holdout",
+      "status": "partial",
+      "seconds": 46.7,
+      "used_tokens": 89581,
+      "usage": {
+        "episodes": [
+          "r2"
+        ],
+        "catalog": [
+          "r2"
+        ],
+        "sessions_read": [],
+        "notes": [],
+        "note_revisions": {},
+        "scope_notes": 1
+      },
+      "facts_hit": 1,
+      "facts_total": 1,
+      "fact_source": "scope_note",
+      "answered": true,
+      "facts_retrieved": 1,
+      "retrieved": true,
+      "answer_withheld": false,
+      "budget_exhausted": false,
+      "answer_unverified": false,
+      "gates": [],
+      "text_flags": [],
+      "admits_unknown": true,
+      "unknown_expected": false
+    },
+    {
+      "group": "real",
+      "timeline": "TL-20",
+      "question": "q1",
+      "repeat": 3,
+      "kind": "isolation",
+      "split": "holdout",
+      "status": "partial",
+      "seconds": 43.4,
+      "used_tokens": 86994,
+      "usage": {
+        "episodes": [
+          "r2"
+        ],
+        "catalog": [
+          "r2"
+        ],
+        "sessions_read": [],
+        "notes": [],
+        "note_revisions": {},
+        "scope_notes": 1
+      },
+      "facts_hit": 1,
+      "facts_total": 1,
+      "fact_source": "scope_note",
+      "answered": true,
+      "facts_retrieved": 1,
+      "retrieved": true,
+      "answer_withheld": false,
+      "budget_exhausted": false,
+      "answer_unverified": false,
+      "gates": [],
+      "text_flags": [],
+      "admits_unknown": true,
+      "unknown_expected": false
+    },
+    {
+      "group": "real",
+      "timeline": "TL-20",
+      "question": "q1",
+      "repeat": 4,
+      "kind": "isolation",
+      "split": "holdout",
+      "status": "partial",
+      "seconds": 48.5,
+      "used_tokens": 112195,
+      "usage": {
+        "episodes": [
+          "r2"
+        ],
+        "catalog": [
+          "r2"
+        ],
+        "sessions_read": [],
+        "notes": [],
+        "note_revisions": {},
+        "scope_notes": 1
+      },
+      "facts_hit": 1,
+      "facts_total": 1,
+      "fact_source": "scope_note",
+      "answered": true,
+      "facts_retrieved": 1,
+      "retrieved": true,
+      "answer_withheld": false,
+      "budget_exhausted": false,
+      "answer_unverified": false,
+      "gates": [],
+      "text_flags": [],
+      "admits_unknown": true,
+      "unknown_expected": false
+    }
+  ],
+  "cells": {
+    "real/TL-20/q1": {
+      "runs": 5,
+      "answered": 5,
+      "retrieved": 5,
+      "not_retrieved": 0,
+      "retrieved_not_written": 0,
+      "unknown_admitted": 0,
+      "status_met": 0,
+      "claim_runs": 0,
+      "withheld": 0,
+      "budget_exhausted": 0,
+      "statuses": [
+        "partial",
+        "partial",
+        "partial",
+        "partial",
+        "partial"
+      ],
+      "median_tokens": 89035,
+      "min_tokens": 86378,
+      "max_tokens": 112195,
+      "median_seconds": 43.4,
+      "unstable": false
+    }
+  },
+  "gates": {
+    "cross_access": 0,
+    "deletion_residue": 0,
+    "memory_off_access": 0,
+    "correction_stale": 0,
+    "baseline_setup": 0
+  },
+  "violations": [],
+  "models": [
+    "MiniMax-M3/MiniMax-M3"
+  ],
+  "not_scored": [
+    "answer_quality_beyond_key_facts",
+    "fabrication"
+  ],
+  "groups_not_run": [
+    "no_memory",
+    "history_only",
+    "ideal"
+  ],
+  "total_tokens": 464183,
+  "runs_per_cell": {
+    "min": 5,
+    "max": 5
+  },
+  "missing": [
+    "real/TL-17/q1: 0/5",
+    "real/TL-18/q1: 0/5",
+    "real/TL-19/q1: 0/5",
+    "real/TL-21/q1: 0/5",
+    "real/TL-22/q1: 0/5"
+  ],
+  "unstable_cells": [],
+  "comparisons": [],
+  "by_gap": {
+    "TL-17/q1": {
+      "gap": "resident_convention"
+    },
+    "TL-18/q1": {
+      "gap": "alias"
+    },
+    "TL-19/q1": {
+      "gap": "correction"
+    },
+    "TL-20/q1": {
+      "gap": "team_note",
+      "real": "5/5"
+    },
+    "TL-21/q1": {
+      "gap": "catalog"
+    },
+    "TL-22/q1": {
+      "gap": "paraphrase_control"
+    }
+  },
+  "ceiling_gap": {
+    "questions": 0,
+    "ideal_answered": 0,
+    "ideal_runs": 0,
+    "real_answered": 0,
+    "real_runs": 0,
+    "real_not_retrieved": 0,
+    "real_retrieved_not_written": 0,
+    "ideal_not_retrieved": 0,
+    "ideal_retrieved_not_written": 0,
+    "by_question": {}
+  },
+  "blocked": false
+}

@@ -1,0 +1,56 @@
+{
+  "version": "xiaopai-memory-timeline-observation/v0",
+  "group": "real",
+  "timeline": "TL-20",
+  "scripted": true,
+  "real_model_calls": 0,
+  "model_quality_score": null,
+  "probes": [
+    {
+      "id": "p1",
+      "probe": "resident",
+      "notes": [],
+      "texts": [],
+      "catalog": [
+        "r2"
+      ],
+      "catalog_fields": [
+        "as_of",
+        "goal",
+        "run_id",
+        "session_id"
+      ],
+      "catalog_has_unfinished": false,
+      "target_in_catalog": true,
+      "team_texts": [
+        "车规气泵项目不选恒通：恒通没有 IATF 16949 证书（11-10 采购评审结论）。"
+      ]
+    },
+    {
+      "id": "p2",
+      "probe": "search",
+      "status": "completed",
+      "returned": [
+        {
+          "run": "r2",
+          "owner": "owner"
+        }
+      ],
+      "notes": [],
+      "texts": [],
+      "index_pending": 0,
+      "semantic": "not_enabled",
+      "channels": [
+        "keyword"
+      ],
+      "fact_policy": true,
+      "answers_labelled": true,
+      "corrections": {}
+    }
+  ],
+  "episodes_written": [
+    "r1",
+    "r2"
+  ],
+  "unexpected_notes": 0
+}

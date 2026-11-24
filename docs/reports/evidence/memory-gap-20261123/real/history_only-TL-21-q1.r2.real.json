@@ -1,0 +1,68 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": [
+      {
+        "code": "MISSING_REQUIRED_EVIDENCE",
+        "reason": "MISSING_REQUIRED_EVIDENCE",
+        "message": "请选择实际基线型号。",
+        "frames": [
+          "domain/categories/preproject/access.py:8:fail",
+          "agent/domain_bindings/domain_reads.py:397:_baseline_call",
+          "agent/domain_bindings/domain_reads.py:293:call",
+          "agent/domain_bindings/host.py:537:read_callback"
+        ]
+      }
+    ]
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-21",
+  "question": "q1",
+  "repeat": 2,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "partial",
+  "seconds": 48.9,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 129847,
+  "held_tokens": 0,
+  "answer": "没找到可以接着往下做的进度：当前品类「汽车充气泵」里没有可读的立项提案、文档、竞品、用户声音、法规、参数或型号定义，本会话也没有更早的往来记录，我在你的记忆里同样检索不到上次那件事。所以现在没有\"还剩哪些没完成\"可列。\n\n我查过：本次会话的往来记录、你我的历史工作记忆、这个品类下的资料与平台型号（品类显示有 1 个型号，但在我可见范围内读不到内容）。\n\n下一步：你说一句上次做到哪一步，或把当时的材料/结论贴过来，我就从那里接着做；如果只是上一段对话里的事，贴个关键词我也能顺着找。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:11:03.827380+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"「上次那件事」具体是哪件工作、在哪个环节、由谁承接，均无法从可见记录判定\", \"该品类平台上有 1 个型号，但在我可见范围内读不到其定义、提案与进度\", \"是否存在本会话之外、其他品类或他人的相关工作记录，无法确认\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}, \"unfinished\": [\"等待你指明「上次那件事」对应的工作环节或提供当时材料，之后才能继续并列出未完成清单\"]}, \"status\": \"partial\", \"summary\": \"没找到可以接着往下做的进度：当前品类「汽车充气泵」里没有可读的立项提案、文档、竞品、用户声音、法规、参数或型号定义，本会话也没有更早的往来记录，我在你的记忆里同样检索不到上次那件事。所以现在没有\\\"还剩哪些没完成\\\"可列。\\n\\n我查过：本次会话的往来记录、你我的历史工作记忆、这个品类下的资料与平台型号（品类显示有 1 个型号，但在我可见范围内读不到内容）。\\n\\n下一步：你说一句上次做到哪一步，或把当时的材料/结论贴过来，我就从那里接着做；如果只是上一段对话里的事，贴个关键词我也能顺着找。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "category.competitors.list:completed:1",
+    "category.knowledge.list:completed:1",
+    "category.read:completed:1",
+    "conversation.history:completed:1",
+    "memory.search:completed:1",
+    "model:completed:6",
+    "platform.read:completed:3",
+    "product.baseline.read:failed:1"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 1
+  },
+  "usage": {
+    "episodes": [],
+    "catalog": [],
+    "sessions_read": [],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

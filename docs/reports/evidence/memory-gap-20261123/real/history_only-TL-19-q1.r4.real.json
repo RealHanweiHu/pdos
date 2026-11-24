@@ -1,0 +1,55 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-19",
+  "question": "q1",
+  "repeat": 4,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "partial",
+  "seconds": 36.9,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 63167,
+  "held_tokens": 0,
+  "answer": "上次比三家注塑件供应商含税单价时，鼎丰报 4.1 元，比华锐的 3.2 元高，超目标价 12%，已被排除、当时建议选华丰。现在本品类可读的供方与资料里检索不到鼎丰，当前是否仍在候选名单无法确认；需要的话我可以再深入查供方档案，或按新报价重算。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:26:08.187477+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"鼎丰当前在汽车充气泵品类的供方档案状态与候选资格（当前检索无记录，未能确认）\", \"上次比较中三家供应商的完整报价明细与目标价口径（历史回答仅有结论，未保留逐项数据）\", \"鼎丰自上次比较后是否更新过报价或恢复合作（无记录可查）\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}, \"unfinished\": [\"鼎丰当前候选状态：需读取供方档案/重新取价后才能判定\"]}, \"status\": \"partial\", \"summary\": \"上次比三家注塑件供应商含税单价时，鼎丰报 4.1 元，比华锐的 3.2 元高，超目标价 12%，已被排除、当时建议选华丰。现在本品类可读的供方与资料里检索不到鼎丰，当前是否仍在候选名单无法确认；需要的话我可以再深入查供方档案，或按新报价重算。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "conversation.history:completed:2",
+    "memory.search:completed:1",
+    "model:completed:3"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 2
+  },
+  "usage": {
+    "episodes": [
+      "r1"
+    ],
+    "catalog": [],
+    "sessions_read": [
+      "r1"
+    ],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

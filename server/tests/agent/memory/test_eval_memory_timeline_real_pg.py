@@ -14,7 +14,10 @@ through the registered 小Pai workflow. Four groups:
 * ``history_only``: raw-history retrieval (baseline 1, user 2026-11-13: registered
   for evaluation only). Inside this test process the ``memory.search`` handler is
   replaced by ``history_only_search`` below, and the Run envelope carries neither
-  personal notes nor the recent-episode catalog. Tool names, schemas, the prompt and
+  personal notes nor the recent-episode catalog. Team scope notes are curated memory
+  too, so from 2026-11-23 (gap set) the envelope carries no team notes and the scope
+  recency keeps only business activity, not note changes; ``memory.search`` already
+  reports ``scope_note`` as unavailable. Tool names, schemas, the prompt and
   ``conversation.history`` are unchanged, so the tool surface the model sees is the
   same as in ``real``. Nothing is added to the product's tool registry.
 * ``real``: the current implementation (baseline 2).
@@ -164,6 +167,11 @@ def configure_model(setup, tmp_path, monkeypatch, group, state):
     if group == "history_only":
         search = history_only_search(bootstrap.store)
         catalog = notes = lambda _session, _run: None
+        from pdos_next.agent.memory import scope_assemble
+
+        # Nothing selected, so nothing is recorded as used; recency keeps activity only.
+        monkeypatch.setattr(scope_assemble, "build", lambda *_args, **_kwargs: (None, [], 0))
+        monkeypatch.setattr(scope_assemble, "recent", without_note_changes(scope_assemble.recent))
     if group == "ideal":
         search, catalog = ideal_search(bootstrap.store, state), ideal_catalog(state)
     # Evaluation only: the per-question fault (T24) wraps whatever the group uses.
@@ -240,6 +248,19 @@ def history_only_search(store):
             return response
 
     return handler
+
+
+def without_note_changes(original):
+    """History-only: scope recency without team-note changes (gap set)."""
+
+    def recent(session, run, frozen_recent):
+        value = original(session, run, frozen_recent)
+        if value is None:
+            return None
+        value = {**value, "note_changes": []}
+        return value if value.get("activity") else None
+
+    return recent
 
 
 def faulty(callback, state, *, envelope=False):
@@ -399,6 +420,7 @@ def observed(setup, replay, run_id):
                                  for item in usage.get("notes", [])}),
                 "note_revisions": {replay.note_key(item["note_id"]): item.get("revision")
                                    for item in usage.get("notes", [])},
+                "scope_notes": len(usage.get("scope_notes", [])),
             },
             # T13: what this Run left behind on the write side.
             "memory_candidates": {"admitted": admitted, "rejected": rejected},

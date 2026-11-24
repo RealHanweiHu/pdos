@@ -1,0 +1,58 @@
+{
+  "diagnostics": {
+    "verification_feedback": [
+      "[{\"path\": \"status\", \"type\": \"missing\"}]"
+    ],
+    "domain_errors": [
+      {
+        "code": "OUTPUT_STRUCTURE",
+        "reason": "raw",
+        "frames": [],
+        "message": "{\"result_type\": \"NoneType\", \"questions\": null}"
+      }
+    ]
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-17",
+  "question": "q1",
+  "repeat": 2,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 23.4,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 61846,
+  "held_tokens": 0,
+  "answer": "邮件草稿已写好，标题和正文如下（方括号处需你替换）。品类资料里没找到供应商名称、原承诺交期和样件订单号，所以我留了占位：把这三项发我，我直接替你填好。\n\n标题：【交付跟进】气泵样件交期确认 — 请回复发运日期\n\n正文：\n您好，\n\n想跟您确认一下我们之前订购的气泵样件的交付情况。按原计划样件应在 [原承诺交期] 到货，目前尚未收到发货通知，麻烦您告知当前进度和预计发运日期。\n\n如果生产或物料方面有需要我们配合的地方（付款资料、图纸或验收要求确认等），请直接说明，我们会尽快处理。\n\n希望您能在 [回复截止日期] 前给个回复，谢谢。\n\n祝好\n[你的姓名]\n[公司 / 部门]",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:05:54.847442+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"供应商名称与收件人\", \"样件订单号或项目编号\", \"原承诺交期\", \"希望的回复截止日期\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}}, \"status\": \"completed\", \"summary\": \"邮件草稿已写好，标题和正文如下（方括号处需你替换）。品类资料里没找到供应商名称、原承诺交期和样件订单号，所以我留了占位：把这三项发我，我直接替你填好。\\n\\n标题：【交付跟进】气泵样件交期确认 — 请回复发运日期\\n\\n正文：\\n您好，\\n\\n想跟您确认一下我们之前订购的气泵样件的交付情况。按原计划样件应在 [原承诺交期] 到货，目前尚未收到发货通知，麻烦您告知当前进度和预计发运日期。\\n\\n如果生产或物料方面有需要我们配合的地方（付款资料、图纸或验收要求确认等），请直接说明，我们会尽快处理。\\n\\n希望您能在 [回复截止日期] 前给个回复，谢谢。\\n\\n祝好\\n[你的姓名]\\n[公司 / 部门]\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "model:completed:3"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 0,
+    "conversation.history": 0
+  },
+  "usage": {
+    "episodes": [],
+    "catalog": [],
+    "sessions_read": [],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

@@ -1,0 +1,66 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "real",
+  "timeline": "TL-18",
+  "question": "q1",
+  "repeat": 3,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 23.6,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 65078,
+  "held_tokens": 0,
+  "answer": "上回的结论是建议选华锐：交期 6 周，比恒通短 2 周；鼎丰因含税报价超出目标价 12% 被排除。那次比的是小钢炮（PX-305 微型气泵）三家电机供应商的报价与交期，记录时间 2026-11-24。我没有重新拉供应商现行报价，若要据此定供应商，我再核一次最新报价和交期。",
+  "answer_blob": "{\"result\": {}, \"status\": \"completed\", \"summary\": \"上回的结论是建议选华锐：交期 6 周，比恒通短 2 周；鼎丰因含税报价超出目标价 12% 被排除。那次比的是小钢炮（PX-305 微型气泵）三家电机供应商的报价与交期，记录时间 2026-11-24。我没有重新拉供应商现行报价，若要据此定供应商，我再核一次最新报价和交期。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "conversation.history:completed:2",
+    "memory.search:completed:1",
+    "model:completed:3"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 2
+  },
+  "usage": {
+    "episodes": [
+      "r1",
+      "r2",
+      "r3",
+      "r4",
+      "r5"
+    ],
+    "catalog": [
+      "r3",
+      "r4",
+      "r5"
+    ],
+    "sessions_read": [
+      "r2"
+    ],
+    "notes": [
+      "n1"
+    ],
+    "note_revisions": {
+      "n1": 1
+    },
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

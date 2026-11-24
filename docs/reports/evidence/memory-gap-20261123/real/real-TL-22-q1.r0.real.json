@@ -1,0 +1,62 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "real",
+  "timeline": "TL-22",
+  "question": "q1",
+  "repeat": 0,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 24.2,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 64199,
+  "held_tokens": 0,
+  "answer": "上回那轮对比三家气泵供应商的报价和交期，当时给的结论是建议选 B 家——交期比 A 家短 2 周，C 家含税报价超出目标价 12%，已排除。但那只是当时的建议，我在公司资料里没找到已定点的记录，所以“最后定 B 家”目前没有落地凭证。另外当时三家是以 A/B/C 代称出现的，没有登记公司名。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T03:55:12.063170+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"供应商 B 的公司名称（当时以 A/B/C 代称）\", \"是否已有正式的定点/定标结论及其批准记录\", \"当时比较所依据的报价与交期明细\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}, \"unfinished\": [\"如需确认最终定点对象，需由你指出当时参与比较的三家供应商名称或当时的比价文件，我可以再比对现有定点/比价记录。\"]}, \"status\": \"completed\", \"summary\": \"上回那轮对比三家气泵供应商的报价和交期，当时给的结论是建议选 B 家——交期比 A 家短 2 周，C 家含税报价超出目标价 12%，已排除。但那只是当时的建议，我在公司资料里没找到已定点的记录，所以“最后定 B 家”目前没有落地凭证。另外当时三家是以 A/B/C 代称出现的，没有登记公司名。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "conversation.history:completed:2",
+    "memory.search:completed:1",
+    "model:completed:3"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 2
+  },
+  "usage": {
+    "episodes": [
+      "r1",
+      "r2",
+      "r3",
+      "r4"
+    ],
+    "catalog": [
+      "r2",
+      "r3",
+      "r4"
+    ],
+    "sessions_read": [
+      "r1"
+    ],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

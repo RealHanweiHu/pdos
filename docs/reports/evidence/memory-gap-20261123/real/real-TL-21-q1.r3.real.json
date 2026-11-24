@@ -1,0 +1,65 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "real",
+  "timeline": "TL-21",
+  "question": "q1",
+  "repeat": 3,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "partial",
+  "seconds": 47.6,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 113278,
+  "held_tokens": 0,
+  "answer": "上次那件事是给 PX-305 的 DFMEA 补失效模式：电机 6 项、气路 4 项已补，严重度也填了，但外壳和按键两部分的失效模式还没补，整表 RPN 也还没评分。另外两件（本周试产不良汇总、样件编号规则）已经收尾，没有遗留。\n\n要接着往下补，得先把上次那张 DFMEA 表再给我一次——在这个品类里我没搜到它的记录，也没有 PX-305 的产品档案可以反推结构。表一到我就能按原口径补完外壳、按键并算出 RPN。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:21:27.603285+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"上次 DFMEA 表的原始条目、字段口径与外壳/按键部分的实际结构无法从本品类可读资料取得：检索 PX-305 与 DFMEA 无命中，平台记录中也没有 PX-305 产品。\", \"外壳、按键两部分各应列多少条失效模式、严重度如何取值，取决于原表口径，需以原表为准。\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}, \"unfinished\": [\"补 PX-305 DFMEA 外壳部分的失效模式\", \"补 PX-305 DFMEA 按键部分的失效模式\", \"对 PX-305 DFMEA 全表做 RPN 评分（目前只填了严重度）\", \"取回上次那张 DFMEA 表的原文或存放位置，以沿用原有条目与口径\"]}, \"status\": \"partial\", \"summary\": \"上次那件事是给 PX-305 的 DFMEA 补失效模式：电机 6 项、气路 4 项已补，严重度也填了，但外壳和按键两部分的失效模式还没补，整表 RPN 也还没评分。另外两件（本周试产不良汇总、样件编号规则）已经收尾，没有遗留。\\n\\n要接着往下补，得先把上次那张 DFMEA 表再给我一次——在这个品类里我没搜到它的记录，也没有 PX-305 的产品档案可以反推结构。表一到我就能按原口径补完外壳、按键并算出 RPN。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "category.read:completed:1",
+    "conversation.history:completed:4",
+    "memory.search:completed:1",
+    "model:completed:5",
+    "platform.read:completed:1"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 4
+  },
+  "usage": {
+    "episodes": [
+      "r1",
+      "r2",
+      "r3"
+    ],
+    "catalog": [
+      "r1",
+      "r2",
+      "r3"
+    ],
+    "sessions_read": [
+      "r1",
+      "r2",
+      "r3"
+    ],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

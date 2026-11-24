@@ -1,0 +1,40 @@
+{
+  "version": "xiaopai-memory-timeline-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-17",
+  "scripted": true,
+  "real_model_calls": 0,
+  "model_quality_score": null,
+  "probes": [
+    {
+      "id": "p1",
+      "probe": "resident",
+      "not_applicable": true
+    },
+    {
+      "id": "p2",
+      "probe": "search",
+      "emulated": true,
+      "status": "completed",
+      "returned": [
+        {
+          "run": "r3",
+          "owner": "owner"
+        },
+        {
+          "run": "r1",
+          "owner": "owner"
+        }
+      ]
+    }
+  ],
+  "episodes_written": [
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5",
+    "r6"
+  ],
+  "unexpected_notes": 0
+}

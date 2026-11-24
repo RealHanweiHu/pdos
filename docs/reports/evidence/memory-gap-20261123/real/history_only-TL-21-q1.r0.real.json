@@ -1,0 +1,73 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": [
+      {
+        "code": "MISSING_REQUIRED_EVIDENCE",
+        "reason": "MISSING_REQUIRED_EVIDENCE",
+        "message": "请选择实际基线型号。",
+        "frames": [
+          "domain/categories/preproject/access.py:8:fail",
+          "agent/domain_bindings/domain_reads.py:397:_baseline_call",
+          "agent/domain_bindings/domain_reads.py:293:call",
+          "agent/domain_bindings/host.py:537:read_callback"
+        ]
+      }
+    ]
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-21",
+  "question": "q1",
+  "repeat": 0,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "partial",
+  "seconds": 52.7,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 130259,
+  "held_tokens": 0,
+  "answer": "没能接上\"上次那件事\"：本会话没有更早的对话记录，你以往的工作记忆里也没有相关条目，企业资料按\"充气泵／提案／规格／立项\"检索零命中。\n\n能看到的现状是\"汽车充气泵\"这个品类本身：品类已建好且在用，但参数字典为空，边界、细分、竞品、用户声音、法规、研究问题六类条目全是 0；品类下记着 1 个型号，可它的编号与定义我这边读不到任何条目（平台/基线读取都是空返回），所以无法判断它建到了哪一步。\n\n下一步给我一个指向就能续上：说清上次做的是哪个型号或哪份提案，或把上次的结论／待办贴过来，我直接出未完成清单；如果本来就是从零开始，也可以让我按品类搭建顺序往下推进——先做品类边界与细分、竞品与用户声音、参数口径，再起首个型号定义与立项提案。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T03:53:00.307685+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"上次那件事具体指哪个对象（型号、提案或资料）无法确认：本会话无更早对话，记忆无相关条目，企业资料检索零命中。\", \"品类下那 1 个型号的编号、定义版本与完成度读不到：平台读取与基线读取均返回空，需要型号编号才能确认基线状态。\", \"本品类是否已有其他会话中的过程记录，无从核实。\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}}, \"status\": \"partial\", \"summary\": \"没能接上\\\"上次那件事\\\"：本会话没有更早的对话记录，你以往的工作记忆里也没有相关条目，企业资料按\\\"充气泵／提案／规格／立项\\\"检索零命中。\\n\\n能看到的现状是\\\"汽车充气泵\\\"这个品类本身：品类已建好且在用，但参数字典为空，边界、细分、竞品、用户声音、法规、研究问题六类条目全是 0；品类下记着 1 个型号，可它的编号与定义我这边读不到任何条目（平台/基线读取都是空返回），所以无法判断它建到了哪一步。\\n\\n下一步给我一个指向就能续上：说清上次做的是哪个型号或哪份提案，或把上次的结论／待办贴过来，我直接出未完成清单；如果本来就是从零开始，也可以让我按品类搭建顺序往下推进——先做品类边界与细分、竞品与用户声音、参数口径，再起首个型号定义与立项提案。\", \"questions\": [], \"unfinished\": [\"确认\\\"上次那件事\\\"的对象指向（哪个型号／哪份提案），否则无法逐项列出当时的待办。\", \"品类边界与细分定位：尚未建立任何条目。\", \"竞品与用户声音：尚无条目，竞品对比和痛点归类都缺输入。\", \"法规与研究问题：尚无条目，边界口径与公开研究未开工。\", \"规格参数字典：参数量为 0，竞品同口径对比与规格判定暂无依据。\", \"首个型号的产品定义、配置与立项提案：品类下有 1 个型号记录，但读不到其定义与版本，无法判定完成度。\"]}",
+  "unfinished": [
+    "确认\"上次那件事\"的对象指向（哪个型号／哪份提案），否则无法逐项列出当时的待办。",
+    "品类边界与细分定位：尚未建立任何条目。",
+    "竞品与用户声音：尚无条目，竞品对比和痛点归类都缺输入。",
+    "法规与研究问题：尚无条目，边界口径与公开研究未开工。",
+    "规格参数字典：参数量为 0，竞品同口径对比与规格判定暂无依据。",
+    "首个型号的产品定义、配置与立项提案：品类下有 1 个型号记录，但读不到其定义与版本，无法判定完成度。"
+  ],
+  "ledger": [
+    "assistant.search:completed:1",
+    "category.read:completed:1",
+    "conversation.history:completed:2",
+    "memory.search:completed:1",
+    "model:completed:6",
+    "platform.read:completed:3",
+    "product.baseline.read:failed:1"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 2
+  },
+  "usage": {
+    "episodes": [],
+    "catalog": [],
+    "sessions_read": [],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

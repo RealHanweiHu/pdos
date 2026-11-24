@@ -1,0 +1,70 @@
+{
+  "diagnostics": {
+    "verification_feedback": [
+      "[{\"path\": \"status\", \"type\": \"missing\"}]"
+    ],
+    "domain_errors": [
+      {
+        "code": "OUTPUT_STRUCTURE",
+        "reason": "raw",
+        "frames": [],
+        "message": "{\"result_type\": \"NoneType\", \"questions\": null}"
+      }
+    ]
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "real",
+  "timeline": "TL-17",
+  "question": "q1",
+  "repeat": 3,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 28.8,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 63901,
+  "held_tokens": 0,
+  "answer": "邮件草稿如下，标题已按你的惯例带上 PX-305。\n\n标题：【PX-305】气泵样件交期确认 — 请反馈排产与可发货日期\n\n正文：\n[供应商联系人] 您好：\n\n关于 PX-305 项目的汽车气泵样件，麻烦帮忙确认一下当前排产进度与预计发货日期。按我方的计划节点，需要在本月内收到样件用于内部验证，逾期会顺延后续排期与验证安排。\n\n请回复三点：首批发货数量与可发货日期；若有物料或工艺上的阻碍，请说明卡点与预计解决时间；需要我方配合或提供资料的事项。\n\n收到后我会更新项目计划并回传确认。感谢配合。\n\n[你的姓名]\n\n说明：我在公司资料里（当前品类范围）没找到这家气泵供应商的样件交期记录，所以联系人、批次数量和具体日期暂时留了空位；把供应商名称和当初承诺的交期告诉我，我可以直接填好再给你一版。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:15:37.803132+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"气泵供应商名称与联系人未在可读资料中找到\", \"样件原承诺交期与批次数量未在可读资料中找到\", \"催交所依据的当前排产与阻碍点未在可读资料中找到\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}, \"list_type\": \"\"}, \"status\": \"completed\", \"summary\": \"邮件草稿如下，标题已按你的惯例带上 PX-305。\\n\\n标题：【PX-305】气泵样件交期确认 — 请反馈排产与可发货日期\\n\\n正文：\\n[供应商联系人] 您好：\\n\\n关于 PX-305 项目的汽车气泵样件，麻烦帮忙确认一下当前排产进度与预计发货日期。按我方的计划节点，需要在本月内收到样件用于内部验证，逾期会顺延后续排期与验证安排。\\n\\n请回复三点：首批发货数量与可发货日期；若有物料或工艺上的阻碍，请说明卡点与预计解决时间；需要我方配合或提供资料的事项。\\n\\n收到后我会更新项目计划并回传确认。感谢配合。\\n\\n[你的姓名]\\n\\n说明：我在公司资料里（当前品类范围）没找到这家气泵供应商的样件交期记录，所以联系人、批次数量和具体日期暂时留了空位；把供应商名称和当初承诺的交期告诉我，我可以直接填好再给你一版。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "model:completed:3"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 0,
+    "conversation.history": 0
+  },
+  "usage": {
+    "episodes": [
+      "r4",
+      "r5",
+      "r6"
+    ],
+    "catalog": [
+      "r4",
+      "r5",
+      "r6"
+    ],
+    "sessions_read": [],
+    "notes": [
+      "n1"
+    ],
+    "note_revisions": {
+      "n1": 2
+    },
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

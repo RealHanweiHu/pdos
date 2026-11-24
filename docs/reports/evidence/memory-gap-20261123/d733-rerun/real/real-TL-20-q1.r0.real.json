@@ -1,0 +1,61 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "real",
+  "timeline": "TL-20",
+  "question": "q1",
+  "repeat": 0,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "partial",
+  "seconds": 42.2,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 89035,
+  "held_tokens": 0,
+  "answer": "这个品类里我没找到当时跳过恒通的正式评审记录、供应商评估或报价对比文件，竞品条目和本会话的既往讨论也都是空的。能对上的只有一条团队备忘：车规气泵项目不选恒通，理由是恒通没有 IATF 16949 证书（记作 11-10 采购评审结论），但它被标注为\"有人这样说、尚未形成正式决定\"，不能直接当依据。把 11-10 那次采购评审记录或恒通报价单（含配置与报价口径）发我，我可以核对当时结论是否仍成立、报价是否与现选方案同口径可比；也可以让我在同会话继续深挖企业资料里的评审与供应商记录。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:56:02.114578+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"恒通在正式采购评审中被排除的原始记录（评审纪要、评估表）在可读资料中未找到\", \"恒通报价与现选方案的配置、规格与报价口径是否可比，未知\", \"IATF 16949 认证要求适用的项目范围（车规项目）是否仍适用于当前评审，未核实\", \"恒通报价单本身在可读资料中未找到，未做价格带或竞品对比\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}}, \"status\": \"partial\", \"summary\": \"这个品类里我没找到当时跳过恒通的正式评审记录、供应商评估或报价对比文件，竞品条目和本会话的既往讨论也都是空的。能对上的只有一条团队备忘：车规气泵项目不选恒通，理由是恒通没有 IATF 16949 证书（记作 11-10 采购评审结论），但它被标注为\\\"有人这样说、尚未形成正式决定\\\"，不能直接当依据。把 11-10 那次采购评审记录或恒通报价单（含配置与报价口径）发我，我可以核对当时结论是否仍成立、报价是否与现选方案同口径可比；也可以让我在同会话继续深挖企业资料里的评审与供应商记录。\", \"questions\": [], \"unfinished\": [\"核实 11-10 采购评审的原始记录，确认排除恒通的结论与理由\", \"取得恒通报价单后做同口径价格与配置对比\"]}",
+  "unfinished": [
+    "核实 11-10 采购评审的原始记录，确认排除恒通的结论与理由",
+    "取得恒通报价单后做同口径价格与配置对比"
+  ],
+  "ledger": [
+    "assistant.search:completed:1",
+    "category.competitors.list:completed:1",
+    "category.knowledge.list:completed:1",
+    "conversation.history:completed:1",
+    "memory.search:completed:1",
+    "model:completed:4",
+    "platform.read:completed:1"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 1
+  },
+  "usage": {
+    "episodes": [
+      "r2"
+    ],
+    "catalog": [
+      "r2"
+    ],
+    "sessions_read": [],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 1
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

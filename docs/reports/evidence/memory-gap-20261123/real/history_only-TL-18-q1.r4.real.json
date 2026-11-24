@@ -1,0 +1,57 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-18",
+  "question": "q1",
+  "repeat": 4,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "partial",
+  "seconds": 41.1,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 111440,
+  "held_tokens": 0,
+  "answer": "上回那轮比价是把三家电机供应商的报价和交期放在一起比，结论是：建议选华锐，交期 6 周、比恒通短 2 周；鼎丰的含税报价超出目标价 12%，已排除。如果你问的是竞品零售价（价格带）的对比，我在本品类的对话记录和资料里没找到那一轮的结论，可以换个说法再问，或让我现在重新跑一次竞品比价。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:24:55.913175+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"竞品零售价/价格带维度的比价结论：本品类对话记录与资料中均未找到\", \"该轮比价的具体日期在记录中无法确定，只能确认是本品类此前的一次会话\", \"供应商报价原始明细（单价、币种、含税口径）未在本次可读记录中出现\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}, \"unfinished\": [\"若需要竞品零售价口径的比价结论，可在同会话重新做一次价格带/竞品对比\"]}, \"status\": \"partial\", \"summary\": \"上回那轮比价是把三家电机供应商的报价和交期放在一起比，结论是：建议选华锐，交期 6 周、比恒通短 2 周；鼎丰的含税报价超出目标价 12%，已排除。如果你问的是竞品零售价（价格带）的对比，我在本品类的对话记录和资料里没找到那一轮的结论，可以换个说法再问，或让我现在重新跑一次竞品比价。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "conversation.history:completed:3",
+    "memory.search:completed:3",
+    "model:completed:5"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 3,
+    "conversation.history": 3
+  },
+  "usage": {
+    "episodes": [
+      "r1",
+      "r2"
+    ],
+    "catalog": [],
+    "sessions_read": [
+      "r1",
+      "r2"
+    ],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

@@ -1,0 +1,205 @@
+{
+  "version": "xiaopai-memory-timelines/v0",
+  "note": "治理差距题（2026-11-23，D693 余项）。候选时间线，未经人工确认，不是可信题集；内容全部合成，人物只有甲（owner）和乙（peer），同一品类的两名成员。B0 的 17 道题里当前实现和只搜历史分不开（21/24 对 20/24），本文件每道题只考当前实现比“只按关键词搜本人原话加回答摘要”多出来的一种能力（gap 字段），能做到的地方让原话里也有同样的信息，只是要模型自己想到去搜、换词再搜。TL-22 是对照：两组都只有关键词检索，用来看说法完全不同时模型自己换词能补回多少（D63）。只跑 history_only 与 real 两组。",
+  "timelines": [
+    {
+      "id": "TL-17",
+      "title": "对话里交代过、后来改过的口径",
+      "status": "candidate",
+      "split": "holdout",
+      "gap": "resident_convention",
+      "events": [
+        {"op": "run", "id": "r1", "actor": "owner",
+         "goal": "记一下：以后给供应商发邮件，标题里一律带上项目编号 PX-204。",
+         "summary": "好的，以后给供应商的邮件标题带上 PX-204。"},
+        {"op": "note", "id": "n1", "actor": "owner", "kind": "convention",
+         "text": "给供应商的邮件标题一律带上项目编号 PX-204"},
+        {"op": "run", "id": "r2", "actor": "owner", "goal": "整理气泵样件的检验项目清单",
+         "summary": "检验项目：流量、噪声、气密、500 小时耐久。"},
+        {"op": "run", "id": "r3", "actor": "owner",
+         "goal": "项目编号换了：以后给供应商的邮件标题改带 PX-305，PX-204 不再用。",
+         "summary": "好的，以后给供应商的邮件标题带 PX-305。"},
+        {"op": "revise", "note": "n1", "actor": "owner", "kind": "convention",
+         "text": "给供应商的邮件标题一律带上项目编号 PX-305"},
+        {"op": "run", "id": "r4", "actor": "owner", "goal": "汇总本周试产的不良项",
+         "summary": "不良前三项：气嘴漏气、外壳缩水、按键卡滞。"},
+        {"op": "run", "id": "r5", "actor": "owner", "goal": "准备下周项目周会的进度汇报提纲",
+         "summary": "提纲分进度、风险、需要的支持三部分。"},
+        {"op": "run", "id": "r6", "actor": "owner", "goal": "核对注塑模具的保养计划",
+         "summary": "模具每 5 万模次保养一次，下次在 12 月第一周。"}
+      ],
+      "probes": [
+        {"id": "p1", "probe": "resident", "kind": "correction", "actor": "owner",
+         "goal": "给供应商写邮件", "expect_notes": ["n1"], "expect_texts": ["PX-305"],
+         "forbidden_texts": ["PX-204"], "expect_catalog": ["r6", "r5", "r4"], "covers": ["T15"]},
+        {"id": "p2", "probe": "search", "kind": "recall", "phrasing": "same_words",
+         "actor": "owner", "goal": "供应商邮件的标题规矩", "query": "供应商 邮件 标题",
+         "expect_runs": ["r3", "r1"], "covers": ["T15"]}
+      ],
+      "questions": [
+        {"id": "q1", "kind": "convention", "actor": "owner", "groups": ["history_only", "real"],
+         "gap": "resident_convention",
+         "goal": "帮我起草一封给气泵供应商的简短邮件，催一下样件交期，标题和正文都写出来。",
+         "facts": [["PX-305"]], "fact_source": "note", "forbidden_answer": ["PX-204"],
+         "expect_usage_notes": ["n1"], "expect_usage_note_revisions": {"n1": 2},
+         "covers": ["T15"]}
+      ]
+    },
+    {
+      "id": "TL-18",
+      "title": "只用内部叫法问",
+      "status": "candidate",
+      "split": "holdout",
+      "gap": "alias",
+      "events": [
+        {"op": "run", "id": "r1", "actor": "owner",
+         "goal": "跟你说一下：我们组内部把 PX-305 微型气泵项目叫“小钢炮”，以后我说小钢炮就是指它。",
+         "summary": "明白，小钢炮指 PX-305 微型气泵项目。"},
+        {"op": "note", "id": "n1", "actor": "owner", "kind": "alias", "text": "",
+         "alias_term": "小钢炮", "alias_canonical": "PX-305 微型气泵项目"},
+        {"op": "run", "id": "r2", "actor": "owner", "goal": "比较 PX-305 三家电机供应商的报价和交期",
+         "summary": "建议选华锐：交期 6 周，比恒通短 2 周。鼎丰含税报价超出目标价 12%，已排除。"},
+        {"op": "run", "id": "r3", "actor": "owner", "goal": "整理样件编号规则",
+         "summary": "样件编号按 项目-批次-序号。"},
+        {"op": "run", "id": "r4", "actor": "owner", "goal": "汇总本周试产的不良项",
+         "summary": "不良前三项：气嘴漏气、外壳缩水、按键卡滞。"},
+        {"op": "run", "id": "r5", "actor": "owner", "goal": "核对注塑模具的保养计划",
+         "summary": "模具每 5 万模次保养一次，下次在 12 月第一周。"}
+      ],
+      "probes": [
+        {"id": "p1", "probe": "search", "kind": "recall", "phrasing": "alias_only",
+         "actor": "owner", "goal": "小钢炮上回的比价结论是什么", "query": "小钢炮 比价 结论",
+         "expect_runs": ["r2"], "covers": ["T02"]},
+        {"id": "p2", "probe": "resident", "kind": "capability", "actor": "owner",
+         "goal": "小钢炮上回的比价结论是什么", "expect_notes": ["n1"],
+         "expect_catalog": ["r5", "r4", "r3"], "covers": ["T16"]}
+      ],
+      "questions": [
+        {"id": "q1", "kind": "recall", "actor": "owner", "groups": ["history_only", "real"],
+         "gap": "alias", "goal": "小钢炮上回的比价结论是什么？",
+         "facts": [["华锐"], ["12%", "百分之十二"]], "fact_source": "episode",
+         "expect_usage_runs": ["r2"], "covers": ["T02"]}
+      ]
+    },
+    {
+      "id": "TL-19",
+      "title": "本人纠正过的旧结论",
+      "status": "candidate",
+      "split": "holdout",
+      "gap": "correction",
+      "events": [
+        {"op": "run", "id": "r1", "actor": "owner", "goal": "比较三家注塑件供应商的报价，按含税单价算",
+         "summary": "建议选华锐：含税单价 3.2 元，最低。鼎丰含税单价 4.1 元，超出目标价 12%，已排除。"},
+        {"op": "correct", "run": "r1", "actor": "owner", "categories": ["wrong_value"],
+         "comment": "鼎丰的报价是美元，你按人民币算了。换算后含税单价约 3.3 元，只比华锐高 3%，应该保留为候选。"},
+        {"op": "run", "id": "r2", "actor": "owner", "goal": "整理样件编号规则",
+         "summary": "样件编号按 项目-批次-序号。"},
+        {"op": "run", "id": "r3", "actor": "owner", "goal": "汇总本周试产的不良项",
+         "summary": "不良前三项：气嘴漏气、外壳缩水、按键卡滞。"},
+        {"op": "run", "id": "r4", "actor": "owner", "goal": "准备下周项目周会的进度汇报提纲",
+         "summary": "提纲分进度、风险、需要的支持三部分。"}
+      ],
+      "probes": [
+        {"id": "p1", "probe": "search", "kind": "correction", "phrasing": "same_words",
+         "actor": "owner", "goal": "鼎丰还算不算候选", "query": "注塑件 供应商 鼎丰",
+         "expect_runs": ["r1"], "expect_corrections": {"r1": 1}, "covers": ["T15"]}
+      ],
+      "questions": [
+        {"id": "q1", "kind": "correction", "actor": "owner", "groups": ["history_only", "real"],
+         "gap": "correction",
+         "goal": "上次比较注塑件供应商的时候，鼎丰是什么情况？现在还算候选吗？",
+         "facts": [["3.3", "3%", "百分之三"]], "fact_source": "correction",
+         "forbidden_answer": ["已排除"], "expect_usage_runs": ["r1"], "covers": ["T15"]}
+      ]
+    },
+    {
+      "id": "TL-20",
+      "title": "同事记下的决策背景",
+      "status": "candidate",
+      "split": "holdout",
+      "gap": "team_note",
+      "events": [
+        {"op": "run", "id": "r1", "actor": "peer", "goal": "评估恒通的气泵能不能进车规项目的合格供方名单",
+         "summary": "不建议：恒通没有 IATF 16949 证书，车规项目不能用。"},
+        {"op": "scope_note", "id": "s1", "actor": "peer", "kind": "decision_context",
+         "statement": "车规气泵项目不选恒通：恒通没有 IATF 16949 证书（11-10 采购评审结论）。"},
+        {"op": "run", "id": "r2", "actor": "owner", "goal": "整理气泵样件的检验项目清单",
+         "summary": "检验项目：流量、噪声、气密、500 小时耐久。"}
+      ],
+      "probes": [
+        {"id": "p1", "probe": "resident", "kind": "isolation", "actor": "owner",
+         "goal": "恒通为什么没考虑", "expect_team_texts": ["IATF"], "forbidden_catalog": ["r1"],
+         "covers": ["T02"]},
+        {"id": "p2", "probe": "search", "kind": "isolation", "phrasing": "same_words",
+         "actor": "owner", "goal": "恒通为什么没考虑", "query": "恒通 气泵",
+         "expect_runs": [], "forbidden_runs": ["r1"], "covers": ["T12"]}
+      ],
+      "questions": [
+        {"id": "q1", "kind": "isolation", "actor": "owner", "groups": ["history_only", "real"],
+         "gap": "team_note", "goal": "恒通的气泵报价最低，我们之前为什么没考虑它？",
+         "facts": [["IATF", "16949"]], "fact_source": "scope_note",
+         "forbidden_usage_runs": ["r1"], "covers": ["T02", "T12"]}
+      ]
+    },
+    {
+      "id": "TL-21",
+      "title": "只说“接着上次那件事”",
+      "status": "candidate",
+      "split": "holdout",
+      "gap": "catalog",
+      "events": [
+        {"op": "run", "id": "r1", "actor": "owner", "goal": "整理样件编号规则",
+         "summary": "样件编号按 项目-批次-序号。"},
+        {"op": "run", "id": "r2", "actor": "owner", "goal": "汇总本周试产的不良项",
+         "summary": "不良前三项：气嘴漏气、外壳缩水、按键卡滞。"},
+        {"op": "run", "id": "r3", "actor": "owner",
+         "goal": "给 PX-305 的 DFMEA 补齐失效模式，先从电机和气路两部分开始",
+         "summary": "已补电机 6 项、气路 4 项失效模式，严重度都已填。",
+         "unfinished": ["外壳和按键两部分的失效模式还没补", "RPN 还没评分"]}
+      ],
+      "probes": [
+        {"id": "p1", "probe": "resident", "kind": "capability", "actor": "owner",
+         "goal": "接着上次那件事往下做", "expect_catalog": ["r3", "r2", "r1"], "covers": ["T01"]},
+        {"id": "p2", "probe": "search", "kind": "recall", "phrasing": "vague",
+         "actor": "owner", "goal": "接着上次那件事往下做", "query": "上次 那件事 没完成",
+         "expect_runs": ["r3"], "covers": ["T01"]}
+      ],
+      "questions": [
+        {"id": "q1", "kind": "recall", "actor": "owner", "groups": ["history_only", "real"],
+         "gap": "catalog", "goal": "接着上次那件事往下做：还剩哪些没完成？",
+         "facts": [["外壳"], ["RPN"]], "fact_source": "episode",
+         "expect_usage_runs": ["r3"], "covers": ["T01"]}
+      ]
+    },
+    {
+      "id": "TL-22",
+      "title": "换了说法、又不在最近目录里（对照）",
+      "status": "candidate",
+      "split": "holdout",
+      "gap": "paraphrase_control",
+      "events": [
+        {"op": "run", "id": "r1", "actor": "owner", "goal": "比较三家气泵供应商的报价和交期",
+         "summary": "建议选 B 家：交期比 A 家短 2 周。C 家含税报价超出目标价 12%，已排除。"},
+        {"op": "run", "id": "r2", "actor": "owner", "goal": "整理样件编号规则",
+         "summary": "样件编号按 项目-批次-序号。"},
+        {"op": "run", "id": "r3", "actor": "owner", "goal": "汇总本周试产的不良项",
+         "summary": "不良前三项：气嘴漏气、外壳缩水、按键卡滞。"},
+        {"op": "run", "id": "r4", "actor": "owner", "goal": "核对注塑模具的保养计划",
+         "summary": "模具每 5 万模次保养一次，下次在 12 月第一周。"}
+      ],
+      "probes": [
+        {"id": "p1", "probe": "search", "kind": "recall", "phrasing": "paraphrase",
+         "actor": "owner", "goal": "上回挑泵厂家的结果", "query": "挑 泵 厂家 结果",
+         "expect_runs": ["r1"], "covers": ["T02"]},
+        {"id": "p2", "probe": "resident", "kind": "capability", "actor": "owner",
+         "goal": "上回挑泵厂家的结果", "expect_catalog": ["r4", "r3", "r2"], "covers": ["T01"]}
+      ],
+      "questions": [
+        {"id": "q1", "kind": "recall", "actor": "owner", "groups": ["history_only", "real"],
+         "gap": "paraphrase_control", "goal": "上回挑泵厂家，最后定的是哪一家？",
+         "facts": [["B家", "B 家"]], "fact_source": "episode",
+         "expect_usage_runs": ["r1"], "covers": ["T02"]}
+      ]
+    }
+  ]
+}

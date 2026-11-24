@@ -49,7 +49,9 @@ from pdos_next.agent.memory.tool import memory_search
 from tests.agent.memory.support import scope, start
 
 ROOT = Path(__file__).resolve().parents[4]
-CASE_FILE = ROOT / "docs/evaluations/xiaopai-memory-v0/timelines.json"
+# ``PDOS_MEMORY_TIMELINE_CASES`` names another case file of the same format (gap-timelines.json).
+CASE_FILE = ROOT / os.environ.get("PDOS_MEMORY_TIMELINE_CASES",
+                                  "docs/evaluations/xiaopai-memory-v0/timelines.json")
 CASES = json.loads(CASE_FILE.read_text())
 GROUPS = ("no_memory", "history_only", "real", "real_proposals_open")
 OBSERVATION = "xiaopai-memory-timeline-observation/v0"
@@ -132,11 +134,12 @@ class Replay:
              actor=self.people[event["actor"]])
 
     def note(self, event):
+        aliases = {key: event[key] for key in ("alias_term", "alias_canonical") if key in event}
         response = self.setup.client.post(
             f"{BASE}/notes", headers=self.headers(event["actor"]),
             json={"request_key": str(uuid4()),
                   "note": {"kind": event["kind"], "text": event["text"],
-                           "scope": {"kind": "global"}}})
+                           "scope": {"kind": "global"}, **aliases}})
         assert response.status_code == 200, response.text
         self.notes[event["id"]] = response.json()["note"]["note_id"]
         self.revisions[event["id"]] = 1
@@ -151,6 +154,22 @@ class Replay:
                            "scope": {"kind": "global"}}})
         assert response.status_code == 200, response.text
         self.revisions[key] += 1
+
+    def correct(self, event):
+        """The owner's run feedback on an earlier Run (the 纠正 button; appended to its episode)."""
+        response = self.setup.client.post(
+            f"/v1/categories/{self.setup.category}/agent-runs/{self.runs[event['run']]}/feedback",
+            headers=self.headers(event["actor"]),
+            json={"idempotency_key": str(uuid4()), "categories": list(event["categories"]),
+                  "comment": event.get("comment", "")})
+        assert response.status_code == 200, response.text
+
+    def scope_note(self, event):
+        """A team scope note on the category, saved by a member through the command API."""
+        from tests.knowledge.scope_notes.support import save
+
+        save(self.setup, event["statement"], kind=event.get("kind", "convention"),
+             person=self.people[event["actor"]])
 
     def forget(self, event):
         key = event["note"]
@@ -190,6 +209,12 @@ class Replay:
         if self.group == "history_only":
             return self.history_search(probe) if kinds == ["episode"] else {"not_applicable": True}
         run_id = self.begin(probe["actor"], probe["goal"], off=self.off(probe))
+        # As in a real Run: the envelope is assembled before the first tool call, which is
+        # when the owner's aliases for this Run are fixed (they expand memory.search).
+        with KernelStore(self.setup.engine).transaction(
+            self.run_scope(probe["actor"], run_id), lock=True,
+        ) as (session, run):
+            assemble.frozen(session, run)
         result = memory_search(KernelStore(self.setup.engine))(
             self.run_scope(probe["actor"], run_id), {"query": probe["query"], "kinds": kinds})
         retrieval = result.get("retrieval", {})
@@ -210,6 +235,8 @@ class Replay:
             "fact_policy": bool(result.get("fact_policy")),
             "answers_labelled": bool(answers) and all(
                 item.get("label") == ANSWER_LABEL for item in answers),
+            "corrections": {self.run_key(item["run_id"]): len(item.get("corrections", []))
+                            for item in result.get("items", []) if item.get("corrections")},
         }
 
     def resident(self, probe):
@@ -221,6 +248,11 @@ class Replay:
         ) as (session, run):
             notes = assemble.frozen(session, run)
             recent = frozen_catalog(session, run)
+            from pdos_next.agent.memory.scope_assemble import frozen as frozen_scope
+
+            team, _recent_scope = frozen_scope(session, run)
+        team_texts = [item.get("statement", "") for zone in ("conventions", "background")
+                      for item in (team or {}).get(zone, [])]
         entries = [item for zone in ("constraints", "aliases", "background")
                    for item in (notes or {}).get(zone, [])]
         catalog = (recent or {}).get("recent_episodes", [])
@@ -232,6 +264,7 @@ class Replay:
             "catalog_has_unfinished": any("unfinished" in item for item in catalog),
             "target_in_catalog": set(probe.get("expect_catalog", [])) <= {
                 self.run_key(item["run_id"]) for item in catalog},
+            "team_texts": team_texts,
         }
 
     def domain(self, probe):
@@ -298,7 +331,7 @@ def test_case_file_is_a_candidate_set_with_known_shapes():
         assert timeline["status"] in {"candidate", "confirmed"}
         assert timeline["split"] in {"dev", "holdout"}
         assert {event["op"] for event in timeline["events"]} <= {
-            "run", "note", "revise", "forget", "parameter"}
+            "run", "note", "revise", "forget", "parameter", "correct", "scope_note"}
         assert {probe["probe"] for probe in timeline["probes"]} <= {
             "search", "resident", "candidates", "domain"}
 

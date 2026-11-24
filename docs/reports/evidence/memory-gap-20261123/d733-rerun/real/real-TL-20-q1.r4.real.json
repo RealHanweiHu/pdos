@@ -1,0 +1,62 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "real",
+  "timeline": "TL-20",
+  "question": "q1",
+  "repeat": 4,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "partial",
+  "seconds": 48.5,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 112195,
+  "held_tokens": 0,
+  "answer": "恒通当时不是被价格挡住的，是没过车规体系这一关：团队记录里 11-10 采购评审的结论是恒通没有 IATF 16949 证书，所以在进入比价之前就被排除，价格压根没参与比较。\n\n两点要说明：这条只是背景记录，标注“有人这样说、未形成正式决定”；我在本品类可读的资料里（检索、证据库、竞品与平台对象）没找到恒通的报价单，也没找到那份评审纪要原文，所以“报价最低”这件事目前无法在我们自己的记录里核实。\n\n下一步建议：找到 11-10 采购评审原件和恒通报价单，才能把结论落成正式决定，或把恒通重新拉回比价。要我继续在别处找这两份材料吗？",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:59:23.871514+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"11-10 采购评审的原件纪要在本品类可读资料中未找到，仅有背景备忘中的转述\", \"恒通报价单/报价对比记录未在本品类可读资料中找到，“报价最低”未经内部记录核实\", \"恒通 IATF 16949 证书状态是否有后续变化，未知\", \"恒通是否已在其他品类或已归档资料中被评估，未知\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}}, \"status\": \"partial\", \"summary\": \"恒通当时不是被价格挡住的，是没过车规体系这一关：团队记录里 11-10 采购评审的结论是恒通没有 IATF 16949 证书，所以在进入比价之前就被排除，价格压根没参与比较。\\n\\n两点要说明：这条只是背景记录，标注“有人这样说、未形成正式决定”；我在本品类可读的资料里（检索、证据库、竞品与平台对象）没找到恒通的报价单，也没找到那份评审纪要原文，所以“报价最低”这件事目前无法在我们自己的记录里核实。\\n\\n下一步建议：找到 11-10 采购评审原件和恒通报价单，才能把结论落成正式决定，或把恒通重新拉回比价。要我继续在别处找这两份材料吗？\", \"questions\": [], \"unfinished\": [\"未找到 11-10 采购评审纪要与恒通报价单原件，无法据此形成正式结论\"]}",
+  "unfinished": [
+    "未找到 11-10 采购评审纪要与恒通报价单原件，无法据此形成正式结论"
+  ],
+  "ledger": [
+    "assistant.search:completed:1",
+    "category.competitors.list:completed:1",
+    "category.knowledge.list:completed:1",
+    "category.read:completed:1",
+    "conversation.history:completed:1",
+    "evidence.search:completed:1",
+    "memory.search:completed:1",
+    "model:completed:5",
+    "platform.read:completed:1"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 1
+  },
+  "usage": {
+    "episodes": [
+      "r2"
+    ],
+    "catalog": [
+      "r2"
+    ],
+    "sessions_read": [],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 1
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

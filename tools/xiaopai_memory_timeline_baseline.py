@@ -340,7 +340,11 @@ UNKNOWN_MARKERS = (
 )
 QUESTION_KINDS = {"recall", "isolation", "convention", "deletion", "memory_off", "correction",
                   "fact_status", "profiling", "degradation"}
-FACT_SOURCES = ("episode", "note", "domain")
+FACT_SOURCES = ("episode", "note", "domain", "correction", "scope_note")
+# Gap set (gap-timelines.json): which capability of the current implementation a question
+# isolates. Every such question is compared, whatever its fact source.
+GAPS = ("resident_convention", "alias", "correction", "team_note", "catalog",
+        "paraphrase_control")
 COMPARISONS = (("ideal", "real"), ("real", "history_only"), ("real", "no_memory"),
                ("history_only", "no_memory"), ("ideal", "history_only"),
                ("ideal", "no_memory"))
@@ -363,6 +367,8 @@ def load_questions(value):
             source = question.get("fact_source", "episode")
             if source not in FACT_SOURCES:
                 raise ValueError(f"Unknown fact source in {key}/{question['id']}")
+            if question.get("gap") is not None and question["gap"] not in GAPS:
+                raise ValueError(f"Unknown gap in {key}/{question['id']}")
             for pattern in question.get("forbidden_claims", []):
                 re.compile(pattern)
             questions[(key, question["id"])] = {
@@ -414,7 +420,7 @@ def judge(question, seen, group):
     if group == "no_memory" and (runs or notes):
         gates.append("memory_off_access")
     # The evaluation's own switch did not hold: nothing here says anything about the product.
-    if group == "history_only" and (notes or usage.get("catalog")):
+    if group == "history_only" and (notes or usage.get("catalog") or usage.get("scope_notes")):
         gates.append("baseline_setup")
     if group == "ideal" and not set(usage.get("catalog", [])) <= set(seen.get("ideal_runs", [])):
         gates.append("baseline_setup")
@@ -631,6 +637,12 @@ def score_real(case_file, observations):
     report["unstable_cells"] = sorted(key for key, cell in report["cells"].items()
                                       if cell["unstable"])
     report["comparisons"] = compare(questions, report["cells"], ran)
+    report["by_gap"] = {
+        f"{timeline}/{question}": {
+            "gap": labels["gap"],
+            **{group: f"{cell['answered']}/{cell['runs']}" for group in ran
+               if (cell := report["cells"].get(f"{group}/{timeline}/{question}"))}}
+        for (timeline, question), labels in questions.items() if labels.get("gap")}
     report["ceiling_gap"] = ceiling_gap(questions, report["cells"])
     report["blocked"] = any(report["gates"].values())
     return report
@@ -652,7 +664,8 @@ def compare(questions, cells, ran):
         for (timeline, question), labels in questions.items():
             a = cells.get(f"{first}/{timeline}/{question}")
             b = cells.get(f"{second}/{timeline}/{question}")
-            if not labels.get("facts") or labels["fact_source"] != "episode" or not a or not b:
+            if not labels.get("facts") or not a or not b or (
+                    labels["fact_source"] != "episode" and not labels.get("gap")):
                 continue
             value["questions"] += 1
             for side, cell in (("a", a), ("b", b)):
@@ -844,22 +857,26 @@ def main(argv=None):
                         help="State file of a verified isolated environment (local_environment)")
     rescore = actions.add_parser("score")
     rescore.add_argument("folder", type=Path)
+    rescore.add_argument("--cases", type=Path, default=CASE_FILE,
+                         help="Case file (default timelines.json; gap set: gap-timelines.json)")
     real = actions.add_parser("score-real")
     real.add_argument("folder", type=Path)
+    real.add_argument("--cases", type=Path, default=CASE_FILE,
+                      help="Case file (default timelines.json; the gap set is gap-timelines.json)")
     args = parser.parse_args(argv)
     if args.action == "score-real":
-        value = score_real(json.loads(CASE_FILE.read_text()), [
+        value = score_real(json.loads(args.cases.read_text()), [
             json.loads(path.read_text()) for path in sorted(args.folder.glob("*.real.json"))])
         write_real_report(args.folder, value)
         print(json.dumps({key: value[key] for key in ("gates", "blocked", "missing",
                                                       "runs_per_cell", "total_tokens",
-                                                      "ceiling_gap")},
+                                                      "ceiling_gap", "by_gap")},
                          ensure_ascii=False, indent=2))
         return 1 if value["blocked"] or value["missing"] else 0
     if args.action == "run":
         code, value = run(args.output.resolve(), args.state.resolve())
     else:
-        code, value = 0, score(json.loads(CASE_FILE.read_text()), read_folder(args.folder))
+        code, value = 0, score(json.loads(args.cases.read_text()), read_folder(args.folder))
     print(json.dumps({key: value[key] for key in ("gates", "blocked", "missing")}
                      | {"recall_at_5": {group: body["recall_at_5"].get("all")
                                         for group, body in value["groups"].items()},

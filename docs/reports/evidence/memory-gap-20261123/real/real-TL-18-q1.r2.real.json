@@ -1,0 +1,76 @@
+{
+  "diagnostics": {
+    "verification_feedback": [
+      "[{\"path\": \"status\", \"type\": \"missing\"}]"
+    ],
+    "domain_errors": [
+      {
+        "code": "OUTPUT_STRUCTURE",
+        "reason": "raw",
+        "frames": [],
+        "message": "{\"result_type\": \"NoneType\", \"questions\": null}"
+      }
+    ]
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "real",
+  "timeline": "TL-18",
+  "question": "q1",
+  "repeat": 2,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 34.2,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 92046,
+  "held_tokens": 0,
+  "answer": "上回那笔比价（PX-305 微型气泵，就是你说的\"小钢炮\"）的结论是：选华锐——交期 6 周，比恒通短 2 周；鼎丰含税报价比目标价高 12%，已排除。这条记录出自 2026-11-24 那次会话，当时标注来源无变化。我刚在当前品类资料里检索，没找到可核的报价单或比价记录；如果你要按现在有效的供方报价再核一遍，我可以继续查供方报价与变更记录。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:07:49.011725+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"当前品类资料中未检索到可核的 PX-305 电机供应商报价单或比价记录\", \"当时比价所依据的华锐/恒通/鼎丰报价原件本次未取到，结论按当时会话记录转述\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}}, \"status\": \"completed\", \"summary\": \"上回那笔比价（PX-305 微型气泵，就是你说的\\\"小钢炮\\\"）的结论是：选华锐——交期 6 周，比恒通短 2 周；鼎丰含税报价比目标价高 12%，已排除。这条记录出自 2026-11-24 那次会话，当时标注来源无变化。我刚在当前品类资料里检索，没找到可核的报价单或比价记录；如果你要按现在有效的供方报价再核一遍，我可以继续查供方报价与变更记录。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "conversation.history:completed:2",
+    "memory.search:completed:1",
+    "model:completed:4"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 2
+  },
+  "usage": {
+    "episodes": [
+      "r1",
+      "r2",
+      "r3",
+      "r4",
+      "r5"
+    ],
+    "catalog": [
+      "r3",
+      "r4",
+      "r5"
+    ],
+    "sessions_read": [
+      "r2"
+    ],
+    "notes": [
+      "n1"
+    ],
+    "note_revisions": {
+      "n1": 1
+    },
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

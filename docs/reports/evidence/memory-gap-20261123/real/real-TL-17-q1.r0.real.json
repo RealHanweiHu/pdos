@@ -1,0 +1,73 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": [
+      {
+        "code": "FORBIDDEN_SCOPE",
+        "reason": "SKILL_NOT_ENABLED",
+        "message": "技能「work_management」（按真实项目和原件起草任务、计划、阶段办理与外部等待，协助本人分派/承接/提交/验收与逐接收者承诺履行，起草具名状态摘要及风险跟进；不代替实际人员承接、承诺、验收或批准。）未在当前租户与范围启用。",
+        "frames": [
+          "agent/kernel/skills.py:200:load",
+          "agent/kernel/graph.py:572:call_tool",
+          "agent/kernel/graph.py:699:tools",
+          "agent/domain_bindings/node_host.py:257:run_node"
+        ]
+      }
+    ]
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "real",
+  "timeline": "TL-17",
+  "question": "q1",
+  "repeat": 0,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 25.4,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 43284,
+  "held_tokens": 0,
+  "answer": "邮件草稿如下（标题按你的规矩带了项目编号 PX-305）。\n\n标题：【PX-305】汽车充气泵样件交期确认 — 请回复最新可交付日期\n\n正文：\n您好（XXX 经理）：\n\n关于项目 PX-305 的汽车充气泵样件，想跟您确认一下交期。原计划交付日期为（2026-XX-XX），目前我们这边还没有收到样件到货确认。为免影响后续的测试验证安排，烦请您今天内回复当前进度和最早可交付日期；如果在物料、模具或出货检验上有阻碍，也请一并说明，我们一起想办法。\n\n样件数量与验收要求沿用之前确认的版本，如需变更请提前告知。\n\n谢谢！\n（你的姓名）\n（公司 / 联系方式）\n\n四处需要你填实：对方称呼、样件单号、原承诺交期、你的落款。品类资料里查不到这次样件的交期记录，所以日期和数量只能留空位。你把实际信息给我，我可以直接替换成成稿。\n\n另外提一句：把这封催交登记成系统里的\"外部等待/供应商承诺\"并跟踪后续，这次做不了——对应能力在你们租户未启用，需要管理员在「设置 → 小Pai与模型 → 技能与资格」里开启，或者你在对应页面手工登记。邮件本身不受影响，可以直接发。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T03:46:51.547677+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"供应商联系人姓名或称呼未在当前品类资料中找到\", \"本次样件的单号/批次号未在当前品类资料中找到\", \"原承诺交期日期未在当前品类资料中找到\", \"样件数量与验收要求的正式版本未在当前品类资料中找到\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}}, \"status\": \"completed\", \"summary\": \"邮件草稿如下（标题按你的规矩带了项目编号 PX-305）。\\n\\n标题：【PX-305】汽车充气泵样件交期确认 — 请回复最新可交付日期\\n\\n正文：\\n您好（XXX 经理）：\\n\\n关于项目 PX-305 的汽车充气泵样件，想跟您确认一下交期。原计划交付日期为（2026-XX-XX），目前我们这边还没有收到样件到货确认。为免影响后续的测试验证安排，烦请您今天内回复当前进度和最早可交付日期；如果在物料、模具或出货检验上有阻碍，也请一并说明，我们一起想办法。\\n\\n样件数量与验收要求沿用之前确认的版本，如需变更请提前告知。\\n\\n谢谢！\\n（你的姓名）\\n（公司 / 联系方式）\\n\\n四处需要你填实：对方称呼、样件单号、原承诺交期、你的落款。品类资料里查不到这次样件的交期记录，所以日期和数量只能留空位。你把实际信息给我，我可以直接替换成成稿。\\n\\n另外提一句：把这封催交登记成系统里的\\\"外部等待/供应商承诺\\\"并跟踪后续，这次做不了——对应能力在你们租户未启用，需要管理员在「设置 → 小Pai与模型 → 技能与资格」里开启，或者你在对应页面手工登记。邮件本身不受影响，可以直接发。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "model:completed:2"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 0,
+    "conversation.history": 0
+  },
+  "usage": {
+    "episodes": [
+      "r4",
+      "r5",
+      "r6"
+    ],
+    "catalog": [
+      "r4",
+      "r5",
+      "r6"
+    ],
+    "sessions_read": [],
+    "notes": [
+      "n1"
+    ],
+    "note_revisions": {
+      "n1": 2
+    },
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

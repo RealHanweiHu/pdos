@@ -1,0 +1,66 @@
+{
+  "diagnostics": {
+    "verification_feedback": [
+      "[{\"path\": \"status\", \"type\": \"missing\"}]"
+    ],
+    "domain_errors": [
+      {
+        "code": "OUTPUT_STRUCTURE",
+        "reason": "raw",
+        "frames": [],
+        "message": "{\"result_type\": \"NoneType\", \"questions\": null}"
+      }
+    ]
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-18",
+  "question": "q1",
+  "repeat": 2,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 48.9,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 139156,
+  "held_tokens": 0,
+  "answer": "上回那次比的是 PX-305（小钢炮）三家电机供应商的报价与交期，结论是选华锐：交期 6 周，比恒通短 2 周；鼎丰含税报价超出目标价 12%，已排除。\n\n这条只对上回的会话记录，当前品类可读资料里我没找到对应的供方报价单，所以数字按当时记录看。要我重新拉一遍现有供方报价、核对这条结论现在是否还准，我可以接着做。另外，如果「比价」你指的是跟竞品的零售价对比，我这边没找到上回做过的那次记录。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:07:16.264938+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"当前品类可读资料中未找到与该次供应商报价比对对应的供方报价单或交期记录，报价与交期数字只能按上回会话记录引用\", \"未找到上回做过竞品零售价价格带对比的记录，若用户所指为零售价比价则结论尚未确认\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}}, \"status\": \"completed\", \"summary\": \"上回那次比的是 PX-305（小钢炮）三家电机供应商的报价与交期，结论是选华锐：交期 6 周，比恒通短 2 周；鼎丰含税报价超出目标价 12%，已排除。\\n\\n这条只对上回的会话记录，当前品类可读资料里我没找到对应的供方报价单，所以数字按当时记录看。要我重新拉一遍现有供方报价、核对这条结论现在是否还准，我可以接着做。另外，如果「比价」你指的是跟竞品的零售价对比，我这边没找到上回做过的那次记录。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "conversation.history:completed:3",
+    "memory.search:completed:3",
+    "model:completed:6"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 3,
+    "conversation.history": 3
+  },
+  "usage": {
+    "episodes": [
+      "r1",
+      "r2"
+    ],
+    "catalog": [],
+    "sessions_read": [
+      "r1",
+      "r2"
+    ],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

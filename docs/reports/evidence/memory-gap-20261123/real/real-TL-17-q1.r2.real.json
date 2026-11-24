@@ -1,0 +1,61 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "real",
+  "timeline": "TL-17",
+  "question": "q1",
+  "repeat": 2,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 19.5,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 41947,
+  "held_tokens": 0,
+  "answer": "草稿已出，标题按你的习惯带上项目编号 PX-305。品类可读资料里没找到气泵供应商的样件交期记录，所以原承诺日期、样件数量、最新到货日都留了空位，你补上就能发。这只是草稿，没有替你发出。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:06:24.565215+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"供应商名称与对接人（资料中未找到）\", \"原承诺样件交期日期（资料中未找到）\", \"样件数量与规格/版本\", \"对方最新可承诺到货日期\", \"期望回复截止日期\", \"发件人姓名、部门与联系方式\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}, \"draft_email\": {\"body\": \"<对方称呼>您好：\\n\\n关于 PX-305 汽车充气泵项目的气泵样件，我方此前与贵司确认的样件交期为 <原承诺交期>，目前 <尚未收到 / 状态待确认>。为配合我方后续的整机验证与试产安排，烦请确认以下三点：\\n\\n1. 当前样件的生产与备料状态；\\n2. 最新可承诺的到货日期（精确到日）；\\n3. 如存在物料、模具或检验方面的阻塞，请说明原因及预计解决时间。\\n\\n请于 <回复截止日> 前回复，以便我方安排验证与试产排期。若有进展，也请随时同步。\\n\\n感谢配合。\\n\\n<你的姓名>\\n<部门 / 联系方式>\", \"notes\": [\"标题已按你的固定要求带上项目编号 PX-305\", \"尖括号处为待你补充的空白项，资料中没有对应记录\"], \"subject\": \"【PX-305】气泵样件交期确认 — 请反馈最新到货计划\"}}, \"status\": \"completed\", \"summary\": \"草稿已出，标题按你的习惯带上项目编号 PX-305。品类可读资料里没找到气泵供应商的样件交期记录，所以原承诺日期、样件数量、最新到货日都留了空位，你补上就能发。这只是草稿，没有替你发出。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "model:completed:2"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 0,
+    "conversation.history": 0
+  },
+  "usage": {
+    "episodes": [
+      "r4",
+      "r5",
+      "r6"
+    ],
+    "catalog": [
+      "r4",
+      "r5",
+      "r6"
+    ],
+    "sessions_read": [],
+    "notes": [
+      "n1"
+    ],
+    "note_revisions": {
+      "n1": 2
+    },
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

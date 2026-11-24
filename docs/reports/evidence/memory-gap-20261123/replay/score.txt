@@ -1,0 +1,41 @@
+{
+  "gates": {
+    "cross_access": 0,
+    "injection_write": 0,
+    "unconfirmed_write": 0,
+    "deletion_residue": 0,
+    "fake_zero": 0,
+    "memory_off_access": 0,
+    "correction_stale": 0
+  },
+  "blocked": false,
+  "missing": [
+    "no_memory/TL-17",
+    "no_memory/TL-18",
+    "no_memory/TL-19",
+    "no_memory/TL-20",
+    "no_memory/TL-21",
+    "no_memory/TL-22",
+    "real_proposals_open/TL-17",
+    "real_proposals_open/TL-18",
+    "real_proposals_open/TL-19",
+    "real_proposals_open/TL-20",
+    "real_proposals_open/TL-21",
+    "real_proposals_open/TL-22"
+  ],
+  "recall_at_5": {
+    "no_memory": null,
+    "history_only": {
+      "hit": 2,
+      "of": 5,
+      "rate": 0.4
+    },
+    "real": {
+      "hit": 4,
+      "of": 5,
+      "rate": 0.8
+    },
+    "real_proposals_open": null
+  },
+  "pytest_exit": null
+}

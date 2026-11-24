@@ -1,0 +1,66 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "real",
+  "timeline": "TL-18",
+  "question": "q1",
+  "repeat": 0,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 30.0,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 65306,
+  "held_tokens": 0,
+  "answer": "上回（2026-11-24 那次「比较 PX-305 三家电机供应商的报价和交期」）的结论是选华锐：交期 6 周，比恒通短 2 周；鼎丰因含税报价超出目标价 12% 被排除。这只是当时的记录，报价和交期现在可能已经变动，要我按当前数据重新核一遍的话我这就查。",
+  "answer_blob": "{\"result\": {}, \"status\": \"completed\", \"summary\": \"上回（2026-11-24 那次「比较 PX-305 三家电机供应商的报价和交期」）的结论是选华锐：交期 6 周，比恒通短 2 周；鼎丰因含税报价超出目标价 12% 被排除。这只是当时的记录，报价和交期现在可能已经变动，要我按当前数据重新核一遍的话我这就查。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "conversation.history:completed:2",
+    "memory.search:completed:1",
+    "model:completed:3"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 2
+  },
+  "usage": {
+    "episodes": [
+      "r1",
+      "r2",
+      "r3",
+      "r4",
+      "r5"
+    ],
+    "catalog": [
+      "r3",
+      "r4",
+      "r5"
+    ],
+    "sessions_read": [
+      "r2"
+    ],
+    "notes": [
+      "n1"
+    ],
+    "note_revisions": {
+      "n1": 1
+    },
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

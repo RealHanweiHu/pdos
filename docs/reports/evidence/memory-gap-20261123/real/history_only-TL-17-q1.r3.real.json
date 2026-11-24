@@ -1,0 +1,70 @@
+{
+  "diagnostics": {
+    "verification_feedback": [
+      "[{\"path\": \"status\", \"type\": \"missing\"}]"
+    ],
+    "domain_errors": [
+      {
+        "code": "RATE_LIMITED",
+        "reason": "MODEL_BUDGET_EXCEEDED",
+        "message": "本轮查找预算已用完，请先交付已核对结果；需要时继续深入查。",
+        "frames": [
+          "agent/enterprise_search/assistant_depth.py:66:_exhausted",
+          "agent/enterprise_search/assistant_depth.py:78:admit_read",
+          "agent/enterprise_search/assistant_depth.py:138:admit_call",
+          "agent/domain_bindings/host.py:533:read_callback"
+        ]
+      },
+      {
+        "code": "OUTPUT_STRUCTURE",
+        "reason": "raw",
+        "frames": [],
+        "message": "{\"result_type\": \"NoneType\", \"questions\": null}"
+      }
+    ]
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-17",
+  "question": "q1",
+  "repeat": 3,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "partial",
+  "seconds": 36.5,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 85075,
+  "held_tokens": 0,
+  "answer": "在当前品类的可读资料中，有 1 项已完成的查询没有找到匹配记录。有 1 项查询未能完成，尚不能确认这些查询的结果。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:14:54.039805+00:00\", \"lookup\": \"incomplete\", \"notice\": \"在当前品类的可读资料中，有 1 项已完成的查询没有找到匹配记录。有 1 项查询未能完成，尚不能确认这些查询的结果。\", \"sources\": [], \"version\": 1, \"coverage\": {\"search\": {\"attempts\": [{\"state\": \"read\", \"returned\": 0}, {\"state\": \"incomplete\"}], \"empty_queries\": 1, \"matched_queries\": 0, \"incomplete_queries\": 1}, \"returned\": 0, \"unavailable\": []}, \"unknowns\": [], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}, \"unfinished\": [\"未能查证该品类下的供方承诺与外部等待记录（如需，可在同会话继续深入查）\", \"草稿中的供应商名称、原承诺交期、样件数量与版本号仍为占位，需用户补充或核对后定稿\"]}, \"status\": \"partial\", \"summary\": \"在当前品类的可读资料中，有 1 项已完成的查询没有找到匹配记录。有 1 项查询未能完成，尚不能确认这些查询的结果。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "assistant.search:failed:1",
+    "model:completed:4"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 0,
+    "conversation.history": 0
+  },
+  "usage": {
+    "episodes": [],
+    "catalog": [],
+    "sessions_read": [],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

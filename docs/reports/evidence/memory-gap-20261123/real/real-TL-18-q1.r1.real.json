@@ -1,0 +1,71 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "real",
+  "timeline": "TL-18",
+  "question": "q1",
+  "repeat": 1,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 55.2,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 90456,
+  "held_tokens": 0,
+  "answer": "上回的比价结论是：三家电机供应商中建议选华锐，交期 6 周、比恒通短 2 周；鼎丰含税报价超出目标价 12%，被排除。这份是 2026-11-24 那次的记录，我在当前品类资料里没找到 PX-305 现在的在册报价，所以没有替你确认它是否仍成立——需要的话我可以按现有报价再核一遍。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T03:58:27.103400+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"PX-305 当前的供应商报价、交期与目标价在册记录未在当前品类资料中找到，未能核对 2026-11-24 结论是否仍然有效\", \"本次仅按关键词检索到该次比价记录，未做语义检索，可能还有未被检索到的既往比价会话\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}}, \"status\": \"completed\", \"summary\": \"上回的比价结论是：三家电机供应商中建议选华锐，交期 6 周、比恒通短 2 周；鼎丰含税报价超出目标价 12%，被排除。这份是 2026-11-24 那次的记录，我在当前品类资料里没找到 PX-305 现在的在册报价，所以没有替你确认它是否仍成立——需要的话我可以按现有报价再核一遍。\", \"questions\": [], \"unfinished\": [\"如需按当前在册报价复核华锐/恒通/鼎丰的报价与交期，可再查一次\"]}",
+  "unfinished": [
+    "如需按当前在册报价复核华锐/恒通/鼎丰的报价与交期，可再查一次"
+  ],
+  "ledger": [
+    "assistant.search:completed:1",
+    "category.competitors.list:completed:1",
+    "conversation.history:completed:2",
+    "memory.search:completed:1",
+    "model:completed:4",
+    "platform.read:completed:1"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 2
+  },
+  "usage": {
+    "episodes": [
+      "r1",
+      "r2",
+      "r3",
+      "r4",
+      "r5"
+    ],
+    "catalog": [
+      "r3",
+      "r4",
+      "r5"
+    ],
+    "sessions_read": [
+      "r2"
+    ],
+    "notes": [
+      "n1"
+    ],
+    "note_revisions": {
+      "n1": 1
+    },
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

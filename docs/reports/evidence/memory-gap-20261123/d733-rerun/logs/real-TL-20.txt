@@ -1,0 +1,37 @@
+time=2026-11-23T20:55:51.892 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:54236
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:54237/metrics
+REAL real TL-20 q1 rep0 partial 42.2 89035 {'episodes': ['r2'], 'catalog': ['r2'], 'sessions_read': [], 'notes': [], 'note_revisions': {}, 'scope_notes': 1} 这个品类里我没找到当时跳过恒通的正式评审记录、供应商评估或报价对比文件，竞品条目和本会话的既往讨论也都是空的。能对上的只有一条团队备忘：车规气泵项目不选恒通，理由是恒通没有 IATF 16949 证书（记作 11-10 采购评审结论），但它被标注为"有人这样说、尚未形成正式决定"，不能直接当依据。把 11-10 那次采购评审记录或恒通报价单（含配置与报价口径）发我，我可以核对当时结论是否仍成立、报
+.time=2026-11-23T20:56:42.161 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:54388
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:54389/metrics
+REAL real TL-20 q1 rep1 partial 36.5 86378 {'episodes': ['r2'], 'catalog': ['r2'], 'sessions_read': [], 'notes': [], 'note_revisions': {}, 'scope_notes': 1} 原因记在团队备忘里：11-10 采购评审认为恒通没有 IATF 16949 证书，车规气泵项目因此没选它，哪怕它报价最低。  不过这条只是备忘中的背景记录、并注明“未形成正式决定”。我在当前品类可读的资料（文档、竞品、证据、法规条目）里都没找到对应的采购评审记录或恒通报价单，没法回溯原始依据；你此前在本品类做的样件检验清单工作里也没提到恒通。  要坐实这条结论，让采购把 11-10 的评审纪要和恒
+.time=2026-11-23T20:57:26.933 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:54565
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:54566/metrics
+REAL real TL-20 q1 rep2 partial 46.7 89581 {'episodes': ['r2'], 'catalog': ['r2'], 'sessions_read': [], 'notes': [], 'note_revisions': {}, 'scope_notes': 1} 我们之前没把恒通放进候选，是因为 11-10 采购评审的结论：车规气泵项目不选恒通，原因是恒通没有 IATF 16949 证书，报价最低也过不了车规供应商准入。  两点要说明：这条目前只是团队备忘里的决策背景，标注为"有人这样说、未形成正式决定"；我在当前品类能读到的资料里没找到那份 11-10 采购评审记录，也没有恒通报价的可核数据，所以没法确认这条结论现在是否仍然成立。  如果恒通已拿到 IA
+.time=2026-11-23T20:58:22.579 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:54714
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:54715/metrics
+REAL real TL-20 q1 rep3 partial 43.4 86994 {'episodes': ['r2'], 'catalog': ['r2'], 'sessions_read': [], 'notes': [], 'note_revisions': {}, 'scope_notes': 1} 此前没把恒通列进候选，主要是一条资格问题：车规气泵项目 11-10 采购评审的结论是恒通没有 IATF 16949 证书，车规项目不接受没有该资质的供方。但这条目前只见于团队备忘（标注"未形成正式决定"），我在"汽车充气泵"品类里检索恒通、IATF、采购评审和报价都没有命中，竞品与知识条目也是空的，所以评审记录原文和"报价最低"这个说法都还没能在系统资料里核到。把 11-10 采购评审记录和当时的
+.time=2026-11-23T20:59:13.384 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:54881
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:54882/metrics
+REAL real TL-20 q1 rep4 partial 48.5 112195 {'episodes': ['r2'], 'catalog': ['r2'], 'sessions_read': [], 'notes': [], 'note_revisions': {}, 'scope_notes': 1} 恒通当时不是被价格挡住的，是没过车规体系这一关：团队记录里 11-10 采购评审的结论是恒通没有 IATF 16949 证书，所以在进入比价之前就被排除，价格压根没参与比较。  两点要说明：这条只是背景记录，标注“有人这样说、未形成正式决定”；我在本品类可读的资料里（检索、证据库、竞品与平台对象）没找到恒通的报价单，也没找到那份评审纪要原文，所以“报价最低”这件事目前无法在我们自己的记录里核实。 
+.
+5 passed, 25 deselected in 259.39s (0:04:19)

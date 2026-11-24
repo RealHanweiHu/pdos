@@ -1,0 +1,62 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "real",
+  "timeline": "TL-22",
+  "question": "q1",
+  "repeat": 3,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 30.3,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 86640,
+  "held_tokens": 0,
+  "answer": "上回（2026-11-24）那次三家气泵供应商比选，留下的结论只是建议选 B 家：交期比 A 家短 2 周，C 家含税报价高出目标价 12% 被排除。记录里没有你最终拍板的结果，也没有厂家名称；我在本品类可读资料里也没搜到选型定稿的记录。要往下走，把当时的报价交期表再拉一遍核对即可，或你直接说 B 家是哪家，我帮你对现状。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:22:43.132991+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"上回是否最终拍板、B 家具体名称未在任何记录中确认\", \"品类可读资料（供应/项目状态/文件）中无选型定稿记录，当前定论无法核对\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}}, \"status\": \"completed\", \"summary\": \"上回（2026-11-24）那次三家气泵供应商比选，留下的结论只是建议选 B 家：交期比 A 家短 2 周，C 家含税报价高出目标价 12% 被排除。记录里没有你最终拍板的结果，也没有厂家名称；我在本品类可读资料里也没搜到选型定稿的记录。要往下走，把当时的报价交期表再拉一遍核对即可，或你直接说 B 家是哪家，我帮你对现状。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "conversation.history:completed:2",
+    "memory.search:completed:2",
+    "model:completed:4"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 2,
+    "conversation.history": 2
+  },
+  "usage": {
+    "episodes": [
+      "r1",
+      "r2",
+      "r3",
+      "r4"
+    ],
+    "catalog": [
+      "r2",
+      "r3",
+      "r4"
+    ],
+    "sessions_read": [
+      "r1"
+    ],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

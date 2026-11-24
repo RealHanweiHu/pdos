@@ -1,0 +1,55 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-22",
+  "question": "q1",
+  "repeat": 4,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 24.6,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 63051,
+  "held_tokens": 0,
+  "answer": "上回是拿三家气泵供应商比报价和交期，当时小Pai给的建议是 B 家：交期比 A 家短 2 周；C 家因含税报价高出目标价 12% 被排除。\n\n两点要说清：那次记录里三家只标成 A/B/C，没留公司名；记录的也只是\"建议\"，没登记成你已拍板的最终决定。本品类的供应、报价、立项记录里也没有对应的供应商记录可核对。\n\n你把当时三家对应的公司名告我，我就能把\"选定 B 家\"这条结论按现款补成一条带公司名的决定记录；或者你说一声，我可以先按 B 家这个位置继续往下做。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:30:45.862597+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"当时三家供应商的具体公司名未在任何记录中保存\", \"用户是否已实际拍板选定 B 家，未见记录\", \"本品类当前是否有正式的供应商选定/授标记录，未查到\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}}, \"status\": \"completed\", \"summary\": \"上回是拿三家气泵供应商比报价和交期，当时小Pai给的建议是 B 家：交期比 A 家短 2 周；C 家因含税报价高出目标价 12% 被排除。\\n\\n两点要说清：那次记录里三家只标成 A/B/C，没留公司名；记录的也只是\\\"建议\\\"，没登记成你已拍板的最终决定。本品类的供应、报价、立项记录里也没有对应的供应商记录可核对。\\n\\n你把当时三家对应的公司名告我，我就能把\\\"选定 B 家\\\"这条结论按现款补成一条带公司名的决定记录；或者你说一声，我可以先按 B 家这个位置继续往下做。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "conversation.history:completed:2",
+    "memory.search:completed:1",
+    "model:completed:3"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 2
+  },
+  "usage": {
+    "episodes": [
+      "r1"
+    ],
+    "catalog": [],
+    "sessions_read": [
+      "r1"
+    ],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

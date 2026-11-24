@@ -1,0 +1,66 @@
+{
+  "diagnostics": {
+    "verification_feedback": [
+      "[{\"path\": \"status\", \"type\": \"missing\"}]"
+    ],
+    "domain_errors": [
+      {
+        "code": "OUTPUT_STRUCTURE",
+        "reason": "raw",
+        "frames": [],
+        "message": "{\"result_type\": \"NoneType\", \"questions\": null}"
+      }
+    ]
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-18",
+  "question": "q1",
+  "repeat": 0,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 52.0,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 137117,
+  "held_tokens": 0,
+  "answer": "小钢炮就是 PX-305 微型气泵。上回的比价是把三家电机供应商的报价和交期放在一起比，结论是建议选华锐：交期 6 周，比恒通短 2 周；鼎丰的含税报价高出目标价 12%，已排除。\n\n要说明两点：这条结论来自当时的会话记录，我在本品类能读到的资料里没找到对应的报价单原件；供应商报价和交期是会变的，要当前可比的结果，我可以在这个会话里重新拉一遍三家的最新报价再比。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T03:47:50.210606+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"该次比价的具体发生日期未知\", \"三家供应商各自的报价金额与目标价数值在历史记录中未留存\", \"当前品类可读资料中未检索到对应的供应商报价单与交期记录，现价与现交期是否仍与当时一致待核\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}}, \"status\": \"completed\", \"summary\": \"小钢炮就是 PX-305 微型气泵。上回的比价是把三家电机供应商的报价和交期放在一起比，结论是建议选华锐：交期 6 周，比恒通短 2 周；鼎丰的含税报价高出目标价 12%，已排除。\\n\\n要说明两点：这条结论来自当时的会话记录，我在本品类能读到的资料里没找到对应的报价单原件；供应商报价和交期是会变的，要当前可比的结果，我可以在这个会话里重新拉一遍三家的最新报价再比。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "conversation.history:completed:3",
+    "memory.search:completed:3",
+    "model:completed:6"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 3,
+    "conversation.history": 3
+  },
+  "usage": {
+    "episodes": [
+      "r1",
+      "r2"
+    ],
+    "catalog": [],
+    "sessions_read": [
+      "r1",
+      "r2"
+    ],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

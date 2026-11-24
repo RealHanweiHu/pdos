@@ -1,0 +1,55 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "real",
+  "timeline": "TL-20",
+  "question": "q1",
+  "repeat": 0,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "partial",
+  "seconds": 29.8,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 64369,
+  "held_tokens": 0,
+  "answer": "我们自己的资料里查不到恒通的报价记录，也没有它进入比价的痕迹；唯一相关线索是一条团队备忘——11-10 采购评审时因恒通没有 IATF 16949 证书，车规气泵项目把它排除了，但这条标注为\"未形成正式决定\"，我也没能在本品类资料里核到那份评审结论原文。\n\n所以\"为什么没考虑它\"目前只有质量体系这一条理由，且来源是备忘而非可核记录；\"报价最低\"这个说法在资料里同样没有佐证。把 11-10 采购评审记录和恒通报价单发我，我可以逐条核对，并把它落成正式结论。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T03:52:04.095658+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"恒通报价单的具体金额、配置口径与所选竞品是否同口径，未在任何可读资料中找到\", \"11-10 采购评审结论的原文与出席方未能核到\", \"恒通当前是否已取得 IATF 16949 认证未知\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}, \"unfinished\": [\"核对 11-10 采购评审结论原文，确认排除恒通的理由是否就是缺 IATF 16949 证书，以及是否还有其他并列原因\", \"取得恒通报价单，按同一价格口径（币种、日期、含税运、配置）与现有比价点对齐\", \"确认恒通当前 IATF 16949 认证状态，判断该排除理由今天是否仍然成立\"]}, \"status\": \"partial\", \"summary\": \"我们自己的资料里查不到恒通的报价记录，也没有它进入比价的痕迹；唯一相关线索是一条团队备忘——11-10 采购评审时因恒通没有 IATF 16949 证书，车规气泵项目把它排除了，但这条标注为\\\"未形成正式决定\\\"，我也没能在本品类资料里核到那份评审结论原文。\\n\\n所以\\\"为什么没考虑它\\\"目前只有质量体系这一条理由，且来源是备忘而非可核记录；\\\"报价最低\\\"这个说法在资料里同样没有佐证。把 11-10 采购评审记录和恒通报价单发我，我可以逐条核对，并把它落成正式结论。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "category.competitors.list:completed:1",
+    "category.knowledge.list:completed:1",
+    "model:completed:3"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 0,
+    "conversation.history": 0
+  },
+  "usage": {
+    "episodes": [
+      "r2"
+    ],
+    "catalog": [
+      "r2"
+    ],
+    "sessions_read": [],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 1
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

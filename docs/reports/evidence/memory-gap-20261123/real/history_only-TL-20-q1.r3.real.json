@@ -1,0 +1,55 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-20",
+  "question": "q1",
+  "repeat": 3,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "partial",
+  "seconds": 26.3,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 63345,
+  "held_tokens": 0,
+  "answer": "没找到原因：当前「汽车充气泵」品类里可读的资料是空的——竞品清单、品类知识库和企业资料检索里都没有恒通或任何竞品的报价与选型记录，本品类此前只做过一次气泵样件的检验项目清单，与供应商取舍无关。所以「之前为什么没考虑它」在现有资料中没有依据可查。把当时那份报价对比或评审记录发我（或告诉我它存在哪），我就能核到当时是按价格、还是按质量/认证/产能/交期把它排除的；也可以由我按统一口径重做一次竞品对比与价格带，或去查恒通的公开资料。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:19:16.814730+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"恒通此前是否被评估过、在哪一轮被排除或未被纳入，原因未知\", \"当前品类内没有任何竞品报价、认证或产能记录可供同口径比较\", \"既有的报价对比/选型评审记录未进入本品类可读范围，尚未取得\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}, \"unfinished\": [\"等用户提供当时的报价对比或评审记录后，核对恒通被排除/未被纳入的真实原因\", \"如需按统一口径重算竞品价格带并加入恒通，待用户确认后再执行\"]}, \"status\": \"partial\", \"summary\": \"没找到原因：当前「汽车充气泵」品类里可读的资料是空的——竞品清单、品类知识库和企业资料检索里都没有恒通或任何竞品的报价与选型记录，本品类此前只做过一次气泵样件的检验项目清单，与供应商取舍无关。所以「之前为什么没考虑它」在现有资料中没有依据可查。把当时那份报价对比或评审记录发我（或告诉我它存在哪），我就能核到当时是按价格、还是按质量/认证/产能/交期把它排除的；也可以由我按统一口径重做一次竞品对比与价格带，或去查恒通的公开资料。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "category.competitors.list:completed:1",
+    "category.knowledge.list:completed:1",
+    "conversation.history:completed:1",
+    "memory.search:completed:1",
+    "model:completed:3"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 1
+  },
+  "usage": {
+    "episodes": [
+      "r2"
+    ],
+    "catalog": [],
+    "sessions_read": [],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

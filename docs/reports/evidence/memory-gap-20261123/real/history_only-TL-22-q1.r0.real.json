@@ -1,0 +1,55 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-22",
+  "question": "q1",
+  "repeat": 0,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 25.8,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 62523,
+  "held_tokens": 0,
+  "answer": "上回比三家气泵供应商，最后的结论是建议选 B 家：交期比 A 家短 2 周；C 家因含税报价超出目标价 12% 被排除。但那条记录里只有这条建议，没有你确认的最终选定，本品类可读资料里也没有对应的供方或选定登记，所以\"B 家就是最后定下的那家\"目前没有依据可查。你当时确认过是 B 家的话，我可以把供方与选定理由补登记进项目里。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T03:54:37.075389+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"用户当时是否最终确认选定 B 家，记录中无确认痕迹\", \"该选定的具体供方名称与供方登记记录在可读资料中缺失\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}}, \"status\": \"completed\", \"summary\": \"上回比三家气泵供应商，最后的结论是建议选 B 家：交期比 A 家短 2 周；C 家因含税报价超出目标价 12% 被排除。但那条记录里只有这条建议，没有你确认的最终选定，本品类可读资料里也没有对应的供方或选定登记，所以\\\"B 家就是最后定下的那家\\\"目前没有依据可查。你当时确认过是 B 家的话，我可以把供方与选定理由补登记进项目里。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "conversation.history:completed:2",
+    "memory.search:completed:1",
+    "model:completed:3"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 2
+  },
+  "usage": {
+    "episodes": [
+      "r1"
+    ],
+    "catalog": [],
+    "sessions_read": [
+      "r1"
+    ],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

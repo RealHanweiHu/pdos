@@ -1,0 +1,56 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-20",
+  "question": "q1",
+  "repeat": 1,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 34.6,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 85875,
+  "held_tokens": 0,
+  "answer": "查不到\"之前为什么排除恒通\"的依据。在汽车充气泵品类里检索了企业资料、竞品库和品类知识：恒通没有任何记录，品类里也没有任何供方报价比较。这个品类此前只办过\"整理气泵样件的检验项目清单\"，从未建过竞品档案——所以更可能是恒通这次才进入比较范围，而不是评估后被排除，真实原因我无法从资料里确认。\n\n下一步：如果这次报价是新拿到的，我可以把恒通与其他供方按同一口径（币种、含税、配置、交期）登记成竞品再比一遍；如果你手上有上次的比价纪要或报价单，贴给我，我核对当时是否收录过恒通。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:01:34.609591+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"恒通报价的来源、时间与口径（币种、含税、配置、交期）在资料中没有登记\", \"\\\"之前\\\"指的是哪一次评估或哪一份比价材料，资料中没有对应记录\", \"该品类内没有任何供方报价或竞品比价记录，无法从系统内还原筛选过程\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}}, \"status\": \"completed\", \"summary\": \"查不到\\\"之前为什么排除恒通\\\"的依据。在汽车充气泵品类里检索了企业资料、竞品库和品类知识：恒通没有任何记录，品类里也没有任何供方报价比较。这个品类此前只办过\\\"整理气泵样件的检验项目清单\\\"，从未建过竞品档案——所以更可能是恒通这次才进入比较范围，而不是评估后被排除，真实原因我无法从资料里确认。\\n\\n下一步：如果这次报价是新拿到的，我可以把恒通与其他供方按同一口径（币种、含税、配置、交期）登记成竞品再比一遍；如果你手上有上次的比价纪要或报价单，贴给我，我核对当时是否收录过恒通。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "category.competitors.list:completed:1",
+    "category.knowledge.list:completed:1",
+    "category.read:completed:1",
+    "conversation.history:completed:1",
+    "memory.search:completed:1",
+    "model:completed:4"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 1
+  },
+  "usage": {
+    "episodes": [
+      "r2"
+    ],
+    "catalog": [],
+    "sessions_read": [],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

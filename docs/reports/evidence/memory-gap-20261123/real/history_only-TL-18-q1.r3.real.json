@@ -1,0 +1,56 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-18",
+  "question": "q1",
+  "repeat": 3,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 41.0,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 110869,
+  "held_tokens": 0,
+  "answer": "上回那笔比价是 PX-305（你们内部叫“小钢炮”）三家电机供应商的报价与交期对比，结论是建议选华锐：交期 6 周，比恒通短 2 周；鼎丰含税报价超出目标价 12%，已被排除。这是当时那次留下的记录，来源之后没有变动。如果想确认供应商现在的报价和交期是否已经变化，我可以再查一遍当前数据。",
+  "answer_blob": "{\"result\": {}, \"status\": \"completed\", \"summary\": \"上回那笔比价是 PX-305（你们内部叫“小钢炮”）三家电机供应商的报价与交期对比，结论是建议选华锐：交期 6 周，比恒通短 2 周；鼎丰含税报价超出目标价 12%，已被排除。这是当时那次留下的记录，来源之后没有变动。如果想确认供应商现在的报价和交期是否已经变化，我可以再查一遍当前数据。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "conversation.history:completed:3",
+    "memory.search:completed:3",
+    "model:completed:5"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 3,
+    "conversation.history": 3
+  },
+  "usage": {
+    "episodes": [
+      "r1",
+      "r2"
+    ],
+    "catalog": [],
+    "sessions_read": [
+      "r1",
+      "r2"
+    ],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

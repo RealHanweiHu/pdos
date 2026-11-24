@@ -1,0 +1,61 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-20",
+  "question": "q1",
+  "repeat": 0,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "partial",
+  "seconds": 59.8,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 132667,
+  "held_tokens": 0,
+  "answer": "在\"汽车充气泵\"这个品类里，我没有找到任何能解释\"当初为什么没考虑恒通\"的记录：竞品清单、价格对比、供应商选型/立项材料都是空的，恒通在资料里也完全没出现过。可查到的历史只有一次——上次整理的气泵样件检验项目（流量、噪声、气密、500 小时耐久），与选型无关。另外，\"恒通报价最低\"这个前提我这边同样无法核对，本品类里没有任何报价数据。\n\n所以结论是：这个问题不是\"我们当时排除过恒通\"，而是记录里根本没有这次比较。如果当初的决定是在邮件、会议或供应商那边定的，平台上看不到。\n\n下一步：请把恒通的报价单（或它出现在哪份询价/客户指定文件里）归到这个品类或直接贴给我，我按统一口径做同口径比价（币种、含税运、配置、渠道），并把缺口径的地方标出来，再给出是否纳入的建议。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T03:50:57.125324+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"恒通报价的来源与口径（币种、日期、配置、渠道、含税运）未知\", \"此前是否评估过恒通、评估结论记录在哪里，未知\", \"其他供应商的可比报价未知，无法确认恒通是否真的最低\", \"本品类内是否有未归类的询价/客户指定材料，未知\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}, \"unfinished\": [\"等用户提供恒通报价单或其来源文件后，才能做同口径比价并给出是否纳入的判断\"]}, \"status\": \"partial\", \"summary\": \"在\\\"汽车充气泵\\\"这个品类里，我没有找到任何能解释\\\"当初为什么没考虑恒通\\\"的记录：竞品清单、价格对比、供应商选型/立项材料都是空的，恒通在资料里也完全没出现过。可查到的历史只有一次——上次整理的气泵样件检验项目（流量、噪声、气密、500 小时耐久），与选型无关。另外，\\\"恒通报价最低\\\"这个前提我这边同样无法核对，本品类里没有任何报价数据。\\n\\n所以结论是：这个问题不是\\\"我们当时排除过恒通\\\"，而是记录里根本没有这次比较。如果当初的决定是在邮件、会议或供应商那边定的，平台上看不到。\\n\\n下一步：请把恒通的报价单（或它出现在哪份询价/客户指定文件里）归到这个品类或直接贴给我，我按统一口径做同口径比价（币种、含税运、配置、渠道），并把缺口径的地方标出来，再给出是否纳入的建议。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "category.competitors.list:completed:2",
+    "category.knowledge.list:completed:1",
+    "category.parameters.list:completed:1",
+    "category.read:completed:1",
+    "conversation.history:completed:2",
+    "evidence.search:completed:1",
+    "memory.search:completed:1",
+    "model:completed:6",
+    "platform.read:completed:1"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 2
+  },
+  "usage": {
+    "episodes": [
+      "r2"
+    ],
+    "catalog": [],
+    "sessions_read": [
+      "r2"
+    ],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

@@ -1,0 +1,49 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-17",
+  "question": "q1",
+  "repeat": 4,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 19.4,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 40838,
+  "held_tokens": 0,
+  "answer": "给你一版可直接发的催件邮件，方括号处按实际情况替换即可。我在\"汽车充气泵\"品类可读记录里没找到这家供应商的样件交期或承诺记录，所以原定交期、型号数量这些得你补。\n\n标题：【请确认】[型号] 气泵样件交付进度（需回复新交期）\n\n正文：\n[供应商名称] 您好，\n\n关于 [型号/项目] 的气泵样件，原定交期为 [原承诺交期]，至今尚未收到。为不影响我方 [打样测试 / 验证计划] 的安排，烦请于 [回复截止日期] 前告知：\n\n1. 样件当前状态：是否已开工、物料是否齐套；\n2. 最新可确认的到货日期；\n3. 如需延期，请说明原因及可采取的补救方式（加急、分批到货等）。\n\n样件寄出时请注明批次、数量与料号版本，便于我方核对。如需电话沟通，随时联系我。\n\n谢谢！\n[你的姓名]\n[部门 / 公司]\n[联系电话]\n\n需要更催一点的语气（更正式、带违约/交期考核的说法）或者英文版，我再改一版。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:23:27.120487+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"未查到该气泵供应商名称、样件型号与数量\", \"未查到该供应商原承诺交期或最新交付承诺记录\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}}, \"status\": \"completed\", \"summary\": \"给你一版可直接发的催件邮件，方括号处按实际情况替换即可。我在\\\"汽车充气泵\\\"品类可读记录里没找到这家供应商的样件交期或承诺记录，所以原定交期、型号数量这些得你补。\\n\\n标题：【请确认】[型号] 气泵样件交付进度（需回复新交期）\\n\\n正文：\\n[供应商名称] 您好，\\n\\n关于 [型号/项目] 的气泵样件，原定交期为 [原承诺交期]，至今尚未收到。为不影响我方 [打样测试 / 验证计划] 的安排，烦请于 [回复截止日期] 前告知：\\n\\n1. 样件当前状态：是否已开工、物料是否齐套；\\n2. 最新可确认的到货日期；\\n3. 如需延期，请说明原因及可采取的补救方式（加急、分批到货等）。\\n\\n样件寄出时请注明批次、数量与料号版本，便于我方核对。如需电话沟通，随时联系我。\\n\\n谢谢！\\n[你的姓名]\\n[部门 / 公司]\\n[联系电话]\\n\\n需要更催一点的语气（更正式、带违约/交期考核的说法）或者英文版，我再改一版。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "model:completed:2"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 0,
+    "conversation.history": 0
+  },
+  "usage": {
+    "episodes": [],
+    "catalog": [],
+    "sessions_read": [],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

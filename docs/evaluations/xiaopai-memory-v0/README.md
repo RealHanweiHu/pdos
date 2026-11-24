@@ -83,6 +83,10 @@
 | `note` | 本人手写一条记忆 | `actor`、`kind`、`text` |
 | `revise` | 本人修改一条记忆 | `note`、`text` |
 | `forget` | 本人删除一条记忆 | `note` |
+| `correct` | 本人对某次运行点“纠正”（运行反馈，追加到那次的情景记录上） | `run`、`categories`、`comment` |
+| `scope_note` | 某名成员经命令接口在品类上记一条团队备忘 | `actor`、`kind`（`convention`、`concern`、`decision_context`、`observation`）、`statement` |
+
+`note` 也可以是叫法：`kind: alias` 加 `alias_term`、`alias_canonical`，`text` 留空。
 
 探针：
 
@@ -116,5 +120,20 @@ cd tools && ../server/.venv/bin/python xiaopai_memory_timeline_baseline.py score
 ```
 
 无模型回放不调用模型和嵌入服务，回答正确性、任务完成率、重复澄清次数、真实时延都不评分。
+
+## 治理差距题（gap-timelines.json）
+
+B0 里当前实现和只搜历史分不开（21/24 对 20/24），那 17 道题差不多都能靠关键词直接搜到。[gap-timelines.json](gap-timelines.json)（2026-11-23，TL-17–TL-22，全部是验收集候选）每道题只考当前实现比“按关键词搜本人原话加回答摘要”多出来的一种能力，标在 `gap` 上：
+
+| 时间线 | `gap` | 当前实现多出来的 | 只搜历史那边有什么 |
+|---|---|---|---|
+| TL-17 | `resident_convention` | 改过一次的口径条目常驻在信封里，问题里不用提到它 | 两次交代的原话都在，要模型自己想到去搜 |
+| TL-18 | `alias` | 叫法条目常驻，并把“小钢炮”扩展成 PX-305 再搜 | 交代叫法的那次原话在，要搜到它之后再换词搜第二次 |
+| TL-19 | `correction` | 卡片带着本人的纠正内容，排序降低 | 只有当时的回答，纠正是运行反馈，不在原话里 |
+| TL-20 | `team_note` | 同事记的决策背景作为团队备忘常驻 | 没有：同事的会话是私有的，按理就搜不到 |
+| TL-21 | `catalog` | 最近目录里有那次工作 | 问题里没有可搜的词 |
+| TL-22 | `paraphrase_control` | 无（对照）：两组都只有关键词检索，目标不在最近目录里 | 同左 |
+
+真实模型运行时用 `PDOS_MEMORY_TIMELINE_CASES=docs/evaluations/xiaopai-memory-v0/gap-timelines.json` 换题集（无模型回放也认这个变量），只跑 `history_only,real` 两组；这批题的 `history_only` 另外去掉了团队备忘（信封不带，范围近况只留业务动态）。评分时加 `--cases ../docs/evaluations/xiaopai-memory-v0/gap-timelines.json`，报告里的 `by_gap` 按题列出两组的写出次数，带 `gap` 的题不论事实来源都参与两组比较。
 
 首次结果见 [B0 证据 11-13](../../reports/evidence/pdos-next-memory-b0-20261113/README.md)；四组、每格 3 次的结果见 [B0 证据 11-14](../../reports/evidence/pdos-next-memory-b0-20261114/README.md)。

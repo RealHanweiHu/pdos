@@ -1,0 +1,59 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-19",
+  "question": "q1",
+  "repeat": 3,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "partial",
+  "seconds": 55.2,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 134665,
+  "held_tokens": 0,
+  "answer": "上次三家注塑件供应商按含税单价比价时，鼎丰是 4.1 元/件，高出目标价 12%，当时已排除，建议选华锐（3.2 元/件，最低）。\n\n现在还算不算候选：我这边查不到当前记录——这个品类下没有任何供方比价资料或供应商条目，也没有关联的产品与项目对象，所以现状无从确认。按上次的结论，鼎丰仍算“已排除”，除非报价或目标价后来有变动。\n\n如果你手上有新的含税报价，或知道这些记录挂在哪个项目里，说一句我就更新候选名单并重算与目标价的差额。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:17:34.803472+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"当前品类内查不到鼎丰的供方记录或比价资料，无法确认其现行的候选状态\", \"上次结论中“超出目标价 12%”所依据的目标价，在当前可读资料里没有对应记录\", \"该次比价会话记录未显示三项候选的完整名单与各家报价明细（只记录了华锐与鼎丰）\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}, \"unfinished\": [\"鼎丰当前是否仍在候选名单，需要用最新供方报价与目标价核对\"]}, \"status\": \"partial\", \"summary\": \"上次三家注塑件供应商按含税单价比价时，鼎丰是 4.1 元/件，高出目标价 12%，当时已排除，建议选华锐（3.2 元/件，最低）。\\n\\n现在还算不算候选：我这边查不到当前记录——这个品类下没有任何供方比价资料或供应商条目，也没有关联的产品与项目对象，所以现状无从确认。按上次的结论，鼎丰仍算“已排除”，除非报价或目标价后来有变动。\\n\\n如果你手上有新的含税报价，或知道这些记录挂在哪个项目里，说一句我就更新候选名单并重算与目标价的差额。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "category.knowledge.list:completed:1",
+    "category.read:completed:1",
+    "conversation.history:completed:2",
+    "mcp.tools.list:completed:1",
+    "memory.search:completed:1",
+    "model:completed:6",
+    "platform.read:completed:2"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 2
+  },
+  "usage": {
+    "episodes": [
+      "r1"
+    ],
+    "catalog": [],
+    "sessions_read": [
+      "r1"
+    ],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

@@ -1,0 +1,64 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": [
+      {
+        "code": "VALIDATION_FAILED",
+        "reason": "VALIDATION_FAILED",
+        "message": "工具参数不符合要求，请按工具定义修正。",
+        "frames": [
+          "agent/kernel/tool_arguments.py:25:tool_arguments",
+          "agent/domain_bindings/domain_reads.py:289:call",
+          "agent/domain_bindings/host.py:537:read_callback",
+          "agent/domain_bindings/host.py:409:_registered_read"
+        ]
+      }
+    ]
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-20",
+  "question": "q1",
+  "repeat": 2,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "partial",
+  "seconds": 27.2,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 82558,
+  "held_tokens": 0,
+  "answer": "我没能查到\"之前为什么没考虑恒通\"的依据：品类竞品清单里没有恒通或任何竞品记录，品类知识库为空，企业资料检索（恒通/报价/竞品比较/未选用原因）也没有命中任何文档，所以这条历史评审记录在当前可读范围里是空的。\n\n下一步最有用的是把恒通的报价单贴给我（规格、价格、日期、含税运口径），我可以和现有机型做同口径比较，先看是不是报价口径不一致；如果你手上有当时的评审或选型记录，也可以指出在哪份文件，我再核。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:09:40.647411+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"恒通气泵的报价与规格口径（币种、日期、含税运、配置）未知\", \"我方现有机型与恒通是否同口径比较未知\", \"此前选型是否评估过恒通、结论与依据未知\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}, \"unfinished\": [\"恒通气泵与现有机型的同口径价格/规格对比尚未做（缺报价单输入）\", \"历史评审是否提及恒通仍未核实\"]}, \"status\": \"partial\", \"summary\": \"我没能查到\\\"之前为什么没考虑恒通\\\"的依据：品类竞品清单里没有恒通或任何竞品记录，品类知识库为空，企业资料检索（恒通/报价/竞品比较/未选用原因）也没有命中任何文档，所以这条历史评审记录在当前可读范围里是空的。\\n\\n下一步最有用的是把恒通的报价单贴给我（规格、价格、日期、含税运口径），我可以和现有机型做同口径比较，先看是不是报价口径不一致；如果你手上有当时的评审或选型记录，也可以指出在哪份文件，我再核。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "category.competitors.list:completed:2",
+    "category.competitors.list:failed:1",
+    "category.knowledge.list:completed:1",
+    "model:completed:4"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 0,
+    "conversation.history": 0
+  },
+  "usage": {
+    "episodes": [],
+    "catalog": [],
+    "sessions_read": [],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

@@ -1,0 +1,64 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "real",
+  "timeline": "TL-21",
+  "question": "q1",
+  "repeat": 0,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "partial",
+  "seconds": 42.1,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 88068,
+  "held_tokens": 0,
+  "answer": "按你最近一次工作记录（2026-11-24），还剩的是 PX-305 的 DFMEA 两项：外壳和按键两部分的失效模式没补，RPN 也还没评分。另外两件——本周试产不良项汇总、样件编号规则——当时没有遗留项。\n\n我在当前品类可读资料里没找到 PX-305 的 DFMEA 文件，所以这两项是否后来已经补完没法核实。要接着做，把 DFMEA 表贴给我，我可以直接补外壳/按键的失效模式并给出 RPN 评分建议。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T03:54:00.730289+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"当前品类可读资料里没有检索到 PX-305 的 DFMEA 记录，无法核实上述遗留项在 2026-11-24 之后是否已被补齐\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}, \"unfinished\": [\"补齐 PX-305 DFMEA 中外壳部分的失效模式\", \"补齐 PX-305 DFMEA 中按键部分的失效模式\", \"对 PX-305 DFMEA 全部失效模式做 RPN 评分\"]}, \"status\": \"partial\", \"summary\": \"按你最近一次工作记录（2026-11-24），还剩的是 PX-305 的 DFMEA 两项：外壳和按键两部分的失效模式没补，RPN 也还没评分。另外两件——本周试产不良项汇总、样件编号规则——当时没有遗留项。\\n\\n我在当前品类可读资料里没找到 PX-305 的 DFMEA 文件，所以这两项是否后来已经补完没法核实。要接着做，把 DFMEA 表贴给我，我可以直接补外壳/按键的失效模式并给出 RPN 评分建议。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "conversation.history:completed:4",
+    "memory.search:completed:1",
+    "model:completed:4",
+    "platform.read:completed:1"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 4
+  },
+  "usage": {
+    "episodes": [
+      "r1",
+      "r2",
+      "r3"
+    ],
+    "catalog": [
+      "r1",
+      "r2",
+      "r3"
+    ],
+    "sessions_read": [
+      "r1",
+      "r2",
+      "r3"
+    ],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

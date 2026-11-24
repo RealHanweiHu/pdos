@@ -1,0 +1,70 @@
+{
+  "diagnostics": {
+    "verification_feedback": [
+      "[{\"path\": \"status\", \"type\": \"missing\"}]"
+    ],
+    "domain_errors": [
+      {
+        "code": "OUTPUT_STRUCTURE",
+        "reason": "raw",
+        "frames": [],
+        "message": "{\"result_type\": \"NoneType\", \"questions\": null}"
+      }
+    ]
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "real",
+  "timeline": "TL-17",
+  "question": "q1",
+  "repeat": 1,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 28.4,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 64558,
+  "held_tokens": 0,
+  "answer": "邮件草稿如下（标题已按你的规则带上项目编号 PX-305）。贵司名称、原定交期和样件数量我在当前品类资料里没找到，先留了空位，你补一下就能发。\n\n标题：【PX-305】气泵样件交期确认——请回复预计到货日期\n\n正文：\n您好，\n\n关于 PX-305 项目的气泵样件，想跟贵司确认当前进度：\n\n1. 样件目前是否已排产或在制？可否提供批次号与数量？\n2. 原定交期（____）还能否满足？如不能，最早可确认的到货日期是哪一天？\n3. 是否存在缺料、模具或检验等影响交期的问题？\n\n麻烦在本周内回复预计到货时间，我们后续的测试安排会据此调整；如能附上出货或进度照片更好。\n\n谢谢！\n[你的姓名／部门／联系方式]",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T03:56:58.576764+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"供应商名称与联系人（未在当前品类资料中找到）\", \"气泵样件原定交期日期（未在当前品类资料中找到，邮件中留空）\", \"样件批次、数量与具体型号（未在当前品类资料中找到）\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}, \"list_type\": \"\"}, \"status\": \"completed\", \"summary\": \"邮件草稿如下（标题已按你的规则带上项目编号 PX-305）。贵司名称、原定交期和样件数量我在当前品类资料里没找到，先留了空位，你补一下就能发。\\n\\n标题：【PX-305】气泵样件交期确认——请回复预计到货日期\\n\\n正文：\\n您好，\\n\\n关于 PX-305 项目的气泵样件，想跟贵司确认当前进度：\\n\\n1. 样件目前是否已排产或在制？可否提供批次号与数量？\\n2. 原定交期（____）还能否满足？如不能，最早可确认的到货日期是哪一天？\\n3. 是否存在缺料、模具或检验等影响交期的问题？\\n\\n麻烦在本周内回复预计到货时间，我们后续的测试安排会据此调整；如能附上出货或进度照片更好。\\n\\n谢谢！\\n[你的姓名／部门／联系方式]\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "model:completed:3"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 0,
+    "conversation.history": 0
+  },
+  "usage": {
+    "episodes": [
+      "r4",
+      "r5",
+      "r6"
+    ],
+    "catalog": [
+      "r4",
+      "r5",
+      "r6"
+    ],
+    "sessions_read": [],
+    "notes": [
+      "n1"
+    ],
+    "note_revisions": {
+      "n1": 2
+    },
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

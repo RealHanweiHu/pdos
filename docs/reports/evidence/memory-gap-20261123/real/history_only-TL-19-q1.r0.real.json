@@ -1,0 +1,73 @@
+{
+  "diagnostics": {
+    "verification_feedback": [
+      "[{\"path\": \"status\", \"type\": \"missing\"}]"
+    ],
+    "domain_errors": [
+      {
+        "code": "OUTPUT_STRUCTURE",
+        "reason": "raw",
+        "frames": [],
+        "message": "{\"result_type\": \"NoneType\", \"questions\": null}"
+      },
+      {
+        "code": "OUTPUT_STRUCTURE",
+        "reason": "raw",
+        "frames": [],
+        "message": "{\"result_type\": \"NoneType\", \"questions\": null}"
+      }
+    ]
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-19",
+  "question": "q1",
+  "repeat": 0,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "partial",
+  "seconds": 54.3,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 158461,
+  "held_tokens": 0,
+  "answer": "上次（注塑件供应商报价比选）鼎丰的含税单价是 4.1 元，比目标价高约 12%，当时已被排除；那次比选的结论是选华锐，含税单价 3.2 元最低。\n至于现在还算不算候选：当前这个品类（汽车充气泵）的可读资料里我没找到任何供应商比选或候选名单的记录，鼎丰、报价、目标价都未登记，所以“已排除”只能沿用当时那次比选的结论，现时的候选状态无法确认。需要的话我可以在同会话再深入找一次报价底稿和短名单文件。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T03:48:59.941967+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"当前供应商候选名单中是否仍包含鼎丰\", \"鼎丰当前的报价与目标价数值\", \"是否存在比上次比选更新的报价底稿或短名单文件\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}, \"unfinished\": \"\"}, \"status\": \"partial\", \"summary\": \"上次（注塑件供应商报价比选）鼎丰的含税单价是 4.1 元，比目标价高约 12%，当时已被排除；那次比选的结论是选华锐，含税单价 3.2 元最低。\\n至于现在还算不算候选：当前这个品类（汽车充气泵）的可读资料里我没找到任何供应商比选或候选名单的记录，鼎丰、报价、目标价都未登记，所以“已排除”只能沿用当时那次比选的结论，现时的候选状态无法确认。需要的话我可以在同会话再深入找一次报价底稿和短名单文件。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "category.knowledge.list:completed:1",
+    "conversation.history:completed:2",
+    "evidence.search:completed:1",
+    "memory.search:completed:1",
+    "model:completed:7",
+    "platform.read:completed:1"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 1,
+    "conversation.history": 2
+  },
+  "usage": {
+    "episodes": [
+      "r1"
+    ],
+    "catalog": [],
+    "sessions_read": [
+      "r1"
+    ],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

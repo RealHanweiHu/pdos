@@ -1,0 +1,53 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-21",
+  "question": "q1",
+  "repeat": 4,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "partial",
+  "seconds": 54.1,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 130938,
+  "held_tokens": 0,
+  "answer": "没找到可以\"接着往下做\"的上一件事。这个会话里没有更早的对话记录，你本人的历史工作记录里也没有相关条目；当前「汽车充气泵」品类下检索不到任何立项、任务、项目或品质/变更记录，知识、参数、竞品条目也都是空的——它更像一个刚建好的空品类，所以暂时没有\"没做完的清单\"可交。告诉我上次停在哪一步（是品类范围界定、竞品与价格对比、某个型号的立项提案，还是试产/验证环节），我就能按那条线把剩余项列出来并继续推进。",
+  "answer_blob": "{\"result\": {\"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T04:29:12.971890+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [\"用户所指\\\"上次那件事\\\"具体是哪一项工作，无法从对话历史或本人记忆记录中识别\", \"该品类是否在其他位置（他人口径、已归档会话、线下）有前期工作记录无法确认\", \"品类下存在 1 个型号对象，但当前可见的产品/项目/提案清单为空，其内容未能读取\"], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}, \"unfinished\": [\"等待用户指明\\\"上次那件事\\\"所属的工作线，才能给出具体未完成项清单\"]}, \"status\": \"partial\", \"summary\": \"没找到可以\\\"接着往下做\\\"的上一件事。这个会话里没有更早的对话记录，你本人的历史工作记录里也没有相关条目；当前「汽车充气泵」品类下检索不到任何立项、任务、项目或品质/变更记录，知识、参数、竞品条目也都是空的——它更像一个刚建好的空品类，所以暂时没有\\\"没做完的清单\\\"可交。告诉我上次停在哪一步（是品类范围界定、竞品与价格对比、某个型号的立项提案，还是试产/验证环节），我就能按那条线把剩余项列出来并继续推进。\", \"questions\": [], \"unfinished\": []}",
+  "unfinished": [],
+  "ledger": [
+    "assistant.search:completed:1",
+    "category.read:completed:1",
+    "conversation.history:completed:2",
+    "memory.search:completed:2",
+    "model:completed:6",
+    "platform.read:completed:2"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 2,
+    "conversation.history": 2
+  },
+  "usage": {
+    "episodes": [],
+    "catalog": [],
+    "sessions_read": [],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}

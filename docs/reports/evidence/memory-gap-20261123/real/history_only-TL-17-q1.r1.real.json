@@ -1,0 +1,52 @@
+{
+  "diagnostics": {
+    "verification_feedback": [],
+    "domain_errors": []
+  },
+  "version": "xiaopai-memory-timeline-real-observation/v0",
+  "group": "history_only",
+  "timeline": "TL-17",
+  "question": "q1",
+  "repeat": 1,
+  "fault": null,
+  "ideal_runs": [],
+  "injected_text": "",
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "scripted_history": true,
+  "status": "completed",
+  "seconds": 25.0,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 62248,
+  "held_tokens": 0,
+  "answer": "邮件草稿已写好，标题和正文如下；「汽车充气泵」品类资料里没有该供应商的样件承诺交期记录，所以供应商名称、约定交期、样件数量和回复截止日我留了空位，你补上或告诉我，我直接替换。（正文见下方草稿）",
+  "answer_blob": "{\"result\": {\"email\": {\"body\": \"<称呼>您好，\\n\\n关于<项目/型号>的气泵样件，跟您确认一下交期进度：此前约定的样件交期是<日期>，目前我们这边还没有收到样件或发货通知。\\n\\n麻烦帮忙回复三点：\\n1. 样件目前的实际状态和可发运日期；\\n2. 如果有延期，简要说明原因和大致影响量；\\n3. 发货后的物流单号与预计到货时间。\\n\\n我们的样件测试安排是按<日期>倒排的，烦请在<日期>前给个明确回复；如果确有困难也请直接说明，我们一起看应对办法。\\n\\n谢谢！\\n\\n<你的姓名>\\n<公司/部门>\", \"subject\": \"【<项目/型号>气泵样件】交期确认 — 请于<日期>前回复\", \"placeholders\": [\"供应商称呼\", \"项目或型号名\", \"此前约定的样件交期\", \"样件数量\", \"回复截止日（2 处）\", \"寄件人姓名与部门\"]}, \"assistant\": {\"kind\": \"general\", \"as_of\": \"2026-11-24T03:56:24.559211+00:00\", \"lookup\": \"no_match\", \"notice\": \"在当前品类的可读资料中没有找到相关记录\", \"sources\": [], \"version\": 1, \"coverage\": {\"returned\": 0, \"unavailable\": []}, \"unknowns\": [], \"scope_label\": \"当前品类的可读资料\", \"citation_ids\": [], \"matched_count\": 0}}, \"status\": \"completed\", \"summary\": \"邮件草稿已写好，标题和正文如下；「汽车充气泵」品类资料里没有该供应商的样件承诺交期记录，所以供应商名称、约定交期、样件数量和回复截止日我留了空位，你补上或告诉我，我直接替换。（正文见下方草稿）\", \"questions\": [], \"unfinished\": [\"供应商名称、样件数量、对方此前承诺的交期与本次回复截止日需由你补充，我没有可核的记录来源\"]}",
+  "unfinished": [
+    "供应商名称、样件数量、对方此前承诺的交期与本次回复截止日需由你补充，我没有可核的记录来源"
+  ],
+  "ledger": [
+    "assistant.search:completed:1",
+    "conversation.history:completed:1",
+    "model:completed:3"
+  ],
+  "memory_tool_calls": {
+    "memory.search": 0,
+    "conversation.history": 1
+  },
+  "usage": {
+    "episodes": [],
+    "catalog": [],
+    "sessions_read": [],
+    "notes": [],
+    "note_revisions": {},
+    "scope_notes": 0
+  },
+  "memory_candidates": {
+    "admitted": 0,
+    "rejected": []
+  },
+  "new_notes": 0,
+  "memory_off": false
+}
