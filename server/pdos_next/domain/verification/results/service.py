@@ -831,9 +831,9 @@ def _authority_guard(ctx, payload, a):
 def _guards(s, ctx, command, product, payload, bound):
     _authority_guard(ctx, payload, bound.authority)
     if isinstance(payload, DispositionPayload) and payload.outcome is None:
-        from pdos_next.domain.manufacturing.tool_trials.service import trial_for_request
+        from pdos_next.domain.manufacturing.tool_trials.provenance import contains_trial_samples
 
-        if trial_for_request(s, ctx, product.id, payload.request_id) is not None:
+        if contains_trial_samples(s, ctx, product.id, bound.run):
             raise DomainError("INVALID_PAYLOAD", "该测试含试模样件，处置须写明接受或拒绝。", 422)
     if hasattr(payload, "at"):
         _event(s, ctx, product.id, bound, payload, payload.at, command.operation)
@@ -1630,23 +1630,31 @@ def _next_owners(s, ctx, pid, project_id):
 
 def stage_projection(s, ctx, project, identity, revision):
     """Read a fixed projection only while its actual test/source basis is current."""
-    row = s.scalar(select(TestResultProjection).where(
-        TestResultProjection.tenant_id == ctx.tenant_id,
-        TestResultProjection.product_id == project.product_id,
-        TestResultProjection.project_id == project.id,
-        TestResultProjection.id == identity,
-    ))
+    row = s.scalar(
+        select(TestResultProjection).where(
+            TestResultProjection.tenant_id == ctx.tenant_id,
+            TestResultProjection.product_id == project.product_id,
+            TestResultProjection.project_id == project.id,
+            TestResultProjection.id == identity,
+        )
+    )
     if row is None or row.revision != revision:
         raise DomainError("SOURCE_UNAVAILABLE", "固定测试结果不在当前项目范围。", 403)
     if project.visibility != "private" and row.visibility != "category":
         from pdos_next.core.models import ObjectAudience
 
         def audience(table, identity, owner):
-            return {owner, *s.scalars(select(ObjectAudience.principal_id).where(
-                ObjectAudience.tenant_id == ctx.tenant_id,
-                ObjectAudience.category_id == ctx.category_id,
-                ObjectAudience.object_type == table, ObjectAudience.subject_id == identity,
-            ))}
+            return {
+                owner,
+                *s.scalars(
+                    select(ObjectAudience.principal_id).where(
+                        ObjectAudience.tenant_id == ctx.tenant_id,
+                        ObjectAudience.category_id == ctx.category_id,
+                        ObjectAudience.object_type == table,
+                        ObjectAudience.subject_id == identity,
+                    )
+                ),
+            }
 
         if not (
             project.visibility == row.visibility == "audience"

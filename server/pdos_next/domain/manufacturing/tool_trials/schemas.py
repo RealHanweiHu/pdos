@@ -7,6 +7,7 @@ preparation. Engineering or manufacturing named people initiate; 小Pai prefills
 """
 
 from typing import Annotated
+from uuid import UUID
 
 from pydantic import Field, model_validator
 
@@ -51,6 +52,13 @@ class Parameter(DTO):
 class Trial(DTO):
     round: Short
     purpose: Text
+    # BuildLot IDs of the observed output. Input material lots do not identify samples.
+    output_lot_ids: list[UUID] = Field(
+        default_factory=list,
+        max_length=50,
+        exclude_if=lambda ids: not ids,
+        description="本次试模实际产出的本 Build 批次 ID，可从已登记的产出批次选取。",
+    )
     material_lots: list[Short] = Field(default_factory=list, max_length=50)
     parameters: list[Parameter] = Field(default_factory=list, max_length=100)
     cavities: list[int] = Field(default_factory=list, max_length=1000)

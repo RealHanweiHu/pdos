@@ -10,8 +10,14 @@ Everything is local and synthetic; no real qualification is implied.
 from uuid import UUID, uuid4
 
 import pytest
-from builds.test_build_execution import actual, lot, planned  # noqa: F401
-from builds.test_builds import configuration, definition, project  # noqa: F401
+from builds.test_build_execution import (  # noqa: F401
+    actual,
+    actual_command,
+    lot,
+    output_command,
+    planned,
+)
+from builds.test_builds import build_command, configuration, definition, project  # noqa: F401
 from builds.test_builds import listed as listed_builds
 from projects.test_project_first_plan import cmd
 from sqlalchemy import func, select, text
@@ -261,6 +267,34 @@ def test_refusals_ai_and_append_only(manufacturing_work):
             )
             == 1
         )
-        assert trials.trial_for_request(s, setup.ctx, setup.product, uuid4()) is None
         current = s.scalars(select(ToolingCurrent)).all()
         assert len(current) == 1 and current[0].revision == 1
+
+
+def test_output_lots_belong_to_one_trial_of_the_same_build(manufacturing_work):
+    work, setup = manufacturing_work, manufacturing_work.setup
+    lot_id = work.work["samples"][0]["lot_id"]
+    other, _ = confirmed(setup, build_command(setup, work.work, name="Other synthetic Build"))
+    planned = {**work.work, "build": other}
+    actual, _ = confirmed(setup, actual_command(setup, planned))
+    foreign_lot, _ = confirmed(setup, output_command(setup, planned, actual))
+
+    def register(ids):
+        command = trial(work)
+        command["payload"]["trial"]["output_lot_ids"] = ids
+        return command
+
+    for ids, reason in (
+        ([lot_id, foreign_lot["subject_id"]], "FORBIDDEN_SCOPE"),
+        ([lot_id, lot_id], "VALIDATION_FAILED"),
+    ):
+        refused = preview(setup, register(ids))
+        assert refused.json()["detail"]["reason"] == reason, refused.text
+    assert count(work, ToolTrialVersion) == 0
+    receipt, shown = confirmed(setup, register([lot_id]))
+    assert post(setup, shown["command"]).json()["id"] == receipt["id"]
+    duplicate = preview(setup, register([lot_id]))
+    assert (
+        duplicate.status_code == 409 and duplicate.json()["detail"]["reason"] == "VERSION_CONFLICT"
+    )
+    assert count(work, ToolTrialVersion) == 1

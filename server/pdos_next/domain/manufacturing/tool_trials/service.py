@@ -6,7 +6,10 @@ The request reuses verification.request.create's structure and checks, except
 that it is authorized by the trial's duties (engineering or manufacturing) —
 P95 补充确认, user 2026-11-10. Tooling acceptance in Build readiness comes from
 the named disposition of the trial's test: accept → accepted, reject →
-rejected, no disposition yet → unknown. Life and maintenance stay in ERP/MES.
+rejected, no attributable disposition yet → unknown. Life and maintenance stay in ERP/MES.
+
+The command registry binds npi.tooltrial.create here. manufacturing/trials/handlers.py
+is a legacy pure kernel with a different contract, used only in its own tests.
 """
 
 # ruff: noqa: E501 -- user-facing Chinese texts stay on one line.
@@ -22,11 +25,12 @@ from pdos_next.domain.named_records import service as records
 from pdos_next.domain.projects.work.rules import require
 
 from .models import ToolingCurrent, ToolingVersion, ToolTrialCurrent, ToolTrialVersion
+from .provenance import check_output_lots, latest_disposition
 from .schemas import OPERATION, SUBJECT
 
 EFFECT = (
     "登记一次试模：首次试模同时登记模具，模具信息变化时续版；同一次确认按已有验证准备建立验证请求。"
-    "模具是否验收看试模样件所在测试的具名处置（接受、拒绝或尚无处置）。不改变寿命、保养或 ERP/MES 记录。"
+    "模具验收采用全部样件均来自本次试模产出批次的测试处置；缺少可归属的具名处置时，验收状态为未知。"
 )
 
 
@@ -102,6 +106,7 @@ def validate(s, ctx, command, product, payload):
         s, ctx, command, product, payload.verification, caller=OPERATION
     )
     require(bound.build.id == build.id, "验证准备须属于本次试模的 Build。", "FORBIDDEN_SCOPE", 403)
+    check_output_lots(s, ctx, build, payload.trial.output_lot_ids)
     tooling_previous = tooling_pointer = None
     if payload.tooling_new is not None:
         fields = payload.tooling_new
@@ -269,16 +274,6 @@ def finalize_receipt(s, ctx, command, product, payload, subject, receipt):
         del subject._tooling_row
 
 
-def trial_for_request(s, ctx, product_id, request_id):
-    return s.scalar(
-        select(ToolTrialVersion).where(
-            ToolTrialVersion.tenant_id == ctx.tenant_id,
-            ToolTrialVersion.product_id == product_id,
-            ToolTrialVersion.request_id == request_id,
-        )
-    )
-
-
 def tooling_status(outcome):
     """P95 补充确认: the named disposition's result decides tooling acceptance."""
     return {"accept": "accepted", "reject": "rejected"}.get(outcome, "unknown")
@@ -286,7 +281,6 @@ def tooling_status(outcome):
 
 def readiness_facts(s, ctx, product_id, project_id, resource, purposes, operation_ids):
     """Native tooling acceptance from the latest trial's named disposition."""
-    from pdos_next.domain.verification.results.models import TestResultActionFact
     from pdos_next.schemas.resource_readiness.contracts import QualificationFact
     from pdos_next.schemas.verification.contracts import SourceRef
 
@@ -313,22 +307,12 @@ def readiness_facts(s, ctx, product_id, project_id, resource, purposes, operatio
             ToolTrialVersion.product_id == product_id,
             ToolTrialVersion.tooling_id.in_([row.record_id for row in tooling]),
         )
-        .order_by(ToolTrialVersion.created_at.desc())
+        .order_by(ToolTrialVersion.created_at.desc(), ToolTrialVersion.id.desc())
         .limit(1)
     )
     if trial is None:
         return []
-    action = s.scalar(
-        select(TestResultActionFact)
-        .where(
-            TestResultActionFact.tenant_id == ctx.tenant_id,
-            TestResultActionFact.product_id == product_id,
-            TestResultActionFact.request_id == trial.request_id,
-            TestResultActionFact.operation == "test.disposition.decide",
-        )
-        .order_by(TestResultActionFact.created_at.desc())
-        .limit(1)
-    )
+    action = latest_disposition(s, trial)
     status = tooling_status((action.input_snapshot or {}).get("outcome") if action else None)
     source = SourceRef(
         id=trial.record_id,
