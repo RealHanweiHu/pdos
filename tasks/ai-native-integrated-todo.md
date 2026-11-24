@@ -667,6 +667,11 @@ W3c · 想法已变但没有记录
   - 验证：新增 `tests/agent/enterprise_search/test_unread_citations.py` 3 例通过；按旧规则跑，保留回答那例失败、两例仍拒绝的照旧通过。相邻的 `test_search_coverage.py`、`test_assistant_result.py`、`test_assistant_pg.py`、`test_extraction_bridge.py`、`test_task_result_pg.py` 通过。
   - 上线：11-23 PST 21:41 “小Pai 问题修复”会话把个人预览 Worker 切到工作区代码（pid 6746，晚于本改动 21:09），已生效。还没有用真实对话复验。
   - 余项：模型为什么会列没读过的编号，提示词里能不能说清楚，待下一版提示词一并看。
+- D742 🟡 11-24 同一次对话里你接着问“你怎么停了”（运行 `42889b20`），小Pai 回看历史只拿到上一轮的目标和兜底句，看不到它问过的“用在什么场景”“复用还是新建”和你的回答（便携随车、复用），于是把“复用还是新建”又问了一遍，推荐还反了。决策记录 [P187](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p187)。
+  - 已改（未提交）：对话历史每一轮的 `historical_outcome.notes` 按顺序加上“本轮问过你：…你的回答：…”。答复与提问按服务器记录精确配对（答复行编号是 `uuid5(提问事件编号, "answer")`），重发的提问、补充消息、品类采用回执不算；选项显示文字，自由回答显示原话；每条 200 字、每轮最多 6 条。信封里的同会话历史只给最近 3 轮，`conversation.history`（本会话和本人其他会话）都给。用现有 `notes` 字段，不改上下文合同，所以不影响技能包资格摘要。隐藏的轮次照旧整轮不出。
+  - 验证：本会话新建的隔离库 `pdos-next-test-20261002-49a78e10`（核对为 `pdos_test`，迁移到当前工作树头；留到检查点清理）上，新增 `tests/agent/memory/test_history_clarifications_pg.py` 2 例通过；关掉新逻辑时主用例失败。另对个人预览库只读调用新函数，运行 `6735be8a` 得出的两条正是“用在什么场景 → 便携随身/随车补气”“复用还是新建 → 复用已有品类”。相关回归（`test_conversation_memory`、`test_run_continuation`、`test_memory_session_controls_pg`、`test_memory_recall_pg`、`test_assistant_pg`、`test_extraction_bridge`、`test_task_result_pg`、`test_native_reply_channels`、`test_search_coverage` 与两份新测试）只有 6 例失败，都与本条无关：3 例是 D734；`test_run_continuation.py` 3 例在关掉新逻辑时同样失败，“小Pai 问题修复”会话核对过干净的 HEAD 检出上也是这 3 例，根因是测试里的假模型在 `test_run_continuation.py:333` 的 reply 抛 KeyError，未修。`test_conversation_memory.py` 的假会话补了一个返回空的 `scalars`。
+  - 上线：同 D741，11-23 PST 21:41 起随 Worker pid 6746 生效（晚于本改动 21:12）；API 未重启，这两处都在 Worker 里执行。还没有用真实对话复验。
+  - 余项：① ~~你从品类创建页重新发起时开的是新会话，新会话看不到上一个失败的会话（`22c2bddd`）~~：原因和修法见 D746。② 补充消息（D740 的 steer）是否也进历史，留给 D740。③ 预览里那一轮现在整轮隐藏：它搜到的两份 RFQ 原件已被资格集批次替换，按 P32 整轮不出，你的回答也一起藏了。回答是你本人的话，是否应像目标一样保留，待定。
 - D730 ✅ 11-23 `evidence.claim.record` 在第六轮被拒 20 次（A3），模型一直没改对。原因有两层：
   - 模型同时写了 `source` 和旧的平铺字段（`line`、`quote`、`statement`），被“Canonical source cannot include legacy…”拒收；
   - 这条信息被 D245 的回显过滤整条藏掉了。模型提交了 `kind: "artifact"`，而信息里有 `artifact_id`，过滤把它当成回显提交内容，模型只看到“值错误”四个字。

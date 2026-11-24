@@ -24,6 +24,9 @@ class Session:
     def scalar(self, _):
         return next(self.values)
 
+    def scalars(self, _):
+        return iter(())  # D742: no turn here asked the owner a question.
+
 
 def row():
     return NS(id=uuid4(), session_id=uuid4(), goal="用户原话", state="completed",

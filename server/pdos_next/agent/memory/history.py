@@ -27,7 +27,7 @@ def _target_off(session, target):
 
 def other_session(store, scope, payload, readers):
     from pdos_next.agent.domain_bindings.execution import scope_for_run
-    from pdos_next.agent.session.conversation import classify_turn
+    from pdos_next.agent.session.conversation import clarifications, classify_turn
     from pdos_next.agent.session.conversation_acl import classify, manifests
     from pdos_next.agent.session.models import AgentRun, AgentSession
     from pdos_next.agent.session.work_state import user_goal
@@ -65,6 +65,7 @@ def other_session(store, scope, payload, readers):
         access = manifests(session, sendable, consumer=run) if sendable else {}
         states = classify(session, access, consumer=run) if sendable else {}
         consumer = scope_for_run(run)
+        clarified = clarifications(session, sendable)
         turns = []
         for row in selected:
             if row not in sendable:
@@ -78,7 +79,7 @@ def other_session(store, scope, payload, readers):
             classified = classify_turn(
                 session, row, readers, consumer,
                 include_research_rows=payload.include_research_rows,
-                access=access, states=states,
+                access=access, states=states, clarified=clarified,
             )
             outcome = classified["outcome"]
             if outcome is not None:

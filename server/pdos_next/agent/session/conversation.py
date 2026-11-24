@@ -3,7 +3,7 @@
 import re
 from heapq import nlargest
 from types import SimpleNamespace
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from pydantic import Field
 from sqlalchemy import func, select
@@ -232,8 +232,65 @@ def lineage(session, run):
     return ordered
 
 
+CLARIFICATIONS_PER_TURN = 6
+CLARIFICATION_CHARS = 200
+
+
+def _clip(value):
+    text = " ".join(str(value).split())
+    return text if len(text) <= CLARIFICATION_CHARS else text[:CLARIFICATION_CHARS] + "…"
+
+
+def _answer_text(question, value):
+    labels = {option.get("value"): option.get("label") for option in question.get("options") or []
+              if isinstance(option, dict)}
+    values = value if isinstance(value, list) else [value]
+    parts = [labels.get(item) or item for item in values if isinstance(item, str) and item.strip()]
+    return "、".join(parts)
+
+
+def clarifications(session, runs):
+    """D742, P187: what each turn asked the owner mid-run, and the owner's own answer.
+
+    A later turn otherwise sees only the goal and the final summary, so a question
+    already answered gets asked again. An answer row is paired with the exact question
+    event it answered (``record_answers`` keys it ``uuid5(event.id, "answer")``); steers,
+    adoption receipts and unpaired rows are left out. Returned as outcome notes, so a
+    hidden turn shows none of it and the context schema stays unchanged.
+    """
+    from .models import AgentInput
+
+    ids = [row.id for row in runs]
+    if not ids:
+        return {}
+    asked = {
+        uuid5(event.id, "answer"): event
+        for event in session.scalars(select(AgentEvent).where(
+            AgentEvent.run_id.in_(ids), AgentEvent.body["type"].astext == "needs_input",
+        ))
+    }
+    if not asked:
+        return {}
+    notes = {}
+    for entry in session.scalars(
+        select(AgentInput).where(AgentInput.run_id.in_(ids), AgentInput.id.in_(list(asked)))
+        .order_by(AgentInput.created_at, AgentInput.id)
+    ):
+        if not isinstance(entry.answers, dict):
+            continue
+        for question in asked[entry.id].body.get("questions") or []:
+            if not isinstance(question, dict) or question.get("id") not in entry.answers:
+                continue
+            answer = _answer_text(question, entry.answers[question["id"]])
+            if answer and question.get("question"):
+                notes.setdefault(entry.run_id, []).append(
+                    f"本轮问过你：{_clip(question['question'])} 你的回答：{_clip(answer)}"
+                )
+    return {key: value[-CLARIFICATIONS_PER_TURN:] for key, value in notes.items()}
+
+
 def classify_turn(session, run, readers, consumer, *, include_research_rows=False,
-                  access=None, states=None):
+                  access=None, states=None, clarified=None):
     from .conversation_acl import classify, manifests
 
     access = manifests(session, [run]) if access is None else access
@@ -248,6 +305,7 @@ def classify_turn(session, run, readers, consumer, *, include_research_rows=Fals
         notes.append("该轮准备过候选，候选以当前页面状态为准")
     if manifest["unverified"]:
         notes.append("以下读取未复核：" + "、".join(manifest["unverified"]))
+    notes.extend((clarified or {}).get(run.id, []))
     research = []
     if state == "current":
         for item in manifest["research"]:
@@ -318,13 +376,18 @@ def memory(
         access_out.update({identity: value for identity, value in access.items()
                            if states[identity] != "hidden"})
     finished = completed_times(session, selected) if dated else {}
+    # Directory lines stay one line; their questions are read through conversation.history.
+    clarified = clarifications(session, [
+        row for index, row in enumerate(selected)
+        if row.id not in quotes and not (layered and index >= RECENT_TURNS)
+    ])
     turns = []
     for index, row in enumerate(selected):
         if row.id in quotes and states[str(row.id)] == "hidden":
             continue
         classified = classify_turn(
             session, row, readers, scope_for_run(run), include_research_rows=include_research_rows,
-            access=access, states=states,
+            access=access, states=states, clarified=clarified,
         )
         outcome = classified["outcome"]
         directory = layered and index >= RECENT_TURNS
