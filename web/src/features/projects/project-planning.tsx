@@ -295,7 +295,7 @@ function ProjectPanel({ compact = false, product, categoryId, projectId = "", pr
     ? !scoped ? [loading ? "正在读取计划…" : "计划暂不可读"] : [
       <strong key="state">{scoped.plan ? "已采用" : "还没有计划"}</strong>,
       scoped.plan ? `${scoped.plan.forecast.tasks.length} 项任务` : "",
-      frameworkLabel,
+      scoped.plan ? frameworkLabel : "",
       scoped.proposals.length ? `${scoped.proposals.length} 份草稿待比较` : "",
       scoped.owner_id !== principalId ? "仅查看" : "",
     ].filter(Boolean)
@@ -313,12 +313,12 @@ function ProjectPanel({ compact = false, product, categoryId, projectId = "", pr
     <header className={styles.planHeader}>
       <p className={styles.planState} role={loading ? "status" : undefined}>{stateParts.map((part, index) => <span key={index}>{part}</span>)}</p>
       <div className={styles.planActions}>
-        <Button size="sm" variant={showEditor || scoped?.plan || candidate || editBlocked || !projectId ? "outline" : "default"} title={editBlocked && !showEditor ? "按框架编排的计划由小Pai 起草" : undefined} disabled={busy || !!pending || !!preview || editBlocked} aria-expanded={showEditor} aria-controls={`project-editor-pane-${product.id}`} onClick={() => {
+        <Button size="sm" variant={showEditor || scoped?.plan || candidate || standardPlan || editBlocked || !projectId ? "outline" : "default"} title={editBlocked && !showEditor ? "按框架编排的计划由小Pai 起草" : undefined} disabled={busy || !!pending || !!preview || editBlocked} aria-expanded={showEditor} aria-controls={`project-editor-pane-${product.id}`} onClick={() => {
           if (!showEditor && npi?.framework && !draft.npiBasis && standardPlan && (scoped ?? project)) {
             edit(draftFromStandardPlan(draft, (scoped ?? project)!, standardPlan));
           }
           setEditorOpen(!showEditor);
-        }}><CalendarBlank/>{showEditor ? "收起编排" : projectId && scoped && !scoped.plan ? "为这个项目编排计划" : "编辑计划"}</Button>
+        }}><CalendarBlank/>{showEditor ? "收起编排" : projectId && scoped && !scoped.plan ? standardPlan || candidate ? "自己编排" : "编排计划" : "编辑计划"}</Button>
         <OverflowMenu label="更多计划操作">
           {project?.plan && owner && <button type="button" role="menuitem" disabled={!editable} onClick={() => { edit(draftFromPlan(draft, project)); setEditorOpen(true); setNotice("已复制当前计划，修改后保存可与原计划对比。"); }}><PencilSimple aria-hidden/>基于当前计划修改</button>}
           {standardPlan && (scoped ?? project) && (scoped ?? project)?.owner_id === principalId && <button type="button" role="menuitem" disabled={!editable} onClick={openStandardSkeleton}><CalendarBlank aria-hidden/>载入品类标准骨架</button>}
@@ -331,15 +331,15 @@ function ProjectPanel({ compact = false, product, categoryId, projectId = "", pr
 
     {npiError && <p role="alert" className={styles.notice} data-tone="danger">{npiError}</p>}
     {npi && !npi.framework && !projects[0]?.plan && <div className={styles.notice} aria-label="项目适用框架" role="status">
-      <p>{npi.new_framework && standardPlan ? `立项时本品类尚未发布框架；现已发布 v${npi.new_framework.revision}（${standardPlan.path === "light" ? "轻量路径" : "完整路径"} · ${standardPlan.tasks.length} 项标准任务），可一键补挂并采用确定性计划。` : <>这个项目没有 NPI 框架，计划需要手动编排。{categoryId && <small>以后立项想自动生成计划，请管理员在<a href={`/?area=settings&category=${categoryId}`}>设置 → NPI 框架</a>发布一版。</small>}</>}</p>
+      <p>{npi.new_framework && standardPlan ? <>品类已有标准计划：{standardPlan.tasks.length} 项任务<small>{standardPlan.path === "light" ? "轻量路径" : "完整路径"}。可以直接采用，或先按标准骨架微调。</small></> : <>这个项目没有 NPI 框架，计划需要自己编排。{categoryId && <small>以后立项想自动生成计划，请管理员在<a href={`/?area=settings&category=${categoryId}`}>设置 → NPI 框架</a>发布一版。</small>}</>}</p>
       {npi.new_framework && standardPlan && scoped?.owner_id === principalId && <div className={styles.noticeActions}>
         <label>成果接收人<select value={executionRecipient} disabled={!editable} onChange={event => setExecutionRecipient(event.target.value)}><option value="">暂不分派</option>{npi.execution_recipients?.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label>
-        <Button size="sm" disabled={!editable} onClick={event => applyStandardPlan(event.currentTarget)}>补挂框架并采用标准计划</Button>
+        <Button size="sm" disabled={!editable} onClick={event => applyStandardPlan(event.currentTarget)}>采用品类标准计划</Button>
         <Button size="sm" variant="outline" disabled={!editable} onClick={openStandardSkeleton}>按标准骨架微调</Button>
       </div>}
     </div>}
     {firstPlanPending && <div className={styles.notice} data-tone={candidate || standardPlan ? "primary" : undefined} aria-label="小Pai 起草计划">
-      <p>{generationText}{generationReason && <small>{generationReason}</small>}{standardPlan && <small> · 已就绪品类确定性标准计划（{standardPlan.tasks.length} 项任务{standardPlan.activation_mode === "stage_gated" ? "，首阶段先建策划任务，过门禁逐级解锁" : ""}）</small>}</p>
+      <p>{generationText}{generationReason && <small>{generationReason}</small>}{standardPlan && <small>也可以直接采用品类标准计划（{standardPlan.tasks.length} 项任务{standardPlan.activation_mode === "stage_gated" ? "，过门禁后逐级解锁" : ""}）。</small>}</p>
       <div className={styles.noticeActions}>
         {(candidate || standardPlan) && <label>成果接收人<select value={executionRecipient} disabled={!editable} onChange={event => setExecutionRecipient(event.target.value)}><option value="">暂不分派</option>{npi?.execution_recipients?.map(person => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label>}
         {candidate && <Button size="sm" disabled={!editable} onClick={event => {
@@ -397,7 +397,7 @@ function ProjectPanel({ compact = false, product, categoryId, projectId = "", pr
         </fieldset></form></section>
       </div>
       {projectId ? <section hidden={showEditor} className="min-w-0 space-y-5" aria-label="已保存项目与计划">
-        {scoped && (scoped.plan ? <PlanBoard value={scoped.plan.forecast} governance={scoped.governance}/> : <EmptyState compact icon={<CalendarBlank/>} title="还没有计划" hint={npi?.framework ? candidate ? "确认小Pai 起草的计划后，时间线会显示在这里。" : generation?.retry_available ? "让小Pai 重试，起草好后会请你确认。" : "小Pai 起草好计划后，会请你确认。" : scoped.owner_id === principalId ? "点「为这个项目编排计划」，按任务和估时排出时间线。" : "负责人编排计划后，时间线会显示在这里。"}/>)}
+        {scoped && (scoped.plan ? <PlanBoard value={scoped.plan.forecast} governance={scoped.governance}/> : firstPlanPending || (npi && !npi.framework) ? null : <EmptyState compact icon={<CalendarBlank/>} title="还没有计划" hint={npi?.framework ? candidate ? "确认小Pai 起草的计划后，时间线会显示在这里。" : generation?.retry_available ? "让小Pai 重试，起草好后会请你确认。" : "小Pai 起草好计划后，会请你确认。" : scoped.owner_id === principalId ? "点「编排计划」，按任务和估时排出时间线。" : "负责人编排计划后，时间线会显示在这里。"}/>)}
         {scoped && scoped.source_status !== "current" && <p className={styles.notice}>产品定义的依据已变化，更新后才能采用计划。</p>}
         {scoped?.plan && <ProjectForecastRefresh api={api} product={product} projectId={scoped.id} titles={Object.fromEntries(scoped.plan.forecast.tasks.map(task => [task.key, task.title]))} onApplySandbox={scoped.owner_id === principalId ? (deltas, text) => applySandboxToDraft(scoped, deltas, text) : undefined}/>}
         {scoped && <PlanAlternatives project={scoped} api={api} productId={product.id} editable={editable && scoped.owner_id === principalId} onApply={(proposal, element) => applyPlan(scoped, proposal, element)}/>}

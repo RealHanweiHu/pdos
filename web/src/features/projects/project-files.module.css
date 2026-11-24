@@ -1,13 +1,34 @@
+/* 项目 · 文件: search, refresh and one upload action; files as quiet rows that only flag what needs attention. */
 .files { min-width: 0; }
-.toolbar { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border); font-size: 12px; }
-.search { display: flex; align-items: center; gap: 6px; margin-right: auto; color: var(--text-subtle); min-width: 0; }
-.search input { width: min(220px, 36vw); border: 0; outline: 0; background: transparent; font-size: 12px; color: var(--foreground); padding: 5px 0; }
-.search:focus-within { box-shadow: 0 1px var(--ring); }
-.toolbar a, .detail a { text-decoration: underline; text-underline-offset: 3px; }
-.note, .empty { font-size: 12px; color: var(--text-subtle); padding: 14px 0; }
-.row { border-bottom: 1px solid var(--border); font-size: 12px; }
-.row summary { display: grid; grid-template-columns: 18px minmax(0,1fr) 100px 60px; gap: 10px; align-items: center; min-height: 40px; cursor: pointer; }
-.row strong { font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.row span, .row small { color: var(--text-subtle); }
-.detail { display: flex; flex-wrap: wrap; gap: 12px; padding: 10px 28px 16px; color: var(--text-subtle); }
-@media(max-width:600px) { .row summary { grid-template-columns: 18px minmax(0,1fr) 80px; min-height: 44px; }.row summary small { display:none; } }
+.toolbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.search { display: flex; flex: 1; align-items: center; gap: 6px; min-width: 0; height: 30px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; color: var(--text-subtle); }
+.search:focus-within { outline: 2px solid var(--ring); outline-offset: 1px; }
+.search input { width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--foreground); font-size: 12.5px; }
+.upload { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12.5px; }
+.upload:hover { background: var(--muted); }
+.empty { padding: 28px 0; color: var(--text-subtle); font-size: 12.5px; text-align: center; }
+.list { margin: 0; padding: 0; list-style: none; }
+.row { border-bottom: 1px solid var(--border-soft); }
+.row > summary { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 52px; padding: 6px 8px; margin: 0 -8px; border-radius: 6px; list-style: none; cursor: pointer; transition: background-color 140ms ease-out; }
+.row > summary::-webkit-details-marker { display: none; }
+.row > summary:hover { background: color-mix(in srgb, var(--muted) 60%, transparent); }
+.row > summary:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: var(--muted); color: var(--text-subtle); }
+.icon[data-kind="pdf"] { background: color-mix(in srgb, #dc2626 10%, var(--surface)); color: #b91c1c; }
+.icon[data-kind="xls"] { background: color-mix(in srgb, #16a34a 10%, var(--surface)); color: #15803d; }
+.icon[data-kind="csv"] { background: color-mix(in srgb, #2563eb 10%, var(--surface)); color: #1d4ed8; }
+:global(.dark) .icon[data-kind="pdf"] { color: #f87171; }
+:global(.dark) .icon[data-kind="xls"] { color: #4ade80; }
+:global(.dark) .icon[data-kind="csv"] { color: #60a5fa; }
+.name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.name strong { overflow: hidden; font-size: 13px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.name small { overflow: hidden; color: var(--text-subtle); font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; }
+.meta { display: flex; align-items: center; gap: 10px; color: var(--text-subtle); font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.flag { padding: 1px 7px; border-radius: 999px; background: color-mix(in srgb, #d97706 12%, transparent); color: #b45309; font-size: 11px; }
+.flag[data-tone="danger"] { background: color-mix(in srgb, var(--destructive) 12%, transparent); color: var(--destructive); }
+:global(.dark) .flag { color: #fbbf24; }
+.private { padding: 1px 7px; border-radius: 999px; background: var(--muted); font-size: 11px; }
+.detail { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 2px 0 14px 42px; color: var(--text-subtle); font-size: 12px; }
+.detail a { color: var(--primary); }
+.detail a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 600px) { .meta small { display: none; } }

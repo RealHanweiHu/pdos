@@ -12,7 +12,8 @@
 .body :global(.workspace-panel) > section,
 .body :global(.workspace-panel) > div > section { border:0; border-radius:0; padding:0; box-shadow:none; background:transparent; }
 .body :global(.workspace-panel) > section > header h2 { font-size:14px; }
-.body :global(.panel) { border-radius:8px; padding:16px; }
+.body :global(.panel) { padding:0; border:0; border-radius:0; background:transparent; }
+.body :global(.panel) + :global(.panel) { margin-top:28px; padding-top:24px; border-top:1px solid var(--border-soft); }
 .body :global(.workspace-panel) h3 { font-size:13px; font-weight:550; }
 .body :global(.workspace-panel) label { font-size:12px; }
 .body :global(.workspace-panel) :is(input,select,textarea) { font-size:12px; }
@@ -50,3 +51,6 @@
 .recordDetail dt { color:var(--text-subtle); margin-bottom:5px; }
 .recordDetail dd { white-space:pre-wrap; overflow-wrap:anywhere; }
 @media(max-width:640px) { .recordToolbar >label { flex-basis:100%; } .recordDetail dl { grid-template-columns:minmax(0,1fr); } .recordToolbar :is(input,select) { min-height:40px; } }
+
+.headingRow[data-empty] { margin-bottom:0; }
+.tabs { gap:2px; margin-bottom:18px; }

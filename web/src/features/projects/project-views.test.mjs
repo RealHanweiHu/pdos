@@ -200,7 +200,7 @@ test("cockpit delegates activity to the workspace instead of appending a duplica
   const session = { name: "本人", principal_id: "me" }, onOpenWorkbench = () => {}, component = driver(ProjectCockpit, { api, session, location: { area: "cockpit", categoryId: "cat", projectId: "one" }, onOpenProject() {}, onOpenOverview() {}, onOpenWorkbench });
   component.render(); component.mount(); await tick(); let tree = component.render();
   assert.equal(tree.type, ProjectWorkspace); assert.equal(elements(tree, e => e.type === ProjectActivity).length, 0); assert.equal(tree.props.api, api); assert.equal(tree.props.session, session); assert.equal(tree.props.onOpenWorkbench, onOpenWorkbench); assert.equal(tree.props.readVersion, 0);
-  tree.props.onRefresh(); assert.match(markup(component.render()), /正在读取项目经营总览/); component.mount(); await tick(); tree = component.render(); assert.equal(tree.type, ProjectWorkspace); assert.equal(tree.props.readVersion, 1); assert.ok(calls.every(call => call.body === undefined));
+  tree.props.onRefresh(); assert.equal(component.render().type, ProjectWorkspace); component.mount(); await tick(); tree = component.render(); assert.equal(tree.type, ProjectWorkspace); assert.equal(tree.props.readVersion, 1); assert.ok(calls.every(call => call.body === undefined));
 });
 test("professional summaries retain explicit project scope while maintenance is mounted only on demand", () => {
   const scope = { api: async () => {}, categoryId: "cat", productId: "model", projectId: "one", principalId: "me", readVersion: 9 };
