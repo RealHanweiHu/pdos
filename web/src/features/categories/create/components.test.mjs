@@ -4,6 +4,9 @@ import Module, { createRequire } from "node:module";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+// D747: the panel stores the conversation it has open in sessionStorage, which Node 25
+// provides per process; each test starts with nothing stored.
+test.beforeEach(() => { try { globalThis.sessionStorage?.clear(); } catch { /* No storage. */ } });
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
 const webRoot = path.resolve(directory, "../../../..");
@@ -591,6 +594,111 @@ test("a disabled category skill explains how to enable the guide", async t => {
   const [status] = elements(component.render(), element => element.type === "p" && element.props?.role === "status");
   assert.match(status.props.children, /请租户管理员检查「品类边界澄清」/);
   assert.ok(button(component.render(), "重试品类引导"));
+  component.unmount();
+});
+
+function tabStorage(t, entries = {}) {
+  const before = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage"), values = new Map(Object.entries(entries));
+  Object.defineProperty(globalThis, "sessionStorage", { configurable: true, value: {
+    get length() { return values.size; }, key: index => [...values.keys()][index] ?? null,
+    getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, String(value)), removeItem: key => values.delete(key) } });
+  t.after(() => { if (before) Object.defineProperty(globalThis, "sessionStorage", before); else delete globalThis.sessionStorage; });
+  return values;
+}
+const openKey = "pdos-next:pai-open:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const guideChoice = { skill_key: "category_framing", skill_version: "current@1", skill_digest: "a".repeat(64), enabled: true, available: true };
+const settle = async () => { for (let index = 0; index < 6; index++) await tick(); };
+const offerText = component => elements(component.render(), e => e.type === "span" && [].concat(e.props.children).join("").startsWith("上次的品类创建"))
+  .map(e => [].concat(e.props.children).join(""));
+
+test("D746: back on the guide, the creation this tab left unfinished is offered and continues in its own Session", async t => {
+  const priorDocument = globalThis.document;
+  globalThis.document = { visibilityState: "visible", addEventListener() {}, removeEventListener() {} };
+  t.after(() => { globalThis.document = priorDocument; });
+  tabStorage(t, { [openKey]: JSON.stringify({ runId, sessionId }) });
+  const reads = [], starts = [];
+  const stopped = { session_id: sessionId, run_id: runId, goal: "创建品类并调研竞品\n锂电池自行车泵", status: "failed",
+    cancel_epoch: 1, reverted: false, error_code: "EXTERNAL_OUTCOME_UNKNOWN", conversation: { previous_run_id: null, next_run_id: null } };
+  const component = session(PersonalXiaopai, { categoryGuide: true, onCreated() {}, api: async (path, body) => {
+    if (path === "v1/personal/agent-skills") return { items: [guideChoice] };
+    if (body) { starts.push(path); return { session_id: sessionId, run_id: runId }; }
+    reads.push(path);
+    if (path.includes("/events")) return { items: [], next_cursor: 0 };
+    if (path === `v1/personal/agent-runs/${runId}`) return stopped;
+    return { items: [], next_cursor: null };
+  } });
+  component.render(); component.mountEffects(); await settle();
+  assert.deepEqual(offerText(component), ["上次的品类创建：「锂电池自行车泵」· 执行未完成"]);
+  // The guide only offers it; "创建品类" was a deliberate click.
+  assert.equal(elements(component.render(), e => e.type === RunContinuation).length, 0);
+  await click(component, "继续这个对话"); await settle();
+  assert.ok(reads.includes(`v1/personal/agent-runs/${runId}/events?after=0&page_size=200`));
+  assert.deepEqual(starts, []);
+  // The follow-up box now belongs to that Run, so a resend stays in its Session.
+  const [continuation] = elements(component.render(), e => e.type === RunContinuation);
+  assert.equal(continuation?.props.run.run_id, runId);
+  assert.deepEqual(offerText(component), []);
+  component.unmount();
+});
+
+test("D746: a finished creation is not offered, and a guide run read here is remembered for this tab", async t => {
+  const priorDocument = globalThis.document;
+  globalThis.document = { visibilityState: "visible", addEventListener() {}, removeEventListener() {} };
+  t.after(() => { globalThis.document = priorDocument; });
+  const stored = tabStorage(t, { [openKey]: JSON.stringify({ runId, sessionId }) });
+  const fresh = "22222222-2222-4222-8222-222222222222";
+  const component = session(PersonalXiaopai, { categoryGuide: true, onCreated() {}, api: async (path, body) => {
+    if (path === "v1/personal/agent-skills") return { items: [guideChoice, { ...guideChoice, skill_key: "public_research" }] };
+    if (body) return { session_id: sessionId, run_id: fresh };
+    if (path.includes("/events")) return { items: [], next_cursor: 0 };
+    if (path === `v1/personal/agent-runs/${runId}`) return { session_id: sessionId, run_id: runId, goal: "创建品类\n合成气泵", status: "completed", cancel_epoch: 0, reverted: false };
+    if (path === `v1/personal/agent-runs/${fresh}`) return { session_id: sessionId, run_id: fresh, goal: "创建品类并调研竞品\n新品类研究", status: "running", cancel_epoch: 0, reverted: false };
+    return { items: [], next_cursor: null };
+  } });
+  component.render(); component.mountEffects(); await settle();
+  assert.deepEqual(offerText(component), []);
+  await startPersonal(component); await settle();
+  assert.deepEqual(JSON.parse(stored.get(openKey)), { runId: fresh, sessionId });
+  component.unmount();
+});
+
+test("D747: a fresh everyday panel reopens the conversation this tab had open, and 新对话 forgets it", async t => {
+  const priorDocument = globalThis.document;
+  globalThis.document = { visibilityState: "visible", addEventListener() {}, removeEventListener() {} };
+  t.after(() => { globalThis.document = priorDocument; });
+  const stored = tabStorage(t, { [openKey]: JSON.stringify({ runId, sessionId }) });
+  const starts = [];
+  const chat = { session_id: sessionId, run_id: runId, goal: "帮我查一下公司资料里桌面空气净化器相关的项目", status: "partial",
+    cancel_epoch: 0, reverted: false, conversation: { previous_run_id: null, next_run_id: null } };
+  const component = session(PersonalXiaopai, { onCreated() {}, api: async (path, body) => {
+    if (body) { starts.push(path); return { session_id: sessionId, run_id: runId }; }
+    if (path.includes("/events")) return { items: [], next_cursor: 0 };
+    if (path === `v1/personal/agent-runs/${runId}`) return chat;
+    return { items: [], next_cursor: null };
+  } });
+  component.render(); component.mountEffects(); await settle();
+  const [continuation] = elements(component.render(), e => e.type === RunContinuation);
+  assert.equal(continuation?.props.run.run_id, runId);
+  assert.deepEqual(starts, []);
+  elements(component.render(), e => e.type === PaiScope)[0].props.onNewConversation(); await settle();
+  assert.equal(elements(component.render(), e => e.type === RunContinuation).length, 0);
+  assert.equal(stored.has(openKey), false);
+  component.unmount();
+});
+
+test("D747: a stored conversation the server no longer returns is forgotten and the panel stays fresh", async t => {
+  const priorDocument = globalThis.document;
+  globalThis.document = { visibilityState: "visible", addEventListener() {}, removeEventListener() {} };
+  t.after(() => { globalThis.document = priorDocument; });
+  const stored = tabStorage(t, { [openKey]: JSON.stringify({ runId, sessionId }) });
+  const component = session(PersonalXiaopai, { onCreated() {}, api: async path => {
+    if (path === `v1/personal/agent-runs/${runId}`) throw Object.assign(Error("not found"), { status: 404 });
+    return { items: [], next_cursor: null };
+  } });
+  component.render(); component.mountEffects(); await settle();
+  assert.equal(elements(component.render(), e => e.type === RunContinuation).length, 0);
+  assert.equal(elements(component.render(), e => e.props?.role === "alert").length, 0);
+  assert.equal(stored.has(openKey), false);
   component.unmount();
 });
 

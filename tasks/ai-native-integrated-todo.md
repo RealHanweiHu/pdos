@@ -672,6 +672,22 @@ W3c · 想法已变但没有记录
   - 验证：本会话新建的隔离库 `pdos-next-test-20261002-49a78e10`（核对为 `pdos_test`，迁移到当前工作树头；留到检查点清理）上，新增 `tests/agent/memory/test_history_clarifications_pg.py` 2 例通过；关掉新逻辑时主用例失败。另对个人预览库只读调用新函数，运行 `6735be8a` 得出的两条正是“用在什么场景 → 便携随身/随车补气”“复用还是新建 → 复用已有品类”。相关回归（`test_conversation_memory`、`test_run_continuation`、`test_memory_session_controls_pg`、`test_memory_recall_pg`、`test_assistant_pg`、`test_extraction_bridge`、`test_task_result_pg`、`test_native_reply_channels`、`test_search_coverage` 与两份新测试）只有 6 例失败，都与本条无关：3 例是 D734；`test_run_continuation.py` 3 例在关掉新逻辑时同样失败，“小Pai 问题修复”会话核对过干净的 HEAD 检出上也是这 3 例，根因是测试里的假模型在 `test_run_continuation.py:333` 的 reply 抛 KeyError，未修。`test_conversation_memory.py` 的假会话补了一个返回空的 `scalars`。
   - 上线：同 D741，11-23 PST 21:41 起随 Worker pid 6746 生效（晚于本改动 21:12）；API 未重启，这两处都在 Worker 里执行。还没有用真实对话复验。
   - 余项：① ~~你从品类创建页重新发起时开的是新会话，新会话看不到上一个失败的会话（`22c2bddd`）~~：原因和修法见 D746。② 补充消息（D740 的 steer）是否也进历史，留给 D740。③ 预览里那一轮现在整轮隐藏：它搜到的两份 RFQ 原件已被资格集批次替换，按 P32 整轮不出，你的回答也一起藏了。回答是你本人的话，是否应像目标一样保留，待定。
+- D746 🟡 11-24 接 D742 余项①：你在“创建品类并调研竞品 锂电池自行车泵”（运行 `c2983089`，会话 `22c2bddd`）停下后重发，进了新会话 `cd1683a4`，新会话里的小Pai也找不到前一次。
+  - 原因一（读预览 API 日志和库，不是猜的）：20:48:57 你核对完那次运行后，浏览器先读了「桌面空气净化器」品类页，接着品类引导重新挂载（重新读技能包和会话列表），27 秒后从引导的开场框发出新运行。离开引导页再点“创建品类”，小Pai 面板会从头建一个新的引导（外壳的面板 key 含页面区域和引导访问次数），之前那段对话不会带回来，开场框发出的消息必然是新会话。
+  - 原因二：经对账结束的运行不写会话工作状态（`work_state.record_finish` 只在普通失败路径调用），所以没有记忆条目，`memory.search` 搜不到；个人范围按既有规则也没有“最近会话目录”。预览上 24 次对账结束的运行全部没有工作状态和记忆条目，普通结束的运行几乎都有。新会话里的小Pai只翻了本会话历史（`conversation.history` 传的是 `cd1683a4`）。
+  - 已改（未提交）：
+    - 品类引导：本标签页记住最近打开的品类创建对话（`sessionStorage` 只存运行和会话编号，现为 D747 的 `open-conversation.ts`）。再进“创建品类”时先向服务器重读那次运行；没完成也没取消的，开场卡上显示“上次的品类创建：「锂电池自行车泵」· 执行未完成”和“继续这个对话”，点了回到原会话，用续写框发的消息留在原会话里。已完成、已取消、已撤回、隐藏的不提示；来源失效和删除会话时清掉。不自动打开，想新建照常在开场框输入。
+    - 对账：`run_reconciliation.finalize` 把运行结束时按普通失败一样调用 `record_finish`，写工作状态并由既有触发器生成记忆条目。焦点对象已不可读时跳过记忆，核对照常完成。
+  - 验证：
+    - 隔离库 `pdos-next-test-20261002-49a78e10`：新增 `tests/agent/memory/test_reconciled_run_memory_pg.py` 2 例通过（对账后有一条工作状态和状态为失败的记忆条目，另一个会话的 `memory.search` 能搜到；重复核对只写一条）；关掉新逻辑两例都失败。`test_run_reconciliation.py`、`test_memory_recall_pg.py`、`test_history_clarifications_pg.py` 通过。`test_interrupted_citations_pg.py` 4 例里 3 例失败（合成的连接中断后“没有抛出 DomainError”），关掉本条改动同样失败。“小Pai 问题修复”会话用干净检出核对：D735 之前的提交 `b1327556` 上同样失败，不是 D735 引起；原因是 `tests/agent/kernel/graph_inline.py` 的 `advance` 遇到节点失败直接关闭运行返回、不抛错，用例却在等 `execute()` 抛错。要改用例的断言方式（看返回状态），注意假模型抛 `ConnectionError` 现在会重发、最后以部分完成结束。未修。
+    - 前端：`components.test.mjs` 新增 2 例；`categories/create` 与 `xiaopai` 下 317 例全过；`tsc --noEmit`、eslint 通过。
+    - 3040 热更新版实测（只读）：打开该会话 → 进「桌面空气净化器」品类页 → 全部品类 → 创建品类，开场卡出现上面那行；点“继续这个对话”回到 `c2983089`，下方是续写框，控制台无报错。
+  - 上线：前端 3040 已热更新；3038 发布版未重建。对账改动在 API 和 Worker 里执行，11-24 由“自循环评测”会话重载 API（pid 28426）并切换 Worker（pid 28723）时带上，已在预览生效；还没有真实的对账结束运行复验。
+  - 余项：① ~~普通日常聊天的侧栏在切换页面区域时同样会从头建~~：见 D747。② 历史上已对账结束的 24 次运行不补写工作状态。③ 个人范围没有“最近会话目录”是既有规则（`test_recent_catalog_is_background_same_scope_and_never_for_personal_runs`），本条不动。
+- D747 🟡 11-24 接 D746 余项①，你同意改：日常聊天侧栏换页、关了再开、进小Pai 页时都从头建，正在聊的对话不带过来。原因是外壳的面板 key 含页面区域、每次点浮钮都换新 key，面板重新挂载后只认传进来的运行。
+  - 已改（未提交）：`guide-resume.ts` 并为 `open-conversation.ts`，本标签页记住个人面板最近打开的任一对话（只存运行和会话编号）。日常面板重新挂载时（不是品类引导、没有指定运行）先向服务器重读那次运行，还在且没隐藏就直接打开，续写框接着用；服务器返回 403/404 或隐藏时忘掉并保持空白。点“新对话/新建对话”、删除该会话、来源失效时清掉。品类引导仍只提示、不自动打开（D746）。外壳的 key 没动，换页仍会重新挂载，只是会自动接回对话；没发出去的草稿本来按会话存在 `sessionStorage`，不受影响。
+  - 验证：`components.test.mjs` 新增 2 例（重新挂载接回对话、“新对话”后清掉；服务器 404 时忘掉且不报错），D746 那例加了“引导不自动打开”的断言。Node 25 自带进程内 `sessionStorage`，三个挂载面板的测试文件每例前清空。`categories/create`、`xiaopai`、`shell` 下 341 例全过，`tsc --noEmit` 通过；eslint 只报 `xiaopai.test.mjs` 的 `no-this-alias`，HEAD 上原样存在。3040 实测（只读）：小Pai 页打开一个对话 → 我的工作点浮钮，侧栏是同一对话 → 换到项目仍在 → 点“新建对话”再换到知识，侧栏空白、存储已清，控制台无报错。
+  - 余项：① 选了品类的侧栏（`Xiaopai`，品类范围对话）换页同样从头建，本条没改。② 3038 发布版未重建。
 - D730 ✅ 11-23 `evidence.claim.record` 在第六轮被拒 20 次（A3），模型一直没改对。原因有两层：
   - 模型同时写了 `source` 和旧的平铺字段（`line`、`quote`、`statement`），被“Canonical source cannot include legacy…”拒收；
   - 这条信息被 D245 的回显过滤整条藏掉了。模型提交了 `kind: "artifact"`，而信息里有 `artifact_id`，过滤把它当成回显提交内容，模型只看到“值错误”四个字。

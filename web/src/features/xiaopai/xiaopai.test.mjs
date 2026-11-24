@@ -4,6 +4,9 @@ import Module, { createRequire } from "node:module";
 import path from "node:path";
 import test, { after } from "node:test";
 import { fileURLToPath } from "node:url";
+// D747: the panel stores the conversation it has open in sessionStorage, which Node 25
+// provides per process; each test starts with nothing stored.
+test.beforeEach(() => { try { globalThis.sessionStorage?.clear(); } catch { /* No storage. */ } });
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
 const webRoot = path.resolve(directory, "../../..");

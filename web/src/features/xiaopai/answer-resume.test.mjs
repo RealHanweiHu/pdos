@@ -4,6 +4,9 @@ import Module, { createRequire } from "node:module";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+// D747: the panel stores the conversation it has open in sessionStorage, which Node 25
+// provides per process; each test starts with nothing stored.
+test.beforeEach(() => { try { globalThis.sessionStorage?.clear(); } catch { /* No storage. */ } });
 
 // Execute both real parent components and their actual resume hook. Only React
 // scheduling, clock, unrelated children and HTTP are controlled substitutes.

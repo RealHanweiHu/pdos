@@ -34,6 +34,7 @@ import cardStyles from "./question-card.module.css";
 import type { Question } from "./clarification";
 import { adoptedCategory, asCandidate, candidateCard, personalApi } from "./contracts";
 import { PersonalRunMaterials } from "./personal-run-materials";
+import { forgetOpen, openConversation, rememberOpen } from "./open-conversation";
 import { WorkProductActions } from "@/features/xiaopai/work-product-actions";
 import type { WorkProductRun } from "@/features/xiaopai/lib/work-products";
 import { WorkProductEditor } from "@/features/xiaopai/work-product-editor";
@@ -137,6 +138,22 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
     }).catch(() => { if (active) setGuideError("暂时无法读取品类引导，你可以保留回答并重试。"); });
     return () => { active = false; };
   }, [api, guiding, guideAttempt]);
+  // D746: a fresh guide offers the creation this tab left unfinished, read back from the server.
+  const [resumable, setResumable] = useState<{ runId: string; sessionId: string; title: string; status: string } | null>(null);
+  useEffect(() => {
+    const last = guiding && !initialRunId ? openConversation(principalId) : null;
+    if (!last) return;
+    let active = true;
+    void api<Run>(`${root}/${last.runId}`).then(value => {
+      if (!active || value.status === "hidden" || value.run_id !== last.runId || value.session_id !== last.sessionId
+        || value.reverted || ["completed", "cancelled"].includes(value.status)) return;
+      const goal = displayGoal(value.goal);
+      if (!goal?.startsWith(categoryGuidePrefix)) return;
+      const title = goal.slice(categoryGuidePrefix.length).split("\n")[0].trim();
+      setResumable({ runId: value.run_id, sessionId: value.session_id, title: title.length > 40 ? `${title.slice(0, 40)}…` : title, status: value.status });
+    }).catch(() => { /* Nothing is offered; the fresh guide still works. */ });
+    return () => { active = false; };
+  }, [api, principalId, guiding, initialRunId]);
 
   const materialRunId = material?.runId, activeRunId = run?.run_id, activeSessionId = run?.session_id;
   useEffect(() => {
@@ -187,7 +204,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
     setQuestionDialog(false); questionIdentity.current = null;
   }, []);
   const sourceUnavailable = useCallback(() => {
-    clearResumes(); clearPaiComposerDrafts(principalId); setGoal(""); setCarried([]); setDropped(null); request.current = null; setPending(null);
+    clearResumes(); clearPaiComposerDrafts(principalId); forgetOpen(principalId); setGoal(""); setCarried([]); setDropped(null); request.current = null; setPending(null);
     setConfirmationDrafts({}); clearSelection(); setBusy(false);
     setError("当前来源或运行范围无法核对，已清除旧资料；请重新读取。");
   }, [clearSelection, clearResumes, principalId, setGoal]);
@@ -239,6 +256,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
       lastEvent.current = events.at(-1)?.sequence ?? 0;
       selectedSession.current = value.session_id; setSessionId(value.session_id);
       setRun(value);
+      rememberOpen(principalId, { runId: value.run_id, sessionId: value.session_id });
       setSkills(loadedSkillFacts(events));
       const allCandidates = events.flatMap(item => { const candidate = asCandidate(item.event, item.public_sources, item.working_copy); return candidate ? [candidate] : []; });
       const adopted = events.flatMap(item => {
@@ -276,7 +294,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
       setQuestionSet(identity && latestInput ? { id: identity, sequence: latestInput.sequence, questions: currentQuestions } : null);
       return value;
     } catch (failure) { if (generation.current === own) { if ([401, 403].includes((failure as { status?: number }).status ?? 0)) sourceUnavailable(); setMaterial(null); materialDialog.current?.close(); setSavedCategory(null); savedDialog.current?.close(); setRun(null); setSkills([]); setCandidates([]); setAdoptions([]); setQuestionSet(null); setAnswers({}); setQuestionDialog(false); questionIdentity.current = null; throw failure; } }
-  }, [api, sourceUnavailable, observeResume, resumeWaiting, clearResumes]);
+  }, [api, principalId, sourceUnavailable, observeResume, resumeWaiting, clearResumes]);
 
   useEffect(() => {
     const hide = () => { if (document.visibilityState !== "visible") setQuestionDialog(false); };
@@ -293,7 +311,21 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
     });
     return () => { active = false; };
   }, [initialRunId, readRun, clearSelection]);
-  const resumingRunId = selectedRunId && resumingAnswers[selectedRunId] ? selectedRunId : null;
+  // D747: a fresh everyday panel (another page area, reopened, the 小Pai page) reopens the
+  // conversation this tab last had open, after the server confirms it is still readable.
+  useEffect(() => {
+    const last = !categoryGuide && !initialRunId ? openConversation(principalId) : null;
+    if (!last) return;
+    let active = true;
+    void api<Run>(`${root}/${last.runId}`).then(value => {
+      if (!active || current.current) return;  // The owner already opened something else.
+      if (value.status === "hidden" || value.run_id !== last.runId || value.session_id !== last.sessionId) { forgetOpen(principalId); return; }
+      selectedSession.current = last.sessionId;
+      return readRun(last.runId, "restore", last.sessionId);
+    }).catch(failure => { if ([403, 404].includes((failure as { status?: number }).status ?? 0)) forgetOpen(principalId); });
+    return () => { active = false; };
+  }, [api, principalId, categoryGuide, initialRunId, readRun]);
+  const resumingRunId =selectedRunId && resumingAnswers[selectedRunId] ? selectedRunId : null;
   // "再试一次" on a failed reply puts its question back in the follow-up box.
   const [retry, setRetry] = useState<{ text: string; nonce: number; runId: string } | null>(null);
   const runGoal = displayGoal(run?.goal);
@@ -384,6 +416,12 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
   };
   const guideStart = guiding && !run && !selectedRunId;
   const showOpeningCard = guideStart && openingCard && !pending;
+  function resumeGuide() {
+    if (!resumable) return;
+    const { runId, sessionId: sid } = resumable;
+    setResumable(null); setGuiding(false); clearSelection(); resetAttachments(); selectedSession.current = sid; setSessionId(sid); resetHistory();
+    void read(() => readRun(runId, "restore", sid));
+  }
   function closeOpeningCard() {
     setOpeningCard(false);
     requestAnimationFrame(() => composer.current?.focus({ preventScroll: true }));
@@ -432,19 +470,19 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
     <div className={styles.layout}>
       <aside className={styles.history} aria-label="小Pai会话列表">
         <div className={styles.historyHeading}><strong>会话</strong><button type="button" className={styles.historyBack} onClick={() => setHistoryOpen(false)}>返回对话</button></div>
-        <Button variant="ghost" className={styles.newWork} disabled={busy || !!pending} onClick={() => { setGuiding(false); clearSelection(); resetAttachments(); resetHistory(); composer.current?.focus(); }}><Plus size={14} aria-hidden="true" />新对话</Button>
+        <Button variant="ghost" className={styles.newWork} disabled={busy || !!pending} onClick={() => { forgetOpen(principalId); setGuiding(false); clearSelection(); resetAttachments(); resetHistory(); composer.current?.focus(); }}><Plus size={14} aria-hidden="true" />新对话</Button>
         <SessionHistory api={api} scope={{ categoryId: null }} principalId={principalId} currentSessionId={sessionId} currentRunId={selectedRunId} refreshVersion={historyVersion} disabled={busy || !!pending} onClearSelection={clearSelection} onPermissionDenied={sourceUnavailable} onSelectRun={(id, sid) => { setGuiding(false); clearSelection(); resetAttachments(); selectedSession.current = sid; setSessionId(sid); resetHistory(); void read(() => readRun(id, "restore", sid)); }} />
         <p className={styles.historyPrivacy}>私人会话 · 仅你可见</p>
       </aside>
       <div className={styles.conversation}>
-    <PaiScope onViewRecord={run && run.status !== "hidden" && backgroundRun !== run.run_id ? () => recordDialog.current?.showModal() : undefined} onBackground={active ? () => { if (onBackground) onBackground(); else { background.current = run.run_id; setBackgroundRun(run.run_id); } setQuestionDialog(false); setNotice("已在后台继续，可从会话记录返回。"); } : undefined} onDeleteSession={run && run.status !== "hidden" ? () => setDeletingSession(run.session_id) : undefined} actions={headerActions} scope="个人工作" skills={skills} hasRun={!!run && run.status !== "hidden"} title={runGoal} disabled={busy || !!pending} onNewConversation={() => { setGuiding(false); clearSelection(); resetAttachments(); setGoal(""); resetHistory(); composer.current?.focus(); }} historyOpen={historyOpen} onHistoryToggle={() => setHistoryOpen(value => !value)}>
+    <PaiScope onViewRecord={run && run.status !== "hidden" && backgroundRun !== run.run_id ? () => recordDialog.current?.showModal() : undefined} onBackground={active ? () => { if (onBackground) onBackground(); else { background.current = run.run_id; setBackgroundRun(run.run_id); } setQuestionDialog(false); setNotice("已在后台继续，可从会话记录返回。"); } : undefined} onDeleteSession={run && run.status !== "hidden" ? () => setDeletingSession(run.session_id) : undefined} actions={headerActions} scope="个人工作" skills={skills} hasRun={!!run && run.status !== "hidden"} title={runGoal} disabled={busy || !!pending} onNewConversation={() => { forgetOpen(principalId); setGuiding(false); clearSelection(); resetAttachments(); setGoal(""); resetHistory(); composer.current?.focus(); }} historyOpen={historyOpen} onHistoryToggle={() => setHistoryOpen(value => !value)}>
       {!run ? !guiding && <SkillPicker api={api} resource="v1/personal/agent-skills" value={requestedSkills} onChange={setRequestedSkills} disabled={busy || !!pending}/> : run.status !== "hidden" && <div ref={setSessionOptionsTarget} />}
     </PaiScope>
         <PaiContextBar scope={guiding || guideRun ? "创建品类" : "日常聊天"}/>
         {(savedCategory || material || workProducts.openProduct) && <PaiMobileWorkspaceSwitch view="editor" onClick={() => setMobileView("editor")} />}
         <div className={styles.thread} aria-label="小Pai 对话线程">
           {notice && <p role="status" className="text-xs">{notice}</p>}{error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          {run && deletingSession === run.session_id && <SessionDeleteConfirm api={api} categoryId={null} sessionId={run.session_id} title={runGoal?.split("\n")[0] || "当前会话"} disabled={busy || !!pending} onCancel={() => setDeletingSession(null)} onDeleted={() => { setDeletingSession(null); clearSelection(); setHistoryVersion(value => value + 1); setNotice("会话已删除。"); }}/>}
+          {run && deletingSession === run.session_id && <SessionDeleteConfirm api={api} categoryId={null} sessionId={run.session_id} title={runGoal?.split("\n")[0] || "当前会话"} disabled={busy || !!pending} onCancel={() => setDeletingSession(null)} onDeleted={() => { forgetOpen(principalId, run.session_id); setDeletingSession(null); clearSelection(); setHistoryVersion(value => value + 1); setNotice("会话已删除。"); }}/>}
           {pending && run?.status !== "hidden" && !busy && <Button variant="outline" disabled={busy} onClick={() => { if (request.current) void send(request.current); }}>重试同一请求</Button>}
           {!run && selectedRunId && <Button variant="outline" disabled={busy || !!pending} onClick={() => void read(() => readRun(selectedRunId))}>刷新实际结果</Button>}
           {(guideStart && (!showOpeningCard || !guideSkill || guideError) || guideRun && run && backgroundRun !== run.run_id) && <PaiMessage from="pai">
@@ -500,6 +538,8 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
             role={showOpeningCard ? "dialog" : undefined} aria-label={showOpeningCard ? openingQuestion : undefined}
             onKeyDown={event => { if (showOpeningCard && event.key === "Escape" && !event.nativeEvent.isComposing && event.nativeEvent.keyCode !== 229) { event.stopPropagation(); closeOpeningCard(); } }}>
             {showOpeningCard && <><QuestionCardHeading onClose={closeOpeningCard}/><h3 className={cardStyles.title}>{openingQuestion}</h3></>}
+            {guideStart && resumable && <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><span>上次的品类创建：「{resumable.title}」· {labels[resumable.status] ?? "状态待核对"}</span>
+              <Button type="button" size="sm" variant="outline" disabled={busy || !!pending} onClick={resumeGuide}>继续这个对话</Button></div>}
             {guiding && <label className="flex items-center gap-2 text-sm text-muted-foreground"><input type="checkbox" checked={researchFirst} disabled={busy || !!pending}
               onChange={event => setResearchFirst(event.target.checked)}/>创建前调研公开竞品</label>}
             {guiding && guideSkill && researchFirst && !researchSkill && <p role="status">公开调研技能尚不可用。可请管理员启用，或取消勾选后先起草。</p>}
