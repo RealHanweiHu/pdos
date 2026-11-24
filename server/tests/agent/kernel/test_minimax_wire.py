@@ -319,9 +319,10 @@ def test_final_output_cannot_mix_with_domain_commands():
             },
         }
     )
-    with pytest.raises(ProviderError) as failure:
-        parse_turn(value, minimax())
-    assert failure.value.code == "PROVIDER_INVALID_RESPONSE"
+    # P185: the reply is complete and nothing has run. The command is kept and the
+    # report written too early is dropped; it used to end the run as an unknown outcome.
+    turn = parse_turn(value, minimax())
+    assert [call.id for call in turn.calls] == ["other"] and turn.structured is None
 
 
 class Fragments(httpx.SyncByteStream):
@@ -567,13 +568,16 @@ def test_business_arguments_that_are_not_json_are_a_known_turn_that_runs_nothing
     assert [set(call.arguments) for call in turn.calls] == [{UNPARSED_ARGUMENTS}]
 
 
-def test_a_broken_final_call_beside_another_call_is_still_an_unknown_outcome():
+def test_a_broken_final_call_beside_another_final_call_is_not_accepted():
     value = finish_with(CUT_OFF)
     calls = value["choices"][0]["message"]["tool_calls"]
     calls.append({**calls[0], "id": "call_other"})
     with pytest.raises(ProviderError) as failure:
         parse_turn(value, minimax())
-    assert failure.value.unknown
+    # P185: the reply arrived whole, so this is a known failed turn charged as used
+    # (the gateway asks again), no longer an unknown outcome to reconcile.
+    assert failure.value.code == "PROVIDER_INVALID_RESPONSE"
+    assert not failure.value.unknown and failure.value.usage is not None
 
 
 def test_empty_result_object_stays_valid():

@@ -33,6 +33,18 @@ class RegisteredSnapshotReads:
             scope.run_id, source.model_call_id, source.response_index
         ):
             raise DomainError("FORBIDDEN_SCOPE", "读取须绑定实际模型回复。")
+        # P185: an unfinished earlier call is revalidated against the model route. The
+        # route is read on its own connection, so it is taken before this transaction
+        # opens rather than while it holds one.
+        with self.store.transaction(scope) as (session, _):
+            unfinished = session.scalar(
+                select(AgentToolCall.state).where(
+                    AgentToolCall.tenant_id == scope.tenant_id,
+                    AgentToolCall.run_id == scope.run_id,
+                    AgentToolCall.call_key == intent_key,
+                )
+            ) not in {None, "completed"}
+        route = host.adapters.route_for(scope) if unfinished else None
         with self.store.transaction(scope) as (session, run):
             prior = session.scalar(
                 select(AgentToolCall).where(
@@ -89,7 +101,8 @@ class RegisteredSnapshotReads:
                             arguments,
                             source,
                             host.adapters.tool_registry or default_registry(),
-                            host.adapters.route_for(scope),
+                            # Appeared since the look above: read it here after all.
+                            route or host.adapters.route_for(scope),
                             catalog=host.catalog,
                             intent_key=intent_key,
                         )

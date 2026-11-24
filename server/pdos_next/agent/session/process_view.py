@@ -19,6 +19,7 @@ KINDS = (
     "context_observed",
     "context_admission_observed",
     "model_started",
+    "model_resent",
     "tool_started",
     "tool_finished",
     "needs_input",

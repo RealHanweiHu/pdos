@@ -173,6 +173,8 @@
 
 ### 5.2 模型调用不盲目重发
 
+> 2026-11-23 起，下表第 4 行（服务商返回错误且网关判定结果未知）改为“按上限记账后换新请求，最多重发 2 次，用尽后以部分完成结束”，见[确认稿 P185](2026-10-08-pdos-next-design-confirmation.md#p185)。其余三行不变。
+
 现有账本已经提供主要保证：`gateway.turn` 用请求摘要作 `call_key` 认领；同一 key 已 `completed` 时重放已记账的结果、不出站；处于 `started` 或 `unknown` 时抛 `EXTERNAL_OUTCOME_UNKNOWN`。新路径下重试拿到的是同一份输入 state，摘要相同，所以这条保证直接生效。
 
 新路径再加一道与摘要无关的前置检查，防止重试时请求摘要因路由或校准变化而对不上：`model` 节点认领前查询本 run 主图是否存在 `started` 或 `unknown` 的模型调用，存在即抛 `EXTERNAL_OUTCOME_UNKNOWN`（non-retryable）。主图同一时刻只会有一个在途模型调用，所以这个检查不会误伤。

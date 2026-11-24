@@ -121,6 +121,10 @@ STOPPED = {
         "你的个人模型预算（费用、调用次数或 token）已用完，请联系租户管理员调整预算后再继续"
     ),
     "MODEL_PROVIDER_RATE_LIMITED": "模型服务暂时限流，请稍等一两分钟再试",
+    # P185: the gateway asked again and still got no usable reply.
+    "MODEL_REPLY_UNAVAILABLE": (
+        "模型服务连续几次中断或没有给出可用回复，可以稍后继续追问，从这里接着做"
+    ),
     "MODEL_BUDGET_EXCEEDED": "本轮查找预算已用完，可以继续追问，让小Pai接着深入查",
 }
 # A run that learns nothing new for this many complete rounds in a row will not
@@ -414,7 +418,7 @@ class AgentKernel:
                         state,
                         "会话中引用的资料已无权读取或已撤回，本次处理已停止。请重新发起，小Pai会按当前权限重新整理。",
                     )
-                if error.code != "RATE_LIMITED":
+                if error.code != "RATE_LIMITED" and error.reason != "MODEL_REPLY_UNAVAILABLE":
                     raise
                 stopped = partial(state, STOPPED.get(error.reason, error.message.rstrip("。"))
                                   + "。已完成的动作和已核对的结果都已保留。")

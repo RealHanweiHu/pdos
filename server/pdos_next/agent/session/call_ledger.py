@@ -1,9 +1,12 @@
 """Claim, settle and reconcile durable tool and model calls."""
 
 from contextlib import contextmanager
+from threading import Lock
 from uuid import UUID
+from weakref import WeakKeyDictionary
 
-from sqlalchemy import select, text
+from sqlalchemy import create_engine, select, text
+from sqlalchemy.pool import NullPool
 
 from pdos_next.core.database import tenant_session
 from pdos_next.core.service import digest
@@ -11,6 +14,26 @@ from pdos_next.errors import DomainError
 
 from .models import AgentToolCall, ValidationBudget
 from .scope_loader import ScopeLoader
+
+_LOCK_ENGINES = WeakKeyDictionary()
+_LOCK_ENGINES_GUARD = Lock()
+
+
+def _lock_engine(engine):
+    """Connections for session advisory locks, outside the business pool (P185).
+
+    A composition lock is held for a whole fan-out or extraction. On a pooled
+    connection it took one of the worker's few slots for minutes, and every child read
+    then competed for the rest.
+    """
+    with _LOCK_ENGINES_GUARD:
+        found = _LOCK_ENGINES.get(engine)
+        if found is None:
+            found = _LOCK_ENGINES[engine] = create_engine(
+                engine.url, poolclass=NullPool, isolation_level="AUTOCOMMIT",
+                hide_parameters=True,
+            )
+        return found
 
 
 class CallLedger(ScopeLoader):
@@ -23,7 +46,7 @@ class CallLedger(ScopeLoader):
         if key >= 2**63:
             key -= 2**64
         self.current(scope)
-        with self.engine.connect().execution_options(isolation_level="AUTOCOMMIT") as connection:
+        with _lock_engine(self.engine).connect() as connection:
             if wait:
                 connection.execute(text("SELECT pg_advisory_lock(:key)"), {"key": key})
             elif not connection.scalar(text("SELECT pg_try_advisory_lock(:key)"), {"key": key}):

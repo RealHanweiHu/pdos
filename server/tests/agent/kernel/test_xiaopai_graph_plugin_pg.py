@@ -247,15 +247,18 @@ def test_a_refusal_at_open_closes_the_run_with_its_reason_and_runs_no_node(
     assert failure["retry"] is True
 
 
-def test_unknown_provider_outcome_goes_to_reconciliation_not_a_second_request(
-    setup, monkeypatch
-):
+def _cut_off(_client):
     from pdos_next.providers.types import ProviderError
 
-    def lost(_client):
-        raise ProviderError("TIMEOUT", unknown=True)
+    raise ProviderError("PROVIDER_RESULT_UNKNOWN", unknown=True, cause="ReadTimeout")
 
-    stack = prepare(setup, monkeypatch, [lost, final()])
+
+def test_a_cut_off_model_request_is_asked_again_inside_the_same_node(setup, monkeypatch):
+    # P185 replaces "an unknown provider outcome goes to reconciliation": a model request
+    # runs no business action, the cut-off call is charged at its estimate and closed,
+    # and the gateway asks again. The run no longer waits five minutes and fails.
+    monkeypatch.setattr("pdos_next.agent.governance.gateway.sleep", lambda _: None)
+    stack = prepare(setup, monkeypatch, [_cut_off, final()])
 
     async def body(context):
         run_id = await context.start()
@@ -265,15 +268,38 @@ def test_unknown_provider_outcome_goes_to_reconciliation_not_a_second_request(
         return run_id, result, history
 
     run_id, result, history = serve(stack, body)
-    assert stack.client.calls == 1
-    assert harness.scheduled(history)[-3:] == [
-        "xiaopai.model", "close_xiaopai_graph_run", "reconcile_xiaopai_run",
-    ]
+    assert stack.client.calls == 2
+    names = harness.scheduled(history)
+    # One model node, not retried by Temporal, and nothing to reconcile.
+    assert names.count("xiaopai.model") == 1 and "reconcile_xiaopai_run" not in names
     saved = harness.row(setup, run_id)
-    assert "reconciliation_required" in saved.events
-    assert ("model", "completed") not in saved.calls
-    assert result["status"] == saved.state and saved.state in {"failed", "partial"}
-    assert saved.held_tokens == 0
+    assert "model_resent" in saved.events and "reconciliation_required" not in saved.events
+    assert saved.calls.count(("model", "failed")) == 1
+    assert saved.calls.count(("model", "completed")) == 1
+    assert ("model", "unknown") not in saved.calls and saved.held_tokens == 0
+    assert result["status"] == saved.state == "completed"
+
+
+def test_a_model_that_stays_cut_off_ends_the_run_with_what_it_has(setup, monkeypatch):
+    monkeypatch.setattr("pdos_next.agent.governance.gateway.sleep", lambda _: None)
+    stack = prepare(setup, monkeypatch, [_cut_off, _cut_off, _cut_off, final()])
+
+    async def body(context):
+        run_id = await context.start()
+        result = await context.result(run_id)
+        history, = await context.histories(run_id)
+        await context.replay(history)
+        return run_id, result, history
+
+    run_id, result, history = serve(stack, body)
+    assert stack.client.calls == 3  # the request and two resends, never a fourth
+    names = harness.scheduled(history)
+    assert "reconcile_xiaopai_run" not in names and names[-1] == "xiaopai.finalize"
+    saved = harness.row(setup, run_id)
+    assert "reconciliation_required" not in saved.events
+    assert saved.calls.count(("model", "failed")) == 3 and saved.held_tokens == 0
+    assert ("model", "unknown") not in saved.calls
+    assert result["status"] == saved.state == "partial"
 
 
 class WorkerDied(BaseException):

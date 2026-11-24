@@ -125,6 +125,9 @@ def test_rounds_mixing_empty_failed_and_repeated_reads_still_count_as_learning_n
         ("PERSONAL_BUDGET_EXHAUSTED", "个人模型预算"),
         ("RUN_BUDGET_EXHAUSTED", "本次运行的 token 额度已用完"),
         ("MODEL_PROVIDER_RATE_LIMITED", "模型服务暂时限流"),
+        # P185: the gateway asked again and still had no usable reply. The run keeps
+        # what it did instead of waiting on a reconciliation that learns nothing.
+        ("MODEL_REPLY_UNAVAILABLE", "模型服务连续几次中断"),
     ],
 )
 def test_each_budget_stop_says_what_ran_out(reason, text):

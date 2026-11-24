@@ -16,7 +16,6 @@ from pdos_next.agent.kernel.wire_layout import arrange
 from pdos_next.errors import DomainError
 from pdos_next.providers.agent_client import AgentProviderClient, parse_turn, request_body
 from pdos_next.providers.agent_wire import ASK_TOOL, FINISH_TOOL
-from pdos_next.providers.types import ProviderError
 from tests.agent.kernel import pure_graph
 from tests.agent.kernel.test_graph import Host, final, scope
 from tests.agent.kernel.test_minimax_wire import assistant, minimax
@@ -117,8 +116,11 @@ def test_invalid_report_and_mixed_calls_cannot_become_a_plain_answer(target):
     else:
         calls = broken["choices"][0]["message"]["tool_calls"]
         calls.extend(reply(target.protocol, tools=True)["choices"][0]["message"]["tool_calls"])
-    with pytest.raises(ProviderError):
-        parse_turn(broken, target, output_schema=schema)
+    # P185: a report next to business calls is dropped and the calls are kept; it does
+    # not become the answer.
+    mixed = parse_turn(broken, target, output_schema=schema)
+    assert mixed.calls and mixed.structured is None
+    assert all(call.name != FINISH_TOOL for call in mixed.calls)
 
 
 @pytest.mark.parametrize("target", [minimax(), route("openai-compatible"),

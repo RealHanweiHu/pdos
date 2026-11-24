@@ -38,6 +38,7 @@ export function processStepLabel(step: ProcessStep): string {
     case "context_observed": return "已记录本次上下文计量";
     case "context_admission_observed": return "必需上下文未装入，本次模型调用已停止";
     case "model_started": return "整理已取得的信息并选择下一步";
+    case "model_resent": return "模型回复中断或不可用，已重新请求";
     case "tool_started": return actionLabel(step.tool);
     case "tool_finished": return `本步处理已返回 · ${actionLabel(step.tool)}`;
     case "category_candidate": return "已准备品类草案";
@@ -119,6 +120,7 @@ export function conversationProgress(steps: ProcessStep[]): ProgressEntry[] {
     const text = note ?? (step.kind === "skill_loaded" && skill && skill !== step.skill ? `使用「${skill}」`
       : cleanup ? "整理了对话上下文"
       : step.kind === "model_unavailable" ? "模型暂不可用"
+      : step.kind === "model_resent" ? "模型回复中断，已重新请求"
       : step.kind === "reconciliation_required" ? "调用结果待核对"
       : step.kind === "context_admission_observed" || step.kind === "context_projected" && step.status === "rejected" ? "所需资料未能载入"
       : null);

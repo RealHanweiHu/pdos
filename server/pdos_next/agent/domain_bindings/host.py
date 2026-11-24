@@ -498,11 +498,15 @@ class BoundHost:
         # The isolated children read through here on a host built at startup; a given-up
         # attempt stops before claiming the read, so no new source request goes out (D269).
         check_attempt(self.superseded)
+        # P185: the route is read on a connection of its own, and resolving it reaches
+        # the key store. Taking it while this transaction held a connection made every
+        # parallel read need two, and enough of them at once emptied the pool.
+        route = self.adapters.route_for(scope)
         with self.store.transaction(scope) as (session, run):
             model = verify_read_source(
                 session, scope, run, spec, arguments, source,
                 self.adapters.tool_registry or default_registry(),
-                self.adapters.route_for(scope),
+                route,
                 catalog=self.catalog,
                 intent_key=intent_key,
             )
@@ -593,13 +597,14 @@ class BoundHost:
             scope.run_id, source.model_call_id, source.response_index
         ):
             raise DomainError("FORBIDDEN_SCOPE", "执行引用须由服务器实际模型账本生成。")
+        route = self.adapters.route_for(scope)  # P185: not while holding a connection.
         with self.store.transaction(scope) as (session, run):
             if run.versions.get("work_followup_action") is not None:
                 raise DomainError("NAMED_DECISION_REQUIRED", "资料跟进须由本人核对后创建。")
             verify_source(
                 session, scope, run, spec, arguments, source, catalog=self.catalog,
                 registry=self.adapters.tool_registry or default_registry(),
-                route=self.adapters.route_for(scope),
+                route=route,
             )
         # The domain owner repeats these checks and binds the Call in its own Session.
         try:

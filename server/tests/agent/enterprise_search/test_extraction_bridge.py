@@ -169,11 +169,14 @@ def test_a_streamed_reply_may_pause_longer_than_the_connect_limit():
     assert seen["read"] == STREAM_READ_SECONDS == 180 and seen["connect"] == 30.0
 
 
-def test_a_report_mixed_with_business_calls_names_that_check():
+def test_a_report_written_with_business_calls_is_dropped_and_the_calls_kept():
+    # P185 (11-23, run c2983089): the model reported in the same turn as a tool call.
+    # Nothing had run and the reply was complete, yet it ended the run as an unknown
+    # outcome. The calls run; the model reports again when it has their results.
     import json
 
     from pdos_next.providers.agent_client import parse_turn
-    from pdos_next.providers.agent_wire import FINISH_TOOL
+    from pdos_next.providers.agent_wire import FINISH_TOOL, restore_assistant
     from tests.agent.kernel.test_minimax_wire import SCHEMA, minimax
 
     body = {"id": "synthetic", "choices": [{"index": 0, "finish_reason": "tool_calls", "message": {
@@ -183,10 +186,39 @@ def test_a_report_mixed_with_business_calls_names_that_check():
             {"id": "b", "type": "function",
              "function": {"name": FINISH_TOOL, "arguments": json.dumps({"summary": "x"})}},
         ]}}], "usage": {"prompt_tokens": 3, "completion_tokens": 2}}
+    route = minimax()
+    turn = parse_turn(body, route, output_schema=SCHEMA)
+    [call] = turn.calls
+    assert call.id == "a" and call.name != FINISH_TOOL
+    assert turn.structured is None and turn.usage.output_tokens == 2
+    # The message replayed to the provider holds the same single call, so every call in
+    # it gets a result and the stored turn still decodes to what was recorded.
+    assert FINISH_TOOL not in json.dumps(turn.continuation)
+    stored = {"role": "assistant", "content": turn.text or "",
+              "tool_calls": [call.model_dump()], "provider_continuation": turn.continuation}
+    [replayed] = restore_assistant(route, stored, native=True)[0]["tool_calls"]
+    assert replayed["id"] == "a"
+
+
+def test_two_reports_in_one_turn_are_a_known_failed_turn_not_an_unknown_one():
+    import json
+
+    from pdos_next.providers.agent_client import parse_turn
+    from pdos_next.providers.agent_wire import FINISH_TOOL
+    from tests.agent.kernel.test_minimax_wire import SCHEMA, minimax
+
+    report = {"type": "function",
+              "function": {"name": FINISH_TOOL, "arguments": json.dumps({"summary": "x"})}}
+    body = {"id": "synthetic", "choices": [{"index": 0, "finish_reason": "tool_calls", "message": {
+        "role": "assistant", "content": "",
+        "tool_calls": [{"id": "a", **report}, {"id": "b", **report}],
+    }}], "usage": {"prompt_tokens": 3, "completion_tokens": 2}}
     with pytest.raises(ProviderError) as raised:
         parse_turn(body, minimax(), output_schema=SCHEMA)
     assert raised.value.code == "PROVIDER_INVALID_RESPONSE"
     assert raised.value.cause == "report_mixed_with_calls"
+    # The reply arrived whole: its cost is known and is charged as used.
+    assert raised.value.unknown is False and raised.value.usage.output_tokens == 2
 
 
 def test_a_business_call_with_broken_json_is_a_known_turn():

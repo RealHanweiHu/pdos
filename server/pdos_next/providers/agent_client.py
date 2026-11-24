@@ -310,7 +310,7 @@ def _daily_turn(body, route, usage, request_id):
 
 
 def parse_turn(body, route, request_id=None, *, output_schema=None):
-    valid_request_id = None
+    valid_request_id = usage = None
     try:
         valid_request_id = _identifier(request_id or body.get("id"))
         usage = _usage(body, route.protocol)
@@ -333,13 +333,26 @@ def parse_turn(body, route, request_id=None, *, output_schema=None):
             minimax = route.agent_response_codec == MINIMAX_CODEC
             text = public_text(message.get("content")) if minimax else message.get("content") or ""
             unparsed = {}
+
+            def reports(call):
+                return (native and call["function"]["name"] in {ASK_TOOL, FINISH_TOOL}
+                        or route.agent_response_codec in FUNCTION_CODECS
+                        and call["function"]["name"] == FINISH_TOOL)
+
+            # P185: a report written in the same turn as business calls came too early.
+            # Nothing has run and the reply is complete, so the business calls are kept
+            # and the report is left out, here and in the message replayed to the
+            # provider; the model reports again once it has their results.
+            requested = message.get("tool_calls") or []
+            kept = [call for call in requested
+                    if not (call["type"] == "function" and reports(call))]
+            if kept and len(kept) < len(requested):
+                message = {**message, "tool_calls": kept}
             for call in message.get("tool_calls") or []:
                 if call["type"] != "function":
                     raise ValueError("Native function required")
                 wire_name = call["function"]["name"]
-                finishing = (native and wire_name in {ASK_TOOL, FINISH_TOOL}
-                             or route.agent_response_codec in FUNCTION_CODECS
-                             and wire_name == FINISH_TOOL)
+                finishing = reports(call)
                 if finishing:
                     report = wire_name
                 try:
@@ -408,12 +421,16 @@ def parse_turn(body, route, request_id=None, *, output_schema=None):
                 raise ProviderError("PROVIDER_OUTPUT_TRUNCATED", usage=usage)
             if body["stop_reason"] not in {"end_turn", "tool_use"}:
                 raise ProviderError("PROVIDER_REFUSAL", usage=usage)
+            used = [b for b in body["content"] if b["type"] == "tool_use"]
+            business = sum(not (native and b["name"] in {ASK_TOOL, FINISH_TOOL}) for b in used)
             for block in body["content"]:
                 if block["type"] == "text":
                     text += block["text"]
                 elif block["type"] == "tool_use":
                     if native and block["name"] in {ASK_TOOL, FINISH_TOOL}:
-                        if sum(b["type"] == "tool_use" for b in body["content"]) != 1:
+                        if business:
+                            continue  # P185: an early report, as above.
+                        if len(used) != 1:
                             raise ValueError("Output function cannot mix with business calls")
                         ToolCall(id=block["id"], name=block["name"], arguments=block["input"])
                         report, native_output = block["name"], block["input"]
@@ -475,8 +492,12 @@ def parse_turn(body, route, request_id=None, *, output_schema=None):
         error.request_id = error.request_id or valid_request_id
         raise
     except (ValueError, TypeError, KeyError, AttributeError, RecursionError) as error:
+        # P185: once the usage has been read the reply is complete and its cost known.
+        # A reply that then fails a structural check is a known failed turn; only one
+        # whose usage could not be read is still an unknown outcome.
         raise ProviderError(
-            "PROVIDER_INVALID_RESPONSE", unknown=True, request_id=valid_request_id,
+            "PROVIDER_INVALID_RESPONSE", unknown=usage is None, usage=usage,
+            request_id=valid_request_id,
             cause=_PARSE_CAUSES.get(str(error), type(error).__name__),
         ) from None
 

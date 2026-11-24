@@ -226,11 +226,63 @@ def test_scope_revocation_during_call_frees_slot_without_revealing_result(setup)
     )
 
 
-def test_unknown_network_attempt_frees_slot_and_never_blindly_retries(setup):
+def _model_rows(store, scope):
+    with store.transaction(scope) as (s, row):
+        calls = s.scalars(select(AgentToolCall).where(
+            AgentToolCall.run_id == scope.run_id, AgentToolCall.tool == "model",
+        ).order_by(AgentToolCall.created_at)).all()
+        return row.held_tokens, row.used_tokens, [
+            (c.state, c.error_code, c.charged_tokens, c.provider_request_id) for c in calls
+        ]
+
+
+@pytest.fixture
+def no_pause(monkeypatch):
+    monkeypatch.setattr("pdos_next.agent.governance.gateway.sleep", lambda _: None)
+
+
+def test_a_cut_off_request_is_charged_at_its_estimate_and_asked_again(setup, no_pause):
+    # P185: a model request runs no business action. When it is cut off, what is
+    # unknown is its cost, charged at the reserved ceiling. Waiting five minutes to
+    # reconcile it learned nothing and failed the whole run.
+    store, scope = run(setup)
+    replies = iter([
+        ProviderError("PROVIDER_RESULT_UNKNOWN", unknown=True, request_id="synthetic-cut",
+                      cause="stream_incomplete_nofinish_nousage"),
+        ModelTurn("done", usage=ProviderUsage(12, 3), structured={"ok": True}),
+    ])
+
+    def reply(_):
+        value = next(replies)
+        if isinstance(value, Exception):
+            raise value
+        return value
+
+    client = Client(reply)
+    gateway = AgentGateway(
+        store, cost_required=False, route_for=lambda _: configured_route(), client=client
+    )
+    first = turn(gateway, scope)
+    assert first.structured == {"ok": True} and client.calls == 2
+    held, used, rows = _model_rows(store, scope)
+    (cut_state, cut_code, cut_charge, cut_request), (state, code, charge, _) = rows
+    # The cut-off call is closed, not left open, and is never free.
+    assert (cut_state, cut_code, cut_request) == (
+        "failed", "EXTERNAL_OUTCOME_UNKNOWN", "synthetic-cut")
+    assert cut_charge > 15 and (state, code, charge) == ("completed", None, 15)
+    assert held == 0 and used == cut_charge + 15
+    events = [e["body"] for e in store.events(scope)]
+    [resent] = [e for e in events if e["type"] == "model_resent"]
+    assert resent["attempt"] == 2 and resent["cause"] == "stream_incomplete_nofinish_nousage"
+    # A retried node follows the closed request to the settled one; nothing is sent.
+    assert turn(gateway, scope).structured == {"ok": True} and client.calls == 2
+
+
+def test_resends_are_bounded_and_leave_no_call_open(setup, no_pause):
     store, scope = run(setup)
 
     def unknown(_):
-        raise ProviderError("PROVIDER_RESULT_UNKNOWN", unknown=True, request_id="synthetic-request")
+        raise ProviderError("PROVIDER_RESULT_UNKNOWN", unknown=True, cause="ReadTimeout")
 
     client = Client(unknown)
     gateway = AgentGateway(
@@ -239,8 +291,73 @@ def test_unknown_network_attempt_frees_slot_and_never_blindly_retries(setup):
     for _ in range(2):
         with pytest.raises(DomainError) as e:
             turn(gateway, scope)
-        assert e.value.code == "EXTERNAL_OUTCOME_UNKNOWN"
-    assert client.calls == 1
-    with store.transaction(scope) as (s, row):
-        call = s.scalar(select(AgentToolCall).where(AgentToolCall.run_id == scope.run_id))
-        assert row.held_tokens == 0 and call.provider_request_id == "synthetic-request"
+        # The graph ends the run with what it has; there is nothing to reconcile.
+        assert e.value.reason == "MODEL_REPLY_UNAVAILABLE"
+        assert e.value.code == "SOURCE_UNAVAILABLE"
+        assert client.calls == 3
+    held, _, rows = _model_rows(store, scope)
+    assert held == 0 and [row[:2] for row in rows] == [
+        ("failed", "EXTERNAL_OUTCOME_UNKNOWN")] * 3
+    assert all(row[2] > 0 for row in rows)
+
+
+def test_a_complete_but_invalid_reply_is_charged_as_used_and_asked_again(setup, no_pause):
+    store, scope = run(setup)
+    replies = iter([
+        ProviderError("PROVIDER_INVALID_RESPONSE", usage=ProviderUsage(10, 2),
+                      request_id="synthetic-invalid", cause="duplicate_call_ids"),
+        ModelTurn("done", usage=ProviderUsage(12, 3), structured={"ok": True}),
+    ])
+
+    def reply(_):
+        value = next(replies)
+        if isinstance(value, Exception):
+            raise value
+        return value
+
+    client = Client(reply)
+    gateway = AgentGateway(
+        store, cost_required=False, route_for=lambda _: configured_route(), client=client
+    )
+    assert turn(gateway, scope).structured == {"ok": True} and client.calls == 2
+    held, used, rows = _model_rows(store, scope)
+    assert [row[:3] for row in rows] == [
+        ("failed", "SOURCE_UNAVAILABLE", 12), ("completed", None, 15)]
+    assert held == 0 and used == 27
+
+
+def test_other_provider_failures_are_not_resent(setup, no_pause):
+    store, scope = run(setup)
+
+    def refused(_):
+        raise ProviderError("PROVIDER_REFUSAL", usage=ProviderUsage(10, 2))
+
+    client = Client(refused)
+    gateway = AgentGateway(
+        store, cost_required=False, route_for=lambda _: configured_route(), client=client
+    )
+    with pytest.raises(DomainError) as e:
+        turn(gateway, scope)
+    assert e.value.reason == "SOURCE_UNAVAILABLE" and client.calls == 1
+
+
+def test_a_local_failure_after_dispatch_is_asked_again_and_names_its_cause(setup, no_pause):
+    # 11-23, run 37a2cdd8: the worker's connection pool ran dry while a reply was
+    # streaming. The call was recorded as unknown with no cause at all.
+    store, scope = run(setup)
+    replies = iter([TimeoutError("synthetic pool"),
+                    ModelTurn("done", usage=ProviderUsage(12, 3), structured={"ok": True})])
+
+    def reply(_):
+        value = next(replies)
+        if isinstance(value, Exception):
+            raise value
+        return value
+
+    client = Client(reply)
+    gateway = AgentGateway(
+        store, cost_required=False, route_for=lambda _: configured_route(), client=client
+    )
+    assert turn(gateway, scope).structured == {"ok": True} and client.calls == 2
+    [resent] = [e["body"] for e in store.events(scope) if e["body"]["type"] == "model_resent"]
+    assert resent["cause"] == "TimeoutError" and "synthetic pool" not in str(resent)

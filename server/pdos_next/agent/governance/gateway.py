@@ -1,6 +1,9 @@
 """Current DPA and durable budget before every registered-graph provider attempt."""
 
+import logging
+import traceback
 from dataclasses import asdict, replace
+from time import sleep
 
 from pdos_agent_runtime.graph import in_registered_agent_graph
 
@@ -14,6 +17,16 @@ from pdos_next.providers.types import ProviderError, ProviderTokenCount, Provide
 
 from .policy import egress
 from .pricing import CostUsage
+
+# P185: how often one model request is asked again after it was cut off or came back
+# unusable, the provider outcomes that qualify, and the pause before each resend.
+MODEL_RESENDS = 2
+RESENT_AFTER = frozenset({
+    "PROVIDER_RESULT_UNKNOWN",  # the stream ended early, a read timed out, the link dropped
+    "PROVIDER_SERVER_ERROR",
+    "PROVIDER_INVALID_RESPONSE",  # complete, but failed a structural check
+})
+RESEND_PAUSE_SECONDS = 2
 
 
 class AgentGateway:
@@ -287,226 +300,325 @@ class AgentGateway:
                         # Only the original claim may restore a completed result or
                         # reject an unknown/started one; no new outbound dispatch.
                         request, replay_only = alternate, True
-        from pdos_next.core.service import digest
-
-        call_key = "model:" + digest(request)
         import json
 
-        wire = request_body(route, system, wire_messages, tools, output_schema, bool(emit),
-                            prompt_cache_allowed=cache_allowed)
-        wire_bytes = len(json.dumps(wire, ensure_ascii=False).encode())
-        input_upper = wire_bytes + 4096  # Explicitly unmetered synthetic transport fixtures only.
-        pricing = self.rate_card_for(scope, route) if self.rate_card_for else None
-        if self.cost_required and pricing is None:
-            raise DomainError("SOURCE_UNAVAILABLE", "模型费用尚无当前价格卡与验证预算。")
-        cost_lease = None
-        if pricing:
-            pricing.validate(provider_key, route)
-            input_upper = pricing.input_upper_bound(wire_bytes)
-            cost_lease = (
-                pricing.reserve(input_upper, route.max_output_tokens),
-                input_upper,
-                route.max_output_tokens,
-                pricing.snapshot(),
-            )
-        reserve = input_upper + route.max_output_tokens
-        # The last safe point of a given-up attempt (D243, D269). Once claimed, the call
-        # is sent and settled as usual, so the next attempt replays it instead of meeting
-        # a started call it would have to reconcile; children on startup hosts see the
-        # attempt's signal through its scope.
-        check_attempt()
-        call_id, saved = self.store.claim(
-            scope, call_key, "model", request, reservation=reserve, cost_lease=cost_lease,
-            execution_binding=binding,
-            **({"budget_policy": route.budget_policy} if route.budget_policy != "enforced" else {}),
-        )
-        if saved is not None:
-            from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+        from pdos_next.core.service import digest
 
-            if saved.get("context_budget"):
-                self.observe_context(
-                    scope, route, saved["context_budget"], ProviderUsage(**saved["usage"]),
-                    only_if_missing=True,
-                )
-            return ModelTurn(
-                saved["text"],
-                tuple(ToolCall.model_validate(c) for c in saved["calls"]),
-                usage=ProviderUsage(**saved["usage"]),
-                request_id=saved["request_id"],
-                structured=saved["structured"],
-                ledger_call_id=call_id,
-                continuation=saved.get("continuation"),
-            )
-        if replay_only:
-            self.store.release_call(scope, call_id, error="VERSION_CONFLICT", usage=0)
-            raise DomainError("VERSION_CONFLICT", "原模型调用已变化，不能重新发送。")
-        dispatch_started = False
-        try:
-            self.store.emit(
-                scope,
-                {
-                    "type": "egress_checked",
-                    **{
-                        k: v.isoformat() if hasattr(v, "isoformat") else v
-                        for k, v in asdict(decision).items()
-                    },
-                    **self._egress_via(route.target_url),
-                },
-            )
-            self._recheck_dispatch(scope, route, provider_key, decision, pricing,
-                                   cache_sensitive=cache_sensitive)
-            if (route.protocol == "anthropic-native"
-                    and context_budget["admission_tokens"] * 10 >= context_budget["focus"] * 9):
-                count, count_call_id = self._count_context(
-                    scope, route, request, binding, decision, pricing,
-                )
-                context_budget = {
-                    **context_budget, "provider_counted_input_tokens": count.input_tokens,
-                    "provider_count_call_id": str(count_call_id),
-                }
-                # Count is preflight metadata, never a generation usage/calibration.
-                if count.input_tokens > context_budget["focus"]:
-                    from pdos_next.agent.kernel.context_budget import required_items
+        # P185: a model request that was cut off or came back unusable is closed in the
+        # ledger and asked again as a new request, at most MODEL_RESENDS times.
+        original, resend = request, 0
+        while True:
+            request = original if not resend else {**original, "resend": resend}
+            call_key = "model:" + digest(request)
 
-                    detail = {"reason_key": "provider_count_exceeds_focus",
-                              "context_budget": context_budget,
-                              "missing": required_items(system, tools, messages, output_schema)}
-                    self.store.emit(scope, {"type": "context_incomplete", **detail})
+            wire = request_body(route, system, wire_messages, tools, output_schema, bool(emit),
+                                prompt_cache_allowed=cache_allowed)
+            wire_bytes = len(json.dumps(wire, ensure_ascii=False).encode())
+            # Explicitly unmetered synthetic transport fixtures only.
+            input_upper = wire_bytes + 4096
+            pricing = self.rate_card_for(scope, route) if self.rate_card_for else None
+            if self.cost_required and pricing is None:
+                raise DomainError("SOURCE_UNAVAILABLE", "模型费用尚无当前价格卡与验证预算。")
+            cost_lease = None
+            if pricing:
+                pricing.validate(provider_key, route)
+                input_upper = pricing.input_upper_bound(wire_bytes)
+                cost_lease = (
+                    pricing.reserve(input_upper, route.max_output_tokens),
+                    input_upper,
+                    route.max_output_tokens,
+                    pricing.snapshot(),
+                )
+            reserve = input_upper + route.max_output_tokens
+            # The last safe point of a given-up attempt (D243, D269). Once claimed, the call
+            # is sent and settled as usual, so the next attempt replays it instead of meeting
+            # a started call it would have to reconcile; children on startup hosts see the
+            # attempt's signal through its scope.
+            check_attempt()
+            try:
+                call_id, saved = self.store.claim(
+                    scope, call_key, "model", request, reservation=reserve,
+                    cost_lease=cost_lease, execution_binding=binding,
+                    **({"budget_policy": route.budget_policy}
+                       if route.budget_policy != "enforced" else {}),
+                )
+            except DomainError as error:
+                if error.code != "EXTERNAL_OUTCOME_UNKNOWN" or not error.detail.get("call_id"):
+                    raise
+                # This request already has a row without a result. If an earlier attempt
+                # of this node closed it under P185, follow the resends to the row that
+                # holds the outcome; a row left open by a lost worker is not followed.
+                closed, followed = self._closed(
+                    scope, call_key, "model:" + digest({**original, "resend": resend + 1}),
+                )
+                if closed and followed and resend < MODEL_RESENDS:
+                    resend += 1
+                    continue
+                if closed and resend == MODEL_RESENDS:
+                    # That attempt used every resend. Nothing is sent again.
                     raise DomainError(
-                        "CONTEXT_INCOMPLETE", "服务商预先计量超过当前上下文预算，请缩小范围。",
-                        detail=detail, recovery={"action": "reduce_required_context"},
+                        "MODEL_REPLY_UNAVAILABLE", "模型服务连续多次没有给出可用回复。",
+                        detail={"attempts": resend + 1},
+                    ) from None
+                raise
+            if saved is not None:
+                from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+
+                if saved.get("context_budget"):
+                    self.observe_context(
+                        scope, route, saved["context_budget"], ProviderUsage(**saved["usage"]),
+                        only_if_missing=True,
                     )
+                return ModelTurn(
+                    saved["text"],
+                    tuple(ToolCall.model_validate(c) for c in saved["calls"]),
+                    usage=ProviderUsage(**saved["usage"]),
+                    request_id=saved["request_id"],
+                    structured=saved["structured"],
+                    ledger_call_id=call_id,
+                    continuation=saved.get("continuation"),
+                )
+            if replay_only:
+                self.store.release_call(scope, call_id, error="VERSION_CONFLICT", usage=0)
+                raise DomainError("VERSION_CONFLICT", "原模型调用已变化，不能重新发送。")
+            dispatch_started = False
+            try:
+                self.store.emit(
+                    scope,
+                    {
+                        "type": "egress_checked",
+                        **{
+                            k: v.isoformat() if hasattr(v, "isoformat") else v
+                            for k, v in asdict(decision).items()
+                        },
+                        **self._egress_via(route.target_url),
+                    },
+                )
                 self._recheck_dispatch(scope, route, provider_key, decision, pricing,
                                        cache_sensitive=cache_sensitive)
-            dispatch_started = True
-            with prompt_cache_policy(cache_allowed):
-                result = self.client.turn(
-                    route,
-                    system=system,
-                    messages=wire_messages,
-                    tools=tools,
-                    output_schema=output_schema,
-                    emit=(lambda event: emit(event) if event.get("type") != "text_delta" else None)
-                    if emit and not scope.daily_reply else emit,
-                    cancelled=lambda: self._cancelled(scope),
-                )
-        except ProviderError as error:
-            usage = error.usage
-            unknown = error.unknown or bool(
-                usage
-                and (
-                    usage.input_tokens > input_upper
-                    or usage.output_tokens > route.max_output_tokens
-                )
-            )
-            charged = usage.input_tokens + usage.output_tokens if usage else 0
-            cancellation_code = None
-            if error.code == "MODEL_CANCELLED":
-                # The native transport also closes on revoked ACL/budget. Only the
-                # actual persisted cancel epoch/state can call this a cancelled Run.
-                try:
-                    self.store.current(scope)
-                except DomainError as current_error:
-                    cancellation_code = current_error.code
-                else:
-                    cancellation_code = (
-                        "EXTERNAL_OUTCOME_UNKNOWN" if unknown else "SOURCE_UNAVAILABLE"
+                if (route.protocol == "anthropic-native"
+                        and context_budget["admission_tokens"] * 10 >= context_budget["focus"] * 9):
+                    count, count_call_id = self._count_context(
+                        scope, route, request, binding, decision, pricing,
                     )
-            code = (
-                cancellation_code
-                if error.code == "MODEL_CANCELLED"
-                else (
-                    "EXTERNAL_OUTCOME_UNKNOWN"
-                    if unknown
-                    else "RATE_LIMITED"
-                    if error.code == "PROVIDER_RATE_LIMITED"
-                    else "SOURCE_UNAVAILABLE"
+                    context_budget = {
+                        **context_budget, "provider_counted_input_tokens": count.input_tokens,
+                        "provider_count_call_id": str(count_call_id),
+                    }
+                    # Count is preflight metadata, never a generation usage/calibration.
+                    if count.input_tokens > context_budget["focus"]:
+                        from pdos_next.agent.kernel.context_budget import required_items
+
+                        detail = {"reason_key": "provider_count_exceeds_focus",
+                                  "context_budget": context_budget,
+                                  "missing": required_items(system, tools, messages, output_schema)}
+                        self.store.emit(scope, {"type": "context_incomplete", **detail})
+                        raise DomainError(
+                            "CONTEXT_INCOMPLETE", "服务商预先计量超过当前上下文预算，请缩小范围。",
+                            detail=detail, recovery={"action": "reduce_required_context"},
+                        )
+                    self._recheck_dispatch(scope, route, provider_key, decision, pricing,
+                                           cache_sensitive=cache_sensitive)
+                dispatch_started = True
+                with prompt_cache_policy(cache_allowed):
+                    result = self.client.turn(
+                        route,
+                        system=system,
+                        messages=wire_messages,
+                        tools=tools,
+                        output_schema=output_schema,
+                        emit=(lambda event: emit(event)
+                              if event.get("type") != "text_delta" else None)
+                        if emit and not scope.daily_reply else emit,
+                        cancelled=lambda: self._cancelled(scope),
+                    )
+            except ProviderError as error:
+                usage = error.usage
+                unknown = error.unknown or bool(
+                    usage
+                    and (
+                        usage.input_tokens > input_upper
+                        or usage.output_tokens > route.max_output_tokens
+                    )
                 )
-            )
-            self.store.release_call(
-                scope,
-                call_id,
-                usage=0 if unknown else charged,
-                unknown=unknown,
-                error=code,
-                request_id=error.request_id,
-                cost_usage=CostUsage(usage.input_tokens, usage.output_tokens, pricing.actual(usage))
-                if pricing and usage and not unknown
-                else CostUsage(0, 0, pricing.actual(ProviderUsage(0, 0)))
-                if pricing and not unknown
-                else None,
-            )
-            raise DomainError(
-                "MODEL_PROVIDER_RATE_LIMITED" if code == "RATE_LIMITED" else code,
-                "模型服务暂时限流。" if code == "RATE_LIMITED"
-                else "模型调用未形成可用结果，请查看原调用回执。",
-                detail={"provider_reason": error.code, "call_id": str(call_id),
-                        **({"provider_cause": error.cause} if error.cause else {})},
-            ) from None
-        except DomainError as error:
-            self.store.release_call(
-                scope,
-                call_id,
-                usage=0,
-                unknown=dispatch_started,
-                error=error.code,
-                request_id=error.detail.get("provider_request_id"),
-            )
-            raise
-        except Exception:
-            code = "EXTERNAL_OUTCOME_UNKNOWN" if dispatch_started else "SOURCE_UNAVAILABLE"
-            self.store.release_call(scope, call_id, unknown=dispatch_started, error=code)
-            raise DomainError(
-                code, "模型调用未形成可用结果。", detail={"call_id": str(call_id)}
-            ) from None
-        context_budget = {
-            **context_budget, "actual_input_tokens": result.usage.input_tokens,
-            "input_estimate_error_ratio": abs(
-                context_budget["estimated_total"] - result.usage.input_tokens
-            ) / result.usage.input_tokens if result.usage.input_tokens else None,
-        }
-        saved = {
-            "context_budget": context_budget,
-            "text": result.text,
-            "calls": [c.model_dump(mode="json") for c in result.calls],
-            "structured": result.structured,
-            "usage": asdict(result.usage),
-            "request_id": result.request_id,
-        }
-        if result.continuation is not None:
-            saved["continuation"] = result.continuation
-        if result.timing is not None:
-            saved["timing"] = result.timing  # D578: read back only by the observation.
-        usage = result.usage.input_tokens + result.usage.output_tokens
-        cost_usage = None
-        if pricing:
-            if (
-                result.usage.input_tokens > input_upper
-                or result.usage.output_tokens > route.max_output_tokens
-            ):
+                charged = usage.input_tokens + usage.output_tokens if usage else 0
+                cancellation_code = None
+                if error.code == "MODEL_CANCELLED":
+                    # The native transport also closes on revoked ACL/budget. Only the
+                    # actual persisted cancel epoch/state can call this a cancelled Run.
+                    try:
+                        self.store.current(scope)
+                    except DomainError as current_error:
+                        cancellation_code = current_error.code
+                    else:
+                        cancellation_code = (
+                            "EXTERNAL_OUTCOME_UNKNOWN" if unknown else "SOURCE_UNAVAILABLE"
+                        )
+                code = (
+                    cancellation_code
+                    if error.code == "MODEL_CANCELLED"
+                    else (
+                        "EXTERNAL_OUTCOME_UNKNOWN"
+                        if unknown
+                        else "RATE_LIMITED"
+                        if error.code == "PROVIDER_RATE_LIMITED"
+                        else "SOURCE_UNAVAILABLE"
+                    )
+                )
                 self.store.release_call(
-                    scope, call_id, unknown=True, error="EXTERNAL_OUTCOME_UNKNOWN"
+                    scope,
+                    call_id,
+                    usage=0 if unknown else charged,
+                    unknown=unknown,
+                    error=code,
+                    request_id=error.request_id,
+                    cost_usage=CostUsage(
+                        usage.input_tokens, usage.output_tokens, pricing.actual(usage)
+                    )
+                    if pricing and usage and not unknown
+                    else CostUsage(0, 0, pricing.actual(ProviderUsage(0, 0)))
+                    if pricing and not unknown
+                    else None,
                 )
-                raise DomainError("EXTERNAL_OUTCOME_UNKNOWN", "服务商用量超出预约口径，需对账。")
-            cost_usage = CostUsage(
-                result.usage.input_tokens, result.usage.output_tokens, pricing.actual(result.usage)
-            )
-        try:
-            check(self.store, scope)
-            self.store.settle(
-                scope,
-                call_id,
-                result=saved,
-                usage=usage,
-                request_id=result.request_id,
-                cost_usage=cost_usage,
-            )
-        except DomainError as error:
-            self.store.release_call(scope, call_id, usage=usage, unknown=True, error=error.code)
-            raise
-        self.store.current(scope)
-        self.observe_context(scope, route, context_budget, result.usage)
-        return replace(result, ledger_call_id=call_id)
+                if error.code in RESENT_AFTER and code != "RATE_LIMITED" and not (
+                    usage and unknown
+                ):
+                    # P185. ``usage and unknown`` is usage beyond the reservation, which
+                    # stays an unknown outcome for reconciliation.
+                    resend = self._resend(
+                        scope, call_id, resend, unknown=unknown,
+                        reason=error.code, cause=error.cause,
+                    )
+                    continue
+                raise DomainError(
+                    "MODEL_PROVIDER_RATE_LIMITED" if code == "RATE_LIMITED" else code,
+                    "模型服务暂时限流。" if code == "RATE_LIMITED"
+                    else "模型调用未形成可用结果，请查看原调用回执。",
+                    detail={"provider_reason": error.code, "call_id": str(call_id),
+                            **({"provider_cause": error.cause} if error.cause else {})},
+                ) from None
+            except DomainError as error:
+                self.store.release_call(
+                    scope,
+                    call_id,
+                    usage=0,
+                    unknown=dispatch_started,
+                    error=error.code,
+                    request_id=error.detail.get("provider_request_id"),
+                )
+                raise
+            except Exception as error:
+                code = "EXTERNAL_OUTCOME_UNKNOWN" if dispatch_started else "SOURCE_UNAVAILABLE"
+                self.store.release_call(scope, call_id, unknown=dispatch_started, error=code)
+                # The class name only: a message can carry request or response text.
+                cause = type(error).__name__
+                if dispatch_started:
+                    # Where it failed, as code locations without the message or values.
+                    logging.getLogger(__name__).error(
+                        "Model call failed locally after dispatch (%s):\n%s",
+                        cause, "".join(traceback.format_tb(error.__traceback__)),
+                    )
+                if dispatch_started:
+                    resend = self._resend(
+                        scope, call_id, resend, unknown=True,
+                        reason="LOCAL_FAILURE_AFTER_DISPATCH", cause=cause,
+                    )
+                    continue
+                raise DomainError(
+                    code, "模型调用未形成可用结果。",
+                    detail={"call_id": str(call_id), "provider_cause": cause},
+                ) from None
+            context_budget = {
+                **context_budget, "actual_input_tokens": result.usage.input_tokens,
+                "input_estimate_error_ratio": abs(
+                    context_budget["estimated_total"] - result.usage.input_tokens
+                ) / result.usage.input_tokens if result.usage.input_tokens else None,
+            }
+            saved = {
+                "context_budget": context_budget,
+                "text": result.text,
+                "calls": [c.model_dump(mode="json") for c in result.calls],
+                "structured": result.structured,
+                "usage": asdict(result.usage),
+                "request_id": result.request_id,
+            }
+            if result.continuation is not None:
+                saved["continuation"] = result.continuation
+            if result.timing is not None:
+                saved["timing"] = result.timing  # D578: read back only by the observation.
+            usage = result.usage.input_tokens + result.usage.output_tokens
+            cost_usage = None
+            if pricing:
+                if (
+                    result.usage.input_tokens > input_upper
+                    or result.usage.output_tokens > route.max_output_tokens
+                ):
+                    self.store.release_call(
+                        scope, call_id, unknown=True, error="EXTERNAL_OUTCOME_UNKNOWN"
+                    )
+                    raise DomainError(
+                        "EXTERNAL_OUTCOME_UNKNOWN", "服务商用量超出预约口径，需对账。"
+                    )
+                cost_usage = CostUsage(
+                    result.usage.input_tokens, result.usage.output_tokens,
+                    pricing.actual(result.usage),
+                )
+            try:
+                check(self.store, scope)
+                self.store.settle(
+                    scope,
+                    call_id,
+                    result=saved,
+                    usage=usage,
+                    request_id=result.request_id,
+                    cost_usage=cost_usage,
+                )
+            except DomainError as error:
+                self.store.release_call(scope, call_id, usage=usage, unknown=True, error=error.code)
+                raise
+            self.store.current(scope)
+            self.observe_context(scope, route, context_budget, result.usage)
+            return replace(result, ledger_call_id=call_id)
+
+    def _closed(self, scope, call_key, next_key):
+        """Whether this request was closed without a result, and whether its resend exists."""
+        from sqlalchemy import select
+
+        from pdos_next.agent.session.models import AgentToolCall
+
+        with self.store.transaction(scope) as (session, _):
+            states = dict(session.execute(
+                select(AgentToolCall.call_key, AgentToolCall.state).where(
+                    AgentToolCall.run_id == scope.run_id, AgentToolCall.tool == "model",
+                    AgentToolCall.call_key.in_([call_key, next_key]),
+                )
+            ).all())
+        return states.get(call_key) == "failed", next_key in states
+
+    def _resend(self, scope, call_id, resend, *, unknown, reason, cause):
+        """Close a model call that gave no usable reply; return the next resend number.
+
+        A model request runs no business action, so what is unknown about a cut-off one
+        is its cost, and that was charged at the reserved ceiling when it was released.
+        The row is closed as failed with that estimate kept, never as free. When the
+        resends are used up the graph is told so and ends the run with what it has.
+        """
+        if unknown:
+            self.store.reconcile(scope, call_id, receipt_lookup=lambda *_: None, final=True)
+        detail = {"provider_reason": reason, "call_id": str(call_id),
+                  **({"provider_cause": cause} if cause else {})}
+        if resend >= MODEL_RESENDS:
+            raise DomainError(
+                "MODEL_REPLY_UNAVAILABLE",
+                "模型服务连续多次没有给出可用回复。",
+                detail={**detail, "attempts": resend + 1},
+            ) from None
+        self.store.emit(scope, {
+            "type": "model_resent", "attempt": resend + 2, "reason": reason,
+            **({"cause": cause} if cause else {}),
+        })
+        sleep(RESEND_PAUSE_SECONDS * (resend + 1))
+        return resend + 1
 
     def _recheck_dispatch(self, scope, route, provider_key, decision, pricing, *,
                           cache_sensitive=False):
