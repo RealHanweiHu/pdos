@@ -241,6 +241,11 @@ def main():
     activation.add_argument("--questions", type=Path, default=QUESTIONS)
     activation.add_argument("--expanded-inputs", type=Path, default=EXPANDED)
     activation.add_argument("--reviewer", required=True)
+    activation.add_argument(
+        "--quality-evaluation", type=Path,
+        help="ab.json from tools/xiaopai_prompt_ab.py: the same-question real-model result "
+        "(optional; a candidate it found worse is refused)",
+    )
     restoration = commands.add_parser("rollback")
     restoration.add_argument("version")
     restoration.add_argument("--expected-active", required=True)
@@ -289,6 +294,8 @@ def main():
             package, args.version, expected_active=args.expected_active,
             evaluation=report, reviewer=args.reviewer,
             current_sources=lambda: source_hashes(package, args.questions, args.expanded_inputs),
+            quality=json.loads(args.quality_evaluation.read_text())
+            if args.quality_evaluation else None,
         )
         print(json.dumps({"active": prompt.version, "digest": prompt.digest}))
     elif args.command == "rollback":

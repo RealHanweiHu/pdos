@@ -202,3 +202,63 @@ def test_evaluation_source_fingerprint_rejects_stale_code(tmp_path):
         assert_evaluation_current(
             {"inputs": {"source_sha256": {"../outside.py": current}}}, tmp_path,
         )
+
+
+def real_comparison(current, candidate, verdict="candidate_better", **changes):
+    """The parts of an ``xiaopai_prompt_ab.py`` ab.json that activation reads (P195)."""
+    def arm(prompt):
+        return {"identity": {"prompt_version": prompt.version, "prompt_digest": prompt.digest,
+                             "system_digest": "0" * 64, "model": "synthetic-model"}}
+
+    return {"schema": "xiaopai-prompt-ab-real/v1", "quality_status": "rule_scored",
+            "complete": True, "baseline": "A", "arms": {"A": arm(current), "B": arm(candidate)},
+            "comparisons": {"B": {"verdict": verdict}}, **changes}
+
+
+def test_activation_records_a_real_model_comparison_only_for_this_exact_change(tmp_path):
+    directory = package(tmp_path)
+    original = PromptCatalog(directory).active
+    draft = create_draft(directory, "9.0.1-ab-draft", source=original.version)
+    (directory / "versions/9.0.1-ab-draft.md").write_text(draft.content + "Synthetic change.\n")
+    candidate = register_draft(directory, draft.version)
+    value = report(directory, candidate)
+    registry = (directory / "registry.json").read_text()
+
+    def attempt(quality):
+        return activate(
+            directory, candidate.version, expected_active=original.version, evaluation=value,
+            reviewer="Synthetic Reviewer", current_sources=value["inputs"]["source_sha256"],
+            quality=quality)
+
+    for refused, reason in (
+        (real_comparison(original, candidate, "candidate_worse"), "found the candidate worse"),
+        (real_comparison(original, candidate, quality_status="incomplete"), "complete"),
+        (real_comparison(original, candidate, complete=False), "complete"),
+        (real_comparison(candidate, candidate), "baseline is not the active prompt"),
+        (real_comparison(original, draft), "did not run this candidate"),
+        (real_comparison(original, candidate, comparisons={}), "no verdict"),
+        ({**value, "quality_status": "rule_scored"}, "complete"),
+    ):
+        with pytest.raises(ValueError, match=reason):
+            attempt(refused)
+        assert (directory / "registry.json").read_text() == registry
+    quality = real_comparison(original, candidate, "no_consistent_difference")
+    attempt(quality)
+    entry = json.loads((directory / "registry.json").read_text())["history"][-1]
+    assert entry["version"] == candidate.version
+    assert entry["quality_status"] == "rule_scored"
+    assert entry["quality_verdict"] == "no_consistent_difference"
+    assert entry["quality_evaluation_digest"] == hashlib.sha256(json.dumps(
+        quality, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    assert len(entry["evaluation_digest"]) == 64
+
+
+def test_activation_without_a_real_model_comparison_records_what_it_did_before(tmp_path):
+    directory = package(tmp_path)
+    draft = create_draft(directory, "9.0.2-ab-draft",
+                         source=PromptCatalog(directory).active_version)
+    candidate = register_draft(directory, draft.version)
+    activate_report(directory, candidate, report(directory, candidate))
+    entry = json.loads((directory / "registry.json").read_text())["history"][-1]
+    assert entry["quality_status"] == "not_scored"
+    assert not {"quality_verdict", "quality_evaluation_digest"} & set(entry)

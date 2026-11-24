@@ -38,6 +38,22 @@ server/.venv/bin/python tools/xiaopai_prompt.py evaluate \
 
 激活前会核对评估时的全部输入源码 SHA-256。代码、题目、技能包或候选 Prompt 再变化后，旧报告不能激活新版本。
 
+## 同题真实模型 A/B
+
+离线控制只说明“没有新增准入失败”。改动有没有用，要用真实模型同题比较来回答：
+
+```sh
+server/.venv/bin/python tools/xiaopai_prompt_ab.py run \
+  --experiment docs/evaluations/xiaopai-prompt-ab-v0/experiments/<实验>.json \
+  --state <本任务隔离 pdos_test 的状态文件> \
+  --model-runtime <本机模型运行时元数据文件> \
+  --output-dir docs/reports/evidence/<目录>
+```
+
+这一步会调用真实模型并产生费用，只发送合成内容。`--state` 必须是本任务自己建的隔离 `pdos_test` 的状态文件，不是个人预览的 `.local/runtime.json`。可以比较主提示词版本、工具的“何时调用”、模型，或另一个检出里的代码改动；定义方式、题集、判定规则和边界见[题集说明](../evaluations/xiaopai-prompt-ab-v0/README.md)。
+
+输出 `ab.json`（`quality_status=rule_scored`）和 `result.md`。结论只有四种：候选更好、候选更差、互有胜负、没有每次都成立的差别。它按规则判定，不评表述质量，不替代人工审阅，也不授予任何资格。
+
 ## 激活与回滚
 
 ```sh
@@ -52,6 +68,8 @@ server/.venv/bin/python tools/xiaopai_prompt.py rollback 1.0.0 \
 ```
 
 激活要求当前版本符合 `expected-active`、候选 digest 与报告完全一致、离线控制无新增准入失败，并记录具名代码评审人。这里的评审人是代码资产审查记录，不是业务 T2 批准，也不授予模型或 T0 资格。回滚只能回到曾经激活且仍已发布的版本，并保留激活/回滚历史。
+
+激活时可以再加 `--quality-evaluation <目录>/ab.json`，附上同题真实模型 A/B 的结果（[P195](../design/2026-10-08-pdos-next-design-confirmation.md#p195)）。这份报告必须是完整的规则评分报告：基线组跑的是当前激活版本，另有且只有一组跑的正是这个候选（版本和正文摘要都对得上）。结论是“候选更差”时拒绝激活，注册表不变。附上后，激活历史记 `quality_status=rule_scored`、结论和报告摘要；不附时与原来一样记 `not_scored`。激活版本换了以后，旧 A/B 的基线对不上，要在新基线上重跑。改了 `prompt_admin.py` 或本工具后，旧的离线控制报告按源码指纹失效，要重跑 `evaluate`。
 
 新 Run 使用激活版本。未完成的旧 Run 不会因部署而静默换 Prompt；如果代码已切换，其原有 digest 守卫会明确拒绝继续，须恢复原版本或另起新 Run。
 

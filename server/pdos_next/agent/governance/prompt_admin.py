@@ -135,8 +135,52 @@ def assert_evaluation_current(report, source_root=None, *, current_hashes=None):
             raise ValueError("Evaluation source fingerprint is stale")
 
 
+def _digest(value):
+    return hashlib.sha256(json.dumps(
+        value, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+    ).encode()).hexdigest()
+
+
+def real_model_verdict(quality, current, candidate):
+    """What a same-question real-model A/B says about exactly this prompt change (P195).
+
+    The report is optional. When one is given it must be a complete rule-scored
+    run whose baseline arm ran the active prompt and exactly one other arm ran this
+    candidate; the candidate is refused when that arm was found worse. Only prompt
+    text is matched: skills, model and code stay bound by the offline control report.
+    """
+    arms = quality.get("arms") if isinstance(quality, dict) else None
+    if (
+        not isinstance(arms, dict)
+        or quality.get("schema") != "xiaopai-prompt-ab-real/v1"
+        or quality.get("quality_status") != "rule_scored"
+        or quality.get("complete") is not True
+    ):
+        raise ValueError("The real-model comparison is not a complete rule-scored report")
+
+    def ran(arm, prompt):
+        identity = (arm or {}).get("identity") or {}
+        return (identity.get("prompt_version"), identity.get("prompt_digest")) == (
+            prompt.version, prompt.digest)
+
+    baseline = quality.get("baseline")
+    if not ran(arms.get(baseline), current):
+        raise ValueError("The real-model comparison's baseline is not the active prompt")
+    tried = [name for name, arm in arms.items() if name != baseline and ran(arm, candidate)]
+    if len(tried) != 1:
+        raise ValueError("The real-model comparison did not run this candidate")
+    verdict = ((quality.get("comparisons") or {}).get(tried[0]) or {}).get("verdict")
+    if verdict not in {"candidate_better", "candidate_worse", "mixed",
+                       "no_consistent_difference"}:
+        raise ValueError("The real-model comparison has no verdict for this candidate")
+    if verdict == "candidate_worse":
+        raise ValueError("The real-model comparison found the candidate worse")
+    return verdict
+
+
 def activate(
     directory, version, *, expected_active, evaluation, reviewer, current_sources,
+    quality=None,
 ):
     if not reviewer or not reviewer.strip():
         raise ValueError("A named code reviewer is required")
@@ -174,6 +218,11 @@ def activate(
             evaluation,
             current_hashes=current_sources() if callable(current_sources) else current_sources,
         )
+        measured = {} if quality is None else {
+            "quality_status": "rule_scored",
+            "quality_verdict": real_model_verdict(quality, current, candidate),
+            "quality_evaluation_digest": _digest(quality),
+        }
         previous = data["active"]
         _entry(data, previous)["status"] = "published"
         candidate_entry["status"] = "active"
@@ -185,9 +234,8 @@ def activate(
             "at": datetime.now(UTC).isoformat(),
             "reviewer": reviewer.strip(),
             "quality_status": evaluation.get("quality_status", "not_scored"),
-            "evaluation_digest": hashlib.sha256(json.dumps(
-                evaluation, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
-            ).encode()).hexdigest(),
+            "evaluation_digest": _digest(evaluation),
+            **measured,
         })
         return _write(directory, data)
 

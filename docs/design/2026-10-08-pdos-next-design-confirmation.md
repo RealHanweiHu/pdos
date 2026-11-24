@@ -2606,3 +2606,27 @@ availability=not_applicable（须写理由）只豁免值未知/冲突条件；i
 - 不改变：一轮按 P32 隐藏时整轮回答不出，问答也不出；其他会话的读取范围和数据类别限制（D483）；历史仍是带日期的记录，不是当前事实。
 - 影响：`server/pdos_next/agent/session/conversation.py`（新增 `clarifications`，`classify_turn` 增加可选参数）、`server/pdos_next/agent/memory/history.py`。每次历史读取多两条按运行编号的查询。不改数据库结构、接口、提示词和工具定义。
 - 判据：`tests/agent/memory/test_history_clarifications_pg.py`：答过两个问题（一个选项、一个自由回答）的一轮，下一轮的信封历史和从别的会话读 `conversation.history` 都能看到这两条问答，重发的提问不重复计；没问过问题的轮次不加任何内容。
+
+<a id="p195"></a>
+
+### P195 提示词激活可以附同题真实模型 A/B 结果，测出“候选更差”就拒绝激活（Claude 2026-11-24 定，依 11-17 授权；欠债总表 D774、D605）
+
+- 起因：同题真实模型 A/B（`tools/xiaopai_prompt_ab.py`）11-16 建成，11-17 起在主线，1.2.0 摆放和 1.5.0 原生输出的激活判断都用过它。但激活命令不接收它的结果：注册表的激活历史全记 `not_scored`，结论只在证据目录里，激活时也没有代码核对候选有没有被测出更差。11-16 在分支工作区写过这个入口，没有合进主线。
+- 决定：
+  1. `tools/xiaopai_prompt.py activate` 加可选参数 `--quality-evaluation <ab.json>`。不附时行为与现在完全相同；是否必附，D605 ① 已定为保持可选。
+  2. 附上时，`governance/prompt_admin.activate` 在注册表锁内、写入前逐项核对：
+     - 报告是 `xiaopai-prompt-ab-real/v1`、`quality_status=rule_scored`、`complete=true`。
+     - 基线组的 `prompt_version`、`prompt_digest` 等于当前激活版本。
+     - 其余组里有且只有一组跑的正是这个候选，版本和正文摘要都相同。
+     - 这一组的结论不是 `candidate_worse`。
+
+     任一项不满足就拒绝，注册表不变。结论为 `mixed`、`no_consistent_difference` 或 `candidate_better` 时放行。
+  3. 放行后，这条激活历史记 `quality_status=rule_scored`、`quality_verdict`（结论）和 `quality_evaluation_digest`（报告按规范 JSON 算的 SHA-256），离线控制的 `evaluation_digest` 照记。
+  4. 只核对提示词正文摘要，不核对 `system_digest`、模型和代码。A/B 回答的是“这处提示词改动有没有退步”；技能目录和代码对不对得上，仍由离线控制报告的 `system_digest` 和源码指纹负责。
+- 现有报告怎么处理：
+  - 离线控制报告不迁移。`prompt_admin.py`、`tools/xiaopai_prompt.py` 都在离线控制的源码指纹（`source_hashes`）里，合入后此前生成的离线控制报告都会被 `assert_evaluation_current` 判为过期，不能再用来激活。D734 改的 `kernel/prompts.py` 也在指纹里，效果相同。下一次激活前，对同一对版本重跑 `xiaopai_prompt.py evaluate` 即可，不调模型、不连库。
+  - 真实模型 A/B 报告（`ab.json`）不受源码指纹约束，格式不变。基线组仍是当前激活版本的，可以直接附上。激活版本换了以后，旧报告的基线对不上，会被拒绝，要在新基线上重跑。
+  - 已有的激活历史不回填。
+- 不改变：离线控制的核对项、具名评审人、`expected_active` 和回滚规则。激活不授予模型资格或 T0 资格。按规则判定不等于人工审阅（D30、D686）。
+- 影响：`agent/governance/prompt_admin.py`、`tools/xiaopai_prompt.py`、`server/tests/agent/kernel/test_prompt_admin.py`、`docs/runbooks/pdos-next-prompt-code.md`。代码 11-24 写在工作区 `.claude/worktrees/d774-activation-ab`（分支 `claude/d774-activation-ab`），没有提交，等预览批次结束后再并入主线。
+- 判据：`test_prompt_admin.py` 的新用例。七种拒绝（候选更差、未完成、未评分、基线不是激活版本、没跑这个候选、这一组没有结论、报告格式不对）都不改注册表；放行时历史记下三项；不附时与原来一致。另在提示词包的临时副本上走一遍命令行：离线控制 `evaluate` → `activate --quality-evaluation`，“候选更差”被拒、注册表逐字节不变，“互有胜负”放行并记下三项。
