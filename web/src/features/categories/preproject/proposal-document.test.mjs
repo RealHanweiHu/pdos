@@ -413,6 +413,7 @@ const { ProposalPai } = load(path.join(directory, "proposal-pai.tsx"));
 const specs = env => elements(env.tree(), element => element.type === ProposalSpecEditor)[0];
 test("row drafts retain their original version through refresh and only the saved row clears, while Pai stays mounted", async t => {
  const env = environment(t), doc = await ready(env);
+ await click(env, "就当前提案问小Pai");
  const row = { item_id: "pressure", version: 1, kind: "spec", content: { parameter: "Pressure" }, source_refs: [], origin: "human" };
  const first = { item: row, values: { first: "5", condition: "PRIVATE_DRAFT" } };
  specs(env).props.onDraft(row.item_id, first);

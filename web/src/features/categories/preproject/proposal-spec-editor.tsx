@@ -90,10 +90,12 @@ function SpecRow({
     <li className={styles.specItem} data-draft={editing || undefined}>
       <div className={styles.specName}>
         <strong>{String(content.parameter ?? content.key)}</strong>
-        <small className={styles.cellNote}>
-          {stale && "版本已更新，草稿已保留；取消后重新编辑。"}
-          {content.parameter_version ? "来自规格字典" : "未关联规格字典"}
-        </small>
+        {/* Only what needs attention is flagged: a dictionary-linked spec is the normal case. */}
+        {(stale || !content.parameter_version) && (
+          <small className={styles.cellNote}>
+            {stale ? "版本已更新，草稿已保留；取消后重新编辑。" : "未关联规格字典"}
+          </small>
+        )}
       </div>
       <div className={styles.specTarget}>
         {editing ? (
@@ -463,9 +465,7 @@ export function ProposalSpecEditor({
         </ul>
       )}
       {!items.length && (
-        <p className={styles.empty}>
-          尚无关键规格。{editable && "可从当前品类的规格字典中添加。"}
-        </p>
+        <p className={styles.empty}>还没有关键规格。</p>
       )}
     </section>
   );

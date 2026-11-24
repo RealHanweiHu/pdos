@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Dialog } from "radix-ui";
-import { ArrowLeft, ArrowUpRight, ArrowClockwise, Sparkle, CheckCircle, WarningCircle } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowUpRight, ArrowClockwise, Sparkle, CheckCircle, WarningCircle, PencilSimple } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { Person } from "@/components/ui/list-rows";
 import { ProposalViews } from "@/features/categories/preproject/proposal-views";
 import { ProposalShare } from "@/features/categories/preproject/proposal-share";
 import type { MaterialContext } from "@/features/categories/category-material-editor";
@@ -40,6 +41,7 @@ type Prepared = { command: Command; review: { effect?: string; target_kind?: str
 type Assignment = { kind: string; owner_id: string; due_date: string };
 
 const statuses: Record<string, string> = { draft: "草稿", returned: "已退回", in_review: "G0 评审中", approved: "已批准", rejected: "不立项" };
+const entryNames: Record<string, string> = { customer_request: "客户需求", new_product: "自主新品", derivative: "派生迭代" };
 
 const variantNames: Record<string, string> = { customer: "客户变体", region: "地区变体", configuration: "配置变体" };
 const documentTabs = [
@@ -66,15 +68,16 @@ async function api<T>(path: string, body?: unknown, signal?: AbortSignal): Promi
   return value;
 }
 
-function ItemEditor({ item: currentItem, save, busy, drafts = {}, onDraft }: ProposalDrafts & { item: Item; save: (item: Item, content: Record<string, unknown>) => Promise<boolean>; busy: boolean }) {
+/** Edits one narrative item in place, the way a description is edited: the text becomes the editor. */
+function ItemEditor({ item: currentItem, save, busy, drafts = {}, onDraft, onClose }: ProposalDrafts & { item: Item; save: (item: Item, content: Record<string, unknown>) => Promise<boolean>; busy: boolean; onClose: () => void }) {
   const entry = drafts[currentItem.item_id], item = entry?.item ?? currentItem;
   const field = item.kind === "section" ? "text" : "name";
   const text = entry?.values.text ?? String(item.content[field] ?? "");
   const stale = item.version !== currentItem.version;
-  return <form onSubmit={async event => { event.preventDefault(); if (await save(item, { ...item.content, [field]: text })) onDraft?.(item.item_id, null); }} className="space-y-2">
-    <label className="block text-sm">{isWorthIt(item) ? sectionNames.worth_it : item.kind === "section" ? "叙述" : "方案名称"}<textarea disabled={busy} required value={text} onChange={event => onDraft?.(item.item_id, { item, values: { text: event.target.value } })} /></label>
-    {stale && <p>版本已更新，草稿已保留；取消后重新编辑。</p>}
-    <Button size="sm" variant="outline" disabled={busy || stale}>保存此条</Button>{entry && <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => onDraft?.(item.item_id, null)}>取消编辑</Button>}
+  return <form onSubmit={async event => { event.preventDefault(); if (await save(item, { ...item.content, [field]: text })) { onDraft?.(item.item_id, null); onClose(); } }} className={styles.itemEditor}>
+    <label><span className="sr-only">{isWorthIt(item) ? sectionNames.worth_it : item.kind === "section" ? "叙述" : "方案名称"}</span><textarea autoFocus disabled={busy} required rows={Math.min(14, Math.max(4, Math.ceil(text.length / 48)))} value={text} onChange={event => onDraft?.(item.item_id, { item, values: { text: event.target.value } })} /></label>
+    {stale && <p className={styles.editorNote}>版本已更新，草稿已保留；取消后重新编辑。</p>}
+    <div className={styles.editorActions}><Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => { onDraft?.(item.item_id, null); onClose(); }}>取消</Button><Button size="sm" disabled={busy || stale}>保存此条</Button></div>
   </form>;
 }
 
@@ -115,6 +118,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
   const [drafts, setDrafts] = useState<Record<string, ProposalRowDraft>>({});
   const [worthItDraft, setWorthItDraft] = useState("");
   const [newQuestions, setNewQuestions] = useState<NewQuestion[]>([]);
+  const [editingItem, setEditingItem] = useState("");
   const creatingQuestion = useRef("");
   const draftPrincipal = useRef("");
   const onDraft = (id: string, value: ProposalRowDraft | null) => setDrafts(old => { const next = { ...old }; if (value) next[id] = value; else delete next[id]; return next; });
@@ -310,43 +314,69 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
   const options = docItems.filter(item => item.kind === "option");
   const variantTarget = proposal?.display_document.target_kind === "new_variant";
   const tabItems = docItems.filter(item => documentTab === "options" ? item.kind === "option" : documentTab === "questions" ? item.kind === "question" : documentTab === "risks" ? item.kind === "risk" : documentTab === "decisions" ? item.kind === "decision_note" : !["spec", "option", "question", "risk", "decision_note"].includes(item.kind));
+  const ownerName = people.find(person => person.id === proposal?.owner_id)?.name;
+  const reviewerName = people.find(person => person.id === (proposal?.decision?.decided_by ?? proposal?.submission?.reviewer_id))?.name;
+  const kindLabel = proposal ? `${entryNames[proposal.display_document.entry_kind]} · ${variantTarget ? "新变体" : "新型号"}` : "";
+  const scopeLabel = proposal?.visibility === "private" ? "仅提案受众" : "已共享";
+  const sourceCount = docItems.reduce((total, item) => total + item.source_refs.length, 0);
+  const primaryAction = !proposal ? null : proposal.decision?.project_id
+    ? <Button asChild size="sm"><Link href={`/?area=cockpit&category=${categoryId}&project=${proposal.decision.project_id}`}>进入项目<ArrowUpRight size={14}/></Link></Button>
+    : <Button type="button" size="sm" onClick={() => { setReviewOpen(true); requestAnimationFrame(() => document.getElementById("proposal-g0-review")?.scrollIntoView({ block: "nearest" })); }}>{proposal.status === "in_review" ? "查看评审" : "提交评审"}</Button>;
   return <div className={styles.page} data-embedded={embedded} data-pai-open={!!paiOpen} data-mobile-view={mobileView}>
-    {!embedded && <div className={styles.toolbar}><Link href={`/?area=category&category=${categoryId}&focus=proposals`} className={styles.backLink}><ArrowLeft size={14}/>全部提案</Link><Button type="button" size="icon" variant="ghost" aria-label="刷新提案" title="刷新提案" disabled={busy} onClick={() => { void reload(); }}><ArrowClockwise size={14}/></Button></div>}
-    {documentError && <p role="alert">{documentError}</p>}
-    {error && <div role="alert" className="panel flex items-start gap-2"><WarningCircle size={20} /><span>{error}</span></div>}
+    {!embedded && <div className={styles.toolbar}>
+      <Link href={`/?area=category&category=${categoryId}&focus=proposals`} className={styles.backLink}><ArrowLeft size={14}/>全部提案</Link>
+      <div className={styles.toolbarActions}>
+        <Button type="button" size="icon-sm" variant="ghost" aria-label="刷新提案" title="刷新提案" disabled={busy} onClick={() => { void reload(); }}><ArrowClockwise size={14}/></Button>
+        {proposal && documentReady && primaryAction}
+      </div>
+    </div>}
+    {documentError && <p role="alert" className={styles.alert}>{documentError}</p>}
+    {error && <div role="alert" className={styles.alert}><WarningCircle size={16} /><span>{error}</span></div>}
     {saveNotice && <p role="status" className={styles.saveNotice}>{saveNotice}</p>}
     {patchRequest?.principalId === me && <div className={styles.recovery} role="status"><p>保存结果尚待核对，原请求与编辑内容已保留。</p><Button size="sm" variant="outline" disabled={busy} onClick={() => void savePatch(patchRequest)}>按原请求核对保存结果</Button></div>}
-    {proposal && documentReady && <>
-      <header className={styles.documentHeader}><div><h1>{proposal.display_document.title}</h1><p className={styles.meta}>{{ customer_request: "客户需求", new_product: "自主新品", derivative: "派生迭代" }[proposal.display_document.entry_kind]} · {variantTarget ? "新变体" : "新型号"}</p></div><div className={styles.headerActions}>{proposal.decision?.project_id ? <Button asChild size="sm"><Link href={`/?area=cockpit&category=${categoryId}&project=${proposal.decision.project_id}`}>进入项目<ArrowUpRight size={14}/></Link></Button> : <Button type="button" size="sm" onClick={() => { setReviewOpen(true); requestAnimationFrame(() => document.getElementById("proposal-g0-review")?.scrollIntoView({ block: "nearest" })); }}>{proposal.status === "in_review" ? "查看评审" : "提交评审"}</Button>}</div></header>
-      <div className={styles.documentMeta}><span className={styles.status} data-state={proposal.status}>{statuses[proposal.status] ?? proposal.status}</span><span>v{proposal.revision}</span><span>负责人 {people.find(person => person.id === proposal.owner_id)?.name ?? "未取得姓名"}</span><span>{proposal.visibility === "private" ? "私有提案" : "已共享"}{proposal.private_source_count > 0 ? " · 含私有来源" : ""}</span>{!embedded && <button type="button" onClick={() => { setPaiOpen(true); setMobileView("pai"); }}>问小Pai<ArrowUpRight size={13}/></button>}</div>
+    <div className={styles.mobileSwitch} role="group" aria-label="提案工作区">{(["document", "pai"] as const).map(view => <Button key={view} size="sm" variant={mobileView === view ? "secondary" : "ghost"} aria-pressed={mobileView === view} onClick={() => { setMobileView(view); if (view === "pai") setPaiOpen(true); }}>{view === "document" ? "编辑提案" : "问小Pai"}</Button>)}</div>
+    <div className={styles.layout} data-mobile-view={mobileView}>
+    {!proposal || !documentReady ? <p role="status" className={styles.loading}>{documentError ? "请核对当前会话与提案受众后重新读取。" : "正在读取提案…"}</p> : <div className={styles.document}>
+      <header className={styles.documentHeader}>
+        <h1>{proposal.display_document.title}</h1>
+        {embedded && <div className={styles.headerActions}>{primaryAction}</div>}
+      </header>
+      <p className={styles.documentMeta}><span className={styles.status} data-state={proposal.status}>{statuses[proposal.status] ?? proposal.status}</span><span>{kindLabel}</span><span>v{proposal.revision}</span><span>负责人 {ownerName ?? "未取得姓名"}</span><span>{proposal.visibility === "private" ? "私有提案" : "已共享"}{proposal.private_source_count > 0 ? " · 含私有来源" : ""}</span></p>
       {proposal.status === "approved" && <p className={styles.frozen}>立项时的版本已固定。后续产品定义修订在项目中继续。</p>}
       {Object.keys(drafts).length > 0 && <div className={styles.draftBar}><span>有 {Object.keys(drafts).length} 条未保存编辑</span><Button size="sm" disabled={!editable || busy || refreshing || !!prepared || !!patchRequest} onClick={() => { try { void mutate(proposalDraftPatches(drafts, docItems)); } catch (failure) { setError((failure as Error).message); } }}>保存修订</Button></div>}
       <nav className={styles.tabs} aria-label="提案文档视图">{documentTabs.filter(tab => ["narrative", "comparison", "features", "maturity", "evidence"].includes(tab.id)).map(tab => <button type="button" key={tab.id} className={styles.chip} aria-pressed={documentTab === tab.id} onClick={() => { setDocumentTab(tab.id); if (["comparison", "features", "maturity"].includes(tab.id)) changeView(tab.id === "features" ? "feature-config" : tab.id === "maturity" ? "definition-maturity" : "spec-benchmark"); }}>{tab.label}</button>)}<details className={styles.moreViews}><summary>更多</summary><div>{documentTabs.filter(tab => !["narrative", "comparison", "features", "maturity", "evidence"].includes(tab.id)).map(tab => <button type="button" key={tab.id} aria-pressed={documentTab === tab.id} onClick={event => { setDocumentTab(tab.id); event.currentTarget.closest("details")?.removeAttribute("open"); }}>{tab.label}</button>)}</div></details></nav>
-    </>}
-    <div className={styles.mobileSwitch} role="group" aria-label="提案工作区">{(["document", "pai"] as const).map(view => <Button key={view} size="sm" variant={mobileView === view ? "secondary" : "ghost"} aria-pressed={mobileView === view} onClick={() => { setMobileView(view); if (view === "pai") setPaiOpen(true); }}>{view === "document" ? "编辑提案" : "问小Pai"}</Button>)}</div>
-    <div className={styles.layout} data-mobile-view={mobileView}>
-    {!proposal || !documentReady ? <p role="status">{documentError ? "请核对当前会话与提案受众后重新读取。" : "正在读取提案…"}</p> : <div className={styles.document}>
       <div className={styles.documentContent}>
-        {documentTab === "narrative" && <p className={styles.brief}>{proposal.display_document.brief}</p>}
+        {documentTab === "narrative" && proposal.display_document.brief && <p className={styles.brief}>{proposal.display_document.brief}</p>}
         {documentTab === "narrative" && editable && !docItems.some(isWorthIt) && (
-          <form className="space-y-2" onSubmit={event => {
+          <form className={styles.worthIt} onSubmit={event => {
             event.preventDefault();
             const text = worthItDraft.trim();
             if (text) void mutate([{ op: "upsert", kind: "section", content: { key: "worth_it", text }, source_refs: [] }]);
           }}>
-            <label className="block space-y-2">
-              <span className="block text-sm font-medium">{sectionNames.worth_it}</span>
-              <textarea className="w-full" rows={3} required disabled={worthItSavingBlocked} value={worthItDraft} onChange={event => setWorthItDraft(event.target.value)} />
+            <label>
+              <span className={styles.sectionTitle}>{sectionNames.worth_it}</span>
+              <textarea rows={2} required placeholder="写下要解决的问题、机会和依据。评审时这是第一段要看的内容。" disabled={worthItSavingBlocked} value={worthItDraft} onChange={event => setWorthItDraft(event.target.value)} />
             </label>
-            <Button size="sm" variant="outline" disabled={worthItSavingBlocked || !worthItDraft.trim()}>保存立项理由</Button>
+            <div className={styles.worthActions}><Button size="sm" disabled={worthItSavingBlocked || !worthItDraft.trim()}>保存立项理由</Button></div>
           </form>
         )}
         {deciding && <p className="panel text-sm">{frozenAvailable ? "当前评审的是提交时的固定副本。未知规格可带入立项，须逐条明确后续处置。" : "提交副本的来源不在当前可读范围，请核对权限后刷新。"}</p>}
-        {!["comparison", "features", "maturity", "voice", "evidence", "options", "questions"].includes(documentTab) && tabItems.map(item => <section key={`${item.item_id}:${item.version}`} className={item.kind === "section" ? styles.narrative : styles.itemCard}>
-          <div className={styles.itemHeading}><h2>{item.kind === "section" ? sectionNames[String(item.content.key)] ?? "提案内容" : itemNames[item.kind] ?? "提案内容"}</h2><span>{item.origin === "ai_draft" ? "AI 草稿" : "人工记录"}</span></div>
-          {item.kind === "question" ? <><p>{String(item.content.question)}</p><p className={styles.meta}>负责人：{people.find(person => person.id === item.content.owner_id)?.name ?? "提案受众"} · {String(item.content.due_date)} · {item.content.status === "carried" ? "已转入项目" : item.content.status === "answered" ? "已答复" : "待答复"}</p></> : <><p className={styles.itemText}>{String(item.content.text ?? item.content.name ?? item.content.statement ?? item.content.summary ?? "")}</p>{editable && ["section", "option"].includes(item.kind) && <details className={styles.inlineEditor}><summary>编辑此条</summary><ItemEditor item={item} drafts={drafts} onDraft={onDraft} busy={busy || !!prepared || !!patchRequest} save={patch}/></details>}</>}
-          <p className={styles.itemVersion}>第 {item.version} 版 · {item.source_refs.length} 个来源</p>
-        </section>)}
+        {!["comparison", "features", "maturity", "voice", "evidence", "options", "questions"].includes(documentTab) && tabItems.map(item => {
+          const canEdit = editable && ["section", "option"].includes(item.kind);
+          const editing = canEdit && (editingItem === item.item_id || !!drafts[item.item_id]);
+          return <section key={`${item.item_id}:${item.version}`} className={item.kind === "section" ? styles.narrative : styles.itemCard}>
+            <header className={styles.itemHeading}>
+              <h2>{item.kind === "section" ? sectionNames[String(item.content.key)] ?? "提案内容" : itemNames[item.kind] ?? "提案内容"}</h2>
+              <span className={styles.itemMeta}>{[item.origin === "ai_draft" ? "AI 起草" : "", item.source_refs.length ? `${item.source_refs.length} 个来源` : ""].filter(Boolean).join(" · ")}</span>
+              {canEdit && !editing && <Button type="button" size="xs" variant="ghost" className={styles.itemEdit} disabled={busy || !!prepared || !!patchRequest} onClick={() => setEditingItem(item.item_id)}><PencilSimple/>编辑</Button>}
+            </header>
+            {item.kind === "question"
+              ? <><p className={styles.itemText}>{String(item.content.question)}</p><p className={styles.meta}>负责人：{people.find(person => person.id === item.content.owner_id)?.name ?? "提案受众"} · {String(item.content.due_date)} · {item.content.status === "carried" ? "已转入项目" : item.content.status === "answered" ? "已答复" : "待答复"}</p></>
+              : editing
+                ? <ItemEditor item={item} drafts={drafts} onDraft={onDraft} busy={busy || !!prepared || !!patchRequest} save={patch} onClose={() => setEditingItem("")}/>
+                : <p className={styles.itemText}>{String(item.content.text ?? item.content.name ?? item.content.statement ?? item.content.summary ?? "")}</p>}
+          </section>;
+        })}
         {documentTab === "narrative" && <ProposalSpecEditor items={docItems.filter(item => item.kind === "spec")} categoryId={categoryId} editable={editable} drafts={drafts} onDraft={onDraft} busy={busy || !!prepared || !!patchRequest} mutate={mutate}/>}
         {(["option", "question"] as const).filter(kind => documentTab === "narrative" || documentTab === (kind === "option" ? "options" : "questions")).map(kind => <ProposalItemTable key={kind} newQuestions={newQuestions} onNewQuestions={setNewQuestions} onCreateQuestion={row => { creatingQuestion.current = row.key; void preview("proposal.question.create", { proposal_id: proposalId, expected_revision: proposal.revision, question: row.question.trim(), owner_id: row.owner_id, due_date: row.due_date, related_item_ids: [], status: "open", answer: null }); }} onAssignQuestion={(item, content) => { creatingQuestion.current = ""; void preview("proposal.question.create", { proposal_id: proposalId, expected_revision: proposal.revision, question: content.question, owner_id: content.owner_id, due_date: content.due_date, related_item_ids: content.related_item_ids ?? [], supersedes_item_id: item.item_id, status: "open", answer: null }); }} kind={kind} items={docItems.filter(item => item.kind === kind)} people={people} editable={editable} drafts={drafts} onDraft={onDraft} busy={busy || !!prepared || !!patchRequest} mutate={mutate}/>)}
 
@@ -355,8 +385,8 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
         {documentTab === "evidence" && <section className={styles.panel}><header className={styles.panelHeading}><h2>证据引用</h2><span>按提案条目保留来源身份与版本</span></header>{docItems.filter(item => item.source_refs.length > 0).map(item => <div className={styles.evidenceRow} key={item.item_id}><h3>{String(item.content.parameter ?? item.content.name ?? sectionNames[String(item.content.key)] ?? itemNames[item.kind] ?? "提案条目")}</h3><ProposalSourceInspector sources={readableSources(item)}/></div>)}{!docItems.some(item => item.source_refs.length > 0) && <p className={styles.empty}>当前条目未提供可读来源引用。</p>}</section>}
         {!["narrative", "comparison", "features", "maturity", "voice", "evidence", "options", "questions"].includes(documentTab) && tabItems.length === 0 && !(["decisions", "evidence"].includes(documentTab) && proposal.decision) && <p className={styles.empty}>当前提案没有{documentTabs.find(tab => tab.id === documentTab)?.label}条目。</p>}
         <div hidden={!["comparison", "features", "maturity"].includes(documentTab)}><ProposalViews navigation={false} onViewChange={changeView} view={selectedView} result={viewResult} document={proposal.document_identity} people={people} loading={viewLoading} error={viewError} onRetry={() => { void reload(); }}/></div>
-
       </div>
+      <div className={styles.extras}>
       <details id="proposal-g0-review" className={styles.reviewPanel} open={reviewOpen} onToggle={event => setReviewOpen(event.currentTarget.open)}><summary>G0 评审与项目承接</summary><div className={styles.reviewBody}>
         {editable && owner && <form className="panel space-y-3" onSubmit={event => { event.preventDefault(); preview("proposal.g0.submit", { proposal_id: proposalId, expected_revision: proposal.revision, reviewer_id: reviewer, no_alternative_reason: alternativeReason || null }); }}>
           <h2 className="font-semibold">提交 G0 立项评审</h2><label className="block text-sm">具名评审人<select required value={reviewer} onChange={event => setReviewer(event.target.value)}><option value="">选择产品经理</option>{people.filter(person => person.reviewer_eligible).map(person => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label>
@@ -410,15 +440,28 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
         </form>}
         {!deciding && !(editable && owner) && !(owner && proposal.status === "in_review") && !proposal.decision && <p className={styles.empty}>当前没有本人可办理的 G0 动作。</p>}
       </div></details>
-      </div>}
-      {!embedded && proposal && documentReady && <aside className={styles.metadata}><h2>提案信息</h2><dl><dt>范围</dt><dd>{proposal.visibility === "private" ? "仅提案受众" : "当前共享受众"}</dd><dt>版本</dt><dd>v{proposal.revision}</dd><dt>评审人</dt><dd>{people.find(person => person.id === (proposal.decision?.decided_by ?? proposal.submission?.reviewer_id))?.name ?? "尚未指定"}</dd></dl><h2>当前依据</h2><p>{docItems.reduce((total,item) => total + item.source_refs.length, 0)} 个条目来源 · 保留原始版本</p><button type="button" onClick={() => setDocumentTab("evidence")}>查看依据与版本<ArrowUpRight size={13}/></button></aside>}
-
-    </div>
-    {!embedded && paiOpen !== null && proposal && me && <aside className={styles.assistant} hidden={!paiOpen}><ProposalPai key={`${me}:${categoryId}:${proposalId}`} categoryId={categoryId} proposalId={proposalId} principalId={me} proposalTitle={proposal.display_document.title} onClose={() => { setPaiOpen(false); setMobileView("document"); }} materialContext={{ kind: "proposal", id: proposalId, title: proposal.display_document.title, version: proposal.revision, draft: { unsaved_items: drafts, document: proposal.display_document } }}/></aside>}
-    {!embedded && !paiOpen && <button type="button" className={styles.paiFloating} aria-label="就当前提案问小Pai" title="就当前提案问小Pai" onClick={() => { setPaiOpen(true); setMobileView("pai"); }}><Sparkle size={17}/>问小Pai</button>}
     {proposal && documentReady && <details className={styles.reviewPanel}><summary>团队备忘</summary><ScopeNotesSection categoryId={categoryId} anchor={{ kind: "proposal", id: proposalId }}/></details>}
     {owner && <details className={styles.reviewPanel}><summary>共享与撤回</summary><ProposalShare categoryId={categoryId} proposalId={proposalId} principalId={me}
       onChanged={receipt => { setShareReceipt(receipt); return reload(); }} /></details>}
+      </div>
+      </div>}
+      {!embedded && proposal && documentReady && <aside className={styles.metadata} aria-label="提案属性">
+        <dl className={styles.properties}>
+          <div><dt>状态</dt><dd><span className={styles.status} data-state={proposal.status}>{statuses[proposal.status] ?? proposal.status}</span></dd></div>
+          <div><dt>类型</dt><dd>{kindLabel}</dd></div>
+          <div><dt>负责人</dt><dd><Person name={ownerName}/></dd></div>
+          <div><dt>评审人</dt><dd>{reviewerName ? <Person name={reviewerName}/> : <span className={styles.unset}>未指定</span>}</dd></div>
+          <div><dt>范围</dt><dd>{scopeLabel}{proposal.private_source_count > 0 ? ` · ${proposal.private_source_count} 个私有来源` : ""}</dd></div>
+          <div><dt>版本</dt><dd>v{proposal.revision}</dd></div>
+        </dl>
+        <section className={styles.railSection}>
+          <h2>依据</h2>
+          {sourceCount ? <><button type="button" onClick={() => setDocumentTab("evidence")}>{sourceCount} 个条目来源<ArrowUpRight size={12}/></button><p>引用保留原始版本</p></> : <p>还没有引用来源</p>}
+        </section>
+      </aside>}
+    </div>
+    {!embedded && paiOpen !== null && proposal && me && <aside className={styles.assistant} hidden={!paiOpen}><ProposalPai key={`${me}:${categoryId}:${proposalId}`} categoryId={categoryId} proposalId={proposalId} principalId={me} proposalTitle={proposal.display_document.title} onClose={() => { setPaiOpen(false); setMobileView("document"); }} materialContext={{ kind: "proposal", id: proposalId, title: proposal.display_document.title, version: proposal.revision, draft: { unsaved_items: drafts, document: proposal.display_document } }}/></aside>}
+    {!embedded && !paiOpen && <button type="button" className={styles.paiFloating} aria-label="就当前提案问小Pai" title="就当前提案问小Pai" onClick={() => { setPaiOpen(true); setMobileView("pai"); }}><Sparkle size={17}/>问小Pai</button>}
     {shareReceipt && !owner && <p role="status" className="panel text-sm">{shareReceipt.operation === "proposal.share" ? "共享成功" : "事实已撤回，引用条目值保留"} · 回执：{shareReceipt.id}</p>}
     {prepared && documentReady && <Dialog.Root open onOpenChange={open => { if (!open && !busy) setPrepared(null); }}><Dialog.Portal><Dialog.Overlay className="fixed inset-0 z-50 bg-black/40" /><Dialog.Content onCloseAutoFocus={event => { event.preventDefault(); reviewTrigger.current?.focus(); }} onEscapeKeyDown={event => { if (busy) event.preventDefault(); }} onPointerDownOutside={event => { if (busy) event.preventDefault(); }} className="fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg border bg-background p-6 shadow-lg">
       <Dialog.Title className="text-lg font-semibold">{prepared.command.operation === "proposal.g0.decide" ? "确认具名 G0 决定" : prepared.command.operation === "proposal.question.create" ? (prepared.command.payload.supersedes_item_id ? "确认问题的责任安排" : "确认新增问题") : proposal?.status === "in_review" ? "确认更换评审人" : "确认提交 G0"}</Dialog.Title><Dialog.Description className="my-4">{prepared.review.effect ?? (prepared.command.operation === "proposal.question.create" ? "确认后登记问题、负责人与期限。" : proposal?.status === "in_review" ? "同一份提交内容改交新的评审人；原评审人的待办随之失效，不能再作决定。" : "提交副本将锁定，评审人获得此提案读取权限。")}</Dialog.Description>

@@ -155,7 +155,7 @@ function OptionComparison({ items, editable, busy, mutate, drafts = {}, onDraft 
           )}
         </ol>
       )}
-      {!count && <p className={styles.empty}>暂无方案{editable ? "，可直接添加，或与旁边的小Pai继续完善。" : "。"}</p>}
+      {!count && <p className={styles.empty}>还没有方案。</p>}
     </section>
   );
 }
@@ -262,6 +262,20 @@ function QuestionTable(props: Props) {
       <header className={styles.panelHeading}>
         <h2>待决问题</h2>
         <span>{items.length} 项</span>
+        {canAdd && (
+          <button
+            ref={addButton}
+            type="button"
+            className={styles.addRow}
+            disabled={busy}
+            onClick={() => {
+              focusAfter.current = items.length + newQuestions.length;
+              onNewQuestions?.([...newQuestions, { key: crypto.randomUUID(), question: "", owner_id: "", due_date: "" }]);
+            }}
+          >
+            <Plus size={13} />添加问题
+          </button>
+        )}
       </header>
       {(items.length > 0 || newQuestions.length > 0) && (
         <ul ref={table} className={styles.questionList} aria-label="待决问题列表">
@@ -291,25 +305,11 @@ function QuestionTable(props: Props) {
               ))}
         </ul>
       )}
-      {canAdd && (
-        <button
-          ref={addButton}
-          type="button"
-          className={styles.addRow}
-          disabled={busy}
-          onClick={() => {
-            focusAfter.current = items.length + newQuestions.length;
-            onNewQuestions?.([...newQuestions, { key: crypto.randomUUID(), question: "", owner_id: "", due_date: "" }]);
-          }}
-        >
-          <Plus size={13} />添加问题
-        </button>
-      )}
       {editable && (items.length > 0 || newQuestions.length > 0) && (
-        <p className={styles.note}>状态与答复随“保存修订”一起保存；新增问题或修改问题、负责人、期限时，会预览一次新的责任安排，原记录保留。{hidden > 0 && ` 负责人只列能读此提案的成员，另有 ${hidden} 位品类成员需先共享提案后才能指定。`}</p>
+        <p className={styles.note}>状态与答复随「保存修订」保存；新增问题或改问题、负责人、期限，要另外核对一次责任安排，原记录保留。{hidden > 0 && ` 负责人只列能读此提案的人，另有 ${hidden} 位品类成员要先共享提案才能指定。`}</p>
       )}
       {!items.length && !newQuestions.length && (
-        <p className={styles.empty}>暂无待决问题{canAdd ? "，可直接添加，或与旁边的小Pai继续完善。" : "。"}</p>
+        <p className={styles.empty}>还没有待决问题。</p>
       )}
     </section>
   );

@@ -46,7 +46,7 @@ function Observation({ observation }: { observation: ViewObservation }) {
 
 function Unmapped({ observations, subjects = [] }: { observations: ViewObservation[]; subjects?: ViewSubject[] }) {
   if (!observations.length) return null;
-  return <section className="space-y-3 rounded-lg border p-4"><h3 className="font-semibold">未映射条目</h3><p className="text-sm text-muted-foreground">以下条目保留原始名称，尚未对应规格字典。</p>
+  return <section className="space-y-3 border-t border-border/60 pt-4"><h3 className="font-semibold">未映射条目</h3><p className="text-sm text-muted-foreground">以下条目保留原始名称，尚未对应规格字典。</p>
     {observations.map((observation, index) => <div key={`${observation.observation_id}:${index}`} className="space-y-2 border-t pt-3">
       <h4 className="text-sm font-medium">{observation.parameter ?? observation.key ?? observation.observation_id} · {subjectLabel(observation.subject, subjects)}</h4>
       <Observation observation={observation} />
@@ -56,18 +56,18 @@ function Unmapped({ observations, subjects = [] }: { observations: ViewObservati
 
 function Unknowns({ unknowns, subjects = [] }: { unknowns: ViewUnknown[]; subjects?: ViewSubject[] }) {
   if (!unknowns.length) return null;
-  return <section className="space-y-2 rounded-lg border p-4"><h3 className="font-semibold">未知或不可用</h3>{unknowns.map((row, index) => <div key={index}><p className="text-sm">{row.label ?? subjectLabel(row.subject, subjects)}</p>{row.observation_id && <p className="break-all text-xs text-muted-foreground">观察编号：{row.observation_id}{row.price_index !== undefined ? ` · 价格记录索引：${row.price_index}` : ""}</p>}<Reasons reasons={row.reasons} />{row.source_refs !== undefined && <ProposalSourceInspector sources={row.source_refs} />}</div>)}</section>;
+  return <section className="space-y-2 border-t border-border/60 pt-4"><h3 className="font-semibold">未知或不可用</h3>{unknowns.map((row, index) => <div key={index}><p className="text-sm">{row.label ?? subjectLabel(row.subject, subjects)}</p>{row.observation_id && <p className="break-all text-xs text-muted-foreground">观察编号：{row.observation_id}{row.price_index !== undefined ? ` · 价格记录索引：${row.price_index}` : ""}</p>}<Reasons reasons={row.reasons} />{row.source_refs !== undefined && <ProposalSourceInspector sources={row.source_refs} />}</div>)}</section>;
 }
 
 function UnmappedFeatures({ subjects }: { subjects: ViewSubject[] }) {
-  return <>{subjects.filter(subject => subject.unmapped_features?.length).map(subject => <section key={`${subject.type}:${subject.id}`} className="space-y-3 rounded-lg border p-4"><h3 className="font-semibold">{subject.label} · 未映射功能叙述</h3>{subject.unmapped_features!.map(feature => <div key={feature.item_id} className="space-y-2"><p className="whitespace-pre-wrap text-sm">{feature.text === null || feature.availability === "unknown" ? "来源不可用，暂不展示功能叙述。" : feature.text}</p><Reasons reasons={feature.reasons} /><ProposalSourceInspector sources={feature.source_refs} /></div>)}</section>)}</>;
+  return <>{subjects.filter(subject => subject.unmapped_features?.length).map(subject => <section key={`${subject.type}:${subject.id}`} className="space-y-3 border-t border-border/60 pt-4"><h3 className="font-semibold">{subject.label} · 未映射功能叙述</h3>{subject.unmapped_features!.map(feature => <div key={feature.item_id} className="space-y-2"><p className="whitespace-pre-wrap text-sm">{feature.text === null || feature.availability === "unknown" ? "来源不可用，暂不展示功能叙述。" : feature.text}</p><Reasons reasons={feature.reasons} /><ProposalSourceInspector sources={feature.source_refs} /></div>)}</section>)}</>;
 }
 
 function ComparisonTable({ groups, subjects, features }: { groups: ViewComparisonGroup[]; subjects: ViewSubject[]; features: boolean }) {
   if (!groups.length) return <p className="text-sm text-muted-foreground">当前提案暂无可展示的{features ? "功能配置" : "规格对标"}分组。请核对条目是否已映射规格字典，并补充参数版本、单位和工况；缺失值仍保留为未知。</p>;
-  return <div className="overflow-x-auto rounded-lg border"><table className="w-full min-w-[36rem] text-left text-sm">
+  return <div className="overflow-x-auto"><table className="w-full min-w-[36rem] text-left text-sm">
     <caption className="p-3 text-left text-muted-foreground">{features ? "明确映射到字典的功能；未提供的值显示未知。" : "按参数版本、单位和工况分别展示，不合并不同口径。"}</caption>
-    <thead><tr className="border-b bg-muted/40"><th scope="col" className="p-3">参数与口径</th>{subjects.map(subject => <th key={`${subject.type}:${subject.id}`} scope="col" className={`p-3 ${subject.type === "competitor" ? "text-muted-foreground" : "text-primary"}`}>{subject.label}</th>)}</tr></thead>
+    <thead><tr className="border-b text-muted-foreground"><th scope="col" className="p-3">参数与口径</th>{subjects.map(subject => <th key={`${subject.type}:${subject.id}`} scope="col" className={`p-3 ${subject.type === "competitor" ? "text-muted-foreground" : "text-primary"}`}>{subject.label}</th>)}</tr></thead>
     <tbody>{groups.map((group, index) => <tr key={index} className="border-b last:border-b-0">
       <th scope="row" className="min-w-48 space-y-2 p-3 align-top font-normal"><p className="font-semibold">{group.parameter.name} · v{group.parameter_version}</p><p className="text-xs text-muted-foreground">{group.unit ?? "单位未提供"} · {group.condition_note ?? "工况未提供"}</p><p className="text-xs text-muted-foreground">{testConditions(group.test_conditions)}</p><p className="text-xs">样本 {group.sample_count} · 可比 {group.comparable_count} · 未知 {group.unknown_count}</p><Reasons reasons={group.separation_reasons} /></th>
       {subjects.map(subject => {
@@ -118,7 +118,7 @@ function PositioningFacet({ group }: { group: ViewPositioningGroup }) {
   const points = rangeUnsupported ? [] : numeric;
   const coordinate = (value: number, minimum: number, maximum: number, start: number, length: number) => minimum === maximum ? start + length / 2 : start + (value - minimum) / (maximum - minimum) * length;
   const price = group.price_context;
-  return <section className="space-y-3 rounded-lg border p-4">
+  return <section className="space-y-3 border-t border-border/60 pt-4">
     <h3 className="font-semibold">{group.parameter?.name ?? group.parameter_id} v{group.parameter_version} · {group.unit ?? "单位未提供"} · {group.condition_note ?? "工况未提供"}</h3>
     {group.test_conditions !== undefined && <p className="text-xs text-muted-foreground">{testConditions(group.test_conditions)}</p>}
     <p className="text-sm text-muted-foreground">{price.currency ?? "币种未提供"} · {labels[price.basis ?? ""] ?? price.basis ?? "价格口径未提供"} · {price.as_of ?? "日期未提供"} · {labels[price.channel ?? ""] ?? price.channel ?? "渠道未提供"} · {price.region ?? "地区未提供"}</p>
@@ -146,10 +146,10 @@ function PositioningFacet({ group }: { group: ViewPositioningGroup }) {
 function Maturity({ data, people }: { data: ViewMaturity; people: { id: string; name: string }[] }) {
   return <div className="space-y-4">
     <p>{data.spec_count} 条关键规格 · {data.option_count} 个方案</p>
-    <div className="grid gap-3 sm:grid-cols-2">{[["规格状态", data.item_status_counts], ["信息可用性", data.availability_counts]].map(([title, counts]) => <section key={String(title)} className="rounded-lg border p-4"><h3 className="mb-2 font-semibold">{String(title)}</h3><dl className="space-y-1">{Object.entries(counts).map(([key, count]) => <div key={key} className="flex justify-between gap-3"><dt>{labels[key] ?? key}</dt><dd>{count}</dd></div>)}</dl></section>)}</div>
-    <section className="space-y-2 rounded-lg border p-4"><h3 className="font-semibold">提交前检查</h3><p className="text-sm">为什么值得做：{data.submission_checks.worth_it_present ? "已填写" : "待填写"}</p><p className="text-sm">替代方案：{data.submission_checks.alternative_or_reason_required ? "需填写没有替代方案的理由" : "已提供多个方案"}</p></section>
-    <section className="space-y-3 rounded-lg border p-4"><h3 className="font-semibold">冻结前待完善 · {data.freeze_blockers.length} 条</h3><p className="text-xs text-muted-foreground">这里列出服务器返回的阻断项；此视图不执行冻结。</p>{data.freeze_blockers.map(item => <div key={`${item.item_id}:${item.version}`} className="space-y-2 border-t pt-3"><p className="font-medium">{text(item.content.parameter ?? item.content.key ?? item.item_id)} · v{item.version}</p>{item.blocker_reasons?.length ? <Reasons reasons={item.blocker_reasons} /> : <p className="text-sm">服务器尚未提供逐项原因。</p>}<ProposalSourceInspector sources={item.source_refs ?? []} /></div>)}</section>
-    <section className="space-y-3 rounded-lg border p-4"><h3 className="font-semibold">待决问题</h3>{data.questions.length === 0 && <p className="text-sm text-muted-foreground">服务器未返回待决问题。</p>}{data.questions.map(item => <div key={`${item.item_id}:${item.version}`} className="space-y-1 border-t pt-3"><p>{text(item.content.question)}</p><p className="text-sm text-muted-foreground">负责人：{text(item.content.owner_name ?? people.find(person => person.id === item.content.owner_id)?.name ?? item.content.owner_id)} · 期限：{text(item.content.due_date)} · {labels[String(item.content.status)] ?? text(item.content.status)}</p></div>)}</section>
+    <div className="grid gap-3 sm:grid-cols-2">{[["规格状态", data.item_status_counts], ["信息可用性", data.availability_counts]].map(([title, counts]) => <section key={String(title)} className="border-t border-border/60 pt-3"><h3 className="mb-2 font-semibold">{String(title)}</h3><dl className="space-y-1">{Object.entries(counts).map(([key, count]) => <div key={key} className="flex justify-between gap-3"><dt>{labels[key] ?? key}</dt><dd>{count}</dd></div>)}</dl></section>)}</div>
+    <section className="space-y-2 border-t border-border/60 pt-4"><h3 className="font-semibold">提交前检查</h3><p className="text-sm">为什么值得做：{data.submission_checks.worth_it_present ? "已填写" : "待填写"}</p><p className="text-sm">替代方案：{data.submission_checks.alternative_or_reason_required ? "需填写没有替代方案的理由" : "已提供多个方案"}</p></section>
+    <section className="space-y-3 border-t border-border/60 pt-4"><h3 className="font-semibold">冻结前待完善 · {data.freeze_blockers.length} 条</h3><p className="text-xs text-muted-foreground">这里列出服务器返回的阻断项；此视图不执行冻结。</p>{data.freeze_blockers.map(item => <div key={`${item.item_id}:${item.version}`} className="space-y-2 border-t pt-3"><p className="font-medium">{text(item.content.parameter ?? item.content.key ?? item.item_id)} · v{item.version}</p>{item.blocker_reasons?.length ? <Reasons reasons={item.blocker_reasons} /> : <p className="text-sm">服务器尚未提供逐项原因。</p>}<ProposalSourceInspector sources={item.source_refs ?? []} /></div>)}</section>
+    <section className="space-y-3 border-t border-border/60 pt-4"><h3 className="font-semibold">待决问题</h3>{data.questions.length === 0 && <p className="text-sm text-muted-foreground">服务器未返回待决问题。</p>}{data.questions.map(item => <div key={`${item.item_id}:${item.version}`} className="space-y-1 border-t pt-3"><p>{text(item.content.question)}</p><p className="text-sm text-muted-foreground">负责人：{text(item.content.owner_name ?? people.find(person => person.id === item.content.owner_id)?.name ?? item.content.owner_id)} · 期限：{text(item.content.due_date)} · {labels[String(item.content.status)] ?? text(item.content.status)}</p></div>)}</section>
     <p className="text-xs text-muted-foreground">{data.guidance ?? "10–20 条关键规格仅作提示；不计算综合分。"}</p>
   </div>;
 }
@@ -169,7 +169,7 @@ export function ProposalViews({ view, result, document: currentDocument, people 
   else content = <div className="space-y-4"><ComparisonTable groups={result.data.groups} subjects={result.data.subjects} features={result.view === "feature-config"} /><Unmapped observations={result.data.unmapped} subjects={result.data.subjects} />{result.view === "feature-config" && <UnmappedFeatures subjects={result.data.subjects} />}<Unknowns unknowns={result.data.unavailable ?? []} subjects={result.data.subjects} /></div>;
   return <section className={styles.view} aria-label="提案视图">
     {navigation && onViewChange && <nav aria-label="切换提案视图" className={styles.tabs}>{(Object.keys(proposalViewNames) as ProposalViewName[]).map(name => <Button className={styles.viewChip} size="xs" key={name} type="button" variant={view === name ? "secondary" : "ghost"} aria-current={view === name ? "page" : undefined} onClick={() => onViewChange(name)}>{proposalViewNames[name]}</Button>)}</nav>}
-    <h2 className={styles.viewTitle}>{proposalViewNames[view]}</h2>
+    <h2 className={navigation && onViewChange ? styles.viewTitle : "sr-only"}>{proposalViewNames[view]}</h2>
     {current && !loading && !error && <p className="text-xs text-muted-foreground">提案第 {result!.revision} 版 · {["frozen", "submission"].includes(result!.document_mode) ? "提交固定副本" : "文档视图"}{result!.context_changes.length > 0 ? " · 相关资料已有变化，请核对来源。" : ""}</p>}
     {content}
     {!loading && (error || !current) && onRetry && <Button type="button" variant="outline" onClick={onRetry}>重新读取当前视图</Button>}
