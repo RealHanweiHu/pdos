@@ -1,0 +1,279 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "PR1",
+  "inputs_sha256": "d2a2c23246834ce717ab74627ccdbcbaf5967b28d2ee5216f774252fc7a70295",
+  "status": "partial",
+  "seconds": 157.0,
+  "clarifications": [],
+  "run_id": "2aced24d-c4c9-4f74-bb13-7e392d62f08a",
+  "tenant_id": "4730f8b9-4b5a-49dc-8ec0-809e39967a82",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 268833,
+  "held_tokens": 0,
+  "answer": "已按服务器固定版本读取当前品类\"汽车充气泵\"：竞品 0 条、用户声音 0 条、规格字典 0 条（品类档案 parameter_count=0，页面未保存输入里的\"parameters:8\"属未保存临时状态，不可当已确认规格使用）；platform.read 取不到基线型号，evidence/公司检索均为 0 命中，research（公开来源）与 proposal_drafting/category_framing 技能在本范围未启用/未配置。因此本轮无法产出有依据的立项提案，只交付可编辑候选骨架 v0（私有）：定位假设、5 个候选场景（S1 应急补胎 / S2 长途随车补气 / S3 日常胎压自检 / S4 摩托车自行车球类适配 / S5 应急电源叠加）、8 类目标参数占位条目名、差异化假设、成本价格与法规栏留空，并全部标注为待确认。未做任何业务写入。",
+  "result": {
+    "status": "candidate_only_not_saved",
+    "research": {
+      "jobs": [
+        {
+          "ledger": [],
+          "status": "unavailable",
+          "coverage": [],
+          "failures": [
+            {
+              "reason": "SOURCE_UNAVAILABLE",
+              "message": "此读取能力尚未配置。"
+            }
+          ],
+          "snapshots": []
+        },
+        {
+          "ledger": [],
+          "status": "unavailable",
+          "coverage": [],
+          "failures": [
+            {
+              "reason": "SOURCE_UNAVAILABLE",
+              "message": "此读取能力尚未配置。"
+            }
+          ],
+          "snapshots": []
+        }
+      ],
+      "version": 1,
+      "row_count": 0,
+      "source_count": 0
+    },
+    "unknowns": [
+      "场景优先级与占比假设",
+      "8 项参数的真实取值与口径（单位/工况/方法）",
+      "竞品与用户声音缺失导致无任何可对比结论",
+      "成本口径与目标价带",
+      "销售地区与适用认证",
+      "是否有可复用的现款基线"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-22T15:50:10.987331+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "next_step": "用户确认三项问题后，输出可保存版本并说明保存路径",
+    "not_found": [
+      "竞品品牌/型号/标称参数",
+      "用户评论与退货原因/样本量",
+      "品类规格字典条目",
+      "可作基线的现款型号定义",
+      "BOM/成本/目标价/认证清单"
+    ],
+    "citation_ids": [],
+    "save_blocker": {
+      "reason": "本轮无登记的提案写入能力，提案起草技能未在本范围启用；保存需由用户确认后由有权限的路径执行",
+      "can_save_now": false
+    },
+    "verification": {
+      "checked": [
+        {
+          "object": "品类档案",
+          "result": "汽车充气泵，隔离合成品类，read/write=true，product_manager=false，model_count=1，parameter_count=0，knowledge_counts 全 0"
+        },
+        {
+          "object": "竞品库",
+          "result": "0 条（含历史）"
+        },
+        {
+          "object": "用户声音",
+          "result": "0 条（全部 kind，含历史）"
+        },
+        {
+          "object": "规格字典",
+          "result": "0 条（含历史）"
+        },
+        {
+          "object": "平台/现款基线",
+          "result": "platform.read 各条件均 0 条，product.baseline.read 缺实际基线型号无法调用"
+        },
+        {
+          "object": "证据检索",
+          "result": "0 条"
+        },
+        {
+          "object": "公司资料检索",
+          "result": "0 条命中，后续预算耗尽"
+        },
+        {
+          "object": "公开来源研究",
+          "result": "SOURCE_UNAVAILABLE，未配置"
+        },
+        {
+          "object": "引用账本",
+          "result": "空，无可引用来源"
+        }
+      ]
+    },
+    "tool_failures": [
+      {
+        "tool": "skill.load",
+        "reason": "FORBIDDEN_SCOPE（proposal_drafting、category_framing 未启用）"
+      },
+      {
+        "tool": "research.fanout",
+        "reason": "SOURCE_UNAVAILABLE"
+      },
+      {
+        "tool": "research.search",
+        "reason": "SOURCE_UNAVAILABLE"
+      },
+      {
+        "tool": "assistant.search",
+        "reason": "RATE_LIMITED 本轮查找预算耗尽"
+      }
+    ],
+    "proposal_candidate": {
+      "title": "汽车充气泵 · 车载便携充气泵产品线首案（私有草案 v0）",
+      "scenarios": [
+        {
+          "id": "S1",
+          "desc": "胎压告警/爆胎，夜间与偏远路段",
+          "name": "应急补胎",
+          "status": "待确认"
+        },
+        {
+          "id": "S2",
+          "desc": "高速沿线无补给",
+          "name": "长途自驾随车补气",
+          "status": "待确认"
+        },
+        {
+          "id": "S3",
+          "desc": "周期性胎压管理",
+          "name": "日常胎压自检",
+          "status": "待确认"
+        },
+        {
+          "id": "S4",
+          "desc": "摩托车/自行车/球类（可选扩展）",
+          "name": "多用途适配",
+          "status": "待确认"
+        },
+        {
+          "id": "S5",
+          "desc": "车辆亏电备用电源（仅在选中时纳入）",
+          "name": "应急电源叠加",
+          "status": "待确认"
+        }
+      ],
+      "compliance": "空（待确认销售地区）",
+      "cost_price": "空（无 BOM、无目标价口径）",
+      "milestones": "空（待定）",
+      "open_items": [
+        "竞品导入/授权读取",
+        "用户声音导入",
+        "规格字典 8 项登记确认",
+        "成本与目标价口径",
+        "销售地区与认证清单"
+      ],
+      "visibility": "private",
+      "assumptions": [
+        "A1 场景排序为假设",
+        "A2 参数条目仅为占位名，非已确认规格",
+        "A3 无竞品与用户声音结论",
+        "A4 成本与价格未定"
+      ],
+      "category_id": "cebf318e-374d-41a4-98c7-b8f654b6010e",
+      "competitors": "空（品类竞品库 0 条）",
+      "positioning": "【待确认】应急+日常两用的车载便携充气泵",
+      "spec_placeholders": [
+        "最大压力 psi/bar",
+        "充气速度 0→30psi 用时",
+        "电池容量与输出",
+        "重量与体积",
+        "供电方式 12V+内置锂电",
+        "气嘴/适配接口",
+        "显示与单位",
+        "防护与收纳",
+        "噪声"
+      ],
+      "differentiation_hypotheses": [
+        "断点续充记忆",
+        "充放双功能",
+        "多规格适配"
+      ]
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "品类竞品库、用户声音库、规格字典三项服务器读取均为空，未取得任何可引用证据；页面未保存输入中的 parameters:8 未登记进品类字典，需确认后正式登记",
+    "platform.read 取不到品类下唯一模型，无法取得可作基线的现款定义，派生对比与沿用范围暂不可写",
+    "research（公开来源）与 skill.load(proposal_drafting/category_framing) 在本范围未配置/未启用，竞品标称参数与评论原文无法补充",
+    "提案尚未保存：本轮无登记的提案写入能力，保存路径待你确认后在有权限处执行",
+    "待你确认：品类竞品、用户声音、规格字典三项服务器读取均为空，这些资料你希望怎么补？",
+    "待你确认：这条产品线的主场景如何取舍（决定提案定位与参数权重）？",
+    "待你确认：商业目标（目标价带与成本口径）现在怎么处理？"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "category.knowledge.list": {
+      "completed": 2
+    },
+    "category.competitors.list": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "product.baseline.read": {
+      "failed": 2
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "assistant.citations.read": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 2
+    },
+    "evidence.search": {
+      "completed": 3
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 5
+    }
+  },
+  "identity": {
+    "prompt_version": "1.1.0",
+    "prompt_digest": "0cc496f31925ca32e1276a5df2816014b8f79ab4a567058f8cf547d716a301f5",
+    "system_digest": "1d1027aaa1f3a6ae9859d26bf06bfb62e80cc5e49019ee1253d77e6b42fc54b9",
+    "tool_definitions_digest": "5119210b2ce486ce4a3683712b22fe715da52e4729141b72cc664c8d9f45d38b",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

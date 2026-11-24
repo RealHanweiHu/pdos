@@ -1,0 +1,44 @@
+{
+ "chunks": 451,
+ "total_s": 55.91,
+ "first_chunk_s": 4.05,
+ "by_kind": {
+  "tool_args": 185,
+  "usage": 1,
+  "content": 265
+ },
+ "tool_args_first_s": 32.07,
+ "tool_args_last_s": 55.73,
+ "largest_gaps": [
+  [
+   3.95,
+   "tool_args",
+   "tool_args",
+   44.71
+  ],
+  [
+   2.42,
+   "tool_args",
+   "tool_args",
+   53.81
+  ],
+  [
+   2.38,
+   "content",
+   "content",
+   30.54
+  ],
+  [
+   1.75,
+   "content",
+   "content",
+   7.63
+  ],
+  [
+   1.41,
+   "tool_args",
+   "tool_args",
+   55.22
+  ]
+ ]
+}

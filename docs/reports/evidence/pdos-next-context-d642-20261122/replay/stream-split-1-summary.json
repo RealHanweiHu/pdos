@@ -1,0 +1,47 @@
+{
+ "chunks": 527,
+ "total_s": 61.14,
+ "first_chunk_s": 2.8,
+ "by_kind": {
+  "other": 1,
+  "tool_args": 151,
+  "usage": 1,
+  "reasoning": 374
+ },
+ "tool_args_first_s": 42.39,
+ "tool_args_last_s": 60.82,
+ "largest_gaps": [
+  [
+   2.58,
+   "reasoning",
+   "reasoning",
+   37.16
+  ],
+  [
+   1.72,
+   "tool_args",
+   "tool_args",
+   58.5
+  ],
+  [
+   1.51,
+   "reasoning",
+   "reasoning",
+   9.49
+  ],
+  [
+   1.14,
+   "tool_args",
+   "tool_args",
+   60.71
+  ],
+  [
+   1.1,
+   "tool_args",
+   "tool_args",
+   54.92
+  ]
+ ],
+ "raw_bytes": 227383,
+ "largest_line_bytes": 902
+}

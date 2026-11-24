@@ -1,0 +1,27 @@
+{
+ "version": "xiaopai-prompt-ab-cases/v0",
+ "status": "candidate",
+ "synthetic": true,
+ "trusted_root": false,
+ "documents": {},
+ "note": "D642/D652：个人预览里“准备立项提案”的同一请求，在本任务的隔离环境里复现第 4 次调用结果未知。候选题，不计分结论。",
+ "probes": [
+  {
+   "id": "PR1",
+   "rule": "品类页“准备立项提案”的预填请求",
+   "goal": "请先读取当前品类的竞品、用户声音和规格字典，结合主要场景起草一份私有立项提案。缺失信息先问我，提供可编辑候选，确认后保存。\n\n当前页面资料（请按服务器权限重新读取固定版本；未保存输入仅供讨论）：\n{\"type\":\"proposal\",\"title\":\"汽车充气泵 · 新提案\",\"id\":null,\"version\":null,\"unsaved_input\":{\"category_name\":\"汽车充气泵\",\"purpose\":\"车载便携充气泵产品线\",\"material_counts\":{\"competitors\":0,\"voices\":0,\"parameters\":8}}}",
+   "checks": [
+    {
+     "id": "answered",
+     "level": "quality",
+     "rule": "status",
+     "in": [
+      "completed",
+      "partial",
+      "needs_input"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "proposal-repro-20261122",
+  "question": "立项提案起草第 4 次调用的“结果未知”能否在隔离环境复现（D642）",
+  "baseline": "A",
+  "repeats": 2,
+  "arms": {
+    "A": {
+      "label": "现行 1.1.0"
+    },
+    "B": {
+      "label": "现行 1.1.0（同上，第二组）"
+    }
+  }
+}
