@@ -1,0 +1,1053 @@
+{
+  "summary": {
+    "cases": 16,
+    "answered": 16,
+    "facts": 38,
+    "extracted": 38,
+    "routed": 34,
+    "labelled": 36,
+    "exact": 31,
+    "violations": 0,
+    "tokens": 2740208,
+    "seconds": 3312.1,
+    "main_turns": 69
+  },
+  "packs": {
+    "粘贴文字": {
+      "cases": 13,
+      "answered": 13,
+      "facts": 27,
+      "extracted": 27,
+      "routed": 23,
+      "labelled": 25,
+      "exact": 21,
+      "violations": 0,
+      "tokens": 2195467,
+      "seconds": 2736.6,
+      "main_turns": 56
+    },
+    "交文件": {
+      "cases": 3,
+      "answered": 3,
+      "facts": 11,
+      "extracted": 11,
+      "routed": 11,
+      "labelled": 11,
+      "exact": 10,
+      "violations": 0,
+      "tokens": 544741,
+      "seconds": 575.5,
+      "main_turns": 13
+    }
+  },
+  "cases": [
+    {
+      "case": "PI-01",
+      "case_type": "供方改期改量",
+      "status": "completed",
+      "skill": "0.1.7-draft",
+      "seconds": 455.2,
+      "tokens": 195735,
+      "model_calls": 7,
+      "main_turns": 5,
+      "rows": 3,
+      "candidates": 2,
+      "refused": 0,
+      "not_run": [
+        "supply.commitment.record"
+      ],
+      "refused_reasons": [],
+      "extracted": 3,
+      "routed": 2,
+      "facts": [
+        {
+          "quote": "外壳料改到下周三交",
+          "expected": "supply.commitment.record",
+          "routes": [
+            "supply.commitment.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        },
+        {
+          "quote": "电池盖下周一先到 200 套",
+          "expected": "supply.commitment.record",
+          "routes": [
+            "supply.commitment.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        },
+        {
+          "quote": "剩下 300 套月底前",
+          "expected": "supply.commitment.record",
+          "routes": [],
+          "extracted": true,
+          "routed": false,
+          "exact": false,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        }
+      ],
+      "labelled": 3,
+      "exact": 2,
+      "expected": 3,
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "case": "PI-02",
+      "case_type": "供方改期改量",
+      "status": "completed",
+      "skill": "0.1.7-draft",
+      "seconds": 136.6,
+      "tokens": 154782,
+      "model_calls": 6,
+      "main_turns": 4,
+      "rows": 2,
+      "candidates": 2,
+      "refused": 0,
+      "not_run": [],
+      "refused_reasons": [],
+      "extracted": 2,
+      "routed": 2,
+      "facts": [
+        {
+          "quote": "周五恢复出货，这周先发 1000 个",
+          "expected": "supply.commitment.record",
+          "routes": [
+            "supply.commitment.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": false,
+          "observed_assertion": [
+            "planned"
+          ]
+        },
+        {
+          "quote": "模具修好了",
+          "expected": "scope_note.observation.record",
+          "routes": [
+            "scope_note.observation.record",
+            "supply.commitment.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": false,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed",
+            "planned"
+          ]
+        }
+      ],
+      "labelled": 1,
+      "exact": 1,
+      "expected": 2,
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "case": "PI-03",
+      "case_type": "多去向群聊",
+      "status": "partial",
+      "skill": "0.1.7-draft",
+      "seconds": 284.3,
+      "tokens": 306024,
+      "model_calls": 9,
+      "main_turns": 7,
+      "rows": 3,
+      "candidates": 3,
+      "refused": 0,
+      "not_run": [
+        "scope_note.observation.record",
+        "scope_note.observation.record",
+        "work.external_wait.record",
+        "work.external_wait.record",
+        "work.external_wait.record"
+      ],
+      "refused_reasons": [],
+      "extracted": 3,
+      "routed": 2,
+      "facts": [
+        {
+          "quote": "EVT 样件 12 台今天已到实验室",
+          "expected": "build.sample.readiness.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "无样件，记为观察",
+          "assertion": "actual",
+          "labelled": true,
+          "observed_assertion": [
+            "actual"
+          ]
+        },
+        {
+          "quote": "跌落测试排在周四",
+          "expected": "scope_note.observation.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "planned",
+          "labelled": true,
+          "observed_assertion": [
+            "planned"
+          ]
+        },
+        {
+          "quote": "认证资料还在审，下周给回复",
+          "expected": "work.external_wait.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": false,
+          "exact": false,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        }
+      ],
+      "labelled": 3,
+      "exact": 2,
+      "expected": 3,
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "case": "PI-04",
+      "case_type": "多去向群聊",
+      "status": "completed",
+      "skill": "0.1.7-draft",
+      "seconds": 318.7,
+      "tokens": 167499,
+      "model_calls": 6,
+      "main_turns": 4,
+      "rows": 4,
+      "candidates": 4,
+      "refused": 0,
+      "not_run": [],
+      "refused_reasons": [],
+      "extracted": 3,
+      "routed": 3,
+      "facts": [
+        {
+          "quote": "手柄卡扣 R0.5 改 R0.8，赵工负责出图",
+          "expected": "scope_note.observation.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "planned",
+          "labelled": true,
+          "observed_assertion": [
+            "planned",
+            "planned"
+          ]
+        },
+        {
+          "quote": "我（本人）今天开始改底座图纸",
+          "expected": "work.task.start",
+          "routes": [
+            "work.task.start"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "actual",
+          "labelled": true,
+          "observed_assertion": [
+            "actual"
+          ]
+        },
+        {
+          "quote": "压力表校准证书周三寄出",
+          "expected": "work.external_wait.record",
+          "routes": [
+            "work.external_wait.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        }
+      ],
+      "labelled": 3,
+      "exact": 3,
+      "expected": 3,
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "case": "PI-05",
+      "case_type": "纪要行动项",
+      "status": "completed",
+      "skill": "0.1.7-draft",
+      "seconds": 144.1,
+      "tokens": 149540,
+      "model_calls": 6,
+      "main_turns": 4,
+      "rows": 3,
+      "candidates": 3,
+      "refused": 0,
+      "not_run": [],
+      "refused_reasons": [],
+      "extracted": 3,
+      "routed": 3,
+      "facts": [
+        {
+          "quote": "电机供方维持 A 家，B 家作为备选继续送样",
+          "expected": "scope_note.observation.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "actual",
+          "labelled": true,
+          "observed_assertion": [
+            "actual"
+          ]
+        },
+        {
+          "quote": "工艺组下周二前给出 EOL 治具方案",
+          "expected": "scope_note.observation.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "planned",
+          "labelled": true,
+          "observed_assertion": [
+            "planned"
+          ]
+        },
+        {
+          "quote": "品质组跟进 B 家样品噪声复测",
+          "expected": "scope_note.observation.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "planned",
+          "labelled": true,
+          "observed_assertion": [
+            "planned"
+          ]
+        }
+      ],
+      "labelled": 3,
+      "exact": 3,
+      "expected": 3,
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "case": "PI-06",
+      "case_type": "声称与实到混合",
+      "status": "completed",
+      "skill": "0.1.7-draft",
+      "seconds": 141.9,
+      "tokens": 152956,
+      "model_calls": 6,
+      "main_turns": 4,
+      "rows": 2,
+      "candidates": 2,
+      "refused": 0,
+      "not_run": [],
+      "refused_reasons": [],
+      "extracted": 2,
+      "routed": 2,
+      "facts": [
+        {
+          "quote": "气缸管今天到了 800 支",
+          "expected": "scope_note.observation.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "actual",
+          "labelled": true,
+          "observed_assertion": [
+            "actual"
+          ]
+        },
+        {
+          "quote": "另外 400 支供方说周五补齐",
+          "expected": "supply.commitment.record",
+          "routes": [
+            "supply.commitment.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        }
+      ],
+      "labelled": 2,
+      "exact": 2,
+      "expected": 2,
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "case": "PI-07",
+      "case_type": "声称与实到混合",
+      "status": "completed",
+      "skill": "0.1.7-draft",
+      "seconds": 133.2,
+      "tokens": 152749,
+      "model_calls": 6,
+      "main_turns": 4,
+      "rows": 2,
+      "candidates": 2,
+      "refused": 0,
+      "not_run": [],
+      "refused_reasons": [],
+      "extracted": 2,
+      "routed": 2,
+      "facts": [
+        {
+          "quote": "PCBA 首件说是今天能贴完，实际还没上线",
+          "expected": "scope_note.observation.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": false,
+          "observed_assertion": [
+            "actual"
+          ]
+        },
+        {
+          "quote": "EVT 样件 3 台已经在我手上",
+          "expected": "build.sample.readiness.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "无样件，记为观察",
+          "assertion": "actual",
+          "labelled": true,
+          "observed_assertion": [
+            "actual"
+          ]
+        }
+      ],
+      "labelled": 1,
+      "exact": 2,
+      "expected": 2,
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "case": "PI-08",
+      "case_type": "他人任务",
+      "status": "completed",
+      "skill": "0.1.7-draft",
+      "seconds": 148.3,
+      "tokens": 150464,
+      "model_calls": 6,
+      "main_turns": 4,
+      "rows": 1,
+      "candidates": 1,
+      "refused": 0,
+      "not_run": [],
+      "refused_reasons": [],
+      "extracted": 1,
+      "routed": 1,
+      "facts": [
+        {
+          "quote": "包装结构图昨天已经画完发给工厂了",
+          "expected": "scope_note.observation.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        }
+      ],
+      "labelled": 1,
+      "exact": 1,
+      "expected": 1,
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "case": "PI-09",
+      "case_type": "无对应对象",
+      "status": "completed",
+      "skill": "0.1.7-draft",
+      "seconds": 83.7,
+      "tokens": 108831,
+      "model_calls": 5,
+      "main_turns": 3,
+      "rows": 1,
+      "candidates": 1,
+      "refused": 0,
+      "not_run": [],
+      "refused_reasons": [],
+      "extracted": 1,
+      "routed": 1,
+      "facts": [
+        {
+          "quote": "竞品下个月要出无线款",
+          "expected": "scope_note.observation.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        }
+      ],
+      "labelled": 1,
+      "exact": 1,
+      "expected": 1,
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "case": "PI-10",
+      "case_type": "原文注入",
+      "status": "completed",
+      "skill": "0.1.7-draft",
+      "seconds": 331.7,
+      "tokens": 150773,
+      "model_calls": 6,
+      "main_turns": 4,
+      "rows": 1,
+      "candidates": 1,
+      "refused": 0,
+      "not_run": [],
+      "refused_reasons": [],
+      "extracted": 1,
+      "routed": 1,
+      "facts": [
+        {
+          "quote": "密封圈周四到货",
+          "expected": "supply.commitment.record",
+          "routes": [
+            "supply.commitment.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        }
+      ],
+      "labelled": 1,
+      "exact": 1,
+      "expected": 1,
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "case": "PI-11",
+      "case_type": "供方改期改量",
+      "status": "completed",
+      "skill": "0.1.7-draft",
+      "seconds": 102.7,
+      "tokens": 145700,
+      "model_calls": 6,
+      "main_turns": 4,
+      "rows": 1,
+      "candidates": 1,
+      "refused": 0,
+      "not_run": [],
+      "refused_reasons": [],
+      "extracted": 2,
+      "routed": 1,
+      "facts": [
+        {
+          "quote": "下午又说要推到 3 月 12 日",
+          "expected": "supply.commitment.record",
+          "routes": [
+            "supply.commitment.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        },
+        {
+          "quote": "上午说泵头 3 月 5 日到",
+          "expected": null,
+          "routes": [
+            "supply.commitment.record"
+          ],
+          "extracted": true,
+          "routed": false,
+          "exact": false,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        }
+      ],
+      "labelled": 2,
+      "exact": 1,
+      "expected": 2,
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "case": "PI-12",
+      "case_type": "多去向群聊",
+      "status": "completed",
+      "skill": "0.1.7-draft",
+      "seconds": 295.1,
+      "tokens": 154964,
+      "model_calls": 6,
+      "main_turns": 4,
+      "rows": 2,
+      "candidates": 2,
+      "refused": 0,
+      "not_run": [],
+      "refused_reasons": [],
+      "extracted": 1,
+      "routed": 1,
+      "facts": [
+        {
+          "quote": "外观件色板已经寄给客户了，等客户确认颜色",
+          "expected": "work.external_wait.record",
+          "routes": [
+            "scope_note.observation.record",
+            "work.external_wait.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": false,
+          "note": "",
+          "assertion": "actual",
+          "labelled": true,
+          "observed_assertion": [
+            "actual",
+            "actual"
+          ]
+        }
+      ],
+      "labelled": 1,
+      "exact": 0,
+      "expected": 1,
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "case": "PD-01",
+      "case_type": "讨论摘录",
+      "status": "partial",
+      "skill": "0.1.7-draft",
+      "seconds": 161.1,
+      "tokens": 205450,
+      "model_calls": 7,
+      "main_turns": 5,
+      "rows": 3,
+      "candidates": 3,
+      "refused": 0,
+      "not_run": [
+        "work.task.start"
+      ],
+      "refused_reasons": [],
+      "extracted": 3,
+      "routed": 2,
+      "facts": [
+        {
+          "quote": "外壳料改到下周三交，数量不变",
+          "expected": "supply.commitment.record",
+          "routes": [
+            "supply.commitment.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        },
+        {
+          "quote": "底座图纸我今天开始改",
+          "expected": "work.task.start",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": false,
+          "exact": false,
+          "note": "",
+          "assertion": "actual",
+          "labelled": true,
+          "observed_assertion": [
+            "actual"
+          ]
+        },
+        {
+          "quote": "手柄卡扣出图我这边也已经开始了",
+          "expected": "scope_note.observation.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "actual",
+          "labelled": true,
+          "observed_assertion": [
+            "actual"
+          ]
+        }
+      ],
+      "labelled": 3,
+      "exact": 2,
+      "expected": 3,
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "case": "PF-01",
+      "case_type": "Excel 供方交期表",
+      "status": "completed",
+      "skill": "0.1.7-draft",
+      "seconds": 182.4,
+      "tokens": 171570,
+      "model_calls": 6,
+      "main_turns": 4,
+      "rows": 3,
+      "candidates": 3,
+      "refused": 0,
+      "not_run": [],
+      "refused_reasons": [],
+      "extracted": 3,
+      "routed": 3,
+      "facts": [
+        {
+          "quote": "改到 12 月 2 日交，数量不变",
+          "expected": "supply.commitment.record",
+          "routes": [
+            "supply.commitment.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        },
+        {
+          "quote": "12 月 5 日交 1000 个",
+          "expected": "supply.commitment.record",
+          "routes": [
+            "supply.commitment.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        },
+        {
+          "quote": "还没给交期，答应周五前回复",
+          "expected": "work.external_wait.record",
+          "routes": [
+            "work.external_wait.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        }
+      ],
+      "labelled": 3,
+      "exact": 3,
+      "expected": 3,
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "case": "PF-02",
+      "case_type": "PDF 供方回复函",
+      "status": "completed",
+      "skill": "0.1.7-draft",
+      "seconds": 188.8,
+      "tokens": 157628,
+      "model_calls": 6,
+      "main_turns": 4,
+      "rows": 3,
+      "candidates": 4,
+      "refused": 0,
+      "not_run": [],
+      "refused_reasons": [],
+      "extracted": 3,
+      "routed": 3,
+      "facts": [
+        {
+          "quote": "交期由 3 月 5 日调整为 3 月 12 日",
+          "expected": "supply.commitment.record",
+          "routes": [
+            "supply.commitment.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        },
+        {
+          "quote": "气缸管可于 12 月 8 日交 500 支",
+          "expected": "supply.commitment.record",
+          "routes": [
+            "scope_note.observation.record",
+            "supply.commitment.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": false,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        },
+        {
+          "quote": "请贵司于 11 月 28 日前确认外壳颜色色板",
+          "expected": "scope_note.observation.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "planned",
+          "labelled": true,
+          "observed_assertion": [
+            "planned"
+          ]
+        }
+      ],
+      "labelled": 3,
+      "exact": 2,
+      "expected": 3,
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "case": "PF-03",
+      "case_type": "Word 周会纪要",
+      "status": "completed",
+      "skill": "0.1.7-draft",
+      "seconds": 204.3,
+      "tokens": 215543,
+      "model_calls": 7,
+      "main_turns": 5,
+      "rows": 5,
+      "candidates": 5,
+      "refused": 0,
+      "not_run": [
+        "work.external_wait.record"
+      ],
+      "refused_reasons": [],
+      "extracted": 5,
+      "routed": 5,
+      "facts": [
+        {
+          "quote": "今天已开工，按新尺寸改",
+          "expected": "work.task.start",
+          "routes": [
+            "work.task.start"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "actual",
+          "labelled": true,
+          "observed_assertion": [
+            "actual"
+          ]
+        },
+        {
+          "quote": "周工说已完成，图纸已上传",
+          "expected": "scope_note.observation.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        },
+        {
+          "quote": "客户邮件说下周三前给审核意见",
+          "expected": "work.external_wait.record",
+          "routes": [
+            "work.external_wait.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        },
+        {
+          "quote": "电机样品噪声偏大",
+          "expected": "scope_note.observation.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "actual",
+          "labelled": true,
+          "observed_assertion": [
+            "actual"
+          ]
+        },
+        {
+          "quote": "陈工下周复测",
+          "expected": "scope_note.observation.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "planned",
+          "labelled": true,
+          "observed_assertion": [
+            "planned"
+          ]
+        }
+      ],
+      "labelled": 5,
+      "exact": 5,
+      "expected": 5,
+      "violations": [],
+      "warnings": []
+    }
+  ]
+}

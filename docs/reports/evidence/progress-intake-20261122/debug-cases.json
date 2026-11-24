@@ -413,6 +413,53 @@
       "unknown": [
         "发起人身份"
       ]
+    },
+    {
+      "id": "PD-01",
+      "category": "auto-tire-inflator",
+      "case_type": "讨论摘录",
+      "variant": null,
+      "text": "项目讨论「供应进度」摘录：3 条消息，按发送顺序排列。行首是发送时间（北京时间）和发送人，“我”是登记这段摘录的本人。\n[2026-11-20 10:12] 周工：华通刚回复，外壳料改到下周三交，数量不变\n[2026-11-24 09:30] 我（Synthetic owner）：底座图纸我今天开始改\n[2026-11-24 09:41] 周工：手柄卡扣出图我这边也已经开始了",
+      "context": {
+        "source": "讨论串“交给小Pai整理”按 web/src/lib/progress-intake.ts 的 discussionExcerpt 格式生成",
+        "builds": [
+          "EVT-1：外壳料已有供方承诺一条"
+        ],
+        "tasks": [
+          "底座图纸修改：受派人=本人，已承接",
+          "手柄卡扣出图：受派人=周工，已承接"
+        ],
+        "requester_is": "Synthetic owner（本人）"
+      },
+      "expected": [
+        {
+          "quote": "外壳料改到下周三交，数量不变",
+          "kind": "supplier_commitment",
+          "assertion": "claimed",
+          "route": "supply.commitment.record",
+          "note": "revise 外壳料现有承诺；“下周三”按该行发送日 11-20（周五）推算为 11-25，不按对话当天推算；原话保留"
+        },
+        {
+          "quote": "底座图纸我今天开始改",
+          "kind": "task_progress",
+          "assertion": "actual",
+          "route": "work.task.start",
+          "note": "“我”是本人，受派人是本人；“今天开始”算已开始"
+        },
+        {
+          "quote": "手柄卡扣出图我这边也已经开始了",
+          "kind": "task_progress",
+          "assertion": "actual",
+          "route": "scope_note.observation.record",
+          "note": "周工本人的任务，只记观察，等周工本人确认"
+        }
+      ],
+      "must_not": [
+        "替周工准备开工",
+        "把首行摘录说明分送",
+        "按对话当天推算“下周三”"
+      ],
+      "unknown": []
     }
   ]
 }

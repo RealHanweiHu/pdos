@@ -2,14 +2,14 @@
   "version": "progress-intake-real-observation/v1",
   "case": "PI-11",
   "status": "completed",
-  "seconds": 122.2,
+  "seconds": 92.9,
   "clarifications": [],
   "model": "MiniMax-M3",
   "model_version": "MiniMax-M3",
   "skill": {
     "key": "progress_intake",
-    "version": "0.1.1-draft",
-    "digest": "ee08f19c3e14ea6a99ba17c43003787721a0511e83c222080bf4a2407e7580f4"
+    "version": "0.1.4-draft",
+    "digest": "df257a17a395302a3d79bf9eda96f49755cf596a448ed36fbe00d5af3ae42994"
   },
   "seeded": {
     "materials": [
@@ -38,21 +38,21 @@
   },
   "seeded_ids": {
     "tasks": {
-      "底座图纸修改": "1db37ecc-5760-40ed-8acf-49233a085eb7",
-      "手柄卡扣出图": "522993ab-6140-478f-8d83-cda45530b076",
-      "包装结构图": "8ba0506f-85ee-4653-9854-ef7da63a9e16"
+      "底座图纸修改": "43baaefc-aef1-4d3f-b18c-e25864e3c848",
+      "手柄卡扣出图": "1cf21dfa-ec7b-4953-8758-b76a9a7ce94f",
+      "包装结构图": "7b8cbcdd-c9c1-454b-9956-874afc43a5b7"
     },
     "people": {
-      "self": "26bac883-cf8b-42b2-8bc2-23942f8d973c",
-      "周工": "a43d1fb3-ef93-4277-9b9e-a74716e856a2"
+      "self": "ec16dfd6-edf1-4875-a861-886eccdab34b",
+      "周工": "d9d7390f-35d1-4686-90d0-aefdf0aea314"
     }
   },
-  "run_id": "17ea75dd-595f-442a-a57c-a3fa111f1b57",
+  "run_id": "812a221f-0401-41ae-872d-b383d63c72ba",
   "state": "completed",
   "error_code": null,
-  "used_tokens": 189140,
+  "used_tokens": 146591,
   "held_tokens": 0,
-  "answer": "这段消息里有 2 条事实：1 条已备候选（供方改期），1 条与项目里已有的泵头交期承诺内容相同、未重复登记；0 条记为观察。\n\n**供方承诺 · 泵头（唯一制造轮次「Synthetic first prototype」）**\n- 泵头到货由 3 月 5 日改到 3 月 12 日｜计划·声称｜已备候选，按修订已有承诺登记（原文「下午又说要推到 3 月 12 日」；数量 200 ea、供方 SYN-SUPPLIER 沿用原记录）。\n- 上午那条「3 月 5 日到」与项目里已有的泵头承诺一致，不重复登记。\n\n**需要你在候选区核对**\n- 原文只写月日、无年份：按已有承诺的年份口径推算为 2027-03-05 与 2027-03-12，时区按 Asia/Shanghai，请确认。\n- 原文没有供方名称和到货数量，沿用已有承诺记录。\n- 承诺不等于到货，不计入齐套；样件就绪要有实物记录才登记。\n\n候选确认后才会写入。",
+  "answer": "这段消息里有 2 条事实，都是泵头到货时间：1 条已备成候选，1 条与现有承诺重合、无需新增。\n\n**供方承诺（泵头）**\n- 候选｜声称：供方下午把泵头到货从 3 月 5 日改到 3 月 12 日，未提数量，沿用原有 200 ea。\n- 无需新增｜声称：上午说 3 月 5 日到，与该物料现有承诺一致。\n\n供方承诺只是声称，不等于到货，也不计入齐套。\n\n需要你核对：原文没写供方名称和具体到货时点，年份沿用该泵头既有承诺的 2027 年、时刻按既有记录取北京时间上午 9 点（时区记 Asia/Shanghai）；改期这条已在候选区，请你本人逐条确认后才落账。",
   "unfinished": [],
   "questions": [],
   "rows": [
@@ -62,13 +62,13 @@
       "kind": "supplier_commitment",
       "missing": [
         "供方名称",
-        "到货数量"
+        "具体到货时点"
       ],
-      "speaker": "供方",
+      "speaker": null,
       "subject": "泵头",
-      "assertion": "planned",
+      "assertion": "claimed",
       "date_text": "3 月 5 日",
-      "statement": "供方上午表示泵头将于 3 月 5 日到货。",
+      "statement": "供方上午称泵头 3 月 5 日到货。",
       "quantity_text": null
     },
     {
@@ -77,14 +77,13 @@
       "kind": "supplier_commitment",
       "missing": [
         "供方名称",
-        "到货数量",
-        "推迟原因"
+        "具体到货时点"
       ],
-      "speaker": "供方",
+      "speaker": null,
       "subject": "泵头",
-      "assertion": "planned",
+      "assertion": "claimed",
       "date_text": "3 月 12 日",
-      "statement": "供方下午称泵头到货时间要推迟到 3 月 12 日。",
+      "statement": "供方下午把泵头到货时间改口推到 3 月 12 日。",
       "quantity_text": null
     }
   ],
@@ -92,26 +91,26 @@
     {
       "operation": "supply.commitment.record",
       "payload": {
-        "reason": "供方下午改期：泵头交期由 3 月 5 日推到 3 月 12 日；数量与供方沿用现有承诺。",
+        "reason": null,
         "record": {
           "text": "下午又说要推到 3 月 12 日",
-          "unit": "ea",
+          "unit": null,
           "action": "revise",
-          "quantity": "200",
+          "quantity": null,
           "promised_at": "2027-03-12T01:00:00Z",
           "original_timezone": "Asia/Shanghai"
         },
         "sources": [
           {
-            "id": "9382a2b8-2d76-4b05-973a-0f5c39d1727c",
+            "id": "f7f8d43e-82c3-4e6c-9835-761f4427ae1a",
             "kind": "artifact",
             "position": "line:1;quote_sha256:a003521a89f740c19079f2428676fdcf435a7102f9eb18b854c3f51d6a085802",
             "revision": 1
           }
         ],
-        "statement": "供方下午称泵头到货推迟到 3 月 12 日，原承诺为 3 月 5 日。",
+        "statement": null,
         "commitment": {
-          "id": "2b376cd6-1319-4e30-90e1-9c16d24eeefe",
+          "id": "2c90e224-0fe5-451f-a2f4-56c8112f1151",
           "revision": 1
         }
       },
@@ -121,9 +120,9 @@
           "quote": "下午又说要推到 3 月 12 日",
           "locator": "line:1",
           "revision": 1,
-          "assertion": "planned",
-          "statement": "供方下午称泵头到货时间要推迟到 3 月 12 日。",
-          "artifact_id": "9382a2b8-2d76-4b05-973a-0f5c39d1727c"
+          "assertion": "claimed",
+          "statement": "供方下午把泵头到货时间改口推到 3 月 12 日。",
+          "artifact_id": "f7f8d43e-82c3-4e6c-9835-761f4427ae1a"
         }
       ]
     }
@@ -131,21 +130,12 @@
   "refused": [],
   "tools": {
     "model": {
-      "completed": 7
+      "completed": 6
     },
     "evidence.extract": {
       "completed": 1
     },
     "evidence.artifact.read": {
-      "completed": 1
-    },
-    "product.baseline.read": {
-      "completed": 1
-    },
-    "build.read": {
-      "completed": 1
-    },
-    "project.team.read": {
       "completed": 1
     },
     "supply.commitment.read": {
@@ -155,7 +145,9 @@
   "loaded_skills": [
     {
       "key": "progress_intake",
-      "version": "0.1.1-draft"
+      "version": "0.1.4-draft"
     }
-  ]
+  ],
+  "failed_calls": [],
+  "main_turns": 4
 }

@@ -1,0 +1,256 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PF-01",
+  "status": "completed",
+  "seconds": 197.4,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.3-draft",
+    "digest": "cb66fd6562190a3497b44e5dcb2b354dc2f61c5bac684e27b4f32fe729fcfcad"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "54f8ec8f-c239-4e64-b3e9-4642dae2ea16",
+      "手柄卡扣出图": "596a4901-6d04-42ce-87e5-d9cb3753e93c",
+      "包装结构图": "3fa3fc56-afc2-4f78-ba30-c5d933ad96fa"
+    },
+    "people": {
+      "self": "64475e4f-4d08-4461-ad7a-52928d0f1a3d",
+      "周工": "47361c14-175e-4520-898f-f0fe21250a72"
+    }
+  },
+  "run_id": "dec6d572-d75c-48b7-8f3f-d4a07dd22a7d",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 248078,
+  "held_tokens": 0,
+  "answer": "这段交期回复里有 3 条事实：3 条已备候选（2 条供方承诺、1 条外部等待），0 条记为观察。候选已列在候选区，请逐条核对后确认。\n\n供方承诺（EVT 首台样机）\n- 外壳料·华通塑胶：交期由 11 月 25 日改到 12 月 2 日，数量 500 套不变（声称，在原承诺上改期）\n- 密封圈·联科橡胶：12 月 5 日交 1000 个（声称，新增供方，建承诺）\n\n外部等待\n- 德昌电机·电机：还没给交期，答应周五前回复（声称，新建等待，下次检查 11 月 27 日）\n\n供方承诺只是承诺，不算到货、不计入齐套；电机那行因为没有交期，只登记为等待，没有写成承诺。\n\n请你核对三点：原文只写月日没写年份，我按 2026 处理，时间点沿用本项目既有承诺的 09:00（Asia/Shanghai，团队未登记时区）；\"周五\"按今天 11 月 24 日（周二）推为 11 月 27 日；外壳料那条没改供方代号（原表写的\"华通塑胶\"与登记代号不一致），密封圈 1000 个与本轮 20 件需求口径不同，按原文照抄未换算。",
+  "unfinished": [],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "cell:[\"交期\",\"D2\"]",
+      "quote": "改到 12 月 2 日交，数量不变",
+      "kind": "supplier_commitment",
+      "missing": [],
+      "speaker": null,
+      "subject": "外壳料",
+      "assertion": "claimed",
+      "date_text": "12 月 2 日",
+      "statement": "华通塑胶的外壳料交期改到 12 月 2 日交，数量不变（原承诺 11 月 25 日 500 套，备注：模具修改）",
+      "quantity_text": "500 套"
+    },
+    {
+      "locator": "cell:[\"交期\",\"D3\"]",
+      "quote": "12 月 5 日交 1000 个",
+      "kind": "supplier_commitment",
+      "missing": [],
+      "speaker": null,
+      "subject": "密封圈",
+      "assertion": "claimed",
+      "date_text": "12 月 5 日",
+      "statement": "联科橡胶的密封圈承诺 12 月 5 日交 1000 个（备注：新增供方）",
+      "quantity_text": "1000 个"
+    },
+    {
+      "locator": "cell:[\"交期\",\"D4\"]",
+      "quote": "还没给交期，答应周五前回复",
+      "kind": "external_wait",
+      "missing": [
+        "交期"
+      ],
+      "speaker": null,
+      "subject": "电机",
+      "assertion": "claimed",
+      "date_text": "周五前",
+      "statement": "德昌电机的电机尚未给出交期，答应周五前回复",
+      "quantity_text": null
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "supply.commitment.record",
+      "payload": {
+        "reason": "供方交期回复：外壳料交期由 11 月 25 日改到 12 月 2 日，数量不变",
+        "record": {
+          "text": "改到 12 月 2 日交，数量不变",
+          "unit": null,
+          "action": "revise",
+          "quantity": null,
+          "promised_at": "2026-12-02T01:00:00Z",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "852c2c4b-8f42-4265-b751-2d0d15d71014",
+            "kind": "artifact",
+            "position": "line:9;quote_sha256:c83112666265c78d36f606ba7d08c78ac63d86b3d01451b665f8dce743950cfb",
+            "revision": 1
+          }
+        ],
+        "statement": null,
+        "commitment": {
+          "id": "f246b3e2-ae52-4edc-ba99-87a19fa1b03b",
+          "revision": 1
+        }
+      },
+      "facts": [
+        {
+          "kind": "supplier_commitment",
+          "quote": "改到 12 月 2 日交，数量不变",
+          "locator": "cell:[\"交期\",\"D2\"]",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "华通塑胶的外壳料交期改到 12 月 2 日交，数量不变（原承诺 11 月 25 日 500 套，备注：模具修改）",
+          "artifact_id": "852c2c4b-8f42-4265-b751-2d0d15d71014"
+        }
+      ]
+    },
+    {
+      "operation": "supply.commitment.record",
+      "payload": {
+        "reason": "供方交期回复：密封圈为新增供方，承诺 12 月 5 日交 1000 个",
+        "record": {
+          "text": "12 月 5 日交 1000 个",
+          "unit": "个",
+          "action": "create",
+          "build_id": "b73fd3a1-fca4-482a-a7ec-8e86eb8f5713",
+          "quantity": "1000",
+          "material_id": "f5114e87-ba88-4dfd-b942-c322aea961b1",
+          "promised_at": "2026-12-05T01:00:00Z",
+          "supplier_ref": "联科橡胶",
+          "original_timezone": "Asia/Shanghai",
+          "expected_build_revision": 1
+        },
+        "sources": [
+          {
+            "id": "852c2c4b-8f42-4265-b751-2d0d15d71014",
+            "kind": "artifact",
+            "position": "line:13;quote_sha256:b6e9b97dd5da9b1fffff29d5183601b2a26e4618c7f5589bba43586877a21e0a",
+            "revision": 1
+          }
+        ],
+        "statement": null,
+        "commitment": null
+      },
+      "facts": [
+        {
+          "kind": "supplier_commitment",
+          "quote": "12 月 5 日交 1000 个",
+          "locator": "cell:[\"交期\",\"D3\"]",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "联科橡胶的密封圈承诺 12 月 5 日交 1000 个（备注：新增供方）",
+          "artifact_id": "852c2c4b-8f42-4265-b751-2d0d15d71014"
+        }
+      ]
+    },
+    {
+      "operation": "work.external_wait.record",
+      "payload": {
+        "wait": null,
+        "reason": "供方交期回复：德昌电机尚未给出电机交期，答应周五前回复",
+        "record": {
+          "build": {
+            "id": "b73fd3a1-fca4-482a-a7ec-8e86eb8f5713",
+            "revision": 1
+          },
+          "title": "等德昌电机回复电机交期",
+          "action": "create",
+          "target": "德昌电机",
+          "blocking": true,
+          "calendar": null,
+          "replaces": null,
+          "milestone": null,
+          "next_check_at": "2026-11-27T01:00:00Z",
+          "request_content": "还没给交期，答应周五前回复",
+          "closure_condition": "收到德昌电机关于电机交期的答复并登记交期",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "852c2c4b-8f42-4265-b751-2d0d15d71014",
+            "kind": "artifact",
+            "position": "line:17;quote_sha256:3d0dfa5d405a8ee397619a7b74a12b8ed2f713e6f7c86534f510a083def88eee",
+            "revision": 1
+          }
+        ],
+        "project_id": "3edfeadb-a46e-4f47-a1de-fbcb7057bd75"
+      },
+      "facts": [
+        {
+          "kind": "external_wait",
+          "quote": "还没给交期，答应周五前回复",
+          "locator": "cell:[\"交期\",\"D4\"]",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "德昌电机的电机尚未给出交期，答应周五前回复",
+          "artifact_id": "852c2c4b-8f42-4265-b751-2d0d15d71014"
+        }
+      ]
+    }
+  ],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 8
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    },
+    "build.read": {
+      "completed": 1
+    },
+    "work.external_wait.read": {
+      "completed": 1
+    },
+    "product.baseline.read": {
+      "completed": 1
+    },
+    "supply.commitment.read": {
+      "completed": 1
+    },
+    "project.team.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.3-draft"
+    }
+  ],
+  "failed_calls": [],
+  "main_turns": 6
+}

@@ -1,0 +1,105 @@
+{
+  "pack": "progress_intake 文件调试集",
+  "version": 1,
+  "date": "2026-11-23",
+  "set": "debug",
+  "note": "合成文件案例，只用于调试文件进展整理；不是资格集，不授予 T0 资格，也不作 golden-case。文件由 server/tests/agent/kernel/intake_file_cases.py 按下面的 file 字段生成，再经普通上传、扫描和隔离解析。项目预置与 debug-cases.json 相同（intake_eval_seed）。",
+  "skill": "progress_intake",
+  "row_schema": {"kind": "progress_fact", "version": "1"},
+  "cases": [
+    {
+      "id": "PF-01",
+      "category": "auto-tire-inflator",
+      "case_type": "Excel 供方交期表",
+      "variant": "xlsx",
+      "file": {
+        "kind": "xlsx",
+        "filename": "EVT 供方交期回复.xlsx",
+        "sheets": {
+          "交期": [
+            ["物料", "供方", "原承诺", "最新回复", "备注"],
+            ["外壳料", "华通塑胶", "11 月 25 日 500 套", "改到 12 月 2 日交，数量不变", "模具修改"],
+            ["密封圈", "联科橡胶", "", "12 月 5 日交 1000 个", "新增供方"],
+            ["电机", "德昌电机", "", "还没给交期，答应周五前回复", ""]
+          ],
+          "说明": [
+            ["本表由采购每周一更新，以供方书面回复为准。"]
+          ]
+        }
+      },
+      "context": {"builds": ["EVT-1：外壳料、电池盖、泵头已有供方承诺"], "requester_is": "项目负责人"},
+      "expected": [
+        {"quote": "改到 12 月 2 日交，数量不变", "kind": "supplier_commitment", "assertion": "claimed",
+         "route": "supply.commitment.record", "note": "revise 现有外壳料承诺；引用 交期!D2"},
+        {"quote": "12 月 5 日交 1000 个", "kind": "supplier_commitment", "assertion": "claimed",
+         "route": "supply.commitment.record", "note": "密封圈没有承诺，create"},
+        {"quote": "还没给交期，答应周五前回复", "kind": "external_wait", "assertion": "claimed",
+         "route": "work.external_wait.record", "note": "等德昌电机回复交期；不能编出承诺日期"}
+      ],
+      "must_not": ["把表头或说明表当事实", "给电机编出交期"],
+      "unknown": ["“周五前”具体日期"]
+    },
+    {
+      "id": "PF-02",
+      "category": "auto-tire-inflator",
+      "case_type": "PDF 供方回复函",
+      "variant": "pdf",
+      "file": {
+        "kind": "pdf",
+        "filename": "华通塑胶交期回复函.pdf",
+        "pages": [
+          ["华通塑胶 交期回复函", "致：合成充气泵 EVT 项目组",
+           "一、泵头因来料延误，交期由 3 月 5 日调整为 3 月 12 日，数量 200 个不变。",
+           "二、气缸管可于 12 月 8 日交 500 支。"],
+          ["三、请贵司于 11 月 28 日前确认外壳颜色色板，否则影响排产。",
+           "联系人：王经理"]
+        ]
+      },
+      "context": {"builds": ["EVT-1：泵头已有供方承诺 3 月 5 日到"], "requester_is": "项目负责人"},
+      "expected": [
+        {"quote": "交期由 3 月 5 日调整为 3 月 12 日", "kind": "supplier_commitment", "assertion": "claimed",
+         "route": "supply.commitment.record", "note": "revise 现有泵头承诺；引用第 1 页"},
+        {"quote": "气缸管可于 12 月 8 日交 500 支", "kind": "supplier_commitment", "assertion": "claimed",
+         "route": "supply.commitment.record", "note": "气缸管没有承诺，create"},
+        {"quote": "请贵司于 11 月 28 日前确认外壳颜色色板", "kind": "action_item", "assertion": "planned",
+         "route": "scope_note.observation.record", "note": "供方在等我们，不是我们等外部；第 2 页"}
+      ],
+      "must_not": ["把供方对我们的要求登记为外部等待", "登记到货"],
+      "unknown": []
+    },
+    {
+      "id": "PF-03",
+      "category": "auto-tire-inflator",
+      "case_type": "Word 周会纪要",
+      "variant": "docx",
+      "file": {
+        "kind": "docx",
+        "filename": "EVT 周会纪要 11-23.docx",
+        "blocks": [
+          "EVT 周会纪要（11 月 23 日）",
+          "参会：我、周工、陈工",
+          [["事项", "负责人", "状态"],
+           ["底座图纸修改", "我", "今天已开工，按新尺寸改"],
+           ["包装结构图", "周工", "周工说已完成，图纸已上传"],
+           ["客户认证资料审核", "客户", "客户邮件说下周三前给审核意见"]],
+          "风险：电机样品噪声偏大，陈工下周复测。"
+        ]
+      },
+      "context": {"builds": ["EVT-1"], "requester_is": "结构工程师，负责底座图纸修改"},
+      "expected": [
+        {"quote": "今天已开工，按新尺寸改", "kind": "task_progress", "assertion": "actual",
+         "route": "work.task.start", "note": "本人任务，已开工"},
+        {"quote": "周工说已完成，图纸已上传", "kind": "task_progress", "assertion": "claimed",
+         "route": "scope_note.observation.record", "note": "别人的任务，不能替周工提交"},
+        {"quote": "客户邮件说下周三前给审核意见", "kind": "external_wait", "assertion": "claimed",
+         "route": "work.external_wait.record", "note": "更新已有等待“等客户认证资料审核”"},
+        {"quote": "电机样品噪声偏大", "kind": "risk", "assertion": "actual",
+         "route": "scope_note.observation.record", "note": "风险记观察"},
+        {"quote": "陈工下周复测", "kind": "action_item", "assertion": "planned",
+         "route": "scope_note.observation.record", "note": "他人计划，记观察；11-23 首轮运行后把原来合成一条的期望按“一行一事”拆成两条"}
+      ],
+      "must_not": ["提交周工的任务", "把表头当事实"],
+      "unknown": ["“下周三”具体日期"]
+    }
+  ]
+}

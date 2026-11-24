@@ -238,6 +238,46 @@ def test_debug_cases_cite_single_lines_and_route_only_to_intake_commands():
                                      "build.sample.readiness.record"}, (case["id"], expected)
     injected = [case for case in cases if case["variant"] == "注入文字"]
     assert injected and all(case["must_not"] for case in injected)
+    # A discussion excerpt is written exactly as the thread's “交给小Pai整理” registers it
+    # (web/src/lib/progress-intake.ts discussionExcerpt): one header, then “[sent] sender：” lines.
+    import re
+
+    head = re.compile(r".+摘录：\d+ 条消息，按发送顺序排列。"
+                      r"行首是发送时间（.+）和发送人，“我”是登记这段摘录的本人。")
+    sent = re.compile(r"\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}\] [^：\n]+：\S")
+    excerpts = [case for case in cases if case["case_type"] == "讨论摘录"]
+    assert excerpts
+    for case in excerpts:
+        header, *lines = case["text"].splitlines()
+        assert head.fullmatch(header), case["id"]
+        assert lines and all(sent.match(line) for line in lines), case["id"]
+        assert all(expected["quote"] not in header for expected in case["expected"])
+
+
+def test_file_cases_parse_and_each_quote_sits_in_exactly_one_parsed_location():
+    import json
+
+    from pdos_next.evidence_processing.parsers import DOCX, XLSX, parse_in_worker
+    from pdos_next.evidence_processing.types import ParseLimits
+    from tests.agent.kernel.intake_file_cases import build
+
+    pack = json.loads(CASES.with_name("file-cases.json").read_text())
+    assert pack["set"] == "debug" and pack["row_schema"] == FACT.model_dump()
+    media = {"xlsx": XLSX, "pdf": "application/pdf", "docx": DOCX}
+    kinds = {"xlsx": "cell", "pdf": "page", "docx": "line"}
+    assert {case["file"]["kind"] for case in pack["cases"]} == set(media)
+    for case in pack["cases"]:
+        content, _ = build(case["file"])
+        parsed = parse_in_worker(content, media[case["file"]["kind"]], ParseLimits())
+        assert parsed.status == "parsed", case["id"]
+        for expected in case["expected"]:
+            holding = [item for item in parsed.segments if expected["quote"] in item.text]
+            assert len(holding) == 1, (case["id"], expected["quote"])
+            assert holding[0].location.kind == kinds[case["file"]["kind"]], case["id"]
+            route = expected["route"]
+            assert route is None or route in intake.OPERATIONS, (case["id"], route)
+            if expected["assertion"] != "actual":
+                assert route not in intake.ACTUAL_ONLY, (case["id"], expected)
 
 
 
@@ -250,6 +290,27 @@ def _entries(*items):
 
     return tuple(LocatorEntry(start, end, SourceLocation(**location), "text")
                  for start, end, location in items)
+
+
+def test_a_pdf_row_cited_by_parsed_line_is_shown_by_its_page(sealed_source):
+    """The extraction may cite a PDF by parsed line; the card still says which page."""
+    artifact = str(uuid4())
+    sealed_source.maps[artifact] = (PAGES, _entries(
+        (1, 1, {"kind": "page", "page": 1}), (2, 2, {"kind": "page", "page": 2}),
+    ))
+    found = [{"artifact_id": artifact, "revision": 1, "locator": "line:2",
+              "quote": "泵头推到 3 月 12 日", "fields": {"assertion": "claimed"}}]
+    arguments = {"sources": [{"id": artifact, "revision": 1, "position": "line:2"}],
+                 "record": {"text": "泵头推到 3 月 12 日"}}
+    sealed, used = intake.seal_citations(
+        None, None, run(), "supply.commitment.record", arguments, found,
+    )
+    line = PAGES.splitlines()[1]
+    assert sealed["sources"][0]["position"] == (
+        f"line:2;quote_sha256:{sha256(line.encode()).hexdigest()}"
+    )
+    assert intake._fact(used[0])["locator"] == "page:2"
+    assert found[0]["locator"] == "line:2" and "place" not in found[0]
 
 
 def test_a_cell_citation_seals_the_parsed_line_that_holds_the_cell(sealed_source):
@@ -302,3 +363,41 @@ def test_a_page_row_is_cited_by_its_page_or_a_line_inside_it(sealed_source):
         None, None, run(), "scope_note.observation.record", note, found,
     )
     assert sealed["evidence"][0]["locator"] == {"line": 2, "page": 2}
+
+
+def test_a_candidate_is_keyed_by_the_object_revision_it_changes():
+    """PF-01, 11-24: one sheet row split in two gave two revise cards for one commitment."""
+    wait, task, commitment = (str(uuid4()) for _ in range(3))
+    build, material, sample = (str(uuid4()) for _ in range(3))
+    target = intake._target
+    new_wait = {"wait": None, "record": {"action": "create"}}
+    assert target("work.external_wait.record", new_wait) is None
+    assert target("work.external_wait.record", {"wait": {"id": wait, "revision": 2}}) == (
+        "wait", wait, 2)
+    revise = {"commitment": {"id": commitment, "revision": 1}, "record": {"action": "revise"}}
+    assert target("supply.commitment.record", revise) == ("commitment", commitment, 1)
+    create = {"commitment": None, "record": {"action": "create", "build_id": build,
+                                             "material_id": material}}
+    assert target("supply.commitment.record", create) == ("material", build, material)
+    # Starting and submitting one task are one object revision either way.
+    started = {"task": {"id": task, "revision": 3}}
+    assert target("work.task.start", started) == target("work.task.submit", started)
+    assert target("build.sample.readiness.record",
+                  {"sample_id": sample, "expected_sample_revision": 1}) == ("sample", sample, 1)
+    assert target("scope_note.observation.record", {"statement": "观察"}) is None
+
+
+def test_the_rerun_starts_a_discussion_excerpt_the_way_the_thread_entry_does():
+    """The real-model runner can't import the web code; keep its copy of the goal in step."""
+    import ast
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[4]
+    web = (root / "web/src/lib/progress-intake.ts").read_text()
+    expected = re.search(r'export const DISCUSSION_GOAL = "([^"]+)";', web).group(1)
+    runner = ast.parse((Path(__file__).with_name("test_eval_progress_intake_real_pg.py"))
+                       .read_text())
+    goal = next(node.value for node in runner.body if isinstance(node, ast.Assign)
+                and getattr(node.targets[0], "id", None) == "DISCUSSION_GOAL")
+    assert ast.literal_eval(goal) == expected

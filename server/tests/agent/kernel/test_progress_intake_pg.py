@@ -3,6 +3,7 @@ confirms it, its citation must come from this run's extraction, and a cancelled 
 candidate cannot be replayed. No model, network or provider is used."""
 
 from copy import deepcopy
+from datetime import UTC, datetime
 from hashlib import sha256
 from uuid import UUID, uuid4
 
@@ -26,7 +27,10 @@ from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Receipt
 from pdos_next.core.safety import verify_test_target
 from pdos_next.core.service import Context
-from pdos_next.domain.projects.external_wait.models import ExternalWaitVersion
+from pdos_next.domain.projects.external_wait.models import (
+    ExternalWaitCurrent,
+    ExternalWaitVersion,
+)
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_domain_adapter_transactions import fixture
 from tests.agent.kernel.test_snapshot_proof_transactions import model_for
@@ -217,3 +221,53 @@ def test_a_candidate_the_person_could_not_confirm_goes_back_to_the_model(work):
     with flow.scoped(work) as session:
         assert not [event for event in session.scalars(select(AgentEvent).where(
             AgentEvent.run_id == f.scope.run_id)) if event.body.get("kind") == intake.KIND]
+
+
+def reply(work, f, wait, reason):
+    """A model call that records a partial reply on an existing wait, cited by line 1."""
+    arguments = {
+        "project_id": str(work.project_id),
+        "wait": wait,
+        "sources": [{"id": f.artifact, "revision": 1, "position": "line:1"}],
+        "reason": reason,
+        "record": {"action": "reply", "status": "partial", "text": "Synthetic exact source",
+                   "at": datetime.now(UTC).isoformat(), "original_timezone": "Asia/Shanghai"},
+    }
+    source = model_for(f, OPERATION, arguments)
+    bootstrap = Bootstrap(work.setup.engine)
+    bootstrap.route = lambda *_: f.route
+    return bootstrap.prepare_candidate(f.scope, f.registry.get(OPERATION), arguments,
+                                       execution_key(f.scope.run_id, source.model_call_id, 0))
+
+
+def test_one_run_prepares_one_card_per_object_revision(work):
+    """PF-01, 11-24: two cards for one revision, so confirming one made the other fail."""
+    verify_test_target(work.setup.admin)
+    f = intake_run(work)
+    extracted(f)
+    bootstrap, arguments, key = routed(work, f)
+    created = bootstrap.prepare_candidate(f.scope, f.registry.get(OPERATION),
+                                          deepcopy(arguments), key)
+    assert flow.send(work, created["command"]).status_code == 200
+    with flow.scoped(work) as session:
+        version = session.scalar(select(ExternalWaitVersion).where(
+            ExternalWaitVersion.project_id == work.project_id))
+        current = session.scalar(select(ExternalWaitCurrent).where(
+            ExternalWaitCurrent.wait_id == version.wait_id))
+        wait = {"id": str(current.wait_id), "revision": current.revision}
+
+    first = reply(work, f, wait, "原文说对方已部分回复")
+    with pytest.raises(DomainError) as twice:
+        reply(work, f, wait, "原文另一处也说对方回复了")
+    assert twice.value.code == "DUPLICATE_INTENT_CONFLICT"
+    assert twice.value.detail["reason_key"] == "intake_same_target"
+    assert twice.value.detail["candidate_event_id"] == first["event_id"]
+    with flow.scoped(work) as session:
+        cards = [event for event in session.scalars(select(AgentEvent).where(
+            AgentEvent.run_id == f.scope.run_id)) if event.body.get("kind") == intake.KIND]
+    assert len(cards) == 2, "The created wait and the first reply; the second reply is not kept"
+
+    # Once the first reply is confirmed the wait moves on, and its new revision may be routed.
+    assert flow.send(work, first["command"]).status_code == 200
+    later = reply(work, f, {**wait, "revision": wait["revision"] + 1}, "原文另一处也说对方回复了")
+    assert later["state"] == "candidate"

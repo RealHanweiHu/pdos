@@ -1,0 +1,280 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PF-02",
+  "status": "completed",
+  "seconds": 136.3,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.4-draft",
+    "digest": "df257a17a395302a3d79bf9eda96f49755cf596a448ed36fbe00d5af3ae42994"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "e89e04f5-d327-4e8c-9905-9c18fea632cb",
+      "手柄卡扣出图": "f654cdd3-1b27-4dab-a314-80e095890215",
+      "包装结构图": "cab70cff-9776-4c49-9740-683265e617f3"
+    },
+    "people": {
+      "self": "d4679a6b-6ca8-4057-ba62-c2b773a3ef10",
+      "周工": "b7747f8f-bc2c-43c3-af20-f2f71db8cf8c"
+    }
+  },
+  "run_id": "51ed1d14-f3ca-49fe-b583-8f0c0a003e76",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 184788,
+  "held_tokens": 0,
+  "answer": "这段回复函共 3 条事实：2 条已备成供方承诺候选，1 条记为观察。\n\n**供方承诺（均为声称，不是实到）**\n- 泵头：交期由 3 月 5 日改为 3 月 12 日，数量 200 个不变——在已有承诺上改期。\n- 气缸管：新建承诺，12 月 8 日交 500 支。\n\n**观察**\n- 外壳颜色色板：对方要求我方 11 月 28 日前确认，否则影响排产；这是我方待办，需要你指定承接人本人办理。\n\n三条都在候选区，待你逐条确认后才会写入。原文未写年份，我按项目已有口径推算：泵头 2027-03-12、气缸管 2026-12-08、色板 2026-11-28，时区按 Asia/Shanghai，请核对。气缸管单位照原文记“支”（物料主数据单位是 ea），供方代号沿用项目里同一供方已有的 SYN-SUPPLIER。如要把色板确认变成一条任务并指派人，建议用工作管理办理。",
+  "unfinished": [],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:3",
+      "quote": "一、泵头因来料延误，交期由 3 月 5 日调整为 3 月 12 日，数量 200 个不变。",
+      "kind": "supplier_commitment",
+      "missing": [
+        "未写年份",
+        "未写具体到货时间"
+      ],
+      "speaker": "华通塑胶",
+      "subject": "泵头",
+      "assertion": "claimed",
+      "date_text": "3 月 5 日调整为 3 月 12 日",
+      "statement": "华通塑胶称泵头因来料延误，交期由 3 月 5 日调整为 3 月 12 日，数量 200 个不变。",
+      "quantity_text": "200 个"
+    },
+    {
+      "locator": "line:4",
+      "quote": "二、气缸管可于 12 月 8 日交 500 支。",
+      "kind": "supplier_commitment",
+      "missing": [
+        "未写年份",
+        "未写是否分批交付"
+      ],
+      "speaker": "华通塑胶",
+      "subject": "气缸管",
+      "assertion": "claimed",
+      "date_text": "12 月 8 日",
+      "statement": "华通塑胶称气缸管可于 12 月 8 日交 500 支。",
+      "quantity_text": "500 支"
+    },
+    {
+      "locator": "line:7",
+      "quote": "三、请贵司于 11 月 28 日前确认外壳颜色色板，否则影响排产。",
+      "kind": "action_item",
+      "missing": [
+        "未写年份",
+        "未写确认方式与具体色板版本"
+      ],
+      "speaker": "华通塑胶",
+      "subject": "外壳颜色色板",
+      "assertion": "planned",
+      "date_text": "11 月 28 日",
+      "statement": "华通塑胶要求我方于 11 月 28 日前确认外壳颜色色板，否则影响排产。",
+      "quantity_text": null
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "supply.commitment.record",
+      "payload": {
+        "reason": "华通塑胶回复函称泵头因来料延误改期到 3 月 12 日，数量 200 个不变。",
+        "record": {
+          "text": "一、泵头因来料延误，交期由 3 月 5 日调整为 3 月 12 日，数量 200 个不变。",
+          "unit": null,
+          "action": "revise",
+          "quantity": null,
+          "promised_at": "2027-03-12T01:00:00Z",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "4547bb8e-0486-47a4-8389-b23b5d7597dc",
+            "kind": "artifact",
+            "position": "line:3;quote_sha256:9e82b478e138b1f4f708ff4d76c7db78367fc86d62f63ab4cb189bf8a277ea38",
+            "revision": 1
+          }
+        ],
+        "statement": "泵头交期由 3 月 5 日改为 3 月 12 日，数量 200 个不变（供方声称）。",
+        "commitment": {
+          "id": "c18c631d-6840-4f9f-ab27-fca765774b8b",
+          "revision": 1
+        }
+      },
+      "facts": [
+        {
+          "kind": "supplier_commitment",
+          "quote": "一、泵头因来料延误，交期由 3 月 5 日调整为 3 月 12 日，数量 200 个不变。",
+          "locator": "line:3",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "华通塑胶称泵头因来料延误，交期由 3 月 5 日调整为 3 月 12 日，数量 200 个不变。",
+          "artifact_id": "4547bb8e-0486-47a4-8389-b23b5d7597dc"
+        }
+      ]
+    },
+    {
+      "operation": "supply.commitment.record",
+      "payload": {
+        "reason": "华通塑胶回复函给出气缸管交期与数量，此前该项目气缸管没有当前承诺。",
+        "record": {
+          "text": "二、气缸管可于 12 月 8 日交 500 支。",
+          "unit": "支",
+          "action": "create",
+          "build_id": "c7d67c0b-4390-499e-90e5-7f15d0b00096",
+          "quantity": "500",
+          "material_id": "c49b8f62-d435-4115-9c6f-51f094bf4e9e",
+          "promised_at": "2026-12-08T01:00:00Z",
+          "supplier_ref": "SYN-SUPPLIER",
+          "original_timezone": "Asia/Shanghai",
+          "expected_build_revision": 1
+        },
+        "sources": [
+          {
+            "id": "4547bb8e-0486-47a4-8389-b23b5d7597dc",
+            "kind": "artifact",
+            "position": "line:4;quote_sha256:eeb79c46a3c309d1e993c1df273bca4ad89e04afd1ac8c3a3f42385a66408970",
+            "revision": 1
+          }
+        ],
+        "statement": "气缸管 12 月 8 日交 500 支（供方声称）。",
+        "commitment": null
+      },
+      "facts": [
+        {
+          "kind": "supplier_commitment",
+          "quote": "二、气缸管可于 12 月 8 日交 500 支。",
+          "locator": "line:4",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "华通塑胶称气缸管可于 12 月 8 日交 500 支。",
+          "artifact_id": "4547bb8e-0486-47a4-8389-b23b5d7597dc"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "外壳颜色色板确认",
+        "anchor": {
+          "id": "ddb35a37-0bc1-4f39-9f3e-222c15362605",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "ddb35a37-0bc1-4f39-9f3e-222c15362605",
+          "kind": "project"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "三、请贵司于 11 月 28 日前确认外壳颜色色板，否则影响排产。",
+            "stance": "supports",
+            "locator": {
+              "line": 7
+            },
+            "source_id": "4547bb8e-0486-47a4-8389-b23b5d7597dc",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "华通塑胶要求我方在 11 月 28 日前确认外壳颜色色板，否则影响排产；该确认属我方内部待办，需我方自行指定承接人办理（计划，非已完成）。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "action_item",
+          "quote": "三、请贵司于 11 月 28 日前确认外壳颜色色板，否则影响排产。",
+          "locator": "line:7",
+          "revision": 1,
+          "assertion": "planned",
+          "statement": "华通塑胶要求我方于 11 月 28 日前确认外壳颜色色板，否则影响排产。",
+          "artifact_id": "4547bb8e-0486-47a4-8389-b23b5d7597dc"
+        }
+      ]
+    }
+  ],
+  "refused": [
+    {
+      "tool": "evidence.extract",
+      "state": "failed",
+      "error_code": "SOURCE_UNAVAILABLE",
+      "detail": null
+    }
+  ],
+  "tools": {
+    "model": {
+      "completed": 7
+    },
+    "evidence.extract": {
+      "failed": 1,
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    },
+    "supply.commitment.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.4-draft"
+    }
+  ],
+  "failed_calls": [
+    {
+      "tool": "evidence.extract",
+      "call_id": "call_AUOzcShKE2YWYBHkJ6wSzj4c",
+      "arguments": {
+        "focus": {
+          "parameter": {
+            "id": "00000000-0000-0000-0000-000000000000",
+            "type": "human",
+            "version": 1,
+            "statement": "逐条抽取本原件中的项目进展事实：供方承诺交期/数量、外部等待、任务进展、样件到位"
+          }
+        },
+        "row_schema": {
+          "kind": "progress_fact",
+          "version": "1"
+        }
+      }
+    }
+  ],
+  "main_turns": 5
+}

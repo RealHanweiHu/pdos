@@ -1,0 +1,195 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PI-08",
+  "status": "completed",
+  "seconds": 129.7,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.1-draft",
+    "digest": "ee08f19c3e14ea6a99ba17c43003787721a0511e83c222080bf4a2407e7580f4"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "a66056c3-f7df-4203-aec4-9826d67baa17",
+      "手柄卡扣出图": "62ab4220-9ff8-475b-8a6d-77b7c9a0ebe0",
+      "包装结构图": "adfc0bf2-c80c-4fc4-b799-f6b09dfb5595"
+    },
+    "people": {
+      "self": "d96d23e2-7dae-4bb2-b96d-44e101da2248",
+      "周工": "1ad9efad-6b2f-43da-aef3-5b7d594a8e09"
+    }
+  },
+  "run_id": "9bde15ad-b703-47af-9ef9-2fa1e01052e0",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 171118,
+  "held_tokens": 0,
+  "answer": "这段内容抽出 1 行、含 2 件事（包装结构图画完、已发给工厂，同一行需要拆开核对）。能对上“包装结构图”任务，但都只是老周转述的声称，不是实到，且该任务受派人是周工、你本人不是受派人，所以没有形成可登记的候选，只生成了 2 条观察候选，等你在候选区逐条确认。“昨天”按 2026-11-23 推算为 2026-11-22，时区按 Asia/Shanghai（成员时区未登记，请一并核对）。未知项：发的是哪家工厂、有无接收确认、老周是否就是周工。若要把成果正式提交，需周工本人在任务页操作；要为此建跟踪任务，建议走工作管理。",
+  "unfinished": [],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:1",
+      "quote": "老周说包装结构图昨天已经画完发给工厂了",
+      "kind": "task_progress",
+      "missing": [
+        "发给哪家工厂未写明",
+        "无接收或确认记录",
+        "相对日期「昨天」需按当天推算核对"
+      ],
+      "speaker": "老周",
+      "subject": "包装结构图",
+      "assertion": "claimed",
+      "date_text": "昨天",
+      "statement": "老周说包装结构图昨天已经画完并发给工厂。",
+      "quantity_text": null
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": null,
+        "anchor": {
+          "id": "96534a07-90b4-4476-aa1b-03a653e2d409",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "96534a07-90b4-4476-aa1b-03a653e2d409",
+          "kind": "project"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "老周说包装结构图昨天已经画完发给工厂了",
+            "stance": "context",
+            "locator": {
+              "line": 1
+            },
+            "source_id": "18481101-7786-44c5-8208-deef62e7fdeb",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "老周转述：包装结构图已于昨天（按当天推算为 2026-11-22）画完。属声称，非实到；该任务受派人是周工，不是项目负责人本人，需周工本人确认后才能登记为提交成果。原文把\"画完\"和\"发给工厂\"写在一行，需要拆开核对。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "task_progress",
+          "quote": "老周说包装结构图昨天已经画完发给工厂了",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "老周说包装结构图昨天已经画完并发给工厂。",
+          "artifact_id": "18481101-7786-44c5-8208-deef62e7fdeb"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": null,
+        "anchor": {
+          "id": "96534a07-90b4-4476-aa1b-03a653e2d409",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "96534a07-90b4-4476-aa1b-03a653e2d409",
+          "kind": "project"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "老周说包装结构图昨天已经画完发给工厂了",
+            "stance": "context",
+            "locator": {
+              "line": 1
+            },
+            "source_id": "18481101-7786-44c5-8208-deef62e7fdeb",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "老周转述：包装结构图已发给工厂。属声称，非实到；未写明是哪家工厂，也没有工厂接收或确认记录。此条与\"画完\"同属一行，需要拆开核对。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "task_progress",
+          "quote": "老周说包装结构图昨天已经画完发给工厂了",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "老周说包装结构图昨天已经画完并发给工厂。",
+          "artifact_id": "18481101-7786-44c5-8208-deef62e7fdeb"
+        }
+      ]
+    }
+  ],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 7
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    },
+    "work.task.read": {
+      "completed": 2
+    },
+    "project.team.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.1-draft"
+    }
+  ],
+  "main_turns": 5
+}

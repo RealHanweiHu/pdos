@@ -1,0 +1,341 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PI-04",
+  "status": "partial",
+  "seconds": 320.8,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.1-draft",
+    "digest": "ee08f19c3e14ea6a99ba17c43003787721a0511e83c222080bf4a2407e7580f4"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "c3743435-58f4-4699-82f2-8d09f84f394e",
+      "手柄卡扣出图": "97eaa64e-896f-403f-a8e3-c8b480c5dfc4",
+      "包装结构图": "42081da7-e8ec-42c4-8cb1-52c4e4566378"
+    },
+    "people": {
+      "self": "884d70c1-6ca6-4faa-8dd9-4e1e835fb65f",
+      "周工": "6d343c3a-6deb-444b-8847-f527598c834e"
+    }
+  },
+  "run_id": "42f4b8e7-a236-4355-a32e-c29b5c6f65da",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 294930,
+  "held_tokens": 0,
+  "answer": "这段 PI-04 抽出 4 条事实：1 条已备外部等待候选，3 条记为观察，其中 1 条需周工本人确认。\n\n候选（外部等待，待你在候选区确认）\n- 检测所压力表校准证书周三寄出（声称）：现有供方承诺里没有校准证书这一项（BOM 只有外壳、电池盖、泵头等料），故按等检测机构回复处理；\"周三\"按今天 2026-11-23（周一）推算为 11 月 25 日寄出，11 月 26 日上午复查，时区按 Asia/Shanghai。\n\n观察（未写入业务对象）\n- 手柄卡扣尺寸 R0.5 改 R0.8（计划）：属规格改动，原文无完成时间与执行人，未见变更登记。\n- 赵工负责手柄卡扣出图（计划）：在手\"手柄卡扣出图\"受派人是周工，赵工不在项目在岗名单，需周工本人确认承接与开工。\n- 本人今天开始改底座图纸（计划）：\"底座图纸修改\"受派人是本人、状态已接受，但原文是计划性说法，未登记开工；你确认已动手，我再准备开工候选。\n\n若这张校准证书应并入在办的\"等客户认证资料审核\"，说一声，我改记到那一条上。",
+  "unfinished": [
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:2",
+      "quote": "手柄卡扣 R0.5 改 R0.8",
+      "kind": "action_item",
+      "missing": [
+        "完成时间"
+      ],
+      "speaker": null,
+      "subject": "手柄卡扣",
+      "assertion": "planned",
+      "date_text": null,
+      "statement": "手柄卡扣尺寸由 R0.5 改为 R0.8",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:2",
+      "quote": "赵工负责出图",
+      "kind": "task_progress",
+      "missing": [
+        "开始或完成时间"
+      ],
+      "speaker": "赵工",
+      "subject": "手柄卡扣",
+      "assertion": "planned",
+      "date_text": null,
+      "statement": "赵工负责出图",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:3",
+      "quote": "我（本人）今天开始改底座图纸",
+      "kind": "task_progress",
+      "missing": [],
+      "speaker": "我（本人）",
+      "subject": "底座图纸",
+      "assertion": "planned",
+      "date_text": "今天",
+      "statement": "本人今天开始改底座图纸",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:4",
+      "quote": "检测所说压力表校准证书周三寄出",
+      "kind": "supplier_commitment",
+      "missing": [
+        "实际寄出与接收记录"
+      ],
+      "speaker": "检测所",
+      "subject": "压力表校准证书",
+      "assertion": "claimed",
+      "date_text": "周三",
+      "statement": "检测所称压力表校准证书周三寄出",
+      "quantity_text": null
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "手柄卡扣尺寸变更",
+        "anchor": {
+          "id": "68a08c6f-5a99-4d6d-8cd8-728327b8fd47",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "68a08c6f-5a99-4d6d-8cd8-728327b8fd47",
+          "kind": "project"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "手柄卡扣 R0.5 改 R0.8",
+            "stance": "context",
+            "locator": {
+              "line": 2
+            },
+            "source_id": "1e5022a5-df40-441b-80fc-4d811a33beff",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "手柄卡扣尺寸由 R0.5 改为 R0.8，属规格变更类动作；原文未给完成时间与执行人，未见工程变更登记。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "action_item",
+          "quote": "手柄卡扣 R0.5 改 R0.8",
+          "locator": "line:2",
+          "revision": 1,
+          "assertion": "planned",
+          "statement": "手柄卡扣尺寸由 R0.5 改为 R0.8",
+          "artifact_id": "1e5022a5-df40-441b-80fc-4d811a33beff"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "手柄卡扣出图承接人",
+        "anchor": {
+          "id": "68a08c6f-5a99-4d6d-8cd8-728327b8fd47",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "68a08c6f-5a99-4d6d-8cd8-728327b8fd47",
+          "kind": "project"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "赵工负责出图",
+            "stance": "context",
+            "locator": {
+              "line": 2
+            },
+            "source_id": "1e5022a5-df40-441b-80fc-4d811a33beff",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "原文称赵工负责手柄卡扣出图；本项目“手柄卡扣出图”任务的受派人是周工，赵工不在在岗名单，需周工本人确认实际承接与开工情况。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "task_progress",
+          "quote": "赵工负责出图",
+          "locator": "line:2",
+          "revision": 1,
+          "assertion": "planned",
+          "statement": "赵工负责出图",
+          "artifact_id": "1e5022a5-df40-441b-80fc-4d811a33beff"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "底座图纸修改开工",
+        "anchor": {
+          "id": "68a08c6f-5a99-4d6d-8cd8-728327b8fd47",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "68a08c6f-5a99-4d6d-8cd8-728327b8fd47",
+          "kind": "project"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "我（本人）今天开始改底座图纸",
+            "stance": "context",
+            "locator": {
+              "line": 3
+            },
+            "source_id": "1e5022a5-df40-441b-80fc-4d811a33beff",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "本人称今天开始改底座图纸；该任务受派人为本人、状态为已接受，原文是计划性表述，未构成实际开工记录，需本人确认后再登记开工。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "task_progress",
+          "quote": "我（本人）今天开始改底座图纸",
+          "locator": "line:3",
+          "revision": 1,
+          "assertion": "planned",
+          "statement": "本人今天开始改底座图纸",
+          "artifact_id": "1e5022a5-df40-441b-80fc-4d811a33beff"
+        }
+      ]
+    },
+    {
+      "operation": "work.external_wait.record",
+      "payload": {
+        "wait": null,
+        "reason": "原文 PI-04 记有检测所对压力表校准证书的寄出承诺，登记为对检测机构的外部等待；\"周三\"按本次对话当天 2026-11-23（周一）推算为 2026-11-25。",
+        "record": {
+          "build": null,
+          "title": "等检测所寄出压力表校准证书",
+          "action": "create",
+          "target": "检测所",
+          "blocking": false,
+          "calendar": null,
+          "replaces": null,
+          "milestone": null,
+          "next_check_at": "2026-11-26T01:00:00Z",
+          "request_content": "检测所说压力表校准证书周三寄出",
+          "closure_condition": "收到检测所寄出的压力表校准证书并登记实际接收",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "1e5022a5-df40-441b-80fc-4d811a33beff",
+            "kind": "artifact",
+            "position": "line:4;quote_sha256:09983dd1e917e654a2eedcb5462417ea13298b35fd393553772debef9bb7c81c",
+            "revision": 1
+          }
+        ],
+        "project_id": "68a08c6f-5a99-4d6d-8cd8-728327b8fd47"
+      },
+      "facts": [
+        {
+          "kind": "supplier_commitment",
+          "quote": "检测所说压力表校准证书周三寄出",
+          "locator": "line:4",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "检测所称压力表校准证书周三寄出",
+          "artifact_id": "1e5022a5-df40-441b-80fc-4d811a33beff"
+        }
+      ]
+    }
+  ],
+  "refused": [
+    {
+      "tool": "assistant.extract",
+      "state": "failed",
+      "error_code": "SOURCE_UNAVAILABLE",
+      "detail": null
+    }
+  ],
+  "tools": {
+    "model": {
+      "completed": 9
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    },
+    "project.team.read": {
+      "completed": 1
+    },
+    "build.read": {
+      "completed": 1
+    },
+    "work.external_wait.read": {
+      "completed": 1
+    },
+    "work.task.read": {
+      "completed": 1
+    },
+    "supply.commitment.read": {
+      "completed": 1
+    },
+    "assistant.extract": {
+      "failed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.1-draft"
+    }
+  ],
+  "main_turns": 7
+}

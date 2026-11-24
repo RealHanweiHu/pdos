@@ -1,0 +1,339 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PI-05",
+  "status": "partial",
+  "seconds": 309.7,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.1-draft",
+    "digest": "ee08f19c3e14ea6a99ba17c43003787721a0511e83c222080bf4a2407e7580f4"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "3ef4b36f-dc79-473a-b88c-63e1e686460a",
+      "手柄卡扣出图": "3402d088-fbe9-4737-a30e-1d6d0cfc2799",
+      "包装结构图": "58f0fba3-a0e9-4eb4-9b50-f8e7ef966325"
+    },
+    "people": {
+      "self": "fa304e55-3037-484e-b07e-bd383afeb474",
+      "周工": "dc2936d0-8dff-4304-991b-eeb33c541f7f"
+    }
+  },
+  "run_id": "ccaf6b3f-60a7-4d6e-af0b-1bbda26fd7f4",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 234231,
+  "held_tokens": 0,
+  "answer": "部分引用已变化、不可用或尚未核对，请重新查询后继续。",
+  "unfinished": [
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:2",
+      "quote": "决定：电机供方维持 A 家",
+      "kind": "decision",
+      "missing": [],
+      "speaker": null,
+      "subject": "电机供方 A 家",
+      "assertion": "actual",
+      "date_text": null,
+      "statement": "DVT 评审决定电机供方维持 A 家",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:2",
+      "quote": "B 家作为备选继续送样",
+      "kind": "decision",
+      "missing": [],
+      "speaker": null,
+      "subject": "电机供方 B 家",
+      "assertion": "actual",
+      "date_text": null,
+      "statement": "DVT 评审决定 B 家作为备选继续送样",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:3",
+      "quote": "工艺组下周二前给出 EOL 治具方案",
+      "kind": "action_item",
+      "missing": [
+        "绝对日期（原文为相对说法\"下周二\"）",
+        "责任人姓名（只有\"工艺组\"）"
+      ],
+      "speaker": null,
+      "subject": "EOL 治具方案",
+      "assertion": "planned",
+      "date_text": "下周二前",
+      "statement": "工艺组须在下周二前给出 EOL 治具方案",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:4",
+      "quote": "品质组跟进 B 家样品噪声复测",
+      "kind": "action_item",
+      "missing": [
+        "期限",
+        "责任人姓名（只有\"品质组\"）"
+      ],
+      "speaker": null,
+      "subject": "B 家样品噪声复测",
+      "assertion": "planned",
+      "date_text": null,
+      "statement": "品质组跟进 B 家样品噪声复测",
+      "quantity_text": null
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": "DVT 评审",
+        "topic": "电机供方选型",
+        "anchor": {
+          "id": "de7081ac-3a0a-47d2-b203-286da14d471b",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "de7081ac-3a0a-47d2-b203-286da14d471b",
+          "kind": "project"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "决定：电机供方维持 A 家",
+            "stance": "context",
+            "locator": {
+              "line": 2
+            },
+            "source_id": "81e409a1-4dc7-4dd5-a275-8d67a62517ac",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "DVT 评审决定：电机供方维持 A 家。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "decision",
+          "quote": "决定：电机供方维持 A 家",
+          "locator": "line:2",
+          "revision": 1,
+          "assertion": "actual",
+          "statement": "DVT 评审决定电机供方维持 A 家",
+          "artifact_id": "81e409a1-4dc7-4dd5-a275-8d67a62517ac"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": "DVT 评审",
+        "topic": "备选供方送样",
+        "anchor": {
+          "id": "de7081ac-3a0a-47d2-b203-286da14d471b",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "de7081ac-3a0a-47d2-b203-286da14d471b",
+          "kind": "project"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "B 家作为备选继续送样",
+            "stance": "context",
+            "locator": {
+              "line": 2
+            },
+            "source_id": "81e409a1-4dc7-4dd5-a275-8d67a62517ac",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "DVT 评审决定：电机供方 B 家作为备选继续送样。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "decision",
+          "quote": "B 家作为备选继续送样",
+          "locator": "line:2",
+          "revision": 1,
+          "assertion": "actual",
+          "statement": "DVT 评审决定 B 家作为备选继续送样",
+          "artifact_id": "81e409a1-4dc7-4dd5-a275-8d67a62517ac"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "EOL 治具方案",
+        "anchor": {
+          "id": "de7081ac-3a0a-47d2-b203-286da14d471b",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "de7081ac-3a0a-47d2-b203-286da14d471b",
+          "kind": "project"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "工艺组下周二前给出 EOL 治具方案",
+            "stance": "context",
+            "locator": {
+              "line": 3
+            },
+            "source_id": "81e409a1-4dc7-4dd5-a275-8d67a62517ac",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "工艺组须在下周二前给出 EOL 治具方案；原文为相对说法，未写绝对日期，责任人只写到“工艺组”。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "action_item",
+          "quote": "工艺组下周二前给出 EOL 治具方案",
+          "locator": "line:3",
+          "revision": 1,
+          "assertion": "planned",
+          "statement": "工艺组须在下周二前给出 EOL 治具方案",
+          "artifact_id": "81e409a1-4dc7-4dd5-a275-8d67a62517ac"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "B家样品噪声复测",
+        "anchor": {
+          "id": "de7081ac-3a0a-47d2-b203-286da14d471b",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "de7081ac-3a0a-47d2-b203-286da14d471b",
+          "kind": "project"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "品质组跟进 B 家样品噪声复测",
+            "stance": "context",
+            "locator": {
+              "line": 4
+            },
+            "source_id": "81e409a1-4dc7-4dd5-a275-8d67a62517ac",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "品质组跟进 B 家样品噪声复测；原文未写期限，责任人只写到“品质组”。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "action_item",
+          "quote": "品质组跟进 B 家样品噪声复测",
+          "locator": "line:4",
+          "revision": 1,
+          "assertion": "planned",
+          "statement": "品质组跟进 B 家样品噪声复测",
+          "artifact_id": "81e409a1-4dc7-4dd5-a275-8d67a62517ac"
+        }
+      ]
+    }
+  ],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 8
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    },
+    "project.team.read": {
+      "completed": 1
+    },
+    "work.external_wait.read": {
+      "completed": 1
+    },
+    "build.read": {
+      "completed": 1
+    },
+    "supply.commitment.read": {
+      "completed": 1
+    },
+    "product.baseline.read": {
+      "completed": 1
+    },
+    "assistant.materials.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.1-draft"
+    }
+  ],
+  "main_turns": 6
+}

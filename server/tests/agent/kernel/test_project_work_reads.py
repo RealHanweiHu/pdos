@@ -251,15 +251,17 @@ def test_active_first_task_context_query_orders_active_states_before_completed()
 
 
 def test_supply_commitments_are_read_per_project_build_without_raw_history(harness, monkeypatch):
-    """P149: intake revises the current supplier commitment instead of adding a duplicate."""
+    """P149: intake revises the current supplier commitment instead of adding a duplicate.
+    One read gives every project Build with material names, so no BOM read is needed."""
+    from pdos_next.domain.builds.configurations import service as configurations
     from pdos_next.domain.manufacturing.supply_commitments import service as supply
 
     build_id = UUID(int=301)
     with pytest.raises(DomainError, match="可读出站范围"):
         harness.port.call(harness.scope, {"build_id": str(build_id)},
                           name="supply.commitment.read")
-    harness.scalar_value = NS(id=build_id)
     material = str(UUID(int=401))
+    harness.rows = [NS(id=build_id, engineering_configuration_id=UUID(int=501))]
     monkeypatch.setattr(supply, "build_view", lambda *_: {
         "build": {"id": str(build_id), "revision": 2, "name": "EVT-1", "owner_id": "x"},
         "demand_status": "current",
@@ -271,13 +273,25 @@ def test_supply_commitments_are_read_per_project_build_without_raw_history(harne
                          "follow_up": {"check_due": False},
                          "body": {"supplier_ref": "SYN", "quantity": "500", "unit": "ea",
                                   "promised_at": "2026-11-25T01:00:00+00:00",
-                                  "check_at": None, "text": "外壳料 11 月 25 日交 500 套",
+                                  "check_at": "2026-11-26T01:00:00+00:00",
+                                  "text": "外壳料 11 月 25 日交 500 套",
                                   "sources": ["never returned"]}}],
         "has_more": False, "kit_rule": "承诺不计入库存与齐套。",
     })
-    value = harness.port.call(harness.scope, {"build_id": str(build_id)},
-                              name="supply.commitment.read")
-    [item] = value["commitments"]
-    assert item["item_id"] == "shell" and item["commitment_id"] == "c" and item["revision"] == 1
-    assert "sources" not in item and "body" not in item and "history" not in item
-    assert value["build"] == {"id": str(build_id), "revision": 2, "name": "EVT-1"}
+    monkeypatch.setattr(configurations, "get_engineering", lambda *_: (None, {"bom": {"lines": [
+        {"part_id": material, "part": {"id": material, "name": "外壳料"}}]}}))
+    for arguments in ({"build_id": str(build_id)}, {}):
+        value = harness.port.call(harness.scope, arguments, name="supply.commitment.read")
+        [block] = value["builds"]
+        assert value["has_more_builds"] is False
+        [item] = block["commitments"]
+        assert item["item_id"] == "shell" and item["commitment_id"] == "c" and item["revision"] == 1
+        assert item["material_name"] == "外壳料" and block["lines"][0]["name"] == "外壳料"
+        # No write field look-alikes: check_at is the server's follow-up time, not an input.
+        assert "sources" not in item and "body" not in item and "history" not in item
+        assert "check_at" not in item
+        assert block["build"] == {"id": str(build_id), "revision": 2, "name": "EVT-1"}
+    harness.rows = [NS(id=UUID(int=600 + n), engineering_configuration_id=UUID(int=501))
+                    for n in range(11)]
+    assert harness.port.call(harness.scope, {}, name="supply.commitment.read")[
+        "has_more_builds"] is True

@@ -1,0 +1,213 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PI-02",
+  "status": "completed",
+  "seconds": 136.6,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.7-draft",
+    "digest": "95e88b601fc9a68abf66e395485b34443f3f303c7e4b1ea5d5a5c17561d72956"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "69712555-6b31-4c32-a805-e0aa58ceac8c",
+      "手柄卡扣出图": "299ffc00-2fec-498e-97a9-1332077f9e4a",
+      "包装结构图": "d4c1d055-a097-46b7-9d26-da9af86993a9"
+    },
+    "people": {
+      "self": "deaf204e-575c-48d3-8e10-711e74d1bd89",
+      "周工": "2cfa0b11-fb72-40f3-8429-bdaa1ca6bfc3"
+    }
+  },
+  "run_id": "7dd292de-af49-416d-8bdd-f474125dcb5f",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 154782,
+  "held_tokens": 0,
+  "answer": "这段内容里有 2 条事实：1 条已备成候选，1 条记为观察。\n\n候选（供方承诺 · 气嘴铜件，Build \"Synthetic first prototype\"）：\n- 计划：气嘴铜件供方承诺 11 月 27 日（周五）恢复出货，本周先发 1000 个。该物料此前没有供方承诺，本次为新建承诺；数量单位按原文写\"个\"（BOM 记为 ea），请核对。\n\n观察（团队备忘 · 气嘴铜件模具）：\n- 声称：供方称模具已修好，未给具体日期与确认方式；本项目现有任务里没有对应修模任务，未按完成登记。\n\n两条都在候选区，等你逐条确认后才会写入。日期按今天 11 月 24 日（周二）推算，时区按 Asia/Shanghai；若实际口径不同，请在确认时改。模具一条需负责修模的本人确认；供方名称原文只写\"气嘴铜件供方\"，有正式代号可补。",
+  "unfinished": [],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:1",
+      "quote": "模具修好了",
+      "kind": "task_progress",
+      "missing": [
+        "修好的具体日期与确认方式",
+        "对应修模任务是否已关闭"
+      ],
+      "speaker": "气嘴铜件供方",
+      "subject": "气嘴铜件模具",
+      "assertion": "claimed",
+      "date_text": null,
+      "statement": "气嘴铜件供方称模具已修好。",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:1",
+      "quote": "气嘴铜件供方说模具修好了，周五恢复出货，这周先发 1000 个",
+      "kind": "supplier_commitment",
+      "missing": [
+        "供方具体名称",
+        "周五对应的具体日期",
+        "对应的 Build 批次与到货安排"
+      ],
+      "speaker": "气嘴铜件供方",
+      "subject": "气嘴铜件",
+      "assertion": "planned",
+      "date_text": "周五；这周",
+      "statement": "气嘴铜件供方承诺周五恢复出货，本周先发 1000 个。",
+      "quantity_text": "1000 个"
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "supply.commitment.record",
+      "payload": {
+        "reason": null,
+        "record": {
+          "text": "气嘴铜件供方说模具修好了，周五恢复出货，这周先发 1000 个",
+          "unit": "个",
+          "action": "create",
+          "build_id": "2fb95972-d324-49de-8583-dc5ff4a77356",
+          "quantity": "1000",
+          "material_id": "47124a56-1a6e-4655-a08d-2b3aac5b63c3",
+          "promised_at": "2026-11-26T16:00:00Z",
+          "supplier_ref": "气嘴铜件供方",
+          "original_timezone": "Asia/Shanghai",
+          "expected_build_revision": 1
+        },
+        "sources": [
+          {
+            "id": "b1719379-0f1e-487c-ab70-ae1c5a2fbdc3",
+            "kind": "artifact",
+            "position": "line:1;quote_sha256:6b7218ee2eed33f98a0466652344d4156df4396acbf4adf9000d47d7aa617a82",
+            "revision": 1
+          }
+        ],
+        "statement": null,
+        "commitment": null
+      },
+      "facts": [
+        {
+          "kind": "task_progress",
+          "quote": "模具修好了",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "气嘴铜件供方称模具已修好。",
+          "artifact_id": "b1719379-0f1e-487c-ab70-ae1c5a2fbdc3"
+        },
+        {
+          "kind": "supplier_commitment",
+          "quote": "气嘴铜件供方说模具修好了，周五恢复出货，这周先发 1000 个",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "planned",
+          "statement": "气嘴铜件供方承诺周五恢复出货，本周先发 1000 个。",
+          "artifact_id": "b1719379-0f1e-487c-ab70-ae1c5a2fbdc3"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "气嘴铜件模具",
+        "anchor": {
+          "id": "164bd53f-5f22-459d-94a9-feb6cc076d61",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "164bd53f-5f22-459d-94a9-feb6cc076d61",
+          "kind": "project"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "模具修好了",
+            "stance": "supports",
+            "locator": {
+              "line": 1
+            },
+            "source_id": "b1719379-0f1e-487c-ab70-ae1c5a2fbdc3",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "气嘴铜件供方称气嘴铜件模具已修好，但未说明具体日期与确认方式；本项目现有任务中没有对应修模任务，需要相应负责人本人确认后才能登记为完成。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "task_progress",
+          "quote": "模具修好了",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "气嘴铜件供方称模具已修好。",
+          "artifact_id": "b1719379-0f1e-487c-ab70-ae1c5a2fbdc3"
+        }
+      ]
+    }
+  ],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 6
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    },
+    "supply.commitment.read": {
+      "completed": 1
+    },
+    "work.task.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.7-draft"
+    }
+  ],
+  "failed_calls": [],
+  "main_turns": 4
+}

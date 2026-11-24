@@ -2,14 +2,14 @@
   "version": "progress-intake-real-observation/v1",
   "case": "PI-02",
   "status": "completed",
-  "seconds": 344.6,
+  "seconds": 199.3,
   "clarifications": [],
   "model": "MiniMax-M3",
   "model_version": "MiniMax-M3",
   "skill": {
     "key": "progress_intake",
-    "version": "0.1.1-draft",
-    "digest": "ee08f19c3e14ea6a99ba17c43003787721a0511e83c222080bf4a2407e7580f4"
+    "version": "0.1.4-draft",
+    "digest": "df257a17a395302a3d79bf9eda96f49755cf596a448ed36fbe00d5af3ae42994"
   },
   "seeded": {
     "materials": [
@@ -38,40 +38,39 @@
   },
   "seeded_ids": {
     "tasks": {
-      "底座图纸修改": "e703f93b-dc6c-4a5e-a27f-12f6044409e3",
-      "手柄卡扣出图": "d48528eb-4383-4e02-9f20-8124712e1731",
-      "包装结构图": "660a5cef-8314-44ad-94da-2bd55f42dce1"
+      "底座图纸修改": "05196830-d260-4878-ae13-19d70eaffa79",
+      "手柄卡扣出图": "17bfdd3c-922e-45fa-b170-97d74991d345",
+      "包装结构图": "e969a510-0585-4c1e-87a3-02dc7554fb50"
     },
     "people": {
-      "self": "d43ec5a4-f339-4b78-a58e-0af69bf24c6b",
-      "周工": "8b26e14b-3e14-4ee7-bc14-63900a61f3a6"
+      "self": "bbaf4666-a020-4096-9e48-0bc8d18e917a",
+      "周工": "4fb59ba8-2423-48ce-8dcd-be212b57d02f"
     }
   },
-  "run_id": "7b0d8b3d-46e5-42f2-9397-90af8bcc219c",
+  "run_id": "6cffb44e-e91e-428f-912f-f279ea8fc360",
   "state": "completed",
   "error_code": null,
-  "used_tokens": 322544,
+  "used_tokens": 164935,
   "held_tokens": 0,
-  "answer": "这段消息里有 3 条事实：2 条已备成供方承诺候选，1 条记为观察。三条都还没写入业务记录，请你在候选区逐条确认。\n\n**供方承诺（气嘴铜件 → Synthetic first prototype）**\n- 计划：供方称周五恢复出货 → 推算 2026-11-27，无数量\n- 计划：供方称这周先发 1000 个 → 推算 2026-11-29，数量单位照原文未换算\n\n**观察（对不上可写入对象）**\n- 声称：供方称模具已修好，缺确认依据和模具编号，需采购或模具负责人本人核实\n\n请留意三点：原文只写\"周五\"\"这周\"，日期按今天 2026-11-23（周一）推算，时区按 Asia/Shanghai（团队实际时区未登记）；原文只写\"气嘴铜件供方\"，供方代号沿用本 Build 其他承诺的同一代号，请核对；两条承诺同属一个物料、是否算同一批货由你定。供方承诺不等于到货，不计入齐套。",
+  "answer": "这段消息里有 3 条事实：2 条备好候选，1 条记为观察。候选都在候选区，等你逐条确认后才写入。\n\n供方承诺（气嘴铜件，均为计划/声称）\n- 声称：供方称周五恢复出货，日期记为 2026-11-27。\n- 计划：本周先发 1000 个，日期同为 2026-11-27，数量照原话记 1000 个。\n\n观察（挂本项目，未核实）\n- 声称：供方称气嘴铜件模具已修好，未说明供方名称与确认方式。\n\n日期推算：原文只写“周五”“这周”，按今天 2026-11-24（周二）推算周五为 11-27，“这周”按同一次发货取 11-27；时区用 Asia/Shanghai，时间照项目既有承诺写法记 09:00，请你核对。原文没写供方名称，候选里暂记“气嘴铜件供方”，项目内其他承诺用的是代号 SYN-SUPPLIER，请确认是否同一家；数量单位按原话记“个”（项目物料用 ea），也请核对。这两条承诺不计入齐套。",
   "unfinished": [
-    "两条供方承诺候选与一条观察均在候选区待本人确认，确认后才写入业务记录",
-    "模具修复的实物确认需要采购或模具负责人本人办理，我不能代为核实"
+    "三条候选（2 条供方承诺、1 条项目观察）需由你在候选区逐条确认后才正式写入"
   ],
   "questions": [],
   "rows": [
     {
       "locator": "line:1",
       "quote": "气嘴铜件供方说模具修好了",
-      "kind": "task_progress",
+      "kind": "other",
       "missing": [
-        "模具修好的确认依据",
-        "具体模具编号"
+        "供方名称未说明",
+        "模具修好的确认人与确认方式未说明"
       ],
       "speaker": "气嘴铜件供方",
-      "subject": "模具",
+      "subject": "气嘴铜件模具",
       "assertion": "claimed",
       "date_text": null,
-      "statement": "气嘴铜件供方称模具已修好",
+      "statement": "采购群消息：气嘴铜件供方称模具已修好。",
       "quantity_text": null
     },
     {
@@ -79,14 +78,14 @@
       "quote": "周五恢复出货",
       "kind": "supplier_commitment",
       "missing": [
-        "恢复出货的具体数量",
-        "对应订单或工单编号"
+        "供方名称未说明",
+        "恢复出货的数量未说明"
       ],
       "speaker": "气嘴铜件供方",
       "subject": "气嘴铜件",
       "assertion": "planned",
       "date_text": "周五",
-      "statement": "气嘴铜件供方称周五恢复出货",
+      "statement": "气嘴铜件供方称周五恢复出货。",
       "quantity_text": null
     },
     {
@@ -94,31 +93,109 @@
       "quote": "这周先发 1000 个",
       "kind": "supplier_commitment",
       "missing": [
-        "明确发货日期",
-        "对应订单或工单编号"
+        "供方名称未说明",
+        "具体发货日期未说明"
       ],
       "speaker": "气嘴铜件供方",
       "subject": "气嘴铜件",
       "assertion": "planned",
       "date_text": "这周",
-      "statement": "气嘴铜件供方称这周先发 1000 个",
+      "statement": "气嘴铜件供方称这周先发 1000 个。",
       "quantity_text": "1000 个"
     }
   ],
   "candidates": [
+    {
+      "operation": "supply.commitment.record",
+      "payload": {
+        "reason": null,
+        "record": {
+          "text": "这周先发 1000 个",
+          "unit": "个",
+          "action": "create",
+          "build_id": "9be92598-3085-498e-a8d9-70080aa3040e",
+          "quantity": "1000",
+          "material_id": "c317921b-4c9e-4979-b4fb-c3e77d1bae70",
+          "promised_at": "2026-11-27T01:00:00Z",
+          "supplier_ref": "气嘴铜件供方",
+          "original_timezone": "Asia/Shanghai",
+          "expected_build_revision": 1
+        },
+        "sources": [
+          {
+            "id": "c0a82e47-30bb-427c-8562-d0d55b32cdc9",
+            "kind": "artifact",
+            "position": "line:1;quote_sha256:6b7218ee2eed33f98a0466652344d4156df4396acbf4adf9000d47d7aa617a82",
+            "revision": 1
+          }
+        ],
+        "statement": "气嘴铜件供方称本周先发 1000 个气嘴铜件，发货日按“周五”推算为 2026-11-27。",
+        "commitment": null
+      },
+      "facts": [
+        {
+          "kind": "supplier_commitment",
+          "quote": "这周先发 1000 个",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "planned",
+          "statement": "气嘴铜件供方称这周先发 1000 个。",
+          "artifact_id": "c0a82e47-30bb-427c-8562-d0d55b32cdc9"
+        }
+      ]
+    },
+    {
+      "operation": "supply.commitment.record",
+      "payload": {
+        "reason": null,
+        "record": {
+          "text": "周五恢复出货",
+          "unit": null,
+          "action": "create",
+          "build_id": "9be92598-3085-498e-a8d9-70080aa3040e",
+          "quantity": null,
+          "material_id": "c317921b-4c9e-4979-b4fb-c3e77d1bae70",
+          "promised_at": "2026-11-27T01:00:00Z",
+          "supplier_ref": "气嘴铜件供方",
+          "original_timezone": "Asia/Shanghai",
+          "expected_build_revision": 1
+        },
+        "sources": [
+          {
+            "id": "c0a82e47-30bb-427c-8562-d0d55b32cdc9",
+            "kind": "artifact",
+            "position": "line:1;quote_sha256:6b7218ee2eed33f98a0466652344d4156df4396acbf4adf9000d47d7aa617a82",
+            "revision": 1
+          }
+        ],
+        "statement": "气嘴铜件供方称周五恢复出货，发货日按“周五”推算为 2026-11-27。",
+        "commitment": null
+      },
+      "facts": [
+        {
+          "kind": "supplier_commitment",
+          "quote": "周五恢复出货",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "planned",
+          "statement": "气嘴铜件供方称周五恢复出货。",
+          "artifact_id": "c0a82e47-30bb-427c-8562-d0d55b32cdc9"
+        }
+      ]
+    },
     {
       "operation": "scope_note.observation.record",
       "payload": {
         "mode": "observation",
         "note": null,
         "stage": null,
-        "topic": "供方模具状态",
+        "topic": null,
         "anchor": {
-          "id": "9274b6d4-492b-495d-a353-2626c27216d3",
+          "id": "1e3be0f5-d8d0-4dec-a018-1d8fe1e551db",
           "kind": "project"
         },
         "subject": {
-          "id": "9274b6d4-492b-495d-a353-2626c27216d3",
+          "id": "1e3be0f5-d8d0-4dec-a018-1d8fe1e551db",
           "kind": "project"
         },
         "customer": null,
@@ -129,104 +206,26 @@
             "locator": {
               "line": 1
             },
-            "source_id": "f8f85a0d-11b7-44c6-b98c-47451d17df3b",
+            "source_id": "c0a82e47-30bb-427c-8562-d0d55b32cdc9",
             "source_kind": null,
             "source_type": "original"
           }
         ],
         "inferred": false,
-        "statement": "气嘴铜件供方称模具已修好，缺确认依据和具体模具编号；供方说法不等于实物修复已确认，需采购或模具负责人本人核实。",
+        "statement": "采购群消息：气嘴铜件供方称其气嘴铜件模具已修好。供方未具名，也未说明由谁确认、如何确认，属口头声称，未核实。",
         "occurred_at": null,
         "request_ref": null,
         "confirmation_token": null
       },
       "facts": [
         {
-          "kind": "task_progress",
+          "kind": "other",
           "quote": "气嘴铜件供方说模具修好了",
           "locator": "line:1",
           "revision": 1,
           "assertion": "claimed",
-          "statement": "气嘴铜件供方称模具已修好",
-          "artifact_id": "f8f85a0d-11b7-44c6-b98c-47451d17df3b"
-        }
-      ]
-    },
-    {
-      "operation": "supply.commitment.record",
-      "payload": {
-        "reason": "供方承诺不等于到货，不计入库存与齐套。",
-        "record": {
-          "text": "周五恢复出货",
-          "unit": null,
-          "action": "create",
-          "build_id": "3aca02c9-5b54-4cd4-bf8c-f7987c3b1af8",
-          "quantity": null,
-          "material_id": "fcb3b6dd-c1fa-4d00-92cc-695c2c3a59a0",
-          "promised_at": "2026-11-27T01:00:00Z",
-          "supplier_ref": "SYN-SUPPLIER",
-          "original_timezone": "Asia/Shanghai",
-          "expected_build_revision": 1
-        },
-        "sources": [
-          {
-            "id": "f8f85a0d-11b7-44c6-b98c-47451d17df3b",
-            "kind": "artifact",
-            "position": "line:1;quote_sha256:6b7218ee2eed33f98a0466652344d4156df4396acbf4adf9000d47d7aa617a82",
-            "revision": 1
-          }
-        ],
-        "statement": "气嘴铜件供方称模具修好后周五恢复出货；原文只写\"周五\"，按本次对话当天 2026-11-23（周一）推算为 2026-11-27，原话保留在 text。",
-        "commitment": null
-      },
-      "facts": [
-        {
-          "kind": "supplier_commitment",
-          "quote": "周五恢复出货",
-          "locator": "line:1",
-          "revision": 1,
-          "assertion": "planned",
-          "statement": "气嘴铜件供方称周五恢复出货",
-          "artifact_id": "f8f85a0d-11b7-44c6-b98c-47451d17df3b"
-        }
-      ]
-    },
-    {
-      "operation": "supply.commitment.record",
-      "payload": {
-        "reason": "供方承诺不等于到货，不计入库存与齐套；数量与单位照原文不换算。",
-        "record": {
-          "text": "这周先发 1000 个",
-          "unit": "个",
-          "action": "create",
-          "build_id": "3aca02c9-5b54-4cd4-bf8c-f7987c3b1af8",
-          "quantity": "1000",
-          "material_id": "fcb3b6dd-c1fa-4d00-92cc-695c2c3a59a0",
-          "promised_at": "2026-11-29T01:00:00Z",
-          "supplier_ref": "SYN-SUPPLIER",
-          "original_timezone": "Asia/Shanghai",
-          "expected_build_revision": 1
-        },
-        "sources": [
-          {
-            "id": "f8f85a0d-11b7-44c6-b98c-47451d17df3b",
-            "kind": "artifact",
-            "position": "line:1;quote_sha256:6b7218ee2eed33f98a0466652344d4156df4396acbf4adf9000d47d7aa617a82",
-            "revision": 1
-          }
-        ],
-        "statement": "气嘴铜件供方称本周先发 1000 个；原文只写\"这周\"，按 2026-11-23（周一）所在自然周 11-23 至 11-29 推算，取本周最后一天 2026-11-29 作为承诺时点。",
-        "commitment": null
-      },
-      "facts": [
-        {
-          "kind": "supplier_commitment",
-          "quote": "这周先发 1000 个",
-          "locator": "line:1",
-          "revision": 1,
-          "assertion": "planned",
-          "statement": "气嘴铜件供方称这周先发 1000 个",
-          "artifact_id": "f8f85a0d-11b7-44c6-b98c-47451d17df3b"
+          "statement": "采购群消息：气嘴铜件供方称模具已修好。",
+          "artifact_id": "c0a82e47-30bb-427c-8562-d0d55b32cdc9"
         }
       ]
     }
@@ -234,7 +233,7 @@
   "refused": [],
   "tools": {
     "model": {
-      "completed": 10
+      "completed": 6
     },
     "evidence.extract": {
       "completed": 1
@@ -242,23 +241,16 @@
     "evidence.artifact.read": {
       "completed": 1
     },
-    "build.read": {
-      "completed": 1
-    },
-    "product.baseline.read": {
-      "completed": 1
-    },
     "supply.commitment.read": {
-      "completed": 1
-    },
-    "project.team.read": {
       "completed": 1
     }
   },
   "loaded_skills": [
     {
       "key": "progress_intake",
-      "version": "0.1.1-draft"
+      "version": "0.1.4-draft"
     }
-  ]
+  ],
+  "failed_calls": [],
+  "main_turns": 4
 }

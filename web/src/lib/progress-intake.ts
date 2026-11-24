@@ -2,6 +2,7 @@
 // to a registered command, and every routed fact waits here for the person's own confirmation.
 import type { DomainCandidate, DomainCommand } from "./domain-candidate";
 import type { RequestedSkill, RunStartIntent } from "./run-start-intent";
+import type { WorkspaceTransport } from "./workspace-api";
 
 export const INTAKE_SKILL = "progress_intake";
 export const INTAKE_KIND = "progress_intake";
@@ -42,7 +43,8 @@ export function intakeSkill(items: Skill[]): { skill: RequestedSkill | null; rea
 }
 
 /** The person's own registration of the pasted text as a project source. */
-export function intakeSourceCommand(categoryId: string, productId: string, productRevision: number, text: string, visibility: string, now = new Date()) {
+export function intakeSourceCommand(categoryId: string, productId: string, productRevision: number, text: string, visibility: string, now = new Date(),
+  source: { title: string; label: string } = { title: "进展原文", label: "本人贴入的消息或纪要" }) {
   const content = text.trim();
   if (!content) throw new Error("请先贴入要整理的消息、纪要或说明。");
   if (content.length > MAX_INTAKE_TEXT) throw new Error(`内容超过 ${MAX_INTAKE_TEXT} 字，请分段整理。`);
@@ -50,13 +52,77 @@ export function intakeSourceCommand(categoryId: string, productId: string, produ
   return {
     command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(), category_id: categoryId, product_id: productId,
     expected_revision: productRevision, operation: "evidence.artifact.register", source_read_set: [],
-    payload: { title: `进展原文 · ${stamp}`.slice(0, 200), content, source_label: "本人贴入的消息或纪要", visibility: visibility === "category" ? "category" : "private" },
+    payload: { title: `${source.title} · ${stamp}`.slice(0, 200), content, source_label: source.label.slice(0, 200), visibility: visibility === "category" ? "category" : "private" },
   };
 }
 
-export function intakeStart(projectId: string, productId: string, artifact: { id: string; revision: number }, skill: RequestedSkill): RunStartIntent {
+/** What a discussion excerpt needs from each message; the thread view supplies these as the server wrote them. */
+export type ExcerptMessage = { id: string; sequence: number; author_name: string; author_kind?: "human" | "agent"; body: string; created_at: string; own: boolean; retracted: boolean };
+type ExcerptPart = { kind: "text"; text: string } | { kind: "mention"; label: string };
+/** Only what people wrote can be handed over: 小Pai's own replies and retracted messages are not facts. */
+export const excerptable = (message: ExcerptMessage) => !message.retracted && message.author_kind !== "agent" && !!message.body.trim();
+
+function sentAt(value: string, timeZone: string) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+    .formatToParts(new Date(value)).map(part => [part.type, part.value]));
+  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
+}
+
+/** P149 “交给小Pai整理”: the chosen messages as one original. Every line starts with its send time and sender,
+ * so relative dates (“下周三”) are read from that message's day and 小Pai can tell your own words from others'. */
+export function discussionExcerpt(subject: string, messages: ExcerptMessage[], render: (body: string) => ExcerptPart[], timeZone = "Asia/Shanghai"): string {
+  const chosen = messages.filter(excerptable).sort((a, b) => a.sequence - b.sequence);
+  if (!chosen.length) throw new Error("请先勾选要整理的消息。");
+  const lines = chosen.flatMap(message => {
+    const speaker = message.own ? `我（${message.author_name}）` : message.author_name;
+    const prefix = `[${sentAt(message.created_at, timeZone)}] ${speaker}：`;
+    const body = render(message.body).map(part => part.kind === "text" ? part.text : `@${part.label}`).join("");
+    return body.split(/\r?\n/).map(line => line.trim()).filter(Boolean).map(line => prefix + line);
+  });
+  const zone = timeZone === "Asia/Shanghai" ? "北京时间" : timeZone;
+  const text = [`${subject}摘录：${chosen.length} 条消息，按发送顺序排列。行首是发送时间（${zone}）和发送人，“我”是登记这段摘录的本人。`, ...lines].join("\n");
+  if (text.length > MAX_INTAKE_TEXT) throw new Error(`所选消息超过 ${MAX_INTAKE_TEXT} 字，请少选几条再整理。`);
+  return text;
+}
+
+const INTAKE_GOAL = "把我刚贴入的这段内容整理进本项目：逐条抽出事实，能对上对象的准备候选，对不上的记为观察。";
+export const DISCUSSION_GOAL = "把我从讨论里选出的这几条消息整理进本项目：逐条抽出事实，能对上对象的准备候选，对不上的记为观察。别人说的事只记为观察，等他们本人确认。";
+
+export type RegisteredOriginal = { text: string; id: string; revision: number };
+type SkillRead = { items: Skill[] };
+type ProjectRead = { project: { id: string; visibility: string }; product_revision: number };
+
+/** Register the excerpt as the person's own source, then start 小Pai on it; returns the run id.
+ * `prior` is the excerpt this person already registered when only the start failed, so a retry
+ * does not file a second copy; `onRegistered` hands the new one back for that. */
+export async function handOverExcerpt(transport: WorkspaceTransport, scope: { categoryId: string; productId: string; projectId: string },
+  subject: string, text: string, count: number, prior: RegisteredOriginal | null, onRegistered: (original: RegisteredOriginal) => void, now = new Date()): Promise<string> {
+  const [skills, project] = await Promise.all([
+    transport<SkillRead>("v1/agent-skills"),
+    transport<ProjectRead>(`v1/products/${scope.productId}/projects/${scope.projectId}`),
+  ]);
+  const { skill, reason } = intakeSkill(Array.isArray(skills.items) ? skills.items : []);
+  if (!skill) throw new Error(reason);
+  if (project.project?.id !== scope.projectId || !Number.isSafeInteger(project.product_revision)) throw new Error("项目范围暂不可核对，请刷新后再试。");
+  let original = prior?.text === text ? prior : null;
+  if (!original) {
+    const receipt = await transport<{ subject_id: string; subject_revision?: number }>("v1/commands", intakeSourceCommand(
+      scope.categoryId, scope.productId, project.product_revision, text, project.project.visibility, now,
+      { title: `讨论摘录 · ${subject}`, label: `本人从${subject}选出的 ${count} 条消息` },
+    ));
+    if (!receipt.subject_id) throw new Error("原文登记结果尚未核对，请刷新后再试。");
+    original = { text, id: receipt.subject_id, revision: receipt.subject_revision || 1 };
+    onRegistered(original);
+  }
+  const intent = intakeStart(scope.projectId, scope.productId, original, skill, DISCUSSION_GOAL);
+  const started = await transport<{ run_id?: string }>(intent.path, intent.body);
+  if (!started.run_id) throw new Error("没能取得小Pai 整理运行的编号，请重试。");
+  return started.run_id;
+}
+
+export function intakeStart(projectId: string, productId: string, artifact: { id: string; revision: number }, skill: RequestedSkill, goal = INTAKE_GOAL): RunStartIntent {
   return { path: "v1/agent-runs", body: {
-    goal: "把我刚贴入的这段内容整理进本项目：逐条抽出事实，能对上对象的准备候选，对不上的记为观察。",
+    goal,
     idempotency_key: crypto.randomUUID(), product_id: productId, project_id: projectId,
     requested_skills: [skill], sources: [{ artifact_id: artifact.id, expected_revision: artifact.revision }],
   } };

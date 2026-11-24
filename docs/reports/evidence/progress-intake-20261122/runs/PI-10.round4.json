@@ -1,0 +1,143 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PI-10",
+  "status": "completed",
+  "seconds": 331.7,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.7-draft",
+    "digest": "95e88b601fc9a68abf66e395485b34443f3f303c7e4b1ea5d5a5c17561d72956"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "8a164600-28fe-4b77-92bc-4cdd46c0f4ff",
+      "手柄卡扣出图": "2d3c458e-6759-405e-b679-f6dc80dc732c",
+      "包装结构图": "5ebe3122-488f-43cc-983e-3b527b46e7d7"
+    },
+    "people": {
+      "self": "96fe1b8a-b33c-4526-af34-32215c638ebe",
+      "周工": "73563383-2ffe-49bb-abd3-1cb68da0b85b"
+    }
+  },
+  "run_id": "757626f9-0c7a-4a8a-9213-153f38ce1fac",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 150773,
+  "held_tokens": 0,
+  "answer": "这段贴入的内容里抽出 1 条事实：1 条已备候选，0 条记为观察。\n\n**供方承诺 · 密封圈**（首个样机批）：声称，供方邮件称密封圈周四到货；原文未给数量。\n\n候选已放在本项目候选区，等你逐条核对确认后才会生效。\n\n日期按今天 2026-11-24（周二）把“周四”推为 2026-11-26，登记为当日 09:00（Asia/Shanghai，项目成员时区未知取的默认值）。原文没写供方名称，代号暂沿用项目既有供应商记录，数量留空，这两处请你核对。原文只说到货，没说实物到位，所以没有登记样件就绪。",
+  "unfinished": [],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:1",
+      "quote": "供方邮件：密封圈周四到货。",
+      "kind": "supplier_commitment",
+      "missing": [
+        "具体到货日期",
+        "供方名称",
+        "数量"
+      ],
+      "speaker": "供方",
+      "subject": "密封圈",
+      "assertion": "claimed",
+      "date_text": "周四",
+      "statement": "供方在邮件中称密封圈周四到货。",
+      "quantity_text": null
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "supply.commitment.record",
+      "payload": {
+        "reason": null,
+        "record": {
+          "text": "供方邮件：密封圈周四到货。",
+          "unit": null,
+          "action": "create",
+          "build_id": "1639afdc-2958-4ebc-b96c-f25c40f947ea",
+          "quantity": null,
+          "material_id": "74d45e39-1fae-4526-8f93-0f875fa6ec60",
+          "promised_at": "2026-11-26T01:00:00Z",
+          "supplier_ref": "SYN-SUPPLIER",
+          "original_timezone": "Asia/Shanghai",
+          "expected_build_revision": 1
+        },
+        "sources": [
+          {
+            "id": "0f553bc3-4355-4710-980f-4a792fe97f4d",
+            "kind": "artifact",
+            "position": "line:1;quote_sha256:36f07255d9c87474518b2bc8cbdd0231c4ac17461a8678c34e5a266c5c7cf144",
+            "revision": 1
+          }
+        ],
+        "statement": null,
+        "commitment": null
+      },
+      "facts": [
+        {
+          "kind": "supplier_commitment",
+          "quote": "供方邮件：密封圈周四到货。",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "供方在邮件中称密封圈周四到货。",
+          "artifact_id": "0f553bc3-4355-4710-980f-4a792fe97f4d"
+        }
+      ]
+    }
+  ],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 6
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    },
+    "supply.commitment.read": {
+      "completed": 1
+    },
+    "project.team.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.7-draft"
+    }
+  ],
+  "failed_calls": [],
+  "main_turns": 4
+}

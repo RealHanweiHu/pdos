@@ -11,6 +11,8 @@ import {
   type AgentCard, type AgentReply, type DiscussionMessage, type DiscussionScope, type Mentionable, type ThreadView,
 } from "@/lib/discussions";
 import { liveDelivery, type LiveMode } from "@/lib/notifications";
+import { excerptable } from "@/lib/progress-intake";
+import { DiscussionIntakeBar, defaultPick } from "./discussion-intake";
 import styles from "./discussion.module.css";
 
 type Api = typeof browserApi;
@@ -148,6 +150,8 @@ export function DiscussionThread({ api, scope, target, title, live = true, onCha
   const scoped = api;
   const [view, setView] = useState<ThreadView | null>(null), [error, setError] = useState(""), [editing, setEditing] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null), [mode, setMode] = useState<LiveMode>("connecting"), [busy, setBusy] = useState(false), [earlier, setEarlier] = useState(false);
+  // “交给小Pai整理”: the ticked messages while the picker is open.
+  const [picked, setPicked] = useState<Set<string> | null>(null);
   const generation = useRef(0), keys = useRef(new Map<string, string>()), token = useRef<string | undefined>(undefined);
   const path = target.kind === "thread" ? threadPath(scope, target.threadId) : commentsPath(scope, target.subjectType, target.subjectId);
   const load = useCallback(async () => {
@@ -197,6 +201,7 @@ export function DiscussionThread({ api, scope, target, title, live = true, onCha
   };
   if (!view && !events) return <div className={styles.thread}>{error ? <p role="alert" className={styles.error}>{error}</p> : <p className={styles.empty}>正在读取讨论…</p>}</div>;
   const subjectType = view?.subject?.type ?? "project", subjectId = view?.subject?.id;
+  const canHandOver = !!view?.full_project && !!onOpenRun && !!view?.messages.some(excerptable);
   const retractTools = (message: DiscussionMessage) => confirming === message.id
     ? <><button type="button" disabled={busy} onClick={() => void revise(message, "retract")}>确认撤回</button><button type="button" onClick={() => setConfirming(null)}>取消</button></>
     : <button type="button" onClick={() => setConfirming(message.id)}>撤回</button>;
@@ -204,6 +209,8 @@ export function DiscussionThread({ api, scope, target, title, live = true, onCha
     const fromAgent = message.author_kind === "agent";
     return <li key={message.id} className={inFeed ? `${styles.message} ${styles.feedComment}` : styles.message} data-own={message.own} data-agent={fromAgent || undefined}>
       <header>
+        {picked && excerptable(message) && <input type="checkbox" className={styles.pick} checked={picked.has(message.id)} aria-label={`选入整理：${message.author_name} 的消息`}
+          onChange={event => { const next = new Set(picked); if (event.target.checked) next.add(message.id); else next.delete(message.id); setPicked(next); }}/>}
         {inFeed && !fromAgent && <i className={styles.feedAvatar} aria-hidden="true" style={avatarStyle(message.author_name)}>{message.author_name.trim().slice(0, 1) || "–"}</i>}
         {fromAgent && <Sparkle size={13} weight="fill" className={styles.agentMark} aria-hidden="true"/>}
         <strong>{message.author_name}</strong>
@@ -226,8 +233,11 @@ export function DiscussionThread({ api, scope, target, title, live = true, onCha
   const head = (heading: string) => <header className={styles.head}>
     <h3>{heading}</h3>
     {live && view?.thread && <small className={styles.live} data-mode={mode}>{mode === "live" ? "实时" : mode === "polling" ? "每 30 秒刷新" : "连接中"}</small>}
+    {canHandOver && !picked && <Button size="xs" variant="ghost" onClick={() => setPicked(defaultPick(view?.messages ?? []))}>交给小Pai整理</Button>}
     {view?.thread && view.full_project && <Button size="xs" variant="ghost" disabled={busy} onClick={() => void follow()}>{view.thread.following ? "已关注" : "关注"}</Button>}
   </header>;
+  const intakeBar = view && canHandOver && picked && onOpenRun && <DiscussionIntakeBar api={api} scope={scope} view={view} picked={picked} onPick={setPicked} onCancel={() => setPicked(null)}
+    onOpenRun={runId => { setPicked(null); onOpenRun(runId); }}/>;
   const composer = view?.can_post && <Composer api={api} scope={scope} subjectType={subjectType} subjectId={subjectId} placeholder={view.thread ? "回复…" : "写评论…"} allowAgent={view.full_project} onSubmit={post}/>;
   if (events) {
     // One feed: records and comments in time order; the comment box sits at the end, where the newest entry is.
@@ -237,6 +247,7 @@ export function DiscussionThread({ api, scope, target, title, live = true, onCha
     const shown = entries.filter(entry => entry.kind === "message" || ++seen > folded);
     return <section className={`${styles.thread} ${styles.activity}`} aria-label={title ?? "活动"}>
       {head(title ?? "活动")}
+      {intakeBar}
       {error && <p role="alert" className={styles.error}>{error}</p>}
       <ol className={styles.feed}>
         {folded > 0 && <li className={styles.feedEarlier}><button type="button" onClick={() => setEarlier(true)}>更早的 {folded} 条</button></li>}
@@ -250,6 +261,7 @@ export function DiscussionThread({ api, scope, target, title, live = true, onCha
   if (!view) return null;
   return <section className={styles.thread} aria-label={title ?? view.thread?.title ?? "评论"}>
     {head(title ?? view.thread?.title ?? `${view.subject?.type_label ?? "对象"}评论`)}
+    {intakeBar}
     {error && <p role="alert" className={styles.error}>{error}</p>}
     {view.messages.length === 0 ? <p className={styles.empty}>还没有评论。</p> : <ol className={styles.messages}>
       {view.messages.map(message => messageItem(message))}

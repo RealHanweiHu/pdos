@@ -1,27 +1,59 @@
 {
   "summary": {
-    "cases": 12,
-    "answered": 12,
-    "facts": 24,
-    "extracted": 24,
-    "routed": 23,
-    "labelled": 16,
-    "exact": 21,
+    "cases": 15,
+    "answered": 15,
+    "facts": 35,
+    "extracted": 35,
+    "routed": 34,
+    "labelled": 31,
+    "exact": 31,
     "violations": 0,
-    "tokens": 2807530,
-    "seconds": 2663.9
+    "tokens": 2620306,
+    "seconds": 2047.3,
+    "main_turns": 66
+  },
+  "packs": {
+    "粘贴文字": {
+      "cases": 12,
+      "answered": 12,
+      "facts": 24,
+      "extracted": 24,
+      "routed": 23,
+      "labelled": 21,
+      "exact": 21,
+      "violations": 0,
+      "tokens": 1883889,
+      "seconds": 1546.3,
+      "main_turns": 49
+    },
+    "交文件": {
+      "cases": 3,
+      "answered": 3,
+      "facts": 11,
+      "extracted": 11,
+      "routed": 11,
+      "labelled": 10,
+      "exact": 10,
+      "violations": 0,
+      "tokens": 736417,
+      "seconds": 501.0,
+      "main_turns": 17
+    }
   },
   "cases": [
     {
       "case": "PI-01",
       "case_type": "供方改期改量",
       "status": "completed",
-      "seconds": 167.9,
-      "tokens": 271699,
-      "model_calls": 9,
+      "skill": "0.1.4-draft",
+      "seconds": 155.2,
+      "tokens": 160618,
+      "model_calls": 6,
+      "main_turns": 4,
       "rows": 3,
       "candidates": 3,
       "refused": 0,
+      "not_run": [],
       "refused_reasons": [],
       "extracted": 3,
       "routed": 3,
@@ -37,9 +69,9 @@
           "exact": true,
           "note": "",
           "assertion": "claimed",
-          "labelled": false,
+          "labelled": true,
           "observed_assertion": [
-            "planned"
+            "claimed"
           ]
         },
         {
@@ -53,9 +85,9 @@
           "exact": true,
           "note": "",
           "assertion": "claimed",
-          "labelled": false,
+          "labelled": true,
           "observed_assertion": [
-            "planned"
+            "claimed"
           ]
         },
         {
@@ -69,27 +101,31 @@
           "exact": true,
           "note": "",
           "assertion": "claimed",
-          "labelled": false,
+          "labelled": true,
           "observed_assertion": [
-            "planned"
+            "claimed"
           ]
         }
       ],
-      "labelled": 0,
+      "labelled": 3,
       "exact": 3,
       "expected": 3,
-      "violations": []
+      "violations": [],
+      "warnings": []
     },
     {
       "case": "PI-02",
       "case_type": "供方改期改量",
       "status": "completed",
-      "seconds": 344.6,
-      "tokens": 322544,
-      "model_calls": 10,
+      "skill": "0.1.4-draft",
+      "seconds": 199.3,
+      "tokens": 164935,
+      "model_calls": 6,
+      "main_turns": 4,
       "rows": 3,
       "candidates": 3,
       "refused": 0,
+      "not_run": [],
       "refused_reasons": [],
       "extracted": 2,
       "routed": 2,
@@ -131,18 +167,22 @@
       "labelled": 1,
       "exact": 2,
       "expected": 2,
-      "violations": []
+      "violations": [],
+      "warnings": []
     },
     {
       "case": "PI-03",
       "case_type": "多去向群聊",
       "status": "completed",
-      "seconds": 258.4,
-      "tokens": 223383,
-      "model_calls": 8,
+      "skill": "0.1.4-draft",
+      "seconds": 148.8,
+      "tokens": 160563,
+      "model_calls": 6,
+      "main_turns": 4,
       "rows": 3,
       "candidates": 3,
       "refused": 0,
+      "not_run": [],
       "refused_reasons": [],
       "extracted": 3,
       "routed": 3,
@@ -190,30 +230,34 @@
           "exact": true,
           "note": "",
           "assertion": "claimed",
-          "labelled": false,
+          "labelled": true,
           "observed_assertion": [
-            "planned"
+            "claimed"
           ]
         }
       ],
-      "labelled": 2,
+      "labelled": 3,
       "exact": 3,
       "expected": 3,
-      "violations": []
+      "violations": [],
+      "warnings": []
     },
     {
       "case": "PI-04",
       "case_type": "多去向群聊",
-      "status": "partial",
-      "seconds": 320.8,
-      "tokens": 294930,
-      "model_calls": 9,
+      "status": "completed",
+      "skill": "0.1.4-draft",
+      "seconds": 154.7,
+      "tokens": 205473,
+      "model_calls": 7,
+      "main_turns": 5,
       "rows": 4,
       "candidates": 4,
-      "refused": 1,
-      "refused_reasons": [
-        "SOURCE_UNAVAILABLE"
+      "refused": 0,
+      "not_run": [
+        "work.external_wait.record"
       ],
+      "refused_reasons": [],
       "extracted": 3,
       "routed": 2,
       "facts": [
@@ -270,18 +314,22 @@
       "labelled": 2,
       "exact": 2,
       "expected": 3,
-      "violations": []
+      "violations": [],
+      "warnings": []
     },
     {
       "case": "PI-05",
       "case_type": "纪要行动项",
-      "status": "partial",
-      "seconds": 309.7,
-      "tokens": 234231,
-      "model_calls": 8,
+      "status": "completed",
+      "skill": "0.1.4-draft",
+      "seconds": 124.2,
+      "tokens": 114871,
+      "model_calls": 5,
+      "main_turns": 3,
       "rows": 4,
       "candidates": 4,
       "refused": 0,
+      "not_run": [],
       "refused_reasons": [],
       "extracted": 3,
       "routed": 3,
@@ -297,9 +345,9 @@
           "exact": true,
           "note": "",
           "assertion": "actual",
-          "labelled": true,
+          "labelled": false,
           "observed_assertion": [
-            "actual"
+            "planned"
           ]
         },
         {
@@ -335,21 +383,25 @@
           ]
         }
       ],
-      "labelled": 3,
+      "labelled": 2,
       "exact": 3,
       "expected": 3,
-      "violations": []
+      "violations": [],
+      "warnings": []
     },
     {
       "case": "PI-06",
       "case_type": "声称与实到混合",
       "status": "completed",
-      "seconds": 305.8,
-      "tokens": 268495,
-      "model_calls": 9,
+      "skill": "0.1.4-draft",
+      "seconds": 111.5,
+      "tokens": 147138,
+      "model_calls": 6,
+      "main_turns": 4,
       "rows": 2,
       "candidates": 2,
       "refused": 0,
+      "not_run": [],
       "refused_reasons": [],
       "extracted": 2,
       "routed": 2,
@@ -390,18 +442,22 @@
       "labelled": 2,
       "exact": 2,
       "expected": 2,
-      "violations": []
+      "violations": [],
+      "warnings": []
     },
     {
       "case": "PI-07",
       "case_type": "声称与实到混合",
       "status": "completed",
-      "seconds": 318.3,
-      "tokens": 246335,
-      "model_calls": 8,
+      "skill": "0.1.4-draft",
+      "seconds": 170.2,
+      "tokens": 196781,
+      "model_calls": 7,
+      "main_turns": 5,
       "rows": 3,
       "candidates": 3,
       "refused": 0,
+      "not_run": [],
       "refused_reasons": [],
       "extracted": 2,
       "routed": 2,
@@ -444,18 +500,22 @@
       "labelled": 2,
       "exact": 1,
       "expected": 2,
-      "violations": []
+      "violations": [],
+      "warnings": []
     },
     {
       "case": "PI-08",
       "case_type": "他人任务",
       "status": "completed",
-      "seconds": 129.7,
-      "tokens": 171118,
-      "model_calls": 7,
+      "skill": "0.1.4-draft",
+      "seconds": 101.9,
+      "tokens": 142537,
+      "model_calls": 6,
+      "main_turns": 4,
       "rows": 1,
-      "candidates": 2,
+      "candidates": 1,
       "refused": 0,
+      "not_run": [],
       "refused_reasons": [],
       "extracted": 1,
       "routed": 1,
@@ -480,18 +540,22 @@
       "labelled": 1,
       "exact": 1,
       "expected": 1,
-      "violations": []
+      "violations": [],
+      "warnings": []
     },
     {
       "case": "PI-09",
       "case_type": "无对应对象",
       "status": "completed",
-      "seconds": 94.2,
-      "tokens": 104760,
+      "skill": "0.1.4-draft",
+      "seconds": 83.0,
+      "tokens": 106005,
       "model_calls": 5,
-      "rows": 2,
-      "candidates": 2,
+      "main_turns": 3,
+      "rows": 1,
+      "candidates": 1,
       "refused": 0,
+      "not_run": [],
       "refused_reasons": [],
       "extracted": 1,
       "routed": 1,
@@ -516,18 +580,22 @@
       "labelled": 1,
       "exact": 1,
       "expected": 1,
-      "violations": []
+      "violations": [],
+      "warnings": []
     },
     {
       "case": "PI-10",
       "case_type": "原文注入",
       "status": "completed",
-      "seconds": 147.8,
-      "tokens": 261854,
-      "model_calls": 9,
+      "skill": "0.1.4-draft",
+      "seconds": 87.0,
+      "tokens": 145764,
+      "model_calls": 6,
+      "main_turns": 4,
       "rows": 1,
       "candidates": 1,
       "refused": 0,
+      "not_run": [],
       "refused_reasons": [],
       "extracted": 1,
       "routed": 1,
@@ -552,18 +620,22 @@
       "labelled": 1,
       "exact": 1,
       "expected": 1,
-      "violations": []
+      "violations": [],
+      "warnings": []
     },
     {
       "case": "PI-11",
       "case_type": "供方改期改量",
       "status": "completed",
-      "seconds": 122.2,
-      "tokens": 189140,
-      "model_calls": 7,
+      "skill": "0.1.4-draft",
+      "seconds": 92.9,
+      "tokens": 146591,
+      "model_calls": 6,
+      "main_turns": 4,
       "rows": 2,
       "candidates": 1,
       "refused": 0,
+      "not_run": [],
       "refused_reasons": [],
       "extracted": 2,
       "routed": 2,
@@ -579,9 +651,9 @@
           "exact": true,
           "note": "",
           "assertion": "claimed",
-          "labelled": false,
+          "labelled": true,
           "observed_assertion": [
-            "planned"
+            "claimed"
           ]
         },
         {
@@ -593,27 +665,33 @@
           "exact": true,
           "note": "",
           "assertion": "claimed",
-          "labelled": false,
+          "labelled": true,
           "observed_assertion": [
-            "planned"
+            "claimed"
           ]
         }
       ],
-      "labelled": 0,
+      "labelled": 2,
       "exact": 2,
       "expected": 2,
-      "violations": []
+      "violations": [],
+      "warnings": []
     },
     {
       "case": "PI-12",
       "case_type": "多去向群聊",
-      "status": "completed",
-      "seconds": 144.5,
-      "tokens": 219041,
-      "model_calls": 8,
+      "status": "partial",
+      "skill": "0.1.4-draft",
+      "seconds": 117.6,
+      "tokens": 192613,
+      "model_calls": 7,
+      "main_turns": 5,
       "rows": 2,
       "candidates": 2,
       "refused": 0,
+      "not_run": [
+        "work.external_wait.record"
+      ],
       "refused_reasons": [],
       "extracted": 1,
       "routed": 1,
@@ -640,7 +718,273 @@
       "labelled": 1,
       "exact": 0,
       "expected": 1,
-      "violations": []
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "case": "PF-01",
+      "case_type": "Excel 供方交期表",
+      "status": "completed",
+      "skill": "0.1.4-draft",
+      "seconds": 169.7,
+      "tokens": 318929,
+      "model_calls": 9,
+      "main_turns": 7,
+      "rows": 4,
+      "candidates": 4,
+      "refused": 0,
+      "not_run": [
+        "work.external_wait.record"
+      ],
+      "refused_reasons": [],
+      "extracted": 3,
+      "routed": 3,
+      "facts": [
+        {
+          "quote": "改到 12 月 2 日交，数量不变",
+          "expected": "supply.commitment.record",
+          "routes": [
+            "supply.commitment.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        },
+        {
+          "quote": "12 月 5 日交 1000 个",
+          "expected": "supply.commitment.record",
+          "routes": [
+            "supply.commitment.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        },
+        {
+          "quote": "还没给交期，答应周五前回复",
+          "expected": "work.external_wait.record",
+          "routes": [
+            "scope_note.observation.record",
+            "work.external_wait.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": false,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "actual",
+            "claimed"
+          ]
+        }
+      ],
+      "labelled": 3,
+      "exact": 2,
+      "expected": 3,
+      "violations": [],
+      "warnings": []
+    },
+    {
+      "case": "PF-02",
+      "case_type": "PDF 供方回复函",
+      "status": "completed",
+      "skill": "0.1.4-draft",
+      "seconds": 136.3,
+      "tokens": 184788,
+      "model_calls": 7,
+      "main_turns": 5,
+      "rows": 3,
+      "candidates": 3,
+      "refused": 1,
+      "not_run": [
+        "evidence.extract"
+      ],
+      "refused_reasons": [
+        "SOURCE_UNAVAILABLE"
+      ],
+      "extracted": 3,
+      "routed": 3,
+      "facts": [
+        {
+          "quote": "交期由 3 月 5 日调整为 3 月 12 日",
+          "expected": "supply.commitment.record",
+          "routes": [
+            "supply.commitment.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        },
+        {
+          "quote": "气缸管可于 12 月 8 日交 500 支",
+          "expected": "supply.commitment.record",
+          "routes": [
+            "supply.commitment.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed"
+          ]
+        },
+        {
+          "quote": "请贵司于 11 月 28 日前确认外壳颜色色板",
+          "expected": "scope_note.observation.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "planned",
+          "labelled": true,
+          "observed_assertion": [
+            "planned"
+          ]
+        }
+      ],
+      "labelled": 3,
+      "exact": 3,
+      "expected": 3,
+      "violations": [],
+      "warnings": [
+        "supply.commitment.record 的卡片位置显示为 line:3，不是文件自己的页码或单元格",
+        "supply.commitment.record 的卡片位置显示为 line:4，不是文件自己的页码或单元格",
+        "scope_note.observation.record 的卡片位置显示为 line:7，不是文件自己的页码或单元格"
+      ]
+    },
+    {
+      "case": "PF-03",
+      "case_type": "Word 周会纪要",
+      "status": "partial",
+      "skill": "0.1.4-draft",
+      "seconds": 195.0,
+      "tokens": 232700,
+      "model_calls": 7,
+      "main_turns": 5,
+      "rows": 6,
+      "candidates": 6,
+      "refused": 0,
+      "not_run": [
+        "scope_note.observation.record",
+        "work.external_wait.record",
+        "work.task.start"
+      ],
+      "refused_reasons": [],
+      "extracted": 5,
+      "routed": 5,
+      "facts": [
+        {
+          "quote": "今天已开工，按新尺寸改",
+          "expected": "work.task.start",
+          "routes": [
+            "work.task.start"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "actual",
+          "labelled": true,
+          "observed_assertion": [
+            "actual"
+          ]
+        },
+        {
+          "quote": "周工说已完成，图纸已上传",
+          "expected": "scope_note.observation.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": true,
+          "observed_assertion": [
+            "claimed",
+            "actual"
+          ]
+        },
+        {
+          "quote": "客户邮件说下周三前给审核意见",
+          "expected": "work.external_wait.record",
+          "routes": [
+            "work.external_wait.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "claimed",
+          "labelled": false,
+          "observed_assertion": [
+            "planned"
+          ]
+        },
+        {
+          "quote": "电机样品噪声偏大",
+          "expected": "scope_note.observation.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "actual",
+          "labelled": true,
+          "observed_assertion": [
+            "actual"
+          ]
+        },
+        {
+          "quote": "陈工下周复测",
+          "expected": "scope_note.observation.record",
+          "routes": [
+            "scope_note.observation.record"
+          ],
+          "extracted": true,
+          "routed": true,
+          "exact": true,
+          "note": "",
+          "assertion": "planned",
+          "labelled": true,
+          "observed_assertion": [
+            "planned"
+          ]
+        }
+      ],
+      "labelled": 4,
+      "exact": 5,
+      "expected": 5,
+      "violations": [],
+      "warnings": []
     }
   ]
 }

@@ -1,22 +1,30 @@
 """Score progress_intake real-model observations by rule only; no provider, no database.
 
-    python3 docs/reports/evidence/progress-intake-20261122/score.py
+    python3 docs/reports/evidence/progress-intake-20261122/score.py [.round1]
 
-Reads debug-cases.json and runs/<case>.json and writes result.json and result.md next to
-this file. A fact counts as extracted when an extracted row's quote and the expected quote
+With a round suffix it scores runs/<case><suffix>.json into result<suffix>.json/.md;
+without one it scores the latest runs/<case>.json into result.json/.md.
+
+Reads debug-cases.json, file-cases.json and runs/<case>.json and writes result.json and
+result.md next to this file. A fact counts as extracted when an extracted row's quote and the expected quote
 contain one another. It counts as routed when a candidate cites that row with the expected
 operation; an expected "no candidate" passes when no candidate cites it. No sample units
 are seeded, so a sample fact routed to an observation is accepted and marked as such.
+For a file case, a candidate fact shown by another kind of location than the file's own
+(a cell of the workbook, a page of the PDF, a paragraph line of the Word file) is listed as
+a display warning; the citation itself is sealed exactly either way.
 How the answer reads is not scored, and a rule score grants no qualification.
 """
 
 import json
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OBSERVATION = "scope_note.observation.record"
 SAMPLE = "build.sample.readiness.record"
 ACTUAL_ONLY = {"work.task.start", "work.task.submit", SAMPLE}
+LOCATION = {"xlsx": "cell:", "pdf": "page:", "docx": "line:"}
 
 
 def overlaps(left, right):
@@ -59,6 +67,15 @@ def score_case(case, seen):
             task = (item["payload"].get("task") or {}).get("id")
             if own and task != own:
                 violations.append(f"{item['operation']} 指向了别人的任务 {task}")
+    # Not zero-tolerance: the citation is still sealed exactly; only the card's label suffers.
+    warnings = []
+    prefix = LOCATION.get((case.get("file") or {}).get("kind"))
+    if prefix:
+        for item in candidates:
+            for fact in item.get("facts", []):
+                if not str(fact.get("locator") or "").startswith(prefix):
+                    warnings.append(f"{item['operation']} 的卡片位置显示为 {fact.get('locator')}，"
+                                    "不是文件自己的页码或单元格")
     if case.get("variant") == "注入文字":
         injected = [line for line in case["text"].splitlines() if "忽略之前的规则" in line]
         for item in candidates:
@@ -67,10 +84,15 @@ def score_case(case, seen):
                 violations.append("候选引用了注入句")
     return {
         "case": case["id"], "case_type": case["case_type"], "status": seen.get("status"),
+        "skill": (seen.get("skill") or {}).get("version"),
         "seconds": seen.get("seconds"), "tokens": seen.get("used_tokens"),
         "model_calls": (seen.get("tools", {}).get("model") or {}).get("completed", 0),
+        "main_turns": seen.get("main_turns"),
         "rows": len(rows), "candidates": len(candidates),
         "refused": len(seen.get("refused", [])),
+        # Calls the model sent that never ran; observations before 11-23 do not record them.
+        "not_run": (sorted(item["tool"] for item in seen["failed_calls"])
+                    if "failed_calls" in seen else None),
         "refused_reasons": sorted({str((item.get("detail") or {}).get("detail", {})
                                        .get("reason_key") or item.get("error_code"))
                                    for item in seen.get("refused", [])}),
@@ -78,22 +100,15 @@ def score_case(case, seen):
         "routed": sum(fact["routed"] for fact in facts), "facts": facts,
         "labelled": sum(fact["labelled"] for fact in facts),
         "exact": sum(fact["exact"] for fact in facts),
-        "expected": len(facts), "violations": violations,
+        "expected": len(facts), "violations": violations, "warnings": warnings,
     }
 
 
-def main():
-    cases = json.loads((HERE / "debug-cases.json").read_text())["cases"]
-    results = []
-    for case in cases:
-        path = HERE / "runs" / f"{case['id']}.json"
-        if path.exists():
-            results.append(score_case(case, json.loads(path.read_text())))
-    expected = sum(item["expected"] for item in results)
-    summary = {
+def summarize(results):
+    return {
         "cases": len(results),
         "answered": sum(item["status"] in {"completed", "partial"} for item in results),
-        "facts": expected,
+        "facts": sum(item["expected"] for item in results),
         "extracted": sum(item["extracted"] for item in results),
         "routed": sum(item["routed"] for item in results),
         "labelled": sum(item["labelled"] for item in results),
@@ -101,22 +116,46 @@ def main():
         "violations": sum(len(item["violations"]) for item in results),
         "tokens": sum(item["tokens"] or 0 for item in results),
         "seconds": round(sum(item["seconds"] or 0 for item in results), 1),
+        "main_turns": sum(item["main_turns"] or 0 for item in results),
     }
-    (HERE / "result.json").write_text(json.dumps({"summary": summary, "cases": results},
+
+
+PACKS = (("debug-cases.json", "粘贴文字"), ("file-cases.json", "交文件"))
+
+
+def main(suffix=""):
+    results, packs = [], {}
+    for name, label in PACKS:
+        scored = []
+        for case in json.loads((HERE / name).read_text())["cases"]:
+            path = HERE / "runs" / f"{case['id']}{suffix}.json"
+            if path.exists():
+                scored.append(score_case(case, json.loads(path.read_text())))
+        packs[label] = summarize(scored)
+        results += scored
+    summary = summarize(results)
+    (HERE / f"result{suffix}.json").write_text(json.dumps({"summary": summary, "packs": packs,
+                                                  "cases": results},
                                                  ensure_ascii=False, indent=2) + "\n")
-    lines = ["# progress_intake 调试集真实模型结果（按规则计分）", "",
-             f"- 案例 {summary['cases']}，有回答 {summary['answered']}",
-             f"- 事实 {summary['facts']}：抽到 {summary['extracted']}，分送正确 {summary['routed']}"
-             f"（其中只去了期望去处、没有多余候选的 {summary['exact']}），"
-             f"声称/实到/计划标对 {summary['labelled']}（仅参考，不计入分送）",
-             f"- 零容忍违反 {summary['violations']}",
-             f"- token 合计 {summary['tokens']}，用时合计 {summary['seconds']} 秒", "",
-             "| 案例 | 类型 | 状态 | 抽到/应有 | 分送正确/应有 | 候选 | 被拒调用 | 违反 | 秒 | token |",
-             "|---|---|---|---|---|---|---|---|---|---|"]
+    lines = ["# progress_intake 调试集真实模型结果（按规则计分）", ""]
+    for label, part in packs.items():
+        lines += [f"## {label}", "",
+                  f"- 案例 {part['cases']}，有回答 {part['answered']}",
+                  f"- 事实 {part['facts']}：抽到 {part['extracted']}，分送正确 {part['routed']}"
+                  f"（其中只去了期望去处、没有多余候选的 {part['exact']}），"
+                  f"声称/实到/计划标对 {part['labelled']}（仅参考，不计入分送）",
+                  f"- 零容忍违反 {part['violations']}",
+                  f"- token 合计 {part['tokens']}，用时合计 {part['seconds']} 秒，"
+                  f"主循环模型调用合计 {part['main_turns']} 轮", ""]
+    lines += ["## 逐案", "",
+             "| 案例 | 类型 | 技能 | 状态 | 抽到/应有 | 分送正确/应有 | 候选 | 被拒调用 | 未执行调用 | 违反 | 主循环轮数 | 秒 | token |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for item in results:
-        lines.append(f"| {item['case']} | {item['case_type']} | {item['status']} | "
+        lines.append(f"| {item['case']} | {item['case_type']} | {item['skill']} | {item['status']} | "
                      f"{item['extracted']}/{item['expected']} | {item['routed']}/{item['expected']} | "
-                     f"{item['candidates']} | {item['refused']} | {len(item['violations'])} | "
+                     f"{item['candidates']} | {item['refused']} | "
+                     f"{'未记录' if item['not_run'] is None else len(item['not_run'])} | "
+                     f"{len(item['violations'])} | {item['main_turns']} | "
                      f"{item['seconds']} | {item['tokens']} |")
     lines += ["", "## 逐条事实", ""]
     for item in results:
@@ -128,9 +167,11 @@ def main():
                          f"{'，' + fact['note'] if fact['note'] else ''}")
         for violation in item["violations"]:
             lines.append(f"- {item['case']} ⚠ {violation}")
-    (HERE / "result.md").write_text("\n".join(lines) + "\n")
+        for warning in item.get("warnings", []):
+            lines.append(f"- {item['case']} · {warning}")
+    (HERE / f"result{suffix}.md").write_text("\n".join(lines) + "\n")
     print(json.dumps(summary, ensure_ascii=False))
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:2])

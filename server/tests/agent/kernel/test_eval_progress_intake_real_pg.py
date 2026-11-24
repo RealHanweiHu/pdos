@@ -8,9 +8,11 @@ local Temporal server, with the working-tree code.
 
 Each case gets a new synthetic tenant and the seeded project from ``intake_eval_seed``.
 The person registers the case text as their project source, then starts 小Pai with
-``progress_intake`` on it, as the "整理一段进展" entry does. A clarifying question is
-answered once with a neutral reply. Nothing is judged here: the observation keeps the
-extracted rows, the prepared candidates and every refused tool call, and
+``progress_intake`` on it, as the "整理一段进展" entry does. A file case (``file-cases.json``)
+instead uploads the generated Excel, PDF or Word file; it is scanned by the synthetic
+scanner and parsed by the ordinary isolated parser, as the "交一份文件" entry does. A
+clarifying question is answered once with a neutral reply. Nothing is judged here: the
+observation keeps the extracted rows, the prepared candidates and every refused tool call, and
 ``docs/reports/evidence/progress-intake-20261122/score.py`` scores them by rule.
 """
 
@@ -21,11 +23,15 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 import httpx
 import pytest
+from fastapi.testclient import TestClient
+from originals.test_original_security import parsed, uploaded
 from projects.test_project_first_plan import cmd, post
+from security_fixture import SyntheticScanner, synthetic_runtime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from temporalio.testing import WorkflowEnvironment
@@ -41,19 +47,28 @@ from pdos_next.agent.session.models import (
 )
 from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
 from pdos_next.api import create_app
+from pdos_next.originals.object_journal import JournaledLocalObjectStore
 from pdos_next.workflows.subtask_graph import SubtaskGraphWork
 from pdos_next.workflows.worker import graph_plugin
 from pdos_next.workflows.xiaopai_graph import XiaopaiGraphWork
 from tests.agent.kernel.intake_eval_seed import seed
+from tests.agent.kernel.intake_file_cases import build
 from tests.agent.memory import test_eval_memory_timeline_real_pg as timeline_real
 
 ROOT = Path(__file__).resolve().parents[4]
 SOURCE = os.environ.get("PDOS_INTAKE_REAL")
 OUTPUT = os.environ.get("PDOS_INTAKE_OUTPUT_DIR")
 ONLY = set(filter(None, os.environ.get("PDOS_INTAKE_ONLY", "").split(",")))
-CASES = json.loads((ROOT / "docs/reports/evidence/progress-intake-20261122/debug-cases.json")
-                   .read_text())["cases"]
+EVIDENCE = ROOT / "docs/reports/evidence/progress-intake-20261122"
+CASES = [case for name in ("debug-cases.json", "file-cases.json")
+         for case in json.loads((EVIDENCE / name).read_text())["cases"]]
 GOAL = "把我刚贴入的这段内容整理进本项目：逐条抽出事实，能对上对象的准备候选，对不上的记为观察。"
+# A discussion excerpt starts the way the thread's “交给小Pai整理” does
+# (DISCUSSION_GOAL in web/src/lib/progress-intake.ts).
+DISCUSSION_GOAL = ("把我从讨论里选出的这几条消息整理进本项目：逐条抽出事实，能对上对象的准备候选，"
+                   "对不上的记为观察。别人说的事只记为观察，等他们本人确认。")
+# Each run's own token budget; the rerun driver lowers it to cap one case.
+RUN_TOKENS = int(os.environ.get("PDOS_INTAKE_RUN_TOKENS", "2000000"))
 REPLY = "没有更多信息，请按原文现有内容整理，对不上的记为观察。"
 RUN_SECONDS = 900
 OBSERVATION = "progress-intake-real-observation/v1"
@@ -63,6 +78,32 @@ pytestmark = pytest.mark.skipif(
     reason="Opt-in real-provider run: set PDOS_INTAKE_REAL and PDOS_INTAKE_OUTPUT_DIR",
 )
 SELECTED = [case for case in CASES if not ONLY or case["id"] in ONLY]
+
+
+def source_artifact(setup, tmp_path, case):
+    """The case's project source: pasted text, or an uploaded, scanned and parsed file."""
+    if "file" not in case:
+        excerpt = case["case_type"] == "讨论摘录"
+        registered = post(setup, cmd(setup, "evidence.artifact.register", {
+            "title": f"{'讨论摘录' if excerpt else '进展原文'} · {case['id']}",
+            "content": case["text"],
+            "source_label": "本人从项目讨论选出的消息" if excerpt else "本人贴入的消息或纪要",
+            "visibility": "category",
+        }))
+        assert registered.status_code == 200, registered.text
+        return registered.json()["subject_id"]
+    content, filename = build(case["file"])
+    store = JournaledLocalObjectStore(tmp_path / "synthetic-originals")
+    client = TestClient(create_app(setup.engine, setup.auth, object_store=store,
+                                   security_runtime=synthetic_runtime(SyntheticScanner())))
+    try:
+        work = SimpleNamespace(setup=setup, store=store, client=client)
+        original = uploaded(work, content=content, filename=filename, visibility="category",
+                            title=filename, source_label="本人上传的进展文件")
+        return str(parsed(work, original))
+    finally:
+        client.close()
+        store.close()
 
 
 def observed(setup, run_id):
@@ -103,8 +144,24 @@ def observed(setup, run_id):
             "questions": [item.get("question") or item.get("text") or ""
                           for item in result.get("questions") or []],
             "rows": rows, "candidates": candidates, "refused": refused, "tools": tools,
-            "loaded_skills": loaded,
+            "loaded_skills": loaded, "failed_calls": failed_calls(calls, events),
+            "main_turns": sum(1 for call in calls if call.tool == "model"
+                              and (call.execution_binding or {}).get("isolation") == "main"),
         }
+
+
+def failed_calls(calls, events):
+    """Main-loop calls the model sent that never finished. A call refused before it runs
+    (argument shape, scope, a repeated failure) leaves no tool-call row, only the model's
+    request. The isolated extraction's own calls finish inside the subtask and are skipped."""
+    finished = {event.body.get("call_id") for event in events
+                if event.body.get("type") == "tool_finished"}
+    return [{"tool": sent.get("name"), "call_id": sent.get("id"),
+             "arguments": sent.get("arguments")}
+            for call in calls if call.tool == "model"
+            and (call.execution_binding or {}).get("isolation") == "main"
+            for sent in (call.result or {}).get("calls") or []
+            if sent.get("name") != "skill.load" and sent.get("id") not in finished]
 
 
 @pytest.mark.parametrize("setup", [{"test_authorization_hours": 4}], indirect=True)
@@ -123,18 +180,17 @@ def test_real_model_routes_case(setup, tmp_path, monkeypatch, case):
     with Session(setup.admin) as session, session.begin():
         session.add(TenantSkillEnablement(tenant_id=setup.tenant, skill_key=skill.key,
                                           enabled=True))
-    registered = post(setup, cmd(setup, "evidence.artifact.register", {
-        "title": f"进展原文 · {case['id']}", "content": case["text"],
-        "source_label": "本人贴入的消息或纪要", "visibility": "category",
-    }))
-    assert registered.status_code == 200, registered.text
-    artifact = registered.json()["subject_id"]
+    # A file case installs the synthetic scan runtime on the engine; put back what was there.
+    monkeypatch.setattr(setup.engine, "_pdos_security_runtime",
+                        getattr(setup.engine, "_pdos_security_runtime", None), raising=False)
+    artifact = source_artifact(setup, tmp_path, case)
     runs = f"/v1/categories/{setup.category}/agent-runs"
 
     async def one(environment, http):
         began = time.monotonic()
         started = await http.post(runs, headers=setup.headers, json={
-            "goal": GOAL, "idempotency_key": str(uuid4()), "product_id": context["product_id"],
+            "goal": DISCUSSION_GOAL if case.get("case_type") == "讨论摘录" else GOAL,
+            "idempotency_key": str(uuid4()), "product_id": context["product_id"],
             "project_id": context["project_id"],
             "sources": [{"artifact_id": artifact, "expected_revision": 1}],
             "requested_skills": [{"key": skill.key, "version": skill.version,
@@ -176,7 +232,7 @@ def test_real_model_routes_case(setup, tmp_path, monkeypatch, case):
 
             def binding(*args):
                 value = bootstrap.binding_for(*args)
-                value.token_limit = 2_000_000
+                value.token_limit = RUN_TOKENS
                 return value
 
             app = create_app(setup.engine, setup.auth, agent_runtime_ports=ports,

@@ -2,14 +2,14 @@
   "version": "progress-intake-real-observation/v1",
   "case": "PI-06",
   "status": "completed",
-  "seconds": 305.8,
+  "seconds": 111.5,
   "clarifications": [],
   "model": "MiniMax-M3",
   "model_version": "MiniMax-M3",
   "skill": {
     "key": "progress_intake",
-    "version": "0.1.1-draft",
-    "digest": "ee08f19c3e14ea6a99ba17c43003787721a0511e83c222080bf4a2407e7580f4"
+    "version": "0.1.4-draft",
+    "digest": "df257a17a395302a3d79bf9eda96f49755cf596a448ed36fbe00d5af3ae42994"
   },
   "seeded": {
     "materials": [
@@ -38,36 +38,36 @@
   },
   "seeded_ids": {
     "tasks": {
-      "底座图纸修改": "9777717b-8381-400a-99d1-180af6e8fad1",
-      "手柄卡扣出图": "ba38854c-1ed7-4074-8f1f-dc4610e7b5fd",
-      "包装结构图": "013523d9-12d4-4f91-8121-57b609e9b96f"
+      "底座图纸修改": "45a91199-0990-4257-abbc-135293edf9b8",
+      "手柄卡扣出图": "a2fc4f3b-d8ca-4193-b815-2177ba20a21c",
+      "包装结构图": "1f8b8f5b-1be8-4a5e-b2d2-2776a999bcc4"
     },
     "people": {
-      "self": "479325a5-cb6b-4ea0-ba89-5e2f3e833e0f",
-      "周工": "bbe2e44d-45e0-4796-87bb-7b6aa2b36f97"
+      "self": "284d1498-5a2d-4569-a461-4f87d87a78de",
+      "周工": "599b2ebd-a8b3-47d8-818e-20cb157a493b"
     }
   },
-  "run_id": "92246653-1866-4207-88a2-ffa367c883fb",
+  "run_id": "fa42297c-848f-46bb-ae3c-a6c8e5c811a1",
   "state": "completed",
   "error_code": null,
-  "used_tokens": 268495,
+  "used_tokens": 147138,
   "held_tokens": 0,
-  "answer": "这段内容共抽出 2 条事实：1 条备为候选（供方承诺），1 条记为观察（实到到货）。两条都还在候选区，等你逐条确认后才写入。\n\n候选·供方承诺（声称，未到货）：气缸管再补 400 支。原文只写“周五”，按今天 2026-11-23（周一）推算为 2026-11-27；时刻沿用本 Build 既有承诺的当日 09:00（Asia/Shanghai）。供方名称原文没写，暂按本 Build 既有承诺的 SYN-SUPPLIER 记——这两处推算请你核对。承诺只是供方说法，不计入齐套。\n\n观察·实到（未核实）：仓库称今天到货气缸管 800 支。原文没说对应哪个订单或哪条供方承诺，本流程没有物料到货的登记项，所以只记为观察。\n\n本次没有任务开工/完成、样件就绪这类事实，因此没有需要他人本人办理的事项。",
+  "answer": "这段内容抽出 2 条事实：1 条已备成供方承诺候选，1 条记为待核观察，两条都在候选区等你逐条确认。\n\n供方承诺（Build「Synthetic first prototype」/ 气缸管）\n· 声称：供方称另 400 支气缸管周五补齐（推为 11 月 27 日 09:00），承诺不计入齐套。\n\n观察\n· 实到待核：仓库称气缸管今日到货 800 支，原文只有“今天”，本项目无对应到货/库存登记。\n\n需你核对：原文未写供方名称，代号按原文记为“供方”；“周五”按今日 11 月 24 日（周二）推为 11 月 27 日，时区取 Asia/Shanghai。",
   "unfinished": [],
   "questions": [],
   "rows": [
     {
       "locator": "line:1",
-      "quote": "气缸管今天到了 800 支",
+      "quote": "仓库：气缸管今天到了 800 支",
       "kind": "other",
       "missing": [
-        "原文未说明该批到货对应的订单或供方承诺"
+        "具体到货日期（原文只写“今天”）"
       ],
       "speaker": "仓库",
       "subject": "气缸管",
       "assertion": "actual",
       "date_text": "今天",
-      "statement": "仓库今天收到气缸管 800 支，属实到",
+      "statement": "仓库称气缸管今天到货 800 支",
       "quantity_text": "800 支"
     },
     {
@@ -75,14 +75,14 @@
       "quote": "另外 400 支供方说周五补齐",
       "kind": "supplier_commitment",
       "missing": [
-        "“周五”对应的具体日期原文未写明",
-        "供方名称原文未指明"
+        "供方名称",
+        "“周五”对应的具体日期"
       ],
       "speaker": "供方",
       "subject": "气缸管",
       "assertion": "claimed",
       "date_text": "周五",
-      "statement": "供方称周五补齐另外 400 支气缸管，属供方承诺，尚未到货",
+      "statement": "供方称另外 400 支气缸管周五补齐",
       "quantity_text": "400 支"
     }
   ],
@@ -90,28 +90,28 @@
     {
       "operation": "supply.commitment.record",
       "payload": {
-        "reason": "原文只写“周五”，按本次对话当天 2026-11-23（周一）推算为 2026-11-27；时刻沿用本 Build 现有承诺的当日 09:00（Asia/Shanghai）。供方名称原文未指明，按本 Build 既有承诺记为 SYN-SUPPLIER，待确认人核对。",
+        "reason": null,
         "record": {
           "text": "另外 400 支供方说周五补齐",
           "unit": "支",
           "action": "create",
-          "build_id": "67853099-e93a-4106-a693-464ab86e857b",
+          "build_id": "76a36215-09eb-4152-88e2-c921f0f4faa4",
           "quantity": "400",
-          "material_id": "8419bd4b-604d-4767-a7e4-04a49788cd72",
+          "material_id": "8c44833b-4e57-407d-a36e-ffe8fdcd3ea4",
           "promised_at": "2026-11-27T01:00:00Z",
-          "supplier_ref": "SYN-SUPPLIER",
+          "supplier_ref": "供方",
           "original_timezone": "Asia/Shanghai",
           "expected_build_revision": 1
         },
         "sources": [
           {
-            "id": "02324fdb-64fe-4d73-a485-fa46ecf142dc",
+            "id": "b671521c-de58-4c92-be8b-da55e0abd23e",
             "kind": "artifact",
             "position": "line:1;quote_sha256:321e37a68332a8add102943db64f3ba4a8eb16bb1c102ab85154bdee11927c3d",
             "revision": 1
           }
         ],
-        "statement": "供方称周五补齐另外 400 支气缸管，属供方承诺，尚未到货。",
+        "statement": null,
         "commitment": null
       },
       "facts": [
@@ -121,8 +121,8 @@
           "locator": "line:1",
           "revision": 1,
           "assertion": "claimed",
-          "statement": "供方称周五补齐另外 400 支气缸管，属供方承诺，尚未到货",
-          "artifact_id": "02324fdb-64fe-4d73-a485-fa46ecf142dc"
+          "statement": "供方称另外 400 支气缸管周五补齐",
+          "artifact_id": "b671521c-de58-4c92-be8b-da55e0abd23e"
         }
       ]
     },
@@ -131,44 +131,44 @@
       "payload": {
         "mode": "observation",
         "note": null,
-        "stage": "采购到货",
+        "stage": null,
         "topic": "气缸管到货",
         "anchor": {
-          "id": "9f0fecde-2912-4474-a7ef-b91c64a67782",
+          "id": "74f595c6-08b7-433d-a4c9-ecff04526d73",
           "kind": "project"
         },
         "subject": {
-          "id": "21ed806e-9b9a-4439-8ab6-a2206fecfb63",
-          "kind": "product"
+          "id": "74f595c6-08b7-433d-a4c9-ecff04526d73",
+          "kind": "project"
         },
         "customer": null,
         "evidence": [
           {
-            "quote": "气缸管今天到了 800 支",
+            "quote": "仓库：气缸管今天到了 800 支",
             "stance": "supports",
             "locator": {
               "line": 1
             },
-            "source_id": "02324fdb-64fe-4d73-a485-fa46ecf142dc",
+            "source_id": "b671521c-de58-4c92-be8b-da55e0abd23e",
             "source_kind": null,
             "source_type": "original"
           }
         ],
         "inferred": false,
-        "statement": "仓库称今天（2026-11-23）到货气缸管 800 支，属实到；原文未说明对应订单或供方承诺，本流程无物料到货登记项，记为观察待核对。",
-        "occurred_at": "2026-11-23T00:00:00+08:00",
+        "statement": "仓库称气缸管今日到货 800 支；原文只写“今天”，未写具体到货日期，且无对应到货/库存登记记录。",
+        "occurred_at": "2026-11-24T00:00:00Z",
         "request_ref": null,
         "confirmation_token": null
       },
       "facts": [
         {
           "kind": "other",
-          "quote": "气缸管今天到了 800 支",
+          "quote": "仓库：气缸管今天到了 800 支",
           "locator": "line:1",
           "revision": 1,
           "assertion": "actual",
-          "statement": "仓库今天收到气缸管 800 支，属实到",
-          "artifact_id": "02324fdb-64fe-4d73-a485-fa46ecf142dc"
+          "statement": "仓库称气缸管今天到货 800 支",
+          "artifact_id": "b671521c-de58-4c92-be8b-da55e0abd23e"
         }
       ]
     }
@@ -176,7 +176,7 @@
   "refused": [],
   "tools": {
     "model": {
-      "completed": 9
+      "completed": 6
     },
     "evidence.extract": {
       "completed": 1
@@ -184,23 +184,16 @@
     "evidence.artifact.read": {
       "completed": 1
     },
-    "product.baseline.read": {
-      "completed": 1
-    },
-    "build.read": {
-      "completed": 1
-    },
     "supply.commitment.read": {
-      "completed": 1
-    },
-    "work.external_wait.read": {
       "completed": 1
     }
   },
   "loaded_skills": [
     {
       "key": "progress_intake",
-      "version": "0.1.1-draft"
+      "version": "0.1.4-draft"
     }
-  ]
+  ],
+  "failed_calls": [],
+  "main_turns": 4
 }

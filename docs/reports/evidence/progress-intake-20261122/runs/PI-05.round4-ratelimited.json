@@ -1,0 +1,144 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PI-05",
+  "status": "partial",
+  "seconds": 68.6,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.7-draft",
+    "digest": "95e88b601fc9a68abf66e395485b34443f3f303c7e4b1ea5d5a5c17561d72956"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "4f9e4328-288e-454c-b295-4fe495156b1d",
+      "手柄卡扣出图": "55df5201-a984-40b7-a4fb-40c41dc470ac",
+      "包装结构图": "5cec9c88-95fc-4c74-8c04-490e3bb9728a"
+    },
+    "people": {
+      "self": "ba0e2220-8ccd-44b9-8789-0906b9790779",
+      "周工": "52a77e97-7b95-4deb-859e-4a5a2d40800d"
+    }
+  },
+  "run_id": "819c1c87-4ee9-44ef-a4e2-bdfd48f2d2aa",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 48925,
+  "held_tokens": 0,
+  "answer": "模型服务暂时限流，请稍等一两分钟再试。已完成的动作和已核对的结果都已保留。",
+  "unfinished": [
+    "剩余目标尚未完成"
+  ],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:2",
+      "quote": "决定：电机供方维持 A 家",
+      "kind": "decision",
+      "missing": [
+        "纪要日期",
+        "决策人"
+      ],
+      "speaker": null,
+      "subject": "电机供方 A 家",
+      "assertion": "actual",
+      "date_text": null,
+      "statement": "评审决定电机供方维持 A 家",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:2",
+      "quote": "B 家作为备选继续送样",
+      "kind": "decision",
+      "missing": [
+        "送样时间表",
+        "样件数量"
+      ],
+      "speaker": null,
+      "subject": "电机供方 B 家（备选）",
+      "assertion": "actual",
+      "date_text": null,
+      "statement": "评审决定 B 家作为备选供方并继续送样",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:3",
+      "quote": "工艺组下周二前给出 EOL 治具方案",
+      "kind": "action_item",
+      "missing": [
+        "纪要日期",
+        "负责人姓名"
+      ],
+      "speaker": null,
+      "subject": "EOL 治具方案（工艺组）",
+      "assertion": "planned",
+      "date_text": "下周二前",
+      "statement": "工艺组下周二前给出 EOL 治具方案",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:4",
+      "quote": "品质组跟进 B 家样品噪声复测",
+      "kind": "action_item",
+      "missing": [
+        "跟进期限",
+        "负责人姓名"
+      ],
+      "speaker": null,
+      "subject": "B 家样品噪声复测（品质组）",
+      "assertion": "planned",
+      "date_text": null,
+      "statement": "品质组跟进 B 家样品噪声复测",
+      "quantity_text": null
+    }
+  ],
+  "candidates": [],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 3,
+      "failed": 1
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.7-draft"
+    }
+  ],
+  "failed_calls": [],
+  "main_turns": 2
+}

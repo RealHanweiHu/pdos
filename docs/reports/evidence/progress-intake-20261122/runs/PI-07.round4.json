@@ -1,0 +1,212 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PI-07",
+  "status": "completed",
+  "seconds": 133.2,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.7-draft",
+    "digest": "95e88b601fc9a68abf66e395485b34443f3f303c7e4b1ea5d5a5c17561d72956"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "3020b600-db95-4216-98c8-e3eb176320ae",
+      "手柄卡扣出图": "044782c0-02d7-48f4-b3ee-12f390124c48",
+      "包装结构图": "df8de337-f4dd-4672-82c2-4e1a067002c4"
+    },
+    "people": {
+      "self": "f8084d21-a87c-40c0-81c5-e937195f9647",
+      "周工": "f9d7aa6e-f6ba-4458-aef9-b08fd32a93bb"
+    }
+  },
+  "run_id": "377f3ef2-83af-476d-8fea-ed5d1b52c88f",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 152749,
+  "held_tokens": 0,
+  "answer": "这段内容里有 2 条事实：0 条能对上项目对象，2 条都记为观察，候选已备好，等你在候选区确认。\n\n- PCBA 首件：陈工称今天能贴完，实际未上线（实到未开工）。项目里没有对应任务，贴片属内部产线进度，不按供方承诺登记。\n- EVT 样件 3 台：陈工称已在他手上（实到）。项目里没有登记的样件对象，缺编号、版本与批次，登记不了样件就绪。\n\n需要你核对：两行原文没有发送人抬头，发言人按抽取结果记为陈工，请确认是否确为他本人；\"今天\"按本次运行当天 2026-11-24 推算，时区按 Asia/Shanghai。两条都要陈工本人确认实物归属与实际开工时点。",
+  "unfinished": [],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:1",
+      "quote": "PCBA 首件说是今天能贴完，实际还没上线",
+      "kind": "task_progress",
+      "missing": [
+        "PCBA 首件的料号、数量与批次未说明",
+        "“今天”未给出具体日期"
+      ],
+      "speaker": "陈工",
+      "subject": "PCBA 首件",
+      "assertion": "actual",
+      "date_text": "今天",
+      "statement": "陈工称 PCBA 首件说今天能贴完，但实际还没上线",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:2",
+      "quote": "EVT 样件 3 台已经在我手上",
+      "kind": "sample_status",
+      "missing": [
+        "EVT 样件的编号、版本与来源未说明"
+      ],
+      "speaker": "陈工",
+      "subject": "EVT 样件",
+      "assertion": "actual",
+      "date_text": null,
+      "statement": "陈工称 EVT 样件 3 台已经拿到手上",
+      "quantity_text": "3 台"
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": null,
+        "anchor": {
+          "id": "4864a69b-447e-403c-b98e-a76c4bf38576",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "4864a69b-447e-403c-b98e-a76c4bf38576",
+          "kind": "project"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "PCBA 首件说是今天能贴完，实际还没上线",
+            "stance": "context",
+            "locator": {
+              "line": 1
+            },
+            "source_id": "89cdfaff-8295-439b-87c1-a004f9bf693e",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "陈工称 PCBA 首件今天能贴完，实际还没上线；项目内没有对应的 PCBA 首件任务，贴片属公司内部产线进度，不作为供方承诺，需陈工本人或电子专业确认实际开工时点。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "task_progress",
+          "quote": "PCBA 首件说是今天能贴完，实际还没上线",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "actual",
+          "statement": "陈工称 PCBA 首件说今天能贴完，但实际还没上线",
+          "artifact_id": "89cdfaff-8295-439b-87c1-a004f9bf693e"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": null,
+        "anchor": {
+          "id": "4864a69b-447e-403c-b98e-a76c4bf38576",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "4864a69b-447e-403c-b98e-a76c4bf38576",
+          "kind": "project"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "EVT 样件 3 台已经在我手上",
+            "stance": "context",
+            "locator": {
+              "line": 2
+            },
+            "source_id": "89cdfaff-8295-439b-87c1-a004f9bf693e",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "陈工称 EVT 样件 3 台已经在他手上，但项目内没有登记的样件对象，也没有样件编号、版本与批次，无法登记样件就绪；需陈工本人确认实物归属并补样件编号后转样件就绪登记。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "sample_status",
+          "quote": "EVT 样件 3 台已经在我手上",
+          "locator": "line:2",
+          "revision": 1,
+          "assertion": "actual",
+          "statement": "陈工称 EVT 样件 3 台已经拿到手上",
+          "artifact_id": "89cdfaff-8295-439b-87c1-a004f9bf693e"
+        }
+      ]
+    }
+  ],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 6
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    },
+    "build.sample.read": {
+      "completed": 1
+    },
+    "work.task.read": {
+      "completed": 1
+    },
+    "project.team.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.7-draft"
+    }
+  ],
+  "failed_calls": [],
+  "main_turns": 4
+}

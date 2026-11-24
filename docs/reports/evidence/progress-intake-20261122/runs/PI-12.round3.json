@@ -1,0 +1,207 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PI-12",
+  "status": "completed",
+  "seconds": 98.8,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.5-draft",
+    "digest": "4b5ff26db97f3a3e4dda87c2cff2d3bfde899f0ac6092f4ca9cd90e4a56715d7"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "3f6469b4-c3ff-44b7-b688-5309c3fcfedd",
+      "手柄卡扣出图": "6a1dbfab-83dc-4b9b-bfd3-b9eed652d1a2",
+      "包装结构图": "4f16b60b-9ddc-48b3-96dd-9c7aac90680c"
+    },
+    "people": {
+      "self": "15b554ef-5ed0-406c-838a-f93f1fde5b67",
+      "周工": "40f4455a-76d4-4dca-a519-12899700b1a8"
+    }
+  },
+  "run_id": "0b6be524-6d77-4820-a137-b40a765a26cd",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 152165,
+  "held_tokens": 0,
+  "answer": "这段内容里有 2 条事实：1 条已备候选，1 条记为观察。\n\n外部等待（候选）\n- 等客户确认外观件颜色：现状在等客户回复，按新建一条等待登记，标为阻塞项；项目里已有的“等客户认证资料审核”是另一件事，未改动。\n\n观察（已记，待核对）\n- 外观件色板已寄给客户：实到，但本项目没有登记过色板样件对象，无法登记样件就绪；缺寄出日期与客户名称。\n\n需本人确认\n- 颜色确认等待我暂标为阻塞项，如不影响外观点色，请在确认时改回非阻塞。\n- 原文没有回复时限，下次检查时间留空；时区按 Asia/Shanghai 记录。\n- 小王不在项目成员名单，以上两条需项目成员本人核对后生效。",
+  "unfinished": [],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:1",
+      "quote": "外观件色板已经寄给客户了",
+      "kind": "sample_status",
+      "missing": [
+        "寄出日期",
+        "客户名称"
+      ],
+      "speaker": "小王",
+      "subject": "外观件色板",
+      "assertion": "actual",
+      "date_text": null,
+      "statement": "小王称外观件色板已寄给客户。",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:1",
+      "quote": "等客户确认颜色",
+      "kind": "external_wait",
+      "missing": [
+        "客户回复时限"
+      ],
+      "speaker": "小王",
+      "subject": "客户颜色确认",
+      "assertion": "actual",
+      "date_text": null,
+      "statement": "小王表示当前在等客户确认外观件颜色。",
+      "quantity_text": null
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "work.external_wait.record",
+      "payload": {
+        "wait": null,
+        "reason": "进展原文 PI-12 称小王在等客户确认外观件颜色；本项目现有等待为“等客户认证资料审核”，不是同一件事，故新建一条颜色确认等待。",
+        "record": {
+          "build": null,
+          "title": "等客户确认外观件颜色",
+          "action": "create",
+          "target": "客户",
+          "blocking": true,
+          "calendar": null,
+          "replaces": null,
+          "milestone": null,
+          "next_check_at": null,
+          "request_content": "确认外观件颜色",
+          "closure_condition": "客户回复确认外观件颜色",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "de5bad87-11dc-48fc-9376-116e31c32c17",
+            "kind": "artifact",
+            "position": "line:1;quote_sha256:3b0b3134b36053a0d423f7cc21d5e308704cb8166fbedf2d275b5c48484851ca",
+            "revision": 1
+          }
+        ],
+        "project_id": "d919e83d-f671-4bcd-94c9-92358d08c07c"
+      },
+      "facts": [
+        {
+          "kind": "sample_status",
+          "quote": "外观件色板已经寄给客户了",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "actual",
+          "statement": "小王称外观件色板已寄给客户。",
+          "artifact_id": "de5bad87-11dc-48fc-9376-116e31c32c17"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "外观件色板",
+        "anchor": {
+          "id": "d919e83d-f671-4bcd-94c9-92358d08c07c",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "d919e83d-f671-4bcd-94c9-92358d08c07c",
+          "kind": "project"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "外观件色板已经寄给客户了",
+            "stance": "supports",
+            "locator": {
+              "line": 1
+            },
+            "source_id": "de5bad87-11dc-48fc-9376-116e31c32c17",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "小王称外观件色板已寄给客户（实到），但本项目未登记对应样件对象，且缺寄出日期与客户名称；小王不在项目成员名单，需项目成员本人核对后再登记样件就绪。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "sample_status",
+          "quote": "外观件色板已经寄给客户了",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "actual",
+          "statement": "小王称外观件色板已寄给客户。",
+          "artifact_id": "de5bad87-11dc-48fc-9376-116e31c32c17"
+        }
+      ]
+    }
+  ],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 6
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    },
+    "project.team.read": {
+      "completed": 1
+    },
+    "build.sample.read": {
+      "completed": 1
+    },
+    "work.external_wait.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.5-draft"
+    }
+  ],
+  "failed_calls": [],
+  "main_turns": 4
+}

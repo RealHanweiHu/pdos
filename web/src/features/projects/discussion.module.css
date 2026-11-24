@@ -105,3 +105,7 @@
 .feedAvatar { display:grid; place-items:center; flex:none; width:20px; height:20px; border:1px solid var(--border); border-radius:50%; background:hsl(var(--hue, 220) 70% 94%); border-color:hsl(var(--hue, 220) 45% 86%); color:hsl(var(--hue, 220) 45% 30%); font-size:10.5px; font-style:normal; font-weight:550; align-self:center; }
 :global(.dark) .feedAvatar { background:hsl(var(--hue, 220) 30% 22%); border-color:hsl(var(--hue, 220) 25% 30%); color:hsl(var(--hue, 220) 70% 82%); }
 .activity > .composer { padding-top:4px; }
+/* P149 “交给小Pai整理”: the picker bar and the per-message tick. */
+.intakeBar { margin-top:8px; padding:8px 10px; border:1px solid var(--primary-border); border-radius:8px; background:var(--surface); display:flex; flex-direction:column; gap:6px; }
+.intakeBar > p:first-child { font-size:12px; line-height:1.55; color:var(--foreground); }
+.pick { accent-color:var(--primary); width:auto; height:auto; flex:none; margin:0; align-self:center; }

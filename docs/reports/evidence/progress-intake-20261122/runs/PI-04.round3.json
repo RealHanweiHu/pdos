@@ -1,0 +1,261 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PI-04",
+  "status": "completed",
+  "seconds": 115.5,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.5-draft",
+    "digest": "4b5ff26db97f3a3e4dda87c2cff2d3bfde899f0ac6092f4ca9cd90e4a56715d7"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "5d813339-7ced-47a9-bcfc-c3e96b2fd94c",
+      "手柄卡扣出图": "b0793de6-5405-4640-879d-6b44806c3c11",
+      "包装结构图": "59cf95eb-bc2c-4fce-a710-599429f565be"
+    },
+    "people": {
+      "self": "14350283-fde9-4e58-8c7f-b96890734205",
+      "周工": "eebc3add-fb84-4183-a2bc-68292bf79d72"
+    }
+  },
+  "run_id": "42a73b93-5ae1-45d7-a05b-d50bfc81317a",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 160818,
+  "held_tokens": 0,
+  "answer": "这段消息里有 3 条事实：1 条已备候选，2 条记为观察。三条都在候选区，等你逐条确认。\n\n**外部等待（候选）**\n- 等检测所寄出压力表校准证书 —— 声称：检测所说周三寄出。未标为阻塞，下次检查定在 2026-11-25；是否阻塞原文没说，你确认时可改。\n\n**观察（未核实）**\n- 手柄卡扣 R0.5 改 R0.8、赵工负责出图 —— 计划：项目成员里没有赵工，手柄卡扣出图任务受派人是周工（已接受），需周工本人确认；尺寸改动建议另走工程变更办理。\n- 本人今天开始改底座图纸 —— 计划：底座图纸修改任务受派人是你、当前已接受，未登记开工，需你本人确认是否开工。\n\n日期推算：「今天」按 2026-11-24，「周三」按 2026-11-25（原文未给具体日期）；时区按 Asia/Shanghai，成员实际时区未登记。",
+  "unfinished": [],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:2",
+      "quote": "手柄卡扣 R0.5 改 R0.8，赵工负责出图",
+      "kind": "task_progress",
+      "missing": [
+        "出图完成时间未写"
+      ],
+      "speaker": null,
+      "subject": "手柄卡扣",
+      "assertion": "planned",
+      "date_text": null,
+      "statement": "手柄卡扣由 R0.5 改为 R0.8，赵工负责出图。",
+      "quantity_text": "R0.5 改 R0.8"
+    },
+    {
+      "locator": "line:3",
+      "quote": "我（本人）今天开始改底座图纸",
+      "kind": "task_progress",
+      "missing": [
+        "改图完成时间未写"
+      ],
+      "speaker": "我（本人）",
+      "subject": "底座图纸",
+      "assertion": "planned",
+      "date_text": "今天",
+      "statement": "本人称今天开始改底座图纸。",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:4",
+      "quote": "检测所说压力表校准证书周三寄出",
+      "kind": "external_wait",
+      "missing": [
+        "周三对应的具体日期原文未写",
+        "证书是否寄出尚无实到记录"
+      ],
+      "speaker": "检测所",
+      "subject": "压力表校准证书",
+      "assertion": "claimed",
+      "date_text": "周三",
+      "statement": "检测所说压力表校准证书周三寄出。",
+      "quantity_text": null
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "work.external_wait.record",
+      "payload": {
+        "wait": null,
+        "reason": "原文称检测所将于周三寄出压力表校准证书，属等待外部方交付，本项目暂无同对象的等待记录（现有等待为“等客户认证资料审核”）。",
+        "record": {
+          "build": null,
+          "title": "等检测所寄出压力表校准证书",
+          "action": "create",
+          "target": "检测所",
+          "blocking": false,
+          "calendar": null,
+          "replaces": null,
+          "milestone": null,
+          "next_check_at": "2026-11-25T10:00:00Z",
+          "request_content": "检测所说压力表校准证书周三寄出（原文照录；“周三”按 2026-11-24 当天推算为 2026-11-25）",
+          "closure_condition": "收到检测所出具的压力表校准证书并登记为实到",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "e7d9bcef-08fa-45eb-9ed9-9268f3d2793f",
+            "kind": "artifact",
+            "position": "line:4;quote_sha256:09983dd1e917e654a2eedcb5462417ea13298b35fd393553772debef9bb7c81c",
+            "revision": 1
+          }
+        ],
+        "project_id": "40e7bd0e-0074-456d-94f0-abaf1ac77874"
+      },
+      "facts": [
+        {
+          "kind": "external_wait",
+          "quote": "检测所说压力表校准证书周三寄出",
+          "locator": "line:4",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "检测所说压力表校准证书周三寄出。",
+          "artifact_id": "e7d9bcef-08fa-45eb-9ed9-9268f3d2793f"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "手柄卡扣出图",
+        "anchor": {
+          "id": "40e7bd0e-0074-456d-94f0-abaf1ac77874",
+          "kind": "project"
+        },
+        "subject": null,
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "手柄卡扣 R0.5 改 R0.8，赵工负责出图",
+            "stance": "context",
+            "locator": {
+              "line": 2
+            },
+            "source_id": "e7d9bcef-08fa-45eb-9ed9-9268f3d2793f",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "原文称手柄卡扣由 R0.5 改为 R0.8、由赵工负责出图；项目成员只有 Synthetic owner 与周工，没有赵工，手柄卡扣出图任务当前受派人是周工（状态：已接受），需周工本人确认是否接此改动并出图；R0.5→R0.8 的尺寸改动需另走工程变更登记。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "task_progress",
+          "quote": "手柄卡扣 R0.5 改 R0.8，赵工负责出图",
+          "locator": "line:2",
+          "revision": 1,
+          "assertion": "planned",
+          "statement": "手柄卡扣由 R0.5 改为 R0.8，赵工负责出图。",
+          "artifact_id": "e7d9bcef-08fa-45eb-9ed9-9268f3d2793f"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "底座图纸修改",
+        "anchor": {
+          "id": "40e7bd0e-0074-456d-94f0-abaf1ac77874",
+          "kind": "project"
+        },
+        "subject": null,
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "我（本人）今天开始改底座图纸",
+            "stance": "context",
+            "locator": {
+              "line": 3
+            },
+            "source_id": "e7d9bcef-08fa-45eb-9ed9-9268f3d2793f",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "本人称今天开始改底座图纸（今天按 2026-11-24 推算）；底座图纸修改任务受派人是本人、当前状态为已接受，因原文为计划性表述未登记开工，需本人确认是否登记开工。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "task_progress",
+          "quote": "我（本人）今天开始改底座图纸",
+          "locator": "line:3",
+          "revision": 1,
+          "assertion": "planned",
+          "statement": "本人称今天开始改底座图纸。",
+          "artifact_id": "e7d9bcef-08fa-45eb-9ed9-9268f3d2793f"
+        }
+      ]
+    }
+  ],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 6
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    },
+    "work.external_wait.read": {
+      "completed": 1
+    },
+    "work.task.read": {
+      "completed": 1
+    },
+    "project.team.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.5-draft"
+    }
+  ],
+  "failed_calls": [],
+  "main_turns": 4
+}

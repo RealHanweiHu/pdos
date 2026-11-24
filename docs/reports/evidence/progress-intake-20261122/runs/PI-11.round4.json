@@ -1,0 +1,139 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PI-11",
+  "status": "completed",
+  "seconds": 102.7,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.7-draft",
+    "digest": "95e88b601fc9a68abf66e395485b34443f3f303c7e4b1ea5d5a5c17561d72956"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "a34410a2-7cf5-47f5-aab8-5caa320e3f78",
+      "手柄卡扣出图": "964ae2cf-4dee-42c8-9b5a-1be1497542c3",
+      "包装结构图": "bd3523d7-4a63-49d4-a106-3a8c8b54b5c3"
+    },
+    "people": {
+      "self": "32d78281-e139-4edb-8414-e09501aac97f",
+      "周工": "8cc7cb06-e17b-4ea5-a337-727a78d2f243"
+    }
+  },
+  "run_id": "5ec97dd0-c712-4015-879a-fe3afa2d9d01",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 145700,
+  "held_tokens": 0,
+  "answer": "这段内容抽出 1 条事实：1 条已备候选，无观察。\n\n候选（供方承诺·泵头，声称）：供方 SYN-SUPPLIER 的泵头到货日期由 3 月 5 日改到 3 月 12 日，数量 200 ea 不变，已挂在 \"Synthetic first prototype\" 的泵头物料上，状态为待确认。\n\n待核对：原文没写年份，按该承诺原有记录推为 2027 年；时间沿用原承诺的当地 09:00（Asia/Shanghai）。原文没写供方名称，候选沿用现有承诺里的 SYN-SUPPLIER。\n\n候选在候选区，需你本人确认后才会生效；其余物料、任务和样件没有涉及，无需他人办理。",
+  "unfinished": [],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:1",
+      "quote": "供方上午说泵头 3 月 5 日到，下午又说要推到 3 月 12 日",
+      "kind": "supplier_commitment",
+      "missing": [
+        "供方名称",
+        "泵头对应的具体物料与型号",
+        "具体年份"
+      ],
+      "speaker": "供方",
+      "subject": "泵头",
+      "assertion": "claimed",
+      "date_text": "3 月 5 日；3 月 12 日",
+      "statement": "供方上午称泵头 3 月 5 日到，下午改口称要推到 3 月 12 日，即同一物料的到货日期被改期。",
+      "quantity_text": null
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "supply.commitment.record",
+      "payload": {
+        "reason": null,
+        "record": {
+          "text": "供方上午说泵头 3 月 5 日到，下午又说要推到 3 月 12 日",
+          "unit": null,
+          "action": "revise",
+          "quantity": null,
+          "promised_at": "2027-03-12T01:00:00Z",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "971c8bb5-26d4-4018-a1e4-8fb31b291cdc",
+            "kind": "artifact",
+            "position": "line:1;quote_sha256:a003521a89f740c19079f2428676fdcf435a7102f9eb18b854c3f51d6a085802",
+            "revision": 1
+          }
+        ],
+        "statement": null,
+        "commitment": {
+          "id": "7ddda352-0781-45ae-af6f-520e5c7bd46c",
+          "revision": 1
+        }
+      },
+      "facts": [
+        {
+          "kind": "supplier_commitment",
+          "quote": "供方上午说泵头 3 月 5 日到，下午又说要推到 3 月 12 日",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "供方上午称泵头 3 月 5 日到，下午改口称要推到 3 月 12 日，即同一物料的到货日期被改期。",
+          "artifact_id": "971c8bb5-26d4-4018-a1e4-8fb31b291cdc"
+        }
+      ]
+    }
+  ],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 6
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    },
+    "supply.commitment.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.7-draft"
+    }
+  ],
+  "failed_calls": [],
+  "main_turns": 4
+}

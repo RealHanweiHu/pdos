@@ -46,6 +46,51 @@ OPERATIONS = frozenset({
 ACTUAL_ONLY = frozenset({"work.task.start", "work.task.submit", "build.sample.readiness.record"})
 
 
+def _target(operation, payload):
+    """The object revision a candidate changes; None when it changes none (an observation).
+
+    Confirming one candidate moves its object's revision, so a second candidate for the
+    same revision can only fail; a new supply commitment is keyed by its Build and material.
+    """
+    if operation == "work.external_wait.record" and payload.get("wait"):
+        return ("wait", str(payload["wait"]["id"]), int(payload["wait"]["revision"]))
+    if operation == "supply.commitment.record":
+        if payload.get("commitment"):
+            ref = payload["commitment"]
+            return ("commitment", str(ref["id"]), int(ref["revision"]))
+        record = payload.get("record") or {}
+        if record.get("action") == "create":
+            return ("material", str(record["build_id"]), str(record["material_id"]))
+    if operation in {"work.task.start", "work.task.submit"}:
+        return ("task", str(payload["task"]["id"]), int(payload["task"]["revision"]))
+    if operation == "build.sample.readiness.record":
+        return ("sample", str(payload["sample_id"]), int(payload["expected_sample_revision"]))
+    return None
+
+
+def _one_card_per_target(session, run, command, event_id):
+    """Refuse a second candidate in this run for an object revision that already has one."""
+    target = _target(command.operation, command.payload)
+    if target is None:
+        return
+    for other in session.scalars(select(AgentEvent).where(
+        AgentEvent.tenant_id == run.tenant_id,
+        AgentEvent.run_id == run.id,
+        AgentEvent.id != event_id,
+        AgentEvent.body["type"].astext == "domain_candidate",
+        AgentEvent.body["kind"].astext == KIND,
+    )):
+        frozen = other.body.get("command") or {}
+        if (other.body.get("cancel_epoch") == run.cancel_epoch
+                and _target(frozen.get("operation"), frozen.get("payload") or {}) == target):
+            raise DomainError(
+                "DUPLICATE_INTENT_CONFLICT",
+                "本次已为这个对象的同一修订备过一张候选，同一对象只能有一张。"
+                "这条不再备候选；它若有那张候选没写进去的内容，记为观察并写明对应哪张候选。",
+                detail={"reason_key": "intake_same_target", "candidate_event_id": str(other.id)},
+            )
+
+
 def _deny(reason="binding"):
     raise DomainError(
         "FORBIDDEN_SCOPE", "进展候选与本次运行、模型或抽取行无法核对。", 403,
@@ -169,6 +214,18 @@ class _Original:
             return None
         return found[0].derived_line_start, found[0].derived_line_end
 
+    def place(self, row):
+        """The page or cell holding a row cited by parsed line, for the person to read.
+        The row itself when it already names its page or cell, or the original has none."""
+        own = _location(row["locator"])
+        if own is None or own.kind != "line":
+            return row
+        for entry in self.entries:
+            if (entry.location.kind != "line"
+                    and entry.derived_line_start <= own.line <= entry.derived_line_end):
+                return {**row, "place": _wire(entry.location)}
+        return row
+
     def line_for(self, span, quote):
         """The parsed line inside ``span`` that holds the quote; its first line otherwise."""
         start, end = span
@@ -264,7 +321,7 @@ def seal_citations(session, ctx, run, operation, arguments, rows):
                 {"page": own.page} if own.kind == "page"
                 else {"sheet": own.sheet, "cell": own.cell} if own.kind == "cell" else {})}
             item["quote"] = found[0]["quote"]
-            used.append(found[0])
+            used.append(source.place(found[0]))
         return sealed, used
 
     sources = sealed.get("sources")
@@ -283,7 +340,7 @@ def seal_citations(session, ctx, run, operation, arguments, rows):
         supporting = [row for row in found if verbatim and _overlaps(verbatim, row["quote"])]
         chosen = supporting or ([] if verbatim else found[:1])
         _, ref["position"] = sealed_line(source, (chosen or found)[0])
-        used.extend(chosen)
+        used.extend(source.place(row) for row in chosen)
     if verbatim and not used:
         raise DomainError(
             "MISSING_REQUIRED_EVIDENCE",
@@ -362,6 +419,7 @@ def prepare(owner, scope, spec, arguments, intent_key):
             if previous.run_id != run.id or previous.body.get("command") != frozen:
                 raise DomainError("DUPLICATE_INTENT_CONFLICT", "原进展候选内容已变化。")
         else:
+            _one_card_per_target(session, run, command, event_id)
             body = {
                 "type": "domain_candidate",
                 "kind": KIND,
@@ -422,7 +480,8 @@ def _fact(row):
     return {
         "artifact_id": str(row["artifact_id"]),
         "revision": int(row["revision"]),
-        "locator": row["locator"],
+        # A PDF or Excel row cited by parsed line is shown by its page or cell.
+        "locator": row.get("place") or row["locator"],
         "quote": row["quote"],
         "kind": fields.get("kind"),
         "assertion": fields.get("assertion"),

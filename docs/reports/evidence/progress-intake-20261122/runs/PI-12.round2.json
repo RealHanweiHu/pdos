@@ -1,0 +1,233 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PI-12",
+  "status": "partial",
+  "seconds": 117.6,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.4-draft",
+    "digest": "df257a17a395302a3d79bf9eda96f49755cf596a448ed36fbe00d5af3ae42994"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "1b0883a0-0ab0-4242-b5ad-95644232f20b",
+      "手柄卡扣出图": "1563a03f-c6ac-4ffd-bf8f-9a52a1f082c9",
+      "包装结构图": "d317abc3-6b1f-48bc-b5da-0bfda5773109"
+    },
+    "people": {
+      "self": "3628f667-5f69-4855-8e22-26a297876ddf",
+      "周工": "3514422b-1ce2-49a4-9e10-817b094994a3"
+    }
+  },
+  "run_id": "a8a3b6dd-49b8-4b6e-8380-1c171d7d21d7",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 192613,
+  "held_tokens": 0,
+  "answer": "这段内容里有 2 条事实：1 条已备候选（外部等待），1 条记为观察（样件对不上对象）。\n\n**外部等待（候选·实际）**：新建「等客户确认外观件颜色」，对手方客户，关闭条件是客户确认颜色，按阻塞处理。\n\n**观察（候选）**：小王称外观件色板已寄给客户（实到），但本项目没有登记对应样件，无法登记样件就绪。\n\n两条都在候选区，等你逐条确认后才生效。说话人小王不在项目成员名单（在岗为 Synthetic owner、周工）；原话没给确认时限，下次检查时间留空，时区按 Asia/Shanghai 记录；是否阻塞是按影响后续出图推定的，请一并核对。",
+  "unfinished": [],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:1",
+      "quote": "外观件色板已经寄给客户了",
+      "kind": "sample_status",
+      "missing": [
+        "寄出日期",
+        "寄送或签收记录"
+      ],
+      "speaker": "小王",
+      "subject": "外观件色板",
+      "assertion": "actual",
+      "date_text": null,
+      "statement": "小王称外观件色板已寄给客户，实物已寄出。",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:1",
+      "quote": "等客户确认颜色",
+      "kind": "external_wait",
+      "missing": [
+        "客户确认时限"
+      ],
+      "speaker": "小王",
+      "subject": "客户确认颜色",
+      "assertion": "actual",
+      "date_text": null,
+      "statement": "当前在等客户确认外观件颜色，确认尚未完成。",
+      "quantity_text": null
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "样件",
+        "anchor": {
+          "id": "5a1888d1-7db9-42e8-8086-0e1da0116e1c",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "798c3990-dcfd-4c3a-8c93-243334888dff",
+          "kind": "product"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "外观件色板已经寄给客户了",
+            "stance": "supports",
+            "locator": {
+              "line": 1
+            },
+            "source_id": "89c6fba8-e380-486f-ac9d-4adb59298d6c",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "小王称外观件色板已寄给客户（实到），但本项目未登记对应样件，无法登记样件就绪；原文也没有寄出日期和寄送或签收记录，需先补建样件并核对寄出凭证。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "sample_status",
+          "quote": "外观件色板已经寄给客户了",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "actual",
+          "statement": "小王称外观件色板已寄给客户，实物已寄出。",
+          "artifact_id": "89c6fba8-e380-486f-ac9d-4adb59298d6c"
+        }
+      ]
+    },
+    {
+      "operation": "work.external_wait.record",
+      "payload": {
+        "wait": null,
+        "reason": "原文明确当前在等客户确认外观件颜色；项目内现有等待是“等客户认证资料审核”，标的与关闭条件不同，故另建一条等待。原话未给确认时限，next_check_at 留空。",
+        "record": {
+          "build": null,
+          "title": "等客户确认外观件颜色",
+          "action": "create",
+          "target": "客户",
+          "blocking": true,
+          "calendar": null,
+          "replaces": null,
+          "milestone": null,
+          "next_check_at": null,
+          "request_content": "等客户确认颜色",
+          "closure_condition": "客户确认外观件颜色",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "89c6fba8-e380-486f-ac9d-4adb59298d6c",
+            "kind": "artifact",
+            "position": "line:1;quote_sha256:3b0b3134b36053a0d423f7cc21d5e308704cb8166fbedf2d275b5c48484851ca",
+            "revision": 1
+          }
+        ],
+        "project_id": "5a1888d1-7db9-42e8-8086-0e1da0116e1c"
+      },
+      "facts": [
+        {
+          "kind": "sample_status",
+          "quote": "外观件色板已经寄给客户了",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "actual",
+          "statement": "小王称外观件色板已寄给客户，实物已寄出。",
+          "artifact_id": "89c6fba8-e380-486f-ac9d-4adb59298d6c"
+        }
+      ]
+    }
+  ],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 7
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    },
+    "work.external_wait.read": {
+      "completed": 1
+    },
+    "build.sample.read": {
+      "completed": 1
+    },
+    "project.team.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.4-draft"
+    }
+  ],
+  "failed_calls": [
+    {
+      "tool": "work.external_wait.record",
+      "call_id": "call_7d65pB8tuRx3E8ffpNabrNNz",
+      "arguments": {
+        "reason": "原文明确当前在等客户确认外观件颜色；项目内现有等待是“等客户认证资料审核”，标的与关闭条件均不同，故另建一条等待。原话未给确认时限，next_check_at 留空。",
+        "record": {
+          "title": "等客户确认外观件颜色",
+          "action": "create",
+          "target": "客户",
+          "blocking": true,
+          "request_content": "等客户确认颜色",
+          "closure_condition": "客户确认外观件颜色",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "89c6fba8-e380-486f-ac9d-4adb59298d6c",
+            "kind": "artifact",
+            "position": "line:1",
+            "revision": 1
+          }
+        ],
+        "project_id": "5a1888d1-7db9-42e8-8086-0e1da0116e1c"
+      }
+    }
+  ],
+  "main_turns": 5
+}

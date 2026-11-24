@@ -1,0 +1,412 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PI-03",
+  "status": "partial",
+  "seconds": 284.3,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.7-draft",
+    "digest": "95e88b601fc9a68abf66e395485b34443f3f303c7e4b1ea5d5a5c17561d72956"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "b743aeea-be37-43e3-8990-77776840d6aa",
+      "手柄卡扣出图": "b76832f2-cea8-4a7b-b27b-bbe5124aeccd",
+      "包装结构图": "108e9b53-b59c-4e65-bd26-77a84c68a121"
+    },
+    "people": {
+      "self": "508b53d0-08f0-4b03-9deb-6bfe2567fc81",
+      "周工": "6ae66196-3be0-4ea3-8418-87cb1a07a2d0"
+    }
+  },
+  "run_id": "696eeab2-ba1f-4761-9e45-2349243a0b09",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 306024,
+  "held_tokens": 0,
+  "answer": "这段内容里有 3 条事实：3 条都备成观察候选，没有能直接登记为承诺、任务或样件就绪的项；候选都在本次对话的候选区，你逐条确认后才会生效。\n\n**客户认证审核（声称）** —— 客户邮件说认证资料仍在审、下周给回复，对应项目里已有的等待「等客户认证资料审核」；对方承诺没落到具体回复日，待你定下日期再补登记。\n\n**EVT 样件（实到）** —— 李工称 12 台今天已到实验室；项目里没有登记对应样件实物，样件就绪登记不了。\n\n**跌落测试（计划）** —— 张工说排在周四；任务清单里没有这项，张工也不在成员名单，开工登记不了，是否建任务需作者本人确认。\n\n日期推算：今天＝2026-11-24，周四＝2026-11-26，\"下周\"没有具体日；时区按项目既有等待用 Asia/Shanghai。",
+  "unfinished": [],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:1",
+      "quote": "EVT 样件 12 台今天已到实验室",
+      "kind": "sample_status",
+      "missing": [],
+      "speaker": "李工",
+      "subject": "EVT 样件",
+      "assertion": "actual",
+      "date_text": "今天",
+      "statement": "李工称 EVT 样件 12 台今天已到实验室。",
+      "quantity_text": "12 台"
+    },
+    {
+      "locator": "line:2",
+      "quote": "跌落测试排在周四",
+      "kind": "task_progress",
+      "missing": [
+        "周四对应的具体日期",
+        "测试执行人"
+      ],
+      "speaker": "张工",
+      "subject": "跌落测试",
+      "assertion": "planned",
+      "date_text": "周四",
+      "statement": "张工说跌落测试排在周四。",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:3",
+      "quote": "认证资料还在审，下周给回复",
+      "kind": "external_wait",
+      "missing": [
+        "具体回复日期",
+        "认证审核结论"
+      ],
+      "speaker": "客户（某车品牌）",
+      "subject": "客户认证资料审核",
+      "assertion": "claimed",
+      "date_text": "下周",
+      "statement": "客户邮件称认证资料仍在审，下周给回复。",
+      "quantity_text": null
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "样件到位",
+        "anchor": {
+          "id": "adf47d33-4cfe-4b82-9ccf-1a8e9404b35f",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "adf47d33-4cfe-4b82-9ccf-1a8e9404b35f",
+          "kind": "project"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "EVT 样件 12 台今天已到实验室",
+            "stance": "context",
+            "locator": {
+              "line": 1
+            },
+            "source_id": "79a53116-3a74-43a1-87a6-4521ba0c6306",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "李工称 EVT 样件 12 台今天已到实验室（实到）；本项目未登记对应样件实物，李工也不在项目成员名单中，无法登记样件就绪，需本人补样件归属后再登记。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "sample_status",
+          "quote": "EVT 样件 12 台今天已到实验室",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "actual",
+          "statement": "李工称 EVT 样件 12 台今天已到实验室。",
+          "artifact_id": "79a53116-3a74-43a1-87a6-4521ba0c6306"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "测试计划",
+        "anchor": {
+          "id": "adf47d33-4cfe-4b82-9ccf-1a8e9404b35f",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "adf47d33-4cfe-4b82-9ccf-1a8e9404b35f",
+          "kind": "project"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "跌落测试排在周四",
+            "stance": "context",
+            "locator": {
+              "line": 2
+            },
+            "source_id": "79a53116-3a74-43a1-87a6-4521ba0c6306",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "张工说跌落测试排在周四（计划，非开工）；本项目任务清单里没有“跌落测试”这项任务，张工也不在成员名单中，无法登记开工，需该消息作者本人确认是否另建任务（可用工作管理建）。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "task_progress",
+          "quote": "跌落测试排在周四",
+          "locator": "line:2",
+          "revision": 1,
+          "assertion": "planned",
+          "statement": "张工说跌落测试排在周四。",
+          "artifact_id": "79a53116-3a74-43a1-87a6-4521ba0c6306"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "客户认证审核",
+        "anchor": {
+          "id": "adf47d33-4cfe-4b82-9ccf-1a8e9404b35f",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "adf47d33-4cfe-4b82-9ccf-1a8e9404b35f",
+          "kind": "project"
+        },
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "认证资料还在审，下周给回复",
+            "stance": "context",
+            "locator": {
+              "line": 3
+            },
+            "source_id": "79a53116-3a74-43a1-87a6-4521ba0c6306",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "客户邮件称认证资料仍在审、下周给回复（声称），对应本项目既有等待「等客户认证资料审核」；对方承诺未落到具体回复日，先作观察，待本人定下具体日期后再补登记为对方承诺。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "external_wait",
+          "quote": "认证资料还在审，下周给回复",
+          "locator": "line:3",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "客户邮件称认证资料仍在审，下周给回复。",
+          "artifact_id": "79a53116-3a74-43a1-87a6-4521ba0c6306"
+        }
+      ]
+    }
+  ],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 9
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    },
+    "work.external_wait.read": {
+      "completed": 1
+    },
+    "work.task.read": {
+      "completed": 1
+    },
+    "build.sample.read": {
+      "completed": 1
+    },
+    "project.team.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.7-draft"
+    }
+  ],
+  "failed_calls": [
+    {
+      "tool": "work.external_wait.record",
+      "call_id": "call_db9f35224dd340a68b79ae18",
+      "arguments": {
+        "wait": {
+          "id": "0e69b147-6ba9-4f36-984b-ca469ab20281",
+          "revision": 1
+        },
+        "reason": "客户邮件称认证资料仍在审、下周给回复，对应本项目既有外部等待「等客户认证资料审核」，登记对方承诺。原文只说“下周”，未落到具体日期，promised_at 留空待本人核对。",
+        "record": {
+          "text": "认证资料还在审，下周给回复",
+          "action": "commitment",
+          "promised_at": ":",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "79a53116-3a74-43a1-87a6-4521ba0c6306",
+            "kind": "artifact",
+            "position": "line:3",
+            "revision": 1
+          }
+        ],
+        "project_id": "adf47d33-4cfe-4b82-9ccf-1a8e9404b35f"
+      }
+    },
+    {
+      "tool": "scope_note.observation.record",
+      "call_id": "call_5174e0cb46164b9790c349e3",
+      "arguments": {
+        "mode": "observation",
+        "topic": "样件到位",
+        "anchor": {
+          "id": "adf47d33-4cfe-4b82-9ccf-1a8e9404b35f",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "adf47d33-4cfe-4b82-9ccf-1a8e9404b35f",
+          "kind": "project"
+        },
+        "evidence": [
+          {
+            "quote": "EVT 样件 12 台今天已到实验室",
+            "stance": "context",
+            "locator": {
+              "at": "line:1"
+            },
+            "source_id": "79a53116-3a74-43a1-87a6-4521ba0c6306",
+            "source_kind": "project",
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "李工称 EVT 样件 12 台今天已到实验室（实到）；本项目尚未登记对应样件实物，无样件编号可挂，记不下样件就绪，需本人补样件归属后再登记。"
+      }
+    },
+    {
+      "tool": "scope_note.observation.record",
+      "call_id": "call_fb93da79743d45168c3e9605",
+      "arguments": {
+        "mode": "observation",
+        "topic": "测试计划",
+        "anchor": {
+          "id": "adf47d33-4cfe-4b82-9ccf-1a8e9404b35f",
+          "kind": "project"
+        },
+        "subject": {
+          "id": "adf47d33-4cfe-4b82-9ccf-1a8e9404b35f",
+          "kind": "project"
+        },
+        "evidence": [
+          {
+            "quote": "跌落测试排在周四",
+            "stance": "context",
+            "locator": {
+              "at": "line:2"
+            },
+            "source_id": "79a53116-3a74-43a1-87a6-4521ba0c6306",
+            "source_kind": "project",
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "张工说跌落测试排在周四（计划，非开工）；本项目任务清单里没有“跌落测试”这项任务，登记不了开工，需该消息作者本人确认是否另建任务（可用工作管理建）。"
+      }
+    },
+    {
+      "tool": "work.external_wait.record",
+      "call_id": "call_4ed2482fede54e7e9afb46e6",
+      "arguments": {
+        "wait": {
+          "id": "0e69b147-6ba9-4f36-984b-ca469ab20281",
+          "revision": 1
+        },
+        "reason": "客户邮件称认证资料仍在审、下周给回复，对应本项目既有外部等待「等客户认证资料审核」，登记对方承诺。原文只说“下周”，未落到具体日期，promised_at 留空待本人核对。",
+        "record": {
+          "text": "认证资料还在审，下周给回复",
+          "action": "commitment",
+          "promised_at": {},
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "79a53116-3a74-43a1-87a6-4521ba0c6306",
+            "kind": "artifact",
+            "position": "line:3",
+            "revision": 1
+          }
+        ],
+        "project_id": "adf47d33-4cfe-4b82-9ccf-1a8e9404b35f"
+      }
+    },
+    {
+      "tool": "work.external_wait.record",
+      "call_id": "call_1b15f48d31af4223956dc30d",
+      "arguments": {
+        "wait": {
+          "id": "0e69b147-6ba9-4f36-984b-ca469ab20281",
+          "revision": 1
+        },
+        "reason": "客户邮件称认证资料仍在审、下周给回复，对应本项目既有外部等待「等客户认证资料审核」，登记对方承诺。原文只说“下周”，未落到具体日期，promised_at 留空待本人核对。",
+        "record": {
+          "text": "认证资料还在审，下周给回复",
+          "action": "commitment",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "79a53116-3a74-43a1-87a6-4521ba0c6306",
+            "kind": "artifact",
+            "position": "line:3",
+            "revision": 1
+          }
+        ],
+        "project_id": "adf47d33-4cfe-4b82-9ccf-1a8e9404b35f"
+      }
+    }
+  ],
+  "main_turns": 7
+}

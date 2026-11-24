@@ -1,0 +1,162 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PI-11",
+  "status": "completed",
+  "seconds": 122.2,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.1-draft",
+    "digest": "ee08f19c3e14ea6a99ba17c43003787721a0511e83c222080bf4a2407e7580f4"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "1db37ecc-5760-40ed-8acf-49233a085eb7",
+      "手柄卡扣出图": "522993ab-6140-478f-8d83-cda45530b076",
+      "包装结构图": "8ba0506f-85ee-4653-9854-ef7da63a9e16"
+    },
+    "people": {
+      "self": "26bac883-cf8b-42b2-8bc2-23942f8d973c",
+      "周工": "a43d1fb3-ef93-4277-9b9e-a74716e856a2"
+    }
+  },
+  "run_id": "17ea75dd-595f-442a-a57c-a3fa111f1b57",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 189140,
+  "held_tokens": 0,
+  "answer": "这段消息里有 2 条事实：1 条已备候选（供方改期），1 条与项目里已有的泵头交期承诺内容相同、未重复登记；0 条记为观察。\n\n**供方承诺 · 泵头（唯一制造轮次「Synthetic first prototype」）**\n- 泵头到货由 3 月 5 日改到 3 月 12 日｜计划·声称｜已备候选，按修订已有承诺登记（原文「下午又说要推到 3 月 12 日」；数量 200 ea、供方 SYN-SUPPLIER 沿用原记录）。\n- 上午那条「3 月 5 日到」与项目里已有的泵头承诺一致，不重复登记。\n\n**需要你在候选区核对**\n- 原文只写月日、无年份：按已有承诺的年份口径推算为 2027-03-05 与 2027-03-12，时区按 Asia/Shanghai，请确认。\n- 原文没有供方名称和到货数量，沿用已有承诺记录。\n- 承诺不等于到货，不计入齐套；样件就绪要有实物记录才登记。\n\n候选确认后才会写入。",
+  "unfinished": [],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:1",
+      "quote": "供方上午说泵头 3 月 5 日到",
+      "kind": "supplier_commitment",
+      "missing": [
+        "供方名称",
+        "到货数量"
+      ],
+      "speaker": "供方",
+      "subject": "泵头",
+      "assertion": "planned",
+      "date_text": "3 月 5 日",
+      "statement": "供方上午表示泵头将于 3 月 5 日到货。",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:1",
+      "quote": "下午又说要推到 3 月 12 日",
+      "kind": "supplier_commitment",
+      "missing": [
+        "供方名称",
+        "到货数量",
+        "推迟原因"
+      ],
+      "speaker": "供方",
+      "subject": "泵头",
+      "assertion": "planned",
+      "date_text": "3 月 12 日",
+      "statement": "供方下午称泵头到货时间要推迟到 3 月 12 日。",
+      "quantity_text": null
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "supply.commitment.record",
+      "payload": {
+        "reason": "供方下午改期：泵头交期由 3 月 5 日推到 3 月 12 日；数量与供方沿用现有承诺。",
+        "record": {
+          "text": "下午又说要推到 3 月 12 日",
+          "unit": "ea",
+          "action": "revise",
+          "quantity": "200",
+          "promised_at": "2027-03-12T01:00:00Z",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "9382a2b8-2d76-4b05-973a-0f5c39d1727c",
+            "kind": "artifact",
+            "position": "line:1;quote_sha256:a003521a89f740c19079f2428676fdcf435a7102f9eb18b854c3f51d6a085802",
+            "revision": 1
+          }
+        ],
+        "statement": "供方下午称泵头到货推迟到 3 月 12 日，原承诺为 3 月 5 日。",
+        "commitment": {
+          "id": "2b376cd6-1319-4e30-90e1-9c16d24eeefe",
+          "revision": 1
+        }
+      },
+      "facts": [
+        {
+          "kind": "supplier_commitment",
+          "quote": "下午又说要推到 3 月 12 日",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "planned",
+          "statement": "供方下午称泵头到货时间要推迟到 3 月 12 日。",
+          "artifact_id": "9382a2b8-2d76-4b05-973a-0f5c39d1727c"
+        }
+      ]
+    }
+  ],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 7
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    },
+    "product.baseline.read": {
+      "completed": 1
+    },
+    "build.read": {
+      "completed": 1
+    },
+    "project.team.read": {
+      "completed": 1
+    },
+    "supply.commitment.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.1-draft"
+    }
+  ],
+  "main_turns": 5
+}

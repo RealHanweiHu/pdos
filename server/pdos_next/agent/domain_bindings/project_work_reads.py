@@ -78,7 +78,14 @@ class ProjectTeamReadInput(StrictModel):
 
 
 class SupplyCommitmentReadInput(StrictModel):
-    build_id: UUID = Field(description="本项目某个 Build 的 id，来自 build.read")
+    build_id: UUID | None = Field(
+        default=None,
+        description="本项目某个 Build 的 id；省略时读本项目全部 Build（最多 10 个）",
+    )
+
+
+# P149: one read gives intake every Build's material names and current commitments.
+MAX_SUPPLY_BUILDS = 10
 
 
 SCHEMAS = {
@@ -277,19 +284,47 @@ class ProjectWorkReads:
 
     def _read_supply(self, session, ctx, project, product, payload, allow_private):
         from pdos_next.domain.builds.models import Build
-        from pdos_next.domain.manufacturing.supply_commitments.service import build_view
 
-        build = session.scalar(select(Build).where(
+        query = select(Build).where(
             Build.tenant_id == ctx.tenant_id,
             Build.category_id == ctx.category_id,
             Build.product_id == product.id,
             Build.project_id == project.id,
-            Build.id == payload.build_id,
             _visible(Build, allow_private),
+        )
+        if payload.build_id is not None:
+            query = query.where(Build.id == payload.build_id)
+        builds = list(session.scalars(
+            query.order_by(Build.created_at, Build.id).limit(MAX_SUPPLY_BUILDS + 1)
         ))
-        if build is None:
+        if payload.build_id is not None and not builds:
             raise DomainError("FORBIDDEN_SCOPE", "对象不在本次运行的可读出站范围。", 403)
+        return {
+            "project_id": str(project.id),
+            "product_id": str(product.id),
+            "projection": PROJECTION,
+            "builds": [self._supply_build(session, ctx, product, build)
+                       for build in builds[:MAX_SUPPLY_BUILDS]],
+            "has_more_builds": len(builds) > MAX_SUPPLY_BUILDS,
+            "kit_rule": "承诺不计入库存与齐套；齐套只按供给快照的库存行计算。",
+        }
+
+    @staticmethod
+    def _supply_build(session, ctx, product, build):
+        from pdos_next.domain.builds.configurations.service import get_engineering
+        from pdos_next.domain.manufacturing.supply_commitments.service import build_view
+
         view = build_view(session, ctx, product.id, build.id)
+        try:
+            _, engineering = get_engineering(
+                session, ctx, product.id, build.engineering_configuration_id
+            )
+            names = {str(line["part_id"]): (line.get("part") or {}).get("name")
+                     for line in (engineering.get("bom") or {}).get("lines") or []
+                     if line.get("part_id")}
+        except DomainError:
+            # Names only help the model match words; without them the ids still route.
+            names = {}
         items = {line["material_id"]: line["item_id"] for line in view["lines"]}
         commitments = []
         for row in view["commitments"]:
@@ -297,25 +332,24 @@ class ProjectWorkReads:
             commitments.append({
                 "commitment_id": row["commitment_id"], "revision": row["revision"],
                 "state": row["state"], "material_id": row["material_id"],
+                "material_name": names.get(str(row["material_id"])),
                 "item_id": items.get(row["material_id"]),
                 "supplier_ref": body.get("supplier_ref"), "quantity": body.get("quantity"),
                 "unit": body.get("unit"), "promised_at": body.get("promised_at"),
-                "check_at": body.get("check_at"), "text": (body.get("text") or "")[:300],
+                "text": (body.get("text") or "")[:300],
                 "check_due": row["follow_up"].get("check_due"), "ai_written": row["ai_written"],
             })
         return {
-            "project_id": str(project.id),
-            "product_id": str(product.id),
-            "projection": PROJECTION,
             "build": {"id": view["build"]["id"], "revision": view["build"]["revision"],
                       "name": view["build"]["name"]},
             "demand_status": view["demand_status"],
-            "lines": [{key: line[key] for key in (
-                "item_id", "material_id", "unit", "required_quantity", "open_commitments")}
-                for line in view["lines"]],
+            "lines": [{"name": names.get(str(line["material_id"])),
+                       **{key: line[key] for key in (
+                           "item_id", "material_id", "unit", "required_quantity",
+                           "open_commitments")}}
+                      for line in view["lines"]],
             "commitments": commitments,
             "has_more": view["has_more"],
-            "kit_rule": view["kit_rule"],
         }
 
     def _read_plan(self, session, ctx, project, product, payload, allow_private):

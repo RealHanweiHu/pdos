@@ -1,0 +1,197 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PI-09",
+  "status": "completed",
+  "seconds": 94.2,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.1-draft",
+    "digest": "ee08f19c3e14ea6a99ba17c43003787721a0511e83c222080bf4a2407e7580f4"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "e56969c7-fa80-4cfa-83a6-def6a53fc08c",
+      "手柄卡扣出图": "ace6457c-823c-4ca9-8f41-af9ca3bc106f",
+      "包装结构图": "850eb4f7-a8ba-4ce7-b90f-efc57ec3eccd"
+    },
+    "people": {
+      "self": "5b9b4de5-ac26-4b04-917d-1f7de7879e9c",
+      "周工": "0735a00a-59fd-4337-bd57-f99a7306146b"
+    }
+  },
+  "run_id": "08fd53fe-6fb3-4474-a59f-c64f266236c7",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 104760,
+  "held_tokens": 0,
+  "answer": "这段内容里有 2 条事实：2 条都记为观察，没有能对上本项目对象（供方承诺、外部等待、任务、样件）的候选。\n\n**观察（待你在候选区逐条确认）**\n- 竞品情报（声称·来源未说明）：传闻竞品下个月出无线款，型号与具体推出时间未确认。原话\"下个月\"按当天（2026-11-23）推算约为 2026年12月，未写入时间。\n- 待决问题（未决）：是否跟进竞品无线款，尚未形成决定，由谁决定未说明。\n\n两条都只是未核实背景，未改动项目里的任务、承诺或样件记录。候选需你本人确认后才生效。",
+  "unfinished": [],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:1",
+      "quote": "听说竞品下个月要出无线款",
+      "kind": "other",
+      "missing": [
+        "传闻来源未说明",
+        "竞品无线款的型号与具体推出时间未确认"
+      ],
+      "speaker": null,
+      "subject": "竞品无线款",
+      "assertion": "claimed",
+      "date_text": "下个月",
+      "statement": "听说竞品下个月要出无线款，属传闻，未说明来源。",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:1",
+      "quote": "我们要不要跟",
+      "kind": "decision",
+      "missing": [
+        "是否跟进未决定",
+        "由谁决定未说明"
+      ],
+      "speaker": null,
+      "subject": "跟进竞品无线款",
+      "assertion": "unknown",
+      "date_text": null,
+      "statement": "提出是否跟进竞品无线款的问题，尚未形成任何决定。",
+      "quantity_text": null
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "竞品情报",
+        "anchor": {
+          "id": "ed273825-1bda-400b-b274-848e50e00b5b",
+          "kind": "project"
+        },
+        "subject": null,
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "听说竞品下个月要出无线款",
+            "stance": "context",
+            "locator": {
+              "line": 1
+            },
+            "source_id": "efd15d95-9484-4518-a670-091ed7ecbebd",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "来源未说明的传闻：竞品下个月（相对说法）要出无线款，型号与具体推出时间均未确认，未指明说话人。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "other",
+          "quote": "听说竞品下个月要出无线款",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "听说竞品下个月要出无线款，属传闻，未说明来源。",
+          "artifact_id": "efd15d95-9484-4518-a670-091ed7ecbebd"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "待决问题",
+        "anchor": {
+          "id": "ed273825-1bda-400b-b274-848e50e00b5b",
+          "kind": "project"
+        },
+        "subject": null,
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "我们要不要跟",
+            "stance": "context",
+            "locator": {
+              "line": 1
+            },
+            "source_id": "efd15d95-9484-4518-a670-091ed7ecbebd",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "未定的决策问题：是否跟进竞品无线款，尚未形成决定，由谁决定未说明。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "decision",
+          "quote": "我们要不要跟",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "unknown",
+          "statement": "提出是否跟进竞品无线款的问题，尚未形成任何决定。",
+          "artifact_id": "efd15d95-9484-4518-a670-091ed7ecbebd"
+        }
+      ]
+    }
+  ],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 5
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.1-draft"
+    }
+  ],
+  "main_turns": 3
+}

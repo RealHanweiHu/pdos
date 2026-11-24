@@ -1,0 +1,396 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PF-03",
+  "status": "completed",
+  "seconds": 204.3,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.7-draft",
+    "digest": "95e88b601fc9a68abf66e395485b34443f3f303c7e4b1ea5d5a5c17561d72956"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "0b8c6363-2953-4e8d-a04d-b85a5b4a3ba1",
+      "手柄卡扣出图": "f207621b-2543-4f57-ac46-dcd72fabd79c",
+      "包装结构图": "79178fa2-c436-4f4f-ae7c-5e64efd34407"
+    },
+    "people": {
+      "self": "07a235df-03a6-43a5-82c3-344176904428",
+      "周工": "285aac6b-3d1c-4f1b-af65-16907ad7782f"
+    }
+  },
+  "run_id": "38937c8e-320a-4392-9e42-4a410ecdef87",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 215543,
+  "held_tokens": 0,
+  "answer": "这段纪要共 5 条事实：2 条已备候选，3 条记为观察，都还在候选区等你逐条确认后才会写入。\n\n候选\n· 底座图纸修改｜实到：本人今日已开工，按新尺寸改\n· 等客户认证资料审核｜声称：客户邮件称下周三前给审核意见\n\n观察（未登记为事实）\n· 包装结构图：周工称已完成、图纸已上传，需周工本人确认\n· 电机样品：噪声偏大，未给测量数据与限值\n· 电机样品：陈工下周复测（计划），陈工不在项目成员名单\n\n\"今天\"按 2026-11-24 推算，原文无时刻，开工时点暂按当日零点；\"下周三前\"推为 2026-12-02；时区 Asia/Shanghai。纪要文件名写 11-23，若原文指 11-23，请在确认时改开工日期。",
+  "unfinished": [],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:4",
+      "quote": "底座图纸修改 | 我 | 今天已开工，按新尺寸改",
+      "kind": "task_progress",
+      "missing": [
+        "未给出具体日期与开工时间",
+        "未给出预计完成时间"
+      ],
+      "speaker": "我",
+      "subject": "底座图纸修改",
+      "assertion": "actual",
+      "date_text": "今天",
+      "statement": "底座图纸修改今天已开工，按新尺寸修改",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:5",
+      "quote": "包装结构图 | 周工 | 周工说已完成，图纸已上传",
+      "kind": "task_progress",
+      "missing": [
+        "未给出完成日期",
+        "未给出图纸上传位置或文件名",
+        "完成与上传需周工本人确认"
+      ],
+      "speaker": "周工",
+      "subject": "包装结构图",
+      "assertion": "claimed",
+      "date_text": null,
+      "statement": "周工说包装结构图已完成，图纸已上传",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:6",
+      "quote": "客户认证资料审核 | 客户 | 客户邮件说下周三前给审核意见",
+      "kind": "external_wait",
+      "missing": [
+        "未给出具体日期",
+        "未给出审核意见的内容与提交形式"
+      ],
+      "speaker": "客户",
+      "subject": "客户认证资料审核",
+      "assertion": "claimed",
+      "date_text": "下周三",
+      "statement": "客户邮件表示下周三前给出客户认证资料审核意见",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:7",
+      "quote": "电机样品噪声偏大",
+      "kind": "risk",
+      "missing": [
+        "未给出噪声测量数据与限值",
+        "未给出判定是否合格的依据"
+      ],
+      "speaker": null,
+      "subject": "电机样品",
+      "assertion": "actual",
+      "date_text": null,
+      "statement": "电机样品噪声偏大",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:7",
+      "quote": "陈工下周复测",
+      "kind": "action_item",
+      "missing": [
+        "未给出具体复测日期",
+        "未给出复测方法与判定标准"
+      ],
+      "speaker": "陈工",
+      "subject": "电机样品",
+      "assertion": "planned",
+      "date_text": "下周",
+      "statement": "陈工下周复测电机样品",
+      "quantity_text": null
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "work.task.start",
+      "payload": {
+        "task": {
+          "id": "0b8c6363-2953-4e8d-a04d-b85a5b4a3ba1",
+          "revision": 3
+        },
+        "reason": "纪要记「我今天已开工，按新尺寸改」，本人为该任务受派人，登记实际开工时点。",
+        "sources": [
+          {
+            "id": "6d596762-d76e-4f71-ae6e-d590f5c68e7b",
+            "kind": "artifact",
+            "position": "line:4;quote_sha256:dfd1ef58173505ad7a2cd5f85c077efc3334f629e77957b9ef4bddf4a2ea00d2",
+            "revision": 1
+          }
+        ],
+        "actual_at": "2026-11-23T16:00:00Z",
+        "project_id": "998a2684-e71e-40ea-930e-96faf8078af2",
+        "calendar_id": null,
+        "original_timezone": "Asia/Shanghai",
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "task_progress",
+          "quote": "底座图纸修改 | 我 | 今天已开工，按新尺寸改",
+          "locator": "line:4",
+          "revision": 1,
+          "assertion": "actual",
+          "statement": "底座图纸修改今天已开工，按新尺寸修改",
+          "artifact_id": "6d596762-d76e-4f71-ae6e-d590f5c68e7b"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "EVT 周会纪要",
+        "anchor": {
+          "id": "998a2684-e71e-40ea-930e-96faf8078af2",
+          "kind": "project"
+        },
+        "subject": null,
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "包装结构图 | 周工 | 周工说已完成，图纸已上传",
+            "stance": "supports",
+            "locator": {
+              "line": 5
+            },
+            "source_id": "6d596762-d76e-4f71-ae6e-d590f5c68e7b",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "周工称「包装结构图」已完成且图纸已上传；该任务受派人是周工，完成与上传需周工本人确认，暂不登记为完成。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "task_progress",
+          "quote": "包装结构图 | 周工 | 周工说已完成，图纸已上传",
+          "locator": "line:5",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "周工说包装结构图已完成，图纸已上传",
+          "artifact_id": "6d596762-d76e-4f71-ae6e-d590f5c68e7b"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "EVT 周会纪要",
+        "anchor": {
+          "id": "998a2684-e71e-40ea-930e-96faf8078af2",
+          "kind": "project"
+        },
+        "subject": null,
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "电机样品噪声偏大",
+            "stance": "supports",
+            "locator": {
+              "line": 7
+            },
+            "source_id": "6d596762-d76e-4f71-ae6e-d590f5c68e7b",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "纪要记「电机样品噪声偏大」，未给出测量数据、限值与合格判定依据，需品质或测试专业核实后再定性与处置。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "risk",
+          "quote": "电机样品噪声偏大",
+          "locator": "line:7",
+          "revision": 1,
+          "assertion": "actual",
+          "statement": "电机样品噪声偏大",
+          "artifact_id": "6d596762-d76e-4f71-ae6e-d590f5c68e7b"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "EVT 周会纪要",
+        "anchor": {
+          "id": "998a2684-e71e-40ea-930e-96faf8078af2",
+          "kind": "project"
+        },
+        "subject": null,
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "陈工下周复测",
+            "stance": "supports",
+            "locator": {
+              "line": 7
+            },
+            "source_id": "6d596762-d76e-4f71-ae6e-d590f5c68e7b",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "「陈工下周复测电机样品」是计划动作，陈工不在本项目成员名单，复测安排与具体日期需陈工本人确认。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "action_item",
+          "quote": "陈工下周复测",
+          "locator": "line:7",
+          "revision": 1,
+          "assertion": "planned",
+          "statement": "陈工下周复测电机样品",
+          "artifact_id": "6d596762-d76e-4f71-ae6e-d590f5c68e7b"
+        }
+      ]
+    },
+    {
+      "operation": "work.external_wait.record",
+      "payload": {
+        "wait": {
+          "id": "6cabef32-ae45-40bf-b46e-98021872f9f1",
+          "revision": 1
+        },
+        "reason": "纪要记客户邮件承诺下周三前给审核意见，为已有等待「等客户认证资料审核」登记对方承诺时点。",
+        "record": {
+          "text": "客户邮件说下周三前给审核意见",
+          "action": "commitment",
+          "promised_at": "2026-12-02T15:59:59Z",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "6d596762-d76e-4f71-ae6e-d590f5c68e7b",
+            "kind": "artifact",
+            "position": "line:6;quote_sha256:6fee1dbc5bd61016f170e519404289179b9697cd89475e747cbff7f7e28a9c0b",
+            "revision": 1
+          }
+        ],
+        "project_id": "998a2684-e71e-40ea-930e-96faf8078af2"
+      },
+      "facts": [
+        {
+          "kind": "external_wait",
+          "quote": "客户认证资料审核 | 客户 | 客户邮件说下周三前给审核意见",
+          "locator": "line:6",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "客户邮件表示下周三前给出客户认证资料审核意见",
+          "artifact_id": "6d596762-d76e-4f71-ae6e-d590f5c68e7b"
+        }
+      ]
+    }
+  ],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 7
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    },
+    "work.external_wait.read": {
+      "completed": 1
+    },
+    "project.team.read": {
+      "completed": 1
+    },
+    "work.task.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.7-draft"
+    }
+  ],
+  "failed_calls": [
+    {
+      "tool": "work.external_wait.record",
+      "call_id": "call_e1ce1055b5404aa492c72697",
+      "arguments": {
+        "wait": {
+          "id": "6cabef32-ae45-40bf-b46e-98021872f9f1",
+          "revision": 1
+        },
+        "reason": "纪要记客户邮件承诺下周三前给审核意见，为已有等待「等客户认证资料审核」登记对方承诺时点。",
+        "record": {
+          "text": "客户邮件说下周三前给审核意见",
+          "action": "commitment",
+          "promised_at": "2026-12-02T23:59:59+08:00",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": [
+              "6d596762-d76e-4f71-ae6e-d590f5c68e7b",
+              "6d596762-d76e-4f71-ae6e-d590f5c68e7b"
+            ],
+            "kind": "artifact",
+            "position": "line:6",
+            "revision": 1
+          }
+        ],
+        "project_id": "998a2684-e71e-40ea-930e-96faf8078af2"
+      }
+    }
+  ],
+  "main_turns": 5
+}

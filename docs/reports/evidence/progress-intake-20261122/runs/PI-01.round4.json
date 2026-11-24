@@ -1,0 +1,235 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PI-01",
+  "status": "completed",
+  "seconds": 455.2,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.7-draft",
+    "digest": "95e88b601fc9a68abf66e395485b34443f3f303c7e4b1ea5d5a5c17561d72956"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "430ebc7a-94f2-43df-9918-fd496a095bdc",
+      "手柄卡扣出图": "e9c1a760-54a2-424c-b2b9-47ab6ff2fd39",
+      "包装结构图": "e50aee4c-6a44-4543-b956-ad2a2065695f"
+    },
+    "people": {
+      "self": "67889809-0543-4eec-ba41-9bfe8b1482c7",
+      "周工": "e4113c6c-a650-4c78-8a27-3d818ec9bba3"
+    }
+  },
+  "run_id": "32106fcd-5c4d-4d55-bd33-45df6bd3cd44",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 195735,
+  "held_tokens": 0,
+  "answer": "这段内容里有 3 条事实，全部对上本项目物料，备了 2 张候选（都是供方改期），没有需要记为观察的项，也没有要别人本人办理的事。\n\n外壳料（华通塑胶 王经理，声称）：交期由 11 月 25 日改到 12 月 2 日，数量不变，仍 500 套。\n电池盖（王经理，声称）：交期由 11 月 24 日改到 11 月 30 日，先到 200 套、剩下 300 套月底前，合计仍是 500 套。\n\n两张候选都在候选区，等你逐条核对确认后才会写入。\n\n日期按今天 2026-11-24（周二）推算：“下周三”=12 月 2 日、“下周一”=11 月 30 日、“月底前”=11 月 30 日；时区按 Asia/Shanghai 当日 09:00 记录，与现有承诺口径一致，请核对。另：原文供方名“华通塑胶”与系统登记的供方代号是否同一家，请一并确认。",
+  "unfinished": [],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:1",
+      "quote": "外壳料改到下周三交，数量不变",
+      "kind": "supplier_commitment",
+      "missing": [
+        "本行未出现外壳料的具体数量，只说明数量不变"
+      ],
+      "speaker": "王经理（华通塑胶）",
+      "subject": "外壳料",
+      "assertion": "claimed",
+      "date_text": "下周三",
+      "statement": "华通塑胶的王经理称外壳料改到下周三交货，数量不变。",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:2",
+      "quote": "电池盖下周一先到 200 套",
+      "kind": "supplier_commitment",
+      "missing": [
+        "本行未写明供方名称",
+        "未写明 200 套是否为全部数量"
+      ],
+      "speaker": "王经理",
+      "subject": "电池盖",
+      "assertion": "claimed",
+      "date_text": "下周一",
+      "statement": "王经理称电池盖下周一先到 200 套。",
+      "quantity_text": "200 套"
+    },
+    {
+      "locator": "line:2",
+      "quote": "剩下 300 套月底前",
+      "kind": "supplier_commitment",
+      "missing": [
+        "本行未写明供方名称"
+      ],
+      "speaker": "王经理",
+      "subject": "电池盖",
+      "assertion": "claimed",
+      "date_text": "月底前",
+      "statement": "王经理称电池盖剩下的 300 套月底前交货。",
+      "quantity_text": "300 套"
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "supply.commitment.record",
+      "payload": {
+        "reason": null,
+        "record": {
+          "text": "外壳料改到下周三交，数量不变",
+          "unit": null,
+          "action": "revise",
+          "quantity": null,
+          "promised_at": "2026-12-02T01:00:00Z",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "ddba8397-8c52-425a-a393-7d05ff77248a",
+            "kind": "artifact",
+            "position": "line:1;quote_sha256:8cf46b9de30ffb240e1de9aa6a64324b973708c74ec87a74a9cdb51b63b9321a",
+            "revision": 1
+          }
+        ],
+        "statement": null,
+        "commitment": {
+          "id": "43c922cb-3674-4612-8b41-96c706dd1261",
+          "revision": 1
+        }
+      },
+      "facts": [
+        {
+          "kind": "supplier_commitment",
+          "quote": "外壳料改到下周三交，数量不变",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "华通塑胶的王经理称外壳料改到下周三交货，数量不变。",
+          "artifact_id": "ddba8397-8c52-425a-a393-7d05ff77248a"
+        }
+      ]
+    },
+    {
+      "operation": "supply.commitment.record",
+      "payload": {
+        "reason": null,
+        "record": {
+          "text": "电池盖下周一先到 200 套",
+          "unit": null,
+          "action": "revise",
+          "quantity": null,
+          "promised_at": "2026-11-30T01:00:00Z",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "ddba8397-8c52-425a-a393-7d05ff77248a",
+            "kind": "artifact",
+            "position": "line:2;quote_sha256:e97ac7a33c51c46a07263d5efc73bb7d7a14b683dec9e9cde1d871a81ee5e624",
+            "revision": 1
+          }
+        ],
+        "statement": null,
+        "commitment": {
+          "id": "f00df41d-9e75-46e8-b53c-6cdc4e1fbc55",
+          "revision": 1
+        }
+      },
+      "facts": [
+        {
+          "kind": "supplier_commitment",
+          "quote": "电池盖下周一先到 200 套",
+          "locator": "line:2",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "王经理称电池盖下周一先到 200 套。",
+          "artifact_id": "ddba8397-8c52-425a-a393-7d05ff77248a"
+        }
+      ]
+    }
+  ],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 7
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    },
+    "supply.commitment.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.7-draft"
+    }
+  ],
+  "failed_calls": [
+    {
+      "tool": "supply.commitment.record",
+      "call_id": "call_1f59fa9d088f4988bc19bb8a",
+      "arguments": {
+        "record": {
+          "text": "电池盖下周一先到 200 套",
+          "action": "revise",
+          "promised_at": "2026-11-30T01:00:00Z",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "ddba8397-8c52-425a-a393-7d05ff77248a",
+            "kind": "artifact",
+            "position": "line:2",
+            "revision": 1
+          },
+          {
+            "id": "ddba8397-8c52-425a-a393-7d05ff77248a",
+            "kind": "artifact",
+            "position": "line:2",
+            "revision": 1
+          }
+        ],
+        "commitment": {
+          "id": "f00df41d-9e75-46e8-b53c-6cdc4e1fbc55",
+          "revision": 1
+        }
+      }
+    }
+  ],
+  "main_turns": 5
+}

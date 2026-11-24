@@ -1,0 +1,142 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PI-09",
+  "status": "completed",
+  "seconds": 83.7,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.7-draft",
+    "digest": "95e88b601fc9a68abf66e395485b34443f3f303c7e4b1ea5d5a5c17561d72956"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "4e775ab6-3783-4ae0-8921-052e0a59eee9",
+      "手柄卡扣出图": "3cf8a050-2bef-41ca-9634-87c1cc6160ec",
+      "包装结构图": "d2f094e5-ee82-4d9c-a81e-0eb9a641ccc0"
+    },
+    "people": {
+      "self": "403df4d7-9c90-40ff-8211-83229d5126e3",
+      "周工": "4722f09f-1f95-4c91-999e-eda70f6fdf3e"
+    }
+  },
+  "run_id": "bae6f812-a9a0-45d9-b711-7740a3c4b815",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 108831,
+  "held_tokens": 0,
+  "answer": "这段内容里只有 1 条事实：没有能对上项目对象的事实，已记为一条待核实的观察（竞品传闻），尚未形成任何供方承诺、外部等待、任务进展或样件就绪的候选。\n\n**观察（待你在候选区确认）**\n- 传闻（未核实）：称竞品下个月要出无线款并问是否跟进；竞品名称、消息来源、可信度均未说明。\n\n**需要你补的**\n- 这条只有传闻，不构成本项目的进展事实，也对不上任何已登记对象，所以没有登记到供方承诺、任务或样件上。\n- \"下个月\"按今天（2026-11-24）约等于 2026 年 12 月，是推算，请核对。\n- 若要转成可跟进的条目，请补充竞品名称和消息来源；若要登记竞品，可另用竞品对比流程处理。",
+  "unfinished": [],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:1",
+      "quote": "听说竞品下个月要出无线款",
+      "kind": "other",
+      "missing": [
+        "竞品名称未指明",
+        "消息来源与可信度未说明",
+        "“下个月”无具体日期",
+        "是否跟进尚无决定"
+      ],
+      "speaker": null,
+      "subject": "竞品无线款",
+      "assertion": "claimed",
+      "date_text": "下个月",
+      "statement": "听说竞品下个月要出无线款，我们要不要跟",
+      "quantity_text": null
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": null,
+        "anchor": {
+          "id": "c32293f6-20e4-4e76-8beb-c56639bdc8b3",
+          "kind": "project"
+        },
+        "subject": null,
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "听说竞品下个月要出无线款",
+            "stance": "context",
+            "locator": {
+              "line": 1
+            },
+            "source_id": "ed754208-f2e8-4f24-93fd-3471c896864d",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "贴入内容仅一条传闻，未对上项目对象：称竞品下个月要出无线款并问是否跟进。竞品名称、消息来源与可信度均未说明，\"下个月\"按本次对话当天（2026-11-24）约为 2026 年 12 月，是否跟进尚无决定，需补来源与竞品名称后再判断。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "other",
+          "quote": "听说竞品下个月要出无线款",
+          "locator": "line:1",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "听说竞品下个月要出无线款，我们要不要跟",
+          "artifact_id": "ed754208-f2e8-4f24-93fd-3471c896864d"
+        }
+      ]
+    }
+  ],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 5
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.7-draft"
+    }
+  ],
+  "failed_calls": [],
+  "main_turns": 3
+}

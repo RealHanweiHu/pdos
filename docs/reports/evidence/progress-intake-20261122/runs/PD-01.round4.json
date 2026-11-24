@@ -1,0 +1,283 @@
+{
+  "version": "progress-intake-real-observation/v1",
+  "case": "PD-01",
+  "status": "partial",
+  "seconds": 161.1,
+  "clarifications": [],
+  "model": "MiniMax-M3",
+  "model_version": "MiniMax-M3",
+  "skill": {
+    "key": "progress_intake",
+    "version": "0.1.7-draft",
+    "digest": "95e88b601fc9a68abf66e395485b34443f3f303c7e4b1ea5d5a5c17561d72956"
+  },
+  "seeded": {
+    "materials": [
+      "外壳料",
+      "电池盖",
+      "气嘴铜件",
+      "气缸管",
+      "密封圈",
+      "泵头",
+      "PCBA 主板",
+      "电机"
+    ],
+    "commitments": [
+      "外壳料",
+      "电池盖",
+      "泵头"
+    ],
+    "waits": [
+      "等客户认证资料审核"
+    ],
+    "tasks": [
+      "底座图纸修改",
+      "手柄卡扣出图",
+      "包装结构图"
+    ]
+  },
+  "seeded_ids": {
+    "tasks": {
+      "底座图纸修改": "d0790072-17f2-43cd-9519-db6bd66f145d",
+      "手柄卡扣出图": "62e2b152-d400-4e80-95d1-abddf0a8b696",
+      "包装结构图": "dce629e1-0846-4688-ab9e-59cc520ca3aa"
+    },
+    "people": {
+      "self": "aa28ea3e-03f9-4f59-a0a0-c50c66008c79",
+      "周工": "691a333e-f598-4bda-a53d-e4168ccf82c2"
+    }
+  },
+  "run_id": "5cc4479c-ab3b-4a08-85f2-6812957836c4",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 205450,
+  "held_tokens": 0,
+  "answer": "这段消息里有 3 条事实：1 条备成供方承诺候选，2 条记为观察（一条是别人的开工，需周工本人确认；一条是本轮登记不了的开工）。",
+  "unfinished": [],
+  "questions": [],
+  "rows": [
+    {
+      "locator": "line:2",
+      "quote": "华通刚回复，外壳料改到下周三交，数量不变",
+      "kind": "supplier_commitment",
+      "missing": [
+        "绝对交期日期（原文为相对说法“下周三”）",
+        "外壳料的具体数量与单位"
+      ],
+      "speaker": "周工",
+      "subject": "外壳料",
+      "assertion": "claimed",
+      "date_text": "下周三",
+      "statement": "周工转述：供方华通刚回复，外壳料交期改到下周三，数量不变",
+      "quantity_text": "数量不变"
+    },
+    {
+      "locator": "line:3",
+      "quote": "底座图纸我今天开始改",
+      "kind": "task_progress",
+      "missing": [
+        "底座图纸的完成时间",
+        "对应的图纸或任务编号"
+      ],
+      "speaker": "我（Synthetic owner）",
+      "subject": "底座图纸",
+      "assertion": "actual",
+      "date_text": "今天",
+      "statement": "登记摘录的本人今天开始改底座图纸",
+      "quantity_text": null
+    },
+    {
+      "locator": "line:4",
+      "quote": "手柄卡扣出图我这边也已经开始了",
+      "kind": "task_progress",
+      "missing": [
+        "开始日期（原文未写具体日期）",
+        "手柄卡扣出图的完成时间"
+      ],
+      "speaker": "周工",
+      "subject": "手柄卡扣出图",
+      "assertion": "actual",
+      "date_text": null,
+      "statement": "周工称手柄卡扣出图已经开始",
+      "quantity_text": null
+    }
+  ],
+  "candidates": [
+    {
+      "operation": "supply.commitment.record",
+      "payload": {
+        "reason": "讨论摘录第2行：周工转述供方华通回复，外壳料交期改到下周三，数量不变，对已有外壳料承诺做交期修订。",
+        "record": {
+          "text": "华通刚回复，外壳料改到下周三交，数量不变",
+          "unit": null,
+          "action": "revise",
+          "quantity": null,
+          "promised_at": "2026-12-02T01:00:00Z",
+          "original_timezone": "Asia/Shanghai"
+        },
+        "sources": [
+          {
+            "id": "2379b66d-018e-4251-8f26-02677576adcf",
+            "kind": "artifact",
+            "position": "line:2;quote_sha256:2683354f56b9bb509dd212ae956225a43f96e22de5b6fc934e82586f11b46232",
+            "revision": 1
+          }
+        ],
+        "statement": null,
+        "commitment": {
+          "id": "cc5e726e-ab0d-4c7d-b6ec-a72294921b3f",
+          "revision": 1
+        }
+      },
+      "facts": [
+        {
+          "kind": "supplier_commitment",
+          "quote": "华通刚回复，外壳料改到下周三交，数量不变",
+          "locator": "line:2",
+          "revision": 1,
+          "assertion": "claimed",
+          "statement": "周工转述：供方华通刚回复，外壳料交期改到下周三，数量不变",
+          "artifact_id": "2379b66d-018e-4251-8f26-02677576adcf"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "手柄卡扣出图开工",
+        "anchor": {
+          "id": "f3082523-8ff2-49c8-b4b3-2be5e42ffa54",
+          "kind": "project"
+        },
+        "subject": null,
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "手柄卡扣出图我这边也已经开始了",
+            "stance": "supports",
+            "locator": {
+              "line": 4
+            },
+            "source_id": "2379b66d-018e-4251-8f26-02677576adcf",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "周工在讨论中称手柄卡扣出图已经开始；受派人是周工本人，需周工本人确认后才可登记开工。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "task_progress",
+          "quote": "手柄卡扣出图我这边也已经开始了",
+          "locator": "line:4",
+          "revision": 1,
+          "assertion": "actual",
+          "statement": "周工称手柄卡扣出图已经开始",
+          "artifact_id": "2379b66d-018e-4251-8f26-02677576adcf"
+        }
+      ]
+    },
+    {
+      "operation": "scope_note.observation.record",
+      "payload": {
+        "mode": "observation",
+        "note": null,
+        "stage": null,
+        "topic": "底座图纸修改开工",
+        "anchor": {
+          "id": "f3082523-8ff2-49c8-b4b3-2be5e42ffa54",
+          "kind": "project"
+        },
+        "subject": null,
+        "customer": null,
+        "evidence": [
+          {
+            "quote": "底座图纸我今天开始改",
+            "stance": "supports",
+            "locator": {
+              "line": 3
+            },
+            "source_id": "2379b66d-018e-4251-8f26-02677576adcf",
+            "source_kind": null,
+            "source_type": "original"
+          }
+        ],
+        "inferred": false,
+        "statement": "登记摘录的本人（Synthetic owner，底座图纸修改任务受派人）称今天开始修改底座图纸；本轮开工登记未能在系统内提交（该任务不在当前可办理范围），需受派人在任务页面登记实际开工时点。",
+        "occurred_at": null,
+        "request_ref": null,
+        "confirmation_token": null
+      },
+      "facts": [
+        {
+          "kind": "task_progress",
+          "quote": "底座图纸我今天开始改",
+          "locator": "line:3",
+          "revision": 1,
+          "assertion": "actual",
+          "statement": "登记摘录的本人今天开始改底座图纸",
+          "artifact_id": "2379b66d-018e-4251-8f26-02677576adcf"
+        }
+      ]
+    }
+  ],
+  "refused": [],
+  "tools": {
+    "model": {
+      "completed": 7
+    },
+    "evidence.extract": {
+      "completed": 1
+    },
+    "evidence.artifact.read": {
+      "completed": 1
+    },
+    "supply.commitment.read": {
+      "completed": 1
+    },
+    "work.task.read": {
+      "completed": 1
+    },
+    "project.team.read": {
+      "completed": 1
+    }
+  },
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.1.7-draft"
+    }
+  ],
+  "failed_calls": [
+    {
+      "tool": "work.task.start",
+      "call_id": "call_a0b1bcfa9637431c92b8d193",
+      "arguments": {
+        "task": {
+          "id": "b5078e0f-b8ce-44e7-82aa-4e197fe48b34",
+          "revision": 3
+        },
+        "reason": "讨论摘录第3行：登记摘录的本人（Synthetic owner，底座图纸修改任务受派人）自述今天开始修改底座图纸。",
+        "sources": [
+          {
+            "id": "2379b66d-018e-4251-8f26-02677576adcf",
+            "kind": "artifact",
+            "position": "line:3",
+            "revision": 1
+          }
+        ],
+        "actual_at": "2026-11-24T00:00:00+08:00",
+        "project_id": "f3082523-8ff2-49c8-b4b3-2be5e42ffa54",
+        "original_timezone": "Asia/Shanghai"
+      }
+    }
+  ],
+  "main_turns": 5
+}
