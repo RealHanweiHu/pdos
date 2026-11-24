@@ -125,7 +125,13 @@ def test_usd_cap_rejects_conservative_lease_before_sending(setup):
     assert e.value.code == "RATE_LIMITED" and client.calls == 0
 
 
-def test_unknown_cost_is_estimated_and_retained_after_slot_release_and_final_close(setup):
+def test_unknown_cost_is_estimated_and_retained_after_slot_release_and_final_close(
+    setup, monkeypatch
+):
+    # P185: a cut-off request is closed at its estimate and asked again. A model that
+    # stays cut off leaves the request and its two resends, each one charged at its
+    # estimate: none of them free, none still holding a reservation.
+    monkeypatch.setattr("pdos_next.agent.governance.gateway.sleep", lambda _: None)
     identity = wallet(setup)
     store, scope = run(setup, token_limit=500000, validation_budget_id=identity)
 
@@ -133,18 +139,18 @@ def test_unknown_cost_is_estimated_and_retained_after_slot_release_and_final_clo
         raise ProviderError("PROVIDER_RESULT_UNKNOWN", unknown=True)
 
     port = gateway(store, Client(unknown), rate())
-    with pytest.raises(DomainError):
+    with pytest.raises(DomainError) as stopped:
         turn(port, scope)
+    assert stopped.value.reason == "MODEL_REPLY_UNAVAILABLE"
     with Session(setup.admin) as s:
         budget = s.get(ValidationBudget, identity)
-        call = s.scalar(select(AgentToolCall).where(AgentToolCall.run_id == scope.run_id))
-        call_id, estimate = call.id, call.cost_charged_micro_usd
-        assert budget.held_micro_usd == 0 and budget.spent_micro_usd == estimate > 0
-        assert call.cost_state == "estimated_unknown" and call.cost_reserved_micro_usd == 0
-    store.reconcile(scope, call_id, receipt_lookup=lambda *_: None, final=True)
-    with Session(setup.admin) as s:
-        assert s.get(ValidationBudget, identity).spent_micro_usd == estimate
-        assert s.get(AgentToolCall, call_id).cost_state == "estimated_unknown"
+        calls = list(s.scalars(select(AgentToolCall).where(AgentToolCall.run_id == scope.run_id)))
+        estimates = [call.cost_charged_micro_usd for call in calls]
+        assert len(calls) == 3 and all(estimate > 0 for estimate in estimates)
+        assert budget.held_micro_usd == 0 and budget.spent_micro_usd == sum(estimates)
+        assert {(call.state, call.cost_state, call.cost_reserved_micro_usd) for call in calls} == {
+            ("failed", "estimated_unknown", 0)
+        }
 
 
 def test_crash_recovery_marks_started_call_unknown_and_frees_reserved_cost(setup):

@@ -647,6 +647,11 @@ W3c · 想法已变但没有记录
     - `test_extraction_bridge.py`、`test_minimax_wire.py`、`test_native_reply_channels.py` 按新规则改写 4 条、新增 1 条；`test_run_stop_reasons.py` 加 1 个参数；`test_registered_snapshot_reads.py` 的夹具去掉 `daily_reply`（原来 27 条全在夹具处报错，现在全过）。
     - 我改过的 8 个测试文件在工作区共 197 条通过。
     - 对照：工作区里别的在途改动让图插件测试在第一次模型调用前就以“必需上下文超预算”停下，所以另用两个 HEAD 干净检出对照。`test_xiaopai_graph_plugin_pg.py` 纯 HEAD 有 8 条失败，加上我的改动还是这 8 条，没有新增；`test_run_continuation.py` 3 条、`test_assistant_depth_integration.py` 11 条同样是纯 HEAD 就失败。这三组既有失败本次没修。
+  - 提交后补查（11-24，另一会话报 `test_interrupted_citations_pg.py` 3 条失败后做的）：
+    - 我提交前只跑了自己改过的测试文件，漏了别处按旧规则写的用例。补查办法：挑出涉及“模型结果未知或中断”的 17 个测试文件，在只含提交 `c5e9cb2d` 的干净检出上跑，失败的再到它的前一个提交 `b1327556` 上对照。
+    - 结果：228 条通过、10 条失败。只有 1 条是这次修复引起的：`test_cost_budget.py::test_unknown_cost_is_estimated_and_retained_after_slot_release_and_final_close` 仍按“中断 1 次、记 1 次上限”写。已改成“原请求加两次重发共 3 行，每行按上限记账、都关闭为失败、不留预留”，通过。
+    - 其余 9 条在 `b1327556` 上同样失败，不是这次修复引起的，也没有修：`test_interrupted_citations_pg.py` 3 条（内联运行助手 `graph_inline.advance` 遇到节点失败是关闭运行并返回，不抛错，用例还在等抛错）、`test_assistant_extract_concurrency_pg.py` 4 条、`test_cost_budget.py::test_scope_revocation_in_stream_callback_after_dispatch_retains_unknown_cost`、`test_mcp_graph_transactions.py::test_revocation_while_reply_arrives_stops_before_child_model_and_main_result`。
+    - 修 `test_interrupted_citations_pg.py` 时要注意：它的假模型抛 `ConnectionError`，按 P185 会被重发，用尽后运行以“部分完成”结束；要得到失败的运行，得换成不重发的失败（如拒答）。
   - 上线：11-23 21:41（PST）个人预览 Worker 已切到新代码（pid 6746），切换前抽取第九轮已跑完、没有在途运行。API 在我改完过程视图后由 P180 会话重启过，没有再动。
   - 余项：
     - 真实模型下的效果还没看到：要等之后的运行里出现 `model_resent`，并确认不再出现“原运行结果核对”（Worker 被重启的情况除外）。
