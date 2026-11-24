@@ -432,6 +432,15 @@ def finalize(
                 "原目标尚未全部完成。核对已有结果后，可调整目标以新请求继续；不自动重复原调用。"
             ],
         }
+        # D746: a Run closed here ends its turn like any other failure, so it writes the
+        # Session's work state and its memory episode; otherwise other Sessions cannot
+        # find it. Before the next query autoflushes the terminal state.
+        from pdos_next.agent.session.work_state import record_finish
+
+        try:
+            record_finish(session, run, run.result)
+        except DomainError:
+            pass  # An unreadable focus object leaves memory out; the close still happens.
         sequence = (
             session.scalar(
                 select(func.coalesce(func.max(AgentEvent.sequence), 0)).where(
