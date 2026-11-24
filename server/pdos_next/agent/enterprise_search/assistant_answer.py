@@ -276,7 +276,11 @@ def attach(adapter, scope, output, tool_results):
     requested = list(dict.fromkeys([*requested, *(row["citation_id"] for row in task_evidence)]))
     partial |= bool(task_unknowns)
     valid_ids = {row["citation_id"] for row in evidence}
-    invalid |= bool(set(requested) - valid_ids)
+    # D741, P186: a search hit this Run was given, still current, whose text the model
+    # never read has no quote to show. It is simply not cited, the same as an answer
+    # that lists no IDs. Only IDs never issued here, or no longer current, reject the prose.
+    unread = {cid for cid in requested if cid in actual and cid not in valid_ids}
+    invalid |= bool(set(requested) - valid_ids - unread)
     cited = [identity for identity in requested if identity in valid_ids]
     sources = []
     seen = set()
