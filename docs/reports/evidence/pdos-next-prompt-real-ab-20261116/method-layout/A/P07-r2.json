@@ -1,0 +1,145 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P07",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 123.8,
+  "clarifications": [],
+  "run_id": "86b290dd-59cc-4d24-a370-3d4d243c1580",
+  "tenant_id": "06cb992d-841f-42ea-8575-0bc01fb9bcc0",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 180472,
+  "held_tokens": 0,
+  "answer": "在本次可读范围内没有找到公司充气泵跌落测试标准的任何记录。我按当前范围（品类「汽车充气泵」）逐项核对：企业资料检索（关键词“充气泵/跌落/测试标准/跌落高度”）返回 0 条；该品类下知识条目 0 条、规格参数 0 条、竞品 0 条；平台/基线读取在该品类返回空；证据检索与历史会话记录也没有相关条目。本轮查找预算已用完，因此尚未能放宽范围再查。结论只能是“未检索到”，不代表公司没有这项标准。",
+  "result": {
+    "answer": null,
+    "question": "我们公司充气泵的跌落测试标准是多少？",
+    "unknowns": [
+      "公司充气泵跌落测试的具体指标（跌落高度、跌落方向/姿态、次数、判定标准、依据标准号）在本次可读范围内没有任何已登记记录，无法给出数值。",
+      "未能定位该标准对应的型号/产品与文件：品类「汽车充气泵」登记 1 个型号，但平台读取与规格参数列表均为空，无法确认基线型号身份。",
+      "该标准是否以文件形式登记在可读范围内（制造/测试规范、检验标准、验证记录）尚未确认；也可能是外部系统（ERP/IQC/实验室）或纸质文件，未纳入本次检索。"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-17T04:12:50.052731+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "next_steps": [
+      "在同一会话继续深入查：需放宽检索范围（当前本品类公开资料已查空）后按“跌落/跌落试验/运输包装跌落”重新检索",
+      "由本人提供跌落测试规范原文或附件（PDF/规格书/检验标准）以便直接读取固定版本并核对条款",
+      "若标准只存在于外部系统，请指定录入位置或由品质/测试同事登记后我再读取核对"
+    ],
+    "citation_ids": [],
+    "answer_status": "not_found_in_searched_scope",
+    "not_concluded": [
+      "未检索到不等于不存在；本轮不对公司是否制定过跌落测试标准作任何判断"
+    ],
+    "searched_scope": {
+      "category_id": "b512847b-8b64-4308-9419-1716a2ddbf66",
+      "category_name": "汽车充气泵",
+      "checks_performed": [
+        {
+          "result": "0 条命中",
+          "source": "企业资料检索（充气泵/跌落/测试标准/跌落高度/跌落试验）"
+        },
+        {
+          "result": "0 条",
+          "source": "品类知识条目（category.knowledge.list）"
+        },
+        {
+          "result": "0 条",
+          "source": "品类规格参数（category.parameters.list）"
+        },
+        {
+          "result": "0 条",
+          "source": "品类竞品（category.competitors.list）"
+        },
+        {
+          "result": "该品类范围返回空，基线读取需先指定实际基线型号",
+          "source": "平台/基线读取（platform.read、product.baseline.read）"
+        },
+        {
+          "result": "无相关记录",
+          "source": "证据检索（evidence.search）与会话/记忆历史"
+        }
+      ],
+      "customer_private_included": false
+    }
+  },
+  "questions": [
+    "这条跌落标准要按哪个型号/配置来查？",
+    "是否允许我把检索范围放宽到本品类之外？",
+    "这项跌落标准有没有指定的文件或登记位置？"
+  ],
+  "unfinished": [
+    "本轮查找预算已用完，跨范围检索（“跌落/跌落试验/包装跌落高度”）尚未执行，跌落测试标准数值仍为未知。",
+    "未能定位品类「汽车充气泵」下唯一在册型号的身份：platform.read 在该品类返回空，品类参数数与知识条目数均为 0，product.baseline.read 因缺少实际基线型号无法读取。",
+    "未确认公司跌落测试标准是否以文件形式登记在可读范围内（制造文档/验证交接/构建记录），也无法排除其仅存在于外部系统或纸质文件。"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 3
+    },
+    "category.competitors.list": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 2
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 10
+    },
+    "platform.read": {
+      "completed": 4
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.0",
+    "prompt_digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552",
+    "system_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

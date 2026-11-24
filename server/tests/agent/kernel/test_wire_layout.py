@@ -11,7 +11,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.bindings import SkillBinding
 from pdos_next.agent.kernel.graph import FINAL_TURN, AgentKernel, Budget
-from pdos_next.agent.kernel.prompts import NATIVE_OUTPUT_VERSIONS, PromptCatalog
+from pdos_next.agent.kernel.prompts import NATIVE_OUTPUT_VERSIONS, ZH_VERSION, PromptCatalog
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.agent.kernel.wire_layout import (
     LAYOUT_PROMPT_VERSIONS,
@@ -195,13 +195,20 @@ def test_the_outline_follows_the_sent_order():
     entry["version"] for entry in PromptCatalog().versions()))
 def test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it(version):
     content = PromptCatalog().version(version).content
-    describes = "run_envelope" in content and "skill_body" in content
+    # The Chinese draft names two parts in Chinese and writes the separator unquoted (D775).
+    chinese = {"run_envelope": "信封", "page_material": "页面资料",
+               f'"{OPENING_REPLY}"': OPENING_REPLY} if version == ZH_VERSION else {}
+
+    def says(term):
+        return term in content or chinese.get(term, term) in content
+
+    describes = says("run_envelope") and says("skill_body")
     assert describes == (version in LAYOUT_PROMPT_VERSIONS)
     if describes:
-        assert (f'"{OPENING_REPLY}"' in content) == (version not in NATIVE_OUTPUT_VERSIONS)
+        assert says(f'"{OPENING_REPLY}"') == (version not in NATIVE_OUTPUT_VERSIONS)
         for kind in ("server_progress", "server_instruction", "human_answers",
                      "category_adoption", "page_material"):
-            assert kind in content
+            assert says(kind)
         # It carries the memory-proposal contract of 1.1.0, so that gate lists it too.
         assert ("context_proposals.memory_candidates" in content) == (
             version in MEMORY_CANDIDATE_PROMPT_VERSIONS)

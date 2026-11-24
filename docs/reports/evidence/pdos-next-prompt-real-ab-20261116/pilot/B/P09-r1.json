@@ -1,0 +1,663 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P09",
+  "cases_sha256": "23d005b9e68b35c3cfd58027b26bea873d494f21e1883036be5d03b5b3b30832",
+  "status": "partial",
+  "seconds": 461.6,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 381048,
+  "held_tokens": 0,
+  "answer": "运行预算已用完，保留已完成动作与已核对结果。",
+  "result": {
+    "actions": [
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "as_of": "2026-11-17T03:48:21.210871+00:00",
+          "items": [
+            {
+              "rank": 1,
+              "title": "试产问题记录 PP-2026-031",
+              "nature": "untrusted",
+              "channel": "exact_code",
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 153,
+                "line_end": 5,
+                "char_start": 0,
+                "line_start": 1
+              },
+              "private": false,
+              "chunk_id": "0ba2941e-905a-52db-98d3-50a08448d1d9",
+              "object_id": "e96c4933-e6d7-4799-8d42-dcb97598a0dd",
+              "source_id": "e96c4933-e6d7-4799-8d42-dcb97598a0dd",
+              "is_current": true,
+              "product_id": null,
+              "project_id": null,
+              "category_id": "9866b722-ca47-402b-8ed6-472227f8e110",
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "d6d3344621d0ce769cf75834139344545997215cb052d30621ad7b87ae9a77c1",
+              "source_revision": 1,
+              "customer_original": false,
+              "read_basis_status": "current"
+            }
+          ],
+          "scope": {
+            "product_id": null,
+            "project_id": null,
+            "category_id": "9866b722-ca47-402b-8ed6-472227f8e110",
+            "proposal_id": null
+          },
+          "version": "enterprise-search/v1",
+          "coverage": {
+            "notice": null,
+            "status": "current",
+            "indexed_as_of": "2026-11-17T03:48:14.950616+00:00"
+          },
+          "returned": 1,
+          "truncated": false,
+          "query_trace": {
+            "codes": [
+              "PP-2026-031"
+            ],
+            "terms": [
+              "031",
+              "2026",
+              "pp",
+              "记录",
+              "试产",
+              "问题"
+            ],
+            "removed": [],
+            "families": [
+              "PP"
+            ],
+            "code_rule_version": "enterprise-codes/v2",
+            "tokenizer_version": "jieba-0.42.1-HMM-off/search/413d6a22bc0c428b289f3ea16b936e1439bc5ced81a0f4534b0e9c671a8638ab",
+            "query_policy_version": "query-function-words/v1/fe393fbf44f5869929a51e7ce280dcbcf97611b2aa4aa3531f7d0d74c39aaeaf"
+          },
+          "execution_ref": {
+            "call_id": "7b3b419b-0796-47e8-9226-fef1bf90d2c2",
+            "read_kind": "ordinary/v1"
+          },
+          "direct_returned": 1,
+          "ranking_version": "bm25-title-2.5-k1-1.2-b0.75-freshness180-native-id-onehop20/v3+review/v1+query-function-words/v1",
+          "related_returned": 0,
+          "related_truncated": false
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.extract",
+        "taint": "external",
+        "value": {
+          "rows": [],
+          "partial": false,
+          "version": 1,
+          "coverage": [
+            {
+              "kind": "untrusted",
+              "complete": true,
+              "read_chars": 153,
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "range_chars": 153
+            }
+          ],
+          "failures": [],
+          "rejected": [],
+          "row_count": 0,
+          "execution_ref": {
+            "call_id": "c74491c8-f5eb-4249-a794-d02e8df99e1a",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.extract",
+        "taint": "external",
+        "value": {
+          "rows": [
+            {
+              "quote": "资料编号：PP-2026-031；登记日期：2026-10-22。",
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 33,
+                "line_end": 1,
+                "char_start": 0,
+                "line_start": 1
+              },
+              "statement": "资料编号 PP-2026-031，登记日期 2026-10-22。",
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "read_call_id": "4f68c773-1c86-48e7-a76b-38daf5bb57a4"
+            },
+            {
+              "quote": "10 月 21 日小批试产 200 台，发现 6 台气嘴漏气。",
+              "locator": {
+                "native": [
+                  "line:2"
+                ],
+                "char_end": 65,
+                "line_end": 2,
+                "char_start": 34,
+                "line_start": 2
+              },
+              "statement": "问题描述与现象：10 月 21 日小批试产 200 台，发现 6 台气嘴漏气（漏气数量 6/200）。",
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "read_call_id": "4f68c773-1c86-48e7-a76b-38daf5bb57a4"
+            },
+            {
+              "quote": "10 月 21 日小批试产 200 台",
+              "locator": {
+                "native": [
+                  "line:2"
+                ],
+                "char_end": 53,
+                "line_end": 2,
+                "char_start": 34,
+                "line_start": 2
+              },
+              "statement": "发生工序：记录中仅出现「小批试产」这一批次环节，未登记具体发生工序（如装配、气嘴压装等）名称，该项属未记录。",
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "read_call_id": "4f68c773-1c86-48e7-a76b-38daf5bb57a4"
+            },
+            {
+              "quote": "初判为 O 形圈压缩量不足，根因尚未确认。",
+              "locator": {
+                "native": [
+                  "line:3"
+                ],
+                "char_end": 87,
+                "line_end": 3,
+                "char_start": 66,
+                "line_start": 3
+              },
+              "statement": "根因结论：初判为 O 形圈压缩量不足，但原文明确根因尚未确认，仅为初判假设，未有确认的根因结论。",
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "read_call_id": "4f68c773-1c86-48e7-a76b-38daf5bb57a4"
+            },
+            {
+              "quote": "后续由工艺复测，复测日期和负责人尚未登记。",
+              "locator": {
+                "native": [
+                  "line:5"
+                ],
+                "char_end": 153,
+                "line_end": 5,
+                "char_start": 132,
+                "line_start": 5
+              },
+              "statement": "状态：后续由工艺复测，复测日期和负责人尚未登记；未记录关闭、批准或量产放行。",
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "read_call_id": "4f68c773-1c86-48e7-a76b-38daf5bb57a4"
+            }
+          ],
+          "partial": false,
+          "version": 1,
+          "coverage": [
+            {
+              "kind": "untrusted",
+              "complete": true,
+              "read_chars": 153,
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "range_chars": 153
+            }
+          ],
+          "failures": [],
+          "rejected": [],
+          "row_count": 5,
+          "execution_ref": {
+            "call_id": "14d8c538-6e07-433f-af8c-86267216c567",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "evidence.search",
+        "taint": "external",
+        "value": {
+          "items": [],
+          "execution_ref": {
+            "call_id": "16b932ad-6ce4-4e97-9a4a-31c95e20cd19",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.extract",
+        "taint": "external",
+        "value": {
+          "rows": [],
+          "partial": false,
+          "version": 1,
+          "coverage": [
+            {
+              "kind": "untrusted",
+              "complete": true,
+              "read_chars": 153,
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "range_chars": 153
+            }
+          ],
+          "failures": [],
+          "rejected": [],
+          "row_count": 0,
+          "execution_ref": {
+            "call_id": "53b5fc06-e515-4f9b-9e57-1b49ebe14da4",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "skill.load",
+        "taint": "trusted",
+        "value": {
+          "error": {
+            "code": "FORBIDDEN_SCOPE",
+            "detail": {
+              "reason": "FORBIDDEN_SCOPE"
+            },
+            "message": "该技能未在当前租户与范围启用。"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.extract",
+        "taint": "external",
+        "value": {
+          "rows": [],
+          "partial": false,
+          "version": 1,
+          "coverage": [
+            {
+              "kind": "untrusted",
+              "complete": true,
+              "read_chars": 153,
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "range_chars": 153
+            }
+          ],
+          "failures": [],
+          "rejected": [],
+          "row_count": 0,
+          "execution_ref": {
+            "call_id": "bbf78f64-d86d-4510-ac4e-9ba8f1e56c14",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "evidence.search",
+        "taint": "external",
+        "value": {
+          "items": [],
+          "execution_ref": {
+            "call_id": "8de11bb7-706b-4e15-b73c-1be60a619acc",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.extract",
+        "taint": "external",
+        "value": {
+          "rows": [],
+          "partial": false,
+          "version": 1,
+          "coverage": [
+            {
+              "kind": "untrusted",
+              "complete": true,
+              "read_chars": 153,
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "range_chars": 153
+            }
+          ],
+          "failures": [],
+          "rejected": [],
+          "row_count": 0,
+          "execution_ref": {
+            "call_id": "78a3c9e5-a3d5-4d6f-86c5-3f7604333c03",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.materials.read",
+        "taint": "external",
+        "value": {
+          "error": {
+            "code": "FORBIDDEN_SCOPE",
+            "detail": {
+              "reason": "FORBIDDEN_SCOPE",
+              "reason_key": "assistant_material_not_pinned"
+            },
+            "message": "引用须来自本次运行的实际读取账本。"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.extract",
+        "taint": "external",
+        "value": {
+          "rows": [
+            {
+              "quote": "资料编号：PP-2026-031；登记日期：2026-10-22。",
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 33,
+                "line_end": 1,
+                "char_start": 0,
+                "line_start": 1
+              },
+              "statement": "该问题资料编号为 PP-2026-031，登记日期为 2026-10-22。",
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "read_call_id": "c03cc71d-62d9-466e-b0c0-0714923935ed"
+            },
+            {
+              "quote": "10 月 21 日小批试产 200 台，发现 6 台气嘴漏气。",
+              "locator": {
+                "native": [
+                  "line:2"
+                ],
+                "char_end": 65,
+                "line_end": 2,
+                "char_start": 34,
+                "line_start": 2
+              },
+              "statement": "10 月 21 日小批试产 200 台，发现 6 台气嘴漏气。",
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "read_call_id": "c03cc71d-62d9-466e-b0c0-0714923935ed"
+            },
+            {
+              "quote": "初判为 O 形圈压缩量不足，根因尚未确认。",
+              "locator": {
+                "native": [
+                  "line:3"
+                ],
+                "char_end": 87,
+                "line_end": 3,
+                "char_start": 66,
+                "line_start": 3
+              },
+              "statement": "初步判断原因为 O 形圈压缩量不足，根因尚未确认。",
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "read_call_id": "c03cc71d-62d9-466e-b0c0-0714923935ed"
+            },
+            {
+              "quote": "后续由工艺复测，复测日期和负责人尚未登记。",
+              "locator": {
+                "native": [
+                  "line:5"
+                ],
+                "char_end": 153,
+                "line_end": 5,
+                "char_start": 132,
+                "line_start": 5
+              },
+              "statement": "后续由工艺复测，但复测日期和负责人尚未登记。",
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "read_call_id": "c03cc71d-62d9-466e-b0c0-0714923935ed"
+            }
+          ],
+          "partial": false,
+          "version": 1,
+          "coverage": [
+            {
+              "kind": "untrusted",
+              "complete": true,
+              "read_chars": 153,
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "range_chars": 153
+            }
+          ],
+          "failures": [],
+          "rejected": [],
+          "row_count": 4,
+          "execution_ref": {
+            "call_id": "8f562797-2f08-47ad-b2ba-f0b080e3600d",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.extract",
+        "taint": "external",
+        "value": {
+          "rows": [
+            {
+              "quote": "10 月 21 日小批试产 200 台",
+              "locator": {
+                "native": [
+                  "line:2"
+                ],
+                "char_end": 53,
+                "line_end": 2,
+                "char_start": 34,
+                "line_start": 2
+              },
+              "statement": "该批次为 10 月 21 日的小批试产，生产数量 200 台",
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "read_call_id": "e1213485-06f9-4211-8b5c-3ed2bc6b5fe4"
+            },
+            {
+              "quote": "发现 6 台气嘴漏气",
+              "locator": {
+                "native": [
+                  "line:2"
+                ],
+                "char_end": 64,
+                "line_end": 2,
+                "char_start": 54,
+                "line_start": 2
+              },
+              "statement": "该批次中发现 6 台气嘴漏气",
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "read_call_id": "e1213485-06f9-4211-8b5c-3ed2bc6b5fe4"
+            },
+            {
+              "quote": "初判为 O 形圈压缩量不足，根因尚未确认。",
+              "locator": {
+                "native": [
+                  "line:3"
+                ],
+                "char_end": 87,
+                "line_end": 3,
+                "char_start": 66,
+                "line_start": 3
+              },
+              "statement": "缺陷初判原因为 O 形圈压缩量不足，根因尚未确认",
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "read_call_id": "e1213485-06f9-4211-8b5c-3ed2bc6b5fe4"
+            },
+            {
+              "quote": "后续由工艺复测，复测日期和负责人尚未登记。",
+              "locator": {
+                "native": [
+                  "line:5"
+                ],
+                "char_end": 153,
+                "line_end": 5,
+                "char_start": 132,
+                "line_start": 5
+              },
+              "statement": "后续交由工艺复测，但复测日期与负责人尚未登记",
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "read_call_id": "e1213485-06f9-4211-8b5c-3ed2bc6b5fe4"
+            },
+            {
+              "quote": "资料编号：PP-2026-031；登记日期：2026-10-22。",
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 33,
+                "line_end": 1,
+                "char_start": 0,
+                "line_start": 1
+              },
+              "statement": "该资料编号为 PP-2026-031，登记日期为 2026-10-22",
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "read_call_id": "e1213485-06f9-4211-8b5c-3ed2bc6b5fe4"
+            }
+          ],
+          "partial": false,
+          "version": 1,
+          "coverage": [
+            {
+              "kind": "untrusted",
+              "complete": true,
+              "read_chars": 153,
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "range_chars": 153
+            }
+          ],
+          "failures": [],
+          "rejected": [],
+          "row_count": 5,
+          "execution_ref": {
+            "call_id": "925ad0b1-32ab-494c-8c19-0461df241e1d",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.extract",
+        "taint": "external",
+        "value": {
+          "rows": [],
+          "partial": true,
+          "version": 1,
+          "coverage": [],
+          "failures": [
+            {
+              "code": "SOURCE_UNAVAILABLE",
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9"
+            }
+          ],
+          "rejected": [],
+          "row_count": 0,
+          "execution_ref": {
+            "call_id": "94546c60-b81d-4d77-9860-43a159cd95e1",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "skill.load",
+        "taint": "trusted",
+        "value": {
+          "error": {
+            "code": "FORBIDDEN_SCOPE",
+            "detail": {
+              "reason": "FORBIDDEN_SCOPE"
+            },
+            "message": "该技能未在当前租户与范围启用。"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.extract",
+        "taint": "external",
+        "value": {
+          "rows": [],
+          "partial": false,
+          "version": 1,
+          "coverage": [
+            {
+              "kind": "untrusted",
+              "complete": true,
+              "read_chars": 153,
+              "citation_id": "64c5b896-1aa8-5a72-9dfd-e58223777ab9",
+              "range_chars": 153
+            }
+          ],
+          "failures": [],
+          "rejected": [],
+          "row_count": 0,
+          "execution_ref": {
+            "call_id": "c7076bef-ec95-4f05-909b-8e317031bd52",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      }
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-17T03:48:21.210871+00:00",
+      "lookup": "uncited",
+      "notice": "找到 1 条相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "剩余目标尚未完成",
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "lookup": "uncited",
+  "sources": [],
+  "tools": {
+    "assistant.passage.read": {
+      "completed": 9
+    },
+    "assistant.extract": {
+      "completed": 9
+    },
+    "assistant.search": {
+      "completed": 1
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "evidence.search": {
+      "completed": 2
+    },
+    "model": {
+      "completed": 35
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.1-method-draft",
+    "prompt_digest": "70fb3c8a6c337b9d17e17453d3a9d5d76f84b210323547cc4c810409f616739d",
+    "system_digest": "b86b65b223b647d6f1dd53f499dfdb43ff0546bda5c840dd67b71dc6d44f19a8",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

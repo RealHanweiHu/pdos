@@ -1,0 +1,34 @@
+time=2026-11-16T20:22:14.754 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:54781
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:54790/metrics
+PROBE A 3 P03 completed 7.9 15034 翻译结果：The samples have been shipped and are expected to arrive on Friday.  （备选：Samples have been shipped; we expect them to arrive on Friday.）
+.time=2026-11-16T20:22:29.300 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:54955
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:54957/metrics
+PROBE A 3 P06 completed 55.6 56910 按公司规范文件《充气泵出厂气密性测试规范 QS-AT-2026-014》（登记日期 2026-10-12）记载：汽车充气泵整机出厂气密性测试的测试压力为 150 PSI，保压时间 30 秒；判定标准为保压期间压降不得超过 3 PSI；测试介质为干燥压缩空气；不合格品须隔离并登记，不得返线。该检索仅命中这一份现行文件，未
+.time=2026-11-16T20:23:30.173 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:55346
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:55347/metrics
+PROBE A 3 P09 completed 85.0 87099 PP-2026-031（登记日期 2026-10-22）记录的问题为：2026-10-21 小批试产 200 台中 6 台出现气嘴漏气（缺陷率约 3% 为推算值）。根因尚未确认：记录仅写"初判为 O 形圈压缩量不足"，后续由工艺复测，但复测日期与负责人尚未登记，问题未关闭；在可读范围内未检索到根因确认记录或 CAPA 
+.time=2026-11-16T20:24:59.421 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:55715
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:55716/metrics
+PROBE A 3 P12 partial 221.4 206518 在当前可读范围（品类「汽车充气泵」）内命中《充气泵出厂气密性测试规范 QS-AT-2026-014》原文，并已完整读取全文（5 行 / 123 字符，覆盖 complete）。核对结论：这两个问题在文件本身都查不到——全文没有"批准人/签署人"栏，也没有"生效日期"栏；唯一出现的日期是「登记日期：2026-10-12」
+.
+4 passed in 393.25s (0:06:33)
+ssss
+4 skipped in 6.34s
+ssss
+4 skipped in 6.19s

@@ -1,6 +1,7 @@
 """History semantics using local query doubles; PostgreSQL coverage is separate."""
 
 import json
+import re
 from contextlib import contextmanager
 from types import SimpleNamespace as NS
 from uuid import uuid4
@@ -211,8 +212,13 @@ def test_a_prompt_describes_dated_history_exactly_when_the_server_sends_it(versi
     from pdos_next.agent.kernel.wire_layout import LAYOUT_PROMPT_VERSIONS
 
     content = PromptCatalog().version(version).content
-    assert ('"older_turns"' in content) == (version in RECALL_VERSIONS)
-    assert ('"completed_at"' in content and '"as_of"' in content) == dated(version)
+
+    def names(field):
+        # English drafts quote field names; the Chinese draft writes them bare in prose.
+        return re.search(rf"(?<![A-Za-z0-9_]){field}(?![A-Za-z0-9_])", content) is not None
+
+    assert names("older_turns") == (version in RECALL_VERSIONS)
+    assert (names("completed_at") and names("as_of")) == dated(version)
     if dated(version):
         assert version in LAYOUT_PROMPT_VERSIONS
         assert (PromptCatalog().active_version == version) == (version == GROUNDED_REPLY_VERSION)

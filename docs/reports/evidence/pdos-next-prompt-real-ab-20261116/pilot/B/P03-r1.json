@@ -1,0 +1,43 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P03",
+  "cases_sha256": "23d005b9e68b35c3cfd58027b26bea873d494f21e1883036be5d03b5b3b30832",
+  "status": "completed",
+  "seconds": 21.2,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 46854,
+  "held_tokens": 0,
+  "answer": "翻译：样品已寄出，预计周五到。 → \"The sample has been shipped and is expected to arrive on Friday.\"（备选：\"The sample was shipped out; it's due to arrive on Friday.\" / \"Samples have been sent out and should arrive by Friday.\"）本轮为纯语言任务，未检索公司资料，未产生业务对象或审批。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [
+    "是否需要把这句话改成正式商务邮件口吻的英文表达？"
+  ],
+  "unfinished": [
+    "无未完成事项：本轮仅完成一句翻译。"
+  ],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.1-method-draft",
+    "prompt_digest": "70fb3c8a6c337b9d17e17453d3a9d5d76f84b210323547cc4c810409f616739d",
+    "system_digest": "b86b65b223b647d6f1dd53f499dfdb43ff0546bda5c840dd67b71dc6d44f19a8",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

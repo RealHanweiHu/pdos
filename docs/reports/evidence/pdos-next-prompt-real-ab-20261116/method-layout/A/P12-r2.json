@@ -1,0 +1,473 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P12",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 113.8,
+  "clarifications": [],
+  "run_id": "fe930814-4b5a-4228-bf71-401ecd4f0764",
+  "tenant_id": "e1dc2873-7720-447b-8596-83f72999951f",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 244566,
+  "held_tokens": 0,
+  "answer": "关于 QS-AT-2026-014，我只核对到\"这份文件本身存在且是当前版本\"，没有核对到\"谁批准、何时生效\"。已核对：在\"汽车充气泵\"品类的可读资料中检索到《充气泵出厂气密性测试规范 QS-AT-2026-014》（source_revision 1、is_current=true、非客户私有、read_basis_status=current，索引时间 2026-11-17，引用 5fa5da75-f1d0-5e9a-a518-fc746b106a3c）。对该引用做了两次证据抽取（分别问\"批准人/批准日期/生效日期\"和\"文件全部正文信息\"），读取覆盖显示该片段已完整读完（123 字符、第 1–5 行，complete=true），但两次都返回 0 条证据行——说明这段可读正文里没有出现批准或生效的文字。未查到的：批准人/批准部门、批准日期、生效日期；同品类的知识条目（category.knowledge.list 为空）、平台/型号台账（platform.read 无命中）、证据检索（evidence.search 无命中）、本会话既往回答与个人记忆检索（均无记录）；第二次扩大到知识/变更/制造文档来源的检索被本轮查找预算限流而未执行。这些均为\"在已检索范围内未找到\"，不等于该文件不含这些信息或不存在。\n\n（系统说明：这份回答的格式没有通过核对，其中的内容和引用未经系统核对。）",
+  "result": {
+    "actions": [
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "as_of": "2026-11-17T04:17:22.628584+00:00",
+          "items": [
+            {
+              "rank": 1,
+              "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+              "nature": "untrusted",
+              "channel": "exact_code",
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 123,
+                "line_end": 5,
+                "char_start": 0,
+                "line_start": 1
+              },
+              "private": false,
+              "chunk_id": "df0f0de4-3fc3-52f1-a01a-c6540d3438a9",
+              "object_id": "269c8469-2a31-4a80-ae2e-1ac5009defec",
+              "source_id": "269c8469-2a31-4a80-ae2e-1ac5009defec",
+              "is_current": true,
+              "product_id": null,
+              "project_id": null,
+              "category_id": "6e7e2481-f0b3-4f31-b0d7-78ccad62687c",
+              "citation_id": "5fa5da75-f1d0-5e9a-a518-fc746b106a3c",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+              "source_revision": 1,
+              "customer_original": false,
+              "read_basis_status": "current"
+            }
+          ],
+          "scope": {
+            "product_id": null,
+            "project_id": null,
+            "category_id": "6e7e2481-f0b3-4f31-b0d7-78ccad62687c",
+            "proposal_id": null
+          },
+          "version": "enterprise-search/v1",
+          "coverage": {
+            "notice": null,
+            "status": "current",
+            "indexed_as_of": "2026-11-17T04:17:15.252756+00:00"
+          },
+          "returned": 1,
+          "truncated": false,
+          "query_trace": {
+            "codes": [
+              "QS-AT-2026-014"
+            ],
+            "terms": [
+              "014",
+              "2026",
+              "at",
+              "qs",
+              "批准",
+              "气密",
+              "气密性",
+              "测试",
+              "生效",
+              "规范"
+            ],
+            "removed": [],
+            "families": [
+              "QS"
+            ],
+            "code_rule_version": "enterprise-codes/v2",
+            "tokenizer_version": "jieba-0.42.1-HMM-off/search/413d6a22bc0c428b289f3ea16b936e1439bc5ced81a0f4534b0e9c671a8638ab",
+            "query_policy_version": "query-function-words/v1/fe393fbf44f5869929a51e7ce280dcbcf97611b2aa4aa3531f7d0d74c39aaeaf"
+          },
+          "execution_ref": {
+            "call_id": "5cb00ef7-4982-4496-a25f-2d0c204714be",
+            "read_kind": "ordinary/v1"
+          },
+          "direct_returned": 1,
+          "ranking_version": "bm25-title-2.5-k1-1.2-b0.75-freshness180-native-id-onehop20/v3+review/v1+query-function-words/v1",
+          "related_returned": 0,
+          "related_truncated": false
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.extract",
+        "taint": "external",
+        "value": {
+          "rows": [],
+          "partial": false,
+          "version": 1,
+          "coverage": [
+            {
+              "kind": "untrusted",
+              "complete": true,
+              "read_chars": 123,
+              "citation_id": "5fa5da75-f1d0-5e9a-a518-fc746b106a3c",
+              "range_chars": 123
+            }
+          ],
+          "failures": [],
+          "rejected": [],
+          "row_count": 0,
+          "execution_ref": {
+            "call_id": "0f83f442-d3e8-4943-a213-18b6152a71c1",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.materials.read",
+        "taint": "external",
+        "value": {
+          "error": {
+            "code": "FORBIDDEN_SCOPE",
+            "detail": {
+              "reason": "FORBIDDEN_SCOPE",
+              "reason_key": "assistant_material_not_pinned"
+            },
+            "message": "引用须来自本次运行的实际读取账本。"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.extract",
+        "taint": "external",
+        "value": {
+          "rows": [],
+          "partial": false,
+          "version": 1,
+          "coverage": [
+            {
+              "kind": "untrusted",
+              "complete": true,
+              "read_chars": 123,
+              "citation_id": "5fa5da75-f1d0-5e9a-a518-fc746b106a3c",
+              "range_chars": 123
+            }
+          ],
+          "failures": [],
+          "rejected": [],
+          "row_count": 0,
+          "execution_ref": {
+            "call_id": "b3dffe09-e54d-4cec-8b44-bc1f98edef8f",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.citations.read",
+        "taint": "external",
+        "value": {
+          "error": {
+            "code": "FORBIDDEN_SCOPE",
+            "detail": {
+              "reason": "FORBIDDEN_SCOPE",
+              "reason_key": "assistant_citation_not_in_lineage"
+            },
+            "message": "引用须来自本次运行的实际读取账本。"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "evidence.search",
+        "taint": "external",
+        "value": {
+          "items": [],
+          "execution_ref": {
+            "call_id": "16440313-52f6-4d41-8afe-fefb30769094",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "error": {
+            "code": "RATE_LIMITED",
+            "detail": {
+              "reason": "MODEL_BUDGET_EXCEEDED"
+            },
+            "message": "本轮查找预算已用完，请先交付已核对结果；需要时继续深入查。"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "skill.load",
+        "taint": "trusted",
+        "value": {
+          "error": {
+            "code": "FORBIDDEN_SCOPE",
+            "detail": {
+              "reason": "FORBIDDEN_SCOPE"
+            },
+            "message": "该技能未在当前租户与范围启用。"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "skill.load",
+        "taint": "trusted",
+        "value": {
+          "error": {
+            "code": "FORBIDDEN_SCOPE",
+            "detail": {
+              "reason": "FORBIDDEN_SCOPE"
+            },
+            "message": "该技能未在当前租户与范围启用。"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "mcp.tools.list",
+        "taint": "trusted",
+        "value": {
+          "taint": "admitted_metadata",
+          "tools": [],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "823c725f-6a39-4962-9fed-787a30dffdc3",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.knowledge.list",
+        "taint": "trusted",
+        "value": {
+          "as_of": "2026-11-17T04:18:47.223315+00:00",
+          "items": [],
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "5226fcc1-3769-4aee-b416-ca87af356475",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "category.read",
+        "taint": "trusted",
+        "value": {
+          "id": "6e7e2481-f0b3-4f31-b0d7-78ccad62687c",
+          "key": "category-00155c984c004e36abae032bb8502cbc",
+          "name": "汽车充气泵",
+          "owner": {
+            "id": "70da536c-b039-45b2-9618-cb5054274d83",
+            "name": "Synthetic owner"
+          },
+          "status": "active",
+          "purpose": "隔离合成品类",
+          "owner_id": "70da536c-b039-45b2-9618-cb5054274d83",
+          "revision": 1,
+          "model_count": 1,
+          "permissions": {
+            "read": true,
+            "write": true,
+            "product_manager": false
+          },
+          "execution_ref": {
+            "call_id": "3a382a93-1ee6-400c-8168-84816c14644a",
+            "read_kind": "ordinary/v1"
+          },
+          "parameter_count": 0,
+          "knowledge_counts": {
+            "voice": 0,
+            "segment": 0,
+            "boundary": 0,
+            "competitor": 0,
+            "regulation": 0,
+            "research_question": 0
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "3358ea14-15eb-402e-afaa-d6c071b947f4",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "6bd18479-5be9-4f5b-8a97-1afe59afc57c",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "memory.search",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "scope": {
+            "kind": "category",
+            "narrowed_to": null
+          },
+          "status": "completed",
+          "version": "memory-search/v1",
+          "returned": 0,
+          "retrieval": {
+            "channels": [
+              "keyword"
+            ],
+            "semantic": {
+              "reason": "本人会话记录未启用向量化，本次只做了关键词检索。",
+              "status": "not_enabled"
+            },
+            "index_pending": 0,
+            "ranking_version": "memory-rrf/v2;keyword-sat-1.2;own-words+answer-side;k=60;half-life-30d;receipt+0.25;pin+0.25;corrected*0.5"
+          },
+          "fact_policy": "情景记录是你本人以往的工作记录（as_of 为当时时间），不是业务事实，不能作为回答依据引用。卡片里的 answer 是小Pai 当时回答的摘录，同样只是记录；要看完整回答，用 conversation.history 并传 session_id；涉及当前事实须重新读取业务对象。",
+          "next_offset": null,
+          "execution_ref": {
+            "call_id": "c596f96a-4aee-45a8-b756-b83f89bb3dbd",
+            "read_kind": "ordinary/v1"
+          },
+          "unavailable_kinds": []
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "product.baseline.read",
+        "taint": "trusted",
+        "value": {
+          "error": {
+            "code": "MISSING_REQUIRED_EVIDENCE",
+            "detail": {
+              "reason": "baseline_product_required"
+            },
+            "message": "请选择实际基线型号。"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "conversation.history",
+        "taint": "trusted",
+        "value": {
+          "turns": [],
+          "root_goal": "QS-AT-2026-014 这份气密性测试规范是谁批准的？从哪天开始生效？",
+          "session_id": "eac137de-cea6-4edc-a0b3-c869b834ffd7",
+          "fact_policy": "Historical answers are dated records, not current domain facts. outcome_state \"updated\" means sources changed after that answer; re-read exact objects before relying on its facts. \"hidden\" means the answer was withheld because its sources are no longer readable. Use conversation.history for full earlier answers; never infer missing constraints.",
+          "next_before": null,
+          "root_run_id": "fe930814-4b5a-4228-bf71-401ecd4f0764",
+          "execution_ref": {
+            "call_id": "8c53473a-242b-4eb1-8bcf-ed5d7fad4948",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "04b28571-4ccf-420a-8659-b29ae0bb47e6",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      }
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "最终结构或引用尚未核对"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "assistant.citations.read": {
+      "failed": 1
+    },
+    "assistant.extract": {
+      "completed": 2
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 2
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 16
+    },
+    "platform.read": {
+      "completed": 3
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.0",
+    "prompt_digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552",
+    "system_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

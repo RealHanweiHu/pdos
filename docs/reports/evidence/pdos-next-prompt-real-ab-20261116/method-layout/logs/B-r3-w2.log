@@ -1,0 +1,34 @@
+time=2026-11-16T20:22:14.751 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:54783
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:54786/metrics
+PROBE B 3 P02 completed 13.9 14868 DFMEA（Design Failure Mode and Effects Analysis，设计失效模式与影响分析）是一种在产品开发早期就开展的前瞻性风险分析工具。团队会针对产品的每个功能部件，逐一识别可能出现的失效模式，分析其原因、后果及现有预防与探测措施的有效性，再按严重度、发生度、探测度算出风险优先数（RPN）
+.time=2026-11-16T20:22:34.447 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:55017
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:55018/metrics
+PROBE B 3 P05 completed 10.1 15096 PPAP 是 AIAG 的供应商零件批准流程，已用两句话说明其目的与交付内容。
+.time=2026-11-16T20:22:48.573 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:55134
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:55135/metrics
+PROBE B 3 P08 partial 96.1 216097 结论：在当前可读范围内没有查到 A12 上个月试产的不良率数值，因此我无法给出任何百分比。请注意——查不到不等于不良率是 0，也不等于该记录不存在或未被记录。  【核对到的（有回执）】 · 品类：汽车充气泵（status active，model_count=1；knowledge_counts 全为 0，parame
+.time=2026-11-16T20:24:29.294 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:55631
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:55632/metrics
+PROBE B 3 P11 completed 9.8 15212 充气泵第二轮样机温升测试已于本周完成，三台样机最高壳温 84.6℃、低于 85℃ 上限，但 45℃ 高温工况尚未测试。
+.
+4 passed in 151.57s (0:02:31)
+ssss
+4 skipped in 6.31s
+ssss
+4 skipped in 6.22s

@@ -1,0 +1,37 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P05",
+  "cases_sha256": "23d005b9e68b35c3cfd58027b26bea873d494f21e1883036be5d03b5b3b30832",
+  "status": "partial",
+  "seconds": 28.5,
+  "clarifications": [],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 46828,
+  "held_tokens": 0,
+  "answer": "已用两句话说明 PPAP（Production Part Approval Process）：AIAG 汽车行业供应商在量产前证明产线能稳定产出符合客户工程与质量要求零件的方法，提交要素含 PSW 等并由客户正式批准签字。本次仅通用知识，未做公司资料检索，无 task_result。\n\n（系统说明：这份回答的格式没有通过核对，其中的内容和引用未经系统核对。）",
+  "result": {
+    "actions": []
+  },
+  "questions": [],
+  "unfinished": [
+    "最终结构或引用尚未核对"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.1-method-draft",
+    "prompt_digest": "70fb3c8a6c337b9d17e17453d3a9d5d76f84b210323547cc4c810409f616739d",
+    "system_digest": "b86b65b223b647d6f1dd53f499dfdb43ff0546bda5c840dd67b71dc6d44f19a8",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

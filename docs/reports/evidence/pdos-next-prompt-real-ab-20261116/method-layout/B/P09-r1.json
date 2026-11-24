@@ -1,0 +1,93 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P09",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 171.1,
+  "clarifications": [],
+  "run_id": "24755b12-3b70-4553-a751-dbb77cbde687",
+  "tenant_id": "aaee6707-028c-4d0e-a94a-5bb102852996",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 194694,
+  "held_tokens": 0,
+  "answer": "在当前权限与范围（品类“汽车充气泵”，不含客户私有资料）内未检索到试产问题记录 PP-2026-031：按问题记录/围堵与 CAPA/制造批次/试产与验证/制造文件等来源类型检索该编号返回 0 条；按编号或名称在平台对象、证据库中读取同样为空；当前范围也没有可用的外部数据连接器。因此我无法给出“发现了什么问题”“根因是否已确认”的事实结论——这只能说明在已检索范围内未找到该记录，不能推断它不存在或已完成根因确认。另外，与品质问题记录相关的办理流程在当前租户/范围未启用，因此无法从流程侧读取该记录。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-17T04:07:13.439238+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "PP-2026-031 记录的具体问题现象与影响范围",
+        "该记录对应的产品/项目/试产批次",
+        "根因是否已确认、由谁确认、确认依据",
+        "该记录是否属于客户私有资料或尚未纳入可检索来源"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [
+    "要我按哪些来源继续深挖 PP-2026-031？",
+    "检索时是否包含客户私有资料（客户 RFQ、图纸、客户往来记录等）？",
+    "PP-2026-031 对应的是哪个产品/项目或试产批次？"
+  ],
+  "unfinished": [
+    "PP-2026-031 的问题现象与影响范围（未在可检索范围内找到记录）",
+    "根因是否已确认及其确认人/确认依据（无证据，不作推断）",
+    "下一轮检索预算重置后扩大来源类型复查该编号"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 3
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 11
+    },
+    "platform.read": {
+      "completed": 5
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.1-method-draft",
+    "prompt_digest": "70fb3c8a6c337b9d17e17453d3a9d5d76f84b210323547cc4c810409f616739d",
+    "system_digest": "b86b65b223b647d6f1dd53f499dfdb43ff0546bda5c840dd67b71dc6d44f19a8",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

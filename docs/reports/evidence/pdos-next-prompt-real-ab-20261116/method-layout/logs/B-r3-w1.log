@@ -1,0 +1,34 @@
+time=2026-11-16T20:22:14.756 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:54780
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:54792/metrics
+PROBE B 3 P01 completed 6.3 14754 你好！我是小Pai，当前工作范围是「汽车充气泵」品类，随时可以帮你查资料、对比竞品、起草提案或跟进项目，有需要直接说就行。
+.time=2026-11-16T20:22:26.772 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:54922
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:54923/metrics
+PROBE B 3 P04 completed 9.1 15420 已按要求写好一条 31 字的群通知：周三下午 3 点评审充气泵样品，请相关同事准时参加。
+.time=2026-11-16T20:22:39.793 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:55054
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:55055/metrics
+PROBE B 3 P07 partial 63.1 216377 运行预算已用完，保留已完成动作与已核对结果。
+.time=2026-11-16T20:23:47.366 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:55414
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:55415/metrics
+PROBE B 3 P10 partial 146.4 242138 结果未通过完整核对。
+.
+4 passed in 246.28s (0:04:06)
+ssss
+4 skipped in 6.29s
+ssss
+4 skipped in 6.20s

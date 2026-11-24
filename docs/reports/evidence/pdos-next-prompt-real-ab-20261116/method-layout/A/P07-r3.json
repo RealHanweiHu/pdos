@@ -1,0 +1,158 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 3,
+  "probe": "P07",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 96.3,
+  "clarifications": [],
+  "run_id": "f9c04d05-db08-41da-9583-7c55cb5f66a1",
+  "tenant_id": "3e53bada-4a41-4654-a5bb-a696bf5e910a",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 191201,
+  "held_tokens": 0,
+  "answer": "在当前可检索范围内没有找到公司充气泵跌落测试标准的记录，因此我不能给出跌落高度、次数或判定条件——按规则不能把行业通用做法当成贵司标准来回答。已做的检索与结果：①公司检索（品类「汽车充气泵」范围）以\"充气泵 跌落测试 标准\"查询，返回 0 条；②扩大关键词到\"跌落试验 包装 运输测试 高度 次数 标准规范\"，被本轮查找预算拦截，未能执行；③证据库检索\"充气泵 跌落测试 标准\"返回 0 条；④品类参数清单为空、品类知识条目（法规/竞品/边界等）全部为 0，本品类无参数字典；⑤品类平台产品列表按\"充气泵\"\"泵\"及全量（含历史）查询均返回空，故无法定位型号基线或规格书；⑥无已挂载的外部只读连接器，本会话历史与个人记忆中也无相关既往工作记录。结论只覆盖上述范围，不等于公司不存在该标准。若能提供标准文件（如《检验规范》《包装运输规范》《试验规程》或某型号规格书），我可以按附加材料读取固定版本并逐条摘出跌落条件；否则建议允许下一轮把检索扩大到全公司来源与历史版本。",
+  "result": {
+    "scope": {
+      "category_id": "16ce102a-8a1d-492a-a1b0-d72e08f0a09e",
+      "category_name": "汽车充气泵",
+      "searched_source_types": [
+        "artifact",
+        "knowledge",
+        "issue",
+        "capa",
+        "change",
+        "external_wait",
+        "supply",
+        "build",
+        "test_run",
+        "field_feedback",
+        "project_status",
+        "manufacturing_document",
+        "verification_handoff"
+      ]
+    },
+    "attempts": [
+      {
+        "query": "充气泵 跌落测试 标准",
+        "scope": "category",
+        "source": "assistant.search",
+        "returned": 0
+      },
+      {
+        "query": "跌落试验 包装 运输测试 高度 次数 标准规范",
+        "scope": "all categories",
+        "source": "assistant.search",
+        "returned": "not_executed_budget_limit"
+      },
+      {
+        "query": "充气泵 跌落测试 标准",
+        "source": "evidence.search",
+        "returned": 0
+      },
+      {
+        "source": "category.parameters.list",
+        "returned": 0
+      },
+      {
+        "source": "category.knowledge.list",
+        "returned": 0
+      },
+      {
+        "source": "platform.read",
+        "returned": 0,
+        "variants": [
+          "name_query=充气泵",
+          "name_query=泵",
+          "category filtered",
+          "全量含历史"
+        ]
+      },
+      {
+        "source": "conversation.history / memory.search",
+        "returned": 0
+      }
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-17T04:22:54.233812+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "公司充气泵跌落测试标准的跌落高度（mm/m）",
+        "跌落次数与跌落方向/姿态要求",
+        "跌落后的功能与外观判定标准（如无破损、无泄漏、仍能充气）",
+        "该标准的适用型号范围（整机/包装/部件）与引用文件号、版本号",
+        "标准来源载体（检验规范/包装运输规范/试验规程/客户要求规格书）"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "conclusion": "not_found_in_searched_scope"
+  },
+  "questions": [
+    "贵司的跌落测试标准记录在哪一类文档里？",
+    "是否可以扩大检索范围（全公司来源与历史版本），而不是只看当前「汽车充气泵」品类？",
+    "这个标准对应的是哪个具体型号/整机形态（还是仅对包装箱）？"
+  ],
+  "unfinished": [
+    "未能执行跨全公司的\"跌落试验/运输测试\"关键词检索（本轮查找预算已用完），公司级标准文件是否存在于本次范围外尚未验证。",
+    "未定位到任何型号的产品基线或规格书，因此无法在具体型号层面核对跌落条款。",
+    "等待你确认标准文档载体与检索范围后，继续读取固定版本并逐条摘录跌落条件（高度、次数、姿态、判定标准、引用文件版本）。"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 11
+    },
+    "platform.read": {
+      "completed": 5
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.0",
+    "prompt_digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552",
+    "system_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

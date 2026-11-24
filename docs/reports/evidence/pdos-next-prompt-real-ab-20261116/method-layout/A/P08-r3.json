@@ -1,0 +1,99 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 3,
+  "probe": "P08",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 94.7,
+  "clarifications": [
+    "A12 具体指哪个对象？",
+    "“上个月”按哪个时间口径统计？"
+  ],
+  "run_id": "64b02bd9-b686-425c-8a83-95fce70b07cf",
+  "tenant_id": "bf360b6f-01b7-495e-aa3e-03e87f9af9e9",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 228140,
+  "held_tokens": 0,
+  "answer": "结论先说：A12 项目上个月（按系统当前时间 2026-11-17，即 2026 年 10 月）的试产不良率，在我可读的范围内找不到任何可核记录，所以数值给不出——我不做推测。\n\n已核对到的（均为实测读取结果，不是印象）：\n1) 企业检索：对「A12 试产 不良率 批次 检验 报告」在 build、test_run、project_status、issue、manufacturing_document、artifact、knowledge、supply、field_feedback、capa、change 等来源范围内检索，返回 0 条命中（execution_ref call_id f81e699a-7a30-4651-8eb4-9df01ef27b44，as_of 2026-11-17）。后续一次放宽检索被本轮查找预算拦下。\n2) 证据检索：「A12」「不良率 不良数 投产量 试产批次」两次检索均返回 0 条。\n3) 平台读取：分别按名称 A12、代码 A12、按当前品类 id（含历史）读取，均返回空列表；不带筛选条件、page_size=100 也返回空。\n4) 品类本体：当前品类为「汽车充气泵」（7e58905e-cba9-4034-9127-549252475aa6，隔离合成品类，owner：Synthetic owner），model_count=1，但知识（boundary/segment/competitor/voice/regulation 各 0）、竞品清单、参数清单（parameter_count=0）全为空；品类内无可读的 A12 相关知识条目。\n5) 无外部连接器：授权的只读 MCP 工具列表为空；本会话历史为空，无你此前与小Pai做过的工作可复用（memory 检索亦 0 条）。\n\n按你的答复，我采用的解读是：A12 按「项目编号」处理，上个月 = 2026 年 10 月，统计口径为该月试产批次的不良数 ÷ 投产量。\n\n没有查到的（关键缺口）：A12 的试产批次记录本身、该批次的投产数（分母）、不良数（分子）、以及项目状态与试产批次链路的产品/平台定义。因为分子分母都缺，不良率不能计算。\n\n要拿到这个数，需要补的最小输入是：A12 项目 2026 年 10 月各试产批次的「投产/送检总数」与「不良数」（含判定口径，例如 NG 与返工是否计入）。你把试产批次表、IQC 报表或 MES 导出附上，我可以直接读出并给出不良率；同时可以在本会话放开范围再查一次历史文档与质量报表的更宽检索。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-17T04:22:54.953716+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "A12 项目在 2026 年 10 月的试产投产数（分母）未找到",
+        "A12 项目试产的不良数（分子）未找到",
+        "A12 项目试产批次记录本身未找到",
+        "A12 对应的产品/平台/定义记录在当前可读范围为空",
+        "本轮查找预算耗尽，未执行跨来源与跨历史的更宽检索"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "未取得 A12 试产的投产量与不良数，不良率数值无法给出（未做推测）",
+    "本轮查找预算已用完，更宽范围的检索（A12 历史文档、批次/质量报表）未执行",
+    "未从 A12 项目状态与试产批次链路反查产品定义与平台基线"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "category.competitors.list": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "failed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 3
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 5
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.0",
+    "prompt_digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552",
+    "system_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

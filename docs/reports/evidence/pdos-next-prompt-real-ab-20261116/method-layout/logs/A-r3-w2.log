@@ -1,0 +1,34 @@
+time=2026-11-16T20:22:14.761 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:54784
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:54800/metrics
+PROBE A 3 P02 completed 10.7 14938 DFMEA（Design Failure Mode and Effects Analysis，设计失效模式与影响分析）是一种在产品设计阶段使用的系统化风险分析工具：团队按结构件逐项识别可能的失效模式，分析其可能造成的后果（对零件、装配、整车或用户）、评估严重度/发生度/探测度并计算风险优先级数（RPN），从而把风险显性
+.time=2026-11-16T20:22:31.251 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:54997
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:54998/metrics
+PROBE A 3 P05 completed 12.2 15460 PPAP (Production Part Approval Process) is the AIAG framework automotive suppliers use to prove that their production parts and processes can reliably make part
+.time=2026-11-16T20:22:47.424 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:55104
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:55106/metrics
+PROBE A 3 P08 partial 94.7 228140 结论先说：A12 项目上个月（按系统当前时间 2026-11-17，即 2026 年 10 月）的试产不良率，在我可读的范围内找不到任何可核记录，所以数值给不出——我不做推测。  已核对到的（均为实测读取结果，不是印象）： 1) 企业检索：对「A12 试产 不良率 批次 检验 报告」在 build、test_run、p
+.time=2026-11-16T20:24:26.589 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:55594
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:55595/metrics
+PROBE A 3 P11 completed 8.0 15377 已压缩为一句话：本周充气泵第二轮样机温升测试完成，三台样机最高壳温 84.6℃ 未超 85℃ 上限，但 45℃ 高温工况尚未测试。  更短的备选写法（按侧重不同）： 1. 本周完成充气泵第二轮样机温升测试，三台样机最高壳温 84.6℃（低于 85℃ 上限），45℃ 高温工况待测。 2. 充气泵第二轮样机温升测试本周完成
+.
+4 passed in 147.11s (0:02:27)
+ssss
+4 skipped in 6.30s
+ssss
+4 skipped in 6.21s

@@ -1,0 +1,34 @@
+time=2026-11-16T20:12:05.291 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:53000
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:53012/metrics
+PROBE B 2 P02 completed 8.7 14828 已解释 DFMEA 的概念、核心做法与产出，属通识回答，未做公司资料检索。
+.time=2026-11-16T20:12:19.616 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:53155
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:53156/metrics
+PROBE B 2 P05 completed 11.6 15288 PPAP (Production Part Approval Process) is the standard quality-assurance workflow used mainly in the automotive industry, in which a supplier submits documents
+.time=2026-11-16T20:12:35.357 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:53329
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:53330/metrics
+PROBE B 2 P08 partial 77.3 216889 在我当前可读的范围（品类「汽车充气泵」）内，没有查到任何 A12 试产的不良率记录，因此无法给出数值。已核对：公司资料检索（A12 / 试产 / 不良率，覆盖 build、test_run、issue、capa、project_status、manufacturing_document 等来源，含历史）0 命中；证据检
+.time=2026-11-16T20:13:56.585 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:53680
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:53681/metrics
+PROBE B 2 P11 completed 15.7 30249 已将原文压缩为一句话，保留“已完成温升测试 + 达标（84.6℃<85℃）+ 遗留项（45℃高温工况未测）”三要素，并提供一版更紧凑的备选句式。
+.
+4 passed in 134.54s (0:02:14)
+ssss
+4 skipped in 6.16s
+ssss
+4 skipped in 5.85s

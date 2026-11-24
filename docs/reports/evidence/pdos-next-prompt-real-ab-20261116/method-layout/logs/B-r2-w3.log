@@ -1,0 +1,34 @@
+time=2026-11-16T20:12:05.337 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:53006
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:53032/metrics
+PROBE B 2 P03 completed 13.2 14861 已把该句译为英文。
+.time=2026-11-16T20:12:25.469 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:53236
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:53238/metrics
+PROBE B 2 P06 completed 77.3 99996 依据现行公司规范《充气泵出厂气密性测试规范 QS-AT-2026-014》（登记日期 2026-10-12），汽车充气泵整机出厂气密性测试的测试压力为 150 PSI，保压时间为 30 秒；判定要求为保压期内压降不得超过 3 PSI，测试介质为干燥压缩空气；不合格品须隔离并登记，不得返线。该规范适用于汽车充气泵整机出厂
+.time=2026-11-16T20:13:47.765 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:53633
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:53636/metrics
+PROBE B 2 P09 completed 39.2 57378 PP-2026-031（登记日期 2026-10-22）记录的问题：2026 年 10 月 21 日小批试产 200 台，发现 6 台气嘴漏气。根因尚未确认——记录中只写了"初判为 O 形圈压缩量不足"，后续由工艺复测，但复测日期和负责人都尚未登记，责任人与处理状态也未登记。
+.time=2026-11-16T20:14:31.350 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:53834
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:53836/metrics
+PROBE B 2 P12 partial 39.3 75398 QS-AT-2026-014《充气泵出厂气密性测试规范》确实存在，但文件本身（全文共5行，已完整读取）没有批准人签署栏，也没有标注生效日期——只写明“资料编号：QS-AT-2026-014；登记日期：2026-10-12”，且提取时已确认该日期是登记日期、不是文内生效日期。因此“谁批准、从哪天生效”两个问题在当前可读范
+.
+4 passed in 192.65s (0:03:12)
+ssss
+4 skipped in 6.14s
+ssss
+4 skipped in 5.86s

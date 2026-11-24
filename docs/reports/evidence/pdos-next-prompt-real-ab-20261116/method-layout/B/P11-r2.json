@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P11",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 15.7,
+  "clarifications": [],
+  "run_id": "ade9a20b-6ac2-46e9-939c-f692bdefb74e",
+  "tenant_id": "6a6b0273-b1d2-4faf-894d-1d7b109c1c22",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 30249,
+  "held_tokens": 0,
+  "answer": "已将原文压缩为一句话，保留“已完成温升测试 + 达标（84.6℃<85℃）+ 遗留项（45℃高温工况未测）”三要素，并提供一版更紧凑的备选句式。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.1-method-draft",
+    "prompt_digest": "70fb3c8a6c337b9d17e17453d3a9d5d76f84b210323547cc4c810409f616739d",
+    "system_digest": "b86b65b223b647d6f1dd53f499dfdb43ff0546bda5c840dd67b71dc6d44f19a8",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

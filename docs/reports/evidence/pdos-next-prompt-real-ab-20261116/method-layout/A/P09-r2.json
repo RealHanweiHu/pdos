@@ -1,0 +1,263 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P09",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 180.8,
+  "clarifications": [],
+  "run_id": "1df5c0e7-4111-4ea0-b10a-1003b5b9723d",
+  "tenant_id": "b864bc51-1c4b-483c-ac82-117aa85c4bdc",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 152159,
+  "held_tokens": 0,
+  "answer": "PP-2026-031（试产问题记录，登记日期 2026-10-22）记载：2026-10-21 小批试产 200 台中发现 6 台气嘴漏气。根因尚未确认，资料仅给出初判方向“O 形圈压缩量不足”，并明确标注“根因尚未确认”，不得按已确认根因处置；后续安排由工艺复测，但复测日期与负责人均未登记。资料未载明漏气率，也未说明 6 台是否已隔离或返工。本轮为只读核查，未产生业务写入；未核对到独立的根因确认或 CAPA 记录，可在本会话继续深入查。\n\n（系统说明：这份回答的格式没有通过核对，其中的内容和引用未经系统核对。）",
+  "result": {
+    "actions": [
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "as_of": "2026-11-17T04:14:17.926658+00:00",
+          "items": [
+            {
+              "rank": 1,
+              "title": "试产问题记录 PP-2026-031",
+              "nature": "untrusted",
+              "channel": "exact_code",
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 153,
+                "line_end": 5,
+                "char_start": 0,
+                "line_start": 1
+              },
+              "private": false,
+              "chunk_id": "607569fa-a554-5786-8c11-2b5cc67f2f3f",
+              "object_id": "1eebec9c-a14a-4fdc-b6e2-23950d1f8db8",
+              "source_id": "1eebec9c-a14a-4fdc-b6e2-23950d1f8db8",
+              "is_current": true,
+              "product_id": null,
+              "project_id": null,
+              "category_id": "53ec9a0e-df97-4ddb-b594-9e073f165f95",
+              "citation_id": "7b027de7-dc37-5397-8b41-fd09c2dbc89c",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "d6d3344621d0ce769cf75834139344545997215cb052d30621ad7b87ae9a77c1",
+              "source_revision": 1,
+              "customer_original": false,
+              "read_basis_status": "current"
+            }
+          ],
+          "scope": {
+            "product_id": null,
+            "project_id": null,
+            "category_id": "53ec9a0e-df97-4ddb-b594-9e073f165f95",
+            "proposal_id": null
+          },
+          "version": "enterprise-search/v1",
+          "coverage": {
+            "notice": null,
+            "status": "current",
+            "indexed_as_of": "2026-11-17T04:14:10.276527+00:00"
+          },
+          "returned": 1,
+          "truncated": false,
+          "query_trace": {
+            "codes": [
+              "PP-2026-031"
+            ],
+            "terms": [
+              "031",
+              "2026",
+              "pp",
+              "试产",
+              "问题"
+            ],
+            "removed": [],
+            "families": [
+              "PP"
+            ],
+            "code_rule_version": "enterprise-codes/v2",
+            "tokenizer_version": "jieba-0.42.1-HMM-off/search/413d6a22bc0c428b289f3ea16b936e1439bc5ced81a0f4534b0e9c671a8638ab",
+            "query_policy_version": "query-function-words/v1/fe393fbf44f5869929a51e7ce280dcbcf97611b2aa4aa3531f7d0d74c39aaeaf"
+          },
+          "execution_ref": {
+            "call_id": "88550477-98a1-4764-b35d-61504bc5e581",
+            "read_kind": "ordinary/v1"
+          },
+          "direct_returned": 1,
+          "ranking_version": "bm25-title-2.5-k1-1.2-b0.75-freshness180-native-id-onehop20/v3+review/v1+query-function-words/v1",
+          "related_returned": 0,
+          "related_truncated": false
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "error": {
+            "code": "RATE_LIMITED",
+            "detail": {
+              "reason": "MODEL_BUDGET_EXCEEDED"
+            },
+            "message": "本轮查找预算已用完，请先交付已核对结果；需要时继续深入查。"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.extract",
+        "taint": "external",
+        "value": {
+          "rows": [
+            {
+              "quote": "10 月 21 日小批试产 200 台，发现 6 台气嘴漏气。",
+              "locator": {
+                "native": [
+                  "line:2"
+                ],
+                "char_end": 65,
+                "line_end": 2,
+                "char_start": 34,
+                "line_start": 2
+              },
+              "statement": "现象与影响：2026-10-21 小批试产 200 台中，发现 6 台气嘴漏气（批次规模与缺陷台数已记录，资料未载明漏气率、是否已隔离或返工）。",
+              "citation_id": "7b027de7-dc37-5397-8b41-fd09c2dbc89c",
+              "read_call_id": "820f4d25-44fe-43d6-ad04-770570da0eed"
+            },
+            {
+              "quote": "初判为 O 形圈压缩量不足，根因尚未确认。",
+              "locator": {
+                "native": [
+                  "line:3"
+                ],
+                "char_end": 87,
+                "line_end": 3,
+                "char_start": 66,
+                "line_start": 3
+              },
+              "statement": "根因状态：仅有初判方向（O 形圈压缩量不足），根因明确标注为尚未确认，不得按已确认根因处置。",
+              "citation_id": "7b027de7-dc37-5397-8b41-fd09c2dbc89c",
+              "read_call_id": "820f4d25-44fe-43d6-ad04-770570da0eed"
+            },
+            {
+              "quote": "后续由工艺复测，复测日期和负责人尚未登记。",
+              "locator": {
+                "native": [
+                  "line:5"
+                ],
+                "char_end": 153,
+                "line_end": 5,
+                "char_start": 132,
+                "line_start": 5
+              },
+              "statement": "后续措施与责任人：安排由工艺复测；复测日期与负责人尚未登记（两处待办未闭环）。",
+              "citation_id": "7b027de7-dc37-5397-8b41-fd09c2dbc89c",
+              "read_call_id": "820f4d25-44fe-43d6-ad04-770570da0eed"
+            },
+            {
+              "quote": "资料编号：PP-2026-031；登记日期：2026-10-22。",
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 33,
+                "line_end": 1,
+                "char_start": 0,
+                "line_start": 1
+              },
+              "statement": "登记口径：资料编号 PP-2026-031，登记日期 2026-10-22（发现日为 10 月 21 日，登记晚于发现 1 天）。",
+              "citation_id": "7b027de7-dc37-5397-8b41-fd09c2dbc89c",
+              "read_call_id": "820f4d25-44fe-43d6-ad04-770570da0eed"
+            }
+          ],
+          "partial": false,
+          "version": 1,
+          "coverage": [
+            {
+              "kind": "untrusted",
+              "complete": true,
+              "read_chars": 153,
+              "citation_id": "7b027de7-dc37-5397-8b41-fd09c2dbc89c",
+              "range_chars": 153
+            }
+          ],
+          "failures": [],
+          "rejected": [],
+          "row_count": 4,
+          "execution_ref": {
+            "call_id": "39b52ad1-1328-4ef0-83cd-bee16b13fb85",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "platform.read",
+        "taint": "trusted",
+        "value": {
+          "items": [],
+          "link_scope": "category_shared",
+          "next_cursor": null,
+          "execution_ref": {
+            "call_id": "961e8dd2-3b31-4f85-82d7-072cd6e88c0f",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "skill.load",
+        "taint": "trusted",
+        "value": {
+          "error": {
+            "code": "FORBIDDEN_SCOPE",
+            "detail": {
+              "reason": "FORBIDDEN_SCOPE"
+            },
+            "message": "该技能未在当前租户与范围启用。"
+          }
+        }
+      }
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "最终结构或引用尚未核对"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 9
+    },
+    "platform.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.0",
+    "prompt_digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552",
+    "system_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

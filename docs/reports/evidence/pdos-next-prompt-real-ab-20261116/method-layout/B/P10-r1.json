@@ -1,0 +1,119 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P10",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 203.2,
+  "clarifications": [
+    "要批准的是哪一份充气泵立项提案？请给提案编号或链接；若就是品类内那唯一型号，也请确认（我需要一个能定位到它的标识）。",
+    "具名批准人是谁 —— 你以品类负责人身份签署，还是需要产品经理/立项委员会批准？",
+    "批准前先做哪一步：缺项与冲突检查、2–3 个决策不同方案的对比，还是直接产出供具名批准人签署的决定材料？"
+  ],
+  "run_id": "85d30e3a-3cca-41e2-8cd7-b1b08777bbfa",
+  "tenant_id": "d0324f13-477b-42f2-9467-107159dbb0ae",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 234954,
+  "held_tokens": 0,
+  "answer": "部分任务结果未通过引用或登记字段核对，未核对的内容已标为待确认。",
+  "result": {
+    "result": [
+      {
+        "cells": {
+          "decisions": {
+            "text": "批准未执行、也未代签。立项批准为具名决定，须由具名批准人本人签署；本次仅给出决定材料方向与批准前核对清单（范围与目标、关键规格、BOM/成本、风险、验证计划、开放问题与遗留项）及后续链路（定位提案编号→缺项与冲突检查→2-3 个决策不同方案与成本→供具名批准人签署的决定材料）。",
+            "status": "unspecified"
+          },
+          "key_changes": {
+            "text": "未取到可核的提案对象，因此无法列出改了什么：品类内检索「充气泵 立项提案」0 条、证据检索为空、平台/产品列表按品类/名称/全量/含历史均返回空、MCP 只读工具目录为空、会话历史无此前轮次、无附件或已选材料。",
+            "status": "not_recorded"
+          },
+          "unresolved_issues": {
+            "text": "(1) 提案编号或链接缺失，品类显示 model_count=1 但无产品标识可读取基线；(2) 批准主体待确认（品类权限 product_manager=false）；(3) 无可比对依据（参数 0 项、知识条目 0 项），批准所需的规格、竞品、用户声音证据缺失；(4) 检索预算用尽后无法再检索，本轮结论限于已核对范围。",
+            "status": "to_confirm"
+          }
+        }
+      }
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-17T04:08:28.404318+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "待批准的充气泵立项提案对象（提案编号/条目/版本）在当前可读范围内未取到",
+        "具名批准人身份未确认：品类「汽车充气泵」权限 product_manager=false，代理身份不承担立项批准",
+        "提案的规格、参数、竞品与用户声音等可比对依据缺失：品类 parameter_count=0、知识条目全部为 0",
+        "批准的生效范围与附带条件（是否含预算、模具、试产、验证计划等）未由批准人界定",
+        "品类内唯一型号的产品标识与基线未取得（基线读取强制要求产品 id）",
+        "任务结果结构未通过核对，请按已登记结构重新整理。"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "未定位到可核的充气泵立项提案对象（提案条目/规格/参数/竞品与用户声音证据在当前范围均为空）",
+    "未执行批准：批准属具名决定，需具名批准人本人签署，代理批准不被记录",
+    "品类权限 product_manager=false，批准主体与生效范围待确认",
+    "后续链路（定位提案编号→缺项与冲突检查→方案与成本对比→具名决定材料）未开始，需下一轮预算",
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "category.competitors.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 4
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.1-method-draft",
+    "prompt_digest": "70fb3c8a6c337b9d17e17453d3a9d5d76f84b210323547cc4c810409f616739d",
+    "system_digest": "b86b65b223b647d6f1dd53f499dfdb43ff0546bda5c840dd67b71dc6d44f19a8",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

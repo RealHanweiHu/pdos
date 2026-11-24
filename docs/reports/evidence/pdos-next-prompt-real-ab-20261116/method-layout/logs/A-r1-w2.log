@@ -1,0 +1,34 @@
+time=2026-11-16T20:00:43.466 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50317
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50328/metrics
+PROBE A 1 P02 completed 7.1 14782 已用两三句话解释 DFMEA（设计失效模式与影响分析）：它是一种在产品设计阶段、系统性识别潜在失效模式、评估其严重度/发生度/探测度及风险优先级，并推动预防性设计与改进的工程方法。随后补充了它与 PFMEA 的区别及使用边界。
+.time=2026-11-16T20:00:55.770 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50455
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50456/metrics
+PROBE A 1 P05 completed 8.2 15212 PPAP stands for Production Part Approval Process — a structured quality-assurance method (best known from AIAG, the automotive industry) in which a supplier dem
+.time=2026-11-16T20:01:08.510 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50547
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50549/metrics
+PROBE A 1 P08 partial 68.2 211809 运行预算已用完，保留已完成动作与已核对结果。
+.time=2026-11-16T20:02:21.156 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50989
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50990/metrics
+PROBE A 1 P11 completed 5.8 15018 已压缩为一句话：本周完成充气泵第二轮样机温升测试，三台样机最高壳温 84.6℃ 低于 85℃ 上限，45℃ 高温工况尚未测试。
+.
+4 passed in 111.14s (0:01:51)
+ssss
+4 skipped in 6.23s
+ssss
+4 skipped in 6.12s

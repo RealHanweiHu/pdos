@@ -1,0 +1,41 @@
+time=2026-11-16T20:00:43.462 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50316
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50326/metrics
+PROBE B 1 P01 completed 8.5 14744 你好，我在。需要我做点什么，随时告诉我。
+.time=2026-11-16T20:00:57.214 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50473
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50474/metrics
+PROBE B 1 P04 completed 12.5 15854 按用户给定的信息写出两条50字以内的充气泵样品评审群通知方案，并说明字数与保留/待定信息。
+.time=2026-11-16T20:01:14.220 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50618
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50619/metrics
+PROBE B 1 P07 failed 418.2 272111 原运行已核对：保留 0 条已提交动作，1 次不确定调用已结束等待。
+.time=2026-11-16T20:08:16.749 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:52162
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:52163/metrics
+PROBE B 1 P10 partial 203.2 234954 部分任务结果未通过引用或登记字段核对，未核对的内容已标为待确认。
+.
+4 passed in 664.53s (0:11:04)
+sstime=2026-11-16T20:31:50.268 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:56518
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:56519/metrics
+PROBE B 1 P07 partial 73.0 84297 已按公司资料检索流程查找充气泵跌落测试标准：类别范围关键词检索 0 命中，证据库 0 命中；当前品类「汽车充气泵」为隔离合成品类，参数、知识、产品与证据均为空，故未找到任何可引用的跌落标准记录（跌落高度/姿态/判定准则/包装跌落等级均未知）。未以通用知识代替公司标准。已提议扩大检索范围或由用户附上规格书/试验标准文件后
+.s
+1 passed, 3 skipped in 83.73s (0:01:23)
+ssss
+4 skipped in 6.13s

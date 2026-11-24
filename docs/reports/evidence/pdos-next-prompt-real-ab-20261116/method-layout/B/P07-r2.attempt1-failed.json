@@ -1,0 +1,57 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P07",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "failed",
+  "seconds": 339.7,
+  "clarifications": [],
+  "run_id": "f4085f1b-65e2-477e-9a93-3c1ba410ca42",
+  "tenant_id": "8e3931fa-9846-41e5-8b1c-ebf536e5e0f8",
+  "state": "failed",
+  "error_code": "EXTERNAL_OUTCOME_UNKNOWN",
+  "used_tokens": 122621,
+  "held_tokens": 0,
+  "answer": "原运行已核对：保留 0 条已提交动作，1 次不确定调用已结束等待。",
+  "result": {
+    "reconciliation": {
+      "mode": "automatic",
+      "event_id": "7ff5224c-5f74-4615-acc4-e931cc1b4e8e",
+      "closed_at": "2026-11-17T04:18:27.281330+00:00",
+      "held_tokens": 0,
+      "initiated_by": null,
+      "failed_call_count": 1,
+      "estimated_micro_usd": 39579,
+      "recovered_call_count": 0,
+      "may_start_new_request": true,
+      "original_cancel_epoch": 0,
+      "business_receipt_count": 0,
+      "external_effect_unknown": false
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "原目标尚未全部完成。核对已有结果后，可调整目标以新请求继续；不自动重复原调用。"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "model": {
+      "completed": 3,
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.1-method-draft",
+    "prompt_digest": "70fb3c8a6c337b9d17e17453d3a9d5d76f84b210323547cc4c810409f616739d",
+    "system_digest": "b86b65b223b647d6f1dd53f499dfdb43ff0546bda5c840dd67b71dc6d44f19a8",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

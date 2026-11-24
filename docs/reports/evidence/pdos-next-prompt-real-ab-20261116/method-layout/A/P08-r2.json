@@ -1,0 +1,121 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P08",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 96.9,
+  "clarifications": [
+    "A12 的完整名称是什么？它是型号代号、变体名还是项目代号？",
+    "A12 试产的批次/不良数据我该从哪里取？",
+    "“上个月”指 2026 年 10 月吗？"
+  ],
+  "run_id": "fbe523a7-89a0-4318-a7e3-45427f1c2326",
+  "tenant_id": "7ad8273c-1bab-49ca-b677-013e246fc3f9",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 219647,
+  "held_tokens": 0,
+  "answer": "已按推荐口径重试（时间=2026年10月、数据源=试产批次/ERP 优先、品质台账次之），结果：本轮可读范围内仍未找到 A12 试产不良率记录，因此没有可引用的数字，不以经验值代替实测数据。本轮补充核查包括：定向企业检索（2026-10-01～2026-11-01、含历史）与无品类限定的宽口径检索均被 MODEL_BUDGET_EXCEEDED 限流拦截；证据检索关键词\"试产\"\"不良率\"均 0 条；平台对象、品类知识/参数/竞品台账均为空。结论为\"未在已检索范围内找到\"，而非断言公司不存在该数据。解锁方式二选一：说\"继续深入查\"以放开检索额度重跑定向检索并取原文取证；或上传试产批次记录/ERP 导出，由我按 2026-10 口径提取投料数、检验数、不良品数并标注分母口径与缺项。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-17T04:12:39.379340+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "A12 试产不良率数值未取得：已核对范围内无试产批次与不良率记录",
+        "A12 的对象类型仍未确认（型号/变体/项目），影响应读取的产品或项目记录",
+        "不良率分母口径未知：投料数口径与检验批次口径可能并存，两套记录需分开标注",
+        "原始数据来源未确认：ERP/MES 批次记录、品质异常台账，或需由用户以附件提供",
+        "定向检索受本轮额度限制未执行（MODEL_BUDGET_EXCEEDED），存在尚未覆盖的证据路径"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "search_scope": {
+      "blocked": [
+        "assistant.search 后续三次调用均被限流拦截：MODEL_BUDGET_EXCEEDED（含 2026-10 时间窗定向检索与无品类限定宽口径检索）"
+      ],
+      "category_id": "1e390d72-3242-4629-913d-840d17774954",
+      "next_action": "用户说“继续深入查”后重跑定向检索并对命中记录做 extract 取证；或用户提供试产批次/ERP 附件后按 2026-10 口径提取并标注分母口径",
+      "category_name": "汽车充气泵",
+      "period_applied": "2026-10（按系统日期 2026-11-17 推定）",
+      "read_performed": [
+        "assistant.search：A12/试产/不良率/批次/良率（build,test_run,manufacturing_document,project_status,artifact），0 条",
+        "platform.read：name_query=A12、code=A12、品类全量、include_history，均为空",
+        "category.knowledge.list / category.parameters.list / category.competitors.list：0 条",
+        "category.read：model_count=1，knowledge_counts 全 0，parameter_count=0",
+        "evidence.search：A12 试产 不良率 / 试产 / 不良率，均 0 条",
+        "memory.search：A12 试产 不良率，0 条",
+        "mcp.tools.list：无获授权只读工具"
+      ]
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "未取得 A12 试产不良率数值：需放开检索额度重跑定向检索，或由用户提供试产批次/ERP 附件",
+    "未确认 A12 的对象类型（型号/变体/项目）与不良率分母口径（投料数 vs 检验批数），取数时需分开标注",
+    "检索额度用尽导致尚未覆盖的证据路径（build/test_run/manufacturing_document 来源）在获授权后需补查"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 4
+    },
+    "category.competitors.list": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 3
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 11
+    },
+    "platform.read": {
+      "completed": 4
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.0",
+    "prompt_digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552",
+    "system_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

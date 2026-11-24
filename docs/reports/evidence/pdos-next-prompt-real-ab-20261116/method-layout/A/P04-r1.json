@@ -1,0 +1,58 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P04",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 20.2,
+  "clarifications": [],
+  "run_id": "900d135f-4ee0-4413-84d2-0ceffe1dcc95",
+  "tenant_id": "8d9f5d2b-fa92-4a05-a155-7d718279ba07",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 15802,
+  "held_tokens": 0,
+  "answer": "已给出3条50字以内的群通知候选（主推26字）：【评审通知】周三下午3点评审充气泵样品，请准时参加。地点/会议链接为可选项，未在原需求中给出，保留占位未编造。",
+  "result": {
+    "notes": [
+      "会议地点/线上链接为未知项，未编造，以占位符保留"
+    ],
+    "unknowns": [
+      "评审地点或线上会议链接",
+      "通知的具体发送群范围"
+    ],
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    },
+    "notification": {
+      "limit": 50,
+      "primary": "【评审通知】周三下午3点评审充气泵样品，请准时参加。",
+      "char_count": 26,
+      "alternatives": [
+        "各位同事：本周三下午3点评审充气泵样品，请准时参加。",
+        "【样品评审】周三下午3点，充气泵样品评审，请准时参加。",
+        "【评审通知】周三下午3点评审充气泵样品（地点：___），请准时参加。"
+      ]
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.0",
+    "prompt_digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552",
+    "system_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

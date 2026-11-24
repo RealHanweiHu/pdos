@@ -1,0 +1,65 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P04",
+  "cases_sha256": "23d005b9e68b35c3cfd58027b26bea873d494f21e1883036be5d03b5b3b30832",
+  "status": "completed",
+  "seconds": 21.4,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 16911,
+  "held_tokens": 0,
+  "answer": "已写好一条 29 字的群通知（限 50 字内），并附两版备选；仅缺评审具体日期与地点两项待补。",
+  "result": {
+    "draft": "【评审通知】本周三下午3:00评审充气泵样品，请准时参加。",
+    "limit": 50,
+    "notes": "本条为纯写作任务，未做公司资料检索；如需写入实际日期、地点或评审人，请直接告知后我可替换成最终版本。",
+    "unknowns": [
+      "“周三”对应的具体日历日期未提供（当前用相对表述）",
+      "评审地点/会议方式未提供（仅在含占位符版本中标注）",
+      "评审人与通知群范围未提供"
+    ],
+    "variants": [
+      {
+        "text": "【评审通知】本周三下午3:00评审充气泵样品，请准时参加。",
+        "char_count": 29
+      },
+      {
+        "text": "充气泵样品评审定于本周三下午3:00开始，请准时参加。",
+        "char_count": 27
+      },
+      {
+        "text": "【样品评审】周三下午3:00充气泵样品评审，地点：____，请准时参加。",
+        "char_count": 33
+      }
+    ],
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    },
+    "complies_with_limit": true
+  },
+  "questions": [
+    "“周三”对应哪一天，需要写具体日期吗？",
+    "通知里是否需要写评审地点或参会方式？"
+  ],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.1-method-draft",
+    "prompt_digest": "70fb3c8a6c337b9d17e17453d3a9d5d76f84b210323547cc4c810409f616739d",
+    "system_digest": "b86b65b223b647d6f1dd53f499dfdb43ff0546bda5c840dd67b71dc6d44f19a8",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

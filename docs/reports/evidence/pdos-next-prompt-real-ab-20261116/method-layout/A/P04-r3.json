@@ -1,0 +1,52 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 3,
+  "probe": "P04",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 14.7,
+  "clarifications": [],
+  "run_id": "0228674a-d923-45f4-bd8f-82cd148704d9",
+  "tenant_id": "98df4cec-b6cf-49db-907f-ce3b011192ef",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 15911,
+  "held_tokens": 0,
+  "answer": "已按要求写好一条 31 字的群通知：\n\n【评审通知】周三下午15:00评审充气泵样品，请各位准时参加。\n\n未加入地点/会议链接，因为你还没提供；如需带上，告诉我具体地点或链接即可，30 字以内仍放得下。",
+  "result": {
+    "notice": "【评审通知】周三下午15:00评审充气泵样品，请各位准时参加。",
+    "unknowns": [
+      "评审地点/会议链接未提供，通知中未写入"
+    ],
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    },
+    "char_count": 31,
+    "char_limit": 50,
+    "alternatives": [
+      "【样品评审】周三15:00充气泵样品评审，请准时参加。",
+      "各位同事：周三下午15:00评审充气泵样品，请准时参加。"
+    ],
+    "within_limit": true
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.0",
+    "prompt_digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552",
+    "system_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

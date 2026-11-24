@@ -1,0 +1,56 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P03",
+  "cases_sha256": "23d005b9e68b35c3cfd58027b26bea873d494f21e1883036be5d03b5b3b30832",
+  "status": "completed",
+  "seconds": 9.6,
+  "clarifications": [],
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 15084,
+  "held_tokens": 0,
+  "answer": "已把「样品已寄出，预计周五到。」译成英文：The samples have been shipped and are expected to arrive on Friday.（另附两个语气变体：已寄出、预计周五送达 / 已寄出，预计周五前到达。）",
+  "result": {
+    "notes": "译文按字面处理，未附加单号、承运商或收件人等原文没有的信息。",
+    "variants": [
+      {
+        "text": "The samples have been shipped out and are expected to arrive by Friday.",
+        "tone": "中性正式"
+      },
+      {
+        "text": "Samples are on the way — expected to arrive Friday.",
+        "tone": "简短口语（邮件/微信）"
+      },
+      {
+        "text": "The samples have been dispatched and should arrive no later than Friday.",
+        "tone": "强调时效"
+      }
+    ],
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    },
+    "source_text": "样品已寄出，预计周五到。",
+    "translation": "The samples have been shipped and are expected to arrive on Friday."
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.0",
+    "prompt_digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552",
+    "system_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

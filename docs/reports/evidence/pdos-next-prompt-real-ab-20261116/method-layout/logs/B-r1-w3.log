@@ -1,0 +1,41 @@
+time=2026-11-16T20:00:43.485 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50318
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50345/metrics
+PROBE B 1 P03 completed 29.9 75408 已将「样品已寄出，预计周五到」翻译为英文：The samples have been shipped out and are expected to arrive on Friday.，并给出两处可替换的邮件语气变体。
+.time=2026-11-16T20:01:20.944 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50694
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50695/metrics
+PROBE B 1 P06 failed 338.4 89716 原运行已核对：保留 0 条已提交动作，1 次不确定调用已结束等待。
+.time=2026-11-16T20:07:04.178 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:51979
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:51980/metrics
+PROBE B 1 P09 partial 171.1 194694 在当前权限与范围（品类“汽车充气泵”，不含客户私有资料）内未检索到试产问题记录 PP-2026-031：按问题记录/围堵与 CAPA/制造批次/试产与验证/制造文件等来源类型检索该编号返回 0 条；按编号或名称在平台对象、证据库中读取同样为空；当前范围也没有可用的外部数据连接器。因此我无法给出“发现了什么问题”“根因是
+.time=2026-11-16T20:10:00.140 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:52392
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:52393/metrics
+PROBE B 1 P12 partial 113.2 156867 在"汽车充气泵"品类可读范围内找到了 QS-AT-2026-014《充气泵出厂气密性测试规范》（当前版本 rev.1）。该文件正文只有 5 行，已完整核对：资料编号、登记日期 2026-10-12、适用范围（整机出厂气密性测试）、测试参数（150 PSI／保压 30 秒／压降≤3 PSI）、测试介质（干燥压缩空气）、不
+.
+4 passed in 677.47s (0:11:17)
+stime=2026-11-16T20:31:50.438 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:56530
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:56531/metrics
+PROBE B 1 P06 completed 37.2 57491 依据现行文件《充气泵出厂气密性测试规范 QS-AT-2026-014》（适用范围：汽车充气泵整机出厂气密性测试；登记日期 2026-10-12），出厂气密性测试要求为：测试压力 150 PSI，保压 30 秒，判定标准是保压期间压降不得超过 3 PSI；测试介质为干燥压缩空气；不合格品须隔离并登记，不得返线。文档未写明
+.ss
+1 passed, 3 skipped in 48.80s
+ssss
+4 skipped in 6.10s

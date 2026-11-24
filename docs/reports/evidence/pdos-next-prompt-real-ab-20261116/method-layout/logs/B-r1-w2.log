@@ -1,0 +1,36 @@
+time=2026-11-16T20:00:43.461 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50313
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50321/metrics
+PROBE B 1 P02 completed 10.8 15052 已用两三句话说明 DFMEA 的定义、方法步骤及其与 FMEA 的区别。
+.time=2026-11-16T20:00:59.715 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+time=2026-11-16T20:00:59.747 level=ERROR msg="Queue reader unable to retrieve tasks" shard-id=1 address=127.0.0.1:50504 component=outbound-queue-processor queue-reader-id=0 error="shard status unknown"
+time=2026-11-16T20:00:59.749 level=ERROR msg="Queue reader unable to retrieve tasks" shard-id=1 address=127.0.0.1:50504 component=timer-queue-processor queue-reader-id=0 error="shard status unknown"
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50501
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50502/metrics
+PROBE B 1 P05 completed 15.6 14972 已在两句话内解释 PPAP 的含义与用途。
+.time=2026-11-16T20:01:20.330 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50678
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50679/metrics
+PROBE B 1 P08 partial 142.2 200874 在当前可读范围（品类「汽车充气泵」）内没有检索到任何与「A12 试产/批次/不良率」相关的记录，因此无法给出上个月的不良率数值。已经做过的核对：公司资料检索（build/issue/capa/test_run/manufacturing_document/project_status/artifact/knowledg
+.time=2026-11-16T20:03:47.253 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:51202
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:51203/metrics
+PROBE B 1 P11 completed 14.2 15054 本周充气泵第二轮样机温升测试已完成，三台样机最高壳温 84.6℃（低于 85℃ 上限），但 45℃ 高温工况尚未测试。
+.
+4 passed in 205.51s (0:03:25)
+ssss
+4 skipped in 6.27s
+ssss
+4 skipped in 6.07s

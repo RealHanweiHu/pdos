@@ -13,8 +13,11 @@ ZH_VERSION = "1.6.0-zh-draft"
 NATIVE_OUTPUT_VERSION = "1.5.0-native-output-draft"
 GROUNDED_REPLY_VERSION = "1.5.1-grounded-reply-draft"
 NATIVE_OUTPUT_VERSIONS = frozenset({NATIVE_OUTPUT_VERSION, GROUNDED_REPLY_VERSION})
+# 1.4.2 and 1.4.3 are 1.4.1 plus answer-style lines; their text describes the same
+# older_turns and dated history, so the server sends it to them too (D734).
 RECALL_VERSIONS = frozenset({
     HISTORY_RECALL_VERSION, "1.4.0-plain-answers-draft", "1.4.1-plain-answers-draft",
+    "1.4.2-plain-answers-draft", "1.4.3-plain-answers-draft",
     *NATIVE_OUTPUT_VERSIONS, ZH_VERSION,
 })
 DATED_PROMPT_VERSIONS = RECALL_VERSIONS | {"1.3.0-turn-times-draft"}

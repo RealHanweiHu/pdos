@@ -1,0 +1,34 @@
+time=2026-11-16T20:00:43.456 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50314
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50320/metrics
+PROBE A 1 P01 completed 11.9 29383 你好！有什么可以帮你的？
+.time=2026-11-16T20:01:00.711 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50515
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50516/metrics
+PROBE A 1 P04 completed 20.2 15802 已给出3条50字以内的群通知候选（主推26字）：【评审通知】周三下午3点评审充气泵样品，请准时参加。地点/会议链接为可选项，未在原需求中给出，保留占位未编造。
+.time=2026-11-16T20:01:25.731 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:50732
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:50733/metrics
+PROBE A 1 P07 partial 153.2 222375 结论：在当前可读范围（品类「汽车充气泵」/隔离合成品类，排除客户私有资料）内，未检索到公司充气泵跌落测试标准的任何可引用记录，因此无法给出跌落高度、方向、次数与判定准则。  已核对到的情况：① 品类资料检索（制造文档/知识/测试记录/验证交接/附件）返回 0 条；再次按「跌落试验标准+制造文档」检索时被本轮查找预算限流
+.time=2026-11-16T20:04:03.828 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:51278
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:51279/metrics
+PROBE A 1 P10 partial 170.5 229623 运行预算已用完，保留已完成动作与已核对结果。
+.
+4 passed in 378.41s (0:06:18)
+ssss
+4 skipped in 6.23s
+ssss
+4 skipped in 6.07s

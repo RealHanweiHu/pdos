@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P02",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 7.1,
+  "clarifications": [],
+  "run_id": "ae90e608-7bf7-4d16-be4a-9565805aab08",
+  "tenant_id": "e3ad1924-37e4-448e-bb54-a4e6a2dae8a5",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 14782,
+  "held_tokens": 0,
+  "answer": "已用两三句话解释 DFMEA（设计失效模式与影响分析）：它是一种在产品设计阶段、系统性识别潜在失效模式、评估其严重度/发生度/探测度及风险优先级，并推动预防性设计与改进的工程方法。随后补充了它与 PFMEA 的区别及使用边界。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.0",
+    "prompt_digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552",
+    "system_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

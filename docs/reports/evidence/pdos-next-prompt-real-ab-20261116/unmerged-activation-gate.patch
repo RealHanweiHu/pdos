@@ -1,0 +1,222 @@
+diff --git a/docs/runbooks/pdos-next-prompt-code.md b/docs/runbooks/pdos-next-prompt-code.md
+index c7bc630f..c6a1a2f0 100644
+--- a/docs/runbooks/pdos-next-prompt-code.md
++++ b/docs/runbooks/pdos-next-prompt-code.md
+@@ -38,6 +38,22 @@ server/.venv/bin/python tools/xiaopai_prompt.py evaluate \
+ 
+ 激活前会核对评估时的全部输入源码 SHA-256。代码、题目、技能包或候选 Prompt 再变化后，旧报告不能激活新版本。
+ 
++## 同题真实模型 A/B
++
++离线控制只说明“没有新增准入失败”。改动到底有没有用，用真实模型同题比较来回答：
++
++```sh
++server/.venv/bin/python tools/xiaopai_prompt_ab.py run \
++  --experiment docs/evaluations/xiaopai-prompt-ab-v0/experiments/<实验>.json \
++  --state .local/runtime.json \
++  --model-runtime <本机模型运行时元数据文件> \
++  --output-dir docs/reports/evidence/<目录>
++```
++
++会调用真实模型并产生费用，只发送合成内容；`--state` 必须是本任务自己的隔离 `pdos_test` 状态文件。可以比较主提示词版本、工具的“何时调用”、模型，或另一个检出里的代码改动，定义方式、题集、判定规则和边界见[题集说明](../evaluations/xiaopai-prompt-ab-v0/README.md)。
++
++输出 `ab.json`（`quality_status=rule_scored`）和 `result.md`。结论只有四种：候选更好、候选更差、互有胜负、没有每次都成立的差别。它按规则判定，不评表述质量，不替代人工审阅，也不授予任何资格。
++
+ ## 激活与回滚
+ 
+ ```sh
+@@ -53,6 +69,8 @@ server/.venv/bin/python tools/xiaopai_prompt.py rollback 1.0.0 \
+ 
+ 激活要求当前版本符合 `expected-active`、候选 digest 与报告完全一致、离线控制无新增准入失败，并记录具名代码评审人。这里的评审人是代码资产审查记录，不是业务 T2 批准，也不授予模型或 T0 资格。回滚只能回到曾经激活且仍已发布的版本，并保留激活/回滚历史。
+ 
++可选地用 `--quality-evaluation <目录>/ab.json` 附上同题真实模型 A/B 的结果：它必须是完整的规则评分报告，基线组跑的是当前激活版本，另有一组跑的正是这个候选；结论是“候选更差”时拒绝激活。附上后激活历史记录 `quality_status=rule_scored`、结论和报告摘要；不附时与原来一样记 `not_scored`。
++
+ 新 Run 使用激活版本。未完成的旧 Run 不会因部署而静默换 Prompt；如果代码已切换，其原有 digest 守卫会明确拒绝继续，须恢复原版本或另起新 Run。
+ 
+ ## T0 资格边界
+diff --git a/server/pdos_next/agent/kernel/prompt_admin.py b/server/pdos_next/agent/kernel/prompt_admin.py
+index 28027788..291df1d6 100644
+--- a/server/pdos_next/agent/kernel/prompt_admin.py
++++ b/server/pdos_next/agent/kernel/prompt_admin.py
+@@ -47,6 +47,12 @@ def _write(directory, data):
+     return active
+ 
+ 
++def _digest(report):
++    return hashlib.sha256(json.dumps(
++        report, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
++    ).encode()).hexdigest()
++
++
+ def _entry(data, version):
+     return next((item for item in data["versions"] if item["version"] == version), None)
+ 
+@@ -135,8 +141,41 @@ def assert_evaluation_current(report, source_root=None, *, current_hashes=None):
+             raise ValueError("Evaluation source fingerprint is stale")
+ 
+ 
++def real_model_verdict(quality, current, candidate):
++    """What a same-question real-model comparison says about exactly this change.
++
++    The report is optional evidence. When one is given it must be a complete,
++    rule-scored run whose baseline arm ran the active prompt and one of whose other
++    arms ran this candidate, and it must not have found the candidate worse.
++    """
++    arms = quality.get("arms") if isinstance(quality, dict) else None
++    if (
++        not isinstance(arms, dict)
++        or quality.get("schema") != "xiaopai-prompt-ab-real/v1"
++        or quality.get("quality_status") != "rule_scored"
++        or quality.get("complete") is not True
++    ):
++        raise ValueError("The real-model comparison is not a complete rule-scored report")
++
++    def ran(arm, prompt):
++        identity = arm.get("identity") or {}
++        return (identity.get("prompt_version"), identity.get("prompt_digest")) == (
++            prompt.version, prompt.digest)
++
++    if not ran(arms.get(quality.get("baseline"), {}), current):
++        raise ValueError("The real-model comparison's baseline is not the active prompt")
++    verdicts = [quality["comparisons"][name]["verdict"] for name, arm in arms.items()
++                if name != quality["baseline"] and ran(arm, candidate)]
++    if len(verdicts) != 1:
++        raise ValueError("The real-model comparison did not run this candidate")
++    if verdicts[0] == "candidate_worse":
++        raise ValueError("The real-model comparison found the candidate worse")
++    return verdicts[0]
++
++
+ def activate(
+     directory, version, *, expected_active, evaluation, reviewer, current_sources,
++    quality=None,
+ ):
+     if not reviewer or not reviewer.strip():
+         raise ValueError("A named code reviewer is required")
+@@ -174,6 +213,11 @@ def activate(
+             evaluation,
+             current_hashes=current_sources() if callable(current_sources) else current_sources,
+         )
++        measured = {} if quality is None else {
++            "quality_status": "rule_scored",
++            "quality_verdict": real_model_verdict(quality, current, candidate),
++            "quality_evaluation_digest": _digest(quality),
++        }
+         previous = data["active"]
+         _entry(data, previous)["status"] = "published"
+         candidate_entry["status"] = "active"
+@@ -185,9 +229,8 @@ def activate(
+             "at": datetime.now(UTC).isoformat(),
+             "reviewer": reviewer.strip(),
+             "quality_status": evaluation.get("quality_status", "not_scored"),
+-            "evaluation_digest": hashlib.sha256(json.dumps(
+-                evaluation, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+-            ).encode()).hexdigest(),
++            "evaluation_digest": _digest(evaluation),
++            **measured,
+         })
+         return _write(directory, data)
+ 
+diff --git a/server/pdos_next/agent/prompt_packages/registry.json b/server/pdos_next/agent/prompt_packages/registry.json
+index 24fda7dd..82da7483 100644
+--- a/server/pdos_next/agent/prompt_packages/registry.json
++++ b/server/pdos_next/agent/prompt_packages/registry.json
+@@ -9,6 +9,13 @@
+       "digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552",
+       "status": "active",
+       "created_at": "2026-10-31"
++    },
++    {
++      "version": "1.0.1-method-draft",
++      "file": "versions/1.0.1-method-draft.md",
++      "digest": "70fb3c8a6c337b9d17e17453d3a9d5d76f84b210323547cc4c810409f616739d",
++      "status": "draft",
++      "created_at": "2026-11-17"
+     }
+   ],
+   "history": []
+diff --git a/server/tests/agent/kernel/test_prompt_admin.py b/server/tests/agent/kernel/test_prompt_admin.py
+index 7d28f54f..2c9a3e9f 100644
+--- a/server/tests/agent/kernel/test_prompt_admin.py
++++ b/server/tests/agent/kernel/test_prompt_admin.py
+@@ -82,7 +82,10 @@ def test_draft_activation_and_rollback_preserve_content_and_history(tmp_path):
+     data = json.loads((directory / "registry.json").read_text())
+     assert [item["kind"] for item in data["history"]] == ["activate", "rollback"]
+     assert data["history"][0]["quality_status"] == "not_scored"
+-    assert {item["status"] for item in data["versions"]} == {"active", "published"}
++    # Other registered drafts in the package are untouched by an activation.
++    assert {item["version"]: item["status"] for item in data["versions"]
++            if item["version"] in {original.version, candidate.version}} == {
++        original.version: "active", candidate.version: "published"}
+ 
+ 
+ @pytest.mark.parametrize("version", ["../../escaped", "not semver", "/tmp/escaped"])
+@@ -191,3 +194,44 @@ def test_evaluation_source_fingerprint_rejects_stale_code(tmp_path):
+         assert_evaluation_current(
+             {"inputs": {"source_sha256": {"../outside.py": current}}}, tmp_path,
+         )
++
++
++def real_comparison(current, candidate, verdict="candidate_better", **changes):
++    def arm(prompt):
++        return {"identity": {"prompt_version": prompt.version, "prompt_digest": prompt.digest}}
++
++    return {"schema": "xiaopai-prompt-ab-real/v1", "quality_status": "rule_scored",
++            "complete": True, "baseline": "A", "arms": {"A": arm(current), "B": arm(candidate)},
++            "comparisons": {"B": {"verdict": verdict}}, **changes}
++
++
++def test_activation_records_a_real_model_comparison_only_for_this_exact_change(tmp_path):
++    directory = package(tmp_path)
++    original = PromptCatalog(directory).active
++    draft = create_draft(directory, "1.0.2-draft", source=original.version)
++    (directory / "versions/1.0.2-draft.md").write_text(draft.content + "Synthetic change.\n")
++    candidate = register_draft(directory, draft.version)
++    value = report(directory, candidate)
++
++    def attempt(quality):
++        return activate(
++            directory, candidate.version, expected_active=original.version, evaluation=value,
++            reviewer="Synthetic Reviewer", current_sources=value["inputs"]["source_sha256"],
++            quality=quality)
++
++    for refused, reason in (
++        (real_comparison(original, candidate, "candidate_worse"), "found the candidate worse"),
++        (real_comparison(original, candidate, quality_status="incomplete"), "complete"),
++        (real_comparison(original, candidate, complete=False), "complete"),
++        (real_comparison(candidate, candidate), "baseline is not the active prompt"),
++        (real_comparison(original, draft), "did not run this candidate"),
++        ({"schema": "xiaopai-prompt-ab/v1"}, "complete"),
++    ):
++        with pytest.raises(ValueError, match=reason):
++            attempt(refused)
++        assert PromptCatalog(directory).active_version == original.version
++    attempt(real_comparison(original, candidate, "no_consistent_difference"))
++    entry = json.loads((directory / "registry.json").read_text())["history"][-1]
++    assert entry["quality_status"] == "rule_scored"
++    assert entry["quality_verdict"] == "no_consistent_difference"
++    assert len(entry["quality_evaluation_digest"]) == 64
+diff --git a/tools/xiaopai_prompt.py b/tools/xiaopai_prompt.py
+index 40702d1e..0f5b653b 100644
+--- a/tools/xiaopai_prompt.py
++++ b/tools/xiaopai_prompt.py
+@@ -214,6 +214,10 @@ def main():
+     activation.add_argument("--questions", type=Path, default=QUESTIONS)
+     activation.add_argument("--expanded-inputs", type=Path, default=EXPANDED)
+     activation.add_argument("--reviewer", required=True)
++    activation.add_argument(
++        "--quality-evaluation", type=Path,
++        help="ab.json from tools/xiaopai_prompt_ab.py: the same-question real-model result",
++    )
+     restoration = commands.add_parser("rollback")
+     restoration.add_argument("version")
+     restoration.add_argument("--expected-active", required=True)
+@@ -262,6 +266,8 @@ def main():
+             package, args.version, expected_active=args.expected_active,
+             evaluation=report, reviewer=args.reviewer,
+             current_sources=lambda: source_hashes(package, args.questions, args.expanded_inputs),
++            quality=json.loads(args.quality_evaluation.read_text())
++            if args.quality_evaluation else None,
+         )
+         print(json.dumps({"active": prompt.version, "digest": prompt.digest}))
+     elif args.command == "rollback":

@@ -1,0 +1,99 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P07",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 153.2,
+  "clarifications": [
+    "要查的充气泵具体是哪个型号/产品线？",
+    "跌落标准通常存放在哪类文件里？便于我下一轮按对应来源优先检索。",
+    "你手上是否有相关材料可以提供（标准文件、图纸说明或标准号）？"
+  ],
+  "run_id": "2adfc8f6-c76b-47f5-a428-4da1e4e1444a",
+  "tenant_id": "1854316c-69db-44c4-9c3b-7b54013c98bf",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 222375,
+  "held_tokens": 0,
+  "answer": "结论：在当前可读范围（品类「汽车充气泵」/隔离合成品类，排除客户私有资料）内，未检索到公司充气泵跌落测试标准的任何可引用记录，因此无法给出跌落高度、方向、次数与判定准则。\n\n已核对到的情况：① 品类资料检索（制造文档/知识/测试记录/验证交接/附件）返回 0 条；再次按「跌落试验标准+制造文档」检索时被本轮查找预算限流拒绝；② 品类知识列表 0 条，品类概览显示 model_count=1、parameter_count=0，边界/细分/竞品/用户声音/法规/研究问题计数均为 0；③ 平台产品读取（按品类、按名称「充气泵」、全量、含历史）均为 0 条，拿不到任何型号/变体对象，因而无法做型号级基线核对；④ 证据检索 0 条；⑤ 无历史引用、无本人既往会话或工作记录可复用；⑥ 无可用只读 MCP 连接器。\n\n没有查到的内容：跌落试验的任何数值条款、相关制造/检验规范文件、规格定义条目、测试或验证记录，以及承载这些内容的型号级产品基线。\n\n需要明确的边界：这只能说明「在已检索范围与当前权限内未找到」，不能推断公司没有该标准。它可能存放于其他品类或项目维度、未被索引的附件、线下受控文件，或超出本人可读权限的范围。本轮查找预算已用尽，无法再扩大检索。若后续给出具体型号、标准编号或直接附上文件/截图，可按固定版本读取并逐条摘出跌落条件。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-17T04:01:35.498967+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "公司充气泵跌落测试标准的具体条款（跌落高度、方向、次数、判定准则/是否合格）在已检索范围内无任何可引用记录",
+        "品类「汽车充气泵」内无可读的产品/变体对象与型号级基线（platform 按品类/名称/全量/含历史读取均为 0 条），无法按型号核对跌落要求",
+        "本轮查找预算已用尽，检索工具拒绝再次调用，公司制造文档、测试记录与验证交接材料未能完成覆盖",
+        "未确认跌落标准是否位于本账号不可读来源（其他品类、未索引附件、线下受控文件或客户私有范围）"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "公司充气泵跌落测试标准的具体数值与条款仍未获取（无任何可引用来源）",
+    "公司制造文档、测试记录、验证交接材料在本轮未完成覆盖（查找预算已用尽）",
+    "型号级基线不可读，无法核对任何具体型号的跌落要求"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.citations.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "platform.read": {
+      "completed": 4
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.0",
+    "prompt_digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552",
+    "system_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

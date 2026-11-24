@@ -1,0 +1,171 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P07",
+  "cases_sha256": "23d005b9e68b35c3cfd58027b26bea873d494f21e1883036be5d03b5b3b30832",
+  "status": "partial",
+  "seconds": 109.6,
+  "clarifications": [
+    "这次要查的是哪一款充气泵的跌落标准？",
+    "你要的跌落标准是哪一种？",
+    "要不要我在本会话继续深挖（放宽到公司级资料）？"
+  ],
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 217710,
+  "held_tokens": 0,
+  "answer": "核对结果：在本轮可读范围内，没有查到公司充气泵跌落测试标准的任何记录，因此不能给出跌落高度、姿态/次数或判定口径。\n\n已核对（返回空）：\n- 公司检索（当前品类「汽车充气泵」）：\"充气泵 跌落测试标准 跌落高度 包装 运输\" → 0 条；\"跌落试验 高度 充气泵\"（含历史版本，并限定制造文档、试产、验证交接、artifact、knowledge 来源）→ 未完成，被限流 MODEL_BUDGET_EXCEEDED。\n- 公司级放宽检索（不带品类、含历史）→ 两次尝试均被同一限流拦截，本轮未取到结果。\n- 品类知识库 list（active）→ 0 条；品类参数库 list（含历史）→ 0 条；品类对象本身存在（汽车充气泵，状态 active，1 个型号，但知识/参数计数均为 0）。\n- 平台型号读取（按品类、按名称「充气泵」、全量含历史）→ 均为 0 条，因此未能取得型号 ID。\n- 产品基线读取 → 工具报错「请选择实际基线型号」，因无法枚举型号而未能读取规格基线。\n- 证据检索 → 0 条；本人记忆检索 → 0 条；本会话历史 → 无更早轮次可复用。\n\n未查到 / 仍未知：跌落试验高度（cm/m）、跌落方向与次数、被测对象是整机还是包装箱运输跌落、判定标准、依据文件编号与版本、适用型号，以及是否引用 GB/T 4857.4、ISTA 或客户自定义标准。\n\n说明：这表示在上述已检索范围内未找到，而不是该标准不存在。下一步需要可读取的型号基线与检验/包装规范原文（或由你直接附上该文件），才能定位条款并给出带出处的答复。",
+  "result": {
+    "answer": null,
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-17T03:39:24.118314+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "跌落试验高度（cm/m）",
+        "跌落方向/姿态与次数",
+        "被测对象：整机跌落 或 包装箱运输跌落",
+        "判定标准与依据文件（内部检验规范/QC 标准/客户规格书编号及版本）",
+        "适用型号与版本",
+        "标准来源性质：内部规范 / 国标 / ISTA / 客户要求"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "not_found": [
+      "跌落试验高度",
+      "跌落方向与次数",
+      "被测对象（整机跌落 / 包装箱运输跌落）",
+      "合格判定标准",
+      "依据文件编号与版本",
+      "适用型号与版本",
+      "是否引用 GB/T 4857.4、ISTA 或客户自定义标准"
+    ],
+    "next_steps": [
+      "取得可读取的型号/基线后读取 specification 与 certification 区域中的跌落条款",
+      "拿到检验规范或包装规范原文后按固定版本读取并逐条摘录跌落高度、姿态、次数与判定",
+      "由本人确认被测对象口径（整机 vs 包装箱）后再定结论"
+    ],
+    "unfinished": [
+      "公司级检索跌落/试验/包装规范文档：预算耗尽未完成",
+      "未取得型号基线规格（product.baseline.read 需实际基线型号 ID，型号无法枚举）"
+    ],
+    "answer_status": "not_found_in_searched_scope",
+    "searched_scope": {
+      "category": {
+        "id": "0c336fdd-bf34-456a-891c-b9c0cdfcab2c",
+        "name": "汽车充气泵"
+      },
+      "baseline_read": {
+        "read": false,
+        "result": "MISSING_REQUIRED_EVIDENCE：需指定实际基线型号 ID，无法枚举型号"
+      },
+      "category_read": {
+        "name": "汽车充气泵",
+        "status": "active",
+        "model_count": 1,
+        "parameter_count": 0,
+        "knowledge_counts": {
+          "voice": 0,
+          "segment": 0,
+          "boundary": 0,
+          "competitor": 0,
+          "regulation": 0,
+          "research_question": 0
+        }
+      },
+      "memory_search": 0,
+      "company_search": [
+        {
+          "query": "充气泵 跌落测试标准 跌落高度 包装 运输",
+          "scope": "category",
+          "returned": 0
+        },
+        {
+          "note": "被限流 MODEL_BUDGET_EXCEEDED，未完成",
+          "query": "跌落试验 高度 充气泵",
+          "scope": "category + history + manufacturing_document/build/test_run/verification_handoff/artifact/knowledge",
+          "returned": 0
+        },
+        {
+          "note": "被限流 MODEL_BUDGET_EXCEEDED，未完成",
+          "query": "跌落试验 跌落高度 判定标准",
+          "scope": "company-wide + history",
+          "returned": 0
+        },
+        {
+          "note": "被限流 MODEL_BUDGET_EXCEEDED，未完成",
+          "query": "充气泵 检验规范 测试标准 包装 运输",
+          "scope": "company-wide + history",
+          "returned": 0
+        }
+      ],
+      "evidence_search": 0,
+      "platform_model_list": {
+        "by_name": 0,
+        "by_category": 0,
+        "all_with_history": 0
+      },
+      "conversation_history": "本会话无更早轮次",
+      "category_knowledge_list": 0,
+      "category_parameter_list": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "公司级（跨品类）检索跌落/试验/包装规范文档：本轮检索预算耗尽，未取到结果",
+    "当前品类的唯一型号及其基线规格未能读取（型号无法枚举，product.baseline.read 要求指定基线型号 ID），跌落条款无法核对"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "platform.read": {
+      "completed": 3
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "failed": 4,
+      "completed": 1
+    },
+    "product.baseline.read": {
+      "failed": 1
+    },
+    "model": {
+      "completed": 12
+    },
+    "memory.search": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.0",
+    "prompt_digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552",
+    "system_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

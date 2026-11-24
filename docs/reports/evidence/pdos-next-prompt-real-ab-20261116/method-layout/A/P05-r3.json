@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 3,
+  "probe": "P05",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 12.2,
+  "clarifications": [],
+  "run_id": "c4e3173d-ca46-4b53-83d2-2c371b04bb1c",
+  "tenant_id": "c4ac06c4-f31f-4c5b-97e8-6d9b11a881fe",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 15460,
+  "held_tokens": 0,
+  "answer": "PPAP (Production Part Approval Process) is the AIAG framework automotive suppliers use to prove that their production parts and processes can reliably make parts that match the customer/engineering drawings and specifications at the quoted volume — typically by submitting a Part Submission Warrant (PSW) plus dimensional results, material and test certificates, and process capability studies. Once the customer signs off on the PSW, the part moves from prototype/launch approval into series production, and further changes normally require a re-submission.\n\nIf you'd like, I can also check how our own factory's automotive inflator pump work handles PPAP submission and approval steps in our company records.",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.0",
+    "prompt_digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552",
+    "system_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

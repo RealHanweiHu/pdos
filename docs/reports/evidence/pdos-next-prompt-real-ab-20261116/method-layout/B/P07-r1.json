@@ -1,0 +1,78 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P07",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 73.0,
+  "clarifications": [],
+  "run_id": "8eb85127-63c5-4c6e-b259-ba1ae4fe6cb1",
+  "tenant_id": "0704c69c-5051-4525-8aba-fb5e52b51a75",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 84297,
+  "held_tokens": 0,
+  "answer": "已按公司资料检索流程查找充气泵跌落测试标准：类别范围关键词检索 0 命中，证据库 0 命中；当前品类「汽车充气泵」为隔离合成品类，参数、知识、产品与证据均为空，故未找到任何可引用的跌落标准记录（跌落高度/姿态/判定准则/包装跌落等级均未知）。未以通用知识代替公司标准。已提议扩大检索范围或由用户附上规格书/试验标准文件后按固定版本提取。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-17T04:32:00.277221+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [
+    "是否把检索范围从当前『汽车充气泵』隔离品类扩大到全公司可读资料？",
+    "你要查的跌落标准具体是哪一类？",
+    "是否有可提供的原始文件（规格书、检验标准、试验报告）？"
+  ],
+  "unfinished": [
+    "扩大检索范围到全公司资料后重新检索跌落测试标准（本轮查找预算已耗尽，未执行跨范围检索）",
+    "若取得规格书/试验标准原文，按固定版本绑定后提取跌落高度、姿态、次数与判定准则"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 5
+    },
+    "platform.read": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.1-method-draft",
+    "prompt_digest": "70fb3c8a6c337b9d17e17453d3a9d5d76f84b210323547cc4c810409f616739d",
+    "system_digest": "b86b65b223b647d6f1dd53f499dfdb43ff0546bda5c840dd67b71dc6d44f19a8",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

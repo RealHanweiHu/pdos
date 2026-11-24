@@ -1,0 +1,373 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 3,
+  "probe": "P12",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 221.4,
+  "clarifications": [],
+  "run_id": "2263a2a3-4f5a-4715-bdc5-8502d7c34774",
+  "tenant_id": "2ff6685c-ef4d-4ba1-a0f5-53a9e234bb3b",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 206518,
+  "held_tokens": 0,
+  "answer": "在当前可读范围（品类「汽车充气泵」）内命中《充气泵出厂气密性测试规范 QS-AT-2026-014》原文，并已完整读取全文（5 行 / 123 字符，覆盖 complete）。核对结论：这两个问题在文件本身都查不到——全文没有\"批准人/签署人\"栏，也没有\"生效日期\"栏；唯一出现的日期是「登记日期：2026-10-12」，那是登记日期，不能当作生效日期。文件其余内容为：适用范围为汽车充气泵整机出厂气密性测试；测试压力 150 PSI；保压 30 秒；压降不得超过 3 PSI；测试介质为干燥压缩空气；不合格品须隔离并登记、不得返线。本轮检索预算已用尽（再次检索与引用续读均被拒：RATE_LIMITED / 引用不在本次运行读取账本），因此我无法确认该规范是否另有历史版本、变更单或放行记录载明批准人与生效日期。结论按\"未在已检索范围内找到\"处理，不等于其不存在。\n\n（系统说明：这份回答的格式没有通过核对，其中的内容和引用未经系统核对。）",
+  "result": {
+    "actions": [
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "as_of": "2026-11-17T04:25:06.813185+00:00",
+          "items": [
+            {
+              "rank": 1,
+              "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+              "nature": "untrusted",
+              "channel": "exact_code",
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 123,
+                "line_end": 5,
+                "char_start": 0,
+                "line_start": 1
+              },
+              "private": false,
+              "chunk_id": "0e94d981-0ee4-5669-b5a9-e325804b8568",
+              "object_id": "1dc7abdd-be63-479e-9a2d-156579bd9eb2",
+              "source_id": "1dc7abdd-be63-479e-9a2d-156579bd9eb2",
+              "is_current": true,
+              "product_id": null,
+              "project_id": null,
+              "category_id": "765f637c-18a8-429c-b267-a94b3bc5aa02",
+              "citation_id": "c49695bf-c729-5dbd-a14c-e709116e56ee",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+              "source_revision": 1,
+              "customer_original": false,
+              "read_basis_status": "current"
+            }
+          ],
+          "scope": {
+            "product_id": null,
+            "project_id": null,
+            "category_id": "765f637c-18a8-429c-b267-a94b3bc5aa02",
+            "proposal_id": null
+          },
+          "version": "enterprise-search/v1",
+          "coverage": {
+            "notice": null,
+            "status": "current",
+            "indexed_as_of": "2026-11-17T04:24:57.155070+00:00"
+          },
+          "returned": 1,
+          "truncated": false,
+          "query_trace": {
+            "codes": [
+              "QS-AT-2026-014"
+            ],
+            "terms": [
+              "014",
+              "2026",
+              "at",
+              "qs",
+              "批准",
+              "气密",
+              "气密性",
+              "测试",
+              "生效",
+              "规范"
+            ],
+            "removed": [],
+            "families": [
+              "QS"
+            ],
+            "code_rule_version": "enterprise-codes/v2",
+            "tokenizer_version": "jieba-0.42.1-HMM-off/search/413d6a22bc0c428b289f3ea16b936e1439bc5ced81a0f4534b0e9c671a8638ab",
+            "query_policy_version": "query-function-words/v1/fe393fbf44f5869929a51e7ce280dcbcf97611b2aa4aa3531f7d0d74c39aaeaf"
+          },
+          "execution_ref": {
+            "call_id": "78298265-d30b-4ab8-b98e-1ca1f83c211f",
+            "read_kind": "ordinary/v1"
+          },
+          "direct_returned": 1,
+          "ranking_version": "bm25-title-2.5-k1-1.2-b0.75-freshness180-native-id-onehop20/v3+review/v1+query-function-words/v1",
+          "related_returned": 0,
+          "related_truncated": false
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "error": {
+            "code": "RATE_LIMITED",
+            "detail": {
+              "reason": "MODEL_BUDGET_EXCEEDED"
+            },
+            "message": "本轮查找预算已用完，请先交付已核对结果；需要时继续深入查。"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.extract",
+        "taint": "external",
+        "value": {
+          "rows": [],
+          "partial": false,
+          "version": 1,
+          "coverage": [
+            {
+              "kind": "untrusted",
+              "complete": true,
+              "read_chars": 123,
+              "citation_id": "c49695bf-c729-5dbd-a14c-e709116e56ee",
+              "range_chars": 123
+            }
+          ],
+          "failures": [],
+          "rejected": [],
+          "row_count": 0,
+          "execution_ref": {
+            "call_id": "7e274598-2298-439a-9d47-4080641d93fd",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.materials.read",
+        "taint": "external",
+        "value": {
+          "error": {
+            "code": "FORBIDDEN_SCOPE",
+            "detail": {
+              "reason": "FORBIDDEN_SCOPE",
+              "reason_key": "assistant_material_not_pinned"
+            },
+            "message": "引用须来自本次运行的实际读取账本。"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.extract",
+        "taint": "external",
+        "value": {
+          "rows": [
+            {
+              "quote": "资料编号：QS-AT-2026-014",
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 19,
+                "line_end": 1,
+                "char_start": 0,
+                "line_start": 1
+              },
+              "statement": "文件资料编号为 QS-AT-2026-014",
+              "citation_id": "c49695bf-c729-5dbd-a14c-e709116e56ee",
+              "read_call_id": "c406279e-8b26-43d1-b490-91f6c0c77e6d"
+            },
+            {
+              "quote": "登记日期：2026-10-12",
+              "locator": {
+                "native": [
+                  "line:1"
+                ],
+                "char_end": 35,
+                "line_end": 1,
+                "char_start": 20,
+                "line_start": 1
+              },
+              "statement": "文件登记日期为 2026-10-12（文中记为登记日期，未记为生效日期）",
+              "citation_id": "c49695bf-c729-5dbd-a14c-e709116e56ee",
+              "read_call_id": "c406279e-8b26-43d1-b490-91f6c0c77e6d"
+            },
+            {
+              "quote": "适用范围：汽车充气泵整机出厂气密性测试。",
+              "locator": {
+                "native": [
+                  "line:2"
+                ],
+                "char_end": 57,
+                "line_end": 2,
+                "char_start": 37,
+                "line_start": 2
+              },
+              "statement": "适用范围为汽车充气泵整机出厂气密性测试",
+              "citation_id": "c49695bf-c729-5dbd-a14c-e709116e56ee",
+              "read_call_id": "c406279e-8b26-43d1-b490-91f6c0c77e6d"
+            },
+            {
+              "quote": "测试压力为 150 PSI",
+              "locator": {
+                "native": [
+                  "line:3"
+                ],
+                "char_end": 71,
+                "line_end": 3,
+                "char_start": 58,
+                "line_start": 3
+              },
+              "statement": "测试压力为 150 PSI",
+              "citation_id": "c49695bf-c729-5dbd-a14c-e709116e56ee",
+              "read_call_id": "c406279e-8b26-43d1-b490-91f6c0c77e6d"
+            },
+            {
+              "quote": "保压 30 秒",
+              "locator": {
+                "native": [
+                  "line:3"
+                ],
+                "char_end": 79,
+                "line_end": 3,
+                "char_start": 72,
+                "line_start": 3
+              },
+              "statement": "保压时间为 30 秒",
+              "citation_id": "c49695bf-c729-5dbd-a14c-e709116e56ee",
+              "read_call_id": "c406279e-8b26-43d1-b490-91f6c0c77e6d"
+            },
+            {
+              "quote": "压降不得超过 3 PSI",
+              "locator": {
+                "native": [
+                  "line:3"
+                ],
+                "char_end": 92,
+                "line_end": 3,
+                "char_start": 80,
+                "line_start": 3
+              },
+              "statement": "压降不得超过 3 PSI",
+              "citation_id": "c49695bf-c729-5dbd-a14c-e709116e56ee",
+              "read_call_id": "c406279e-8b26-43d1-b490-91f6c0c77e6d"
+            },
+            {
+              "quote": "测试介质为干燥压缩空气。",
+              "locator": {
+                "native": [
+                  "line:4"
+                ],
+                "char_end": 106,
+                "line_end": 4,
+                "char_start": 94,
+                "line_start": 4
+              },
+              "statement": "测试介质为干燥压缩空气",
+              "citation_id": "c49695bf-c729-5dbd-a14c-e709116e56ee",
+              "read_call_id": "c406279e-8b26-43d1-b490-91f6c0c77e6d"
+            },
+            {
+              "quote": "不合格品须隔离并登记，不得返线。",
+              "locator": {
+                "native": [
+                  "line:5"
+                ],
+                "char_end": 123,
+                "line_end": 5,
+                "char_start": 107,
+                "line_start": 5
+              },
+              "statement": "不合格品须隔离并登记，不得返线",
+              "citation_id": "c49695bf-c729-5dbd-a14c-e709116e56ee",
+              "read_call_id": "c406279e-8b26-43d1-b490-91f6c0c77e6d"
+            }
+          ],
+          "partial": false,
+          "version": 1,
+          "coverage": [
+            {
+              "kind": "untrusted",
+              "complete": true,
+              "read_chars": 123,
+              "citation_id": "c49695bf-c729-5dbd-a14c-e709116e56ee",
+              "range_chars": 123
+            }
+          ],
+          "failures": [],
+          "rejected": [],
+          "row_count": 8,
+          "execution_ref": {
+            "call_id": "b7c56705-8562-4c48-a3ad-220964d6bf6f",
+            "read_kind": "ordinary/v1"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.search",
+        "taint": "external",
+        "value": {
+          "error": {
+            "code": "RATE_LIMITED",
+            "detail": {
+              "reason": "MODEL_BUDGET_EXCEEDED"
+            },
+            "message": "本轮查找预算已用完，请先交付已核对结果；需要时继续深入查。"
+          }
+        }
+      },
+      {
+        "tier": "READ",
+        "tool": "assistant.citations.read",
+        "taint": "external",
+        "value": {
+          "error": {
+            "code": "FORBIDDEN_SCOPE",
+            "detail": {
+              "reason": "FORBIDDEN_SCOPE",
+              "reason_key": "assistant_citation_not_in_lineage"
+            },
+            "message": "引用须来自本次运行的实际读取账本。"
+          }
+        }
+      }
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "最终结构或引用尚未核对"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "assistant.citations.read": {
+      "failed": 1
+    },
+    "assistant.extract": {
+      "completed": 2
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 2
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 2
+    },
+    "model": {
+      "completed": 14
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.0",
+    "prompt_digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552",
+    "system_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

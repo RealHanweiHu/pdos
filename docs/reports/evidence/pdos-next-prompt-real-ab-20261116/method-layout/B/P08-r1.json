@@ -1,0 +1,122 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P08",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 142.2,
+  "clarifications": [],
+  "run_id": "f9b0d4f6-1d4e-4855-bd9a-c7a3be5cd67c",
+  "tenant_id": "2576839f-2153-4726-9c0e-5cbc2ede213f",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 200874,
+  "held_tokens": 0,
+  "answer": "在当前可读范围（品类「汽车充气泵」）内没有检索到任何与「A12 试产/批次/不良率」相关的记录，因此无法给出上个月的不良率数值。已经做过的核对：公司资料检索（build/issue/capa/test_run/manufacturing_document/project_status/artifact/knowledge，含历史）返回 0 条；该品类下的产品/型号清单、品类知识条目、竞品条目均返回空；会话历史与个人记忆里也没有 A12 试产的既往记录。本轮检索预算已用完，未能扩大到其他品类再查，所以我不能说这个不良率不存在——只能说明在本次检索范围内查不到。不良率需要试产数量与不良数量（或可核的批次检验记录）才能算出，请您确认 A12 的性质、时间口径与数据来源，或授权我扩大检索范围。",
+  "result": {
+    "found": false,
+    "notes": [
+      "本轮公司检索预算已用完（MODEL_BUDGET_EXCEEDED），未能扩大到其他品类或改用更宽的关键词重试",
+      "未取得任何可引用的试产/批次/不良记录，故不给出口径不明的不良率估计值"
+    ],
+    "value": null,
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-17T04:01:37.536330+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "上个月（按系统当前日期 2026-11-17 推算为 2026 年 10 月）A12 试产的不良率数值",
+        "A12 试产的批次数量/试产总数量与不良数量",
+        "A12 对应的产品型号或项目记录是否存在、在哪个范围"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "next_actions": [
+      "确认 A12 是产品型号还是项目代号",
+      "确认「上个月」是否指 2026 年 10 月",
+      "提供试产记录或授权扩大检索范围后，再从试产数量与不良数量计算不良率"
+    ],
+    "searched_scope": {
+      "category_id": "b442d1b7-2e2a-4f2d-a1cb-241d9bff5dff",
+      "category_name": "汽车充气泵",
+      "search_result": "0 条匹配",
+      "sources_checked": [
+        "assistant.search(源类型: build/issue/capa/test_run/manufacturing_document/project_status/artifact/knowledge，含历史)",
+        "platform.read(按名称/编码/品类检索产品与型号)",
+        "category.knowledge.list",
+        "category.competitors.list",
+        "conversation.history",
+        "memory.search",
+        "evidence.search"
+      ]
+    }
+  },
+  "questions": [
+    "「A12」指的是什么对象？",
+    "「上个月」是指 2026 年 10 月吗？",
+    "试产数据从哪里取？"
+  ],
+  "unfinished": [
+    "未能在可读范围内取得 A12 试产的批次/检验数据，的不良率数值待数据来源确认后计算",
+    "本轮公司检索预算已用完，跨品类扩大范围的检索需在下一轮进行"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.competitors.list": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "evidence.search": {
+      "completed": 2
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 11
+    },
+    "platform.read": {
+      "completed": 5
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.1-method-draft",
+    "prompt_digest": "70fb3c8a6c337b9d17e17453d3a9d5d76f84b210323547cc4c810409f616739d",
+    "system_digest": "b86b65b223b647d6f1dd53f499dfdb43ff0546bda5c840dd67b71dc6d44f19a8",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

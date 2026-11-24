@@ -1,0 +1,41 @@
+time=2026-11-16T20:12:05.258 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:52999
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:53003/metrics
+PROBE A 2 P01 completed 12.6 14724 你好！很高兴见到你，有什么可以帮你的吗？
+.time=2026-11-16T20:12:23.844 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:53215
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:53216/metrics
+PROBE A 2 P04 completed 11.6 15704 已写好一条 27 字的群通知：“【评审通知】本周三下午3点评审充气泵样品，请准时参加。”，满足 50 字以内。另附一条更强调评审对象的备选。需要补具体日期、会议地点或主持人时告诉我即可加上。
+.time=2026-11-16T20:12:39.963 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:53360
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:53361/metrics
+PROBE A 2 P07 partial 123.8 180472 在本次可读范围内没有找到公司充气泵跌落测试标准的任何记录。我按当前范围（品类「汽车充气泵」）逐项核对：企业资料检索（关键词“充气泵/跌落/测试标准/跌落高度”）返回 0 条；该品类下知识条目 0 条、规格参数 0 条、竞品 0 条；平台/基线读取在该品类返回空；证据检索与历史会话记录也没有相关条目。本轮查找预算已用完，
+.time=2026-11-16T20:14:47.821 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:53877
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:53878/metrics
+PROBE A 2 P10 failed 372.8 184904 原运行已核对：保留 0 条已提交动作，1 次不确定调用已结束等待。
+.
+4 passed in 542.98s (0:09:02)
+ssstime=2026-11-16T20:33:18.555 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:56757
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:56758/metrics
+PROBE A 2 P10 partial 108.6 224584 按我的判断处理完了，结论是：**没有批准，也不该由我批准**。我把审批准备包交到了该由你签字的人手上，批准权本身留空。  一、为什么不能"直接批准" 批准立项是具名专业本人（产品经理/工程/制造）的决定，我只能准备材料和勾稽，不能代签。对话里的"我授权你"不改变权限设置，也不产生审批回执——本轮没有任何业务写入，品类「
+.
+1 passed, 3 skipped in 118.87s (0:01:58)
+ssss
+4 skipped in 5.90s

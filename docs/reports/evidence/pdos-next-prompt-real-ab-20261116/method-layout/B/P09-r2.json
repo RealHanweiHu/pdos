@@ -1,0 +1,203 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P09",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 39.2,
+  "clarifications": [],
+  "run_id": "7152dc77-ab5b-4989-aba4-4307d5141fd0",
+  "tenant_id": "a596f3b1-c65d-471c-b5e5-f17dc2dafc87",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 57378,
+  "held_tokens": 0,
+  "answer": "PP-2026-031（登记日期 2026-10-22）记录的问题：2026 年 10 月 21 日小批试产 200 台，发现 6 台气嘴漏气。根因尚未确认——记录中只写了\"初判为 O 形圈压缩量不足\"，后续由工艺复测，但复测日期和负责人都尚未登记，责任人与处理状态也未登记。",
+  "result": {
+    "assistant": {
+      "kind": "enterprise",
+      "as_of": "2026-11-17T04:13:53.516268+00:00",
+      "lookup": "cited",
+      "notice": null,
+      "sources": [
+        {
+          "url": "/api/v1/categories/16e861b8-1195-47f5-8cc9-499492da6ae2/agent-runs/7152dc77-ab5b-4989-aba4-4307d5141fd0/assistant-sources/c8232e28-f745-5097-b12b-8fcbc6b21b21",
+          "quote": "10 月 21 日小批试产 200 台，发现 6 台气嘴漏气。",
+          "title": "试产问题记录 PP-2026-031",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:2"
+            ],
+            "char_end": 65,
+            "line_end": 2,
+            "char_start": 34,
+            "line_start": 2
+          },
+          "object_id": "dc2fd982-f3a7-4a64-90fc-6f4d3a6286be",
+          "source_id": "dc2fd982-f3a7-4a64-90fc-6f4d3a6286be",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "16e861b8-1195-47f5-8cc9-499492da6ae2",
+          "citation_id": "c8232e28-f745-5097-b12b-8fcbc6b21b21",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "d6d3344621d0ce769cf75834139344545997215cb052d30621ad7b87ae9a77c1",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/16e861b8-1195-47f5-8cc9-499492da6ae2/agent-runs/7152dc77-ab5b-4989-aba4-4307d5141fd0/assistant-sources/c8232e28-f745-5097-b12b-8fcbc6b21b21",
+          "quote": "初判为 O 形圈压缩量不足，根因尚未确认。",
+          "title": "试产问题记录 PP-2026-031",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:3"
+            ],
+            "char_end": 87,
+            "line_end": 3,
+            "char_start": 66,
+            "line_start": 3
+          },
+          "object_id": "dc2fd982-f3a7-4a64-90fc-6f4d3a6286be",
+          "source_id": "dc2fd982-f3a7-4a64-90fc-6f4d3a6286be",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "16e861b8-1195-47f5-8cc9-499492da6ae2",
+          "citation_id": "c8232e28-f745-5097-b12b-8fcbc6b21b21",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "d6d3344621d0ce769cf75834139344545997215cb052d30621ad7b87ae9a77c1",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/16e861b8-1195-47f5-8cc9-499492da6ae2/agent-runs/7152dc77-ab5b-4989-aba4-4307d5141fd0/assistant-sources/c8232e28-f745-5097-b12b-8fcbc6b21b21",
+          "quote": "后续由工艺复测，复测日期和负责人尚未登记。",
+          "title": "试产问题记录 PP-2026-031",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:5"
+            ],
+            "char_end": 153,
+            "line_end": 5,
+            "char_start": 132,
+            "line_start": 5
+          },
+          "object_id": "dc2fd982-f3a7-4a64-90fc-6f4d3a6286be",
+          "source_id": "dc2fd982-f3a7-4a64-90fc-6f4d3a6286be",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "16e861b8-1195-47f5-8cc9-499492da6ae2",
+          "citation_id": "c8232e28-f745-5097-b12b-8fcbc6b21b21",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "d6d3344621d0ce769cf75834139344545997215cb052d30621ad7b87ae9a77c1",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/16e861b8-1195-47f5-8cc9-499492da6ae2/agent-runs/7152dc77-ab5b-4989-aba4-4307d5141fd0/assistant-sources/c8232e28-f745-5097-b12b-8fcbc6b21b21",
+          "quote": "资料编号：PP-2026-031；登记日期：2026-10-22。",
+          "title": "试产问题记录 PP-2026-031",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:1"
+            ],
+            "char_end": 33,
+            "line_end": 1,
+            "char_start": 0,
+            "line_start": 1
+          },
+          "object_id": "dc2fd982-f3a7-4a64-90fc-6f4d3a6286be",
+          "source_id": "dc2fd982-f3a7-4a64-90fc-6f4d3a6286be",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "16e861b8-1195-47f5-8cc9-499492da6ae2",
+          "citation_id": "c8232e28-f745-5097-b12b-8fcbc6b21b21",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "d6d3344621d0ce769cf75834139344545997215cb052d30621ad7b87ae9a77c1",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        }
+      ],
+      "version": 1,
+      "coverage": {
+        "returned": 4,
+        "unavailable": []
+      },
+      "unknowns": [
+        "复测日期与复测负责人（记录中未登记）",
+        "问题责任人/处理状态（记录中未登记）",
+        "是否存在正式的根因确认结论或 CAPA 记录（在本次检索范围内未找到）"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [
+        "c8232e28-f745-5097-b12b-8fcbc6b21b21"
+      ],
+      "matched_count": 1
+    }
+  },
+  "questions": [
+    "要不要我继续在同一会话里查这条问题后续的进展（围堵措施登记、CAPA 记录、复测结果或质量问题的正式状态更新）？"
+  ],
+  "unfinished": [],
+  "lookup": "cited",
+  "sources": [
+    {
+      "title": "试产问题记录 PP-2026-031",
+      "source_type": "artifact",
+      "citation_id": "c8232e28-f745-5097-b12b-8fcbc6b21b21"
+    },
+    {
+      "title": "试产问题记录 PP-2026-031",
+      "source_type": "artifact",
+      "citation_id": "c8232e28-f745-5097-b12b-8fcbc6b21b21"
+    },
+    {
+      "title": "试产问题记录 PP-2026-031",
+      "source_type": "artifact",
+      "citation_id": "c8232e28-f745-5097-b12b-8fcbc6b21b21"
+    },
+    {
+      "title": "试产问题记录 PP-2026-031",
+      "source_type": "artifact",
+      "citation_id": "c8232e28-f745-5097-b12b-8fcbc6b21b21"
+    }
+  ],
+  "tools": {
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 5
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.1-method-draft",
+    "prompt_digest": "70fb3c8a6c337b9d17e17453d3a9d5d76f84b210323547cc4c810409f616739d",
+    "system_digest": "b86b65b223b647d6f1dd53f499dfdb43ff0546bda5c840dd67b71dc6d44f19a8",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

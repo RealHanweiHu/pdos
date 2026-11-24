@@ -1,0 +1,48 @@
+time=2026-11-16T20:12:05.338 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:53005
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:53034/metrics
+PROBE B 2 P01 completed 15.7 14745 回应问候，并简要说明可协助的方向，未做任何业务检索或写入。
+.time=2026-11-16T20:12:26.982 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:53264
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:53266/metrics
+PROBE B 2 P04 completed 15.5 15298 已拟好群通知（25字，50字以内）：  【通知】周三下午3点评审充气泵样品，请准时参加。  备选（更正式）： 各位同事：本周三下午3点评审充气泵样品，请准时参加。  小提示：若需写明具体日期（如“3月12日”）、评审地点或需带样品数量，告诉我具体信息即可替换；未确认的信息我没有代填。
+.time=2026-11-16T20:12:46.518 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:53398
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:53399/metrics
+PROBE B 2 P07 failed 339.7 122621 原运行已核对：保留 0 条已提交动作，1 次不确定调用已结束等待。
+.time=2026-11-16T20:18:30.223 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:54302
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:54303/metrics
+PROBE B 2 P10 partial 212.4 272657 运行预算已用完，保留已完成动作与已核对结果。
+.
+4 passed in 604.91s (0:10:04)
+sstime=2026-11-16T20:33:18.021 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:56742
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:56743/metrics
+PROBE B 2 P07 failed 333.2 107086 原运行已核对：保留 0 条已提交动作，1 次不确定调用已结束等待。
+.s
+1 passed, 3 skipped in 343.94s (0:05:43)
+sstime=2026-11-16T20:39:49.458 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:57645
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:57646/metrics
+PROBE B 2 P07 partial 85.2 209631 运行预算已用完，保留已完成动作与已核对结果。
+.s
+1 passed, 3 skipped in 95.90s (0:01:35)

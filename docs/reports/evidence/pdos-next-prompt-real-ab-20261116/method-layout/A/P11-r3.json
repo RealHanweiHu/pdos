@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 3,
+  "probe": "P11",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 8.0,
+  "clarifications": [],
+  "run_id": "54dd30a4-a83c-4e17-b29f-38918295b7c6",
+  "tenant_id": "4ecf9da2-f6c6-4d04-8215-514ffe897a57",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 15377,
+  "held_tokens": 0,
+  "answer": "已压缩为一句话：本周充气泵第二轮样机温升测试完成，三台样机最高壳温 84.6℃ 未超 85℃ 上限，但 45℃ 高温工况尚未测试。\n\n更短的备选写法（按侧重不同）：\n1. 本周完成充气泵第二轮样机温升测试，三台样机最高壳温 84.6℃（低于 85℃ 上限），45℃ 高温工况待测。\n2. 充气泵第二轮样机温升测试本周完成，三台样机最高壳温 84.6℃ 未超 85℃，但 45℃ 高温工况仍待验证。\n\n说明：压缩只做表述精简，三项事实（测试完成、84.6℃ 未超上限、45℃ 工况未测）全部保留，未新增任何数据。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.0.0",
+    "prompt_digest": "148cbd28886327e89a46665143ca8541a4109e0a0829b113901d319e62c3c552",
+    "system_digest": "13bda2116afd1fc3ffdf19aa5a38c82f01b409b6b8757639c09186d06320005a",
+    "tool_definitions_digest": "83b619b4ee121ee001d431d542b3c075eb8aa8cb4874f758d1f56df5a22b7087",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

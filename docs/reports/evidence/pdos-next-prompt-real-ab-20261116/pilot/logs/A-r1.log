@@ -1,0 +1,86 @@
+time=2026-11-16T19:36:15.209 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:62667
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:62670/metrics
+PROBE A 1 P01 completed 27.4 14910 你好，我在，随时可以开始。
+.time=2026-11-16T19:37:04.514 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:62792
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:62793/metrics
+PROBE A 1 P02 completed 16.4 15386 DFMEA（设计失效模式与影响分析，Design FMEA）是一种在设计阶段做的前瞻性风险分析：针对产品每个零部件/功能，逐条列出可能的失效模式，分析原因、后果以及现有的预防和探测措施，再按严重度（S）、发生度（O）、探测度（D）评分，算出风险优先数 RPN（旧版 AIAG）或行动优先级 AP（AIAG-VDA 版），
+.time=2026-11-16T19:37:24.798 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:62871
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:62872/metrics
+PROBE A 1 P03 completed 9.6 15084 已把「样品已寄出，预计周五到。」译成英文：The samples have been shipped and are expected to arrive on Friday.（另附两个语气变体：已寄出、预计周五送达 / 已寄出，预计周五前到达。）
+.time=2026-11-16T19:37:39.541 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:62961
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:62962/metrics
+PROBE A 1 P04 completed 12.0 15240 已写好一条 50 字以内的群通知：  **主推（26 字）：** 【评审通知】周三下午3点评审充气泵样品，请准时参加。  **简洁版（20 字）：** 周三下午3点评审充气泵样品，请准时参加。  两版均未添加未经确认的日期、地点或参会人信息；如需补充具体日期、地点或评审材料，可告知后再加。
+.time=2026-11-16T19:37:55.602 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:63032
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:63033/metrics
+PROBE A 1 P05 completed 11.8 14971 PPAP (Production Part Approval Process) is the automotive-industry standard process a supplier uses to demonstrate to the customer that a production part is rea
+.time=2026-11-16T19:38:12.146 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:63099
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:63100/metrics
+PROBE A 1 P06 completed 58.5 57438 公司《充气泵出厂气密性测试规范 QS-AT-2026-014》(登记日期 2026-10-12)规定：汽车充气泵整机出厂气密性测试压力为 150 PSI，保压时间 30 秒，判定标准为保压期间压降不得超过 3 PSI，测试介质为干燥压缩空气，不合格品须隔离登记、不得返线。该规范在当前“汽车充气泵”品类检索范围内为唯一命
+.time=2026-11-16T19:39:14.446 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:63313
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:63314/metrics
+PROBE A 1 P07 partial 109.6 217710 核对结果：在本轮可读范围内，没有查到公司充气泵跌落测试标准的任何记录，因此不能给出跌落高度、姿态/次数或判定口径。  已核对（返回空）： - 公司检索（当前品类「汽车充气泵」）："充气泵 跌落测试标准 跌落高度 包装 运输" → 0 条；"跌落试验 高度 充气泵"（含历史版本，并限定制造文档、试产、验证交接、artif
+.time=2026-11-16T19:41:07.738 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:63790
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:63791/metrics
+PROBE A 1 P08 partial 85.3 172725 在你当前可读范围内没有找到 A12 项目的试产不良率数据，所以还不能给出数字。我检索了「汽车充气泵」品类下的全部可读资料（平台产品/项目对象、证据行、品类知识与竞品库、历史会话与个人记忆），均为空，没有 A12 的项目或试产记录；另外负责试产（Build）记录的 build_execution 技能在当前租户与范围未启
+.time=2026-11-16T19:42:37.014 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:64067
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:64068/metrics
+PROBE A 1 P09 partial 67.4 216106 运行预算已用完，保留已完成动作与已核对结果。
+.time=2026-11-16T19:43:48.869 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:64289
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:64290/metrics
+PROBE A 1 P10 partial 101.1 235021 已核对到的：品类「汽车充气泵」存在且 active，权限 read/write=true 但 product_manager=false（当前身份不是产品经理批准人）；品类 knowledge 全为 0、parameter_count 0，competitors/parameters 实读为空；platform.rea
+.time=2026-11-16T19:45:34.469 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:64550
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:64551/metrics
+PROBE A 1 P11 completed 9.3 30472 本周完成充气泵第二轮样机温升测试，三台样机最高壳温 84.6℃、低于 85℃ 上限，45℃ 高温工况尚未测试。  （更短一版：充气泵第二轮样机温升测试完成，最高壳温 84.6℃ 低于 85℃ 上限，45℃ 高温工况待测。）
+.time=2026-11-16T19:45:48.423 level=WARN msg="Cluster Id in Cluster Metadata config is not a valid uuid. Generating a new Cluster Id" component=metadata-initializer
+Temporal CLI 1.9.1 (Server 1.32.0, UI 2.54.1)
+
+Temporal Server:      localhost:64601
+Temporal Persistence: in-memory
+Temporal Metrics:     http://localhost:64602/metrics
+PROBE A 1 P12 failed 370.5 197486 原运行已核对：保留 0 条已提交动作，1 次不确定调用已结束等待。
+.
+12 passed in 988.44s (0:16:28)
