@@ -56,7 +56,7 @@ def advance(engine, reference, *, technical_engine=None):
     reference = dict(reference)
     answer_ref = reference.pop("answer_ref", None)
     runs = GraphRunActivities(engine, technical_engine=technical_engine)
-    opened = runs._open({**reference, "kind": "any"})  # raises DomainError, as a stop
+    opened = runs._open({**reference, "kind": "any"}, [])  # raises DomainError, as a stop
     run_id = reference["subject_id"]
     if opened["status"] != "running":
         return opened
