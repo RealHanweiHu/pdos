@@ -473,6 +473,9 @@ def record_answers(session, ctx, run_id, *, answers, idempotency_key, question_s
         "category-adoption:"
     ):
         raise DomainError("FORBIDDEN_SCOPE", "品类采用须经本人确认创建并取得实际回执。")
+    if answers.get("type") == "steer" or idempotency_key.startswith("steer:"):
+        # P180: a mid-run message has its own entry (steering.record_steer).
+        raise DomainError("FORBIDDEN_SCOPE", "处理过程中的补充消息须经补充入口提交。")
     run = session.scalar(select(AgentRun).where(AgentRun.id == run_id).with_for_update())
     if (
         not run

@@ -54,6 +54,13 @@ class PluginHooks:
             raise DomainError("FORBIDDEN_SCOPE", "普通答复不能释放确认等待。")
         return trusted.envelope(), trusted
 
+    def steers(self, scope, seen):
+        """P180: this run's mid-run messages that are not in its context yet."""
+        from pdos_next.agent.session.steering import unread
+
+        with self.store.transaction(scope) as (session, _):
+            return unread(session, scope.run_id, seen)
+
     def _call(self, session, scope, call_id):
         call = session.get(AgentToolCall, UUID(str(call_id)))
         if (

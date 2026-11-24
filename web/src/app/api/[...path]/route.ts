@@ -5,8 +5,8 @@ import { candidateTransportOptions } from "@/lib/server/candidate-transport";
 
 const paths = /^(?:v1\/(?:session|products|commands(?:\/preview)?)|v1\/products\/[a-f0-9-]+\/(?:workspace|definitions|projects|configurations(?:\/bom-import\/inputs|\/boms\/[a-f0-9-]{36}\/review)?|builds|supply|supply-captures|costs|cost-captures|verification|verification-professional|verification-handoff|verification-launch(?:\/inputs)?|verification-results(?:\/(?:inputs|captures))?|sample-handoff|build-start(?:\/assessment-inputs)?|build-execution(?:\/compare)?|model-calls|variants(?:\/[a-f0-9-]+\/compare)?|original-lifecycle(?:\/[a-f0-9-]+\/candidate|\/intents\/[a-f0-9-]+\/reconcile)?|originals(?:\/[a-f0-9-]+\/(?:download|scan))?|receipts\/[a-f0-9-]+\/revert-preview))$/;
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const agentPaths = /^v1\/agent-runs(?:\/[a-f0-9-]{36}(?:\/(?:events|candidates(?:\/confirm)?|answers|cancel|reconciliation|process|feedback|continuation|calls\/[a-f0-9-]{36}\/recover))?)?$/i;
-const personalAgentPaths = /^v1\/personal\/agent-runs(?:\/[a-f0-9-]{36}(?:\/(?:events|category-draft-edits|answers|cancel|reconciliation|process|feedback|continuation|calls\/[a-f0-9-]{36}\/recover))?)?$/i;
+const agentPaths = /^v1\/agent-runs(?:\/[a-f0-9-]{36}(?:\/(?:events|candidates(?:\/confirm)?|answers|steer|cancel|reconciliation|process|feedback|continuation|calls\/[a-f0-9-]{36}\/recover))?)?$/i;
+const personalAgentPaths = /^v1\/personal\/agent-runs(?:\/[a-f0-9-]{36}(?:\/(?:events|category-draft-edits|answers|steer|cancel|reconciliation|process|feedback|continuation|calls\/[a-f0-9-]{36}\/recover))?)?$/i;
 const personalViewPaths = /^v1\/personal\/(?:projects(?:\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?|run-activity|run-decisions|search|project-work|project-cockpit|agent-skills|agent-input-sources|recent-access)$/i;
 const preprojectPaths = /^v1\/(?:proposals(?:\/[a-f0-9-]{36}(?:\/(?:items|participants|handoff))?)?|g0-definitions\/[a-f0-9-]{36}|projects\/[a-f0-9-]{36}\/open-items)$/i;
 const proposalViewPaths = /^v1\/views\/(?:positioning|spec-benchmark|feature-config|definition-maturity)$/;
@@ -537,7 +537,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     const collection = agentPath.length === 2;
     const create = collection && request.method === "POST";
     // D77: a run's candidate package is one POST; each item still runs its own command.
-    const action = /\/(?:answers|category-draft-edits|cancel|recover|candidates\/confirm)$/.test(pathname);
+    const action = /\/(?:answers|steer|category-draft-edits|cancel|recover|candidates\/confirm)$/.test(pathname);
     const reconciliation = pathname.endsWith("/reconciliation");
     const feedback = pathname.endsWith("/feedback");
     const method = create || action || (reconciliation || feedback) && request.method === "POST" ? "POST" : "GET";

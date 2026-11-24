@@ -25,7 +25,7 @@ const reading={run_id:id(1),owner_id:id(2),can_continue:true,existing:null};
 const nodes=(tree,predicate)=>!tree||typeof tree!=="object"?[]:Array.isArray(tree)?tree.flatMap(v=>nodes(v,predicate)):tree.type?.name==="PaiComposer"?nodes(tree.type(tree.props),predicate):[...(predicate(tree)?[tree]:[]),...nodes(tree.props?.children,predicate)];
 const words=tree=>typeof tree==="string"?tree:Array.isArray(tree)?tree.map(words).join(""):tree&&typeof tree==="object"?words(tree.props?.children):"";
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-function environment(t, overrides = {}){const before=globalThis.localStorage,store=new Map();globalThis.localStorage={getItem:key=>store.get(key)??null,setItem:(key,value)=>store.set(key,value),removeItem:key=>store.delete(key)};const calls=[],api=(route,body)=>new Promise((resolve,reject)=>calls.push({route,body,resolve,reject,done:false}));const state={slots:[],index:0,effects:[],dirty:false,disposed:false};let tree,unavailable=0;const props={api,root:"v1/agent-runs",run,principalId:id(2),contextText:"PRIVATE_PAGE_DRAFT",onUnavailable:()=>unavailable++,onOpen:async()=>{},...overrides};
+function environment(t, overrides = {}){try{globalThis.sessionStorage?.clear?.()}catch{/* No web storage in this runtime. */}const before=globalThis.localStorage,store=new Map();globalThis.localStorage={getItem:key=>store.get(key)??null,setItem:(key,value)=>store.set(key,value),removeItem:key=>store.delete(key)};const calls=[],api=(route,body)=>new Promise((resolve,reject)=>calls.push({route,body,resolve,reject,done:false}));const state={slots:[],index:0,effects:[],dirty:false,disposed:false};let tree,unavailable=0;const props={api,root:"v1/agent-runs",run,principalId:id(2),contextText:"PRIVATE_PAGE_DRAFT",onUnavailable:()=>unavailable++,onOpen:async()=>{},...overrides};
 function render(){state.index=0;state.effects=[];state.dirty=false;hooks=state;try{tree=RunContinuation(props)}finally{hooks=null}state.effects.forEach(effect=>effect())}render();if(overrides.strictMount)state.effects.forEach(effect=>effect());t.after(()=>{state.slots.forEach(slot=>slot?.cleanup?.());state.disposed=true;globalThis.localStorage=before});return {update(patch){Object.assign(props,patch);render()},tree:()=>tree,html:()=>renderToStaticMarkup(tree),store,calls,unavailable:()=>unavailable,pending:()=>calls.find(call=>!call.done),respond(call,value){assert.ok(call);call.done=true;call.resolve(value)},reject(call,error){assert.ok(call);call.done=true;call.reject(error)},async flush(){for(let n=0;n<8;n++){await tick();if(state.dirty&&!state.disposed)render()}}};}
 async function click(env,label){const node=nodes(env.tree(),node=>words(node.props?.children)===label&&typeof node.props?.onClick==="function")[0];assert.ok(node,label);node.props.onClick();await env.flush()}
 async function prepare(env){await click(env,"读取后续记录");env.respond(env.pending(),reading);await env.flush();nodes(env.tree(),node=>node.type==="textarea")[0].props.onChange({target:{value:"继续完善"}});await env.flush();nodes(env.tree(),node=>node.type==="form")[0].props.onSubmit({preventDefault(){}});await env.flush();env.respond(env.pending(),reading);await env.flush();return env.pending()}
@@ -50,8 +50,50 @@ test("chat composer includes fixed source refs without SourcePicker display meta
  env.respond(env.pending(),reading);await env.flush();
  assert.deepEqual(env.pending().body.sources,[{artifact_id:id(9),expected_revision:2}]);
 });
-test("a running conversation leaves a single disabled composer and makes no continuation call",async t=>{
- const env=environment(t,{presentation:"composer",run:{...run,status:"running"}});await env.flush();assert.equal(env.calls.length,0);assert.equal(nodes(env.tree(),n=>n.type==="textarea")[0].props.disabled,true);
+test("a running conversation keeps one open composer and makes no continuation call",async t=>{
+ const env=environment(t,{presentation:"composer",run:{...run,status:"running"}});await env.flush();assert.equal(env.calls.length,0);assert.equal(nodes(env.tree(),n=>n.type==="textarea").length,1);assert.equal(nodes(env.tree(),n=>n.type==="textarea")[0].props.disabled,false);
+});
+test("a run waiting for an answer still takes no free message",async t=>{
+ const env=environment(t,{presentation:"composer",run:{...run,status:"waiting_input"}});await env.flush();assert.equal(env.calls.length,0);assert.equal(nodes(env.tree(),n=>n.type==="textarea")[0].props.disabled,true);
+});
+// P180
+const steerRow=(n,state)=>({id:id(n),text:`补充${n}`,created_at:"2026-11-23T00:00:00+00:00",state});
+const type=async(env,value)=>{nodes(env.tree(),n=>n.type==="textarea")[0].props.onChange({target:{value}});await env.flush()};
+const submit=async env=>{nodes(env.tree(),n=>n.type==="form")[0].props.onSubmit({preventDefault(){}});await env.flush()};
+test("a message typed while the run works goes into that run, and typed text turns stop into send",async t=>{
+ let steered=0;const env=environment(t,{presentation:"composer",run:{...run,status:"running"},onStop:()=>{},onSteered:()=>{steered++}});await env.flush();
+ assert.equal(nodes(env.tree(),n=>n.props?.["aria-label"]==="停止回复").length,1);
+ await type(env,"  只看华东  ");
+ assert.equal(nodes(env.tree(),n=>n.props?.["aria-label"]==="停止回复").length,0);assert.equal(nodes(env.tree(),n=>n.props?.["aria-label"]==="发送消息").length,1);
+ await submit(env);const write=env.pending();
+ assert.equal(write.route,`v1/agent-runs/${run.run_id}/steer`);assert.equal(write.body.text,"只看华东");assert.match(write.body.idempotency_key,/^[a-f0-9-]{36}$/);assert.doesNotMatch(JSON.stringify(write.body),/PRIVATE_PAGE_DRAFT/);
+ env.reject(write,new Error("连接中断"));await env.flush();assert.equal(nodes(env.tree(),n=>n.type==="textarea")[0].props.value,"  只看华东  ");
+ await submit(env);assert.equal(env.pending().body.idempotency_key,write.body.idempotency_key);
+ env.respond(env.pending(),{run_id:run.run_id,steer_id:id(7),status:"accepted"});await env.flush();
+ assert.equal(steered,1);assert.equal(nodes(env.tree(),n=>n.type==="textarea")[0].props.value,"");assert.equal(env.calls.every(call=>!/continuation$/.test(call.route)),true);
+});
+test("a message sent just after the run stopped stays in the box for a normal send",async t=>{
+ let steered=0;const env=environment(t,{presentation:"composer",run:{...run,status:"running"},onSteered:()=>{steered++}});await env.flush();
+ await type(env,"晚了一步");await submit(env);
+ env.reject(env.pending(),Object.assign(new Error("小Pai 这一轮已经停下"),{status:409,detail:{reason_key:"run_not_working"}}));await env.flush();
+ assert.equal(steered,1);assert.equal(nodes(env.tree(),n=>n.type==="textarea")[0].props.value,"晚了一步");assert.match(env.html(),/可以直接发送/);
+});
+test("a message the watched run never read becomes the next turn once, keyed by its own id",async t=>{
+ const opened=[];const env=environment(t,{presentation:"composer",run:{...run,status:"running",steers:[steerRow(5,"applied"),steerRow(6,"pending")]},onOpen:async id=>opened.push(id)});await env.flush();
+ await type(env,"正在写的新草稿");
+ env.update({run:{...run,status:"completed",steers:[steerRow(5,"applied"),steerRow(6,"pending")]}});await env.flush();
+ env.respond(env.pending(),reading);await env.flush();env.respond(env.pending(),reading);await env.flush();
+ const write=env.pending();assert.equal(write.route,"v1/agent-runs");
+ assert.deepEqual(write.body,{goal:"补充6",idempotency_key:id(6),continue_from_run_id:run.run_id});
+ env.respond(write,{run_id:id(3),continued_from_id:run.run_id});await env.flush();
+ assert.deepEqual(opened,[id(3)]);assert.equal(nodes(env.tree(),n=>n.type==="textarea")[0]?.props.value??"正在写的新草稿","正在写的新草稿");
+ assert.equal(env.calls.filter(call=>call.route==="v1/agent-runs").length,1);
+});
+for (const [name,status,watch] of [["a stopped run","cancelled",true],["a run reopened later","completed",false]]) test(`${name} gives its unread message back to the box instead of sending it`,async t=>{
+ const steers=[steerRow(6,"pending")];const env=environment(t,{presentation:"composer",run:{...run,status:watch?"running":status,steers}});await env.flush();
+ if(watch){env.update({run:{...run,status,steers}});await env.flush()}
+ env.respond(env.pending(),reading);await env.flush();
+ assert.equal(env.calls.filter(call=>call.body!==undefined).length,0);assert.equal(nodes(env.tree(),n=>n.type==="textarea")[0].props.value,"补充6");assert.match(env.html(),/已放回输入框/);
 });
 test("chat composer permission failure removes the draft without a write",async t=>{
  const env=environment(t,{presentation:"composer"});await env.flush();env.reject(env.pending(),Object.assign(new Error("已撤销访问"),{status:403}));await env.flush();assert.equal(env.unavailable(),1);assert.equal(nodes(env.tree(),n=>n.type==="textarea").length,0);assert.equal(env.calls.every(call=>call.body===undefined),true);

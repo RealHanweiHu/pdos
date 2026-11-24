@@ -60,11 +60,26 @@ export function PaiScope({ scope, skills, hasRun, title, historyOpen, onHistoryT
   </div>;
 }
 
-export function PaiMessage({ from, children }: { from: "user" | "pai"; children: ReactNode }) {
-  return <article className={`${styles.message}${from === "user" ? ` ${styles.user}` : ""}`} aria-label={from === "user" ? "你委派的目标" : "小Pai 的实际结果"}>
+export function PaiMessage({ from, label, children }: { from: "user" | "pai"; label?: string; children: ReactNode }) {
+  return <article className={`${styles.message}${from === "user" ? ` ${styles.user}` : ""}`} aria-label={label ?? (from === "user" ? "你委派的目标" : "小Pai 的实际结果")}>
     {from === "pai" && <p className={styles.who}><span className={styles.agentTag}><Sparkle size={14} aria-hidden="true" />小Pai</span></p>}
     <div className={from === "user" ? styles.bubble : styles.messageBody}>{children}</div>
   </article>;
+}
+
+/** P180: what the person added while this run was working, as the server recorded it. */
+export type PaiSteer = { id: string; text: string; created_at: string; state: "pending" | "applied" };
+
+/**
+ * Mid-run messages of one run. One 小Pai never read is shown only while the run still
+ * works; after that the composer offers it as the next message instead.
+ */
+export function PaiSteers({ steers, working }: { steers?: PaiSteer[] | null; working: boolean }) {
+  return <>{(steers ?? []).filter(item => item.state === "applied" || working).map(item =>
+    <PaiMessage key={item.id} from="user" label="你在处理过程中补充的消息">
+      <p className="whitespace-pre-wrap break-words text-sm">{item.text}</p>
+      <p className={styles.steerNote}>{item.state === "applied" ? "处理中补充 · 小Pai已读到" : "处理中补充 · 小Pai下一步会读到"}</p>
+    </PaiMessage>)}</>;
 }
 
 /** A presentation record has no original Run status, creation clock or actions. */

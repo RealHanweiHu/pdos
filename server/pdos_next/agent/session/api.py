@@ -66,6 +66,13 @@ class StartInput(StrictModel):
     memory_turn_off: Literal[True] | None = None
 
 
+class SteerInput(StrictModel):
+    """P180: a message added while the Run is still working."""
+
+    text: str = Field(min_length=1, max_length=8000)
+    idempotency_key: str = Field(min_length=8, max_length=150)
+
+
 class AnswerInput(StrictModel):
     answers: dict
     idempotency_key: str = Field(min_length=8, max_length=160)
@@ -407,6 +414,7 @@ def router(engine, *, context_dependency, ports: ApiPorts):
         from .conversation import links
         from .process_view import read_process
         from .session_bindings import current_proposal_id
+        from .steering import view as steer_view
 
         with transaction(ctx, read_snapshot=True) as s:
             actual = s.get(AgentRun, run_id)
@@ -463,6 +471,7 @@ def router(engine, *, context_dependency, ports: ApiPorts):
                 "failure": describe_failure(row),
                 "reconciliation": completed_record(s, row),
                 "process": read_process(s, row),
+                "steers": steer_view(s, row),
                 "versions": row.versions,
                 "revert_result": revert_result,
                 **run_revert_status(row),
@@ -752,6 +761,20 @@ def router(engine, *, context_dependency, ports: ApiPorts):
             identity = str(entry.id)
         await ports.signal_workflow(ctx.tenant_id, run_id, identity)
         return {"run_id": str(run_id), "answer_ref": identity, "status": "resume_requested"}
+
+    @result.post("/v1/categories/{category_id}/agent-runs/{run_id}/steer", status_code=202)
+    @result.post("/v1/personal/agent-runs/{run_id}/steer", status_code=202)
+    def steer(run_id: UUID, data: SteerInput, ctx=run_dependency):
+        # P180: committed only. The model node reads it at its next turn; no signal.
+        from .steering import record_steer, view
+
+        with transaction(ctx) as s:
+            row = visible_run(s, ctx, s.get(AgentRun, run_id))
+            entry = record_steer(
+                s, ctx, run_id, text=data.text, idempotency_key=data.idempotency_key,
+            )
+            return {"run_id": str(run_id), "steer_id": str(entry.id), "status": "accepted",
+                    "steers": view(s, row)}
 
     @result.post("/v1/categories/{category_id}/agent-runs/{run_id}/cancel")
     @result.post("/v1/personal/agent-runs/{run_id}/cancel")

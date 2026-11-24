@@ -18,6 +18,8 @@ import type { CorrectionWorkState } from "@/lib/answer-corrections";
 import type { AnswerExclusions } from "@/lib/answer-followup";
 import { clearPaiComposerDrafts, useSessionDraft } from "./use-session-draft";
 import styles from "./pai-conversation.module.css";
+import type { PaiSteer } from "./pai-conversation";
+import { leftoverSteers, steerFollowup, steerOffered, rememberSteerOffered } from "@/lib/run-steering";
 import {
   matchesContinuation,
   restoreContinuation,
@@ -38,6 +40,8 @@ type Run = {
   reverted: boolean;
   project_id?: string | null; proposal_id?: string | null;
   conversation?: { previous_run_id: string | null; next_run_id: string | null };
+  /** P180: messages added while this run was working. */
+  steers?: PaiSteer[] | null;
 };
 export function RunContinuation({
   api,
@@ -53,6 +57,7 @@ export function RunContinuation({
   categoryId,
   onUnavailable,
   onStop,
+  onSteered,
   waitingLabel,
   presentation = "details",
   contextLabel,
@@ -84,6 +89,8 @@ export function RunContinuation({
   categoryId?: string;
   onUnavailable?: () => void;
   onStop?: () => void;
+  /** P180: a mid-run message was accepted; the owner re-reads the run to show it. */
+  onSteered?: () => void;
   waitingLabel?: string;
   api: Api;
   root: string;
@@ -217,7 +224,7 @@ export function RunContinuation({
       }
     }
   };
-  const send = async (supplied?: ContinuationRequest, bubble = false) => {
+  const send = async (supplied?: ContinuationRequest, bubble = false, keepDraft = false) => {
     if (lock.current || !reading || disabled) { if (bubble) throw new Error("请先核对当前对话状态。"); return; }
     lock.current = true;
     setBusy(true);
@@ -247,7 +254,7 @@ export function RunContinuation({
         if (!matchesContinuation(request.request, latest))
           throw new Error("原工作已有其他后续，请打开实际记录核对。");
         remember(null);
-        setGoal("");
+        if (!keepDraft) setGoal("");
         setNotice("已读回同一后续工作，未再次提交。");
         return;
       }
@@ -263,7 +270,8 @@ export function RunContinuation({
       if (result.continued_from_id !== run.run_id || !result.run_id)
         throw new Error("后续受理结果待核对，请保留原请求。");
       remember(null);
-      setGoal("");
+      // P180: an unread mid-run message sent for the person leaves their new draft alone.
+      if (!keepDraft) setGoal("");
       setTurnOff(false);
       setReading({
         ...latest,
@@ -291,6 +299,76 @@ export function RunContinuation({
     }
   };
   const terminal = ["completed", "partial", "failed", "cancelled"].includes(run.status);
+  // P180: while the run works, the box sends a message into it instead of a follow-up.
+  const working = !run.reverted && ["queued", "running"].includes(run.status);
+  const steerRequest = useRef<{ text: string; key: string } | null>(null);
+  const composerInput = useRef<HTMLTextAreaElement | null>(null);
+  const steer = async () => {
+    const text = goal.trim();
+    if (lock.current || disabled || !text) return;
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    const own = generation.current;
+    // A retry of the same text repeats the same request; edited text is a new one.
+    if (steerRequest.current?.text !== text) steerRequest.current = { text, key: crypto.randomUUID() };
+    try {
+      const result = await api<{ run_id: string; steer_id: string; status: string }>(
+        `${root}/${run.run_id}/steer`, { text, idempotency_key: steerRequest.current.key });
+      if (own !== generation.current) return;
+      if (result.run_id !== run.run_id || result.status !== "accepted" || !result.steer_id)
+        throw new Error("补充消息的受理结果待核对，原文已保留，可再发一次。");
+      steerRequest.current = null;
+      setGoal("");
+      if (additionalSources.length) setNotice("已补充。附件不随处理中的消息发送，会留给下一条消息。");
+      onSteered?.();
+    } catch (error) {
+      if (own !== generation.current) return;
+      const detail = (error as { detail?: { reason_key?: string } }).detail;
+      if (detail?.reason_key === "run_not_working") {
+        // The run stopped between typing and sending: the text stays for a normal send.
+        steerRequest.current = null;
+        setNotice("小Pai 刚结束这一轮，消息已保留在输入框，可以直接发送。");
+        onSteered?.();
+      } else failure(error);
+    } finally {
+      if (own === generation.current) {
+        lock.current = false;
+        setBusy(false);
+        // The box was locked while sending; the person may want to add another line.
+        if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => composerInput.current?.focus());
+      }
+    }
+  };
+  // A message the run never read: sent as the next turn when this page watched the run
+  // finish normally, otherwise put back in the box for the person to decide.
+  const watched = useRef(false);
+  useEffect(() => { if (working) watched.current = true; }, [working]);
+  const leftover = terminal && !run.reverted ? leftoverSteers(run.steers) : [];
+  const leftoverKey = leftover.map(item => item.id).join(",");
+  const offered = useRef("");
+  const latestSend = useRef(send);
+  useEffect(() => { latestSend.current = send; });
+  useEffect(() => {
+    if (presentation !== "composer" || !leftoverKey || !reading || reading.existing || !reading.can_continue
+      || run.conversation?.next_run_id || pending || offered.current === leftoverKey) return;
+    offered.current = leftoverKey;
+    const followup = steerFollowup(leftover, run.run_id);
+    const giveBack = (message: string) => {
+      if (steerOffered(run.run_id, leftoverKey)) return;
+      rememberSteerOffered(run.run_id, leftoverKey);
+      setGoal(goal.trim() ? `${followup.goal}\n\n${goal}` : followup.goal);
+      setNotice(message);
+    };
+    if (watched.current && ["completed", "partial"].includes(run.status) && !disabled)
+      void latestSend.current(followup, true, true).catch(() => {
+        // A request kept for verification has its own retry control above the box.
+        if (!original.current) giveBack("处理中补充的消息没能自动发出，已放回输入框。");
+      });
+    else giveBack("小Pai 这一轮没有读到你补充的消息，已放回输入框。");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one offer per unread set
+  }, [presentation, leftoverKey, reading, pending, run.conversation?.next_run_id, run.status, run.run_id, disabled]);
   const latestLoad = useRef(load);
   useEffect(() => { latestLoad.current = load; });
   useEffect(() => {
@@ -325,12 +403,12 @@ export function RunContinuation({
       {reading?.context_restart && terminal && !run.reverted && !pending && <ContextRestart api={api} root={root} runId={run.run_id} sessionId={run.session_id} revision={reading.context_restart.expected_revision} existing={reading.context_restart.existing} goal={goal.trim() || run.goal || "继续处理原目标。"} principalId={principalId} requested={requestedSkills} excluded={excludedSkills} disabled={disabled || busy} onOpen={onOpen} onUnavailable={onUnavailable} onBusy={setBusy}/>}
       {pending && !busy && !reading?.existing && <div className={styles.composerRecovery}><p>发送结果待核对，原消息已保留。</p><Button size="sm" variant="outline" disabled={disabled} onClick={() => void send()}>核对并重试原请求</Button></div>}
       {nextRunId ? <div className={styles.composerRecovery}><p>这段对话已有后续消息。</p><Button size="sm" variant="outline" disabled={busy || disabled} onClick={() => void onOpen(nextRunId).catch(failure => setError(failure.message))}>打开已保存的后续工作</Button></div> :
-        <PaiComposer value={goal} onChange={setGoal} onSubmit={() => void send()} attachments={sourceChips} onFileDrop={onFileDrop}
+        <PaiComposer value={goal} onChange={setGoal} onSubmit={() => void (working ? steer() : send())} inputRef={composerInput} attachments={sourceChips} onFileDrop={onFileDrop}
           background={<WorkStateCarry popoverId={carryId} background onChange={setCorrectionState} refreshVersion={`${run.run_id}:${terminal ? run.status : "pending"}:${carryRefresh}`} contextControl={contextControl} api={api} root={root} sessionId={run.session_id} disabled={disabled || busy || !terminal} onUnavailable={onUnavailable}><p>{contextLabel || "沿用会话上下文"}</p><p>继续本次对话，沿用原范围与来源。</p>{contextText && <p>同时带入当前资料与未保存编辑；保存仍需确认。</p>}{run.conversation?.previous_run_id && <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => void onOpen(run.conversation!.previous_run_id!).catch(failure => setError(failure.message))}>查看前一次工作</Button>}</WorkStateCarry>}
-          disabled={disabled} busy={busy} inputDisabled={!!pending || !canSend} sendDisabled={!!pending || !canSend}
-          onStop={canStop ? () => onStop?.() : undefined} awaitingUser={run.status === "waiting_input"}
-          placeholder={run.reverted ? "此对话已撤回，请新建对话" : !terminal ? run.status === "waiting_input" ? waitingLabel ?? "请先回答上方的问题…" : "小Pai正在处理…" : busy ? "正在读取对话…" : reading && !canSend ? "当前对话暂不能继续，请刷新状态或新建对话" : "发消息给小Pai…"}
-          hint={canStop && run.status === "waiting_input" ? "小Pai在等你处理上方内容，可以稍后再回来" : canStop ? "小Pai正在处理，你可以先去忙别的" : "Enter 发送 · Shift Enter 换行"}
+          disabled={disabled} busy={busy} inputDisabled={!!pending || !(canSend || working)} sendDisabled={!!pending || !(canSend || working)}
+          onStop={canStop ? () => onStop?.() : undefined} awaitingUser={run.status === "waiting_input"} sendWhileRunning={working}
+          placeholder={run.reverted ? "此对话已撤回，请新建对话" : !terminal ? run.status === "waiting_input" ? waitingLabel ?? "请先回答上方的问题…" : "小Pai正在处理，可以继续补充…" : busy ? "正在读取对话…" : reading && !canSend ? "当前对话暂不能继续，请刷新状态或新建对话" : "发消息给小Pai…"}
+          hint={canStop && run.status === "waiting_input" ? "小Pai在等你处理上方内容，可以稍后再回来" : canStop ? goal.trim() ? "Enter 发送补充，小Pai下一步会读到 · Shift Enter 换行" : "小Pai正在处理，可以继续补充，也可以先去忙别的" : "Enter 发送 · Shift Enter 换行"}
           tools={<>{sourceTools}<MemoryModeToggle api={api} root={root} sessionId={run.session_id} disabled={disabled || busy} turnOff={turnOff} onTurnOffChange={pending ? undefined : setTurnOff}/>
             {terminal && !run.reverted && !canSend && <Button type="button" variant="ghost" size="sm" className={styles.toolbarButton} aria-label="读取后续记录" title="刷新对话状态" disabled={busy || disabled || !terminal || run.reverted} onClick={() => void load()}><ArrowClockwise size={14} aria-hidden="true"/></Button>}</>} />}
     </div>;

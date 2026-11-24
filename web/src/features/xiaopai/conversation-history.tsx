@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { PaiMessage, PaiResponse, PaiGoal, PaiHiddenResponse } from "@/features/xiaopai/pai-conversation";
+import { PaiMessage, PaiResponse, PaiGoal, PaiHiddenResponse, PaiSteers, type PaiSteer } from "@/features/xiaopai/pai-conversation";
 import { ResearchResult } from "./research-result";
 import { RunProcess } from "./run-process";
 import { MemoryUsage } from "./memory-usage";
@@ -15,6 +15,7 @@ type ReadableMessage = {
   run_id: string;
   session_id: string;
   goal?: string;
+  steers?: PaiSteer[] | null;
   status: Exclude<PaiRunStatus, "hidden">;
   history_hidden?: false;
   error_code?: string | null;
@@ -148,6 +149,7 @@ function History({
               <PaiGoal value={item.goal}/>
             </PaiMessage>
           )}
+          {item.status !== "hidden" && <PaiSteers steers={item.steers} working={false} />}
           <PaiMessage from="pai">
             {item.status === "hidden" ? <PaiHiddenResponse run={item} /> : <>
             {item.reverted && (

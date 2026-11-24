@@ -94,6 +94,8 @@ class GraphState(TypedDict, total=False):
     retrieval_progress: dict
     history_reads_only: bool
     answered_question: bool
+    # P180: ids of the mid-run messages already in ``messages``.
+    steered: list[str]
 
 
 @dataclass(frozen=True)
@@ -133,6 +135,12 @@ FINAL_TURN_STALLED = (
     "summary、unknowns 和 unfinished 各写各自的信息，避免反复解释同一限制。"
 )
 STALLED_STOP = "连续几轮查找都没有得到新的结果，已停止继续查找，保留已完成动作与已核对结果。"
+# P180: follows the messages a person added while this run was working.
+STEERED = (
+    "用户在本次运行处理过程中补充了上面的消息，它是最新的人类消息。"
+    "在原请求的基础上按它调整后续工作；原请求中没有被它改动的部分仍然有效。"
+    "已经完成的动作不重复办理。"
+)
 
 
 def stalled_search(state):
@@ -328,6 +336,27 @@ class AgentKernel:
             last = main and (spent or stalled)
             ports.emit(scope, {"type": "model_started", "turn": state["turns"] + 1})
             messages = hooks.hydrate(scope, state["messages"])
+            # P180: what the person added while the run was working joins the context
+            # tail before this turn. The ids travel in the state, so a repeated attempt
+            # reads the same messages; a run with no further turn leaves them unread.
+            read_steers = getattr(hooks, "steers", None)
+            steered = list(state.get("steered") or [])
+            fresh = read_steers(scope, steered) if main and not daily and callable(
+                read_steers) else []
+            if fresh:
+                steered = [*steered, *(item["id"] for item in fresh)]
+                ports.emit(scope, {"type": "steer_applied",
+                                   "input_ids": [item["id"] for item in fresh]})
+                messages = [
+                    *messages,
+                    *(server_message(
+                        "human_answers", "requester",
+                        {"during_run": True, "answers": {"message": item["text"]}},
+                        legacy="用户在处理过程中补充：" + item["text"],
+                    ) for item in fresh),
+                    server_message("server_instruction", "runtime_state",
+                                   {"instruction": STEERED}, legacy=STEERED),
+                ]
             if last and not daily:
                 final = FINAL_TURN_STALLED if stalled else FINAL_TURN
                 messages = [*messages, server_message(
@@ -425,6 +454,7 @@ class AgentKernel:
                             *admitted_messages,
                             {"role": "assistant", "content": question.model_dump_json()},
                         ]),
+                        **({"steered": steered} if fresh else {}),
                         "calls": [], "turns": state["turns"] + 1,
                         "output": {
                             "status": "needs_input", "summary": "", "result": {},
@@ -457,6 +487,7 @@ class AgentKernel:
                 "model_skills": list(state["loaded"]),
                 "model_call_id": str(turn.ledger_call_id) if turn.ledger_call_id else None,
                 "tool_batch_id": str(uuid4()),
+                **({"steered": steered} if fresh else {}),
             }
 
         def route(state):
