@@ -2,12 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  Check,
   MagnifyingGlass,
   PencilSimple,
   Plus,
   Trash,
-  X,
 } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { browserApi } from "@/lib/browser-api";
@@ -23,6 +21,13 @@ import {
 import { numericValueText } from "@/lib/spec-bound-values";
 import { ProposalSourceInspector } from "./proposal-source-inspector";
 import styles from "./proposal-document.module.css";
+
+const statusNames: Record<string, string> = {
+  expert_pending: "待专家确认",
+  ai_draft: "AI 草稿",
+  unknown: "未知",
+  confirmed: "人工确认",
+};
 
 function SpecRow({
   item: currentItem,
@@ -86,150 +91,125 @@ function SpecRow({
     )
       stop();
   };
+  const status = String(content.item_status ?? "unknown");
+  const statusName = statusNames[status] ?? "未知";
+  const sources = item.source_refs.filter(
+    (source): source is Record<string, unknown> =>
+      !!source && typeof source === "object" && !Array.isArray(source),
+  );
+  const unlinked = !content.parameter_version;
+  const conditionText = String(content.condition_note ?? "工况未定");
+  const unit = String(content.unit ?? "");
+  // A spec reads as a tile: name, target and one line of context; opening it shows the
+  // full condition, status, sources and the edit actions in place (spans the row).
   return (
     <li className={styles.specItem} data-draft={editing || undefined}>
-      <div className={styles.specName}>
-        <strong>{String(content.parameter ?? content.key)}</strong>
-        {/* Only what needs attention is flagged: a dictionary-linked spec is the normal case. */}
-        {(stale || !content.parameter_version) && (
-          <small className={styles.cellNote}>
-            {stale ? "版本已更新，草稿已保留；取消后重新编辑。" : "未关联规格字典"}
-          </small>
-        )}
-      </div>
-      <div className={styles.specTarget}>
-        {editing ? (
-          <div className={styles.specValue}>
-            {content.value_type === "boolean" ? (
-              <select
-            disabled={busy || !editable}
-                aria-label={`${content.parameter}目标值`}
-                value={first}
-                onChange={(event) => change("first", event.target.value)}
-              >
-                <option value="">待完善</option>
-                <option value="true">是</option>
-                <option value="false">否</option>
-              </select>
-            ) : (
+      <details className={styles.specTile} open={editing || undefined}>
+        <summary>
+          <span className={styles.specName}>
+            <span>{String(content.parameter ?? content.key)}</span>
+            <i className={styles.statusDot} data-state={status} role="img" aria-label={statusName} title={statusName} />
+          </span>
+          <span className={styles.specTarget}>{target}<small>{unit}</small></span>
+          <span className={styles.specNote} data-warn={unlinked || undefined}>
+            {unlinked ? "未关联规格字典" : conditionText}
+          </span>
+        </summary>
+        <div className={styles.specDetail}>
+          {editing ? (
+            <div className={styles.specEdit}>
+              <div className={styles.specValue}>
+                {content.value_type === "boolean" ? (
+                  <select
+                    disabled={busy || !editable}
+                    aria-label={`${content.parameter}目标值`}
+                    value={first}
+                    onChange={(event) => change("first", event.target.value)}
+                  >
+                    <option value="">待完善</option>
+                    <option value="true">是</option>
+                    <option value="false">否</option>
+                  </select>
+                ) : (
+                  <input
+                    disabled={busy || !editable}
+                    aria-label={`${content.parameter}${bounds ? "下限" : "目标值"}`}
+                    value={first}
+                    onChange={(event) => change("first", event.target.value)}
+                    placeholder="未确定"
+                  />
+                )}
+                {bounds && (
+                  <>
+                    <span>–</span>
+                    <input
+                      disabled={busy || !editable}
+                      aria-label={`${content.parameter}上限`}
+                      value={second}
+                      onChange={(event) => change("second", event.target.value)}
+                      placeholder="未确定"
+                    />
+                  </>
+                )}
+                {unit && <span>{unit}</span>}
+              </div>
               <input
-            disabled={busy || !editable}
-                aria-label={`${content.parameter}${bounds ? "下限" : "目标值"}`}
-                value={first}
-                onChange={(event) => change("first", event.target.value)}
-                placeholder="未确定"
+                disabled={busy || !editable}
+                aria-label={`${content.parameter}工况`}
+                value={condition}
+                onChange={(event) => change("condition", event.target.value)}
+                placeholder="工况未定"
               />
-            )}
-            {bounds && (
-              <>
-                <span>–</span>
-                <input
-            disabled={busy || !editable}
-                  aria-label={`${content.parameter}上限`}
-                  value={second}
-                  onChange={(event) => change("second", event.target.value)}
-                  placeholder="未确定"
-                />
-              </>
-            )}
-          </div>
-        ) : (
-          target
-        )}
-        <span className={styles.cellNote}>{String(content.unit ?? "")}</span>
-      </div>
-      <div className={styles.specCondition}>
-        {editing ? (
-          <input
-            disabled={busy || !editable}
-            aria-label={`${content.parameter}工况`}
-            value={condition}
-            onChange={(event) => change("condition", event.target.value)}
-            placeholder="工况未定"
-          />
-        ) : (
-          String(content.condition_note ?? "工况未定")
-        )}
-      </div>
-      <div className={styles.specMeta}>
-        <span className={styles.itemStatus} data-state={String(content.item_status)}>
-          {(
-            {
-              confirmed: "人工确认",
-              ai_draft: "AI 草稿",
-              expert_pending: "待专家确认",
-              unknown: "未知",
-            } as Record<string, string>
-          )[String(content.item_status)] ?? "未知"}
-        </span>
-        {item.source_refs.some((source) => !!source && typeof source === "object" && !Array.isArray(source)) ? (
-        <ProposalSourceInspector
-          sources={item.source_refs.filter(
-            (source): source is Record<string, unknown> =>
-              !!source && typeof source === "object" && !Array.isArray(source),
+              {stale && <p className={styles.editorNote}>版本已更新，草稿已保留；取消后重新编辑。</p>}
+              <div className={styles.editorActions}>
+                <Button size="sm" variant="ghost" disabled={busy} aria-label={`取消编辑${content.parameter}`} onClick={stop}>取消</Button>
+                <Button size="sm" disabled={busy || stale} aria-label={`保存${content.parameter}`} onClick={() => void save()}>保存</Button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <dl>
+                <dt>工况</dt>
+                <dd>{conditionText}</dd>
+                <dt>状态</dt>
+                <dd>{statusName}{unlinked ? " · 未关联规格字典" : ""}</dd>
+              </dl>
+              {sources.length ? (
+                <ProposalSourceInspector sources={sources} label="来源" />
+              ) : (
+                <span className={styles.noSource}>无来源</span>
+              )}
+              {editable && (
+                <div className={styles.specActions}>
+                  <Button size="xs" variant="ghost" disabled={busy} aria-label={`编辑${content.parameter}`} onClick={() => onDraft?.(item.item_id, { item, values: {} })}>
+                    <PencilSimple />编辑
+                  </Button>
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    disabled={busy}
+                    aria-label={`删除规格${content.parameter}`}
+                    onClick={() =>
+                      void mutate([
+                        {
+                          op: "remove",
+                          item_id: item.item_id,
+                          base_version: item.version,
+                          kind: "spec",
+                          content,
+                          source_refs: item.source_refs,
+                        },
+                      ])
+                    }
+                  >
+                    <Trash />删除
+                  </Button>
+                </div>
+              )}
+            </>
           )}
-          label="来源"
-        />
-        ) : (
-          <span className={styles.noSource}>无来源</span>
-        )}
-      </div>
-      {editable && (
-          <div className={styles.rowTools}>
-            {editing ? (
-              <>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  disabled={busy || stale}
-                  aria-label={`保存${content.parameter}`}
-                  onClick={() => void save()}
-                >
-                  <Check size={14} />
-                </Button>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  disabled={busy}
-                  aria-label={`取消编辑${content.parameter}`}
-                  onClick={stop}
-                >
-                  <X size={14} />
-                </Button>
-              </>
-            ) : (
-              <Button
-                size="icon"
-                variant="ghost"
-                disabled={busy}
-                aria-label={`编辑${content.parameter}`}
-                onClick={() => onDraft?.(item.item_id, { item, values: {} })}
-              >
-                <PencilSimple size={14} />
-              </Button>
-            )}
-            <Button
-              size="icon"
-              variant="ghost"
-              disabled={busy}
-              aria-label={`删除规格${content.parameter}`}
-              onClick={() =>
-                void mutate([
-                  {
-                    op: "remove",
-                    item_id: item.item_id,
-                    base_version: item.version,
-                    kind: "spec",
-                    content,
-                    source_refs: item.source_refs,
-                  },
-                ])
-              }
-            >
-              <Trash size={14} />
-            </Button>
-          </div>
-      )}
+        </div>
+      </details>
     </li>
   );
 }
@@ -257,6 +237,17 @@ export function ProposalSpecEditor({
     error: string;
   } | null>(null);
   const [selected, setSelected] = useState<DictionaryParameter[]>([]);
+  const [filter, setFilter] = useState("all");
+  const counts: Record<string, number> = {};
+  for (const item of items) {
+    const status = String(item.content.item_status ?? "unknown");
+    counts[status] = (counts[status] ?? 0) + 1;
+  }
+  const present = Object.keys(statusNames).filter((status) => counts[status]);
+  const active = filter !== "all" && counts[filter] ? filter : "";
+  const shown = active
+    ? items.filter((item) => String(item.content.item_status ?? "unknown") === active)
+    : items;
   const [attempt, setAttempt] = useState(0);
   const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -314,7 +305,21 @@ export function ProposalSpecEditor({
     <section className={styles.panel} aria-label="关键规格">
       <header className={styles.panelHeading}>
         <h2>关键规格</h2>
-        <span>{items.length} 项</span>
+        {present.length > 1 ? (
+          <div className={styles.filters} role="group" aria-label="按状态筛选规格">
+            <button type="button" aria-pressed={!active} onClick={() => setFilter("all")}>
+              全部 {items.length}
+            </button>
+            {present.map((status) => (
+              <button key={status} type="button" aria-pressed={active === status} onClick={() => setFilter(status)}>
+                <i className={styles.statusDot} data-state={status} aria-hidden="true" />
+                {statusNames[status]} {counts[status]}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <span>{items.length} 项</span>
+        )}
         {editable && (
           <div className={styles.pickerAnchor}>
             <Button
@@ -451,7 +456,7 @@ export function ProposalSpecEditor({
       </header>
       {items.length > 0 && (
         <ul className={styles.specList} aria-label="关键规格">
-          {items.map((item) => (
+          {shown.map((item) => (
             <SpecRow
               key={`${item.item_id}:${item.version}`}
               item={item}
@@ -464,9 +469,15 @@ export function ProposalSpecEditor({
           ))}
         </ul>
       )}
-      {!items.length && (
-        <p className={styles.empty}>还没有关键规格。</p>
-      )}
+      {!items.length &&
+        (editable ? (
+          <button type="button" className={styles.addTile} disabled={busy} onClick={() => setOpen(true)}>
+            <strong>从规格字典添加</strong>
+            <span>目标值和工况逐条填写</span>
+          </button>
+        ) : (
+          <p className={styles.empty}>还没有关键规格。</p>
+        ))}
     </section>
   );
 }

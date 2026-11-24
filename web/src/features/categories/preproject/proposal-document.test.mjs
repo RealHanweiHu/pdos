@@ -163,6 +163,7 @@ test("a manual draft saves the missing G0 rationale as a versioned proposal sect
   const env = environment(t), doc = proposal();
   doc.items = doc.display_document.items = [];
   await ready(env, doc);
+  await click(env, "写为什么值得做");
   const isSaveRationale = node => node.props?.children === "保存立项理由";
   const form = () => elements(env.tree(), node =>
     node.type === "form" && elements(node.props.children, isSaveRationale).length > 0
@@ -362,7 +363,7 @@ test("legacy responses without document identity remain unavailable", async t =>
   assert.ok(env.html().includes("未提供可读的提案文档身份"));
 });
 
-test("document chips switch only returned item groups and never submit a domain command", async t => {
+test("five document tabs switch views without a domain command; risks and options read on 提案", async t => {
   const env = environment(t), doc = proposal({ frozen: true });
   doc.display_document.items.push(
     { item_id: "risk", version: 1, kind: "risk", content: { statement: "RETURNED_RISK" }, source_refs: [], origin: "ai_draft" },
@@ -370,11 +371,11 @@ test("document chips switch only returned item groups and never submit a domain 
   );
   await ready(env, doc, "reviewer");
   const chips = () => elements(env.tree(), item => item.props?.["aria-label"] === "提案文档视图")[0];
-  assert.equal(elements(chips(), item => item.type === "button").length, 10);
-  assert.equal(env.html().includes("RETURNED_RISK"), false);
-  await click(env, "风险");
-  const content = renderToStaticMarkup(elements(env.tree(), item => item.props?.className === "documentContent")[0]);
-  assert.ok(content.includes("RETURNED_RISK")); assert.equal(content.includes("RETURNED_OPTION"), false);
+  assert.deepEqual(elements(chips(), item => item.type === "button").map(item => item.props.children), ["提案", "对标", "用户声音", "成熟度", "证据与决定"]);
+  const content = () => renderToStaticMarkup(elements(env.tree(), item => item.props?.className === "documentContent")[0]);
+  assert.ok(content().includes("RETURNED_RISK")); assert.ok(content().includes("RETURNED_OPTION"));
+  await click(env, "证据与决定");
+  assert.equal(content().includes("RETURNED_RISK"), false);
   await click(env, "用户声音");
   const voices = elements(env.tree(), item => item.type === ProposalVoices)[0];
   assert.ok(voices);

@@ -1,44 +1,53 @@
-.panel { min-width:0; overflow:hidden; border:1px solid var(--border); border-radius:8px; background:var(--surface); }
-.header { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; padding:7px 12px 7px 14px; border-bottom:1px solid var(--border); background:var(--surface-2); }
-.header h2 { font-size:12px; font-weight:650; }
-.header > span { margin-left:auto; color:var(--text-subtle); font-size:10.5px; }
-.header > button { color:var(--text-subtle); }
-.document { padding:8px 14px; border-bottom:1px solid var(--border-soft); color:var(--text-subtle); font-size:10.5px; }
-.voice { display:flex; min-width:0; flex-direction:column; gap:7px; padding:12px 14px; border-bottom:1px solid var(--border-soft); }
-.labelRow { display:flex; align-items:baseline; flex-wrap:wrap; gap:5px 9px; }
-.labelRow > span { color:var(--text-subtle); font-size:10px; }
-.labelRow h3 { min-width:0; font-size:12px; font-weight:600; overflow-wrap:anywhere; }
-.quote { margin:0; padding:0 0 0 10px; border-left:2px solid var(--border); }
-.quote p { white-space:pre-wrap; font-size:12.5px; line-height:1.65; overflow-wrap:anywhere; }
-.quote cite { display:block; margin-top:4px; color:var(--text-subtle); font-size:10px; font-style:normal; }
-.meta { display:flex; align-items:center; flex-wrap:wrap; gap:5px 10px; color:var(--text-subtle); font-size:11px; }
-.meta > span + span { border-left:1px solid var(--border); padding-left:10px; }
-.noQuote { color:var(--text-subtle); font-size:11px; }
-.changed { color:var(--primary); font-size:10.5px; line-height:1.65; }
-.changeDetails { color:var(--primary); font-size:10.5px; }
-.changeDetails > summary { cursor:pointer; }
-.changeDetails pre { margin-top:7px; padding:8px; border:1px solid var(--primary-border); border-radius:6px; background:var(--primary-soft); color:var(--text-subtle); white-space:pre-wrap; overflow-wrap:anywhere; font-size:10px; }
-.associations { display:flex; min-width:0; flex-direction:column; gap:4px; font-size:10.5px; color:var(--text-subtle); }
-.associations h4 { font-size:10.5px; font-weight:500; }
-.associations ul { display:flex; flex-direction:column; gap:4px; }
-.associations li { display:flex; flex-wrap:wrap; align-items:baseline; gap:5px 8px; min-width:0; }
-.associations li > span:first-child { color:var(--foreground); overflow-wrap:anywhere; }
-.sources { min-width:0; margin-top:1px; color:var(--text-subtle); font-size:10.5px; }
-.sources > summary { cursor:pointer; color:var(--primary); }
-.identity { display:flex; flex-direction:column; gap:4px; margin:8px 0; font-size:10.5px; }
-.identity > div { display:flex; align-items:baseline; gap:10px; }
-.identity dt { flex-shrink:0; color:var(--text-tertiary); }
-.identity dd { min-width:0; overflow-wrap:anywhere; }
-.identity code { display:block; margin-top:3px; color:var(--text-tertiary); font-size:10px; overflow-wrap:anywhere; }
-.sources > :global(details) { margin-top:8px; padding:8px 10px; background:var(--surface-2); font-size:11px; }
-.sources :global(summary) { font-size:10.5px; }
-.sources > :global(p) { margin-top:5px; font-size:10.5px; }
-.notice { display:flex; align-items:flex-start; flex-direction:column; gap:8px; padding:14px; color:var(--text-subtle); font-size:12px; line-height:1.7; }
-.unavailable { padding:12px 14px; border-top:1px solid var(--border-soft); }
-.unavailable h3 { font-size:11.5px; font-weight:600; }
-.unavailable article { padding-top:8px; margin-top:8px; border-top:1px solid var(--border-soft); color:var(--text-subtle); font-size:10.5px; }
-.unavailable article > p { display:flex; align-items:baseline; flex-wrap:wrap; gap:5px 8px; }
-.unavailable code { min-width:0; overflow-wrap:anywhere; font-size:10px; }
-.unavailable ul { margin-top:5px; line-height:1.7; }
-.asOf { padding:8px 14px; color:var(--text-tertiary); font-size:10px; }
-@media (max-width:550px) { .header > span { width:calc(100% - 36px); margin-left:0; order:3; } .header > button { margin-left:auto; } .voice { padding:12px; } .meta { gap:5px 8px; } .meta > span + span { padding-left:8px; } }
+/* 提案 · 用户声音（2026-11-24）：两列轻卡片。卡片上只有标签、一句原话、平台和样本数、关联条目；
+   版本、编号、每条引用的位置收在「来源详情」里；只有版本变化或来源变化才提示。 */
+.panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.header h2 { font-size: 13px; font-weight: 600; }
+.header > span { color: var(--text-tertiary); font-size: 12px; }
+.header > a { margin-left: auto; color: var(--text-subtle); font-size: 12px; }
+.header > a:hover { color: var(--foreground); }
+.header > button { color: var(--text-subtle); }
+.document { color: var(--text-subtle); font-size: 12px; }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.voice { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 14px 16px; border-radius: 10px; background: color-mix(in srgb, var(--muted) 45%, var(--surface)); box-shadow: inset 0 0 0 1px var(--border-soft); }
+.voice h3 { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.quote { margin: 0; }
+.quote p { display: -webkit-box; overflow: hidden; color: var(--foreground); font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.quote p::before { content: "“"; }
+.quote p::after { content: "”"; }
+.noQuote { color: var(--text-tertiary); font-size: 12px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: auto; color: var(--text-subtle); font-size: 12px; }
+.associations { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.associations > span { padding: 1px 8px; border-radius: 999px; background: var(--muted); color: var(--foreground); font-size: 11.5px; overflow-wrap: anywhere; }
+.associations > small { color: var(--text-tertiary); font-size: 11.5px; }
+.changed { color: #b45309; font-size: 11.5px; line-height: 1.6; }
+:global(.dark) .changed { color: #fbbf24; }
+.changeDetails { color: #b45309; font-size: 11.5px; }
+.changeDetails > summary { cursor: pointer; }
+.changeDetails pre { margin-top: 6px; padding: 8px; border-radius: 6px; background: var(--muted); color: var(--text-subtle); font-size: 10.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sources { min-width: 0; color: var(--text-subtle); font-size: 11.5px; }
+.sources > summary { width: fit-content; color: var(--text-tertiary); list-style: none; cursor: pointer; }
+.sources > summary::-webkit-details-marker { display: none; }
+.sources > summary:hover { color: var(--foreground); }
+.sources[open] { padding: 10px 12px; border-radius: 6px; background: var(--surface); }
+.sources[open] > summary { margin-bottom: 8px; }
+.cite { display: grid; gap: 2px; margin-bottom: 6px; }
+.cite p { color: var(--foreground); font-size: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cite small { color: var(--text-tertiary); font-size: 11px; }
+.identity { display: grid; gap: 4px; margin: 8px 0; font-size: 11px; }
+.identity > div { display: flex; align-items: baseline; gap: 10px; }
+.identity dt { flex: none; color: var(--text-tertiary); }
+.identity dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.identity code { display: block; margin-top: 2px; color: var(--text-tertiary); font-size: 10.5px; overflow-wrap: anywhere; }
+.sources :global(details) { margin-top: 6px; padding: 0; border: 0; font-size: 11.5px; }
+.sources :global(summary) { color: var(--text-subtle); font-weight: 400; }
+.notice { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; color: var(--text-subtle); font-size: 12.5px; line-height: 1.7; }
+.unavailable { padding-top: 12px; border-top: 1px solid var(--border-soft); color: var(--text-subtle); font-size: 12px; }
+.unavailable > summary { width: fit-content; cursor: pointer; }
+.unavailable > summary:hover { color: var(--foreground); }
+.unavailable article { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-soft); font-size: 11.5px; }
+.unavailable article > p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.unavailable code { min-width: 0; font-size: 11px; overflow-wrap: anywhere; }
+.unavailable ul { margin-top: 4px; line-height: 1.7; }
+@media (max-width: 720px) { .grid { grid-template-columns: minmax(0, 1fr); } .header > a { margin-left: 0; } }

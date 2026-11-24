@@ -155,7 +155,7 @@ function OptionComparison({ items, editable, busy, mutate, drafts = {}, onDraft 
           )}
         </ol>
       )}
-      {!count && <p className={styles.empty}>还没有方案。</p>}
+      {!count && <p className={styles.empty}>{editable ? "至少两个方案，或在提交时写明没有替代方案的理由。" : "还没有方案。"}</p>}
     </section>
   );
 }
@@ -309,7 +309,7 @@ function QuestionTable(props: Props) {
         <p className={styles.note}>状态与答复随「保存修订」保存；新增问题或改问题、负责人、期限，要另外核对一次责任安排，原记录保留。{hidden > 0 && ` 负责人只列能读此提案的人，另有 ${hidden} 位品类成员要先共享提案才能指定。`}</p>
       )}
       {!items.length && !newQuestions.length && (
-        <p className={styles.empty}>还没有待决问题。</p>
+        <p className={styles.empty}>{canAdd ? "要问客户或专家的事记在这里，带负责人和期限。" : "还没有待决问题。"}</p>
       )}
     </section>
   );

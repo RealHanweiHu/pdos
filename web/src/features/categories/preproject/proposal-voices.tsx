@@ -17,23 +17,29 @@ const reasonLabels: Record<string, string> = {
   evidence_link_target_mismatch: "证据关联与本案条目不一致", knowledge_reference_invalid: "声音引用身份不完整",
 };
 
+/* One card per voice: label, the first original quote, platform and sample size, the items it supports.
+   Version pins, identities and every quote's locator stay inside 来源详情. */
 function Voice({ entry }: { entry: ProposalVoiceEntry }) {
   const quotes = proposalVoiceQuotes(entry);
   const changed = entry.current_version !== null && entry.current_version !== entry.version;
+  const first = quotes[0];
   return <article className={styles.voice}>
-    <div className={styles.labelRow}><span>声音标签 / 摘要</span><h3>{entry.label}</h3></div>
-    {quotes.map((source, index) => <blockquote key={index} className={styles.quote}><p>{source.quote}</p><cite>引用原文 · {String(source.type)} · v{String(source.version)}{typeof source.line === "number" && ` · 第 ${source.line} 行`}</cite></blockquote>)}
-    {!quotes.length && <p className={styles.noQuote}>未提供可读原文片段。</p>}
-    <div className={styles.meta}><span>{entry.source_platform || "来源平台未登记"}</span><span>{originLabels[entry.origin] ?? entry.origin}</span><span>固定 v{entry.version}</span><span>{entry.sample_size === null ? "登记样本数未知" : `登记样本 ${entry.sample_size}`}</span></div>
-    {changed && <p className={styles.changed}>当前已更新至 v{entry.current_version}，本案继续引用固定 v{entry.version}。</p>}
+    <h3><span className="sr-only">声音标签 / 摘要：</span>{entry.label}</h3>
+    {first ? <blockquote className={styles.quote}><p>{first.quote}</p></blockquote> : <p className={styles.noQuote}>未提供可读原文片段。</p>}
+    <div className={styles.meta}><span>{entry.source_platform || "来源平台未登记"}</span><span>{entry.sample_size === null ? "登记样本数未知" : `登记样本 ${entry.sample_size}`}</span>{entry.origin !== "human" && <span>{originLabels[entry.origin] ?? entry.origin}</span>}</div>
+    <div className={styles.associations}>
+      {entry.related_items.map(item => <span key={`${item.item_id}:${item.version}`} title={`${kindLabels[item.kind] ?? item.kind} · v${item.version}`}>{item.label}</span>)}
+      {entry.used_in_context && <small>已作为本案上下文引用</small>}
+      {!entry.used_in_context && entry.related_items.length === 0 && <small>本案资料引用，未关联具体条目</small>}
+    </div>
+    {changed && <p className={styles.changed}>这条声音已更新至 v{entry.current_version}，本案仍引用固定 v{entry.version}。</p>}
     {entry.current_version === null && <p className={styles.changed}>当前版本未知，本案按已返回的固定引用展示。</p>}
     {entry.source_changes.length > 0 && <details className={styles.changeDetails}><summary>相关来源已有变化 · {entry.source_changes.length} 项</summary><pre>{JSON.stringify(entry.source_changes, null, 2)}</pre></details>}
-    <div className={styles.associations}>
-      {entry.used_in_context && <p>已作为本案上下文引用</p>}
-      {entry.related_items.length > 0 && <><h4>明确关联条目</h4><ul>{entry.related_items.map(item => <li key={`${item.item_id}:${item.version}`}><span>{kindLabels[item.kind] ?? item.kind} · {item.label}</span><span>v{item.version}</span></li>)}</ul></>}
-      {!entry.used_in_context && entry.related_items.length === 0 && <p>本案资料引用，未关联具体条目。</p>}
-    </div>
-    <details className={styles.sources}><summary>固定声音与来源详情</summary><dl className={styles.identity}><div><dt>声音编号</dt><dd>{entry.knowledge_id}</dd></div><div><dt>沿袭编号</dt><dd>{entry.lineage_id}</dd></div><div><dt>记录状态</dt><dd>{entry.status === "active" ? "当前可读" : entry.status}</dd></div></dl>{entry.related_items.length > 0 && <dl className={styles.identity}>{entry.related_items.map(item => <div key={`${item.item_id}:${item.version}`}><dt>关联条目 v{item.version}</dt><dd>{item.label}<code>{item.item_id}</code></dd></div>)}</dl>}<ProposalSourceInspector sources={entry.representative_refs} label="代表性来源"/><ProposalSourceInspector sources={entry.source_refs} label="来源引用"/></details>
+    <details className={styles.sources}><summary>来源详情</summary>
+      {quotes.map((source, index) => <div key={index} className={styles.cite}>{index > 0 && <p>{source.quote}</p>}<small>引用原文 · {String(source.type)} · v{String(source.version)}{typeof source.line === "number" && ` · 第 ${source.line} 行`}</small></div>)}
+      <dl className={styles.identity}><div><dt>固定版本</dt><dd>固定 v{entry.version}</dd></div><div><dt>声音编号</dt><dd>{entry.knowledge_id}</dd></div><div><dt>沿袭编号</dt><dd>{entry.lineage_id}</dd></div><div><dt>记录状态</dt><dd>{entry.status === "active" ? "当前可读" : entry.status}</dd></div>{entry.related_items.map(item => <div key={`${item.item_id}:${item.version}`}><dt>关联条目 v{item.version}</dt><dd>{kindLabels[item.kind] ?? item.kind} · {item.label}<code>{item.item_id}</code></dd></div>)}</dl>
+      <ProposalSourceInspector sources={entry.representative_refs} label="代表性来源"/><ProposalSourceInspector sources={entry.source_refs} label="来源引用"/>
+    </details>
   </article>;
 }
 
@@ -63,13 +69,12 @@ function ScopedProposalVoices({ categoryId, proposalId, document, reader = readP
   function refresh() { generation.current++; setData(null); setError(""); setAttempt(value => value + 1); }
 
   return <section className={styles.panel} aria-label="本案用户声音">
-    <header className={styles.header}><h2>与本案直接相关的声音</h2><span>{data ? `${data.counts.entries} 条可读${data.counts.unavailable_entries ? ` · ${data.counts.unavailable_entries} 条引用无法核对` : ""}` : "固定声音引用与关联条目"}</span><Button type="button" size="xs" variant="ghost" onClick={refresh} aria-label="刷新本案声音"><ArrowClockwise size={12} aria-hidden="true"/></Button></header>
+    <header className={styles.header}><h2>本案引用的用户声音</h2><span>{data ? `${data.counts.entries} 条可读${data.counts.unavailable_entries ? ` · ${data.counts.unavailable_entries} 条引用无法核对` : ""}` : "固定声音引用与关联条目"}</span><a href={`/?area=category&category=${categoryId}`}>到品类管理用户声音 →</a><Button type="button" size="icon-xs" variant="ghost" onClick={refresh} aria-label="刷新本案声音" title="刷新"><ArrowClockwise size={12} aria-hidden="true"/></Button></header>
     {error ? <div className={styles.notice} role="alert"><p>{error}</p><Button type="button" size="xs" variant="outline" onClick={refresh}>重新读取本案声音</Button></div> : !data ? <p className={styles.notice} role="status">正在读取当前提案明确引用的声音…</p> : <>
-      <p className={styles.document}>提案第 {data.document.revision} 版 · {["frozen", "submission"].includes(data.document.document_mode) ? "提交固定副本" : "当前文档"}</p>
-      {data.entries.map(entry => <Voice key={`${entry.knowledge_id}:${entry.version}`} entry={entry}/>)}
+      {["frozen", "submission"].includes(data.document.document_mode) && <p className={styles.document}>提交固定副本 · 第 {data.document.revision} 版</p>}
+      {data.entries.length > 0 && <div className={styles.grid}>{data.entries.map(entry => <Voice key={`${entry.knowledge_id}:${entry.version}`} entry={entry}/>)}</div>}
       {data.entries.length === 0 && <p className={styles.notice}>{data.unavailable.length > 0 ? "未取得可读的声音记录；部分知识引用当前无法核对。" : "本案没有明确的声音引用。"}</p>}
-      {data.unavailable.length > 0 && <section className={styles.unavailable} aria-label="无法核对的知识引用"><h3>无法核对的知识引用</h3>{data.unavailable.map((item, index) => <article key={`${item.reference.id}:${item.reference.version}:${index}`}><p><span>知识引用</span><code>{item.reference.id ?? "编号未提供"}</code><span>{item.reference.version === undefined ? "版本未提供" : `v${item.reference.version}`}</span></p><ul>{item.reasons.map(reason => <li key={reason}>{reasonLabels[reason] ?? reason}</li>)}</ul></article>)}</section>}
-      <p className={styles.asOf}>资料读取于 <time dateTime={data.as_of}>{new Date(data.as_of).toLocaleString("zh-CN")}</time></p>
+      {data.unavailable.length > 0 && <details className={styles.unavailable} aria-label="无法核对的知识引用"><summary>另有 {data.unavailable.length} 条引用无法核对</summary>{data.unavailable.map((item, index) => <article key={`${item.reference.id}:${item.reference.version}:${index}`}><p><span>知识引用</span><code>{item.reference.id ?? "编号未提供"}</code><span>{item.reference.version === undefined ? "版本未提供" : `v${item.reference.version}`}</span></p><ul>{item.reasons.map(reason => <li key={reason}>{reasonLabels[reason] ?? reason}</li>)}</ul></article>)}</details>}
     </>}
   </section>;
 }

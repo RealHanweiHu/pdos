@@ -126,7 +126,7 @@ test("loading, failed reads, wrong view and incomplete payload hide old successf
 test("maturity renders only server counts, question assignments and exact blocker reasons", () => {
   const result = { ...metadata, view: "definition-maturity", data: { spec_count: 9, option_count: 1, item_status_counts: { ai_draft: 8, expert_pending: 1 }, availability_counts: { known: 8, conflicted: 1 }, submission_checks: { worth_it_present: false, alternative_or_reason_required: true }, freeze_blockers: [{ item_id: "spec-one", version: 3, content: { parameter: "压力" }, source_refs: sources, blocker_reasons: ["原文存在冲突", "缺少测试工况"] }], questions: [{ item_id: "question-one", version: 1, content: { question: "采用哪个测试工况？", owner_id: "human-owner", due_date: "2026-11-01", status: "open" } }], guidance: "服务器提醒：10–20 条仅作提示" } };
   const html = view(result);
-  for (const expected of ["9 条关键规格", "原文存在冲突", "缺少测试工况", "human-owner", "2026-11-01", "待填写", "需填写没有替代方案的理由", result.data.guidance]) assert.ok(html.includes(expected), expected);
+  for (const expected of ["关键规格", ">9<", "原文存在冲突", "缺少测试工况", "human-owner", "2026-11-01", "待填写", "需填写没有替代方案的理由", result.data.guidance]) assert.ok(html.includes(expected), expected);
   assert.equal(html.includes("成熟度评分"), false);
   assert.ok(isProposalViewResponse(result));
 });
