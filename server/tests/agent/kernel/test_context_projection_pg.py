@@ -164,7 +164,10 @@ def test_registered_graph_progressively_adds_context_and_replay_never_calls_prov
                     ToolCall(id="load-drafting", name="skill.load",
                              arguments={"name": "proposal_drafting"}),
                 ))
-            latest = json.loads(kwargs["messages"][-1]["content"])
+            # The runtime may append its own instruction after the tool result.
+            latest = json.loads(next(
+                m for m in reversed(kwargs["messages"]) if m.get("role") == "tool"
+            )["content"])
             assert latest["context"]["proposal"]["id"] == str(scope.proposal_id)
             return ModelTurn(usage=ProviderUsage(20, 10), structured={
                 "status": "completed", "summary": "Synthetic projected context", "result": {},

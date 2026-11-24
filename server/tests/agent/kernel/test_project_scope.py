@@ -30,6 +30,7 @@ def _binding(*, project=True):
         private_context=scope.private_context,
         data_categories=list(scope.data_categories),
         customer_identities=list(scope.customer_identities),
+        versions={},
         trigger=scope.trigger,
         reverted_at=None,
         state="queued",
