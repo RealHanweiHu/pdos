@@ -21,6 +21,12 @@
 .menu { position:absolute; right:0; top:calc(100% + 4px); z-index:30; display:flex; flex-direction:column; min-width:132px; padding:4px; border:1px solid var(--border); border-radius:8px; background:var(--surface); box-shadow:var(--shadow); }
 .menu button { height:28px; padding:0 8px; font-size:12px; text-align:left; border-radius:6px; color:var(--foreground); cursor:pointer; }
 .menu button:hover, .menu button:focus-visible { background:var(--muted); outline:none; }
+.menu button[role="menuitemradio"] { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.menu button[aria-checked="true"] { color:var(--foreground); font-weight:550; }
+.menu button[aria-checked="true"]::after { content:""; width:6px; height:6px; margin-left:auto; border-radius:50%; background:var(--primary); }
+.menuLabel { padding:6px 8px 2px; color:var(--text-tertiary); font-size:11px; }
+.menuLabel:not(:first-child) { margin-top:4px; border-top:1px solid var(--border-soft); padding-top:8px; }
+.filter[data-active="true"] { color:var(--primary); background:var(--primary-soft); }
 
 .foot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 16px; padding:10px 2px 0; font-size:11px; color:var(--text-subtle); }
 .keys { display:inline-flex; align-items:center; gap:4px; }

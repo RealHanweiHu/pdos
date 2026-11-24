@@ -9,6 +9,7 @@ import { projectForecast, projectOwner } from "@/features/projects/lib/project-p
 import type { browserApi } from "@/lib/browser-api";
 import { ProjectDirectoryView, type ProjectDirectoryEntry } from "./project-directory-view";
 import { ProjectManagerCockpit } from "./project-manager-cockpit";
+import { ProjectTimeline } from "./project-timeline";
 
 function dateLabel(value: string | null): string {
   if (!value) return "未知";
@@ -77,6 +78,7 @@ export function ProjectList({ api, principalId = "", onOpenProject, onOpenPlan =
   const retry = <Button size="sm" variant="outline" onClick={() => setReload(value => value + 1)}>重新读取</Button>;
   return <ProjectDirectoryView entries={entries}
     onOpenProject={id => open(id, onOpenProject)} onOpenPlan={id => open(id, onOpenPlan)} onStartProposal={onStartProposal}
+    timeline={<ProjectTimeline entries={source} onOpen={entry => onOpenProject(entry.category.id, entry.project.id)} onOpenPlan={entry => onOpenPlan(entry.category.id, entry.project.id)}/>}
     initialView={initialView} onViewChange={name => setNeedsDirectory(name !== "驾驶舱")} cockpit={<ProjectManagerCockpit api={api} principalId={principalId} onOpenProject={onOpenProject}/>}>
     {error && <div className="workspace-read-error" role="alert"><p>{error}</p>{retry}</div>}
     {!current && <ListSkeleton label="正在读取项目…" rows={3}/>}

@@ -26,6 +26,8 @@ type Props = {
   onStartProposal?: () => void; children?: ReactNode;
   /** The manager cockpit (P75-2): a fourth reading of the same projects, shown only when given. */
   cockpit?: ReactNode; initialView?: string; onViewChange?: (name: string) => void;
+  /** 时间轴 drawn by the caller from the full project facts; without it the lanes below are used. */
+  timeline?: ReactNode;
 };
 
 function healthTone(health: string | null): Tone {
@@ -56,7 +58,7 @@ function projectLane(p: ProjectDirectoryEntry, onOpenProject: (id: string) => vo
 }
 
 /** The approved ui-lab project surface and the live directory share this presentation. */
-export function ProjectDirectoryView({ entries, phaseOrder = [], onOpenProject, onOpenPlan, onStartProposal, children, cockpit, onViewChange, initialView = "列表" }: Props) {
+export function ProjectDirectoryView({ entries, phaseOrder = [], onOpenProject, onOpenPlan, onStartProposal, children, cockpit, timeline, onViewChange, initialView = "列表" }: Props) {
   const [view, setView] = useState(cockpit || initialView !== "驾驶舱" ? initialView : "列表");
   const views = cockpit ? ["列表", "看板", "时间轴", "驾驶舱"] : ["列表", "看板", "时间轴"];
   const phases = [...new Set([...phaseOrder, ...entries.map(p => p.phase ?? "阶段未提供")])];
@@ -88,7 +90,7 @@ export function ProjectDirectoryView({ entries, phaseOrder = [], onOpenProject, 
           </span>}
         </button>)}
       </section>)}
-    </div> : lanes.some(lane => lane.items.length) ? <div className={s.timeline}>
+    </div> : timeline ? timeline : lanes.some(lane => lane.items.length) ? <div className={s.timeline}>
       <p className={s.legend}><span data-kind="基线"><i/>基线</span><span data-kind="预测"><i/>预测</span><span data-kind="承诺"><i/>承诺</span><span data-kind="实际"><i/>实际</span><small>点项目名打开项目，点日期查看计划。</small></p>
       <Swimlanes label="项目时间轴" laneHeading="项目" lanes={lanes}/>
     </div> : <p className={s.emptyNote} role="status">还没有带日期的里程碑。</p>)}

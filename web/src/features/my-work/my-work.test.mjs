@@ -52,7 +52,9 @@ const markup = tree => renderToStaticMarkup(tree);
 const tick = () => new Promise(resolve => setImmediate(resolve));
 function driver(props) {
   const state = { index: 0, values: [], effects: [] };
-  return { render() { hooks = state; state.index = 0; state.effects = []; try { return MyWork(props); } finally { hooks = null; } }, mount() { state.effects.forEach(effect => effect()); }, setProps(next) { props = { ...props, ...next }; } };
+  // MyWork opens on 总览 (design C). These tests read the 待我处理 list, so the first render also picks that tab for the next one.
+  let opened = false; const open = tree => { if (!opened) { opened = true; elements(tree, item => item.type === "button" && item.props.children === "待我处理")[0]?.props.onClick(); } return tree; };
+  return { render() { hooks = state; state.index = 0; state.effects = []; try { return open(MyWork(props)); } finally { hooks = null; } }, mount() { state.effects.forEach(effect => effect()); }, setProps(next) { props = { ...props, ...next }; } };
 }
 const today = new Date(), localDay = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 const day = offset => { const date = new Date(today); date.setDate(date.getDate() + offset); return localDay(date); };

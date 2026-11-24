@@ -1,0 +1,205 @@
+"use client";
+
+import { useEffect, useState, type ReactNode } from "react";
+import { ArrowRight, FileText } from "@phosphor-icons/react";
+import type { browserApi } from "@/lib/browser-api";
+import { readRunActivity, type ActivityRun } from "@/lib/portfolio-reads";
+import { commitmentRows, receivedRows, workKindNames, type WorkKind, type WorkRow } from "@/features/my-work/lib/my-work-items";
+import { usePersonalProjectWork } from "@/features/my-work/lib/personal-project-work";
+import { runTitle, type RunDecision } from "@/features/my-work/lib/run-decisions";
+import { useMyWorkPromises } from "./my-work-promises";
+import { MyWorkContinue } from "./my-work-continue";
+import styles from "./my-work-overview.module.css";
+
+/**
+ * 我的工作 · 总览 (design C): four counts, this week's seven days, then 继续 and 承诺.
+ * It only lays out rows the page already read; it fetches nothing and decides nothing.
+ */
+
+export type OverviewGroup = "attention" | "task" | "pai" | "promise";
+export type ContinueItem = { id: string; title: string; meta: string; onOpen: () => void };
+
+const groupOf: Record<WorkKind, OverviewGroup> = {
+  decide: "attention", receive: "attention", verify: "attention", external: "attention", risk: "attention",
+  task: "task", pai: "pai", commitment: "promise", received: "promise", test: "promise",
+};
+const weekNames = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+
+function localDay(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+function shortDate(day: string) {
+  const [, month, date] = day.split("-");
+  return `${Number(month)}-${Number(date)}`;
+}
+
+/** Monday to Sunday of the week holding `now`; overdue rows sit on today so nothing slips off the strip. */
+export function weekOf(rows: WorkRow[], now: Date) {
+  const today = localDay(now), monday = new Date(now);
+  monday.setHours(12, 0, 0, 0);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const days = weekNames.map((name, index) => {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + index);
+    const day = localDay(date);
+    return { name, day, date: date.getDate(), today: day === today, rows: [] as { row: WorkRow; overdue: boolean }[] };
+  });
+  for (const row of rows) {
+    if (!row.due) continue;
+    const overdue = row.due < today, slot = days.find(item => item.day === (overdue ? today : row.due));
+    slot?.rows.push({ row, overdue });
+  }
+  return days;
+}
+
+function Stat({ label, value, sub, tone, pending, onPick }: { label: string; value: number; sub: string; tone?: "primary"; pending?: boolean; onPick?: () => void }) {
+  // While reads are running a zero is not known yet, so it is not shown as one.
+  const unknown = pending && !value;
+  const body = <>
+    <span className={styles.statLabel}>{label}</span>
+    <span className={styles.statValue} data-unknown={unknown || undefined}>{unknown ? "—" : value}</span>
+    <span className={styles.statSub}>{unknown ? "正在读取…" : sub}</span>
+  </>;
+  return onPick
+    ? <button type="button" className={styles.stat} data-tone={value ? tone : undefined} onClick={onPick}>{body}</button>
+    : <div className={styles.stat} data-tone={value ? tone : undefined}>{body}</div>;
+}
+
+function Section({ title, note, more, children }: { title: string; note?: string; more?: { label: string; onClick: () => void }; children: ReactNode }) {
+  return <section className={styles.section} aria-label={title}>
+    <header className={styles.sectionHead}>
+      <h2>{title}</h2>
+      {note && <span>{note}</span>}
+      {more && <button type="button" className={styles.more} onClick={more.onClick}>{more.label}<ArrowRight /></button>}
+    </header>
+    {children}
+  </section>;
+}
+
+export function MyWorkOverview({ name, rows, promises, continueItems = [], continueSlot, pending = false, problems = [], now = new Date(), onOpen, onPick, onCalendar, onAllContinue }: {
+  name: string;
+  /** Replaces the 继续提案 column with the page's own section (it hides itself when empty). */
+  continueSlot?: ReactNode;
+  /** Some reads are still running: counts may grow, so say so instead of claiming zero. */
+  pending?: boolean;
+  problems?: string[];
+  /** What is mine to handle now (decide / receive / verify / tasks / 小Pai). */
+  rows: WorkRow[];
+  /** 我答应的 and 答应我的. */
+  promises: WorkRow[];
+  continueItems?: ContinueItem[];
+  now?: Date;
+  onOpen: (row: WorkRow) => void;
+  onPick?: (group: OverviewGroup) => void;
+  onCalendar?: () => void;
+  onAllContinue?: () => void;
+}) {
+  const today = localDay(now);
+  const by = (group: OverviewGroup) => [...rows, ...promises].filter(row => groupOf[row.kind] === group);
+  const attention = by("attention"), tasks = by("task"), pai = by("pai"), promised = by("promise");
+  const soonest = (list: WorkRow[]) => list.map(row => row.due).filter((due): due is string => !!due).sort()[0];
+  const dueText = (list: WorkRow[], empty: string) => {
+    const due = soonest(list);
+    if (!due) return list.length ? "都没有期限" : empty;
+    return due < today ? `最早一件已逾期（${shortDate(due)}）` : due === today ? "最早一件今天到期" : `最早一件 ${shortDate(due)} 到期`;
+  };
+  const late = promised.filter(row => row.due && row.due < today).length;
+  const hour = now.getHours(), greeting = hour < 11 ? "早上好" : hour < 13 ? "中午好" : hour < 18 ? "下午好" : "晚上好";
+  const days = weekOf(rows.concat(promises), now);
+  const pick = (group: OverviewGroup) => onPick ? () => onPick(group) : undefined;
+
+  return <div className={styles.page}>
+    <p className={styles.greeting}>{now.toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "short" })} · {greeting}，{name}{pending ? <span role="status"> · 正在读取，数字可能还会变</span> : null}</p>
+    {problems.map(text => <p key={text} role="status" className={styles.problem}>{text}</p>)}
+
+    <div className={styles.stats}>
+      <Stat pending={pending} label="要我处理" value={attention.length} sub={dueText(attention, "没有等你的事")} tone="primary" onPick={pick("attention")} />
+      <Stat pending={pending} label="我的任务" value={tasks.length} sub={tasks[0]?.title ?? "没有进行中的任务"} onPick={pick("task")} />
+      <Stat pending={pending} label="小Pai 等我" value={pai.length} sub={pai[0] ? `“${pai[0].title}”` : "没有等你回复的对话"} tone="primary" onPick={pick("pai")} />
+      <Stat pending={pending} label="承诺" value={promised.length} sub={late ? `${late} 项已过承诺日` : dueText(promised, "没有在途的承诺")} onPick={pick("promise")} />
+    </div>
+
+    <Section title="本周" note={`${shortDate(days[0].day)} 至 ${shortDate(days[6].day)}`} more={onCalendar && { label: "打开日历", onClick: onCalendar }}>
+      <ol className={styles.week}>
+        {days.map(day => <li key={day.day} className={styles.day} data-today={day.today || undefined} aria-label={`${day.name} ${shortDate(day.day)}${day.today ? "（今天）" : ""}`}>
+          <span className={styles.dayHead}><span>{day.name}</span><span>{day.date}</span></span>
+          {day.rows.slice(0, 3).map(({ row, overdue }) => <button key={row.id} type="button" className={styles.event} data-overdue={overdue || undefined} onClick={() => onOpen(row)}>
+            <span className={styles.eventTitle}>{row.title}</span>
+            <span className={styles.eventMeta}><span className={styles.dot} data-group={groupOf[row.kind]} />{overdue ? `逾期 · ${shortDate(row.due ?? today)}` : workKindNames[row.kind]}{row.project ? ` · ${row.project}` : ""}</span>
+          </button>)}
+          {day.rows.length > 3 && <span className={styles.moreDay}>还有 {day.rows.length - 3} 项</span>}
+        </li>)}
+      </ol>
+    </Section>
+
+    <div className={styles.columns}>
+      {continueSlot !== undefined ? <div className={styles.slot}>{continueSlot}</div> : <Section title="继续提案" more={onAllContinue && { label: "全部提案", onClick: onAllContinue }}>
+        {continueItems.length ? <ul className={styles.cards}>
+          {continueItems.slice(0, 4).map(item => <li key={item.id}><button type="button" className={styles.card} onClick={item.onOpen}>
+            <span className={styles.cardIcon} aria-hidden="true"><FileText /></span>
+            <span className={styles.cardBody}><span>{item.title}</span><span>{item.meta}</span></span>
+          </button></li>)}
+        </ul> : <p className={styles.empty}>没有要继续的草稿提案。</p>}
+      </Section>}
+      <Section title="承诺" more={onPick && promised.length > 3 ? { label: "全部", onClick: () => onPick("promise") } : undefined}>
+        {promised.length ? <ul className={styles.cards}>
+          {promised.slice(0, 4).map(row => <li key={row.id}><button type="button" className={styles.promise} onClick={() => onOpen(row)}>
+            <span className={styles.pill} data-kind={row.kind === "received" ? "theirs" : "mine"}>{row.kind === "received" ? "答应我" : "我答应"}</span>
+            <span className={styles.promiseText}>{row.party ? `${row.party.replace(/^我 → |→ 我$/, "").trim()} · ` : ""}{row.title}</span>
+            <span className={styles.promiseDue} data-late={!!row.due && row.due < today || undefined}>{row.due ? shortDate(row.due) : "未定"}</span>
+          </button></li>)}
+        </ul> : <p className={styles.empty}>{pending ? "正在读取承诺…" : "没有在途的承诺。"}</p>}
+      </Section>
+    </div>
+  </div>;
+}
+
+/**
+ * 小Pai runs waiting on me, as rows the overview can count and open: those with candidates or
+ * questions to decide, and those paused for my reply (the same runs the inbox lists). One row per run.
+ */
+export function paiRows(decisions: RunDecision[], waiting: ActivityRun[] = []): WorkRow[] {
+  const rows = new Map<string, WorkRow>();
+  const add = (id: string, goal: string, project: string, categoryId: string, state: string) => {
+    if (!rows.has(id)) rows.set(id, { id: `pai:${id}`, title: runTitle(goal), project, kind: "pai", state, due: null, dateKind: "", facts: [], target: { runId: id, categoryId } });
+  };
+  for (const run of decisions) add(run.run_id, run.goal, run.category?.name ?? "个人对话", run.category?.id ?? "", "等你决定");
+  for (const run of waiting) add(run.run_id, run.goal, run.categoryName || "个人对话", run.categoryId, "等你回复");
+  return [...rows.values()];
+}
+
+/**
+ * The page's mount point: it reads the promises the 待我处理 view does not load,
+ * and borrows the page's own 继续提案 section. Everything else comes from the page.
+ */
+export function MyWorkOverviewPanel({ api, session, reload, rows, decisionRuns, pending, problems, onOpen, onPick, onCalendar }: {
+  api: typeof browserApi;
+  session: { name: string; principal_id: string };
+  reload: number;
+  rows: WorkRow[];
+  decisionRuns: RunDecision[];
+  pending?: boolean;
+  problems?: string[];
+  onOpen: (row: WorkRow) => void;
+  onPick?: (group: OverviewGroup) => void;
+  onCalendar?: () => void;
+}) {
+  const mine = usePersonalProjectWork(api, session.principal_id, reload, "commitments");
+  const theirs = usePersonalProjectWork(api, session.principal_id, reload, "received");
+  const starts = useMyWorkPromises(api, session.principal_id, reload);
+  const [waiting, setWaiting] = useState<{ key: string; runs: ActivityRun[]; error: string } | null>(null);
+  const key = `${session.principal_id}:${reload}`;
+  useEffect(() => {
+    let live = true;
+    void readRunActivity(api, true).then(runs => { if (live) setWaiting({ key, runs, error: "" }); }, () => { if (live) setWaiting({ key, runs: [], error: "等你回复的小Pai 对话暂不可读。" }); });
+    return () => { live = false; };
+  }, [api, key]);
+  const paused = waiting?.key === key ? waiting.runs : null;
+  const loading = mine.status === "loading" || theirs.status === "loading" || (starts.totalRecords === null && !starts.error) || !paused;
+  const failed = [mine.error, theirs.error, starts.error, waiting?.key === key ? waiting.error : ""].filter(Boolean);
+  return <MyWorkOverview name={session.name} rows={[...rows, ...paiRows(decisionRuns, paused ?? [])]}
+    promises={[...commitmentRows(mine.items, starts.items), ...receivedRows(theirs.items)]}
+    pending={pending || loading} problems={[...(problems ?? []), ...failed]}
+    continueSlot={<MyWorkContinue api={api} principalId={session.principal_id} reload={reload} />}
+    onOpen={onOpen} onPick={onPick} onCalendar={onCalendar} />;
+}

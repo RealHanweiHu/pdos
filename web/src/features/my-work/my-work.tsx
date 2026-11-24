@@ -36,6 +36,7 @@ import { RecentAccess } from "./recent-access";
 import { MyWorkContinue } from "./my-work-continue";
 import styles from "./my-work.module.css";
 import { HandoverItems } from "./handover-items";
+import { MyWorkOverviewPanel } from "./my-work-overview";
 
 type Api = typeof browserApi;
 type TaskPeriod = "today" | "week" | "later";
@@ -74,8 +75,8 @@ export function MyWork({
     scope: string;
     api: Api;
   } | null>(null);
-  const [view, setView] = useState<"active" | "commitments" | "completed">(
-    "active",
+  const [view, setView] = useState<"overview" | "active" | "commitments" | "completed">(
+    "overview",
   );
   // P35: 承诺 shows 我承诺的 or 别人承诺给我的.
   const [direction, setDirection] = useState<"mine" | "theirs">("mine");
@@ -342,6 +343,7 @@ export function MyWork({
       <div className="workspace-toolbar"><nav className="workspace-view-tabs" aria-label="我的工作视图">
         {(
           [
+            { id: "overview", label: "总览" },
             { id: "active", label: "待我处理" },
             { id: "commitments", label: "承诺" },
             { id: "completed", label: "已完成" },
@@ -356,7 +358,7 @@ export function MyWork({
             {item.label}
           </button>
         ))}
-      </nav>{view !== "completed" && <div className="workspace-toolbar-controls"><div className="workspace-segmented" role="group" aria-label="显示方式">
+      </nav>{view !== "completed" && view !== "overview" && <div className="workspace-toolbar-controls"><div className="workspace-segmented" role="group" aria-label="显示方式">
         {([["list", "列表", <ListBullets key="i" size={14} aria-hidden="true"/>], ["calendar", "日历", <CalendarBlank key="i" size={14} aria-hidden="true"/>], ["lanes", "泳道", <Rows key="i" size={14} aria-hidden="true"/>]] as const).map(([id, label, icon]) => <button type="button" key={id} aria-pressed={layout === id} onClick={() => setLayout(id)}>{icon}{label}</button>)}
       </div></div>}</div>
       {error && (
@@ -394,7 +396,8 @@ export function MyWork({
           <span>对谁 · 交付什么 · 何时兑现</span>
         </div>
       )}
-      {layout !== "list" && view !== "completed" ? (layout === "calendar"
+      {view === "overview" ? <MyWorkOverviewPanel api={api} session={session} reload={reload} rows={responsibilityRows(attention, taskWork.items, items)} decisionRuns={decisionRuns} pending={[decide, receive, verify, external, taskWork].some(state => state.status === "loading") || runDecisions.status === "loading"} problems={[decide, receive, verify, external, taskWork].flatMap(state => state.error ? [state.error] : [])} onOpen={openRow} onPick={group => setView(group === "promise" ? "commitments" : "active")} onCalendar={() => { setView("active"); setLayout("calendar"); }}/>
+        : layout !== "list" && view !== "completed" ? (layout === "calendar"
         ? <MonthCalendar label="我的工作日历" events={rows.map((row): CalendarEvent => ({ id: row.id, date: row.due, title: row.title, tone: workTone(row), meta: `${workKindNames[row.kind]} · ${row.project}`, onOpen: () => openRow(row) }))}/>
         : rows.length ? <Swimlanes label="按项目的泳道" laneHeading="项目" lanes={lanesFor(rows)}/> : <p className={styles.queueNote}>当前没有需要处理的工作。</p>) : <MyWorkList
         key={`${session.principal_id}:${view}:${direction}`}

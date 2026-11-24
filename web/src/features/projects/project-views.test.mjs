@@ -91,15 +91,17 @@ test("the approved three views use one authorized read set and open the correct 
   assert.deepEqual(opened.pop(), ["project", "cat", "one"]);
   viewButtons()[2].props.onClick(); tree = page.render();
   for (const label of ["基线", "预测", "承诺", "实际"]) assert.ok(markup(tree).includes(label));
-  // Timeline: one lane per project; the lane opens the project and a date mark opens the plan.
-  const lanes = elements(tree, e => e.type?.name === "Swimlanes")[0].props.lanes;
-  assert.deepEqual(lanes.map(lane => lane.label), ["合成项目 one", "合成项目 two"]);
-  const forecast = lanes[0].items.find(item => item.id === "forecast");
-  assert.equal(forecast.start, "2026-10-24T00:00:00Z"); assert.equal(forecast.end, "2026-10-28T00:00:00Z"); assert.equal(forecast.tone, "info");
-  // No baseline, commitment or actual was read, so none is drawn or guessed.
-  assert.deepEqual(lanes[0].items.map(item => item.id), ["forecast"]);
-  forecast.onOpen(); assert.deepEqual(opened.pop(), ["plan", "cat", "one"]);
-  lanes[1].onOpen(); assert.deepEqual(opened.pop(), ["project", "cat", "two"]);
+  // Timeline: one row per project; the project name opens the project and the dates open the plan.
+  const { ProjectTimeline, timelineOf } = load(path.join(directory, "project-timeline.tsx"));
+  const timeline = elements(tree, e => e.type?.name === "ProjectTimeline")[0].props;
+  assert.deepEqual(timeline.entries.map(item => item.project.name), ["合成项目 one", "合成项目 two"]);
+  // Only the forecast range was read, so only it is drawn: no baseline, commitment or actual is guessed.
+  const { marks, spread } = timelineOf(timeline.entries[0]);
+  assert.deepEqual(marks.map(mark => mark.kind), ["forecast"]); assert.match(marks[0].label, /10-24 — 10-28/);
+  assert.deepEqual(spread, ["2026-10-24", "2026-10-28"]);
+  const drawn = ProjectTimeline(timeline), button = start => elements(drawn, e => e.type === "button" && e.props["aria-label"]?.startsWith(start))[0];
+  button("查看「合成项目 one」的计划").props.onClick(); assert.deepEqual(opened.pop(), ["plan", "cat", "one"]);
+  button("合成项目 two").props.onClick(); assert.deepEqual(opened.pop(), ["project", "cat", "two"]);
   assert.equal(elements(tree, e => e.props?.draggable).length, 0);
   assert.deepEqual(calls.map(call => call.path), ["v1/personal/projects?page_size=100&view=navigation", "v1/personal/projects?page_size=100"]);
 });

@@ -555,6 +555,7 @@ W3c · 想法已变但没有记录
     - 没有合并引起的失败。
     - 测试库、检查点库和草稿区副本都已销毁。
   - 下一批：D47、W4 小修合入后统一跑 PG 全量，再等你确认落地。
+- D756 〔未修〕11-24 做 UI 重设计时发现：`web/src/features/projects/project-personal-integration.test.mjs` 的“principal and requested-project changes hide the previous named summary synchronously”失败，报 `TypeError: requests.shift(...) is not a function`（测试第 33 行的 `ready`）。复现：在 `web/` 下运行 `node --test src/features/projects/project-personal-integration.test.mjs`。在干净的 HEAD `e28f5cd4` 临时工作树里同样失败（同文件另一条通过），与本轮 UI 改动无关。原因还没查，这次先不修。
 
 **W5 人工审阅与资格准备（验证欠账；你本人做，会话只负责出查阅单）**
 - D30 〔你〕52 题和 24 份资料逐题审阅定版（目前还不是 golden；D129 和模型白名单要用它），排在 D686 之后。11-22 改范围：W1 那批 11-01 回放回答不再要求你逐题审阅。那批回答出自已被替换的主提示词和执行内核（工具下发、内核在 P76、P133 之后都改了），审完不改变任何资格，只会把你的时间花在旧行为上。真人语义审阅改由 D686 承担，审的是当前版本，审完直接成为资格依据。在题集定版之前，这 52 题和 A/B 题集只用来判断改动有没有退步，不作质量证据。原记录：回放回答按六维和硬失败具名审阅（代理审阅不能算真人审阅）。
