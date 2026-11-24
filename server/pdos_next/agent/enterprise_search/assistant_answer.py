@@ -168,6 +168,21 @@ def search_coverage(rows):
             "matched_queries": sum(item.get("returned", 0) > 0 for item in last.values())}
 
 
+def recalled_memory(run, tool_results):
+    """D733, P181: memory this Run actually received, by the server's usage list.
+
+    Personal notes and team scope notes that went into the envelope, or anything
+    ``memory.search`` returned. The recent-work catalog alone does not count: it
+    holds only a line of each goal, no answer.
+    """
+    usage = ((getattr(run, "versions", None) or {}).get("memory_usage") or {})
+    if usage.get("notes") or usage.get("scope_notes"):
+        return True
+    return any(item.get("tool") == "memory.search" and isinstance(item.get("value"), dict)
+               and any(item["value"].get(key) for key in ("items", "notes", "scope_notes"))
+               for item in tool_results)
+
+
 def apply_search_coverage(result, coverage, scope_text, *, keep_answer):
     assistant = result["result"]["assistant"]
     assistant["coverage"]["search"] = coverage
@@ -193,6 +208,7 @@ def attach(adapter, scope, output, tool_results):
     with adapter.store.transaction(scope) as (session, run):
         identities = (getattr(run, "versions", None) or {}).get("prompt_identities", {})
         grounded = identities.get("main", {}).get("version") == GROUNDED_REPLY_VERSION
+        recalled = recalled_memory(run, tool_results)
         coverage = None
         if grounded:
             attempts = session.scalars(select(AgentToolCall).where(
@@ -442,12 +458,14 @@ def attach(adapter, scope, output, tool_results):
     body["assistant"] = assistant
     result["result"] = body
     if coverage and not invalid:
-        # A separate deliverable or a readable prior conversation can still answer
-        # the question when one enterprise query fails. Preserve that answer.
+        # A separate deliverable, a readable prior conversation, or the notes and
+        # records memory gave this Run (D733, P181) can still answer the question when
+        # one enterprise query fails. Preserve that answer; the notice still says the
+        # lookup is incomplete.
         history = any(item.get("tool") == "conversation.history"
                       and isinstance(item.get("value"), dict) and item["value"].get("turns")
                       for item in tool_results)
-        independent = bool(cited or found or comparison or task_result or history)
+        independent = bool(cited or found or comparison or task_result or history or recalled)
         apply_search_coverage(result, coverage, scope_text, keep_answer=independent)
     if partial:
         result["status"] = "partial"
