@@ -14,8 +14,7 @@ from pdos_next.agent.domain_bindings.deterministic_proofs import _historical_rea
 from pdos_next.agent.domain_bindings.execution import scope_for_run
 from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.agent.session.run_store import cancel_run
-from pdos_next.agent.governance.run_reconciliation import finalize, mark_required
-from pdos_next.agent.session.work_state import record_finish
+from pdos_next.agent.governance.run_reconciliation import finalize
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact
 from pdos_next.errors import DomainError
@@ -25,12 +24,15 @@ from tests.agent.enterprise_search.test_citation_inheritance_pg import FollowupC
 
 
 class StopAfterMetadata(FollowupClient):
+    def __init__(self, *, selector, on_interrupt):
+        super().__init__(selector=selector)
+        self.on_interrupt = on_interrupt
+
     def turn(self, route, **kwargs):
         values = [json.loads(row["content"]) for row in kwargs["messages"] if row["role"] == "tool"]
         if values and "items" in values[-1]:
             self.delivered = values[-1]["items"][0]
-            # Use a non-resent refusal (P185 resends ConnectionError up to 2x and ends partial).
-            raise ProviderError("PROVIDER_REFUSED", "synthetic interruption after metadata")
+            self.on_interrupt()
         return super().turn(route, **kwargs)
 
 
@@ -40,42 +42,48 @@ def test_metadata_outside_preview_survives_interruption_without_reviving_old_run
     with owner.store.transaction(root) as (session, run):
         sid = run.session_id
         root_cid, root_item = list(ledger.search_issued(session, root).items())[3]
-    client = StopAfterMetadata(selector={"reference_id": root_cid})
-    middle_owner, middle, middle_host, _adapter = fixture(
-        setup, client, session_id=sid, continued_from_id=root.run_id
-    )
-    frozen = middle_owner.project_context(middle, "核对第四条来源")["work_state"]
-    assert root_cid not in {ref["origin_citation_id"] for ref in frozen["citations"]}
+    middle_ref = {}
 
-    def stop():
+    def interrupt():
         if terminal == "cancelled":
-            with middle_owner.store.transaction(middle, lock=True) as (_session, run):
-                run.state, run.error_code = "running", None
             with tenant_session(
                 setup.engine, setup.tenant, actor_id=setup.human, requester_id=setup.human
             ) as session:
-                cancel_run(session, replace(setup.ctx, category_id=None), middle.run_id)
-        elif terminal == "reconciled":
+                cancel_run(session, replace(setup.ctx, category_id=None), middle_ref["run_id"])
+            raise ProviderError("MODEL_CANCELLED")
+        if terminal == "reconciled":
+            # Non-resent unknown outcome: graph_activities marks reconciliation required.
+            raise ProviderError("PROVIDER_REFUSED", unknown=True)
+        # Non-resent refusal (P185 resends ConnectionError up to 2x and ends partial).
+        raise ProviderError("PROVIDER_REFUSED")
+
+    client = StopAfterMetadata(selector={"reference_id": root_cid}, on_interrupt=interrupt)
+    middle_owner, middle, middle_host, _adapter = fixture(
+        setup, client, session_id=sid, continued_from_id=root.run_id
+    )
+    middle_ref["run_id"] = middle.run_id
+    frozen = middle_owner.project_context(middle, "核对第四条来源")["work_state"]
+    assert root_cid not in {ref["origin_citation_id"] for ref in frozen["citations"]}
+
+    # P101/graph_inline closes non-retryable node failures cleanly; real cancel_run
+    # advances cancel_epoch so execute()'s trailing transaction raises CANCELLED_RUN.
+    if terminal == "cancelled":
+        with pytest.raises(DomainError) as exc:
+            execute(middle_owner, middle, middle_host)
+        assert exc.value.code == "CANCELLED_RUN"
+    else:
+        interrupted = execute(middle_owner, middle, middle_host)
+        if terminal == "reconciled":
+            assert interrupted["status"] == "needs_reconciliation", interrupted
             # Automatic technical reconciliation closes the Run and advances cancel_epoch;
             # the owner must still read it and continue from its sealed metadata reads.
-            with middle_owner.store.transaction(middle, lock=True) as (_session, run):
-                run.state, run.error_code = "waiting_input", "EXTERNAL_OUTCOME_UNKNOWN"
-            mark_required(middle_owner.store, middle)
-            closed = finalize(setup.engine, replace(setup.ctx, category_id=None), middle.run_id,
-                              automatic=True)
+            closed = finalize(
+                setup.engine, replace(setup.ctx, category_id=None), middle.run_id, automatic=True
+            )
             assert closed["status"] == "failed" and closed["reconciliation"][
                 "original_cancel_epoch"] == 0
         else:
-            with middle_owner.store.transaction(middle, lock=True) as (session, run):
-                run.state, run.error_code = "failed", "INVALID_PAYLOAD"
-                record_finish(session, run, {})
-
-    # P101/graph_inline closes non-retryable node failures cleanly and returns the terminal state.
-    interrupted = execute(middle_owner, middle, middle_host)
-    assert interrupted["status"] == "failed", interrupted
-    # Like the Activity failure path, settle the failed model reservation before
-    # recording its terminal Run; the completed metadata read is already sealed.
-    stop()
+            assert interrupted["status"] == "failed", interrupted
     status = "failed" if terminal == "reconciled" else terminal
     assert client.delivered["origin_citation_id"] == root_cid
     alias = client.delivered["citation_id"]

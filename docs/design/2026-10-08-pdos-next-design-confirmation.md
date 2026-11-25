@@ -2810,3 +2810,17 @@ availability=not_applicable（须写理由）只豁免值未知/冲突条件；i
 - 不改变：条目的存储形状与领域核对；`proposal.create` 仍接受完整条目（兼容），只是技能不再这样用；P190 的抽取行投影（客户需求提案的规格条目照 rfq_extraction 的写法）；T1/T0 档位与确认。
 - 影响：proposal_drafting 在 RFQ 运行里也预加载，改它会改变 RFQ 运行行为，虽然不触发 rfq_extraction 的重审；上线时间按用户审完资格集第十一轮之后定。代码在独立分支 `claude/d749-proposal-skeleton`（基于 `da8163ef`），与主检出未提交的 P190 不改同一函数，合并时两处调用点按“先 P190 投影、再参数补全”的顺序放在一起。
 - 判据：无库与隔离库测试覆盖补全、不一致拒收、参数不在本品类、待映射照写、`proposal.create` 与 `proposal.item.patch` 两条路径、候选补全；真实模型按 D680 的做法验证两轮：品类页预填只产骨架候选且通过校验；本人保存后同一会话继续，规格与商务目标分批写入成功。
+
+<a id="p199"></a>
+
+### P199 普通追问答复绑定提问轮次并经同事务 Outbox 持久投递（2026-11-24 定，依 11-17 授权；欠债总表 D478）
+
+- 起因：欠债总表 D478。既有实现由提问事件生成稳定答复 UUID，但投递依赖提交后的 API 进程，消费端仅校验运行及请求人；提交后进程退出或信号丢失会让运行长期停在等待态，而只按运行查答复可能把历史引用当成本轮回答。
+- 决定：
+  1. 普通答复必须归属一个已持久化的提问事件：`AgentInput.waiting_turn_id` 保存该事件在运行内的序号（与页面已有的 `question_sequence` 同义）；数据库以 `(tenant_id, run_id, waiting_turn_id)` 外键绑定提问事件并对同一组合施加唯一约束（迁移 `s0_0948`，原分支占位 `s0_0992`）。
+  2. 服务器锁定本人运行，按事件账本识别当前等待；路由 Activity 重发提问或丢失完成回执时，以同一模型轮次首次提交等待态前的提问为准；消费 Activity 在原请求人作用域内再次核对等待、输入摘要与运行状态后才交给模型。
+  3. 同一数据库事务写入答复与 Outbox；HTTP 入口首次提交后尝试即时发送，传输故障时仍返回 `202` 交由后台补发；worker 按租户以 `SKIP LOCKED` + 30 秒租约每次领取至多 100 条到期引用，Temporal 接受信号后按输入 UUID 结清，超时可重领，已离开该等待的记录直接结束。信号载荷仅含答复 UUID，派发角色仅能调用受限领取/确认函数，答案正文由消费 Activity 按原作用域读取。
+  4. 调用兼容：同键、同内容、同轮次返回原引用且不再即时重发，跨轮复用同键或同轮换键报错；账本可唯一确定首次普通等待时兼容省略序号的旧调用方，已有等待历史后必须携带 `question_sequence`；模型配置恢复请求绑定对应 `SOURCE_UNAVAILABLE` 等待事件，品类采用保留回执证明，运行中补充消息沿用原入口。
+  5. 迁移与降级：可由旧规则 `uuid5(提问事件 UUID, "answer")` 精确配对的历史输入自动补齐轮次并把仍在等待的入队补发；无法证明归属的历史行保留为历史记录；降级遇“已收到答复但仍在等待的运行”时中止。
+- 影响：`server/pdos_next/agent/session/{api,models,resolution_inputs,run_store,temporal_port}.py`、`server/pdos_next/workflows/worker.py`、`server/migrations/versions/s0_0948_answer_outbox.py`；沿用现有工作流信号与模型提示词，不改系统前缀。
+- 判据：隔离 PG + 本地 Temporal 覆盖迁移往返与旧记录回填、提交后 `os._exit(47)` 进程退出补发、禁用即时信号后后台 worker 自行补发与租约重领、同题跨轮隔离、并发双键唯一约束与 PG 权限矩阵（`tests/agent/kernel/test_answer_outbox_pg.py` 等 13 项全过，[W-B 交接](../reports/evidence/d478-answer-outbox-20261124/handoff.md)）。
