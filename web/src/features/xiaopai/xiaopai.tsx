@@ -26,6 +26,7 @@ import { usePaiScroll, loadedSkillFacts, PaiMessage, PaiResponse, PaiRunRecord, 
 import { assertHiddenRun, type PaiHiddenRun, type PaiRunStatus } from "@/lib/pai-sessions";
 import type { LoadedSkill } from "@/features/xiaopai/pai-conversation";
 import { ConversationHistory } from "@/features/xiaopai/conversation-history";
+import { RunAside } from "@/features/xiaopai/run-aside";
 import { useHistoryRail } from "@/features/xiaopai/use-history-rail";
 import { SessionHistory } from "@/features/xiaopai/session-history";
 import { FileUpload, type DroppedFile, type UploadedSource } from "@/features/xiaopai/file-upload";
@@ -332,13 +333,11 @@ function ScopedXiaopai({ api, productId, onComposeChange, initialRunId, category
         <div className={styles.historyHeading}><strong>会话</strong><button type="button" className={styles.historyBack} onClick={() => setHistoryOpen(false)}>返回对话</button></div>
         <Button variant="ghost" className={styles.newWork} disabled={busy || !!pending} onClick={() => { clearSelection(); onComposeChange(true); resetHistory(); }}><Plus size={14} aria-hidden="true" />新对话</Button>
         <SessionHistory api={api} scope={{ categoryId, proposalId, ...(projectId ? { projectId } : {}) }} principalId={principalId} currentSessionId={sessionId} currentRunId={selectedRunId} refreshVersion={historyVersion} disabled={busy || !!pending} onClearSelection={clearSelection} onPermissionDenied={sourceUnavailable} onSelectRun={(id, sid) => { clearSelection(); selectedSession.current = sid; setSessionId(sid); resetHistory(); void read(() => readRun(id, sid)); }} />
-        <p className={styles.historyPrivacy}>私人会话 · 仅你可见</p>
       </aside>
       <div className={styles.conversation}>
-    <PaiScope onViewRecord={run && run.status !== "hidden" && backgroundRun !== run.run_id ? () => recordDialog.current?.showModal() : undefined} onBackground={active ? () => { if (onBackground) onBackground(); else setBackgroundRun(run.run_id); setNotice("已在后台继续，可从会话记录返回。"); } : undefined} onDeleteSession={run && run.status !== "hidden" ? () => setDeletingSession(run.session_id) : undefined} actions={headerActions} scope={run ? runScope : requestScope} skills={skills} hasRun={!!run && run.status !== "hidden"} title={runGoal} disabled={busy || !!pending} onNewConversation={() => { clearSelection(); setGoal(""); resetHistory(); setEditingMaterial(null); onComposeChange(true); }} historyOpen={historyOpen} onHistoryToggle={() => setHistoryOpen(value => !value)}>
+    <PaiScope context={<PaiContextBar scope={requestScope} control={contextControl}/>} onViewRecord={run && run.status !== "hidden" && backgroundRun !== run.run_id ? () => recordDialog.current?.showModal() : undefined} onBackground={active ? () => { if (onBackground) onBackground(); else setBackgroundRun(run.run_id); setNotice("已在后台继续，可从会话记录返回。"); } : undefined} onDeleteSession={run && run.status !== "hidden" ? () => setDeletingSession(run.session_id) : undefined} actions={headerActions} scope={run ? runScope : requestScope} skills={skills} hasRun={!!run && run.status !== "hidden"} title={runGoal} disabled={busy || !!pending} onNewConversation={() => { clearSelection(); setGoal(""); resetHistory(); setEditingMaterial(null); onComposeChange(true); }} historyOpen={historyOpen} onHistoryToggle={() => setHistoryOpen(value => !value)}>
       {!run ? <SkillPicker key={`skills:${sourceReadVersion}`} api={api} value={requestedSkills} onChange={setRequestedSkills} disabled={busy || !!pending}/> : run.status !== "hidden" && <div ref={setSessionOptionsTarget} />}
     </PaiScope>
-        <PaiContextBar scope={requestScope} control={contextControl}/>
         {(editingMaterial || workProducts.openProduct) && <PaiMobileWorkspaceSwitch view="editor" onClick={() => setMobileView("editor")} />}
         <div className={styles.thread} aria-label="小Pai 对话线程">
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}{notice && <p role="status" className="text-xs">{notice}</p>}
@@ -410,6 +409,7 @@ function ScopedXiaopai({ api, productId, onComposeChange, initialRunId, category
             </>} /></div>}
         </div>
       </div>
+      {fullPage && run && run.status !== "hidden" && backgroundRun !== run.run_id && <RunAside process={run.process} skills={skills} />}
     </div>
   </section>;
 }

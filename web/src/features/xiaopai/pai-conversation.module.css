@@ -879,3 +879,54 @@
 .backgroundAction.deleteAction { margin:8px 0 0; color:var(--destructive); }
 
 .composer:has([data-pai-project-picker][open]) { overflow: visible; }
+
+/* ---- Design A (11-24): title with scope and skill pills, an avatar column for 小Pai, a quieter session list. */
+.scopeBar { gap:8px; height:52px; min-height:52px; padding:0 18px 0 22px; border-bottom-color:var(--border-soft); }
+.conversationTitle { flex:0 1 auto; max-width:46%; font-size:13.5px; font-weight:600; }
+.scopeSpacer { flex:1; min-width:4px; }
+.contextBar { display:inline-flex; align-items:center; gap:5px; flex:0 1 auto; min-width:0; min-height:0; padding:1px 8px; border-radius:999px; background:var(--surface-2); color:var(--text-subtle); font-size:11.5px; line-height:20px; }
+.contextBar > svg { flex:none; }
+.contextBar > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.skillPill { flex:0 1 auto; min-width:0; overflow:hidden; padding:1px 8px; border-radius:999px; background:var(--primary-soft); color:var(--primary); font-size:11.5px; line-height:20px; text-overflow:ellipsis; white-space:nowrap; }
+
+.message:not(.user) { display:grid; grid-template-columns:28px minmax(0, 1fr); column-gap:12px; align-items:start; }
+.message:not(.user) > .who { grid-column:1; grid-row:1 / span 2; margin:0; }
+.message:not(.user) > .messageBody { grid-column:2; min-width:0; }
+.message:not(.user) .agentTag { display:grid; place-items:center; width:28px; height:28px; border-radius:8px; background:var(--primary-soft); color:var(--primary); }
+.user .bubble { padding:10px 14px; border-radius:14px 14px 4px 14px; background:var(--surface-2); }
+.user .bubble p { font-size:13.5px; line-height:1.7; }
+
+.history { background:color-mix(in srgb, var(--sidebar) 55%, var(--background)); border-right:1px solid var(--border-soft); }
+.newWork.newWork { justify-content:center; gap:6px; min-height:32px; margin:0 0 10px; border:1px solid var(--border); border-radius:8px; background:var(--background); font-size:12.5px; font-weight:500; }
+.newWork.newWork:hover { background:var(--surface-2); }
+
+@container(max-width:660px) { .skillPill { display:none; } .conversationTitle { max-width:60%; } }
+
+/* 本次运行: a third column on the full page only, when there is room for it. */
+.runAside { display:none; }
+@container(min-width:661px) { .workspace[data-full-page="true"][data-history-open="true"] .layout { grid-template-columns:240px minmax(0, 1fr); } }
+@container(min-width:1101px) {
+  .workspace[data-full-page="true"] .layout:has(> .runAside) { grid-template-columns:minmax(0, 1fr) 264px; }
+  .workspace[data-full-page="true"][data-history-open="true"] .layout:has(> .runAside) { grid-template-columns:240px minmax(0, 1fr) 264px; }
+  .workspace[data-full-page="true"] .runAside { display:flex; }
+}
+.runAside { flex-direction:column; gap:22px; min-width:0; min-height:0; overflow:auto; padding:18px; border-left:1px solid var(--border-soft); font-size:12.5px; line-height:1.55; }
+.runAside section { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.runAside h3 { margin:0; color:var(--text-subtle); font-size:12px; font-weight:400; }
+.runAside p { margin:0; min-width:0; overflow-wrap:anywhere; }
+.runAside small { color:var(--text-tertiary); font-size:11.5px; }
+.runState { display:inline-flex; align-items:center; gap:7px; font-weight:600; }
+.runState > i { flex:none; width:9px; height:9px; border-radius:50%; background:#16a34a; }
+.runState[data-state="running"] > i { background:transparent; box-shadow:inset 0 0 0 1.5px var(--primary); background-image:conic-gradient(var(--primary) 0 50%, transparent 0); }
+.runState[data-state="waiting"] > i { background:var(--primary); }
+.runState[data-state="issue"] > i { background:#d97706; }
+.runSource { display:flex; align-items:center; gap:6px; }
+.runSource > svg { flex:none; color:var(--text-subtle); }
+.runSource > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.runMuted { color:var(--text-subtle); }
+.runSteps { display:flex; flex-direction:column; gap:0; margin:0; padding:0; list-style:none; }
+.runSteps > li { position:relative; display:flex; flex-direction:column; padding:0 0 12px 20px; }
+.runSteps > li::before { content:""; position:absolute; left:2px; top:6px; width:9px; height:9px; border-radius:50%; background:#16a34a; }
+.runSteps > li:not(:last-child)::after { content:""; position:absolute; left:6px; top:17px; bottom:0; width:1px; background:var(--border-soft); }
+.runSteps > li[data-state="running"]::before { background:var(--primary); }
+.runSteps > li[data-state="issue"]::before { background:#d97706; }

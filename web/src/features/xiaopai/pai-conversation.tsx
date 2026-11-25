@@ -36,8 +36,10 @@ export function loadedSkillFacts(events: { event: { type: string; key?: string; 
     ? [[`${event.key}:${event.version ?? ""}`, { key: event.key, version: event.version }] as const] : [])).values()];
 }
 
-export function PaiScope({ scope, skills, hasRun, title, historyOpen, onHistoryToggle, onNewConversation, onBackground, onDeleteSession, onViewRecord, disabled, actions, children }: {
+export function PaiScope({ scope, skills, hasRun, title, historyOpen, onHistoryToggle, onNewConversation, onBackground, onDeleteSession, onViewRecord, disabled, actions, context, children }: {
   actions?: ReactNode; children?: ReactNode;
+  /** Design A: the conversation's scope sits beside its title instead of on a row of its own. */
+  context?: ReactNode;
   onBackground?: () => void;
   onViewRecord?: () => void;
   /** P121 第 8 项: opens the delete confirmation for the conversation on screen. */
@@ -47,6 +49,9 @@ export function PaiScope({ scope, skills, hasRun, title, historyOpen, onHistoryT
   return <div className={styles.scopeBar}>
     {onHistoryToggle && <Button size="sm" variant="ghost" className={styles.historyToggle} aria-label={historyOpen ? "返回对话" : "工作记录"} title={historyOpen ? "返回对话" : "会话记录"} aria-expanded={!!historyOpen} onClick={onHistoryToggle}><SidebarSimple size={16} aria-hidden="true" /></Button>}
     <span className={styles.conversationTitle} title={title || "小Pai"}>{title?.split("\n")[0] || "小Pai"}</span>
+    {context}
+    {hasRun && skills.length > 0 && <span className={styles.skillPill} title={skills.map(skill => `${usedSkillName(skill.key)}${skill.version ? ` · ${skill.version}` : ""}`).join("、")}>技能 · {usedSkillName(skills[skills.length - 1].key)}{skills.length > 1 ? ` 等 ${skills.length} 个` : ""}</span>}
+    <span className={styles.scopeSpacer} />
     {onNewConversation && <Button size="sm" variant="ghost" className={styles.toolbarButton} aria-label="新建对话" title="新建对话" disabled={disabled} onClick={onNewConversation}><Plus size={16} aria-hidden="true" /></Button>}
     <details className={styles.conversationInfo} onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}><summary aria-label="会话信息" title="更多"><DotsThree size={18} aria-hidden="true"/></summary><div>
       {onBackground && <button type="button" className={styles.backgroundAction} aria-label="后台继续" disabled={disabled} title="收起对话，继续在后台处理" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); onBackground(); }}><Minus size={15} aria-hidden="true"/>后台继续</button>}
@@ -62,7 +67,7 @@ export function PaiScope({ scope, skills, hasRun, title, historyOpen, onHistoryT
 
 export function PaiMessage({ from, label, children }: { from: "user" | "pai"; label?: string; children: ReactNode }) {
   return <article className={`${styles.message}${from === "user" ? ` ${styles.user}` : ""}`} aria-label={label ?? (from === "user" ? "你委派的目标" : "小Pai 的实际结果")}>
-    {from === "pai" && <p className={styles.who}><span className={styles.agentTag}><Sparkle size={14} aria-hidden="true" />小Pai</span></p>}
+    {from === "pai" && <p className={styles.who}><span className={styles.agentTag}><Sparkle size={14} aria-hidden="true" /><span className="sr-only">小Pai</span></span></p>}
     <div className={from === "user" ? styles.bubble : styles.messageBody}>{children}</div>
   </article>;
 }
@@ -207,8 +212,12 @@ export function PaiGoal({ value }: { value: string }) {
   return <><p className="whitespace-pre-wrap break-words text-sm">{split < 0 ? value : value.slice(0,split)}</p>{split >= 0 && <details className="mt-2 text-xs text-muted-foreground"><summary className="cursor-pointer">附带的页面资料</summary><p className="mt-2 whitespace-pre-wrap break-words">{value.slice(split + 2)}</p></details>}</>;
 }
 
+/**
+ * The conversation's scope as a pill beside the title. 仅你可见 is not shown: the run and session
+ * reads carry no visibility fact yet, and the page does not infer one (P165).
+ */
 export function PaiContextBar({ scope, control }: { scope: string; control?: ReactNode }) {
-  return <div className={styles.contextBar}><Folder size={13} aria-hidden="true"/><span title={scope}>{scope}</span>{control}<small>仅你可见</small></div>;
+  return <span className={styles.contextBar}><Folder size={12} aria-hidden="true"/><span title={scope}>{scope}</span>{control}</span>;
 }
 
 export function PaiWelcome({ scope, onSuggest }: { scope?: string; onSuggest: (text: string) => void }) {

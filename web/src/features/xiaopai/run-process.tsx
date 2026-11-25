@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { BookOpen, CaretRight, ChatCircleDots, ListChecks, MagnifyingGlass, NotePencil, WarningCircle } from "@phosphor-icons/react";
+import { BookOpen, CaretDown, CaretRight, ChatCircleDots, Check, ListChecks, MagnifyingGlass, NotePencil, WarningCircle } from "@phosphor-icons/react";
 import { contextIssueLabel, conversationProgress, mergeProcessSteps, processAge, processStepLabel, progressCounts, progressTitle } from "@/lib/run-process";
 import type { ProcessStep, RunProcessData } from "@/lib/run-process";
 import styles from "./run-progress.module.css";
@@ -79,11 +79,22 @@ export function RunProcess({ value, api, root, presentation = "record", waitingL
     };
     const earlier = entries.slice(0,-4);
     const reading = before !== null && <button type="button" className={styles.more} disabled={busy} onClick={() => void more()}>{busy ? "正在读取…" : "读取更早步骤"}</button>;
-    return <section className={styles.feed} aria-label="小Pai处理进展">
+    const feed = <>
       {(earlier.length > 0 || before !== null) && <details className={styles.history}><summary>查看更早步骤<CaretRight size={12} aria-hidden="true"/></summary>
         {reading}<ol>{earlier.map(activity)}</ol></details>}
       {error && <p role="alert">{error}</p>}
       <ol>{entries.slice(-4).map(activity)}</ol>
+    </>;
+    // Once the run has ended, its steps fold into one line above the answer; the steps stay one click away.
+    if (!active && entries.length) {
+      const Mark = value.status === "failed" || value.error_code ? WarningCircle : Check;
+      return <section className={styles.feed} aria-label="小Pai处理进展"><details className={styles.done} data-state={value.status === "failed" || value.error_code ? "failed" : "done"}>
+        <summary><Mark size={13} aria-hidden="true"/><span>{progressTitle(value, steps)} · {entries.filter(entry => entry.kind !== "note").length || entries.length} 步 · {processAge(value, 0)}</span><CaretDown size={11} aria-hidden="true"/></summary>
+        <div className={styles.doneSteps}>{feed}</div>
+      </details></section>;
+    }
+    return <section className={styles.feed} aria-label="小Pai处理进展">
+      {feed}
       <p className={styles.status}><span>{waitingLabel ?? progressTitle(value, steps)}</span><small>{processAge(value, clock.snapshot === value.observed_at ? clock.seconds : 0)}</small></p>
     </section>;
   }

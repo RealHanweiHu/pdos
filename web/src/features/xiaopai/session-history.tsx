@@ -10,6 +10,7 @@ import type { PaiSessionApi, PaiSessionRuns, PaiSessionScope } from "@/lib/pai-s
 import { SessionDeleteConfirm } from "./session-delete";
 import styles from "./session-history.module.css";
 import { goalTitle } from "@/lib/goal-title";
+import { relativeTime } from "@/lib/notifications";
 
 type Props = {
   api: PaiSessionApi; scope: { categoryId: string | null; proposalId?: string | null; projectId?: string | null }; principalId?: string;
@@ -22,6 +23,16 @@ const message = (failure: unknown) => failure instanceof Error ? failure.message
 
 /** API identity is part of the read scope, including when a caller changes transport in place. */
 function conversationTitle(item: PaiConversation) { return item.presentation.title?.split("\n")[0].trim() || goalTitle(item.latest_run.goal, "新对话"); }
+const lastActive = (item: PaiConversation) => item.latest_run.created_at ?? ("recorded_at" in item.latest_run ? item.latest_run.recorded_at : item.created_at);
+/** 置顶 / 等你回复 / 今天 / 更早, keeping the server's order inside each group. */
+function groupsOf(items: PaiConversation[], now: Date) {
+  const today = new Date(now); today.setHours(0, 0, 0, 0);
+  const groups: { label: string; items: PaiConversation[] }[] = [{ label: "置顶", items: [] }, { label: "等你回复", items: [] }, { label: "今天", items: [] }, { label: "更早", items: [] }];
+  for (const item of items) groups[item.presentation.pinned ? 0 : item.latest_run.status === "waiting_input" ? 1 : Date.parse(lastActive(item)) >= today.getTime() ? 2 : 3].items.push(item);
+  return groups.filter(group => group.items.length);
+}
+/** Only states worth a glance are named; a finished conversation shows its time alone. */
+const noted: Record<string, string> = { queued: "等待执行", running: "执行中", waiting_input: "等你回复", failed: "未完成", partial: "部分结果" };
 
 export function SessionHistory(props: Props) {
   const [binding, setBinding] = useState({ api: props.api, revision: 0 });
@@ -160,11 +171,11 @@ function HistoryPages({ api, scope, principalId, currentSessionId, currentRunId,
     {tooLong && <p role="alert">搜索词最多 160 个字符。</p>}
     {listCurrent.loading && <p role="status">正在读取会话…</p>}
     {listCurrent.error && <p role="alert">{listCurrent.error}</p>}
-    {!tooLong && listCurrent.value?.items.map(item => <div className={styles.sessionRecord} key={item.session_id}><button className={styles.session} type="button" title={conversationTitle(item)} disabled={disabled} aria-pressed={sessionId === item.session_id || currentSessionId === item.session_id} onClick={() => { clear(true); setSelectedSession(item.session_id); void loadRuns(item.session_id, undefined, true); }}>
+    {!tooLong && groupsOf(listCurrent.value?.items ?? [], new Date()).map(group => <section key={group.label} className={styles.group} aria-label={group.label}><p className={styles.groupLabel} aria-hidden="true">{group.label}</p>{group.items.map(item => <div className={styles.sessionRecord} key={item.session_id} data-waiting={item.latest_run.status === "waiting_input" || undefined}><button className={styles.session} type="button" title={conversationTitle(item)} disabled={disabled} aria-pressed={sessionId === item.session_id || currentSessionId === item.session_id} onClick={() => { clear(true); setSelectedSession(item.session_id); void loadRuns(item.session_id, undefined, true); }}>
       <strong>{item.presentation.pinned ? "· " : ""}{conversationTitle(item)}</strong>
       {item.latest_run.status === "hidden" && <span className={styles.meta}>原回答已隐藏</span>}
 
-    </button><details className={styles.sessionMenu} onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}><summary aria-label={`管理会话：${conversationTitle(item)}`}>···</summary><div className={styles.actions}>
+    </button>{item.latest_run.status !== "hidden" && <span className={styles.when} aria-hidden="true">{noted[item.latest_run.status] ? `${noted[item.latest_run.status]} · ` : ""}{relativeTime(lastActive(item), new Date())}</span>}<details className={styles.sessionMenu} onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }}><summary aria-label={`管理会话：${conversationTitle(item)}`}>···</summary><div className={styles.actions}>
       <Button size="sm" variant="ghost" disabled={disabled || !!operation || listCurrent.loading} onClick={() => { setDeleting(null); setEditor({ key: listKey, item, title: item.presentation.title ?? "" }); }}>重命名</Button>
       <Button size="sm" variant="ghost" disabled={disabled || !!operation || listCurrent.loading} onClick={() => startManagement(item, item.presentation.pinned ? "unpin" : "pin")}>{item.presentation.pinned ? "取消置顶" : "置顶"}</Button>
       <Button size="sm" variant="ghost" disabled={disabled || !!operation || listCurrent.loading} onClick={() => startManagement(item, item.presentation.archived ? "restore" : "archive")}>{item.presentation.archived ? "恢复会话" : "归档"}</Button>
@@ -173,7 +184,7 @@ function HistoryPages({ api, scope, principalId, currentSessionId, currentRunId,
       <label>会话名称<input aria-label="会话名称" value={visibleEditor.title} disabled={disabled || !!operation} onChange={event => setEditor({ ...visibleEditor, title: event.target.value })} /></label>
       <p className={styles.hint}>名称最多 160 个字符；恢复原目标会移除自定义名称。</p>
       <div className={styles.actions}><Button type="submit" size="sm" disabled={disabled || !!operation || !visibleEditor.title.trim() || [...visibleEditor.title.trim()].length > 160}>保存名称</Button><Button type="button" size="sm" variant="ghost" disabled={disabled || !!operation} onClick={() => startManagement(item, "rename", null)}>恢复原目标名称</Button><Button type="button" size="sm" variant="ghost" onClick={() => setEditor(null)}>取消</Button></div>
-    </form>}</div>)}
+    </form>}</div>)}</section>)}
     {!listCurrent.loading && !listCurrent.error && listCurrent.value?.items.length === 0 && <p className={styles.hint}>{q.trim() ? "当前范围没有匹配的可读会话。" : "聊过的内容会保留在这里。"}</p>}
     {listCurrent.value?.next_cursor && <Button size="sm" variant="ghost" disabled={disabled || listCurrent.loading} onClick={() => void loadList(listCurrent.value!.next_cursor!)}>加载更多会话</Button>}
     {sessionId && <details className={styles.runs} aria-label="所选会话的工作"><summary>会话记录</summary>
