@@ -21,6 +21,7 @@ from pdos_next.errors import DomainError
 def records(ctx, queue):
     from pdos_next.domain.automations import template_attention as automation_template_attention
     from pdos_next.domain.my_work import attention_decisions as personal_attention_decisions
+    from pdos_next.domain.my_work import attention_due_prompts as personal_attention_due_prompts
     from pdos_next.domain.my_work import attention_external_wait as personal_attention_external_wait
     from pdos_next.domain.my_work import attention_project_risk as personal_attention_project_risk
     from pdos_next.domain.my_work import (
@@ -59,6 +60,8 @@ def records(ctx, queue):
                 # D71/D190 and D75: deterministic escalations to the project owner.
                 project_owner_followup,
                 automation_template_attention,
+                # D689/D446: deterministic due prompts to the person holding the fact.
+                personal_attention_due_prompts,
             )
             for query in adapter.queries(ctx, queue)
         ),

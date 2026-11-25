@@ -219,3 +219,39 @@ test("overview keeps the four node times apart, counts exit conditions on the cu
   assert.match(html, /合成动态内容/); assert.match(html, /<div class="feedPanel" hidden="">[^]*?合成讨论内容/); assert.doesNotMatch(html, /合成备忘内容/);
   assert.equal(elements(tree, e => e.type === "button" && e.props["aria-pressed"] === true)[0].props.children, "动态");
 });
+
+test("live status_updates_missing and resource_conflicts filter cockpit rows and show in overview without percentages", async () => {
+  const model = overview({
+    status_update: {
+      latest: null,
+      cycle: { available: true, configured: true, cadence: { status: "missing", missing: true, missing_since: "2026-11-07T09:00:00Z", current_deadline_at: null, next_slot_at: "2026-11-13T09:00:00Z" } },
+    },
+  });
+  const ov = driver(ProjectOverviewView, { api: async () => model, scope, principalId: id(10), onOpen() {}, onWriteUpdate() {} });
+  ov.render(); ov.mount(); await tick();
+  const ovHtml = markup(ov.render());
+  assert.match(ovHtml, /状态更新缺失/);
+  assert.doesNotMatch(ovHtml, /%|完成率|任务完成/);
+
+  const rows = [
+    row(3, "risk", { status_update_missing: true, resource_conflict: false }),
+    row(4, "normal", { status_update_missing: false, resource_conflict: true }),
+  ];
+  const live = {
+    ...cockpit(rows),
+    summary: {
+      ...cockpit(rows).summary,
+      resource_conflicts: { available: true, count: 2, project_count: 1 },
+      status_updates_missing: { available: true, count: 1, configured_count: 2 },
+    },
+  };
+  const mgr = driver(ProjectManagerCockpit, { api: async () => live, principalId: id(10), onOpenProject() {} });
+  mgr.render(); mgr.mount(); await tick();
+  let tree = mgr.render();
+  assert.equal(elements(tree, e => e.props?.className === "unavailable").length, 1); // only agent_exceptions stays unavailable
+  elements(tree, e => e.type === "button" && String(e.props.children).includes("状态更新缺失"))[0].props.onClick();
+  tree = mgr.render();
+  assert.equal(elements(tree, e => e.type?.name === "Row").length, 1);
+  assert.match(markup(tree), /合成项目 3/);
+  assert.doesNotMatch(markup(tree).replace(/ style="[^"]*"/g, ""), /%|任务数|完成率/);
+});

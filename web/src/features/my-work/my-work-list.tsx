@@ -8,6 +8,8 @@ import {
   type WorkKind,
   type WorkRow,
 } from "@/features/my-work/lib/my-work-items";
+import type { browserApi } from "@/lib/browser-api";
+import { DuePromptReply } from "./due-prompt-reply";
 import styles from "./my-work-list.module.css";
 
 export type WorkReading = {
@@ -28,6 +30,7 @@ export type WorkGroup = {
   extra?: (query: string) => { node: ReactNode; count: number } | null;
 };
 export function MyWorkList({
+  api,
   rows,
   readings,
   groups,
@@ -35,6 +38,7 @@ export function MyWorkList({
   onOpenRun,
   askAbout,
 }: {
+  api?: typeof browserApi;
   rows: WorkRow[];
   askAbout?: (row: WorkRow) => (() => void) | undefined;
   readings: WorkReading[];
@@ -133,6 +137,17 @@ export function MyWorkList({
           </Button>
         )}
         {ask && <Button size="xs" variant="ghost" onClick={ask}>问小Pai</Button>}
+        {row.duePrompt && api && row.categoryId && row.productId && row.projectId && (
+          <DuePromptReply
+            api={api}
+            categoryId={row.categoryId}
+            productId={row.productId}
+            projectId={row.projectId}
+            title={row.title}
+            onOpenRun={onOpenRun}
+            onFallbackAsk={ask}
+          />
+        )}
       </div>
     </details>
     );

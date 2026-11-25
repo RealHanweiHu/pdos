@@ -401,6 +401,7 @@ export function MyWork({
         ? <MonthCalendar label="我的工作日历" events={rows.map((row): CalendarEvent => ({ id: row.id, date: row.due, title: row.title, tone: workTone(row), meta: `${workKindNames[row.kind]} · ${row.project}`, onOpen: () => openRow(row) }))}/>
         : rows.length ? <Swimlanes label="按项目的泳道" laneHeading="项目" lanes={lanesFor(rows)}/> : <p className={styles.queueNote}>当前没有需要处理的工作。</p>) : <MyWorkList
         key={`${session.principal_id}:${view}:${direction}`}
+        api={api}
         rows={rows}
         readings={readings}
         groups={groups}

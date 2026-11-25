@@ -34,6 +34,41 @@ _DEFAULT_REVIEW_ROLES = [
     "process_factory",
 ]
 
+_STANDARD_FREEZE_POINTS = [
+    {
+        "key": "spec_baseline_freeze",
+        "stage": "planning",
+        "name": "产品规格基线冻结",
+        "scope": "锁定目标规格参数、公差与核心场景；后续修改须走受控定义修订",
+    },
+    {
+        "key": "tooling_3d_freeze",
+        "stage": "design",
+        "name": "外观分型与开模 3D 冻结",
+        "scope": "锁定外观分型面与模具件结构 3D；开模放行后尺寸变更须走 ECN",
+        "when_any": ["needs_new_mold"],
+    },
+    {
+        "key": "cert_sample_freeze",
+        "stage": "evt",
+        "name": "法规认证送样配置冻结",
+        "scope": "锁定安规/EMC/射频送样样机的关键安全元器件与天馈参数",
+        "when_any": ["needs_new_certification"],
+    },
+    {
+        "key": "design_validation_freeze",
+        "stage": "dvt",
+        "name": "设计定型与工程设计状态冻结",
+        "scope": "锁定经可靠性验证通过的硬件设计、结构公差与软件发布候选版本",
+    },
+    {
+        "key": "mass_sop_bom_freeze",
+        "stage": "pvt",
+        "name": "量产 BOM 与工艺 SOP 冻结",
+        "scope": "锁定首批量产 BOM、治具测试参数与作业指导书，凭正式发布包放行",
+    },
+]
+
 _STANDARD_STAGES = [
     {"key": "planning", "name": "规划", "node": "计划基线（G1）"},
     {"key": "design", "name": "设计", "node": "设计冻结评审"},
@@ -87,6 +122,7 @@ _SMART_APPLIANCE_NEW = {
         },
     ],
     "stages": _STANDARD_STAGES,
+    "freeze_points": _STANDARD_FREEZE_POINTS,
     "outcomes": [
         {
             "key": "specification_freeze",
@@ -540,6 +576,27 @@ _SMART_APPLIANCE_DERIVATIVE = {
         {"key": "pvt", "name": "PVT", "node": "PVT 评审"},
         {"key": "mp", "name": "量产移交", "node": "项目关闭评审"},
     ],
+    "freeze_points": [
+        {
+            "key": "diff_spec_freeze",
+            "stage": "planning",
+            "name": "派生差异规格冻结",
+            "scope": "锁定相对父型号的差异规格与继承基线",
+        },
+        {
+            "key": "deriv_change_freeze",
+            "stage": "design",
+            "name": "派生壳体/PCBA 变更状态冻结",
+            "scope": "锁定改动壳体分型面或 PCBA 原理图与 Gerber 状态",
+            "when_any": ["has_id_enclosure_change", "has_pcba_change"],
+        },
+        {
+            "key": "mass_sop_bom_freeze",
+            "stage": "pvt",
+            "name": "派生量产 BOM 与 SOP 冻结",
+            "scope": "锁定派生型号量产 BOM 与产线切换指导书",
+        },
+    ],
     "outcomes": [
         {
             "key": "specification_freeze",
@@ -762,6 +819,17 @@ _IOT_CONNECTED_NEW = {
         },
     ],
     "stages": _STANDARD_STAGES,
+    "freeze_points": [
+        *_STANDARD_FREEZE_POINTS[:2],
+        {
+            "key": "rf_ota_freeze",
+            "stage": "evt",
+            "name": "射频匹配与核准送样冻结",
+            "scope": "锁定天馈匹配电路、PCBA 叠层与无线电核准送检固件",
+            "when_any": ["has_rf_wireless", "needs_new_certification"],
+        },
+        *_STANDARD_FREEZE_POINTS[3:],
+    ],
     "outcomes": [
         {
             "key": "specification_freeze",
@@ -1099,6 +1167,22 @@ _STRUCTURAL_ACCESSORY_NEW = {
         },
     ],
     "stages": _STANDARD_STAGES,
+    "freeze_points": [
+        {
+            "key": "spec_baseline_freeze",
+            "stage": "planning",
+            "name": "配合接口与材质规格冻结",
+            "scope": "锁定机械配合公差、材质牌号与表面处理等级",
+        },
+        _STANDARD_FREEZE_POINTS[1],
+        {
+            "key": "golden_sample_freeze",
+            "stage": "dvt",
+            "name": "外观 CMF 限度签样冻结",
+            "scope": "锁定纹理蚀纹号、色板上下限及封样标准件",
+        },
+        _STANDARD_FREEZE_POINTS[-1],
+    ],
     "outcomes": [
         {
             "key": "specification_freeze",
@@ -1383,6 +1467,15 @@ _REGULATED_SAFETY_NEW = {
         },
     ],
     "stages": _STANDARD_STAGES,
+    "freeze_points": [
+        {
+            "key": "cdf_safety_freeze",
+            "stage": "design",
+            "name": "安规关键件清单（CDF）与电气间隙冻结",
+            "scope": "锁定报备关键安规元器件型号/证书号与爬电距离结构，严禁私自替代",
+        },
+        *_STANDARD_FREEZE_POINTS,
+    ],
     "outcomes": [
         {
             "key": "specification_freeze",

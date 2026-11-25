@@ -232,6 +232,7 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
   const stageRank = new Map(doc.stages.map((s, idx) => [s.key, idx]));
   const stageOutcomes = currentStage ? doc.outcomes.filter(o => o.stage === currentStage.key) : [];
   const stageMetrics = currentStage ? doc.metrics.filter(m => m.stage === currentStage.key) : [];
+  const stageFreezePoints = currentStage ? doc.freeze_points.filter(fp => fp.stage === currentStage.key) : [];
   const stageBlueprints = currentStage ? doc.task_blueprints.filter(bp => bp.stage === currentStage.key) : [];
 
   return <section className="space-y-4 pt-4" aria-label="NPI 框架设置">
@@ -353,6 +354,7 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
                         ...doc,
                         custom_attributes: doc.custom_attributes.filter(item => item.key !== attr.key),
                         outcomes: doc.outcomes.map(o => ({ ...o, when_any: o.when_any.filter(k => k !== attr.key) })),
+                        freeze_points: doc.freeze_points.map(fp => ({ ...fp, when_any: fp.when_any.filter(k => k !== attr.key) })),
                         task_blueprints: doc.task_blueprints.map(bp => ({ ...bp, when_any: bp.when_any.filter(k => k !== attr.key) })),
                       })}>×</button>
                     </span>)}
@@ -493,6 +495,62 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
                       <Button type="button" size="sm" variant="ghost" disabled={disabled} onClick={() => updateDoc({
                         ...doc, metrics: doc.metrics.filter(m => m.key !== metric.key),
                       })}><Trash/></Button>
+                    </div>)}
+                  </div>
+
+                  {/* 2B-Freeze. 阶段显式冻结点 */}
+                  <div className="space-y-2 border-t border-border pt-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <h4 className="text-xs font-semibold">本阶段显式冻结点（{stageFreezePoints.length} 项）</h4>
+                        <p className="text-[11px] text-muted-foreground">声明本阶段门禁过关时同步冻结的技术状态或制造基线范围，进入门禁确定性预检清单。</p>
+                      </div>
+                      <Button type="button" size="sm" variant="outline" disabled={disabled} onClick={() => {
+                        const key = nextUniqueKey(`${currentStage.key}_freeze`, doc.freeze_points.map(fp => fp.key));
+                        updateDoc({
+                          ...doc,
+                          freeze_points: [...doc.freeze_points, {
+                            key,
+                            name: `${currentStage.name}基线冻结`,
+                            stage: currentStage.key,
+                            scope: "明确冻结范围与变更受控口径",
+                            when_any: [],
+                          }],
+                        });
+                      }}><Plus/>新增冻结点</Button>
+                    </div>
+                    {stageFreezePoints.map(fp => <div key={fp.key} className="space-y-2 rounded-md border border-border p-2.5">
+                      <div className="grid gap-2 sm:grid-cols-[1fr_1.6fr_auto] sm:items-center">
+                        <input aria-label="冻结点名称" className="rounded-md border px-2 py-1" placeholder="如 模具分型面与关键公差冻结" value={fp.name} disabled={disabled} onChange={e => updateDoc({
+                          ...doc, freeze_points: doc.freeze_points.map(item => item.key === fp.key ? { ...item, name: e.target.value } : item),
+                        })}/>
+                        <input aria-label="冻结范围说明" className="rounded-md border px-2 py-1" placeholder="说明冻结的图纸、BOM 或固件基线范围" value={fp.scope} disabled={disabled} onChange={e => updateDoc({
+                          ...doc, freeze_points: doc.freeze_points.map(item => item.key === fp.key ? { ...item, scope: e.target.value } : item),
+                        })}/>
+                        <Button type="button" size="sm" variant="ghost" aria-label={`移除冻结点 ${fp.name}`} disabled={disabled} onClick={() => updateDoc({
+                          ...doc, freeze_points: doc.freeze_points.filter(item => item.key !== fp.key),
+                        })}><Trash/></Button>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <span className="text-[11px] text-muted-foreground">按规格特征条件触发（不选则全项目适用）：</span>
+                        {conditionOptions.map(cond => {
+                          const selected = fp.when_any.includes(cond.key);
+                          return <button
+                            key={cond.key}
+                            type="button"
+                            disabled={disabled}
+                            aria-pressed={selected}
+                            onClick={() => updateDoc({
+                              ...doc,
+                              freeze_points: doc.freeze_points.map(item => item.key === fp.key ? {
+                                ...item,
+                                when_any: selected ? item.when_any.filter(k => k !== cond.key) : [...item.when_any, cond.key],
+                              } : item),
+                            })}
+                            className={`rounded-full border px-2 py-0.5 text-[10px] ${selected ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground"}`}
+                          >{cond.name}</button>;
+                        })}
+                      </div>
                     </div>)}
                   </div>
 

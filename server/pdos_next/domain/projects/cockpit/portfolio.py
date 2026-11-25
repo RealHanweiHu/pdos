@@ -7,6 +7,7 @@ condition — never by tasks, task counts or completion ratios (P61-3). The cock
 only drills down; it offers no rescheduling or reallocation (B4).
 """
 
+from dataclasses import replace
 from uuid import UUID
 
 from sqlalchemy import and_, func, select
@@ -98,7 +99,7 @@ def _sets(s, ctx, project_ids):
     }
 
 
-def _row(entry, *, risk_count, project_set, principal_id):
+def _row(entry, *, risk_count, project_set, principal_id, resource_conflict=False):
     project, governance = entry["project"], entry["project"]["governance"]
     timeline = governance["timeline"] if governance["stages"] else None
     update = project.get("latest_status_update")
@@ -144,11 +145,43 @@ def _row(entry, *, risk_count, project_set, principal_id):
         }
         if update
         else None,
+        "status_update_missing": bool(project.get("status_update_missing")),
+        "resource_conflict": bool(resource_conflict),
         "risk_count": risk_count,
         "review_pending": bool(governance.get("review_pending")),
         "my_decision": bool(governance.get("review_pending"))
         and project["owner_id"] == str(principal_id),
     }
+
+
+def _resource_conflicts(s, ctx, entries):
+    from pdos_next.domain.projects.team.capacity import category_role_capacity
+
+    category_ids = sorted({UUID(entry["category"]["id"]) for entry in entries})
+    project_names_to_ids: dict[tuple[UUID, str], set[str]] = {}
+    for entry in entries:
+        cid = UUID(entry["category"]["id"])
+        project_names_to_ids.setdefault((cid, entry["project"]["name"]), set()).add(
+            entry["project"]["id"]
+        )
+    conflict_cells = 0
+    conflict_projects: set[str] = set()
+    for cid in category_ids:
+        try:
+            cap = category_role_capacity(s, replace(ctx, category_id=cid), weeks=4)
+        except DomainError:
+            continue
+        conflict_cells += int(cap.get("collision_count") or 0)
+        for role_row in cap.get("roles", ()):
+            for cell in role_row.get("weeks", ()):
+                if cell.get("overloaded") or cell.get("multi_project_collision"):
+                    for pname in cell.get("project_names", ()):
+                        conflict_projects |= project_names_to_ids.get((cid, pname), set())
+    return {
+        "available": True,
+        "count": conflict_cells,
+        "project_count": len(conflict_projects),
+    }, conflict_projects
 
 
 def cockpit(s, ctx):
@@ -157,30 +190,34 @@ def cockpit(s, ctx):
     keys = [UUID(entry["project"]["id"]) for entry in entries]
     risks = _open_risks(s, ctx, keys)
     sets = _sets(s, ctx, keys)
+    resource_summary, conflict_projects = _resource_conflicts(s, ctx, entries)
     rows = [
         _row(
             entry,
             risk_count=risks.get(UUID(entry["project"]["id"]), 0),
             project_set=sets.get(UUID(entry["project"]["id"])),
             principal_id=ctx.requester_id,
+            resource_conflict=entry["project"]["id"] in conflict_projects,
         )
         for entry in entries
     ]
     order = {rule["state"]: index for index, rule in enumerate(rules.HEALTH_RULES)}
     rows.sort(key=lambda row: (order.get(row["health"]["state"], 99), row["project"]["name"]))
+    configured_cadences = sum(
+        1 for entry in entries if entry["project"].get("status_cadence_configured")
+    )
+    missing_updates = sum(1 for row in rows if row.get("status_update_missing"))
     return {
         "version": "project-cockpit/v1",
         "as_of": s.scalar(select(func.transaction_timestamp())).isoformat(),
         "rules": list(rules.RULES),
         "summary": rules.summary(rows, principal_id=ctx.requester_id)
         | {
-            "resource_conflicts": {
-                "available": False,
-                "reason": "跨项目资源冲突读集尚未接入；冲突在各项目计划候选比较中查看。",
-            },
+            "resource_conflicts": resource_summary,
             "status_updates_missing": {
-                "available": False,
-                "reason": "状态更新周期尚未接入（由自动化规则提供），暂不判定缺失。",
+                "available": True,
+                "count": missing_updates,
+                "configured_count": configured_cadences,
             },
             "agent_exceptions": {
                 "available": False,

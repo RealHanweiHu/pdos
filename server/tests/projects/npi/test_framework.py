@@ -603,3 +603,41 @@ def test_d684_cross_project_role_capacity_and_d681_g0_goal_constraints():
     # Certification: 0 staffed members with active planned work -> overloaded due to vacancy
     assert by_role["certification"]["headcount"] == 0
     assert by_role["certification"]["weeks"][0]["overloaded"] is True
+
+
+def test_p171_category_freeze_points_omit_when_empty_and_remap_on_light_path():
+    from pdos_next.domain.projects.npi.rules import applicable_freeze_points
+    from pdos_next.domain.projects.npi.starter import presets
+
+    legacy = Framework.model_validate(FRAMEWORK)
+    assert "freeze_points" not in legacy.model_dump(mode="json")
+
+    for entry in presets("new_product"):
+        fw = Framework.model_validate(entry["framework"])
+        assert len(fw.freeze_points) >= 2
+        dumped = fw.model_dump(mode="json")
+        assert len(dumped["freeze_points"]) == len(fw.freeze_points)
+
+        light_fps = applicable_freeze_points(fw, dict.fromkeys(PATH_FIELDS, False), "light")
+        assert all(fp.stage not in {"evt", "dvt"} for fp in light_fps)
+        assert any(fp.stage == "prototype_validation" for fp in light_fps)
+
+    smart_deriv = next(
+        entry["framework"]
+        for entry in presets("derivative")
+        if entry["key"] == "smart_appliance"
+    )
+    deriv_fw = Framework.model_validate(smart_deriv)
+    assert len(deriv_fw.freeze_points) >= 1
+    no_change_fps = applicable_freeze_points(
+        deriv_fw,
+        {"has_id_enclosure_change": False, "has_pcba_change": False},
+        "light",
+    )
+    assert "deriv_change_freeze" not in {fp.key for fp in no_change_fps}
+    pcba_fps = applicable_freeze_points(
+        deriv_fw,
+        {"has_id_enclosure_change": False, "has_pcba_change": True},
+        "light",
+    )
+    assert "deriv_change_freeze" in {fp.key for fp in pcba_fps}

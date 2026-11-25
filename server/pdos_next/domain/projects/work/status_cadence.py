@@ -13,6 +13,7 @@ drafts or publishes; it only reads the cadence timing and the latest update.
 """
 
 from datetime import UTC, datetime, timedelta
+from uuid import UUID
 
 from sqlalchemy import func, select, text
 
@@ -144,3 +145,43 @@ def cadence_view(s, ctx, product_id, project_id):
         ),
     }
     return result
+
+
+def batch_cadence_states(s, tenant_id, project_ids, latest_by_project, *, at=None):
+    """Single-query batch cadence read across visible projects (zero N+1)."""
+    if not project_ids:
+        return {}
+    instant = at or now()
+    rows = s.execute(
+        text(
+            "SELECT p.project_id, c.rule_id, c.owner_id, c.schedule, c.activated_at "
+            "FROM unnest(CAST(:pids AS uuid[])) AS p(project_id) "
+            "CROSS JOIN LATERAL public.project_status_cadence(:t, p.project_id) AS c"
+        ),
+        {"t": UUID(str(tenant_id)), "pids": [UUID(str(pid)) for pid in project_ids]},
+    ).all()
+    out = {}
+    for row in rows:
+        pid = UUID(str(row.project_id))
+        schedule = Schedule.model_validate(row.schedule)
+        latest_raw = latest_by_project.get(pid)
+        if isinstance(latest_raw, str):
+            latest_dt = datetime.fromisoformat(latest_raw.replace("Z", "+00:00"))
+        else:
+            latest_dt = latest_raw
+        out[pid] = {
+            "rule_id": str(row.rule_id),
+            "owner_id": str(row.owner_id),
+            "first_at": _aware(schedule.first_at).isoformat(),
+            "interval_seconds": schedule.interval_seconds,
+            "calendar": schedule.calendar,
+            "original_timezone": schedule.original_timezone,
+            "activated_at": _aware(row.activated_at).isoformat(),
+            **state(
+                schedule,
+                activated_at=row.activated_at,
+                latest_update_at=latest_dt,
+                at=instant,
+            ),
+        }
+    return out

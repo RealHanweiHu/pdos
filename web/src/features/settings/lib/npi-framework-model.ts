@@ -13,6 +13,13 @@ export type OutcomeDef = {
   when_any: string[];
 };
 export type MetricDef = { key: string; name: string; stage: string; minimum_percent: number };
+export type FreezePointDef = {
+  key: string;
+  name: string;
+  stage: string;
+  scope: string;
+  when_any: string[];
+};
 export type CategoryAttributeDef = { key: string; name: string; affects_full_path: boolean };
 export type TaskBlueprintDef = {
   key: string;
@@ -35,6 +42,7 @@ export type FrameworkDoc = {
   stages: StageDef[];
   outcomes: OutcomeDef[];
   metrics: MetricDef[];
+  freeze_points: FreezePointDef[];
   task_blueprints: TaskBlueprintDef[];
 };
 
@@ -109,6 +117,13 @@ export function normalizeFramework(raw: Partial<FrameworkDoc> | null | undefined
       stage: metric.stage,
       minimum_percent: Number(metric.minimum_percent ?? 90),
     })),
+    freeze_points: (source.freeze_points ?? []).map(fp => ({
+      key: fp.key,
+      name: fp.name,
+      stage: fp.stage,
+      scope: fp.scope,
+      when_any: [...(fp.when_any ?? [])],
+    })),
     task_blueprints: (source.task_blueprints ?? []).map(bp => ({
       key: bp.key,
       title: bp.title,
@@ -142,6 +157,17 @@ export function serializeFramework(doc: FrameworkDoc): Record<string, unknown> {
       ...(outcome.collaborator_roles.length ? { collaborator_roles: outcome.collaborator_roles } : {}),
     })),
     metrics: doc.metrics,
+    ...(doc.freeze_points.length
+      ? {
+          freeze_points: doc.freeze_points.map(fp => ({
+            key: fp.key,
+            name: fp.name,
+            stage: fp.stage,
+            scope: fp.scope,
+            ...(fp.when_any.length ? { when_any: fp.when_any } : {}),
+          })),
+        }
+      : {}),
     ...(doc.task_blueprints.length
       ? {
           task_blueprints: doc.task_blueprints.map(bp => ({
@@ -191,6 +217,7 @@ export function removeStageCascade(doc: FrameworkDoc, stageKey: string): Framewo
     stages: doc.stages.filter(s => s.key !== stageKey),
     outcomes: doc.outcomes.filter(o => o.stage !== stageKey),
     metrics: doc.metrics.filter(m => m.stage !== stageKey),
+    freeze_points: doc.freeze_points.filter(fp => fp.stage !== stageKey),
     task_blueprints: doc.task_blueprints
       .filter(bp => bp.stage !== stageKey)
       .map(bp => ({

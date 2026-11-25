@@ -77,7 +77,14 @@ export function personalAttentionHref(value: PersonalAttentionItem) {
   if (!value.project) return null;
   // A task item opens that task's detail, not just the project; a commitment to check
   // opens 计划 → 承诺与外部等待, where the fulfilment is recorded.
-  const place: Record<string, string> = value.kind === "task" ? { projectView: "tasks", task: value.source.id } : value.kind === "promise_review" ? { projectView: "plan", panel: "commitments" } : {};
+  const place: Record<string, string> =
+    value.kind === "task" || value.kind === "task_progress_prompt"
+      ? { projectView: "tasks", task: value.source.id }
+      : value.kind === "promise_review" || value.kind === "my_commitment_due" || value.kind === "external_wait"
+        ? { projectView: "plan", panel: "commitments" }
+        : value.kind === "supply_commitment_check"
+          ? { projectView: "builds", panel: "supply" }
+          : {};
   return `/?${new URLSearchParams({ area: "cockpit", category: value.category.id, project: value.project.id, ...place })}`;
 }
 const failureMessage = (failure: unknown) => failure instanceof Error ? failure.message : "注意项读取失败，请重试。";

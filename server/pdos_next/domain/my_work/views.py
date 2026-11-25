@@ -307,6 +307,14 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, view="
                 person = people.get(UUID(item["owner_id"]))
                 item["owner_name"] = person.name if person else None
         updates = latest_work_updates(session, ctx, rows)
+        from pdos_next.domain.projects.work.status_cadence import batch_cadence_states
+
+        cadences = batch_cadence_states(
+            session,
+            ctx.tenant_id,
+            [row.id for row in rows],
+            {pid: u["created_at"] for pid, u in updates.items() if u and u.get("created_at")},
+        )
         source_states = {
             identity: source_status(session, row) for identity, row in artifacts.items()
         }
@@ -361,6 +369,8 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, view="
                     "status": row.status,
                     "created_at": row.created_at.isoformat(),
                     "latest_status_update": updates.get(row.id),
+                    "status_cadence_configured": row.id in cadences,
+                    "status_update_missing": bool(cadences.get(row.id, {}).get("missing")),
                     "governance": governance_summary(session, ctx, row),
                     "source_status": state,
                     "definition": {

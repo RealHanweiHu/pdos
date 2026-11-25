@@ -67,6 +67,38 @@ export function summarySchedule(calendar: "weekly_monday" | "weekdays", zone: st
 
 export function summaryLocalClock(instant: string, zone: string) { const p = parts(Date.parse(instant), zone); return `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`; }
 
+/** D447: compute the next weekly slot ISO for weekday (0=Sun..6=Sat) + HH:MM in IANA zone. */
+export function weeklySlotSchedule(weekday: number, zone: string, clock = "17:00", now = Date.now()): string {
+  if (!Number.isInteger(weekday) || weekday < 0 || weekday > 6) throw new Error("请选择有效的星期几。");
+  if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(clock)) throw new Error("请选择有效的起草时间。");
+  const p = parts(now, zone), today = new Date(Date.UTC(p.year, p.month - 1, p.day));
+  for (let n = 0; n < 15; n++) {
+    const day = new Date(today.getTime() + n * 86400000);
+    if (day.getUTCDay() !== weekday) continue;
+    try {
+      const instant = localInstant(day, clock, zone);
+      if (instant > now) return new Date(instant).toISOString();
+    } catch { /* Skip missing DST wall slot. */ }
+  }
+  throw new Error("未找到有效的下一次周期时点，请核对时区。");
+}
+
+/** Extract { weekday (0..6), clock ("HH:MM") } in `zone` from an ISO string, or defaults. */
+export function weeklySlotFromIso(instant: string, zone: string): { weekday: number; clock: string } {
+  const parsed = Date.parse(instant);
+  if (!Number.isFinite(parsed)) return { weekday: 4, clock: "17:00" };
+  try {
+    const p = parts(parsed, zone);
+    const day = new Date(Date.UTC(p.year, p.month - 1, p.day));
+    return {
+      weekday: day.getUTCDay(),
+      clock: `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`,
+    };
+  } catch {
+    return { weekday: 4, clock: "17:00" };
+  }
+}
+
 export type SummaryTemplate = { id: string; title: string; groups: SummaryGroupId[]; kinds: string[] };
 export type SummaryOptions = { version: "personal-summary-options/v1"; principal_id: string; category_id: string; product_id: string | null; default_template: string | null; reason: string; basis: { saved_role: string | null; current_duty_roles: string[]; project_manager: boolean }; templates: SummaryTemplate[] };
 export function parseSummaryOptions(v: unknown, principalId: string, categoryId: string, productId: string | null = null): SummaryOptions {

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowClockwise, ArrowUpRight, FloppyDisk, X } from "@phosphor-icons/react";
 import { BarList, Donut, Swimlanes, type Lane, type LaneItem, type VizTone } from "@/components/ui/viz";
-import { dateText, emptyView, filterOptions, filterRows, groupRows, healthTone, readProjectCockpit, readSavedViews, saveView, UNSET, writeSavedViews, type CockpitApi, type CockpitFocus, type CockpitRow, type CockpitView, type ProjectCockpit, type SavedView } from "@/lib/project-cockpit";
+import { available, dateText, emptyView, filterOptions, filterRows, groupRows, healthTone, readProjectCockpit, readSavedViews, saveView, UNSET, writeSavedViews, type CockpitApi, type CockpitFocus, type CockpitRow, type CockpitView, type ProjectCockpit, type SavedView } from "@/lib/project-cockpit";
 import s from "./project-manager-cockpit.module.css";
 
 type Props = { api: CockpitApi; principalId: string; onOpenProject: (categoryId: string, projectId: string) => void };
@@ -82,7 +82,13 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
     <p className={s.summary} aria-label="驾驶舱汇总">
       <span>在办 <b>{data.summary.active}</b></span>
       <button type="button" className={s.count} aria-pressed={view.focus === "my_decisions"} onClick={() => focus("my_decisions")} data-alert={data.summary.my_stage_decisions > 0 || undefined}>待我决定的阶段评审 <b>{data.summary.my_stage_decisions}</b></button>
-      <span className={s.pending}>{([["资源冲突", data.summary.resource_conflicts], ["状态更新缺失", data.summary.status_updates_missing], ["小Pai 例外", data.summary.agent_exceptions]] as const).map(([label, metric]) => <span key={label} className={s.unavailable} title={metric.reason}>{label} <b>未接入</b></span>)}</span>
+      <span className={s.pending}>{([["资源冲突", data.summary.resource_conflicts, "resource_conflicts"], ["状态更新缺失", data.summary.status_updates_missing, "missing_updates"], ["小Pai 例外", data.summary.agent_exceptions, ""]] as const).map(([label, metric, focusKey]) =>
+        available(metric)
+          ? (focusKey
+            ? <button type="button" key={label} className={s.count} aria-pressed={view.focus === focusKey} onClick={() => focus(focusKey)} data-alert={metric.count > 0 || undefined}>{label} <b>{metric.count}</b></button>
+            : <span key={label}>{label} <b>{metric.count}</b></span>)
+          : <span key={label} className={s.unavailable} title={metric.reason}>{label} <b>未接入</b></span>
+      )}</span>
     </p>
 
     <div className={s.toolbar}>
@@ -152,6 +158,8 @@ function Row({ row, principalId, onOpenProject }: { row: CockpitRow; principalId
     </details>
     <div className={s.tail}>
       <span className={s.risk} data-has={row.risk_count > 0 || undefined}>风险 <b>{row.risk_count}</b></span>
+      {row.status_update_missing && <span className={s.decide}>状态更新缺失</span>}
+      {row.resource_conflict && <span className={s.muted}>资源冲突</span>}
       {row.my_decision && <span className={s.decide}>待我决定</span>}
       {!row.my_decision && row.review_pending && <span className={s.muted}>评审待负责人决定</span>}
     </div>

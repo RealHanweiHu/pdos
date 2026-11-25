@@ -643,6 +643,47 @@ def overview(s, ctx, product_id, project_id):
     updates = work.get("updates", []) if work.get("available") is not False else []
     latest = updates[0] if updates else None
 
+    def _read_cadence():
+        from pdos_next.domain.projects.work.status_cadence import batch_cadence_states
+
+        found = batch_cadence_states(
+            s,
+            ctx.tenant_id,
+            [project.id],
+            {project.id: latest["created_at"]} if latest and latest.get("created_at") else {},
+            at=at,
+        ).get(project.id)
+        return {
+            "available": True,
+            "configured": found is not None,
+            "cadence": found,
+        }
+
+    status_cycle = _section(_read_cadence)
+    if (
+        status_cycle.get("available") is True
+        and status_cycle.get("cadence")
+        and status_cycle["cadence"].get("missing")
+    ):
+        cadence_info = status_cycle["cadence"]
+        actions.append(
+            _action(
+                "decide",
+                "status_update_missing",
+                "项目状态更新缺失",
+                "已过设定周期的发布宽限期（1 个工作日），请确认起草候选或具名发布状态更新。",
+                owner,
+                due_at=cadence_info.get("missing_since"),
+                view="tasks",
+                panel=None,
+                source={
+                    "type": "status_cadence",
+                    "id": cadence_info.get("rule_id"),
+                    "revision": None,
+                },
+            )
+        )
+
     return {
         "version": "project-overview/v1",
         "as_of": at.isoformat(),
@@ -693,10 +734,7 @@ def overview(s, ctx, product_id, project_id):
             }
             if latest
             else None,
-            "cycle": {
-                "available": False,
-                "reason": "状态更新周期尚未接入（由自动化规则提供）；暂不判定“状态更新缺失”。",
-            },
+            "cycle": status_cycle,
         },
         "agent_duty": _section(lambda: _duty(s, ctx, product_id, project_id, at)),
     }

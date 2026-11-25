@@ -15,6 +15,8 @@ export type PortfolioProject = {
     can_ask_pai?: boolean;
     owner_name?: string | null;
     latest_status_update?: NamedProjectUpdate | null;
+    status_cadence_configured?: boolean;
+    status_update_missing?: boolean;
   };
   category: PortfolioCategory;
   product: PortfolioProduct;

@@ -1,4 +1,4 @@
-import { parseSummarySelection, summaryLocalClock, type SummarySelection } from "./personal-summary";
+import { parseSummarySelection, summaryLocalClock, weeklySlotSchedule, type SummarySelection } from "./personal-summary";
 
 /** AutomationRule transport. Service authority and trigger admission remain server-owned. */
 export type WorkspaceApi = <T>(path: string, body?: unknown) => Promise<T>;
@@ -137,11 +137,15 @@ export function parseAutomationTemplates(v: unknown): AutomationTemplate[] {
   return structuredClone(v.templates) as AutomationTemplate[];
 }
 /** Prefill only; the owner reviews every field, and activation is still one confirmation. */
-export function statusUpdateFormPatch(template: AutomationTemplate, skills: AutomationList["skills"]): Partial<AutomationForm> {
+export function statusUpdateFormPatch(template: AutomationTemplate, skills: AutomationList["skills"], now = Date.now()): Partial<AutomationForm> {
   const d = template.defaults;
   if (template.key !== STATUS_UPDATE_TEMPLATE || !d) throw new Error("所选模板不是状态更新周期。");
   if (!skills.some(row => row.key === "work_management")) throw new Error("当前目录中没有项目工作技能，不能设置状态更新起草。");
-  return { template: STATUS_UPDATE_TEMPLATE, personalSummary: null, calendar: "", triggerKind: "schedule", name: d.name, goal: d.goal, purpose: d.purpose, stop: d.stop_condition, skills: ["work_management"], interval: String(d.interval_seconds), timezone: d.original_timezone, cooldown: String(d.cooldown_seconds), maxRuns: "52", expiry: "" };
+  let firstAt = "";
+  if (d.interval_seconds === 7 * 86400) {
+    try { firstAt = weeklySlotSchedule(4, d.original_timezone, "17:00", now); } catch { firstAt = ""; }
+  }
+  return { template: STATUS_UPDATE_TEMPLATE, personalSummary: null, calendar: "", triggerKind: "schedule", firstAt, name: d.name, goal: d.goal, purpose: d.purpose, stop: d.stop_condition, skills: ["work_management"], interval: String(d.interval_seconds), timezone: d.original_timezone, cooldown: String(d.cooldown_seconds), maxRuns: "52", expiry: "" };
 }
 export function blankAutomationLocal(scope: AutomationScope): AutomationLocal { return { schema_version: 1, scope: structuredClone(scope), selectedRuleId: null, editRuleId: null, form: blankAutomationForm(), pending: null }; }
 export function restoreAutomationLocal(v: unknown, scope: AutomationScope): AutomationLocal | null {

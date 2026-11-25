@@ -4,7 +4,7 @@ An internal check time never proves delivery, a counterparty commitment or an
 external overdue result. Actual clock computation remains with the wait owner.
 """
 
-from sqlalchemy import DateTime, String, and_, cast, func, literal, select
+from sqlalchemy import DateTime, String, and_, case, cast, func, literal, select
 
 from pdos_next.core import models as registered_models  # noqa: F401 -- ordinary native registry
 from pdos_next.domain.my_work.attention_common import columns
@@ -29,10 +29,18 @@ def queries(ctx, queue=None):
         transferring = name == "receive"
         kind = "external_wait_transfer" if transferring else "external_wait"
         person = row.body["transfer"]["to_id"] if transferring else row.body["responsible_id"]
+        check_at = cast(row.body["next_check_at"].astext, DateTime(timezone=True))
+        check_due = and_(check_at.is_not(None), check_at <= func.transaction_timestamp())
         reason = (
             "这条等待有待你接收的责任转交请求；接受后才转移责任。内部检查不代表对方承诺或外部超期。"
             if transferring
-            else "你是当前内部跟进责任人；下次检查仅为内部安排，不表示已有效送达或对方已超期。"
+            else case(
+                (
+                    check_due,
+                    "已到或已过内部检查日：对方是否已有回复或需设新检查日？一句话即可由小Pai转为更新候选；内部检查不表示对方超期。",
+                ),
+                else_="你是当前内部跟进责任人；下次检查仅为内部安排，不表示已有效送达或对方已超期。",
+            )
         )
         query = (
             select(
@@ -60,10 +68,12 @@ def queries(ctx, queue=None):
                     target="project",
                     due_at=None
                     if transferring
-                    else cast(row.body["next_check_at"].astext, DateTime(timezone=True)),
+                    else check_at,
                     details=func.jsonb_build_object(
                         "view",
                         "work",
+                        "due_prompt",
+                        False if transferring else case((check_due, True), else_=False),
                         "blocking",
                         row.body["blocking"].as_boolean(),
                         "next_check_at",

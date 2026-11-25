@@ -38,6 +38,9 @@ export type WorkRow = {
   title: string;
   project: string;
   projectId?: string;
+  productId?: string;
+  categoryId?: string;
+  duePrompt?: boolean;
   /** Who promised whom, for commitment rows. */
   party?: string;
   kind: WorkKind;
@@ -105,9 +108,12 @@ export function responsibilityRows(
             id: `attention:${item.id}`,
             title: item.title,
             projectId: item.project?.id,
+            productId: item.product?.id,
+            categoryId: item.category.id,
+            duePrompt: item.details.due_prompt === true,
             project: item.project?.name ?? item.category.name,
             kind: item.queue,
-            state: stateNames[item.state] ?? "待办理",
+            state: item.details.due_prompt === true ? `到期追问 · ${stateNames[item.state] ?? "待办理"}` : stateNames[item.state] ?? "待办理",
             due: workDate(item.due_at),
             dateKind: "期限",
             facts: [

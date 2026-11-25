@@ -23,9 +23,9 @@ import styles from "./project-professional.module.css";
 
 const summaries: Partial<Record<string, typeof ProjectBuildEngineering>> = { build: ProjectBuildEngineering, manufacturing: ProjectManufacturingPreparation, pilots: ProjectPilots, packages: ProjectReleasePackages, external: ProjectExternalHandoffs, exceptions: ProjectReleasePackages };
 
-export function ProjectProfessional({ view, categoryId, productId, projectId, principalId, api, readVersion, productName = "当前型号", initialPanel = "", onSaved }: {
+export function ProjectProfessional({ view, categoryId, productId, projectId, principalId, api, readVersion, productName = "当前型号", initialPanel = "", onSaved, onAskPai }: {
   view: ProfessionalView; categoryId: string; productId: string; projectId: string;
-  principalId: string; api: typeof browserApi; readVersion: number; productName?: string; initialPanel?: string; onSaved?: () => void;
+  principalId: string; api: typeof browserApi; readVersion: number; productName?: string; initialPanel?: string; onSaved?: () => void; onAskPai?: (prompt?: string) => void;
 }) {
   const [selected, setSelected] = useState<Record<string, string>>({ [view]: initialPanel });
   const [routePanel, setRoutePanel] = useState(`${view}:${initialPanel}`);
@@ -86,11 +86,11 @@ export function ProjectProfessional({ view, categoryId, productId, projectId, pr
     {recordPanels.has(panel) && <ProjectProfessionalRecords key={`${projectId}:${panel}`} api={scoped} productId={productId} projectId={projectId} panel={panel} readVersion={readVersion + savedVersion} initialBuild={intent.target.build} onEdit={editRecord}/>}
     {Summary && <Summary {...scope}/>}
     {(inlineVisited || inline) && <div className={styles.body} hidden={!inline}>
-      <Workspace key={`inline:${principalId}:${categoryId}:${productId}:${projectId}`} categoryId={categoryId} projectId={projectId} fixedProductId={productId} onSaved={saved} embeddedPanel={inline ? panel : ""}/>
+      <Workspace key={`inline:${principalId}:${categoryId}:${productId}:${projectId}`} categoryId={categoryId} projectId={projectId} fixedProductId={productId} onSaved={saved} onAskPai={onAskPai} embeddedPanel={inline ? panel : ""}/>
     </div>}
     {(drawerVisited || drawer.open) && <RetainedSheet open={drawer.open} title={drawerLabel} onClose={() => setDrawer(current => ({ ...current, open: false }))}>
       <div id="project-professional-editor" className={styles.body}>
-        <Workspace key={`drawer:${principalId}:${categoryId}:${productId}:${projectId}`} categoryId={categoryId} projectId={projectId} fixedProductId={productId} onSaved={saved} embeddedPanel={drawer.open ? drawer.panel : ""}/>
+        <Workspace key={`drawer:${principalId}:${categoryId}:${productId}:${projectId}`} categoryId={categoryId} projectId={projectId} fixedProductId={productId} onSaved={saved} onAskPai={onAskPai} embeddedPanel={drawer.open ? drawer.panel : ""}/>
       </div>
     </RetainedSheet>}
   </section></ProfessionalTargetContext.Provider>;

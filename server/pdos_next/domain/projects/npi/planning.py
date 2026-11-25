@@ -32,6 +32,7 @@ from .rules import (
     Framework,
     Source,
     applicable,
+    applicable_freeze_points,
     attributes,
     blueprint_estimates,
     check,
@@ -560,6 +561,7 @@ def validate_plan(s, ctx, project, link, plan_basis, schedule, reads, *, allow_u
             "item_versions": definition["item_versions"],
         }
     )
+    freezes = applicable_freeze_points(fw, risk, path)
     return {
         "framework": {"id": str(row.id), "revision": row.revision},
         **({"activation_mode": fw.activation_mode} if fw.activation_mode != "all" else {}),
@@ -573,6 +575,11 @@ def validate_plan(s, ctx, project, link, plan_basis, schedule, reads, *, allow_u
         "definition_id": definition["id"],
         "stages": [item.model_dump(mode="json") for item in stages],
         "outcomes": [item.model_dump(mode="json") for item in outcomes],
+        **(
+            {"freeze_points": [item.model_dump(mode="json") for item in freezes]}
+            if freezes
+            else {}
+        ),
         **({"waivers": waivers} if waivers else {}),
         "metrics": [item.model_dump(mode="json") for item in metrics],
         "assignments": {

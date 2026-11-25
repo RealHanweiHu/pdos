@@ -222,6 +222,121 @@ def _domain_facts(s: Session, ctx, project, wanted: set[str]) -> dict[str, dict]
                     "source": "domain_release_package",
                 }
                 break
+
+    report_keys = wanted & {"performance_report", "reliability_report", "software_test_report"}
+    if report_keys:
+        from pdos_next.domain.verification.preparation.models import FormalVerificationRequest
+        from pdos_next.domain.verification.results.models import TestResultProjection
+        from pdos_next.domain.verification.results.service import stage_projection
+
+        keyword_rules = {
+            "performance_report": (
+                "性能",
+                "performance",
+                "温升",
+                "噪音",
+                "功耗",
+                "续航",
+                "射频",
+                "流量",
+                "压力",
+                "functional",
+                "功能",
+            ),
+            "reliability_report": (
+                "可靠",
+                "reliability",
+                "寿命",
+                "老化",
+                "跌落",
+                "环境",
+                "高低温",
+                "冷热冲击",
+                "振动",
+                "防水",
+                "盐雾",
+                "alt",
+                "halt",
+            ),
+            "software_test_report": (
+                "软件",
+                "固件",
+                "firmware",
+                "software",
+                "ota",
+                "app",
+                "协议",
+                "通讯",
+                "ble",
+                "wifi",
+                "蓝牙",
+                "联调",
+            ),
+        }
+        projections = list(
+            s.scalars(
+                select(TestResultProjection)
+                .where(
+                    TestResultProjection.tenant_id == ctx.tenant_id,
+                    TestResultProjection.product_id == project.product_id,
+                    TestResultProjection.project_id == project.id,
+                    TestResultProjection.result == "pass",
+                )
+                .order_by(TestResultProjection.created_at.desc(), TestResultProjection.id)
+                .limit(100)
+            )
+        )
+        soft_errors = SOURCE_ERRORS | {"INTEGRATION_REQUIRED", "QUALIFICATION_REQUIRED"}
+        for proj in projections:
+            try:
+                proj_view = stage_projection(s, ctx, project, proj.id, proj.revision)
+            except DomainError as error:
+                if error.code not in soft_errors:
+                    raise
+                continue
+            if not proj_view.get("final") or proj_view.get("result") != "pass":
+                continue
+            req = s.scalar(
+                select(FormalVerificationRequest)
+                .where(
+                    FormalVerificationRequest.tenant_id == ctx.tenant_id,
+                    FormalVerificationRequest.product_id == project.product_id,
+                    FormalVerificationRequest.project_id == project.id,
+                    FormalVerificationRequest.request_id == proj.request_id,
+                )
+                .order_by(FormalVerificationRequest.revision.desc())
+                .limit(1)
+            )
+            snapshot = (req.request_snapshot or {}) if req is not None else {}
+            item_parts = [
+                f"{item.get('feature', '')} {item.get('name', '')} {item.get('item_id', '')}"
+                for item in (snapshot.get("items") or ())
+                if isinstance(item, dict)
+            ]
+            cov_parts = [
+                str((entry.get("coverage") or {}).get("item_id", ""))
+                for entry in (proj_view.get("computed_results") or ())
+                if isinstance(entry, dict)
+            ]
+            haystack = " ".join(
+                [
+                    getattr(req, "purpose", "") or "",
+                    str(snapshot.get("title", "")),
+                    *item_parts,
+                    *cov_parts,
+                ]
+            ).lower()
+            ref = {
+                "projection_id": str(proj.id),
+                "run_id": str(proj.run_id),
+                "revision": proj.revision,
+                "source": "domain_test_run",
+            }
+            for rkey in sorted(report_keys):
+                if rkey not in found and any(kw in haystack for kw in keyword_rules[rkey]):
+                    found[rkey] = ref
+            if report_keys <= found.keys():
+                break
     return found
 
 

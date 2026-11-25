@@ -70,6 +70,9 @@ test("legacy frameworks omit default fields on serialization while category pres
       { key: "motor_nv", name: "电机声学报告", stage: "evt", role: "mechanical", redline: false, when_any: ["has_motor"] },
     ],
     metrics: [{ key: "yield", name: "直通率", stage: "evt", minimum_percent: 96 }],
+    freeze_points: [
+      { key: "fp_mold", name: "开模图纸冻结", stage: "evt", scope: "结构 3D 分型面与公差锁定", when_any: ["has_motor"] },
+    ],
     task_blueprints: [
       { key: "t1", title: "规格评审", stage: "planning", discipline: "npi", role: "product_manager", deliverable: "规格书", outcome_keys: ["spec"], depends_on: [], min_days: 2, max_days: 4, when_any: [] },
       { key: "t2", title: "电机声学摸底", stage: "evt", discipline: "engineering", role: "mechanical", deliverable: "声学报告", outcome_keys: ["motor_nv"], depends_on: ["t1"], min_days: 3, max_days: 6, when_any: ["has_motor"] },
@@ -77,6 +80,7 @@ test("legacy frameworks omit default fields on serialization while category pres
   });
   const attrs = allConditionAttributes(undefined, enriched.custom_attributes);
   assert.ok(attrs.some(a => a.key === "has_motor" && a.custom));
+  assert.equal(serializeFramework(enriched).freeze_points.length, 1);
 
   const withoutOutcome = removeOutcomeCascade(enriched, "motor_nv");
   assert.deepEqual(withoutOutcome.task_blueprints[1].outcome_keys, []);
@@ -87,6 +91,7 @@ test("legacy frameworks omit default fields on serialization while category pres
   const withoutEvt = removeStageCascade(enriched, "evt");
   assert.equal(withoutEvt.stages.length, 1);
   assert.equal(withoutEvt.outcomes.length, 1);
+  assert.equal(withoutEvt.freeze_points.length, 0);
   assert.equal(withoutEvt.task_blueprints.length, 1);
 });
 

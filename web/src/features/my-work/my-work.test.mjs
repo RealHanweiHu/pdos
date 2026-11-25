@@ -151,3 +151,22 @@ test("the work list only reports zero after all readings finish successfully", (
   assert.doesNotMatch(render({ loading: false, error: "暂不可读" }), /0 项需要关注/);
   assert.match(render({ loading: false }), /0 项需要关注/);
 });
+
+test("deterministic due-prompt attention rows expose one-sentence progress intake reply", () => {
+  const attention = {
+    id: "task_progress_prompt:t-1", kind: "task_progress_prompt", queue: "decide",
+    source: { id: "t-1" }, details: { due_prompt: true, work_task_id: "t-1" },
+    category: { id: "cat", name: "品类" }, product: { id: "prod", name: "型号" }, project: { id: "proj", name: "项目" },
+    title: "模具滑块评审", state: "in_progress", reason: "进行中超 1 个工作日无新记录",
+    responsible: { name: "本人" }, due_at: "2026-10-16T09:00:00Z", valid_until: null, target: "project",
+  };
+  const mapped = workItems.responsibilityRows([attention], [], []);
+  assert.equal(mapped.length, 1);
+  assert.equal(mapped[0].duePrompt, true);
+  assert.match(mapped[0].state, /到期追问/);
+  const html = renderToStaticMarkup(React.createElement(MyWorkList, {
+    api: async () => ({}), rows: mapped, readings: [{ name: "待决定", loading: false, error: "", more: false, retry() {} }],
+    onOpenProject() {}, onOpenRun() {},
+  }));
+  assert.match(html, /一句话回复进展/);
+});

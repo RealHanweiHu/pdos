@@ -71,3 +71,61 @@ def test_merged_outcome_alias_uses_the_actual_review_key(monkeypatch, decision):
                       {"status": "draft"})
     assert result[0]["state"] == ("READY" if decision == "accepted" else "UNKNOWN")
     assert bool(result[0]["ref"]) is (decision == "accepted")
+
+
+def test_p171_domain_test_run_auto_satisfies_matching_npi_test_reports(monkeypatch):
+    from pdos_next.domain.projects.governance import npi_outcomes
+    from pdos_next.domain.verification.results import service as results_service
+
+    proj_perf = SimpleNamespace(
+        id=uuid4(), run_id=uuid4(), request_id=uuid4(), revision=1, result="pass"
+    )
+    proj_unreviewed = SimpleNamespace(
+        id=uuid4(), run_id=uuid4(), request_id=uuid4(), revision=1, result="pass"
+    )
+    proj_fw = SimpleNamespace(
+        id=uuid4(), run_id=uuid4(), request_id=uuid4(), revision=2, result="pass"
+    )
+    requests_by_id = {
+        proj_perf.request_id: SimpleNamespace(
+            purpose="EVT 整机性能与温升摸底验证",
+            request_snapshot={"title": "泵流量压力测试", "items": [{"feature": "最大充气压力"}]},
+        ),
+        proj_unreviewed.request_id: SimpleNamespace(
+            purpose="DVT 高低温冷热冲击可靠性寿命试验",
+            request_snapshot={"title": "环境可靠性", "items": []},
+        ),
+        proj_fw.request_id: SimpleNamespace(
+            purpose="OTA 升级与 BLE 蓝牙固件回归",
+            request_snapshot={"title": "嵌入式软件联调", "items": []},
+        ),
+    }
+
+    def fake_stage_projection(_s, _ctx, _project, identity, revision):
+        return {
+            "id": str(identity),
+            "revision": revision,
+            "result": "pass",
+            "final": identity != proj_unreviewed.id,
+            "computed_results": [],
+        }
+
+    monkeypatch.setattr(results_service, "stage_projection", fake_stage_projection)
+
+    req_iter = iter([requests_by_id[proj_perf.request_id], requests_by_id[proj_fw.request_id]])
+    fake_session = SimpleNamespace(
+        scalars=lambda _q: [proj_perf, proj_unreviewed, proj_fw],
+        scalar=lambda _q: next(req_iter),
+    )
+    project = SimpleNamespace(id=uuid4(), product_id=uuid4(), visibility="category")
+    matched = npi_outcomes._domain_facts(
+        fake_session,
+        SimpleNamespace(tenant_id=uuid4()),
+        project,
+        {"performance_report", "reliability_report", "software_test_report"},
+    )
+    assert matched["performance_report"]["source"] == "domain_test_run"
+    assert matched["performance_report"]["projection_id"] == str(proj_perf.id)
+    assert matched["software_test_report"]["projection_id"] == str(proj_fw.id)
+    # Unreviewed (final=False) reliability run must NOT auto-satisfy gate outcome
+    assert "reliability_report" not in matched

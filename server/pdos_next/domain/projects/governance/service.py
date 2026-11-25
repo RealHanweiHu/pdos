@@ -127,6 +127,17 @@ def _framework_template(s, project):
                 "entry_rules": ENTRY.get(stage["key"], ["engineering"]),
                 "outcomes": [v for v in checked["outcomes"] if v["stage"] == stage["key"]],
                 "metrics": [v for v in checked["metrics"] if v["stage"] == stage["key"]],
+                **(
+                    {
+                        "freeze_points": [
+                            v
+                            for v in checked.get("freeze_points", ())
+                            if v["stage"] == stage["key"]
+                        ]
+                    }
+                    if checked.get("freeze_points")
+                    else {}
+                ),
                 "task_key": npi["basis"]["milestones"][stage["key"]],
             }
             for stage in checked["stages"]

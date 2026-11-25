@@ -107,7 +107,14 @@ test("stage review binds the selected fixed metric projections and their source 
 
 test("D682 gate preflight summarizes missing exit checks/metrics and hands structured prompt to Pai",async()=>{
  const { summarizeGatePreflight } = load(path.join(webRoot,"src/lib/project-governance.ts"));
- const stage={id:"stage-dvt",key:"dvt",name:"DVT 设计验证",rules:[],status:"current"};
+ const stage={
+  id:"stage-dvt",
+  key:"dvt",
+  name:"DVT 设计验证",
+  rules:[],
+  freeze_points:[{key:"design_bom_freeze",name:"设计定型与 BOM v1.0 冻结",scope:"冻结工程 BOM v1.0 与安规认证样机状态"}],
+  status:"current",
+ };
  const sample={
   ...structuredClone(data),
   current_stage:stage,
@@ -132,8 +139,10 @@ test("D682 gate preflight summarizes missing exit checks/metrics and hands struc
  assert.equal(preflight.totalChecks,3);
  assert.equal(preflight.blockedChecks.length,1);
  assert.equal(preflight.unknownChecks.length,1);
+ assert.equal(preflight.freezePoints.length,1);
  assert.equal(preflight.specUnfrozen,true);
  assert.equal(preflight.baselineUnapproved,true);
  assert.match(preflight.paiPrompt,/EMC 辐射超标未闭环/);
  assert.match(preflight.paiPrompt,/首测直通率/);
+ assert.match(preflight.paiPrompt,/设计定型与 BOM v1\.0 冻结/);
 });

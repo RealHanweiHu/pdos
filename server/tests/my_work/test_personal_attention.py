@@ -271,3 +271,26 @@ def test_connection_failure_is_retryable_unavailable_and_never_an_empty_page(wor
         endpoint(AttentionPage(queue="receive"), world.ctx)
     assert failure.value.status == 503 and failure.value.code == "SOURCE_UNAVAILABLE"
     assert "items" not in failure.value.payload()
+
+
+def test_due_prompts_target_fact_holders_deterministically_without_llm():
+    from pdos_next.domain.my_work import attention_due_prompts as due_prompts
+
+    ctx = Context(uuid4(), uuid4(), uuid4())
+    assert due_prompts.queries(ctx, "receive") == ()
+    assert due_prompts.queries(ctx, "verify") == ()
+    assert due_prompts.queries(ctx, "external") == ()
+    compiled = [
+        str(q.compile(dialect=postgresql.dialect(), compile_kwargs={"literal_binds": True}))
+        for q in due_prompts.queries(ctx, "decide")
+    ]
+    assert len(compiled) == 2
+    # 1) Task progress prompt targets assignee_id on accepted / in_progress tasks past 1 workday.
+    assert "task_progress_prompt:" in compiled[0]
+    assert "assignee_id" in compiled[0] and str(ctx.requester_id) in compiled[0]
+    assert "work_weekday_add" in compiled[0] and "'due_prompt', true" in compiled[0].lower()
+    # 2) Personal commitment due prompt targets promisor_id (closing D446).
+    assert "my_commitment_due:" in compiled[1]
+    assert "promisor_id" in compiled[1] and "work_commitment_currents" in compiled[1]
+    assert "'model_calls', false" in compiled[1].lower()
+

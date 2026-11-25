@@ -40,7 +40,20 @@ export type ProjectOverview = {
     window_days: number;
   };
   team: { available: true; members: { principal_id: string; name: string; is_owner: boolean; roles: string[]; lead_roles: string[]; open_tasks: number }[]; vacant_roles: string[]; roles_without_lead: string[]; load_note: string } | Unavailable;
-  status_update: { latest: { id: string; actor: Person | null; fact_summary: string; next_steps: string; created_at: string; receipt_id: string } | null; cycle: Unavailable };
+  status_update: {
+    latest: { id: string; actor: Person | null; fact_summary: string; next_steps: string; created_at: string; receipt_id: string } | null;
+    cycle: {
+      available: true;
+      configured: boolean;
+      cadence: {
+        status: "missing" | "awaiting_publication" | "on_track";
+        missing: boolean;
+        missing_since: string | null;
+        current_deadline_at: string | null;
+        next_slot_at: string | null;
+      } | null;
+    } | Unavailable;
+  };
   agent_duty: { available: true; window_days: number; items: { operation: string; label: string; count: number; runs: number }[]; total: number; revocable: boolean; revocation_note: string; counts_as_todo: false } | Unavailable;
 };
 
@@ -52,11 +65,22 @@ export type CockpitRow = {
   exit_conditions: ExitCondition[];
   exit_outcomes: ExitOutcomes;
   latest_update: { first_sentence: string | null; actor: Person; created_at: string } | null;
+  status_update_missing?: boolean;
+  resource_conflict?: boolean;
   risk_count: number; review_pending: boolean; my_decision: boolean;
 };
+export type CockpitCountMetric = { available: true; count: number; project_count?: number; configured_count?: number } | Unavailable;
 export type ProjectCockpit = {
   version: "project-cockpit/v1"; as_of: string; rules: Rule[];
-  summary: { active: number; health: { state: string; label: string; count: number }[]; slipped_nodes: number; my_stage_decisions: number; resource_conflicts: Unavailable; status_updates_missing: Unavailable; agent_exceptions: Unavailable };
+  summary: {
+    active: number;
+    health: { state: string; label: string; count: number }[];
+    slipped_nodes: number;
+    my_stage_decisions: number;
+    resource_conflicts: CockpitCountMetric;
+    status_updates_missing: CockpitCountMetric;
+    agent_exceptions: CockpitCountMetric;
+  };
   items: CockpitRow[]; unavailable_count: number;
 };
 
@@ -99,7 +123,7 @@ export function available<T extends object>(value: T | Unavailable): value is T 
 }
 
 /** Filters a reader can save: project set, category, owner, plus one summary focus. */
-export type CockpitFocus = "" | `health:${string}` | "slipped" | "my_decisions";
+export type CockpitFocus = "" | `health:${string}` | "slipped" | "my_decisions" | "missing_updates" | "resource_conflicts";
 export type CockpitView = { set: string; category: string; owner: string; focus: CockpitFocus };
 export const emptyView: CockpitView = { set: "", category: "", owner: "", focus: "" };
 export const UNSET = "__none__";
@@ -112,6 +136,8 @@ export function filterRows(rows: CockpitRow[], view: CockpitView): CockpitRow[] 
     && (!view.focus
       || (view.focus === "slipped" && row.next_node.slip.state === "late")
       || (view.focus === "my_decisions" && row.my_decision)
+      || (view.focus === "missing_updates" && row.status_update_missing === true)
+      || (view.focus === "resource_conflicts" && row.resource_conflict === true)
       || (view.focus.startsWith("health:") && row.health.state === view.focus.slice(7))));
 }
 

@@ -61,6 +61,7 @@ export function ProjectList({ api, principalId = "", onOpenProject, onOpenPlan =
       stages: governance?.stages.map(s => s.name), at: governance?.stages.findIndex(s => s.status === "current"),
       lead: projectOwner(entry), next: governance?.next_gate_name ?? null, gateDates: commitments.length || timeline?.forecast?.latest_finish ? [commitments.length ? `承诺 ${commitments.map(c => dateLabel(c.promised_at)).join("、")}` : "", timeline?.forecast?.latest_finish ? `预测 ${dateLabel(timeline.forecast.latest_finish)}` : ""].filter(Boolean).join(" · ") : "日期未定",
       note: entry.project.latest_status_update?.fact_summary || entry.project.purpose,
+      statusUpdateMissing: entry.project.status_update_missing === true,
       dates: {
         基线: { label: dateLabel(timeline?.baseline?.latest_finish ?? null) },
         预测: { label: forecast.earliest === forecast.latest ? dateLabel(forecast.latest) : `${dateLabel(forecast.earliest)} — ${dateLabel(forecast.latest)}`,

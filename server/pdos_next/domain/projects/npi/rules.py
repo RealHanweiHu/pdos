@@ -68,6 +68,23 @@ class Metric(StrictModel):
     minimum_percent: int = Field(ge=0, le=100, strict=True)
 
 
+class FreezePoint(StrictModel):
+    key: Key
+    stage: Key
+    name: str = Field(min_length=1, max_length=120)
+    scope: str = Field(min_length=1, max_length=300)
+    when_any: tuple[Key, ...] = ()
+
+    @model_serializer(mode="wrap")
+    def omit_unconditional(self, handler):
+        # An unconditional freeze point is stored without `when_any`, so a stored
+        # framework document reads back unchanged.
+        data = handler(self)
+        if not self.when_any:
+            data.pop("when_any", None)
+        return data
+
+
 class TaskBlueprint(StrictModel):
     key: Key
     stage: Key
@@ -101,6 +118,7 @@ class Framework(StrictModel):
     )
     activation_mode: ActivationMode = "all"
     custom_attributes: tuple[CategoryAttribute, ...] = Field(default=(), max_length=40)
+    freeze_points: tuple[FreezePoint, ...] = Field(default=(), max_length=30)
     task_blueprints: tuple[TaskBlueprint, ...] = Field(default=(), max_length=300)
 
     @property
@@ -120,6 +138,8 @@ class Framework(StrictModel):
             data.pop("activation_mode", None)
         if not self.custom_attributes:
             data.pop("custom_attributes", None)
+        if not self.freeze_points:
+            data.pop("freeze_points", None)
         if not self.task_blueprints:
             data.pop("task_blueprints", None)
         return data
@@ -141,13 +161,16 @@ class Framework(StrictModel):
             raise ValueError("完整路径的 EVT 与 DVT 须成对，轻量路径的样机验证由系统生成")
         if "evt" in stages and stages.index("dvt") != stages.index("evt") + 1:
             raise ValueError("EVT 与 DVT 须相邻且依次排列")
-        for items in (self.outcomes, self.metrics):
+        for items in (self.outcomes, self.metrics, self.freeze_points):
             keys = [item.key for item in items]
             if len(keys) != len(set(keys)) or any(item.stage not in stages for item in items):
-                raise ValueError("成果和指标各自须有唯一键，并引用框架内的阶段")
+                raise ValueError("成果、指标和冻结点各自须有唯一键，并引用框架内的阶段")
         for outcome in self.outcomes:
             if any(cond not in allowed_attrs for cond in outcome.when_any):
                 raise ValueError(f"成果条件引用了未声明的特征键：{outcome.key}")
+        for fp in self.freeze_points:
+            if any(cond not in allowed_attrs for cond in fp.when_any):
+                raise ValueError(f"冻结点条件引用了未声明的特征键：{fp.key}")
         by_key = {outcome.key: outcome for outcome in self.outcomes}
         for key, stage in PERMANENT.items():
             entry = by_key.get(key)
@@ -277,6 +300,14 @@ def applicable(framework: Framework, facts, path):
         for metric in framework.metrics
     ]
     return stages, outcomes, metrics
+
+
+def applicable_freeze_points(framework: Framework, facts: dict, path: str) -> list[FreezePoint]:
+    return [
+        fp.model_copy(update={"stage": _stage_key_for_path(fp.stage, path)})
+        for fp in framework.freeze_points
+        if not fp.when_any or any(facts.get(key) is not False for key in fp.when_any)
+    ]
 
 
 def applicable_blueprints(

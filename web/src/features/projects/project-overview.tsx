@@ -104,6 +104,15 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
       </div>
       <h2 className={own.headline}>{headline}</h2>
       {!latest && <Quiet>还没有状态更新</Quiet>}
+      {available(data.status_update.cycle) && data.status_update.cycle.cadence && (
+        data.status_update.cycle.cadence.missing
+          ? <p role="status" className={own.warn}>状态更新缺失（已过宽限期 {dateText(data.status_update.cycle.cadence.missing_since)}）</p>
+          : data.status_update.cycle.cadence.status === "awaiting_publication"
+            ? <Quiet>本期状态更新待发布（截止 {dateText(data.status_update.cycle.cadence.current_deadline_at)}）</Quiet>
+            : data.status_update.cycle.cadence.next_slot_at
+              ? <Quiet>下次状态更新起草：{dateText(data.status_update.cycle.cadence.next_slot_at)}</Quiet>
+              : null
+      )}
       {health && (health.basis.review_pending || !!health.basis.overdue_commitments.length || !!health.basis.conditions.length) && <details className={own.basis}><summary>健康度依据</summary>
         {(health.basis.review_pending || !!health.basis.overdue_commitments.length) && <p>{[health.basis.review_pending && "阶段评审待决定", health.basis.overdue_commitments.length && `逾期承诺 ${health.basis.overdue_commitments.length} 项`].filter(Boolean).join("；")}</p>}
         {!!health.basis.conditions.length && <ul>{health.basis.conditions.map(c => <li key={c.key}>{c.label}：{c.state}</li>)}</ul>}

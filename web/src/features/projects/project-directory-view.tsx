@@ -13,6 +13,7 @@ export type ProjectMilestones = { baseline: string | null; forecastEarliest: str
 export type ProjectDirectoryEntry = {
   id: string; name: string; code?: string; phase: string | null; health: string | null;
   lead: string; next: string | null; gateDates: string; note: string;
+  statusUpdateMissing?: boolean;
   stages?: string[]; at?: number;
   dates: Record<"基线" | "预测" | "承诺" | "实际", ProjectDirectoryDate>;
   milestones?: ProjectMilestones;
@@ -78,7 +79,7 @@ export function ProjectDirectoryView({ entries, phaseOrder = [], onOpenProject, 
     {view !== "驾驶舱" && entries.length > 0 && (view === "列表" ? <ul className="workspace-rows" aria-label="项目列表">{entries.map(p => <li key={p.id}><button type="button" className="workspace-row" onClick={() => onOpenProject(p.id)}>
       <span className="workspace-row-lead"><Dot tone={healthTone(p.health)} label={`健康度：${p.health ?? "未知"}`}/></span>
       <span className="workspace-row-main"><span className="workspace-row-title">{p.name}</span>{p.next && <span className="workspace-row-sub">下一门禁 · {p.next}</span>}</span>
-      <span className="workspace-row-meta"><span className="workspace-chip">{p.phase ?? "阶段未提供"}</span><Person name={p.lead}/><span className="workspace-row-date" title="承诺日期与预测完成日期">{p.gateDates}</span></span>
+      <span className="workspace-row-meta">{p.statusUpdateMissing && <span className="workspace-chip">状态更新缺失</span>}<span className="workspace-chip">{p.phase ?? "阶段未提供"}</span><Person name={p.lead}/><span className="workspace-row-date" title="承诺日期与预测完成日期">{p.gateDates}</span></span>
     </button></li>)}</ul> : view === "看板" ? <div className={s.board}>
       {phases.map(phase => <section key={phase} aria-label={`${phase}看板`}>
         <h2 className={s.sectionTitle}>{phase}</h2>

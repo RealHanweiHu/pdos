@@ -97,3 +97,34 @@ test("saved custom summary frequency and legacy skill wallet are untouched until
  nodes(env.tree(), n => n.type === "form")[0].props.onSubmit({ preventDefault() {} }); await env.flush(); const value = env.pending("/commands").body.payload.spec;
  assert.deepEqual(value.skill_keys, detail.rule.draft.spec.skill_keys); assert.equal(value.validation_budget_id, id(3)); assert.deepEqual(value.trigger_config, detail.rule.draft.spec.trigger_config);
 });
+
+test("status_update cadence provides visual weekday and clock selector converting to 7-day ISO schedule", async t => {
+ const env = environment(t), workspace = listing();
+ workspace.skills = [{ key: "work_management", version: "0.2.0", digest: "b".repeat(64), name: "项目工作管理" }];
+ await env.flush(); env.respond(env.pending(), workspace); await env.flush();
+ await fill(env, "规则工作", "status_update");
+ env.respond(env.pending("automation-templates"), {
+   version: "automation-templates/v1",
+   templates: [{
+     key: "status_update_draft", name: "状态更新起草", summary: "周期起草", mode: "model", model_calls: true, always_on: false, instantiable: true, queue: "decide", scope: "本项目", basis_label: "按周一至周五估算",
+     defaults: { name: "项目状态更新起草", goal: "起草状态更新", purpose: "周期起草", stop_condition: "已准备", interval_seconds: 604800, original_timezone: "Asia/Shanghai", cooldown_seconds: 3600 },
+   }],
+ });
+ await env.flush();
+ env.respond(env.pending("personal/projects"), { items: [{ category: { id: scope.categoryId, name: "品类" }, product: { id: id(50), name: "型号" }, project: { id: id(60), name: "在办项目", owner_id: scope.principalId, status: "active" } }], next_cursor: null, unavailable_count: 0 });
+ await env.flush();
+ assert.match(env.html(), /每周起草日/);
+ assert.match(env.html(), /起草时刻/);
+ await fill(env, "项目", id(60));
+ await fill(env, "每周起草日", "5");
+ await fill(env, "起草时刻", "16:30");
+ await fill(env, "本人实际预算", id(3));
+ nodes(env.tree(), n => n.type === "form")[0].props.onSubmit({ preventDefault() {} });
+ await env.flush();
+ const saved = env.pending("/commands").body.payload.spec;
+ assert.equal(saved.template, "status_update_draft");
+ assert.equal(saved.trigger_config.project_id, id(60));
+ assert.equal(saved.trigger_config.interval_seconds, 604800);
+ assert.equal(saved.trigger_config.original_timezone, "Asia/Shanghai");
+ assert.ok(Date.parse(saved.trigger_config.first_at) > Date.now());
+});
