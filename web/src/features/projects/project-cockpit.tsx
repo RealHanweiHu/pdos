@@ -34,7 +34,8 @@ export function ProjectCockpit({ api, session, location, onOpenProject, onOpenOv
   // screen until the new reading arrives, instead of remounting it at its first tab.
   const refreshing = !current && reading?.place === place && reading.api === api && reading.portfolio ? reading : null;
   const portfolio = current?.portfolio ?? refreshing?.portfolio ?? null, error = current?.error ?? "";
-  const today = new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const found = location.projectId && portfolio ? findProject(portfolio, location.projectId) : undefined;
   const entry = found && (!location.categoryId || found.category.id === location.categoryId) ? found : undefined;
   useEffect(() => {

@@ -186,9 +186,15 @@ def test_progress_is_verbatim_deterministic_bounded_and_absent_before_four_round
 
 
 def test_real_graph_appends_progress_after_round_four_tools_and_preserves_tool_results():
+    # Return a distinct payload per call so D685 identical-repeat early stop does not
+    # cut off round 5 before verifying both round-4 and round-5 progress notes.
+    class ProgressHost(Host):
+        def read(self, _, spec, arguments, intent_key):
+            return {"actual": spec.name, "arguments": arguments, "step": intent_key}
+
     turns = [ModelTurn(calls=(ToolCall(id=str(i), name="category.read", arguments={}),))
              for i in range(5)] + [final()]
-    host = Host(turns)
+    host = ProgressHost(turns)
     host.runtime_budget = lambda _: 321
     kernel = AgentKernel(host, default_registry(), budget=Budget(model_turns=8, tool_calls=10))
     checkpointer = InMemorySaver()
@@ -200,7 +206,10 @@ def test_real_graph_appends_progress_after_round_four_tools_and_preserves_tool_r
     assert len(state["tool_results"]) == 5 and state["output"]["status"] == "completed"
     assert not any('"server_progress"' in message["content"]
                    for message in host.captured_model_messages[3])
-    assert '"server_progress"' in host.captured_model_messages[4][-1]["content"]
+    # Under 1.5.1 (P147), grounded-reply appends a trailing runtime_state instruction right
+    # after server_progress, so check the tail runtime messages rather than strictly [-1].
+    assert any('"server_progress"' in message["content"]
+               for message in host.captured_model_messages[4][-2:])
 
 
 def test_graph_checkpoints_actual_admitted_messages_and_keeps_complete_verification_results():

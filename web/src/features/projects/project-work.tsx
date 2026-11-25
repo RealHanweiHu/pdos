@@ -36,7 +36,9 @@ const array = <T,>(raw: string | undefined, fallback: T[]): T[] => { try { const
 const zone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 // Times are picked in the viewer's own clock and stored as an exact instant plus that zone.
 const pad = (n: number) => String(n).padStart(2, "0");
-function localNow() { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function localDateTimeInput(d: Date) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function localNow() { return localDateTimeInput(new Date()); }
+function toLocalDateTimeInput(value: string) { if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return `${value}T00:00`; const d = new Date(value); return Number.isFinite(d.getTime()) ? localDateTimeInput(d) : ""; }
 function localInstant(value: string | undefined) { return value && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(value) ? new Date(value).toISOString() : value; }
 // Dates read in words: "10月20日" this year, with the year otherwise; instants as "10/20 14:30".
 const dayLabel = (value: string | null | undefined, withYear = false) => { if (!value) return ""; const at = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00`) : new Date(value); if (!Number.isFinite(at.getTime())) return value.slice(0, 10); return at.toLocaleDateString("zh-CN", withYear || at.getFullYear() !== new Date().getFullYear() ? { year: "numeric", month: "long", day: "numeric" } : { month: "long", day: "numeric" }); };
@@ -169,8 +171,9 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
       } else {
         const planned = selected.plan_task ? plan?.project?.tasks.find(row => (row.lineage_ids ?? [row.id]).includes(selected.plan_task!.id)) : undefined;
         const finish = selected.time_basis ? selected.time_basis.forecast_finish : planned?.forecast.latest_finish;
-        if (finish) {
-          quickDraft.promisedAt = new Date(finish).toISOString().slice(0, 16);
+        const prefilled = finish ? toLocalDateTimeInput(finish) : "";
+        if (prefilled) {
+          quickDraft.promisedAt = prefilled;
           quickDraft.timezone = zone();
           quickDraft.reason = "本人一键承接并采用当前预测完成时间";
         } else {
@@ -193,7 +196,7 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
     if (operation === "work.task.accept" && selected?.plan_task) {
       const planned = plan?.project?.tasks.find(row => (row.lineage_ids ?? [row.id]).includes(selected.plan_task!.id));
       const finish = selected.time_basis ? selected.time_basis.forecast_finish : planned?.forecast.latest_finish;
-      if (finish) selectedDraft.promisedAt = new Date(finish).toISOString().slice(0, 16);
+      if (finish) selectedDraft.promisedAt = toLocalDateTimeInput(finish);
     }
     saveEvent({ ...localRef.current, operation, taskId: selected?.id ?? "", draft: selectedDraft, receipt: null, completed: null }); setError(""); requestAnimationFrame(()=>document.querySelector<HTMLElement>('[aria-label="任务办理表单"]')?.scrollIntoView({block:"start",behavior:"smooth"})); }
   function continueG0(item: WorkG0OpenItem) {

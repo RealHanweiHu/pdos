@@ -1,0 +1,301 @@
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import Module, { createRequire } from "node:module";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+const directory = path.dirname(fileURLToPath(import.meta.url));
+const webRoot = path.resolve(directory, "../../..");
+const dependency = createRequire(path.join(process.env.PDOS_WEB_DEPENDENCIES ?? webRoot, "package.json"));
+const ts = dependency("typescript");
+const React = dependency("react");
+const { renderToStaticMarkup } = dependency("react-dom/server");
+
+let hooks = null;
+const same = (a, b) => !!a && !!b && a.length === b.length && a.every((v, i) => Object.is(v, b[i]));
+/* eslint-disable react-hooks/rules-of-hooks, react-hooks/exhaustive-deps -- Isolated hook/event harness for KnowledgeIndex. */
+const react = {
+  ...React,
+  useState(initial) {
+    if (!hooks) return React.useState(initial);
+    const own = hooks, index = own.index++;
+    if (!(index in own.slots)) own.slots[index] = typeof initial === "function" ? initial() : initial;
+    return [own.slots[index], next => {
+      if (!own.disposed) {
+        own.slots[index] = typeof next === "function" ? next(own.slots[index]) : next;
+        own.dirty = true;
+      }
+    }];
+  },
+  useEffect(effect, deps) {
+    if (!hooks) return React.useEffect(effect, deps);
+    const own = hooks, index = own.index++;
+    if (!same(own.slots[index]?.deps, deps)) {
+      const next = { deps, cleanup: own.slots[index]?.cleanup };
+      own.slots[index] = next;
+      own.effects.push(() => { next.cleanup?.(); next.cleanup = effect(); });
+    }
+  },
+};
+/* eslint-enable react-hooks/rules-of-hooks, react-hooks/exhaustive-deps */
+
+const modules = new Map();
+function load(filename) {
+  if (filename.endsWith(".css")) return { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) };
+  if (!path.extname(filename)) filename = [".tsx", ".ts"].map(ext => filename + ext).find(existsSync);
+  if (modules.has(filename)) return modules.get(filename).exports;
+  const loaded = new Module(filename);
+  modules.set(filename, loaded);
+  loaded.require = name => name === "react" ? react
+    : name === "./knowledge-library" ? { KnowledgeCandidateReading: () => null, KnowledgeLibrary: () => null, KnowledgeRuleReading: () => null }
+    : name === "./verified-answers" ? { VerifiedAnswers: () => null, KnowledgeReviewReminders: () => null }
+    : name === "@/components/ui/button" ? { Button: props => React.createElement("button", props) }
+    : name === "@/components/ui/detail-sheet" ? { DetailSheet: props => React.createElement("section", props) }
+    : name === "@/components/ui/list-states" ? { EmptyState: props => React.createElement("div", null, props.title), ListSkeleton: props => React.createElement("div", null, props.label) }
+    : name === "@/components/ui/list-rows" ? { StatusChip: props => React.createElement("span", null, props.children) }
+    : name === "@phosphor-icons/react" ? new Proxy({}, { get: () => () => React.createElement("svg") })
+    : name.startsWith("@/") ? load(path.join(webRoot, "src", name.slice(2)))
+    : name.startsWith(".") ? load(path.resolve(path.dirname(filename), name))
+    : dependency(name);
+  loaded._compile(
+    ts.transpileModule(readFileSync(filename, "utf8"), {
+      fileName: filename,
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true },
+    }).outputText,
+    filename,
+  );
+  return loaded.exports;
+}
+
+const { KnowledgeIndex } = load(path.join(directory, "knowledge-index.tsx"));
+const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const at = "2026-10-18T12:34:56.000000+08:00";
+const principalId = id(1);
+const source = () => ({ kind: "artifact", id: id(90), revision: 1, position: `line:1;quote_sha256:${"a".repeat(64)}` });
+const emptyCategoryView = () => ({ product_revision: 1, projects: [], configurations: [], candidates: [], rules: [], as_of: at });
+function ruleView(seed, title) {
+  return {
+    product_revision: 2,
+    projects: [],
+    configurations: [],
+    candidates: [],
+    rules: [{
+      id: id(seed),
+      revision: 1,
+      version_id: id(seed + 1000),
+      project_id: id(30),
+      owner_id: principalId,
+      visibility: "category",
+      title,
+      rule_text: "规则正文",
+      nature: "synthetic",
+      candidate: { id: id(seed + 2000), revision: 1 },
+      candidate_version_id: id(seed + 3000),
+      applicability: {
+        target: { kind: "engineering_configuration", id: id(seed + 4000), revision: 1 },
+        purpose: "结构设计",
+        differences: [],
+        adopted_rule: "按规则执行",
+        conditions: [],
+        decision: "applicable",
+        rationale: "核对依据",
+        valid_from: at,
+        valid_until: null,
+        candidate_version: { id: id(seed + 3000), revision: 1 },
+        assessor_id: principalId,
+        withdrawal_reason: null,
+      },
+      usability: { state: "current", reason_codes: [] },
+      sources: [source()],
+      author_id: principalId,
+      created_at: at,
+      can_revise: false,
+      history: [{ id: id(seed + 1000), revision: 1, actor_id: principalId, created_at: at, receipt_id: id(seed + 5000) }],
+    }],
+    as_of: at,
+  };
+}
+function productRow(categoryId, n, name) {
+  return { id: id(n), category_id: categoryId, visibility: "category", name, purpose: "型号用途", revision: 1, status: "active" };
+}
+
+const tick = () => new Promise(resolve => setImmediate(resolve));
+function mount(t, categories, api) {
+  let instance = null, tree = null;
+  const dispose = () => {
+    if (instance && !instance.disposed) {
+      instance.slots.forEach(slot => slot?.cleanup?.());
+      instance.disposed = true;
+    }
+  };
+  function render() {
+    const wrapper = KnowledgeIndex({ api, categories, principalId });
+    if (!instance || instance.key !== wrapper.key) {
+      dispose();
+      instance = { key: wrapper.key, slots: [], index: 0, effects: [], dirty: false, disposed: false };
+    }
+    instance.index = 0;
+    instance.effects = [];
+    instance.dirty = false;
+    hooks = instance;
+    try { tree = wrapper.type(wrapper.props); } finally { hooks = null; }
+    instance.effects.forEach(effect => effect());
+  }
+  render();
+  t.after(dispose);
+  return {
+    html: () => renderToStaticMarkup(tree),
+    dispose,
+    async flush(steps = 12) {
+      for (let i = 0; i < steps; i++) {
+        await tick();
+        if (instance.dirty && !instance.disposed) render();
+      }
+    },
+  };
+}
+
+test("KnowledgeIndex runs reads with bounded concurrency (<= 4) and deterministic output order", async t => {
+  const cat1 = { id: id(10), name: "音频类" };
+  const cat2 = { id: id(20), name: "穿戴类" };
+  let active = 0, peak = 0;
+  const pending = [];
+  const api = route => new Promise((resolve, reject) => {
+    active += 1;
+    if (active > peak) peak = active;
+    pending.push({
+      route,
+      resolve(value) { active -= 1; resolve(value); },
+      reject(err) { active -= 1; reject(err); },
+    });
+  });
+
+  const env = mount(t, [cat1, cat2], api);
+  await env.flush(2);
+  // Both categories' experience + products calls start immediately up to limit 4.
+  assert.equal(pending.length, 4);
+  assert.equal(peak, 4);
+
+  // Resolve initial category headers & products (3 products per category = 6 product calls queued).
+  for (const call of pending.splice(0, 4)) {
+    if (call.route === `v1/categories/${cat1.id}/products`) {
+      call.resolve([productRow(cat1.id, 11, "A1"), productRow(cat1.id, 12, "A2"), productRow(cat1.id, 13, "A3")]);
+    } else if (call.route === `v1/categories/${cat2.id}/products`) {
+      call.resolve([productRow(cat2.id, 21, "B1"), productRow(cat2.id, 22, "B2"), productRow(cat2.id, 23, "B3")]);
+    } else {
+      call.resolve(emptyCategoryView());
+    }
+  }
+  await env.flush(4);
+  // 6 product reads exist, but semaphore strictly bounds in-flight to 4.
+  assert.equal(pending.length, 4);
+  assert.equal(peak, 4);
+
+  // Resolve in REVERSE order to prove output ordering does not depend on response arrival order.
+  const views = new Map([
+    [`v1/categories/${cat1.id}/products/${id(11)}/experience`, ruleView(101, "规则-A1")],
+    [`v1/categories/${cat1.id}/products/${id(12)}/experience`, ruleView(102, "规则-A2")],
+    [`v1/categories/${cat1.id}/products/${id(13)}/experience`, ruleView(103, "规则-A3")],
+    [`v1/categories/${cat2.id}/products/${id(21)}/experience`, ruleView(201, "规则-B1")],
+    [`v1/categories/${cat2.id}/products/${id(22)}/experience`, ruleView(202, "规则-B2")],
+    [`v1/categories/${cat2.id}/products/${id(23)}/experience`, ruleView(203, "规则-B3")],
+  ]);
+  while (pending.length) {
+    const batch = pending.splice(0, pending.length).reverse();
+    for (const call of batch) call.resolve(views.get(call.route));
+    await env.flush(4);
+  }
+
+  assert.equal(peak, 4);
+  const html = env.html();
+  const titles = ["规则-A1", "规则-A2", "规则-A3", "规则-B1", "规则-B2", "规则-B3"];
+  const positions = titles.map(title => html.indexOf(title));
+  for (let i = 0; i < positions.length; i++) {
+    assert.ok(positions[i] >= 0, `missing ${titles[i]}`);
+    if (i > 0) assert.ok(positions[i - 1] < positions[i], `out of order: ${titles[i - 1]} before ${titles[i]}`);
+  }
+});
+
+test("403 on a product drops only that category's rows and skips remaining queued products in that category", async t => {
+  const cat1 = { id: id(10), name: "失权品类" };
+  const cat2 = { id: id(20), name: "正常品类" };
+  const requested = [];
+  const pending = [];
+  const api = route => {
+    requested.push(route);
+    return new Promise((resolve, reject) => pending.push({ route, resolve, reject }));
+  };
+
+  const env = mount(t, [cat1, cat2], api);
+  await env.flush(2);
+  for (const call of pending.splice(0, pending.length)) {
+    if (call.route === `v1/categories/${cat1.id}/products`) {
+      call.resolve([
+        productRow(cat1.id, 11, "P1"),
+        productRow(cat1.id, 12, "P2"),
+        productRow(cat1.id, 13, "P3"),
+        productRow(cat1.id, 14, "P4"),
+        productRow(cat1.id, 15, "P5"),
+      ]);
+    } else if (call.route === `v1/categories/${cat2.id}/products`) {
+      call.resolve([productRow(cat2.id, 21, "Q1")]);
+    } else {
+      call.resolve(emptyCategoryView());
+    }
+  }
+  await env.flush(4);
+
+  // Fail P1 with 403 while P5 (and Q1) are still queued behind the concurrency=4 semaphore.
+  while (pending.length) {
+    const batch = pending.splice(0, pending.length);
+    for (const call of batch) {
+      if (call.route === `v1/categories/${cat1.id}/products/${id(11)}/experience`) {
+        call.reject(Object.assign(new Error("forbidden"), { status: 403 }));
+      } else if (call.route === `v1/categories/${cat2.id}/products/${id(21)}/experience`) {
+        call.resolve(ruleView(201, "正常品类规则"));
+      } else {
+        call.resolve(ruleView(100 + requested.length, "失权品类残留规则"));
+      }
+    }
+    await env.flush(4);
+  }
+
+  const html = env.html();
+  assert.match(html, /失权品类 · P1暂不可读/);
+  assert.doesNotMatch(html, /失权品类残留规则/);
+  assert.match(html, /正常品类规则/);
+  // P5 was queued beyond the concurrency limit of 4 and must be skipped once cat1 was dropped.
+  assert.equal(requested.includes(`v1/categories/${cat1.id}/products/${id(15)}/experience`), false);
+});
+
+test("401 aborts queued reads immediately and clears rendered rows", async t => {
+  const cat1 = { id: id(10), name: "品类一" };
+  const cat2 = { id: id(20), name: "品类二" };
+  const cat3 = { id: id(30), name: "品类三" };
+  const requested = [];
+  const pending = [];
+  const api = route => {
+    requested.push(route);
+    return new Promise((resolve, reject) => pending.push({ route, resolve, reject }));
+  };
+
+  const env = mount(t, [cat1, cat2, cat3], api);
+  await env.flush(2);
+  // First 4 calls are in-flight (cat1 + cat2); cat3's calls are still queued.
+  assert.equal(requested.length, 4);
+  const first = pending.shift();
+  first.reject(Object.assign(new Error("unauthorized"), { status: 401 }));
+  await env.flush(4);
+
+  // Even while remaining in-flight calls resolve, rows stay empty and cat3 is never fetched.
+  for (const call of pending.splice(0, pending.length)) {
+    call.resolve(call.route.endsWith("/products") ? [] : emptyCategoryView());
+  }
+  await env.flush(4);
+
+  const html = env.html();
+  assert.match(html, /品类一暂不可读/);
+  assert.match(html, /暂无已发布知识/);
+  assert.equal(requested.some(r => r.includes(cat3.id)), false);
+});

@@ -203,9 +203,11 @@ def test_plain_text_beside_a_call_on_the_last_turn_is_not_taken_as_the_answer():
 
 
 def test_plain_text_before_the_last_turn_still_gets_another_turn():
-    host = Host([ModelTurn(text="我先想一下从哪里查。"), final()])
-    result = run(host, Budget(model_turns=3))
-    assert result["output"]["status"] == "completed" and len(host.prefixes) == 2
+    # Under 1.5.1 (P145/P147), plain text with zero prior tools completes directly;
+    # after a business tool call, plain text before the last turn still gets another turn.
+    host = Host([read(), ModelTurn(text="我先整理一下查到的结果。"), final()])
+    result = run(host, Budget(model_turns=4))
+    assert result["output"]["status"] == "completed" and len(host.prefixes) == 3
     assert UNVERIFIED not in result["output"]["summary"]
 
 

@@ -35,6 +35,8 @@ def test_actual_authenticated_run_uses_temporal_graph_and_common_claim_owner(
 ):
     f = fixture(setup)
     management_client, runtime_ports, configuration = configured(setup)
+    # Synthetic route exercising the complete disclosed tool/schema surface (D748).
+    configuration["payload"]["metadata"]["context_window_tokens"] = 200_000
     saved_configuration, _ = submit(setup, management_client, configuration)
     assert saved_configuration.status_code == 200, saved_configuration.text
     bootstrap = Bootstrap(setup.engine, ports=runtime_ports)

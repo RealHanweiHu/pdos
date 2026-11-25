@@ -19,6 +19,7 @@ from pdos_next.agent.session.work_state import record_finish
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact
 from pdos_next.errors import DomainError
+from pdos_next.providers.types import ProviderError
 from tests.agent.enterprise_search.test_assistant_pg import execute, fixture
 from tests.agent.enterprise_search.test_citation_inheritance_pg import FollowupClient, parent
 
@@ -28,7 +29,8 @@ class StopAfterMetadata(FollowupClient):
         values = [json.loads(row["content"]) for row in kwargs["messages"] if row["role"] == "tool"]
         if values and "items" in values[-1]:
             self.delivered = values[-1]["items"][0]
-            raise ConnectionError("synthetic interruption after metadata")
+            # Use a non-resent refusal (P185 resends ConnectionError up to 2x and ends partial).
+            raise ProviderError("PROVIDER_REFUSED", "synthetic interruption after metadata")
         return super().turn(route, **kwargs)
 
 
@@ -47,6 +49,8 @@ def test_metadata_outside_preview_survives_interruption_without_reviving_old_run
 
     def stop():
         if terminal == "cancelled":
+            with middle_owner.store.transaction(middle, lock=True) as (_session, run):
+                run.state, run.error_code = "running", None
             with tenant_session(
                 setup.engine, setup.tenant, actor_id=setup.human, requester_id=setup.human
             ) as session:
@@ -66,8 +70,9 @@ def test_metadata_outside_preview_survives_interruption_without_reviving_old_run
                 run.state, run.error_code = "failed", "INVALID_PAYLOAD"
                 record_finish(session, run, {})
 
-    with pytest.raises(DomainError):
-        execute(middle_owner, middle, middle_host)
+    # P101/graph_inline closes non-retryable node failures cleanly and returns the terminal state.
+    interrupted = execute(middle_owner, middle, middle_host)
+    assert interrupted["status"] == "failed", interrupted
     # Like the Activity failure path, settle the failed model reservation before
     # recording its terminal Run; the completed metadata read is already sealed.
     stop()

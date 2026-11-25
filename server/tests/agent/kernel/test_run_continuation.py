@@ -330,7 +330,12 @@ def test_registered_graph_receives_persisted_task_memory_and_replay_does_not_cal
         "continue_from_run_id": first["run_id"]}).json()
     bound = scope(setup, UUID(second["run_id"]))
     def reply(request):
-        context = json.loads(request["messages"][0]["content"])["context"]["conversation"]
+        envelope = next(
+            json.loads(message["content"])
+            for message in request["messages"]
+            if message["role"] == "user" and '"type": "run_envelope"' in message["content"]
+        )
+        context = envelope["context"]["conversation"]
         assert context["root_goal"] == "原目标：单位未知必须保留。"
         assert context["turns"][0]["historical_outcome"]["unfinished"] == ["核对适用工况"]
         return ModelTurn(usage=ProviderUsage(20, 10), structured={

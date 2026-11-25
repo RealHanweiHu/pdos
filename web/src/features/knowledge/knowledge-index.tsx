@@ -15,6 +15,28 @@ import { VerifiedAnswers, KnowledgeReviewReminders } from "./verified-answers";
 type Category = { id: string; name: string };
 type Entry = { scope: Category; product: string; data: KnowledgeView } & ({ kind: "candidate"; value: KnowledgeCandidate } | { kind: "rule"; value: KnowledgeRule });
 type Props = { api: KnowledgeLibraryApi; categories: Category[]; principalId: string };
+const KNOWLEDGE_READ_CONCURRENCY = 4;
+function createLimiter(limit: number) {
+  let running = 0;
+  const queue: Array<() => void> = [];
+  return async function run<T>(shouldSkip: () => boolean, task: () => Promise<T>): Promise<T | null> {
+    if (shouldSkip()) return null;
+    while (running >= limit) {
+      await new Promise<void>(resolve => { queue.push(resolve); });
+      if (shouldSkip()) {
+        if (running < limit) queue.shift()?.();
+        return null;
+      }
+    }
+    running += 1;
+    try {
+      return await task();
+    } finally {
+      running -= 1;
+      queue.shift()?.();
+    }
+  };
+}
 export function KnowledgeIndex(props: Props) { return <Index key={`${props.principalId}:${props.categories.map(c => c.id).join(":")}`} {...props}/>; }
 function Index({ api, categories, principalId }: Props) {
   const [attempt, refresh] = useState(0), [state, setState] = useState<{ api: KnowledgeLibraryApi; attempt: number; rows: Entry[]; errors: string[] } | null>(null);
@@ -23,27 +45,92 @@ function Index({ api, categories, principalId }: Props) {
   const categoryKey = JSON.stringify(categories);
   useEffect(() => {
     let active = true;
+    let unauthorized = false;
     const scopes = JSON.parse(categoryKey) as Category[];
-    async function read() {
-      const rows: Entry[] = [], errors: string[] = [];
-      // Limit concurrency; each existing reader validates the returned category/product binding.
-      for (const scope of scopes) {
-        const context = { categoryId: scope.id, principalId, productId: null };
-        const append = (data: KnowledgeView, product: string) => {
-          rows.push(...data.candidates.map(value => ({ kind: "candidate" as const, value, scope, product, data })), ...data.rules.map(value => ({ kind: "rule" as const, value, scope, product, data })));
-          if (data.candidates.length >= 100 || data.rules.length >= 100) errors.push(`${scope.name}：当前接口返回最近 100 条，请进入品类进一步查阅。`);
-        };
-        try {
-          const [data, products] = await Promise.all([readKnowledgeLibrary(api, context), readKnowledgeLibraryProducts(api, context)]);
-          if (!active) return;
-          append(data, "品类通用");
-          for (const product of products) {
-            try { const details = await readKnowledgeLibrary(api, { ...context, productId: product.id }); if (!active) return; append(details, product.name); }
-            catch (failure) { errors.push(`${scope.name} · ${product.name}暂不可读，请刷新或核对权限。`); const status = (failure as Error & { status?: number }).status; if (status === 401) { if (active) setState({ api, attempt, rows: [], errors }); return; } if (status === 403 || status === 404) { for (let i = rows.length - 1; i >= 0; i--) if (rows[i].scope.id === scope.id) rows.splice(i,1); break; } }
+    const limitRun = createLimiter(KNOWLEDGE_READ_CONCURRENCY);
+    const buckets = scopes.map(() => ({
+      dropped: false,
+      categoryRows: [] as Entry[],
+      productRows: [] as Entry[][],
+      scopeErrors: [] as string[],
+      productErrors: [] as string[][],
+    }));
+    const collectErrors = () => buckets.flatMap(bucket => [...bucket.scopeErrors, ...bucket.productErrors.flat()]);
+    const markUnauthorized = () => {
+      if (unauthorized) return;
+      unauthorized = true;
+      if (active) setState({ api, attempt, rows: [], errors: collectErrors() });
+    };
+    const buildEntries = (scope: Category, data: KnowledgeView, product: string) => ({
+      entries: [
+        ...data.candidates.map(value => ({ kind: "candidate" as const, value, scope, product, data })),
+        ...data.rules.map(value => ({ kind: "rule" as const, value, scope, product, data })),
+      ],
+      warning: data.candidates.length >= 100 || data.rules.length >= 100
+        ? `${scope.name}：当前接口返回最近 100 条，请进入品类进一步查阅。`
+        : null,
+    });
+    async function readScope(scope: Category, scopeIndex: number) {
+      const bucket = buckets[scopeIndex];
+      const context = { categoryId: scope.id, principalId, productId: null };
+      const stopped = () => !active || unauthorized;
+      let scopeFailed = false;
+      const skipScope = () => stopped() || scopeFailed;
+      const handleScopeFailure = (failure: unknown) => {
+        scopeFailed = true;
+        if (!active) return;
+        const status = (failure as Error & { status?: number }).status;
+        if (unauthorized && status !== 401) return;
+        if (!bucket.scopeErrors.includes(`${scope.name}暂不可读，请刷新或核对权限。`)) {
+          bucket.scopeErrors.push(`${scope.name}暂不可读，请刷新或核对权限。`);
+        }
+        if (status === 401) markUnauthorized();
+      };
+      // Bounded concurrency (4 in-flight); each existing reader validates its category/product binding.
+      // Record failure state inside limitRun before the slot is released so queued reads observe 401/403 immediately.
+      const [data, products] = await Promise.all([
+        limitRun(skipScope, async () => {
+          try { return await readKnowledgeLibrary(api, context); }
+          catch (failure) { handleScopeFailure(failure); return null; }
+        }),
+        limitRun(skipScope, async () => {
+          try { return await readKnowledgeLibraryProducts(api, context); }
+          catch (failure) { handleScopeFailure(failure); return null; }
+        }),
+      ]);
+      if (stopped() || scopeFailed || !data || !products) return;
+      const general = buildEntries(scope, data, "品类通用");
+      bucket.categoryRows = general.entries;
+      if (general.warning) bucket.scopeErrors.push(general.warning);
+      bucket.productRows = products.map(() => []);
+      bucket.productErrors = products.map(() => []);
+      await Promise.all(products.map((product, productIndex) => {
+        const skipProduct = () => stopped() || bucket.dropped;
+        return limitRun(skipProduct, async () => {
+          try {
+            const details = await readKnowledgeLibrary(api, { ...context, productId: product.id });
+            if (skipProduct()) return null;
+            const built = buildEntries(scope, details, product.name);
+            bucket.productRows[productIndex] = built.entries;
+            if (built.warning) bucket.productErrors[productIndex].push(built.warning);
+            return null;
+          } catch (failure) {
+            if (!active) return null;
+            const status = (failure as Error & { status?: number }).status;
+            if (unauthorized && status !== 401) return null;
+            bucket.productErrors[productIndex].push(`${scope.name} · ${product.name}暂不可读，请刷新或核对权限。`);
+            if (status === 401) { markUnauthorized(); return null; }
+            if (status === 403 || status === 404) bucket.dropped = true;
+            return null;
           }
-        } catch (failure) { errors.push(`${scope.name}暂不可读，请刷新或核对权限。`); if ((failure as Error & { status?: number }).status === 401) { if (active) setState({ api, attempt, rows: [], errors }); return; } }
-      }
-      if (active) setState({ api, attempt, rows, errors });
+        });
+      }));
+    }
+    async function read() {
+      await Promise.all(scopes.map((scope, index) => readScope(scope, index)));
+      if (!active || unauthorized) return;
+      const rows = buckets.flatMap(bucket => bucket.dropped ? [] : [...bucket.categoryRows, ...bucket.productRows.flat()]);
+      setState({ api, attempt, rows, errors: collectErrors() });
     }
     void read(); return () => { active = false; };
   }, [api, principalId, categoryKey, attempt]);

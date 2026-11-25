@@ -7,30 +7,44 @@ from copy import deepcopy
 import pytest
 from pydantic import ValidationError
 
+from pdos_next.agent.domain_bindings.answer_schema import BusinessAnswer
 from pdos_next.agent.domain_bindings.category_candidate import CategoryCandidateInput
 from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.agent.domain_bindings.tools import default_registry
-from pdos_next.agent.kernel.types import WireAgentOutput
+from pdos_next.agent.kernel.prompts import NATIVE_OUTPUT_VERSIONS, PromptCatalog
+from pdos_next.agent.kernel.types import Clarification, WireAgentOutput, reply_channels
 from pdos_next.agent.research.tools import FanoutInput
 from pdos_next.domain.categories.preproject.evidence_schemas import ClaimWithdraw
 
 SKILLS = ("category_framing", "proposal_drafting", "public_research")
 
 
-def skill(key):
-    return SkillCatalog().load(key, None, lambda *_: True)
+def skill(key, *, prompt_version=None):
+    return SkillCatalog(prompt_version=prompt_version).load(key, None, lambda *_: True)
 
 
-def example(key, contract):
-    matches = re.findall(rf"```json {re.escape(contract)}\n(.*?)\n```", skill(key).content, re.S)
+def example(key, contract, *, prompt_version=None):
+    matches = re.findall(
+        rf"```json {re.escape(contract)}\n(.*?)\n```",
+        skill(key, prompt_version=prompt_version).content,
+        re.S,
+    )
     assert len(matches) == 1, f"Expected one executable {contract} example"
     return json.loads(matches[0])
 
 
 @pytest.mark.parametrize("key", SKILLS)
 def test_skill_declares_actual_native_wire_schema(key):
+    active_version = PromptCatalog().active_version
     current = skill(key)
-    assert current.metadata["output_schema"] == WireAgentOutput.model_json_schema()
+    expected_schema = (
+        reply_channels(BusinessAnswer, version=active_version)
+        if active_version in NATIVE_OUTPUT_VERSIONS
+        else WireAgentOutput.model_json_schema()
+    )
+    assert current.metadata["output_schema"] == expected_schema
+    legacy_schema = skill(key, prompt_version="1.0.0").metadata["output_schema"]
+    assert legacy_schema == WireAgentOutput.model_json_schema()
     expected = {
         "category_framing": "0.5.0-draft", "proposal_drafting": "0.2.4-draft",
         "public_research": "0.2.4-draft",
@@ -44,17 +58,30 @@ def test_skill_declares_actual_native_wire_schema(key):
 
 def test_documented_clarification_round_trip_and_three_question_limit():
     raw = example("category_framing", "wire")
-    wire = WireAgentOutput.model_validate(raw)
+    if PromptCatalog().active_version in NATIVE_OUTPUT_VERSIONS:
+        clarification = Clarification.model_validate(raw)
+        question = clarification.questions[0]
+        assert question.recommended.value in {o.value for o in question.options}
+        assert question.recommended.reason
+        assert "answer" not in raw["questions"][0]
+        assert "preselected" not in raw["questions"][0]
+        over = deepcopy(raw)
+        over["questions"] *= 4
+        with pytest.raises(ValidationError):
+            Clarification.model_validate(over)
+
+    legacy_raw = example("category_framing", "wire", prompt_version="1.0.0")
+    wire = WireAgentOutput.model_validate(legacy_raw)
     question = wire.questions[0]
     assert wire.status == "needs_input"
     assert question.recommended.value in {o.value for o in question.options}
     assert question.recommended.reason
     assert "assumptions" in json.loads(wire.result_json)
-    assert "answer" not in raw["questions"][0]
-    assert "preselected" not in raw["questions"][0]
-    raw["questions"] *= 4
+    assert "answer" not in legacy_raw["questions"][0]
+    assert "preselected" not in legacy_raw["questions"][0]
+    legacy_raw["questions"] *= 4
     with pytest.raises(ValidationError):
-        WireAgentOutput.model_validate(raw)
+        WireAgentOutput.model_validate(legacy_raw)
 
 
 def test_documented_category_maps_boundary_scenario_assumption_and_unknown_parameters():
@@ -157,8 +184,10 @@ def test_project_skills_cover_the_registered_manufacturing_chain():
         authorized |= catalog.configuration(entry["key"]).operations
     families = ("work.", "build.", "npi.", "supply.", "cost.", "quality.", "test.", "verification.",
                 "change.", "release.", "integration.", "engineering.")
+    registry = default_registry()
     registered = {
-        definition["name"] for definition in default_registry().definitions()
+        definition["name"] for definition in registry.definitions()
         if definition["name"].startswith(families)
+        and registry.get(definition["name"]).requires_loaded_skill
     }
     assert registered and registered <= authorized

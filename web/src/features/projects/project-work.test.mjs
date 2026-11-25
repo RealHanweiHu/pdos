@@ -313,3 +313,44 @@ test("1-click inline 现在开工 executes inputs -> preview -> command in a sin
   await ready(env, view("in_progress"));
   assert.match(env.html(), /已开始任务/);
 });
+
+test("forecast_finish prefill and 1-click 一键承接 preserve the exact instant without local/UTC double shift", async t => {
+  const forecast = "2030-10-20T12:00:00Z";
+  const withForecast = () => {
+    const value = view("assigned");
+    value.tasks[0].plan_task = { id: id(80), revision: 1 };
+    value.tasks[0].time_basis = {
+      plan_task: value.tasks[0].plan_task,
+      current_plan_id: id(81),
+      planned_start: null,
+      planned_finish: forecast,
+      baseline_id: null,
+      baseline_finish: null,
+      forecast_finish: forecast,
+      forecast_at: at,
+      forecast_id: id(82),
+      calendar: null,
+    };
+    return value;
+  };
+
+  // 1) Form prefill path (select -> 下一步)
+  const formEnv = environment(t);
+  await ready(formEnv, withForecast());
+  await click(formEnv, "接受任务");
+  await fill(formEnv, "说明", "按预测时间承接");
+  await click(formEnv, "下一步");
+  const formCall = formEnv.pending("/inputs");
+  assert.ok(formCall);
+  assert.equal(formCall.body.operation, "work.task.accept");
+  assert.equal(Date.parse(formCall.body.payload.promise.promised_at), Date.parse(forecast));
+
+  // 2) 1-click path (quickAct -> 一键承接)
+  const quickEnv = environment(t);
+  await ready(quickEnv, withForecast());
+  await click(quickEnv, "一键承接");
+  const quickCall = quickEnv.pending("/inputs");
+  assert.ok(quickCall);
+  assert.equal(quickCall.body.operation, "work.task.accept");
+  assert.equal(Date.parse(quickCall.body.payload.promise.promised_at), Date.parse(forecast));
+});
