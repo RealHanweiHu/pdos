@@ -46,10 +46,26 @@ class Validated:
     used: bool = False
     commitment: CommitmentAcceptPayload | None = None
     merges: tuple = ()
+    business_epoch: int | None = None
+
+
+def _validation_fingerprint(command):
+    payload = PAYLOADS[command.operation].model_validate(command.payload).model_dump(mode="json")
+    payload.pop("confirmation_token", None)
+    return digest(
+        {
+            "operation": command.operation,
+            "category_id": command.category_id,
+            "product_id": command.product_id,
+            "expected_revision": command.expected_revision,
+            "source_read_set": [r.model_dump(mode="json") for r in command.source_read_set],
+            "payload": payload,
+        }
+    )
 
 
 def _cache_key(ctx, command):
-    return ("project-work", digest(vars(ctx)), command_digest(command))
+    return ("project-work", digest(vars(ctx)), _validation_fingerprint(command))
 
 
 def _without_recorded(value):
@@ -109,13 +125,29 @@ def _assignment_member(s, ctx, command, identity):
 
 
 def validate(s, ctx, command, product, payload):
-    if command.operation == CREATE and not ctx.agent_run_id:
-        from pdos_next.agent.enterprise_search.work_followup_candidates import check_command
+    from pdos_next.core.request_proof import request_proof
 
-        check_command(s, ctx, command)
+    proof = request_proof(s)
+    batch = plan_sources._active_batch(s, ctx, product.id)
+    if command.operation == CREATE and not ctx.agent_run_id:
+        if batch is None or command.command_id not in batch.get("non_candidate_commands", ()):
+            from pdos_next.agent.enterprise_search.work_followup_candidates import check_command
+
+            check_command(s, ctx, command)
     key = _cache_key(ctx, command)
     cached = s.info.get(key)
-    if cached is not None and cached.transaction is s.get_transaction() and not cached.used:
+    if (
+        cached is not None
+        and cached.transaction is s.get_transaction()
+        and not cached.used
+        and cached.business_epoch == proof.business_epoch
+    ):
+        if command.operation == ASSIGN:
+            for identity in {payload.assignee_id, payload.recipient_id}:
+                grant = _assignment_member(s, ctx, command, identity)
+                rules.require(
+                    grant.can_write, "办理人须有当前品类写入权限。", "FORBIDDEN_SCOPE", 403
+                )
         return cached
     rules.require(
         command.expected_revision == product.revision, "型号范围版本已变化。", "VERSION_CONFLICT"
@@ -179,15 +211,26 @@ def validate(s, ctx, command, product, payload):
         )
     plan_basis = None
     if command.operation == CREATE and payload.plan_task is not None:
-        fixed = s.scalar(
-            select(ProjectTask).where(
-                ProjectTask.tenant_id == ctx.tenant_id,
-                ProjectTask.product_id == product.id,
-                ProjectTask.project_id == project.id,
-                ProjectTask.id == payload.plan_task.id,
-            )
+        batch = plan_sources._active_batch(s, ctx, product.id)
+        fixed = (
+            batch.get("plan_tasks", {}).get(payload.plan_task.id) if batch is not None else None
         )
-        plan = s.get(PlanRevision, fixed.plan_id) if fixed else None
+        if fixed is not None and fixed.project_id == project.id and batch.get("plan") is not None:
+            plan = (
+                batch["plan"]
+                if fixed.plan_id == batch["plan"].id
+                else s.get(PlanRevision, fixed.plan_id)
+            )
+        else:
+            fixed = s.scalar(
+                select(ProjectTask).where(
+                    ProjectTask.tenant_id == ctx.tenant_id,
+                    ProjectTask.product_id == product.id,
+                    ProjectTask.project_id == project.id,
+                    ProjectTask.id == payload.plan_task.id,
+                )
+            )
+            plan = s.get(PlanRevision, fixed.plan_id) if fixed else None
         rules.require(
             plan is not None and plan.revision == payload.plan_task.revision,
             "计划任务须固定实际计划版本。",
@@ -444,7 +487,7 @@ def validate(s, ctx, command, product, payload):
     value = Validated(
         s,
         s.get_transaction(),
-        command_digest(command),
+        _validation_fingerprint(command),
         project,
         plan,
         previous,
@@ -456,6 +499,7 @@ def validate(s, ctx, command, product, payload):
         review,
         commitment=commitment,
         merges=merges,
+        business_epoch=proof.business_epoch,
     )
     s.info[key] = value
     return value
@@ -553,7 +597,7 @@ def apply_validated(s, ctx, command, product, payload, value):
     rules.require(
         value.session is s
         and value.transaction is s.get_transaction()
-        and value.fingerprint == command_digest(command)
+        and value.fingerprint == _validation_fingerprint(command)
         and not value.used,
         "须使用本次实际事务核对过的材料。",
         "INTEGRITY_MISMATCH",
@@ -584,20 +628,22 @@ def apply_validated(s, ctx, command, product, payload, value):
         s.add(row)
         s.flush([row])
         if value.pointer is None:
-            s.add(
-                WorkTaskCurrent(
-                    tenant_id=row.tenant_id,
-                    category_id=row.category_id,
-                    product_id=product.id,
-                    project_id=row.project_id,
-                    owner_id=row.owner_id,
-                    visibility=row.visibility,
-                    task_id=row.task_id,
-                    version_id=row.id,
-                    revision=row.revision,
-                    state=row.state,
-                )
+            current_row = WorkTaskCurrent(
+                tenant_id=row.tenant_id,
+                category_id=row.category_id,
+                product_id=product.id,
+                project_id=row.project_id,
+                owner_id=row.owner_id,
+                visibility=row.visibility,
+                task_id=row.task_id,
+                version_id=row.id,
+                revision=row.revision,
+                state=row.state,
             )
+            s.add(current_row)
+            batch = plan_sources._active_batch(s, ctx, product.id)
+            if batch is not None and command.operation == CREATE:
+                batch.setdefault("created_tasks", {})[row.task_id] = (row, current_row)
         else:
             value.pointer.version_id, value.pointer.revision, value.pointer.state = (
                 row.id,

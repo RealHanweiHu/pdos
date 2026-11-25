@@ -263,7 +263,11 @@ def require_access(s, ctx: Context, product_id: UUID | None, write=False, lock=F
 
     require_context(s, ctx)
     proof = request_proof(s)
-    product = proof.read_rows.get((Product, product_id)) or s.get(Product, product_id)
+    product = (
+        proof.scope_objects.get(("product", product_id))
+        or proof.read_rows.get((Product, product_id))
+        or s.get(Product, product_id)
+    )
     if not product or product.tenant_id != ctx.tenant_id:
         raise DomainError("FORBIDDEN_SCOPE", "型号不在当前授权范围。", 403)
     proof.read_rows[(Product, product_id)] = product
@@ -354,9 +358,10 @@ def command_scope(s, ctx, command, *, lock=False):
         from pdos_next.core.models import Category
         from pdos_next.core.request_proof import request_proof, scoped_rows
 
+        proof = request_proof(s)
         # Evidence rows can connect product originals to category consumers.
         # Acquire Category before Product, including an empty evidence read set.
-        if (
+        needs_category_fence = (
             getattr(module, "category_lifecycle_fence", False)
             or command.operation
             in {"product.definition.draft", "product.variant.derive", "product.variant.rebase"}
@@ -373,6 +378,10 @@ def command_scope(s, ctx, command, *, lock=False):
                 .limit(1)
             )
             is not None
+        )
+        if needs_category_fence and not (
+            (Category, scope.category_id) in proof.scope_locks
+            and ("category", scope.category_id) in proof.scope_objects
         ):
             roots = scoped_rows(
                 s,
@@ -384,14 +393,20 @@ def command_scope(s, ctx, command, *, lock=False):
             )
             if not roots:
                 raise DomainError("FORBIDDEN_SCOPE", "品类来源的保护范围不可用。", 403)
-            request_proof(s).scope_locks.add((Category, scope.category_id))
-        scope = s.scalar(
-            select(Product)
-            .where(Product.id == scope.id)
-            .with_for_update()
-            .execution_options(populate_existing=True)
-        )
-        request_proof(s).scope_locks.add(scope.id)
+            proof.scope_locks.add((Category, scope.category_id))
+            proof.scope_objects[("category", scope.category_id)] = roots[0]
+        held_product = proof.scope_objects.get(("product", scope.id))
+        if scope.id in proof.scope_locks and held_product is not None:
+            scope = held_product
+        else:
+            scope = s.scalar(
+                select(Product)
+                .where(Product.id == scope.id)
+                .with_for_update()
+                .execution_options(populate_existing=True)
+            )
+            proof.scope_locks.add(scope.id)
+            proof.scope_objects[("product", scope.id)] = scope
     return scope
 
 
@@ -610,7 +625,7 @@ def receipt_view(r):
 
 def remember_key(s, ctx, key, request_digest, receipt):
     """Atomic metadata alias; simultaneous replays cannot duplicate a request key."""
-    s.execute(
+    inserted = s.scalar(
         insert(RequestKey)
         .values(
             tenant_id=ctx.tenant_id,
@@ -621,7 +636,10 @@ def remember_key(s, ctx, key, request_digest, receipt):
             receipt_id=receipt.id,
         )
         .on_conflict_do_nothing(index_elements=["tenant_id", "actor_id", "key"])
+        .returning(RequestKey.id)
     )
+    if inserted is not None:
+        return
     bound = s.scalar(
         select(RequestKey).where(RequestKey.actor_id == ctx.actor_id, RequestKey.key == key)
     )
@@ -814,9 +832,16 @@ def preview_command(s, ctx, command):
     actor = s.get(Principal, ctx.actor_id)
     if ctx.run_id or ctx.agent_run_id or actor.kind != "human" or ctx.actor_id != ctx.requester_id:
         raise DomainError("NAMED_DECISION_REQUIRED", "此确认只由具名本人执行。", 403)
-    from pdos_next.agent.domain_bindings.intake_candidates import check_command
+    batch = s.info.get("npi_activation_definitions")
+    skip_intake_check = bool(
+        batch is not None
+        and batch["transaction"] is s.get_transaction()
+        and command.command_id in batch.get("non_candidate_commands", ())
+    )
+    if not skip_intake_check:
+        from pdos_next.agent.domain_bindings.intake_candidates import check_command
 
-    check_command(s, ctx, command)
+        check_command(s, ctx, command)
     prove_sources(s, ctx, product.id, command.source_read_set)
     module = handler(command.operation)
     if command.operation in MINIMAL_CURRENT_OPERATIONS:
@@ -1002,12 +1027,28 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
     tier_of(command.operation)
     payload = payload_cls.model_validate(command.payload)
     request_digest = command_digest(command)
-    key = s.scalar(
-        select(RequestKey).where(
-            RequestKey.actor_id == ctx.actor_id,
-            RequestKey.key == command.idempotency_key,
-        )
+    from pdos_next.core.request_proof import request_proof
+
+    proof = request_proof(s)
+    batch = s.info.get("npi_activation_definitions")
+    batch_valid = bool(
+        batch is not None
+        and batch["transaction"] is s.get_transaction()
+        and batch["scope"] == (ctx.tenant_id, ctx.actor_id, ctx.requester_id, command.product_id)
+        and command.product_id in proof.scope_locks
+        and s.get_nested_transaction() is None
     )
+    absent_keys = batch.get("absent_request_keys") if batch_valid else None
+    if absent_keys is not None and command.idempotency_key in absent_keys:
+        absent_keys.remove(command.idempotency_key)
+        key = None
+    else:
+        key = s.scalar(
+            select(RequestKey).where(
+                RequestKey.actor_id == ctx.actor_id,
+                RequestKey.key == command.idempotency_key,
+            )
+        )
     if key:
         if key.digest != request_digest:
             raise DomainError("DUPLICATE_INTENT_CONFLICT", "相同请求编号对应了不同内容。")
@@ -1043,43 +1084,77 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
             else None,
         }
     )
-    prior = s.scalar(
-        select(Receipt).where(
-            Receipt.category_id == command.category_id,
-            Receipt.product_id == command.product_id,
-            Receipt.intent_digest == intent,
+    # Within an activation batch for a brand-new uncommitted plan or freshly created
+    # tasks, no prior receipt can exist for their newly generated UUIDs unless this
+    # exact intent already ran inside the same transaction.
+    fresh_batch_intent = False
+    if batch_valid and intent not in batch.get("seen_intents", ()):
+        if (
+            command.operation == "work.task.create"
+            and batch.get("new_plan")
+            and getattr(payload, "plan_task", None) is not None
+            and payload.plan_task.id in batch.get("plan_tasks", ())
+        ):
+            fresh_batch_intent = True
+        elif (
+            command.operation == "work.task.assign"
+            and getattr(payload, "task", None) is not None
+            and payload.task.id in batch.get("created_tasks", ())
+        ):
+            fresh_batch_intent = True
+    if fresh_batch_intent:
+        batch.setdefault("seen_intents", set()).add(intent)
+        prior = None
+    else:
+        prior = s.scalar(
+            select(Receipt).where(
+                Receipt.category_id == command.category_id,
+                Receipt.product_id == command.product_id,
+                Receipt.intent_digest == intent,
+            )
         )
-    )
+        if batch_valid:
+            batch.setdefault("seen_intents", set()).add(intent)
     if prior:
         remember_key(s, ctx, command.idempotency_key, request_digest, prior)
         return receipt_view(prior)
 
+    from pdos_next.core.models import Category
+    from pdos_next.core.request_proof import request_proof
+
+    locks_before = request_proof(s).scope_locks
+    scope_already_locked = (
+        command.product_id in locks_before
+        if command.product_id is not None
+        else (Category, command.category_id) in locks_before
+    )
     product = command_scope(s, ctx, command, lock=True)
     if product.category_id != command.category_id:
         raise DomainError("FORBIDDEN_SCOPE", "命令与型号品类不匹配。", 403)
-    # A concurrent request may have committed while this request waited for the object lock.
-    concurrent_key = s.scalar(
-        select(RequestKey).where(
-            RequestKey.actor_id == ctx.actor_id, RequestKey.key == command.idempotency_key
+    if not scope_already_locked:
+        # A concurrent request may have committed while this request waited for the object lock.
+        concurrent_key = s.scalar(
+            select(RequestKey).where(
+                RequestKey.actor_id == ctx.actor_id, RequestKey.key == command.idempotency_key
+            )
         )
-    )
-    if concurrent_key:
-        if concurrent_key.digest != request_digest:
-            raise DomainError("DUPLICATE_INTENT_CONFLICT", "相同请求编号对应了不同内容。")
-        receipt = s.get(Receipt, concurrent_key.receipt_id)
-        if receipt is None:
-            raise DomainError("FORBIDDEN_SCOPE", "原回执不在当前可读范围。", 403)
-        return receipt_view(receipt)
-    old = s.scalar(
-        select(Receipt).where(
-            Receipt.category_id == ctx.category_id,
-            Receipt.product_id == product.id,
-            Receipt.intent_digest == intent,
+        if concurrent_key:
+            if concurrent_key.digest != request_digest:
+                raise DomainError("DUPLICATE_INTENT_CONFLICT", "相同请求编号对应了不同内容。")
+            receipt = s.get(Receipt, concurrent_key.receipt_id)
+            if receipt is None:
+                raise DomainError("FORBIDDEN_SCOPE", "原回执不在当前可读范围。", 403)
+            return receipt_view(receipt)
+        old = s.scalar(
+            select(Receipt).where(
+                Receipt.category_id == ctx.category_id,
+                Receipt.product_id == product.id,
+                Receipt.intent_digest == intent,
+            )
         )
-    )
-    if old:
-        remember_key(s, ctx, command.idempotency_key, request_digest, old)
-        return receipt_view(old)
+        if old:
+            remember_key(s, ctx, command.idempotency_key, request_digest, old)
+            return receipt_view(old)
 
     if not isinstance(command, TenantModelCommand):
         require_access(
@@ -1098,10 +1173,11 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
 
         check_command_digest(s, ctx, command.operation, request_digest)
     else:
-        from pdos_next.agent.domain_bindings.intake_candidates import check_command
+        if not (batch_valid and command.command_id in batch.get("non_candidate_commands", ())):
+            from pdos_next.agent.domain_bindings.intake_candidates import check_command
 
-        # P149: a confirmed intake candidate must still match its run and content.
-        check_command(s, ctx, command)
+            # P149: a confirmed intake candidate must still match its run and content.
+            check_command(s, ctx, command)
     prove_sources(s, ctx, product.id, command.source_read_set)
     if isinstance(payload, DefinitionDraftPayload):
         from pdos_next.domain.categories.products.definitions import validate

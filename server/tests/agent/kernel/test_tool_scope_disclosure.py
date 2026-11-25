@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from pdos_next.agent.kernel.disclosure import disclosed_names, disclosure_digest
 from pdos_next.agent.domain_bindings.tools import default_registry
+from pdos_next.agent.kernel.disclosure import disclosed_names, disclosure_digest
 from pdos_next.errors import DomainError
 
 PROJECT_READS = {
@@ -64,6 +64,7 @@ def test_personal_scope_hides_category_reads_but_keeps_the_duplicate_check():
     assert not CATEGORY_BOUND_READS & personal
     assert {"category.read", "category.knowledge.list", "category.parameters.list"} <= category
     assert "category.list" in personal
+    assert "my_work.read" in personal
     with pytest.raises(DomainError) as refused:
         registry.authorize(scope(), "category.read", {}, {}, lambda *_: True)
     assert refused.value.detail["reason_key"] == "tool_scope_required"

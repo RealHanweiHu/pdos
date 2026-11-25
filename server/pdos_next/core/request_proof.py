@@ -15,8 +15,12 @@ class RequestProof:
     source_rows: dict = field(default_factory=dict)
     read_rows: dict = field(default_factory=dict)
     scope_locks: set = field(default_factory=set)
+    scope_objects: dict = field(default_factory=dict)
     scalar_rows: dict = field(default_factory=dict)
     mutation_epoch: int = 0
+    source_epoch: int = 0
+    business_epoch: int = 0
+    project_epoch: int = 0
 
 
 def authority_current(rows, at):
@@ -58,6 +62,7 @@ def _discard_changed_reads(session, _flush):
         )
         if authority_changed:
             proof.authority.clear()
+            proof.scope_objects.clear()
         if authority_changed or any(
             name == "artifact_versions"
             or name.startswith("original_")
@@ -66,6 +71,11 @@ def _discard_changed_reads(session, _flush):
         ):
             proof.sources.clear()
             proof.source_rows.clear()
+            proof.source_epoch += 1
+        if "projects" in tables or authority_changed:
+            proof.project_epoch += 1
+        if not (tables and tables <= {"confirmations"}):
+            proof.business_epoch += 1
         proof.mutation_epoch += 1
 
 
@@ -79,7 +89,11 @@ def _discard_rolled_back_reads(session, _previous):
         proof.read_rows.clear()
         proof.scalar_rows.clear()
         proof.scope_locks.clear()
+        proof.scope_objects.clear()
         proof.mutation_epoch += 1
+        proof.source_epoch += 1
+        proof.business_epoch += 1
+        proof.project_epoch += 1
 
 
 @event.listens_for(Session, "do_orm_execute")
@@ -97,6 +111,10 @@ def _discard_direct_mutation_reads(state):
                 proof.authority.clear()
                 proof.sources.clear()
                 proof.source_rows.clear()
+                proof.scope_objects.clear()
+                proof.source_epoch += 1
+                proof.project_epoch += 1
+            proof.business_epoch += 1
             proof.mutation_epoch += 1
 
 

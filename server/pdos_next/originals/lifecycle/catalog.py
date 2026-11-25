@@ -5859,3 +5859,35 @@ COVERED_COLUMNS["work_task_changes"] = (
     "product_id", "project_id", "request_id", "revision", "operation", "actor_id", "body",
     "command", "confirmation_id", "receipt_id", "id", "tenant_id", "created_at", "category_id",
 )
+
+# D478 (s0_0948): answer wait-turn binding and durable signal outbox hold
+# transport identifiers only; source consumption remains on agent_runs.
+if "waiting_turn_id" not in COVERED_COLUMNS["agent_run_inputs"]:
+    COVERED_COLUMNS["agent_run_inputs"] = (
+        *COVERED_COLUMNS["agent_run_inputs"],
+        "waiting_turn_id",
+    )
+COVERED_COLUMNS["agent_answer_outbox"] = ("input_id", "tenant_id", "next_attempt_at")
+
+# Reviewed read-only security-invoker views (relkind='v'): not ORM tables and
+# store no rows of their own; underlying tables stay separately covered/guarded.
+# Materialized views ('m') and unreviewed views still fail closed.
+COVERED_VIEWS = {
+    "personal_inbox_reminders": (
+        "id",
+        "tenant_id",
+        "project_id",
+        "task_id",
+        "kind",
+        "title",
+        "due_at",
+        "due_date",
+        "zone",
+        "recipient_name",
+        "category_id",
+        "product_id",
+        "project_name",
+        "phase",
+        "reading_token",
+    ),
+}

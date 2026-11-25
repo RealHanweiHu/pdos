@@ -19,7 +19,12 @@ from pdos_next.core.models import (
 from pdos_next.core.service import require_access
 from pdos_next.errors import DomainError
 from pdos_next.originals.access import object_reference
-from pdos_next.originals.lifecycle.catalog import COVERED_COLUMNS, GUARDED, M3_GUARDED
+from pdos_next.originals.lifecycle.catalog import (
+    COVERED_COLUMNS,
+    COVERED_VIEWS,
+    GUARDED,
+    M3_GUARDED,
+)
 from pdos_next.originals.lifecycle.execution.codec import decode_intent
 from pdos_next.originals.lifecycle.execution.runtime import BoundFacts
 from pdos_next.originals.lifecycle.rules import digest, evaluate_quarantine, evaluate_restore
@@ -164,6 +169,7 @@ NON_CONSUMING = frozenset(
         "agent_tool_calls",
         "agent_run_events",
         "agent_run_inputs",
+        "agent_answer_outbox",
         "agent_validation_budgets",
         "mcp_connectors",
         "mcp_tool_grants",
@@ -319,23 +325,27 @@ def read_facts(s, ctx, product_id, reference, previous, store):
 def schema_covered(s):
     rows = s.execute(
         text(
-            "SELECT c.relname,a.attname FROM pg_catalog.pg_class c "
+            "SELECT c.relname,a.attname,c.relkind FROM pg_catalog.pg_class c "
             "JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace "
             "JOIN pg_catalog.pg_attribute a ON a.attrelid=c.oid "
             "WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f') "
             "AND a.attnum>0 AND NOT a.attisdropped ORDER BY c.relname,a.attnum"
         )
     )
-    actual = {}
-    for table, column in rows:
+    actual_tables, actual_views = {}, {}
+    for table, column, relkind in rows:
         if table not in {"alembic_version", "environment_guard"}:
-            actual.setdefault(table, []).append(column)
+            target = actual_views if relkind == "v" else actual_tables
+            target.setdefault(table, []).append(column)
     # Physical order differs when columns were added. Names/types are separately
-    # checked by migrations; unknown table/column never becomes an empty inventory.
-    columns_known = set(actual) == set(COVERED_COLUMNS) and all(
-        set(actual[name]) == set(columns) for name, columns in COVERED_COLUMNS.items()
+    # checked by migrations; unknown table/column/view/matview never becomes empty.
+    tables_known = set(actual_tables) == set(COVERED_COLUMNS) and all(
+        set(actual_tables[name]) == set(columns) for name, columns in COVERED_COLUMNS.items()
     )
-    if not columns_known:
+    views_known = set(actual_views) == set(COVERED_VIEWS) and all(
+        set(actual_views[name]) == set(columns) for name, columns in COVERED_VIEWS.items()
+    )
+    if not (tables_known and views_known):
         return False
     guards = set(
         s.execute(

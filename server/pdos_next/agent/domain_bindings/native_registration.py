@@ -9,6 +9,7 @@ def register_agent_bindings(registrar):
     from .m3_object_reads import M3ObjectReads
     from .m3_spec_compare import SpecCompareReads
     from .npi_reference_reads import NpiReferenceReads
+    from .personal_work_reads import PersonalWorkReads
     from .platform_reads import PlatformReads
     from .project_object_reads import ProjectObjectReads
     from .project_work_reads import ProjectWorkReads
@@ -16,6 +17,7 @@ def register_agent_bindings(registrar):
     domain_reads = DomainReads(owner.store, owner.commands)
     definition_diff = DefinitionDiffReads(owner.store, owner.commands, domain_reads)
     spec_compare = SpecCompareReads(owner.store, owner.commands, owner.catalog)
+    personal_work_reads = PersonalWorkReads(owner.store, owner.commands)
     platform_reads = PlatformReads(owner.store, owner.commands)
     project_reads = ProjectObjectReads(owner.store, owner.commands)
     project_work_reads = ProjectWorkReads(owner.store, owner.commands)
@@ -26,6 +28,7 @@ def register_agent_bindings(registrar):
         **M3ObjectReads(owner.store, owner.commands).handlers(),
         **handlers,
         **spec_compare.handlers(),
+        **personal_work_reads.handlers(),
         **platform_reads.handlers(),
         **project_reads.handlers(),
         **project_work_reads.handlers(),
@@ -49,6 +52,7 @@ def register_agent_bindings(registrar):
         domain_reads,
         spec_compare,
         definition_diff,
+        personal_work_reads,
         platform_reads,
         project_reads,
         project_work_reads,

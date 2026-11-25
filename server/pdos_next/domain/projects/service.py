@@ -682,7 +682,7 @@ def finalize_receipt(s, ctx, command, product, payload, subject, receipt):
     if proposal.input_snapshot.get("activate_work"):
         from .npi.execution import activate
 
-        activate(s, ctx, command, product, subject, proposal, adoption=adoption)
+        activate(s, ctx, command, product, subject, proposal, adoption=adoption, new_plan=True)
 
 
 def list_projects(s, ctx, product_id, *, project_id=None):
