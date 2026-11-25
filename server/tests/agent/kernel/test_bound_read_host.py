@@ -104,6 +104,8 @@ def make_host(*, isolation="main", engine=None):
     values = asdict(scope)
     for key in ("isolation", "artifact_ids", "citation_ids", "trigger"):
         values.pop(key)
+    # A scope flag derived from run.versions (reply_profile), not an AgentRun column.
+    values.pop("daily_reply", None)
     values["id"] = values.pop("run_id")
     values["data_categories"] = list(values["data_categories"])
     values["customer_identities"] = list(values["customer_identities"])

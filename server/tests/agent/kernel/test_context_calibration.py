@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from pdos_next.agent.kernel import context_calibration
-from pdos_next.agent.session.context_admission import fit_messages
-from pdos_next.agent.kernel.context_budget import measure
 from pdos_next.agent.governance.gateway import AgentGateway
+from pdos_next.agent.kernel import context_calibration
+from pdos_next.agent.kernel.context_budget import measure
+from pdos_next.agent.session.context_admission import fit_messages
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_bound_read_host import make_host
 from tests.agent.kernel.test_gateway import configured_route
@@ -64,6 +64,24 @@ def test_floor_is_chosen_by_protocol_model_and_isolation_class(model, isolation,
     assert context_calibration.floor_for(anthropic, isolation) == 1.15
 
 
+def test_shipped_increment_floor_is_the_decided_one_and_matches_its_evidence():
+    """D660: only the MiniMax-M3 main loop has a measured increment floor."""
+    entries = json.loads(context_calibration.CONFIGURATION.read_text())["routes"]
+    increments = {(e["model"], e["isolation"]): e["increment"] for e in entries
+                  if "increment" in e}
+    assert set(increments) == {("MiniMax-M3", "main")}
+    entry = increments["MiniMax-M3", "main"]
+    assert entry["floor"] == 1.75
+    evidence = json.loads((ROOT / entry["evidence"]).read_text())["increments"]
+    assert {k: entry["measured"][k] for k in ("calls", "p50", "p95", "max")} == {
+        k: evidence[k] for k in ("calls", "p50", "p95", "max")
+    }
+    route = replace(configured_route(), model="MiniMax-M3")
+    assert context_calibration.increment_floor_for(route, "main") == 1.75
+    assert context_calibration.increment_floor_for(route, "research_subtask") is None
+    assert context_calibration.increment_floor_for(configured_route(), "main") is None
+
+
 def base_configuration():
     return json.loads(context_calibration.CONFIGURATION.read_text())
 
@@ -78,6 +96,10 @@ def base_configuration():
         lambda v: v["routes"].append(dict(v["routes"][0])),
         lambda v: v["routes"][0].update(isolation="assistant_extract"),
         lambda v: v.update(schema="other/v1"),
+        # D660: an increment floor below its measured max, the default, or without basis.
+        lambda v: v["routes"][0]["increment"].update(floor=1.60),
+        lambda v: v["routes"][0]["increment"].update(floor=1.10),
+        lambda v: v["routes"][0]["increment"].update(evidence=""),
     ],
 )
 def test_configuration_that_would_shrink_or_lose_its_basis_is_rejected(tmp_path, change):
@@ -122,7 +144,10 @@ def test_gateway_freezes_the_floor_per_request_and_replays_old_admissions_with_1
     gateway = AgentGateway(f.store, route_for=lambda _: minimax(), cost_required=False,
                            client=object())
     assert gateway.context_admission(f.scope, minimax(), "first") == (None, 1.22)
-    assert f.run.versions["context_admissions"]["first"] == {"calibration": None, "floor": 1.22}
+    # D660: the estimator and the increment floor are frozen with the floor.
+    assert f.run.versions["context_admissions"]["first"] == {
+        "calibration": None, "floor": 1.22, "estimator": 2, "increment_floor": 1.75,
+    }
     # A later calibration file cannot change a request that was already admitted.
     monkeypatch.setattr(context_calibration, "floor_for", lambda *_: 1.5)
     assert gateway.context_admission(f.scope, minimax(), "first") == (None, 1.22)
@@ -133,3 +158,8 @@ def test_gateway_freezes_the_floor_per_request_and_replays_old_admissions_with_1
     }}
     assert gateway.context_admission(f.scope, minimax(), "legacy") == (None, 1.15)
     assert gateway.context_baseline(f.scope, minimax(), "legacy") is None
+    # Admitted before the estimator was recorded: replays with the version 1 meter.
+    assert gateway._admission(f.scope, minimax(), "legacy") == (
+        None, 1.15, {"estimator": 1, "increment_floor": None})
+    assert gateway._admission(f.scope, minimax(), "first") == (
+        None, 1.22, {"estimator": 2, "increment_floor": 1.75})

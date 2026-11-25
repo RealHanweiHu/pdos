@@ -8,6 +8,7 @@ from pdos_next.agent.kernel.context_budget import (
     estimate_tokens,
     measure,
     required_items,
+    resolve,
 )
 from pdos_next.agent.kernel.context_calibration import LEGACY_FLOOR
 from pdos_next.errors import DomainError
@@ -35,6 +36,9 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
     lists its reductions there. It indexes the admitted messages; the order sent is
     in the prefix outline (context_layout).
     """
+    # D660: fix the factor from the messages as they arrived, before any cut.
+    calibration = resolve(route, system, tools, messages, output_schema,
+                          calibration=calibration, floor=floor, loaded_skills=loaded_skills)
     result = deepcopy(messages)
     reductions = []
     envelope = _envelope(result) if allow_envelope else {}

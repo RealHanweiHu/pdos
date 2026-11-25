@@ -11,11 +11,11 @@ from copy import deepcopy
 from pathlib import Path
 from types import SimpleNamespace
 
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.context_budget import estimate_tokens, measure
-from pdos_next.agent.session.context_admission import fit_messages
 from pdos_next.agent.kernel.disclosure import disclosure
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.domain_bindings.tools import default_registry
+from pdos_next.agent.session.context_admission import fit_messages
 from pdos_next.errors import DomainError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -211,15 +211,19 @@ def main():
     questions_bytes = args.questions.read_bytes()
     expanded_bytes = args.expanded_inputs.read_bytes()
     value = evaluate(json.loads(questions_bytes), json.loads(expanded_bytes))
+    # Paths under server/pdos_next/agent. The P133 split moved the tool registry to
+    # domain_bindings and admission and cleanup to session (D779).
     production_files = [
-        "context_budget.py", "context_runtime.py", "graph.py", "disclosure.py", "tools.py",
-        "registry.py", "types.py", "skills.py",
+        "kernel/context_budget.py", "session/context_admission.py",
+        "session/context_cleanup.py", "kernel/context_runtime.py", "kernel/graph.py",
+        "kernel/disclosure.py", "domain_bindings/tools.py", "kernel/registry.py",
+        "kernel/types.py", "kernel/skills.py",
     ]
     value["inputs"] = {
         "questions_sha256": sha256(questions_bytes),
         "expanded_inputs_sha256": sha256(expanded_bytes),
         "production_source_sha256": {name: sha256((
-            ROOT / "server/pdos_next/agent/kernel" / name
+            ROOT / "server/pdos_next/agent" / name
         ).read_bytes()) for name in production_files},
     }
     args.output_dir.mkdir(parents=True, exist_ok=True)

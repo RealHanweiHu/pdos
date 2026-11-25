@@ -1,0 +1,77 @@
+{
+  "schema": "pdos.d660-increment-calibration/v1",
+  "source": "个人预览 2026-11-22 00:00 UTC 起已完成的 MiniMax-M3 主循环调用；只读调用账本和 Temporal 历史；内容全部合成，这里只有 token 数",
+  "method": "第 i 次请求 = 第 i-1 次准入的消息 + 追加的回复和工具结果（D592 判定 append_only、本次没有缩减）。追加部分按 D660 计量（message_tokens，续接只算一次）；实际增量 = 两次服务商实际输入之差。分位数为线性插值。",
+  "increments": {
+    "calls": 610,
+    "p5": 0.851,
+    "p50": 1.152,
+    "p95": 1.509,
+    "p99": 1.543,
+    "max": 1.646
+  },
+  "whole_request_ratio": {
+    "estimator_v1": {
+      "calls": 714,
+      "p5": 0.955,
+      "p50": 1.018,
+      "p95": 1.063,
+      "p99": 1.101,
+      "max": 1.133
+    },
+    "estimator_v2": {
+      "calls": 714,
+      "p5": 0.991,
+      "p50": 1.041,
+      "p95": 1.101,
+      "p99": 1.125,
+      "max": 1.143
+    },
+    "note": "整份请求 实际/估算。v2 = 记录的 v1 估算减去所带续接的重复计数（只取没有缩减的调用）。D248 主循环下限 1.22 仍覆盖 v2 的最大值。"
+  },
+  "admission_over_actual": {
+    "old_rule": {
+      "calls": 610,
+      "p5": 1.15,
+      "p50": 1.193,
+      "p95": 1.28,
+      "max": 1.403,
+      "min": 1.077,
+      "below_actual": 0
+    },
+    "d660_at_1_65": {
+      "calls": 610,
+      "p5": 1.006,
+      "p50": 1.026,
+      "p95": 1.124,
+      "max": 1.225,
+      "min": 1.0,
+      "below_actual": 0,
+      "freed_vs_old_tokens": {
+        "p50": 7310,
+        "p95": 19085,
+        "max": 25658,
+        "min": -1528
+      }
+    },
+    "d660_at_1_75": {
+      "calls": 610,
+      "p5": 1.007,
+      "p50": 1.032,
+      "p95": 1.143,
+      "max": 1.255,
+      "min": 1.002,
+      "below_actual": 0,
+      "freed_vs_old_tokens": {
+        "p50": 7034,
+        "p95": 18545,
+        "max": 25637,
+        "min": -3713
+      }
+    }
+  },
+  "skipped": {
+    "not_append_only_or_reduced": 5,
+    "no_history": 1
+  }
+}

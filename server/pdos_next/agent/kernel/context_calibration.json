@@ -16,6 +16,18 @@
         "p50": 1.099,
         "p95": 1.169,
         "max": 1.211
+      },
+      "increment": {
+        "floor": 1.75,
+        "decided": "2026-11-24 Claude（D660，确认稿 P196，按 11-17 决策权）：只追加的请求按上一次实际输入加增量估算；增量实测最大值 1.646，按 1.75 取，给样本里少见的长标识、摘要类工具结果留约 6% 余量。",
+        "evidence": "docs/reports/evidence/pdos-next-context-d660-20261124/increment-calibration.json",
+        "measured": {
+          "batches": ["personal-preview-20261122-20261124"],
+          "calls": 610,
+          "p50": 1.152,
+          "p95": 1.509,
+          "max": 1.646
+        }
       }
     },
     {

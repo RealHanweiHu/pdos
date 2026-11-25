@@ -17,9 +17,7 @@ that renders tools elsewhere changes what a widened tool list invalidates; that 
 route capability (D596), not something this outline can see.
 """
 
-import json
-
-from pdos_next.agent.kernel.context_budget import estimate_tokens
+from pdos_next.agent.kernel.context_budget import message_tokens
 from pdos_next.core.service import digest
 
 VERSION = 1
@@ -28,16 +26,9 @@ SHORT = 16  # Hex characters kept from each digest.
 TOOL_REDUCTION = "older_tool_result"
 
 
-def _text(value):
-    return value if isinstance(value, str) else json.dumps(
-        value, ensure_ascii=False, sort_keys=True)
-
-
 def _tokens(message):
-    return estimate_tokens(_text(message.get("content", ""))) + sum(
-        estimate_tokens(_text(message[key]))
-        for key in ("tool_calls", "provider_continuation") if message.get(key)
-    )
+    # The admission meter's per-message count (D660: a continuation is counted once).
+    return message_tokens(message)
 
 
 def outline(*, prompt_digest, tools_digest, segments, messages, loaded_skills=0,

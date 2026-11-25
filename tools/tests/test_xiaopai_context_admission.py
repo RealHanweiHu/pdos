@@ -75,9 +75,11 @@ def test_production_prefix_rejects_old_profiles_and_admits_large_lower_bounds(ba
         "work.commitment.read",
         "work.external_wait.read",
         "project.team.read",
+        # D687 (2026-11-23, a6073652): progress intake reads supply commitments.
+        "supply.commitment.read",
     } <= names
     assert all(registry.get(name).kind != "write" for name in names)
-    assert value["production_fixed_prefix"]["tool_count"] == len(names) == 42
+    assert value["production_fixed_prefix"]["tool_count"] == len(names) == 43
     assert value["provider_calls"] == value["database_operations"] == 0
     # D599 (2026-11-18): the fixed prefix passed 16,384 once the memory tools joined
     # it (1.0.0 measures 16,445), so F16384 is now a profile it overflows, like F8192.

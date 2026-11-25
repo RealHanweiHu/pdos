@@ -254,11 +254,14 @@ class BoundHost:
 
     def admit_context(self, scope, *, route, system, tools, messages, output_schema, loaded_skills,
                       calibration=None, floor=None):
-        from pdos_next.agent.kernel.context_budget import measure
+        from pdos_next.agent.kernel.context_budget import measure, resolve
         from pdos_next.agent.kernel.context_calibration import LEGACY_FLOOR
         from pdos_next.agent.session.context_admission import fit_messages
 
         floor = LEGACY_FLOOR if floor is None else floor
+        # D660: the re-measure after a new snapshot keeps the factor of the arriving request.
+        calibration = resolve(route, system, tools, messages, output_schema,
+                              calibration=calibration, floor=floor, loaded_skills=loaded_skills)
         from pdos_next.agent.session.context_cleanup import compact_fragment_view
         from pdos_next.agent.session.context_projection import combine_contracts, project, snapshot
 

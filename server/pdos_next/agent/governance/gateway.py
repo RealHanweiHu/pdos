@@ -74,28 +74,44 @@ class AgentGateway:
         return self.context_admission(scope, route, request_key)[0]
 
     def context_admission(self, scope, route, request_key):
-        """Freeze the estimator input and admission floor before admission, also on replay.
+        return self._admission(scope, route, request_key)[:2]
 
-        Only digests/numbers persist here. A later provider observation or a changed
-        calibration file cannot change an already admitted request's reductions or
-        durable call key. Requests admitted before the floor was recorded replay with
-        the floor then in force.
+    def _admission(self, scope, route, request_key):
+        """Freeze the estimator input, the floors and the estimator before admission,
+        also on replay.
+
+        Returns (calibration, floor, meter); meter holds the estimator version and the
+        increment floor (D660). Only digests/numbers persist here. A later provider
+        observation, a changed calibration file or a newer estimator cannot change an
+        already admitted request's reductions or durable call key. Requests admitted
+        before the floor or the estimator was recorded replay with what was then in
+        force.
         """
-        from pdos_next.agent.kernel.context_calibration import LEGACY_FLOOR, floor_for
+        from pdos_next.agent.kernel.context_budget import ESTIMATOR, LEGACY_ESTIMATOR
+        from pdos_next.agent.kernel.context_calibration import (
+            LEGACY_FLOOR,
+            floor_for,
+            increment_floor_for,
+        )
 
         with self.store.transaction(scope, lock=True) as (_, run):
             admissions = run.versions.get("context_admissions", {})
             if request_key in admissions:
                 entry = admissions[request_key]
-                return entry["calibration"], entry.get("floor", LEGACY_FLOOR)
+                return (entry["calibration"], entry.get("floor", LEGACY_FLOOR), {
+                    "estimator": entry.get("estimator", LEGACY_ESTIMATOR),
+                    "increment_floor": entry.get("increment_floor"),
+                })
             previous = run.versions.get("context_observations", {}).get(scope.isolation)
             if previous and previous.get("route_digest") != route.digest:
                 previous = None
             floor = floor_for(route, scope.isolation)
+            meter = {"estimator": ESTIMATOR,
+                     "increment_floor": increment_floor_for(route, scope.isolation)}
             run.versions = {**run.versions, "context_admissions": {
-                **admissions, request_key: {"calibration": previous, "floor": floor},
+                **admissions, request_key: {"calibration": previous, "floor": floor, **meter},
             }}
-            return previous, floor
+            return previous, floor, meter
 
     def observe_context(self, scope, route, budget, usage, *, only_if_missing=False):
         if usage.input_tokens <= 0:
@@ -104,12 +120,17 @@ class AgentGateway:
             observations = run.versions.get("context_observations", {})
             if only_if_missing and scope.isolation in observations:
                 return
+            observation = {
+                "route_digest": route.digest,
+                "estimated_total": budget["estimated_total"],
+                "actual_input_tokens": usage.input_tokens,
+            }
+            # D660: digests of what this request sent, so the next one can tell whether
+            # it only appends to it and take this actual input as its baseline.
+            if budget.get("request_prefix"):
+                observation["prefix"] = budget["request_prefix"]
             run.versions = {**run.versions, "context_observations": {
-                **observations, scope.isolation: {
-                    "route_digest": route.digest,
-                    "estimated_total": budget["estimated_total"],
-                    "actual_input_tokens": usage.input_tokens,
-                },
+                **observations, scope.isolation: observation,
             }}
 
     def turn(
@@ -163,13 +184,18 @@ class AgentGateway:
         ):
             raise DomainError("VERSION_CONFLICT", "提示词版本身份与实际前缀不一致。")
 
+        from pdos_next.agent.kernel.context_budget import resolve
         from pdos_next.agent.session.context_admission import fit_messages
 
-        calibration, floor = self.context_admission(
+        calibration, floor, meter = self._admission(
             scope, route, digest([
                 system, messages, tools, output_schema, route.digest, scope.isolation,
             ]),
         )
+        # D660: fixed once from the arriving messages; every measure below shares it.
+        calibration = resolve(route, system, tools, messages, output_schema,
+                              calibration=calibration, floor=floor,
+                              loaded_skills=loaded_skills, **meter)
 
         try:
             if self.context_admitter is not None:
