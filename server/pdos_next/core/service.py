@@ -839,9 +839,13 @@ def preview_command(s, ctx, command):
         and command.command_id in batch.get("non_candidate_commands", ())
     )
     if not skip_intake_check:
+        from pdos_next.agent.domain_bindings.generic_candidates import (
+            check_command as check_generic_candidate,
+        )
         from pdos_next.agent.domain_bindings.intake_candidates import check_command
 
         check_command(s, ctx, command)
+        check_generic_candidate(s, ctx, command)
     prove_sources(s, ctx, product.id, command.source_read_set)
     module = handler(command.operation)
     if command.operation in MINIMAL_CURRENT_OPERATIONS:
@@ -1174,10 +1178,14 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
         check_command_digest(s, ctx, command.operation, request_digest)
     else:
         if not (batch_valid and command.command_id in batch.get("non_candidate_commands", ())):
+            from pdos_next.agent.domain_bindings.generic_candidates import (
+                check_command as check_generic_candidate,
+            )
             from pdos_next.agent.domain_bindings.intake_candidates import check_command
 
-            # P149: a confirmed intake candidate must still match its run and content.
+            # P149 / D712: a confirmed intake or generic candidate must still match its run.
             check_command(s, ctx, command)
+            check_generic_candidate(s, ctx, command)
     prove_sources(s, ctx, product.id, command.source_read_set)
     if isinstance(payload, DefinitionDraftPayload):
         from pdos_next.domain.categories.products.definitions import validate

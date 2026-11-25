@@ -150,7 +150,9 @@ def qualify_command(session, ctx, operation, run):
                 lock=True,
             )
             # P165: the requester's own private draft needs no qualification.
-            or private_drafts.exempt(session, scope, skill, operation, lock=True)
+            or private_drafts.exempt(
+                session, scope, skill, operation, model_version=model.model_version, lock=True
+            )
         )
     ):
         raise DomainError("QUALIFICATION_REQUIRED", "此技能与实际模型没有当前自动执行资格。", 403)
@@ -452,7 +454,9 @@ def prepare_domain_call(
         tool_digest=tool_identity(skill, registry),
         prompt_digest=model.prompt_digest,
         lock=True,
-    ) and not private_drafts.exempt(session, scope, skill, spec.operation_key, lock=True):
+    ) and not private_drafts.exempt(
+        session, scope, skill, spec.operation_key, model_version=model.model_version, lock=True
+    ):
         raise DomainError("QUALIFICATION_REQUIRED", "所选技能与实际模型尚无当前资格。")
     if call:
         # This path has no network side effect. Caller can retry the rolled-back UOW.

@@ -95,7 +95,11 @@ class CommandBindings:
 
                 event_id = record(session, scope, command, intent_key)
             else:
-                event_id = None
+                from .generic_candidates import record as record_generic
+
+                event_id = record_generic(
+                    self, session, scope, spec, command, arguments, intent_key
+                )
             from .proposal_tool_results import checked
 
             return checked(spec.name, {

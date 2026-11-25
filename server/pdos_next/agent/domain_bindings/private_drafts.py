@@ -58,18 +58,27 @@ def _own_unshared_proposal(session, scope, *, lock):
 RULES = {"proposal.item.patch": _own_unshared_proposal}
 
 
-def exempt(session, scope, skill, operation, *, lock=False):
+def exempt(session, scope, skill, operation, *, model_version=None, lock=False):
     """True when this write may run without a qualification. Fails closed."""
+    from pdos_next.agent.governance.skill_quality import exempt_breach
+
     rule = RULES.get(operation)
-    if rule is None or scope.isolation != "main":
+    skill_version = getattr(skill, "version", None)
+    if rule is None or scope.isolation != "main" or not skill_version or not model_version:
         return False
-    row = session.scalar(
-        select(TenantSkillEnablement).where(
+    query = (
+        select(TenantSkillEnablement)
+        .where(
             TenantSkillEnablement.tenant_id == scope.tenant_id,
             TenantSkillEnablement.skill_key == skill.key,
         )
+        .execution_options(populate_existing=True)
     )
+    row = session.scalar(query.with_for_update() if lock else query)
     # The administrator's switches still apply: off, revoked or on a quality hold.
     if row is None or not row.enabled or row.quality_paused or row.qualification_revoked:
+        return False
+    # D725: withdrawal (>5%/20) and modification (>30%/50) thresholds gate exempt writes too.
+    if exempt_breach(session, scope.tenant_id, row, skill_version, model_version) is not None:
         return False
     return rule(session, scope, lock=lock)
