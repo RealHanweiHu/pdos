@@ -217,9 +217,16 @@ class Context:
         return await asyncio.wait_for(self.handle(run_id).result(), seconds)
 
     async def answer(self, run_id, answers):
+        from pdos_next.agent.session.run_store import pending_question
+        from tests.agent.kernel.test_transactions import human_session
+
+        with human_session(self.setup) as session:
+            question = pending_question(session, session.get(AgentRun, run_id))
+            sequence = question.sequence if question else None
         submitted = await self.http.post(
             f"{self.path}/{run_id}/answers", headers=self.setup.headers,
-            json={"answers": answers, "idempotency_key": "answer:" + str(uuid4())},
+            json={"answers": answers, "question_sequence": sequence,
+                  "idempotency_key": "answer:" + str(uuid4())},
         )
         assert submitted.status_code == 202, submitted.text
         return submitted.json()["answer_ref"]

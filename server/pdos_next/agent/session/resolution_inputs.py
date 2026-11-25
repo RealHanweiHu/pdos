@@ -44,5 +44,11 @@ def _resolve(session, ctx, scope, input_ref, *, lock_scope, verifiers):
     kind = entry.answers.get("type") if isinstance(entry.answers, dict) else None
     verifier = verifiers.get(kind) if isinstance(kind, str) else None
     if verifier is None:
+        from .run_store import answer_wait
+
+        event = answer_wait(session, run)
+        if (event is None or event.body["type"] != "needs_input"
+                or entry.waiting_turn_id != event.sequence):
+            raise DomainError("VERSION_CONFLICT", "答复引用不属于当前待答问题。")
         return entry.answers
     return verifier.verify(session, ctx, scope, run, entry, lock_scope=lock_scope)

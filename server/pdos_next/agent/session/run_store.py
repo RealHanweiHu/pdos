@@ -453,17 +453,35 @@ def current_wait_event(session, run):
         (kind == "run_state") & (AgentEvent.body["status"].astext == "running"),
     )).order_by(AgentEvent.sequence.desc()).limit(1))
 
+def answer_wait(session, run):
+    """The question (or model availability retry) the server is currently waiting on."""
+    if run.state != "waiting_input" or run.reverted_at:
+        return None
+    return session.scalar(select(AgentEvent).where(
+        AgentEvent.tenant_id == run.tenant_id, AgentEvent.run_id == run.id,
+        AgentEvent.sequence == func.kernel_answer_wait_turn(run.tenant_id, run.id),
+    ))
+
+
 def pending_question(session, run):
     from .models import AgentInput
 
-    event = current_wait_event(session, run)
-    if not event or event.body["type"] != "needs_input" or not event.body.get("questions"):
+    event = answer_wait(session, run)
+    if not event or event.body["type"] != "needs_input":
         return None
-    if session.get(AgentInput, uuid5(event.id, "answer")) is not None:
-        return None
-    return event
+    submitted = session.scalar(select(AgentInput.id).where(
+        AgentInput.run_id == run.id, AgentInput.waiting_turn_id == event.sequence,
+    ))
+    return event if submitted is None else None
 
-def record_answers(session, ctx, run_id, *, answers, idempotency_key, question_sequence=None):
+
+def record_answers(session, ctx, run_id, **submission):
+    entry, _ = submit_answers(session, ctx, run_id, **submission)
+    return entry
+
+
+def submit_answers(session, ctx, run_id, *, answers, idempotency_key, question_sequence=None):
+    """Return the immutable input and whether this transaction created it."""
     from pdos_next.core.database import require_context
 
     from .models import AgentInput
@@ -479,6 +497,7 @@ def record_answers(session, ctx, run_id, *, answers, idempotency_key, question_s
     run = session.scalar(select(AgentRun).where(AgentRun.id == run_id).with_for_update())
     if (
         not run
+        or run.category_id != ctx.category_id
         or run.requester_id != ctx.actor_id
         or ctx.run_id
         or getattr(ctx, "agent_run_id", None)
@@ -494,19 +513,36 @@ def record_answers(session, ctx, run_id, *, answers, idempotency_key, question_s
         )
     )
     if prior:
-        if prior.payload_digest != fingerprint:
+        if prior.waiting_turn_id is None:
+            raise DomainError("VERSION_CONFLICT", "旧答复缺少可核对的轮次，请读取当前问题。")
+        if (prior.payload_digest != fingerprint or
+                (question_sequence is not None and question_sequence != prior.waiting_turn_id)):
             raise DomainError("DUPLICATE_INTENT_CONFLICT", "原答复编号绑定了不同回答。")
-        return prior
+        return prior, False
     if run.state != "waiting_input":
         raise DomainError("VERSION_CONFLICT", "运行当前没有待答问题。")
     if run.error_code == "EXTERNAL_OUTCOME_UNKNOWN":
         raise DomainError("VERSION_CONFLICT", "原调用结果待核对，普通答复不能重发此调用。")
-    question = pending_question(session, run)
-    model_retry = run.error_code == "SOURCE_UNAVAILABLE" and question_sequence is None
-    if not model_retry and (question is None or question_sequence not in (None, question.sequence)):
+    event = answer_wait(session, run)
+    if event is None or question_sequence not in (None, event.sequence):
         raise DomainError("VERSION_CONFLICT", "当前问题已结束，请读取最新进展。")
+    if session.scalar(select(AgentInput.id).where(
+        AgentInput.run_id == run.id, AgentInput.waiting_turn_id == event.sequence,
+    )):
+        raise DomainError("VERSION_CONFLICT", "当前问题已经收到答复。")
+    if question_sequence is None and event.body["type"] == "needs_input":
+        # Older clients omitted the sequence. Only the very first wait is unambiguous.
+        earlier = select(AgentEvent.id).where(
+            AgentEvent.run_id == run.id, AgentEvent.sequence < event.sequence,
+            or_(AgentEvent.body["type"].astext == "needs_input",
+                (AgentEvent.body["type"].astext == "run_state")
+                & (AgentEvent.body["status"].astext == "waiting_input")),
+        ).exists()
+        if session.scalar(select(earlier)):
+            raise DomainError("VERSION_CONFLICT", "请按最新问题的轮次提交答复。")
     row = AgentInput(
-        id=uuid5(question.id, "answer") if question is not None else uuid4(),
+        id=uuid5(event.id, "answer"),
+        waiting_turn_id=event.sequence,
         tenant_id=ctx.tenant_id,
         run_id=run.id,
         requester_id=ctx.requester_id,
@@ -516,4 +552,4 @@ def record_answers(session, ctx, run_id, *, answers, idempotency_key, question_s
     )
     session.add(row)
     session.flush()
-    return row
+    return row, True

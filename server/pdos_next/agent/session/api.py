@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import logging
 from dataclasses import dataclass
 from typing import Annotated, Literal
 from uuid import UUID
@@ -31,7 +32,13 @@ from pdos_next.errors import DomainError
 from .models import AgentEvent, AgentRun, AgentSession
 from .run_failure import describe as describe_failure
 from .run_feedback import FeedbackInput
-from .run_store import cancel_run, create_run, pending_question, record_answers, run_revert_status
+from .run_store import (
+    cancel_run,
+    create_run,
+    pending_question,
+    run_revert_status,
+    submit_answers,
+)
 from .search_preferences import SearchPreferences
 from .stream_notifications import RunNotifications, wait_for_change
 
@@ -755,12 +762,22 @@ def router(engine, *, context_dependency, ports: ApiPorts):
     @result.post("/v1/personal/agent-runs/{run_id}/answers", status_code=202)
     async def answer(run_id: UUID, data: AnswerInput, ctx=run_dependency):
         with transaction(ctx) as s:
-            entry = record_answers(
+            entry, created = submit_answers(
                 s, ctx, run_id, answers=data.answers, idempotency_key=data.idempotency_key,
                 question_sequence=data.question_sequence,
             )
             identity = str(entry.id)
-        await ports.signal_workflow(ctx.tenant_id, run_id, identity)
+            visible_run(s, ctx, s.get(AgentRun, run_id))
+        if created:
+            # Low-latency first attempt. The same transaction as the input already
+            # enqueued the reference, even if this process dies before the signal.
+            try:
+                await ports.signal_workflow(ctx.tenant_id, run_id, identity)
+            except Exception as error:
+                logging.getLogger(__name__).warning(
+                    "Answer signal deferred to worker: %s", type(error).__name__
+                )
+
         return {"run_id": str(run_id), "answer_ref": identity, "status": "resume_requested"}
 
     @result.post("/v1/categories/{category_id}/agent-runs/{run_id}/steer", status_code=202)

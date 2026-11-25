@@ -338,7 +338,11 @@ async def main(
         projection_sender=ProjectionSender(client, embedding=True),
         memory_fanout=True,
     )
-    from pdos_next.agent.session.temporal_port import TemporalPort, dispatch_pending_runs
+    from pdos_next.agent.session.temporal_port import (
+        TemporalPort,
+        dispatch_pending_answers,
+        dispatch_pending_runs,
+    )
     from pdos_next.workflows.maintenance import MaintenanceSender
 
     maintenance = MaintenanceSender(client, task_queue=sender.task_queue)
@@ -408,6 +412,10 @@ async def main(
                     unavailable("Maintenance", error)
                 await dispatch_once(dispatch_engine, tenant, sender)
                 await dispatch_pending_runs(dispatch_engine, tenant, kernel_sender)
+                try:
+                    await dispatch_pending_answers(dispatch_engine, tenant, kernel_sender)
+                except Exception as error:
+                    unavailable("Answer delivery", error)
                 try:
                     await dispatch_memory_index(
                         dispatch_engine,
