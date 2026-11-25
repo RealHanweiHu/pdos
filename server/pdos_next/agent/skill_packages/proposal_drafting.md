@@ -157,7 +157,7 @@ failure_policy: |
 budget:
   status: 建议值（待真实模型实测后调整）
   model_turns: 10（不含子技能）
-  tool_calls: 40（条目补丁可批量）
+  tool_calls: 40（条目补丁每次最多 5 条，可在同一轮发出几次）
   tokens: 约 80k
 model_capability_requirements: [native_tool_calling, json_schema_output, parallel_tool_calls（只读）, 长上下文 ≥64k]
 evaluation_suite: {rubric: "evaluation-rubric.md#proposal_drafting", case_types: [客户RFQ, 派生, 自主新品], min_cases: 12}
@@ -188,8 +188,8 @@ preload_when:
    - 派生迭代 → `derivative_diff`（基线用 `product.baseline.read`）；
    - 自主新品 → `competitor_comparison`、`price_band`、`review_pain_clustering`、`jtbd`、`option_comparison`，需要时 `opportunity_scoring`。
    - 提交 G0 前或用户要求"查漏" → `gap_check`。
-3. **无提案时** `proposal.create`（T1，默认私有）；从对话创建的提案一律私有，改共享只能由人操作。
-4. **写条目**：`proposal.item.patch`（T0，op=upsert/remove，带 base_version）逐条写入，相关条目可同批；子技能已登记的 Claim 用 `evidence.link.create`（T0）关联到对应条目，不重复登记。目标成本合计用 `calc.cost_subtotal`，写入 commercial_target.cost。
+3. **无提案时** `proposal.create`（T1，默认私有）只建骨架：标题、入口、目标类型与基线、摘要、来源与背景引用，`groups.items` 只放 section、option、assumption、risk，`groups.questions` 放待决问题；spec 和 commercial_target 不放进去。提案要本人保存后才存在：这一轮不要调用 proposal.item.patch，只准备一个 proposal.create 候选，骨架条目一次放全；回复里说明保存后在这个会话里说“继续”，就按字典分批写规格条目和商务目标。从对话创建的提案一律私有，改共享只能由人操作。
+4. **写条目**（提案已存在）：`proposal.item.patch`（T0，op=upsert/remove；修改已有条目带 item_id 和 base_version）写入，每次调用最多 5 条，需要多批就在同一轮发出几次调用，一次被拒只影响这一批。spec 与 commercial_target 只用这个工具写，形状见下文“数据语义”。客户原件抽出的规格行按 rfq_extraction 的写法登记和写入。子技能已登记的 Claim 用 `evidence.link.create`（T0）关联到对应条目，不重复登记。目标成本合计用 `calc.cost_subtotal`，写入 commercial_target.cost。
 5. **待决问题**：`proposal.question.create`（T1），owner_id 与 due_date 必填，由人一次确认；私有提案只能指派负责人或评审人，所需专业角色写在问题正文里。
 6. `evidence.search` 只在本品类和本提案范围内找已有证据，不替代研究；它对客户原件和网页快照只返回定位与已登记 Claim，不返回正文，读原文只经 `evidence.extract`。
 7. **提交 G0**：先按 `gap_check` 查漏，再用 `proposal.g0.submit`（T1）预填提交候选，只有提案负责人本人能一次确认，你不能代提交。**共享提案**：`proposal.share` 只准备材料（含身份检查清单），由负责人在页面办理，你不能代共享。**G0 决定**（`proposal.g0.decide`，T2）由评审人具名作出，本技能不准备；评审材料由评审人页面预载的 `gap_check` 准备。
@@ -199,9 +199,27 @@ preload_when:
 proposal.create 的业务参数为 title、entry_kind、target_kind、固定基线 baseline_product_id/baseline_definition_id/baseline_definition_revision（按入口适用）、brief、source_refs、context_refs、groups。使用 ToolRegistry 当前下发 schema，不在模型参数中填写租户、Run、prepared_by_run_id、candidate_digest 或 confirmation_token。客户资料按服务器当前范围及出站策略处理，不能用输入字段扩展模型可见范围。
 
 <!-- legacy reply -->
-合同展示候选的 sections、commercial_target、spec_items、options、differences、risks、assumptions 显式映射为 groups.items 中对应 kind 的 `{kind,content,source_refs}`；questions 映射为 groups.questions。sections 使用实际 key/text；spec 使用当前 SpecItem DTO 的数值/文本、未知值、来源与状态规则；基线引用和 context_refs 保留实际身份与版本。人的 decision_notes 仅展示真实记录或待人填写，不编造决定。展示信息放 result_json.candidate，不能把整个展示对象直接传 proposal.create。
+建提案时只把 sections、options、assumptions、risks 映射为 `groups.items` 中对应 kind 的 `{kind,content,source_refs}`，questions 映射为 `groups.questions`；`groups` 只有 `items` 和 `questions` 两项，条目字段不要写在 `groups` 这一层。spec_items 和 commercial_target 等本人保存后用 proposal.item.patch 分批写。基线引用和 context_refs 保留实际身份与版本。人的 decision_notes 仅展示真实记录或待人填写，不编造决定。展示信息放 result_json.candidate，不能把整个展示对象直接传 proposal.create。
+
+```json proposal.create
+{"title":"城市骑行便携充气泵 · 立项提案","entry_kind":"new_product","brief":"……",
+ "groups":{"items":[
+   {"kind":"section","content":{"key":"worth_it","text":"……"},"source_refs":[]},
+   {"kind":"option","content":{"name":"方案 A：……","kind":"new"}},
+   {"kind":"assumption","content":{"statement":"……","basis":"……","validation":"……"}}],
+  "questions":[]}}
+```
 <!-- native reply -->
-合同展示候选的 sections、commercial_target、spec_items、options、differences、risks、assumptions 显式映射为 groups.items 中对应 kind 的 `{kind,content,source_refs}`；questions 映射为 groups.questions。sections 使用实际 key/text；spec 使用当前 SpecItem DTO 的数值/文本、未知值、来源与状态规则；基线引用和 context_refs 保留实际身份与版本。人的 decision_notes 仅展示真实记录或待人填写，不编造决定。展示信息放 result.candidate，不能把整个展示对象直接传 proposal.create。
+建提案时只把 sections、options、assumptions、risks 映射为 `groups.items` 中对应 kind 的 `{kind,content,source_refs}`，questions 映射为 `groups.questions`；`groups` 只有 `items` 和 `questions` 两项，条目字段不要写在 `groups` 这一层。spec_items 和 commercial_target 等本人保存后用 proposal.item.patch 分批写。基线引用和 context_refs 保留实际身份与版本。人的 decision_notes 仅展示真实记录或待人填写，不编造决定。展示信息放 result.candidate，不能把整个展示对象直接传 proposal.create。
+
+```json proposal.create
+{"title":"城市骑行便携充气泵 · 立项提案","entry_kind":"new_product","brief":"……",
+ "groups":{"items":[
+   {"kind":"section","content":{"key":"worth_it","text":"……"},"source_refs":[]},
+   {"kind":"option","content":{"name":"方案 A：……","kind":"new"}},
+   {"kind":"assumption","content":{"statement":"……","basis":"……","validation":"……"}}],
+  "questions":[]}}
+```
 <!-- end reply -->
 
 proposal.item.patch 接收当前 DTO 的 proposal_id、ops、source_refs 等字段，ops 才是 `{op,item_id,kind,content,source_refs,base_version}`；说明性 reason 放展示结果，具体 content 内允许的 reason 按该内容 DTO。proposal.question.create 用实际 question DTO，包含 proposal_id、expected_revision、question、owner_id、due_date，负责人和期限明确后只产 T1 候选。未明确时先用 questions 澄清或保留缺口，不造负责人/期限。
@@ -219,9 +237,14 @@ platform.read 已接实际平台记录与受众过滤；私有型号或变体内
 ## 数据语义
 
 - **立项提案回答四个问题**（对应条目）：值不值得做 → section `worth_it`（证据摘要：客户或市场信号、竞品与价格带、用户声音、主要风险）；做成什么样 → section `target_customer_market_channel`、`features_in_out`（含明确不做的）、`certification_regions`、`launch_window`，10–20 条 spec 条目，commercial_target（目标售价/成本/数量）；走哪条路 → ≥2 个 option 条目（可含 status_quo 或 do_nothing），少于 2 个的理由在 G0 提交时填写；还有什么不确定 → question（每条有负责人和期限）。另有 risk 条目和 decision_note（人的取舍记录，AI 不写）。
-- **规格条目（SpecItem）**：引用本品类的 `parameter_id@version`（例如 auto-tire-inflator 的 `fill_time_topup@1`；参数 ID 只在品类内唯一，bicycle-pump 的同名参数是另一参数）；value/lower/upper、tolerance、unit（须等于字典单位）、condition_note、verification_method、acceptance_criterion、modality 与 exceptions（客户需求条目，由 rfq_extraction 按原文填写，本技能不改写）、source_refs、item_status、availability、owner_id。键、名称、单位、工况来自字典；字典没有的参数用自由 item_key 并标"未映射"，不自造参数版本；新参数由 rfq_extraction 或 competitor_comparison 依据来源起草（`category.parameter.publish`，T1）。
+- **规格条目（SpecItem）**：映射到字典参数时，`content` 只写 `parameter_id` 和 `parameter_version`（取 `category.parameters.list` 每项的 `parameter_id` 和 `version`，不是该项的 `id`；参数 ID 只在品类内唯一，bicycle-pump 的同名参数是另一参数）、值（数值类写单值 `value` 或 `lower`/`upper`，只写数字，不带单位、不写成文字或对象；文字和枚举写 `text_value` 字符串；布尔写 `text_value` 为字符串 "true" 或 "false"；数值类不写 `text_value`）、`availability`（known/unknown；unknown 时值全为 null）、`item_status`，需要时再写 `condition_note`、`verification_method`、`acceptance_criterion`、`tolerance`、`reason`、`owner_id`；`key`、`parameter`、`value_type`、`unit` 由服务器按参数版本补全，可以不写，写了就要和字典一致。字典没有对应参数时写成待映射条目：不带 `parameter_id`，自己写全 `key`、`parameter`、`value_type`（number、range、text、boolean、enum 之一）和 `unit`（如有），item_status=ai_draft；不自造参数版本，新参数由 rfq_extraction 或 competitor_comparison 依据来源起草（`category.parameter.publish`，T1）。不要写 `item_key`、`parameter_name`、`mapping_status`、`direction`、`note` 这类字段，它们不在 DTO 里。客户需求条目的 modality 与 exceptions 由 rfq_extraction 按原文填写，本技能不改写。
+
+```json proposal.item.patch
+{"ops":[{"op":"upsert","kind":"spec","content":{"parameter_id":"<parameter_id>","parameter_version":1,"value":8,"availability":"known","item_status":"ai_draft","reason":"用户指令"},"source_refs":[]},
+        {"op":"upsert","kind":"spec","content":{"key":"standby_days","parameter":"待机天数","value_type":"number","unit":"天","availability":"unknown","item_status":"ai_draft","reason":"字典无此参数，待映射"}}]}
+```
 - **状态**：AI 只写 item_status `ai_draft` / `expert_pending` / `unknown`；`confirmed` 只能由具名的人设。人工值与已确认值不可被 AI 覆盖。
-- **金额**：commercial_target 的 target_price、cost、volume 各自 amount、currency、basis、as_of、source；缺值为 NULL，不填零。
+- **金额**：commercial_target 只放目标售价、目标成本、目标数量三项：`{"target_price":{...},"cost":{...},"volume":{...}}`，每项是 `{amount: 数字或 null, currency, basis: retail|promo|unknown, includes_tax: true|false|null, as_of: 日期或 null, source: 引用或 null}`；缺值为 null，不填零，金额不写成文字。付款方式、交期、质保等商务条款不写进 commercial_target：有来源的登记为 Claim、写进摘要段，需要澄清的写成客户问题。
 - **假设**：未明确的地区、价格、渠道、技术可行性等写成 assumption 条目（statement 内容、basis 依据、validation 待验证方式与回看时机、related_item_ids 关联条目），不写进 section 正文冒充事实；展示候选的 assumptions[] 必须显式映射到 proposal.create 的 groups.items 中 kind=assumption 条目，没有顶层 assumptions 自动转换。品类知识里随研究问题保存的假设（research_question 的 assumption）可作为 basis 引用（对象 ID + 版本）。验证后改写相关条目，假设条目按普通 AI 条目 upsert 或 remove。
 - **品类背景**：提案引用品类资料时按"对象 ID + 版本"引用；G0 提交时由系统固定快照，品类后续修改不影响在审提案。
 - **私有性**：引用了客户原件的提案按私有读取，不进入品类共享对标与矩阵。

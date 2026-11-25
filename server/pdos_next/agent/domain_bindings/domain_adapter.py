@@ -136,6 +136,11 @@ class DomainCommands:
 
             # P190: a spec op that names a verified row is filled from it before checks.
             payload = project_spec_ops(session, run, payload)
+        if operation in {"proposal.create", "proposal.item.patch"}:
+            from .spec_parameters import fill_spec_parameters
+
+            # P198: a mapped spec item is completed from its parameter version after P190.
+            payload = fill_spec_parameters(session, run, operation, payload)
         # Arguments the model got wrong go back to it as a tool error (D245, D479).
         normalized = tool_arguments(PAYLOADS[operation], payload)
         if operation == "evidence.claim.record" and normalized.extraction_row is not None:
