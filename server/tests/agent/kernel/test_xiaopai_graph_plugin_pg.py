@@ -120,9 +120,12 @@ def test_an_answer_written_as_plain_text_on_the_last_turn_reaches_the_saved_resu
     from pdos_next.providers.types import ProviderUsage
 
     answer = "核对结论：没有查到 A12 项目的试产不良率数据。"
-    stack = prepare(setup, monkeypatch, [ModelTurn(text=answer, usage=ProviderUsage(20, 10))])
+    # D766: a tool turn first. With no tool used, the native-output prompts take plain
+    # text as a finished answer (D685), so D617's path is only reached after a tool.
+    stack = prepare(setup, monkeypatch, [])
+    stack.client.steps = [tool_turn(stack), ModelTurn(text=answer, usage=ProviderUsage(20, 10))]
     budget = graph.Budget
-    monkeypatch.setattr(graph, "Budget", lambda: budget(model_turns=1))
+    monkeypatch.setattr(graph, "Budget", lambda: budget(model_turns=2))
 
     async def body(context):
         run_id = await context.start()
@@ -131,7 +134,7 @@ def test_an_answer_written_as_plain_text_on_the_last_turn_reaches_the_saved_resu
         return run_id, result, history
 
     run_id, result, history = serve(stack, body)
-    assert result == {"run_id": str(run_id), "status": "partial"} and stack.client.calls == 1
+    assert result == {"run_id": str(run_id), "status": "partial"} and stack.client.calls == 2
     assert harness.scheduled(history)[-3:] == [
         "xiaopai.model", "xiaopai.verify", "xiaopai.finalize"]
     saved = harness.row(setup, run_id).result

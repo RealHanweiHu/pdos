@@ -43,6 +43,10 @@ from tests.agent.kernel.test_model_configuration_transactions import configured,
 
 BINARY = Path(__file__).resolve().parents[4] / ".local/tools/temporal"
 SECRET = "sk-synthetic-provider-credential-0123456789"
+# D766: the default 32,000 window no longer holds the required context (about 26k), so runs
+# ended as context_incomplete before the first model call. These tests exercise the whole
+# run, continuation, ledger replay and revert; small-window admission has its own tests.
+WINDOW = 64_000
 
 
 def finish_search_with_worker(setup, scope, host):
@@ -112,6 +116,7 @@ class Scripted:
 def prepare(setup, monkeypatch, steps):
     f = fixture(setup)
     management_client, runtime_ports, configuration = configured(setup)
+    configuration["payload"]["metadata"]["context_window_tokens"] = WINDOW
     saved, _ = submit(setup, management_client, configuration)
     assert saved.status_code == 200, saved.text
     bootstrap = Bootstrap(setup.engine, ports=runtime_ports)

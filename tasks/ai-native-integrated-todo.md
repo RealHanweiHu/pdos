@@ -738,6 +738,22 @@ W3c · 想法已变但没有记录
   - 抽取行把规格放在 `spec` 里，带 `missing`、`req_key`、`statement`；`ClaimRecord.content` 是另一套平铺的 `ClaimContent`，不认这些字段，也没有放缺项的地方。模型还会顺手带上旧字段 `visibility`。
   - `extracted_claim.py` 本来就要求登记绑定已核对的抽取行。修法（我定）：登记只传抽取引用（`extraction_ref` = 调用编号 + 行号）和提案，内容由服务器从已核对的行投影过去，模型不再手抄；缺项一并保留。这会改证据命令的合同，先在确认稿写决策记录。
 - D731 运行以“必需上下文超过当前模型预算”结束：rfq 第六轮有 4 例，单次运行的总输入 30 万到 80 万 token。可能的原因有两个：一是 D730 让模型在失败的登记上反复重试；二是 0.4.5 的分批写入增加了轮次和工具结果。D730 上线后先复测；如果仍然超出，交给上下文工程（`#context-engineering-hub`）一起看工具结果的保留和压缩。
+- D766 ✅（11-24 发现，同日改完：夹具窗口改为 64k，过时的那条用例已改；全文件 20 过；两处改动都在主检出，未提交，作为待提交的第 23 组）小Pai 图插件测试在干净 HEAD 上也失败，D748 说的“是工作区里未提交改动”已不成立：那些改动已进主线。
+  - 复现：在 HEAD `e28f5cd4` 的干净 worktree（`git worktree add --detach <目录> HEAD`，`.local/tools/temporal` 链接到主检出那份）里，用隔离库（本次是 `pdos-next-test-intake-ff9aaf47`，已核对标记）执行 `python -m pytest -q -rf tests/agent/kernel/test_xiaopai_graph_plugin_pg.py`，结果 10 失败、10 通过，用时 18 分钟。
+  - 失败的 10 例：`test_completed_run_executes_node_by_node_with_one_request_per_turn`、`test_an_answer_written_as_plain_text_on_the_last_turn_reaches_the_saved_result`、`test_a_cut_off_model_request_is_asked_again_inside_the_same_node`、`test_a_model_that_stays_cut_off_ends_the_run_with_what_it_has`、`test_long_run_continues_as_new_without_rerunning_finished_nodes`、`test_read_results_and_provider_continuation_stay_in_the_ledger`、`test_partial_result_lists_full_actions_restored_from_the_ledger`、`test_run_reverted_while_the_model_is_answering_stops_and_is_not_opened_again`、`test_retried_node_repeats_its_progress_event_but_no_ledger_call`、`test_rebuilding_scope_and_ports_for_each_node_is_cheap`。
+  - 原因与 D748 相同：运行在第一次模型调用前以 `context_incomplete` 结束（状态 partial，`error_code` 为空）。测试模型窗口 32000、可用 25952；必需上下文 26157（system 5116、tool_definitions 11634、output_schema 1560 等）。超出约 205 token，比 D748 记的 120 又多了。
+  - 影响：这些用例覆盖整链执行、续接、账本回放、撤回，现在全部提前结束，等于这部分没有测试。预览和真实模型不受影响（窗口远大于 32000）。D687 想用这套夹具在真实 Temporal 历史上验证“被拒原因留档”，也因此没法做。
+  - 修法已定（11-24，调度会话）：把夹具测试模型的窗口调大到约 64k，让整链执行、续接、账本回放和撤回真正跑起来；小窗口下的准入交给专门的准入测试，不为夹具压缩必需上下文。与 D660 的准入计算相关，由 context-d642 在 D660 并入主线后一起做。
+  - 11-24 进展：窗口来自哪里已查清。`xiaopai_graph_plugin_harness.prepare` 保存模型配置时没有写窗口，路线于是用 `context_budget.DEFAULT_WINDOW` 的 32,000。同一夹具的其他用户（检索、会话权限、记忆召回、真实模型试跑）都自己把路线设成 200k，只有经 `prepare` 的这个文件吃默认值。改法：`prepare` 在保存前把 `context_window_tokens` 设为 64,000（夹具常量 `WINDOW`），不改生产默认值和必需上下文。在 `d660-admission` 工作树（HEAD 加 D660）用隔离库先跑了原来失败的 `test_completed_run_executes_node_by_node_with_one_request_per_turn`：通过，52 秒。全文件 20 例没跑：机器负载约 170，另有会话在测 D385 的时延，等 D660 并入主检出后在主检出跑。
+  - 11-24 全文件（主检出，HEAD `da8163ef` 加 D660 加本夹具改动，隔离库，用完已销毁）：19 过、1 败，4 分 8 秒。原来提前结束的 10 例里 9 例通过：整链执行、截断重问、续跑、账本回放、撤回、重试节点。
+  - 失败的是 `test_an_answer_written_as_plain_text_on_the_last_turn_reaches_the_saved_result`：期望 partial，实际 completed。在只加了夹具改动的干净 `da8163ef` 上同样失败，不是夹具或 D660 引起的；原来运行提前结束，把它盖住了。
+  - 原因：D685（`0fc0aab4`）起，原生输出提示词（1.5.0、当前的 1.5.1-grounded-reply-draft）在还没用过工具时，把纯文本回复当作完成的回答。这条用例没调工具，所以 completed 是对的，过时的是测试期望。D617 那条兜底（保留文字并标“未经核对”，partial）现在只在用过工具之后才走到。
+  - 改法：用例先走一轮工具调用，再在最后一轮给纯文本，模型轮数改为 2，调用数断言改为 2。先在临时干净树上通过（17 秒）。11-24 调度会话把 `test_xiaopai_graph_plugin_pg.py` 登记给本会话后，套进了主检出（+6/−3）。
+  - 验证：主检出，HEAD `da8163ef` 加工作区改动，新建隔离库（含主检出未提交的迁移 `s0_0946`，用完已销毁）。
+    - 这一例单独跑：通过，14 秒。
+    - 全文件：20 过，4 分 12 秒。
+    - ruff：这两处改动没有新增问题。文件里原有的 3 处、夹具里原有的 4 处 HEAD 上就有，没动。
+  - 待提交（第 23 组）：`server/tests/agent/kernel/xiaopai_graph_plugin_harness.py`（+5）、`server/tests/agent/kernel/test_xiaopai_graph_plugin_pg.py`（+6/−3）。
 - D767 〔待查〕11-24 做 D757 回归对照时发现：`server/tests/originals/test_original_lifecycle_integration.py` 在干净 HEAD `da8163ef` 上有 21 项失败（隔离库，44 项通过）。其中 20 项失败在 `assert current["registered"] is False and current["can_quarantine"] is True`，返回里 `reference_count` 是 `None`；另 1 项（`test_category_original_lifecycle_with_unbounded_membership`）失败在 `assert item["registered"] and item["reference_count"] is not None`。看起来都是原件生命周期的引用计数没有算出来，与扫描无关。原因还没查。复现：在 `server/` 下对隔离库运行 `pytest tests/originals/test_original_lifecycle_integration.py`。
 - D719 `agent_tool_calls.error_code` 与模型实际收到的错误不一致。A1 attempt1 中模型收到的是 `VALIDATION_FAILED` 加字段路径，账本却记成 `SOURCE_UNAVAILABLE`，只误导排查。
 - D720 待核实：代码阅读显示 `evidence.link.create` 候选没有事件，也不能预览，人无法一键确认；首轮实跑没有走到这一步。
