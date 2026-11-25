@@ -159,6 +159,24 @@ def test_cited_line_must_support_the_commands_own_words(sealed_source):
     assert [row["quote"] for row in used] == ["剩下 300 套月底前"]
 
 
+def test_two_facts_on_one_line_about_one_commitment_go_in_one_citation(sealed_source):
+    """PI-01, 11-24 round 4: both halves of one line are one commitment (skill 0.1.8).
+
+    Cited once, with the whole wording as record.text, the card rests on both rows."""
+    artifact = str(uuid4())
+    sealed_source.maps[artifact] = ("王经理：电池盖下周一先到 200 套，剩下 300 套月底前\n", ())
+    halves = [{"artifact_id": artifact, "revision": 1, "locator": "line:1", "quote": quote,
+               "fields": {"kind": "supplier_commitment"}}
+              for quote in ("电池盖下周一先到 200 套", "剩下 300 套月底前")]
+    merged = {"sources": [{"id": artifact, "revision": 1, "position": "line:1"}],
+              "record": {"text": "电池盖下周一先到 200 套，剩下 300 套月底前"}}
+    sealed, used = intake.seal_citations(
+        None, None, run(), "supply.commitment.record", merged, halves,
+    )
+    assert [row["quote"] for row in used] == ["电池盖下周一先到 200 套", "剩下 300 套月底前"]
+    assert len(sealed["sources"]) == 1
+
+
 def test_a_planned_line_never_becomes_an_actual_start(sealed_source):
     """PI-04, 11-23: “今天开始改” was extracted as planned and still prepared a start."""
     artifact = str(uuid4())

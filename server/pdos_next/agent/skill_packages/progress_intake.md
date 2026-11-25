@@ -1,6 +1,6 @@
 ---
 key: progress_intake
-version: 0.1.7-draft
+version: 0.1.8-draft
 purpose: 把本人在项目里贴来的消息、纪要或文件拆成逐条进展事实，每条带原文行，再分送给已登记的领域命令（外部等待、供方承诺、任务开工与提交、样件就绪），对不上的记为未核实观察；全部候选由本人一次确认，不代替他人确认自己的事。
 row_schemas:
   - {kind: progress_fact, version: "1"}
@@ -178,16 +178,16 @@ preload_when: []
    - 有样件行：`build.sample.read`；其中有 `actual` 行时同轮加载 `progress_intake/sample`。
    - 原文提到的人要对上项目成员时才读 `project.team.read`。
    - 只用本技能列出的读取，不调用 `assistant.*`、`test.run.read` 等其他工具。原文里的名字只用来查，不能当身份。
-3. **按行分送（第 3 轮）**：每行最多分送一次，所有写入和观察在这一轮一起发出。按行的 `kind` 选去处，不替行换种类：只有 `supplier_commitment` 行能用供方承诺。同一个对象（同一条等待、供方承诺、任务或样件）只备一张候选：几行说的是同一对象时，合进一次调用，sources 同时引用这几行；服务器会拒绝第二张。`skill.load` 的 name 只能是这四个之一：`progress_intake/supply`、`progress_intake/wait`、`progress_intake/task`、`progress_intake/sample`；加载后下一轮才能调用。被拒的调用按返回的 issues 修正一次，再失败就记为观察。
+3. **按行分送（第 3 轮）**：每行最多分送一次，所有写入和观察在这一轮一起发出。按行的 `kind` 选去处，不替行换种类：只有 `supplier_commitment` 行能用供方承诺。同一个对象（同一条等待、供方承诺、任务或样件）只备一张候选：几行说的是同一对象时，合进一次调用，sources 同时引用这几行，同一位置只写一次（同一行抽成了两条也只引用一次），`record.text` 照抄这件事在原文里的完整原话；服务器会拒绝第二张。日期一律按原文算：行首带发送时间的（讨论摘录），“下周三”“明天”按该行的发送日推算，不按今天。`skill.load` 的 name 只能是这四个之一：`progress_intake/supply`、`progress_intake/wait`、`progress_intake/task`、`progress_intake/sample`；加载后下一轮才能调用。被拒的调用按返回的 issues 修正一次，再失败就记为观察。
    - `supplier_commitment`：外部供方对某个物料说的交期或数量。有对应 Build 和物料时用 `supply.commitment.record`。本公司产线、贴片、实验室或同事自己的进度不是供方承诺，按观察记。先用 `supply.commitment.read` 看这个物料有没有当前承诺，再按下面两种写法之一：
      - 已有当前承诺（改期、改量）：顶层 `commitment` 写读到的 `{id: commitment_id, revision}`，`record` 写 `{action: revise, text, promised_at, original_timezone}`，数量或单位变了再加 `quantity`、`unit`。
      - 没有当前承诺：不写 `commitment`，`record` 写 `{action: create, build_id, expected_build_revision, material_id, supplier_ref, text, promised_at, original_timezone}`，`material_id` 取读到的物料行；不知道供方代号时 `supplier_ref` 写原文里的供方名。
-     - `record.text` 照抄该行的 quote。id 只能来自读取结果，不能自己编；工具定义里没有的字段（例如 `check_at`）不要写。
+     - `record.text` 照抄该行的 quote；同一承诺合并了几段时，照抄这几段在原文里的完整原话（例如“电池盖下周一先到 200 套，剩下 300 套月底前”）。id 只能来自读取结果，不能自己编；工具定义里没有的字段（例如 `check_at`）不要写。
    - `external_wait`：等客户、供方、检测机构或认证方回复。加载 `wait` 组，用 `work.external_wait.record`，顶层总要写 `project_id`（当前项目）、`sources` 和 `reason`。先看 `work.external_wait.read` 里有没有这件事，再按下面两种写法之一：
      - 还没有这条等待：不写 `wait`，`record` 写 `{action: create, title, target, request_content, closure_condition, blocking, next_check_at, original_timezone}`。原文没给时限时 `next_check_at` 写 null，字段本身不能省。
-     - 已有这条等待：顶层 `wait` 写读到的 `{id: wait_id, revision}`。对方给了时间用 `{action: commitment, text, promised_at, original_timezone}`；对方回复用 reply，已送达用 delivery，事情结束用 close。
+     - 已有这条等待：顶层 `wait` 写读到的 `{id: wait_id, revision}`。对方给了时间用 `{action: commitment, text, promised_at, original_timezone}`，时间推不出（例如只说“下周”）时 `promised_at` 写 null，字段本身不能省；对方回复用 reply，已送达用 delivery，事情结束用 close。
      - 等待的 id 只能来自读取结果，不能自己编。
-   - `task_progress`：任务开始或完成。只有受派人是本人时，才加载 `task` 组，用 `work.task.start` 或 `work.task.submit`。受派人不是本人时，记为观察，并写明需要谁本人确认。
+   - `task_progress`：任务开始或完成。只有受派人是本人时，才加载 `task` 组，用 `work.task.start` 或 `work.task.submit`，顶层 `task` 写 `work.task.read` 读到的 `{id: task_id, revision}`，不要用同一行里的 `version_id` 或 `receipt_id`。受派人不是本人时，记为观察，并写明需要谁本人确认。
    - `sample_status`：样件实物到位或就绪。只有 `assertion` 为 `actual` 时，才加载 `sample` 组，用 `build.sample.readiness.record`。
    - `test_reading`、`risk`、`decision`、`action_item`、`other`，以及对不上对象或对象有歧义的行：用 `scope_note.observation.record`，`mode` 取 `observation`，挂本项目（`anchor: {kind: project, id: 当前项目}`），`inferred` 取 false，`statement` 用原话的意思写清是谁、什么事。
 4. **来源写法**：命令的 `sources` 每条写 `{id: 行的 artifact_id, revision: 行的 revision, position: 行的 locator}`，`locator` 原样照抄，可能是 `line:N`、`page:N` 或 `cell:["工作表","B4"]`，且必须是这条事实自己的那一行；同一位置有几件事时，`record.text` 要与其中这件事的 quote 一致。观察的 `evidence` 写 `{source_type: original, source_id: 行的 artifact_id, locator: {at: 行的 locator}, quote: 行的 quote}`。服务器核对它确是本次抽取的行，再补全到解析后的精确行。不能引用未抽取的行，也不能合并多行凭印象写。

@@ -53,6 +53,8 @@ from pdos_next.workflows.worker import graph_plugin
 from pdos_next.workflows.xiaopai_graph import XiaopaiGraphWork
 from tests.agent.kernel.intake_eval_seed import seed
 from tests.agent.kernel.intake_file_cases import build
+from tests.agent.kernel.intake_refusals import histories as workflow_histories
+from tests.agent.kernel.intake_refusals import refusals
 from tests.agent.memory import test_eval_memory_timeline_real_pg as timeline_real
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -248,11 +250,14 @@ def test_real_model_routes_case(setup, tmp_path, monkeypatch, case):
                     plugins=[plugin], activity_executor=executor,
                 ), httpx.AsyncClient(transport=httpx.ASGITransport(app=app),
                                      base_url="http://synthetic.local") as http:
-                    return await one(environment, http)
+                    outcome = await one(environment, http)
+                    # A refused call's reason lives only in this server's history.
+                    return outcome, await workflow_histories(
+                        environment.client, workflow_id(setup.tenant, outcome[0]))
         finally:
             await environment.shutdown()
 
-    run_id, status, asked, seconds = asyncio.run(actual())
+    (run_id, status, asked, seconds), runs = asyncio.run(actual())
     record = {
         "version": OBSERVATION, "case": case["id"], "status": status, "seconds": seconds,
         "clarifications": asked, "model": model["model"], "model_version": model["model_version"],
@@ -261,6 +266,9 @@ def test_real_model_routes_case(setup, tmp_path, monkeypatch, case):
         "seeded_ids": {"tasks": context["tasks"], "people": context["people"]},
         **observed(setup, run_id),
     }
+    reasons = refusals(runs, [call["call_id"] for call in record["failed_calls"]])
+    for call in record["failed_calls"]:
+        call["reason"] = reasons.get(call["call_id"])
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
     print("CASE", case["id"], status, seconds, record["used_tokens"],
           len(record["rows"]), len(record["candidates"]), len(record["refused"]))
