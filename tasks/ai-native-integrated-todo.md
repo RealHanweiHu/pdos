@@ -556,6 +556,35 @@ W3c · 想法已变但没有记录
     - 测试库、检查点库和草稿区副本都已销毁。
   - 下一批：D47、W4 小修合入后统一跑 PG 全量，再等你确认落地。
 - D756 〔未修〕11-24 做 UI 重设计时发现：`web/src/features/projects/project-personal-integration.test.mjs` 的“principal and requested-project changes hide the previous named summary synchronously”失败，报 `TypeError: requests.shift(...) is not a function`（测试第 33 行的 `ready`）。复现：在 `web/` 下运行 `node --test src/features/projects/project-personal-integration.test.mjs`。在干净的 HEAD `e28f5cd4` 临时工作树里同样失败（同文件另一条通过），与本轮 UI 改动无关。原因还没查，这次先不修。
+- D757 〔第一步已修·第二步待做〕11-24 在个人预览 3040 核对小Pai A 版时发现：有两个个人会话，在会话列表里正常列出（最新运行状态 `partial`，列表未标隐藏），但打开时读取运行 `GET /v1/personal/agent-runs/{id}` 返回 403，响应体是 `{"code":"FORBIDDEN_SCOPE","message":"这次回答依赖的资料已不可读取，原内容已隐藏。","detail":{"reason":"FORBIDDEN_SCOPE"}}`。两个会话的 `/v1/personal/agent-sessions/{session}/runs` 读取都返回 200。
+  - 「只看 A3 这个项目，三句话以内回答」：会话 `c908f73c-0e90-47b1-ad9d-89dfa3e6b87a`，运行 `a6a633d2-4e4c-4f22-98bb-f03a132f323f`。
+  - 「帮我查一下公司资料里桌面空气净化器相关的项目，各自处在什么阶段」：会话 `41f343cf-1f8d-45ff-ad4c-26f65cec3c9e`，运行 `37318e10-7b23-4172-83c0-ddfbd695523b`。
+  - 同日 09:50 预览重启后又多一个，响应体相同：「创建品类并调研竞品 · 锂电池桨板泵」，会话 `2f423d8b-be1a-4acb-a1b4-416ef9dc2dd2`，运行 `4fd3b95b-10a8-484f-b45c-534fed611be3`（创建于 09:36:45 UTC，列表状态 `partial`）。其余 8 个个人会话的最新运行都能正常读取。
+  - 页面现状：对话区顶部显示红字“这次回答依赖的资料已不可读取，原内容已隐藏。”，下面是空对话的欢迎页。
+  - 待查：这是设计如此（例如运行依赖的资料范围已撤销，按 P165 隐藏），还是读取权限的缺陷；另外，列表和运行读取对同一运行的可读判断不一致，这一点也要一并看。按安排先不查原因、不改。
+  - 结论（11-24 只读诊断，调度会话安排，只读预览库 51797 和 Temporal 历史）：读取路径没有误判。三次运行都引用了两份 `competitor-test-plan-synthetic.txt` 原件，这两份原件此刻确实不可读，所以回答按设计隐藏（10-28 企业依赖结论：扫描失效后，历史回答和引用都隐藏）。真正的缺陷有两处：一是续期扫描失败一次就永久失效，这是根因；二是列表和单次读取对同一运行的判断不一致。
+    - 单次读取在哪里判出：`api.py` 的 `read` → `assistant_answer.stored_answer` → `checked_sources` → `readable_runs`。先从本次运行的读取账本取出引用，包括 `assistant.search`、`assistant.materials.read` 工具调用的结果和续接继承下来的引用，再按本人身份用 `assistant_sources.current` 逐条现查。任何一条缺失，整次回答都隐藏。来源查询（`enterprise_search/sources.py` 第 131 行）要求原件 `scan_status='clean'`。
+    - 不满足的是哪条：三次运行都引用了 `competitor-test-plan-synthetic.txt` 的两个工件（`a6a633d2` 的引用是续接时从 `1fc901b8` 继承的；`4fd3b95b` 自己直接引用，另外还引用了当天扫描干净的 RFQ-A2、RFQ-A4）。`4fd3b95b` 创建于 09:36 UTC，比 13:16 UTC 的续期早将近 4 小时，比 17:48 UTC（09:48 PST）的预览重启早 8 小时，所以它和另外两次运行是同一个原因；D660 的代码改了什么，跟这个 403 没有关系。一个是 `82616bc9`，原件 `d1644fc4` 的当前扫描结果是 `timeout`；另一个是 `e265d34f`，原件 `8c0bf34c` 的当前扫描请求没有结果，`scan_status='not_scanned'`。这两份原件此前每天的扫描都是干净的。11-24 13:16 UTC 的日常续期扫描（D215，干净回执有效期 24 小时）把它们换成了失败状态。另外几份被引用的 RFQ 客户原件和 a3 结构输入，当天扫描都是干净的，不是原因。
+    - 续期为什么失败：13:16 UTC（05:16 PST）时，Mac 正处在电池供电下的维护性浅唤醒里，05:17:43 又睡下，05:19:47 再醒（见 `pmset -g log`）。`d1644fc4` 的扫描跑了 64 秒，记为超时。`8c0bf34c` 的扫描跨过这次睡眠，用了 3 分钟（Temporal 工作流 `pdos-security-scan:…:dd7143cb` 返回 `stale`），超过策略的 60 秒预算；`scan_requested` 把这个干净回执判为过期，直接丢弃，既没写结果，也没记原因。当时容器时钟比宿主慢约 11 分钟（outbox 的 `delivered_at` 比 `created_at` 早 648 秒），也是刚唤醒的迹象。
+    - 为什么不会自愈：`original_rescan_candidates`（定义在 `migrations/schema_s0_0858.py`）只挑当前结果为 `clean` 的原件续期，超时的结果和没有结果的请求永远进不了候选，`SecureOriginal` 工作流也已正常结束。一次被睡眠打断的续期，就让干净原件一直不可读，引用它们的历史回答一起隐藏，直到有人手动重扫。16:00 和 17:00 UTC 的扫描都正常，扫描器本身没坏。另外，16:16 UTC 那次 a3 结构输入的扫描用了 59 秒，离 60 秒预算只差 1 秒。
+    - 列表为什么没用同一个判断：会话列表、`sessions/{id}/runs` 和运行历史都只按 RLS 看运行行。RLS 的 `kernel_source_audience` 只检查 `agent_runs.read_sources` 和项目上下文的 `source_proof`。小Pai 检索类运行的引用记在读取账本里，这三次运行的 `read_sources` 都是 `[]`。列表里的隐藏头只在运行行本身被 RLS 挡住时，才由 `owner_history.goal_rows` 补出来，所以列表看不到账本引用已经失效。列表只露出本人原话和状态，不泄露回答内容；但页面上就成了“列表正常，点开报错，下面是空欢迎页”。
+    - 修法建议（只列文件，未改）：
+      1. 根因，让续期失败可以重试。`server/pdos_next/originals/security.py` 的 `scan_requested`：当前请求拿到干净回执，却因 `SCAN_BUDGET_EXPIRED` 或 `SCAN_TIME_INVALID` 判为过期时，抛可重试错误，交给 Activity 重试（现在是静默返回 `stale`）；重试用完后，存一条带原因的失败结果。`server/pdos_next/originals/rescan.py` 的 `renewable` 和 `rescan_one`，加上新迁移里重定义的 `original_rescan_candidates`：上次干净、本次续期超时、出错或超时限仍无结果的原件也进候选，按 epoch 限次（例如每 24 小时最多 3 次）。测试加在 `server/tests/originals/test_original_rescan_pg.py`。
+      2. 一致性。单次读取在引用现查失败时，返回已有的隐藏形状（`owner_history.hidden_detail`，保留原话，`hidden_reason: source_unavailable`），不再裸返 403；`events` 同样处理。这要改 `server/pdos_next/agent/session/api.py`，该文件有 D648 的未提交改动，要先和那个会话协调。列表、`sessions/{id}/runs` 和历史对本页的运行批量调 `readable_runs`，把不可读的标成隐藏头，要改 `server/pdos_next/agent/session/session_views.py` 和 `api.py` 的 `history`，并在 `assistant_answer.py` 里出一个共用函数。前端已经能渲染隐藏头（`web/src/lib/pai-sessions.ts` 的 `PaiHiddenHead`），不用改。批量现查会加重列表读取，要按 §08.11 测 p95。
+    - 11-24 第一步已做（调度会话定修法，决策记录 [P193](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p193)，未提交）：续期扫描失败可以自动重扫。
+      - 改动：
+        - `originals/security.py`：干净回执只因超预算或时点不合被判过期时，Activity 重扫；最后一次按超时存下，附原因。
+        - `originals/rescan.py`、迁移 `s0_0946`：扫描干净过的原件，当前结果是 `timeout`、`unavailable`，或请求超过 30 分钟仍没有结果，会重新进入候选；自上次干净以来最多请求 3 次，超过就显示 `RESCAN_LIMIT_REACHED`，等人处理。
+        - `workflows/worker.py`：按第几次尝试，把是不是最后一次传给扫描。
+        - `web/src/lib/original-security.ts`：新增 `RESCAN_LIMIT_REACHED` 的文案。
+      - 验证（隔离库 `pdos-next-test-intake-ff9aaf47`）：
+        - `test_original_rescan_pg.py` 10 项全部通过。
+        - 迁移 `s0_0946` 降一级再升回来都正常，函数签名和授权都对。
+        - 原件安全、生命周期、维护、扫描目标 4 个测试文件和干净 HEAD `da8163ef` 对照：两边都是 21 项失败，逐条相同，全部在生命周期测试里（另记 D767），没有新增失败。
+      - 另记：主检出跑 `alembic heads` 会报循环导入，在干净 HEAD 上也一样。原因是迁移 `s0_0892_npi_work_sources.py` 先导入 `domain/projects/work/models.py`，再导入 `core/models.py`。`upgrade` 和 `current` 先导入模型，不受影响。按安排只记录，不修。
+      - 预览：不用手动点重新扫描。等提交、重启以后，每小时一次的续期任务会把那两份 `competitor-test-plan-synthetic.txt` 重扫回来，三次回答就能恢复读取。
+    - 第二步（等第 20 组提交后，由调度会话通知再开始）：统一列表读取和单次读取的判断。要改 `agent/session/api.py`、`session_views.py`、`assistant_answer.py`，并测批量现查的 p95。。
+    - 复核注意：只读诊断脚本是 `d757_ro.py`、`d757_replay.py`、`d757_why.py`、`d757_temporal.py`，放在会话草稿区，不入库。复放时没有装扫描运行时，所以 `safe_originals` 对所有原件都返回 false；但两份 competitor 原件在来源查询那一步就已经被挡下，结论不依赖这一点。
 
 **W5 人工审阅与资格准备（验证欠账；你本人做，会话只负责出查阅单）**
 - D30 〔你〕52 题和 24 份资料逐题审阅定版（目前还不是 golden；D129 和模型白名单要用它），排在 D686 之后。11-22 改范围：W1 那批 11-01 回放回答不再要求你逐题审阅。那批回答出自已被替换的主提示词和执行内核（工具下发、内核在 P76、P133 之后都改了），审完不改变任何资格，只会把你的时间花在旧行为上。真人语义审阅改由 D686 承担，审的是当前版本，审完直接成为资格依据。在题集定版之前，这 52 题和 A/B 题集只用来判断改动有没有退步，不作质量证据。原记录：回放回答按六维和硬失败具名审阅（代理审阅不能算真人审阅）。
@@ -709,6 +738,7 @@ W3c · 想法已变但没有记录
   - 抽取行把规格放在 `spec` 里，带 `missing`、`req_key`、`statement`；`ClaimRecord.content` 是另一套平铺的 `ClaimContent`，不认这些字段，也没有放缺项的地方。模型还会顺手带上旧字段 `visibility`。
   - `extracted_claim.py` 本来就要求登记绑定已核对的抽取行。修法（我定）：登记只传抽取引用（`extraction_ref` = 调用编号 + 行号）和提案，内容由服务器从已核对的行投影过去，模型不再手抄；缺项一并保留。这会改证据命令的合同，先在确认稿写决策记录。
 - D731 运行以“必需上下文超过当前模型预算”结束：rfq 第六轮有 4 例，单次运行的总输入 30 万到 80 万 token。可能的原因有两个：一是 D730 让模型在失败的登记上反复重试；二是 0.4.5 的分批写入增加了轮次和工具结果。D730 上线后先复测；如果仍然超出，交给上下文工程（`#context-engineering-hub`）一起看工具结果的保留和压缩。
+- D767 〔待查〕11-24 做 D757 回归对照时发现：`server/tests/originals/test_original_lifecycle_integration.py` 在干净 HEAD `da8163ef` 上有 21 项失败（隔离库，44 项通过）。其中 20 项失败在 `assert current["registered"] is False and current["can_quarantine"] is True`，返回里 `reference_count` 是 `None`；另 1 项（`test_category_original_lifecycle_with_unbounded_membership`）失败在 `assert item["registered"] and item["reference_count"] is not None`。看起来都是原件生命周期的引用计数没有算出来，与扫描无关。原因还没查。复现：在 `server/` 下对隔离库运行 `pytest tests/originals/test_original_lifecycle_integration.py`。
 - D719 `agent_tool_calls.error_code` 与模型实际收到的错误不一致。A1 attempt1 中模型收到的是 `VALIDATION_FAILED` 加字段路径，账本却记成 `SOURCE_UNAVAILABLE`，只误导排查。
 - D720 待核实：代码阅读显示 `evidence.link.create` 候选没有事件，也不能预览，人无法一键确认；首轮实跑没有走到这一步。
 

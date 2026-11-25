@@ -286,12 +286,20 @@ def view(s, original, ctx=None, store=None):
         status = "scanning"
     if state.source_state != "active":
         status, reasons = "stale", ["SOURCE_WITHDRAWN"]
-    elif status == "stale" and state.disposition == "active":
-        from pdos_next.originals.rescan import renewable, rescan_reason
+    elif status in {"stale", "scan_failed", "scanning"} and state.disposition == "active":
+        from pdos_next.originals.rescan import failed_renewal, renewable, rescan_reason
 
-        if renewable(gate, result):
+        if status == "stale" and renewable(gate, result):
             # D215: say whether the hourly rescan will renew it, or why it cannot.
             reasons.append(rescan_reason(s, original, record))
+        else:
+            # P193: a failed renewal (a late reply kept as a timeout is still "stale")
+            # says whether the hourly rescan asks again.
+            renewal = failed_renewal(s, record, result, at=now())
+            if renewal == "retry":
+                reasons.append(rescan_reason(s, original, record))
+            elif renewal == "limit":
+                reasons.append("RESCAN_LIMIT_REACHED")
     scan = None
     if record:
         req = decoded_request(record.binding)
@@ -473,7 +481,26 @@ def queue_uploaded(engine, reference):
         return {"status": "requested", "request_id": receipt["subject_id"]}
 
 
-def scan_requested(engine, reference):
+# D757, P193: a clean reply that broke only this scan's own time rules (it ran past its
+# budget, or its clock does not fit the request) says nothing about the bytes; the scan
+# is asked again. A host asleep mid-scan used to turn such a reply into a silent drop.
+LATE_CLEAN = frozenset({"SCAN_BUDGET_EXPIRED", "SCAN_TIME_INVALID"})
+
+
+class ScanRetry(Exception):
+    """The worker asks the scanner again; ``code`` says why this reply could not be kept."""
+
+    def __init__(self, code):
+        super().__init__(code)
+        self.code = code
+
+
+def scan_requested(engine, reference, *, final_attempt=True):
+    """Scan the current request once and store its result.
+
+    ``final_attempt`` is false while the worker can still retry. A late clean reply then
+    raises ``ScanRetry``; on the last attempt it is stored as a timeout with its reason.
+    """
     from pdos_next.core.service import append_receipt, digest
     from pdos_next.originals.access import require_original
 
@@ -543,7 +570,13 @@ def scan_requested(engine, reference):
             return {"status": previous.status, "original_id": str(original.id)}
         gate = parsing_gate(request, result, guard, now=now())
         if gate.state.value == "stale" and result.status == ScanStatus.CLEAN:
-            return {"status": "stale", "original_id": str(original.id)}
+            if not set(gate.reasons) <= LATE_CLEAN:
+                return {"status": "stale", "original_id": str(original.id)}
+            if not final_attempt:
+                raise ScanRetry(gate.reasons[0])
+            # The late reply is never kept as clean. Recording the outcome with its
+            # reason lets the person see it and the hourly renewal ask again (P193).
+            result = replace(result, status=ScanStatus.TIMEOUT, error_code=gate.reasons[0])
         stored = OriginalScanResult(
             id=uuid4(),
             tenant_id=tenant,

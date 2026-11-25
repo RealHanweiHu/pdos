@@ -17,19 +17,37 @@ What people see: while the rescan runs the original shows "scanning"; a failed o
 infected rescan is stored as an ordinary scan result with its reason; an original
 that cannot be rescanned automatically says why (``rescan_reason``). No model is
 called on any path.
+
+A renewal that failed is asked again (D757, P193): a once-clean original whose current
+scan timed out, found the scanner unavailable, or has had no result for
+``STALLED_AFTER``, while fewer than ``FAILURE_LIMIT`` requests were made since its last
+clean result. After that it says ``RESCAN_LIMIT_REACHED`` and waits for a person.
+Infected, rejected and unknown results are never asked again automatically.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import select, text
+from sqlalchemy import and_, func, select, text
 from temporalio import activity
 
 from pdos_next.core.database import tenant_session
-from pdos_next.core.models import Grant, Principal, UploadedOriginal, now
+from pdos_next.core.models import (
+    Grant,
+    OriginalScanRequest,
+    OriginalScanResult,
+    Principal,
+    UploadedOriginal,
+    now,
+)
 from pdos_next.errors import DomainError
 
 RENEWABLE = frozenset({"SCAN_EXPIRED", "SCANNER_CONFIGURATION_CHANGED"})
+# P193: what a failed renewal may be retried after, how long a request may go without
+# a result, and how many requests may follow the last clean result.
+RETRY_STATUSES = frozenset({"timeout", "unavailable"})
+STALLED_AFTER = timedelta(minutes=30)
+FAILURE_LIMIT = 3
 PAGE = 200
 MAX_PAGES = 25
 
@@ -43,6 +61,42 @@ def renewable(gate, stored):
         and stored.status == "clean"
         and bool(RENEWABLE & set(gate.reasons))
     )
+
+
+def failed_renewal(s, record, stored, *, at):
+    """``"retry"`` or ``"limit"`` for a once-clean original whose renewal failed, else None.
+
+    ``record`` is the current scan request and ``stored`` its result, both read in the
+    caller's own scope.
+    """
+    if record is None:
+        return None
+    if stored is None:
+        if record.created_at >= at - STALLED_AFTER:
+            return None  # Still in flight.
+    elif stored.status not in RETRY_STATUSES:
+        return None
+    request, result = OriginalScanRequest, OriginalScanResult
+    last_clean = s.scalar(
+        select(func.max(request.revision))
+        .join(result, and_(result.tenant_id == request.tenant_id, result.request_id == request.id))
+        .where(
+            request.tenant_id == record.tenant_id,
+            request.original_id == record.original_id,
+            request.revision < record.revision,
+            result.status == "clean",
+        )
+    )
+    if last_clean is None:
+        return None  # Never clean: a person asks for the scan, as at upload.
+    made = s.scalar(
+        select(func.count()).select_from(request).where(
+            request.tenant_id == record.tenant_id,
+            request.original_id == record.original_id,
+            request.revision > last_clean,
+        )
+    )
+    return "retry" if made < FAILURE_LIMIT else "limit"
 
 
 def rescan_reason(s, original, record):
@@ -80,15 +134,18 @@ def candidates(dispatch_engine, tenant_id, configuration, *, at: datetime, after
     with tenant_session(dispatch_engine, tenant_id) as session:
         rows = session.execute(
             text(
-                "SELECT category_id,product_id,original_id,requester_id,completed_at FROM "
+                "SELECT category_id,product_id,original_id,requester_id,ordered_at FROM "
                 "original_rescan_candidates(:tenant,:at,CAST(:scanner AS jsonb),"
-                "CAST(:policy AS jsonb),:after_at,:after_id,:limit)"
+                "CAST(:policy AS jsonb),:failure_limit,:stalled_before,:after_at,:after_id,"
+                ":limit)"
             ),
             {
                 "tenant": tenant_id,
                 "at": at,
                 "scanner": _json(encoded(configuration.scanner)),
                 "policy": _json(encoded(configuration.policy)),
+                "failure_limit": FAILURE_LIMIT,
+                "stalled_before": at - STALLED_AFTER,
                 "after_at": after_at,
                 "after_id": after_id,
                 "limit": PAGE,
@@ -119,8 +176,10 @@ def rescan_one(engine, tenant_id, category_id, product_id, original_id, requeste
             if original is None or original.product_id != product_id:
                 return "failed", "SOURCE_UNAVAILABLE"
             state = security_row(s, original)
-            gate, _, stored = decision(s, original, state, lock=True)
-            if not renewable(gate, stored):
+            gate, record, stored = decision(s, original, state, lock=True)
+            if not renewable(gate, stored) and (
+                failed_renewal(s, record, stored, at=now()) != "retry"
+            ):
                 return "current", None
             request_scan(
                 s, ctx, product_id, original_id,
@@ -142,14 +201,14 @@ def rescan_expired(engine, dispatch_engine, tenant_id, *, heartbeat=lambda: None
     at, after = now(), None
     for _ in range(MAX_PAGES):
         page = candidates(dispatch_engine, tenant_id, runtime.configuration, at=at, after=after)
-        for category_id, product_id, original_id, requester_id, completed_at in page:
+        for category_id, product_id, original_id, requester_id, ordered_at in page:
             outcome, code = rescan_one(
                 engine, tenant_id, category_id, product_id, original_id, requester_id
             )
             counts[outcome] += 1
             if code:
                 counts["failures"][code] = counts["failures"].get(code, 0) + 1
-            after = (completed_at, original_id)
+            after = (ordered_at, original_id)
         heartbeat()
         if len(page) < PAGE:
             break

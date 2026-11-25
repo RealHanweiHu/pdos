@@ -16,7 +16,7 @@ from pdos_next.errors import DomainError
 from pdos_next.ops.metrics import database_up
 from pdos_next.ops.worker_metrics import ActivityMetrics, WorkerMetrics, serve_metrics
 from pdos_next.originals.access import parse_uploaded
-from pdos_next.originals.security import configure, queue_uploaded, scan_requested
+from pdos_next.originals.security import ScanRetry, configure, queue_uploaded, scan_requested
 from pdos_next.originals.store import OriginalStore
 from pdos_next.workflows.definitions import (
     OriginalLifecycle,
@@ -121,8 +121,19 @@ class Activities:
 
     @activity.defn(name="scan_original_request")
     def scan(self, reference: dict):
+        info = activity.info()
+        policy = info.retry_policy
+        # P193: a late clean reply is retried while attempts remain; the last attempt
+        # stores it as a timeout with its reason. Unlimited retries count as last.
+        final = policy is None or policy.maximum_attempts <= 0 or (
+            info.attempt >= policy.maximum_attempts
+        )
         try:
-            return scan_requested(self.engine, reference)
+            return scan_requested(self.engine, reference, final_attempt=final)
+        except ScanRetry as retry:
+            raise ApplicationError(
+                "Late clean scan reply; scanning again", type=retry.code
+            ) from None
         except DomainError as exc:
             raise ApplicationError(exc.message, type=exc.code, non_retryable=True) from None
 
