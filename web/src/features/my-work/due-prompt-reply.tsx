@@ -73,6 +73,7 @@ export function DuePromptReply({
     <p className="font-medium">一句话回复「{title}」的最新情况</p>
     <p className="subtle">原文将作为你本人的项目资料登记，由小Pai拆成对应任务、外部等待或供方承诺的确认候选（未经本人确认不改写台账）。</p>
     <textarea
+      aria-label={`回复「${title}」最新进展`}
       className="min-h-16 w-full rounded border border-border p-2 text-sm"
       maxLength={MAX_INTAKE_TEXT}
       value={text}

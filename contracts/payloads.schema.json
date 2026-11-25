@@ -397,10 +397,20 @@
         "extraction_ref": {
           "anyOf": [
             {
-              "type": "string"
-            },
-            {
-              "additionalProperties": true,
+              "properties": {
+                "call_id": {
+                  "description": "evidence.extract 返回的 execution_ref.call_id",
+                  "type": "string"
+                },
+                "row_index": {
+                  "description": "该行在 rows 里的位置，从 0 开始",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "call_id"
+              ],
               "type": "object"
             },
             {
@@ -408,6 +418,7 @@
             }
           ],
           "default": null,
+          "description": "登记 evidence.extract 已核对的行时只传这一项（可另传 proposal_id）：{call_id: execution_ref.call_id, row_index: 整数，该行在 rows 里的位置，从 0 开始}。",
           "title": "Extraction Ref"
         },
         "proposal_id": {
@@ -873,6 +884,29 @@
     },
     "proposal.item.patch": {
       "$defs": {
+        "ExtractionRowRef": {
+          "additionalProperties": false,
+          "properties": {
+            "call_id": {
+              "description": "evidence.extract 的 execution_ref.call_id",
+              "format": "uuid",
+              "title": "Call Id",
+              "type": "string"
+            },
+            "row_index": {
+              "description": "rows 里的位置，从 0 开始",
+              "minimum": 0,
+              "title": "Row Index",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "call_id",
+            "row_index"
+          ],
+          "title": "ExtractionRowRef",
+          "type": "object"
+        },
         "PatchOp": {
           "additionalProperties": false,
           "properties": {
@@ -937,6 +971,18 @@
               ],
               "default": null,
               "title": "Base Version"
+            },
+            "extraction_ref": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ExtractionRowRef"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "kind=spec：已核对抽取行的引用，内容与来源由服务器补全（见工具说明）。"
             }
           },
           "required": [
@@ -3600,6 +3646,19 @@
           ],
           "default": null
         },
+        "member_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Member Id"
+        },
         "confirmation_token": {
           "anyOf": [
             {
@@ -4989,6 +5048,19 @@
               "title": "Deliverable",
               "type": "string"
             },
+            "stage": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z][a-z0-9_]{1,63}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Stage"
+            },
             "outcome_keys": {
               "default": [],
               "items": {
@@ -5565,6 +5637,19 @@
               "minLength": 1,
               "title": "Deliverable",
               "type": "string"
+            },
+            "stage": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-z][a-z0-9_]{1,63}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Stage"
             },
             "outcome_keys": {
               "default": [],
@@ -28161,6 +28246,16 @@
               "title": "Purpose",
               "type": "string"
             },
+            "output_lot_ids": {
+              "description": "本次试模实际产出的本 Build 批次 ID，可从已登记的产出批次选取。",
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "maxItems": 50,
+              "title": "Output Lot Ids",
+              "type": "array"
+            },
             "material_lots": {
               "items": {
                 "maxLength": 200,
@@ -28302,6 +28397,33 @@
     },
     "work.framework.draft": {
       "$defs": {
+        "CategoryAttribute": {
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "pattern": "^[a-z][a-z0-9_]{1,63}$",
+              "title": "Key",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "affects_full_path": {
+              "default": false,
+              "title": "Affects Full Path",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "key",
+            "name"
+          ],
+          "title": "CategoryAttribute",
+          "type": "object"
+        },
         "Framework": {
           "additionalProperties": false,
           "properties": {
@@ -28349,6 +28471,42 @@
               ],
               "default": null,
               "title": "Definition Review Roles"
+            },
+            "activation_mode": {
+              "default": "all",
+              "enum": [
+                "all",
+                "stage_gated"
+              ],
+              "title": "Activation Mode",
+              "type": "string"
+            },
+            "custom_attributes": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/CategoryAttribute"
+              },
+              "maxItems": 40,
+              "title": "Custom Attributes",
+              "type": "array"
+            },
+            "freeze_points": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/FreezePoint"
+              },
+              "maxItems": 30,
+              "title": "Freeze Points",
+              "type": "array"
+            },
+            "task_blueprints": {
+              "default": [],
+              "items": {
+                "$ref": "#/$defs/TaskBlueprint"
+              },
+              "maxItems": 300,
+              "title": "Task Blueprints",
+              "type": "array"
             }
           },
           "required": [
@@ -28356,6 +28514,50 @@
             "outcomes"
           ],
           "title": "Framework",
+          "type": "object"
+        },
+        "FreezePoint": {
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "pattern": "^[a-z][a-z0-9_]{1,63}$",
+              "title": "Key",
+              "type": "string"
+            },
+            "stage": {
+              "pattern": "^[a-z][a-z0-9_]{1,63}$",
+              "title": "Stage",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 120,
+              "minLength": 1,
+              "title": "Name",
+              "type": "string"
+            },
+            "scope": {
+              "maxLength": 300,
+              "minLength": 1,
+              "title": "Scope",
+              "type": "string"
+            },
+            "when_any": {
+              "default": [],
+              "items": {
+                "pattern": "^[a-z][a-z0-9_]{1,63}$",
+                "type": "string"
+              },
+              "title": "When Any",
+              "type": "array"
+            }
+          },
+          "required": [
+            "key",
+            "stage",
+            "name",
+            "scope"
+          ],
+          "title": "FreezePoint",
           "type": "object"
         },
         "Metric": {
@@ -28420,15 +28622,7 @@
             "when_any": {
               "default": [],
               "items": {
-                "enum": [
-                  "has_battery",
-                  "needs_new_mold",
-                  "needs_new_certification",
-                  "first_use_key_component",
-                  "has_lithium_battery",
-                  "has_pressurized_chamber",
-                  "has_firmware_or_app"
-                ],
+                "pattern": "^[a-z][a-z0-9_]{1,63}$",
                 "type": "string"
               },
               "title": "When Any",
@@ -28476,6 +28670,97 @@
             "node"
           ],
           "title": "Stage",
+          "type": "object"
+        },
+        "TaskBlueprint": {
+          "additionalProperties": false,
+          "properties": {
+            "key": {
+              "pattern": "^[a-z][a-z0-9_]{1,63}$",
+              "title": "Key",
+              "type": "string"
+            },
+            "stage": {
+              "pattern": "^[a-z][a-z0-9_]{1,63}$",
+              "title": "Stage",
+              "type": "string"
+            },
+            "title": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Title",
+              "type": "string"
+            },
+            "deliverable": {
+              "maxLength": 500,
+              "minLength": 1,
+              "title": "Deliverable",
+              "type": "string"
+            },
+            "role": {
+              "pattern": "^[a-z][a-z0-9_]{1,63}$",
+              "title": "Role",
+              "type": "string"
+            },
+            "discipline": {
+              "default": "npi",
+              "enum": [
+                "engineering",
+                "npi"
+              ],
+              "title": "Discipline",
+              "type": "string"
+            },
+            "outcome_keys": {
+              "default": [],
+              "items": {
+                "pattern": "^[a-z][a-z0-9_]{1,63}$",
+                "type": "string"
+              },
+              "title": "Outcome Keys",
+              "type": "array"
+            },
+            "depends_on": {
+              "default": [],
+              "items": {
+                "pattern": "^[a-z][a-z0-9_]{1,63}$",
+                "type": "string"
+              },
+              "title": "Depends On",
+              "type": "array"
+            },
+            "when_any": {
+              "default": [],
+              "items": {
+                "pattern": "^[a-z][a-z0-9_]{1,63}$",
+                "type": "string"
+              },
+              "title": "When Any",
+              "type": "array"
+            },
+            "min_days": {
+              "default": 3,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Min Days",
+              "type": "integer"
+            },
+            "max_days": {
+              "default": 5,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Max Days",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "key",
+            "stage",
+            "title",
+            "deliverable",
+            "role"
+          ],
+          "title": "TaskBlueprint",
           "type": "object"
         }
       },

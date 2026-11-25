@@ -55,7 +55,7 @@ export function CustomerAcceptances({ api, product, build, sources, originals }:
         <label className="block text-xs">引用原文第几行<input value={line} inputMode="numeric" onChange={e => setLine(e.target.value)}/></label>
       </div>
       <table className="w-full text-xs"><tbody>{SCOPES.map(key => <tr key={key} className="border-t border-border align-top"><td className="py-1 pr-2">{scopeNames[key]}</td>
-        <td className="py-1 pr-2"><select value={rows[key].state} onChange={e => setRows({ ...rows, [key]: { ...rows[key], state: e.target.value } })}>{Object.entries(scopeStateNames).map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></td>
+        <td className="py-1 pr-2"><select aria-label={`${scopeNames[key]}状态`} value={rows[key].state} onChange={e => setRows({ ...rows, [key]: { ...rows[key], state: e.target.value } })}>{Object.entries(scopeStateNames).map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></td>
         <td className="py-1 pr-2"><textarea aria-label={`${scopeNames[key]}条件`} placeholder="条件（每行一条）" value={rows[key].conditions} onChange={e => setRows({ ...rows, [key]: { ...rows[key], conditions: e.target.value } })}/></td>
         <td className="py-1"><input aria-label={`${scopeNames[key]}到期`} type="datetime-local" value={rows[key].expires} onChange={e => setRows({ ...rows, [key]: { ...rows[key], expires: e.target.value } })}/></td></tr>)}</tbody></table>
       <label className="block text-xs">说明<input value={reason} onChange={e => setReason(e.target.value)}/></label>

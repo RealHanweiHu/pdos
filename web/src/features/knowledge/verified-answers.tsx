@@ -8,7 +8,7 @@ import { AnswerKnowledgeForm } from "./answer-knowledge";
 
 type Weekly = { week: string; items: { id: string; question: string; answer: string | null; reason: string | null }[]; lookup_rate: { total: number | null; not_found: number | null; rate: number | null; suppressed: boolean } };
 const reasons = { missing_material: "缺资料", version_conflict: "版本冲突", unclear_content: "内容不清", retrieval_miss: "检索漏召回", answer_problem: "回答有问题" };
-function monday() { const day = new Date(); day.setUTCDate(day.getUTCDate() - (day.getUTCDay() + 6) % 7); return day.toISOString().slice(0, 10); }
+function monday() { const day = new Date(); day.setDate(day.getDate() - (day.getDay() + 6) % 7); return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`; }
 export function KnowledgeReviewReminders({ api, categories, onOpen }: { api: ProjectWorkApi; categories: { id: string; name: string }[]; onOpen: (category: string) => void }) {
   const [value, setValue] = useState<{ api: ProjectWorkApi; items: { category_id: string; subject_id: string; review_due_at: string }[] } | null>(null);
   useEffect(() => { let active = true; void api<unknown>("v1/personal/knowledge-review-reminders").then(raw => { if (!workRecord(raw) || !Array.isArray(raw.items) || !raw.items.every(item => workRecord(item) && workUuid(item.category_id) && workUuid(item.subject_id) && typeof item.review_due_at === "string")) throw new Error("复核提醒暂不可读"); if (active) setValue({ api, items: raw.items as { category_id: string; subject_id: string; review_due_at: string }[] }); }).catch(() => { if (active) setValue(null); }); return () => { active = false; }; }, [api]);
