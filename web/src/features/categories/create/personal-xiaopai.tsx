@@ -36,6 +36,7 @@ import type { Question } from "./clarification";
 import { adoptedCategory, asCandidate, candidateCard, personalApi } from "./contracts";
 import { PersonalRunMaterials } from "./personal-run-materials";
 import { forgetOpen, openConversation, rememberOpen } from "./open-conversation";
+import { PaiAnswers, type RunAnswer } from "@/features/xiaopai/run-answers";
 import { WorkProductActions } from "@/features/xiaopai/work-product-actions";
 import type { WorkProductRun } from "@/features/xiaopai/lib/work-products";
 import { WorkProductEditor } from "@/features/xiaopai/work-product-editor";
@@ -49,7 +50,7 @@ import type { DroppedFile } from "@/features/xiaopai/file-upload";
 import type { Api, CategoryAdopted, CategoryCandidate, CategoryConfirmationDraft, CreatedCategory } from "./contracts";
 
 type PersonalSourceReceipt = { artifact_id: string; expected_revision: number; category_id: string; data_category: string };
-type ReadableRun = { steers?: PaiSteer[] | null; retained_research?: unknown; session_id: string; goal?: string; versions?: { reply_profile?: string; personal_sources?: PersonalSourceReceipt[]; category_revision?: { run_id: string; candidate_digest: string } }; conversation?: {previous_run_id:string|null;next_run_id:string|null}; process?: RunProcessData; reconciliation?: unknown; run_id: string; status: Exclude<PaiRunStatus, "hidden">; history_hidden?: false; cancel_epoch: number; reverted: boolean; error_code?: string; result?: { summary?: string; unfinished?: string[]; result?: Record<string, unknown> } };
+type ReadableRun = { steers?: PaiSteer[] | null; answers?: RunAnswer[] | null; retained_research?: unknown; session_id: string; goal?: string; versions?: { reply_profile?: string; personal_sources?: PersonalSourceReceipt[]; category_revision?: { run_id: string; candidate_digest: string } }; conversation?: {previous_run_id:string|null;next_run_id:string|null}; process?: RunProcessData; reconciliation?: unknown; run_id: string; status: Exclude<PaiRunStatus, "hidden">; history_hidden?: false; cancel_epoch: number; reverted: boolean; error_code?: string; result?: { summary?: string; unfinished?: string[]; result?: Record<string, unknown> } };
 type Run = ReadableRun | PaiHiddenRun;
 type Event = { sequence: number; working_copy?: CategoryCandidate["working_copy"]; public_sources?: Record<string, unknown>[]; event: { type: string; key?: string; version?: string; questions?: Question[] } };
 type EventPage = { items: Event[]; next_cursor: number; question_sequence?: number | null; status?: string; reverted?: boolean };
@@ -498,6 +499,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
         onOpenCandidate={(runId, candidate) => { void read(async () => { const restored = await api<Run>(`${root}/${runId}`); if (restored.status === "hidden" || restored.run_id !== runId || restored.session_id !== run.session_id) { sourceUnavailable(); return; } setMobileView("editor"); setMaterial({ runId, candidate, sourceRun: restored }); requestAnimationFrame(() => materialDialog.current?.show()); }); }}
         onOpenCategory={(runId, proof, category) => { void read(async () => { const restored = await readRun(runId); if (!restored) return; setMobileView("editor"); setSavedCategory({ ...category, receiptId: proof.receipt_id }); requestAnimationFrame(() => savedDialog.current?.show()); }); }} />} />
       {runGoal && <PaiMessage from="user"><PaiGoal value={guideRun ? runGoal.slice(categoryGuidePrefix.length) : runGoal}/>{!!run.versions?.personal_sources?.length && <p className="mt-1 text-xs text-muted-foreground">携带 {run.versions.personal_sources.length} 份资料 · 来自 {new Set(run.versions.personal_sources.map(item => item.category_id)).size} 个品类</p>}</PaiMessage>}
+      <PaiAnswers answers={run.answers}/>
       <PaiSteers steers={run.steers} working={!run.reverted && ["queued", "running"].includes(run.status)}/>
       <PaiMessage from="pai">
       {active && !run.reconciliation && run.versions?.reply_profile === "daily-text/v1" && <DailyReplyStream key={run.run_id} runId={run.run_id} categoryId={null} />}

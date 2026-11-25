@@ -6,7 +6,9 @@ import { proofClockCurrent } from "@/lib/proof-clock";
 import type { CandidatePreview, CandidateReceipt, DomainCandidate } from "@/lib/domain-candidate";
 import { assertionLabels, directIntake, intakeCommand, intakeLabels, intakeSummary, locatorLabel, type IntakeFact } from "@/lib/progress-intake";
 import type { WorkspaceTransport } from "@/lib/workspace-api";
-import { detail, display } from "./candidate-review";
+import { detail, display, ReviewChangeList } from "./candidate-review";
+import { CandidateUndo } from "./candidate-undo";
+import { confirmationLapsed, previewLapsed, refreshPreview, type ReviewChange } from "./preview-refresh";
 
 type Props = { api: WorkspaceTransport; categoryId: string; candidate: DomainCandidate; disabled?: boolean; onRefresh: () => void; onUnavailable?: () => void };
 
@@ -20,6 +22,7 @@ export function IntakeCandidate({ api, categoryId, candidate, disabled, onRefres
   const [preview, setPreview] = useState<CandidatePreview | null>(null);
   const [receipt, setReceipt] = useState<CandidateReceipt | null>(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const [changes, setChanges] = useState<ReviewChange[]>([]);
   const lock = useRef(false);
   const facts = ((candidate as { facts?: IntakeFact[] }).facts ?? []).filter(fact => fact && typeof fact.quote === "string");
   const label = intakeLabels[candidate.operation ?? ""] ?? "进展候选";
@@ -37,14 +40,33 @@ export function IntakeCandidate({ api, categoryId, candidate, disabled, onRefres
   async function record(body: unknown) {
     const result = await api<CandidateReceipt>("v1/commands", body);
     if (!result.id || result.operation !== command?.operation) throw new Error("登记结果尚未核对，请刷新后查看回执。");
-    setReceipt(result); setPreview(null); onRefresh();
+    setReceipt(result); setPreview(null); setChanges([]); onRefresh();
   }
   const check = () => attempt(async () => {
     if (!command) return;
     if (directIntake(command.operation)) { await record(command); return; }
     const value = await api<CandidatePreview>("v1/commands/preview", command);
     if (value.command.command_id !== command.command_id || value.command.operation !== command.operation || !value.review) throw new Error("预览与原候选不一致，请刷新核对。");
-    setPreview(value);
+    setPreview(value); setChanges([]);
+  });
+  /** D715: one new preview; null when it reads differently, so the person looks at the changes first. */
+  async function recheck(seen: CandidatePreview): Promise<CandidatePreview | null> {
+    const { fresh, changes } = await refreshPreview(api, seen, value => value.command.command_id === command?.command_id && value.command.operation === command?.operation);
+    const next = { ...fresh, expires_at: fresh.expires_at ?? "" };
+    setPreview(next); setChanges(changes);
+    return changes.length ? null : next;
+  }
+  const confirmPreview = () => attempt(async () => {
+    if (!preview) return;
+    let current: CandidatePreview | null = preview, rechecked = false;
+    if (previewLapsed(current)) { current = await recheck(current); rechecked = true; }
+    if (!current) return;
+    try { await record(current.command); }
+    catch (failure) {
+      if (rechecked || !confirmationLapsed(failure)) throw failure;
+      current = await recheck(current);
+      if (current) await record(current.command);
+    }
   });
   const state = receipt || candidate.state === "adopted" ? "已登记" : candidate.state === "cancelled" ? "所在运行已取消，不能再登记" : candidate.state === "pending" && command ? "小Pai 整理 · 待你确认" : "已不可用，请刷新核对";
 
@@ -57,15 +79,17 @@ export function IntakeCandidate({ api, categoryId, candidate, disabled, onRefres
       <figcaption className="subtle text-xs">{locatorLabel(fact.locator)}</figcaption>
     </figure>)}
     {(receipt || candidate.receipt) && <p role="status" className="subtle break-all text-xs">回执 {(receipt ?? candidate.receipt)!.id}</p>}
+    {(receipt || candidate.state === "adopted" && candidate.receipt) && <CandidateUndo api={api} categoryId={categoryId} operation={candidate.operation ?? ""} receipt={(receipt ?? candidate.receipt)!} disabled={disabled} onUndone={onRefresh}/>}
     {error && <p role="alert" className="break-words text-sm">{error}</p>}
     {candidate.state === "pending" && command && !receipt && !preview && <Button size="sm" variant="outline" disabled={disabled || busy} onClick={() => void check()}>{directIntake(command.operation) ? "核对后登记" : "核对这条"}</Button>}
     {preview && !receipt && <div className="space-y-2 rounded-md border p-2">
       {detail(display(preview.review))}
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" disabled={disabled || busy || !proofClockCurrent("T1", preview.expires_at)} onClick={() => void attempt(() => record(preview.command))}>确认登记</Button>
-        <Button size="sm" variant="ghost" disabled={busy} onClick={() => setPreview(null)}>先不登记</Button>
+        <Button size="sm" disabled={disabled || busy} onClick={() => void confirmPreview()}>{changes.length ? "看过变化，确认登记" : "确认登记"}</Button>
+        <Button size="sm" variant="ghost" disabled={busy} onClick={() => { setPreview(null); setChanges([]); }}>先不登记</Button>
       </div>
-      {!proofClockCurrent("T1", preview.expires_at) && <p className="subtle text-xs">预览已过期，请重新核对。</p>}
+      {changes.length > 0 && <ReviewChangeList changes={changes}/>}
+      {!proofClockCurrent("T1", preview.expires_at) && <p className="subtle text-xs">预览已超过 10 分钟，确认时会先重新核对；内容没变就直接登记。</p>}
     </div>}
   </article>;
 }

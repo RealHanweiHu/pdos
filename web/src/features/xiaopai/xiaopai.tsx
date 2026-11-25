@@ -45,7 +45,7 @@ import { useAnswerResume } from "./use-answer-resume";
 import { collapsedAnswerCitations, type AnswerExclusions } from "@/lib/answer-followup";
 
 type Source = { id: string; title: string; revision: number; status: string };
-type ReadableRun = { steers?: PaiSteer[] | null; versions?: { reply_profile?: string }; session_id: string; session_proposal_id?: string | null; goal?: string; conversation?: {previous_run_id:string|null;next_run_id:string|null}; process?: RunProcessData; reconciliation?: unknown; run_id: string; product_id: string | null; project_id?: string | null; proposal_id?: string | null; cancel_epoch: number; status: Exclude<PaiRunStatus, "hidden">; history_hidden?: false; error_code: string | null; reverted: boolean; revert_result?: WithdrawalResult | null; result: { summary?: string; unfinished?: string[]; result?: Record<string, unknown> } };
+type ReadableRun = { steers?: PaiSteer[] | null; answers?: RunAnswer[] | null; versions?: { reply_profile?: string }; session_id: string; session_proposal_id?: string | null; goal?: string; conversation?: {previous_run_id:string|null;next_run_id:string|null}; process?: RunProcessData; reconciliation?: unknown; run_id: string; product_id: string | null; project_id?: string | null; proposal_id?: string | null; cancel_epoch: number; status: Exclude<PaiRunStatus, "hidden">; history_hidden?: false; error_code: string | null; reverted: boolean; revert_result?: WithdrawalResult | null; result: { summary?: string; unfinished?: string[]; result?: Record<string, unknown> } };
 type Run = ReadableRun | PaiHiddenRun;
 type Candidate = { command: Record<string, unknown> & { payload: { statement: string; quote: string; prepared_event_id: string } }; event_id: string };
 type Event = { id?: string; sequence: number; event: { type: string; key?: string; version?: string; questions?: Question[]; status?: string; command?: Candidate["command"]; prepared_event_id?: string } };
@@ -65,6 +65,8 @@ import { MemoryUsage } from "@/features/xiaopai/memory-usage";
 import { MemoryCandidates } from "@/features/xiaopai/memory-candidates";
 import { MemoryOffStart } from "@/features/xiaopai/memory-mode";
 import { SessionDeleteConfirm } from "@/features/xiaopai/session-delete";
+import { PaiAnswers, type RunAnswer } from "@/features/xiaopai/run-answers";
+import { categoryOwner, fitsCategoryPage, forgetOpen, openConversation, rememberOpen } from "@/features/categories/create/open-conversation";
 
 type Props = { fullPage?: boolean; contextControl?: ReactNode; headerActions?: ReactNode;
   materialContext?: MaterialContext;
@@ -80,6 +82,7 @@ export function Xiaopai(props: Props) {
 function ScopedXiaopai({ api, productId, onComposeChange, initialRunId, categoryId, categoryName, principalId, proposalId, projectId, projectName, proposalTitle, onBackground, materialContext, fullPage = false, contextControl, headerActions }: Props) {
   const [answerExclusions, setAnswerExclusions] = useState<AnswerExclusions | null>(null);
   const draftScope = `${categoryId}:${productId}:${proposalId ?? ""}:${projectId ?? ""}`;
+  const owner = categoryOwner(principalId, categoryId);
   const [carryMaterial, setCarryMaterial] = useState(true);
   const [memoryOff, setMemoryOff] = useState(false);
   const [turnOff, setTurnOff] = useState(false);
@@ -143,7 +146,7 @@ function ScopedXiaopai({ api, productId, onComposeChange, initialRunId, category
     setCandidates([]); setAdoption(null); setRevert(null); setEventSequence(0); setBackgroundRun(null);
     setSearchPreferences({ ...defaultSearchPreferences });
   }, []);
-  const sourceUnavailable = useCallback(() => { clearResumes(); clearPaiComposerDrafts(principalId); clearMaterialJournals(principalId, categoryId); setGoal(""); setMaterialDenied(true); setEditingMaterial(null); setMaterialDocuments([]); setEditorContexts({}); setSelected(null); setSourceReadVersion(version => version + 1); clearSelection(); setError("当前来源或运行范围无法核对，已清除旧资料；请重新读取。"); }, [clearSelection, clearResumes, principalId, categoryId, setGoal]);
+  const sourceUnavailable = useCallback(() => { forgetOpen(categoryOwner(principalId, categoryId)); clearResumes(); clearPaiComposerDrafts(principalId); clearMaterialJournals(principalId, categoryId); setGoal(""); setMaterialDenied(true); setEditingMaterial(null); setMaterialDocuments([]); setEditorContexts({}); setSelected(null); setSourceReadVersion(version => version + 1); clearSelection(); setError("当前来源或运行范围无法核对，已清除旧资料；请重新读取。"); }, [clearSelection, clearResumes, principalId, categoryId, setGoal]);
   const workProducts = useWorkProducts(browserApi, sourceUnavailable);
   const [recordActionsTarget, setRecordActionsTarget] = useState<HTMLDivElement | null>(null);
   const [sessionOptionsTarget, setSessionOptionsTarget] = useState<HTMLDivElement | null>(null);
@@ -192,7 +195,7 @@ function ScopedXiaopai({ api, productId, onComposeChange, initialRunId, category
     if (proposalId && value.proposal_id !== proposalId && (value.proposal_id !== null || value.session_proposal_id !== proposalId)) throw new Error("运行不属于当前提案，请刷新本提案的运行历史。");
     if (value.status === "hidden") {
       assertHiddenRun(value);
-      selectedSession.current = value.session_id; setSessionId(value.session_id); setRun(value);
+      selectedSession.current = value.session_id; setSessionId(value.session_id); setRun(value); forgetOpen(owner, value.session_id);
       setSkills([]); setQuestions([]); setAnswers({}); setCandidates([]); setAdoption(null);
       setRevert(null); setEventSequence(0); questionIdentity.current = null; clearResumes();
       setEditingMaterial(null); setMaterialDocuments([]); setEditorContexts({}); setSelected(null);
@@ -214,6 +217,7 @@ function ScopedXiaopai({ api, productId, onComposeChange, initialRunId, category
     if (own !== generation.current) return;
     selectedSession.current = value.session_id; setSessionId(value.session_id);
     setRun(value);
+    rememberOpen(owner, { runId: value.run_id, sessionId: value.session_id });
     setSkills(loadedSkillFacts(events));
     setEventSequence(events.at(-1)?.sequence ?? 0);
     const adopted = new Set(events.filter(item => item.event.type === "claim_candidate_adopted").map(item => item.event.prepared_event_id));
@@ -235,13 +239,30 @@ function ScopedXiaopai({ api, productId, onComposeChange, initialRunId, category
     setQuestions(currentQuestions);
     setQuestionSequence(latestInput?.sequence ?? null);
     } catch (failure) { if (own === generation.current) { if ([401, 403].includes((failure as { status?: number }).status ?? 0)) sourceUnavailable(); setRun(null); setSkills([]); setQuestions([]); setAnswers({}); setCandidates([]); setAdoption(null); setRevert(null); setEventSequence(0); setSelected(null); if ((failure as { status?: number }).status !== 503) setSourceReadVersion(version => version + 1); throw failure; } }
-  }, [api, proposalId, sourceUnavailable, observeResume, resumeWaiting, clearResumes]);
+  }, [api, owner, proposalId, sourceUnavailable, observeResume, resumeWaiting, clearResumes]);
   useEffect(() => {
     if (!initialRunId) return;
     let active = true;
     void Promise.resolve().then(() => { if (active) { clearSelection(); return readRun(initialRunId).catch(failure => { if (active) setError(failure.message); }); } });
     return () => { active = false; };
   }, [initialRunId, readRun, clearSelection]);
+  // D747: a fresh category panel (another page of this category, a project, reopened) brings back the
+  // conversation this tab last had open here, once the server confirms it is readable and fits the page.
+  // A page action that opens a fresh composer, or a run the page asks for, comes first.
+  const pageRequest = materialContext?.request?.id;
+  useEffect(() => {
+    const last = !initialRunId && !pageRequest ? openConversation(owner) : null;
+    if (!last) return;
+    let active = true;
+    void api<Run>(`v1/agent-runs/${last.runId}`).then(value => {
+      if (!active || current.current) return;  // The person already opened something else.
+      if (value.status === "hidden" || value.run_id !== last.runId || value.session_id !== last.sessionId) { forgetOpen(owner, last.sessionId); return; }
+      if (!fitsCategoryPage(value, { proposalId, projectId })) return;
+      selectedSession.current = last.sessionId; setSessionId(last.sessionId);
+      return readRun(last.runId, last.sessionId);
+    }).catch(failure => { if ([403, 404].includes((failure as { status?: number }).status ?? 0)) forgetOpen(owner, last.sessionId); });
+    return () => { active = false; };
+  }, [api, owner, initialRunId, pageRequest, proposalId, projectId, readRun]);
   const resumingRunId = selectedRunId && resumingAnswers[selectedRunId] ? selectedRunId : null;
   useEffect(() => {
     const id = run?.run_id ?? resumingRunId;
@@ -331,17 +352,17 @@ function ScopedXiaopai({ api, productId, onComposeChange, initialRunId, category
     <div className={styles.layout}>
       <aside className={styles.history} aria-label="小Pai会话列表">
         <div className={styles.historyHeading}><strong>会话</strong><button type="button" className={styles.historyBack} onClick={() => setHistoryOpen(false)}>返回对话</button></div>
-        <Button variant="ghost" className={styles.newWork} disabled={busy || !!pending} onClick={() => { clearSelection(); onComposeChange(true); resetHistory(); }}><Plus size={14} aria-hidden="true" />新对话</Button>
+        <Button variant="ghost" className={styles.newWork} disabled={busy || !!pending} onClick={() => { forgetOpen(owner); clearSelection(); onComposeChange(true); resetHistory(); }}><Plus size={14} aria-hidden="true" />新对话</Button>
         <SessionHistory api={api} scope={{ categoryId, proposalId, ...(projectId ? { projectId } : {}) }} principalId={principalId} currentSessionId={sessionId} currentRunId={selectedRunId} refreshVersion={historyVersion} disabled={busy || !!pending} onClearSelection={clearSelection} onPermissionDenied={sourceUnavailable} onSelectRun={(id, sid) => { clearSelection(); selectedSession.current = sid; setSessionId(sid); resetHistory(); void read(() => readRun(id, sid)); }} />
       </aside>
       <div className={styles.conversation}>
-    <PaiScope context={<PaiContextBar scope={requestScope} control={contextControl}/>} onViewRecord={run && run.status !== "hidden" && backgroundRun !== run.run_id ? () => recordDialog.current?.showModal() : undefined} onBackground={active ? () => { if (onBackground) onBackground(); else setBackgroundRun(run.run_id); setNotice("已在后台继续，可从会话记录返回。"); } : undefined} onDeleteSession={run && run.status !== "hidden" ? () => setDeletingSession(run.session_id) : undefined} actions={headerActions} scope={run ? runScope : requestScope} skills={skills} hasRun={!!run && run.status !== "hidden"} title={runGoal} disabled={busy || !!pending} onNewConversation={() => { clearSelection(); setGoal(""); resetHistory(); setEditingMaterial(null); onComposeChange(true); }} historyOpen={historyOpen} onHistoryToggle={() => setHistoryOpen(value => !value)}>
+    <PaiScope context={<PaiContextBar scope={requestScope} control={contextControl}/>} onViewRecord={run && run.status !== "hidden" && backgroundRun !== run.run_id ? () => recordDialog.current?.showModal() : undefined} onBackground={active ? () => { if (onBackground) onBackground(); else setBackgroundRun(run.run_id); setNotice("已在后台继续，可从会话记录返回。"); } : undefined} onDeleteSession={run && run.status !== "hidden" ? () => setDeletingSession(run.session_id) : undefined} actions={headerActions} scope={run ? runScope : requestScope} skills={skills} hasRun={!!run && run.status !== "hidden"} title={runGoal} disabled={busy || !!pending} onNewConversation={() => { forgetOpen(owner); clearSelection(); setGoal(""); resetHistory(); setEditingMaterial(null); onComposeChange(true); }} historyOpen={historyOpen} onHistoryToggle={() => setHistoryOpen(value => !value)}>
       {!run ? <SkillPicker key={`skills:${sourceReadVersion}`} api={api} value={requestedSkills} onChange={setRequestedSkills} disabled={busy || !!pending}/> : run.status !== "hidden" && <div ref={setSessionOptionsTarget} />}
     </PaiScope>
         {(editingMaterial || workProducts.openProduct) && <PaiMobileWorkspaceSwitch view="editor" onClick={() => setMobileView("editor")} />}
         <div className={styles.thread} aria-label="小Pai 对话线程">
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}{notice && <p role="status" className="text-xs">{notice}</p>}
-          {run && deletingSession === run.session_id && <SessionDeleteConfirm api={api} categoryId={categoryId} sessionId={run.session_id} title={runGoal?.split("\n")[0] || "当前会话"} disabled={busy || !!pending} onCancel={() => setDeletingSession(null)} onDeleted={() => { setDeletingSession(null); clearSelection(); setHistoryVersion(value => value + 1); setNotice("会话已删除。"); }}/>}
+          {run && deletingSession === run.session_id && <SessionDeleteConfirm api={api} categoryId={categoryId} sessionId={run.session_id} title={runGoal?.split("\n")[0] || "当前会话"} disabled={busy || !!pending} onCancel={() => setDeletingSession(null)} onDeleted={() => { forgetOpen(owner, run.session_id); setDeletingSession(null); clearSelection(); setHistoryVersion(value => value + 1); setNotice("会话已删除。"); }}/>}
           {!!pendingStart?.body.requested_skills?.length && <p className="text-xs break-words">原请求优先技能：{pendingStart.body.requested_skills.map(skill => `${skill.key} · ${skill.version}`).join("；")}。恢复仍使用这些固定版本。</p>}
           {pending && run?.status !== "hidden" && !busy && <div className="rounded-lg border p-3 text-sm"><p>原请求仍待核对，输入暂时保留。</p>{pendingStart && <><p className="mt-2 text-xs">原请求携带 {(pendingStart.body.sources ?? []).length} 份固定来源；以下是原请求范围，不是当前输入框的选择。</p><details className="mt-2 text-xs"><summary>原请求固定范围与来源</summary><p className="break-all">品类：{categoryId}</p><p className="break-all">原绑定型号：{pendingStart.body.product_id ?? pendingStart.body.verification_action?.selection.product_id ?? "未关联型号"}</p><p className="break-all">原绑定提案：{pendingStart.body.proposal_id ?? "未关联提案"}</p><p className="break-all">原绑定项目：{pendingStart.body.project_id ?? pendingStart.body.verification_action?.selection.project_id ?? "未关联项目"}</p>{(pendingStart.body.sources ?? []).map(source => <p className="break-all" key={source.artifact_id}>登记来源 {source.artifact_id} · 固定版本 {source.expected_revision}</p>)}</details></>}<Button variant="outline" className="mt-3" disabled={busy} onClick={() => { if (request.current) void send(request.current); }}>重试原请求</Button></div>}
           {!run && selectedRunId && <Button variant="outline" disabled={busy || !!pending} onClick={() => void read(() => readRun(selectedRunId))}>核对所选运行</Button>}
@@ -352,6 +373,7 @@ function ScopedXiaopai({ api, productId, onComposeChange, initialRunId, category
     {run && run.status !== "hidden" && backgroundRun !== run.run_id && <div className="contents">
       <ConversationHistory renderProducts={renderProducts} api={api} root={"v1/agent-runs"} sessionId={run.session_id} previousRunId={run.conversation?.previous_run_id ?? null} renderMaterials={historyRun => <RunCandidates api={api} categoryName={categoryName} materialContexts={editorContexts} editingMaterial={editingMaterial} categoryId={categoryId} principalId={principalId} runId={historyRun.run_id} eventSequence={materialVersion} disabled={busy || !!pending} onUnavailable={sourceUnavailable} onEditMaterial={openMaterial} />} onUnavailable={sourceUnavailable} />
       {runGoal && <PaiMessage from="user"><PaiGoal value={runGoal}/></PaiMessage>}
+      <PaiAnswers answers={run.answers}/>
       <PaiSteers steers={run.steers} working={active}/>
       <PaiMessage from="pai">
       {active && !run.reconciliation && run.versions?.reply_profile === "daily-text/v1" && <DailyReplyStream key={run.run_id} runId={run.run_id} categoryId={categoryId} />}

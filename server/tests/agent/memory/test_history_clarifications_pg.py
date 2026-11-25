@@ -80,3 +80,22 @@ def test_a_turn_without_questions_adds_no_notes(setup):
     finish(setup, first)
     with KernelStore(setup.engine).transaction(scope(setup, first)) as (session, _run):
         assert conversation.clarifications(session, [_run]) == {}
+
+
+def test_the_run_read_gives_the_owner_their_answers_with_the_clicked_labels(setup):
+    """D648: a clicked option used to leave nothing in the thread; the run read now carries it."""
+    first, _ = start(setup, goal="创建品类\n锂电池自行车泵")
+    ask_and_answer(setup, first, {"use-scenario": "portable", "region": "先按欧洲市场"})
+    with KernelStore(setup.engine).transaction(scope(setup, first)) as (session, run):
+        [answered] = conversation.answered(session, run)
+    assert answered["items"] == [
+        {"question_id": "use-scenario", "question": "这个锂电池自行车泵主要用在什么场景？",
+         "answer": "便携随身/随车补气"},
+        {"question_id": "region", "question": "首发面向哪个市场？", "answer": "先按欧洲市场"},
+    ]
+    assert isinstance(answered["question_sequence"], int) and answered["answered_at"]
+
+    # The re-emitted question after the answer has no answer of its own and is not listed twice.
+    unanswered, _ = start(setup)
+    with KernelStore(setup.engine).transaction(scope(setup, unanswered)) as (session, run):
+        assert conversation.answered(session, run) == []

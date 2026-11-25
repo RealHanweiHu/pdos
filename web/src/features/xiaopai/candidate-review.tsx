@@ -53,6 +53,16 @@ export function platformReview(preview: CandidatePreview) {
 export function snapshotReview(review: Record<string, unknown>) {
   return <div className="space-y-2 break-words"><p className="font-medium">{String(review.title ?? "实际读取的来源")}</p><p className="subtle">{String(review.url ?? "")}</p><p>保存范围：{review.visibility === "private" ? "原私有上下文受众" : review.visibility === "category" ? "当前品类授权成员" : "范围待核对"}</p><p>{String(review.effect ?? "登记原研究快照，保留小Pai来源与本人确认。")}</p></div>;
 }
+/** D715: what reads differently after an expired preview was checked again. Nothing is saved until the person confirms once more. */
+export function ReviewChangeList({ changes }: { changes: { key: string; before: unknown; after: unknown }[] }) {
+  return <div role="alert" className="min-w-0 space-y-2 rounded-md border p-2 text-sm" data-review-changes={changes.length}>
+    <p>预览过期后已重新核对，下面 {changes.length} 处和你刚才看到的不一样，请看过再确认：</p>
+    <dl className="candidate-fields">{changes.map(change => <div key={change.key} className="min-w-0"><dt className="subtle">{fields[change.key] ?? change.key}</dt><dd className="space-y-1 break-words">
+      <div><span className="subtle">原来：</span>{detail(change.before, change.key)}</div>
+      <div><span className="subtle">现在：</span>{detail(change.after, change.key)}</div>
+    </dd></div>)}</dl>
+  </div>;
+}
 /** 原值、新值、影响、来源与未确定项 as the server's preview states them (v1.1 §06 §6). */
 export function CandidateReviewBody({ preview }: { preview: CandidatePreview }) {
   return <>{preview.command.operation === "platform.link.create" ? platformReview(preview) : preview.command.operation === "research.snapshot.register" ? snapshotReview(preview.review) : detail(display(preview.review))}</>;

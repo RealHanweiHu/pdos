@@ -700,3 +700,64 @@ test("daily reply renders native chunks before completion and discards a withdra
     else delete globalThis.EventSource;
   }
 });
+
+const { fitsCategoryPage } = load(path.join(directory, "../categories/create/open-conversation.ts"));
+const { PaiAnswers } = load(path.join(directory, "run-answers.tsx"));
+const categoryOpenKey = "pdos-next:pai-open:person:category:category";
+const settled = async () => { for (let index = 0; index < 8; index++) await tick(); };
+
+test("D747: a fresh category panel brings back the conversation this tab had open in the category, and 新对话 forgets it", async () => {
+  sessionStorage.setItem(categoryOpenKey, JSON.stringify({ runId: run.run_id, sessionId: run.session_id }));
+  const writes = [];
+  const opened = { ...run, status: "completed", result: { summary: "已核对" }, conversation: { previous_run_id: null, next_run_id: null } };
+  const api = async (path, body) => {
+    if (body) { writes.push(path); return {}; }
+    if (path.includes("/events")) return { items: [], next_cursor: 0 };
+    if (path === `v1/agent-runs/${run.run_id}`) return opened;
+    return { items: [], next_cursor: null };
+  };
+  const component = session({ ...props, projectId: "project-a", api });
+  component.render(); component.mountEffects(); await settled();
+  assert.equal(elements(component.render(), e => e.type === RunContinuation)[0]?.props.run.run_id, run.run_id);
+  assert.deepEqual(writes, [], "reopening never starts or writes anything");
+  elements(component.render(), e => e.type === PaiScope)[0].props.onNewConversation(); await tick();
+  assert.equal(elements(component.render(), e => e.type === RunContinuation).length, 0);
+  assert.equal(sessionStorage.getItem(categoryOpenKey), null);
+});
+
+test("D747: a remembered category conversation of another project or proposal stays stored but does not open on this page", async () => {
+  sessionStorage.setItem(categoryOpenKey, JSON.stringify({ runId: run.run_id, sessionId: run.session_id }));
+  const reads = [];
+  const api = async path => { reads.push(path); return { ...run, project_id: "project-b", status: "completed" }; };
+  const component = session({ ...props, projectId: "project-a", api });
+  component.render(); component.mountEffects(); await settled();
+  assert.equal(elements(component.render(), e => e.type === RunContinuation).length, 0);
+  assert.deepEqual(reads, [`v1/agent-runs/${run.run_id}`]);
+  assert.ok(sessionStorage.getItem(categoryOpenKey), "back on project B's page it can still come back");
+  assert.equal(fitsCategoryPage({ project_id: null }, { projectId: "project-a" }), true);
+  assert.equal(fitsCategoryPage({ project_id: "project-b" }, {}), true, "the category's own pages show any of its conversations");
+  assert.equal(fitsCategoryPage({ proposal_id: null, session_proposal_id: null }, { proposalId: "proposal-a" }), false);
+  assert.equal(fitsCategoryPage({ proposal_id: null, session_proposal_id: "proposal-a" }, { proposalId: "proposal-a" }), true);
+});
+
+test("D747: a stored category conversation the server no longer returns is forgotten without an error", async () => {
+  sessionStorage.setItem(categoryOpenKey, JSON.stringify({ runId: run.run_id, sessionId: run.session_id }));
+  const api = async () => { throw Object.assign(new Error("not found"), { status: 404 }); };
+  const component = session({ ...props, api });
+  component.render(); component.mountEffects(); await settled();
+  assert.equal(elements(component.render(), e => e.props?.role === "alert").length, 0);
+  assert.equal(sessionStorage.getItem(categoryOpenKey), null);
+});
+
+test("D648: the answers the person gave stay in the thread as their own message, with the question each answers", async () => {
+  const answers = [{ question_sequence: 4, answered_at: "2026-11-24T08:00:00+00:00", items: [
+    { question_id: "users", question: "主要给谁用？", answer: "户外骑行爱好者" },
+    { question_id: "price", question: "目标价位？", answer: "两百元以内" }] }];
+  const html = renderToStaticMarkup(React.createElement(PaiAnswers, { answers }));
+  for (const text of ["主要给谁用？", "户外骑行爱好者", "目标价位？", "两百元以内", "答复小Pai 的提问"]) assert.ok(html.includes(text), text);
+  assert.equal(renderToStaticMarkup(React.createElement(PaiAnswers, { answers: null })), "");
+  const api = async path => path.includes("/events") ? { items: [], next_cursor: 0 } : { ...run, status: "completed", answers };
+  const component = session({ ...props, api });
+  elements(component.render(), e => e.type === SessionHistory)[0].props.onSelectRun(run.run_id, run.session_id); await settled();
+  assert.deepEqual(elements(component.render(), e => e.type === PaiAnswers)[0]?.props.answers, answers);
+});

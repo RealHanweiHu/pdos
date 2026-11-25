@@ -9,7 +9,9 @@ import { proofClockCurrent } from "@/lib/proof-clock";
 import { editableMaterial } from "@/lib/category-materials";
 import { boundCandidateCommand, candidateLabels, matchesPendingCandidate, sameCandidateCommand, type CandidatePage, type CandidatePreview, type CandidateReceipt, type DomainCandidate, type DomainCommand, verificationPreparationCandidate, matchesPendingVerificationRequest } from "@/lib/domain-candidate";
 
-import { detail, display, platformReview, snapshotReview } from "./candidate-review";
+import { detail, display, platformReview, ReviewChangeList, snapshotReview } from "./candidate-review";
+import { confirmationLapsed, refreshPreview, type ReviewChange } from "./preview-refresh";
+import { CandidateUndo } from "./candidate-undo";
 import { WorkFollowupCandidate } from "./work-followup-candidate";
 import { IntakeCandidate } from "./intake-candidate";
 import { RunCandidateBatch } from "./run-candidate-batch";
@@ -50,13 +52,14 @@ function CandidatePanel({ api, categoryId, categoryName, materialContexts, editi
   const [busy, setBusy] = useState(false), [loading, setLoading] = useState(true), [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [readVersion, setReadVersion] = useState(0), [requestNotice, setRequestNotice] = useState("");
+  const [changes, setChanges] = useState<ReviewChange[]>([]);
   const [, setClock] = useState(0);
   const alive = useRef(true), lock = useRef(false), generation = useRef(0);
   const dialog = useRef<HTMLDialogElement>(null), trigger = useRef<HTMLElement | null>(null);
   function remember(value: Pending | null) {
     try { if (value) localStorage.setItem(storageKey, JSON.stringify(value)); else localStorage.removeItem(storageKey); } catch { /* In-memory original request remains available. */ }
   }
-  function close() { dialog.current?.close(); setPreview(null); trigger.current?.focus(); }
+  function close() { dialog.current?.close(); setPreview(null); setChanges([]); trigger.current?.focus(); }
   const load = useCallback(async (after = 0) => {
     const own = ++generation.current;
     setLoading(true);
@@ -121,7 +124,7 @@ function CandidatePanel({ api, categoryId, categoryName, materialContexts, editi
   const invalidated = !!previewState && previewState !== "pending";
   async function prepare(item: DomainCandidate, element: HTMLElement) {
     if (lock.current || pending || !item.command || !boundCandidateCommand(item.command, categoryId, runId, item.event_id, item.kind)) return;
-    lock.current = true; setBusy(true); setError(""); setReceipt(null); trigger.current = element;
+    lock.current = true; setBusy(true); setError(""); setReceipt(null); setChanges([]); trigger.current = element;
     try {
       const result = await api<CandidatePreview>("v1/commands/preview", item.command);
       if (!boundCandidateCommand(result.command, categoryId, runId, item.event_id, item.kind) || !sameCandidateCommand(result.command, item.command) || !result.command.payload.confirmation_token || !result.review) throw new Error("预览与原候选不一致，请重新读取核对。");
@@ -132,13 +135,14 @@ function CandidatePanel({ api, categoryId, categoryName, materialContexts, editi
     } }
     finally { lock.current = false; if (alive.current) setBusy(false); }
   }
-  async function confirm(value: Pending) {
+  /** `rechecked`: this confirmation already carries the token of a fresh preview (D715), so a second lapse is reported, not retried. */
+  async function confirm(value: Pending, rechecked = false) {
     if (lock.current) return;
     if (!matchesAction(items.find(item => item.event_id === value.eventId), value, categoryId, runId)) {
       setError("当前候选尚未核对，请刷新候选后再核对原请求。"); return;
     }
-    lock.current = true; generation.current++; setBusy(true); setError(""); setPending(value); remember(value);
-    let committed = false;
+    lock.current = true; generation.current++; setBusy(true); setError(""); setChanges([]); setPending(value); remember(value);
+    let committed = false, lapsed = false;
     try {
       const result = await api<CandidateReceipt>("v1/commands", value.command);
       if (!result.id || result.operation !== value.command.operation || !result.subject_id || value.command.operation === "research.snapshot.register" && result.subject_id !== value.command.payload.snapshot_id) throw new Error("保存结果尚未确认，请核对原请求。");
@@ -150,8 +154,33 @@ function CandidatePanel({ api, categoryId, categoryName, materialContexts, editi
       const status = (failure as { status?: number }).status;
       if (status && status >= 400 && status < 500 && status !== 408 && status !== 429) { setPending(null); remember(null); }
       if (status === 401 || status === 403) { setItems([]); setCursor(null); setPreview(null); setReceipt(null); dialog.current?.close(); }
-      setError(committed ? `已保存；最新候选读取失败，可刷新。${failureMessage(failure)}` : failureMessage(failure));
+      // The server found the confirmation past its window: nothing was written, so check the preview again once.
+      lapsed = !committed && !rechecked && value.kind !== "verification_request" && preview?.eventId === value.eventId && confirmationLapsed(failure);
+      if (!lapsed) setError(committed ? `已保存；最新候选读取失败，可刷新。${failureMessage(failure)}` : failureMessage(failure));
     } finally { lock.current = false; if (alive.current) setBusy(false); }
+    if (lapsed) await recheck(value);
+  }
+  /** D715: a new preview of the same candidate; saved at once only when it reads exactly as before. */
+  async function recheck(value: Pending) {
+    const seen = preview;
+    if (lock.current || !seen || seen.eventId !== value.eventId) return;
+    const kind = items.find(item => item.event_id === seen.eventId)?.kind;
+    lock.current = true; setBusy(true); setError("");
+    let next: Pending | null = null;
+    try {
+      const { fresh, changes } = await refreshPreview(api, seen, value => boundCandidateCommand(value.command, categoryId, runId, seen.eventId, kind));
+      if (!alive.current) return;
+      setPreview({ ...fresh, expires_at: fresh.expires_at ?? "", eventId: seen.eventId });
+      if (changes.length) setChanges(changes);
+      else next = { ...value, command: fresh.command };
+    } catch (failure) { if (alive.current) setError(failureMessage(failure)); }
+    finally { lock.current = false; if (alive.current) setBusy(false); }
+    if (next) await confirm(next, true);
+  }
+  function confirmPreview() {
+    if (!preview) return;
+    const value: Pending = { eventId: preview.eventId, command: preview.command, kind: items.find(item => item.event_id === preview.eventId)?.kind };
+    void (expired ? recheck(value) : confirm(value));
   }
   function createRequest(item: DomainCandidate, preparation: ProfessionalPreparation, product: { id: string; revision: number }, element: HTMLButtonElement) {
     if (lock.current || pending || disabled || busy || loading) return;
@@ -198,10 +227,10 @@ function CandidatePanel({ api, categoryId, categoryName, materialContexts, editi
         const title = String(context?.title ?? item.command?.payload.title ?? item.command?.payload.name ?? content?.model ?? content?.label ?? item.receipt?.result.title ?? item.receipt?.result.name ?? label);
         return <PaiDocumentCard key={item.event_id} title={title} metadata={`${categoryName || label} · ${item.state === "adopted" ? `已保存${context?.version ? ` · v${context.version}` : ""}` : pending?.eventId === item.event_id ? "保存结果待核对" : "小Pai 起草 · 待确认"}`} action={editingMaterial === item.event_id ? "返回编辑" : item.state === "adopted" ? "继续编辑" : "查看与编辑"} disabled={!canAct} onOpen={() => onEditMaterial!(item)} />;
       }
-      return <article key={item.event_id} className="min-w-0 rounded-lg border p-3 space-y-2"><h4 className="font-medium">{candidateLabels[item.operation ?? ""] ?? "领域候选"}</h4>{item.state === "pending" && item.command ? <><p className="subtle">小Pai起草 · {pending?.eventId === item.event_id ? "保存结果待核对" : "尚未保存"}</p>{item.command.operation === "platform.link.create" ? <><p>{item.command.payload.action === "detach" ? "解除平台关联" : item.command.payload.new_platform ? "新建平台并关联" : "关联已有平台"}</p>{item.command.payload.new_platform && detail(item.command.payload.new_platform)}<p>兼容范围：{String(item.command.payload.compatibility ?? "待确认")}</p><p>平台版本：{String(item.command.payload.platform_version ?? "待确认")}</p><p>{String(item.command.payload.reason ?? "")}</p></> : item.command.operation === "research.snapshot.register" ? snapshotReview({ ...item.summary, effect: "登记本次实际读取的来源，保留原运行与确认回执。" }) : <p className="subtle">{String(item.command.payload.title ?? item.command.payload.name ?? item.command.payload.fact_summary ?? (item.command.payload.content as Record<string, unknown> | undefined)?.model ?? (item.command.payload.content as Record<string, unknown> | undefined)?.label ?? "打开材料区，核对本次内容与来源。")}</p>}<Button variant="outline" disabled={!canAct || loading} onClick={event => { if (onEditMaterial && (editableMaterial(item) || ["proposal.create", "proposal.item.patch"].includes(item.operation ?? ""))) onEditMaterial(item); else void prepare(item, event.currentTarget); }}>{onEditMaterial && (editableMaterial(item) || ["proposal.create", "proposal.item.patch"].includes(item.operation ?? "")) ? "查看与编辑" : `核对并预览${candidateLabels[item.operation ?? ""] ?? "候选"}`}</Button></> : item.state === "adopted" && item.receipt ? <><p>已保存，可以继续完善。</p>{onEditMaterial && (editableMaterial(item) || ["proposal.create", "proposal.item.patch"].includes(item.operation ?? "")) && <Button size="sm" variant="outline" disabled={!canAct} onClick={() => onEditMaterial(item)}>继续编辑</Button>}{item.receipt.subject_type === "proposal" && <Link className="underline" href={`/categories/${categoryId}/proposals/${item.receipt.subject_id}`}>打开立项提案</Link>}<details><summary className="cursor-pointer">查看保存回执</summary><p className="subtle mt-2 break-all">{item.receipt.id}</p></details></> : <p className="subtle">{item.state === "cancelled" ? "运行已取消或撤回，此候选不能再采用。" : "对象或依据已变化，请重新核对或重新起草。"}</p>}</article>; })}
+      return <article key={item.event_id} className="min-w-0 rounded-lg border p-3 space-y-2"><h4 className="font-medium">{candidateLabels[item.operation ?? ""] ?? "领域候选"}</h4>{item.state === "pending" && item.command ? <><p className="subtle">小Pai起草 · {pending?.eventId === item.event_id ? "保存结果待核对" : "尚未保存"}</p>{item.command.operation === "platform.link.create" ? <><p>{item.command.payload.action === "detach" ? "解除平台关联" : item.command.payload.new_platform ? "新建平台并关联" : "关联已有平台"}</p>{item.command.payload.new_platform && detail(item.command.payload.new_platform)}<p>兼容范围：{String(item.command.payload.compatibility ?? "待确认")}</p><p>平台版本：{String(item.command.payload.platform_version ?? "待确认")}</p><p>{String(item.command.payload.reason ?? "")}</p></> : item.command.operation === "research.snapshot.register" ? snapshotReview({ ...item.summary, effect: "登记本次实际读取的来源，保留原运行与确认回执。" }) : <p className="subtle">{String(item.command.payload.title ?? item.command.payload.name ?? item.command.payload.fact_summary ?? (item.command.payload.content as Record<string, unknown> | undefined)?.model ?? (item.command.payload.content as Record<string, unknown> | undefined)?.label ?? "打开材料区，核对本次内容与来源。")}</p>}<Button variant="outline" disabled={!canAct || loading} onClick={event => { if (onEditMaterial && (editableMaterial(item) || ["proposal.create", "proposal.item.patch"].includes(item.operation ?? ""))) onEditMaterial(item); else void prepare(item, event.currentTarget); }}>{onEditMaterial && (editableMaterial(item) || ["proposal.create", "proposal.item.patch"].includes(item.operation ?? "")) ? "查看与编辑" : `核对并预览${candidateLabels[item.operation ?? ""] ?? "候选"}`}</Button></> : item.state === "adopted" && item.receipt ? <><p>已保存，可以继续完善。</p><CandidateUndo api={api} categoryId={categoryId} operation={item.operation ?? ""} receipt={item.receipt} disabled={!canAct} onUndone={() => { void load(); }}/>{onEditMaterial && (editableMaterial(item) || ["proposal.create", "proposal.item.patch"].includes(item.operation ?? "")) && <Button size="sm" variant="outline" disabled={!canAct} onClick={() => onEditMaterial(item)}>继续编辑</Button>}{item.receipt.subject_type === "proposal" && <Link className="underline" href={`/categories/${categoryId}/proposals/${item.receipt.subject_id}`}>打开立项提案</Link>}<details><summary className="cursor-pointer">查看保存回执</summary><p className="subtle mt-2 break-all">{item.receipt.id}</p></details></> : <p className="subtle">{item.state === "cancelled" ? "运行已取消或撤回，此候选不能再采用。" : "对象或依据已变化，请重新核对或重新起草。"}</p>}</article>; })}
     {cursor !== null && <Button variant="outline" disabled={!canBrowse} onClick={() => void load(cursor)}>查看更多候选</Button>}
     <dialog ref={dialog} className="candidate-editor" data-candidate-preview="true" aria-label="确认小Pai候选" onCancel={event => { if (busy) event.preventDefault(); else close(); }}>
-      {preview && <><header className="candidate-editor-heading"><div><h3>{candidateLabels[preview.command.operation]}</h3><p className="subtle">{receipt ? "已保存，可在旁边继续与小Pai完善" : "小Pai 起草 · 待你确认"}</p></div><Button size="sm" variant="ghost" disabled={busy} onClick={close}>收起材料</Button></header><div className="candidate-editor-body">{preview.command.operation === "platform.link.create" ? platformReview(preview) : preview.command.operation === "research.snapshot.register" ? snapshotReview(preview.review) : detail(display(preview.review))}{!receipt && <p className="subtle mt-4">如需调整内容，可在旁边告诉小Pai，重新起草后再核对。本次确认只保存当前固定候选。</p>}{error && <p role="alert" className="mt-4">{error}</p>}</div><footer className="candidate-editor-footer">{receipt ? <><span role="status">已保存</span>{receipt.subject_type === "proposal" && <Link className="underline" href={`/categories/${categoryId}/proposals/${receipt.subject_id}`}>继续编辑提案</Link>}<details><summary>保存回执</summary><p>{receipt.id}</p></details></> : <>{pending && <Button disabled={!canBrowse || !canReplay} onClick={() => void confirm(pending)}>核对原请求</Button>}{invalidated && <p role="alert">候选状态已变化，请重新核对。</p>}<p className="subtle">{expired ? "确认材料已过期，请重新打开核对。" : `确认有效至 ${new Date(preview.expires_at).toLocaleTimeString("zh-CN")}`}</p><Button disabled={!canAct || expired || invalidated} onClick={() => void confirm({ eventId: preview.eventId, command: preview.command, kind: items.find(item => item.event_id === preview.eventId)?.kind })}>确认保存</Button></>}</footer></>}
+      {preview && <><header className="candidate-editor-heading"><div><h3>{candidateLabels[preview.command.operation]}</h3><p className="subtle">{receipt ? "已保存，可在旁边继续与小Pai完善" : "小Pai 起草 · 待你确认"}</p></div><Button size="sm" variant="ghost" disabled={busy} onClick={close}>收起材料</Button></header><div className="candidate-editor-body">{preview.command.operation === "platform.link.create" ? platformReview(preview) : preview.command.operation === "research.snapshot.register" ? snapshotReview(preview.review) : detail(display(preview.review))}{!receipt && <p className="subtle mt-4">如需调整内容，可在旁边告诉小Pai，重新起草后再核对。本次确认只保存当前固定候选。</p>}{!receipt && changes.length > 0 && <div className="mt-4"><ReviewChangeList changes={changes}/></div>}{error && <p role="alert" className="mt-4">{error}</p>}</div><footer className="candidate-editor-footer">{receipt ? <><span role="status">已保存</span>{receipt.subject_type === "proposal" && <Link className="underline" href={`/categories/${categoryId}/proposals/${receipt.subject_id}`}>继续编辑提案</Link>}<details><summary>保存回执</summary><p>{receipt.id}</p></details></> : <>{pending && <Button disabled={!canBrowse || !canReplay} onClick={() => void confirm(pending)}>核对原请求</Button>}{invalidated && <p role="alert">候选状态已变化，请重新核对。</p>}<p className="subtle">{expired ? "预览已超过 10 分钟，确认时会先重新核对；内容没变就直接保存。" : `确认有效至 ${new Date(preview.expires_at).toLocaleTimeString("zh-CN")}`}</p><Button disabled={!canAct || invalidated} onClick={confirmPreview}>{changes.length ? "看过变化，确认保存" : "确认保存"}</Button></>}</footer></>}
 
     </dialog>
   </section>;

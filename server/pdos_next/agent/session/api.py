@@ -411,7 +411,7 @@ def router(engine, *, context_dependency, ports: ApiPorts):
         from pdos_next.agent.governance.run_reconciliation import completed_record
         from pdos_next.agent.subtasks.research_result import retained
 
-        from .conversation import links
+        from .conversation import answered, links
         from .process_view import read_process
         from .session_bindings import current_proposal_id
         from .steering import view as steer_view
@@ -472,6 +472,7 @@ def router(engine, *, context_dependency, ports: ApiPorts):
                 "reconciliation": completed_record(s, row),
                 "process": read_process(s, row),
                 "steers": steer_view(s, row),
+                "answers": answered(s, row),
                 "versions": row.versions,
                 "revert_result": revert_result,
                 **run_revert_status(row),

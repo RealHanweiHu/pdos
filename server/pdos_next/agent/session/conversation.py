@@ -258,27 +258,9 @@ def clarifications(session, runs):
     adoption receipts and unpaired rows are left out. Returned as outcome notes, so a
     hidden turn shows none of it and the context schema stays unchanged.
     """
-    from .models import AgentInput
-
-    ids = [row.id for row in runs]
-    if not ids:
-        return {}
-    asked = {
-        uuid5(event.id, "answer"): event
-        for event in session.scalars(select(AgentEvent).where(
-            AgentEvent.run_id.in_(ids), AgentEvent.body["type"].astext == "needs_input",
-        ))
-    }
-    if not asked:
-        return {}
     notes = {}
-    for entry in session.scalars(
-        select(AgentInput).where(AgentInput.run_id.in_(ids), AgentInput.id.in_(list(asked)))
-        .order_by(AgentInput.created_at, AgentInput.id)
-    ):
-        if not isinstance(entry.answers, dict):
-            continue
-        for question in asked[entry.id].body.get("questions") or []:
+    for entry, event in _answered_events(session, [row.id for row in runs]):
+        for question in event.body.get("questions") or []:
             if not isinstance(question, dict) or question.get("id") not in entry.answers:
                 continue
             answer = _answer_text(question, entry.answers[question["id"]])
@@ -287,6 +269,57 @@ def clarifications(session, runs):
                     f"本轮问过你：{_clip(question['question'])} 你的回答：{_clip(answer)}"
                 )
     return {key: value[-CLARIFICATIONS_PER_TURN:] for key, value in notes.items()}
+
+
+def _answered_events(session, ids):
+    """Each answer row with the exact question event it answered, in answer order.
+
+    ``record_answers`` keys an answer ``uuid5(event.id, "answer")``; steers, adoption
+    receipts and unpaired rows are left out.
+    """
+    from .models import AgentInput
+
+    if not ids:
+        return []
+    asked = {
+        uuid5(event.id, "answer"): event
+        for event in session.scalars(select(AgentEvent).where(
+            AgentEvent.run_id.in_(ids), AgentEvent.body["type"].astext == "needs_input",
+        ))
+    }
+    if not asked:
+        return []
+    return [
+        (entry, asked[entry.id])
+        for entry in session.scalars(
+            select(AgentInput).where(AgentInput.run_id.in_(ids), AgentInput.id.in_(list(asked)))
+            .order_by(AgentInput.created_at, AgentInput.id)
+        )
+        if isinstance(entry.answers, dict)
+    ]
+
+
+def answered(session, run):
+    """D648: the owner's answers to this Run's questions, for their own thread.
+
+    The same pairing and wording as ``clarifications`` (a clicked option shows its label,
+    free text as typed), but whole: the run read is the owner's own record, not model
+    context. Read only; a question set nobody answered is not listed.
+    """
+    answered_sets = []
+    for entry, event in _answered_events(session, [run.id]):
+        items = [
+            {"question_id": question["id"],
+             "question": question["question"] if isinstance(question.get("question"), str) else "",
+             "answer": text}
+            for question in event.body.get("questions") or []
+            if isinstance(question, dict) and question.get("id") in entry.answers
+            and (text := _answer_text(question, entry.answers[question["id"]]))
+        ]
+        if items:
+            answered_sets.append({"question_sequence": event.sequence,
+                                  "answered_at": entry.created_at.isoformat(), "items": items})
+    return answered_sets
 
 
 def classify_turn(session, run, readers, consumer, *, include_research_rows=False,

@@ -17,7 +17,7 @@ export type DomainCommand = {
   operation: string; expected_revision: number; source_read_set: unknown[];
   payload: Record<string, unknown> & { prepared_by_run_id?: string; candidate_digest?: string; prepared_event_id?: string; snapshot_id?: string; confirmation_token?: string | null };
 };
-export type CandidateReceipt = { subject_revision?: number; id: string; subject_id: string; subject_type: string; operation: string; result: Record<string, unknown> };
+export type CandidateReceipt = { subject_revision?: number; product_id?: string | null; id: string; subject_id: string; subject_type: string; operation: string; result: Record<string, unknown> };
 export type DomainCandidate = {
   kind?: "verification_preparation" | "work_followup" | "status_update";
   task?: { id: string; revision: number; title: string; state: string } | null;

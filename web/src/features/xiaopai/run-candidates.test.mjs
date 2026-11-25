@@ -211,3 +211,53 @@ test("candidate confirmation authorization failure clears private material but p
   assert.match(c.text(), /Access revoked/); assert.doesNotMatch(c.text(), /Actual retained source|确认保存/); assert.equal(storage.size, 0);
  } finally { c.unmount(); }
 });
+
+// D715: an expired preview is checked again on confirm instead of asking the person to reopen it.
+function expiringPort({ secondReview, lapseOnce = false } = {}) {
+ let committed = false, previews = 0, lapsed = false; const writes = [], tokens = [];
+ const review = { title: pendingItem.summary.title, url: pendingItem.summary.url, visibility: "private", effect: "登记实际读取来源" };
+ return { writes, tokens, get previews() { return previews; }, api: async (path, body) => {
+  if (path.includes("/candidates")) return { run_id: run, items: [committed ? { ...pendingItem, state: "adopted", command: null, receipt } : pendingItem], next_cursor: null };
+  if (path.endsWith("/preview")) {
+   previews++; const token = `preview-token-${previews}`; tokens.push(token);
+   return { command: { ...body, payload: { ...body.payload, confirmation_token: token } }, expires_at: previews === 1 && !lapseOnce ? "2020-01-01T00:00:00Z" : "2099-01-01T00:00:00Z", review: previews > 1 && secondReview ? secondReview : review };
+  }
+  writes.push(structuredClone(body));
+  if (lapseOnce && !lapsed) { lapsed = true; throw Object.assign(new Error("请重新查看此次操作的实际范围。"), { status: 409, code: "CONFIRMATION_REQUIRED" }); }
+  committed = true; return receipt;
+ } };
+}
+
+test("D715: an expired preview reading the same is checked again once and saved with the new token", async () => {
+ storage.clear(); const p = expiringPort(), c = session(p.api);
+ try { await c.settle(); await c.click("核对并预览研究来源登记");
+  assert.match(c.text(), /确认时会先重新核对/);
+  await c.click("确认保存");
+  assert.equal(p.previews, 2); assert.equal(p.writes.length, 1);
+  assert.equal(p.writes[0].payload.confirmation_token, "preview-token-2");
+  assert.match(c.text(), /研究来源登记已保存/);
+  const undo = nodes(c.render(), node => node.type?.name === "CandidateUndo")[0];
+  assert.equal(undo?.props.operation, "research.snapshot.register", "the saved card carries its undo line (here: no single-item undo)");
+ } finally { c.unmount(); }
+});
+
+test("D715: an expired preview that now reads differently is shown with its changes and nothing is saved until confirmed again", async () => {
+ storage.clear(); const p = expiringPort({ secondReview: { title: "来源标题已更新", url: pendingItem.summary.url, visibility: "private", effect: "登记实际读取来源" } }), c = session(p.api);
+ try { await c.settle(); await c.click("核对并预览研究来源登记"); await c.click("确认保存");
+  assert.equal(p.previews, 2); assert.equal(p.writes.length, 0);
+  const shown = nodes(c.render(), node => node.type?.name === "ReviewChangeList")[0];
+  assert.deepEqual(shown?.props.changes, [{ key: "title", before: pendingItem.summary.title, after: "来源标题已更新" }]);
+  await c.click("看过变化，确认保存");
+  assert.equal(p.writes.length, 1); assert.equal(p.writes[0].payload.confirmation_token, "preview-token-2");
+ } finally { c.unmount(); }
+});
+
+test("D715: when the server says the confirmation lapsed, the same candidate is checked again once and saved", async () => {
+ storage.clear(); const p = expiringPort({ lapseOnce: true }), c = session(p.api);
+ try { await c.settle(); await c.click("核对并预览研究来源登记"); await c.click("确认保存");
+  assert.equal(p.previews, 2); assert.equal(p.writes.length, 2);
+  assert.deepEqual(p.writes.map(write => write.payload.confirmation_token), ["preview-token-1", "preview-token-2"]);
+  assert.doesNotMatch(c.text(), /请重新查看此次操作的实际范围/);
+  assert.match(c.text(), /研究来源登记已保存/); assert.equal(storage.size, 0);
+ } finally { c.unmount(); }
+});
