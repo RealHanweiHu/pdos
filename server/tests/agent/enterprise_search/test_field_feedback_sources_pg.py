@@ -14,9 +14,10 @@ from sqlalchemy.orm import Session
 
 from pdos_next.agent.enterprise_search.embedding_sources import categories
 from pdos_next.agent.enterprise_search.sources import prepare_read, select_sources
+from pdos_next.agent.governance import gateway
 from pdos_next.agent.governance.management import AgreementInput, register_agreement
-from pdos_next.agent.session.models import AgentToolCall, TenantAdministrator
 from pdos_next.agent.kernel.types import ModelTurn
+from pdos_next.agent.session.models import AgentToolCall, TenantAdministrator
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, now
 from pdos_next.domain.quality.field_feedback.models import FieldResponseRecord
@@ -88,7 +89,7 @@ def answer(person, row, *, project_id=None):
 
 @pytest.mark.parametrize("restricted", [False, True])
 def test_native_unlocated_intake_outbox_and_isolated_raw_text_keep_unknown_identity(
-    knowledge_work, restricted,
+    knowledge_work, restricted, monkeypatch,
 ):
     work, person = knowledge_work, knowledge_work.setup
     saved = create_feedback(person, work.config, located=False, response=False)
@@ -114,9 +115,21 @@ def test_native_unlocated_intake_outbox_and_isolated_raw_text_keep_unknown_ident
             ))
         provider = FieldClient(str(row["source_id"]), ["field_feedback"])
         owner, scope, host, _adapter = fixture(person, provider)
-        with pytest.raises(DomainError) as blocked:
-            execute(owner, scope, host)
-        assert blocked.value.detail["reason_key"] == "provider_agreement_category"
+        # The registered graph records a terminal failure for an egress denial.
+        # Check the original policy reason as well as the public run result.
+        check_egress, denials = gateway.egress, []
+
+        def observe(*args, **kwargs):
+            try:
+                return check_egress(*args, **kwargs)
+            except DomainError as error:
+                denials.append(error.detail.get("reason_key"))
+                raise
+
+        monkeypatch.setattr(gateway, "egress", observe)
+        terminal = execute(owner, scope, host)
+        assert terminal["status"] == "failed" and terminal["error_code"] == "FORBIDDEN_SCOPE"
+        assert denials == ["provider_agreement_category"]
         assert provider.calls == 1 and provider.child.child_calls == 0
         return
     source, client, owner, scope, _adapter = answer(person, row)

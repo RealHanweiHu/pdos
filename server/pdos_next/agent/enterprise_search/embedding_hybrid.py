@@ -21,6 +21,7 @@ from sqlalchemy import (
     values,
 )
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
+from sqlalchemy.dialects.postgresql import array
 
 from pdos_next.errors import DomainError
 
@@ -395,7 +396,7 @@ def expand(session, ctx, data, result, **filters):
                 graph,
                 authority,
                 roots,
-                safe,
+                array(sorted(safe), type_=PGUUID),
                 include_history=data.include_history,
                 limit=data.limit,
             )

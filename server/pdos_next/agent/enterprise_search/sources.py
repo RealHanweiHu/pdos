@@ -58,23 +58,13 @@ def retrieval_catalog(source_types):
     Fixed citation history keeps its separate signed dependency recheck; a new
     retrieval must not silently reinterpret an old knowledge dependency version.
     """
-    if "knowledge" not in source_types:
-        return catalog(source_types)
-    from .knowledge_sources import retrieval_sources
-
-    return retrieval_sources(
-        catalog(source_types).element.cte("enterprise_retrieval_basis"),
-        catalog(["artifact"]).element.cte("knowledge_retrieval_artifacts"),
-    )
+    return _catalog(tuple(sorted(set(source_types))), retrieval="knowledge" in source_types)
 
 
-@lru_cache(maxsize=512)
-def _catalog(source_types):
-    # Cache only immutable SQL syntax. Context, scopes, principals, source rows
-    # and RLS results are resolved anew inside each caller's transaction.
-    """No SECURITY DEFINER view: all branches execute under the caller's actual RLS."""
+@lru_cache(maxsize=1)
+def _artifacts():
     a, o, security = Artifact, UploadedOriginal, OriginalSecurity
-    artifact = (
+    return (
         select(
             literal("artifact").label("source_type"),
             a.id.label("source_id"),
@@ -134,10 +124,14 @@ def _catalog(source_types):
                 security.current_request_id.is_not(None),
             ),
         )
+        .cte("enterprise_readable_artifacts")
     )
+
+
+def _knowledge():
     k, c = KnowledgeEntry, KnowledgeCurrent
     body = cast(k.content, Text)
-    knowledge = (
+    return (
         select(
             literal("knowledge").label("source_type"),
             k.id.label("source_id"),
@@ -185,48 +179,39 @@ def _catalog(source_types):
         )
         .where(k.tenant_id == bound_tenant(), c.status == "active", k.action != "withdraw")
     )
+
+
+@lru_cache(maxsize=512)
+def _catalog(source_types, retrieval=False):
+    # Cache immutable SQL syntax. Every source, pointer and proof root is
+    # evaluated under the caller's current RLS within the statement.
     from .business_sources import projectors
+    from .knowledge_sources import retrieval_sources
+    from .schemas import SOURCE_TYPES
+    from .verified_knowledge import annotated_sources, published_rules
 
     selected = set(source_types)
-    # Full-family and non-knowledge dependency roots share a long prefix.
-    # PostgreSQL truncates identifiers at 63 bytes, so keep each distinct CTE
-    # name short even when both relations occur in the same statement.
-    suffix = "_" + sha256("|".join(source_types).encode()).hexdigest()[:16]
-    branches = []
+    artifacts = _artifacts()
     if "knowledge" in selected:
-        from .schemas import SOURCE_TYPES
-        from .verified_knowledge import published_rules
-
         roots = _catalog(tuple(sorted(set(SOURCE_TYPES) - {"knowledge"})))
-        branches.extend(
-            (knowledge, published_rules(artifact.cte("published_rule_artifacts" + suffix)))
-        )
-        if selected - {"knowledge"}:
-            branches.append(select(roots).where(roots.c.source_type.in_(selected - {"knowledge"})))
+        knowledge = union_all(_knowledge(), published_rules(artifacts)).cte("native_knowledge")
+        legacy = retrieval_sources(knowledge, artifacts).element.cte("verified_native_knowledge")
+        proof_roots = union_all(select(roots), select(legacy)).cte("verified_fixed_roots")
+        reviewed = annotated_sources(knowledge, proof_roots)
+        if retrieval:
+            reviewed = retrieval_sources(reviewed, artifacts)
+        if selected == {"knowledge"}:
+            return reviewed
+        # Review proofs and legacy knowledge references apply only to knowledge.
+        # Business rows already carry the authority of their native projectors.
+        other_types = sorted(selected - {"knowledge"})
+        branches = [select(reviewed), select(roots).where(roots.c.source_type.in_(other_types))]
     else:
-        if "artifact" in selected:
-            branches.append(artifact)
-        branches.extend(
-            projectors(artifact.cte("enterprise_authoritative_artifacts" + suffix), selected)
-        )
-    combined = union_all(*branches).cte("authoritative_enterprise_sources" + suffix)
-    if "knowledge" not in selected:
-        return combined
-    from .knowledge_sources import retrieval_sources
-
-    # Fixed proof roots need all actual families, even a knowledge-only query.
-    from .schemas import SOURCE_TYPES
-    from .verified_knowledge import annotated_sources
-
-    roots = _catalog(tuple(sorted(set(SOURCE_TYPES) - {"knowledge"})))
-    legacy = retrieval_sources(
-        combined, artifact.cte("verified_legacy_artifacts" + suffix)
-    ).element.cte("verified_native_dependency_roots" + suffix)
-    # Unannotated legacy knowledge is itself resolved through its actual native refs.
-    proof_roots = union_all(
-        select(roots), select(legacy).where(legacy.c.source_type == "knowledge")
-    ).cte("verified_fixed_roots")
-    return annotated_sources(combined, proof_roots)
+        branches = [select(artifacts)] if "artifact" in selected else []
+        branches.extend(projectors(artifacts, selected))
+    suffix = sha256("|".join(source_types).encode()).hexdigest()[:16]
+    prefix = "retrieval_sources_" if retrieval else "authoritative_sources_"
+    return union_all(*branches).cte(prefix + suffix)
 
 
 def select_sources(*, source_type=None, source_id=None, include_body=False, source_types=None):
@@ -269,10 +254,43 @@ def identity_keys(source_types, identity):
     return union_all(*branches) if branches else None
 
 
-def dependency_originals(session, source_types, candidates):
+def _direct_scan_cover(session, direct, parameters=None):
+    """Prove that following edges cannot add a scannable original in this snapshot."""
+    from .models import SearchSource
+
+    hinted = select(func.unnest(SearchSource.original_ids)).join_from(
+        SearchSource, direct,
+        and_(
+            SearchSource.tenant_id == bound_tenant(),
+            SearchSource.source_type == direct.c.source_type,
+            SearchSource.source_id == direct.c.source_id,
+        ),
+    )
+    # Every safe_originals result must identify a readable parsed original.
+    # A direct index hit is already in the ordinary discovery union. If its
+    # hints cover *all* such originals, additional edge or legacy discovery
+    # cannot change the set that passes the live scan. Bound work for tenants
+    # with large original collections and use the exact existing path there.
+    limit = 32
+    rows = session.execute(
+        select(UploadedOriginal.id, UploadedOriginal.id.in_(hinted).label("hinted"))
+        .where(UploadedOriginal.tenant_id == bound_tenant(), UploadedOriginal.status == "parsed")
+        .limit(limit + 1),
+        parameters,
+    ).all()
+    if len(rows) <= limit and all(row.hinted for row in rows):
+        return {row.id for row in rows}
+    return None
+
+
+def dependency_originals(session, source_types, candidates, *, direct=None, parameters=None):
     """Possible scan targets, never authority: the final source query stays current."""
     from .models import SearchSource
 
+    if direct is not None and session.info.get("read_snapshot"):
+        covered = _direct_scan_cover(session, direct, parameters)
+        if covered is not None:
+            return covered
     keys = candidates.cte("potential_source_keys")
     rows = session.execute(
         select(keys.c.source_type, keys.c.source_id, SearchSource.original_ids)
@@ -281,7 +299,8 @@ def dependency_originals(session, source_types, candidates):
             SearchSource.tenant_id == bound_tenant(),
             SearchSource.source_type == keys.c.source_type,
             SearchSource.source_id == keys.c.source_id,
-        ))
+        )),
+        parameters,
     ).all()
     possible = {identity for row in rows if row.original_ids is not None
                 for identity in row.original_ids}
@@ -293,11 +312,11 @@ def dependency_originals(session, source_types, candidates):
         uncached = select(keys).where(
             tuple_(keys.c.source_type, keys.c.source_id).in_(missing)
         ).cte("uncached_original_source_keys")
-        possible.update(_authoritative_originals(session, source_types, uncached))
+        possible.update(_authoritative_originals(session, source_types, uncached, parameters))
     return possible
 
 
-def _authoritative_originals(session, source_types, keys):
+def _authoritative_originals(session, source_types, keys, parameters):
     """Original discovery for rows without the derived scan-target hint."""
     from .business_sources import projectors
 
@@ -320,4 +339,5 @@ def _authoritative_originals(session, source_types, keys):
         )
     if not branches:
         return set()
-    return {identity for values in session.scalars(union_all(*branches)) for identity in values}
+    return {identity for values in session.scalars(union_all(*branches), parameters)
+            for identity in values}

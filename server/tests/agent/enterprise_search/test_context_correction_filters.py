@@ -27,8 +27,8 @@ def test_real_query_applies_fixed_filters_before_all_counts_paging_and_relations
         "related_rows": [],
     }
     session = SimpleNamespace(
-        execute=lambda statement: (
-            statements.append(statement)
+        execute=lambda statement, parameters: (
+            statements.append((statement, parameters))
             or SimpleNamespace(mappings=lambda: SimpleNamespace(one=lambda: metadata))
         )
     )
@@ -45,10 +45,10 @@ def test_real_query_applies_fixed_filters_before_all_counts_paging_and_relations
     monkeypatch.setattr(
         query, "source_families",
         lambda _session, _ctx, _types, selected_scope: (
-            family_scopes.append(selected_scope) or (["issue", "capa"], now)
+            family_scopes.append(selected_scope) or (("issue", "capa"), now)
         ),
     )
-    monkeypatch.setattr(query, "dependency_originals", lambda *_: set())
+    monkeypatch.setattr(query, "dependency_originals", lambda *_args, **_kwargs: set())
     monkeypatch.setattr(query, "safe_originals", lambda *_: set())
     query.search(
         session,
@@ -59,7 +59,10 @@ def test_real_query_applies_fixed_filters_before_all_counts_paging_and_relations
         current_only=True,
     )
     assert family_scopes == [{**scope, "product_id": None, "project_id": None}]
-    compiled = statements[0].compile(dialect=postgresql.dialect())
+    statement, parameters = statements[0]
+    assert parameters["keyword_category_id"] == scope["category_id"]
+    assert parameters["keyword_project_id"] == scope["project_id"]
+    compiled = statement.compile(dialect=postgresql.dialect())
     sql = str(compiled)
     authority = sql.split("scoped_authoritative_sources AS MATERIALIZED", 1)[1].split(
         "scoped_enterprise_sources AS",

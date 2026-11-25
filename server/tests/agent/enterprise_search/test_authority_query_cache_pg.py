@@ -12,10 +12,22 @@ from tests.agent.enterprise_search.test_retrieval_pg import index, query, regist
 
 
 def test_cached_statement_never_reuses_source_rows_or_requester_authority(setup):
-    private = register(setup, "缓存复核本人私有", "缓存复核本人原文。", visibility="private")
-    shared = register(setup, "缓存复核共享", "缓存复核共享原文。")
+    private = register(setup, "缓存复核本人私有", "ambermarker commonmarker", visibility="private")
+    shared = register(setup, "缓存复核共享", "birchmarker commonmarker")
     for identity in (private, shared):
         index(setup, identity)
+    # Interleave different binds on the same keyword statement. The actor,
+    # keyword, page size and date must all be evaluated on this request.
+    def keyword(terms, **options):
+        return query(setup, terms, source_types=["artifact"], personal=True, **options)
+
+    assert [row["source_id"] for row in keyword("ambermarker")["items"]] == [str(private)]
+    assert keyword("ambermarker", actor=setup.peer)["items"] == []
+    assert [row["source_id"] for row in keyword("birchmarker")["items"]] == [str(shared)]
+    assert keyword("commonmarker", limit=1)["truncated"]
+    assert keyword("commonmarker", limit=2)["returned"] == 2
+    assert keyword("commonmarker", after="2000-01-01T00:00:00Z")["returned"] == 2
+    assert keyword("commonmarker", after="2100-01-01T00:00:00Z")["returned"] == 0
     selected = {
         str(identity): query(setup, str(identity), source_types=["artifact"])["items"][0]
         for identity in (private, shared)

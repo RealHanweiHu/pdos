@@ -185,7 +185,10 @@ def all_sources(change_work, tmp_path):
 def authority(person):
     with readonly(person) as session:
         prepare_read(session, SOURCE_TYPES)
-        return [dict(row) for row in session.execute(select_sources(include_body=True)).mappings()]
+        rows = session.execute(select_sources(include_body=True)).mappings()
+        return sorted(
+            (dict(row) for row in rows), key=lambda row: (row["source_type"], row["source_id"])
+        )
 
 
 def readonly(person):
@@ -567,6 +570,7 @@ def test_registered_family_search_and_authority_batch_stay_constant_sql_and_unde
         assert response.status_code == 200, response.text
     indexing.rebuild(person.engine, replace(person.ctx, category_id=None))
     source_rows = authority(person)
+    assert len(source_rows) >= 70, "Keep the measured mixed-source workload intact"
     family_counts = Counter(row["source_type"] for row in source_rows)
     assert set(family_counts) == set(SOURCE_TYPES)
     citations, expanded = {}, {}
@@ -590,9 +594,12 @@ def test_registered_family_search_and_authority_batch_stay_constant_sql_and_unde
                     limit=50,
                 ),
             )
-        assert found["items"], (kind, found)
-        citations[str(uuid4())] = found["items"][0]
-        expanded[(kind, str(row["source_id"]))] = found["items"][0]
+        key = kind, str(row["source_id"])
+        # A build and its events can share an object ID. Bind the batch to
+        # the exact source version even when another direct hit ranks first.
+        item = next((hit for hit in found["items"] if hit["source_id"] == key[1]), None)
+        assert item is not None, (key, found)
+        citations[str(uuid4())] = expanded[key] = item
     for row in source_rows:
         key = row["source_type"], str(row["source_id"])
         if not row["is_current"] or key in expanded:
@@ -604,13 +611,15 @@ def test_registered_family_search_and_authority_batch_stay_constant_sql_and_unde
                 SearchInput(
                     query=key[1],
                     source_types=[key[0]],
-                    limit=1,
+                    limit=50,
                 ),
             )
-        assert found["items"] and found["items"][0]["source_id"] == key[1], (key, found)
-        expanded[key] = found["items"][0]
+        item = next((hit for hit in found["items"] if hit["source_id"] == key[1]), None)
+        assert item is not None, (key, found)
+        expanded[key] = item
     expanded = {str(uuid4()): item for item in expanded.values()}
     assert len(expanded) > len(citations)
+    assert len(expanded) >= 59
     modes = ("search", "verify_registered", "verify_expanded")
     durations, counts, statements = {mode: [] for mode in modes}, {mode: [] for mode in modes}, []
     profile_path = os.environ.get("PDOS_ENTERPRISE_PROFILE_PATH")
@@ -699,7 +708,7 @@ def test_registered_family_search_and_authority_batch_stay_constant_sql_and_unde
     )
     for mode in durations:
         assert len(set(counts[mode])) == 1
-        assert statistics.quantiles(durations[mode][warmup:], n=20, method="inclusive")[18] < 1.0
+        assert statistics.quantiles(durations[mode][warmup:], n=20, method="inclusive")[18] < 0.5
     assert set(counts["verify_registered"]) == set(counts["verify_expanded"])
 
 

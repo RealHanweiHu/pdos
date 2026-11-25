@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from pdos_next.agent.enterprise_search.models import SearchSource
 from pdos_next.agent.enterprise_search.query import SearchInput, search
+from pdos_next.agent.enterprise_search.sources import _direct_scan_cover
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import OriginalSecurity
 from tests.agent.enterprise_search.test_retrieval_pg import index
@@ -52,6 +53,18 @@ def test_scan_target_cache_falls_back_and_never_grants_original_readability(setu
         assert session.scalar(select(SearchSource.original_ids).where(
             SearchSource.source_id == identity, SearchSource.tenant_id == setup.tenant,
         )) == [first]
+    direct = select(SearchSource.source_type, SearchSource.source_id).where(
+        SearchSource.tenant_id == setup.tenant, SearchSource.source_type == "artifact",
+    )
+    with tenant_session(setup.engine, setup.tenant, actor_id=setup.human,
+                        requester_id=setup.human, read_snapshot=True) as session:
+        assert _direct_scan_cover(session, direct.cte()) == {first, other}
+        # An unmatched readable original could still be required by a graph edge.
+        partial = direct.where(SearchSource.source_id == identity).cte()
+        assert _direct_scan_cover(session, partial) is None
+    with tenant_session(setup.engine, setup.tenant, actor_id=setup.peer,
+                        requester_id=setup.peer, read_snapshot=True) as session:
+        assert _direct_scan_cover(session, direct.cte()) == {other}
     cached, cached_sql = read(setup.human)
     assert cached["coverage"]["status"] == "current"
     assert str(identity) in {row["source_id"] for row in cached["items"]}

@@ -12,7 +12,7 @@ from sqlalchemy import (
     tuple_,
     union_all,
 )
-from sqlalchemy.dialects.postgresql import JSONB, array
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 
 from pdos_next.domain.change.execution.models import ChangeRequestVersion
@@ -175,7 +175,7 @@ def graph_for(available, potential):
     return edges(kinds, potential) if kinds else None
 
 
-def related_page(graph, authority, roots, safe, *, include_history, limit):
+def related_page(graph, authority, roots, safe_ids, *, include_history, limit):
     """Both endpoints come from the same final authoritative read snapshot."""
     target = authority.alias("related_target")
     query = (
@@ -207,7 +207,7 @@ def related_page(graph, authority, roots, safe, *, include_history, limit):
                 target.c.category_id == roots.c.category_id,
             ),
         )
-        .where(target.c.original_ids.bool_op("<@")(array(sorted(safe), type_=PGUUID)))
+        .where(target.c.original_ids.bool_op("<@")(safe_ids))
     )
     if not include_history:
         query = query.where(target.c.source_type.in_(["issue", "capa"]) | target.c.is_current)

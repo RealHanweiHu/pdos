@@ -174,11 +174,13 @@ def _instantiate_eligible_tasks(
         if task.key not in existing
         and (allowed is None or _task_primary_stage(task, checked) in allowed)
     ]
-    s.info["npi_activation_definitions"]["uncreated_tasks"] = {task.id for task in eligible}
+    batch = s.info["npi_activation_definitions"]
+    batch["uncreated_tasks"] = {task.id for task in eligible}
     raw_recipient = proposal.input_snapshot.get("execution_recipient_id")
     recipient_id = (
         _valid_recipient_id(s, ctx, project, raw_recipient) if live_roles else raw_recipient
     )
+    assignments = []
     for task in eligible:
         mapped = [
             {
@@ -222,12 +224,6 @@ def _instantiate_eligible_tasks(
         else:
             assignee_id = checked["assignments"].get(task.key)
         if assignee_id and recipient_id:
-            # The ordinary task atom checks its exact Current. Verify the fully
-            # receipted creation before appending assignment in this same UOW.
-            # All facts still roll back together if assignment or adoption fails.
-            s.flush()
-            s.execute(text("SET CONSTRAINTS work_fact_atom IMMEDIATE"))
-            s.execute(text("SET CONSTRAINTS work_fact_atom DEFERRED"))
             identity = uuid5(parent.command_id, "assignment:" + task.key)
             assignment = Command(
                 command_id=identity,
@@ -246,8 +242,19 @@ def _instantiate_eligible_tasks(
                     "recipient_id": recipient_id,
                 },
             )
+            assignments.append(assignment)
+
+    if assignments:
+        # Each deferred creation atom checks its own exact Current. Check the
+        # entire creation set before any assignment advances a Current to v2.
+        s.flush()
+        s.execute(text("SET CONSTRAINTS work_fact_atom IMMEDIATE"))
+        s.execute(text("SET CONSTRAINTS work_fact_atom DEFERRED"))
+        for assignment in assignments:
+            batch["assignment_id"] = assignment.command_id
             prepared = preview_command(s, ctx, assignment)
             execute(s, ctx, Command.model_validate(prepared["command"]))
+        del batch["assignment_id"]
 
 
 def _activate(s, ctx, parent, product, plan, proposal):

@@ -1,9 +1,26 @@
 """No-model retrieval: OR + tenant IDF/BM25 and codes, joined to current RLS sources."""
 
+from dataclasses import dataclass
+from functools import lru_cache
 from uuid import UUID
 
-from sqlalchemy import Float, Text, and_, case, cast, func, literal, or_, select, tuple_, union_all
-from sqlalchemy.dialects.postgresql import JSONB, aggregate_order_by, array
+from sqlalchemy import (
+    DateTime,
+    Float,
+    Integer,
+    Text,
+    and_,
+    bindparam,
+    case,
+    cast,
+    func,
+    literal,
+    or_,
+    select,
+    tuple_,
+    union_all,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, aggregate_order_by
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 
 from pdos_next.core.database import require_context
@@ -59,9 +76,18 @@ def _narrow(session, ctx, data):
 
 
 def search(
-    session, ctx, data: SearchInput, *, exclude_project=None, exclude_proposal=None,
-    exclude_sources=(), allow_customer_private=True,
-    include_sources=None, focus_object=None, current_only=False, include_numbered_originals=False,
+    session,
+    ctx,
+    data: SearchInput,
+    *,
+    exclude_project=None,
+    exclude_proposal=None,
+    exclude_sources=(),
+    allow_customer_private=True,
+    include_sources=None,
+    focus_object=None,
+    current_only=False,
+    include_numbered_originals=False,
 ):
     require_context(session, ctx)
     scope = _narrow(session, ctx, data)
@@ -91,12 +117,112 @@ def search(
     families, as_of = source_families(session, ctx, source_types, family_scope)
     if not families:
         return _response(session, data, scope, parsed, [], as_of=as_of)
+    shape = _KeywordShape(
+        families=families,
+        scope_fields=tuple(key for key, value in scope.items() if value is not None),
+        terms=bool(parsed["terms"]),
+        codes=bool(parsed["codes"]),
+        by_id=identity is not None,
+        numbered_originals=numbered_originals,
+        history=data.include_history,
+        after=data.after is not None,
+        before=data.before is not None,
+    )
+    if (
+        include_sources is None
+        and focus_object is None
+        and not exclude_sources
+        and exclude_project is None
+        and exclude_proposal is None
+    ):
+        dependencies, direct, page = _keyword_plan(shape, current_only, allow_customer_private)
+    else:
+        # Explicit corrections can carry private IDs and hashes. Keep that
+        # statement local to this request, using the same authority builder.
+        dependencies, direct, page = _build_keyword_plan(
+            shape,
+            current_only=current_only,
+            allow_customer_private=allow_customer_private,
+            include_sources=include_sources,
+            focus_object=focus_object,
+            exclude_project=exclude_project,
+            exclude_proposal=exclude_proposal,
+            exclude_sources=exclude_sources,
+        )
+    parameters = {
+        "keyword_tenant": ctx.tenant_id,
+        "keyword_id": identity,
+        "keyword_tsquery": or_query(parsed["terms"]),
+        "keyword_terms": parsed["terms"],
+        "keyword_codes": parsed["codes"],
+        "keyword_requested": data.source_types,
+        "keyword_limit": data.limit,
+        "keyword_after": data.after,
+        "keyword_before": data.before,
+        **{f"keyword_{key}": scope[key] for key in shape.scope_fields},
+    }
+    originals = dependency_originals(
+        session,
+        families,
+        dependencies,
+        direct=direct,
+        parameters=parameters,
+    )
+    parameters["keyword_safe_ids"] = sorted(safe_originals(session, originals))
+    metadata = session.execute(page, parameters).mappings().one()
+    result = _response(
+        session,
+        data,
+        scope,
+        parsed,
+        metadata["primary_rows"],
+        incomplete=bool(metadata["incomplete"]) or bool(metadata["unsafe_match"]),
+        indexed_as_of=metadata["indexed_as_of"],
+        as_of=metadata["as_of"],
+    )
+    return decorate(result, metadata["related_rows"])
+
+
+@dataclass(frozen=True)
+class _KeywordShape:
+    families: tuple[str, ...]
+    scope_fields: tuple[str, ...]
+    terms: bool
+    codes: bool
+    by_id: bool
+    numbered_originals: bool
+    history: bool
+    after: bool
+    before: bool
+
+
+@lru_cache(maxsize=32)
+def _keyword_plan(shape, current_only, allow_customer_private):
+    """Reuse SQL syntax only. Bind identities, search text and current scan proofs on every read."""
+    return _build_keyword_plan(
+        shape,
+        current_only=current_only,
+        allow_customer_private=allow_customer_private,
+    )
+
+
+def _build_keyword_plan(shape, **filters):
+    families = shape.families
+    scope = {key: bindparam(f"keyword_{key}", type_=PGUUID) for key in shape.scope_fields}
+    tenant = bindparam("keyword_tenant", type_=PGUUID)
+    identity = bindparam("keyword_id", type_=PGUUID) if shape.by_id else None
+    requested = bindparam("keyword_requested", expanding=True, type_=Text)
+    limit = bindparam("keyword_limit", type_=Integer)
+    codes = bindparam("keyword_codes", type_=ARRAY(Text))
+    safe_ids = bindparam("keyword_safe_ids", type_=ARRAY(PGUUID))
     c, state, corpus = SearchChunk, readable(SearchSource), SearchCorpus
     channels = []
-    if parsed["terms"]:
-        channels.append(c.terms.op("@@")(func.to_tsquery("simple", or_query(parsed["terms"]))))
-    if parsed["codes"]:
-        channels += [c.codes.overlap(parsed["codes"]), c.code_families.overlap(parsed["codes"])]
+    if shape.terms:
+        channels.append(
+            c.terms.op("@@")(func.to_tsquery("simple", bindparam("keyword_tsquery", type_=Text)))
+        )
+    if shape.codes:
+        channels += [c.codes.overlap(codes), c.code_families.overlap(codes)]
     potential_channels = list(channels)
     if identity is not None:
         ids = identity_keys(families, identity)
@@ -106,19 +232,17 @@ def search(
     potential = (
         select(c.source_type, c.source_id)
         .where(
-            c.tenant_id == ctx.tenant_id,
+            c.tenant_id == tenant,
             c.source_type.in_(families),
             or_(*potential_channels),
         )
         .distinct()
     )
-    if scope["category_id"] is not None:
+    if "category_id" in scope:
         potential = potential.where(c.category_id == scope["category_id"])
-    chunk_kinds = c.source_type.in_(data.source_types)
-    if numbered_originals:
-        chunk_kinds = or_(
-            chunk_kinds, and_(c.source_type == "artifact", c.codes.overlap(parsed["codes"]))
-        )
+    chunk_kinds = c.source_type.in_(requested)
+    if shape.numbered_originals:
+        chunk_kinds = or_(chunk_kinds, and_(c.source_type == "artifact", c.codes.overlap(codes)))
         potential = potential.where(chunk_kinds)
     potential = potential.cte("indexed_potential_sources")
     graph = graph_for(families, potential)
@@ -130,28 +254,31 @@ def search(
                 graph.c.target_id.label("source_id"),
             )
         )
-    originals = dependency_originals(session, families, dependencies)
-    safe = safe_originals(session, originals)
-
     authority = retrieval_catalog(families)
     from .retrieval_filters import scoped_authority
 
     scoped = scoped_authority(
-        authority, ctx.tenant_id, scope, include_history=data.include_history, graph=graph,
-        include_sources=include_sources, focus_object=focus_object, current_only=current_only,
-        exclude_project=exclude_project, exclude_proposal=exclude_proposal,
-        exclude_sources=exclude_sources, allow_customer_private=allow_customer_private,
+        authority,
+        tenant,
+        scope,
+        include_history=shape.history,
+        graph=graph,
+        **filters,
     )
     # Materialize current authoritative facts once for direct and related results.
     # Exact registered quality references may retain their fixed older revision.
     authorized = scoped.cte("scoped_authoritative_sources").prefix_with("MATERIALIZED")
     direct = select(authorized)
-    if not data.include_history:
+    if not shape.history:
         direct = direct.where(authorized.c.is_current)
-    if data.after:
-        direct = direct.where(authorized.c.created_at >= data.after)
-    if data.before:
-        direct = direct.where(authorized.c.created_at < data.before)
+    if shape.after:
+        direct = direct.where(
+            authorized.c.created_at >= bindparam("keyword_after", type_=DateTime(timezone=True))
+        )
+    if shape.before:
+        direct = direct.where(
+            authorized.c.created_at < bindparam("keyword_before", type_=DateTime(timezone=True))
+        )
     s = direct.cte("scoped_enterprise_sources")
     condition = and_(
         c.tenant_id == s.c.tenant_id,
@@ -176,7 +303,7 @@ def search(
             ),
         )
         .where(
-            c.tenant_id == ctx.tenant_id,
+            c.tenant_id == tenant,
             chunk_kinds,
             c.tokenizer_version == version(),
             c.code_rule_version == CODE_RULE,
@@ -188,7 +315,7 @@ def search(
     matched = matched.where(or_(*channels)).cte("readable_keyword_matches")
     unsafe = select(
         func.coalesce(
-            func.bool_or(~matched.c.original_ids.bool_op("<@")(array(sorted(safe), type_=PGUUID))),
+            func.bool_or(~matched.c.original_ids.bool_op("<@")(safe_ids)),
             False,
         ).label("unsafe_match")
     ).cte("unsafe_matches")
@@ -210,8 +337,8 @@ def search(
         .correlate(s, state)
         .scalar_subquery()
     )
-    health_kinds = s.c.source_type.in_(data.source_types)
-    if numbered_originals:
+    health_kinds = s.c.source_type.in_(requested)
+    if shape.numbered_originals:
         health_kinds = or_(
             health_kinds, tuple_(s.c.source_type, s.c.source_id).in_(select(potential))
         )
@@ -240,15 +367,19 @@ def search(
             ),
         )
         .where(
-            s.c.tenant_id == ctx.tenant_id,
+            s.c.tenant_id == tenant,
             health_kinds,
         )
     )
     health = missing.cte("enterprise_index_health")
     eligible = select(matched.c.id).where(
-        matched.c.original_ids.bool_op("<@")(array(sorted(safe), type_=PGUUID)),
+        matched.c.original_ids.bool_op("<@")(safe_ids),
     )
-    terms = func.unnest(array(parsed["terms"], type_=Text)).table_valued("term").render_derived()
+    terms = (
+        func.unnest(bindparam("keyword_terms", type_=ARRAY(Text)))
+        .table_valued("term")
+        .render_derived()
+    )
     tf = func.coalesce(cast(c.term_counts.op("->>")(terms.c.term), Float), 0) + 2.5 * func.coalesce(
         cast(c.title_counts.op("->>")(terms.c.term), Float), 0
     )
@@ -277,18 +408,18 @@ def search(
         .scalar_subquery()
     )
     code_hit = case(
-        (c.codes.overlap(parsed["codes"]), 2),
-        (c.code_families.overlap(parsed["codes"]), 1),
+        (c.codes.overlap(codes), 2),
+        (c.code_families.overlap(codes), 1),
         else_=0,
     )
     exact = (
         case((or_(c.source_id == identity, s.c.object_id == identity), 1), else_=0)
-        if identity
+        if identity is not None
         else literal(0)
     )
     freshness = (
         1
-        if data.include_history
+        if shape.history
         else (
             1
             + 0.05
@@ -332,7 +463,11 @@ def search(
             .over(
                 partition_by=(c.source_type, c.source_id),
                 order_by=(
-                    exact.desc(), code_hit.desc(), review_priority.desc(), score.desc(), c.id,
+                    exact.desc(),
+                    code_hit.desc(),
+                    review_priority.desc(),
+                    score.desc(),
+                    c.id,
                 ),
             )
             .label("source_rank"),
@@ -353,7 +488,7 @@ def search(
             ranked.c.source_id,
             ranked.c.chunk_id,
         )
-        .limit(data.limit + 1)
+        .limit(limit + 1)
         .cte("enterprise_page")
     )
     ordering = (
@@ -370,7 +505,7 @@ def search(
             func.row_number().over(order_by=ordering).label("origin_order"),
         )
         .order_by(*ordering)
-        .limit(data.limit)
+        .limit(limit)
         .cte("direct_relation_roots")
     )
 
@@ -392,9 +527,9 @@ def search(
             graph,
             authorized,
             roots,
-            safe,
-            include_history=data.include_history,
-            limit=data.limit,
+            safe_ids,
+            include_history=shape.history,
+            limit=limit,
         )
         related = json_rows(
             relations,
@@ -409,33 +544,19 @@ def search(
         )
     # Independent aggregate subqueries keep a single header even for no matches
     # without multiplying the bounded direct and related result sets.
-    metadata = (
-        session.execute(
-            select(
-                health.c.incomplete,
-                health.c.indexed_as_of,
-                unsafe.c.unsafe_match,
-                func.transaction_timestamp().label("as_of"),
-                json_rows(page, ordering).label("primary_rows"),
-                related.label("related_rows"),
-            )
-            .select_from(health)
-            .join(unsafe, literal(True))
+    statement = (
+        select(
+            health.c.incomplete,
+            health.c.indexed_as_of,
+            unsafe.c.unsafe_match,
+            func.transaction_timestamp().label("as_of"),
+            json_rows(page, ordering).label("primary_rows"),
+            related.label("related_rows"),
         )
-        .mappings()
-        .one()
+        .select_from(health)
+        .join(unsafe, literal(True))
     )
-    result = _response(
-        session,
-        data,
-        scope,
-        parsed,
-        metadata["primary_rows"],
-        incomplete=bool(metadata["incomplete"]) or bool(metadata["unsafe_match"]),
-        indexed_as_of=metadata["indexed_as_of"],
-        as_of=metadata["as_of"],
-    )
-    return decorate(result, metadata["related_rows"])
+    return dependencies, potential if graph is not None else None, statement
 
 
 def _response(session, data, scope, parsed, rows, *, incomplete=False, indexed_as_of=None, as_of):

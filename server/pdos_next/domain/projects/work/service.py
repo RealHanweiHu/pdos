@@ -78,6 +78,36 @@ def _merge_basis(*groups):
     return {"artifacts": [values[key] for key in sorted(values)]}
 
 
+def _assignment_member(s, ctx, command, identity):
+    batch = s.info.get("npi_activation_definitions")
+    if not (
+        batch
+        and batch.get("assignment_id") == command.command_id
+        and batch["transaction"] is s.get_transaction()
+        and batch["scope"] == (ctx.tenant_id, ctx.actor_id, ctx.requester_id, command.product_id)
+        and command.category_id == ctx.category_id
+        and s.get_nested_transaction() is None
+    ):
+        return member(s, ctx, identity)
+    from pdos_next.core.request_proof import request_proof
+
+    scope = request_proof(s).authority.get(
+        (ctx.tenant_id, ctx.category_id, ctx.actor_id, ctx.requester_id)
+    )
+    if not scope or not scope["locked"]:
+        return member(s, ctx, identity)
+    # member() share-locks both rows. Discard the batch observations whenever
+    # the normal command proof is invalidated (including rollback or authority
+    # edits), and check temporary grant deadlines on every use.
+    if batch.get("member_scope") is not scope:
+        batch["member_scope"], batch["member_grants"] = scope, {}
+    grants = batch["member_grants"]
+    grant = grants.get(identity)
+    if grant is None or (grant.expires_at is not None and grant.expires_at <= now()):
+        grant = grants[identity] = member(s, ctx, identity)
+    return grant
+
+
 def validate(s, ctx, command, product, payload):
     if command.operation == CREATE and not ctx.agent_run_id:
         from pdos_next.agent.enterprise_search.work_followup_candidates import check_command
@@ -216,7 +246,7 @@ def validate(s, ctx, command, product, payload):
                     403,
                 )
         for identity in {payload.assignee_id, payload.recipient_id}:
-            grant = member(s, ctx, identity)
+            grant = _assignment_member(s, ctx, command, identity)
             rules.require(grant.can_write, "办理人须有当前品类写入权限。", "FORBIDDEN_SCOPE", 403)
     refs = _sources(payload)
     native_basis = None

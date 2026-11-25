@@ -1,6 +1,6 @@
 """Explicit internal-field projectors, using ordinary domain and parent RLS only."""
 
-from sqlalchemy import Integer, Text, and_, case, cast, column, exists, func, literal, null, select
+from sqlalchemy import Integer, Text, and_, case, cast, column, func, literal, null, select
 from sqlalchemy.dialects.postgresql import JSONB, UUID, aggregate_order_by, array
 
 from pdos_next.core.models import Product
@@ -177,57 +177,18 @@ def projectors(artifacts, selected, *, dependencies=None, identity=None):
             artifacts.c.tenant_id == model.tenant_id,
             artifacts.c.source_id == cast(roots.c.value["artifact_id"].astext, UUID),
         )
-        changed_root = exists(
-            select(1)
-            .select_from(roots)
-            .join(artifacts, root_match)
-            .where(
-                artifacts.c.source_revision
-                != cast(roots.c.value["expected_revision"].astext, Integer)
-            )
-            .correlate(model)
+        # Resolve the whole retained read set once per native version. A LEFT
+        # join keeps a missing/withdrawn/RLS-hidden root visible to the veto.
+        original_ids = func.coalesce(
+            func.array_agg(artifacts.c.original_id).filter(artifacts.c.original_id.is_not(None)),
+            array([], type_=UUID),
         )
-        visible_root = exists(
-            select(1).select_from(artifacts).where(root_match).correlate(model, roots)
-        )
-        missing_root = exists(select(1).select_from(roots).where(~visible_root).correlate(model))
-        refs = (
-            select(
-                func.coalesce(
-                    func.jsonb_agg(
-                        aggregate_order_by(
-                            func.jsonb_build_object(
-                                "type",
-                                "artifact",
-                                "id",
-                                roots.c.value["artifact_id"],
-                                "version",
-                                roots.c.value["expected_revision"],
-                            ),
-                            roots.c.value["artifact_id"].astext,
-                            roots.c.value["expected_revision"].astext,
-                        )
-                    ),
-                    func.jsonb_build_array(),
-                )
-            )
-            .select_from(roots)
-            .correlate(model)
-            .scalar_subquery()
-        )
-        original_ids = (
-            select(func.coalesce(func.array_agg(artifacts.c.original_id), array([], type_=UUID)))
-            .select_from(roots)
-            .join(artifacts, root_match)
-            .where(artifacts.c.original_id.is_not(None))
-            .correlate(model)
-            .scalar_subquery()
-        )
+        root_rows = roots.outerjoin(artifacts, root_match)
         if dependencies is not None:
-            # This finds possible scan IDs only. The final metadata query still
-            # applies the complete authority relation, hashes and current pointers.
+            # Scan discovery can only nominate originals for the final live check.
+            ids = select(original_ids).select_from(root_rows).correlate(model).scalar_subquery()
             return (
-                select(original_ids.label("original_ids"))
+                select(ids.label("original_ids"))
                 .select_from(model)
                 .join(
                     dependencies,
@@ -235,19 +196,36 @@ def projectors(artifacts, selected, *, dependencies=None, identity=None):
                 )
                 .where(model.tenant_id == bound_tenant())
             )
-        private_root = exists(
-            select(1)
-            .select_from(roots)
-            .join(artifacts, root_match)
-            .where(artifacts.c.private)
+        basis = (
+            select(
+                func.count().filter(artifacts.c.source_id.is_(None)).label("missing"),
+                func.coalesce(
+                    func.bool_or(
+                        artifacts.c.source_revision
+                        != cast(roots.c.value["expected_revision"].astext, Integer)
+                    ),
+                    False,
+                ).label("changed"),
+                func.coalesce(func.bool_or(artifacts.c.private), False).label("private"),
+                func.coalesce(func.bool_or(artifacts.c.customer_original), False).label(
+                    "customer_original"
+                ),
+                original_ids.label("original_ids"),
+                func.coalesce(
+                    func.jsonb_agg(aggregate_order_by(
+                        func.jsonb_build_object(
+                            "type", "artifact", "id", roots.c.value["artifact_id"],
+                            "version", roots.c.value["expected_revision"],
+                        ),
+                        roots.c.value["artifact_id"].astext,
+                        roots.c.value["expected_revision"].astext,
+                    )),
+                    func.jsonb_build_array(),
+                ).label("refs"),
+            )
+            .select_from(root_rows)
             .correlate(model)
-        )
-        original_root = exists(
-            select(1)
-            .select_from(roots)
-            .join(artifacts, root_match)
-            .where(artifacts.c.customer_original)
-            .correlate(model)
+            .lateral("enterprise_root_basis")
         )
         structured = func.jsonb_build_object(
             "object_id",
@@ -257,7 +235,7 @@ def projectors(artifacts, selected, *, dependencies=None, identity=None):
             "facts",
             facts,
             "source_refs",
-            refs,
+            basis.c.refs,
             "record_policy",
             "仅表示该版本已登记的事实，当前业务适用性仍须复核。",
         ).cast(JSONB)
@@ -269,7 +247,7 @@ def projectors(artifacts, selected, *, dependencies=None, identity=None):
             (visibility != "category")
             | func.coalesce(project.visibility != "category", False)
             | func.coalesce(product.visibility != "category", False)
-            | private_root
+            | basis.c.private
             | extra_private
         )
         if build_parent:
@@ -293,13 +271,15 @@ def projectors(artifacts, selected, *, dependencies=None, identity=None):
                 structured.label("structured"),
                 literal(nature).label("nature"),
                 private.label("private"),
-                (original_root | extra_customer_original).label("customer_original"),
+                (basis.c.customer_original | extra_customer_original).label("customer_original"),
                 current.label("is_current"),
                 model.created_at,
                 null().cast(UUID).label("original_id"),
                 object_id.label("object_id"),
-                original_ids.label("original_ids"),
-                case((changed_root, "needs_recheck"), else_="current").label("read_basis_status"),
+                basis.c.original_ids,
+                case((basis.c.changed, "needs_recheck"), else_="current").label(
+                    "read_basis_status"
+                ),
             )
             .select_from(model)
             .join(
@@ -322,6 +302,7 @@ def projectors(artifacts, selected, *, dependencies=None, identity=None):
                 isouter=optional_scope,
             )
         )
+        query = query.join(basis, literal(True))
         for target, onclause in joins:
             query = query.join(target, onclause)
         if build_parent:
@@ -339,7 +320,7 @@ def projectors(artifacts, selected, *, dependencies=None, identity=None):
             )
         if pointer is not None:
             query = query.join(pointer[0], pointer[1])
-        query = query.where(model.tenant_id == bound_tenant(), ~missing_root, condition)
+        query = query.where(model.tenant_id == bound_tenant(), basis.c.missing == 0, condition)
         if optional_scope:
             query = query.where(
                 model.product_id.is_(None) | product.id.is_not(None),
