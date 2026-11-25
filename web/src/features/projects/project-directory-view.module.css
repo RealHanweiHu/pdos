@@ -64,3 +64,19 @@
 .legend small { margin-left:auto; font-size:11px; }
 .emptyNote { color:var(--text-subtle); font-size:12px; padding:8px 0; }
 @media (max-width:640px) { .legend small { margin-left:0; width:100%; } }
+
+/* 2026-11-25 design: stages side by side; a stage without projects folds into a narrow strip. */
+.board { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; align-items: stretch; }
+.board section { flex: 0 0 280px; min-height: 360px; padding: 8px; border-radius: 8px; background: color-mix(in srgb, var(--muted) 45%, transparent); }
+.board section > .sectionTitle { display: flex; align-items: center; gap: 6px; margin: 2px 4px 10px; font-size: 13px; }
+.board section > .sectionTitle > span { color: var(--text-subtle); font-weight: 400; font-variant-numeric: tabular-nums; }
+.board section > button { padding: 14px; }
+.board section > button + button { margin-top: 8px; }
+.board section[data-empty] { flex: 0 0 44px; padding: 10px 0; }
+.board section[data-empty] > .sectionTitle { flex-direction: column; margin: 0; color: var(--text-subtle); font-weight: 500; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: .08em; }
+.board section[data-empty] > .sectionTitle > span { writing-mode: horizontal-tb; }
+/* View switch as pills, matching the project page tabs. */
+.tabs { gap: 4px; border-bottom: 0; }
+.tabs button { min-height: 32px; margin: 0; padding: 0 14px; border: 0; border-radius: 999px; font-size: 13px; }
+.tabs button:hover { background: var(--muted); color: var(--foreground); }
+.tabs button[aria-pressed="true"] { background: var(--muted); color: var(--foreground); border: 0; box-shadow: none; }

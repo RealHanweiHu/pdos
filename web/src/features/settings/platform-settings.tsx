@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { browserApi } from "@/lib/browser-api";
 import { categoryTransport } from "@/lib/category-transport";
 import { ConnectedModelSettings } from "./model-configuration/connected-settings";
@@ -25,7 +25,24 @@ import { readProjectIndex } from "@/lib/portfolio-reads";
 import { memberRows, readTeams, responsibilityText, type MemberRow, type Participant, type ProjectRef } from "./lib/member-responsibilities";
 import styles from "./platform-settings.module.css";
 
-const tabs = [["preferences", "个人偏好"], ["members", "成员与范围"], ["frameworks", "NPI 框架"], ["pai", "小Pai与模型"], ["integrations", "集成与治理"]] as const;
+/** Settings sections as the sidebar lists them in settings (2026-11-25 design): one personal group, one workspace group. */
+export function settingsSections(administrator: boolean): { group: string; items: (readonly [string, string])[] }[] {
+  return [
+    { group: "我自己", items: [["preferences", "个人偏好"]] },
+    { group: "工作区", items: [...(administrator ? [["accounts", "账户与邀请"] as const] : []), ["members", "成员与范围"], ["roles", "项目角色"], ["calendar", "工作日历"], ["frameworks", "NPI 框架"], ["pai", "小Pai与模型"], ["integrations", "集成与治理"]] },
+  ];
+}
+/** The open section lives in the URL (`?settings=`), so the sidebar and the page stay in step and a reload keeps it. */
+const SETTINGS_EVENT = "pdos:settings-section";
+const readSection = () => new URLSearchParams(window.location.search).get("settings") ?? "preferences";
+function subscribeSection(callback: () => void) { window.addEventListener(SETTINGS_EVENT, callback); window.addEventListener("popstate", callback); return () => { window.removeEventListener(SETTINGS_EVENT, callback); window.removeEventListener("popstate", callback); }; }
+export function useSettingsSection(): string { return useSyncExternalStore(subscribeSection, readSection, () => "preferences"); }
+export function chooseSettingsSection(id: string) {
+  const params = new URLSearchParams(window.location.search);
+  if (id === "preferences") params.delete("settings"); else params.set("settings", id);
+  window.history.replaceState(null, "", `?${params}`);
+  window.dispatchEvent(new Event(SETTINGS_EVENT));
+}
 // Tenant-wide pages: no category scope selector (D214 accounts, D221 working calendar).
 const tenantTabs = new Set(["preferences", "accounts", "calendar", "roles"]);
 function Retained({ active, children }: { active: boolean; children: ReactNode }) {
@@ -95,7 +112,8 @@ function ScopedSettings({ categoryId, principalId, tab, onOpenRun, modelView, ad
 export function PlatformSettings({ categories, initialCategoryId, principalId, preferences, onOpenRun, administrator = false }: {
   categories: { id: string; name: string }[]; initialCategoryId: string; principalId: string; preferences: ReactNode; onOpenRun: (runId: string, categoryId: string) => void; administrator?: boolean;
 }) {
-  const [tab, setTab] = useState<string>("preferences");
+  const requested = useSettingsSection();
+  const tab = requested === "accounts" && !administrator ? "preferences" : requested;
   const [selected, setSelected] = useState(initialCategoryId);
   const categoryId = categories.find(item => item.id === selected)?.id ?? categories[0]?.id ?? "";
   const [modelView, setModelView] = useState("model");
@@ -104,8 +122,8 @@ export function PlatformSettings({ categories, initialCategoryId, principalId, p
   const modelTabs = [["model", "模型选择"], ["embedding", "Embedding 索引"], ["skills", holds?.length ? `技能与资格 · ${holds.length} 待复审` : "技能与资格"], ["budgets", "预算与用量"], ["rules", "自动化规则"], ...(administrator ? [["memory", "记忆策略"]] : [])];
   const needsCategory = !tenantTabs.has(tab) && !(tab === "pai" && modelView === "model");
   return <section className={styles.page} aria-label="设置">
-    <div className="workspace-page-heading"><div><h1>设置</h1></div></div>
-    <nav className={styles.tabs} aria-label="设置视图">{[tabs[0], ...(administrator ? [["accounts", "账户与邀请"] as const] : []), ["calendar", "工作日历"] as const, ["roles", "项目角色"] as const, ...tabs.slice(1)].map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</nav>
+    <div className="workspace-page-heading"><div><h1>{settingsSections(administrator).flatMap(section => section.items).find(([id]) => id === tab)?.[1] ?? "设置"}</h1></div></div>
+    <nav className={styles.tabs} aria-label="设置视图">{settingsSections(administrator).flatMap(section => section.items).map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => chooseSettingsSection(id)}>{label}</button>)}</nav>
     <div hidden={tab !== "preferences"} className={styles.retained}>{preferences}<PersonalPreferences key={principalId}/><PersonalMemory key={`memory:${principalId}`}/><DingTalkSettings key={`dingtalk:${principalId}`} principalId={principalId}/></div>
     {administrator && <Retained active={tab === "accounts"}><AccountManagement key={`accounts:${principalId}`}/></Retained>}
     <Retained active={tab === "calendar"}><WorkCalendarSettings key={`calendar:${principalId}`}/></Retained>

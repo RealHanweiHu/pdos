@@ -930,3 +930,12 @@
 .runSteps > li:not(:last-child)::after { content:""; position:absolute; left:6px; top:17px; bottom:0; width:1px; background:var(--border-soft); }
 .runSteps > li[data-state="running"]::before { background:var(--primary); }
 .runSteps > li[data-state="issue"]::before { background:#d97706; }
+
+/* 2026-11-25 design: your messages as soft bubbles, the composer as one rounded box with a round send key. */
+.user .bubble { padding: 10px 14px; border: 0; border-radius: 16px 16px 4px 16px; background: var(--muted); font-size: 14px; }
+.bubble { font-size: 14px; line-height: 1.7; }
+.composerBox { border-radius: 16px; border-color: var(--border); box-shadow: 0 4px 16px rgb(24 24 27 / .06); }
+:global(.dark) .composerBox { box-shadow: 0 4px 16px rgb(0 0 0 / .35); }
+.composerBox:focus-within { outline: 2px solid color-mix(in srgb, var(--ring) 70%, transparent); outline-offset: 1px; }
+.inputRow textarea { font-size: 15px; }
+.send.send { border-radius: 999px; }

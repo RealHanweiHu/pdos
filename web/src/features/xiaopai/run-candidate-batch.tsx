@@ -70,15 +70,15 @@ export function RunCandidateBatch({ api, categoryId, runId, items, disabled, onC
   if (!stage && !error && eligible.length < 2) return null;
   const name = (eventId: string) => labels[eventId] ?? "候选";
   const changedCount = stage?.kind === "review" ? Object.keys(stage.changed ?? {}).length : 0;
-  return <section className="space-y-2 rounded-lg border p-3" aria-label="一次核对多项候选" data-candidate-batch={stage?.kind ?? "idle"}>
+  return <section className="space-y-3 rounded-lg border border-primary/30 bg-primary/5 p-4" aria-label="一次核对多项候选" data-candidate-batch={stage?.kind ?? "idle"}>
     {!stage && eligible.length >= 2 && <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="text-sm">有 {eligible.length} 项待你确认，可以一次核对后一起保存。</p>
+      <p className="text-sm font-medium">有 {eligible.length} 项待你确认，可以一次核对后一起保存。</p>
       <Button size="sm" disabled={disabled} onClick={() => void review()}>一次核对 {eligible.length} 项</Button>
     </div>}
     {error && <p role="alert" className="break-words text-sm">{error}</p>}
     {stage?.kind === "previewing" && <p role="status" className="subtle">正在逐项生成预览…</p>}
     {stage?.kind === "review" && <>
-      {stage.previews.length > 0 && <ol className="space-y-2">{stage.previews.map(preview => <li key={preview.eventId} className="min-w-0 space-y-1">
+      {stage.previews.length > 0 && <ol className="space-y-2">{stage.previews.map(preview => <li key={preview.eventId} className="min-w-0 space-y-1 rounded-lg bg-background p-3 ring-1 ring-border/60">
         <strong className="break-words font-medium">{name(preview.eventId)}</strong>
         {effect(preview.review) && <p className="subtle break-words text-sm">{effect(preview.review)}</p>}
         {stage.changed?.[preview.eventId] && <ReviewChangeList changes={stage.changed[preview.eventId]}/>}

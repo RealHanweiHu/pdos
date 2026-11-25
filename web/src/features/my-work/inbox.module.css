@@ -170,3 +170,18 @@
   .messages { padding-inline:12px; }
   .composer { margin:0 8px 8px; }
 }
+
+/* 2026-11-25 design: a wider list whose titles and summaries wrap instead of clipping, a lighter frame,
+   the shortcut legend only where there is room, and one pane at a time below 900px. */
+.split { grid-template-columns: minmax(340px, 420px) minmax(0, 1fr); height: calc(100dvh - 210px); max-height: none; border-color: var(--border-soft); }
+.title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.45; font-size: 14px; }
+.summary { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 13px; line-height: 1.5; }
+.tag { font-size: 12px; line-height: 20px; }
+@media (max-width: 1180px) { .keyHints { display: none; } }
+@media (max-width: 900px) {
+  .split { display: block; height: calc(100dvh - 200px); }
+  .conversations { height: 100%; border: 0; }
+  .detail { height: 100%; }
+  .split[data-selected="true"] .conversations, .split[data-selected="false"] .detail { display: none; }
+  .back { display: inline-flex; margin-left: -6px; }
+}

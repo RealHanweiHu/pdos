@@ -95,7 +95,7 @@ export function ConnectedModelSettings({ api, tenantWide = false }: { api: Works
       <ul className="divide-y divide-border">{connections.map((connection, index) => {
         const current = reading?.configuration;
         const selected = !!current?.enabled && (connection.id ? current.metadata.connection_id === connection.id : !current.metadata.connection_id && current.metadata.protocol === connection.metadata.protocol && current.metadata.base_url.replace(/\/$/, "") === connection.metadata.base_url.replace(/\/$/, "") && current.metadata.model === connection.metadata.model && current.metadata.model_version === connection.metadata.model_version);
-        return <li key={connection.id ?? `host-${index}`} className="flex min-w-0 flex-wrap items-center justify-between gap-3 py-3"><div className="min-w-0 flex-1"><p className="text-sm font-medium">{connection.name}{selected && <span className="ml-2 text-xs text-primary">当前使用</span>}</p><p className="break-all text-xs text-muted-foreground">{connection.metadata.model} · {connection.metadata.base_url}</p><p className="mt-1 text-xs text-muted-foreground">{connection.credential_display} · {connection.pricing_configured ? "已填写计费资料" : "计费资料待填写"}</p></div><Button variant="outline" disabled={selected || !reading?.can_edit || busy || !!pending || !!preview || adding} onClick={() => void prepare({ expected_revision: current?.revision ?? 0, metadata: connection.metadata, enabled: true }).catch(() => {})}>{selected ? "使用中" : "切换使用"}</Button></li>;
+        return <li key={connection.id ?? `host-${index}`} className="flex min-w-0 flex-wrap items-center justify-between gap-3 py-3"><div className="min-w-0 flex-1"><p className="text-sm font-medium">{connection.name}{selected && <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">当前使用</span>}</p><p className="break-all text-xs text-muted-foreground">{connection.metadata.model} · {connection.metadata.base_url}</p><p className="mt-1 text-xs text-muted-foreground">{connection.credential_display} · {connection.pricing_configured ? "已填写计费资料" : "计费资料待填写"}</p></div><Button variant="outline" disabled={selected || !reading?.can_edit || busy || !!pending || !!preview || adding} onClick={() => void prepare({ expected_revision: current?.revision ?? 0, metadata: connection.metadata, enabled: true }).catch(() => {})}>{selected ? "使用中" : "切换使用"}</Button></li>;
       })}</ul>
     </section>
     {adding && <ConnectionEditor api={api} onSaved={() => { setAdding(false); setNotice("服务商已保存，请在列表中选择并确认切换。"); void load().catch(() => setError("已保存，列表读取失败，请刷新核对。")); }} onCancel={() => { setAdding(false); void load().catch(() => {}); }}/>}
@@ -105,7 +105,13 @@ export function ConnectedModelSettings({ api, tenantWide = false }: { api: Works
     {preview && !pending && <section className="rounded-lg border p-4 space-y-3" aria-label="确认模型设置">
       <p>保存为第 {preview.review.next_revision} 版，{preview.review.enabled ? "启用" : "停用"}此配置。</p>
       <p className="break-all text-sm">{preview.review.metadata.model} · {preview.review.metadata.base_url}</p>
-      <p className="text-sm text-muted-foreground">凭据绑定：{preview.review.credential_status === "bound" ? "已绑定" : "尚不可用"}。配置变化后需重新核对资格。</p>
+      <p className="text-sm text-muted-foreground">凭据绑定：{preview.review.credential_status === "bound" ? "已绑定" : "尚不可用"}。</p>
+      <ul className="space-y-1.5 text-sm" aria-label="切换后的影响">
+        <li>整个工作区的小Pai 都改用这个配置，记为第 {preview.review.next_revision} 版。</li>
+        <li className="text-primary">资格要按新配置重新核对：每个技能都要重新通过 golden-case，通过前小Pai 不能用它办这些事。</li>
+        <li className="text-primary">正在进行的小Pai 任务会停下，不会中途换模型；需要时重新发起。</li>
+        <li>预算按成员计算，不会因为换模型重置。</li>
+      </ul>
       <Button disabled={busy || !proofClockCurrent("T1", preview.expires_at)} onClick={() => void save(preview)}>确认保存并使用</Button>
       <Button variant="outline" disabled={busy} onClick={() => setPreview(null)}>返回修改</Button>
     </section>}

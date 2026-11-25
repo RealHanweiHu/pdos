@@ -61,3 +61,6 @@
   .entryRow > :nth-child(5) { grid-area: remove; justify-self: end; }
 }
 @media (pointer: coarse) { .picker > button, .entryRow :is(input, select), .field input, .tryIt input { min-height: 44px; } }
+/* 2026-11-25 design: rules as two short points; a missing factory calendar reads as a warning. */
+.rules { margin: 8px 0 0; padding-left: 18px; color: var(--text-subtle); font-size: 13px; line-height: 1.7; }
+.basis:not([data-basis="tenant_calendar"]) { padding: 12px 14px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); }

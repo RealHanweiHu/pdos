@@ -332,3 +332,11 @@
 .knowledgeRow > span:nth-child(2), .knowledgeRow svg { color:var(--text-subtle); }
 .knowledgeRow:hover { background:var(--muted); }
 @media(max-width:600px) { .knowledgeColumns,.knowledgeRow { grid-template-columns:minmax(100px,1fr) minmax(100px,1fr) 14px; gap:8px; } }
+
+/* Settings mode of the sidebar (2026-11-25 design). */
+.settingsNav { display: flex; flex-direction: column; }
+.settingsTitle { margin: 12px 9px 0; color: var(--foreground); font-size: 15px; font-weight: 650; }
+.settingsDot { width: 6px; height: 6px; justify-self: center; border-radius: 999px; background: var(--border); }
+.settingsNav [aria-current="page"] .settingsDot { background: var(--primary); }
+.settingsNav :global(.workspace-nav-item) { border: 0; background: none; text-align: left; cursor: pointer; }
+.settingsNav :global(.workspace-nav-item[aria-current="page"]) { background: var(--surface); }

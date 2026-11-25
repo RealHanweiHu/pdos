@@ -109,7 +109,7 @@ export function ProjectTimeline({ entries, now = new Date(), onOpen, onOpenPlan 
             {planEnd !== null && stageEnd !== null && planEnd > stageEnd && <span className={styles.bar} data-kind="later" style={{ left: `${stageEnd}%`, width: `${planEnd - stageEnd}%` }}>{line.later.join(" → ") || "后续计划"}</span>}
             {line.spread && <span className={styles.spread} style={{ left: `${clamp(at(line.spread[0]))}%`, width: `${clamp(at(line.spread[1])) - clamp(at(line.spread[0]))}%` }} />}
             {line.marks.filter(mark => inside(mark.day)).map(mark => <span key={mark.kind + mark.day} className={styles.mark} data-kind={mark.kind} title={mark.label} style={{ left: `${at(mark.day)}%` }} />)}
-            {line.missing && <span className={styles.missing}>{line.missing}</span>}
+            {line.missing && (onOpenPlan && !line.marks.length ? <button type="button" className={styles.missing} data-action onClick={() => onOpenPlan(entry)}>{line.missing}<span>打开计划</span></button> : <span className={styles.missing}>{line.missing}</span>)}
             {!line.missing && line.marks.some(mark => !inside(mark.day)) && <span className={styles.outside}>{line.marks.filter(mark => !inside(mark.day)).map(mark => `${markNames[mark.kind]} ${short(mark.day)}`).join(" · ")}</span>}
           </>;
           return onOpenPlan && line.marks.length

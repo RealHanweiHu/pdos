@@ -3,12 +3,12 @@
 import { avatarStyle } from "@/components/ui/list-rows";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTheme } from "next-themes";
-import { ArrowClockwise, BookOpen, CaretRight, Cube, FolderSimple, Stack, Tray, GearSix, Kanban, List, ListChecks, MagnifyingGlass, Moon, SidebarSimple, SignOut, Sparkle, Sun, X, type Icon } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowLeft, BookOpen, CaretRight, Cube, FolderSimple, Stack, Tray, GearSix, Kanban, List, ListChecks, MagnifyingGlass, Moon, SidebarSimple, SignOut, Sparkle, Sun, X, type Icon } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { ListSkeleton } from "@/components/ui/list-states";
 import { browserApi } from "@/lib/browser-api";
 import { categoryGuideHref, defaultGlobalLocation, globalAreas, globalHref, normalizeGlobalSearch, productManagementCategories, productManagementHref, projectWorkbenchHref, resolveGlobalLocation, type GlobalArea, type GlobalLocation } from "@/lib/global-navigation";
-import { PlatformSettings } from "@/features/settings/platform-settings";
+import { chooseSettingsSection, PlatformSettings, settingsSections, useSettingsSection } from "@/features/settings/platform-settings";
 import { SimilarHistoryPaiContext, similarHistoryMaterial } from "@/features/xiaopai/similar-history/similar-history-pai";
 import { Inbox } from "@/features/my-work/inbox";
 import { MyWork } from "@/features/my-work/my-work";
@@ -326,6 +326,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
       <div className="workspace-brand"><span className={styles.brandMark} aria-hidden="true">P</span><span className="workspace-nav-label font-bold">PDOS</span><Button size="icon" variant="ghost" className="workspace-brand-toggle" aria-label={mobile ? "关闭导航" : collapsed ? "展开侧栏" : "收起侧栏"} onClick={mobile ? closeMobile : toggleSidebar}>{mobile ? <X/> : <SidebarSimple/>}</Button></div>
       <button type="button" className="workspace-search" aria-label="搜索或跳转" title="搜索或跳转（⌘K / Ctrl K）" onClick={() => openSearch(mobile)}><MagnifyingGlass size={15} aria-hidden="true"/><span className="workspace-nav-label">搜索或跳转</span><kbd className="workspace-nav-label">⌘ K</kbd></button>
       <nav aria-label={mobile ? "移动工作区导航" : "工作区导航"} className="workspace-navigation">
+        {location.area === "settings" ? <SettingsSidebar administrator={Boolean(session?.administrator)} onBack={() => { navigate("work"); if (mobile) closeMobile(); }} onChoose={() => { if (mobile) closeMobile(); }}/> : <>
         {globalAreas.filter(item => item.group === "main").map(item => {
           const Icon = areaIcons[item.id];
           return <div key={item.id}>
@@ -342,7 +343,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
               {projectsError && <div className={styles.readNotice}><p role="status">项目导航暂不可读</p><button type="button" onClick={() => void load()} className={styles.retry} title={projectsError}>重新读取</button></div>}
             </div>}
         {managementError && <div className={styles.readNotice}><p className="workspace-nav-label" role="status">品类权限读取未完成</p><button type="button" className={`workspace-nav-item w-full ${styles.retry}`} title={managementError} aria-label="重新读取品类权限" onClick={() => void load()}><ArrowClockwise size={16} aria-hidden="true"/><span className="workspace-nav-label">重新读取</span></button></div>}
-      </nav>
+      </>}</nav>
       <div className="workspace-sidebar-bottom">
         <a href={pageHref(globalHref({ area: "settings", categoryId: location.categoryId, projectId: "" }, window.location.search))} className="workspace-nav-item" aria-label="设置" title="设置" aria-current={location.area === "settings" ? "page" : undefined} onClick={event => { if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); navigate("settings"); }}><GearSix size={17} aria-hidden="true"/><span className="workspace-nav-label">设置</span></a>
         <div className="workspace-profile"><span className="workspace-avatar" aria-hidden="true" style={avatarStyle(session?.name)}>{session?.name.slice(0, 1) ?? "P"}</span><div className="workspace-nav-label min-w-0"><p className="truncate text-xs font-medium">{session?.name}</p><p className="workspace-environment">{localSession || localPreview ? "本地开发环境" : session?.login_name ?? ""}</p></div>{!localPreview && <Button size="icon" variant="ghost" className="workspace-nav-label ml-auto" aria-label="退出登录" title="退出登录" onClick={() => void signOut()}><SignOut/></Button>}</div>
@@ -388,4 +389,17 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
     {!paiOpen && location.area !== "pai" && !documentMode && <button type="button" className={styles.fab} onClick={showPai} title="打开小Pai日常聊天" aria-label="打开小Pai工作栏"><Sparkle size={22} aria-hidden="true"/></button>}
     {(paiOpen || location.area === "pai") && <PaiRail key={entry?.key ?? `${session!.principal_id}:${location.area}:${focusRun?.runId ?? (location.guide ? `category-guide-${guideVisit}` : "chat")}`} categoryGuide={!entry && !focusRun && location.guide === "category"} standalone={location.area === "pai"} open onClose={location.area === "pai" ? () => { setRailOpen(false); navigate("work"); } : () => setRailOpen(false)} categoryName={categories.find(item => item.id === paiCategoryId)?.name ?? ""} paiContext={paiContext} focusRun={focusRun} session={session!} onCreated={created => { setCategories(old => [...old.filter(item => item.id !== created.id), created]); void load(); }} />}
   </div></SimilarHistoryPaiContext.Provider>;
+}
+
+/** In settings the sidebar lists the settings sections instead of the work areas (2026-11-25 design). */
+function SettingsSidebar({ administrator, onBack, onChoose }: { administrator: boolean; onBack: () => void; onChoose: () => void }) {
+  const current = useSettingsSection();
+  return <div className={styles.settingsNav}>
+    <button type="button" className="workspace-nav-item" onClick={onBack}><ArrowLeft size={16} aria-hidden="true"/><span className="workspace-nav-label">返回工作区</span></button>
+    <p className={`workspace-nav-label ${styles.settingsTitle}`}>设置</p>
+    {settingsSections(administrator).map(section => <div key={section.group}>
+      <p className="workspace-nav-group workspace-nav-label">{section.group}</p>
+      {section.items.map(([id, label]) => <button type="button" key={id} className="workspace-nav-item w-full" aria-current={current === id ? "page" : undefined} title={label} onClick={() => { chooseSettingsSection(id); onChoose(); }}><span aria-hidden="true" className={styles.settingsDot}/><span className="workspace-nav-label">{label}</span></button>)}
+    </div>)}
+  </div>;
 }

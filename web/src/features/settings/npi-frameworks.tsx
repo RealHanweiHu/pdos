@@ -262,10 +262,10 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
       </p>
       {active?.state !== "published" && <p className={styles.note} role="status">没有已发布的{kindNames[kind]}框架时，立项批准后的{kindNames[kind]}项目不会固定框架，小Pai 也不会为它生成计划。请先选择下方品类预设并发布一版，再批准立项。</p>}
       {reading.can_manage && <div className="space-y-4">
-        {!!reading.presets?.length && <div className="space-y-2 rounded-lg border border-border p-3" aria-label="品类标准预设模板">
+        {!!reading.presets?.length && <div className="space-y-3" aria-label="品类标准预设模板">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-medium">一键套用品类标准 NPI 流程模板</h3>
-            <span className="text-[11px] text-muted-foreground">选定后可在下方可视化增删阶段成果、专属特征与标准任务</span>
+            <h3 className="font-semibold">从模板开始</h3>
+            <span className="text-xs text-muted-foreground">选好后还能增删阶段、成果和任务</span>
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
             {reading.presets.map(preset => <button
@@ -273,15 +273,15 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
               type="button"
               disabled={disabled}
               onClick={() => loadEditor(preset.framework, `套用「${preset.name}」配置本品类${kindNames[kind]}流程`)}
-              className="rounded-lg border border-border p-2.5 text-left transition-colors hover:border-primary hover:bg-muted/40 disabled:opacity-50"
+              className="rounded-lg bg-muted/50 p-4 text-left ring-1 ring-transparent transition-[background-color,box-shadow] hover:bg-background hover:ring-primary/40 disabled:opacity-50"
             >
               <div className="flex items-center justify-between gap-2">
-                <strong className="text-xs">{preset.name}</strong>
-                <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
+                <strong className="text-sm">{preset.name}</strong>
+                <span className="shrink-0 text-xs text-muted-foreground">
                   {(preset.framework.stages ?? []).length} 阶段 · {(preset.framework.task_blueprints ?? []).length} 任务
                 </span>
               </div>
-              <p className="mt-1 text-[11px] text-muted-foreground">{preset.description}</p>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">{preset.description}</p>
             </button>)}
           </div>
         </div>}

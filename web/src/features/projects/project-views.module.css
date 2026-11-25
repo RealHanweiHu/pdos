@@ -199,3 +199,14 @@
 
 .plannedTag { margin-left: auto; padding: 0 6px; border: 1px dashed var(--input); border-radius: 999px; color: var(--text-tertiary); font-size: 10.5px; line-height: 16px; }
 .more button { display: flex; align-items: center; gap: 8px; }
+
+/* Pill tabs (2026-11-25 design): same four views, soft filled active pill instead of an underline. */
+.tabBar { align-items: center; gap: 6px; border-bottom: 0; padding-bottom: 4px; }
+.tabs { gap: 4px; }
+.tabs button { min-height: 32px; padding: 0 14px; border: 0; border-radius: 999px; font-size: 13px; }
+.tabs button:hover { background: var(--muted); color: var(--foreground); }
+.tabs button[aria-selected=true] { background: var(--muted); color: var(--foreground); border: 0; }
+.more summary { min-height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; }
+.more summary:hover { background: var(--muted); }
+.more summary[data-active=true] { background: var(--muted); border-bottom: 0; }
+@media (max-width: 640px) { .tabs button, .more summary { min-height: 40px; } }

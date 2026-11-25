@@ -33,3 +33,6 @@
 .assignments small, .cellNote { display:block; margin-top:1px; color:var(--text-subtle); font-size:11px; }
 .muted { color:var(--text-subtle); }
 .note > button { margin-left:6px; }
+/* 2026-11-25 design: on wider screens the sidebar lists the settings sections; this row stays for phones. */
+@media (min-width: 768px) { .tabs { display: none; } }
+@media (max-width: 767px) { .tabs { gap: 4px; border-bottom: 0; } .tabs button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 999px; } .tabs button[aria-pressed=true] { background: var(--muted); } }

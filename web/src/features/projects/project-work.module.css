@@ -369,3 +369,28 @@
 .stageHead[data-empty] { margin-top: 2px; margin-bottom: 0; color: var(--text-tertiary); }
 .stageHead[data-empty] > button { cursor: default; }
 .stageHead[data-empty] .stageCaret { visibility: hidden; }
+
+/* 2026-11-25 design: the NPI stages as one strip (current stage marked, click to filter), empty
+   later stages folded into one line, and an empty current stage says what to do next. */
+.stageStrip { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; }
+.stageStrip button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 8px 12px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--muted) 60%, transparent); color: var(--foreground); text-align: left; cursor: pointer; }
+.stageStrip button:hover { background: var(--muted); }
+.stageStrip strong { font-size: 13px; font-weight: 550; }
+.stageStrip span { color: var(--text-subtle); font-size: 12px; }
+.stageStrip button[data-current] { background: var(--primary-soft); box-shadow: inset 0 0 0 1px var(--primary-border); }
+.stageStrip button[data-current] strong, .stageStrip button[data-current] span { color: var(--primary); }
+.stageStrip button[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--foreground); }
+.stageEmpty { margin: 0; padding: 14px 4px 16px 24px; border-bottom: 1px solid var(--border-soft); color: var(--text-subtle); font-size: 13px; }
+.emptyStages { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; margin-top: 8px; padding: 0 4px; border: 0; border-top: 1px solid var(--border-soft); background: none; color: var(--text-subtle); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.emptyStages:hover { color: var(--foreground); }
+/* 2026-11-25 design: board lanes as soft columns, so each state reads as a place to put cards. */
+.board { gap: 12px; align-items: stretch; }
+.lane { min-height: 360px; padding: 8px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--muted) 50%, transparent); }
+.lane > header { padding: 2px 4px 8px; }
+.laneEmpty { padding: 16px 8px; border: 1px dashed var(--border); border-radius: 8px; color: var(--text-subtle); font-size: 13px; text-align: center; }
+.lane .taskRow { border-color: var(--border-soft); border-radius: 8px; background: var(--surface); box-shadow: 0 1px 2px rgb(24 24 27 / .04); }
+.lane > header { font-size: 13px; font-weight: 550; }
+.lane > header span { font-size: 12px; font-weight: 400; }
+/* 2026-11-25 design: in the task sheet the actions sit in a footer bar under the facts, with one line on what acceptance means. */
+.detail[data-mode="sheet"] > .detailActions { order: 99; position: sticky; bottom: 0; z-index: 1; justify-content: flex-end; margin: 0; padding: 12px 0 4px; border-top: 1px solid var(--border-soft); background: var(--surface); }
+.actionNote { order: 2; flex-basis: 100%; margin: 2px 0 0; color: var(--text-subtle); font-size: 12px; text-align: right; }

@@ -55,7 +55,7 @@ export function WorkCalendarSettings({ api = browserApi }: { api?: Api }) {
   return <section className={styles.section} aria-label="工作日历">
     <div className={styles.head}><div>
       <h2>工作日历</h2>
-      <p>排期和自动化规则按这里算工作日。法定假日、调休上班和工厂停线登记在工厂日历；供应商停线另建供应商日历，不影响工厂日历。每次保存都是新的一版，已排定的承诺和基线不随日历改动，只有预测会按新日历重算。只有租户管理员能修改，小Pai 只能读。</p>
+      <p>排期和自动化规则按这里算工作日。只有租户管理员能修改，小Pai 只能读。</p><ul className={styles.rules}><li>工厂日历登记法定假日、调休上班和工厂停线；供应商停线另建供应商日历，不影响工厂日历。</li><li>每次保存都是新的一版。已排定的承诺和基线不随日历改动，只有预测会按新日历重算。</li></ul>
     </div></div>
     <p className={styles.basis} data-basis={listing.basis.basis} role="status"><CalendarBlank aria-hidden/>{listing.basis.basis === "tenant_calendar" ? `当前${listing.basis.basis_label}。` : `尚未登记工厂日历：${listing.basis.basis_label}。`}</p>
     {error && <p role="alert" className={styles.alert}>{error}</p>}

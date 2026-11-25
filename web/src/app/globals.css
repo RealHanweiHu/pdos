@@ -473,3 +473,24 @@ main.workspace-content > * { animation: workspace-enter 220ms cubic-bezier(.2, .
 .product-activity li::before { content: ""; position: absolute; top: 13px; left: 1px; width: 7px; height: 7px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--text-tertiary); }
 .product-activity li[data-ai]::before { box-shadow: inset 0 0 0 1.5px var(--primary); }
 .product-activity small { flex-shrink: 0; color: var(--text-subtle); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+
+/* ===================================================================== Pill controls (2026-11-25)
+   Less industrial, same cool greys: tabs, view switches, segmented controls and nav items are pills
+   with a soft filled active state instead of underlines and hairline boxes; body copy reads at 14px.
+   Design: the 2026-11-24 "PDOS 剩余页面优化" canvas. Radii stay inside the baseline (6 / 8 / pill). */
+body { font-size: 14px; }
+.workspace-nav-item { border-radius: 999px; }
+.workspace-view-tabs { gap: 4px; border-bottom: 0; }
+.workspace-view-tabs > button, .workspace-view-tabs > span { min-height: 32px; padding: 0 14px; border-bottom: 0; border-radius: 999px; font-size: 13px; }
+.workspace-view-tabs > button:hover { background: var(--muted); }
+.workspace-view-tabs > button[aria-pressed=true], .workspace-view-tabs > span[aria-current=page] { background: var(--muted); color: var(--foreground); }
+.workspace-tabs, .workspace-sections { gap: 4px; border-bottom-color: var(--border-soft); }
+.workspace-tabs a, .workspace-sections a { min-height: 32px; margin: 8px 0; padding: 0 14px; border-bottom: 0; border-radius: 999px; font-size: 13px; }
+.workspace-tabs a:hover, .workspace-sections a:hover { background: var(--muted); }
+.workspace-tabs a[aria-current="page"], .workspace-sections a[aria-current="page"] { background: var(--muted); }
+.workspace-task-nav, .workspace-segmented { padding: 3px; border: 0; border-radius: 999px; background: var(--muted); }
+.workspace-task-nav a, .workspace-segmented > button { height: 28px; padding: 0 12px; border-radius: 999px; font-size: 13px; }
+.workspace-task-nav a:hover { background: color-mix(in srgb, var(--surface) 60%, transparent); }
+.workspace-task-nav a[aria-current="page"], .workspace-segmented > button[aria-pressed="true"] { background: var(--surface); color: var(--foreground); box-shadow: 0 1px 2px rgb(24 24 27 / .08); }
+.workspace-overflow > summary { border-radius: 999px; }
+@media (max-width: 767px) { .workspace-view-tabs > button { min-height: 40px; } }

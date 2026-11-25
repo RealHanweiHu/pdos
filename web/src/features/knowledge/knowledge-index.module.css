@@ -1,0 +1,13 @@
+/* 知识 · 已发布 empty state: the three steps from candidate to published (2026-11-25 design). */
+.pipeline { max-width: 760px; padding: 28px 0 8px; }
+.pipeline h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.pipeline > p { margin: 6px 0 0; color: var(--text-subtle); font-size: 14px; }
+.pipeline ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 20px 0 0; padding: 0; border: 1px solid var(--border-soft); border-radius: 8px; list-style: none; }
+.pipeline li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 4px 8px; align-items: center; padding: 14px 16px; }
+.pipeline li + li { border-left: 1px solid var(--border-soft); }
+.pipeline li > span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 999px; background: var(--muted); font-size: 11px; }
+.pipeline li:first-child > span { background: var(--primary-soft); color: var(--primary); }
+.pipeline li > strong { font-weight: 550; }
+.pipeline li > small { grid-column: 1 / -1; color: var(--text-subtle); font-size: 12.5px; line-height: 1.6; }
+.pipeline > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+@media (max-width: 640px) { .pipeline ol { grid-template-columns: minmax(0, 1fr); } .pipeline li + li { border-left: 0; border-top: 1px solid var(--border-soft); } }

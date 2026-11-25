@@ -86,6 +86,7 @@ export function DingTalkSettings({ principalId, api = browserApi }: { principalI
   const bound = own.some(b => b.active), disabled = busy || pending !== null;
   return <section className="panel mt-6 space-y-5" aria-label="钉钉账号与投递">
     <header><h2 className="text-lg font-semibold">钉钉与本人账号</h2><p className="subtle mt-1">单聊或群里 @小Pai 后，答案默认私发本人。业务操作请回到 PDOS 办理。</p></header>
+    {reading && (() => { const appReady = reading.configured && !!reading.application?.active; const steps = [["管理员登记并启用钉钉应用", appReady ? "已完成" : reading.configured ? "应用还没登记或没启用" : "钉钉协议端口还没配置"], ["验证并绑定你的钉钉账号", bound ? "已绑定" : appReady ? "可以绑定了" : "第 1 步完成后可以做"], ["在钉钉里 @小Pai", appReady && bound ? "回答默认私发给你" : "前两步完成后可用"]] as const; const done = [appReady, bound, appReady && bound]; return <ol className="m-0 grid list-none gap-2 p-0 sm:grid-cols-3" aria-label="接入钉钉的三步">{steps.map(([title, state], index) => <li key={title} className={`rounded-lg p-3 ${done[index] ? "bg-emerald-50 dark:bg-emerald-950/40" : index === done.findIndex(value => !value) ? "bg-primary/5 ring-1 ring-primary/30" : "bg-muted/50"}`}><p className="text-sm font-medium"><span className="mr-2 inline-grid size-5 place-items-center rounded-full bg-background text-xs">{index + 1}</span>{title}</p><p className="subtle mt-1">{state}</p></li>)}</ol>; })()}
     {error && <p role="alert">{error}</p>}{notice && <p role="status">{notice}</p>}
     {!reading ? <p role="status">正在读取本人绑定状态…</p> : <>
       {!reading.configured && <p role="status">钉钉协议端口尚未配置，当前不能绑定或发送。已登记状态仅供核对。</p>}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { Copy, UserPlus } from "@phosphor-icons/react";
 import { browserApi } from "@/lib/browser-api";
 import { Button } from "@/components/ui/button";
+import { OverflowMenu } from "@/components/ui/overflow-menu";
 import styles from "./accounts.module.css";
 
 export type Account = {
@@ -75,7 +76,7 @@ export function AccountManagement({ api = browserApi }: { api?: Api }) {
     catch { linkInput.current?.select(); setNotice("无法自动复制，请手动复制已选中的链接。"); }
   }
   return <section className={styles.section} aria-label="账户与邀请">
-    <div className={styles.head}><div><h2>账户与邀请</h2><p>账户只由管理员开通。邀请和重设链接 72 小时内有效、只能使用一次；停用账户或重置密码会立即结束它的全部会话。任何人都不能停用自己或更改自己的管理员身份，租户至少保留一位启用的管理员。</p></div></div>
+    <div className={styles.head}><div><h2>账户与邀请</h2><p>账户只由管理员开通。邀请和重设链接 72 小时内有效、只能用一次。</p><p>停用账户或重置密码会让对方立刻下线。任何人都不能停用自己或更改自己的管理员身份，工作区至少保留一位启用的管理员。</p></div></div>
     <form className={styles.create} onSubmit={create} aria-label="新建账户">
       <label>姓名<input required maxLength={160} value={form.display_name} onChange={event => setForm(old => ({ ...old, display_name: event.target.value }))} placeholder="例如：王工"/></label>
       <label>登录名<input required maxLength={64} autoCapitalize="none" spellCheck={false} value={form.login_name} onChange={event => setForm(old => ({ ...old, login_name: event.target.value }))} placeholder="小写字母、数字或 . _ -"/></label>
@@ -100,13 +101,13 @@ export function AccountManagement({ api = browserApi }: { api?: Api }) {
           <td>{account.active_sessions}</td>
           <td>{time(account.last_sign_in_at)}</td>
           <td>{open ? <div className={styles.confirm}><span>{confirmText[open]}</span><Button size="sm" variant="destructive" disabled={working} onClick={() => void act(account, open)}>确认</Button><Button size="sm" variant="ghost" onClick={() => setConfirming(null)}>取消</Button></div>
-            : <div className={styles.actions}>
+            : <div className={styles.actions}><OverflowMenu label={`${account.name} 的账户操作`}>
               {account.login_name && account.active && !account.password_set && <Button size="sm" variant="ghost" disabled={working} onClick={() => ask(account, "invitation")}>重发邀请</Button>}
               {account.login_name && account.active && account.password_set && <Button size="sm" variant="ghost" disabled={working} onClick={() => ask(account, "password-reset")}>重置密码</Button>}
               {account.active_sessions > 0 && <Button size="sm" variant="ghost" disabled={working} onClick={() => ask(account, "sessions/revoke")}>强制下线</Button>}
               {!account.self && account.active && <Button size="sm" variant="ghost" disabled={working} onClick={() => void act(account, "administrator", { administrator: !account.administrator })}>{account.administrator ? "取消管理员" : "设为管理员"}</Button>}
               {!account.self && (account.active ? <Button size="sm" variant="ghost" className="text-destructive" disabled={working} onClick={() => ask(account, "deactivate")}>停用</Button> : <Button size="sm" variant="ghost" disabled={working} onClick={() => ask(account, "reactivate")}>启用</Button>)}
-            </div>}</td>
+            </OverflowMenu></div>}</td>
         </tr>;
       })}</tbody>
     </table></div>}

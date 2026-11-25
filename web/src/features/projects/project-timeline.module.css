@@ -49,3 +49,9 @@ button.track:focus-visible { outline:2px solid var(--ring); outline-offset:-2px;
   .timeline { overflow-x:auto; }
   .head, .row { grid-template-columns:160px minmax(520px, 1fr); }
 }
+
+/* 2026-11-25 design: a project without dates shows a dashed slot that leads to its plan. */
+.missing { z-index: 1; top: 12px; bottom: 12px; display: flex; background-color: var(--surface); align-items: center; gap: 12px; padding: 0 12px; border: 1px dashed var(--border); border-radius: 8px; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--muted) 55%, transparent) 0 8px, transparent 8px 16px); color: var(--text-subtle); font: inherit; font-size: 13px; text-align: left; }
+button.missing { cursor: pointer; }
+button.missing > span { margin-left: auto; color: var(--primary); font-weight: 500; }
+button.missing:hover { border-color: var(--input); color: var(--foreground); }

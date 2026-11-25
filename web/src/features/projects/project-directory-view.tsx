@@ -81,16 +81,16 @@ export function ProjectDirectoryView({ entries, phaseOrder = [], onOpenProject, 
       <span className="workspace-row-main"><span className="workspace-row-title">{p.name}</span>{p.next && <span className="workspace-row-sub">下一门禁 · {p.next}</span>}</span>
       <span className="workspace-row-meta">{p.statusUpdateMissing && <span className="workspace-chip">状态更新缺失</span>}<span className="workspace-chip">{p.phase ?? "阶段未提供"}</span><Person name={p.lead}/><span className="workspace-row-date" title="承诺日期与预测完成日期">{p.gateDates}</span></span>
     </button></li>)}</ul> : view === "看板" ? <div className={s.board}>
-      {phases.map(phase => <section key={phase} aria-label={`${phase}看板`}>
-        <h2 className={s.sectionTitle}>{phase}</h2>
-        {entries.filter(p => (p.phase ?? "阶段未提供") === phase).map(p => <button type="button" key={p.id} onClick={() => onOpenProject(p.id)}>
+      {phases.map(phase => { const items = entries.filter(p => (p.phase ?? "阶段未提供") === phase); return <section key={phase} aria-label={`${phase}看板，${items.length} 个项目`} data-empty={!items.length || undefined}>
+        <h2 className={s.sectionTitle}>{phase}<span>{items.length}</span></h2>
+        {items.map(p => <button type="button" key={p.id} onClick={() => onOpenProject(p.id)}>
           {p.code && <span>{p.code}</span>}<h2>{p.name}</h2><p>{p.note}</p>
           <div><span className={s.status} data-tone={!p.health ? undefined : p.health === "正常" ? "success" : "warning"}><span/>{p.health ?? "未知"}</span><small>{p.lead}</small></div>
           {!!p.stages?.length && p.at !== undefined && <span className={s.miniStages} aria-label={`当前阶段：${p.phase}`}>
             {p.stages.map((stage, index) => <i key={stage} title={stage} data-state={index < p.at! ? "done" : index === p.at ? "current" : "future"}/>)}
           </span>}
         </button>)}
-      </section>)}
+      </section>; })}
     </div> : timeline ? timeline : lanes.some(lane => lane.items.length) ? <div className={s.timeline}>
       <p className={s.legend}><span data-kind="基线"><i/>基线</span><span data-kind="预测"><i/>预测</span><span data-kind="承诺"><i/>承诺</span><span data-kind="实际"><i/>实际</span><small>点项目名打开项目，点日期查看计划。</small></p>
       <Swimlanes label="项目时间轴" laneHeading="项目" lanes={lanes}/>

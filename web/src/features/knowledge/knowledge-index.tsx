@@ -10,6 +10,7 @@ import { readKnowledgeLibrary, readKnowledgeLibraryProducts, type KnowledgeLibra
 import type { KnowledgeCandidate, KnowledgeRule, KnowledgeView } from "@/lib/knowledge-experience";
 import { KnowledgeCandidateReading, KnowledgeLibrary, KnowledgeRuleReading } from "./knowledge-library";
 import s from "../shell/organization.module.css";
+import k from "./knowledge-index.module.css";
 import { VerifiedAnswers, KnowledgeReviewReminders } from "./verified-answers";
 
 type Category = { id: string; name: string };
@@ -148,11 +149,25 @@ function Index({ api, categories, principalId }: Props) {
       <span className="workspace-row-lead"><BookOpen size={15} aria-hidden="true"/></span>
       <span className="workspace-row-main"><span className="workspace-row-title">{row.value.title}</span><span className="workspace-row-sub">{row.kind === "rule" ? `${row.value.applicability.purpose} · ${row.product}` : row.product}</span></span>
       <span className="workspace-row-meta"><span>{row.scope.name}</span><span>{row.kind === "candidate" ? row.value.origin === "ai" ? "小Pai整理" : "人工记录" : "经验转化"} · {row.value.sources.length} 项引用</span><StatusChip tone={status(row) === "published" ? "success" : status(row) === "candidate" ? "hollow" : "warning"}>{statusLabel(row)}</StatusChip></span>
-    </button></li>)}</ul>}{!rows.length && <EmptyState icon={query || category ? <MagnifyingGlass/> : <BookOpen/>} title={`暂无${query || category ? "匹配的" : ""}${tab === "published" ? "已发布知识" : tab === "candidate" ? "知识候选" : "失效知识"}`} hint={query || category ? "换个关键词或品类再找找。" : tab === "candidate" ? "小Pai整理或人工记录的经验会先作为候选出现在这里。" : tab === "published" ? "候选经审阅转为规则后，会在这里按品类和适用范围列出。" : "过期或需要重新核对的知识会集中在这里。"}/>}</>}
+    </button></li>)}</ul>}{!rows.length && tab === "published" && !query && !category ? <PublishPipeline onCandidates={() => setTab("candidate")} onAnswers={() => setTab("answers")}/> : !rows.length && <EmptyState icon={query || category ? <MagnifyingGlass/> : <BookOpen/>} title={`暂无${query || category ? "匹配的" : ""}${tab === "published" ? "已发布知识" : tab === "candidate" ? "知识候选" : "失效知识"}`} hint={query || category ? "换个关键词或品类再找找。" : tab === "candidate" ? "小Pai整理或人工记录的经验会先作为候选出现在这里。" : tab === "published" ? "候选经审阅转为规则后，会在这里按品类和适用范围列出。" : "过期或需要重新核对的知识会集中在这里。"}/>}</>}
     </>}
     {selected && current?.rows.includes(selected) && <DetailSheet title="知识详情" onClose={() => select(null)}>
       {selected.kind === "candidate" ? <KnowledgeCandidateReading value={selected.value} projects={selected.data.projects}/> : <KnowledgeRuleReading value={selected.value} projects={selected.data.projects} configurations={selected.data.configurations}/>}
       <div className={s.peekFoot}><Button variant="outline" size="sm" onClick={() => { setManage(selected.scope.id); select(null); }}>管理该品类知识<ArrowRight/></Button></div>
     </DetailSheet>}
+  </section>;
+}
+
+/** With nothing published yet, say how knowledge gets here and where to go next (2026-11-25 design). */
+function PublishPipeline({ onCandidates, onAnswers }: { onCandidates: () => void; onAnswers: () => void }) {
+  return <section className={k.pipeline} aria-label="知识怎样发布">
+    <h2>暂无已发布知识</h2>
+    <p>知识发布后，小Pai 回答问题、起草提案时会按品类和适用范围引用它，并标出出处。</p>
+    <ol>
+      <li><span>1</span><strong>候选</strong><small>质量问题关闭、对话里被纠正时，小Pai 会整理出候选；也可以人工记录。</small></li>
+      <li><span>2</span><strong>审阅</strong><small>具名审阅人确认内容、品类和适用范围。</small></li>
+      <li><span>3</span><strong>已发布</strong><small>列在这里，被引用时可以追到来源；过时后转入已失效。</small></li>
+    </ol>
+    <div><Button size="sm" onClick={onCandidates}>去看候选</Button><Button size="sm" variant="secondary" onClick={onAnswers}>查看核实答案</Button></div>
   </section>;
 }
