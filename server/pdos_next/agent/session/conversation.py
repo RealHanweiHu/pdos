@@ -151,16 +151,84 @@ def lineage(session, run):
     """One recursive metadata query; ordinary RLS must resolve every ancestor."""
     if run.continued_from_id is None:
         return []
-    tree = (
-        select(AgentRun.id, AgentRun.continued_from_id)
-        .where(AgentRun.id == run.continued_from_id)
-        .cte("conversation_lineage", recursive=True)
+    by_id = _page_lineage(session, run)
+    if by_id is None:
+        by_id = _lineage_rows(session, [run.continued_from_id])
+    else:
+        by_id = {identity: SimpleNamespace(**vars(row)) for identity, row in by_id.items()}
+    conversation = session.get(AgentSession, run.session_id)
+    current_proposal = (
+        current_proposal_id(session, conversation) if conversation is not None else None
     )
-    tree = tree.union_all(
-        select(AgentRun.id, AgentRun.continued_from_id).join(
-            tree, AgentRun.id == tree.c.continued_from_id
+    if (
+        conversation is None
+        or conversation.owner_id != run.requester_id
+        or current_proposal != run.proposal_id
+        and not (run.proposal_id is None and current_proposal is not None)
+    ):
+        raise DomainError("FORBIDDEN_SCOPE", "原工作与会话当前范围不一致。")
+    ordered, identity = [], run.continued_from_id
+    while identity is not None:
+        row = by_id.get(identity)
+        if (
+            row is None
+            or row.session_id != run.session_id
+            or row.requester_id != run.requester_id
+            or row.category_id != run.category_id
+            or row.product_id != run.product_id
+            or (row.proposal_id is not None and row.proposal_id != run.proposal_id)
+            or getattr(row, "project_id", None) != getattr(run, "project_id", None)
+            or row.reverted_at
+            or row.state not in {"completed", "partial", "failed", "cancelled"}
+        ):
+            raise DomainError("FORBIDDEN_SCOPE", "原工作来源或会话范围已失效，请重新核对。", 403)
+        ordered.append(row)
+        identity = row.continued_from_id
+    return ordered
+
+
+def _page_lineage(session, run):
+    """D757: the ancestor rows of every run a page check covers, read in one query.
+
+    None outside a page check or for a run the page did not cover; ``lineage`` then
+    reads them itself. The rows are the ones the single-run query returns for the same
+    chain under the same RLS, so the checks in ``lineage`` see the same input.
+    """
+    from pdos_next.agent.enterprise_search.assistant_ledger import page_memo
+
+    page = page_memo(session)
+    if page is None or run.id not in page["covered"]:
+        return None
+    if page["lineage"] is None:
+        starts = sorted({row.continued_from_id for row in page["runs"].values()
+                         if row.continued_from_id is not None}, key=str)
+        page["lineage"] = _lineage_rows(session, starts) if starts else {}
+    return page["lineage"]
+
+
+def _lineage_rows(session, starts):
+    if len(starts) == 1:
+        tree = (
+            select(AgentRun.id, AgentRun.continued_from_id)
+            .where(AgentRun.id == starts[0])
+            .cte("conversation_lineage", recursive=True)
         )
-    )
+        tree = tree.union_all(
+            select(AgentRun.id, AgentRun.continued_from_id).join(
+                tree, AgentRun.id == tree.c.continued_from_id
+            )
+        )
+    else:
+        tree = (
+            select(AgentRun.id, AgentRun.continued_from_id)
+            .where(AgentRun.id.in_(starts))
+            .cte("conversation_lineage", recursive=True)
+        )
+        tree = tree.union(
+            select(AgentRun.id, AgentRun.continued_from_id).join(
+                tree, AgentRun.id == tree.c.continued_from_id
+            )
+        )
     fields = (
         "id",
         "tenant_id",
@@ -201,35 +269,7 @@ def lineage(session, run):
             "unfinished": values.pop("unfinished") or [],
         }
         by_id[values["id"]] = SimpleNamespace(**values)
-    conversation = session.get(AgentSession, run.session_id)
-    current_proposal = (
-        current_proposal_id(session, conversation) if conversation is not None else None
-    )
-    if (
-        conversation is None
-        or conversation.owner_id != run.requester_id
-        or current_proposal != run.proposal_id
-        and not (run.proposal_id is None and current_proposal is not None)
-    ):
-        raise DomainError("FORBIDDEN_SCOPE", "原工作与会话当前范围不一致。")
-    ordered, identity = [], run.continued_from_id
-    while identity is not None:
-        row = by_id.get(identity)
-        if (
-            row is None
-            or row.session_id != run.session_id
-            or row.requester_id != run.requester_id
-            or row.category_id != run.category_id
-            or row.product_id != run.product_id
-            or (row.proposal_id is not None and row.proposal_id != run.proposal_id)
-            or getattr(row, "project_id", None) != getattr(run, "project_id", None)
-            or row.reverted_at
-            or row.state not in {"completed", "partial", "failed", "cancelled"}
-        ):
-            raise DomainError("FORBIDDEN_SCOPE", "原工作来源或会话范围已失效，请重新核对。", 403)
-        ordered.append(row)
-        identity = row.continued_from_id
-    return ordered
+    return by_id
 
 
 CLARIFICATIONS_PER_TURN = 6

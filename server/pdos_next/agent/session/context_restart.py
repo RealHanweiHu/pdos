@@ -181,16 +181,18 @@ def carried_body(session, run):
     elif run.continued_from_id is None:
         return {}  # Reusing a session ID never establishes a continuation lineage.
     else:
-        ancestors = select(AgentRun.id, AgentRun.continued_from_id).where(
-            AgentRun.id == run.continued_from_id, AgentRun.session_id == run.session_id,
-        ).cte("restart_ancestors", recursive=True)
-        ancestors = ancestors.union_all(select(AgentRun.id, AgentRun.continued_from_id).join(
-            ancestors, AgentRun.id == ancestors.c.continued_from_id,
-        ).where(AgentRun.session_id == run.session_id))
-        root = session.scalar(select(AgentRun).where(
-            AgentRun.id.in_(select(ancestors.c.id)), AgentRun.session_id == run.session_id,
-            AgentRun.requester_id == run.requester_id, AgentRun.versions.op("?")(KEY),
-        ).limit(1))
+        root = _page_root(session, run)
+        if root is _MISS:
+            ancestors = select(AgentRun.id, AgentRun.continued_from_id).where(
+                AgentRun.id == run.continued_from_id, AgentRun.session_id == run.session_id,
+            ).cte("restart_ancestors", recursive=True)
+            ancestors = ancestors.union_all(select(AgentRun.id, AgentRun.continued_from_id).join(
+                ancestors, AgentRun.id == ancestors.c.continued_from_id,
+            ).where(AgentRun.session_id == run.session_id))
+            root = session.scalar(select(AgentRun).where(
+                AgentRun.id.in_(select(ancestors.c.id)), AgentRun.session_id == run.session_id,
+                AgentRun.requester_id == run.requester_id, AgentRun.versions.op("?")(KEY),
+            ).limit(1))
     if root is None:
         return {}
     proof = root.versions.get(KEY, {})
@@ -213,6 +215,37 @@ def carried_body(session, run):
     except (KeyError, TypeError, ValueError, AttributeError):
         raise DomainError("SOURCE_UNAVAILABLE", "恢复携带的原始版本无法核对。") from None
     return deepcopy(source.body)
+
+
+_MISS = object()
+
+
+def _page_root(session, run):
+    """D757: the restart root found by walking a page check's cached chain, else ``_MISS``.
+
+    It walks the same same-session ancestors as the recursive query in ``carried_body``,
+    over rows the page read under the same RLS. Any step the page did not read, or more
+    than one candidate root (where the query's LIMIT 1 picks one), falls back to it.
+    """
+    from pdos_next.agent.enterprise_search.assistant_ledger import page_memo
+
+    page = page_memo(session)
+    if page is None or run.id not in page["covered"]:
+        return _MISS
+    candidates, seen, identity = [], set(), run.continued_from_id
+    while identity is not None:
+        row = page["runs"].get(identity)
+        if row is None or identity in seen:
+            return _MISS
+        if row.session_id != run.session_id:
+            break
+        seen.add(identity)
+        if row.requester_id == run.requester_id and KEY in (row.versions or {}):
+            candidates.append(row)
+        identity = row.continued_from_id
+    if len(candidates) > 1:
+        return _MISS
+    return candidates[0] if candidates else None
 
 
 def candidate_refs(session, run):

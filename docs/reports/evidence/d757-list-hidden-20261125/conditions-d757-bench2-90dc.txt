@@ -1,0 +1,6 @@
+start 2026-11-25T06:05:15Z
+22:05  up 2 days, 21:07, 2 users, load averages: 51.62 34.91 28.99
+ -InternalBattery-0 (id=23658595)	41%; charging; 1:42 remaining present: true
+end 2026-11-25T06:26:35Z
+22:26  up 2 days, 21:28, 2 users, load averages: 29.50 39.76 42.72
+ -InternalBattery-0 (id=23658595)	68%; charging; 1:02 remaining present: true

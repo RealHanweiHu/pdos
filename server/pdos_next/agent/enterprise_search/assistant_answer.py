@@ -93,21 +93,29 @@ def bridged_evidence(rows, citations, actual):
 def readable_runs(session, runs):
     """Validate actual provenance, then batch the authority check across output origins."""
     citations, by_run = {}, {}
-    for run in runs:
-        try:
-            values, _historical = ledger.carried(session, scope_for_run(run))
-        except DomainError as error:
-            if error.code not in {"FORBIDDEN_SCOPE", "SOURCE_UNAVAILABLE"}:
-                raise
-            continue
-        citations.update(values)
-        by_run[run.id] = set(values)
+    # D757: one ledger pass for the whole page, with what its proofs look up read in a
+    # few set queries first (ledger.prefetch), so the cost does not grow with the page;
+    # an earlier round shared by several heads is proven once in this snapshot (D268).
+    with ledger.page_pass(session, runs):
+        for run in runs:
+            try:
+                values, _historical = ledger.carried(session, scope_for_run(run))
+            except DomainError as error:
+                if error.code not in {"FORBIDDEN_SCOPE", "SOURCE_UNAVAILABLE"}:
+                    raise
+                continue
+            citations.update(values)
+            by_run[run.id] = set(values)
     actual, missing = current(session, citations, allow_updated=set(citations))
     return {
         identity: {cid: actual[cid] for cid in ids}
         for identity, ids in by_run.items()
         if not ids.intersection(missing)
     }
+
+
+# The AgentRun columns the carried-source check reads; a list loads only these (D757).
+SOURCE_CHECK_COLUMNS = ledger.RUN_COLUMNS
 
 
 def hidden_runs(session, runs):

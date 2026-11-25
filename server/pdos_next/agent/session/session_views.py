@@ -238,10 +238,34 @@ def _matched(runs, q):
     )
 
 
-def _head(row, prefix=""):
-    if row[f"{prefix}status"] == "hidden":
+def source_hidden(session, run_ids):
+    """D757: the readable Run rows among ``run_ids`` whose single read hides the answer."""
+    from sqlalchemy.orm import load_only
+
+    from pdos_next.agent.enterprise_search.assistant_answer import (
+        SOURCE_CHECK_COLUMNS,
+        hidden_runs,
+    )
+
+    wanted = {identity for identity in run_ids if identity is not None}
+    if not wanted:
+        return set()
+    columns = [getattr(AgentRun, name) for name in SOURCE_CHECK_COLUMNS]
+    return hidden_runs(session, session.scalars(
+        select(AgentRun).where(AgentRun.id.in_(wanted)).options(load_only(*columns))
+    ).all())
+
+
+def _head(row, prefix="", hidden=frozenset()):
+    """``hidden`` holds readable Runs whose sources are gone; they get the hidden head too."""
+    if row[f"{prefix}status"] == "hidden" or row[f"{prefix}run_id"] in hidden:
+        goal = row[f"{prefix}goal"]
+        if row[f"{prefix}status"] != "hidden":
+            from .work_state import user_goal
+
+            goal = user_goal(goal) or goal
         return {
-            "run_id": str(row[f"{prefix}run_id"]), "goal": row[f"{prefix}goal"],
+            "run_id": str(row[f"{prefix}run_id"]), "goal": goal,
             "status": "hidden", "error_code": None, "created_at": None,
             "recorded_at": row[f"{prefix}created_at"].isoformat(),
             "continued_from_id": None, "reverted": None, "history_hidden": True,
@@ -348,12 +372,19 @@ def read_list(session, ctx, page):
         .mappings()
         .all()
     )
+    shown = rows[: page.page_size]
+    hidden = source_hidden(session, [
+        row[f"{prefix}run_id"] for row in shown
+        for prefix in (("latest_", "matched_") if q else ("latest_",))
+        if row[f"{prefix}status"] != "hidden"
+    ])
     items = []
-    for row in rows[: page.page_size]:
+    for row in shown:
         item = _metadata(row, row["run_count"], include_project=page.project_id is not None)
         item.update(
-            latest_run=_head(row, "latest_"),
-            matched_run={**_head(row, "matched_"), "match_kind": row["match_kind"]} if q else None,
+            latest_run=_head(row, "latest_", hidden),
+            matched_run={**_head(row, "matched_", hidden), "match_kind": row["match_kind"]}
+            if q else None,
         )
         items.append(item)
     return {
@@ -414,11 +445,15 @@ def read_runs(session, ctx, session_id, page):
         .mappings()
         .all()
     )
+    shown = rows[: page.page_size]
+    hidden = source_hidden(
+        session, [row["run_id"] for row in shown if row["status"] != "hidden"]
+    )
     items = []
-    for row in rows[: page.page_size]:
+    for row in shown:
         if row["continued_from_id"] is not None and not row["previous_visible"]:
             raise DomainError("INTEGRITY_MISMATCH", "会话内原运行关系无法完整核对。", 409)
-        item = _head(row)
+        item = _head(row, hidden=hidden)
         item["conversation"] = {
             "previous_run_id": item["continued_from_id"],
             "next_run_id": str(row["next_run_id"])

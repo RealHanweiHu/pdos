@@ -31,18 +31,23 @@ def required(run):
     return run.state == "waiting_input" and run.error_code == "EXTERNAL_OUTCOME_UNKNOWN"
 
 
+_MISS = object()
+
+
 def completed_record(session, run):
     # A model may use any business-result field name. Only this server-written,
     # append-only event proves that technical reconciliation actually happened.
-    event = session.scalar(
-        select(AgentEvent)
-        .where(
-            AgentEvent.run_id == run.id,
-            AgentEvent.body["type"].astext == "run_reconciled",
+    event = _page_event(session, run)
+    if event is _MISS:
+        event = session.scalar(
+            select(AgentEvent)
+            .where(
+                AgentEvent.run_id == run.id,
+                AgentEvent.body["type"].astext == "run_reconciled",
+            )
+            .order_by(AgentEvent.sequence.desc())
+            .limit(1)
         )
-        .order_by(AgentEvent.sequence.desc())
-        .limit(1)
-    )
     if event is None:
         return None
     keys = {
@@ -62,6 +67,34 @@ def completed_record(session, run):
     if event.body.get("event_id") != str(event.id) or not keys <= event.body.keys():
         raise DomainError("SOURCE_UNAVAILABLE", "原核对记录无法与实际运行事件核对。")
     return {key: event.body[key] for key in keys}
+
+
+def _page_event(session, run):
+    """D757: the latest run_reconciled event of a run a page check covers, else ``_MISS``.
+
+    The page reads these events for all its covered runs in one query, under the same
+    RLS and snapshot, and keeps only the event rows it read: nothing is made or written
+    here. A covered run with no such row gets None from that same read; a run the page
+    did not cover is queried by ``completed_record`` exactly as before.
+    """
+    from pdos_next.agent.enterprise_search.assistant_ledger import page_memo
+
+    page = page_memo(session)
+    if page is None or run.id not in page["covered"]:
+        return _MISS
+    if page["reconciled"] is None:
+        read = set(page["covered"])
+        latest = {}
+        for event in session.scalars(select(AgentEvent).where(
+            AgentEvent.run_id.in_(read),
+            AgentEvent.body["type"].astext == "run_reconciled",
+        )).all():
+            if event.run_id not in latest or event.sequence > latest[event.run_id].sequence:
+                latest[event.run_id] = event
+        page["reconciled"] = {"read": read, "events": latest}
+    if run.id not in page["reconciled"]["read"]:
+        return _MISS
+    return page["reconciled"]["events"].get(run.id)
 
 
 def owner(session, ctx, run):

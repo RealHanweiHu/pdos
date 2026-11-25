@@ -1,0 +1,8 @@
+start 2026-11-25T08:12:54Z
+ 0:12  up 2 days, 23:15, 2 users, load averages: 15.09 16.41 18.28
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=23658595)	100%; charged; 0:00 remaining present: true
+end 2026-11-25T08:24:59Z
+ 0:24  up 2 days, 23:27, 2 users, load averages: 24.67 22.16 19.69
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=23658595)	100%; charged; 0:00 remaining present: true

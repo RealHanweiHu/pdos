@@ -1,0 +1,13 @@
+   45.2 ms/req  n/req= 1.0  max= 126.3  SELECT agent_runs.category_id, agent_runs.product_id, agent_runs.proposal_id, agent_runs.project_id, agent_runs.session_id, agent_runs.continued_from_
+   44.7 ms/req  n/req= 3.0  max=  29.9  WITH readable_sessions AS (SELECT agent_sessions.id AS session_id, agent_sessions.tenant_id AS tenant_id, agent_sessions.owner_id AS owner_id, agent_s
+   34.1 ms/req  n/req= 1.0  max= 148.1  WITH RECURSIVE conversation_lineage(id, continued_from_id) AS (SELECT agent_runs.id AS id, agent_runs.continued_from_id AS continued_from_id FROM agen
+   31.8 ms/req  n/req= 1.0  max= 112.8  SELECT agent_tool_calls.run_id, agent_tool_calls.call_key, agent_tool_calls.tool, agent_tool_calls.input_digest, agent_tool_calls.execution_binding, a
+    7.3 ms/req  n/req= 2.0  max=  18.9  SELECT set_config('pdos.tenant_id', %(tenant)s, true), set_config('pdos.actor_id', %(actor)s, true), set_config('pdos.requester_id', %(requester)s, tr
+    6.8 ms/req  n/req= 1.0  max=  19.3  SELECT agent_work_states.session_id, agent_work_states.owner_id, agent_work_states.run_id, agent_work_states.revision, agent_work_states.origin, agent
+    6.7 ms/req  n/req= 1.0  max=  17.9  SELECT agent_session_bindings.tenant_id, agent_session_bindings.session_id, agent_session_bindings.proposal_id FROM agent_session_bindings WHERE (agen
+    5.3 ms/req  n/req= 3.0  max=   6.5  SELECT principals.name, principals.kind, principals.active, principals.access_epoch, principals.id, principals.tenant_id, principals.created_at FROM p
+    5.1 ms/req  n/req= 1.0  max=  13.0  WITH RECURSIVE page_lineage(id, continued_from_id) AS (SELECT agent_runs.id AS id, agent_runs.continued_from_id AS continued_from_id FROM agent_runs W
+    4.6 ms/req  n/req= 1.0  max=  12.9  SELECT agent_sessions.category_id, agent_sessions.product_id, agent_sessions.proposal_id, agent_sessions.project_id, agent_sessions.owner_id, agent_se
+    3.6 ms/req  n/req= 1.0  max=  12.8  WITH enterprise_readable_artifacts AS (SELECT %(param_1)s::VARCHAR AS source_type, artifact_versions.id AS source_id, artifact_versions.tenant_id AS t
+    2.6 ms/req  n/req= 1.0  max=   6.3  SET TRANSACTION READ ONLY
+    2.4 ms/req  n/req= 1.0  max=   7.2  SELECT transaction_timestamp() AS transaction_timestamp_1

@@ -2810,3 +2810,27 @@ availability=not_applicable（须写理由）只豁免值未知/冲突条件；i
 - 不改变：条目的存储形状与领域核对；`proposal.create` 仍接受完整条目（兼容），只是技能不再这样用；P190 的抽取行投影（客户需求提案的规格条目照 rfq_extraction 的写法）；T1/T0 档位与确认。
 - 影响：proposal_drafting 在 RFQ 运行里也预加载，改它会改变 RFQ 运行行为，虽然不触发 rfq_extraction 的重审；上线时间按用户审完资格集第十一轮之后定。代码在独立分支 `claude/d749-proposal-skeleton`（基于 `da8163ef`），与主检出未提交的 P190 不改同一函数，合并时两处调用点按“先 P190 投影、再参数补全”的顺序放在一起。
 - 判据：无库与隔离库测试覆盖补全、不一致拒收、参数不在本品类、待映射照写、`proposal.create` 与 `proposal.item.patch` 两条路径、候选补全；真实模型按 D680 的做法验证两轮：品类页预填只产骨架候选且通过校验；本人保存后同一会话继续，规格与商务目标分批写入成功。
+
+<a id="p201"></a>
+
+### P201 资料不可读的运行在单次读取和各列表里一样显示为隐藏；按页核对的缓存只活在一次核对里（Claude 2026-11-25 定，依 11-17 授权；欠债总表 D757 第二步；细化 10-28 企业依赖结论“扫描失效后历史回答和引用都隐藏”）
+
+- 起因：D757。小Pai 检索类运行的引用记在读取账本里，`agent_runs.read_sources` 是空的。单次读取按账本逐条现查，有一条不可读就整次隐藏，直接回 403；会话列表、会话运行和运行历史只按 RLS 看运行行，看不到账本，照常列出。页面上就成了“列表正常，点开报错，下面是空欢迎页”。
+- 决定：
+  1. 单次读取先做原有的范围核对（运行、会话、提案），再按账本现查。资料不可读时，返回已有的隐藏形状（`owner_history.hidden_detail`：只保留本人原话，去掉页面附带资料，`hidden_reason: source_unavailable`，链接不可用），不再回 403。记录时间用运行自己的创建时间。
+  2. 会话列表（最新一轮和搜索命中）、会话运行、运行历史，对本页的运行用同一个判断（`assistant_answer.hidden_runs` → `readable_runs`）批量现查，不可读的标成同样的隐藏头。前端已有的隐藏头渲染不变。
+  3. 列表核对按页一次取齐：`readable_runs` 打开一页核对（`assistant_ledger.page_pass`），先用几条集合查询读出本页运行及其祖先的工具调用、工作状态、人员、会话、品类、产品、项目；祖先链、会话绑定、run_reconciled 事件在第一次用到时为本页一次读出；授权按输入记住。各处核对照原样执行，只是读的是这一页取到的行。
+  4. 这个缓存的边界：
+     - 只活在一次 `readable_runs` 调用里，就是调用方的同一个事务和同一个读快照。调用开始时建，返回时丢；外层已有的核对缓存（D268）原样还给外层。不放模块级，不跨调用、请求、会话或租户复用。
+     - 命中就用，没命中就照原样查库。缓存里缺的、少的，结果和不用缓存完全一样。
+     - 授权的缓存键包含它读到的全部输入：租户、写入者、请求者、品类、产品、提案、项目，全部取自服务器按运行建出的 RunScope，不用模型参数；钉钉和自动化两个按运行的守卫每次照跑。
+     - run_reconciled 事件只放读出来的行，缓存里不生成、不补写事件；本页覆盖的运行没有该事件，就是这次读取的结果“没有”，不在覆盖范围的运行照原样查。
+  5. 不在一页核对里时（Agent 执行、续接核对、钉钉投影等），各处行为完全不变。
+- 为什么这样定：
+  - 隐藏是 10-28 定下的设计，问题只在两边判断不一致。用同一个函数，列表和单次读取就不会再说两样话；保留本人原话，页面能说明“原回答依据的资料已不可读”，而不是报错。
+  - 隐藏形状不泄露回答、来源、过程或链接，和 RLS 挡住整行时的隐藏头相同；原话本来就在列表里可见。
+  - 不按页批量的话，每条运行要现查十几到几十条 SQL，续接链上还会重复证明前轮，列表 p95 从 0.2–0.3 秒涨到 1.2–3.5 秒（机器高负载下，按开关倍数看约 7–18 倍）。按页一次取齐后条数和页大小无关。
+  - 缓存涉及权限，所以把边界写死：短命、按输入取键、取不到就照原样查，结果和逐条核对一致。
+- 不改变：账本核对和来源现查的全部规则；RLS；资料更新后保留原回答并提示的做法；过程、事件流、续接、候选等单次接口的现有核对（事件流读到隐藏运行仍按原样报不可用，前端读到隐藏就不再拉过程）；摘要运行和项目历史回答各自的现有核对。
+- 影响：`agent/session/api.py`（read、history）、`agent/session/session_views.py`（会话列表、会话运行，`source_hidden`）、`agent/session/owner_history.py`（`source_hidden_goal`）、`agent/enterprise_search/assistant_answer.py`（`hidden_runs`、`stored_answer(actual=)`、`SOURCE_CHECK_COLUMNS`）、`agent/enterprise_search/assistant_ledger.py`（`page_pass`、`prefetch`、`page_memo`，D268 缓存的作用域写进注释）、`agent/enterprise_search/assistant_inheritance.py`、`agent/session/conversation.py`（`lineage` 拆出 `_lineage_rows`，校验不变）、`agent/session/context_restart.py`、`agent/session/session_bindings.py`、`agent/session/scope_loader.py`（`authority` 拆出 `_shared_authority`）、`agent/governance/run_reconciliation.py`。原来断言 403 的测试改成断言隐藏形状。
+- 判据：隔离库上 `test_page_source_check_pg.py` 5 项通过：缓存只活在一次核对里，外层核对缓存原样还回；个人页和品类页开关缓存逐条一致，页里有撤回资料、撤销受众授权使续接链断开、会话改绑到保存的提案、partial、没有 run_reconciled 事件的 failed 前轮、对账关闭的前轮；run_reconciled 事件只来自读出的行，覆盖范围外照原样查；三种列表读取的 SQL 条数不随页增长。原来断言 403 的测试改为断言隐藏形状后通过。受影响的 42 个测试文件和干净 HEAD 对照，没有新增失败。计时见 [证据](../reports/evidence/d757-list-hidden-20261125/README.md)：开启核对时，会话列表、会话运行、运行历史的 SQL 是 16、18、15 条，与页大小无关（原来是 144、345、397 条）；两次交替计时共 9 个开关倍数，7 个在 2 倍以内，另两个是 2.04× 和 2.11×（高负载时），余下耗时主要是核对重读本页运行行。

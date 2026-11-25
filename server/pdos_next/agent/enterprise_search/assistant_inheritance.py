@@ -25,7 +25,12 @@ def _ancestors(session, identities):
     Each later round's registry needs the same ancestors again, and their full
     versions made that the largest read of a long session's guard.
     """
-    known = ledger.pass_memo(session, "runs")
+    memo = ledger.pass_memo(session, "runs")
+    page = ledger.page_memo(session)
+    # Inside a page check (D757) rows live in the page cache, read under the same RLS,
+    # and end with it; otherwise in the D268 pass memo as before.
+    store = page["runs"] if page is not None else memo
+    known = {**(memo or {}), **store} if page is not None else memo
     wanted = [identity for identity in identities if known is None or identity not in known]
     rows = (
         session.scalars(
@@ -36,12 +41,25 @@ def _ancestors(session, identities):
     )
     by_id = {row.id: row for row in rows}
     if known is not None:
-        known.update(by_id)
+        store.update(by_id)
         by_id.update((identity, known[identity]) for identity in identities if identity in known)
     return by_id
 
 
 def registry(session, run, *, include_self=False):
+    page = ledger.page_memo(session)
+    if page is None:
+        return _registry(session, run, include_self=include_self)
+    # D757: a page resolves each run's citation registry once, however many later
+    # rounds on the page inherit from it.
+    key = (run.id, include_self)
+    if key not in page["registry"]:
+        page["registry"][key] = _registry(session, run, include_self=include_self)
+    roots, ordered = page["registry"][key]
+    return deepcopy(roots), list(ordered)
+
+
+def _registry(session, run, *, include_self=False):
     parents = lineage(session, run)
     identities = [row.id for row in parents]
     by_id = _ancestors(session, identities)

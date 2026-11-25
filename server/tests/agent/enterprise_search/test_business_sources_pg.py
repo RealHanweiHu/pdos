@@ -203,4 +203,6 @@ def test_actual_quality_capa_change_build_and_run_sources_keep_scope_and_fixed_p
         session.get(Artifact, UUID(root)).status = "withdrawn"
     assert native_search(person, str(work.issue_id), ["issue"])["items"] == []
     saved = person.client.get(run_path, headers=person.headers)
-    assert saved.status_code == 403
+    # D757: a withdrawn cited root hides the answer and keeps the owner's words.
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["status"] == "hidden" and saved.json()["result"] is None

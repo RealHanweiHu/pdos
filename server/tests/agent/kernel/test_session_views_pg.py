@@ -364,9 +364,11 @@ def test_get_projection_selects_only_heads_and_keeps_all_closed_loop_counts_unch
     finally:
         event.remove(setup.engine, "before_cursor_execute", observed)
     assert not any("FOR UPDATE" in sql or "FOR SHARE" in sql for sql in statements)
+    # D757: the batch source check reads each head's Run scope and versions (never the
+    # answer body or intent) so the list hides the same Runs as their own read.
     assert not any(
         f"agent_runs.{column}" in sql
-        for column in ("result", "read_sources", "versions", "customer_identities", "intent_key")
+        for column in ("result", "read_sources", "intent_key")
         for sql in statements
     )
     assert counts(setup) == before

@@ -1,0 +1,152 @@
+{
+  "session_list": {
+    "items": 4,
+    "total": 16,
+    "groups": [
+      [
+        "SELECT",
+        3
+      ],
+      [
+        "SELECT principals",
+        3
+      ],
+      [
+        "WITH agent_runs",
+        2
+      ],
+      [
+        "SET",
+        1
+      ],
+      [
+        "WITH agent_sessions",
+        1
+      ],
+      [
+        "SELECT agent_runs",
+        1
+      ],
+      [
+        "SELECT agent_tool_calls",
+        1
+      ],
+      [
+        "SELECT agent_work_states",
+        1
+      ],
+      [
+        "SELECT agent_sessions",
+        1
+      ],
+      [
+        "SELECT agent_session_bindings",
+        1
+      ],
+      [
+        "WITH artifact_versions",
+        1
+      ]
+    ]
+  },
+  "session_runs": {
+    "items": 5,
+    "total": 18,
+    "groups": [
+      [
+        "SELECT",
+        3
+      ],
+      [
+        "SELECT principals",
+        3
+      ],
+      [
+        "WITH agent_sessions",
+        3
+      ],
+      [
+        "WITH agent_runs",
+        2
+      ],
+      [
+        "SET",
+        1
+      ],
+      [
+        "SELECT agent_runs",
+        1
+      ],
+      [
+        "SELECT agent_tool_calls",
+        1
+      ],
+      [
+        "SELECT agent_work_states",
+        1
+      ],
+      [
+        "SELECT agent_sessions",
+        1
+      ],
+      [
+        "SELECT agent_session_bindings",
+        1
+      ],
+      [
+        "WITH artifact_versions",
+        1
+      ]
+    ]
+  },
+  "history": {
+    "items": 8,
+    "total": 15,
+    "groups": [
+      [
+        "SELECT principals",
+        3
+      ],
+      [
+        "SELECT",
+        2
+      ],
+      [
+        "WITH agent_runs",
+        2
+      ],
+      [
+        "SET",
+        1
+      ],
+      [
+        "WITH agent_sessions",
+        1
+      ],
+      [
+        "SELECT agent_runs",
+        1
+      ],
+      [
+        "SELECT agent_tool_calls",
+        1
+      ],
+      [
+        "SELECT agent_work_states",
+        1
+      ],
+      [
+        "SELECT agent_sessions",
+        1
+      ],
+      [
+        "SELECT agent_session_bindings",
+        1
+      ],
+      [
+        "WITH artifact_versions",
+        1
+      ]
+    ]
+  }
+}

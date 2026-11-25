@@ -207,7 +207,10 @@ def test_fixed_execution_and_professional_records_are_citable_without_raw_measur
     saved = person.client.get(
         f"/v1/categories/{person.category}/agent-runs/{build_scope.run_id}", headers=person.headers
     )
-    assert saved.status_code == 403
+    # D757: a withdrawn cited source hides the answer and keeps the owner's words.
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["status"] == "hidden" and saved.json()["result"] is None
+    assert build_citation["quote"] not in saved.text
 
 
 @pytest.mark.skipif(

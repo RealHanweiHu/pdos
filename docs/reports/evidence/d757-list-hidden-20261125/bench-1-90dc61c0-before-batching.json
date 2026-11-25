@@ -1,0 +1,95 @@
+{
+  "sessions": 20,
+  "chain": 10,
+  "runs": 30,
+  "rounds": 40,
+  "build_seconds": 747.2,
+  "readable": {
+    "session_list_20/on": {
+      "n": 40,
+      "p50_ms": 1661.8,
+      "p95_ms": 2110.6,
+      "max_ms": 2190.4,
+      "sql_statements": 222
+    },
+    "session_list_20/off": {
+      "n": 40,
+      "p50_ms": 142.6,
+      "p95_ms": 255.0,
+      "max_ms": 327.8,
+      "sql_statements": 8
+    },
+    "session_runs_20/on": {
+      "n": 40,
+      "p50_ms": 4807.9,
+      "p95_ms": 5258.4,
+      "max_ms": 5702.7,
+      "sql_statements": 594
+    },
+    "session_runs_20/off": {
+      "n": 40,
+      "p50_ms": 173.7,
+      "p95_ms": 359.7,
+      "max_ms": 487.6,
+      "sql_statements": 10
+    },
+    "history_50/on": {
+      "n": 40,
+      "p50_ms": 5481.0,
+      "p95_ms": 5898.6,
+      "max_ms": 6145.1,
+      "sql_statements": 703
+    },
+    "history_50/off": {
+      "n": 40,
+      "p50_ms": 191.2,
+      "p95_ms": 296.0,
+      "max_ms": 507.5,
+      "sql_statements": 7
+    },
+    "single_read/on": {
+      "n": 40,
+      "p50_ms": 912.4,
+      "p95_ms": 1349.5,
+      "max_ms": 1595.6,
+      "sql_statements": 110
+    },
+    "single_read/off": {
+      "n": 40,
+      "p50_ms": 905.1,
+      "p95_ms": 1296.0,
+      "max_ms": 1381.3,
+      "sql_statements": 110
+    }
+  },
+  "all_hidden": {
+    "session_list_20/on": {
+      "n": 40,
+      "p50_ms": 1560.2,
+      "p95_ms": 2067.9,
+      "max_ms": 2336.8,
+      "sql_statements": 222
+    },
+    "session_runs_20/on": {
+      "n": 40,
+      "p50_ms": 4388.0,
+      "p95_ms": 4824.1,
+      "max_ms": 4992.0,
+      "sql_statements": 594
+    },
+    "history_50/on": {
+      "n": 40,
+      "p50_ms": 4974.2,
+      "p95_ms": 5540.5,
+      "max_ms": 5721.2,
+      "sql_statements": 703
+    },
+    "single_read/on": {
+      "n": 40,
+      "p50_ms": 727.9,
+      "p95_ms": 873.1,
+      "max_ms": 994.7,
+      "sql_statements": 96
+    }
+  }
+}

@@ -6,15 +6,47 @@ from pdos_next.errors import DomainError
 
 from .models import AgentRun, AgentSession, AgentSessionBinding
 
+_MISS = object()
+
 
 def current_proposal_id(session, conversation):
-    bound = session.scalar(
-        select(AgentSessionBinding.proposal_id).where(
-            AgentSessionBinding.tenant_id == conversation.tenant_id,
-            AgentSessionBinding.session_id == conversation.id,
+    bound = _page_binding(session, conversation)
+    if bound is _MISS:
+        bound = session.scalar(
+            select(AgentSessionBinding.proposal_id).where(
+                AgentSessionBinding.tenant_id == conversation.tenant_id,
+                AgentSessionBinding.session_id == conversation.id,
+            )
         )
-    )
     return bound if bound is not None else conversation.proposal_id
+
+
+def _page_binding(session, conversation):
+    """D757: every covered session's binding, read once per page check, else ``_MISS``.
+
+    (tenant_id, session_id) is unique, so each entry is the row the query above returns,
+    under the same RLS; a session the page did not cover is queried as before.
+    """
+    from sqlalchemy import tuple_
+
+    from pdos_next.agent.enterprise_search.assistant_ledger import page_memo
+
+    page = page_memo(session)
+    if page is None:
+        return _MISS
+    if page["bindings"] is None:
+        covered = sorted(page["sessions"], key=str)
+        rows = session.execute(select(
+            AgentSessionBinding.tenant_id, AgentSessionBinding.session_id,
+            AgentSessionBinding.proposal_id,
+        ).where(tuple_(AgentSessionBinding.tenant_id, AgentSessionBinding.session_id).in_(
+            covered
+        ))).all() if covered else []
+        page["bindings"] = dict.fromkeys(covered)
+        page["bindings"].update(
+            ((tenant, identity), proposal) for tenant, identity, proposal in rows
+        )
+    return page["bindings"].get((conversation.tenant_id, conversation.id), _MISS)
 
 
 def bind_saved_proposal(session, ctx, receipt, proposal):

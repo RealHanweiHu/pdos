@@ -407,7 +407,10 @@ def router(engine, *, context_dependency, ports: ApiPorts):
     @result.get("/v1/categories/{category_id}/agent-runs/{run_id}")
     @result.get("/v1/personal/agent-runs/{run_id}")
     def read(run_id: UUID, ctx=run_dependency):
-        from pdos_next.agent.enterprise_search.assistant_answer import stored_answer
+        from pdos_next.agent.enterprise_search.assistant_answer import (
+            readable_runs,
+            stored_answer,
+        )
         from pdos_next.agent.governance.run_reconciliation import completed_record
         from pdos_next.agent.subtasks.research_result import retained
 
@@ -425,16 +428,6 @@ def router(engine, *, context_dependency, ports: ApiPorts):
                 if recorded:
                     return hidden_detail(recorded[0])
             row = visible_run(s, ctx, actual)
-            from pdos_next.domain.my_work.summary_runtime import checked_result
-
-            answer = checked_result(s, ctx, row)
-            if answer is None:
-                answer = stored_answer(s, row)
-            from pdos_next.agent.domain_bindings.project_current_context import (
-                checked_result as checked_project_result,
-            )
-
-            answer = checked_project_result(s, ctx, row, answer)
             conversation = s.get(AgentSession, row.session_id)
             if conversation is None:
                 raise DomainError("FORBIDDEN_SCOPE", "原会话不在当前可读范围。", 403)
@@ -443,6 +436,23 @@ def router(engine, *, context_dependency, ports: ApiPorts):
                 from pdos_next.domain.categories.preproject.access import proposal
 
                 proposal(s, ctx, session_proposal_id)
+            # D757: after the scope checks, the check every Session list also uses. A Run
+            # whose carried sources are gone reads as the same hidden head, not a bare 403.
+            sources = readable_runs(s, [row]).get(row.id)
+            if sources is None:
+                from .owner_history import hidden_detail, source_hidden_goal
+
+                return hidden_detail(source_hidden_goal(row, conversation, session_proposal_id))
+            from pdos_next.domain.my_work.summary_runtime import checked_result
+
+            answer = checked_result(s, ctx, row)
+            if answer is None:
+                answer = stored_answer(s, row, sources)
+            from pdos_next.agent.domain_bindings.project_current_context import (
+                checked_result as checked_project_result,
+            )
+
+            answer = checked_project_result(s, ctx, row, answer)
             revert_result = None
             if row.revert_receipt_id:
                 from pdos_next.core.models import Receipt
@@ -656,6 +666,8 @@ def router(engine, *, context_dependency, ports: ApiPorts):
         project_id: UUID | None = None,
         ctx=run_dependency,
     ):
+        from pdos_next.agent.enterprise_search.assistant_answer import hidden_runs
+
         from .session_views import _after, _anchor, _head, _human, _runs, _sessions
 
         with transaction(ctx, read_snapshot=True) as s:
@@ -675,10 +687,11 @@ def router(engine, *, context_dependency, ports: ApiPorts):
             readable = {row.id: row for row in s.scalars(select(AgentRun).where(
                 AgentRun.id.in_([row["run_id"] for row in page if row["status"] != "hidden"]),
             ))} if page else {}
+            hidden = hidden_runs(s, list(readable.values()))
             items = []
             for head in page:
-                if head["status"] == "hidden":
-                    items.append({**_head(head),
+                if head["status"] == "hidden" or head["run_id"] in hidden:
+                    items.append({**_head(head, hidden=hidden),
                         "product_id": str(head["product_id"]) if head["product_id"] else None,
                         "proposal_id": None,
                         "project_id": str(head["project_id"]) if head["project_id"] else None})

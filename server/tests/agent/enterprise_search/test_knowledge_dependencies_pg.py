@@ -70,6 +70,13 @@ def history(setup, scope):
     return setup.client.get(f"/v1/personal/agent-runs/{scope.run_id}", headers=setup.headers)
 
 
+def hidden(response):
+    """D757: an answer whose dependency is no longer readable reads as the hidden head."""
+    assert response.status_code == 200, response.text
+    assert response.json()["status"] == "hidden" and response.json()["result"] is None
+    return True
+
+
 def test_artifact_dependency_update_keeps_answer_but_never_extracts_a_new_body(setup):
     source = register(setup, "知识的合成依据", "更换密封圈。")
     owner, scope, adapter, client, _output, selected = knowledge(setup, {
@@ -122,7 +129,7 @@ def test_artifact_dependency_update_keeps_answer_but_never_extracts_a_new_body(s
     assert client.calls == 3
     with Session(setup.admin) as session, session.begin():
         session.get(Artifact, source).status = "withdrawn"
-    assert history(setup, scope).status_code == 403
+    assert hidden(history(setup, scope))
     with pytest.raises(DomainError):
         child_owner.check_conversation(child)
     assert client.calls == 3
@@ -192,7 +199,7 @@ def test_claim_dependency_keeps_fixed_root_and_named_withdrawal_in_the_read_proo
         assert withdrawn.status_code == 200, withdrawn.text
     with Session(setup.admin) as session:
         assert session.get(Artifact, newer).status == "active"
-    assert history(setup, scope).status_code == 403
+    assert hidden(history(setup, scope))
     assert client.calls == 3 and client.child_calls == 0
     owner.store.current(scope)
 
@@ -212,7 +219,7 @@ def test_updated_knowledge_dependency_still_uses_actual_original_scan_proofs(sec
     configuration = replace(work.runtime.configuration, scanner=replace(
         work.runtime.configuration.scanner, rules_version="knowledge-dependency-changed@2"))
     configure(setup.engine, replace(work.runtime, configuration=configuration))
-    assert history(setup, scope).status_code == 403
+    assert hidden(history(setup, scope))
     assert work.scanner.calls == scans and client.calls == 3 and client.child_calls == 0
 
 
@@ -237,7 +244,7 @@ def test_registered_snapshot_dependency_is_signed_without_original_text_and_cann
     with Session(setup.admin) as session, session.begin():
         session.delete(session.scalar(select(Grant).where(
             Grant.category_id == setup.category, Grant.principal_id == setup.human)))
-    assert history(setup, scope).status_code == 403
+    assert hidden(history(setup, scope))
     assert client.calls == 3 and client.child_calls == 0
 
 

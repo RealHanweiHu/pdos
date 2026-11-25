@@ -503,7 +503,16 @@ def test_saved_answer_and_carried_history_recheck_sources_without_inference(setu
             adapter.restore_extract(scope, {"citation_ids": [source["citation_id"]]}, {"rows": []})
         assert stale.value.code == "SOURCE_STALE"
     else:
-        assert saved.status_code == 403 and "更换密封圈" not in saved.text
+        # D757: the read keeps the owner's words in the hidden shape instead of a bare 403.
+        assert saved.status_code == 200, saved.text
+        hidden = saved.json()
+        assert hidden["status"] == "hidden" and hidden["history_hidden"] is True
+        assert hidden["hidden_reason"] == "source_unavailable" and hidden["result"] is None
+        assert hidden["goal"] == "以前漏气怎么处理？" and hidden["created_at"] is None
+        assert hidden["conversation"] == {
+            "previous_run_id": None, "next_run_id": None, "links_unavailable": True,
+        }
+        assert "更换密封圈" not in saved.text
         assert events.status_code == document.status_code == 403
         assert "更换密封圈" not in events.text + document.text
         assert products.status_code == 200 and products.json()["items"] == []
@@ -522,7 +531,39 @@ def test_saved_answer_and_carried_history_recheck_sources_without_inference(setu
             child_adapter.guard(child)
         with pytest.raises(DomainError):
             child_owner.check_conversation(child)
+    states = consistent_heads(setup, session_id)
+    assert states[str(scope.run_id)] == ("completed" if change == "updated" else "hidden")
     assert client.calls == 5
+
+
+def consistent_heads(setup, session_id):
+    """D757: every list marks hidden exactly the runs whose own read is hidden."""
+    def get(route, *, answer=False):
+        response = setup.client.get(route, headers=setup.headers)
+        assert response.status_code == 200, response.text
+        if not answer:
+            assert "更换密封圈" not in response.text
+        return response.json()
+
+    runs = get(f"/v1/personal/agent-sessions/{session_id}/runs")["items"]
+    states = {item["run_id"]: item["status"] for item in runs}
+    [latest] = [item["latest_run"] for item in get("/v1/personal/agent-sessions")["items"]
+                if item["session_id"] == str(session_id)]
+    history = {item["run_id"]: item for item in get("/v1/personal/agent-runs")["items"]}
+    for item in [latest, *runs, *(history[identity] for identity in states)]:
+        assert item["status"] == states[item["run_id"]]
+        if item["status"] == "hidden":
+            assert item["history_hidden"] is True and item["created_at"] is None
+            assert item["recorded_at"] and item["goal"] == "以前漏气怎么处理？"
+    for item in runs:
+        if item["status"] == "hidden":
+            assert item["conversation"] == {
+                "previous_run_id": None, "next_run_id": None, "links_unavailable": True,
+            }
+        read = get(f"/v1/personal/agent-runs/{item['run_id']}",
+                   answer=item["status"] != "hidden")
+        assert (read["status"] == "hidden") == (item["status"] == "hidden")
+    return states
 
 
 def test_history_page_outside_frozen_recent_turns_retains_source_revocation_guard(setup):
@@ -599,4 +640,5 @@ def test_history_page_outside_frozen_recent_turns_retains_source_revocation_guar
     with pytest.raises(DomainError):
         adapter.guard(scope)
     saved = setup.client.get(f"/v1/personal/agent-runs/{scope.run_id}", headers=setup.headers)
-    assert saved.status_code == 403 and "更换密封圈" not in saved.text
+    assert saved.status_code == 200 and "更换密封圈" not in saved.text  # D757: hidden head
+    assert saved.json()["status"] == "hidden" and saved.json()["result"] is None

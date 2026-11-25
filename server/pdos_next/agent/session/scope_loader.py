@@ -70,6 +70,27 @@ class ScopeLoader:
             from pdos_next.domain.automations.service_runtime import run_binding
 
             run_binding(session, session.get(AgentRun, scope.run_id))
+        # D757: within one page check, the checks below are proven once per distinct
+        # input. Every field they read is in the key, all from the server-built RunScope
+        # (never model arguments); the per-Run guards above still run on every call.
+        from pdos_next.agent.enterprise_search.assistant_ledger import page_memo
+
+        page = page_memo(session)
+        if page is None:
+            return self._shared_authority(session, scope)
+        key = (scope.tenant_id, scope.writer_id, scope.requester_id, scope.category_id,
+               scope.product_id, scope.proposal_id, getattr(scope, "project_id", None))
+        outcome = page["authority"].get(key)
+        if outcome is None:
+            try:
+                self._shared_authority(session, scope)
+                outcome = page["authority"][key] = (None,)
+            except DomainError as error:
+                outcome = page["authority"][key] = (error,)
+        if outcome[0] is not None:
+            raise outcome[0]
+
+    def _shared_authority(self, session, scope):
         for person in {scope.writer_id, scope.requester_id}:
             row = session.get(Principal, person)
             if not row or row.tenant_id != scope.tenant_id or not row.active:

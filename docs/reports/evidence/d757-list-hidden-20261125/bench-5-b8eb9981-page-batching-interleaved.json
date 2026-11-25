@@ -1,0 +1,123 @@
+{
+  "sessions": 20,
+  "chain": 10,
+  "runs": 30,
+  "rounds": 40,
+  "build_seconds": 586.2,
+  "readable": {
+    "session_list_20/on": {
+      "n": 40,
+      "p50_ms": 283.8,
+      "p95_ms": 574.3,
+      "max_ms": 674.2,
+      "sql_statements": 16
+    },
+    "session_list_20/off": {
+      "n": 40,
+      "p50_ms": 97.8,
+      "p95_ms": 272.6,
+      "max_ms": 357.5,
+      "sql_statements": 8
+    },
+    "session_runs_20/on": {
+      "n": 40,
+      "p50_ms": 237.6,
+      "p95_ms": 433.2,
+      "max_ms": 485.7,
+      "sql_statements": 18
+    },
+    "session_runs_20/off": {
+      "n": 40,
+      "p50_ms": 122.8,
+      "p95_ms": 212.5,
+      "max_ms": 253.2,
+      "sql_statements": 10
+    },
+    "history_50/on": {
+      "n": 40,
+      "p50_ms": 284.5,
+      "p95_ms": 396.1,
+      "max_ms": 521.7,
+      "sql_statements": 15
+    },
+    "history_50/off": {
+      "n": 40,
+      "p50_ms": 124.1,
+      "p95_ms": 264.0,
+      "max_ms": 391.9,
+      "sql_statements": 7
+    },
+    "single_read/on": {
+      "n": 40,
+      "p50_ms": 214.7,
+      "p95_ms": 339.0,
+      "max_ms": 443.3,
+      "sql_statements": 29
+    },
+    "single_read/off": {
+      "n": 40,
+      "p50_ms": 223.3,
+      "p95_ms": 352.5,
+      "max_ms": 422.3,
+      "sql_statements": 29
+    }
+  },
+  "all_hidden": {
+    "session_list_20/on": {
+      "n": 40,
+      "p50_ms": 274.6,
+      "p95_ms": 413.9,
+      "max_ms": 576.5,
+      "sql_statements": 16
+    },
+    "session_list_20/off": {
+      "n": 40,
+      "p50_ms": 101.2,
+      "p95_ms": 272.4,
+      "max_ms": 327.2,
+      "sql_statements": 8
+    },
+    "session_runs_20/on": {
+      "n": 40,
+      "p50_ms": 218.4,
+      "p95_ms": 325.3,
+      "max_ms": 522.4,
+      "sql_statements": 18
+    },
+    "session_runs_20/off": {
+      "n": 40,
+      "p50_ms": 131.9,
+      "p95_ms": 240.0,
+      "max_ms": 251.6,
+      "sql_statements": 10
+    },
+    "history_50/on": {
+      "n": 40,
+      "p50_ms": 298.3,
+      "p95_ms": 523.9,
+      "max_ms": 570.1,
+      "sql_statements": 15
+    },
+    "history_50/off": {
+      "n": 40,
+      "p50_ms": 134.7,
+      "p95_ms": 365.6,
+      "max_ms": 426.4,
+      "sql_statements": 7
+    },
+    "single_read/on": {
+      "n": 40,
+      "p50_ms": 168.9,
+      "p95_ms": 290.4,
+      "max_ms": 466.8,
+      "sql_statements": 15
+    },
+    "single_read/off": {
+      "n": 40,
+      "p50_ms": 152.3,
+      "p95_ms": 282.8,
+      "max_ms": 399.4,
+      "sql_statements": 15
+    }
+  }
+}

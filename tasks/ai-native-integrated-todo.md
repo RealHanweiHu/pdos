@@ -556,7 +556,7 @@ W3c · 想法已变但没有记录
     - 测试库、检查点库和草稿区副本都已销毁。
   - 下一批：D47、W4 小修合入后统一跑 PG 全量，再等你确认落地。
 - D756 〔未修〕11-24 做 UI 重设计时发现：`web/src/features/projects/project-personal-integration.test.mjs` 的“principal and requested-project changes hide the previous named summary synchronously”失败，报 `TypeError: requests.shift(...) is not a function`（测试第 33 行的 `ready`）。复现：在 `web/` 下运行 `node --test src/features/projects/project-personal-integration.test.mjs`。在干净的 HEAD `e28f5cd4` 临时工作树里同样失败（同文件另一条通过），与本轮 UI 改动无关。原因还没查，这次先不修。
-- D757 〔第一步已修·第二步待做〕11-24 在个人预览 3040 核对小Pai A 版时发现：有两个个人会话，在会话列表里正常列出（最新运行状态 `partial`，列表未标隐藏），但打开时读取运行 `GET /v1/personal/agent-runs/{id}` 返回 403，响应体是 `{"code":"FORBIDDEN_SCOPE","message":"这次回答依赖的资料已不可读取，原内容已隐藏。","detail":{"reason":"FORBIDDEN_SCOPE"}}`。两个会话的 `/v1/personal/agent-sessions/{session}/runs` 读取都返回 200。
+- D757 〔第一步已提交·第二步已修未提交〕11-24 在个人预览 3040 核对小Pai A 版时发现：有两个个人会话，在会话列表里正常列出（最新运行状态 `partial`，列表未标隐藏），但打开时读取运行 `GET /v1/personal/agent-runs/{id}` 返回 403，响应体是 `{"code":"FORBIDDEN_SCOPE","message":"这次回答依赖的资料已不可读取，原内容已隐藏。","detail":{"reason":"FORBIDDEN_SCOPE"}}`。两个会话的 `/v1/personal/agent-sessions/{session}/runs` 读取都返回 200。
   - 「只看 A3 这个项目，三句话以内回答」：会话 `c908f73c-0e90-47b1-ad9d-89dfa3e6b87a`，运行 `a6a633d2-4e4c-4f22-98bb-f03a132f323f`。
   - 「帮我查一下公司资料里桌面空气净化器相关的项目，各自处在什么阶段」：会话 `41f343cf-1f8d-45ff-ad4c-26f65cec3c9e`，运行 `37318e10-7b23-4172-83c0-ddfbd695523b`。
   - 同日 09:50 预览重启后又多一个，响应体相同：「创建品类并调研竞品 · 锂电池桨板泵」，会话 `2f423d8b-be1a-4acb-a1b4-416ef9dc2dd2`，运行 `4fd3b95b-10a8-484f-b45c-534fed611be3`（创建于 09:36:45 UTC，列表状态 `partial`）。其余 8 个个人会话的最新运行都能正常读取。
@@ -571,7 +571,7 @@ W3c · 想法已变但没有记录
     - 修法建议（只列文件，未改）：
       1. 根因，让续期失败可以重试。`server/pdos_next/originals/security.py` 的 `scan_requested`：当前请求拿到干净回执，却因 `SCAN_BUDGET_EXPIRED` 或 `SCAN_TIME_INVALID` 判为过期时，抛可重试错误，交给 Activity 重试（现在是静默返回 `stale`）；重试用完后，存一条带原因的失败结果。`server/pdos_next/originals/rescan.py` 的 `renewable` 和 `rescan_one`，加上新迁移里重定义的 `original_rescan_candidates`：上次干净、本次续期超时、出错或超时限仍无结果的原件也进候选，按 epoch 限次（例如每 24 小时最多 3 次）。测试加在 `server/tests/originals/test_original_rescan_pg.py`。
       2. 一致性。单次读取在引用现查失败时，返回已有的隐藏形状（`owner_history.hidden_detail`，保留原话，`hidden_reason: source_unavailable`），不再裸返 403；`events` 同样处理。这要改 `server/pdos_next/agent/session/api.py`，该文件有 D648 的未提交改动，要先和那个会话协调。列表、`sessions/{id}/runs` 和历史对本页的运行批量调 `readable_runs`，把不可读的标成隐藏头，要改 `server/pdos_next/agent/session/session_views.py` 和 `api.py` 的 `history`，并在 `assistant_answer.py` 里出一个共用函数。前端已经能渲染隐藏头（`web/src/lib/pai-sessions.ts` 的 `PaiHiddenHead`），不用改。批量现查会加重列表读取，要按 §08.11 测 p95。
-    - 11-24 第一步已做（调度会话定修法，决策记录 [P193](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p193)，未提交）：续期扫描失败可以自动重扫。
+    - 11-24 第一步已做（调度会话定修法，决策记录 [P193](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p193)，已随 `3111f22f` 提交，迁移 `s0_0946`）：续期扫描失败可以自动重扫。
       - 改动：
         - `originals/security.py`：干净回执只因超预算或时点不合被判过期时，Activity 重扫；最后一次按超时存下，附原因。
         - `originals/rescan.py`、迁移 `s0_0946`：扫描干净过的原件，当前结果是 `timeout`、`unavailable`，或请求超过 30 分钟仍没有结果，会重新进入候选；自上次干净以来最多请求 3 次，超过就显示 `RESCAN_LIMIT_REACHED`，等人处理。
@@ -583,7 +583,12 @@ W3c · 想法已变但没有记录
         - 原件安全、生命周期、维护、扫描目标 4 个测试文件和干净 HEAD `da8163ef` 对照：两边都是 21 项失败，逐条相同，全部在生命周期测试里（另记 D767），没有新增失败。
       - 另记：主检出跑 `alembic heads` 会报循环导入，在干净 HEAD 上也一样。原因是迁移 `s0_0892_npi_work_sources.py` 先导入 `domain/projects/work/models.py`，再导入 `core/models.py`。`upgrade` 和 `current` 先导入模型，不受影响。按安排只记录，不修。
       - 预览：不用手动点重新扫描。等提交、重启以后，每小时一次的续期任务会把那两份 `competitor-test-plan-synthetic.txt` 重扫回来，三次回答就能恢复读取。
-    - 第二步（等第 20 组提交后，由调度会话通知再开始）：统一列表读取和单次读取的判断。要改 `agent/session/api.py`、`session_views.py`、`assistant_answer.py`，并测批量现查的 p95。。
+    - 11-25 第二步已做（决策记录 [P201](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p201)，未提交，[证据](../docs/reports/evidence/d757-list-hidden-20261125/README.md)）：列表和单次读取对同一运行的判断一致。
+      - 单次读取：资料不可读时返回已有的隐藏形状，保留本人原话，不再回 403。会话列表、会话运行、运行历史对本页运行用同一个判断，标成同样的隐藏头。前端不用改。
+      - 按页批量：一页的核对数据用几条集合查询取齐，缓存只活在一次 `readable_runs` 里，取不到就照原样查库。开启核对时三种列表读取的 SQL 是 16、18、15 条，与页大小无关（原来是 144、345、397 条）。p95 开关倍数两次共 9 个，7 个在 2 倍以内，另两个是 2.04× 和 2.11×（高负载时）。
+      - 改动：`agent/session/api.py`、`session_views.py`、`conversation.py`、`context_restart.py`、`session_bindings.py`、`scope_loader.py`，`agent/enterprise_search/assistant_answer.py`、`assistant_ledger.py`、`assistant_inheritance.py`，`agent/governance/run_reconciliation.py`；测试新增 `test_page_source_check_pg.py`，`test_assistant_pg.py`、`test_execution_records_pg.py`、`test_knowledge_dependencies_pg.py`、`test_business_sources_pg.py`、`test_session_views_pg.py` 原来断言 403 或不读运行体的地方按新判断改。`owner_history.py` 的 `source_hidden_goal` 已随 `e6fd4cba` 提交。
+      - 验证（隔离库，`b8eb9981` + 改动）：新测试 5 项全过；受影响 42 个文件 331 过、5 跳过、6 失败，6 项在干净 `b8eb9981` 上逐条相同（`test_interrupted_citations_pg.py` 3 项是主线测试写法问题，修复在 agy 分支；另 3 项在 `90dc61c0` 上也失败）；agy 分支的 `test_interrupted_citations_pg.py` 在改动上 4 项全过。
+      - 未做：会话列表和会话运行的核对还要重读一次本页运行行，约占余下耗时的四分之一。要省掉，得让头查询直接取出 ORM 运行行，改动面大，留作后续，需要时另开编号。事件流（`events`/`stream`）读到隐藏运行仍按原样报不可用，前端读到隐藏就不再拉过程。
     - 复核注意：只读诊断脚本是 `d757_ro.py`、`d757_replay.py`、`d757_why.py`、`d757_temporal.py`，放在会话草稿区，不入库。复放时没有装扫描运行时，所以 `safe_originals` 对所有原件都返回 false；但两份 competitor 原件在来源查询那一步就已经被挡下，结论不依赖这一点。
 
 **W5 人工审阅与资格准备（验证欠账；你本人做，会话只负责出查阅单）**
