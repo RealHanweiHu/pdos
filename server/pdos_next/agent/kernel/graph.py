@@ -105,6 +105,21 @@ class Budget:
     validation_retries: int = 2
 
 
+# P188 (D745): a loaded skill may declare more main-loop tool calls than the default,
+# up to this ceiling. A text declaration stays advisory, and a lower one does not tighten.
+SKILL_TOOL_CEILING = 96
+
+
+def skill_tool_allowance(default, skills):
+    declared = []
+    for skill in skills:
+        budget = skill.metadata.get("budget")
+        value = budget.get("tool_calls") if isinstance(budget, dict) else None
+        if type(value) is int and value > 0:
+            declared.append(min(SKILL_TOOL_CEILING, value))
+    return max([default, *declared])
+
+
 # P122 (D477): told to the model on its last turn of the main graph, at the context tail.
 FINAL_TURN = (
     "运行预算只剩这最后一轮。不要再调用任何工具（这一轮的工具调用不会执行），也不要再追问；"
@@ -251,6 +266,17 @@ class AgentKernel:
         def extraction_declarations(skill):
             return [item.model_dump(mode="json") for item in skill.row_schemas]
 
+        def tool_allowance(bindings):
+            """P188 (D745): the main loop allows what its loaded skills declare."""
+            configured = getattr(catalog, "configuration", None)
+            if scope.isolation != "main" or not callable(configured):
+                return budget.tool_calls
+            # Only the declaration is read here; restore_loaded checks loading itself.
+            skills = [skill for raw in bindings
+                      if (skill := configured(raw.get("key"))) is not None
+                      and skill.digest == raw.get("digest")]
+            return skill_tool_allowance(budget.tool_calls, skills)
+
         def restore_loaded(state):
             restored = {}
             for raw in state["loaded"]:
@@ -328,7 +354,7 @@ class AgentKernel:
             ports.current(scope)
             loaded = restore_loaded(state)
             main = scope.isolation == "main"
-            tools_out = state["tools_used"] >= budget.tool_calls
+            tools_out = state["tools_used"] >= tool_allowance(state["loaded"])
             if state["turns"] >= budget.model_turns or (tools_out and not main):
                 return partial(state)
             # P122 (D477): the main graph's last turn is for answering. The model is told
@@ -543,7 +569,9 @@ class AgentKernel:
             bindings = {b["key"]: b for b in state["loaded"]}
             model_skills = {b["key"]: b for b in state["model_skills"]}
             calls = [ToolCall.model_validate(c) for c in state["calls"]]
-            if len(calls) + state["tools_used"] > budget.tool_calls:
+            # The skills loaded when the model made these calls set their allowance.
+            allowance = tool_allowance(state["model_skills"])
+            if len(calls) + state["tools_used"] > allowance:
                 # D597: none of this batch runs, and each call is told so. A tool call
                 # left without a result keeps the model guessing which calls ran, and
                 # some OpenAI-compatible providers refuse such a request.
@@ -551,7 +579,7 @@ class AgentKernel:
                     "MODEL_BUDGET_EXCEEDED", TOOLS_SPENT,
                     detail={"reason_key": "tool_allowance_spent"},
                 ).payload()}, None, []), ensure_ascii=False)
-                return {"calls": [], "tools_used": budget.tool_calls, "messages": [
+                return {"calls": [], "tools_used": allowance, "messages": [
                     *state["messages"],
                     *({"role": "tool", "tool_call_id": call.id, "content": refused}
                       for call in calls),
@@ -852,7 +880,7 @@ class AgentKernel:
             progress = progress_message(
                 messages=messages, goal=state["goal"], turn=state["turns"],
                 tools_used=state["tools_used"] + len(calls),
-                model_limit=budget.model_turns, tool_limit=budget.tool_calls,
+                model_limit=budget.model_turns, tool_limit=tool_allowance(state["model_skills"]),
                 zero_gain_rounds=retrieval.get("zero_gain_rounds", 0) if native else 0,
                 token_remaining=tokens(scope) if state["turns"] >= 4 and callable(tokens) else None,
             )

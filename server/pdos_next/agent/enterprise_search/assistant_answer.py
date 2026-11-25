@@ -110,6 +110,17 @@ def readable_runs(session, runs):
     }
 
 
+def hidden_runs(session, runs):
+    """The runs whose answer is hidden now because a carried source is no longer readable.
+
+    D757: the single Run read and the Session list, Session runs and history pages all
+    decide with this one check, so a list never shows as ordinary a Run whose read hides
+    it. A page of heads is checked in one batch.
+    """
+    readable = readable_runs(session, runs)
+    return {run.id for run in runs if run.id not in readable}
+
+
 def checked_sources(session, run):
     values = readable_runs(session, [run])
     if run.id not in values:
@@ -117,9 +128,14 @@ def checked_sources(session, run):
     return values[run.id]
 
 
-def stored_answer(session, run):
-    """HTTP retrieval rechecks own and actually carried source ACLs in the same RR snapshot."""
-    actual = checked_sources(session, run)
+def stored_answer(session, run, actual=None):
+    """HTTP retrieval rechecks own and actually carried source ACLs in the same RR snapshot.
+
+    ``actual`` is this run's entry from ``readable_runs`` when the caller already checked
+    it in the same snapshot.
+    """
+    if actual is None:
+        actual = checked_sources(session, run)
     value = deepcopy(run.result)
     if isinstance(value, dict):
         answer = value.get("result", {}).get("assistant")

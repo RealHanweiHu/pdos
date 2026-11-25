@@ -209,9 +209,36 @@ class ProposalCreate(PreparedContent):
         return self
 
 
+class ExtractionRowRef(StrictModel):
+    call_id: UUID = Field(description="evidence.extract 的 execution_ref.call_id")
+    row_index: int = Field(ge=0, description="rows 里的位置，从 0 开始")
+
+
+# P190: a spec item may name a verified extraction row; only a 小Pai run fills it in.
+UNRESOLVED_ROW = (
+    "只传 extraction_ref 的规格条目须由小Pai 运行办理：内容和来源由服务器从已核对的抽取行补全。"
+)
+
+
 class PatchOp(ItemInput):
     op: Literal["upsert", "remove"] = "upsert"
     base_version: int | None = Field(default=None, gt=0)
+    # Never serialized: a filled op no longer has one, and stored command and candidate
+    # digests must stay byte-identical to those made before P190.
+    extraction_ref: ExtractionRowRef | None = Field(
+        default=None,
+        exclude=True,
+        description="kind=spec：已核对抽取行的引用，内容与来源由服务器补全（见工具说明）。",
+    )
+
+    @model_validator(mode="before")
+    @classmethod
+    def resolved_row(cls, data):
+        # The agent adapter replaces a row reference before validation; anything that
+        # still carries one did not come through it (human entry, replay of raw input).
+        if isinstance(data, dict) and data.get("extraction_ref") is not None:
+            raise ValueError(UNRESOLVED_ROW)
+        return data
 
 
 class ItemPatch(PreparedContent):

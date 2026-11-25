@@ -12,6 +12,13 @@ BY_REASON = {
         "stop",
         "服务器无法核对原模型调用与候选的绑定。请保留草稿并说明原因；公开搜索不能修复这项核对。",
     ),
+    # D745: rfq round 10 A2 wrote the version row's id as parameter_id for all 10 spec
+    # items; SOURCE_UNAVAILABLE alone told the model to retry unchanged.
+    "parameter_unreadable": (
+        "fix_arguments",
+        "parameter_id 填 category.parameters.list 每项的 parameter_id（不是该项的 id），"
+        "parameter_version 填它的 version；字典里没有对应参数就留待映射。",
+    ),
 }
 # The enterprise-search ledger refuses citations that this run never read.
 CITATION_PREFIX = "assistant_"

@@ -1,14 +1,57 @@
 """Evidence command inputs; identity, provenance and privacy stay server-bound."""
 
+import json
+import re
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pdos_next.core.schema_base import StrictModel
-from pydantic import ConfigDict, Field, StrictBool, model_serializer, model_validator
+from pydantic import (
+    ConfigDict,
+    Field,
+    StrictBool,
+    WithJsonSchema,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
 ClaimNature = Literal["observed", "extracted", "computed", "inferred", "decided"]
 Availability = Literal["known", "unknown", "conflicted", "not_applicable"]
+
+# Model-facing corrections (P175). They name fields only, so the D245 echo filter keeps them.
+REFERENCE_SHAPE = (
+    "extraction_ref 写成 {call_id, row_index}：call_id 是 evidence.extract 返回的 "
+    "execution_ref.call_id，row_index 是整数，即该行在 rows 里的位置，从 0 开始。"
+)
+REFERENCE_ONLY = (
+    "只传 extraction_ref 时，不要再写 content、availability 或 visibility，nature 只能是 "
+    "extracted：来源、引文和内容由服务器从已核对的行补全。"
+)
+REFERENCE_OR_SOURCE = (
+    "登记 evidence.extract 交回的行：只传 extraction_ref={call_id, row_index}（可另传 "
+    "proposal_id），不要再写 artifact_id、line、quote、statement。其他来源写 source 和 content，"
+    "或者把 artifact_id、line、quote、statement 四项写全。"
+)
+REFERENCE_OBJECT = (
+    "extraction_ref 要写成对象 {call_id, row_index}，不要写成文本：call_id 是 evidence.extract "
+    "返回的 execution_ref.call_id，row_index 是整数，即该行在 rows 里的位置，从 0 开始。"
+)
+# One <key>value</key> pair; MiniMax-M3 wrote the whole reference this way (D745).
+TAGGED_PAIR = re.compile(r"\s*<([a-z_]+)>([^<>]*)</\1>\s*")
+REFERENCE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "call_id": {
+            "type": "string", "description": "evidence.extract 返回的 execution_ref.call_id",
+        },
+        "row_index": {
+            "type": "integer", "minimum": 0, "description": "该行在 rows 里的位置，从 0 开始",
+        },
+    },
+    "required": ["call_id"],
+}
 
 
 class ClaimSource(StrictModel):
@@ -87,17 +130,59 @@ class ClaimRecord(StrictModel):
     availability: Availability = "known"
     vendor_claimed: StrictBool = False
     content: dict = Field(default_factory=dict)
-    extraction_ref: str | dict | None = None
+    extraction_ref: Annotated[dict, WithJsonSchema(REFERENCE_SCHEMA)] | None = Field(
+        default=None,
+        description=(
+            "登记 evidence.extract 已核对的行时只传这一项（可另传 proposal_id）："
+            "{call_id: execution_ref.call_id, row_index: 整数，该行在 rows 里的位置，从 0 开始}。"
+        ),
+    )
     proposal_id: UUID | None = None
     prepared_event_id: UUID | None = None
     confirmation_token: str | None = Field(default=None, min_length=20, max_length=128)
 
+    @field_validator("extraction_ref", mode="before")
+    @classmethod
+    def reference_object(cls, value):
+        """Accept only an object; turn an object the model wrote out as text into one.
+
+        No consumer reads a text reference: extracted rows use {call_id, row_index} and
+        computed claims {call_id, result_path}. With text allowed by the tool definition,
+        MiniMax-M3 wrote "<call_id>…</call_id><row_index>2</row_index>" and all 14
+        registrations of round 10 A1 were refused (D745).
+        """
+        if not isinstance(value, str):
+            return value
+        parsed = _object_text(value)
+        if parsed is None:
+            raise ValueError(REFERENCE_OBJECT)
+        return parsed
+
+    @property
+    def extraction_row(self):
+        """(call_id, row_index) of a P175 reference-only claim, else None.
+
+        Such a claim names one host-verified evidence.extract row and nothing else;
+        the agent command adapter fills source, content and availability from it.
+        """
+        legacy = (self.artifact_id, self.line, self.quote, self.statement)
+        if self.source is not None or any(value is not None for value in legacy):
+            return None
+        reference = self.extraction_ref
+        if not isinstance(reference, dict) or set(reference) != {"call_id", "row_index"}:
+            return None
+        return UUID(str(reference["call_id"])), reference["row_index"]
+
     @model_validator(mode="after")
     def source_and_content(self):
         legacy = (self.artifact_id, self.line, self.quote, self.statement)
+        if self.source is None and all(value is None for value in legacy) and (
+            self.extraction_ref is not None
+        ):
+            return self._reference_only()
         if self.source is None:
             if any(value is None for value in legacy):
-                raise ValueError("Legacy claims require artifact_id, line, quote and statement")
+                raise ValueError(REFERENCE_OR_SOURCE)
             if self.visibility is None:
                 self.visibility = "private"
         elif any(value is not None for value in legacy) or "visibility" in self.model_fields_set:
@@ -106,6 +191,7 @@ class ClaimRecord(StrictModel):
                 "写了 source 就不要再写 artifact_id、line、quote、statement 或 visibility："
                 "原件、定位和引文都放在 source 里（kind、id、version、line 或 locator、quote），"
                 "需求内容放在 content 里；不写 source 时才用 artifact_id、line、quote、statement。"
+                "登记 evidence.extract 交回的行时更简单：只传 extraction_ref={call_id, row_index}。"
             )
         if self.vendor_claimed and self.nature != "extracted":
             raise ValueError("Only extracted claims can be vendor-claimed")
@@ -118,6 +204,31 @@ class ClaimRecord(StrictModel):
                 raise ValueError("Unavailable evidence must not assert a numeric or scalar value")
         if self.source is not None and self.availability == "known" and not self.content:
             raise ValueError("Known canonical claims require content")
+        return self
+
+    def _reference_only(self):
+        # P175 (D732): the model copied extraction rows into this command field by field
+        # and was refused up to 57 times a case; it now names the row instead.
+        reference = self.extraction_ref
+        if not isinstance(reference, dict) or set(reference) != {"call_id", "row_index"}:
+            raise ValueError(REFERENCE_SHAPE)
+        try:
+            UUID(str(reference["call_id"]))
+        except ValueError:
+            raise ValueError(REFERENCE_SHAPE) from None
+        index = reference["row_index"]
+        if isinstance(index, str) and index.isascii() and index.isdecimal():
+            # MiniMax-M3 wrote "0" for 0 in the first P175 run; keep the stored form an int.
+            index = int(index)
+        if type(index) is not int or index < 0:
+            raise ValueError(REFERENCE_SHAPE)
+        self.extraction_ref = {"call_id": str(UUID(str(reference["call_id"]))), "row_index": index}
+        if (
+            self.content
+            or {"availability", "visibility"} & self.model_fields_set
+            or self.nature != "extracted"
+        ):
+            raise ValueError(REFERENCE_ONLY)
         return self
 
     @model_serializer(mode="wrap")
@@ -138,6 +249,28 @@ class ClaimRecord(StrictModel):
             for field in ("artifact_id", "line", "quote", "statement", "visibility"):
                 values.pop(field, None)
         return values
+
+
+def _object_text(text):
+    """The object a model wrote as JSON text or as <key>value</key> pairs, else None.
+
+    Pair values stay text; the reference checks normalise a decimal row_index (P175).
+    """
+    text = text.strip()
+    if text.startswith("{"):
+        try:
+            value = json.loads(text)
+        except ValueError:
+            return None
+        return value if isinstance(value, dict) else None
+    pairs, end = {}, 0
+    while end < len(text):
+        match = TAGGED_PAIR.match(text, end)
+        if match is None or match.group(1) in pairs:
+            return None
+        pairs[match.group(1)] = match.group(2).strip()
+        end = match.end()
+    return pairs or None
 
 
 class ClaimRecordBatch(StrictModel):

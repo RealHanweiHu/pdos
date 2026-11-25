@@ -49,6 +49,23 @@ def goals(session, ctx, *, session_id=None, run_id=None):
     return [dict(row) for row in rows]
 
 
+def source_hidden_goal(run, conversation, session_proposal_id):
+    """D757: the hidden placeholder input for a Run row that is readable while its sources are not.
+
+    Only the owner's own words are kept (page material is cut, as in ``goal_rows``); the
+    clock is the Run's own creation time, which its readable row already shows.
+    """
+    from .work_state import user_goal
+
+    return {
+        "run_id": run.id, "session_id": run.session_id,
+        "goal": user_goal(run.goal) or run.goal, "recorded_at": run.created_at,
+        "session_product_id": conversation.product_id,
+        "session_project_id": conversation.project_id,
+        "session_proposal_id": session_proposal_id,
+    }
+
+
 def hidden_detail(goal):
     """No original status/clock/link is guessed from a work-state finish record."""
     return {

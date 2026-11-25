@@ -117,6 +117,25 @@ def prepare(session, scope, spec, arguments, intent_key, bootstrap):
     }
 
 
+def model_view(value):
+    """What the model is shown of a claim candidate (D745).
+
+    The person confirms from the candidate event, which keeps the whole command, and the
+    run keeps this full value. The model only needs to know which row became which
+    candidate: echoing the filled command cost about 1.1k characters a row, and a
+    candidate is never cleaned from context (requires_human).
+    """
+    command = value.get("command")
+    if value.get("state") != "candidate" or not isinstance(command, dict):
+        return value
+    view = {key: value[key] for key in ("state", "requires_human", "write_tier", "event_id")}
+    view["operation"] = command.get("operation")
+    reference = (command.get("payload") or {}).get("extraction_ref")
+    if reference is not None:
+        view["extraction_ref"] = reference
+    return view
+
+
 @dataclass(frozen=True)
 class PreparedClaim:
     source: object
@@ -295,6 +314,15 @@ def prepared(session, ctx, command, scope, payload):
 
     if command.expected_revision != scope.revision:
         raise DomainError("VERSION_CONFLICT", "当前范围版本已变化。")
+    if payload.extraction_row is not None:
+        from pdos_next.domain.categories.preproject.access import fail
+
+        # P175: only a 小Pai run fills a reference-only claim, before the command exists.
+        fail(
+            "VALIDATION_FAILED",
+            "extraction_ref_unresolved",
+            "只传抽取引用的登记须由小Pai 运行办理，来源与内容由服务器从已核对的行补全。",
+        )
     run = _candidate_run(session, ctx, command, scope, payload)
     _nature(payload, run, session=session, ctx=ctx)
     reference = _reference(command, payload)

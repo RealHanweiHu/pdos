@@ -1,0 +1,381 @@
+{
+ "runs": [
+  {
+   "run": "d0613ac8",
+   "started": "17:52:04",
+   "state": "partial",
+   "error": null,
+   "used_tokens": 357196,
+   "failure": null,
+   "calls": [
+    {
+     "tool": "model",
+     "state": "completed",
+     "error": null,
+     "at": "17:52:05",
+     "input": 19655,
+     "output": 309,
+     "output_reservation": 20000,
+     "ms": 4191,
+     "calls": [
+      "skill.load",
+      "category.read",
+      "category.competitors.list",
+      "category.parameters.list",
+      "category.knowledge.list"
+     ],
+     "unparsed": [],
+     "charged_micro_usd": 6522,
+     "reserved_micro_usd": 0
+    },
+    {
+     "tool": "category.competitors.list",
+     "state": "completed",
+     "error": null,
+     "at": "17:52:11"
+    },
+    {
+     "tool": "category.read",
+     "state": "completed",
+     "error": null,
+     "at": "17:52:11"
+    },
+    {
+     "tool": "category.parameters.list",
+     "state": "completed",
+     "error": null,
+     "at": "17:52:11"
+    },
+    {
+     "tool": "category.knowledge.list",
+     "state": "completed",
+     "error": null,
+     "at": "17:52:11"
+    },
+    {
+     "tool": "model",
+     "state": "completed",
+     "error": null,
+     "at": "17:52:12",
+     "input": 24503,
+     "output": 1258,
+     "output_reservation": 20000,
+     "ms": 8176,
+     "calls": [
+      "category.knowledge.list",
+      "platform.read"
+     ],
+     "unparsed": [],
+     "charged_micro_usd": 4343,
+     "reserved_micro_usd": 0
+    },
+    {
+     "tool": "category.knowledge.list",
+     "state": "completed",
+     "error": null,
+     "at": "17:52:22"
+    },
+    {
+     "tool": "platform.read",
+     "state": "completed",
+     "error": null,
+     "at": "17:52:22"
+    },
+    {
+     "tool": "model",
+     "state": "completed",
+     "error": null,
+     "at": "17:52:24",
+     "input": 30217,
+     "output": 403,
+     "output_reservation": 20000,
+     "ms": 3482,
+     "calls": [
+      "result.read",
+      "result.read",
+      "platform.read"
+     ],
+     "unparsed": [],
+     "charged_micro_usd": 3845,
+     "reserved_micro_usd": 0
+    },
+    {
+     "tool": "platform.read",
+     "state": "completed",
+     "error": null,
+     "at": "17:52:29"
+    },
+    {
+     "tool": "result.read",
+     "state": "completed",
+     "error": null,
+     "at": "17:52:29"
+    },
+    {
+     "tool": "result.read",
+     "state": "completed",
+     "error": null,
+     "at": "17:52:29"
+    },
+    {
+     "tool": "model",
+     "state": "completed",
+     "error": null,
+     "at": "17:52:31",
+     "input": 38125,
+     "output": 5436,
+     "output_reservation": 20000,
+     "ms": 33140,
+     "calls": [],
+     "unparsed": [],
+     "charged_micro_usd": 11223,
+     "reserved_micro_usd": 0
+    },
+    {
+     "tool": "model",
+     "state": "completed",
+     "error": null,
+     "at": "17:53:07",
+     "input": 43648,
+     "output": 984,
+     "output_reservation": 20000,
+     "ms": 7940,
+     "calls": [
+      "skill.load",
+      "work.reference.checklist.read"
+     ],
+     "unparsed": [],
+     "charged_micro_usd": 5372,
+     "reserved_micro_usd": 0
+    },
+    {
+     "tool": "work.reference.checklist.read",
+     "state": "completed",
+     "error": null,
+     "at": "17:53:16"
+    },
+    {
+     "tool": "model",
+     "state": "completed",
+     "error": null,
+     "at": "17:53:19",
+     "input": 45160,
+     "output": 1147,
+     "output_reservation": 20000,
+     "ms": 8648,
+     "calls": [
+      "research.fanout"
+     ],
+     "unparsed": [],
+     "charged_micro_usd": 4663,
+     "reserved_micro_usd": 0
+    },
+    {
+     "tool": "model",
+     "state": "completed",
+     "error": null,
+     "at": "17:53:31",
+     "input": 46612,
+     "output": 307,
+     "output_reservation": 20000,
+     "ms": 3053,
+     "calls": [
+      "research.fanout"
+     ],
+     "unparsed": [],
+     "charged_micro_usd": 3683,
+     "reserved_micro_usd": 0
+    },
+    {
+     "tool": "model",
+     "state": "completed",
+     "error": null,
+     "at": "17:53:36",
+     "input": 47250,
+     "output": 96,
+     "output_reservation": 20000,
+     "ms": 2109,
+     "calls": [
+      "research.search"
+     ],
+     "unparsed": [],
+     "charged_micro_usd": 3253,
+     "reserved_micro_usd": 0
+    },
+    {
+     "tool": "model",
+     "state": "completed",
+     "error": null,
+     "at": "17:53:41",
+     "input": 47764,
+     "output": 4322,
+     "output_reservation": 20000,
+     "ms": 24933,
+     "calls": [],
+     "unparsed": [],
+     "charged_micro_usd": 8568,
+     "reserved_micro_usd": 0
+    }
+   ],
+   "events": [
+    {
+     "type": "needs_input"
+    },
+    {
+     "type": "run_state",
+     "status": "waiting_input"
+    },
+    {
+     "type": "needs_input"
+    },
+    {
+     "type": "run_state",
+     "status": "running"
+    },
+    {
+     "type": "run_state",
+     "status": "partial"
+    },
+    {
+     "type": "finished",
+     "status": "partial"
+    }
+   ]
+  },
+  {
+   "run": "75395c28",
+   "started": "17:54:28",
+   "state": "running",
+   "error": null,
+   "used_tokens": 82703,
+   "failure": null,
+   "calls": [
+    {
+     "tool": "model",
+     "state": "completed",
+     "error": null,
+     "at": "17:54:29",
+     "input": 19647,
+     "output": 259,
+     "output_reservation": 20000,
+     "ms": 2625,
+     "calls": [
+      "skill.load",
+      "category.read",
+      "category.competitors.list",
+      "category.knowledge.list",
+      "category.parameters.list"
+     ],
+     "unparsed": [],
+     "charged_micro_usd": 1776,
+     "reserved_micro_usd": 0
+    },
+    {
+     "tool": "category.read",
+     "state": "completed",
+     "error": null,
+     "at": "17:54:33"
+    },
+    {
+     "tool": "category.knowledge.list",
+     "state": "completed",
+     "error": null,
+     "at": "17:54:33"
+    },
+    {
+     "tool": "category.competitors.list",
+     "state": "completed",
+     "error": null,
+     "at": "17:54:33"
+    },
+    {
+     "tool": "category.parameters.list",
+     "state": "completed",
+     "error": null,
+     "at": "17:54:33"
+    },
+    {
+     "tool": "model",
+     "state": "completed",
+     "error": null,
+     "at": "17:54:35",
+     "input": 24413,
+     "output": 2057,
+     "output_reservation": 20000,
+     "ms": 13469,
+     "calls": [
+      "category.knowledge.list",
+      "category.knowledge.list",
+      "category.knowledge.list",
+      "platform.read"
+     ],
+     "unparsed": [],
+     "charged_micro_usd": 5321,
+     "reserved_micro_usd": 0
+    },
+    {
+     "tool": "category.knowledge.list",
+     "state": "completed",
+     "error": null,
+     "at": "17:54:50"
+    },
+    {
+     "tool": "category.knowledge.list",
+     "state": "completed",
+     "error": null,
+     "at": "17:54:50"
+    },
+    {
+     "tool": "platform.read",
+     "state": "completed",
+     "error": null,
+     "at": "17:54:50"
+    },
+    {
+     "tool": "category.knowledge.list",
+     "state": "completed",
+     "error": null,
+     "at": "17:54:50"
+    },
+    {
+     "tool": "model",
+     "state": "completed",
+     "error": null,
+     "at": "17:54:51",
+     "input": 36117,
+     "output": 210,
+     "output_reservation": 20000,
+     "ms": 3356,
+     "calls": [
+      "result.read"
+     ],
+     "unparsed": [],
+     "charged_micro_usd": 5479,
+     "reserved_micro_usd": 0
+    },
+    {
+     "tool": "result.read",
+     "state": "completed",
+     "error": null,
+     "at": "17:54:55"
+    },
+    {
+     "tool": "model",
+     "state": "started",
+     "error": null,
+     "at": "17:54:57",
+     "input": 0,
+     "output": 0,
+     "output_reservation": 20000,
+     "ms": null,
+     "calls": [],
+     "unparsed": [],
+     "charged_micro_usd": 0,
+     "reserved_micro_usd": 70824
+    }
+   ],
+   "events": []
+  }
+ ],
+ "cost_micro_usd": 64048
+}

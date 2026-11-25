@@ -177,6 +177,28 @@ def section(case, record, web, runtime, cases_dir):
                 cell(spec.get("condition_note"), 50), cell(spec.get("modality"), 10),
                 cell(spec.get("exceptions"), 70), cell(fields.get("missing"), 90)]) + " |")
         out("")
+    # P175: each claim names one verified row; the server filled its source and content.
+    registered = [(e.get("command") or {}).get("payload") or {}
+                  for e in events if e.get("type") == "claim_candidate"]
+    out(f"**本次登记的来源事实候选：{len(registered)} 条**（服务器按所引抽取行补全内容，"
+        "看映射与登记）")
+    out("")
+    if registered:
+        out("| 定位 | 原文 | 内容 | 可用性 |")
+        out("|---|---|---|---|")
+        for payload in registered:
+            source, content = payload.get("source") or {}, payload.get("content") or {}
+            out("| " + " | ".join([
+                cell(source.get("locator"), 12), cell(source.get("quote"), 90),
+                cell(content.get("text"), 100), cell(payload.get("availability"), 12)]) + " |")
+        out("")
+    claimed = {((p.get("source") or {}).get("locator"), (p.get("source") or {}).get("quote"))
+               for p in registered}
+    missed = [row.get("locator") for row in verified
+              if (row.get("locator"), row.get("quote")) not in claimed]
+    if verified and missed:
+        out(f"已核对但没有登记的行：{'、'.join(str(x) for x in missed)}")
+        out("")
     requirements = business.get("requirements") or []
     out(f"**最终回复里的需求清单：{len(requirements)} 条**")
     out("")
@@ -282,6 +304,41 @@ def section(case, record, web, runtime, cases_dir):
     return lines
 
 
+def admission_blocked(records):
+    """Cases the context admission stopped before the final answer, with both numbers.
+
+    Admission multiplied the calibration floor into the whole estimate (D660), so a run
+    could be refused while its actual input was well within the window; the reviewer
+    should not read the missing final answer as the skill's failure.
+    """
+    rows = []
+    for case_id, record in records.items():
+        for item in (record or {}).get("events") or []:
+            event = item.get("event") or {}
+            if event.get("type") != "context_incomplete":
+                continue
+            budget = event.get("context_budget") or {}
+            rows.append(
+                f"| {case_id} | {budget.get('previous_actual_input_tokens', '')} "
+                f"| {budget.get('estimated_total', '')} × {budget.get('calibration_factor', '')} "
+                f"= {budget.get('admission_tokens', '')} | {budget.get('focus', '')} |"
+            )
+    if not rows:
+        return ["没有被上下文准入挡住的例子。", ""]
+    return [
+        "## 被上下文准入挡住的例子",
+        "",
+        "这些例子的登记和条目都已写完，只是最后作答那一轮没被准入放行，所以没有最终回复。"
+        "准入把校准系数乘在了整份估算上，连上一轮已经实测过的部分也乘了（D660）；"
+        "D660 并入后会补跑这几例。审阅时请只看已写入的部分。",
+        "",
+        "| 例 | 上一轮实测输入 | 准入估算 | 上限 F |",
+        "|---|---|---|---|",
+        *rows,
+        "",
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--cases", required=True, type=Path)
@@ -299,12 +356,24 @@ def main():
         "本页只汇总服务器记录，不打分。",
         "",
     ]
+    records = {}
     for case in spec["cases"]:
         path = args.runs / f"{case['id']}.json"
         record = json.loads(path.read_text()) if path.exists() else None
         if record is not None:
             record.setdefault("category_id", (record.get("proposal") or {}).get("category_id"))
-        body.extend(section(case, record, args.web.rstrip("/"), args.db_runtime, args.cases))
+        records[case["id"]] = record
+    body.extend(admission_blocked(records))
+    # Per-case notes the batch owner wrote, e.g. which case was rerun under what code.
+    notes_path = args.runs / "notes.json"
+    notes = json.loads(notes_path.read_text()) if notes_path.exists() else {}
+    for case in spec["cases"]:
+        lines = section(case, records[case["id"]], args.web.rstrip("/"), args.db_runtime,
+                        args.cases)
+        note = notes.get(case["id"])
+        if note:
+            lines[1:1] = ["", *(f"> {line}" for line in note)]
+        body.extend(lines)
     args.out.write_text("\n".join(body).rstrip("\n") + "\n")
     print(args.out)
 

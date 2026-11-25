@@ -74,6 +74,12 @@ def prepare_candidate(s, scope, operation, arguments, source, *, catalog, regist
         route=actual_route,
         prepare_only=True,
     )
+    if operation == "proposal.item.patch":
+        from pdos_next.agent.subtasks.extracted_spec import project_spec_ops
+
+        # P190: verify_source has bound the model's own arguments; the candidate the
+        # person confirms carries the content filled from the verified row.
+        arguments = project_spec_ops(s, run, arguments)
     try:
         payload = PAYLOADS[operation].model_validate(arguments)
     except ValidationError as error:

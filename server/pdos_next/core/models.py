@@ -347,7 +347,7 @@ class Claim(Row, Base):
     confirmed_by: Mapped[UUID | None]
     receipt_id: Mapped[UUID | None]
     prepared_event_id: Mapped[UUID | None]
-    extraction_ref: Mapped[dict | str | None] = mapped_column(JSONB)
+    extraction_ref: Mapped[dict | None] = mapped_column(JSONB)
     nature: Mapped[str] = mapped_column(String(16))
     availability: Mapped[str] = mapped_column(String(16))
     visibility: Mapped[str] = mapped_column(String(16))

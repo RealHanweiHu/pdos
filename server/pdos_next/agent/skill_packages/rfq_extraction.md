@@ -1,6 +1,6 @@
 ---
 key: rfq_extraction
-version: 0.4.5-draft
+version: 0.4.9-draft
 purpose: 经隔离子任务从客户 RFQ、规格书、图纸说明和邮件中逐条抽取需求，保留原文位置、数值、单位、工况、否定与例外，映射到规格字典并登记为证据，列出冲突、未知、差距和待问客户/专家的问题。
 row_schemas:
   - {kind: rfq_requirement, version: "1"}
@@ -71,7 +71,8 @@ failure_policy: |
 budget:
   status: 建议值（待真实模型实测后调整）
   model_turns: 8
-  tool_calls: 40（Claim 登记与关联可批量）
+  tool_calls: 96
+  tool_calls_note: P188：主循环按此放宽工具调用额度；模型调用仍是 12 次，所以已核对的行在同一轮一次登记完
   extract_subtasks: 按原件分批，建议 ≤6
   tokens: 主循环约 60k；每个子任务约 40k（长文档在子任务内分页读完）
 model_capability_requirements: [native_tool_calling, json_schema_output, 长上下文 ≥64k, 中英文技术文本, 表格理解]
@@ -85,11 +86,11 @@ preload_when:
 
 ## 工具
 
-1. `proposal.read` 确认提案私有、入口为客户需求；`proposal.items.read` 看已有条目与已登记证据，避免重复抽取。
+1. `proposal.read` 确认提案私有、入口为客户需求；它的 `item_counts` 显示已有条目时，再用 `proposal.items.read` 看已有条目与已登记证据，避免重复抽取。本运行写入的条目和问题以回执为准：写完不要再整表读回核对，建问题前去重也不必重读。
 2. **读原件一律走 `evidence.extract`**：按原件版本发起隔离子任务（默认本提案挂载的全部原件，可分批并行），传本技能的需求行结构作为 row_schema，用户只看某主题时传 focus；子任务用 `evidence.artifact.read` 按定位分页读原文，交回结构化需求行和代码生成的覆盖说明。主循环只看这些行，不调用 `evidence.artifact.read`；`evidence.search` 对原件只返回定位与已登记 Claim、不返回正文，只用于在本提案范围内查已登记证据，不能代替抽取。
 3. `category.parameters.list` 把需求映射到参数版本；字典确实缺某参数时，起草通用新参数，用 `category.parameter.publish`（T1）请人确认。本技能在私有提案中运行，服务器在预览与确认时对候选做与去标识沉淀相同的身份检查：含客户名、该提案原件文件名或来源链接即被拒（identity_not_removed），预览列出命中项；被拒后去掉命中内容重拟，不绕过。
 4. **先核对标准型号**：拿到 `evidence.extract` 返回的实际 `execution_ref.call_id`，调用 `calc.spec_compare`，传 `subjects=[{type: product, id: 候选型号ID}]` 和 `extraction_ref={call_id, row_indices: [本次选取的行号]}`；不传 `parameter_ids`，省略 row_indices 表示本次实际抽取的全部行。服务器只消费本运行已结算并重验的 RFQ 行，按实际参数版本或唯一精确键/名称给出映射，用既有标准品引擎核对已发布定义；不接受另填客户值。映射有歧义或无对应参数时保留待映射。原单位、工况、单边上下限、否定和例外不补全、不换算；每条行号、引文、覆盖范围和非规格要求都保留。`selected_specs_meet` 只说明所选规格数值满足，不代表客户全部要求满足或人的理解已确认；未知/覆盖缺口/非规格要求须一并说明。需补参数时按第3步办理；派生差距另读候选型号/变体的固定定义，不以此结果代替 G0。
-5. **登记证据**：每条需求 `evidence.claim.record`（T0，性质 extracted，引用原件定位与片段，可一批登记）。spec 类用 `proposal.item.patch`（T0，op=upsert）写 spec 条目，source_refs 指向该 Claim；功能与包装类用 `evidence.link.create`（T0）关联到 section `features_in_out`，合规类到 `certification_regions`，商务类到 commercial_target，其他到 `summary`，不再只能写成叙述。目标 section 还没有时先 upsert 一段只列需求要点的简短 section。
+5. **登记证据**：每条需求一条 `evidence.claim.record`（T0，性质 extracted），参数只传 `extraction_ref={call_id, row_index}`：call_id 是 `evidence.extract` 返回的 `execution_ref.call_id`，row_index 是该行在 `rows` 里的位置（从 0 开始）。来源、引文、内容和可用性由服务器从已核对的行补全，不要再写 source、content、statement、availability 或 visibility；回执只给候选编号和对应的行，不用逐条读回核对。已核对的行在同一轮一次发出全部登记，不要分成几轮：运行的模型调用次数有限，分轮登记会让后面的条目写不完。spec 类用 `proposal.item.patch`（T0，op=upsert）写 spec 条目，每条只写 `kind=spec` 和同一个 `extraction_ref={call_id, row_index}`，`content` 里只放你的判断：映射到的 `parameter_id` 与 `parameter_version`（取 `category.parameters.list` 每项的 `parameter_id` 和 `version`，不是该项的 `id`；对不上就不写，即待映射）、`item_status`（需要专业判断的写 expert_pending，其余默认 ai_draft）和一句 `reason`。值、单位、工况、措辞、例外、方法、判据和来源由服务器从该行补全，不要再写；原文单位或数值形状与字典参数不合时服务器会拒收并说明，按说明改成待映射或只登记 Claim。功能与包装类用 `evidence.link.create`（T0）关联到 section `features_in_out`，合规类到 `certification_regions`，商务类到 commercial_target，其他到 `summary`，不再只能写成叙述。目标 section 还没有时先 upsert 一段只列需求要点的简短 section。
 6. `proposal.question.create`（T1）建专家问题：所需专业角色写在问题正文，负责人只能是提案负责人或评审人（私有提案），期限必填。客户澄清问题只在输出中起草，由人通过 CRM 发送。
 7. `category.knowledge.promote`（T1）只在用户明确要求沉淀时调用，提交去标识后的摘要；人必须确认已去标识。
 
@@ -135,7 +136,7 @@ preload_when:
 - 冲突、客户问题、专家问题各自成列表，每条 ≤60 字并关联 req_key。
 - 不在 reply 中大段引用原文；原文片段放在 citation 里。
 - 最终报告要短：需求明细已经逐条登记为 Claim、写成条目，报告里不再重复。result 顶层（与 `result.assistant` 并列）只给：`requirements` 每条只写 req_key、kind、不超过 40 字的 statement 和对应的 claim_ref 或条目；`conflicts`、`questions_for_customer`、`questions_for_experts`、`coverage_scope` 照 output_schema。不要改写成 `assistant.task_result` 的阻塞清单、案例表、评审清单或承诺表，那些格式不是需求表。
-- 写入分批：`evidence.claim.record`、`proposal.item.patch` 每次调用最多 5 条，需求多就分几次调用。一次调用的参数过长，生成时容易在结尾被截断，整次调用作废。
+- 写入分批：`proposal.item.patch` 每次调用最多 5 条，需求多就分几次调用，这几次调用在同一轮一起发出；spec 条目只传行引用和映射，`reason` 用一句话（不超过 30 字）写原文缺什么，不复述原文或映射过程；section 等其他条目照常写 content。`evidence.claim.record` 每次登记一行，只传抽取引用，全部登记在同一轮发出。一次调用的参数过长，生成时容易在结尾被截断，整次调用作废。
 - `result.assistant.citation_ids` 只列本次运行为所读客户原件签发的引用（`assistant.materials.read` 返回的 citation_id）；引文和定位由服务器按 `evidence.extract` 已核对的行生成，不要自己拼引文。
 
 ### 子任务说明（随 evidence.extract 下发给子任务）
@@ -154,5 +155,5 @@ preload_when:
 
 品类 `bicycle-pump`（自行车打气筒），私有客户需求提案。原文（表格单元格，合成）："Noise level: ≤ 75 dB(A) at 1 m, except during the first 3 s after start-up."
 → 子任务交回一行；主循环：kind=spec，parameter_ref=`noise_level@1`（bicycle-pump；字典单位 dB(A)，标准工况为 1 m、前后左右 4 点、负载 700×25C 测试轮胎 60→80 psi），upper=75，unit=dB(A)，condition="at 1 m"，modality=unstated（原文无 must/shall），exceptions=[{text: "except during the first 3 s after start-up", applies_to: "启动后前 3 s"}]，verification_method=null，acceptance_criterion=null，missing=["工况只给距离，负载与测点未给出", "测量方法未给出", "判据未给出（平均值还是最大值）"]；登记 extracted Claim。
-→ 写 spec 条目：upper=75、unit=dB(A)、condition_note="原文仅给 1 m；负载、测点、环境未给出"、modality=unstated、exceptions 同上、verification_method 与 acceptance_criterion 为空、item_status=ai_draft、availability=known，source_refs 指向该 Claim。condition_note 有值，与字典标准工况下的值不作同口径比较。
+→ 写 spec 条目：`{op: upsert, kind: spec, extraction_ref: {call_id, row_index}, content: {parameter_id, parameter_version, item_status: ai_draft, reason: "缺测点、负载与判据"}}`；服务器从该行补全为 upper=75、unit=dB(A)、condition_note="at 1 m"、modality=unstated、exceptions 同上、verification_method 与 acceptance_criterion 为空、item_status=ai_draft、availability=known，source_refs 是该行的原件、行号和逐字引文。condition_note 有值，与字典标准工况下的值不作同口径比较。
 → 不映射到 auto-tire-inflator 的 `noise_level@1`：两品类同名参数负载工况不同（汽车胎 26→36 psi 补气），不是同一参数，不跨品类比较。

@@ -1,0 +1,1 @@
+{"schema": "xiaopai-prompt-ab-experiment/v1", "id": "d680-verify-20261124", "question": "有资料的品类里“准备立项提案”的起草调用，在 HEAD da8163ef 加 D660 上是否还会“结果未知”（D680）", "baseline": "A", "repeats": 3, "arms": {"A": {"label": "HEAD da8163ef 加 D660"}}}

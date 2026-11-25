@@ -8,9 +8,9 @@
 
 ## 当前队列（2026-10-08 起：pdos-next 主线）
 
-**当前主闭环为进展摄取与确认**（11-23，[P149](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p149)）。D687 已支持粘贴消息或上传 PDF、Excel、Word，由小Pai 抽取事实、标出原文位置并准备候选，再由本人确认。[实现与文件验证](../docs/reports/evidence/progress-intake-20261122/README.md)
+**当前主闭环为进展摄取、确定性跟进与品类可配 NPI 2.0 收口**（11-23，[P149](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p149)、[P171](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p171)）。D687 已支持粘贴消息或上传 PDF、Excel、Word，由小Pai 抽取事实、标出原文位置并准备候选，再由本人确认（[实现与文件验证](../docs/reports/evidence/progress-intake-20261122/README.md)）；D688 已在试制办理三处高频表单（供方承诺、样件就绪与交接、测试读数逐行映射）接通“从原件或消息预填”与“交给小Pai抽取”，零捏造未知日期与数量；D689 与 D446 已由零 LLM 确定性 SQL（`attention_due_prompts.py` + 外部等待/供方承诺到期标记）把任务超 1 工作日无进展、本人承诺临期/逾期、外部等待过检查日、供方承诺过承诺日直接发进事实持有人“我的工作”，支持行内“一句话回复进展”直转 D687 候选；D444、D402 与 D447 已打通概览、个人项目列表、管理者驾驶舱的状态更新周期/缺失真实计数、跨项目资源撞车冲突计数，以及周期起草“每周几 + 时刻 + 时区”可视化选择器；P171 已为品类 NPI 框架补齐阶段显式冻结点 `freeze_points`（四套预设、可视化编排与门禁预检清单）及已复核通过测试运行自动满足 NPI 测试报告成果（`domain_test_run`）。
 
-12 个合成文本案例的真实模型评测中，24 条事实全部抽到，23 条分送正确。文件案例的真实模型评测、浏览器走查、成本与时延优化仍待完成。后续按原队列推进 D688（办理页由小Pai预填）和 D689（到期追问），此前不新增办理页，继续沿用确定性规则和“缺数据显示未知”的约定。[逐例结果](../docs/reports/evidence/progress-intake-20261122/result.md)
+12 个合成文本案例的真实模型评测中，24 条事实全部抽到，23 条分送正确（[逐例结果](../docs/reports/evidence/progress-intake-20261122/result.md)）。本轮新增与改动代码验证：改动 Python 文件 Ruff 全过，`validate_contracts.py` 通过（87 项操作、105 个事件、70 项验收定义），无库单元与契约回归 228 项全过；前端 `tsc --noEmit`、28 个改动文件 `eslint` 与 11 套 `.mjs` 测试共 141 项全过。11-23 文件案例 3 条真实模型评测（技能 0.1.3）：11 条事实全部抽到并只去了期望去处、零容忍违反 0；11-24 压成本后 15 条全量 token −25%、用时 −37%，分送不变。11-24 等待写法（0.1.5）三条复验通过，未执行调用 3→0；新发现同一承诺被拆成两张修订卡，已加服务器拦截（同一运行同一对象同一修订只许一张候选）并出技能 0.1.6，未跑真实模型。余项：浏览器整链走查，以及钉钉单条消息/到期推送（等 D64 联通）。
 
 小Pai 日常分流与工作管理首轮工具（11-22，[P148](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p148)）。原 13 题及 13 道改写均为 6 快、7 慢。工作技能 0.1.14 首轮保留任务起草和状态摘要，25 项操作由六组按需披露。当前 1.5.1 的项目首轮固定输入估算从 37,817 降到 22,355 token。隔离库与 Temporal 验证了加载计划组后的 T0、T1、维护与 G0 事件入口，G0 的同品类历史工期已纳入该技能合同。实际租户启用 T0 仍须复核新版本，整段对话实耗待真实采样。[27 项明细、对照与验证](../docs/reports/evidence/daily-reply-20261122/work-routing.md)
 
@@ -617,6 +617,13 @@ W3c · 想法已变但没有记录
     - 登记来源事实全部失败，原因是合同错位，见 D732。
     - A1 被服务商中途断开；B1、B2 上下文超出预算，见 D731。
     - 结论：可以先审 7 例的抽取质量；但 rfq_extraction 的 T0 写入（登记来源事实）还没跑通，资格批准要等 D732 修完、整批重跑之后。
+  - 11-23 晚 D732 修完，第九轮重跑（每例用新提案；第一至第七轮其实共用同一批提案，后几轮受了前几轮已写条目的影响）。[证据](../docs/reports/evidence/rfq-qualification-20261122/README.md)
+    - 9 例正常收尾（4 completed、5 partial），A5 因服务商“结果未知”失败；回答全部保留，没有再超上下文预算。
+    - 来源事实登记跑通：112 条候选，每条由服务器从所引的已核对行补全；6 例已核对行全部登记，A1 的工具调用与模型调用同时用完、漏登 9 行（D745）。
+    - 审阅单 [review-sheet.md](../docs/reports/evidence/rfq-qualification-20261122/review-sheet.md) 已按第九轮重新生成，每例列出已核对行、登记候选和漏登的行。
+  - 11-24 第十轮（P188、P189 上线，rfq_extraction 0.4.8-draft）：10 例的登记都在一轮内发出，6 例已核对行全部登记，113 条候选无重复；A1 最后作答卡在准入（D660），见 D745。
+  - 11-24 第十一轮（P190 上线，rfq_extraction 0.4.9-draft）：规格条目由服务器从已核对行投影，写进提案的规格条目 19 → 69 条，completed 2 → 4 例，9 例已核对行全部登记，见 D745。审阅单 [review-sheet.md](../docs/reports/evidence/rfq-qualification-20261122/review-sheet.md) 已按第十一轮重新生成（第十、九轮的另存为 review-sheet-r10.md、review-sheet-r9.md）。下一步是你的审阅，审的是 0.4.9-draft。
+    - 下一步是你的审阅：签参考要点、逐例填六维结论。批准资格前还要办试点准入（直接写库，需你同意）。
 - D716 ✅ 11-22 `evidence.extract` 子任务看不到行结构，真实模型交回的行全部被拒（A1 修复前 42/42），拒收时也不说原因。
   - 修法：`extract_profile.py` 把行结构 JSON Schema 放进子任务上下文的 `output_contract.row_contract`；拒收行附字段路径和错误类型，复用从 `agent/kernel/tool_arguments.py` 抽出的 `validation_fields`；`rfq_extraction` 的子任务说明按行结构重写，删掉要求写禁止字段 `status` 的那句，升为 0.4.3-draft。
   - 验证：`test_extract_dispatch.py` 新增两条，其中一条用 MiniMax 实际交回的平铺行做样本；该文件与 `test_tool_arguments.py` 共 16 项通过。实跑修复后 97 行通过核对、被拒 1 行。
@@ -695,8 +702,12 @@ W3c · 想法已变但没有记录
     - 修 `test_interrupted_citations_pg.py` 时要注意：它的假模型抛 `ConnectionError`，按 P185 会被重发，用尽后运行以“部分完成”结束；要得到失败的运行，得换成不重发的失败（如拒答）。
   - 上线：11-23 21:41（PST）个人预览 Worker 已切到新代码（pid 6746），切换前抽取第九轮已跑完、没有在途运行。API 在我改完过程视图后由 P180 会话重启过，没有再动。
     - 11-23 23:58（PST）“自循环评测与真实语料脱离”会话为 P188 再次切换：API pid 28426、Worker pid 28723，都带这次修复（API 此前没重载过）。随后在预览上跑 rfq 资格集第十轮（真实 MiniMax，约 80 分钟），期间不要重启；这一轮也是观察 `model_resent` 的机会。
+    - 11-24 01:19（PST）D745 会话为 P189 再次切换：API 51014、Worker 50964。
+  - 11-24 rfq 资格集第十轮的真实模型观察（D745，[证据](../docs/reports/evidence/rfq-qualification-20261122/README.md)）：
+    - 本机清醒时跑的 10 例里，只有 B5 遇到中断：4 次，每次都在同一步里重发，记录为 `model_resent`，运行最后 completed，没有出现“原运行结果核对”。其中 1 次是服务商 5xx（`PROVIDER_SERVER_ERROR`）；3 次是 `PROVIDER_RESULT_UNKNOWN`，原因 `WriteTimeout`（请求没发完就在本机超时），发生在本机负载平均值约 100 的时候，应归为本机负载。其余 9 例和首跑的 A1、A2 没有中断。
+    - 02:17 本机合盖睡眠期间断续跑的 3 次（作废）：B2 重发 2 次后仍以“结果未知”失败、进了对账；B3 重发用尽后以 partial 结束、没进对账；B4 被取消。睡眠和 Worker 重启一样属于排除条件。
   - 余项：
-    - 真实模型下的效果还没看到：要等之后的运行里出现 `model_resent`，并确认不再出现“原运行结果核对”（Worker 被重启的情况除外）。
+    - 真实模型下重发已见效（上一条）；还要多看几次，确认清醒时不再出现“原运行结果核对”（Worker 被重启、本机睡眠除外）。
     - 连接池修法只有单元和回归测试，没有做并发压测；池大小（5+10）没动。
     - 非 MiniMax 线路边流边显示正文，重发时界面可能先看到被截断的那段再看到新的，未验证。
     - 过程里的“模型回复中断，已重新请求”一行只改了 `web/src/lib/run-process.ts`，3038 的发布版没有重新构建；3040 热更新版能看到。
@@ -734,10 +745,67 @@ W3c · 想法已变但没有记录
   - 这条信息被 D245 的回显过滤整条藏掉了。模型提交了 `kind: "artifact"`，而信息里有 `artifact_id`，过滤把它当成回显提交内容，模型只看到“值错误”四个字。
   - 已改：错误信息改为中文的改法说明（用了 `source` 不写哪些字段，引文、定位、需求内容各放哪里）；回显过滤不再把纯小写英文标识符当作提交内容，其他提交文本照样不回显。
   - 测试：`test_tool_arguments.py` 新增一条，确认混用时模型能看到说明、原文引文不被回显；工具参数与证据测试共 135 项通过。
-- D732 `evidence.claim.record` 和抽取行是两套合同，模型照抽取行的结构写，就被拒几十次。第七轮里 7 例一条来源事实都没登记成功，A2 被拒 50 次、B3 被拒 57 次。
+- D732 ✅ 11-23 `evidence.claim.record` 和抽取行是两套合同，模型照抽取行的结构写，就被拒几十次。第七轮里 7 例一条来源事实都没登记成功，A2 被拒 50 次、B3 被拒 57 次。
   - 抽取行把规格放在 `spec` 里，带 `missing`、`req_key`、`statement`；`ClaimRecord.content` 是另一套平铺的 `ClaimContent`，不认这些字段，也没有放缺项的地方。模型还会顺手带上旧字段 `visibility`。
-  - `extracted_claim.py` 本来就要求登记绑定已核对的抽取行。修法（我定）：登记只传抽取引用（`extraction_ref` = 调用编号 + 行号）和提案，内容由服务器从已核对的行投影过去，模型不再手抄；缺项一并保留。这会改证据命令的合同，先在确认稿写决策记录。
+  - `extracted_claim.py` 本来就要求登记绑定已核对的抽取行。修法（我定）：登记只传抽取引用（`extraction_ref` = 调用编号 + 行号）和提案，内容由服务器从已核对的行投影过去，模型不再手抄。这会改证据命令的合同，先在确认稿写决策记录。
+  - 11-23 已实现（决策记录 [P175](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p175)）：
+    - `evidence.claim.record` 多了“只传抽取引用”的写法：`extraction_ref={call_id, row_index}`，可另传 `proposal_id`、`vendor_claimed`；混写 `source`、`content`、`availability` 或旧字段会被拒，错误信息用中文写明改法。
+    - 小Pai 运行办理时，服务器在构建命令前从本运行已结算的抽取调用取出这一行，按既有投影补全来源、引文、内容和可用性（`project_extracted_claim`），之后照常走原有全部核对；T1 候选里存的也是补全后的内容。人工直接提交这种写法会被拒（`extraction_ref_unresolved`）。
+    - 抽取行的 `missing` 不进 Claim 内容，靠 Claim 上保存的 `extraction_ref` 追到原行。
+    - 工具说明补了“何时调用”；rfq_extraction 升到 0.4.6-draft，第 5 步改用这种写法。
+    - 离线核对：第六、七轮全部 294 条已核对行都能投影成合法登记，内容哈希与核对规则一致。
+    - 测试：隔离库 `pdos-next-test-20261002-faaae1ae`（核对为 `pdos_test`）上 `test_extracted_claim_pg.py` 12 项通过，其中新增 4 项（只传引用即可登记、行号越界、调用不是本运行的抽取、无资格时变成已补全的候选）。这个文件原有的 8 项在 HEAD 上就全部失败：P133 之后隔离子任务须由子工作流驱动，抽取测试模块加了驱动夹具，这个模块漏了，已补。无库测试 116 项通过。`test_m3_skill_contracts.py` 的 5 项失败在 HEAD 上同样存在，与本次无关。
+    - 已部署到个人预览（最后一次是 Worker 68447、API 68495）。预览库停在 s0_0942，代码已到 s0_0944；两项迁移只改约束和函数，rfq 路径不用，这次没有升库。
+    - 第八轮冒烟（只跑 A2）：模型用了新写法，但把 `row_index` 写成字符串 `"0"`，6 次全部被拒。已改为纯数字字符串规范成整数（存下来仍是整数），错误信息写明“整数”，字段补了说明；补测试后无库 66 项、库内 12 项通过。
+    - 第九轮 10 例：登记候选 112 条，没有重复；112 次登记尝试只有 2 次被拒（第七轮单例几十次）。6 例的已核对行全部登记，A1、A3、A5、B3 漏登 9、1、1、6 行；A1 是工具调用与模型调用同时用完，见 D745。[证据](../docs/reports/evidence/rfq-qualification-20261122/README.md)
+    - 合同快照 `contracts/payloads.schema.json` 没有重新生成：导出会把别的会话的改动一起带进来，留到检查点统一生成。
 - D731 运行以“必需上下文超过当前模型预算”结束：rfq 第六轮有 4 例，单次运行的总输入 30 万到 80 万 token。可能的原因有两个：一是 D730 让模型在失败的登记上反复重试；二是 0.4.5 的分批写入增加了轮次和工具结果。D730 上线后先复测；如果仍然超出，交给上下文工程（`#context-engineering-hub`）一起看工具结果的保留和压缩。
+  - 11-23 第九轮复测（D730、D732 上线后）：10 例都没有因上下文超预算结束，B1、B2 正常收尾，单次运行总输入 62 万到 85 万 token。原因一（失败登记上反复重试）已消除；暂不交上下文工程，长 RFQ 再出现时重开。
+- D745 🟡（登记与规格条目写入已达标；A1 在 D660 下补跑写出了回复；商务目标写不进待定）一次登记一行（P175）之后，长 RFQ 会碰到单次运行 40 次工具调用的上限：第九轮 A1 有 30 条已核对行，主循环用到 39 次调用，只登记了 21 行；B1（23 行）用到 38 次。
+  - 11-23 查明：A1 的工具调用（39/40）和模型调用（12/12）是同时用完的，模型每轮只发 8–10 条登记，30 行拆成了 4 轮。多给轮次也不行：每轮输入约多 1 万 token，运行额度来自个人预算（预览 123 万），第九轮各例已用 65–92 万。
+  - 已做（[确认稿 P188](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p188)）：
+    - 主循环的工具调用额度按已加载技能包声明的整数放宽，上限 96（`agent/kernel/graph.py`）；模型调用 12 次不变。
+    - rfq_extraction 升到 0.4.7-draft：声明 96 次，已核对的行在同一轮一次登记完，补丁也在同一轮发出。
+    - 测试 `tests/agent/kernel/test_graph_skill_tool_allowance.py`。
+  - 第十轮首跑（11-24 00:00，`runs-r10/`，只跑完 A1 后停批，A2 的运行在预览里自行结束）：
+    - A1 的 14 条登记在同一轮发出，但全部被拒：工具定义里 `extraction_ref` 是“文本、对象或 null”，文本排第一，MiniMax 写成了 `"<call_id>…</call_id><row_index>2</row_index>"`。
+    - A1 还以 `context_incomplete` 结束。复查：大头不是补丁回执（每条 140–400 token），而是带推理的助手回合（6 个约 5 万 token）；工具结果里，每条登记候选回执把服务器补全的整条命令回给模型，约 1.1k 字符一条，带 `requires_human`，清理收不掉。
+  - 11-24 已改（[确认稿 P189](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p189)，未提交）：
+    - `extraction_ref` 只收对象，工具定义写明 `call_id`、`row_index`；整段是 JSON 对象或 `<键>值</键>` 的文本在校验前转成对象，其他文本拒绝并写明改法（`evidence_schemas.py`；`core/models.py` 的类型注解同步改为 `dict | None`）。
+    - 登记候选给模型看的回执只留状态、`event_id`、操作名和行引用（`claim_candidate.model_view`，由 `host.tool_message` 套用，只作用于 `evidence.claim.record`）；运行状态、Temporal 历史和候选事件里的完整命令不变，确认与整包确认照旧从事件读。
+    - rfq_extraction 升到 0.4.8-draft：有已有条目才读条目，写完不整表读回，条目只写原文有的字段、`reason` 一句话。
+    - 本轮之后（未部署）：`parameter_unreadable` 的拒收提示改为写明 `parameter_id` 该填哪个字段（`domain_bindings/tool_recovery.py`），原来归在 `SOURCE_UNAVAILABLE` 下提示“原样重试一次”。
+    - 测试：`test_tool_arguments.py` 新增 4 项（文本转对象、其他文本拒收、工具定义只给对象、模型视图）、`test_extracted_claim_pg.py` 补模型视图断言、`test_graph_tool_failures.py` 新增 1 项。无库 310 项通过、5 项失败，失败都在 `test_m3_skill_contracts.py`，是其他技能包的合同，HEAD 上同样失败；拒收提示相关 3 个文件 135 项通过。隔离库 `b20db296`（核对为 `pdos_test`）上登记、候选、证据命令、抽取分派等 11 个文件 125 通过、3 跳过（Worker 恢复用例需专门的进程配置）、2 失败，失败是 `test_public_temporal_domain.py` 两个参数，属于 D748 那类测试窗口超预算。
+  - 第十轮重跑（`runs-r10b/`，预览 API 51014、Worker 50964，01:19 PST 加载）。02:17 本机合盖睡眠，B2–B4 作废另存 `slept-0217/`，06:00 起在 `runs-r10c/` 重跑 B2–B5 后并入。[证据](../docs/reports/evidence/rfq-qualification-20261122/README.md)，审阅单 [review-sheet.md](../docs/reports/evidence/rfq-qualification-20261122/review-sheet.md) 已按本轮重新生成。
+    - 长 RFQ 在同一轮登记完：A1 一轮 24 条、B1 一轮 21 条；6 例已核对行全部登记。115 次登记调用的引用全部是对象，113 条候选、无重复，2 次被拒是单次失误。
+    - 未登记的行（A3 4、A4 4、B2 5、B3 8）都出在抽取了多次的例子：模型只从其中一两次登记，另一次的不同截取也被算作未登记；B3 第 4 次抽取的 9 行一行没登记，请审阅时看。
+    - A1 最后作答被准入挡下：上一轮实测输入 98,697，准入 108,739 × 1.22 = 132,662 > 128,000。按上下文设计 §6.1 只给新增部分乘系数是约 111,555，可以放行，所以剩下的阻塞是 D660；其次是保留的推理内容（最后一轮约 5 万 token）。
+    - 规格条目写入仍不稳（A2 把参数版本行的 `id` 当 `parameter_id`；A3、A4 值类型或规格键不对）。第九轮也有约一半补丁没写进去，不是本轮退步。
+    - 花费：可用 10 例 $1.615；首跑 A1、A2 $0.229；睡眠作废的 B2–B4 $0.585。本轮合计 15 次运行约 $2.43，输入约 908 万、输出约 89 万 token。
+  - 11-24 你同意后做了 P190（[确认稿](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p190)，未提交）：规格条目由服务器从已核对的抽取行投影。
+    - spec 操作只写 `extraction_ref`，`content` 里只放 `parameter_id`、`parameter_version`（不写即待映射）、`item_status`、`reason`；服务器在直接写入（`domain_adapter.command`）和候选准备（`provenance.prepare_candidate`，在核对模型原始参数之后）两处补全内容与来源。映射时规格键、参数名、值类型取参数版本的；单位或值形状不合、参数编号不对、不是规格行，拒收并写明改法和是第几条（`ops[i]`）。人工直接提交带引用的操作被拒。`extraction_ref` 不进序列化，已存命令和候选的摘要不变。
+    - 文件：新 `agent/subtasks/extracted_spec.py`；`extracted_claim.py` 抽出取已核对行的 `settled_row`；`preproject/schemas.py`、`preproject/provenance.py`、`domain_adapter.py`、`command_usage.json`（只改 `proposal.item.patch` 一行）。rfq_extraction 升 0.4.9-draft。`proposal.item.patch` 工具定义多约 167 token。
+    - 测试：`test_extracted_spec.py` 17 项、`test_extracted_spec_pg.py` 5 项（隔离库 `ccd1bdd8`，核对为 `pdos_test`）通过。回归 64 个相关文件 956 通过、35 失败、3 跳过；35 条失败在“当前工作区去掉 P190”的副本里一模一样（26 条 `test_bound_read_host.py` 的 `daily_reply` 夹具、2 条 `test_public_temporal_domain.py` 窗口超预算，其余 7 条图插件运行、`test_verification_kernel`、`automations`、`lifecycle_concurrency`、`review_fixes`），不是 P190 引起的。
+    - 第十一轮（`runs-r11/`，0.4.9-draft，07:53 加载的 API 81083、Worker 80934）：写进提案的规格条目从第十轮 19 条增加到 69 条，A2、A3、A4、B1、B3 从 0 条到 5–10 条；completed 从 2 例到 4 例；9 例已核对行全部登记。规格补丁参数中位 546 → 264 字符，全轮输出 token 少约 28%。花费可用 10 例 $1.127、被负载拖到超时取消的 A3 首跑 $0.140，合计约 $1.27。审阅单已按本轮重新生成（第十轮的另存为 review-sheet-r10.md）。[证据](../docs/reports/evidence/rfq-qualification-20261122/README.md)
+    - 11-24 11:00 A1 补跑（D660 已加载，预览 API 78671 / Worker 78571，技能包不变）：写出了最终回复，最后一轮实测 89,305、准入 91,940（上限 128,000）；20 个已核对行全部登记，规格条目 3 条，$0.125。补跑记录已替换进 `runs-r11/`、审阅单 A1 下有注明，原记录另存 `runs-r11/admission-blocked/`。这次运行本身较短（主循环约 4.6 万 token，原来 7.3 万），按旧规则也会放行，所以不能单独算作 D660 的验证。
+  - 余项：
+    - 长 RFQ 在接近上限时能否写出最终回复，还要等一次主循环接近 7 万 token 的运行在 D660 下跑过才算验证。
+    - 商务目标写不进：技能包让模型把付款、交期、质保也写进只支持目标价、成本、数量的 `commercial_target`，A1、A5、B3、B4、B5 都被字段校验拒收。改法是技能包里商务条款只登记 Claim、关联到 summary 或写进客户问题，`commercial_target` 只放有数字的目标价、成本、数量；会改技能包版本，复核那一轮要随之重跑，所以等你审完第十一轮再定。
+    - 拒收写明 `ops[i]` 那条改进在第十一轮之后，下次预览重启生效（ui-polish 负责）。
+    - 抽取结果的覆盖说明把读过的每一行列成一个对象，约占结果的三分之一；复验会重算并逐字段比对，改形状会让已有抽取调用复验失败，暂不动。
+    - 一次登记多行（新操作）暂不做：要改回执、撤回和候选确认这条可信写入路径；真实长 RFQ（50 行以上）证明需要时再做。
+  - P188 的回归：
+    - 图、技能包、抽取相关的 16 个测试文件（隔离库 faaae1ae），183 通过、22 失败。
+    - 22 个失败已逐个对照，都与 P188 无关，见 D748。
+- D748 共享工作区里有 22 个内核测试在 P188 之前就已经失败（11-24 发现），不知道是哪个会话引入的（原记为 D747，与“小Pai 侧栏保留对话”撞号，11-24 改号）：
+  - `test_xiaopai_graph_plugin_pg.py` 17 例：运行以 `context_incomplete` 结束。测试模型窗口 32000，可用 25952；必需上下文 26072，超了 120 token（tool_definitions 11781、system 5116、public_research 正文 3560）。
+    - 换回 HEAD 的 graph.py，以及 D732 的 evidence_schemas.py、command_usage.json，都还是失败。
+    - “小Pai 问题修复”会话在只含 HEAD + D735 的干净检出上跑，没有这一类失败。
+    - 所以是工作区里别的未提交改动让提示词或工具定义变长了。下一步：和 HEAD 检出的工具定义逐项对比，找出变长的那一项。
+  - `test_context_runtime.py` 3 例：`TypeError: 'daily_reply' is an invalid keyword argument for AgentRun`。夹具把 RunScope 的字段原样传给 AgentRun；`test_registered_snapshot_reads.py` 的同类问题已在 c5e9cb2d 修了，这个文件还没修。
+  - `test_context_runtime.py::test_real_graph_appends_progress_after_round_four_tools_and_preserves_tool_results`（`[4] == [4, 5]`）和 `test_graph_final_turn.py::test_plain_text_before_the_last_turn_still_gets_another_turn`：在干净的 HEAD worktree 上也失败。
+  - 这些失败不影响预览实跑：预览模型 MiniMax-M3 的窗口远大于 32000。
+  - 11-24 补充（D745 / P189）：`test_public_temporal_domain.py` 两个参数也是这一类，必需上下文 26133 > 25952。P189 给 `extraction_ref` 写明了属性，工具定义多了约 53 token（11781 → 11834）；去掉这 53 token 仍超约 128，不是 P189 引起的，但让超出量略增。
 - D766 ✅（11-24 发现，同日改完：夹具窗口改为 64k，过时的那条用例已改；全文件 20 过；两处改动都在主检出，未提交，作为待提交的第 23 组）小Pai 图插件测试在干净 HEAD 上也失败，D748 说的“是工作区里未提交改动”已不成立：那些改动已进主线。
   - 复现：在 HEAD `e28f5cd4` 的干净 worktree（`git worktree add --detach <目录> HEAD`，`.local/tools/temporal` 链接到主检出那份）里，用隔离库（本次是 `pdos-next-test-intake-ff9aaf47`，已核对标记）执行 `python -m pytest -q -rf tests/agent/kernel/test_xiaopai_graph_plugin_pg.py`，结果 10 失败、10 通过，用时 18 分钟。
   - 失败的 10 例：`test_completed_run_executes_node_by_node_with_one_request_per_turn`、`test_an_answer_written_as_plain_text_on_the_last_turn_reaches_the_saved_result`、`test_a_cut_off_model_request_is_asked_again_inside_the_same_node`、`test_a_model_that_stays_cut_off_ends_the_run_with_what_it_has`、`test_long_run_continues_as_new_without_rerunning_finished_nodes`、`test_read_results_and_provider_continuation_stay_in_the_ledger`、`test_partial_result_lists_full_actions_restored_from_the_ledger`、`test_run_reverted_while_the_model_is_answering_stops_and_is_not_opened_again`、`test_retried_node_repeats_its_progress_event_but_no_ledger_call`、`test_rebuilding_scope_and_ports_for_each_node_is_cheap`。
@@ -755,6 +823,16 @@ W3c · 想法已变但没有记录
     - ruff：这两处改动没有新增问题。文件里原有的 3 处、夹具里原有的 4 处 HEAD 上就有，没动。
   - 待提交（第 23 组）：`server/tests/agent/kernel/xiaopai_graph_plugin_harness.py`（+5）、`server/tests/agent/kernel/test_xiaopai_graph_plugin_pg.py`（+6/−3）。
 - D767 〔待查〕11-24 做 D757 回归对照时发现：`server/tests/originals/test_original_lifecycle_integration.py` 在干净 HEAD `da8163ef` 上有 21 项失败（隔离库，44 项通过）。其中 20 项失败在 `assert current["registered"] is False and current["can_quarantine"] is True`，返回里 `reference_count` 是 `None`；另 1 项（`test_category_original_lifecycle_with_unbounded_membership`）失败在 `assert item["registered"] and item["reference_count"] is not None`。看起来都是原件生命周期的引用计数没有算出来，与扫描无关。原因还没查。复现：在 `server/` 下对隔离库运行 `pytest tests/originals/test_original_lifecycle_integration.py`。
+- D749 🟡 11-24 D680 复验查出 proposal_drafting 的立项提案写不进去，原因在结构：一次 `proposal.create` 塞 20 个条目、1.6 万字符，121 处校验错误整批被拒；spec 条目的字段名（`item_key`、`parameter_name`、`mapping_status`）与 SpecItem（`key`、`parameter`、`value_type`）对不上。调度会话交给 D745 会话做，决策记录 [P198](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p198)。
+  - 在独立 worktree `.claude/worktrees/d749-proposal-skeleton`（分支 `claude/d749-proposal-skeleton`，基于 `da8163ef`）里做，主检出的 proposal_drafting 不动；不依赖主检出未提交的 P190。
+  - 已做（未提交）：
+    - proposal_drafting 升 0.2.5-draft：没有提案时 `proposal.create` 只建骨架（section、option、assumption、risk 与待决问题），给出完整参数示例；本人保存后同一会话说继续，再用 `proposal.item.patch` 每次最多 5 条写 spec 与 commercial_target；spec 与 commercial_target 的形状照 DTO 写进正文，去掉“自由 item_key 并标未映射”。
+    - 新 `agent/domain_bindings/spec_parameters.py`：映射到字典参数的 spec 条目由服务器按参数版本补全 `key`、`parameter`、`value_type`、`unit`；写了却不一致、参数不在本品类，拒收并写明是哪一条、怎么改。接在 `domain_adapter.command` 与 `provenance.prepare_candidate` 两处，`proposal.create` 与 `proposal.item.patch` 都适用。
+    - 测试：`test_spec_parameters.py` 10 项（含技能包两个示例按 DTO 校验）、`test_spec_parameters_pg.py` 4 项通过；`test_m3_skill_contracts.py` 的版本号同步。两轮真实模型探针 `test_eval_d749_proposal_real_pg.py`（显式开启才跑）。
+  - 回归：91 个相关文件 1511 通过、39 失败、6 跳过；39 条在干净的 `da8163ef` 上一模一样失败，不是 D749 引起的。
+  - 真实模型两轮验证（隔离库加本地 Temporal，[证据](../docs/reports/evidence/d749-proposal-skeleton-20261124/README.md)）：第一轮建提案候选只含骨架、通过校验（D680 是 20 个条目、121 处错误整批被拒）；保存后第二轮同一会话写进规格条目 14 条（5 条映射到字典，键名、值类型、单位由服务器补全；9 条待映射）和商务目标 1 条。15 次补丁 6 次写入、9 次因值的写法被拒（布尔或文本写成非字符串、`value` 不是数字、形状不合），模型改正后补写。第一轮同一轮出了两个建提案候选。花费合计 $0.261（含夹具缺口那次 $0.057），比约定多 $0.011。
+  - 跑完后已改（未实跑）：技能包写明没有提案的这一轮不调补丁、只出一个候选，`value` 只写数字、布尔与文本的 `text_value` 写字符串；服务器把布尔 `text_value: true/false` 规范成字符串。测试 11 + 4 项通过。
+  - 余项：这几处小改的效果要再跑一次（约 $0.2）才能确认，等调度会话定；上线与是否再跑一轮供复核，等你审完 RFQ 资格集第十一轮再定（proposal_drafting 在 RFQ 运行里也预加载）。合并主检出时，两处调用点与 P190 的放在一起，先 P190 投影、再参数补全。
 - D719 `agent_tool_calls.error_code` 与模型实际收到的错误不一致。A1 attempt1 中模型收到的是 `VALIDATION_FAILED` 加字段路径，账本却记成 `SOURCE_UNAVAILABLE`，只误导排查。
 - D720 待核实：代码阅读显示 `evidence.link.create` 候选没有事件，也不能预览，人无法一键确认；首轮实跑没有走到这一步。
 
@@ -827,8 +905,8 @@ W3c · 想法已变但没有记录
 - D398 `openapi.json` 里讨论的 `NewMessage` 因新增 `agent_private` 与收件箱同名结构不再合并，组件名带模块前缀；集成时按真实 head 重导并核对前端类型生成。
 - D399 小Pai 的公开回复与分享不给串的关注者发“关注的变化”通知（按 DC-11 §5 小Pai 写入不通知的保守口径）；是否通知关注者待评。
 - D400 小Pai 值班摘要的非零路径没有 PG 用例：小Pai 的真实写入要经 Temporal 运行，本次未下载；只覆盖“近 7 天未写入”。另外这些写入目前不能按运行撤回（`core/run_revert` 不含 `work.task.create`），取消小Pai 自建未承接的任务随 W6 ③（P48）。
-- D401 状态更新周期、“状态更新缺失”和小Pai 例外：读模型已留位并标“未接入”，等自动化规则会话落地后接入概览、项目列表与驾驶舱计数。
-- D402 跨项目资源冲突读集未接入：驾驶舱“资源冲突”标未接入，冲突仍在各项目计划候选比较里看。
+- D401 部分 ✅（11-23）：状态更新周期与“状态更新缺失”（`batch_cadence_states` 单次批量查询）已接入项目概览、个人项目列表、项目目录与管理者驾驶舱计数及筛选（关闭 D444）；余项仅剩小Pai 自动化规则例外计数 `agent_exceptions`。原记录：状态更新周期、“状态更新缺失”和小Pai 例外：读模型已留位并标“未接入”，等自动化规则会话落地后接入概览、项目列表与驾驶舱计数。
+- D402 ✅（11-23）跨项目资源冲突读集已接入管理者驾驶舱：`cockpit/portfolio.py` 复用 `category_role_capacity` 实时汇总各可见项目未来 4 周同周多项目撞车与角色空缺过载，输出真实 `resource_conflicts` 计数并支持一键按“资源冲突”筛选项目行（不渲染任何百分比或任务完成率）。原记录：跨项目资源冲突读集未接入：驾驶舱“资源冲突”标未接入，冲突仍在各项目计划候选比较里看。
 - D403 P0/P1 分级未建：概览按问题记录的风险等级（严重/高/中/低/未分级）列出未关闭问题，没有映射成 P0/P1；对应关系待定。
 - D404 “本周滑期节点”只看当前值（预测晚于基线或未履行承诺），不回溯本周内何时变化；要做“本周”需预测历史。
 - D405 驾驶舱保存视图只存在本浏览器（每人便利，不跨设备）；需要时并入个人偏好。
@@ -987,13 +1065,14 @@ W3c · 想法已变但没有记录
   - 改法：指纹清单改为 `server/pdos_next/agent` 下的路径；`tools.py` 改到 `domain_bindings/`，并补上拆分后承担准入和清理的 `session/context_admission.py`、`session/context_cleanup.py`。测试把 `supply.commitment.read` 加进期望集合，数目改为 43。另外把工具的导入顺序理顺（ruff I001）。
   - 验证：工具测试 4 项全部通过（原来 1 项失败）。对照工具重新能跑：12 题，没有调用模型。不依赖 D660。11-24 带 D660 重跑过：准入数字和报告都不变，只多了 `estimator`、`request_prefix` 两个字段（问题探针都是首次调用，没有续接）。4 项测试通过。
 
-**D680 🟡（11-22 查 D642 时发现；11-24 在 HEAD `a1a68ef6` 上复查：这种失败方式已被 D718、D735 的改动覆盖，不需要再改代码；没有用真实模型复验，[复查记录](../docs/reports/evidence/pdos-next-context-d642-20261122/d680-recheck-20261124.md)）**：个人预览里的提案运行 `1b62d386`、`c0bbabba`，都在第 4 次模型调用时“结果未知”（发出后约 70 秒和 66.5 秒）。5 分钟后自动核对，运行失败，什么都没留下。11-24 复查只读了预览库和 Temporal 历史，没有花钱：
+**D680 ✅（11-22 查 D642 时发现；11-24 在 HEAD `a1a68ef6` 上复查：这种失败方式已被 D718、D735 的改动覆盖，[复查记录](../docs/reports/evidence/pdos-next-context-d642-20261122/d680-recheck-20261124.md)；同日在 `da8163ef` 加 D660 上用隔离库复验 3 次，花 0.242 美元。19 次模型调用，参数没有截断，也没有“结果未知”。新暴露的问题是 `proposal.create` 一次写全部条目，被校验拒绝：spec 字段与 SpecItem 不一致，模型也没有重试。proposal_drafting 要改，[复验记录](../docs/reports/evidence/pdos-next-context-d642-20261122/d680-verify-20261124/README.md)）**：个人预览里的提案运行 `1b62d386`、`c0bbabba`，都在第 4 次模型调用时“结果未知”（发出后约 70 秒和 66.5 秒）。5 分钟后自动核对，运行失败，什么都没留下。11-24 复查只读了预览库和 Temporal 历史，没有花钱：
   - ① 不是 Worker 重启。失败的调用和之后的核对是同一个 Worker 进程执行的；`worker.log` 里的 SIGTERM 来自别的 Worker 进程。
   - ② 11-22 隔离复现时没出现，是因为复现租户的品类是空的。模型都在追问，没有走到起草那次长输出调用，所以说明不了代码差别。
   - ③ 最可能的原因：当时线路的 `timeout_seconds=30` 同时用作流式读取间隔。起草长参数时流停顿超过 30 秒就报读取超时。D718 从 Temporal 历史解出过同一机理。当时不记底层原因，所以这是推断；原始字节超过 1 MiB、回复解析没过这两种也不能排除。
   - HEAD 上的现状：流式读取间隔放宽到 180 秒；原始字节有 16 倍余量；解析失败分类记账（D718）。其余中断最多重发 2 次，用完以 partial 结束（P185、D735）。失败详情带 `provider_reason`、`provider_cause`。
   - 剩下的风险：MiniMax 11-23 换后端后，长参数会被截断，`proposal.create` 带 `groups` 时可能很长。复验办法见复查记录：隔离环境、有资料的合成品类、跑 3 次，约 0.6 美元以内，待调度会话批准。若复验时反复截断，改技能包：`proposal.create` 只建骨架，条目用 `proposal.item.patch` 分批写。
   - 原记录：用本任务自己的环境（主线加 D642 三处改动）跑同一请求 4 次，一次都没出现。预览跑的是 P133 未提交的大改动，节点包装只记“执行节点未通过服务器核对”，把底层原因藏掉了。
+  - 11-24 复验结论：长参数截断的风险没有出现。proposal_drafting 要改的是条目结构：一次写入全部条目被校验拒绝，spec 字段与 SpecItem 不一致。改法同上，`proposal.create` 只建骨架，spec 和 commercial_target 用 `proposal.item.patch` 分批写，正文给出与 DTO 一致的条目形状。**proposal_drafting 结构问题交给 rfq-round10**（它做过 P190，熟悉 `proposal.item.patch`；调度会话 11-24 定）。
 
 **D685 ✅（11-22，能力边界与失败路径；11-23 你定“整个工作区一次提交”：本地提交 `0fc0aab4`，含其他会话当时未提交的全部改动，没有推送；预览已目测、真实模型小批量已复验；11-23 余项闭合见末条，未提交；成员拿不到个人预算另登记为 D698）**：针对 11-16 评估（未启用 `category_framing` 空转 12 轮、150 秒、耗尽个人预算）、11-19 实测 P0-02/P1-01/P2-03（产品成员首问约 1 秒失败，运行记录只有 UUID 与 UTC 微秒时间）、11-20 评测 4/26 次查无结果跑满 12 轮。
   - 可用：① 失败原因不再丢失：图节点的 `ApplicationError` 带上登记的 reason 与服务器原话，`close_run` 连同失败节点名传给关闭 Activity，失败运行在 `result.failure` 记下 reason/stage/message（`workflows/graph_nodes.py`、`graph_runtime.py`、`agent/session/graph_activities.py`）；新模块 `agent/session/run_failure.py` 在读取时生成原因、停在哪一步、下一步、能否重试，旧运行按错误类别给出说明；`GET …/agent-runs/{id}` 返回 `failure`。② 对话里失败回复改为“这次没能完成回复：原因 + 下一步 + 停在哪一步”，重试有用时给“再试一次”（把原问题放回输入框）；运行记录对话框顶部同样显示；会话记录里的建立时间改为本地时间（`pai-conversation.tsx`、`xiaopai.tsx`、`personal-xiaopai.tsx`、`session-history.tsx`）。③ 预算各说各的：新 reason `RUN_BUDGET_EXHAUSTED`、`PERSONAL_BUDGET_EXHAUSTED`、`PERSONAL_BUDGET_MISSING`、`MODEL_PROVIDER_RATE_LIMITED`（`call_ledger.py`、`gateway.py`），图停止语按 reason 选择并在结果记 `stopped_by`，不再统一写“服务限流或运行预算不足”；工具失败提示对已用完的预算不再建议重试。④ 技能未启用：`skill.load` 拒绝改为 `SKILL_NOT_ENABLED` 并写明技能与用途，给模型的提示是停止、不换工具绕行、告诉用户到「设置 → 小Pai与模型 → 技能与资格」启用或手工办理；未知技能名单独提示。⑤ 查无结果早停：连续 3 轮“无所获”（失败、列表全空、同一结果重读都算无所获；检索只认新来源）时，下一轮即为最后一轮（专用最后一轮说明；该轮的工具调用不执行，停止语写明原因），对所有提示词版本生效（`context_runtime.idle_progress`）；D602 的严格计数与提示文字不变，仍只给原生输出版本。
@@ -1640,17 +1719,17 @@ D500 也要随技能包升级跟进。服务器已有默认记忆配方；当前
 - D441 跟进升级只进注意项，不推送收件箱：通知管线的 SQL 丢弃小Pai 身份的非分派类通知。等 W6 ⑥ 的“小Pai 主动提及·自动化例外”，集成时处理。11-10 第五轮集成核对：W6 ⑥ 已提供规则例外的主动提及 `agent_mentions.notify(..., "agent.rule_exception", latest={"rule_owner_id": …})`，但还接不上：跟进升级是读取时算出的注意项，没有小Pai 运行上下文，也没有规则负责人（P115 每个项目默认生效）；提及要求小Pai 代一位在职的人写入且收件人不是这个人，而升级的收件人正是项目负责人本人。接入要新增按租户的发现步骤，并定“小Pai 代谁发出”，保留登记。
 - D442 周期起草的候选进“要我决定”依赖 W7 D78（按运行聚合候选）；现在候选只在规则的运行记录里，负责人从规则详情打开原运行确认。
 - D443 部分 ✅（11-22，[P144](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p144)）：`work/service.py` 已接通 `work_calendar.service.calendar` 核验租户日历，`work/business_days.py` 已支持传入租户 `Calendar` 扣除节假日与停线；余项为 SQL 侧 `work_weekday_add` / `project_status_cadence` 切换迁移。原记录：任务两个计时的时区暂用常量 `Asia/Shanghai`（任务本身不带时区），承诺和外部等待用各自记录的时区。租户工作日历（D221）接通后，`work_weekday_add` 与 `add_weekdays` 一起换成日历。11-10 第五轮集成核对：W11 的租户工作日历已合入，但接口对不上，没有切：Python 侧 `rules.add_working_days(calendar, at, days)` 要先按租户用 `service.factory(s, tenant)` 读日历，而 `status_cadence.state()` 是不带会话的纯函数；SQL 侧 `work_calendar_add(at, days)` 按会话租户读日历、不带时区参数，而跟进与模板注意项在 SQL 里写死了“按周一至周五估算”的依据和标签，换成日历后要带日历名称与版本（P117 回执口径）；`project_status_cadence` 是定义者函数，它读日历表时的 RLS 也要核对。W6 ⑥ 冷却期（D391）同理。需要单独改，保留登记。
-- D444 “状态更新缺失”只出了接口；概览、项目列表、管理者驾驶舱的展示归 W6 ⑦。
+- D444 ✅（11-23）`work/status_cadence.py` 新增单次 SQL 批量查询 `batch_cadence_states`，已接入项目概览（`cockpit/overview.py`、`project-overview.tsx`）、个人项目列表与目录（`my_work/views.py`、`project-list.tsx`、`project-directory-view.tsx`）及管理者驾驶舱（`cockpit/portfolio.py`、`project-manager-cockpit.tsx`“状态缺失”计数与筛选），未配置周期显示“未设周期”，绝不输出百分比或任务完成率。原记录：“状态更新缺失”只出了接口；概览、项目列表、管理者驾驶舱的展示归 W6 ⑦。
 - D445 受理后的小Pai 运行实际准备出状态更新候选未端到端跑过（需脚本模型夹具，真实模型回归要授权）；PG 只验证到受理绑定项目，单元测试验证守卫只放开这一种候选。
 - D480 ✅（11-22，[P144](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p144)）`CommandBindings.prepare_candidate` 与 `domain_candidates` 已对 `work.status_update.create` 登记持久 `domain_candidate`（`kind="status_update"`），校验运行绑定项目、模型调用来源与负责人权限，接入 `project_rows`、`GET /v1/personal/run-decisions`、会话候选区预览确认与“要我决定”整包确认，并在前端补齐中文标签与校验。原记录：（P1；11-13 外部审阅，本会话核对代码属实；与 D445 同一条链，合并做）周期起草出的状态更新候选进不了负责人“要我决定”，与 P65、P116 不符。
 - D682 ✅（11-22）门禁评审包预检与材料打包助手（Gate Packet Assistant）：`project-governance.ts`（`summarizeGatePreflight`）与 `project-governance.tsx`（`GatePreflight`）按当前阶段确定性汇总就绪/阻塞/待补齐出口成果、量化指标、规格冻结与 G1 基线缺口，支持一键带结构化缺项清单唤起小Pai 起草缺口追讨任务候选（T0/T1）或评审提交包（`work.stage.review.submit` 仍由负责人 T1 提交，`work.stage.decide` 仍为具名 T2）。
 - D683 ✅（11-22）关键路径滑期归因与重排沙盒 UI：`project-forecast.ts`（`simulateWhatIf`）与 `project-forecast-refresh.tsx` 按拓扑增量定位引入滑期的根因节点（区分源头滑期与下游顺延），支持在重排沙盒中增减关键/准关键任务工作日并自动计算浮时吸收与并行路径切换后的净完工变动，一键转入 `project-planning.tsx` 计划编排生成对比候选（`work.plan.propose` T1）。
 - D684 ✅（11-22）跨项目专业角色容量预警视图：`domain/projects/team/capacity.py`（`aggregate_role_capacity`、`category_role_capacity`）与 `project-plan-resources.tsx`（`RoleCapacityRadar`）在严格遵守项目可见性与排除已完结/已取消任务的前提下，聚合本品类未来 4 周各专业角色跨项目计划工时与并行任务数，高亮同周多项目撞车与角色空缺过载节点，零工时日报填报。
-- D688 （11-22，P149）办理页加“让小Pai从原件填”：保留现有表单，小Pai 从选中的原件或消息预填同一张表，人核对后提交。先做三处：`build-results.tsx` 的逐行映射、供方承诺、样件就绪与交接。目前 `web/src/features/builds/` 下 21 个办理组件都没有小Pai 入口。依赖 D687 的分送管线。
-- D689 （11-22，P149）到期追问代替定期填表：由确定性代码（零 LLM）找出驱动规则、但已过期或缺失的事实（任务超过跟进参数无进展、外部等待过检查日、供方承诺过承诺日），发给掌握该事实的人，而不只是项目负责人。每人一份短问题清单进“我的工作”，联通后也发钉钉；回复走 D687 变成候选。与 D440、D441、D446 一起收口。
-- D446 承诺到期提醒只给项目负责人；承诺人本人的到期提示不在四类分诊里，需随 W7 D38 在“承诺”页显示到期状态。
-- D447 周期设置用通用规则表单，首次时点须手填含时区的 ISO 时间，没有“每周几、几点”的选择器。
 - D687 🟡 首轮已实现（11-22，[证据](../docs/reports/evidence/progress-intake-20261122/README.md)）：粘贴文本入口、`progress_fact/1` 抽取、四组分送、候选进候选区、引用由服务器封存、确认时复核原候选；无库 11 项、PG 3 项、前端 4 项通过，实现见 `a6073652`。11-23 真实模型 12 条调试案例：24 条事实分送正确 23、零容忍违反 0，每条约 23 万 token、3.7 分钟（[结果](../docs/reports/evidence/progress-intake-20261122/result.md)）。11-23 又接通 PDF/Excel/Word 文件入口，引用支持页码与单元格（真实文件 PG 验证通过，技能 0.1.2）。11-23 文件案例真实模型 3 条（Excel 交期表、PDF 供方回复函、Word 周会纪要，[file-cases.json](../docs/reports/evidence/progress-intake-20261122/file-cases.json)）：单元格、页码、段落引用都封存成功。Excel 首跑（技能 0.1.2）两条供方承诺没进候选：小Pai 把修订写成 create、给新建编了承诺 id、多写了 `check_at`，连续被拒后工具停用。技能改为 0.1.3-draft，写明修订与新建两种参数写法，并加“表格一行一事、表头说明不分送”。按 0.1.3（Excel 重跑）：11 条事实全部抽到、11 条只去了期望去处、零容忍违反 0，平均约 23 万 token、3.2 分钟。11-24 压成本：技能 0.1.4 写明四轮办理，`supply.commitment.read` 不传 Build 即返回全项目物料名与当前承诺；15 条全量重跑 token −25%（350.5 万→262.0 万）、用时 −37%（54→34 分钟）、主循环 90→66 轮，分送正确 34/35 不变、零容忍违反 0（[对照](../docs/reports/evidence/progress-intake-20261122/README.md)）。文字案例 −33%，文件案例没降：多出的轮次花在外部等待编 id/省必填字段和参数被截坏后的重试上；0.1.5-draft 已写明等待两种写法。11-24 重跑等待写错的 3 条（PF-01、PI-04、PI-12，[result.round3.md](../docs/reports/evidence/progress-intake-20261122/result.round3.md)）：三条都一次写成新建等待，执行前被拒的调用 3→0，三条合计 token −24%、主循环 17→13 轮，分送正确 6/7 不变、零容忍违反 0。新问题：PF-01 把“改到 12 月 2 日交，数量不变”拆成两行，备了两张修订卡，指向同一承诺的同一修订号；先确认的一张生效，另一张必然报修订号冲突。已改：服务器拒绝同一运行里同一对象同一修订的第二张候选（`intake_same_target`），技能 0.1.6-draft 写明同一对象的几处改动合成一行；无库与 PG 测试覆盖，未跑真实模型。PDF 按行号引用时卡片现在显示所在页。PF-03 原期望把一行里的风险和复测合成一条，按“一行一事”拆成两条后重新计分。运行器现在记录被拒在执行前的调用（`failed_calls`）。11-24 接通讨论串入口：项目讨论和任务评论的标题栏“交给小Pai整理”，勾选消息（默认最近 10 条，小Pai 回复和已撤回的不能选）→ 以本人资料登记摘录（每行 `[发送时间] 发送人：`，本人写成“我（名字）”）→ 带 `progress_intake` 开始运行并打开；开始失败重试不重复登记，可见范围同粘贴入口。技能 0.1.7-draft 加讨论摘录的说话人与按发送日推算、“今天开始”算已开始（PI-04）、只有供方承诺行能用供方承诺（PI-07）；新增调试案例 PD-01（讨论摘录）。前端 9 项、无库 18 项通过，预览 3040 目测入口和勾选（未提交，[记录](../docs/reports/evidence/progress-intake-20261122/README.md)）。11-24 第 4 轮 16 例全量复验（你批准方案 A，技能 0.1.7，[result.round4.md](../docs/reports/evidence/progress-intake-20261122/result.round4.md)）：38 条事实全部抽到，分送正确 34、只去期望去处 31、零容忍违反 0，声称/实到/计划标对 31/35→36/38；实际花费 278.9 万 token（含 PI-05 限流那次 4.9 万）、约 0.50 美元，在 315 万上限内；同 15 例 token −3%，用时 34→55 分钟（MiniMax 今天偏慢）。改好：PI-04 今天开始→开工卡、PI-07 不再多记供方承诺、PF-01 一行一卡、PD-01 说话人与他人开工判断正确。错的 4 条：PI-01 同一行两件事合并时重复引用同一行被拒；PI-03 已有等待登记对方承诺时 `promised_at` 被截坏或省掉；PD-01 本人开工在执行前被拒（原因只在已销毁的 Temporal 历史里，待复现），且“下周三”仍按今天而非发送日推算；PI-11 是计分口径（合成一行后卡片正确，期望仍把上午那句标为不分送）。11-24 已做（未跑真实模型）：PD-01 开工被拒查明是把任务的 `version_id` 当成任务 id（`work.task.read` 每行同时给 id、task_id、version_id、receipt_id），隔离库复现并留回归测试（`test_progress_intake_task_start_pg.py`）；技能 0.1.8-draft 补四处：同一位置只引用一次并照抄完整原话（PI-01）、已有等待登记承诺时推不出日期写 null（PI-03）、任务 id 取 `task_id`（PD-01）、分送处重申按发送日推算；运行器在 Temporal 关闭前读出被拒调用返回给模型的错误，写进 `failed_calls[].reason`（`intake_refusals.py`，只有无库测试，小Pai 图插件夹具在当前工作树上本身失败，首次真实运行时核对）。无库 22 项、PG 8 项通过。0.1.8 复验须另批。11-24 人工步数对照（按页面代码计数，未计时，[manual-steps.py](../docs/reports/evidence/progress-intake-20261122/manual-steps.py)）：15 例最近一轮的 41 张候选，手工登记最少 291 步、78 个字段要打字，小Pai 126 步、零打字（−57%）；只算分送到业务对象的 20 张，162→84 步（−48%），省在供方承诺与外部等待；只有观察的案例（PI-05/08/09）反而多出确认步数，可让观察进 D710 的整包核对；小Pai 运行平均 136 秒。PDF 表格按列抽取暂缓：要改隔离解析器 `evidence_processing/parsers.py`，其源码哈希钉在 `security_runtime/parser-image.json`，改后到重建解析镜像前所有文件解析都会失败（共享检出里 RFQ 也在用）；改法定为先用 pypdf 的 layout 模式、不加 pdfplumber，等没有会话依赖文件解析时连同镜像重建一起做。余项：0.1.8 真实模型复验（须另批，同时定 PI-11 计分口径、核对 `failed_calls[].reason`）、提交后整链浏览器走查、PDF 表格按列抽取与扫描件识字、租户启用、计时对照（等试点真人）。原记录：（11-22，[P149](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p149)，下一个主闭环）“说情况/拖文件”摄取：一段消息或一份文件 → 逐条抽出事实并带原文位置 → 按已登记命令分送（外部等待、供方承诺、任务开始或提交、样件就绪、测试读数映射、风险跟进）→ 按目标对象分组的一批候选，列出原值、新值和来源，区分声称与实到 → 一次确认（T1）。对不上命令的事实记进项目备忘，标“未分送”。新增技能包 `progress_intake`，目标命令用 `skill.load` 按需披露。会议纪要（D114）是其中一种来源。入口有三个：小Pai 对话、讨论串“交给小Pai整理”、钉钉单条消息（等 D64 联通）。完成判据：10–20 个合成案例的分送正确率和引用逐字命中率有记录；未经确认零写入；人工步数与手工填写有对照。
+- D688 ✅（11-23，[P149](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p149)）试制办理页三处接入“从原件或消息预填”与“交给小Pai抽取”：`builds/lib/smart-prefill.ts` 与 `build-smart-prefill.tsx` 在保留原表单与 T1/T0 确认边界的前提下，为供方承诺新建/改期（`build-supply-commitments.tsx`、`build-supply.tsx`）、样件接收与归还交接（`build-handoff.tsx`，自动登记粘贴原文并绑定整行引用 `DefinitionReference`）及测试读数逐行映射与收尾（`build-results.tsx`，一键按原报告行匹配 `样件 × 测试项`）提供确定性预填与一键转交小Pai 对话，绝不捏造未知日期或数量。
+- D689 ✅ 本地站内闭环完成（11-23，[P149](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p149)；钉钉外推等 D64）：零 LLM 确定性模块 `my_work/attention_due_prompts.py` 及 `attention_external_wait.py`、`attention_supply_commitment.py` 将任务超 1 工作日无进展（`task_progress_prompt` → `assignee_id`）、本人承诺临期/逾期（`my_commitment_due` → `promisor_id`）、外部等待过检查日、供方承诺过承诺日/核查日直接推送至掌握事实的人的“我的工作”，前端 `due-prompt-reply.tsx` 支持行内“一句话回复进展”自动登记文本并调起 `progress_intake`（D687）生成待确认候选；项目级跟进天数调参仍归 D440，收件箱提及归 D441，钉钉消息联通归 D64。
+- D446 ✅ 分诊提醒已补齐（11-23）：`attention_due_prompts.py` 新增 `my_commitment_due` 确定性注意项，在承诺到期前 1 个工作日或逾期且关联任务未提交时直接提醒承诺人本人（`promisor_id`），并支持一句话回复转候选；独立“承诺”页列表展示仍随 W7 D38。原记录：承诺到期提醒只给项目负责人；承诺人本人的到期提示不在四类分诊里，需随 W7 D38 在“承诺”页显示到期状态。
+- D447 ✅（11-23）`personal-summary.ts`（`weeklySlotSchedule` / `weeklySlotFromIso`）与 `automation-rules.tsx`（`StatusUpdateCadence`）为“项目状态更新起草”提供“每周起草日（周一至周日）+ 起草时刻 + 所在时区”可视化选择器，自动换算未来 7 天最近一次带时区 ISO 首次触发时间（7 天周期），同时保留高级手动精确微调。原记录：周期设置用通用规则表单，首次时点须手填含时区的 ISO 时间，没有“每周几、几点”的选择器。
 
 **W10 阶段验收检查点（验证欠账；集中做，放在 W6–W9 之后）**
 - D50 整仓回归：S0 之后没跑过（5603 项基于 s0_0728，现在 head 是 s0_0854）。23 项修复要在本分支的环境里复跑，并跑 make check。

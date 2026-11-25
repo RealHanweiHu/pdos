@@ -104,3 +104,123 @@ def test_a_mixed_claim_shape_says_how_to_fix_it():
     [field] = raised.value.detail["fields"]
     assert "写了 source 就不要再写" in field["message"]
     assert "Customer quote kept private" not in str(raised.value.detail)
+
+
+def test_a_claim_may_name_only_its_extraction_row():
+    """P175 (D732): the row reference alone validates; the server fills the rest."""
+    from pdos_next.domain.categories.preproject.evidence_schemas import ClaimRecord
+
+    call_id = uuid4()
+    claim = tool_arguments(
+        ClaimRecord, {"extraction_ref": {"call_id": str(call_id), "row_index": 3}},
+    )
+    assert claim.extraction_row == (call_id, 3)
+    assert claim.source is None and claim.content == {} and claim.visibility is None
+    # MiniMax-M3 wrote the index as a string in the first P175 run; it is stored as an int.
+    written = tool_arguments(
+        ClaimRecord,
+        {"extraction_ref": {"call_id": str(call_id).upper(), "row_index": "3"},
+         "nature": "extracted"},
+    )
+    assert written.extraction_ref == {"call_id": str(call_id), "row_index": 3}
+    full = {
+        "source": {"kind": "artifact", "id": str(uuid4()), "version": 1, "line": 2,
+                   "quote": "Customer quote kept private"},
+        "content": {"text": "最大压力至少 120 psi"},
+        "extraction_ref": {"call_id": str(call_id), "row_index": 3},
+    }
+    assert tool_arguments(ClaimRecord, full).extraction_row is None
+
+
+@pytest.mark.parametrize(
+    "arguments, hint",
+    [
+        ({"extraction_ref": "9e4b362b-c03f-42e6-89f8-9020f7ae4957"}, "row_index"),
+        ({"extraction_ref": {"call_id": "9e4b362b-c03f-42e6-89f8-9020f7ae4957"}}, "row_index"),
+        ({"extraction_ref": {"call_id": "not-a-call", "row_index": 0}}, "execution_ref.call_id"),
+        ({"extraction_ref": {"call_id": "9e4b362b-c03f-42e6-89f8-9020f7ae4957",
+                             "row_index": -1}}, "从 0 开始"),
+        ({"extraction_ref": {"call_id": "9e4b362b-c03f-42e6-89f8-9020f7ae4957",
+                             "row_index": "１"}}, "row_index 是整数"),
+        ({"extraction_ref": {"call_id": "9e4b362b-c03f-42e6-89f8-9020f7ae4957", "row_index": 0},
+          "content": {"text": "Customer quote kept private"}}, "服务器从已核对的行补全"),
+        ({"extraction_ref": {"call_id": "9e4b362b-c03f-42e6-89f8-9020f7ae4957", "row_index": 0},
+          "availability": "known", "visibility": "private"}, "不要再写 content"),
+        ({"extraction_ref": {"call_id": "9e4b362b-c03f-42e6-89f8-9020f7ae4957", "row_index": 0},
+          "quote": "Customer quote kept private", "line": 6}, "只传 extraction_ref"),
+    ],
+)
+def test_a_mixed_reference_claim_says_how_to_fix_it(arguments, hint):
+    from pdos_next.domain.categories.preproject.evidence_schemas import ClaimRecord
+
+    with pytest.raises(DomainError) as raised:
+        tool_arguments(ClaimRecord, arguments)
+    [field] = raised.value.detail["fields"]
+    assert hint in field["message"]
+    assert "Customer quote kept private" not in str(raised.value.detail)
+
+
+def test_a_reference_written_as_text_becomes_the_object():
+    """D745: with text allowed, MiniMax-M3 wrote the reference as tagged text 14 times in a row."""
+    from pdos_next.domain.categories.preproject.evidence_schemas import ClaimRecord
+
+    call_id = uuid4()
+    for text in (
+        f"<call_id>{call_id}</call_id><row_index>2</row_index>",
+        f" <call_id>{call_id}</call_id>\n<row_index> 2 </row_index> ",
+        f'{{"call_id": "{call_id}", "row_index": 2}}',
+    ):
+        claim = tool_arguments(ClaimRecord, {"extraction_ref": text})
+        assert claim.extraction_ref == {"call_id": str(call_id), "row_index": 2}
+        assert claim.extraction_row == (call_id, 2)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "9e4b362b-c03f-42e6-89f8-9020f7ae4957",
+        "<call_id>9e4b362b-c03f-42e6-89f8-9020f7ae4957</call_id>row 2",
+        "<call_id>9e4b362b-c03f-42e6-89f8-9020f7ae4957</call_id>"
+        "<call_id>9e4b362b-c03f-42e6-89f8-9020f7ae4957</call_id>",
+        "<ref><call_id>9e4b362b-c03f-42e6-89f8-9020f7ae4957</call_id></ref>",
+        "[0]",
+        "",
+    ],
+)
+def test_other_reference_text_is_refused_with_the_object_shape(text):
+    from pdos_next.domain.categories.preproject.evidence_schemas import ClaimRecord
+
+    with pytest.raises(DomainError) as raised:
+        tool_arguments(ClaimRecord, {"extraction_ref": text})
+    [field] = raised.value.detail["fields"]
+    assert field["path"] == "extraction_ref" and "要写成对象" in field["message"]
+
+
+def test_the_tool_definition_offers_the_reference_only_as_an_object():
+    from pdos_next.domain.categories.preproject.evidence_schemas import ClaimRecord
+
+    schema = ClaimRecord.model_json_schema()["properties"]["extraction_ref"]
+    shapes = schema["anyOf"]
+    assert [shape["type"] for shape in shapes] == ["object", "null"]
+    assert shapes[0]["properties"]["row_index"]["type"] == "integer"
+
+
+def test_the_model_is_shown_a_short_view_of_a_claim_candidate():
+    """D745: a filled candidate echoed about 1.1k characters a row into the main loop."""
+    from pdos_next.agent.domain_bindings.host import BoundHost
+
+    reference = {"call_id": str(uuid4()), "row_index": 4}
+    command = {"operation": "evidence.claim.record", "payload": {
+        "source": {"kind": "artifact", "quote": "Customer quote kept private"},
+        "content": {"text": "Customer quote kept private"}, "extraction_ref": reference,
+    }}
+    candidate = {"command": command, "requires_human": True, "write_tier": "T1",
+                 "state": "candidate", "event_id": str(uuid4())}
+    spec = SimpleNamespace(name="evidence.claim.record", max_result_tokens=4_000, tier="T0")
+    shown = BoundHost.tool_message(object(), None, spec, candidate)
+    assert shown == {"state": "candidate", "requires_human": True, "write_tier": "T1",
+                     "event_id": candidate["event_id"], "operation": "evidence.claim.record",
+                     "extraction_ref": reference}
+    assert "command" in candidate  # The run keeps the full value; only the message is short.
+    failure = {"error": {"code": "VALIDATION_FAILED"}}
+    assert BoundHost.tool_message(object(), None, spec, failure) == failure

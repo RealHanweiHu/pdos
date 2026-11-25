@@ -1,0 +1,548 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "D680",
+  "inputs_sha256": "a54c79f23bf7c016925009126a1ca645162d801c9372f609b878fc5a2fa2fce0",
+  "status": "partial",
+  "seconds": 233.6,
+  "clarifications": [
+    "这款车载便携充气泵首发市场与渠道定在哪里？",
+    "首发产品形态按哪种供电定位？",
+    "品类里没有任何竞品记录和用户原声，价值论证与价格带缺依据，怎么补？"
+  ],
+  "run_id": "e6bb814d-451b-4b46-9e75-9308e2c7fc6f",
+  "tenant_id": "904f8e6a-01da-4ea5-bdd4-189de69c9512",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 428373,
+  "held_tokens": 0,
+  "answer": "已读完品类资料并起草完整私有立项提案草案（5 节 + 14 条规格 + 3 个方案 + 5 项风险 + 5 条假设 + 3 个待决问题），但提案未保存：创建时商业目标与规格条目的字段结构被校验拒绝，需按修正后的结构重建。竞品与价格带在品类内为 0 条记录，本轮公开研究工具与相关技能均不可用，需人工补。",
+  "result": {
+    "research": {
+      "jobs": [
+        {
+          "ledger": [],
+          "status": "unavailable",
+          "coverage": [],
+          "failures": [
+            {
+              "reason": "SOURCE_UNAVAILABLE",
+              "message": "此读取能力尚未配置。"
+            }
+          ],
+          "snapshots": []
+        },
+        {
+          "ledger": [],
+          "status": "unavailable",
+          "coverage": [],
+          "failures": [
+            {
+              "reason": "SOURCE_UNAVAILABLE",
+              "message": "此读取能力尚未配置。"
+            }
+          ],
+          "snapshots": []
+        }
+      ],
+      "version": 1,
+      "row_count": 0,
+      "source_count": 0
+    },
+    "candidate": {
+      "items": [
+        {
+          "kind": "section",
+          "content": {
+            "key": "worth_it",
+            "text": "从品类已确认的边界与场景看，车载便携充气泵的需求成立且与加油/修理店无关：胎压报警后在家门口或停车场补气、慢撒气与扎胎后应急补气再开到修理点、长途自驾出发前检查与补气，这三类场景都要求「随时有电、几分钟内补到车辆铭牌值」。对应人群为私家车车主（主力）与自驾/越野/房车用户（多胎大胎、野外无补气点），网约车与车队司机属高频人群，B2B（汽配与电商品牌、整车厂附件赠品）按规格书与认证要求采购，是另一条采购通道。购买标准已列出但排序与细分占比仍待研究：补气速度、读数准确与自动停机、满电补胎次数、体积收纳、噪声、价格、品牌评价、认证质保。必须说明的缺口：品类内没有任何竞品记录，也没有用户原声评论，价格带无数据，本轮公开竞品与价格研究因工具不可用未能执行。因此「值不值得做」目前只由场景与人群信号支撑，尚未被竞品与价格证据交叉验证，结论应写成待验证而非定论。"
+          }
+        },
+        {
+          "kind": "section",
+          "content": {
+            "key": "target_customer_market_channel",
+            "text": "首发市场与渠道：欧盟，自有品牌电商与零售为主。理由是品类内唯一有已核对法规口径的市场为欧盟（GPSR、机械法规、LVD 适用性判定），认证范围有依据可引。品类知识覆盖但本提案未展开的市场——美国、加拿大、日本、澳大利亚、中国大陆——需另立提案或作为扩展另议，不在本轮范围内。目标人群分三层：主力为私家车车主（日常通勤与家庭用车，偶发补气，看重操作简单与读数可信）；次主力为自驾/越野/房车用户（多胎大胎、野外无补气点，更看重满电补胎次数、重量与收纳）；高频人群为网约车与车队司机（关注读数准确、耐用与效率）。摩托车车主为兼用场景，借用汽车泵补气，仅作为预设模式取值，不单设工况。B2B 采购按规格书与认证要求进行，走独立通道，本提案不把 B2B 客户作为首发假设。"
+          }
+        },
+        {
+          "kind": "section",
+          "content": {
+            "key": "features_in_out",
+            "text": "首发做（内置锂电便携单机）：主机 + 自带软管与气嘴，内置锂电供电，不依赖车边取电；预设压力自动停机，含乘用车胎压档，摩托与球类仅作预设取值不单设工况；压力显示与单位切换；满电可补胎次数可核；Type-C 充电，随车一体收纳（软管与气嘴收进主机）；LED 照明用于夜间路边操作；随附 12 V 点烟器充电线，便于车边补电。明确不做：搭电/逆变功能（另案，避免功能与认证范围同时放大）；蓝牙 App 与手机互联（机械法规下的排除与否待确认）；充气床、桨板等低压大容积用途；自行车 Presta 独立认证；补胎液应急套装（另案，需补胎液参数与法规）；不把摩托与球类档纳入精度承诺范围。"
+          }
+        },
+        {
+          "kind": "section",
+          "content": {
+            "key": "certification_regions",
+            "text": "欧盟适用性口径（均为待专业确认的判定，合规状态尚未评估）：通用安全适用 GPSR (EU) 2023/988，2024-12-13 起生效，已受 CE 协调法规覆盖的方面按协调法规，远程销售信息与事故报告等条款仍适用；机械安全按 2006/42/EC 声明路径，2027-01-20 起切换到机械法规 (EU) 2023/1230，同类产品 DoC 引用 EN 62841-1:2015 与 EN 1012-1:2010，是否直接适用于本品待专家确认；电气安全方面，本体额定为 7–12 V 量级直流、低于 75 V DC，不在 LVD 2014/35/EU 范围，若随附市电适配器则适配器在 LVD 范围。本提案不做蓝牙，带蓝牙款在机械法规下的排除问题暂不阻塞。除欧盟外市场的适用法规本提案未覆盖，属未研究项；内置锂电的电池运输与安全要求在品类内亦无判定记录。"
+          }
+        },
+        {
+          "kind": "section",
+          "content": {
+            "key": "launch_window",
+            "text": "不填具体月份，窗口取决于三条前置：一是认证路径确认，含机械法规 2027-01-20 切换时点与 EN 62841-1、EN 1012-1 对本品的适用性；二是样机实测，用字典标准工况跑出补气时间、停机偏差、压力误差、满电补胎次数的实际值，才能把规格条目的目标值定下来；三是成本与价格带，目标售价与目标成本目前都为空，需先有竞品与价格带依据，再有 BOM 与供应商报价。建议推进顺序为：确认首发市场与形态（已定草案）→ 专业确认认证与标准适用 → 样机实测回填规格 → 再定售价、成本与上市窗口。本节不写未经依据的时间点。"
+          }
+        },
+        {
+          "kind": "commercial_target",
+          "content": {
+            "cost": {
+              "as_of": null,
+              "basis": "待 BOM 与供应商报价拆解后设定",
+              "amount": null,
+              "currency": null
+            },
+            "volume": {
+              "as_of": null,
+              "basis": "待渠道与需求确认后设定",
+              "amount": null,
+              "currency": null
+            },
+            "target_price": {
+              "as_of": null,
+              "basis": "待竞品与价格带依据补齐后设定",
+              "amount": null,
+              "currency": null
+            }
+          }
+        },
+        {
+          "kind": "spec",
+          "content": {
+            "key": "max_pressure",
+            "note": "目标值待竞品对标与专家确认后填写",
+            "unit": "psi",
+            "value": null,
+            "parameter": {
+              "id": "192b6dc9-7f6a-4f88-8a5b-c4c0cdcc56a1",
+              "version": "1"
+            },
+            "value_type": "number",
+            "item_status": "expert_pending",
+            "availability": "unknown",
+            "condition_note": "环境 23±2 °C；内置电池款按说明书充满后静置 ≥1 h；出口经自带软管与气嘴接 ≤0.5 L 刚性密封容器，参考压力计（数字式，准确度建议优于被测允差 4 倍以上，校准在有效期内）接容器",
+            "verification_method": "连续运行至压力不再上升（30 s 内波动 ≤0.5 psi）或到达设备可设上限，记录参考压力计最高稳定读数与是否触发保护停机",
+            "acceptance_criterion": "字典未定统一判据，按产品定义（常用：实测 ≥ 标称值）"
+          }
+        },
+        {
+          "kind": "spec",
+          "content": {
+            "key": "fill_time_topup",
+            "note": "目标值待竞品对标与专家确认后填写",
+            "unit": "s",
+            "value": null,
+            "parameter": {
+              "id": "2fd77201-9d04-426f-bc21-ca74312b29a8",
+              "version": "1"
+            },
+            "value_type": "number",
+            "item_status": "expert_pending",
+            "availability": "unknown",
+            "condition_note": "环境 23±2 °C；内置电池款按说明书充满后静置 ≥1 h；测试轮胎 205/55 R16（ISO 4000-1 乘用车公制系列）装于匹配轮辋、离车不承载，Schrader 气门，轮辋加装第二取样口接参考压力计；起始 26 psi（≈1.8 bar）→ 目标 36 psi（≈2.5 bar）",
+            "verification_method": "从按下启动计时到参考压力计达到目标；无法实时监测时以自动停机计时并报告拆下 60 s 后实际胎压；测 3 次取中位数；放气到起始压力用独立放气阀，不用被测设备",
+            "acceptance_criterion": "字典未定统一判据，按产品定义"
+          }
+        },
+        {
+          "kind": "spec",
+          "content": {
+            "key": "fill_time_full",
+            "note": "目标值待竞品对标与专家确认后填写",
+            "unit": "s",
+            "value": null,
+            "parameter": {
+              "id": "e1f8baab-a1aa-46a6-807e-9be964b3ebaa",
+              "version": "1"
+            },
+            "value_type": "number",
+            "item_status": "expert_pending",
+            "availability": "unknown",
+            "condition_note": "环境 23±2 °C；内置电池款按说明书充满后静置 ≥1 h；测试轮胎 205/55 R16（ISO 4000-1 乘用车公制系列）装于匹配轮辋、离车不承载，Schrader 气门，轮辋加装第二取样口接参考压力计；起始 0 psi（表压，气门芯在位）→ 目标 36 psi（≈2.48 bar / 248 kPa）",
+            "verification_method": "从按下启动计时到参考压力计达到目标；无法实时监测时以自动停机计时并报告拆下 60 s 后实际胎压；同一样品测 3 次取中位数，两次之间冷却至外壳温度回到环境 +5 °C 内",
+            "acceptance_criterion": "字典未定统一判据，按产品定义"
+          }
+        },
+        {
+          "kind": "spec",
+          "content": {
+            "key": "auto_stop_deviation",
+            "note": "目标值待竞品对标与专家确认后填写",
+            "unit": "psi",
+            "value": null,
+            "parameter": {
+              "id": "985cc4bb-275c-44c6-a91e-da3b7f0a9300",
+              "version": "1"
+            },
+            "value_type": "number",
+            "item_status": "expert_pending",
+            "availability": "unknown",
+            "condition_note": "环境 23±2 °C；内置电池款按说明书充满后静置 ≥1 h；测试轮胎 205/55 R16 装于匹配轮辋、离车不承载，Schrader 气门，轮辋加装第二取样口接参考压力计；起始 26 psi，预设 36 psi；停机后取下气嘴，60 s 后用参考压力计测胎压",
+            "verification_method": "测 3 次，报告最大绝对偏差及停机瞬间显示值；偏差含取下气嘴的泄气损失",
+            "acceptance_criterion": "字典未定统一判据，按产品定义"
+          }
+        },
+        {
+          "kind": "spec",
+          "content": {
+            "key": "pressure_accuracy",
+            "note": "目标值待竞品对标与专家确认后填写",
+            "unit": "psi",
+            "value": null,
+            "parameter": {
+              "id": "996318fa-efc6-4ff7-8534-ed88d636dc85",
+              "version": "1"
+            },
+            "value_type": "number",
+            "item_status": "expert_pending",
+            "availability": "unknown",
+            "condition_note": "环境 23±2 °C；内置电池款按说明书充满后静置 ≥1 h；被测设备与参考压力计（数字式，准确度建议优于被测允差 4 倍以上，校准在有效期内）接同一密封容器；测试点 15 / 30 / 36 / 50 / 100 psi（超出量程不测），升压方向，每点稳定 30 s 后读数",
+            "verification_method": "逐点记录显示值与参考值，取最大绝对误差；同时记录显示分辨率与回零读数",
+            "acceptance_criterion": "字典未定统一判据，按产品定义；可参考轮胎充气计量装置标准 EN 12645（对本品适用性待专家确认）"
+          }
+        },
+        {
+          "kind": "spec",
+          "content": {
+            "key": "auto_stop",
+            "note": "必备功能；可设范围与步进待产品定义与专家确认",
+            "unit": "bool",
+            "value": null,
+            "parameter": {
+              "id": "27871d73-d56a-42f3-bd56-43bc8a6915bd",
+              "version": "1"
+            },
+            "value_type": "boolean",
+            "item_status": "expert_pending",
+            "availability": "unknown",
+            "condition_note": "功能核查：按说明书设定预设压力后启动",
+            "verification_method": "核查能否设定预设值、可设范围与步进、到达后是否停机",
+            "acceptance_criterion": "有/无；可设范围按产品定义"
+          }
+        },
+        {
+          "kind": "spec",
+          "content": {
+            "key": "free_air_flow",
+            "note": "目标值待竞品对标与专家确认后填写",
+            "unit": "L/min",
+            "value": null,
+            "parameter": {
+              "id": "9e67f281-27d1-4bcd-b2cd-214376320623",
+              "version": "1"
+            },
+            "value_type": "number",
+            "item_status": "expert_pending",
+            "availability": "unknown",
+            "condition_note": "环境 23±2 °C；内置电池款按说明书充满后静置 ≥1 h；出口经自带软管接流量计，背压 ≈0（表压 ≤0.1 bar）；稳定运行 30 s 后读数",
+            "verification_method": "热式或容积式流量计串接；ISO 1217 是工业容积式压缩机验收方法，可借用容积流量定义，但不直接适用于本品",
+            "acceptance_criterion": "字典未定统一判据，按产品定义"
+          }
+        },
+        {
+          "kind": "spec",
+          "content": {
+            "key": "battery_capacity_mah",
+            "note": "目标值待竞品对标与电芯方案确认后填写",
+            "unit": "mAh",
+            "value": null,
+            "parameter": {
+              "id": "d7070d5b-147e-40ae-9947-6096583f8d6b",
+              "version": "1"
+            },
+            "value_type": "number",
+            "item_status": "expert_pending",
+            "availability": "unknown",
+            "condition_note": "按电池组标称电压声明；抽检放电：20±5 °C，0.2 C 恒流放电至截止电压（IEC 61960-3 方法，适用性待专家确认）",
+            "verification_method": "读取电池标签与规格书；若宣传值按单体电压或多电芯相加声明，先换算到电池组电压再比较",
+            "acceptance_criterion": "字典未定统一判据，按产品定义（常用：实测放电容量 ≥ 额定值）"
+          }
+        },
+        {
+          "kind": "spec",
+          "content": {
+            "key": "endurance_tires",
+            "note": "未映射到品类字典（需另建参数版本）；购买标准中的高频关注点，补入字典后再定值",
+            "unit": "次",
+            "value": null,
+            "parameter": "",
+            "value_type": "number",
+            "item_status": "expert_pending",
+            "availability": "unknown",
+            "condition_note": "内置电池充满后静置 ≥1 h，按同一胎况与同一补气量循环计数（工况细节待定义）",
+            "verification_method": "按满电起始，逐次补足到设定压力并记录胎压变化，计数至停机",
+            "acceptance_criterion": "字典无该参数，判据按产品定义"
+          }
+        },
+        {
+          "kind": "spec",
+          "content": {
+            "key": "weight",
+            "note": "未映射到品类字典；自驾与房车用户关注项，值待竞品与结构方案",
+            "unit": "kg",
+            "value": null,
+            "parameter": "",
+            "value_type": "number",
+            "item_status": "expert_pending",
+            "availability": "unknown",
+            "condition_note": "含软管与气嘴、含电池，出厂状态",
+            "verification_method": "整机组装完成后称重，报告含/不含收纳件两种口径",
+            "acceptance_criterion": "字典无该参数，判据按产品定义"
+          }
+        },
+        {
+          "kind": "spec",
+          "content": {
+            "key": "storage_size",
+            "note": "未映射到品类字典；车内收纳与后备箱空间是购买标准之一，值待结构方案",
+            "unit": "mm",
+            "value": null,
+            "parameter": "",
+            "value_type": "number",
+            "item_status": "expert_pending",
+            "availability": "unknown",
+            "condition_note": "软管与气嘴收进主机后的整机三向尺寸",
+            "verification_method": "直尺测量整机外形，报告长×宽×高",
+            "acceptance_criterion": "字典无该参数，判据按产品定义"
+          }
+        },
+        {
+          "kind": "spec",
+          "content": {
+            "key": "noise",
+            "note": "未映射到品类字典；购买标准之一（待研究），值待竞品与结构降噪方案",
+            "unit": "dB(A)",
+            "value": null,
+            "parameter": "",
+            "value_type": "number",
+            "item_status": "expert_pending",
+            "availability": "unknown",
+            "condition_note": "在补气工况下，距泵体 1 m 测量",
+            "verification_method": "声级计按等效连续声级测量，报告最大值",
+            "acceptance_criterion": "字典无该参数，判据按产品定义"
+          }
+        },
+        {
+          "kind": "spec",
+          "content": {
+            "key": "preset_modes",
+            "note": "未映射到品类字典；摩托与球类仅作预设取值，不单设工况与精度承诺",
+            "unit": "档",
+            "value": null,
+            "parameter": "",
+            "value_type": "number",
+            "item_status": "expert_pending",
+            "availability": "unknown",
+            "condition_note": "按说明书可设的压力预设数量，含乘用车、摩托与球类取值",
+            "verification_method": "逐档操作核查可设范围与步进",
+            "acceptance_criterion": "字典无该参数，判据按产品定义"
+          }
+        },
+        {
+          "kind": "spec",
+          "content": {
+            "key": "led_lumens",
+            "note": "未映射到品类字典；夜间路边场景的附加功能，值待方案",
+            "unit": "lm",
+            "value": null,
+            "parameter": "",
+            "value_type": "number",
+            "item_status": "expert_pending",
+            "availability": "unknown",
+            "condition_note": "LED 工作模式下的输出光通量",
+            "verification_method": "照度计按设定距离测照度后换算，或按流明计直测",
+            "acceptance_criterion": "字典无该参数，判据按产品定义"
+          }
+        },
+        {
+          "kind": "spec",
+          "content": {
+            "key": "charge_time",
+            "note": "未映射到品类字典；影响「车上常备、随时可用」的兑现，值待电芯与充电方案",
+            "unit": "min",
+            "value": null,
+            "parameter": "",
+            "value_type": "number",
+            "item_status": "expert_pending",
+            "availability": "unknown",
+            "condition_note": "随附充电器充满后静置 ≥1 h 起始",
+            "verification_method": "从接电到满电计时，重复 3 次",
+            "acceptance_criterion": "字典无该参数，判据按产品定义"
+          }
+        },
+        {
+          "kind": "option",
+          "content": {
+            "name": "方案A：内置锂电便携应急补气机（首发主推）",
+            "status": "ai_draft",
+            "tradeoffs": "换来的是「需要时一定有电」这一核心场景，付出的是电池带来的成本、认证与运输合规负担（电池运输与安全要求品类内无判定记录）",
+            "positioning": "面向欧盟零售与电商品牌主的家庭与自驾用户，做「车上常备、随时可用」的应急补气设备",
+            "cost_and_cycle": "单机成本与开发周期均未估算：尚无 BOM、供应商报价与历史工时数据，需先做成本拆解再给区间",
+            "key_differences": "内置锂电不依赖车边取电；预设压力自动停机；一键操作与压力显示；带 LED 照明与一体收纳；随附 12 V 点烟器充电线"
+          }
+        },
+        {
+          "kind": "option",
+          "content": {
+            "name": "方案B：12 V 点烟器有线款（低成本对照）",
+            "status": "ai_draft",
+            "tradeoffs": "放弃「车上常备、离车可用」的场景，只能在车边作业；可作为方案A的成本与价格下限参照",
+            "positioning": "以最低成本覆盖「车边应急补气」，面向价格敏感渠道与随车附件包",
+            "cost_and_cycle": "预计低于方案A（无电池包与充电管理），确切差异待成本拆解；开发周期预计更短，取决于机械与电控成熟度",
+            "key_differences": "无电池包，体积与成本更优；靠点烟器取电，需线缆空间"
+          }
+        },
+        {
+          "kind": "option",
+          "content": {
+            "name": "方案C：充气 + 搭电组合机",
+            "status": "ai_draft",
+            "tradeoffs": "溢价空间最大但风险与投入也最大；建议首发不做，留作后续版本或独立立项",
+            "positioning": "面向长途自驾/越野与车队的高价多功能设备，附加应急供电价值",
+            "cost_and_cycle": "成本显著高于方案A，认证范围扩大（搭电部分电气安全需单独判定），开发周期最长；无可用测算数据",
+            "key_differences": "在方案A基础上增加搭电/逆变与更大电池；附加价值明显，结构、散热与安全设计同步放大"
+          }
+        },
+        {
+          "kind": "risk",
+          "content": {
+            "impact": "「值不值得做」目前只有场景与人群信号支撑，目标售价与成本均为空",
+            "statement": "无竞品与价格带依据，价值论证不完整",
+            "mitigation": "商业目标留空并挂待决问题；补做公开竞品与价格带研究后再定售价"
+          }
+        },
+        {
+          "kind": "risk",
+          "content": {
+            "impact": "补气时间、充气时间、停机偏差、压力误差、流量与电池容量的目标值全空，若在评审后才定，可能造成结构与电控返工",
+            "statement": "关键性能目标值没有基准",
+            "mitigation": "规格框架已按字典标准工况写好，样机实测后回填；建议先定对标对象再定值"
+          }
+        },
+        {
+          "kind": "risk",
+          "content": {
+            "impact": "机械法规 2027-01-20 生效，EN 62841-1 与 EN 1012-1 对本品是否适用未定；若上市跨过切换点，DoC 依据需重审，可能影响上市窗口",
+            "statement": "认证路径与标准适用性待专业确认",
+            "mitigation": "立项后先取得专业对法规适用与标准适用性的具名结论"
+          }
+        },
+        {
+          "kind": "risk",
+          "content": {
+            "impact": "可能影响渠道准入、认证路径与物流成本，且这类要求通常在方案后期才暴露",
+            "statement": "内置锂电的电池安全与运输要求在品类内无判定记录",
+            "mitigation": "在方案A评估阶段把电池相关要求列入确认清单；若改走方案B（有线款）可降低该风险"
+          }
+        },
+        {
+          "kind": "risk",
+          "content": {
+            "impact": "兼用场景（摩托、球类、自行车）、B2B 规格要求、搭电与补胎液若一并纳入，会同时拉长开发周期与成本，并使首发定位失焦",
+            "statement": "场景与功能范围易膨胀",
+            "mitigation": "已在 features_in_out 中明确不做项；兼用只作预设取值，不单设工况与精度承诺"
+          }
+        },
+        {
+          "kind": "assumption",
+          "content": {
+            "basis": "用户本轮答复缺失信息按助手理解处理；品类内唯一有已核对法规口径的市场为欧盟",
+            "statement": "首发市场为欧盟、渠道为自有品牌电商与零售",
+            "validation": "由负责人在评审前确认或改写；确认后再确定认证范围与上市窗口"
+          }
+        },
+        {
+          "kind": "assumption",
+          "content": {
+            "basis": "用户本轮答复按助手理解处理；场景条目中「车上常备一台，需要时一定有电、能用」指向自带电池",
+            "statement": "首发形态为内置锂电便携单机，不含搭电、蓝牙与补胎液套装",
+            "validation": "由负责人在评审前确认；若改选方案B或C，规格条目与认证范围需同步改写"
+          }
+        },
+        {
+          "kind": "assumption",
+          "content": {
+            "basis": "品类参数字典的标准条件与方法",
+            "statement": "验收与宣称口径沿用品类字典的标准工况（205/55 R16，26→36 psi 与 0→36 psi）",
+            "validation": "由工程与测试专业确认是否作为对外宣称口径；如需换工况需同时改写相关规格条目"
+          }
+        },
+        {
+          "kind": "assumption",
+          "content": {
+            "basis": "品类内无竞品记录，本轮公开竞品与价格研究未能执行，属未验证前提",
+            "statement": "目标售价可对标欧盟主流内置锂电便携充气泵的价格带",
+            "validation": "补齐竞品与价格带证据后重估，并回写 commercial_target；在此之前售价与成本保持为空"
+          }
+        },
+        {
+          "kind": "assumption",
+          "content": {
+            "basis": "品类法规条目记录同类产品 DoC 的标准引用，适用性标注为待专家确认",
+            "statement": "认证路径可参照同类产品 DoC 引用的 EN 62841-1:2015 与 EN 1012-1:2010",
+            "validation": "由专业出具适用性结论；若不适用需另找标准依据"
+          }
+        }
+      ],
+      "title": "汽车充气泵 · 锂电便携应急补气机（欧盟首发，自主新品）",
+      "entry_kind": "new_product",
+      "visibility": "private",
+      "status_note": "未保存：提案创建被字段校验拒绝（商业目标与规格条目字段结构不合），需按修正后的结构重建后再提交。",
+      "target_kind": "new_product",
+      "open_questions": [
+        {
+          "question": "补齐竞品与价格带依据后，再定目标售价、目标成本与首批数量。所需专业：市场/产品负责人；若公开竞品与价格研究仍无法执行，需管理员在「设置 → 小Pai与模型 → 技能与资格」启用竞品对比与价格带能力，或由有权限的人人工整理价格点。"
+        },
+        {
+          "question": "由专业出具欧盟认证与标准适用性的具名结论：GPSR 适用条款、机械法规 2027-01-20 切换与 EN 62841-1/EN 1012-1 适用性、LVD 范围（含是否随附市电适配器）、内置锂电的电池运输与安全要求。所需专业：法规/认证负责人。"
+        },
+        {
+          "question": "确定性能目标值并安排样机实测：补气时间（26→36 psi）、充气时间（0→36 psi）、自动停机偏差、压力测量误差、自由流量、电池标称容量与满电补胎次数。所需专业：工程与测试负责人。"
+        }
+      ]
+    },
+    "proposal_actions": [
+      {
+        "state": "unconfirmed",
+        "operation": "proposal.create"
+      }
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "提案尚未保存：需要按修正后的字段结构（商业目标与规格条目的键名）重建并再次创建，创建成功后再由你在页面上确认保存",
+    "竞品与价格带证据仍缺：本轮公开研究工具未配置、竞品对比与价格带技能未在本租户启用，需管理员启用或由有权限的人人工整理",
+    "三个待决问题因缺负责人与期限尚未写入提案条目，待你指定后再逐条登记"
+  ],
+  "lookup": null,
+  "sources": [],
+  "tools": {
+    "category.competitors.list": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "category.parameters.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 8
+    },
+    "result.read": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.5.1-grounded-reply-draft",
+    "prompt_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
+    "system_digest": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743",
+    "tool_definitions_digest": "4058ee9efa572eb13679e485dceb99fe4ddb0ce3c740d20d589b04a653a9eb56",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

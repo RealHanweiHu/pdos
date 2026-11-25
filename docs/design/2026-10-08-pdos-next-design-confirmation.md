@@ -2523,6 +2523,47 @@ availability=not_applicable（须写理由）只豁免值未知/冲突条件；i
   - `tests/agent/enterprise_search/test_extraction_bridge.py`：同一原件的抽取行可作依据，任务表格子据此通过核对；哈希、修订号、原件、行号或原文任一不符则不算依据。
   - 资格集重跑时，回答被保留，来源列出抽取行原文。
 
+<a id="p171"></a>
+
+### P171 品类 NPI 框架显式冻结点（`freeze_points`）与验证运行（`TestRun`）零填表直连出口成果（Claude 2026-11-23 定，依 11-17 授权；细化 P142、P152）
+
+- 起因：
+  1. 硬件研发各品类除出口交付物外，还存在关键技术与商务冻结点（如规划期规格基线冻结、设计期开模 3D 冻结、EVT/DVT 法规送样与射频参数冻结、PVT 量产 BOM 与工艺 SOP 冻结），此前框架仅内置 `specification_freeze` 单一成果，无法按品类声明并随阶段门禁向项目成员提示该门禁锁定的变更边界。
+  2. `governance/npi_outcomes.py` 已直连 BOM、Build、T1 试模、治具验收、SOP 与发布包，但 `performance_report`、`reliability_report`、`software_test_report` 三类高频验证成果仍需再建重复任务交接，未直连已完成数值判定通过（`TestResultProjection.result == "pass"`）且经品质专业复核（`test.run.review`）的真实 `VerificationRunVersion`。
+- 决定：
+  1. **品类框架显式冻结点（`freeze_points`）**：`Framework` 新增可选 `freeze_points`（每条含 `key`、`stage`、`name`、`scope` 锁定说明及可选条件触发 `when_any`；为空时序列化自动省略，历史框架版本摘要零影响）。四大硬件品类预设（`starter.py`）内置各品类典型冻结点；确定性路径裁剪时 `evt`/`dvt` 冻结点随轻量路径映射至 `prototype_validation`，随 `governance` 读模型返回并在设置页（`npi-frameworks.tsx`）可编排、在门禁页（`project-governance.tsx`）显式展示。
+  2. **验证测试报告直连出口成果（`npi_outcomes.py`）**：当阶段待核对成果包含 `performance_report`、`reliability_report` 或 `software_test_report` 且无人工任务覆盖时，确定性匹配本项目可见范围内状态为 `reviewed`/`disposed`、具备 `result == "pass"` 投影及 `test.run.review` 专业复核事实、且正式验证请求用途/测试特征对应性能/可靠性/软件固件类别的 `VerificationRunVersion`，自动计入 `domain_test_run` 依据。
+- 不改变：T0/T1/T2 档位；`test.run.review` 仍为具名品质专业 T2 签核；未经数值通过与品质复核的测试运行绝不自动视为阶段报告就绪。
+- 判据：空 `freeze_points` 框架序列化与原版一致；各品类预设含对应冻结点并在阶段门禁预检可见；经品质复核通过的性能/可靠性/软件 `TestRun` 零重复填表即可点亮对应阶段成果。
+
+<a id="p175"></a>
+
+### P175 登记抽取事实只传抽取引用，内容由服务器从已核对的行补全（Claude 2026-11-23 定，依 11-17 授权；欠债总表 D732）
+
+- 起因：rfq_extraction 资格集第七轮（D686）有 7 例交出了有据回答，但 `evidence.claim.record` 一条都没登记成功：A2 被拒 50 次，B3 被拒 57 次。
+  - 隔离抽取交回的行，规格放在 `spec` 里，还带 `statement`、`missing`、`req_key`；登记命令要的是另一套平铺的 `source` + `content`。模型照抽取行的结构抄写，字段名、嵌套、空值写法稍有不同就被拒，还常顺手带上旧字段（`visibility`、`line`、`quote`）。
+  - 服务器（`extracted_claim.py`）本来就只接受与已核对行逐字相同的内容：来源、引文、定位、内容、可用性都要和行完全一致。模型手抄这一份，既不增加可信度，又是失败的主要来源。
+- 决定：
+  1. `evidence.claim.record` 增加“抽取引用”写法：登记 `evidence.extract` 已核对行时只传 `extraction_ref = {call_id, row_index}`，可另传 `proposal_id`、`vendor_claimed`。
+     - `call_id` 是 `evidence.extract` 返回的 `execution_ref.call_id`；`row_index` 是该行在 `rows` 里的位置，从 0 开始。
+     - 这种写法不得同时写 `source`、`content`、`availability`、`statement` 或旧字段（`artifact_id`、`line`、`quote`、`visibility`）；性质只能是 `extracted`。
+  2. 小Pai 运行办理这条命令时，服务器在构建领域命令前，从本运行已结算的抽取调用中取出这一行，按既有的唯一投影（`expected_content`、`expected_availability`）补全 `source`（原件、修订号、定位、引文）、`content` 和 `availability`。补全后的命令照常经过原有的全部核对：读取绑定、抽取调用与行、原件引文、`read_call_ids`、提案与私有边界、档位与资格。
+  3. 补全后的完整内容进入命令、T1 候选与回执，人确认候选时看到的是服务器补全的内容。人工直接提交、没有运行的抽取引用写法，按“抽取引用须由运行补全”拒收。
+  4. 原有的完整写法（`source` + `content` + `extraction_ref`）照旧接受、照旧逐字核对；快照、已登记知识文档、计算事实的写法不变。
+  5. 抽取行的 `missing`、`req_key` 不进 Claim 内容（`ClaimContent` 不变），通过 Claim 上保存的 `extraction_ref` 仍可追到原行。
+- 不改变：`ClaimContent` 与 Claim 表结构；抽取行的核对规则；T0/T1/T2 档位与资格（含 P165）；隔离子任务没有执行权；AI 对业务表零直接写权限。
+- 影响：
+  - 登记参数从几百字缩到两个编号，模型不再手抄内容，也降低工具参数结尾被截断的风险（D718）。
+  - `evidence.claim.record` 的输入结构与工具说明变化，工具定义摘要随之改变，部署时须没有在途运行。
+  - rfq_extraction 技能包升到 0.4.6-draft，第 5 步改用抽取引用写法。
+- 判据：
+  - 单元测试：只传抽取引用的写法通过结构校验；与 `source`、`content` 或旧字段混写被拒，并给出中文改法。
+  - 数据库测试：运行中只传抽取引用即可登记，Claim 的来源、引文、内容与已核对行一致；行号越界、调用不是本运行的抽取、人工直接提交都被拒。
+  - 资格集重跑时，来源事实能够登记。
+- 11-23 补充（实跑后）：
+  - `row_index` 是整数；纯数字字符串（MiniMax-M3 第一次就写成了 `"0"`）规范成整数后再存，其他写法照旧拒收并说明“整数”。
+  - 资格集第九轮：10 例共登记候选 112 条，没有重复，112 次尝试只被拒 2 次；6 例的已核对行全部登记。长 RFQ 会碰到单次运行 40 次工具调用的上限（D745）。
+
 <a id="p180"></a>
 ### P180 小Pai 处理过程中可以继续发消息（Claude 2026-11-23 定，依 11-17 授权）
 
@@ -2620,6 +2661,62 @@ availability=not_applicable（须写理由）只豁免值未知/冲突条件；i
 - 影响：`server/pdos_next/agent/session/conversation.py`（新增 `clarifications`，`classify_turn` 增加可选参数）、`server/pdos_next/agent/memory/history.py`。每次历史读取多两条按运行编号的查询。不改数据库结构、接口、提示词和工具定义。
 - 判据：`tests/agent/memory/test_history_clarifications_pg.py`：答过两个问题（一个选项、一个自由回答）的一轮，下一轮的信封历史和从别的会话读 `conversation.history` 都能看到这两条问答，重发的提问不重复计；没问过问题的轮次不加任何内容。
 
+<a id="p188"></a>
+
+### P188 主循环的工具调用额度按已加载技能包声明的整数放宽，RFQ 登记在同一轮发完（Claude 2026-11-23 定，依 11-17 授权；欠债总表 D745）
+
+- 起因：P175 之后来源事实一次登记一行。资格集第九轮 A1 有 30 条已核对行：主循环前 11 轮用了 39 次工具调用，第 12 轮是只作答的最后一轮（P122），9 行没有登记；B1（23 行）用了 38 次。模型每轮只并行发 8–10 条登记，A1 的登记拆成了 4 轮。
+- 查明：
+  - 工具调用（40 次）和模型调用（12 次）两个上限是同时到的，只放宽工具调用不够。
+  - 多给轮次也不行。每轮的输入随工具结果累积，每轮约多 1 万 token（A1 第 12 轮的输入已有 10.7 万）。本运行的 token 额度来自请求人的个人预算（预览里是 123 万），第九轮各例已用 65–92 万，A1 再跑 3 轮就会超额。
+  - 所以要省的是轮次：已核对的行应当在同一轮登记完。
+- 考虑过、暂不做：让 `evidence.claim.record` 一次接受多个行号。
+  - 登记、候选确认、回执、撤回和资格都按“一条命令、一个回执、一条 Claim”设计：`host.receipt` 校验调用与回执一一对应，`run_revert` 按回执撤回单条 Claim。
+  - 批量登记要么另起一条写入路径，要么让一次调用对应多个回执，两种都要改可信写入路径。
+  - 现有资格集最长 30 行，在同一轮发完就够。真实长 RFQ（例如 50 行以上）证明需要时，再作为新操作登记到 v1.1 附录 A。
+- 决定：
+  1. 主循环的工具调用额度取两者中较大的一个：图的默认额度（40），已加载技能包在 `budget.tool_calls` 里声明的整数。上限 96。
+     - 只认整数声明；写成文字的照旧只是建议。
+     - 声明低于默认值的不收紧。
+     - 中途 `skill.load` 加载的技能包同样计入。
+     - 隔离子任务的额度不变。
+  2. 模型调用 12 次、最后一轮只作答（P122）都不变。
+  3. rfq_extraction 升到 0.4.7-draft：
+     - `budget.tool_calls` 写成 96。
+     - 第 5 步改为：已核对的行在同一轮一次发出全部登记，不分批。
+     - `proposal.item.patch` 照旧每次最多 5 条，这几次调用也在同一轮一起发出。
+- 不改变：
+  - `evidence.claim.record` 的输入、核对与档位；
+  - 个人预算与运行 token 额度；
+  - 隔离子任务的额度；
+  - 前缀冻结（工具定义与系统提示不变，剩余额度只在上下文末尾的进度信息里）。
+- 影响：
+  - `server/pdos_next/agent/kernel/graph.py` 的 model 与 tools 节点，以及进度信息里的剩余工具次数。
+  - 其他技能包声明的都是 40 以内的整数或文字，运行不变。
+  - rfq_extraction 的摘要变化。它还没有资格，不涉及重审。在途 rfq 运行的检查点会因摘要变化失效，所以部署时须没有在途运行。
+- 判据：
+  - `tests/agent/kernel/test_graph_skill_tool_allowance.py` 的四种情况：
+    - 预加载声明 96 的技能包，主循环可以超过默认额度；
+    - 没有加载、声明是文字或低于默认值时，照旧按默认额度；
+    - 声明超过 96 的按 96；
+    - 隔离子任务不受影响。
+  - 资格集第十轮：长 RFQ 的已核对行在同一轮登记完，或者能说清停在哪一步。
+
+<a id="p189"></a>
+
+### P189 登记引用只收对象；模型只看到来源事实候选的精简回执（Claude 2026-11-24 定，依 11-17 授权；欠债总表 D745）
+
+- 起因：资格集第十轮首跑 A1 在同一轮发出 14 条登记，全部被拒，运行又以上下文超出结束。
+  - `ClaimRecord.extraction_ref` 声明为“文本、对象或 null”，工具定义里文本排在第一位。MiniMax-M3 选了文本，把对象写成 `<call_id>…</call_id><row_index>2</row_index>`。没有任何使用方收文本：抽取行用 `{call_id, row_index}`，计算用 `{call_id, result_path}`。
+  - 预览租户的 T0 登记都变成 T1 候选。候选回执把服务器补全的整条命令（来源、引文、内容、幂等键）原样回给模型，每条约 1.1k 字符；回执带 `requires_human`，上下文清理不能收起它。第九轮 A1 的 21 条候选回执约 2.3 万字符。
+- 决定：
+  1. `extraction_ref` 只收对象，工具定义只给对象一种写法，并写明 `call_id`、`row_index` 两个属性。模型把对象写成文本时，在校验前转换：整段是 JSON 对象的，按 JSON 读；整段由不重名的 `<键>值</键>` 组成的，转成对象，值仍是文本，由 P175 的规则把十进制 `row_index` 规范成整数。其他文本一律拒绝，错误信息写明要写成对象。
+  2. 来源事实候选给模型看的回执只留状态、档位、`event_id`、操作名和 `extraction_ref`（`claim_candidate.model_view`，由 `host.tool_message` 套用）。运行状态、Temporal 历史和候选事件里的完整命令不变；人的确认、整包确认和复核表都从候选事件读命令。
+  3. rfq_extraction 升到 0.4.8-draft：`proposal.read` 显示已有条目时才读条目；本运行写入的以回执为准，写完不整表读回；条目只写原文有的字段，`reason` 一句话。
+- 不改变：登记的核对、档位、回执与撤回；已登记 Claim 和候选事件的内容；抽取结果的存储形状（覆盖说明逐行列出位置约占抽取结果的三分之一，但复验会重算并逐字段比对，改形状会让已有抽取调用复验失败，暂不动）。
+- 影响：`evidence_schemas.py`、`claim_candidate.py`、`host.py`、`core/models.py` 的类型注解；`evidence.claim.record` 的工具定义变了，前缀随部署变一次。rfq_extraction 摘要变化，部署时须没有在途 rfq 运行。
+- 判据：`test_tool_arguments.py` 新增的文本转换、拒收和模型视图用例；`test_extracted_claim_pg.py` 里候选事件保留完整命令、模型视图只有行引用；资格集第十轮重跑。
+
 <a id="p195"></a>
 
 ### P195 提示词激活可以附同题真实模型 A/B 结果，测出“候选更差”就拒绝激活（Claude 2026-11-24 定，依 11-17 授权；欠债总表 D774、D605）
@@ -2664,6 +2761,22 @@ availability=not_applicable（须写理由）只豁免值未知/冲突条件；i
 - 代价：网关每次多存一小段摘要。窗口很小的路线上，若增量的实际比例超过 1.75，准入会略低于实际，挤占为输出预留的部分；这种情况服务商会报错，已经在 P185 的处理范围里。
 - 判据：`tests/agent/kernel/test_context_baseline.py`、`test_context_calibration.py`；受影响的内核、企业检索测试与 HEAD 对照没有新增失败；个人预览里长运行的 `context_observed` 记录显示 `baseline.prefix = append_only`，准入与实际的差距回到个位数百分比。
 
+<a id="p190"></a>
+
+### P190 RFQ 规格条目由服务器从已核对的抽取行投影，模型只给行引用和参数映射（Claude 2026-11-24 定，依 11-17 授权；欠债总表 D745；与 P175 同一做法）
+
+- 起因：资格集第十轮，规格条目在 A2、A3、A4 写不进提案。A2 把参数版本行的 `id` 当成 `parameter_id`；A3、A4 把值类型写成 range、规格键和字典键不一致。第九轮也有约一半补丁没写进去。模型要把抽取行里已有的值、单位、工况、措辞、例外、方法和判据逐字段抄进 `proposal.item.patch`，每条补丁 1–3k 字符，长 RFQ 的推理大半花在这里（A1 最后一轮上下文约 5 万 token 是带推理的助手回合）。
+- 决定：
+  1. `proposal.item.patch` 的 `kind=spec` 操作可以只写 `extraction_ref={call_id, row_index}`，`content` 里只放模型自己的判断：`parameter_id` 与 `parameter_version`（成对；不写即待映射）、`item_status`（`ai_draft` 或 `expert_pending`，默认 `ai_draft`）、`reason`（可选）。可另带 `item_id`、`base_version`（修订已有条目）和补充的 `source_refs`。
+  2. 小Pai 运行办理时，服务器在校验和建命令之前，从本运行已结算的 `evidence.extract` 调用取出这一行，把行里的 spec 投影成条目内容：值、单位、工况、措辞、例外、验收方法、判据、可用性照行；`nature=extracted`；来源引用取该行的原件、版本、行号和逐字引文。映射到参数时，规格键、参数名和值类型取参数版本的；值的形状与字典值类型不合（例如原文是单值、字典是范围），或原文单位与字典单位不同（包括原文没写单位），拒收并说明可以不带 `parameter_id` 写成待映射条目、或只登记 Claim 并问客户。不是 spec 行、行号越界、调用不是本运行的抽取，同样拒收并说明。
+  3. 直接写入（T0 资格或 P165 私有草稿）在 `domain_adapter.command` 校验之前投影；候选在 `provenance.prepare_candidate` 核对模型原始参数（`verify_source`）之后、校验之前投影，候选摘要和本人确认看到的都是补全后的内容。投影后的操作不再带 `extraction_ref`，重复经过两处也不会再投一次。
+  4. 人工直接提交带 `extraction_ref` 的操作会被拒（只能由小Pai 运行办理）。
+  5. rfq_extraction 升到 0.4.9-draft，第 5 步改用这种写法。
+- 不改变：条目的存储形状与领域核对（单位、值类型、规格键与参数版本一致；P165 私有草稿判定；T1 候选确认；撤回）；行的核对与投影只用已核对的行，不给行没有证明的内容；手写完整 `content` 的写法照旧可用。
+- 影响：`agent/subtasks/extracted_spec.py`（新）、`agent/subtasks/extracted_claim.py`（取已核对行的公共函数）、`domain/categories/preproject/schemas.py`、`domain/categories/preproject/provenance.py`、`agent/domain_bindings/domain_adapter.py`、`command_usage.json` 的 `proposal.item.patch` 说明。`proposal.item.patch` 的工具定义多了 `extraction_ref`，前缀随部署变一次；rfq_extraction 摘要变化，部署时须没有在途 rfq 运行。
+- 判据：无库与隔离库测试覆盖映射、待映射、单位不符、值形状不符、非 spec 行、越界、人工提交被拒、候选补全；资格集重跑 A2、A3、A4（第十轮规格条目写不进的三例），条目写入成功或能说清停在哪一步。
+
+
 <a id="p193"></a>
 
 ### P193 续期扫描失败可以自动重扫，自上次扫描干净以来最多请求 3 次（Claude 2026-11-24 定，依 11-17 授权；欠债总表 D757；细化 D215 的每小时续期）
@@ -2683,3 +2796,17 @@ availability=not_applicable（须写理由）只豁免值未知/冲突条件；i
 - 不改变：干净回执 24 小时有效；解析门的全部检查；人工随时可以请求扫描；扫描路径上不调用模型。
 - 影响：`originals/security.py`（`scan_requested`、`view`）、`originals/rescan.py`、`workflows/worker.py`（按 Activity 的第几次尝试传 `final_attempt`）、`migrations/schema_s0_0946.py`、`migrations/versions/s0_0946_rescan_failed_renewals.py`、`web/src/lib/original-security.ts`（`RESCAN_LIMIT_REACHED` 文案）。
 - 判据：`tests/originals/test_original_rescan_pg.py` 10 项在隔离库全部通过，覆盖：超预算后重扫成功、最后一次按超时存下并附原因、超时续期重新进入候选、`unavailable` 重扫到上限后停止、`infected` 不重扫、无结果 30 分钟后重新进入候选。迁移 `s0_0946` 在隔离库降一级再升回来都正常，函数签名和授权都对（只有 dispatch 角色能执行）。受影响的原件安全、生命周期、维护、扫描目标测试和干净 HEAD 对照，没有新增失败（两边同样是 21 项生命周期失败，另记 D767）。
+
+<a id="p198"></a>
+
+### P198 立项提案先建骨架、条目分批写；规格条目按参数版本补全键名与值类型（Claude 2026-11-24 定，依 11-17 授权；欠债总表 D749；与 P190 同一思路）
+
+- 起因：D680 真实模型复验里，proposal_drafting 在品类页“准备立项提案”时一次 `proposal.create` 写入 20 个条目，参数 16,621 字符，服务器校验报 121 处错误，整批被拒，模型没有重试。14 条 spec 都缺 `key`、`parameter`、`value_type`，却多出 `item_key`、`parameter_name`、`direction`、`mapping_status`、`note`；commercial_target 的 `basis` 不在允许值里；`groups` 一层混进了条目字段。技能正文对规格条目只有散文描述（“自由 item_key 并标未映射”），与 SpecItem 的必填字段对不上。RFQ 资格集第十一轮里 commercial_target 也在 5 例被拒，原因同样是形状对不上。
+- 决定：
+  1. proposal_drafting 升到 0.2.5-draft。没有提案时，`proposal.create` 只放骨架：标题、入口、目标类型与基线、摘要、来源与背景引用，`groups.items` 只放 section、option、assumption、risk，`groups.questions` 放待决问题；spec 与 commercial_target 不放进去。回复里说明本人保存后，在同一会话说继续即可写规格与商务目标。正文给出 `proposal.create` 参数的完整示例，写明 `groups` 只有 `items` 与 `questions` 两项。
+  2. 已有提案时，spec 与 commercial_target 用 `proposal.item.patch` 写，每次最多 5 条，几次调用可在同一轮发出；一次被拒只影响这一批。私有草稿按 P165 直接写入。
+  3. 规格条目映射到字典参数时，`content` 只需给 `parameter_id`、`parameter_version` 和值（`value` 或 `lower`/`upper`，或 `text_value`）、`availability`、`item_status`，可另给工况、方法、判据、`reason`；`key`、`parameter`、`value_type`、`unit` 由服务器在校验前从该参数版本补全。模型自己写了这几项且与参数版本不一致，拒收并说明可以省略由服务器补全。参数编号不在本品类，拒收并写明该填 `category.parameters.list` 每项的 `parameter_id` 和 `version`。没有对应参数的写成待映射条目，`key`、`parameter`、`value_type`（单位如有）都要自己写全，不带 `parameter_id`。补全在直接写入（`domain_adapter.command`）和候选准备（`provenance.prepare_candidate`，在核对模型原始参数之后）两处进行，`proposal.create` 与 `proposal.item.patch` 都适用；补全后的条目是普通条目，领域核对不变。
+  4. commercial_target 的形状写进正文：`target_price`、`cost`、`volume` 各为 `{amount: 数字或 null, currency, basis: retail|promo|unknown, includes_tax, as_of, source}`，只放目标价、成本、数量；付款、交期、质保等商务条款不写进 commercial_target，登记为 Claim、写进摘要段或客户问题。
+- 不改变：条目的存储形状与领域核对；`proposal.create` 仍接受完整条目（兼容），只是技能不再这样用；P190 的抽取行投影（客户需求提案的规格条目照 rfq_extraction 的写法）；T1/T0 档位与确认。
+- 影响：proposal_drafting 在 RFQ 运行里也预加载，改它会改变 RFQ 运行行为，虽然不触发 rfq_extraction 的重审；上线时间按用户审完资格集第十一轮之后定。代码在独立分支 `claude/d749-proposal-skeleton`（基于 `da8163ef`），与主检出未提交的 P190 不改同一函数，合并时两处调用点按“先 P190 投影、再参数补全”的顺序放在一起。
+- 判据：无库与隔离库测试覆盖补全、不一致拒收、参数不在本品类、待映射照写、`proposal.create` 与 `proposal.item.patch` 两条路径、候选补全；真实模型按 D680 的做法验证两轮：品类页预填只产骨架候选且通过校验；本人保存后同一会话继续，规格与商务目标分批写入成功。

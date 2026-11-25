@@ -74,6 +74,78 @@ def expected_availability(fields):
     return "known"
 
 
+def settled_row(session, run, call_id, index):
+    """(call, row) for one row of this run's settled evidence.extract call (P175, P190).
+
+    The call is read back through its own adapter and restore guards, so a row named
+    here is exactly a row the host verified against the sealed original.
+    """
+    _actual, call, _binding, _arguments = _historical_read(
+        session,
+        scope_for_run(run),
+        call_id,
+        "ordinary/v1",
+        deny=lambda reason: _deny("extraction_" + reason),
+    )
+    if call.tool != "evidence.extract":
+        fail(
+            "VALIDATION_FAILED",
+            "extraction_call_invalid",
+            "extraction_ref.call_id 须是本次运行 evidence.extract 返回的 execution_ref.call_id。",
+        )
+    rows = call.result.get("rows") if isinstance(call.result, dict) else None
+    if not isinstance(rows, list) or not rows:
+        _deny("extraction_row_missing")
+    if index >= len(rows):
+        fail(
+            "VALIDATION_FAILED",
+            "extraction_row_missing",
+            f"这次抽取共交回 {len(rows)} 行，row_index 须在 0 到 {len(rows) - 1} 之间。",
+        )
+    row = rows[index]
+    if not isinstance(row, dict):
+        _deny("extraction_row_invalid")
+    return call, row
+
+
+def project_extracted_claim(session, run, payload):
+    """P175: fill a reference-only extracted Claim from its settled, host-verified row.
+
+    The model names the row (``extraction_ref = {call_id, row_index}``); source, quote,
+    content and availability come from the row through the same projection
+    ``verify_extracted_claim`` enforces, so the filled command still passes every
+    existing check and grants nothing the row did not already prove.
+    """
+    from pydantic import ValidationError
+
+    from pdos_next.domain.categories.preproject.evidence_schemas import ClaimRecord
+
+    call_id, index = payload.extraction_row
+    call, row = settled_row(session, run, call_id, index)
+    fields = row.get("fields")
+    content = expected_content(fields)
+    try:
+        return ClaimRecord.model_validate(
+            {
+                "source": {
+                    "kind": "artifact",
+                    "id": row.get("artifact_id"),
+                    "version": row.get("revision"),
+                    "locator": row.get("locator"),
+                    "quote": row.get("quote"),
+                },
+                "nature": "extracted",
+                "availability": expected_availability(fields),
+                "vendor_claimed": payload.vendor_claimed,
+                "content": content,
+                "extraction_ref": {"call_id": str(call.id), "row_index": index},
+                **({"proposal_id": payload.proposal_id} if payload.proposal_id else {}),
+            }
+        )
+    except ValidationError:
+        _deny("extraction_row_invalid")
+
+
 def verify_extracted_claim(session, ctx, run, payload):
     """Validate only; never rewrite caller content or grant qualification.
 

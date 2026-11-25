@@ -175,3 +175,89 @@ def test_claim_without_real_consumption_is_refused(work, security_work, changes,
         record(owner, scope, event_id, binding, arguments)
     assert error.value.code == "SOURCE_UNAVAILABLE"
     assert error.value.detail["reason"].startswith("extraction")
+
+
+def test_a_claim_naming_only_its_row_is_filled_from_the_verified_row(work, security_work):
+    """P175 (D732): the model passes the row reference; the server fills the claim."""
+    owner, scope, version_id, extract_call_id, event_id, binding = prepared_run(
+        work, security_work
+    )
+    reference = {"call_id": str(extract_call_id), "row_index": 0}
+    saved = record(owner, scope, event_id, binding, {"extraction_ref": reference})
+    with owner.store.transaction(scope) as (session, _):
+        receipt = session.get(Receipt, UUID(saved["id"]))
+        claim = session.get(Claim, receipt.subject_id)
+        assert claim.artifact_id == version_id and claim.source_revision == 1
+        assert claim.source_locator == "line:1" and claim.quote == QUOTE
+        assert claim.content == {"text": "合成合规要求"} and claim.statement == "合成合规要求"
+        assert claim.availability == "known" and claim.nature == "extracted"
+        assert claim.extraction_ref == reference and claim.run_id == scope.run_id
+        assert claim.proposal_id == scope.proposal_id
+
+
+@pytest.mark.parametrize(
+    "reference, code, reason",
+    [
+        ({"row_index": 9}, "VALIDATION_FAILED", "extraction_row_missing"),
+        ({"call_id": "RANDOM", "row_index": 0}, "SOURCE_UNAVAILABLE", None),
+    ],
+)
+def test_a_row_reference_that_names_no_verified_row_is_refused(
+    work, security_work, reference, code, reason
+):
+    owner, scope, version_id, extract_call_id, event_id, binding = prepared_run(
+        work, security_work
+    )
+    call_id = str(uuid4()) if reference.get("call_id") == "RANDOM" else str(extract_call_id)
+    arguments = {"extraction_ref": {"call_id": call_id, "row_index": reference["row_index"]}}
+    with pytest.raises(DomainError) as error:
+        record(owner, scope, event_id, binding, arguments)
+    assert error.value.code == code
+    assert error.value.detail["reason"].startswith("extraction")
+    if reason:
+        assert error.value.detail["reason"] == reason
+        assert "共交回 1 行" in error.value.message
+    with owner.store.transaction(scope) as (session, _):
+        assert session.scalar(select(Claim).where(Claim.run_id == scope.run_id)) is None
+
+
+def test_an_unqualified_row_reference_becomes_a_filled_candidate(work, security_work):
+    """Without T0 qualification the same reference becomes a T1 candidate whose command
+    already carries the server-filled source and content the person will confirm."""
+    owner, scope, version_id, extract_call_id, event_id, binding = prepared_run(
+        work, security_work
+    )
+    owner.route = owner.commands.route
+    reference = {"call_id": str(extract_call_id), "row_index": 0}
+    arguments = {"extraction_ref": reference}
+    model_id = claim_call(owner, scope, binding, arguments, event_id)
+    prepared = owner.prepare_candidate(
+        scope, owner.registry.get("evidence.claim.record"), arguments,
+        execution_key(scope.run_id, model_id, 0),
+    )
+    assert prepared["state"] == "candidate" and prepared["write_tier"] == "T1"
+    payload = prepared["command"]["payload"]
+    assert payload["source"] == {
+        "kind": "artifact", "id": str(version_id), "version": 1, "locator": "line:1",
+        "line": 1, "quote": QUOTE,
+    }
+    assert payload["content"] == {"text": "合成合规要求"} and payload["extraction_ref"] == reference
+    assert payload["availability"] == "known" and "visibility" not in payload
+    with owner.store.transaction(scope) as (session, _):
+        assert session.scalar(select(Claim).where(Claim.run_id == scope.run_id)) is None
+        event = session.get(AgentEvent, UUID(prepared["event_id"]))
+        assert event.body["command"] == prepared["command"]
+    # D745: the model is shown which row became which candidate, not the filled command.
+    from pdos_next.agent.domain_bindings.claim_candidate import model_view
+
+    shown = model_view(prepared)
+    assert shown == {
+        "state": "candidate", "requires_human": True, "write_tier": "T1",
+        "event_id": prepared["event_id"], "operation": "evidence.claim.record",
+        "extraction_ref": reference,
+    }
+
+
+# P133: the extraction this module consumes runs as an isolated child graph, which only
+# a registered driver may run; the dispatch module has the same mark.
+pytestmark = pytest.mark.usefixtures("isolated_profiles")

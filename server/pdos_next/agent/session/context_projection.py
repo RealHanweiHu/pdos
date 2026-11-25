@@ -92,6 +92,21 @@ def combine_contracts(catalog, skills):
                         "additionalProperties": False,
                     },
                 },
+                "freeze_points": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "key": key_str,
+                            "stage": key_str,
+                            "name": {"type": "string"},
+                            "scope": {"type": "string"},
+                            "when_any": {"type": "array", "items": key_str},
+                        },
+                        "required": ["key", "stage", "name", "scope"],
+                        "additionalProperties": False,
+                    },
+                },
                 "task_blueprints": {
                     "type": "array",
                     "items": {

@@ -91,7 +91,30 @@ def events(api, base):
         after = items[-1].get("sequence", after + len(items))
 
 
-def run_case(api, cases_dir, out, case, instruction):
+def current_scan(api, cid, case, original_id):
+    """Renew an aged-out clean scan the way the person's 重新扫描 button does.
+
+    The upload is deduplicated by content, so a rerun reuses the earlier original; its
+    clean receipt is valid for 24 hours and the hourly rescan may not have run yet.
+    """
+    deadline, requested = time.monotonic() + 300, False
+    while True:
+        listing = api.get(f"/v1/categories/{cid}/originals")
+        rows = listing.get("items", listing) if isinstance(listing, dict) else listing
+        security = next(r for r in rows if r["id"] == original_id).get("security") or {}
+        if security.get("state") == "clean":
+            return
+        if not requested and (security.get("capabilities") or {}).get("scan"):
+            api.post(f"/v1/categories/{cid}/originals/{original_id}/scan", {
+                "expected_epoch": security["epoch"],
+                "idempotency_key": f"rfq-qual-rescan:{original_id}:{security['epoch']}"})
+            requested = True
+        if time.monotonic() > deadline:
+            raise RuntimeError(f"{case['id']} original scan not current: {security.get('reasons')}")
+        time.sleep(3)
+
+
+def run_case(api, cases_dir, out, case, instruction, run_seconds=RUN_SECONDS):
     state_path = out / f"{case['id']}.state.json"
     state = json.loads(state_path.read_text()) if state_path.exists() else {"case": case["id"]}
     name = case["category"]["name"]
@@ -128,9 +151,12 @@ def run_case(api, cases_dir, out, case, instruction):
             time.sleep(3)
 
     if "proposal_id" not in state:
+        current_scan(api, cid, case, state["original_id"])
         line, quote = first_line(text)
         receipt = command(api, category, name, "proposal.create", {
-            "title": f"[资格评测] {case['id']} {case['form']}",
+            # Each round gets its own proposal: identical content is deduplicated to the
+            # earlier one, whose items would then shape this run (rounds 1–7 shared one).
+            "title": f"[资格评测] {case['id']} {case['form']} · {out.name}",
             "entry_kind": "customer_request",
             "brief": "rfq_extraction 资格集 v1 的合成案例，供本人审阅；不是真实客户。",
             "source_refs": [{"type": "original", "id": state["artifact_id"], "version": 1,
@@ -149,7 +175,7 @@ def run_case(api, cases_dir, out, case, instruction):
     base = f"{runs}/{state['run_id']}"
     answered = state.setdefault("answered", [])
     # Monotonic: a Mac that sleeps mid-run must not wake up to a cancelled Run.
-    deadline = time.monotonic() + RUN_SECONDS
+    deadline = time.monotonic() + run_seconds
     while True:
         run = api.get(base)
         status = run.get("status")
@@ -194,6 +220,8 @@ def main():
     parser.add_argument("--cases", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--only", default="")
+    # A heavily loaded machine (11-24: load average 100–170) slows a case past 25 minutes.
+    parser.add_argument("--run-seconds", type=int, default=RUN_SECONDS)
     args = parser.parse_args()
     token = json.loads(args.token_file.read_text())["token"]
     spec = json.loads((args.cases / "cases.json").read_text())
@@ -208,7 +236,8 @@ def main():
             continue
         began = time.monotonic()
         try:
-            record = run_case(api, args.cases, args.out, case, spec["instruction"])
+            record = run_case(api, args.cases, args.out, case, spec["instruction"],
+                              run_seconds=args.run_seconds)
         except Exception as error:  # Keep going; the state file lets a rerun resume.
             print(case["id"], "ERROR", str(error)[:600], file=sys.stderr, flush=True)
             continue

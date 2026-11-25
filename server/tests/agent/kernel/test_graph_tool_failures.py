@@ -185,6 +185,17 @@ def test_classify_uses_the_reason_where_the_category_misleads():
         == "retry_once"
 
 
+def test_an_unknown_parameter_version_says_which_field_to_use():
+    """D745: the model retried the version row's id unchanged after a 'transient' hint."""
+    from pdos_next.agent.domain_bindings.tool_recovery import classify
+
+    error = {"code": "SOURCE_UNAVAILABLE", "detail": {"reason": "parameter_unreadable"}}
+    action, hint = classify(error)
+    assert action == "fix_arguments" and "parameter_id" in hint and "不是该项的 id" in hint
+    other = {"code": "SOURCE_UNAVAILABLE", "detail": {"reason": "source_offline"}}
+    assert classify(other)[0] == "retry_once"
+
+
 def test_fixable_arguments_get_two_attempts_and_other_tools_do_not_count():
     from pdos_next.agent.kernel.tool_failures import annotate
 

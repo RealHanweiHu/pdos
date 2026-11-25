@@ -456,6 +456,10 @@ class BoundHost:
         from pdos_next.agent.kernel.context_budget import estimate_tokens
         from pdos_next.agent.subtasks.result_continuation import handle_for, page_view, serialized
 
+        if spec.name == "evidence.claim.record" and isinstance(value, dict):
+            from .claim_candidate import model_view
+
+            value = model_view(value)
         if not force and estimate_tokens(serialized(value)) <= spec.max_result_tokens:
             return value
         reference = value.get("execution_ref") if isinstance(value, dict) else None

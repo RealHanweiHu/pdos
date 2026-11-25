@@ -409,7 +409,7 @@
       "source": "v1.1 附录 A"
     },
     "evidence.claim.record": {
-      "when": null,
+      "when": "把一条有来源的事实登记为 Claim，供条目和关联引用。登记 evidence.extract 交回的已核对行时只传 extraction_ref={call_id, row_index}（call_id 是 execution_ref.call_id，row_index 是该行在 rows 里的位置，从 0 开始），来源、引文和内容由服务器从该行补全；快照等其他来源写 source 和 content（确认稿 P175）",
       "produces": "claim.recorded",
       "limit": "需当前资格与授权；可按运行撤回。",
       "tier": "T0",
@@ -717,7 +717,7 @@
       "source": "v1.1 附录 A"
     },
     "proposal.item.patch": {
-      "when": "修改已有提案的条目时按顺序提交 ops。新增条目省略 item_id 和 base_version，修改或移除已有条目须携带这两项。新建提案用 proposal.create",
+      "when": "修改已有提案的条目时按顺序提交 ops。新增条目省略 item_id 和 base_version，修改或移除已有条目须携带这两项。新建提案用 proposal.create。把 evidence.extract 交回的已核对规格行写成 spec 条目时，op 只写 kind=spec 和 extraction_ref={call_id, row_index}，content 里只放 parameter_id、parameter_version（不写即待映射）、item_status 和 reason，内容与来源由服务器从该行补全（确认稿 P190）",
       "produces": "proposal.item_patched",
       "limit": "资格、当前授权及条目条件满足时返回已提交回执；需本人确认时返回候选，不覆盖人工值。",
       "tier": "T0",

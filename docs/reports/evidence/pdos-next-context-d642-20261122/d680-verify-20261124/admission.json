@@ -1,0 +1,247 @@
+{
+ "runs": [
+  {
+   "run": "e6bb814d",
+   "calls": [
+    {
+     "state": "completed",
+     "estimator": 2,
+     "prefix": null,
+     "basis": "first_call_estimate",
+     "estimated": 18524,
+     "admitted": 22600,
+     "actual": 19667,
+     "factor": 1.22,
+     "admitted_over_actual": 1.149,
+     "focus": 128000
+    },
+    {
+     "state": "completed",
+     "estimator": 2,
+     "prefix": "fixed_changed",
+     "basis": "previous_actual_input",
+     "estimated": 33905,
+     "admitted": 41365,
+     "actual": 35318,
+     "factor": 1.22,
+     "admitted_over_actual": 1.171,
+     "focus": 128000
+    },
+    {
+     "state": "completed",
+     "estimator": 2,
+     "prefix": "append_only",
+     "basis": "previous_actual_input",
+     "estimated": 41311,
+     "admitted": 48279,
+     "actual": 43514,
+     "factor": 1.1686596790201158,
+     "admitted_over_actual": 1.11,
+     "focus": 128000
+    },
+    {
+     "state": "completed",
+     "estimator": 2,
+     "prefix": "append_only",
+     "basis": "previous_actual_input",
+     "estimated": 45572,
+     "admitted": 50971,
+     "actual": 47218,
+     "factor": 1.1184663828666725,
+     "admitted_over_actual": 1.079,
+     "focus": 128000
+    },
+    {
+     "state": "completed",
+     "estimator": 2,
+     "prefix": "append_only",
+     "basis": "previous_actual_input",
+     "estimated": 48868,
+     "admitted": 52986,
+     "actual": 49931,
+     "factor": 1.0842678235245968,
+     "admitted_over_actual": 1.061,
+     "focus": 128000
+    },
+    {
+     "state": "completed",
+     "estimator": 2,
+     "prefix": "append_only",
+     "basis": "previous_actual_input",
+     "estimated": 50513,
+     "admitted": 52810,
+     "actual": 51343,
+     "factor": 1.045468493259161,
+     "admitted_over_actual": 1.029,
+     "focus": 128000
+    },
+    {
+     "state": "completed",
+     "estimator": 2,
+     "prefix": "append_only",
+     "basis": "previous_actual_input",
+     "estimated": 68686,
+     "admitted": 83146,
+     "actual": 69542,
+     "factor": 1.2105196109833154,
+     "admitted_over_actual": 1.196,
+     "focus": 128000
+    },
+    {
+     "state": "completed",
+     "estimator": 2,
+     "prefix": "append_only",
+     "basis": "previous_actual_input",
+     "estimated": 70943,
+     "admitted": 73492,
+     "actual": 71423,
+     "factor": 1.0359267299099277,
+     "admitted_over_actual": 1.029,
+     "focus": 128000
+    }
+   ]
+  },
+  {
+   "run": "affda0b8",
+   "calls": [
+    {
+     "state": "completed",
+     "estimator": 2,
+     "prefix": null,
+     "basis": "first_call_estimate",
+     "estimated": 18524,
+     "admitted": 22600,
+     "actual": 19654,
+     "factor": 1.22,
+     "admitted_over_actual": 1.15,
+     "focus": 128000
+    },
+    {
+     "state": "completed",
+     "estimator": 2,
+     "prefix": "fixed_changed",
+     "basis": "previous_actual_input",
+     "estimated": 33828,
+     "admitted": 41271,
+     "actual": 35693,
+     "factor": 1.22,
+     "admitted_over_actual": 1.156,
+     "focus": 128000
+    },
+    {
+     "state": "completed",
+     "estimator": 2,
+     "prefix": "append_only",
+     "basis": "previous_actual_input",
+     "estimated": 41513,
+     "admitted": 49142,
+     "actual": 43641,
+     "factor": 1.1837677354081855,
+     "admitted_over_actual": 1.126,
+     "focus": 128000
+    },
+    {
+     "state": "completed",
+     "estimator": 2,
+     "prefix": "append_only",
+     "basis": "previous_actual_input",
+     "estimated": 43875,
+     "admitted": 47775,
+     "actual": 45658,
+     "factor": 1.088877492877493,
+     "admitted_over_actual": 1.046,
+     "focus": 128000
+    },
+    {
+     "state": "completed",
+     "estimator": 2,
+     "prefix": "append_only",
+     "basis": "previous_actual_input",
+     "estimated": 44772,
+     "admitted": 47228,
+     "actual": 46494,
+     "factor": 1.0548501295452515,
+     "admitted_over_actual": 1.016,
+     "focus": 128000
+    },
+    {
+     "state": "completed",
+     "estimator": 2,
+     "prefix": "append_only",
+     "basis": "previous_actual_input",
+     "estimated": 46163,
+     "admitted": 48929,
+     "actual": 47835,
+     "factor": 1.0599018694625566,
+     "admitted_over_actual": 1.023,
+     "focus": 128000
+    }
+   ]
+  },
+  {
+   "run": "98869bc0",
+   "calls": [
+    {
+     "state": "completed",
+     "estimator": 2,
+     "prefix": null,
+     "basis": "first_call_estimate",
+     "estimated": 18524,
+     "admitted": 22600,
+     "actual": 19653,
+     "factor": 1.22,
+     "admitted_over_actual": 1.15,
+     "focus": 128000
+    },
+    {
+     "state": "completed",
+     "estimator": 2,
+     "prefix": "fixed_changed",
+     "basis": "previous_actual_input",
+     "estimated": 33819,
+     "admitted": 41260,
+     "actual": 35264,
+     "factor": 1.22,
+     "admitted_over_actual": 1.17,
+     "focus": 128000
+    },
+    {
+     "state": "completed",
+     "estimator": 2,
+     "prefix": "append_only",
+     "basis": "previous_actual_input",
+     "estimated": 37893,
+     "admitted": 42394,
+     "actual": 39777,
+     "factor": 1.1187686380070199,
+     "admitted_over_actual": 1.066,
+     "focus": 128000
+    },
+    {
+     "state": "completed",
+     "estimator": 2,
+     "prefix": "append_only",
+     "basis": "previous_actual_input",
+     "estimated": 41317,
+     "admitted": 45769,
+     "actual": 43549,
+     "factor": 1.1077522569402425,
+     "admitted_over_actual": 1.051,
+     "focus": 128000
+    },
+    {
+     "state": "completed",
+     "estimator": 2,
+     "prefix": "append_only",
+     "basis": "previous_actual_input",
+     "estimated": 50929,
+     "admitted": 60370,
+     "actual": 51544,
+     "factor": 1.1853757191384084,
+     "admitted_over_actual": 1.171,
+     "focus": 128000
+    }
+   ]
+  }
+ ]
+}

@@ -131,15 +131,26 @@ class DomainCommands:
                         403,
                     )
                 payload[key] = actual
+        if operation == "proposal.item.patch":
+            from pdos_next.agent.subtasks.extracted_spec import project_spec_ops
+
+            # P190: a spec op that names a verified row is filled from it before checks.
+            payload = project_spec_ops(session, run, payload)
         # Arguments the model got wrong go back to it as a tool error (D245, D479).
         normalized = tool_arguments(PAYLOADS[operation], payload)
+        if operation == "evidence.claim.record" and normalized.extraction_row is not None:
+            from pdos_next.agent.subtasks.extracted_claim import project_extracted_claim
+
+            # P175: the model names a verified extraction row; the server fills the rest.
+            normalized = project_extracted_claim(session, run, normalized)
         current = require_access(session, self.context(scope), run.product_id)
         reads = self._artifact_reads(run)
         pinned = {read.artifact_id: read.expected_revision for read in reads}
         from .m3_object_reads import _references
         from .proposal_context import KEY, reference_key, stored_references
 
-        refs = list(_references(arguments))
+        # Server-filled row sources (P190) pass the same read pinning as written ones.
+        refs = list(_references(payload if operation == "proposal.item.patch" else arguments))
         for ref in refs:
             if ref.type in {"artifact", "original"}:
                 self._require_artifact_read(pinned, ref.id, ref.version)

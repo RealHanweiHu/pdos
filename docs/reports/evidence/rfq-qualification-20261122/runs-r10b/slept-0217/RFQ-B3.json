@@ -1,0 +1,1076 @@
+{
+  "case": "RFQ-B3",
+  "category": "桌面空气净化器",
+  "state": {
+    "case": "RFQ-B3",
+    "original_id": "ce053a8f-18ec-48b2-ab8c-1ae211db5515",
+    "artifact_id": "19cc8be2-c156-49df-bc8c-52c1f15e5a1e",
+    "proposal_id": "2028523f-d1db-4675-99d7-6ae4759d7e7a",
+    "run_id": "d72e3611-03a5-48f3-af3f-82fba91ca9ac",
+    "started_at": 1795523740.6339352,
+    "answered": []
+  },
+  "run": {
+    "run_id": "d72e3611-03a5-48f3-af3f-82fba91ca9ac",
+    "goal": "请抽取这份客户原件里的全部需求：逐条登记证据并写入提案，列出冲突、缺项，以及要问客户和专家的问题。",
+    "session_id": "6148d8bb-2f96-4459-b1d3-805d4a0ee379",
+    "conversation": {
+      "previous_run_id": null,
+      "next_run_id": null
+    },
+    "product_id": null,
+    "proposal_id": "2028523f-d1db-4675-99d7-6ae4759d7e7a",
+    "session_proposal_id": "2028523f-d1db-4675-99d7-6ae4759d7e7a",
+    "project_id": null,
+    "status": "partial",
+    "result": {
+      "result": {
+        "actions": [],
+        "assistant": {
+          "kind": "general",
+          "lookup": "not_run",
+          "version": 1
+        },
+        "stopped_by": "MODEL_REPLY_UNAVAILABLE"
+      },
+      "status": "partial",
+      "summary": "模型服务连续几次中断或没有给出可用回复，可以稍后继续追问，从这里接着做。已完成的动作和已核对的结果都已保留。",
+      "questions": [],
+      "unfinished": [
+        "剩余目标尚未完成"
+      ]
+    },
+    "retained_research": null,
+    "error_code": null,
+    "failure": null,
+    "reconciliation": null,
+    "process": {
+      "run_id": "d72e3611-03a5-48f3-af3f-82fba91ca9ac",
+      "status": "partial",
+      "reverted": false,
+      "error_code": null,
+      "started_at": "2026-11-24T12:35:40.569321+00:00",
+      "observed_at": "2026-11-24T13:05:00.513543+00:00",
+      "last_recorded_at": "2026-11-24T13:04:18.011991+00:00",
+      "ended_at": "2026-11-24T13:04:18.011991+00:00",
+      "elapsed_seconds": 1717.44267,
+      "call_counts": {
+        "total": 3,
+        "completed": 0,
+        "pending": 0,
+        "failed": 3
+      },
+      "source_count": 1,
+      "sources": [
+        {
+          "id": "19cc8be2-c156-49df-bc8c-52c1f15e5a1e",
+          "title": "[资格评测] RFQ-B3 客户原件",
+          "bound_revision": 1,
+          "current_revision": 1
+        }
+      ],
+      "next_source_cursor": null,
+      "business_receipt_count": 0,
+      "receipts": [],
+      "next_receipt_cursor": null,
+      "steps": [
+        {
+          "id": "4f82ff78-e17e-4f43-bcb0-6f594788f041",
+          "sequence": 1,
+          "at": "2026-11-24T12:35:40.609376+00:00",
+          "kind": "accepted",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "45a89848-6032-46f6-8644-1948564cd1a6",
+          "sequence": 2,
+          "at": "2026-11-24T12:35:41.142838+00:00",
+          "kind": "skill_loaded",
+          "tool": null,
+          "skill": "proposal_drafting",
+          "version": "0.2.4-draft",
+          "status": null
+        },
+        {
+          "id": "071f1b5c-4f21-4a4c-bd9f-84882572b23c",
+          "sequence": 3,
+          "at": "2026-11-24T12:35:41.224672+00:00",
+          "kind": "skill_loaded",
+          "tool": null,
+          "skill": "gap_check",
+          "version": "0.2.3-draft",
+          "status": null
+        },
+        {
+          "id": "0e85f7f3-4324-4f4c-ab6b-da470ca39c7c",
+          "sequence": 4,
+          "at": "2026-11-24T12:35:41.299042+00:00",
+          "kind": "skill_loaded",
+          "tool": null,
+          "skill": "rfq_extraction",
+          "version": "0.4.8-draft",
+          "status": null
+        },
+        {
+          "id": "70309573-7815-43ce-8009-9666fa052ee3",
+          "sequence": 5,
+          "at": "2026-11-24T12:35:41.958634+00:00",
+          "kind": "context_projected",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": "projected",
+          "context_fields": [
+            "assistant_depth",
+            "category",
+            "goal",
+            "personal_preferences",
+            "proposal",
+            "sources",
+            "work_state"
+          ],
+          "context_omitted": [],
+          "context_issues": []
+        },
+        {
+          "id": "3a621b62-f7a2-4632-87cb-51ad2357337a",
+          "sequence": 6,
+          "at": "2026-11-24T12:35:42.324485+00:00",
+          "kind": "model_started",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "2da1730c-7f77-466a-90f4-5c2ad4a8d66b",
+          "sequence": 8,
+          "at": "2026-11-24T12:35:43.891921+00:00",
+          "kind": "model_resent",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "b234a614-2160-4f55-8c1f-539d85ecb8ea",
+          "sequence": 10,
+          "at": "2026-11-24T12:52:37.589499+00:00",
+          "kind": "model_resent",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "351e2314-83b0-407e-bbf7-50f43c5ec348",
+          "sequence": 12,
+          "at": "2026-11-24T13:04:15.592908+00:00",
+          "kind": "context_observed",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null,
+          "context_metrics": {
+            "window": 200000,
+            "window_configured": true,
+            "reserve": 24000,
+            "focus": 128000,
+            "segments": {
+              "system": {
+                "estimated_tokens": 5116,
+                "actual_tokens": null
+              },
+              "tools": {
+                "estimated_tokens": 20055,
+                "actual_tokens": null
+              },
+              "skills": {
+                "estimated_tokens": 10050,
+                "actual_tokens": null
+              },
+              "envelope": {
+                "estimated_tokens": 1107,
+                "actual_tokens": null
+              },
+              "history": {
+                "estimated_tokens": 0,
+                "actual_tokens": null
+              },
+              "loop": {
+                "estimated_tokens": 0,
+                "actual_tokens": null
+              }
+            },
+            "estimated_input_tokens": 36328,
+            "admission_tokens": 44321,
+            "fixed_over_half": null,
+            "actual_input_tokens": null,
+            "actual_output_tokens": null,
+            "estimation_error_ratio": null,
+            "estimation_error_streak": 0,
+            "calibration_factor": 1.22,
+            "estimation_basis": "first_call_estimate",
+            "cache": {
+              "read_tokens": null,
+              "creation_tokens": null,
+              "read_hit_ratio": null,
+              "input_includes_cache": true,
+              "reporting": null,
+              "status": "not_recorded_for_failed_call"
+            },
+            "cleanup": {
+              "triggered": false,
+              "applied": false,
+              "minimum_tokens": null,
+              "before_tokens": null,
+              "after_tokens": null,
+              "saved_tokens": null,
+              "candidate_saved_tokens": null,
+              "eligible_results": null,
+              "protected_results": null,
+              "retained_latest_results": null,
+              "replaced_results": null,
+              "cache_invalidation_from_message": null,
+              "reason": "within_focus"
+            },
+            "cleanup_count": 0,
+            "history": {
+              "carried": 0,
+              "kept": 0,
+              "updated": 0,
+              "hidden": 0,
+              "unclassified": 0,
+              "truncated": 0,
+              "directories": 0
+            },
+            "work_state": {
+              "revision": 0,
+              "context_incomplete": false,
+              "item_counts": {
+                "constraints": 0,
+                "exclusions": 0,
+                "focus_objects": 0,
+                "completed": 0,
+                "candidates": 0,
+                "unfinished": 0,
+                "questions": 0,
+                "citations": 0
+              }
+            },
+            "run_budget": {
+              "limit": 1233616,
+              "used": 481647,
+              "held": 0,
+              "remaining": 751969
+            },
+            "context_incomplete": false,
+            "call_state": "failed",
+            "usage_status": "unavailable",
+            "isolation": "main",
+            "version": 1,
+            "warnings": [],
+            "reductions_count": 0,
+            "reductions": [],
+            "missing_count": null,
+            "missing": []
+          }
+        },
+        {
+          "id": "a77c7164-097b-4c98-ac0b-419529306af0",
+          "sequence": 13,
+          "at": "2026-11-24T13:04:15.866760+00:00",
+          "kind": "model_started",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "c8c51cc2-af60-4c35-b07f-3e47cc8890be",
+          "sequence": 14,
+          "at": "2026-11-24T13:04:17.942570+00:00",
+          "kind": "run_state",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": "partial"
+        },
+        {
+          "id": "5c0abf6a-358c-4064-b2e6-c4a7e10e9ecd",
+          "sequence": 15,
+          "at": "2026-11-24T13:04:18.011991+00:00",
+          "kind": "finished",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": "partial"
+        }
+      ],
+      "next_before": null
+    },
+    "steers": [],
+    "versions": {
+      "work_state": {
+        "notes": [],
+        "skills": [],
+        "missing": [],
+        "version": "agent-work-state/v1",
+        "revision": 0,
+        "citations": [],
+        "completed": [],
+        "questions": [],
+        "root_goal": {
+          "text": "请抽取这份客户原件里的全部需求：逐条登记证据并写入提案，列出冲突、缺项，以及要问客户和专家的问题。",
+          "run_id": "d72e3611-03a5-48f3-af3f-82fba91ca9ac"
+        },
+        "candidates": [],
+        "exclusions": [],
+        "session_id": "6148d8bb-2f96-4459-b1d3-805d4a0ee379",
+        "unfinished": [],
+        "constraints": [],
+        "current_goal": {
+          "text": "请抽取这份客户原件里的全部需求：逐条登记证据并写入提案，列出冲突、缺项，以及要问客户和专家的问题。",
+          "run_id": "d72e3611-03a5-48f3-af3f-82fba91ca9ac"
+        },
+        "focus_objects": [],
+        "search_context": {
+          "kind": "proposal",
+          "label": "[资格评测] RFQ-B3 技术附件（中文） · runs-r10b",
+          "scoped": true
+        },
+        "completed_count": 0,
+        "estimated_tokens": 310,
+        "citation_directory": {
+          "tool": "assistant.citations.read",
+          "has_more": false,
+          "next_cursor": null
+        },
+        "context_incomplete": false,
+        "search_preferences": {
+          "scope": "same_category",
+          "include_customer_private": false
+        }
+      },
+      "provider_key": "minimax",
+      "budget_policy": "development_unlimited",
+      "model_version": "MiniMax-M3",
+      "memory_aliases": [],
+      "memory_context": null,
+      "assistant_depth": {
+        "mode": "quick",
+        "version": 1,
+        "parent_run_id": null
+      },
+      "prompt_prefixes": {
+        "main": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743"
+      },
+      "subtask_routing": 1,
+      "execution_engine": "temporal-langgraph/v1",
+      "proposal_context": {
+        "kind": "proposal-context/v1",
+        "tenant_id": "6ca3f4ae-c3b0-491a-9a3a-641fed5f1ae8",
+        "references": [
+          {
+            "id": "19cc8be2-c156-49df-bc8c-52c1f15e5a1e",
+            "line": 1,
+            "type": "original",
+            "quote": "合成客户：澄风电器 — 净化器系列 RFQ 技术附件 v2（2026-11-06）",
+            "version": 1,
+            "statement": null
+          }
+        ],
+        "category_id": "42902c66-05d5-41af-980f-6789778be4a6",
+        "proposal_id": "2028523f-d1db-4675-99d7-6ae4759d7e7a",
+        "requester_id": "2f569c13-705d-49db-a3b5-9686eadb1101"
+      },
+      "tool_definitions": {
+        "main": "5f8368e200081df4be5862a475559fa99f0afdddd0a94e6c005ab3a3b12da1dd"
+      },
+      "tool_disclosures": {
+        "main": {
+          "chain": [
+            "5f8368e200081df4be5862a475559fa99f0afdddd0a94e6c005ab3a3b12da1dd"
+          ],
+          "names": [
+            "assistant.citations.read",
+            "assistant.compare",
+            "assistant.extract",
+            "assistant.materials.read",
+            "assistant.search",
+            "calc.cost_subtotal",
+            "calc.derivation_diff",
+            "calc.market_size",
+            "calc.opportunity_score",
+            "calc.price_band",
+            "calc.spec_compare",
+            "category.competitors.list",
+            "category.knowledge.list",
+            "category.knowledge.promote",
+            "category.list",
+            "category.parameter.publish",
+            "category.parameters.list",
+            "category.read",
+            "conversation.history",
+            "evidence.claim.record",
+            "evidence.claim.withdraw",
+            "evidence.extract",
+            "evidence.link.create",
+            "evidence.search",
+            "mcp.read",
+            "mcp.tools.list",
+            "memory.search",
+            "platform.read",
+            "product.baseline.read",
+            "product.definition.item.patch",
+            "product.definition.update",
+            "proposal.create",
+            "proposal.g0.decide",
+            "proposal.g0.submit",
+            "proposal.item.patch",
+            "proposal.items.read",
+            "proposal.question.create",
+            "proposal.read",
+            "proposal.share",
+            "research.fanout",
+            "research.search",
+            "result.read",
+            "skill.load",
+            "work.reference.checklist.read"
+          ]
+        }
+      },
+      "context_snapshots": {
+        "1bbbeed3c9809bdad7bc87c0f231666d59ab45d442d87ef6c57b656803716d27": {
+          "scope": {
+            "product_id": null,
+            "category_id": "42902c66-05d5-41af-980f-6789778be4a6",
+            "proposal_id": "2028523f-d1db-4675-99d7-6ae4759d7e7a",
+            "requester_id": "2f569c13-705d-49db-a3b5-9686eadb1101",
+            "data_categories": [
+              "customer_original",
+              "internal"
+            ]
+          },
+          "fields": [
+            "assistant_depth",
+            "category",
+            "goal",
+            "personal_preferences",
+            "proposal",
+            "sources",
+            "work_state"
+          ],
+          "issues": [],
+          "skills": [
+            {
+              "key": "proposal_drafting",
+              "digest": "90ecbc9ffcc8bf5abc672d0d07d573cf5a9e4ec2c6bb07484ee4fe8e20529d1b",
+              "version": "0.2.4-draft",
+              "load_event_id": "45a89848-6032-46f6-8644-1948564cd1a6"
+            },
+            {
+              "key": "gap_check",
+              "digest": "7c33f1dd0525d6219086f42dafe168a469cd2694337ad65c6382b6803290b905",
+              "version": "0.2.3-draft",
+              "load_event_id": "071f1b5c-4f21-4a4c-bd9f-84882572b23c"
+            },
+            {
+              "key": "rfq_extraction",
+              "digest": "1e5bf11cef407d0baa5b7a74b237f73bf546e8e401acaab8aeaf287d36c11a81",
+              "version": "0.4.8-draft",
+              "load_event_id": "0e85f7f3-4324-4f4c-ab6b-da470ca39c7c"
+            }
+          ],
+          "omitted": [],
+          "event_id": "70309573-7815-43ce-8009-9666fa052ee3",
+          "read_set": [
+            {
+              "product_id": null,
+              "artifact_id": "19cc8be2-c156-49df-bc8c-52c1f15e5a1e",
+              "expected_revision": 1
+            }
+          ],
+          "schema_digest": "4bf4bfe3a3060cb539861883e2a58fd4feeb45618492b2efb6bfb6596eca7532",
+          "source_digest": "a96d039c4695818037f53c6fff8b66456628caf0a525453b37d5cc2c5a422ad5",
+          "content_digest": "1f414938129ccfc03900bc32a0d259be97b4c41da32fe32e3e12483e87a0f59f"
+        }
+      },
+      "prompt_identities": {
+        "main": {
+          "key": "xiaopai.main",
+          "version": "1.5.1-grounded-reply-draft",
+          "system_digest": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743",
+          "content_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c"
+        }
+      },
+      "work_state_digest": "d38ed363e54a82f03aee681d7395c61781384f7c8a95d3eca2ec32b2bbbadd81",
+      "context_admissions": {
+        "1320b4c1154a85d1f4a774213b8c7ff54ed4460f38e86ce925a48a17b4d0f6f2": {
+          "floor": 1.22,
+          "calibration": null
+        }
+      },
+      "context_runtime_v1": {
+        "calls": {
+          "b762ed80-34a4-4ee7-acd4-8d64d7631ebc": {
+            "cache": {
+              "status": "not_recorded_for_failed_call",
+              "read_tokens": null,
+              "read_hit_ratio": null,
+              "creation_tokens": null,
+              "input_includes_cache": true
+            },
+            "focus": 128000,
+            "prefix": {
+              "basis": "first_call",
+              "order": "system,tools,messages",
+              "chunks": 7,
+              "reason": "first_call_in_run",
+              "version": 1,
+              "tools_digest": "5f8368e200081df4",
+              "first_changed": null,
+              "loaded_skills": 3,
+              "shared_chunks": null,
+              "skills_digest": "c8399263a425d85a",
+              "system_digest": "7a625ddb095ab5f2",
+              "envelope_digest": "38a41ddd52e95cf4",
+              "stable_prefix_tokens": 25171,
+              "first_changed_message": null,
+              "read_to_expected_ratio": null,
+              "expected_reusable_tokens": null
+            },
+            "window": 200000,
+            "cleanup": {
+              "reason": "within_focus",
+              "applied": false,
+              "triggered": false
+            },
+            "history": {
+              "kept": 0,
+              "hidden": 0,
+              "carried": 0,
+              "updated": 0,
+              "truncated": 0,
+              "directories": 0,
+              "unclassified": 0
+            },
+            "latency": null,
+            "reserve": 24000,
+            "version": 1,
+            "segments": {
+              "loop": {
+                "actual_tokens": null,
+                "estimated_tokens": 0
+              },
+              "tools": {
+                "actual_tokens": null,
+                "estimated_tokens": 20055
+              },
+              "skills": {
+                "actual_tokens": null,
+                "estimated_tokens": 10050
+              },
+              "system": {
+                "actual_tokens": null,
+                "estimated_tokens": 5116
+              },
+              "history": {
+                "actual_tokens": null,
+                "estimated_tokens": 0
+              },
+              "envelope": {
+                "actual_tokens": null,
+                "estimated_tokens": 1107
+              }
+            },
+            "warnings": [],
+            "call_state": "failed",
+            "reductions": [],
+            "run_budget": {
+              "held": 0,
+              "used": 481647,
+              "limit": 1233616,
+              "remaining": 751969
+            },
+            "work_state": {
+              "revision": 0,
+              "item_counts": {
+                "citations": 0,
+                "completed": 0,
+                "questions": 0,
+                "candidates": 0,
+                "exclusions": 0,
+                "unfinished": 0,
+                "constraints": 0,
+                "focus_objects": 0
+              },
+              "context_incomplete": false
+            },
+            "usage_status": "unavailable",
+            "cleanup_count": 0,
+            "admission_tokens": 44321,
+            "estimation_basis": "first_call_estimate",
+            "window_configured": true,
+            "calibration_factor": 1.22,
+            "actual_input_tokens": null,
+            "actual_output_tokens": null,
+            "actual_segment_tokens": "provider_not_reported",
+            "estimated_input_tokens": 36328,
+            "estimation_error_ratio": null,
+            "estimation_error_streak": 0
+          }
+        },
+        "routes": {
+          "main:6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734": {
+            "error_streak": 0
+          }
+        },
+        "layouts": {},
+        "cleanup_count": 0
+      },
+      "model_route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+      "scope_notes_context": {
+        "used": [],
+        "recent": {
+          "as_of": "2026-11-24T12:35:41.861520+00:00",
+          "budget_tokens": 400
+        },
+        "omitted": 0
+      },
+      "memory_notes_context": null,
+      "work_state_proposals": {
+        "accepted": [],
+        "rejected": []
+      },
+      "main_configuration_digest": "30c6516400bfc162eaeed3e5529412af451132dabd0e780f4af7c95fc2de9bac",
+      "requested_context_selection": null,
+      "personal_preferences_context": {
+        "use": "personalization_only",
+        "role": null,
+        "source": "explicit_user_settings",
+        "revision": 0,
+        "department": null,
+        "role_defaults": {
+          "summary_sections": [],
+          "welcome_examples": []
+        },
+        "answer_language": "auto",
+        "response_detail": "balanced",
+        "navigation_candidates": []
+      },
+      "context_selection_start_revision": 0,
+      "requested_context_selection_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "revert_result": null,
+    "reverted": false,
+    "reverted_at": null,
+    "reverted_by": null,
+    "revert_receipt_id": null,
+    "cancel_epoch": 0
+  },
+  "events": [
+    {
+      "sequence": 1,
+      "event": {
+        "type": "accepted",
+        "status": "queued"
+      }
+    },
+    {
+      "sequence": 2,
+      "event": {
+        "key": "proposal_drafting",
+        "type": "skill_loaded",
+        "digest": "90ecbc9ffcc8bf5abc672d0d07d573cf5a9e4ec2c6bb07484ee4fe8e20529d1b",
+        "version": "0.2.4-draft",
+        "isolation": "main"
+      }
+    },
+    {
+      "sequence": 3,
+      "event": {
+        "key": "gap_check",
+        "type": "skill_loaded",
+        "digest": "7c33f1dd0525d6219086f42dafe168a469cd2694337ad65c6382b6803290b905",
+        "version": "0.2.3-draft",
+        "isolation": "main"
+      }
+    },
+    {
+      "sequence": 4,
+      "event": {
+        "key": "rfq_extraction",
+        "type": "skill_loaded",
+        "digest": "1e5bf11cef407d0baa5b7a74b237f73bf546e8e401acaab8aeaf287d36c11a81",
+        "version": "0.4.8-draft",
+        "isolation": "main"
+      }
+    },
+    {
+      "sequence": 5,
+      "event": {
+        "type": "context_projected",
+        "fields": [
+          "assistant_depth",
+          "category",
+          "goal",
+          "personal_preferences",
+          "proposal",
+          "sources",
+          "work_state"
+        ],
+        "issues": [],
+        "skills": [
+          {
+            "key": "proposal_drafting",
+            "digest": "90ecbc9ffcc8bf5abc672d0d07d573cf5a9e4ec2c6bb07484ee4fe8e20529d1b",
+            "version": "0.2.4-draft",
+            "load_event_id": "45a89848-6032-46f6-8644-1948564cd1a6"
+          },
+          {
+            "key": "gap_check",
+            "digest": "7c33f1dd0525d6219086f42dafe168a469cd2694337ad65c6382b6803290b905",
+            "version": "0.2.3-draft",
+            "load_event_id": "071f1b5c-4f21-4a4c-bd9f-84882572b23c"
+          },
+          {
+            "key": "rfq_extraction",
+            "digest": "1e5bf11cef407d0baa5b7a74b237f73bf546e8e401acaab8aeaf287d36c11a81",
+            "version": "0.4.8-draft",
+            "load_event_id": "0e85f7f3-4324-4f4c-ab6b-da470ca39c7c"
+          }
+        ],
+        "status": "projected",
+        "omitted": [],
+        "schema_digest": "4bf4bfe3a3060cb539861883e2a58fd4feeb45618492b2efb6bfb6596eca7532",
+        "content_digest": "1f414938129ccfc03900bc32a0d259be97b4c41da32fe32e3e12483e87a0f59f"
+      }
+    },
+    {
+      "sequence": 6,
+      "event": {
+        "turn": 1,
+        "type": "model_started"
+      }
+    },
+    {
+      "sequence": 7,
+      "event": {
+        "type": "egress_checked",
+        "provider": "minimax",
+        "checked_at": "2026-11-24T12:35:43.057272+00:00",
+        "agreement_id": null,
+        "data_categories": [
+          "customer_original",
+          "internal"
+        ],
+        "agreement_revision": null,
+        "prompt_cache_allowed": true
+      }
+    },
+    {
+      "sequence": 8,
+      "event": {
+        "type": "model_resent",
+        "cause": "ConnectError",
+        "reason": "PROVIDER_RESULT_UNKNOWN",
+        "attempt": 2
+      }
+    },
+    {
+      "sequence": 9,
+      "event": {
+        "type": "egress_checked",
+        "provider": "minimax",
+        "checked_at": "2026-11-24T12:35:43.057272+00:00",
+        "agreement_id": null,
+        "data_categories": [
+          "customer_original",
+          "internal"
+        ],
+        "agreement_revision": null,
+        "prompt_cache_allowed": true
+      }
+    },
+    {
+      "sequence": 10,
+      "event": {
+        "type": "model_resent",
+        "cause": "ConnectError",
+        "reason": "PROVIDER_RESULT_UNKNOWN",
+        "attempt": 3
+      }
+    },
+    {
+      "sequence": 11,
+      "event": {
+        "type": "egress_checked",
+        "provider": "minimax",
+        "checked_at": "2026-11-24T12:35:43.057272+00:00",
+        "agreement_id": null,
+        "data_categories": [
+          "customer_original",
+          "internal"
+        ],
+        "agreement_revision": null,
+        "prompt_cache_allowed": true
+      }
+    },
+    {
+      "sequence": 12,
+      "event": {
+        "type": "context_observed",
+        "cache": {
+          "status": "not_recorded_for_failed_call",
+          "read_tokens": null,
+          "read_hit_ratio": null,
+          "creation_tokens": null,
+          "input_includes_cache": true
+        },
+        "focus": 128000,
+        "prefix": {
+          "basis": "first_call",
+          "order": "system,tools,messages",
+          "chunks": 7,
+          "reason": "first_call_in_run",
+          "version": 1,
+          "tools_digest": "5f8368e200081df4",
+          "first_changed": null,
+          "loaded_skills": 3,
+          "shared_chunks": null,
+          "skills_digest": "c8399263a425d85a",
+          "system_digest": "7a625ddb095ab5f2",
+          "envelope_digest": "38a41ddd52e95cf4",
+          "stable_prefix_tokens": 25171,
+          "first_changed_message": null,
+          "read_to_expected_ratio": null,
+          "expected_reusable_tokens": null
+        },
+        "window": 200000,
+        "cleanup": {
+          "reason": "within_focus",
+          "applied": false,
+          "triggered": false
+        },
+        "history": {
+          "kept": 0,
+          "hidden": 0,
+          "carried": 0,
+          "updated": 0,
+          "truncated": 0,
+          "directories": 0,
+          "unclassified": 0
+        },
+        "latency": null,
+        "reserve": 24000,
+        "version": 1,
+        "segments": {
+          "loop": {
+            "actual_tokens": null,
+            "estimated_tokens": 0
+          },
+          "tools": {
+            "actual_tokens": null,
+            "estimated_tokens": 20055
+          },
+          "skills": {
+            "actual_tokens": null,
+            "estimated_tokens": 10050
+          },
+          "system": {
+            "actual_tokens": null,
+            "estimated_tokens": 5116
+          },
+          "history": {
+            "actual_tokens": null,
+            "estimated_tokens": 0
+          },
+          "envelope": {
+            "actual_tokens": null,
+            "estimated_tokens": 1107
+          }
+        },
+        "warnings": [],
+        "isolation": "main",
+        "call_state": "failed",
+        "reductions": [],
+        "run_budget": {
+          "held": 0,
+          "used": 481647,
+          "limit": 1233616,
+          "remaining": 751969
+        },
+        "work_state": {
+          "revision": 0,
+          "item_counts": {
+            "citations": 0,
+            "completed": 0,
+            "questions": 0,
+            "candidates": 0,
+            "exclusions": 0,
+            "unfinished": 0,
+            "constraints": 0,
+            "focus_objects": 0
+          },
+          "context_incomplete": false
+        },
+        "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+        "usage_status": "unavailable",
+        "cleanup_count": 0,
+        "model_call_id": "b762ed80-34a4-4ee7-acd4-8d64d7631ebc",
+        "admission_tokens": 44321,
+        "estimation_basis": "first_call_estimate",
+        "window_configured": true,
+        "calibration_factor": 1.22,
+        "actual_input_tokens": null,
+        "actual_output_tokens": null,
+        "actual_segment_tokens": "provider_not_reported",
+        "estimated_input_tokens": 36328,
+        "estimation_error_ratio": null,
+        "estimation_error_streak": 0
+      }
+    },
+    {
+      "sequence": 13,
+      "event": {
+        "turn": 1,
+        "type": "model_started"
+      }
+    },
+    {
+      "sequence": 14,
+      "event": {
+        "type": "run_state",
+        "status": "partial",
+        "error_code": null
+      }
+    },
+    {
+      "sequence": 15,
+      "event": {
+        "type": "finished",
+        "status": "partial"
+      }
+    }
+  ],
+  "candidates": {
+    "run_id": "d72e3611-03a5-48f3-af3f-82fba91ca9ac",
+    "items": [],
+    "next_cursor": null
+  },
+  "source_bindings": {
+    "version": "agent-run-source-bindings/v1",
+    "principal_id": "2f569c13-705d-49db-a3b5-9686eadb1101",
+    "scope": {
+      "category_id": "42902c66-05d5-41af-980f-6789778be4a6",
+      "product_id": null,
+      "proposal_id": "2028523f-d1db-4675-99d7-6ae4759d7e7a"
+    },
+    "as_of": "2026-11-24T13:05:00.769994+00:00",
+    "run_id": "d72e3611-03a5-48f3-af3f-82fba91ca9ac",
+    "session_id": "6148d8bb-2f96-4459-b1d3-805d4a0ee379",
+    "items": [
+      {
+        "artifact_id": "19cc8be2-c156-49df-bc8c-52c1f15e5a1e",
+        "expected_revision": 1,
+        "product_id": null,
+        "current": {
+          "artifact_id": "19cc8be2-c156-49df-bc8c-52c1f15e5a1e",
+          "artifact_revision": 1,
+          "title": "[资格评测] RFQ-B3 客户原件",
+          "product_id": null,
+          "status": "active",
+          "original": {
+            "id": "ce053a8f-18ec-48b2-ab8c-1ae211db5515",
+            "revision": 2,
+            "filename": "B3-chengfeng-exceptions.txt",
+            "parse_status": "parsed",
+            "parse_code": null,
+            "scan_status": "clean"
+          },
+          "availability": {
+            "available": true,
+            "code": null
+          }
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "id": "2028523f-d1db-4675-99d7-6ae4759d7e7a",
+    "category_id": "42902c66-05d5-41af-980f-6789778be4a6",
+    "owner_id": "2f569c13-705d-49db-a3b5-9686eadb1101",
+    "revision": 1,
+    "status": "draft",
+    "visibility": "private",
+    "private_source_count": 1,
+    "context_hint": false,
+    "context_changes": [],
+    "title": "[资格评测] RFQ-B3 技术附件（中文） · runs-r10b",
+    "brief": "rfq_extraction 资格集 v1 的合成案例，供本人审阅；不是真实客户。",
+    "entry_kind": "customer_request",
+    "target_kind": "new_product",
+    "baseline_product_id": null,
+    "baseline_definition_id": null,
+    "baseline_definition_revision": null,
+    "items": [],
+    "source_refs": [
+      {
+        "id": "19cc8be2-c156-49df-bc8c-52c1f15e5a1e",
+        "line": 1,
+        "type": "original",
+        "quote": "合成客户：澄风电器 — 净化器系列 RFQ 技术附件 v2（2026-11-06）",
+        "version": 1,
+        "statement": null
+      }
+    ],
+    "context_refs": [],
+    "maturity": {
+      "spec_count": 0,
+      "option_count": 0,
+      "item_status_counts": {},
+      "availability_counts": {},
+      "required_dispositions": [],
+      "submission_checks": {
+        "worth_it_present": false,
+        "alternative_or_reason_required": true
+      },
+      "freeze_blockers": [],
+      "guidance": "10–20 条关键规格仅作提示；未知项可带入 G0 并逐条处置。"
+    },
+    "submission": null,
+    "decision": null,
+    "display_document": {
+      "title": "[资格评测] RFQ-B3 技术附件（中文） · runs-r10b",
+      "brief": "rfq_extraction 资格集 v1 的合成案例，供本人审阅；不是真实客户。",
+      "entry_kind": "customer_request",
+      "target_kind": "new_product",
+      "baseline_product_id": null,
+      "baseline_definition_id": null,
+      "baseline_definition_revision": null,
+      "items": [],
+      "source_refs": [
+        {
+          "id": "19cc8be2-c156-49df-bc8c-52c1f15e5a1e",
+          "line": 1,
+          "type": "original",
+          "quote": "合成客户：澄风电器 — 净化器系列 RFQ 技术附件 v2（2026-11-06）",
+          "version": 1,
+          "statement": null
+        }
+      ],
+      "context_refs": []
+    },
+    "document_identity": {
+      "proposal_id": "2028523f-d1db-4675-99d7-6ae4759d7e7a",
+      "revision": 1,
+      "document_digest": "5b90a170a9909251417c33a858b77ccfe47c312c17dffdfa31e46b3ab5ac93ae",
+      "submission_id": null,
+      "document_mode": "current"
+    }
+  }
+}

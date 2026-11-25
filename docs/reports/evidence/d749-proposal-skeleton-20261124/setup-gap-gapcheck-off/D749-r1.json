@@ -1,0 +1,136 @@
+{
+  "repeat": 1,
+  "model": "MiniMax-M3",
+  "skill": {
+    "key": "proposal_drafting",
+    "version": "0.2.5-draft"
+  },
+  "turn1": {
+    "run_id": "c8b8c397-4969-4e4e-8b90-19998b22cdea",
+    "status": "partial",
+    "seconds": 128.1,
+    "state": "partial",
+    "error_code": null,
+    "used_tokens": 366322,
+    "cost_micro_usd": 56910,
+    "answer": "有 2 项查询未能完成，尚不能确认这些查询的结果。",
+    "unfinished": [
+      "企业资料的引用或覆盖尚未完整核对。"
+    ],
+    "tools": [
+      {
+        "tool": "assistant.search",
+        "state": "completed",
+        "error_code": null,
+        "count": 1
+      },
+      {
+        "tool": "assistant.search",
+        "state": "failed",
+        "error_code": "SOURCE_UNAVAILABLE",
+        "count": 1
+      },
+      {
+        "tool": "category.competitors.list",
+        "state": "completed",
+        "error_code": null,
+        "count": 1
+      },
+      {
+        "tool": "category.knowledge.list",
+        "state": "completed",
+        "error_code": null,
+        "count": 1
+      },
+      {
+        "tool": "category.parameters.list",
+        "state": "completed",
+        "error_code": null,
+        "count": 1
+      },
+      {
+        "tool": "mcp.tools.list",
+        "state": "completed",
+        "error_code": null,
+        "count": 1
+      },
+      {
+        "tool": "model",
+        "state": "completed",
+        "error_code": null,
+        "count": 9
+      },
+      {
+        "tool": "platform.read",
+        "state": "completed",
+        "error_code": null,
+        "count": 1
+      }
+    ],
+    "sent": [
+      {
+        "name": "proposal.create",
+        "chars": 6166,
+        "kinds": [
+          "section",
+          "section",
+          "section",
+          "section",
+          "section",
+          "option",
+          "option",
+          "option",
+          "assumption",
+          "assumption",
+          "assumption",
+          "assumption",
+          "assumption",
+          "assumption",
+          "risk",
+          "risk",
+          "risk",
+          "risk"
+        ]
+      }
+    ]
+  },
+  "saved": {
+    "receipt_id": "aed92117-3655-433e-8cde-dc85533cb775",
+    "proposal_id": "ddc50339-4ccd-4873-bb1d-b3a9a04754d4",
+    "candidate_kinds": [
+      "section",
+      "section",
+      "section",
+      "section",
+      "section",
+      "option",
+      "option",
+      "option",
+      "assumption",
+      "assumption",
+      "assumption",
+      "assumption",
+      "assumption",
+      "assumption",
+      "risk",
+      "risk",
+      "risk",
+      "risk"
+    ]
+  },
+  "turn2": {
+    "run_id": "68860a7a-9139-4ef7-84d7-d6fee1375ecc",
+    "status": "failed",
+    "seconds": 1.8,
+    "written": {},
+    "mapped_specs": 0,
+    "state": "failed",
+    "error_code": "FORBIDDEN_SCOPE",
+    "used_tokens": 0,
+    "cost_micro_usd": 0,
+    "answer": "",
+    "unfinished": [],
+    "tools": [],
+    "sent": []
+  }
+}

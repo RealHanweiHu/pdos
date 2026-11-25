@@ -1,0 +1,4905 @@
+{
+  "case": "RFQ-A4",
+  "category": "城市骑行便携充气泵（合成演练）",
+  "state": {
+    "case": "RFQ-A4",
+    "original_id": "88989ff2-f21d-4f88-81d2-8adecf868dd3",
+    "artifact_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+    "proposal_id": "f69ec4a8-1328-4a9c-8493-e854d1d1170f",
+    "run_id": "e7165087-6a6a-49d5-9936-009240263048",
+    "started_at": 1795513729.3380759,
+    "answered": []
+  },
+  "run": {
+    "run_id": "e7165087-6a6a-49d5-9936-009240263048",
+    "goal": "请抽取这份客户原件里的全部需求：逐条登记证据并写入提案，列出冲突、缺项，以及要问客户和专家的问题。",
+    "session_id": "cc5e35af-adb6-4f4a-ad3b-369639581a64",
+    "conversation": {
+      "previous_run_id": null,
+      "next_run_id": null
+    },
+    "product_id": null,
+    "proposal_id": "f69ec4a8-1328-4a9c-8493-e854d1d1170f",
+    "session_proposal_id": "f69ec4a8-1328-4a9c-8493-e854d1d1170f",
+    "project_id": null,
+    "status": "partial",
+    "result": {
+      "result": {
+        "assistant": {
+          "kind": "enterprise",
+          "as_of": "2026-11-24T09:48:58.942851+00:00",
+          "lookup": "cited",
+          "notice": null,
+          "sources": [
+            {
+              "url": "/api/v1/categories/e9eb19d1-b388-4162-ac45-a8418b931822/agent-runs/e7165087-6a6a-49d5-9936-009240263048/assistant-sources/45822679-4a71-5694-8ffc-f0ddd378d799",
+              "quote": "所有型号的最高压力均须不低于 8 bar",
+              "title": "[资格评测] RFQ-A4 客户原件",
+              "nature": "untrusted",
+              "locator": {
+                "native": [
+                  "line:3"
+                ],
+                "char_end": 63,
+                "line_end": 3,
+                "char_start": 43,
+                "line_start": 3
+              },
+              "object_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "source_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "product_id": null,
+              "project_id": null,
+              "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+              "citation_id": "45822679-4a71-5694-8ffc-f0ddd378d799",
+              "currentness": "current",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "29f9e8a74a458368e3e022d6bdd0b6a691214b43c5df66fa3a600f857ed5e494",
+              "source_revision": 1,
+              "read_basis_status": "current",
+              "fixed_body_available": true
+            },
+            {
+              "url": "/api/v1/categories/e9eb19d1-b388-4162-ac45-a8418b931822/agent-runs/e7165087-6a6a-49d5-9936-009240263048/assistant-sources/45822679-4a71-5694-8ffc-f0ddd378d799",
+              "quote": "儿童车型号不超过 4 bar",
+              "title": "[资格评测] RFQ-A4 客户原件",
+              "nature": "untrusted",
+              "locator": {
+                "native": [
+                  "line:3"
+                ],
+                "char_end": 78,
+                "line_end": 3,
+                "char_start": 64,
+                "line_start": 3
+              },
+              "object_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "source_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "product_id": null,
+              "project_id": null,
+              "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+              "citation_id": "45822679-4a71-5694-8ffc-f0ddd378d799",
+              "currentness": "current",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "29f9e8a74a458368e3e022d6bdd0b6a691214b43c5df66fa3a600f857ed5e494",
+              "source_revision": 1,
+              "read_basis_status": "current",
+              "fixed_body_available": true
+            },
+            {
+              "url": "/api/v1/categories/e9eb19d1-b388-4162-ac45-a8418b931822/agent-runs/e7165087-6a6a-49d5-9936-009240263048/assistant-sources/45822679-4a71-5694-8ffc-f0ddd378d799",
+              "quote": "自动停机偏差不得超过 0.1 bar",
+              "title": "[资格评测] RFQ-A4 客户原件",
+              "nature": "untrusted",
+              "locator": {
+                "native": [
+                  "line:4"
+                ],
+                "char_end": 100,
+                "line_end": 4,
+                "char_start": 82,
+                "line_start": 4
+              },
+              "object_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "source_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "product_id": null,
+              "project_id": null,
+              "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+              "citation_id": "45822679-4a71-5694-8ffc-f0ddd378d799",
+              "currentness": "current",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "29f9e8a74a458368e3e022d6bdd0b6a691214b43c5df66fa3a600f857ed5e494",
+              "source_revision": 1,
+              "read_basis_status": "current",
+              "fixed_body_available": true
+            },
+            {
+              "url": "/api/v1/categories/e9eb19d1-b388-4162-ac45-a8418b931822/agent-runs/e7165087-6a6a-49d5-9936-009240263048/assistant-sources/45822679-4a71-5694-8ffc-f0ddd378d799",
+              "quote": "在 2 bar 以下的预设档位允许 0.2 bar",
+              "title": "[资格评测] RFQ-A4 客户原件",
+              "nature": "untrusted",
+              "locator": {
+                "native": [
+                  "line:4"
+                ],
+                "char_end": 127,
+                "line_end": 4,
+                "char_start": 102,
+                "line_start": 4
+              },
+              "object_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "source_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "product_id": null,
+              "project_id": null,
+              "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+              "citation_id": "45822679-4a71-5694-8ffc-f0ddd378d799",
+              "currentness": "current",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "29f9e8a74a458368e3e022d6bdd0b6a691214b43c5df66fa3a600f857ed5e494",
+              "source_revision": 1,
+              "read_basis_status": "current",
+              "fixed_body_available": true
+            },
+            {
+              "url": "/api/v1/categories/e9eb19d1-b388-4162-ac45-a8418b931822/agent-runs/e7165087-6a6a-49d5-9936-009240263048/assistant-sources/45822679-4a71-5694-8ffc-f0ddd378d799",
+              "quote": "仅欧盟版本须提供电池护照所需数据",
+              "title": "[资格评测] RFQ-A4 客户原件",
+              "nature": "untrusted",
+              "locator": {
+                "native": [
+                  "line:5"
+                ],
+                "char_end": 156,
+                "line_end": 5,
+                "char_start": 140,
+                "line_start": 5
+              },
+              "object_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "source_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "product_id": null,
+              "project_id": null,
+              "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+              "citation_id": "45822679-4a71-5694-8ffc-f0ddd378d799",
+              "currentness": "current",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "29f9e8a74a458368e3e022d6bdd0b6a691214b43c5df66fa3a600f857ed5e494",
+              "source_revision": 1,
+              "read_basis_status": "current",
+              "fixed_body_available": true
+            },
+            {
+              "url": "/api/v1/categories/e9eb19d1-b388-4162-ac45-a8418b931822/agent-runs/e7165087-6a6a-49d5-9936-009240263048/assistant-sources/45822679-4a71-5694-8ffc-f0ddd378d799",
+              "quote": "充气噪音宜低于 72 dB(A)（距离 1 m）",
+              "title": "[资格评测] RFQ-A4 客户原件",
+              "nature": "untrusted",
+              "locator": {
+                "native": [
+                  "line:6"
+                ],
+                "char_end": 184,
+                "line_end": 6,
+                "char_start": 160,
+                "line_start": 6
+              },
+              "object_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "source_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "product_id": null,
+              "project_id": null,
+              "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+              "citation_id": "45822679-4a71-5694-8ffc-f0ddd378d799",
+              "currentness": "current",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "29f9e8a74a458368e3e022d6bdd0b6a691214b43c5df66fa3a600f857ed5e494",
+              "source_revision": 1,
+              "read_basis_status": "current",
+              "fixed_body_available": true
+            },
+            {
+              "url": "/api/v1/categories/e9eb19d1-b388-4162-ac45-a8418b931822/agent-runs/e7165087-6a6a-49d5-9936-009240263048/assistant-sources/45822679-4a71-5694-8ffc-f0ddd378d799",
+              "quote": "除儿童车型号外，所有型号的最高压力均须不低于 8 bar",
+              "title": "[资格评测] RFQ-A4 客户原件",
+              "nature": "untrusted",
+              "locator": {
+                "native": [
+                  "line:3"
+                ],
+                "char_end": 63,
+                "line_end": 3,
+                "char_start": 35,
+                "line_start": 3
+              },
+              "object_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "source_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "product_id": null,
+              "project_id": null,
+              "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+              "citation_id": "45822679-4a71-5694-8ffc-f0ddd378d799",
+              "currentness": "current",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "29f9e8a74a458368e3e022d6bdd0b6a691214b43c5df66fa3a600f857ed5e494",
+              "source_revision": 1,
+              "read_basis_status": "current",
+              "fixed_body_available": true
+            },
+            {
+              "url": "/api/v1/categories/e9eb19d1-b388-4162-ac45-a8418b931822/agent-runs/e7165087-6a6a-49d5-9936-009240263048/assistant-sources/45822679-4a71-5694-8ffc-f0ddd378d799",
+              "quote": "自动停机偏差不得超过 0.1 bar，但在 2 bar 以下的预设档位允许 0.2 bar",
+              "title": "[资格评测] RFQ-A4 客户原件",
+              "nature": "untrusted",
+              "locator": {
+                "native": [
+                  "line:4"
+                ],
+                "char_end": 127,
+                "line_end": 4,
+                "char_start": 82,
+                "line_start": 4
+              },
+              "object_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "source_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "product_id": null,
+              "project_id": null,
+              "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+              "citation_id": "45822679-4a71-5694-8ffc-f0ddd378d799",
+              "currentness": "current",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "29f9e8a74a458368e3e022d6bdd0b6a691214b43c5df66fa3a600f857ed5e494",
+              "source_revision": 1,
+              "read_basis_status": "current",
+              "fixed_body_available": true
+            },
+            {
+              "url": "/api/v1/categories/e9eb19d1-b388-4162-ac45-a8418b931822/agent-runs/e7165087-6a6a-49d5-9936-009240263048/assistant-sources/45822679-4a71-5694-8ffc-f0ddd378d799",
+              "quote": "禁止使用镍镉电池",
+              "title": "[资格评测] RFQ-A4 客户原件",
+              "nature": "untrusted",
+              "locator": {
+                "native": [
+                  "line:5"
+                ],
+                "char_end": 139,
+                "line_end": 5,
+                "char_start": 131,
+                "line_start": 5
+              },
+              "object_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "source_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "product_id": null,
+              "project_id": null,
+              "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+              "citation_id": "45822679-4a71-5694-8ffc-f0ddd378d799",
+              "currentness": "current",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "29f9e8a74a458368e3e022d6bdd0b6a691214b43c5df66fa3a600f857ed5e494",
+              "source_revision": 1,
+              "read_basis_status": "current",
+              "fixed_body_available": true
+            },
+            {
+              "url": "/api/v1/categories/e9eb19d1-b388-4162-ac45-a8418b931822/agent-runs/e7165087-6a6a-49d5-9936-009240263048/assistant-sources/45822679-4a71-5694-8ffc-f0ddd378d799",
+              "quote": "充气噪音宜低于 72 dB(A)（距离 1 m），夜间静音模式不适用此条",
+              "title": "[资格评测] RFQ-A4 客户原件",
+              "nature": "untrusted",
+              "locator": {
+                "native": [
+                  "line:6"
+                ],
+                "char_end": 196,
+                "line_end": 6,
+                "char_start": 160,
+                "line_start": 6
+              },
+              "object_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "source_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "product_id": null,
+              "project_id": null,
+              "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+              "citation_id": "45822679-4a71-5694-8ffc-f0ddd378d799",
+              "currentness": "current",
+              "proposal_id": null,
+              "source_type": "artifact",
+              "content_hash": "29f9e8a74a458368e3e022d6bdd0b6a691214b43c5df66fa3a600f857ed5e494",
+              "source_revision": 1,
+              "read_basis_status": "current",
+              "fixed_body_available": true
+            }
+          ],
+          "version": 1,
+          "coverage": {
+            "returned": 10,
+            "unavailable": []
+          },
+          "unknowns": [
+            "提案条目尚未写入：连续三次被参数校验拒绝（参数版本编号、值类型、条目键与参数版本一致性），需按字典键 max-pressure / auto-stop-deviation / noise-level 重写",
+            "6 条证据登记只是待人确认的候选，尚未成为已登记 Claim，也未能建 Claim→条目的关联",
+            "儿童车型号那条与通用型号共用同一参数版本，如何单独成条目未定（需你确认是否用自由键并标未映射）",
+            "品类平台读到的产品为空，没有已登记标准型号可比，与现款的差距比对本轮未做",
+            "本原件未出现商务条款（价格、交期、质保）与重量、流量、预设档位数、电池形态等要求，原件覆盖之外的需求无法判断"
+          ],
+          "scope_label": "当前提案的可读资料",
+          "citation_ids": [
+            "45822679-4a71-5694-8ffc-f0ddd378d799"
+          ],
+          "matched_count": 1
+        },
+        "conflicts": [
+          {
+            "issue": "同一“最大充气压力”参数上，通用型号要求不低于 8 bar、儿童车型号要求不超过 4 bar，方向相反；字典该参数方向为“越高越好”，儿童款需靠变体范围承载",
+            "req_key": "R1/R2"
+          },
+          {
+            "issue": "主条“偏差不得超过 0.1 bar”与例外“2 bar 以下的预设档位允许 0.2 bar”在低档位重叠，验收时按哪一条判定未写明",
+            "req_key": "R3"
+          },
+          {
+            "issue": "例外挂在“夜间静音模式”上，而该模式原文未定义，例外的适用范围无法判定",
+            "req_key": "R6"
+          }
+        ],
+        "requirements": [
+          {
+            "kind": "spec",
+            "req_key": "R1",
+            "claim_ref": "待确认候选：extraction_ref call 6b415018-843d-462d-9cc8-0f691f3dc159 / row_index 0",
+            "statement": "除儿童车型号外，所有型号最高压力须不低于 8 bar"
+          },
+          {
+            "kind": "spec",
+            "req_key": "R2",
+            "claim_ref": "待确认候选：同一 call / row_index 1",
+            "statement": "儿童车型号最高压力不超过 4 bar"
+          },
+          {
+            "kind": "spec",
+            "req_key": "R3",
+            "claim_ref": "待确认候选：同一 call / row_index 2",
+            "statement": "自动停机偏差不得超过 0.1 bar，2 bar 以下预设档位允许 0.2 bar"
+          },
+          {
+            "kind": "compliance",
+            "req_key": "R4",
+            "claim_ref": "待确认候选：同一 call / row_index 3",
+            "statement": "禁止使用镍镉电池"
+          },
+          {
+            "kind": "compliance",
+            "req_key": "R5",
+            "claim_ref": "待确认候选：同一 call / row_index 4",
+            "statement": "仅欧盟版本须提供电池护照所需数据"
+          },
+          {
+            "kind": "spec",
+            "req_key": "R6",
+            "claim_ref": "待确认候选：同一 call / row_index 5",
+            "statement": "充气噪音宜低于 72 dB(A)，距离 1 m；夜间静音模式不适用此条"
+          }
+        ],
+        "coverage_scope": "原件《[资格评测] RFQ-A4 客户原件》版本 1：第 1–6 行全部读完（read_ranges [1,6]，total_lines 6，无未读区间）；限制：只覆盖解析器声明的文本位置，视觉/OCR 与语义抽取完整性未建立。第 1–2 行为来文抬头与上下文，未产生需求行。第 1 次抽取有一行被校验拒绝（电池护照行），改用聚焦抽取后重取，第二次抽取无拒绝行。",
+        "proposal_actions": [
+          {
+            "state": "unconfirmed",
+            "operation": "proposal.item.patch"
+          },
+          {
+            "state": "unconfirmed",
+            "operation": "proposal.item.patch"
+          },
+          {
+            "state": "unconfirmed",
+            "operation": "proposal.item.patch"
+          }
+        ],
+        "questions_for_experts": [
+          {
+            "role": "产品/测试",
+            "req_key": "R1/R2",
+            "question": "确定 8 bar 与 4 bar 两条上限的测量工况、负载、验收方法与判据（尚未建入提案，待条目落库后创建）"
+          },
+          {
+            "role": "测试/固件",
+            "req_key": "R3",
+            "question": "确定自动停机偏差的测量口径，以及“2 bar 以下的预设档位”档位值清单（尚未建入提案）"
+          },
+          {
+            "role": "结构/电子/测试",
+            "req_key": "R6",
+            "question": "确定噪音的负载胎压、测点与判据，以及夜间静音模式的定义（尚未建入提案）"
+          },
+          {
+            "role": "认证/采购",
+            "req_key": "R4/R5",
+            "question": "确定电池护照数据条目与提交形式，以及镍镉禁用的法规依据与验证方式（尚未建入提案）"
+          }
+        ],
+        "questions_for_customer": [
+          {
+            "req_key": "R1/R2",
+            "question": "儿童车型号与通用型号是否同一产品线？是否共用同一份规格与认证？"
+          },
+          {
+            "req_key": "R1/R2",
+            "question": "8 bar 与 4 bar 的测量工况、负载、验收方法与判据分别是什么？"
+          },
+          {
+            "req_key": "R3",
+            "question": "自动停机偏差的测量点与平均/最大口径？“2 bar 以下的预设档位”具体档位值有哪些？"
+          },
+          {
+            "req_key": "R6",
+            "question": "噪音的负载胎压、测点数量与判据？“低于 72”是否含等于？夜间静音模式的定义与默认状态？"
+          },
+          {
+            "req_key": "R5",
+            "question": "电池护照需要哪些数据条目、何时以何种形式提交？“仅欧盟版本”如何界定？"
+          },
+          {
+            "req_key": "R4",
+            "question": "禁镍镉依据哪条法规或认证？验证方式是材料声明还是供应商报告？"
+          },
+          {
+            "req_key": "全部",
+            "question": "本邮件为补充要求，请一并提供原始 RFQ 正文（重量、流量、预设档位数、电池形态、收纳体积、配件、包装、价格、交期、质保）"
+          }
+        ]
+      },
+      "status": "partial",
+      "summary": "已抽取 6 条客户需求（4 规格 + 2 合规），原文 6 行全部读完；6 条证据登记已提交待你确认，但提案内的规格条目与合规段落连续三次被参数校验挡下、尚未写入。",
+      "questions": [],
+      "unfinished": [
+        "按参数字典键（max-pressure、auto-stop-deviation、noise-level）重写 4 条规格条目与 certification_regions 段落；两个方向相反的条目若无法共用同一参数键，需你确认是否改用自由 item_key 并标未映射",
+        "4 条专家问题需在条目落库、拿到条目 id 后用 proposal.question.create 建入提案（负责人为提案负责人本人，期限由你在确认框选定）",
+        "证据登记确认后，再补建 Claim→条目/段落 的关联（evidence.link.create）",
+        "与现款/标准型号的差距比对未做：本品类平台读取到的产品为空，无已登记型号可交 calc.spec_compare"
+      ]
+    },
+    "retained_research": null,
+    "error_code": null,
+    "failure": null,
+    "reconciliation": null,
+    "process": {
+      "run_id": "e7165087-6a6a-49d5-9936-009240263048",
+      "status": "partial",
+      "reverted": false,
+      "error_code": null,
+      "started_at": "2026-11-24T09:48:49.282367+00:00",
+      "observed_at": "2026-11-24T09:55:56.828452+00:00",
+      "last_recorded_at": "2026-11-24T09:55:54.807918+00:00",
+      "ended_at": "2026-11-24T09:55:54.807918+00:00",
+      "elapsed_seconds": 425.525551,
+      "call_counts": {
+        "total": 22,
+        "completed": 22,
+        "pending": 0,
+        "failed": 0
+      },
+      "source_count": 1,
+      "sources": [
+        {
+          "id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+          "title": "[资格评测] RFQ-A4 客户原件",
+          "bound_revision": 1,
+          "current_revision": 1
+        }
+      ],
+      "next_source_cursor": null,
+      "business_receipt_count": 0,
+      "receipts": [],
+      "next_receipt_cursor": null,
+      "steps": [
+        {
+          "id": "f111505d-0c4b-4623-9978-368334335e67",
+          "sequence": 46,
+          "at": "2026-11-24T09:53:53.801891+00:00",
+          "kind": "tool_started",
+          "tool": "evidence.claim.record",
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "4eb73fd8-439d-45f5-a40b-a2fef81f537c",
+          "sequence": 48,
+          "at": "2026-11-24T09:53:54.958483+00:00",
+          "kind": "tool_finished",
+          "tool": "evidence.claim.record",
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "fdf2f6b5-39ee-42d2-932a-870e3773f8ab",
+          "sequence": 49,
+          "at": "2026-11-24T09:53:55.323675+00:00",
+          "kind": "tool_started",
+          "tool": "evidence.claim.record",
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "cc5e8ea0-a26c-4cf8-b09f-811b4370e629",
+          "sequence": 51,
+          "at": "2026-11-24T09:53:56.974413+00:00",
+          "kind": "tool_finished",
+          "tool": "evidence.claim.record",
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "869318d1-fb93-4db7-9daa-51cbb68e57c5",
+          "sequence": 52,
+          "at": "2026-11-24T09:53:57.161185+00:00",
+          "kind": "tool_started",
+          "tool": "evidence.claim.record",
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "254224fb-fb88-470b-9686-50e220ceea08",
+          "sequence": 54,
+          "at": "2026-11-24T09:53:58.338425+00:00",
+          "kind": "tool_finished",
+          "tool": "evidence.claim.record",
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "e48f1fe7-a202-462c-9371-d10cac24bb7e",
+          "sequence": 55,
+          "at": "2026-11-24T09:53:58.496625+00:00",
+          "kind": "tool_started",
+          "tool": "evidence.claim.record",
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "9eb48734-5122-4c0e-8b1c-365ce3275df0",
+          "sequence": 57,
+          "at": "2026-11-24T09:53:59.488412+00:00",
+          "kind": "tool_finished",
+          "tool": "evidence.claim.record",
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "cb16cf4c-42ae-4f2f-bdb9-2fc8c9fcc820",
+          "sequence": 58,
+          "at": "2026-11-24T09:53:59.671755+00:00",
+          "kind": "tool_started",
+          "tool": "evidence.claim.record",
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "67f8e56a-3ff1-4692-943e-21f26031c299",
+          "sequence": 60,
+          "at": "2026-11-24T09:54:00.727762+00:00",
+          "kind": "tool_finished",
+          "tool": "evidence.claim.record",
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "ad591e89-d7e9-4026-95fc-6da38aa1d722",
+          "sequence": 61,
+          "at": "2026-11-24T09:54:01.116903+00:00",
+          "kind": "tool_started",
+          "tool": "evidence.claim.record",
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "a79938e5-bef4-4653-a494-be341143942a",
+          "sequence": 63,
+          "at": "2026-11-24T09:54:02.638215+00:00",
+          "kind": "tool_finished",
+          "tool": "evidence.claim.record",
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "7e2e94f5-cec5-4be6-b761-6b8da25eda7f",
+          "sequence": 64,
+          "at": "2026-11-24T09:54:03.044705+00:00",
+          "kind": "model_started",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "1903abb0-278d-4fc0-8eec-b0ce0a478532",
+          "sequence": 66,
+          "at": "2026-11-24T09:54:46.010993+00:00",
+          "kind": "context_observed",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null,
+          "context_metrics": {
+            "window": 200000,
+            "window_configured": true,
+            "reserve": 24000,
+            "focus": 128000,
+            "segments": {
+              "system": {
+                "estimated_tokens": 5116,
+                "actual_tokens": null
+              },
+              "tools": {
+                "estimated_tokens": 20055,
+                "actual_tokens": null
+              },
+              "skills": {
+                "estimated_tokens": 10050,
+                "actual_tokens": null
+              },
+              "envelope": {
+                "estimated_tokens": 1144,
+                "actual_tokens": null
+              },
+              "history": {
+                "estimated_tokens": 0,
+                "actual_tokens": null
+              },
+              "loop": {
+                "estimated_tokens": 17552,
+                "actual_tokens": null
+              }
+            },
+            "estimated_input_tokens": 53917,
+            "admission_tokens": 65779,
+            "fixed_over_half": null,
+            "actual_input_tokens": 54981,
+            "actual_output_tokens": 4405,
+            "estimation_error_ratio": 0.019352139830123134,
+            "estimation_error_streak": 0,
+            "calibration_factor": 1.22,
+            "estimation_basis": "previous_actual_input",
+            "cache": {
+              "read_tokens": 49192,
+              "creation_tokens": 0,
+              "read_hit_ratio": 0.8947090813190011,
+              "input_includes_cache": true,
+              "reporting": "positive_usage_reported",
+              "status": null
+            },
+            "cleanup": {
+              "triggered": false,
+              "applied": false,
+              "minimum_tokens": null,
+              "before_tokens": null,
+              "after_tokens": null,
+              "saved_tokens": null,
+              "candidate_saved_tokens": null,
+              "eligible_results": null,
+              "protected_results": null,
+              "retained_latest_results": null,
+              "replaced_results": null,
+              "cache_invalidation_from_message": null,
+              "reason": "within_focus"
+            },
+            "cleanup_count": 0,
+            "history": {
+              "carried": 0,
+              "kept": 0,
+              "updated": 0,
+              "hidden": 0,
+              "unclassified": 0,
+              "truncated": 0,
+              "directories": 0
+            },
+            "work_state": {
+              "revision": 0,
+              "context_incomplete": false,
+              "item_counts": {
+                "constraints": 0,
+                "exclusions": 0,
+                "focus_objects": 0,
+                "completed": 0,
+                "candidates": 0,
+                "unfinished": 0,
+                "questions": 0,
+                "citations": 0
+              }
+            },
+            "run_budget": {
+              "limit": 1233616,
+              "used": 302639,
+              "held": 0,
+              "remaining": 930977
+            },
+            "context_incomplete": false,
+            "call_state": "completed",
+            "usage_status": "recorded",
+            "isolation": "main",
+            "version": 1,
+            "warnings": [],
+            "reductions_count": 0,
+            "reductions": [],
+            "missing_count": null,
+            "missing": []
+          }
+        },
+        {
+          "id": "e38082c3-b847-4d98-9de9-b64e19d55a34",
+          "sequence": 67,
+          "at": "2026-11-24T09:54:46.809903+00:00",
+          "kind": "tool_started",
+          "tool": "proposal.item.patch",
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "941d96a7-1222-45fc-ae81-e6a041187ade",
+          "sequence": 68,
+          "at": "2026-11-24T09:54:48.981291+00:00",
+          "kind": "model_started",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "3d2a4d95-aa41-464e-9989-a3632c42ee71",
+          "sequence": 70,
+          "at": "2026-11-24T09:54:59.751449+00:00",
+          "kind": "context_observed",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null,
+          "context_metrics": {
+            "window": 200000,
+            "window_configured": true,
+            "reserve": 24000,
+            "focus": 128000,
+            "segments": {
+              "system": {
+                "estimated_tokens": 5116,
+                "actual_tokens": null
+              },
+              "tools": {
+                "estimated_tokens": 20055,
+                "actual_tokens": null
+              },
+              "skills": {
+                "estimated_tokens": 10050,
+                "actual_tokens": null
+              },
+              "envelope": {
+                "estimated_tokens": 1144,
+                "actual_tokens": null
+              },
+              "history": {
+                "estimated_tokens": 0,
+                "actual_tokens": null
+              },
+              "loop": {
+                "estimated_tokens": 22885,
+                "actual_tokens": null
+              }
+            },
+            "estimated_input_tokens": 59250,
+            "admission_tokens": 72285,
+            "fixed_over_half": null,
+            "actual_input_tokens": 59684,
+            "actual_output_tokens": 2243,
+            "estimation_error_ratio": 0.007271630587762214,
+            "estimation_error_streak": 0,
+            "calibration_factor": 1.22,
+            "estimation_basis": "previous_actual_input",
+            "cache": {
+              "read_tokens": 54981,
+              "creation_tokens": 0,
+              "read_hit_ratio": 0.9212016620869915,
+              "input_includes_cache": true,
+              "reporting": "positive_usage_reported",
+              "status": null
+            },
+            "cleanup": {
+              "triggered": false,
+              "applied": false,
+              "minimum_tokens": null,
+              "before_tokens": null,
+              "after_tokens": null,
+              "saved_tokens": null,
+              "candidate_saved_tokens": null,
+              "eligible_results": null,
+              "protected_results": null,
+              "retained_latest_results": null,
+              "replaced_results": null,
+              "cache_invalidation_from_message": null,
+              "reason": "within_focus"
+            },
+            "cleanup_count": 0,
+            "history": {
+              "carried": 0,
+              "kept": 0,
+              "updated": 0,
+              "hidden": 0,
+              "unclassified": 0,
+              "truncated": 0,
+              "directories": 0
+            },
+            "work_state": {
+              "revision": 0,
+              "context_incomplete": false,
+              "item_counts": {
+                "constraints": 0,
+                "exclusions": 0,
+                "focus_objects": 0,
+                "completed": 0,
+                "candidates": 0,
+                "unfinished": 0,
+                "questions": 0,
+                "citations": 0
+              }
+            },
+            "run_budget": {
+              "limit": 1233616,
+              "used": 364566,
+              "held": 0,
+              "remaining": 869050
+            },
+            "context_incomplete": false,
+            "call_state": "completed",
+            "usage_status": "recorded",
+            "isolation": "main",
+            "version": 1,
+            "warnings": [],
+            "reductions_count": 0,
+            "reductions": [],
+            "missing_count": null,
+            "missing": []
+          }
+        },
+        {
+          "id": "415d268b-e0e7-4cde-b749-964b6ac7501d",
+          "sequence": 71,
+          "at": "2026-11-24T09:55:00.302176+00:00",
+          "kind": "tool_started",
+          "tool": "proposal.item.patch",
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "bfce8bd2-1573-468b-bbb8-d6ff9245a8c1",
+          "sequence": 72,
+          "at": "2026-11-24T09:55:02.153418+00:00",
+          "kind": "model_started",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "e1c3f2db-c4ed-4701-9378-b14a37011a89",
+          "sequence": 74,
+          "at": "2026-11-24T09:55:09.821158+00:00",
+          "kind": "context_observed",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null,
+          "context_metrics": {
+            "window": 200000,
+            "window_configured": true,
+            "reserve": 24000,
+            "focus": 128000,
+            "segments": {
+              "system": {
+                "estimated_tokens": 5116,
+                "actual_tokens": null
+              },
+              "tools": {
+                "estimated_tokens": 20055,
+                "actual_tokens": null
+              },
+              "skills": {
+                "estimated_tokens": 10050,
+                "actual_tokens": null
+              },
+              "envelope": {
+                "estimated_tokens": 1144,
+                "actual_tokens": null
+              },
+              "history": {
+                "estimated_tokens": 0,
+                "actual_tokens": null
+              },
+              "loop": {
+                "estimated_tokens": 25615,
+                "actual_tokens": null
+              }
+            },
+            "estimated_input_tokens": 61980,
+            "admission_tokens": 75616,
+            "fixed_over_half": null,
+            "actual_input_tokens": 62237,
+            "actual_output_tokens": 1901,
+            "estimation_error_ratio": 0.0041293764159583525,
+            "estimation_error_streak": 0,
+            "calibration_factor": 1.22,
+            "estimation_basis": "previous_actual_input",
+            "cache": {
+              "read_tokens": 59684,
+              "creation_tokens": 0,
+              "read_hit_ratio": 0.9589793852531452,
+              "input_includes_cache": true,
+              "reporting": "positive_usage_reported",
+              "status": null
+            },
+            "cleanup": {
+              "triggered": false,
+              "applied": false,
+              "minimum_tokens": null,
+              "before_tokens": null,
+              "after_tokens": null,
+              "saved_tokens": null,
+              "candidate_saved_tokens": null,
+              "eligible_results": null,
+              "protected_results": null,
+              "retained_latest_results": null,
+              "replaced_results": null,
+              "cache_invalidation_from_message": null,
+              "reason": "within_focus"
+            },
+            "cleanup_count": 0,
+            "history": {
+              "carried": 0,
+              "kept": 0,
+              "updated": 0,
+              "hidden": 0,
+              "unclassified": 0,
+              "truncated": 0,
+              "directories": 0
+            },
+            "work_state": {
+              "revision": 0,
+              "context_incomplete": false,
+              "item_counts": {
+                "constraints": 0,
+                "exclusions": 0,
+                "focus_objects": 0,
+                "completed": 0,
+                "candidates": 0,
+                "unfinished": 0,
+                "questions": 0,
+                "citations": 0
+              }
+            },
+            "run_budget": {
+              "limit": 1233616,
+              "used": 428704,
+              "held": 0,
+              "remaining": 804912
+            },
+            "context_incomplete": false,
+            "call_state": "completed",
+            "usage_status": "recorded",
+            "isolation": "main",
+            "version": 1,
+            "warnings": [],
+            "reductions_count": 0,
+            "reductions": [],
+            "missing_count": null,
+            "missing": []
+          }
+        },
+        {
+          "id": "29f1b23d-c17d-4b62-a46a-41b50f817a41",
+          "sequence": 75,
+          "at": "2026-11-24T09:55:10.383522+00:00",
+          "kind": "tool_started",
+          "tool": "proposal.item.patch",
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "e86b2447-f4ba-4fd7-b2aa-eb724b4efb3f",
+          "sequence": 76,
+          "at": "2026-11-24T09:55:12.401451+00:00",
+          "kind": "model_started",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null
+        },
+        {
+          "id": "8286e047-7ddd-424d-962d-b0a7137577a4",
+          "sequence": 78,
+          "at": "2026-11-24T09:55:53.696371+00:00",
+          "kind": "context_observed",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": null,
+          "context_metrics": {
+            "window": 200000,
+            "window_configured": true,
+            "reserve": 24000,
+            "focus": 128000,
+            "segments": {
+              "system": {
+                "estimated_tokens": 5116,
+                "actual_tokens": null
+              },
+              "tools": {
+                "estimated_tokens": 20055,
+                "actual_tokens": null
+              },
+              "skills": {
+                "estimated_tokens": 10050,
+                "actual_tokens": null
+              },
+              "envelope": {
+                "estimated_tokens": 1144,
+                "actual_tokens": null
+              },
+              "history": {
+                "estimated_tokens": 0,
+                "actual_tokens": null
+              },
+              "loop": {
+                "estimated_tokens": 28389,
+                "actual_tokens": null
+              }
+            },
+            "estimated_input_tokens": 64754,
+            "admission_tokens": 79000,
+            "fixed_over_half": null,
+            "actual_input_tokens": 64571,
+            "actual_output_tokens": 6346,
+            "estimation_error_ratio": 0.0028340896067894257,
+            "estimation_error_streak": 0,
+            "calibration_factor": 1.22,
+            "estimation_basis": "previous_actual_input",
+            "cache": {
+              "read_tokens": 62237,
+              "creation_tokens": 0,
+              "read_hit_ratio": 0.9638537423920955,
+              "input_includes_cache": true,
+              "reporting": "positive_usage_reported",
+              "status": null
+            },
+            "cleanup": {
+              "triggered": false,
+              "applied": false,
+              "minimum_tokens": null,
+              "before_tokens": null,
+              "after_tokens": null,
+              "saved_tokens": null,
+              "candidate_saved_tokens": null,
+              "eligible_results": null,
+              "protected_results": null,
+              "retained_latest_results": null,
+              "replaced_results": null,
+              "cache_invalidation_from_message": null,
+              "reason": "within_focus"
+            },
+            "cleanup_count": 0,
+            "history": {
+              "carried": 0,
+              "kept": 0,
+              "updated": 0,
+              "hidden": 0,
+              "unclassified": 0,
+              "truncated": 0,
+              "directories": 0
+            },
+            "work_state": {
+              "revision": 0,
+              "context_incomplete": false,
+              "item_counts": {
+                "constraints": 0,
+                "exclusions": 0,
+                "focus_objects": 0,
+                "completed": 0,
+                "candidates": 0,
+                "unfinished": 0,
+                "questions": 0,
+                "citations": 0
+              }
+            },
+            "run_budget": {
+              "limit": 1233616,
+              "used": 499621,
+              "held": 0,
+              "remaining": 733995
+            },
+            "context_incomplete": false,
+            "call_state": "completed",
+            "usage_status": "recorded",
+            "isolation": "main",
+            "version": 1,
+            "warnings": [],
+            "reductions_count": 0,
+            "reductions": [],
+            "missing_count": null,
+            "missing": []
+          }
+        },
+        {
+          "id": "bcc85e5f-d5dc-4c35-aa3e-36b83bb733c3",
+          "sequence": 79,
+          "at": "2026-11-24T09:55:54.684959+00:00",
+          "kind": "run_state",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": "partial"
+        },
+        {
+          "id": "cda8cdb1-fa0e-4ea0-a08b-21656926ea89",
+          "sequence": 80,
+          "at": "2026-11-24T09:55:54.807918+00:00",
+          "kind": "finished",
+          "tool": null,
+          "skill": null,
+          "version": null,
+          "status": "partial"
+        }
+      ],
+      "next_before": 46
+    },
+    "steers": [],
+    "versions": {
+      "work_state": {
+        "notes": [],
+        "skills": [],
+        "missing": [],
+        "version": "agent-work-state/v1",
+        "revision": 0,
+        "citations": [],
+        "completed": [],
+        "questions": [],
+        "root_goal": {
+          "text": "请抽取这份客户原件里的全部需求：逐条登记证据并写入提案，列出冲突、缺项，以及要问客户和专家的问题。",
+          "run_id": "e7165087-6a6a-49d5-9936-009240263048"
+        },
+        "candidates": [],
+        "exclusions": [],
+        "session_id": "cc5e35af-adb6-4f4a-ad3b-369639581a64",
+        "unfinished": [],
+        "constraints": [],
+        "current_goal": {
+          "text": "请抽取这份客户原件里的全部需求：逐条登记证据并写入提案，列出冲突、缺项，以及要问客户和专家的问题。",
+          "run_id": "e7165087-6a6a-49d5-9936-009240263048"
+        },
+        "focus_objects": [],
+        "search_context": {
+          "kind": "proposal",
+          "label": "[资格评测] RFQ-A4 邮件片段（中文） · runs-r10b",
+          "scoped": true
+        },
+        "completed_count": 0,
+        "estimated_tokens": 310,
+        "citation_directory": {
+          "tool": "assistant.citations.read",
+          "has_more": false,
+          "next_cursor": null
+        },
+        "context_incomplete": false,
+        "search_preferences": {
+          "scope": "same_category",
+          "include_customer_private": false
+        }
+      },
+      "provider_key": "minimax",
+      "budget_policy": "development_unlimited",
+      "model_version": "MiniMax-M3",
+      "memory_aliases": [],
+      "memory_context": null,
+      "subtask_models": {
+        "extract": {
+          "provider_key": "minimax",
+          "model_version": "MiniMax-M3",
+          "model_route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734"
+        }
+      },
+      "assistant_depth": {
+        "mode": "quick",
+        "version": 1,
+        "parent_run_id": null
+      },
+      "prompt_prefixes": {
+        "main": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743",
+        "extract": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743"
+      },
+      "subtask_routing": 1,
+      "execution_engine": "temporal-langgraph/v1",
+      "proposal_context": {
+        "kind": "proposal-context/v1",
+        "tenant_id": "6ca3f4ae-c3b0-491a-9a3a-641fed5f1ae8",
+        "references": [
+          {
+            "id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+            "line": 1,
+            "type": "original",
+            "quote": "（摘自合成客户“松果出行”2026-11-08 补充要求邮件）",
+            "version": 1,
+            "statement": null
+          }
+        ],
+        "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+        "proposal_id": "f69ec4a8-1328-4a9c-8493-e854d1d1170f",
+        "requester_id": "2f569c13-705d-49db-a3b5-9686eadb1101"
+      },
+      "tool_definitions": {
+        "main": "5f8368e200081df4be5862a475559fa99f0afdddd0a94e6c005ab3a3b12da1dd",
+        "extract": "c71ddf9e24702f2129642d5d43fc3de8e9f6332e290166f6dde550eacc60589e"
+      },
+      "tool_disclosures": {
+        "main": {
+          "chain": [
+            "5f8368e200081df4be5862a475559fa99f0afdddd0a94e6c005ab3a3b12da1dd"
+          ],
+          "names": [
+            "assistant.citations.read",
+            "assistant.compare",
+            "assistant.extract",
+            "assistant.materials.read",
+            "assistant.search",
+            "calc.cost_subtotal",
+            "calc.derivation_diff",
+            "calc.market_size",
+            "calc.opportunity_score",
+            "calc.price_band",
+            "calc.spec_compare",
+            "category.competitors.list",
+            "category.knowledge.list",
+            "category.knowledge.promote",
+            "category.list",
+            "category.parameter.publish",
+            "category.parameters.list",
+            "category.read",
+            "conversation.history",
+            "evidence.claim.record",
+            "evidence.claim.withdraw",
+            "evidence.extract",
+            "evidence.link.create",
+            "evidence.search",
+            "mcp.read",
+            "mcp.tools.list",
+            "memory.search",
+            "platform.read",
+            "product.baseline.read",
+            "product.definition.item.patch",
+            "product.definition.update",
+            "proposal.create",
+            "proposal.g0.decide",
+            "proposal.g0.submit",
+            "proposal.item.patch",
+            "proposal.items.read",
+            "proposal.question.create",
+            "proposal.read",
+            "proposal.share",
+            "research.fanout",
+            "research.search",
+            "result.read",
+            "skill.load",
+            "work.reference.checklist.read"
+          ]
+        },
+        "extract": {
+          "chain": [
+            "c71ddf9e24702f2129642d5d43fc3de8e9f6332e290166f6dde550eacc60589e"
+          ],
+          "names": [
+            "evidence.artifact.read",
+            "result.read"
+          ]
+        }
+      },
+      "context_snapshots": {
+        "8b2d31bb40c53d6ef611dab709e09035c1eff95157e2c6a18b5b5969858e1ff0": {
+          "scope": {
+            "product_id": null,
+            "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+            "proposal_id": "f69ec4a8-1328-4a9c-8493-e854d1d1170f",
+            "requester_id": "2f569c13-705d-49db-a3b5-9686eadb1101",
+            "data_categories": [
+              "customer_original",
+              "internal"
+            ]
+          },
+          "fields": [
+            "assistant_depth",
+            "category",
+            "goal",
+            "personal_preferences",
+            "proposal",
+            "sources",
+            "work_state"
+          ],
+          "issues": [],
+          "skills": [
+            {
+              "key": "proposal_drafting",
+              "digest": "90ecbc9ffcc8bf5abc672d0d07d573cf5a9e4ec2c6bb07484ee4fe8e20529d1b",
+              "version": "0.2.4-draft",
+              "load_event_id": "194e1d3d-54ac-4618-94ca-889517779967"
+            },
+            {
+              "key": "gap_check",
+              "digest": "7c33f1dd0525d6219086f42dafe168a469cd2694337ad65c6382b6803290b905",
+              "version": "0.2.3-draft",
+              "load_event_id": "7634fa80-c5d7-4e72-a42e-2c20f6d689c4"
+            },
+            {
+              "key": "rfq_extraction",
+              "digest": "1e5bf11cef407d0baa5b7a74b237f73bf546e8e401acaab8aeaf287d36c11a81",
+              "version": "0.4.8-draft",
+              "load_event_id": "b284c45b-eec0-447e-84fe-dc705c9ba387"
+            }
+          ],
+          "omitted": [],
+          "event_id": "af74712e-0a36-493c-b8d1-b05d6d0987f4",
+          "read_set": [
+            {
+              "product_id": null,
+              "artifact_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "expected_revision": 1
+            }
+          ],
+          "schema_digest": "4bf4bfe3a3060cb539861883e2a58fd4feeb45618492b2efb6bfb6596eca7532",
+          "source_digest": "2c86e30d4a772bc3a6936e3cd82bd0211b848e234c9e4a398f12c19627d723d6",
+          "content_digest": "e9aa18609c89935e1ca65f91effa532f49f05a674dd9dd1a28bf50a38ca24b2d"
+        }
+      },
+      "prompt_identities": {
+        "main": {
+          "key": "xiaopai.main",
+          "version": "1.5.1-grounded-reply-draft",
+          "system_digest": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743",
+          "content_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c"
+        },
+        "extract": {
+          "key": "xiaopai.main",
+          "version": "1.5.1-grounded-reply-draft",
+          "system_digest": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743",
+          "content_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c"
+        }
+      },
+      "work_state_digest": "2a956b16e4985737edf881ea707901e0f60148dba39262c0b9673a1759e24bad",
+      "context_admissions": {
+        "68825211a514e6c0e314c8798c01c839d2fdee2ccd921003d68958cf11207756": {
+          "floor": 1.22,
+          "calibration": {
+            "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+            "estimated_total": 41962,
+            "actual_input_tokens": 43299
+          }
+        },
+        "6c1177dd58ed033b77e2bb33b7fe616d3e7789acfe16849fe65463cbc3ea2339": {
+          "floor": 1.22,
+          "calibration": {
+            "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+            "estimated_total": 59250,
+            "actual_input_tokens": 59684
+          }
+        },
+        "7762bff24c5a3f0beb0ae7776269859777189e6ce3fc1368d8111df7cae980a2": {
+          "floor": 1.22,
+          "calibration": {
+            "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+            "estimated_total": 39508,
+            "actual_input_tokens": 40317
+          }
+        },
+        "8014d1c1278450c42895a7407fa1f85643877878364f0b998a2c70efb7c7509e": {
+          "floor": 1.15,
+          "calibration": {
+            "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+            "estimated_total": 11410,
+            "actual_input_tokens": 10013
+          }
+        },
+        "83e2bd9ee0ca1201135aab68ed96c7a482ed7061abf6e20ee03ba3efc1021705": {
+          "floor": 1.22,
+          "calibration": {
+            "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+            "estimated_total": 36365,
+            "actual_input_tokens": 35947
+          }
+        },
+        "8f4c0d96e64a8000bf88a1ac3bafed228484c0c9b7a2dae9d7e346ede5ed14d5": {
+          "floor": 1.15,
+          "calibration": {
+            "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+            "estimated_total": 11945,
+            "actual_input_tokens": 10599
+          }
+        },
+        "989db8c2c9f96069459f91ddeba212c1aa078b8ba9194af910c04fb580ea8bcf": {
+          "floor": 1.15,
+          "calibration": null
+        },
+        "a9b50dd0213a8c30672af408a4c21d6946a9ed7622e4b474eb4587569b742e23": {
+          "floor": 1.22,
+          "calibration": {
+            "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+            "estimated_total": 61980,
+            "actual_input_tokens": 62237
+          }
+        },
+        "bac0f26840f7930186c667ab2163a357aadd8f4947caee0a4372841951ef036b": {
+          "floor": 1.22,
+          "calibration": null
+        },
+        "cda76e88e5e13e8aca96526b57cfd7535b53169e143aef81e425d21da5b2c611": {
+          "floor": 1.22,
+          "calibration": {
+            "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+            "estimated_total": 53917,
+            "actual_input_tokens": 54981
+          }
+        },
+        "cfd02f13d8faa05ce423922dba20d32d8eb593bc31a076e744b9babc5b4284eb": {
+          "floor": 1.22,
+          "calibration": {
+            "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+            "estimated_total": 47824,
+            "actual_input_tokens": 49192
+          }
+        },
+        "d846d2b6f05983d554a320f62203094a85e08fcd4f583121dd9380483b021405": {
+          "floor": 1.15,
+          "calibration": {
+            "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+            "estimated_total": 11390,
+            "actual_input_tokens": 9996
+          }
+        }
+      },
+      "context_runtime_v1": {
+        "calls": {
+          "2c939ff6-e6f2-443a-b3c6-13e33ce458c8": {
+            "cache": {
+              "reporting": "positive_usage_reported",
+              "read_tokens": 35947,
+              "read_hit_ratio": 0.8916089986854181,
+              "creation_tokens": 0,
+              "input_includes_cache": true
+            },
+            "focus": 128000,
+            "prefix": {
+              "basis": "previous_call",
+              "order": "system,tools,messages",
+              "chunks": 13,
+              "reason": "append_only",
+              "version": 1,
+              "tools_digest": "5f8368e200081df4",
+              "first_changed": null,
+              "loaded_skills": 3,
+              "shared_chunks": 7,
+              "skills_digest": "c8399263a425d85a",
+              "system_digest": "7a625ddb095ab5f2",
+              "envelope_digest": "0f83c7e2d10bcb37",
+              "stable_prefix_tokens": 25171,
+              "first_changed_message": null,
+              "read_to_expected_ratio": 0.991,
+              "expected_reusable_tokens": 36260
+            },
+            "window": 200000,
+            "cleanup": {
+              "reason": "within_focus",
+              "applied": false,
+              "triggered": false
+            },
+            "history": {
+              "kept": 0,
+              "hidden": 0,
+              "carried": 0,
+              "updated": 0,
+              "truncated": 0,
+              "directories": 0,
+              "unclassified": 0
+            },
+            "latency": {
+              "streamed": true,
+              "total_ms": 3241,
+              "headers_ms": 849,
+              "first_output_ms": 951
+            },
+            "reserve": 24000,
+            "version": 1,
+            "segments": {
+              "loop": {
+                "actual_tokens": null,
+                "estimated_tokens": 3143
+              },
+              "tools": {
+                "actual_tokens": null,
+                "estimated_tokens": 20055
+              },
+              "skills": {
+                "actual_tokens": null,
+                "estimated_tokens": 10050
+              },
+              "system": {
+                "actual_tokens": null,
+                "estimated_tokens": 5116
+              },
+              "history": {
+                "actual_tokens": null,
+                "estimated_tokens": 0
+              },
+              "envelope": {
+                "actual_tokens": null,
+                "estimated_tokens": 1144
+              }
+            },
+            "warnings": [],
+            "call_state": "completed",
+            "reductions": [],
+            "run_budget": {
+              "held": 0,
+              "used": 77127,
+              "limit": 1233616,
+              "remaining": 1156489
+            },
+            "work_state": {
+              "revision": 0,
+              "item_counts": {
+                "citations": 0,
+                "completed": 0,
+                "questions": 0,
+                "candidates": 0,
+                "exclusions": 0,
+                "unfinished": 0,
+                "constraints": 0,
+                "focus_objects": 0
+              },
+              "context_incomplete": false
+            },
+            "usage_status": "recorded",
+            "cleanup_count": 0,
+            "admission_tokens": 48200,
+            "estimation_basis": "previous_actual_input",
+            "window_configured": true,
+            "calibration_factor": 1.22,
+            "actual_input_tokens": 40317,
+            "actual_output_tokens": 324,
+            "actual_segment_tokens": "provider_not_reported",
+            "estimated_input_tokens": 39508,
+            "estimation_error_ratio": 0.020065977131234963,
+            "estimation_error_streak": 0
+          },
+          "32a0c1c2-898f-41a9-8aa3-f10a04c30152": {
+            "cache": {
+              "reporting": "positive_usage_reported",
+              "read_tokens": 59684,
+              "read_hit_ratio": 0.9589793852531452,
+              "creation_tokens": 0,
+              "input_includes_cache": true
+            },
+            "focus": 128000,
+            "prefix": {
+              "basis": "previous_call",
+              "order": "system,tools,messages",
+              "chunks": 38,
+              "reason": "append_only",
+              "version": 1,
+              "tools_digest": "5f8368e200081df4",
+              "first_changed": null,
+              "loaded_skills": 3,
+              "shared_chunks": 34,
+              "skills_digest": "c8399263a425d85a",
+              "system_digest": "7a625ddb095ab5f2",
+              "envelope_digest": "0f83c7e2d10bcb37",
+              "stable_prefix_tokens": 25171,
+              "first_changed_message": null,
+              "read_to_expected_ratio": 1.009,
+              "expected_reusable_tokens": 59145
+            },
+            "window": 200000,
+            "cleanup": {
+              "reason": "within_focus",
+              "applied": false,
+              "triggered": false
+            },
+            "history": {
+              "kept": 0,
+              "hidden": 0,
+              "carried": 0,
+              "updated": 0,
+              "truncated": 0,
+              "directories": 0,
+              "unclassified": 0
+            },
+            "latency": {
+              "streamed": true,
+              "total_ms": 6000,
+              "headers_ms": 853,
+              "first_output_ms": 917
+            },
+            "reserve": 24000,
+            "version": 1,
+            "segments": {
+              "loop": {
+                "actual_tokens": null,
+                "estimated_tokens": 25615
+              },
+              "tools": {
+                "actual_tokens": null,
+                "estimated_tokens": 20055
+              },
+              "skills": {
+                "actual_tokens": null,
+                "estimated_tokens": 10050
+              },
+              "system": {
+                "actual_tokens": null,
+                "estimated_tokens": 5116
+              },
+              "history": {
+                "actual_tokens": null,
+                "estimated_tokens": 0
+              },
+              "envelope": {
+                "actual_tokens": null,
+                "estimated_tokens": 1144
+              }
+            },
+            "warnings": [],
+            "call_state": "completed",
+            "reductions": [],
+            "run_budget": {
+              "held": 0,
+              "used": 428704,
+              "limit": 1233616,
+              "remaining": 804912
+            },
+            "work_state": {
+              "revision": 0,
+              "item_counts": {
+                "citations": 0,
+                "completed": 0,
+                "questions": 0,
+                "candidates": 0,
+                "exclusions": 0,
+                "unfinished": 0,
+                "constraints": 0,
+                "focus_objects": 0
+              },
+              "context_incomplete": false
+            },
+            "usage_status": "recorded",
+            "cleanup_count": 0,
+            "admission_tokens": 75616,
+            "estimation_basis": "previous_actual_input",
+            "window_configured": true,
+            "calibration_factor": 1.22,
+            "actual_input_tokens": 62237,
+            "actual_output_tokens": 1901,
+            "actual_segment_tokens": "provider_not_reported",
+            "estimated_input_tokens": 61980,
+            "estimation_error_ratio": 0.0041293764159583525,
+            "estimation_error_streak": 0
+          },
+          "56724668-e86d-4d83-a5b5-d34e4cb703c2": {
+            "cache": {
+              "reporting": "positive_usage_reported",
+              "read_tokens": 34849,
+              "read_hit_ratio": 0.9694550310178874,
+              "creation_tokens": 0,
+              "input_includes_cache": true
+            },
+            "focus": 128000,
+            "prefix": {
+              "basis": "first_call",
+              "order": "system,tools,messages",
+              "chunks": 7,
+              "reason": "first_call_in_run",
+              "version": 1,
+              "tools_digest": "5f8368e200081df4",
+              "first_changed": null,
+              "loaded_skills": 3,
+              "shared_chunks": null,
+              "skills_digest": "c8399263a425d85a",
+              "system_digest": "7a625ddb095ab5f2",
+              "envelope_digest": "0f83c7e2d10bcb37",
+              "stable_prefix_tokens": 25171,
+              "first_changed_message": null,
+              "read_to_expected_ratio": null,
+              "expected_reusable_tokens": null
+            },
+            "window": 200000,
+            "cleanup": {
+              "reason": "within_focus",
+              "applied": false,
+              "triggered": false
+            },
+            "history": {
+              "kept": 0,
+              "hidden": 0,
+              "carried": 0,
+              "updated": 0,
+              "truncated": 0,
+              "directories": 0,
+              "unclassified": 0
+            },
+            "latency": {
+              "streamed": true,
+              "total_ms": 3941,
+              "headers_ms": 908,
+              "first_output_ms": 1177
+            },
+            "reserve": 24000,
+            "version": 1,
+            "segments": {
+              "loop": {
+                "actual_tokens": null,
+                "estimated_tokens": 0
+              },
+              "tools": {
+                "actual_tokens": null,
+                "estimated_tokens": 20055
+              },
+              "skills": {
+                "actual_tokens": null,
+                "estimated_tokens": 10050
+              },
+              "system": {
+                "actual_tokens": null,
+                "estimated_tokens": 5116
+              },
+              "history": {
+                "actual_tokens": null,
+                "estimated_tokens": 0
+              },
+              "envelope": {
+                "actual_tokens": null,
+                "estimated_tokens": 1144
+              }
+            },
+            "warnings": [],
+            "call_state": "completed",
+            "reductions": [],
+            "run_budget": {
+              "held": 0,
+              "used": 36486,
+              "limit": 1233616,
+              "remaining": 1197130
+            },
+            "work_state": {
+              "revision": 0,
+              "item_counts": {
+                "citations": 0,
+                "completed": 0,
+                "questions": 0,
+                "candidates": 0,
+                "exclusions": 0,
+                "unfinished": 0,
+                "constraints": 0,
+                "focus_objects": 0
+              },
+              "context_incomplete": false
+            },
+            "usage_status": "recorded",
+            "cleanup_count": 0,
+            "admission_tokens": 44366,
+            "estimation_basis": "first_call_estimate",
+            "window_configured": true,
+            "calibration_factor": 1.22,
+            "actual_input_tokens": 35947,
+            "actual_output_tokens": 539,
+            "actual_segment_tokens": "provider_not_reported",
+            "estimated_input_tokens": 36365,
+            "estimation_error_ratio": 0.01162823045038529,
+            "estimation_error_streak": 0
+          },
+          "5754eb55-54bf-405e-9646-040a1e23472a": {
+            "cache": {
+              "reporting": "positive_usage_reported",
+              "read_tokens": 54981,
+              "read_hit_ratio": 0.9212016620869915,
+              "creation_tokens": 0,
+              "input_includes_cache": true
+            },
+            "focus": 128000,
+            "prefix": {
+              "basis": "previous_call",
+              "order": "system,tools,messages",
+              "chunks": 34,
+              "reason": "append_only",
+              "version": 1,
+              "tools_digest": "5f8368e200081df4",
+              "first_changed": null,
+              "loaded_skills": 3,
+              "shared_chunks": 30,
+              "skills_digest": "c8399263a425d85a",
+              "system_digest": "7a625ddb095ab5f2",
+              "envelope_digest": "0f83c7e2d10bcb37",
+              "stable_prefix_tokens": 25171,
+              "first_changed_message": null,
+              "read_to_expected_ratio": 1.022,
+              "expected_reusable_tokens": 53812
+            },
+            "window": 200000,
+            "cleanup": {
+              "reason": "within_focus",
+              "applied": false,
+              "triggered": false
+            },
+            "history": {
+              "kept": 0,
+              "hidden": 0,
+              "carried": 0,
+              "updated": 0,
+              "truncated": 0,
+              "directories": 0,
+              "unclassified": 0
+            },
+            "latency": {
+              "streamed": true,
+              "total_ms": 8451,
+              "headers_ms": 2296,
+              "first_output_ms": 2347
+            },
+            "reserve": 24000,
+            "version": 1,
+            "segments": {
+              "loop": {
+                "actual_tokens": null,
+                "estimated_tokens": 22885
+              },
+              "tools": {
+                "actual_tokens": null,
+                "estimated_tokens": 20055
+              },
+              "skills": {
+                "actual_tokens": null,
+                "estimated_tokens": 10050
+              },
+              "system": {
+                "actual_tokens": null,
+                "estimated_tokens": 5116
+              },
+              "history": {
+                "actual_tokens": null,
+                "estimated_tokens": 0
+              },
+              "envelope": {
+                "actual_tokens": null,
+                "estimated_tokens": 1144
+              }
+            },
+            "warnings": [],
+            "call_state": "completed",
+            "reductions": [],
+            "run_budget": {
+              "held": 0,
+              "used": 364566,
+              "limit": 1233616,
+              "remaining": 869050
+            },
+            "work_state": {
+              "revision": 0,
+              "item_counts": {
+                "citations": 0,
+                "completed": 0,
+                "questions": 0,
+                "candidates": 0,
+                "exclusions": 0,
+                "unfinished": 0,
+                "constraints": 0,
+                "focus_objects": 0
+              },
+              "context_incomplete": false
+            },
+            "usage_status": "recorded",
+            "cleanup_count": 0,
+            "admission_tokens": 72285,
+            "estimation_basis": "previous_actual_input",
+            "window_configured": true,
+            "calibration_factor": 1.22,
+            "actual_input_tokens": 59684,
+            "actual_output_tokens": 2243,
+            "actual_segment_tokens": "provider_not_reported",
+            "estimated_input_tokens": 59250,
+            "estimation_error_ratio": 0.007271630587762214,
+            "estimation_error_streak": 0
+          },
+          "7d25e675-9a7b-4a31-82f3-841e42fd490f": {
+            "cache": {
+              "reporting": "positive_usage_reported",
+              "read_tokens": 49192,
+              "read_hit_ratio": 0.8947090813190011,
+              "creation_tokens": 0,
+              "input_includes_cache": true
+            },
+            "focus": 128000,
+            "prefix": {
+              "basis": "previous_call",
+              "order": "system,tools,messages",
+              "chunks": 30,
+              "reason": "append_only",
+              "version": 1,
+              "tools_digest": "5f8368e200081df4",
+              "first_changed": null,
+              "loaded_skills": 3,
+              "shared_chunks": 20,
+              "skills_digest": "c8399263a425d85a",
+              "system_digest": "7a625ddb095ab5f2",
+              "envelope_digest": "0f83c7e2d10bcb37",
+              "stable_prefix_tokens": 25171,
+              "first_changed_message": null,
+              "read_to_expected_ratio": 1.031,
+              "expected_reusable_tokens": 47719
+            },
+            "window": 200000,
+            "cleanup": {
+              "reason": "within_focus",
+              "applied": false,
+              "triggered": false
+            },
+            "history": {
+              "kept": 0,
+              "hidden": 0,
+              "carried": 0,
+              "updated": 0,
+              "truncated": 0,
+              "directories": 0,
+              "unclassified": 0
+            },
+            "latency": {
+              "streamed": true,
+              "total_ms": 40533,
+              "headers_ms": 1124,
+              "first_output_ms": 1203
+            },
+            "reserve": 24000,
+            "version": 1,
+            "segments": {
+              "loop": {
+                "actual_tokens": null,
+                "estimated_tokens": 17552
+              },
+              "tools": {
+                "actual_tokens": null,
+                "estimated_tokens": 20055
+              },
+              "skills": {
+                "actual_tokens": null,
+                "estimated_tokens": 10050
+              },
+              "system": {
+                "actual_tokens": null,
+                "estimated_tokens": 5116
+              },
+              "history": {
+                "actual_tokens": null,
+                "estimated_tokens": 0
+              },
+              "envelope": {
+                "actual_tokens": null,
+                "estimated_tokens": 1144
+              }
+            },
+            "warnings": [],
+            "call_state": "completed",
+            "reductions": [],
+            "run_budget": {
+              "held": 0,
+              "used": 302639,
+              "limit": 1233616,
+              "remaining": 930977
+            },
+            "work_state": {
+              "revision": 0,
+              "item_counts": {
+                "citations": 0,
+                "completed": 0,
+                "questions": 0,
+                "candidates": 0,
+                "exclusions": 0,
+                "unfinished": 0,
+                "constraints": 0,
+                "focus_objects": 0
+              },
+              "context_incomplete": false
+            },
+            "usage_status": "recorded",
+            "cleanup_count": 0,
+            "admission_tokens": 65779,
+            "estimation_basis": "previous_actual_input",
+            "window_configured": true,
+            "calibration_factor": 1.22,
+            "actual_input_tokens": 54981,
+            "actual_output_tokens": 4405,
+            "actual_segment_tokens": "provider_not_reported",
+            "estimated_input_tokens": 53917,
+            "estimation_error_ratio": 0.019352139830123134,
+            "estimation_error_streak": 0
+          },
+          "7e626ced-b772-43cd-881a-8342e5e4aff7": {
+            "cache": {
+              "reporting": "positive_usage_reported",
+              "read_tokens": 62237,
+              "read_hit_ratio": 0.9638537423920955,
+              "creation_tokens": 0,
+              "input_includes_cache": true
+            },
+            "focus": 128000,
+            "prefix": {
+              "basis": "previous_call",
+              "order": "system,tools,messages",
+              "chunks": 43,
+              "reason": "append_only",
+              "version": 1,
+              "tools_digest": "5f8368e200081df4",
+              "first_changed": null,
+              "loaded_skills": 3,
+              "shared_chunks": 38,
+              "skills_digest": "c8399263a425d85a",
+              "system_digest": "7a625ddb095ab5f2",
+              "envelope_digest": "0f83c7e2d10bcb37",
+              "stable_prefix_tokens": 25171,
+              "first_changed_message": null,
+              "read_to_expected_ratio": 1.006,
+              "expected_reusable_tokens": 61875
+            },
+            "window": 200000,
+            "cleanup": {
+              "reason": "within_focus",
+              "applied": false,
+              "triggered": false
+            },
+            "history": {
+              "kept": 0,
+              "hidden": 0,
+              "carried": 0,
+              "updated": 0,
+              "truncated": 0,
+              "directories": 0,
+              "unclassified": 0
+            },
+            "latency": {
+              "streamed": true,
+              "total_ms": 39452,
+              "headers_ms": 1216,
+              "first_output_ms": 1380
+            },
+            "reserve": 24000,
+            "version": 1,
+            "segments": {
+              "loop": {
+                "actual_tokens": null,
+                "estimated_tokens": 28389
+              },
+              "tools": {
+                "actual_tokens": null,
+                "estimated_tokens": 20055
+              },
+              "skills": {
+                "actual_tokens": null,
+                "estimated_tokens": 10050
+              },
+              "system": {
+                "actual_tokens": null,
+                "estimated_tokens": 5116
+              },
+              "history": {
+                "actual_tokens": null,
+                "estimated_tokens": 0
+              },
+              "envelope": {
+                "actual_tokens": null,
+                "estimated_tokens": 1144
+              }
+            },
+            "warnings": [],
+            "call_state": "completed",
+            "reductions": [],
+            "run_budget": {
+              "held": 0,
+              "used": 499621,
+              "limit": 1233616,
+              "remaining": 733995
+            },
+            "work_state": {
+              "revision": 0,
+              "item_counts": {
+                "citations": 0,
+                "completed": 0,
+                "questions": 0,
+                "candidates": 0,
+                "exclusions": 0,
+                "unfinished": 0,
+                "constraints": 0,
+                "focus_objects": 0
+              },
+              "context_incomplete": false
+            },
+            "usage_status": "recorded",
+            "cleanup_count": 0,
+            "admission_tokens": 79000,
+            "estimation_basis": "previous_actual_input",
+            "window_configured": true,
+            "calibration_factor": 1.22,
+            "actual_input_tokens": 64571,
+            "actual_output_tokens": 6346,
+            "actual_segment_tokens": "provider_not_reported",
+            "estimated_input_tokens": 64754,
+            "estimation_error_ratio": 0.0028340896067894257,
+            "estimation_error_streak": 0
+          },
+          "b77cf63b-b8f8-46f4-8a74-1e77f27d535e": {
+            "cache": {
+              "reporting": "positive_usage_reported",
+              "read_tokens": 43299,
+              "read_hit_ratio": 0.880204098227354,
+              "creation_tokens": 0,
+              "input_includes_cache": true
+            },
+            "focus": 128000,
+            "prefix": {
+              "basis": "previous_call",
+              "order": "system,tools,messages",
+              "chunks": 20,
+              "reason": "append_only",
+              "version": 1,
+              "tools_digest": "5f8368e200081df4",
+              "first_changed": null,
+              "loaded_skills": 3,
+              "shared_chunks": 16,
+              "skills_digest": "c8399263a425d85a",
+              "system_digest": "7a625ddb095ab5f2",
+              "envelope_digest": "0f83c7e2d10bcb37",
+              "stable_prefix_tokens": 25171,
+              "first_changed_message": null,
+              "read_to_expected_ratio": 1.034,
+              "expected_reusable_tokens": 41857
+            },
+            "window": 200000,
+            "cleanup": {
+              "reason": "within_focus",
+              "applied": false,
+              "triggered": false
+            },
+            "history": {
+              "kept": 0,
+              "hidden": 0,
+              "carried": 0,
+              "updated": 0,
+              "truncated": 0,
+              "directories": 0,
+              "unclassified": 0
+            },
+            "latency": {
+              "streamed": true,
+              "total_ms": 56831,
+              "headers_ms": 1432,
+              "first_output_ms": 1535
+            },
+            "reserve": 24000,
+            "version": 1,
+            "segments": {
+              "loop": {
+                "actual_tokens": null,
+                "estimated_tokens": 11459
+              },
+              "tools": {
+                "actual_tokens": null,
+                "estimated_tokens": 20055
+              },
+              "skills": {
+                "actual_tokens": null,
+                "estimated_tokens": 10050
+              },
+              "system": {
+                "actual_tokens": null,
+                "estimated_tokens": 5116
+              },
+              "history": {
+                "actual_tokens": null,
+                "estimated_tokens": 0
+              },
+              "envelope": {
+                "actual_tokens": null,
+                "estimated_tokens": 1144
+              }
+            },
+            "warnings": [],
+            "call_state": "completed",
+            "reductions": [],
+            "run_budget": {
+              "held": 0,
+              "used": 243253,
+              "limit": 1233616,
+              "remaining": 990363
+            },
+            "work_state": {
+              "revision": 0,
+              "item_counts": {
+                "citations": 0,
+                "completed": 0,
+                "questions": 0,
+                "candidates": 0,
+                "exclusions": 0,
+                "unfinished": 0,
+                "constraints": 0,
+                "focus_objects": 0
+              },
+              "context_incomplete": false
+            },
+            "usage_status": "recorded",
+            "cleanup_count": 0,
+            "admission_tokens": 58346,
+            "estimation_basis": "previous_actual_input",
+            "window_configured": true,
+            "calibration_factor": 1.22,
+            "actual_input_tokens": 49192,
+            "actual_output_tokens": 4873,
+            "actual_segment_tokens": "provider_not_reported",
+            "estimated_input_tokens": 47824,
+            "estimation_error_ratio": 0.02780939990242316,
+            "estimation_error_streak": 0
+          },
+          "d7330c4a-d498-4a46-9ec1-5937fa183ba9": {
+            "cache": {
+              "reporting": "positive_usage_reported",
+              "read_tokens": 40317,
+              "read_hit_ratio": 0.931130049192822,
+              "creation_tokens": 0,
+              "input_includes_cache": true
+            },
+            "focus": 128000,
+            "prefix": {
+              "basis": "previous_call",
+              "order": "system,tools,messages",
+              "chunks": 16,
+              "reason": "append_only",
+              "version": 1,
+              "tools_digest": "5f8368e200081df4",
+              "first_changed": null,
+              "loaded_skills": 3,
+              "shared_chunks": 13,
+              "skills_digest": "c8399263a425d85a",
+              "system_digest": "7a625ddb095ab5f2",
+              "envelope_digest": "0f83c7e2d10bcb37",
+              "stable_prefix_tokens": 25171,
+              "first_changed_message": null,
+              "read_to_expected_ratio": 1.023,
+              "expected_reusable_tokens": 39403
+            },
+            "window": 200000,
+            "cleanup": {
+              "reason": "within_focus",
+              "applied": false,
+              "triggered": false
+            },
+            "history": {
+              "kept": 0,
+              "hidden": 0,
+              "carried": 0,
+              "updated": 0,
+              "truncated": 0,
+              "directories": 0,
+              "unclassified": 0
+            },
+            "latency": {
+              "streamed": true,
+              "total_ms": 29648,
+              "headers_ms": 879,
+              "first_output_ms": 981
+            },
+            "reserve": 24000,
+            "version": 1,
+            "segments": {
+              "loop": {
+                "actual_tokens": null,
+                "estimated_tokens": 5597
+              },
+              "tools": {
+                "actual_tokens": null,
+                "estimated_tokens": 20055
+              },
+              "skills": {
+                "actual_tokens": null,
+                "estimated_tokens": 10050
+              },
+              "system": {
+                "actual_tokens": null,
+                "estimated_tokens": 5116
+              },
+              "history": {
+                "actual_tokens": null,
+                "estimated_tokens": 0
+              },
+              "envelope": {
+                "actual_tokens": null,
+                "estimated_tokens": 1144
+              }
+            },
+            "warnings": [],
+            "call_state": "completed",
+            "reductions": [],
+            "run_budget": {
+              "held": 0,
+              "used": 153903,
+              "limit": 1233616,
+              "remaining": 1079713
+            },
+            "work_state": {
+              "revision": 0,
+              "item_counts": {
+                "citations": 0,
+                "completed": 0,
+                "questions": 0,
+                "candidates": 0,
+                "exclusions": 0,
+                "unfinished": 0,
+                "constraints": 0,
+                "focus_objects": 0
+              },
+              "context_incomplete": false
+            },
+            "usage_status": "recorded",
+            "cleanup_count": 0,
+            "admission_tokens": 51194,
+            "estimation_basis": "previous_actual_input",
+            "window_configured": true,
+            "calibration_factor": 1.22,
+            "actual_input_tokens": 43299,
+            "actual_output_tokens": 3365,
+            "actual_segment_tokens": "provider_not_reported",
+            "estimated_input_tokens": 41962,
+            "estimation_error_ratio": 0.03087831127739671,
+            "estimation_error_streak": 0
+          }
+        },
+        "routes": {
+          "main:6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734": {
+            "error_streak": 0
+          }
+        },
+        "layouts": {
+          "main": {
+            "rows": [
+              [
+                "system",
+                "7a625ddb095ab5f2",
+                5116
+              ],
+              [
+                "tools",
+                "5f8368e200081df4",
+                20055
+              ],
+              [
+                "skill",
+                "fca685a875a1bb5c",
+                3828
+              ],
+              [
+                "skill",
+                "35bd5b69a9164cd5",
+                1767
+              ],
+              [
+                "skill",
+                "900b7937690f56e6",
+                4350
+              ],
+              [
+                "run_context",
+                "da79b67907354b17",
+                139
+              ],
+              [
+                "envelope",
+                "0f83c7e2d10bcb37",
+                1005
+              ],
+              [
+                "loop",
+                "d1fbf1ed4eae0045",
+                734
+              ],
+              [
+                "loop",
+                "64388a7f52abd978",
+                231
+              ],
+              [
+                "loop",
+                "2215a07a28d5498c",
+                50
+              ],
+              [
+                "loop",
+                "1ed2ef1b554f0ed4",
+                1842
+              ],
+              [
+                "loop",
+                "0e722b972b3ec69a",
+                236
+              ],
+              [
+                "loop",
+                "5e5dc682591f5c11",
+                50
+              ],
+              [
+                "loop",
+                "7c12be930dd94eea",
+                378
+              ],
+              [
+                "loop",
+                "e20f248662394aa3",
+                2026
+              ],
+              [
+                "loop",
+                "5e5dc682591f5c11",
+                50
+              ],
+              [
+                "loop",
+                "9213271cf075b012",
+                3859
+              ],
+              [
+                "loop",
+                "1d86296c71e3595f",
+                1911
+              ],
+              [
+                "loop",
+                "e1d4af8ce40388eb",
+                42
+              ],
+              [
+                "loop",
+                "5e5dc682591f5c11",
+                50
+              ],
+              [
+                "loop",
+                "509c54d0336635dd",
+                5488
+              ],
+              [
+                "loop",
+                "407c2e7db2a718ea",
+                61
+              ],
+              [
+                "loop",
+                "942106c8be72517b",
+                61
+              ],
+              [
+                "loop",
+                "06038d8c66572b1e",
+                61
+              ],
+              [
+                "loop",
+                "08d5eba4b757f124",
+                61
+              ],
+              [
+                "loop",
+                "1c3bae2c35a9cd4d",
+                61
+              ],
+              [
+                "loop",
+                "36ab2cac3d9e6397",
+                61
+              ],
+              [
+                "loop",
+                "61a07486784960f1",
+                42
+              ],
+              [
+                "loop",
+                "678119ce40062683",
+                147
+              ],
+              [
+                "loop",
+                "5e5dc682591f5c11",
+                50
+              ],
+              [
+                "loop",
+                "a600da07df4a06a8",
+                5057
+              ],
+              [
+                "loop",
+                "d67fd524d015c48c",
+                79
+              ],
+              [
+                "loop",
+                "c8e0033f99d30407",
+                147
+              ],
+              [
+                "loop",
+                "5e5dc682591f5c11",
+                50
+              ],
+              [
+                "loop",
+                "611451d4410c9713",
+                2428
+              ],
+              [
+                "loop",
+                "a0f61f6cf78f97d8",
+                105
+              ],
+              [
+                "loop",
+                "a4d1bb34eaea85d0",
+                147
+              ],
+              [
+                "loop",
+                "5e5dc682591f5c11",
+                50
+              ],
+              [
+                "loop",
+                "fa18babfdd75560b",
+                2280
+              ],
+              [
+                "loop",
+                "f62199442b0c601a",
+                108
+              ],
+              [
+                "loop",
+                "b587bd1cd1228928",
+                147
+              ],
+              [
+                "loop",
+                "5e5dc682591f5c11",
+                50
+              ],
+              [
+                "loop",
+                "6ed4c4f74f26d124",
+                189
+              ]
+            ],
+            "loaded_skills": 3
+          }
+        },
+        "cleanup_count": 0
+      },
+      "model_route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+      "scope_notes_context": {
+        "used": [],
+        "recent": {
+          "as_of": "2026-11-24T09:48:50.611999+00:00",
+          "budget_tokens": 400
+        },
+        "omitted": 0
+      },
+      "context_observations": {
+        "main": {
+          "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+          "estimated_total": 64754,
+          "actual_input_tokens": 64571
+        },
+        "extract": {
+          "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+          "estimated_total": 12144,
+          "actual_input_tokens": 10786
+        }
+      },
+      "memory_notes_context": null,
+      "work_state_proposals": {
+        "accepted": [],
+        "rejected": []
+      },
+      "main_configuration_digest": "30c6516400bfc162eaeed3e5529412af451132dabd0e780f4af7c95fc2de9bac",
+      "requested_context_selection": null,
+      "personal_preferences_context": {
+        "use": "personalization_only",
+        "role": null,
+        "source": "explicit_user_settings",
+        "revision": 0,
+        "department": null,
+        "role_defaults": {
+          "summary_sections": [],
+          "welcome_examples": []
+        },
+        "answer_language": "auto",
+        "response_detail": "balanced",
+        "navigation_candidates": []
+      },
+      "context_selection_start_revision": 0,
+      "requested_context_selection_digest": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "revert_result": null,
+    "reverted": false,
+    "reverted_at": null,
+    "reverted_by": null,
+    "revert_receipt_id": null,
+    "cancel_epoch": 0
+  },
+  "events": [
+    {
+      "sequence": 1,
+      "event": {
+        "type": "accepted",
+        "status": "queued"
+      }
+    },
+    {
+      "sequence": 2,
+      "event": {
+        "key": "proposal_drafting",
+        "type": "skill_loaded",
+        "digest": "90ecbc9ffcc8bf5abc672d0d07d573cf5a9e4ec2c6bb07484ee4fe8e20529d1b",
+        "version": "0.2.4-draft",
+        "isolation": "main"
+      }
+    },
+    {
+      "sequence": 3,
+      "event": {
+        "key": "gap_check",
+        "type": "skill_loaded",
+        "digest": "7c33f1dd0525d6219086f42dafe168a469cd2694337ad65c6382b6803290b905",
+        "version": "0.2.3-draft",
+        "isolation": "main"
+      }
+    },
+    {
+      "sequence": 4,
+      "event": {
+        "key": "rfq_extraction",
+        "type": "skill_loaded",
+        "digest": "1e5bf11cef407d0baa5b7a74b237f73bf546e8e401acaab8aeaf287d36c11a81",
+        "version": "0.4.8-draft",
+        "isolation": "main"
+      }
+    },
+    {
+      "sequence": 5,
+      "event": {
+        "type": "context_projected",
+        "fields": [
+          "assistant_depth",
+          "category",
+          "goal",
+          "personal_preferences",
+          "proposal",
+          "sources",
+          "work_state"
+        ],
+        "issues": [],
+        "skills": [
+          {
+            "key": "proposal_drafting",
+            "digest": "90ecbc9ffcc8bf5abc672d0d07d573cf5a9e4ec2c6bb07484ee4fe8e20529d1b",
+            "version": "0.2.4-draft",
+            "load_event_id": "194e1d3d-54ac-4618-94ca-889517779967"
+          },
+          {
+            "key": "gap_check",
+            "digest": "7c33f1dd0525d6219086f42dafe168a469cd2694337ad65c6382b6803290b905",
+            "version": "0.2.3-draft",
+            "load_event_id": "7634fa80-c5d7-4e72-a42e-2c20f6d689c4"
+          },
+          {
+            "key": "rfq_extraction",
+            "digest": "1e5bf11cef407d0baa5b7a74b237f73bf546e8e401acaab8aeaf287d36c11a81",
+            "version": "0.4.8-draft",
+            "load_event_id": "b284c45b-eec0-447e-84fe-dc705c9ba387"
+          }
+        ],
+        "status": "projected",
+        "omitted": [],
+        "schema_digest": "4bf4bfe3a3060cb539861883e2a58fd4feeb45618492b2efb6bfb6596eca7532",
+        "content_digest": "e9aa18609c89935e1ca65f91effa532f49f05a674dd9dd1a28bf50a38ca24b2d"
+      }
+    },
+    {
+      "sequence": 6,
+      "event": {
+        "turn": 1,
+        "type": "model_started"
+      }
+    },
+    {
+      "sequence": 7,
+      "event": {
+        "type": "egress_checked",
+        "provider": "minimax",
+        "checked_at": "2026-11-24T09:48:51.934922+00:00",
+        "agreement_id": null,
+        "data_categories": [
+          "customer_original",
+          "internal"
+        ],
+        "agreement_revision": null,
+        "prompt_cache_allowed": true
+      }
+    },
+    {
+      "sequence": 8,
+      "event": {
+        "type": "context_observed",
+        "cache": {
+          "reporting": "positive_usage_reported",
+          "read_tokens": 34849,
+          "read_hit_ratio": 0.9694550310178874,
+          "creation_tokens": 0,
+          "input_includes_cache": true
+        },
+        "focus": 128000,
+        "prefix": {
+          "basis": "first_call",
+          "order": "system,tools,messages",
+          "chunks": 7,
+          "reason": "first_call_in_run",
+          "version": 1,
+          "tools_digest": "5f8368e200081df4",
+          "first_changed": null,
+          "loaded_skills": 3,
+          "shared_chunks": null,
+          "skills_digest": "c8399263a425d85a",
+          "system_digest": "7a625ddb095ab5f2",
+          "envelope_digest": "0f83c7e2d10bcb37",
+          "stable_prefix_tokens": 25171,
+          "first_changed_message": null,
+          "read_to_expected_ratio": null,
+          "expected_reusable_tokens": null
+        },
+        "window": 200000,
+        "cleanup": {
+          "reason": "within_focus",
+          "applied": false,
+          "triggered": false
+        },
+        "history": {
+          "kept": 0,
+          "hidden": 0,
+          "carried": 0,
+          "updated": 0,
+          "truncated": 0,
+          "directories": 0,
+          "unclassified": 0
+        },
+        "latency": {
+          "streamed": true,
+          "total_ms": 3941,
+          "headers_ms": 908,
+          "first_output_ms": 1177
+        },
+        "reserve": 24000,
+        "version": 1,
+        "segments": {
+          "loop": {
+            "actual_tokens": null,
+            "estimated_tokens": 0
+          },
+          "tools": {
+            "actual_tokens": null,
+            "estimated_tokens": 20055
+          },
+          "skills": {
+            "actual_tokens": null,
+            "estimated_tokens": 10050
+          },
+          "system": {
+            "actual_tokens": null,
+            "estimated_tokens": 5116
+          },
+          "history": {
+            "actual_tokens": null,
+            "estimated_tokens": 0
+          },
+          "envelope": {
+            "actual_tokens": null,
+            "estimated_tokens": 1144
+          }
+        },
+        "warnings": [],
+        "isolation": "main",
+        "call_state": "completed",
+        "reductions": [],
+        "run_budget": {
+          "held": 0,
+          "used": 36486,
+          "limit": 1233616,
+          "remaining": 1197130
+        },
+        "work_state": {
+          "revision": 0,
+          "item_counts": {
+            "citations": 0,
+            "completed": 0,
+            "questions": 0,
+            "candidates": 0,
+            "exclusions": 0,
+            "unfinished": 0,
+            "constraints": 0,
+            "focus_objects": 0
+          },
+          "context_incomplete": false
+        },
+        "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+        "usage_status": "recorded",
+        "cleanup_count": 0,
+        "model_call_id": "56724668-e86d-4d83-a5b5-d34e4cb703c2",
+        "admission_tokens": 44366,
+        "estimation_basis": "first_call_estimate",
+        "window_configured": true,
+        "calibration_factor": 1.22,
+        "actual_input_tokens": 35947,
+        "actual_output_tokens": 539,
+        "actual_segment_tokens": "provider_not_reported",
+        "estimated_input_tokens": 36365,
+        "estimation_error_ratio": 0.01162823045038529,
+        "estimation_error_streak": 0
+      }
+    },
+    {
+      "sequence": 9,
+      "event": {
+        "tool": "proposal.read",
+        "type": "tool_started",
+        "call_id": "call_01a20cf655f2731bbfcd3f65"
+      }
+    },
+    {
+      "sequence": 10,
+      "event": {
+        "tool": "category.parameters.list",
+        "type": "tool_started",
+        "call_id": "call_01a20cf6572e7689838fa299"
+      }
+    },
+    {
+      "sequence": 11,
+      "event": {
+        "tool": "proposal.items.read",
+        "type": "tool_started",
+        "call_id": "call_01a20cf6569872adac081d99"
+      }
+    },
+    {
+      "sequence": 12,
+      "event": {
+        "tool": "proposal.read",
+        "type": "tool_finished",
+        "call_id": "call_01a20cf655f2731bbfcd3f65"
+      }
+    },
+    {
+      "sequence": 13,
+      "event": {
+        "tool": "category.parameters.list",
+        "type": "tool_finished",
+        "call_id": "call_01a20cf6572e7689838fa299"
+      }
+    },
+    {
+      "sequence": 14,
+      "event": {
+        "tool": "proposal.items.read",
+        "type": "tool_finished",
+        "call_id": "call_01a20cf6569872adac081d99"
+      }
+    },
+    {
+      "sequence": 15,
+      "event": {
+        "tool": "assistant.materials.read",
+        "type": "tool_started",
+        "call_id": "call_01a20cf65752737f9ea28572"
+      }
+    },
+    {
+      "sequence": 16,
+      "event": {
+        "tool": "assistant.materials.read",
+        "type": "tool_finished",
+        "call_id": "call_01a20cf65752737f9ea28572"
+      }
+    },
+    {
+      "sequence": 17,
+      "event": {
+        "turn": 2,
+        "type": "model_started"
+      }
+    },
+    {
+      "sequence": 18,
+      "event": {
+        "type": "egress_checked",
+        "provider": "minimax",
+        "checked_at": "2026-11-24T09:49:00.918411+00:00",
+        "agreement_id": null,
+        "data_categories": [
+          "customer_original",
+          "internal"
+        ],
+        "agreement_revision": null,
+        "prompt_cache_allowed": true
+      }
+    },
+    {
+      "sequence": 19,
+      "event": {
+        "type": "context_observed",
+        "cache": {
+          "reporting": "positive_usage_reported",
+          "read_tokens": 35947,
+          "read_hit_ratio": 0.8916089986854181,
+          "creation_tokens": 0,
+          "input_includes_cache": true
+        },
+        "focus": 128000,
+        "prefix": {
+          "basis": "previous_call",
+          "order": "system,tools,messages",
+          "chunks": 13,
+          "reason": "append_only",
+          "version": 1,
+          "tools_digest": "5f8368e200081df4",
+          "first_changed": null,
+          "loaded_skills": 3,
+          "shared_chunks": 7,
+          "skills_digest": "c8399263a425d85a",
+          "system_digest": "7a625ddb095ab5f2",
+          "envelope_digest": "0f83c7e2d10bcb37",
+          "stable_prefix_tokens": 25171,
+          "first_changed_message": null,
+          "read_to_expected_ratio": 0.991,
+          "expected_reusable_tokens": 36260
+        },
+        "window": 200000,
+        "cleanup": {
+          "reason": "within_focus",
+          "applied": false,
+          "triggered": false
+        },
+        "history": {
+          "kept": 0,
+          "hidden": 0,
+          "carried": 0,
+          "updated": 0,
+          "truncated": 0,
+          "directories": 0,
+          "unclassified": 0
+        },
+        "latency": {
+          "streamed": true,
+          "total_ms": 3241,
+          "headers_ms": 849,
+          "first_output_ms": 951
+        },
+        "reserve": 24000,
+        "version": 1,
+        "segments": {
+          "loop": {
+            "actual_tokens": null,
+            "estimated_tokens": 3143
+          },
+          "tools": {
+            "actual_tokens": null,
+            "estimated_tokens": 20055
+          },
+          "skills": {
+            "actual_tokens": null,
+            "estimated_tokens": 10050
+          },
+          "system": {
+            "actual_tokens": null,
+            "estimated_tokens": 5116
+          },
+          "history": {
+            "actual_tokens": null,
+            "estimated_tokens": 0
+          },
+          "envelope": {
+            "actual_tokens": null,
+            "estimated_tokens": 1144
+          }
+        },
+        "warnings": [],
+        "isolation": "main",
+        "call_state": "completed",
+        "reductions": [],
+        "run_budget": {
+          "held": 0,
+          "used": 77127,
+          "limit": 1233616,
+          "remaining": 1156489
+        },
+        "work_state": {
+          "revision": 0,
+          "item_counts": {
+            "citations": 0,
+            "completed": 0,
+            "questions": 0,
+            "candidates": 0,
+            "exclusions": 0,
+            "unfinished": 0,
+            "constraints": 0,
+            "focus_objects": 0
+          },
+          "context_incomplete": false
+        },
+        "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+        "usage_status": "recorded",
+        "cleanup_count": 0,
+        "model_call_id": "2c939ff6-e6f2-443a-b3c6-13e33ce458c8",
+        "admission_tokens": 48200,
+        "estimation_basis": "previous_actual_input",
+        "window_configured": true,
+        "calibration_factor": 1.22,
+        "actual_input_tokens": 40317,
+        "actual_output_tokens": 324,
+        "actual_segment_tokens": "provider_not_reported",
+        "estimated_input_tokens": 39508,
+        "estimation_error_ratio": 0.020065977131234963,
+        "estimation_error_streak": 0
+      }
+    },
+    {
+      "sequence": 20,
+      "event": {
+        "tool": "evidence.extract",
+        "type": "tool_started",
+        "call_id": "call_01a20cf67698766db75162c3"
+      }
+    },
+    {
+      "sequence": 21,
+      "event": {
+        "type": "extract_child",
+        "event_type": "model_started",
+        "artifact_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec"
+      }
+    },
+    {
+      "sequence": 22,
+      "event": {
+        "type": "egress_checked",
+        "provider": "minimax",
+        "checked_at": "2026-11-24T09:49:09.267882+00:00",
+        "agreement_id": null,
+        "data_categories": [
+          "customer_original",
+          "internal"
+        ],
+        "agreement_revision": null,
+        "prompt_cache_allowed": true
+      }
+    },
+    {
+      "sequence": 23,
+      "event": {
+        "tool": "evidence.artifact.read",
+        "type": "extract_child",
+        "event_type": "tool_started",
+        "artifact_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec"
+      }
+    },
+    {
+      "sequence": 24,
+      "event": {
+        "tool": "evidence.artifact.read",
+        "type": "extract_child",
+        "event_type": "tool_finished",
+        "artifact_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec"
+      }
+    },
+    {
+      "sequence": 25,
+      "event": {
+        "type": "extract_child",
+        "event_type": "model_started",
+        "artifact_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec"
+      }
+    },
+    {
+      "sequence": 26,
+      "event": {
+        "type": "egress_checked",
+        "provider": "minimax",
+        "checked_at": "2026-11-24T09:49:15.900609+00:00",
+        "agreement_id": null,
+        "data_categories": [
+          "customer_original",
+          "internal"
+        ],
+        "agreement_revision": null,
+        "prompt_cache_allowed": true
+      }
+    },
+    {
+      "sequence": 27,
+      "event": {
+        "tool": "evidence.extract",
+        "type": "tool_finished",
+        "call_id": "call_01a20cf67698766db75162c3"
+      }
+    },
+    {
+      "sequence": 28,
+      "event": {
+        "turn": 3,
+        "type": "model_started"
+      }
+    },
+    {
+      "sequence": 29,
+      "event": {
+        "type": "egress_checked",
+        "provider": "minimax",
+        "checked_at": "2026-11-24T09:50:34.996666+00:00",
+        "agreement_id": null,
+        "data_categories": [
+          "customer_original",
+          "internal"
+        ],
+        "agreement_revision": null,
+        "prompt_cache_allowed": true
+      }
+    },
+    {
+      "sequence": 30,
+      "event": {
+        "type": "context_observed",
+        "cache": {
+          "reporting": "positive_usage_reported",
+          "read_tokens": 40317,
+          "read_hit_ratio": 0.931130049192822,
+          "creation_tokens": 0,
+          "input_includes_cache": true
+        },
+        "focus": 128000,
+        "prefix": {
+          "basis": "previous_call",
+          "order": "system,tools,messages",
+          "chunks": 16,
+          "reason": "append_only",
+          "version": 1,
+          "tools_digest": "5f8368e200081df4",
+          "first_changed": null,
+          "loaded_skills": 3,
+          "shared_chunks": 13,
+          "skills_digest": "c8399263a425d85a",
+          "system_digest": "7a625ddb095ab5f2",
+          "envelope_digest": "0f83c7e2d10bcb37",
+          "stable_prefix_tokens": 25171,
+          "first_changed_message": null,
+          "read_to_expected_ratio": 1.023,
+          "expected_reusable_tokens": 39403
+        },
+        "window": 200000,
+        "cleanup": {
+          "reason": "within_focus",
+          "applied": false,
+          "triggered": false
+        },
+        "history": {
+          "kept": 0,
+          "hidden": 0,
+          "carried": 0,
+          "updated": 0,
+          "truncated": 0,
+          "directories": 0,
+          "unclassified": 0
+        },
+        "latency": {
+          "streamed": true,
+          "total_ms": 29648,
+          "headers_ms": 879,
+          "first_output_ms": 981
+        },
+        "reserve": 24000,
+        "version": 1,
+        "segments": {
+          "loop": {
+            "actual_tokens": null,
+            "estimated_tokens": 5597
+          },
+          "tools": {
+            "actual_tokens": null,
+            "estimated_tokens": 20055
+          },
+          "skills": {
+            "actual_tokens": null,
+            "estimated_tokens": 10050
+          },
+          "system": {
+            "actual_tokens": null,
+            "estimated_tokens": 5116
+          },
+          "history": {
+            "actual_tokens": null,
+            "estimated_tokens": 0
+          },
+          "envelope": {
+            "actual_tokens": null,
+            "estimated_tokens": 1144
+          }
+        },
+        "warnings": [],
+        "isolation": "main",
+        "call_state": "completed",
+        "reductions": [],
+        "run_budget": {
+          "held": 0,
+          "used": 153903,
+          "limit": 1233616,
+          "remaining": 1079713
+        },
+        "work_state": {
+          "revision": 0,
+          "item_counts": {
+            "citations": 0,
+            "completed": 0,
+            "questions": 0,
+            "candidates": 0,
+            "exclusions": 0,
+            "unfinished": 0,
+            "constraints": 0,
+            "focus_objects": 0
+          },
+          "context_incomplete": false
+        },
+        "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+        "usage_status": "recorded",
+        "cleanup_count": 0,
+        "model_call_id": "d7330c4a-d498-4a46-9ec1-5937fa183ba9",
+        "admission_tokens": 51194,
+        "estimation_basis": "previous_actual_input",
+        "window_configured": true,
+        "calibration_factor": 1.22,
+        "actual_input_tokens": 43299,
+        "actual_output_tokens": 3365,
+        "actual_segment_tokens": "provider_not_reported",
+        "estimated_input_tokens": 41962,
+        "estimation_error_ratio": 0.03087831127739671,
+        "estimation_error_streak": 0
+      }
+    },
+    {
+      "sequence": 31,
+      "event": {
+        "tool": "platform.read",
+        "type": "tool_started",
+        "call_id": "call_01a20cf82c627015a77638d9"
+      }
+    },
+    {
+      "sequence": 32,
+      "event": {
+        "tool": "evidence.extract",
+        "type": "tool_started",
+        "call_id": "call_01a20cf82a6871a39eff6a81"
+      }
+    },
+    {
+      "sequence": 33,
+      "event": {
+        "tool": "platform.read",
+        "type": "tool_finished",
+        "call_id": "call_01a20cf82c627015a77638d9"
+      }
+    },
+    {
+      "sequence": 34,
+      "event": {
+        "type": "extract_child",
+        "event_type": "model_started",
+        "artifact_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec"
+      }
+    },
+    {
+      "sequence": 35,
+      "event": {
+        "type": "egress_checked",
+        "provider": "minimax",
+        "checked_at": "2026-11-24T09:51:09.967240+00:00",
+        "agreement_id": null,
+        "data_categories": [
+          "customer_original",
+          "internal"
+        ],
+        "agreement_revision": null,
+        "prompt_cache_allowed": true
+      }
+    },
+    {
+      "sequence": 36,
+      "event": {
+        "tool": "evidence.artifact.read",
+        "type": "extract_child",
+        "event_type": "tool_started",
+        "artifact_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec"
+      }
+    },
+    {
+      "sequence": 37,
+      "event": {
+        "tool": "evidence.artifact.read",
+        "type": "extract_child",
+        "event_type": "tool_finished",
+        "artifact_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec"
+      }
+    },
+    {
+      "sequence": 38,
+      "event": {
+        "type": "extract_child",
+        "event_type": "model_started",
+        "artifact_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec"
+      }
+    },
+    {
+      "sequence": 39,
+      "event": {
+        "type": "egress_checked",
+        "provider": "minimax",
+        "checked_at": "2026-11-24T09:51:18.138405+00:00",
+        "agreement_id": null,
+        "data_categories": [
+          "customer_original",
+          "internal"
+        ],
+        "agreement_revision": null,
+        "prompt_cache_allowed": true
+      }
+    },
+    {
+      "sequence": 40,
+      "event": {
+        "tool": "evidence.extract",
+        "type": "tool_finished",
+        "call_id": "call_01a20cf82a6871a39eff6a81"
+      }
+    },
+    {
+      "sequence": 41,
+      "event": {
+        "turn": 4,
+        "type": "model_started"
+      }
+    },
+    {
+      "sequence": 42,
+      "event": {
+        "type": "egress_checked",
+        "provider": "minimax",
+        "checked_at": "2026-11-24T09:52:54.534050+00:00",
+        "agreement_id": null,
+        "data_categories": [
+          "customer_original",
+          "internal"
+        ],
+        "agreement_revision": null,
+        "prompt_cache_allowed": true
+      }
+    },
+    {
+      "sequence": 43,
+      "event": {
+        "type": "context_observed",
+        "cache": {
+          "reporting": "positive_usage_reported",
+          "read_tokens": 43299,
+          "read_hit_ratio": 0.880204098227354,
+          "creation_tokens": 0,
+          "input_includes_cache": true
+        },
+        "focus": 128000,
+        "prefix": {
+          "basis": "previous_call",
+          "order": "system,tools,messages",
+          "chunks": 20,
+          "reason": "append_only",
+          "version": 1,
+          "tools_digest": "5f8368e200081df4",
+          "first_changed": null,
+          "loaded_skills": 3,
+          "shared_chunks": 16,
+          "skills_digest": "c8399263a425d85a",
+          "system_digest": "7a625ddb095ab5f2",
+          "envelope_digest": "0f83c7e2d10bcb37",
+          "stable_prefix_tokens": 25171,
+          "first_changed_message": null,
+          "read_to_expected_ratio": 1.034,
+          "expected_reusable_tokens": 41857
+        },
+        "window": 200000,
+        "cleanup": {
+          "reason": "within_focus",
+          "applied": false,
+          "triggered": false
+        },
+        "history": {
+          "kept": 0,
+          "hidden": 0,
+          "carried": 0,
+          "updated": 0,
+          "truncated": 0,
+          "directories": 0,
+          "unclassified": 0
+        },
+        "latency": {
+          "streamed": true,
+          "total_ms": 56831,
+          "headers_ms": 1432,
+          "first_output_ms": 1535
+        },
+        "reserve": 24000,
+        "version": 1,
+        "segments": {
+          "loop": {
+            "actual_tokens": null,
+            "estimated_tokens": 11459
+          },
+          "tools": {
+            "actual_tokens": null,
+            "estimated_tokens": 20055
+          },
+          "skills": {
+            "actual_tokens": null,
+            "estimated_tokens": 10050
+          },
+          "system": {
+            "actual_tokens": null,
+            "estimated_tokens": 5116
+          },
+          "history": {
+            "actual_tokens": null,
+            "estimated_tokens": 0
+          },
+          "envelope": {
+            "actual_tokens": null,
+            "estimated_tokens": 1144
+          }
+        },
+        "warnings": [],
+        "isolation": "main",
+        "call_state": "completed",
+        "reductions": [],
+        "run_budget": {
+          "held": 0,
+          "used": 243253,
+          "limit": 1233616,
+          "remaining": 990363
+        },
+        "work_state": {
+          "revision": 0,
+          "item_counts": {
+            "citations": 0,
+            "completed": 0,
+            "questions": 0,
+            "candidates": 0,
+            "exclusions": 0,
+            "unfinished": 0,
+            "constraints": 0,
+            "focus_objects": 0
+          },
+          "context_incomplete": false
+        },
+        "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+        "usage_status": "recorded",
+        "cleanup_count": 0,
+        "model_call_id": "b77cf63b-b8f8-46f4-8a74-1e77f27d535e",
+        "admission_tokens": 58346,
+        "estimation_basis": "previous_actual_input",
+        "window_configured": true,
+        "calibration_factor": 1.22,
+        "actual_input_tokens": 49192,
+        "actual_output_tokens": 4873,
+        "actual_segment_tokens": "provider_not_reported",
+        "estimated_input_tokens": 47824,
+        "estimation_error_ratio": 0.02780939990242316,
+        "estimation_error_streak": 0
+      }
+    },
+    {
+      "sequence": 44,
+      "event": {
+        "tool": "platform.read",
+        "type": "tool_started",
+        "call_id": "call_01a20cfa89af703987c7548c"
+      }
+    },
+    {
+      "sequence": 45,
+      "event": {
+        "tool": "platform.read",
+        "type": "tool_finished",
+        "call_id": "call_01a20cfa89af703987c7548c"
+      }
+    },
+    {
+      "sequence": 46,
+      "event": {
+        "tool": "evidence.claim.record",
+        "type": "tool_started",
+        "call_id": "call_01a20cfa82fe7636ae1298c4"
+      }
+    },
+    {
+      "sequence": 47,
+      "event": {
+        "type": "claim_candidate",
+        "source": {
+          "skill": {
+            "key": "rfq_extraction",
+            "digest": "1e5bf11cef407d0baa5b7a74b237f73bf546e8e401acaab8aeaf287d36c11a81",
+            "version": "0.4.8-draft",
+            "load_event_id": "b284c45b-eec0-447e-84fe-dc705c9ba387"
+          },
+          "model_call_id": "b77cf63b-b8f8-46f4-8a74-1e77f27d535e",
+          "response_index": 0
+        },
+        "command": {
+          "payload": {
+            "nature": "extracted",
+            "source": {
+              "id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "kind": "artifact",
+              "line": 3,
+              "quote": "除儿童车型号外，所有型号的最高压力均须不低于 8 bar",
+              "locator": "line:3",
+              "version": 1
+            },
+            "content": {
+              "text": "除儿童车型号外，所有型号的最高压力均须不低于 8 bar",
+              "unit": "bar",
+              "lower": "8",
+              "modality": "must",
+              "exceptions": [
+                {
+                  "text": "除儿童车型号外",
+                  "applies_to": "所有型号（儿童车型号除外）"
+                }
+              ]
+            },
+            "proposal_id": "f69ec4a8-1328-4a9c-8493-e854d1d1170f",
+            "availability": "known",
+            "extraction_ref": {
+              "call_id": "6b415018-843d-462d-9cc8-0f691f3dc159",
+              "row_index": 0
+            },
+            "vendor_claimed": false,
+            "prepared_event_id": "5cc548ff-2990-4dbb-a5d9-684e59db7738",
+            "confirmation_token": null
+          },
+          "operation": "evidence.claim.record",
+          "command_id": "0473a30d-5f31-53d6-a3ad-18e7d1956673",
+          "product_id": null,
+          "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+          "idempotency_key": "agent:e7165087-6a6a-49d5-9936-009240263048:model:b77cf63b-b8f8-46f4-8a74-1e77f27d535e:0",
+          "source_read_set": [
+            {
+              "artifact_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "expected_revision": 1
+            }
+          ],
+          "expected_revision": 1
+        },
+        "intent_key": "agent:e7165087-6a6a-49d5-9936-009240263048:model:b77cf63b-b8f8-46f4-8a74-1e77f27d535e:0",
+        "cancel_epoch": 0,
+        "model_binding": {
+          "kind": "model",
+          "isolation": "main",
+          "cancel_epoch": 0,
+          "loaded_skills": [
+            {
+              "key": "proposal_drafting",
+              "digest": "90ecbc9ffcc8bf5abc672d0d07d573cf5a9e4ec2c6bb07484ee4fe8e20529d1b",
+              "version": "0.2.4-draft",
+              "load_event_id": "194e1d3d-54ac-4618-94ca-889517779967"
+            },
+            {
+              "key": "gap_check",
+              "digest": "7c33f1dd0525d6219086f42dafe168a469cd2694337ad65c6382b6803290b905",
+              "version": "0.2.3-draft",
+              "load_event_id": "7634fa80-c5d7-4e72-a42e-2c20f6d689c4"
+            },
+            {
+              "key": "rfq_extraction",
+              "digest": "1e5bf11cef407d0baa5b7a74b237f73bf546e8e401acaab8aeaf287d36c11a81",
+              "version": "0.4.8-draft",
+              "load_event_id": "b284c45b-eec0-447e-84fe-dc705c9ba387"
+            }
+          ],
+          "model_version": "MiniMax-M3",
+          "prompt_digest": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743",
+          "model_route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+          "tool_definitions_digest": "5f8368e200081df4be5862a475559fa99f0afdddd0a94e6c005ab3a3b12da1dd"
+        }
+      }
+    },
+    {
+      "sequence": 48,
+      "event": {
+        "tool": "evidence.claim.record",
+        "type": "tool_finished",
+        "call_id": "call_01a20cfa82fe7636ae1298c4"
+      }
+    },
+    {
+      "sequence": 49,
+      "event": {
+        "tool": "evidence.claim.record",
+        "type": "tool_started",
+        "call_id": "call_01a20cfa84d570479f1cc287"
+      }
+    },
+    {
+      "sequence": 50,
+      "event": {
+        "type": "claim_candidate",
+        "source": {
+          "skill": {
+            "key": "rfq_extraction",
+            "digest": "1e5bf11cef407d0baa5b7a74b237f73bf546e8e401acaab8aeaf287d36c11a81",
+            "version": "0.4.8-draft",
+            "load_event_id": "b284c45b-eec0-447e-84fe-dc705c9ba387"
+          },
+          "model_call_id": "b77cf63b-b8f8-46f4-8a74-1e77f27d535e",
+          "response_index": 1
+        },
+        "command": {
+          "payload": {
+            "nature": "extracted",
+            "source": {
+              "id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "kind": "artifact",
+              "line": 3,
+              "quote": "儿童车型号不超过 4 bar",
+              "locator": "line:3",
+              "version": 1
+            },
+            "content": {
+              "text": "儿童车型号最高压力不超过 4 bar",
+              "unit": "bar",
+              "upper": "4",
+              "modality": "unstated"
+            },
+            "proposal_id": "f69ec4a8-1328-4a9c-8493-e854d1d1170f",
+            "availability": "known",
+            "extraction_ref": {
+              "call_id": "6b415018-843d-462d-9cc8-0f691f3dc159",
+              "row_index": 1
+            },
+            "vendor_claimed": false,
+            "prepared_event_id": "c3a4d90e-b627-41dd-9e2f-601790034c97",
+            "confirmation_token": null
+          },
+          "operation": "evidence.claim.record",
+          "command_id": "c428b75d-afbe-53b2-bb4c-9429ea1adfcf",
+          "product_id": null,
+          "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+          "idempotency_key": "agent:e7165087-6a6a-49d5-9936-009240263048:model:b77cf63b-b8f8-46f4-8a74-1e77f27d535e:1",
+          "source_read_set": [
+            {
+              "artifact_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "expected_revision": 1
+            }
+          ],
+          "expected_revision": 1
+        },
+        "intent_key": "agent:e7165087-6a6a-49d5-9936-009240263048:model:b77cf63b-b8f8-46f4-8a74-1e77f27d535e:1",
+        "cancel_epoch": 0,
+        "model_binding": {
+          "kind": "model",
+          "isolation": "main",
+          "cancel_epoch": 0,
+          "loaded_skills": [
+            {
+              "key": "proposal_drafting",
+              "digest": "90ecbc9ffcc8bf5abc672d0d07d573cf5a9e4ec2c6bb07484ee4fe8e20529d1b",
+              "version": "0.2.4-draft",
+              "load_event_id": "194e1d3d-54ac-4618-94ca-889517779967"
+            },
+            {
+              "key": "gap_check",
+              "digest": "7c33f1dd0525d6219086f42dafe168a469cd2694337ad65c6382b6803290b905",
+              "version": "0.2.3-draft",
+              "load_event_id": "7634fa80-c5d7-4e72-a42e-2c20f6d689c4"
+            },
+            {
+              "key": "rfq_extraction",
+              "digest": "1e5bf11cef407d0baa5b7a74b237f73bf546e8e401acaab8aeaf287d36c11a81",
+              "version": "0.4.8-draft",
+              "load_event_id": "b284c45b-eec0-447e-84fe-dc705c9ba387"
+            }
+          ],
+          "model_version": "MiniMax-M3",
+          "prompt_digest": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743",
+          "model_route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+          "tool_definitions_digest": "5f8368e200081df4be5862a475559fa99f0afdddd0a94e6c005ab3a3b12da1dd"
+        }
+      }
+    },
+    {
+      "sequence": 51,
+      "event": {
+        "tool": "evidence.claim.record",
+        "type": "tool_finished",
+        "call_id": "call_01a20cfa84d570479f1cc287"
+      }
+    },
+    {
+      "sequence": 52,
+      "event": {
+        "tool": "evidence.claim.record",
+        "type": "tool_started",
+        "call_id": "call_01a20cfa85ef77e4b05bdba4"
+      }
+    },
+    {
+      "sequence": 53,
+      "event": {
+        "type": "claim_candidate",
+        "source": {
+          "skill": {
+            "key": "rfq_extraction",
+            "digest": "1e5bf11cef407d0baa5b7a74b237f73bf546e8e401acaab8aeaf287d36c11a81",
+            "version": "0.4.8-draft",
+            "load_event_id": "b284c45b-eec0-447e-84fe-dc705c9ba387"
+          },
+          "model_call_id": "b77cf63b-b8f8-46f4-8a74-1e77f27d535e",
+          "response_index": 2
+        },
+        "command": {
+          "payload": {
+            "nature": "extracted",
+            "source": {
+              "id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "kind": "artifact",
+              "line": 4,
+              "quote": "自动停机偏差不得超过 0.1 bar，但在 2 bar 以下的预设档位允许 0.2 bar",
+              "locator": "line:4",
+              "version": 1
+            },
+            "content": {
+              "text": "自动停机偏差不得超过 0.1 bar，但在 2 bar 以下的预设档位允许 0.2 bar",
+              "unit": "bar",
+              "upper": "0.1",
+              "modality": "prohibited",
+              "exceptions": [
+                {
+                  "text": "但在 2 bar 以下的预设档位允许 0.2 bar",
+                  "applies_to": "2 bar 以下的预设档位"
+                }
+              ]
+            },
+            "proposal_id": "f69ec4a8-1328-4a9c-8493-e854d1d1170f",
+            "availability": "known",
+            "extraction_ref": {
+              "call_id": "6b415018-843d-462d-9cc8-0f691f3dc159",
+              "row_index": 2
+            },
+            "vendor_claimed": false,
+            "prepared_event_id": "ecf82557-8e59-481a-b05b-106282e0eccd",
+            "confirmation_token": null
+          },
+          "operation": "evidence.claim.record",
+          "command_id": "e31e447e-7a08-5ff7-bf9e-5b0ab402c909",
+          "product_id": null,
+          "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+          "idempotency_key": "agent:e7165087-6a6a-49d5-9936-009240263048:model:b77cf63b-b8f8-46f4-8a74-1e77f27d535e:2",
+          "source_read_set": [
+            {
+              "artifact_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "expected_revision": 1
+            }
+          ],
+          "expected_revision": 1
+        },
+        "intent_key": "agent:e7165087-6a6a-49d5-9936-009240263048:model:b77cf63b-b8f8-46f4-8a74-1e77f27d535e:2",
+        "cancel_epoch": 0,
+        "model_binding": {
+          "kind": "model",
+          "isolation": "main",
+          "cancel_epoch": 0,
+          "loaded_skills": [
+            {
+              "key": "proposal_drafting",
+              "digest": "90ecbc9ffcc8bf5abc672d0d07d573cf5a9e4ec2c6bb07484ee4fe8e20529d1b",
+              "version": "0.2.4-draft",
+              "load_event_id": "194e1d3d-54ac-4618-94ca-889517779967"
+            },
+            {
+              "key": "gap_check",
+              "digest": "7c33f1dd0525d6219086f42dafe168a469cd2694337ad65c6382b6803290b905",
+              "version": "0.2.3-draft",
+              "load_event_id": "7634fa80-c5d7-4e72-a42e-2c20f6d689c4"
+            },
+            {
+              "key": "rfq_extraction",
+              "digest": "1e5bf11cef407d0baa5b7a74b237f73bf546e8e401acaab8aeaf287d36c11a81",
+              "version": "0.4.8-draft",
+              "load_event_id": "b284c45b-eec0-447e-84fe-dc705c9ba387"
+            }
+          ],
+          "model_version": "MiniMax-M3",
+          "prompt_digest": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743",
+          "model_route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+          "tool_definitions_digest": "5f8368e200081df4be5862a475559fa99f0afdddd0a94e6c005ab3a3b12da1dd"
+        }
+      }
+    },
+    {
+      "sequence": 54,
+      "event": {
+        "tool": "evidence.claim.record",
+        "type": "tool_finished",
+        "call_id": "call_01a20cfa85ef77e4b05bdba4"
+      }
+    },
+    {
+      "sequence": 55,
+      "event": {
+        "tool": "evidence.claim.record",
+        "type": "tool_started",
+        "call_id": "call_01a20cfa86d771ae9956cebd"
+      }
+    },
+    {
+      "sequence": 56,
+      "event": {
+        "type": "claim_candidate",
+        "source": {
+          "skill": {
+            "key": "rfq_extraction",
+            "digest": "1e5bf11cef407d0baa5b7a74b237f73bf546e8e401acaab8aeaf287d36c11a81",
+            "version": "0.4.8-draft",
+            "load_event_id": "b284c45b-eec0-447e-84fe-dc705c9ba387"
+          },
+          "model_call_id": "b77cf63b-b8f8-46f4-8a74-1e77f27d535e",
+          "response_index": 3
+        },
+        "command": {
+          "payload": {
+            "nature": "extracted",
+            "source": {
+              "id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "kind": "artifact",
+              "line": 5,
+              "quote": "禁止使用镍镉电池",
+              "locator": "line:5",
+              "version": 1
+            },
+            "content": {
+              "text": "禁止使用镍镉电池"
+            },
+            "proposal_id": "f69ec4a8-1328-4a9c-8493-e854d1d1170f",
+            "availability": "known",
+            "extraction_ref": {
+              "call_id": "6b415018-843d-462d-9cc8-0f691f3dc159",
+              "row_index": 3
+            },
+            "vendor_claimed": false,
+            "prepared_event_id": "4aac0301-e843-41df-8046-6c98fb4e4dea",
+            "confirmation_token": null
+          },
+          "operation": "evidence.claim.record",
+          "command_id": "bc042a72-0e4d-51af-8299-7623a930dc00",
+          "product_id": null,
+          "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+          "idempotency_key": "agent:e7165087-6a6a-49d5-9936-009240263048:model:b77cf63b-b8f8-46f4-8a74-1e77f27d535e:3",
+          "source_read_set": [
+            {
+              "artifact_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "expected_revision": 1
+            }
+          ],
+          "expected_revision": 1
+        },
+        "intent_key": "agent:e7165087-6a6a-49d5-9936-009240263048:model:b77cf63b-b8f8-46f4-8a74-1e77f27d535e:3",
+        "cancel_epoch": 0,
+        "model_binding": {
+          "kind": "model",
+          "isolation": "main",
+          "cancel_epoch": 0,
+          "loaded_skills": [
+            {
+              "key": "proposal_drafting",
+              "digest": "90ecbc9ffcc8bf5abc672d0d07d573cf5a9e4ec2c6bb07484ee4fe8e20529d1b",
+              "version": "0.2.4-draft",
+              "load_event_id": "194e1d3d-54ac-4618-94ca-889517779967"
+            },
+            {
+              "key": "gap_check",
+              "digest": "7c33f1dd0525d6219086f42dafe168a469cd2694337ad65c6382b6803290b905",
+              "version": "0.2.3-draft",
+              "load_event_id": "7634fa80-c5d7-4e72-a42e-2c20f6d689c4"
+            },
+            {
+              "key": "rfq_extraction",
+              "digest": "1e5bf11cef407d0baa5b7a74b237f73bf546e8e401acaab8aeaf287d36c11a81",
+              "version": "0.4.8-draft",
+              "load_event_id": "b284c45b-eec0-447e-84fe-dc705c9ba387"
+            }
+          ],
+          "model_version": "MiniMax-M3",
+          "prompt_digest": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743",
+          "model_route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+          "tool_definitions_digest": "5f8368e200081df4be5862a475559fa99f0afdddd0a94e6c005ab3a3b12da1dd"
+        }
+      }
+    },
+    {
+      "sequence": 57,
+      "event": {
+        "tool": "evidence.claim.record",
+        "type": "tool_finished",
+        "call_id": "call_01a20cfa86d771ae9956cebd"
+      }
+    },
+    {
+      "sequence": 58,
+      "event": {
+        "tool": "evidence.claim.record",
+        "type": "tool_started",
+        "call_id": "call_01a20cfa87d170618ef2d1a1"
+      }
+    },
+    {
+      "sequence": 59,
+      "event": {
+        "type": "claim_candidate",
+        "source": {
+          "skill": {
+            "key": "rfq_extraction",
+            "digest": "1e5bf11cef407d0baa5b7a74b237f73bf546e8e401acaab8aeaf287d36c11a81",
+            "version": "0.4.8-draft",
+            "load_event_id": "b284c45b-eec0-447e-84fe-dc705c9ba387"
+          },
+          "model_call_id": "b77cf63b-b8f8-46f4-8a74-1e77f27d535e",
+          "response_index": 4
+        },
+        "command": {
+          "payload": {
+            "nature": "extracted",
+            "source": {
+              "id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "kind": "artifact",
+              "line": 5,
+              "quote": "仅欧盟版本须提供电池护照所需数据",
+              "locator": "line:5",
+              "version": 1
+            },
+            "content": {
+              "text": "仅欧盟版本须提供电池护照所需数据"
+            },
+            "proposal_id": "f69ec4a8-1328-4a9c-8493-e854d1d1170f",
+            "availability": "known",
+            "extraction_ref": {
+              "call_id": "6b415018-843d-462d-9cc8-0f691f3dc159",
+              "row_index": 4
+            },
+            "vendor_claimed": false,
+            "prepared_event_id": "cf521c99-ca1d-4c65-9aeb-34d50031b5ba",
+            "confirmation_token": null
+          },
+          "operation": "evidence.claim.record",
+          "command_id": "abe4c010-f863-5d98-818d-272138c56dd7",
+          "product_id": null,
+          "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+          "idempotency_key": "agent:e7165087-6a6a-49d5-9936-009240263048:model:b77cf63b-b8f8-46f4-8a74-1e77f27d535e:4",
+          "source_read_set": [
+            {
+              "artifact_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "expected_revision": 1
+            }
+          ],
+          "expected_revision": 1
+        },
+        "intent_key": "agent:e7165087-6a6a-49d5-9936-009240263048:model:b77cf63b-b8f8-46f4-8a74-1e77f27d535e:4",
+        "cancel_epoch": 0,
+        "model_binding": {
+          "kind": "model",
+          "isolation": "main",
+          "cancel_epoch": 0,
+          "loaded_skills": [
+            {
+              "key": "proposal_drafting",
+              "digest": "90ecbc9ffcc8bf5abc672d0d07d573cf5a9e4ec2c6bb07484ee4fe8e20529d1b",
+              "version": "0.2.4-draft",
+              "load_event_id": "194e1d3d-54ac-4618-94ca-889517779967"
+            },
+            {
+              "key": "gap_check",
+              "digest": "7c33f1dd0525d6219086f42dafe168a469cd2694337ad65c6382b6803290b905",
+              "version": "0.2.3-draft",
+              "load_event_id": "7634fa80-c5d7-4e72-a42e-2c20f6d689c4"
+            },
+            {
+              "key": "rfq_extraction",
+              "digest": "1e5bf11cef407d0baa5b7a74b237f73bf546e8e401acaab8aeaf287d36c11a81",
+              "version": "0.4.8-draft",
+              "load_event_id": "b284c45b-eec0-447e-84fe-dc705c9ba387"
+            }
+          ],
+          "model_version": "MiniMax-M3",
+          "prompt_digest": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743",
+          "model_route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+          "tool_definitions_digest": "5f8368e200081df4be5862a475559fa99f0afdddd0a94e6c005ab3a3b12da1dd"
+        }
+      }
+    },
+    {
+      "sequence": 60,
+      "event": {
+        "tool": "evidence.claim.record",
+        "type": "tool_finished",
+        "call_id": "call_01a20cfa87d170618ef2d1a1"
+      }
+    },
+    {
+      "sequence": 61,
+      "event": {
+        "tool": "evidence.claim.record",
+        "type": "tool_started",
+        "call_id": "call_01a20cfa88c77795a1df5105"
+      }
+    },
+    {
+      "sequence": 62,
+      "event": {
+        "type": "claim_candidate",
+        "source": {
+          "skill": {
+            "key": "rfq_extraction",
+            "digest": "1e5bf11cef407d0baa5b7a74b237f73bf546e8e401acaab8aeaf287d36c11a81",
+            "version": "0.4.8-draft",
+            "load_event_id": "b284c45b-eec0-447e-84fe-dc705c9ba387"
+          },
+          "model_call_id": "b77cf63b-b8f8-46f4-8a74-1e77f27d535e",
+          "response_index": 5
+        },
+        "command": {
+          "payload": {
+            "nature": "extracted",
+            "source": {
+              "id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "kind": "artifact",
+              "line": 6,
+              "quote": "充气噪音宜低于 72 dB(A)（距离 1 m），夜间静音模式不适用此条",
+              "locator": "line:6",
+              "version": 1
+            },
+            "content": {
+              "text": "充气噪音宜低于 72 dB(A)（距离 1 m），夜间静音模式不适用此条",
+              "unit": "dB(A)",
+              "upper": "72",
+              "modality": "should",
+              "exceptions": [
+                {
+                  "text": "夜间静音模式不适用此条",
+                  "applies_to": "夜间静音模式"
+                }
+              ],
+              "condition_note": "距离 1 m"
+            },
+            "proposal_id": "f69ec4a8-1328-4a9c-8493-e854d1d1170f",
+            "availability": "known",
+            "extraction_ref": {
+              "call_id": "6b415018-843d-462d-9cc8-0f691f3dc159",
+              "row_index": 5
+            },
+            "vendor_claimed": false,
+            "prepared_event_id": "868a04e7-66bc-40e4-94b3-62c12ab4a148",
+            "confirmation_token": null
+          },
+          "operation": "evidence.claim.record",
+          "command_id": "6cbb0ed0-437f-5487-b8d7-394a5d891c05",
+          "product_id": null,
+          "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+          "idempotency_key": "agent:e7165087-6a6a-49d5-9936-009240263048:model:b77cf63b-b8f8-46f4-8a74-1e77f27d535e:5",
+          "source_read_set": [
+            {
+              "artifact_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+              "expected_revision": 1
+            }
+          ],
+          "expected_revision": 1
+        },
+        "intent_key": "agent:e7165087-6a6a-49d5-9936-009240263048:model:b77cf63b-b8f8-46f4-8a74-1e77f27d535e:5",
+        "cancel_epoch": 0,
+        "model_binding": {
+          "kind": "model",
+          "isolation": "main",
+          "cancel_epoch": 0,
+          "loaded_skills": [
+            {
+              "key": "proposal_drafting",
+              "digest": "90ecbc9ffcc8bf5abc672d0d07d573cf5a9e4ec2c6bb07484ee4fe8e20529d1b",
+              "version": "0.2.4-draft",
+              "load_event_id": "194e1d3d-54ac-4618-94ca-889517779967"
+            },
+            {
+              "key": "gap_check",
+              "digest": "7c33f1dd0525d6219086f42dafe168a469cd2694337ad65c6382b6803290b905",
+              "version": "0.2.3-draft",
+              "load_event_id": "7634fa80-c5d7-4e72-a42e-2c20f6d689c4"
+            },
+            {
+              "key": "rfq_extraction",
+              "digest": "1e5bf11cef407d0baa5b7a74b237f73bf546e8e401acaab8aeaf287d36c11a81",
+              "version": "0.4.8-draft",
+              "load_event_id": "b284c45b-eec0-447e-84fe-dc705c9ba387"
+            }
+          ],
+          "model_version": "MiniMax-M3",
+          "prompt_digest": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743",
+          "model_route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+          "tool_definitions_digest": "5f8368e200081df4be5862a475559fa99f0afdddd0a94e6c005ab3a3b12da1dd"
+        }
+      }
+    },
+    {
+      "sequence": 63,
+      "event": {
+        "tool": "evidence.claim.record",
+        "type": "tool_finished",
+        "call_id": "call_01a20cfa88c77795a1df5105"
+      }
+    },
+    {
+      "sequence": 64,
+      "event": {
+        "turn": 5,
+        "type": "model_started"
+      }
+    },
+    {
+      "sequence": 65,
+      "event": {
+        "type": "egress_checked",
+        "provider": "minimax",
+        "checked_at": "2026-11-24T09:54:04.148153+00:00",
+        "agreement_id": null,
+        "data_categories": [
+          "customer_original",
+          "internal"
+        ],
+        "agreement_revision": null,
+        "prompt_cache_allowed": true
+      }
+    },
+    {
+      "sequence": 66,
+      "event": {
+        "type": "context_observed",
+        "cache": {
+          "reporting": "positive_usage_reported",
+          "read_tokens": 49192,
+          "read_hit_ratio": 0.8947090813190011,
+          "creation_tokens": 0,
+          "input_includes_cache": true
+        },
+        "focus": 128000,
+        "prefix": {
+          "basis": "previous_call",
+          "order": "system,tools,messages",
+          "chunks": 30,
+          "reason": "append_only",
+          "version": 1,
+          "tools_digest": "5f8368e200081df4",
+          "first_changed": null,
+          "loaded_skills": 3,
+          "shared_chunks": 20,
+          "skills_digest": "c8399263a425d85a",
+          "system_digest": "7a625ddb095ab5f2",
+          "envelope_digest": "0f83c7e2d10bcb37",
+          "stable_prefix_tokens": 25171,
+          "first_changed_message": null,
+          "read_to_expected_ratio": 1.031,
+          "expected_reusable_tokens": 47719
+        },
+        "window": 200000,
+        "cleanup": {
+          "reason": "within_focus",
+          "applied": false,
+          "triggered": false
+        },
+        "history": {
+          "kept": 0,
+          "hidden": 0,
+          "carried": 0,
+          "updated": 0,
+          "truncated": 0,
+          "directories": 0,
+          "unclassified": 0
+        },
+        "latency": {
+          "streamed": true,
+          "total_ms": 40533,
+          "headers_ms": 1124,
+          "first_output_ms": 1203
+        },
+        "reserve": 24000,
+        "version": 1,
+        "segments": {
+          "loop": {
+            "actual_tokens": null,
+            "estimated_tokens": 17552
+          },
+          "tools": {
+            "actual_tokens": null,
+            "estimated_tokens": 20055
+          },
+          "skills": {
+            "actual_tokens": null,
+            "estimated_tokens": 10050
+          },
+          "system": {
+            "actual_tokens": null,
+            "estimated_tokens": 5116
+          },
+          "history": {
+            "actual_tokens": null,
+            "estimated_tokens": 0
+          },
+          "envelope": {
+            "actual_tokens": null,
+            "estimated_tokens": 1144
+          }
+        },
+        "warnings": [],
+        "isolation": "main",
+        "call_state": "completed",
+        "reductions": [],
+        "run_budget": {
+          "held": 0,
+          "used": 302639,
+          "limit": 1233616,
+          "remaining": 930977
+        },
+        "work_state": {
+          "revision": 0,
+          "item_counts": {
+            "citations": 0,
+            "completed": 0,
+            "questions": 0,
+            "candidates": 0,
+            "exclusions": 0,
+            "unfinished": 0,
+            "constraints": 0,
+            "focus_objects": 0
+          },
+          "context_incomplete": false
+        },
+        "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+        "usage_status": "recorded",
+        "cleanup_count": 0,
+        "model_call_id": "7d25e675-9a7b-4a31-82f3-841e42fd490f",
+        "admission_tokens": 65779,
+        "estimation_basis": "previous_actual_input",
+        "window_configured": true,
+        "calibration_factor": 1.22,
+        "actual_input_tokens": 54981,
+        "actual_output_tokens": 4405,
+        "actual_segment_tokens": "provider_not_reported",
+        "estimated_input_tokens": 53917,
+        "estimation_error_ratio": 0.019352139830123134,
+        "estimation_error_streak": 0
+      }
+    },
+    {
+      "sequence": 67,
+      "event": {
+        "tool": "proposal.item.patch",
+        "type": "tool_started",
+        "call_id": "call_01a20cfb48fe72bb8b26c101"
+      }
+    },
+    {
+      "sequence": 68,
+      "event": {
+        "turn": 6,
+        "type": "model_started"
+      }
+    },
+    {
+      "sequence": 69,
+      "event": {
+        "type": "egress_checked",
+        "provider": "minimax",
+        "checked_at": "2026-11-24T09:54:49.856545+00:00",
+        "agreement_id": null,
+        "data_categories": [
+          "customer_original",
+          "internal"
+        ],
+        "agreement_revision": null,
+        "prompt_cache_allowed": true
+      }
+    },
+    {
+      "sequence": 70,
+      "event": {
+        "type": "context_observed",
+        "cache": {
+          "reporting": "positive_usage_reported",
+          "read_tokens": 54981,
+          "read_hit_ratio": 0.9212016620869915,
+          "creation_tokens": 0,
+          "input_includes_cache": true
+        },
+        "focus": 128000,
+        "prefix": {
+          "basis": "previous_call",
+          "order": "system,tools,messages",
+          "chunks": 34,
+          "reason": "append_only",
+          "version": 1,
+          "tools_digest": "5f8368e200081df4",
+          "first_changed": null,
+          "loaded_skills": 3,
+          "shared_chunks": 30,
+          "skills_digest": "c8399263a425d85a",
+          "system_digest": "7a625ddb095ab5f2",
+          "envelope_digest": "0f83c7e2d10bcb37",
+          "stable_prefix_tokens": 25171,
+          "first_changed_message": null,
+          "read_to_expected_ratio": 1.022,
+          "expected_reusable_tokens": 53812
+        },
+        "window": 200000,
+        "cleanup": {
+          "reason": "within_focus",
+          "applied": false,
+          "triggered": false
+        },
+        "history": {
+          "kept": 0,
+          "hidden": 0,
+          "carried": 0,
+          "updated": 0,
+          "truncated": 0,
+          "directories": 0,
+          "unclassified": 0
+        },
+        "latency": {
+          "streamed": true,
+          "total_ms": 8451,
+          "headers_ms": 2296,
+          "first_output_ms": 2347
+        },
+        "reserve": 24000,
+        "version": 1,
+        "segments": {
+          "loop": {
+            "actual_tokens": null,
+            "estimated_tokens": 22885
+          },
+          "tools": {
+            "actual_tokens": null,
+            "estimated_tokens": 20055
+          },
+          "skills": {
+            "actual_tokens": null,
+            "estimated_tokens": 10050
+          },
+          "system": {
+            "actual_tokens": null,
+            "estimated_tokens": 5116
+          },
+          "history": {
+            "actual_tokens": null,
+            "estimated_tokens": 0
+          },
+          "envelope": {
+            "actual_tokens": null,
+            "estimated_tokens": 1144
+          }
+        },
+        "warnings": [],
+        "isolation": "main",
+        "call_state": "completed",
+        "reductions": [],
+        "run_budget": {
+          "held": 0,
+          "used": 364566,
+          "limit": 1233616,
+          "remaining": 869050
+        },
+        "work_state": {
+          "revision": 0,
+          "item_counts": {
+            "citations": 0,
+            "completed": 0,
+            "questions": 0,
+            "candidates": 0,
+            "exclusions": 0,
+            "unfinished": 0,
+            "constraints": 0,
+            "focus_objects": 0
+          },
+          "context_incomplete": false
+        },
+        "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+        "usage_status": "recorded",
+        "cleanup_count": 0,
+        "model_call_id": "5754eb55-54bf-405e-9646-040a1e23472a",
+        "admission_tokens": 72285,
+        "estimation_basis": "previous_actual_input",
+        "window_configured": true,
+        "calibration_factor": 1.22,
+        "actual_input_tokens": 59684,
+        "actual_output_tokens": 2243,
+        "actual_segment_tokens": "provider_not_reported",
+        "estimated_input_tokens": 59250,
+        "estimation_error_ratio": 0.007271630587762214,
+        "estimation_error_streak": 0
+      }
+    },
+    {
+      "sequence": 71,
+      "event": {
+        "tool": "proposal.item.patch",
+        "type": "tool_started",
+        "call_id": "call_01a20cfbd389713a8799f648"
+      }
+    },
+    {
+      "sequence": 72,
+      "event": {
+        "turn": 7,
+        "type": "model_started"
+      }
+    },
+    {
+      "sequence": 73,
+      "event": {
+        "type": "egress_checked",
+        "provider": "minimax",
+        "checked_at": "2026-11-24T09:55:02.881928+00:00",
+        "agreement_id": null,
+        "data_categories": [
+          "customer_original",
+          "internal"
+        ],
+        "agreement_revision": null,
+        "prompt_cache_allowed": true
+      }
+    },
+    {
+      "sequence": 74,
+      "event": {
+        "type": "context_observed",
+        "cache": {
+          "reporting": "positive_usage_reported",
+          "read_tokens": 59684,
+          "read_hit_ratio": 0.9589793852531452,
+          "creation_tokens": 0,
+          "input_includes_cache": true
+        },
+        "focus": 128000,
+        "prefix": {
+          "basis": "previous_call",
+          "order": "system,tools,messages",
+          "chunks": 38,
+          "reason": "append_only",
+          "version": 1,
+          "tools_digest": "5f8368e200081df4",
+          "first_changed": null,
+          "loaded_skills": 3,
+          "shared_chunks": 34,
+          "skills_digest": "c8399263a425d85a",
+          "system_digest": "7a625ddb095ab5f2",
+          "envelope_digest": "0f83c7e2d10bcb37",
+          "stable_prefix_tokens": 25171,
+          "first_changed_message": null,
+          "read_to_expected_ratio": 1.009,
+          "expected_reusable_tokens": 59145
+        },
+        "window": 200000,
+        "cleanup": {
+          "reason": "within_focus",
+          "applied": false,
+          "triggered": false
+        },
+        "history": {
+          "kept": 0,
+          "hidden": 0,
+          "carried": 0,
+          "updated": 0,
+          "truncated": 0,
+          "directories": 0,
+          "unclassified": 0
+        },
+        "latency": {
+          "streamed": true,
+          "total_ms": 6000,
+          "headers_ms": 853,
+          "first_output_ms": 917
+        },
+        "reserve": 24000,
+        "version": 1,
+        "segments": {
+          "loop": {
+            "actual_tokens": null,
+            "estimated_tokens": 25615
+          },
+          "tools": {
+            "actual_tokens": null,
+            "estimated_tokens": 20055
+          },
+          "skills": {
+            "actual_tokens": null,
+            "estimated_tokens": 10050
+          },
+          "system": {
+            "actual_tokens": null,
+            "estimated_tokens": 5116
+          },
+          "history": {
+            "actual_tokens": null,
+            "estimated_tokens": 0
+          },
+          "envelope": {
+            "actual_tokens": null,
+            "estimated_tokens": 1144
+          }
+        },
+        "warnings": [],
+        "isolation": "main",
+        "call_state": "completed",
+        "reductions": [],
+        "run_budget": {
+          "held": 0,
+          "used": 428704,
+          "limit": 1233616,
+          "remaining": 804912
+        },
+        "work_state": {
+          "revision": 0,
+          "item_counts": {
+            "citations": 0,
+            "completed": 0,
+            "questions": 0,
+            "candidates": 0,
+            "exclusions": 0,
+            "unfinished": 0,
+            "constraints": 0,
+            "focus_objects": 0
+          },
+          "context_incomplete": false
+        },
+        "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+        "usage_status": "recorded",
+        "cleanup_count": 0,
+        "model_call_id": "32a0c1c2-898f-41a9-8aa3-f10a04c30152",
+        "admission_tokens": 75616,
+        "estimation_basis": "previous_actual_input",
+        "window_configured": true,
+        "calibration_factor": 1.22,
+        "actual_input_tokens": 62237,
+        "actual_output_tokens": 1901,
+        "actual_segment_tokens": "provider_not_reported",
+        "estimated_input_tokens": 61980,
+        "estimation_error_ratio": 0.0041293764159583525,
+        "estimation_error_streak": 0
+      }
+    },
+    {
+      "sequence": 75,
+      "event": {
+        "tool": "proposal.item.patch",
+        "type": "tool_started",
+        "call_id": "call_01a20cfbfb977488801c3ab0"
+      }
+    },
+    {
+      "sequence": 76,
+      "event": {
+        "turn": 8,
+        "type": "model_started"
+      }
+    },
+    {
+      "sequence": 77,
+      "event": {
+        "type": "egress_checked",
+        "provider": "minimax",
+        "checked_at": "2026-11-24T09:55:13.208650+00:00",
+        "agreement_id": null,
+        "data_categories": [
+          "customer_original",
+          "internal"
+        ],
+        "agreement_revision": null,
+        "prompt_cache_allowed": true
+      }
+    },
+    {
+      "sequence": 78,
+      "event": {
+        "type": "context_observed",
+        "cache": {
+          "reporting": "positive_usage_reported",
+          "read_tokens": 62237,
+          "read_hit_ratio": 0.9638537423920955,
+          "creation_tokens": 0,
+          "input_includes_cache": true
+        },
+        "focus": 128000,
+        "prefix": {
+          "basis": "previous_call",
+          "order": "system,tools,messages",
+          "chunks": 43,
+          "reason": "append_only",
+          "version": 1,
+          "tools_digest": "5f8368e200081df4",
+          "first_changed": null,
+          "loaded_skills": 3,
+          "shared_chunks": 38,
+          "skills_digest": "c8399263a425d85a",
+          "system_digest": "7a625ddb095ab5f2",
+          "envelope_digest": "0f83c7e2d10bcb37",
+          "stable_prefix_tokens": 25171,
+          "first_changed_message": null,
+          "read_to_expected_ratio": 1.006,
+          "expected_reusable_tokens": 61875
+        },
+        "window": 200000,
+        "cleanup": {
+          "reason": "within_focus",
+          "applied": false,
+          "triggered": false
+        },
+        "history": {
+          "kept": 0,
+          "hidden": 0,
+          "carried": 0,
+          "updated": 0,
+          "truncated": 0,
+          "directories": 0,
+          "unclassified": 0
+        },
+        "latency": {
+          "streamed": true,
+          "total_ms": 39452,
+          "headers_ms": 1216,
+          "first_output_ms": 1380
+        },
+        "reserve": 24000,
+        "version": 1,
+        "segments": {
+          "loop": {
+            "actual_tokens": null,
+            "estimated_tokens": 28389
+          },
+          "tools": {
+            "actual_tokens": null,
+            "estimated_tokens": 20055
+          },
+          "skills": {
+            "actual_tokens": null,
+            "estimated_tokens": 10050
+          },
+          "system": {
+            "actual_tokens": null,
+            "estimated_tokens": 5116
+          },
+          "history": {
+            "actual_tokens": null,
+            "estimated_tokens": 0
+          },
+          "envelope": {
+            "actual_tokens": null,
+            "estimated_tokens": 1144
+          }
+        },
+        "warnings": [],
+        "isolation": "main",
+        "call_state": "completed",
+        "reductions": [],
+        "run_budget": {
+          "held": 0,
+          "used": 499621,
+          "limit": 1233616,
+          "remaining": 733995
+        },
+        "work_state": {
+          "revision": 0,
+          "item_counts": {
+            "citations": 0,
+            "completed": 0,
+            "questions": 0,
+            "candidates": 0,
+            "exclusions": 0,
+            "unfinished": 0,
+            "constraints": 0,
+            "focus_objects": 0
+          },
+          "context_incomplete": false
+        },
+        "route_digest": "6b817002294e26d68f6fc9c3379dd244c957fa3e6ec2f105d64488b31c0c5734",
+        "usage_status": "recorded",
+        "cleanup_count": 0,
+        "model_call_id": "7e626ced-b772-43cd-881a-8342e5e4aff7",
+        "admission_tokens": 79000,
+        "estimation_basis": "previous_actual_input",
+        "window_configured": true,
+        "calibration_factor": 1.22,
+        "actual_input_tokens": 64571,
+        "actual_output_tokens": 6346,
+        "actual_segment_tokens": "provider_not_reported",
+        "estimated_input_tokens": 64754,
+        "estimation_error_ratio": 0.0028340896067894257,
+        "estimation_error_streak": 0
+      }
+    },
+    {
+      "sequence": 79,
+      "event": {
+        "type": "run_state",
+        "status": "partial",
+        "error_code": null
+      }
+    },
+    {
+      "sequence": 80,
+      "event": {
+        "type": "finished",
+        "status": "partial"
+      }
+    }
+  ],
+  "candidates": {
+    "run_id": "e7165087-6a6a-49d5-9936-009240263048",
+    "items": [],
+    "next_cursor": null
+  },
+  "source_bindings": {
+    "version": "agent-run-source-bindings/v1",
+    "principal_id": "2f569c13-705d-49db-a3b5-9686eadb1101",
+    "scope": {
+      "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+      "product_id": null,
+      "proposal_id": "f69ec4a8-1328-4a9c-8493-e854d1d1170f"
+    },
+    "as_of": "2026-11-24T09:55:57.372350+00:00",
+    "run_id": "e7165087-6a6a-49d5-9936-009240263048",
+    "session_id": "cc5e35af-adb6-4f4a-ad3b-369639581a64",
+    "items": [
+      {
+        "artifact_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+        "expected_revision": 1,
+        "product_id": null,
+        "current": {
+          "artifact_id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+          "artifact_revision": 1,
+          "title": "[资格评测] RFQ-A4 客户原件",
+          "product_id": null,
+          "status": "active",
+          "original": {
+            "id": "88989ff2-f21d-4f88-81d2-8adecf868dd3",
+            "revision": 2,
+            "filename": "A4-songguo-exceptions.txt",
+            "parse_status": "parsed",
+            "parse_code": null,
+            "scan_status": "clean"
+          },
+          "availability": {
+            "available": true,
+            "code": null
+          }
+        }
+      }
+    ]
+  },
+  "proposal": {
+    "id": "f69ec4a8-1328-4a9c-8493-e854d1d1170f",
+    "category_id": "e9eb19d1-b388-4162-ac45-a8418b931822",
+    "owner_id": "2f569c13-705d-49db-a3b5-9686eadb1101",
+    "revision": 1,
+    "status": "draft",
+    "visibility": "private",
+    "private_source_count": 1,
+    "context_hint": false,
+    "context_changes": [],
+    "title": "[资格评测] RFQ-A4 邮件片段（中文） · runs-r10b",
+    "brief": "rfq_extraction 资格集 v1 的合成案例，供本人审阅；不是真实客户。",
+    "entry_kind": "customer_request",
+    "target_kind": "new_product",
+    "baseline_product_id": null,
+    "baseline_definition_id": null,
+    "baseline_definition_revision": null,
+    "items": [],
+    "source_refs": [
+      {
+        "id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+        "line": 1,
+        "type": "original",
+        "quote": "（摘自合成客户“松果出行”2026-11-08 补充要求邮件）",
+        "version": 1,
+        "statement": null
+      }
+    ],
+    "context_refs": [],
+    "maturity": {
+      "spec_count": 0,
+      "option_count": 0,
+      "item_status_counts": {},
+      "availability_counts": {},
+      "required_dispositions": [],
+      "submission_checks": {
+        "worth_it_present": false,
+        "alternative_or_reason_required": true
+      },
+      "freeze_blockers": [],
+      "guidance": "10–20 条关键规格仅作提示；未知项可带入 G0 并逐条处置。"
+    },
+    "submission": null,
+    "decision": null,
+    "display_document": {
+      "title": "[资格评测] RFQ-A4 邮件片段（中文） · runs-r10b",
+      "brief": "rfq_extraction 资格集 v1 的合成案例，供本人审阅；不是真实客户。",
+      "entry_kind": "customer_request",
+      "target_kind": "new_product",
+      "baseline_product_id": null,
+      "baseline_definition_id": null,
+      "baseline_definition_revision": null,
+      "items": [],
+      "source_refs": [
+        {
+          "id": "7830f5de-db3a-4fa1-bc7f-08987432e3ec",
+          "line": 1,
+          "type": "original",
+          "quote": "（摘自合成客户“松果出行”2026-11-08 补充要求邮件）",
+          "version": 1,
+          "statement": null
+        }
+      ],
+      "context_refs": []
+    },
+    "document_identity": {
+      "proposal_id": "f69ec4a8-1328-4a9c-8493-e854d1d1170f",
+      "revision": 1,
+      "document_digest": "4f2f5d234c75e114afcab9bf3305d46535626b4cc5ecb5bcd9f9660bef271e9c",
+      "submission_id": null,
+      "document_mode": "current"
+    }
+  }
+}
