@@ -2637,11 +2637,11 @@ availability=not_applicable（须写理由）只豁免值未知/冲突条件；i
   3. 放行后，这条激活历史记 `quality_status=rule_scored`、`quality_verdict`（结论）和 `quality_evaluation_digest`（报告按规范 JSON 算的 SHA-256），离线控制的 `evaluation_digest` 照记。
   4. 只核对提示词正文摘要，不核对 `system_digest`、模型和代码。A/B 回答的是“这处提示词改动有没有退步”；技能目录和代码对不对得上，仍由离线控制报告的 `system_digest` 和源码指纹负责。
 - 现有报告怎么处理：
-  - 离线控制报告不迁移。`prompt_admin.py`、`tools/xiaopai_prompt.py` 都在离线控制的源码指纹（`source_hashes`）里，合入后此前生成的离线控制报告都会被 `assert_evaluation_current` 判为过期，不能再用来激活。D734 改的 `kernel/prompts.py` 也在指纹里，效果相同。下一次激活前，对同一对版本重跑 `xiaopai_prompt.py evaluate` 即可，不调模型、不连库。
+  - 离线控制报告不迁移。`kernel/prompts.py`、`governance/prompt_admin.py`、`tools/xiaopai_prompt.py` 都在离线控制的源码指纹（`source_hashes`）里。D734（`78d6eebc`）和 D774（`8f33473e`）提交后，此前生成的离线控制报告已全部过期，会被 `assert_evaluation_current` 拒绝，不能再用来激活。下一次激活前，先对同一对版本重跑 `xiaopai_prompt.py evaluate`，不调模型、不连库。
   - 真实模型 A/B 报告（`ab.json`）不受源码指纹约束，格式不变。基线组仍是当前激活版本的，可以直接附上。激活版本换了以后，旧报告的基线对不上，会被拒绝，要在新基线上重跑。
   - 已有的激活历史不回填。
 - 不改变：离线控制的核对项、具名评审人、`expected_active` 和回滚规则。激活不授予模型资格或 T0 资格。按规则判定不等于人工审阅（D30、D686）。
-- 影响：`agent/governance/prompt_admin.py`、`tools/xiaopai_prompt.py`、`server/tests/agent/kernel/test_prompt_admin.py`、`docs/runbooks/pdos-next-prompt-code.md`。代码 11-24 写在工作区 `.claude/worktrees/d774-activation-ab`（分支 `claude/d774-activation-ab`），没有提交，等预览批次结束后再并入主线。
+- 影响：`agent/governance/prompt_admin.py`、`tools/xiaopai_prompt.py`、`server/tests/agent/kernel/test_prompt_admin.py`、`docs/runbooks/pdos-next-prompt-code.md`。代码 11-24 已随 `8f33473e` 提交进主线。
 - 判据：`test_prompt_admin.py` 的新用例。七种拒绝（候选更差、未完成、未评分、基线不是激活版本、没跑这个候选、这一组没有结论、报告格式不对）都不改注册表；放行时历史记下三项；不附时与原来一致。另在提示词包的临时副本上走一遍命令行：离线控制 `evaluate` → `activate --quality-evaluation`，“候选更差”被拒、注册表逐字节不变，“互有胜负”放行并记下三项。
 
 <a id="p196"></a>
