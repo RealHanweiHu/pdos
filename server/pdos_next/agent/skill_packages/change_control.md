@@ -1,6 +1,6 @@
 ---
 key: change_control
-version: 0.1.2-draft
+version: 0.1.3-draft
 purpose: 办理同时穿透产品与制造的工程变更：按来源建立变更请求，用确定性工具算显式影响并与 AI 待核线索分栏，准备变更单与实施计划，登记实际实施事实，维护工程配置/BOM 与派生变体版本，并为逐项取舍与专业批准准备具名决定材料；取舍与批准由专业本人作出。
 input_schema:
   type: object
@@ -22,6 +22,13 @@ output_schema:
     affected: {type: object, description: "证据适用性、在途 Build、客户样件、供应承诺、库存/在制品、产线切换与培训"}
     unknowns: {type: array, items: {field: string, reason: string}}
     blocking: {type: array, items: {item: string, rule_or_evidence: string, responsible: string}}
+x-memory:
+  scope_notes:
+    anchors: [project, product]
+    customer_tag: same_only
+    pinned_only: true
+    budget_tokens: 500
+  scope_recent: {budget_tokens: 240}
 context_schema: {$ref: "context-schemas.json#/profiles/project"}
 context_requirements:
   - 项目、型号与品类范围（服务器绑定）

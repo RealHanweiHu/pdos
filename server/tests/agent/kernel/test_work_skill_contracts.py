@@ -146,7 +146,7 @@ def test_work_group_loading_is_monotonic_and_takes_effect_on_next_model_call(loa
 def test_change_completion_skill_retains_named_prepare_only_boundary():
     skill = SkillCatalog().configuration("change_control")
     registry = default_registry()
-    assert skill.version == "0.1.2-draft"
+    assert skill.version == "0.1.3-draft"
     assert registry.get("change.effectivity.record").tier == "T1"
     assert usage()["change.effectivity.record"].written
     for name in ("change.verification.record", "change.close"):

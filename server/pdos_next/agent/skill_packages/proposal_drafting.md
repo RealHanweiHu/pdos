@@ -1,6 +1,6 @@
 ---
 key: proposal_drafting
-version: 0.2.4-draft
+version: 0.2.5-draft
 purpose: 在当前品类内按客户需求、自主新品、派生迭代三个入口起草或修订立项提案，以条目级补丁写入草稿，标明来源、状态与未知，并只提少量关键问题。
 input_schema:
   type: object
@@ -115,6 +115,13 @@ output_schema:
   - unfinished
   title: WireAgentOutput
   type: object
+x-memory:
+  scope_notes:
+    anchors: [proposal, product, category]
+    customer_tag: same_only
+    pinned_only: false
+    budget_tokens: 700
+  scope_recent: {budget_tokens: 240}
 context_schema: {$ref: "context-schemas.json#/profiles/proposal"}
 context_requirements:
   - 品类：边界、用户与场景、地区法规摘要、参数版本（键、名称、单位、工况）

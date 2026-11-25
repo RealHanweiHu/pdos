@@ -1,7 +1,6 @@
 """P87 第 8 项: a skill's context contract may declare a memory recipe (``x-memory``).
 
-No database. The shipped packages do not declare one yet (registered remainder),
-so the contract registry here is a temporary copy with a recipe added.
+No database. A temporary registry adds a shared-profile recipe for packages that inherit it.
 """
 
 import json
@@ -34,17 +33,17 @@ def test_a_declared_recipe_travels_with_the_skill_and_changes_its_version_identi
                 "scope_recent": {"budget_tokens": 300}, "knowledge": ["design_rules"]}
     shipped = SkillCatalog()
     catalog = SkillCatalog(packages(tmp_path, declared))
-    skill = catalog.configuration("work_management")
+    skill = catalog.configuration("build_execution")
     assert skill.metadata["context_schema"]["x-memory"] == declared
     assert scope_assemble.recipe((skill,)) == {
         "scope_notes": {"anchors": ["project", "category"], "customer_tag": "same_only",
                         "pinned_only": False, "budget_tokens": 600},
         "scope_recent": {"budget_tokens": 300}}
     # 改配方就是改技能包版本: the digest a qualification is bound to moves with the recipe.
-    assert skill.digest != shipped.configuration("work_management").digest
+    assert skill.digest != shipped.configuration("build_execution").digest
     # A skill on another profile is untouched, and without any declaration the default applies.
-    other = catalog.configuration("proposal_drafting")
-    assert other.digest == shipped.configuration("proposal_drafting").digest
+    other = catalog.configuration("rfq_extraction")
+    assert other.digest == shipped.configuration("rfq_extraction").digest
     assert scope_assemble.recipe((other,)) == scope_assemble.DEFAULT_RECIPE
 
 

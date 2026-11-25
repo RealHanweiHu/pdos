@@ -46,7 +46,7 @@ def test_skill_declares_actual_native_wire_schema(key):
     legacy_schema = skill(key, prompt_version="1.0.0").metadata["output_schema"]
     assert legacy_schema == WireAgentOutput.model_json_schema()
     expected = {
-        "category_framing": "0.5.0-draft", "proposal_drafting": "0.2.4-draft",
+        "category_framing": "0.5.0-draft", "proposal_drafting": "0.2.5-draft",
         "public_research": "0.2.4-draft",
     }
     assert current.version == expected.get(key, "0.2.3-draft")
