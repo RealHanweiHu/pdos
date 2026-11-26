@@ -378,6 +378,7 @@ function ScopedXiaopai({ api, productId, onComposeChange, initialRunId, category
       <PaiMessage from="pai">
       {active && !run.reconciliation && run.versions?.reply_profile === "daily-text/v1" && <DailyReplyStream key={run.run_id} runId={run.run_id} categoryId={categoryId} />}
       <RunProcess key={`progress:${run.run_id}`} value={run.process} api={api} root="v1/agent-runs" presentation="conversation" onUnavailable={sourceUnavailable} />
+      {active && !run.reconciliation && run.versions?.reply_profile !== "daily-text/v1" && <DailyReplyStream key={`${run.run_id}:live`} runId={run.run_id} categoryId={categoryId} mode="live" />}
       {(!active || !run.process || run.result?.summary) && <PaiResponse run={run} collapsedCitationIds={collapsedAnswerCitations(run.result?.result?.assistant, answerExclusions, run.run_id)} onRetry={runGoal ? () => setRetry({ text: runGoal, nonce: Date.now(), runId: run.run_id }) : undefined} />}
       {!run.reverted && <MemoryUsage api={api} root="v1/agent-runs" runId={run.run_id} status={run.status} />}
       {!run.reverted && <MemoryCandidates api={api} root="v1/agent-runs" runId={run.run_id} status={run.status} />}

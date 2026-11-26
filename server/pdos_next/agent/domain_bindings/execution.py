@@ -13,7 +13,12 @@ from sqlalchemy import select
 from pdos_next.agent.governance import policy
 from pdos_next.agent.governance.qualification_binding import model_identity, tool_identity
 from pdos_next.agent.kernel.bindings import DomainBinding, SkillBinding, WriteSource, execution_key
-from pdos_next.agent.kernel.disclosure import binding_operations, disclosed_in_run, disclosure
+from pdos_next.agent.kernel.disclosure import (
+    binding_operations,
+    disclosed_in_run,
+    disclosure,
+    recorded_order,
+)
 from pdos_next.agent.kernel.types import RunScope
 from pdos_next.agent.session.model_binding import ModelBinding
 from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentToolCall
@@ -293,7 +298,11 @@ def verify_source(
     # The binding must match the disclosure its own loaded skills imply, so a write
     # is provably bound to a call that could actually see that command.
     disclosed = disclosure(
-        registry, model.isolation, binding_operations(catalog, model.loaded_skills), scope
+        registry,
+        model.isolation,
+        binding_operations(catalog, model.loaded_skills),
+        scope,
+        previous_order=recorded_order(run.versions, model.isolation),
     )
     if (
         current != spec

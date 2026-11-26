@@ -10,14 +10,14 @@ import httpx
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
-from tests.agent.kernel import pure_graph
+from pdos_next.agent.domain_bindings.tools import default_registry
+from pdos_next.agent.kernel.graph import AgentKernel, Budget
+from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.agent.session.context_layout import compare, outline
 from pdos_next.agent.session.context_observability import RUNTIME_KEY, record_call
-from pdos_next.agent.kernel.graph import AgentKernel, Budget
-from pdos_next.agent.domain_bindings.tools import default_registry
-from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.core.service import digest
 from pdos_next.providers.agent_client import AgentProviderClient, request_body
+from tests.agent.kernel import pure_graph
 from tests.agent.kernel.test_context_observability import Store, completed
 from tests.agent.kernel.test_graph import Host, final, scope
 from tests.agent.kernel.test_native_protocols import SCHEMA, TOOLS, reply, route
@@ -98,6 +98,22 @@ def test_the_first_part_that_differs_names_why_the_rest_cannot_be_reused(
 def test_a_request_that_lost_its_tail_is_named_as_such():
     value = compare(lay([ENVELOPE, SKILL, ASSISTANT, RESULT]), lay([ENVELOPE, SKILL]))
     assert value["reason"] == "messages_removed" and value["first_changed"] is None
+
+
+def test_pure_tool_cleanup_with_tail_notice_preserves_envelope_prefix():
+    notice = {"role": "user", "content": json.dumps({
+        "type": "context_reductions", "source": "runtime_state",
+        "reductions": [{"kind": "older_tool_result", "field": "messages[3]"}],
+    }, ensure_ascii=False)}
+    before = lay([ENVELOPE, SKILL, ASSISTANT, RESULT])
+    after = lay([ENVELOPE, SKILL, ASSISTANT, {**RESULT, "content": '{"omitted":true}'}, notice])
+    value = compare(
+        before, after, cleanup_applied=True,
+        reductions=[{"kind": "older_tool_result", "field": "messages[3]"}],
+    )
+    assert (value["reason"], value["first_changed"]) == ("tool_cleanup", "loop")
+    assert value["first_changed_message"] == 3 and value["shared_chunks"] == 5
+    assert value["expected_reusable_tokens"] == sum(row[2] for row in before["rows"][:5])
 
 
 def test_each_main_call_is_compared_with_the_one_before_and_failures_do_not_advance():

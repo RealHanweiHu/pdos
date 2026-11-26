@@ -136,7 +136,13 @@ class Clarification(StrictModel):
 
 def reply_channels(answer_type, *, version=None):
     """One versioned schema for admission, dispatch and the request ledger."""
-    from .prompts import GROUNDED_REPLY_VERSION
+    from .prompts import capabilities
 
-    title = "PaiGroundedReplyChannels" if version == GROUNDED_REPLY_VERSION else "PaiReplyChannels"
+    caps = capabilities(version)
+    if caps.text_first_reply:
+        title = "PaiTextFirstReplyChannels"
+    elif caps.grounded_reply:
+        title = "PaiGroundedReplyChannels"
+    else:
+        title = "PaiReplyChannels"
     return {**TypeAdapter(answer_type | Clarification).json_schema(), "title": title}

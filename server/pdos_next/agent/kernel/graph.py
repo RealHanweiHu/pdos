@@ -23,7 +23,7 @@ from .bindings import (
     execution_key,
 )
 from .disclosure import disclosure
-from .prompts import GROUNDED_REPLY_VERSION, NATIVE_OUTPUT_VERSIONS, PromptCatalog, history_contract
+from .prompts import PromptCatalog, history_contract
 from .registry import ToolRegistry
 from .skills import SkillCatalog, SkillLoadInput
 from .tool_arguments import tool_arguments
@@ -96,6 +96,8 @@ class GraphState(TypedDict, total=False):
     answered_question: bool
     # P180: ids of the mid-run messages already in ``messages``.
     steered: list[str]
+    # P202: append-only disclosed tool name order across turns of this run.
+    disclosed_order: list[str]
 
 
 @dataclass(frozen=True)
@@ -214,7 +216,7 @@ class AgentKernel:
         evidence = self.prompt.evidence_type(self.catalog, isolation)
         if evidence is not None:
             return evidence.model_json_schema()
-        if isolation == "main" and self.prompt.version in NATIVE_OUTPUT_VERSIONS:
+        if isolation == "main" and self.prompt.capabilities.native_output:
             return reply_channels(self.catalog.answer_type, version=self.prompt.version)
         return WireAgentOutput.model_json_schema()
 
@@ -222,8 +224,10 @@ class AgentKernel:
         """The node bodies bound to one run, by graph node name."""
         ports, registry, catalog, budget = self.ports, self.registry, self.catalog, self.budget
 
-        native = scope.isolation == "main" and self.prompt.version in NATIVE_OUTPUT_VERSIONS
-        grounded = native and self.prompt.version == GROUNDED_REPLY_VERSION
+        caps = self.prompt.capabilities
+        native = scope.isolation == "main" and caps.native_output
+        grounded = native and caps.grounded_reply
+        text_first = native and caps.text_first_reply
         daily = scope.daily_reply and scope.isolation == "main"
         output_schema = daily_reply.SCHEMA if daily else self.output_schema(scope.isolation)
 
@@ -239,19 +243,23 @@ class AgentKernel:
             return typed(self.prompt.version, scope.isolation, kind, source, body,
                          legacy=legacy)
 
-        def disclosed(loaded, bindings):
+        def disclosed(loaded, bindings, previous_order=()):
             """Only the loaded skills' commands reach the model this turn.
 
             Derived per model call, never captured once: a mid-run skill.load
             widens it, and the server is the only author. Anything callable
             without a loaded skill stays disclosed (see .disclosure).
+            With ``previous_order`` (P202), already-disclosed tools keep their
+            exact prefix positions and new tools append at the tail.
             """
             operations = set()
             for binding in bindings:
                 operations.update(loaded[binding["key"]].visible_operations(
                     binding.get("tool_groups", ()),
                 ))
-            return json.loads(json.dumps(disclosure(registry, scope.isolation, operations, scope)))
+            return json.loads(json.dumps(disclosure(
+                registry, scope.isolation, operations, scope, previous_order=previous_order,
+            )))
 
         def load_binding(skill):
             event_id = ports.emit(scope, {
@@ -335,6 +343,7 @@ class AgentKernel:
                 "exhausted": False,
                 "output": {},
                 "calls": [],
+                "disclosed_order": [],
             }
 
         def partial(state, reason="运行预算已用完，保留已完成动作与已核对结果。"):
@@ -393,6 +402,11 @@ class AgentKernel:
                     "server_instruction", "runtime_state", {"instruction": final},
                     legacy=final,
                 )]
+            tools_for_call = (
+                [] if daily else disclosed(
+                    loaded, state["loaded"], state.get("disclosed_order") or (),
+                )
+            )
             try:
                 envelope = json.loads(state["messages"][0]["content"])
                 work_state = envelope.get("context", {}).get("work_state", {})
@@ -400,7 +414,7 @@ class AgentKernel:
                     from .context_budget import required_items
 
                     missing = [item for item in required_items(
-                        self.system, disclosed(loaded, state["loaded"]), messages,
+                        self.system, tools_for_call, messages,
                     ) if item["field"] in {
                         "work_state.root_goal", "work_state.current_goal", "work_state.constraints",
                         "work_state.exclusions", "work_state.focus_objects", "work_state.citations",
@@ -419,7 +433,7 @@ class AgentKernel:
                     scope,
                     system=system,
                     messages=[{"role": "user", "content": state["goal"]}] if daily else messages,
-                    tools=[] if daily else disclosed(loaded, state["loaded"]),
+                    tools=tools_for_call,
                     output_schema=output_schema,
                     loaded_skills=tuple(SkillBinding.model_validate(b) for b in state["loaded"]),
                     prompt_identity=identity,
@@ -497,7 +511,8 @@ class AgentKernel:
             if evidence is not None and not calls:
                 output = {"status": "completed", "summary": "", "result": output}
             if (native and scope.trigger == "conversation" and not calls
-                    and (not state["tools_used"] or grounded and state.get("history_reads_only"))
+                    and (text_first or not state["tools_used"]
+                         or grounded and state.get("history_reads_only"))
                     and turn.structured is None and turn.text.strip()):
                 output = {"status": "completed", "summary": turn.text}
             if last and not calls and output.get("status") == "needs_input":
@@ -515,6 +530,7 @@ class AgentKernel:
                 "output": output,
                 "turns": state["turns"] + 1,
                 "model_skills": list(state["loaded"]),
+                "disclosed_order": [item["name"] for item in tools_for_call],
                 "model_call_id": str(turn.ledger_call_id) if turn.ledger_call_id else None,
                 "tool_batch_id": str(uuid4()),
                 **({"steered": steered} if fresh else {}),
@@ -887,7 +903,7 @@ class AgentKernel:
             if progress:
                 messages.append(progress)
             history_reads_only = False
-            if grounded:
+            if grounded and not text_first:
                 only_history_before = (not state["tools_used"]
                                        or state.get("history_reads_only", False))
                 history_reads_only = only_history_before and all(
@@ -900,6 +916,12 @@ class AgentKernel:
                     if history_reads_only else
                     "有充分依据就调用 pdos_agent_output 交付；读取失败的查询没有返回命中数。"
                 )
+                messages.append(server_message("server_instruction", "runtime_state",
+                                               {"instruction": instruction}, legacy=instruction))
+            elif text_first and any(
+                isinstance(answers[c.id], dict) and "error" in answers[c.id] for c in calls
+            ):
+                instruction = "读取失败的查询没有返回命中数，回答时请如实说明未查到的范围。"
                 messages.append(server_message("server_instruction", "runtime_state",
                                                {"instruction": instruction}, legacy=instruction))
             return {

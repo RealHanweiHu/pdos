@@ -21,9 +21,12 @@ expression from the fixed list below. Text from originals, mail, IM or OCR
 
 from uuid import NAMESPACE_URL, uuid5
 
+from pdos_next.agent.kernel.prompts import capabilities
 from pdos_next.errors import DomainError
 
-PARAPHRASE_PROMPT_VERSIONS = frozenset()  # No released prompt instructs proposals yet.
+_DEFAULT_PARAPHRASE_PROMPT_VERSIONS = frozenset()
+# No released prompt instructs proposals yet.
+PARAPHRASE_PROMPT_VERSIONS = _DEFAULT_PARAPHRASE_PROMPT_VERSIONS
 PENDING_LIMIT = 10
 PER_RUN_LIMIT = 3
 TEXT_LIMIT = 200
@@ -59,7 +62,13 @@ def admissible(run, proposals, goals, removed, *, page_material):
 
     if not proposals:
         return [], []
-    if prompt_version(run) not in PARAPHRASE_PROMPT_VERSIONS:
+    version = prompt_version(run)
+    allowed = (
+        capabilities(version).paraphrase_constraints
+        if PARAPHRASE_PROMPT_VERSIONS is _DEFAULT_PARAPHRASE_PROMPT_VERSIONS
+        else version in PARAPHRASE_PROMPT_VERSIONS
+    )
+    if not allowed:
         return [], [{"reason": "paraphrase_prompt_not_released"}]
     if (run.trigger != "conversation" or (run.versions or {}).get("dingtalk")
             or (run.versions or {}).get("memory_mode", {}).get("off")):

@@ -93,9 +93,14 @@ def test_whole_pass_saves_at_least_twenty_percent_including_placeholder_explanat
     cleanup = budget["cleanup"]
     assert cleanup["applied"] and cleanup["saved_tokens"] >= cleanup["minimum_tokens"]
     assert cleanup["minimum_tokens"] == 1_400
-    assert not budget["over_focus"] and reduced[-1] == original[-1]
+    assert not budget["over_focus"]
+    assert reduced[0] == original[0]
+    assert reduced[-2] == original[-1]
     assert original == saved
-    assert json.loads(reduced[0]["content"])["context_reductions"] == budget["reductions"]
+    notice = json.loads(reduced[-1]["content"])
+    assert notice["type"] == "context_reductions"
+    assert notice["reductions"] == budget["reductions"]
+    assert cleanup["cache_invalidation_from_message"] == 2
     # A committed graph checkpoint no longer compacts the same original rows.
     repeated, next_budget = fit_messages(route(), "fixed", [], reduced, compact_tool=compact,
                                         allow_envelope=True)

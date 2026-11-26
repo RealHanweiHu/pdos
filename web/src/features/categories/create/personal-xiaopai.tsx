@@ -504,6 +504,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
       <PaiMessage from="pai">
       {active && !run.reconciliation && run.versions?.reply_profile === "daily-text/v1" && <DailyReplyStream key={run.run_id} runId={run.run_id} categoryId={null} />}
       <RunProcess key={`progress:${run.run_id}`} value={run.process} api={api} root={root} presentation="conversation" waitingLabel={waitingLabel} onUnavailable={sourceUnavailable} />
+      {active && !run.reconciliation && run.versions?.reply_profile !== "daily-text/v1" && <DailyReplyStream key={`${run.run_id}:live`} runId={run.run_id} categoryId={null} mode="live" />}
       {!waitingLabel && (!active || !run.process || run.result?.summary) && <PaiResponse run={run} collapsedCitationIds={collapsedAnswerCitations(run.result?.result?.assistant, answerExclusions, run.run_id)} onRetry={runGoal ? () => setRetry({ text: runGoal, nonce: Date.now(), runId: run.run_id }) : undefined} />}
       {!run.reverted && <MemoryUsage api={api} root={root} runId={run.run_id} status={run.status} />}
       {!run.reverted && <MemoryCandidates api={api} root={root} runId={run.run_id} status={run.status} />}

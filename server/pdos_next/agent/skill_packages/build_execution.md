@@ -1,6 +1,6 @@
 ---
 key: build_execution
-version: 0.1.4-draft
+version: 0.1.5-draft
 purpose: 在已立项项目内办理制造轮次：按固定计划配置建立 Build、登记实际配置与差异、产出批次与样件去向，记录制造基线/工艺/作业与控制计划，准备工程与制造双专业授权材料，并用确定性工具算齐套与成本；实际数量、参数和时点只按真实记录写入。
 input_schema:
   type: object
@@ -35,32 +35,32 @@ allowed_operations:
   - {tool: product.baseline.read, tier: READ, note: "已发布定义、BOM、认证、模具、平台引用"}
   - {tool: evidence.search, tier: READ, note: "已登记的试模记录、测量原件、供方资料"}
   - {tool: calc.cost_subtotal, tier: READ, kind: compute}
-  - {tool: skill.load, tier: READ, note: "试模后交接加载 test_verification；缺陷处置加载 quality_issue"}
+  - {tool: skill.load, tier: READ, note: "按阶段加载本技能的 execution、supply_cost、manufacturing、authority 组；试模后交接加载 test_verification；缺陷处置加载 quality_issue"}
   - {tool: build.readiness.compute, tier: T0, note: "按规则算准备度，结论由规则给出，不由模型打分"}
-  - {tool: supply.kit.compute, tier: T0, note: "按固定供应快照算齐套"}
-  - {tool: supply.commitment.record, tier: T0, note: "按原文登记供方承诺（声称）、改期改量或关闭跟进；不计入库存与齐套，须引用原文行"}
-  - {tool: cost.estimate.compute, tier: T0, note: "按固定成本输入算估算"}
+  - {tool: supply.kit.compute, tool_group: supply_cost, tier: T0, note: "按固定供应快照算齐套"}
+  - {tool: supply.commitment.record, tool_group: supply_cost, tier: T0, note: "按原文登记供方承诺（声称）、改期改量或关闭跟进；不计入库存与齐套，须引用原文行"}
+  - {tool: cost.estimate.compute, tool_group: supply_cost, tier: T0, note: "按固定成本输入算估算"}
   - {tool: build.create, tier: T1, note: "一次确认；固定计划配置、计划数量、验证目标与处置要求"}
-  - {tool: build.start, tier: T1, note: "须已有工程与制造两份授权及其版本/摘要"}
+  - {tool: build.start, tool_group: execution, tier: T1, note: "须已有工程与制造两份授权及其版本/摘要"}
   - {tool: build.configuration.actual.record, tier: T1, note: "登记实际工程/制造配置与差异，带 observed_at"}
-  - {tool: build.output.record, tier: T1, note: "按批次登记实际产出数量与观测；混合配置拆批次"}
-  - {tool: build.sample.allocate, tier: T1, note: "逐件分配，记录保管、位置与去向"}
-  - {tool: build.sample.readiness.record, tier: T1, note: "实物就绪事件，带原时区与事件来源"}
-  - {tool: supply.snapshot.record, tier: T1, note: "登记供应快照（需求/承诺/在途/库存/实际可用）"}
-  - {tool: cost.inputs.record, tier: T1, note: "登记成本输入（BOM、工艺、报价、币种、时点、数量、损耗假设）"}
-  - {tool: npi.process.revise, tier: T1, note: "工艺路线与工序参数新版本"}
-  - {tool: npi.work_instruction.record, tier: T1, note: "作业指引版本"}
-  - {tool: npi.control_plan.record, tier: T1, note: "检验控制计划版本"}
-  - {tool: npi.manufacturing_baseline.record, tier: T1, note: "制造基线草稿版本"}
-  - {tool: npi.pilot.create, tier: T1, note: "试产引用 Build、实际配置与基线"}
-  - {tool: npi.pilot.result.record, tier: T1, note: "试产实际结果；首次通过率与最终合格率分开"}
-  - {tool: build.engineering.authorize, tier: T2-prepare-only, note: "只准备工程授权材料，无执行权"}
-  - {tool: build.manufacturing.authorize, tier: T2-prepare-only, note: "只准备制造授权材料，无执行权"}
-  - {tool: npi.manufacturing_baseline.publish, tier: T2-prepare-only, note: "只准备发布材料，具名发布由专业本人办理"}
-  - {tool: engineering.interface.update, tier: T1, note: "预填接口合同（模块、专业、约束、负责人、受影响项）或某专业的确认/异议；猜测写进待核实线索，由本人确认一次"}
-  - {tool: npi.fixture.accept, tier: T2-prepare-only, note: "只准备治具验收材料，验收由制造角色具名办理"}
-  - {tool: supply.alternate.approve, tier: T2-prepare-only, note: "只准备替代料批准材料（证据运行、比例、有效期），批准由工程角色具名办理，不改 BOM"}
-  - {tool: npi.tooltrial.create, tier: T1, note: "预填试模登记（轮次、目的、材料批次、参数、穴位、问题与纠正措施），首次试模带出模具登记，并按本 Build 已有验证准备带出验证请求；工程或制造本人确认一次，参数只按真实记录写"}
+  - {tool: build.output.record, tool_group: execution, tier: T1, note: "按批次登记实际产出数量与观测；混合配置拆批次"}
+  - {tool: build.sample.allocate, tool_group: execution, tier: T1, note: "逐件分配，记录保管、位置与去向"}
+  - {tool: build.sample.readiness.record, tool_group: execution, tier: T1, note: "实物就绪事件，带原时区与事件来源"}
+  - {tool: supply.snapshot.record, tool_group: supply_cost, tier: T1, note: "登记供应快照（需求/承诺/在途/库存/实际可用）"}
+  - {tool: cost.inputs.record, tool_group: supply_cost, tier: T1, note: "登记成本输入（BOM、工艺、报价、币种、时点、数量、损耗假设）"}
+  - {tool: npi.process.revise, tool_group: manufacturing, tier: T1, note: "工艺路线与工序参数新版本"}
+  - {tool: npi.work_instruction.record, tool_group: manufacturing, tier: T1, note: "作业指引版本"}
+  - {tool: npi.control_plan.record, tool_group: manufacturing, tier: T1, note: "检验控制计划版本"}
+  - {tool: npi.manufacturing_baseline.record, tool_group: manufacturing, tier: T1, note: "制造基线草稿版本"}
+  - {tool: npi.pilot.create, tool_group: manufacturing, tier: T1, note: "试产引用 Build、实际配置与基线"}
+  - {tool: npi.pilot.result.record, tool_group: manufacturing, tier: T1, note: "试产实际结果；首次通过率与最终合格率分开"}
+  - {tool: build.engineering.authorize, tool_group: authority, tier: T2-prepare-only, note: "只准备工程授权材料，无执行权"}
+  - {tool: build.manufacturing.authorize, tool_group: authority, tier: T2-prepare-only, note: "只准备制造授权材料，无执行权"}
+  - {tool: npi.manufacturing_baseline.publish, tool_group: authority, tier: T2-prepare-only, note: "只准备发布材料，具名发布由专业本人办理"}
+  - {tool: engineering.interface.update, tool_group: manufacturing, tier: T1, note: "预填接口合同（模块、专业、约束、负责人、受影响项）或某专业的确认/异议；猜测写进待核实线索，由本人确认一次"}
+  - {tool: npi.fixture.accept, tool_group: authority, tier: T2-prepare-only, note: "只准备治具验收材料，验收由制造角色具名办理"}
+  - {tool: supply.alternate.approve, tool_group: authority, tier: T2-prepare-only, note: "只准备替代料批准材料（证据运行、比例、有效期），批准由工程角色具名办理，不改 BOM"}
+  - {tool: npi.tooltrial.create, tool_group: execution, tier: T1, note: "预填试模登记（轮次、目的、材料批次、参数、穴位、问题与纠正措施），首次试模带出模具登记，并按本 Build 已有验证准备带出验证请求；工程或制造本人确认一次，参数只按真实记录写"}
 evidence_policy: |
   实际配置、数量、参数、模穴与时点必须来自真实记录（页面登记、测量原件、供方资料）并带来源；没有来源的不写，写成未知。
   准备度、齐套、成本一律由 build.readiness.compute、supply.kit.compute、cost.estimate.compute 给出；模型不自算分数、齐套结论或金额。
@@ -84,6 +84,12 @@ preload_when: []
 # build_execution · 制造轮次与试模执行
 
 ## 工具
+
+建轮次（`build.create`）、算准备度（`build.readiness.compute`）和登记实际配置（`build.configuration.actual.record`）以及全部读取/计算工具在加载本技能后立即可用。其余办理先调用 `skill.load(name="build_execution/<组名>")`，下一轮使用返回的工具：
+- `execution` 开工、产出、样件分配/就绪与试模登记（`build.start`、`build.output.record`、`build.sample.allocate`、`build.sample.readiness.record`、`npi.tooltrial.create`）。
+- `supply_cost` 供应快照、供方承诺、齐套与成本估算（`supply.snapshot.record`、`supply.commitment.record`、`supply.kit.compute`、`cost.inputs.record`、`cost.estimate.compute`）。
+- `manufacturing` 工艺路线、作业指引、控制计划、制造基线、试产与接口合同（`npi.process.revise`、`npi.work_instruction.record`、`npi.control_plan.record`、`npi.manufacturing_baseline.record`、`npi.pilot.create`、`npi.pilot.result.record`、`engineering.interface.update`）。
+- `authority` 工程/制造授权、基线发布、治具验收与替代料批准材料（均为 T2 准备）。
 
 1. 先固定对象：`build_ref`/`lot_ref`/`sample_refs` 来自页面、触发对象、用户消息或领域读取；`conversation.history` 可取同会话已固定过的版本。可先用 `build.read` → `build.lot.read` → `build.sample.read` 在当前项目分页发现并核对 id 与 revision；固定引用须来自真实返回。
 2. 读依据：`product.baseline.read` 取已发布定义/BOM/模具引用，`evidence.search` 取已登记的试模记录与测量原件。

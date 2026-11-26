@@ -125,7 +125,7 @@ def test_work_group_loading_is_monotonic_and_takes_effect_on_next_model_call(loa
     actual = replace(scope, product_id=uuid4())
     result = pure_graph.execute(kernel, actual, goal="项目工作办理", preload=[loaded.key])
     current = set(disclosed_names(registry, scope=actual)) | {
-        "work.task.create", "work.status_update.create",
+        "work.reference.checklist.read", "work.task.create", "work.status_update.create",
     }
     visible = [{item["name"] for item in tools} for _, tools in host.prefixes]
     assert visible[0] == visible[1] == current

@@ -22,7 +22,7 @@ ASK_TOOL = "ask_clarifying_questions"
 
 def native_channels(schema):
     return isinstance(schema, dict) and schema.get("title") in {
-        "PaiReplyChannels", "PaiGroundedReplyChannels",
+        "PaiReplyChannels", "PaiGroundedReplyChannels", "PaiTextFirstReplyChannels",
     }
 
 

@@ -1,6 +1,6 @@
 ---
 key: test_verification
-version: 0.1.2-draft
+version: 0.1.3-draft
 purpose: 办理验证准备与试模后交接：形成验证请求与方法可用性、提出与承诺时段、逐项记录交样/接收/退回、计划并开始测试 Run、导入实测结果并交确定性工具判定，为专业复核与处置准备具名决定材料；接收、承诺与结论本身由各方本人作出。
 input_schema:
   type: object
@@ -38,22 +38,22 @@ allowed_operations:
   - {tool: evidence.extract, tier: READ, note: "从已登记原件定位读数位置"}
   - {tool: product.baseline.read, tier: READ, note: "判据、关键特性与认证要求"}
   - {tool: calc.spec_compare, tier: READ, kind: compute, note: "读数与判据比较"}
-  - {tool: skill.load, tier: READ, note: "失败处置加载 quality_issue；需要新一轮实物加载 build_execution"}
+  - {tool: skill.load, tier: READ, note: "按阶段加载本技能的 handoff、execution 组；失败处置加载 quality_issue；需要新一轮实物加载 build_execution"}
   - {tool: verification.request.create, tier: T0, note: "按已固定的准备记录与其摘要建立请求"}
   - {tool: verification.schedule.propose, tier: T0, note: "提出暂定时段；暂定不是已接受"}
-  - {tool: test.result.compute, tier: T0, note: "按固定依据摘要算判定，结论由代码给出"}
+  - {tool: test.result.compute, tool_group: execution, tier: T0, note: "按固定依据摘要算判定，结论由代码给出"}
   - {tool: verification.preparation.record, tier: T1, note: "图纸/特征、判据、数量/模穴、材料、规程、设备、预期时点与返回形式"}
-  - {tool: verification.method.prepare, tier: T1, note: "方法可用性评估（计划方法）"}
-  - {tool: verification.actual_method.prepare, tier: T1, note: "实际方法评估；与计划方法分别保留"}
-  - {tool: verification.handoff.offer, tier: T1, note: "生产/技术提出交样，带样件与覆盖范围"}
-  - {tool: verification.handoff.accept, tier: T1, note: "品质本人接收；可部分接收，覆盖范围写明"}
-  - {tool: verification.handoff.return, tier: T1, note: "退回缺项，须写原因与下一责任人"}
-  - {tool: verification.schedule.promise, tier: T1, note: "对接收者的承诺窗口；与预测分开"}
-  - {tool: test.run.plan, tier: T1, note: "固定覆盖范围与执行计划"}
-  - {tool: test.run.start, tier: T1, note: "须带计划摘要与真实开始时点"}
-  - {tool: test.results.import, tier: T1, note: "导入实测读数；部分结果写明未完成项与下一责任人"}
-  - {tool: test.run.review, tier: T2-prepare-only, note: "只准备专业复核材料"}
-  - {tool: test.disposition.decide, tier: T2-prepare-only, note: "只准备处置材料；处置由专业具名作出"}
+  - {tool: verification.method.prepare, tool_group: handoff, tier: T1, note: "方法可用性评估（计划方法）"}
+  - {tool: verification.actual_method.prepare, tool_group: handoff, tier: T1, note: "实际方法评估；与计划方法分别保留"}
+  - {tool: verification.handoff.offer, tool_group: handoff, tier: T1, note: "生产/技术提出交样，带样件与覆盖范围"}
+  - {tool: verification.handoff.accept, tool_group: handoff, tier: T1, note: "品质本人接收；可部分接收，覆盖范围写明"}
+  - {tool: verification.handoff.return, tool_group: handoff, tier: T1, note: "退回缺项，须写原因与下一责任人"}
+  - {tool: verification.schedule.promise, tool_group: handoff, tier: T1, note: "对接收者的承诺窗口；与预测分开"}
+  - {tool: test.run.plan, tool_group: execution, tier: T1, note: "固定覆盖范围与执行计划"}
+  - {tool: test.run.start, tool_group: execution, tier: T1, note: "须带计划摘要与真实开始时点"}
+  - {tool: test.results.import, tool_group: execution, tier: T1, note: "导入实测读数；部分结果写明未完成项与下一责任人"}
+  - {tool: test.run.review, tool_group: execution, tier: T2-prepare-only, note: "只准备专业复核材料"}
+  - {tool: test.disposition.decide, tool_group: execution, tier: T2-prepare-only, note: "只准备处置材料；处置由专业具名作出"}
 evidence_policy: |
   实测读数只能来自真实记录（仪器报告、测量原件、页面录入）并带来源与定位；模型不填造读数，也不把摘要当读数。
   合格/不合格由 test.result.compute 按固定依据摘要给出；模型不自判、不改判据。
@@ -78,6 +78,10 @@ preload_when: []
 # test_verification · 验证准备、交接与测试
 
 ## 工具
+
+验证准备（`verification.preparation.record`）、建立请求（`verification.request.create`）、提出暂定时段（`verification.schedule.propose`）以及全部读取/计算工具在加载本技能后立即可用。其余办理先调用 `skill.load(name="test_verification/<组名>")`，下一轮使用返回的工具：
+- `handoff` 计划/实际方法评估、正式承诺时段与交样/接收/退回（`verification.method.prepare`、`verification.actual_method.prepare`、`verification.schedule.promise`、`verification.handoff.offer`、`verification.handoff.accept`、`verification.handoff.return`）。
+- `execution` 测试计划、开始、导入读数、计算判定与复核/处置材料（`test.run.plan`、`test.run.start`、`test.results.import`、`test.result.compute`、`test.run.review`、`test.disposition.decide`）。
 
 1. 固定对象：`request_ref`、`run_ref`、`build_ref`、`sample_refs` 来自页面、触发对象、用户消息或领域读取。用 `build.read`、`build.lot.read`、`build.sample.read`、`test.run.read` 读取当前项目精确 id 与 revision；测试 Run 选择参数为 `test_run_id`，返回 `id` 是测试对象，不是小Pai运行。请求读取仍须页面给出或核对 Run 的固定请求引用，固定请求版本不当作请求最新版。
 2. 准备：`verification.preparation.record`（T1）固定图纸/特征、判据、数量与模穴、材料、规程、设备、预期时点与返回形式 → `verification.request.create`（T0）按该记录与摘要建立请求。

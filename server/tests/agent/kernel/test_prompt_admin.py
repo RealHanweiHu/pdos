@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.agent.governance.prompt_admin import (
     activate,
     assert_evaluation_current,
@@ -14,7 +15,6 @@ from pdos_next.agent.governance.prompt_admin import (
     rollback,
 )
 from pdos_next.agent.kernel.prompts import PromptCatalog
-from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 
 PACKAGE = Path(__file__).resolve().parents[3] / "pdos_next/agent/prompt_packages"
 
@@ -262,3 +262,23 @@ def test_activation_without_a_real_model_comparison_records_what_it_did_before(t
     entry = json.loads((directory / "registry.json").read_text())["history"][-1]
     assert entry["quality_status"] == "not_scored"
     assert not {"quality_verdict", "quality_evaluation_digest"} & set(entry)
+
+
+def test_create_and_register_draft_preserve_declared_capabilities(tmp_path):
+    from pdos_next.agent.kernel.prompts import TEXT_FIRST_REPLY_VERSION
+
+    directory = package(tmp_path)
+    source = PromptCatalog(directory).version(TEXT_FIRST_REPLY_VERSION)
+    draft = create_draft(directory, "2.0.1-p0-draft", source=TEXT_FIRST_REPLY_VERSION)
+    assert draft.capabilities == source.capabilities
+    path = directory / "versions/2.0.1-p0-draft.md"
+    path.write_text(draft.content + "补充一句。\n")
+    registered = register_draft(directory, draft.version)
+    assert registered.capabilities == source.capabilities
+    entry = next(
+        item
+        for item in json.loads((directory / "registry.json").read_text())["versions"]
+        if item["version"] == "2.0.1-p0-draft"
+    )
+    assert entry["capabilities"]["text_first_reply"] is True
+    assert entry["capabilities"]["zh_directory"] is True

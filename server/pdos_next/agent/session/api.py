@@ -43,6 +43,7 @@ from .search_preferences import SearchPreferences
 from .stream_notifications import RunNotifications, wait_for_change
 
 _READABLE_DAILY_STATES = {"queued", "running", "completed"}
+_READABLE_ANSWER_STREAM_STATES = {"queued", "running", "completed", "partial"}
 
 
 class StartInput(StrictModel):
@@ -738,6 +739,10 @@ def router(engine, *, context_dependency, ports: ApiPorts):
                 query = query.where(AgentEvent.body["type"].astext.is_distinct_from(
                     "daily_text_delta"
                 ))
+            if row.reverted_at or row.state not in _READABLE_ANSWER_STREAM_STATES:
+                query = query.where(AgentEvent.body["type"].astext.is_distinct_from(
+                    "answer_text_delta"
+                ))
             rows = s.scalars(
                 query.order_by(AgentEvent.sequence).limit(min(max(page_size, 1), 200))
             ).all()
@@ -823,10 +828,14 @@ def router(engine, *, context_dependency, ports: ApiPorts):
     async def stream(run_id: UUID, request: Request, after: int = 0, ctx=run_dependency):
         # Authenticate before headers, and re-read RLS on every page. Disconnecting
         # the process panel leaves the durable workflow running.
-        initial = await asyncio.to_thread(events, run_id, after, 1, ctx)
+        resume_after = max(0, after)
+        header_id = request.headers.get("last-event-id")
+        if header_id and header_id.isascii() and header_id.isdigit():
+            resume_after = max(resume_after, int(header_id))
+        initial = await asyncio.to_thread(events, run_id, resume_after, 1, ctx)
 
         async def frames(changed):
-            cursor = max(0, after)
+            cursor = resume_after
             first_page = True
             while not await request.is_disconnected():
                 changed.clear()
@@ -865,7 +874,7 @@ def router(engine, *, context_dependency, ports: ApiPorts):
                     return
                 yield ": heartbeat\n\n"
                 # Recheck access even when a grant expires without a new run event.
-                await wait_for_change(changed, 1 if initial["daily_reply"] else 10)
+                await wait_for_change(changed, 1 if initial["daily_reply"] else 2)
 
         async def generate():
             with notifications.subscribe(run_id) as changed:

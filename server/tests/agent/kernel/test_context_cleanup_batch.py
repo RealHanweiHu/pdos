@@ -10,10 +10,10 @@ from copy import deepcopy
 from dataclasses import replace
 from uuid import uuid4
 
-from pdos_next.agent.session.context_admission import fit_messages
-from pdos_next.agent.session.context_observability import call_metrics
-from pdos_next.agent.session.context_cleanup import cleanup_tools
 from pdos_next.agent.kernel.context_runtime import encoded
+from pdos_next.agent.session.context_admission import fit_messages
+from pdos_next.agent.session.context_cleanup import cleanup_tools
+from pdos_next.agent.session.context_observability import call_metrics
 from pdos_next.agent.session.process_view import public_context_metrics
 from tests.agent.kernel.test_gateway import configured_route
 
@@ -204,17 +204,27 @@ def test_invalidation_start_is_the_first_rewritten_message():
     reduced, budget = fit_messages(route(), "fixed", [], bare, compact_tool=compact)
     assert reduced[0] == bare[0] and reduced[2] != bare[2]
     assert budget["cleanup"]["cache_invalidation_from_message"] == 2
-    # With an envelope the same cleanup lists its reductions in the first message.
+    # P202: with an unmodified envelope, tool-only cleanup keeps messages[0]
+    # byte-identical and appends a compact tail notice so cache invalidation
+    # starts at the first cleaned tool message instead of 0.
     main = [*envelope(turns=0), *rounds]
     reduced, budget = fit(main)
-    assert reduced[0] != main[0] and budget["cleanup"]["applied"]
+    assert reduced[0] == main[0] and reduced[2] != main[2] and budget["cleanup"]["applied"]
+    assert reduced[-2] == main[-1]
+    tail = json.loads(reduced[-1]["content"])
+    assert reduced[-1]["role"] == "user"
+    assert tail == {
+        "type": "context_reductions",
+        "source": "runtime_state",
+        "reductions": budget["reductions"],
+    }
     assert {item["kind"] for item in budget["reductions"]} == {"older_tool_result"}
-    assert budget["cleanup"]["cache_invalidation_from_message"] == 0
+    assert budget["cleanup"]["cache_invalidation_from_message"] == 2
     # The same field reaches the observation event and its public projection.
     metrics = call_metrics(budget=budget, usage={"input_tokens": 1}, messages=reduced)
-    assert metrics["cleanup"]["cache_invalidation_from_message"] == 0
+    assert metrics["cleanup"]["cache_invalidation_from_message"] == 2
     public = public_context_metrics({**metrics, "version": 1}, "context_observed")
-    assert public["cleanup"]["cache_invalidation_from_message"] == 0
+    assert public["cleanup"]["cache_invalidation_from_message"] == 2
 
 
 def test_tool_pass_counts_what_the_batch_already_saved():

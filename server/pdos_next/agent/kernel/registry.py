@@ -73,6 +73,8 @@ class ToolSpec:
     # 小Pai only prepares material for this T1 command; the person handles it on the page
     # (P44 item 2). T2 preparation is told by its tier, so this marks T1 ones only.
     prepare_only: bool = False
+    # P202: None inherits ``kind == "write"``; True also gates specialist read/compute tools.
+    skill_gated: bool | None = None
 
     isolations: frozenset[str] = frozenset({"main"})
     subtask: bool = False
@@ -118,10 +120,11 @@ class ToolSpec:
 
         The one source of truth for both ``ToolRegistry.authorize`` and the
         per-call disclosure derivation, so what 小Pai may see cannot drift from
-        what it may call. Every write needs one, T2 preparation included (P76
-        item 4b, replacing P37 item 2): a page that needs it preloads the skill.
+        what it may call. Every write needs one by default, T2 preparation
+        included (P76 item 4b, replacing P37 item 2); specialist read/compute
+        tools may opt in via ``skill_gated=True`` (P202).
         """
-        return self.kind == "write"
+        return self.kind == "write" if self.skill_gated is None else self.skill_gated
 
     @property
     def prepares_only(self):
@@ -218,9 +221,14 @@ class ToolRegistry:
                 if name in skill.operations and enabled(scope, skill)
             ]
             if not skills:
+                if spec.kind == "write":
+                    raise DomainError(
+                        "FORBIDDEN_SCOPE", "写工具需要已加载并已启用的技能包。",
+                        detail={"reason_key": "write_skill_required"},
+                    )
                 raise DomainError(
-                    "FORBIDDEN_SCOPE", "写工具需要已加载并已启用的技能包。",
-                    detail={"reason_key": "write_skill_required"},
+                    "FORBIDDEN_SCOPE", "此工具需要已加载并已启用的技能包。",
+                    detail={"reason_key": "skill_required"},
                 )
         if scope.private_context and not spec.private_context_allowed:
             raise DomainError(

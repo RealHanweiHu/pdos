@@ -71,6 +71,9 @@ BY_REASON = {
     "write_skill_required": (
         "fix_arguments", "先用 skill.load 加载列出这个工具的技能包，再调用。",
     ),
+    "skill_required": (
+        "fix_arguments", "先用 skill.load 加载列出这个工具的技能包，再调用。",
+    ),
     "tool_result_contract": ("stop", "返回内容未通过核对，请查看原候选或回执，不重复办理。"),
     # 11-16: after this refusal the run tried twelve other tools and found no way round.
     "SKILL_NOT_ENABLED": (

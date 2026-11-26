@@ -9,7 +9,7 @@ Child graphs retain their own protocol.
 
 import json
 
-from .prompts import NATIVE_OUTPUT_VERSIONS, RECALL_VERSIONS
+from .prompts import RECALL_VERSIONS, capabilities
 
 LAYOUT_PROMPT_VERSIONS = RECALL_VERSIONS | {"1.2.0-layout-draft", "1.3.0-turn-times-draft"}
 # Byte-frozen: it is part of the reusable prefix of every run.
@@ -18,7 +18,7 @@ NO_SKILL = "No skill is preloaded for this run."
 
 
 def enabled(version, isolation="main"):
-    return isolation == "main" and version in LAYOUT_PROMPT_VERSIONS
+    return isolation == "main" and capabilities(version).wire_layout_v2
 
 
 def _dump(value):
@@ -85,7 +85,7 @@ def arranged(messages, *, version, isolation, skills=()):
         bodies = [{"role": "user", "content": _dump({
             "type": "skill_body", "source": "server", "skill": None, "note": NO_SKILL,
         })}]
-    if version in NATIVE_OUTPUT_VERSIONS:
+    if capabilities(version).native_output:
         # Only the adapter consumes cache_boundary. These marks come from the assembler,
         # never from a string inside a skill, tool result or user goal.
         bodies[-1] = {**bodies[-1], "cache_boundary": "skills"}

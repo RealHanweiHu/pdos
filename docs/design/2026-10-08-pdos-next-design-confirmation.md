@@ -2860,3 +2860,48 @@ availability=not_applicable（须写理由）只豁免值未知/冲突条件；i
 - 不改变：账本核对和来源现查的全部规则；RLS；资料更新后保留原回答并提示的做法；过程、事件流、续接、候选等单次接口的现有核对（事件流读到隐藏运行仍按原样报不可用，前端读到隐藏就不再拉过程）；摘要运行和项目历史回答各自的现有核对。
 - 影响：`agent/session/api.py`（read、history）、`agent/session/session_views.py`（会话列表、会话运行，`source_hidden`）、`agent/session/owner_history.py`（`source_hidden_goal`）、`agent/enterprise_search/assistant_answer.py`（`hidden_runs`、`stored_answer(actual=)`、`SOURCE_CHECK_COLUMNS`）、`agent/enterprise_search/assistant_ledger.py`（`page_pass`、`prefetch`、`page_memo`，D268 缓存的作用域写进注释）、`agent/enterprise_search/assistant_inheritance.py`、`agent/session/conversation.py`（`lineage` 拆出 `_lineage_rows`，校验不变）、`agent/session/context_restart.py`、`agent/session/session_bindings.py`、`agent/session/scope_loader.py`（`authority` 拆出 `_shared_authority`）、`agent/governance/run_reconciliation.py`。原来断言 403 的测试改成断言隐藏形状。
 - 判据：隔离库上 `test_page_source_check_pg.py` 5 项通过：缓存只活在一次核对里，外层核对缓存原样还回；个人页和品类页开关缓存逐条一致，页里有撤回资料、撤销受众授权使续接链断开、会话改绑到保存的提案、partial、没有 run_reconciled 事件的 failed 前轮、对账关闭的前轮；run_reconciled 事件只来自读出的行，覆盖范围外照原样查；三种列表读取的 SQL 条数不随页增长。原来断言 403 的测试改为断言隐藏形状后通过。受影响的 42 个测试文件和干净 HEAD 对照，没有新增失败。计时见 [证据](../reports/evidence/d757-list-hidden-20261125/README.md)：开启核对时，会话列表、会话运行、运行历史的 SQL 是 16、18、15 条，与页大小无关（原来是 144、345、397 条）；两次交替计时共 9 个开关倍数，7 个在 2 倍以内，另两个是 2.04× 和 2.11×（高负载时），余下耗时主要是核对重读本页运行行。
+
+<a id="p202"></a>
+
+### P202 P0-1 工具面瘦身、追加式披露顺序与保缓存上下文清理（2026-11-25 定，依 11-17 授权；对标主流 Agent 评估 P0-1，细化 P37、P76、P148）
+
+- 起因：2026-11-25 对小Pai Agent 系统的全面重评发现三处直接放大固定 Token 税并击穿 KV Prompt Cache 的结构性问题：
+  1. `ToolSpec.requires_loaded_skill` 仅对 `kind == "write"` 为真，导致 6 个专用计算工具（`calc.*`，合计约 4,317 token）及 `work.reference.checklist.read`（约 293 token）在个人聊天、品类问答、项目问答首轮无条件常驻下发；同时 19 个技能包中只有 `work_management` 与 `progress_intake` 使用 `tool_group` 分组懒披露，其余 4 个大型工程技能（`build_execution` 25 写、`test_verification` 15 写、`change_control` 15 写、`quality_issue` 12 写）一加载即吐出全部写工具定义。
+  2. `disclosure.py` 每次按 `sorted(self._specs)` 字母序输出工具列表，运行中途 `skill.load` 新增工具时插到列表中部，击穿后半段工具定义与全部消息前缀的 Prompt Cache。
+  3. `context_admission.py` 与 `context_cleanup.py` 在仅清理旧工具结果（`older_tool_result`）时，仍把 `context_reductions` 写回 `messages[0]` 信封并重拍快照，导致 `cache_invalidation_from_message = 0`、整段对话前缀缓存清零。
+- 决定：
+  1. **专用计算与检查项工具归入技能门控**：`ToolSpec` 新增可选字段 `skill_gated: bool | None = None`，默认沿用 `self.kind == "write"`；`default_registry()` 将全部 6 个 `calc.*` 计算工具与 `work.reference.checklist.read` 标记为 `skill_gated=True`。披露与 `ToolRegistry.authorize` 继续共享同一 `requires_loaded_skill` 事实源，已有全部对应技能均已在 `allowed_operations` 声明这些工具。
+  2. **四大工程技能接入 `tool_group` 按需披露**：`build_execution`（`0.1.5-draft`）、`test_verification`（`0.1.3-draft`）、`change_control`（`0.1.3-draft`）、`quality_issue`（`0.1.4-draft`）参照 `work_management` 与 `progress_intake`（P148/P149），首轮仅保留 2–4 个高频入口写工具，其余写工具按阶段归组，经 `skill.load(name="<skill>/<group>")` 按需展开。技能版本变更照例触发对应 T0 资格重审。
+  3. **追加式工具披露顺序（Append-Only Prefix）**：`disclosure()` / `disclosed_names()` / `disclosure_digest()` 新增可选参数 `previous_order=()`。首轮为空时仍按注册表字母序输出；同一运行内后续轮次传入上一轮已披露顺序，原有工具位置逐项冻结在前、新增工具按字母序追加在尾部，保护基础工具前缀缓存。
+  4. **纯工具清理不再改写 `messages[0]`**：当 `fit_messages()` 未改动信封本身、仅清理旧工具结果时，保持 `messages[0]` 逐字节不变、不触发信封重拍快照，将本次 `older_tool_result` 缩减清单作为独立 `context_reductions` 消息追加到消息尾部；`cache_invalidation_from_message` 落在首个被清理的工具消息位置而非 0。
+- 不改变：不可协商项 1–7；核心只读工具（`assistant.*`、`memory.search`、`conversation.history`、P143 五个项目只读工具等）的免技能可用性；单调增长与撤权即停边界；旧无序披露调用方的默认向后兼容行为。
+- 影响：`agent/kernel/registry.py`、`agent/kernel/disclosure.py`、`agent/kernel/graph.py`、`agent/domain_bindings/tools.py`、`agent/skill_packages/{build_execution,test_verification,change_control,quality_issue}.md`、`agent/session/{context_admission,context_cleanup,context_layout}.py` 及对应单测。
+- 判据：个人/品类/项目首轮常驻工具估算下降 ~4,600 token；四大工程技能首轮工具数下降 50%–75%；同运行 `skill.load` 后 `tools[:len(prev)] == prev`；纯旧工具清理时 `reduced[0] == original[0]` 且 `cache_invalidation_from_message > 0`；无库单测与架构门禁全过。
+
+<a id="p203"></a>
+
+### P203 P0-2 原生正文优先输出协议与业务路径安全流式推送（2026-11-25 定，依 11-17 授权；对标主流 Agent 评估 P0-2，细化 P76、P145、P146）
+
+- 起因：当前业务主图要求凡调用业务工具后一律通过 `pdos_agent_output` 工具参数回传自然语言正文（`summary`），且 `gateway.py` 显式丢弃非 `daily_reply` 运行的全部 `text_delta`。这导致业务运行无法流式呈现正文（W1 首段可见 p50 23.7s / p95 220s，端到端 p50 4.1 分钟）、正文被塞进 JSON 参数易触发转义损坏或截断，且不得不依赖 `daily_reply.py` 脆弱正则分流掩盖延迟。
+- 决定：
+  1. **原生正文优先协议（`text_first_reply` 能力）**：在新协议提示词版本（见 P204 `2.0.0-p0-draft`）下，小Pai 即使在调用读取、检索或写入工具之后，仍可直接以原生 `assistant text` 回复自然语言正文，进入同一 `verify → attach_read_failures → finalize` 核对链路；`ask_clarifying_questions` 继续负责结构化追问，`pdos_agent_output` 保留为可选结构化报告通道（仅在需交付 `task_result` 表格、记忆/约束提议或显式未完成结构时调用）。
+  2. **业务路径安全正文流式通道（`answer_text_delta`）**：
+     - 传输层（`providers/agent_client.py`）对使用 `native_channels` 的主图流式调用，经 `AnswerTextStream` 实时剥离 `<think>...</think>` 思考块并抑制以 `{` / `[` 开头的原始 JSON 文本，按块合并后发出 `{"type": "answer_text_delta", "text": ...}`；`daily_reply` 原有的 `daily_text_delta` 保持零改动。
+     - 网关层（`agent/governance/gateway.py`）仅当 `scope.isolation == "main"` 时透传 `answer_text_delta` 与 `daily_text_delta`，继续屏蔽未过滤的 `text_delta` 与任何隔离子任务的文本分片。
+     - 会话接口（`agent/session/api.py`）对 `answer_text_delta` 执行与 `daily_text_delta` 同等的权限、来源可读性与撤回/失败/取消拦截；运行中 SSE 空闲复查间隔缩至 2 秒。
+     - 前端（`web/src/features/xiaopai/`）在常规运行中订阅 `answer_text_delta` 实时呈现生成中草稿正文，收到 `end` 后无缝交由已核对的 `PaiResponse` 接管，收到 `unavailable` / 失败 / 取消立即清屏。
+- 不改变：不可协商项 1–7；隔离子任务严禁向用户透传未核对原文；最终持久化回答与引用仍以 `verify` 与 `finalize` 结算结果为准；`1.5.1` 活跃提示词的既有报告函数行为保持向后兼容。
+- 影响：`providers/agent_wire.py`、`providers/agent_client.py`、`agent/governance/gateway.py`、`agent/kernel/types.py`、`agent/kernel/graph.py`、`agent/session/api.py`、`web/src/features/xiaopai/{daily-reply-stream.tsx,xiaopai.tsx}`、`web/src/features/categories/create/personal-xiaopai.tsx` 及对应前后端测试。
+- 判据：OpenAI 兼容 / MiniMax / Anthropic 三路流式单测覆盖 `<think>` 剥离、JSON 抑制、分块合并与 `answer_text_delta` 发出；隔离子任务与撤权/取消/失败运行不泄露 `answer_text_delta`；主图在 `text_first_reply` 下工具调用后直接以正文收尾并通过 `verify`；前端 `node --test` 与 `tsc` 全过。
+
+<a id="p204"></a>
+
+### P204 P0-3 声明式提示词能力合同与精简中文提示词草稿 `2.0.0-p0-draft`（2026-11-25 定，依 11-17 授权；对标主流 Agent 评估 P0-3，细化 P145、P195）
+
+- 起因：当前内核、布局、技能加载器与记忆候选模块共 6 处用硬编码提示词版本字符串集合（`NATIVE_OUTPUT_VERSIONS`、`RECALL_VERSIONS`、`LAYOUT_PROMPT_VERSIONS`、`MEMORY_CANDIDATE_PROMPT_VERSIONS`、`ZH_VERSION`、`GROUNDED_REPLY_VERSION`）驱动运行时控制流，每次新增草稿须跨模块改代码；同时当前生效的 `1.5.1-grounded-reply-draft` 长达 15,424 字符（约 5,116 token），挤占注意力与上下文预算。
+- 决定：
+  1. **声明式 `PromptCapabilities`**：在 `agent/kernel/prompts.py` 引入冻结数据类 `PromptCapabilities` 与 `capabilities(version)` 解析器。`prompt_packages/registry.json` 的版本条目支持可选 `"capabilities"` 布尔映射声明能力标志，历史版本通过统一兼容映射保留逐字节一致行为；`graph.py`、`wire_layout.py`、`skills.py`、`memory/candidates.py`、`memory/constraints.py` 改为查询 `capabilities(version)`，同时保留既有版本集合常量导出以兼容外部测试。
+  2. **注册精简中文草稿 `2.0.0-p0-draft`**：新增约 2,100–2,500 字符（<1,700 token，较 `1.5.1` 减少 ~68%）的精简中文系统提示词，在 `registry.json` 中以 `status: "draft"` 登记并声明完整能力（含 `text_first_reply: true`、`stream_assistant_text: true`、`zh_directory: true`、`typed_evidence: true`、`memory_candidates: true`）。按 P195 纪律，保持当前生效提示词仍为 `1.5.1-grounded-reply-draft`，待后续真实模型 A/B 评测通过后再正式激活 `2.0.0-p0-draft`。
+- 不改变：前缀冻结原则（不可协商项 4）；P195 提示词激活与 A/B 门禁；`1.5.1` 及全部历史版本的回放与合同摘要。
+- 影响：`agent/kernel/prompts.py`、`agent/kernel/wire_layout.py`、`agent/kernel/skills.py`、`agent/kernel/graph.py`、`agent/memory/{candidates,constraints}.py`、`agent/prompt_packages/{registry.json,versions/2.0.0-p0-draft.md}` 及对应测试。
+- 判据：内核边界测试 `test_architecture.py` 通过；`PromptCatalog` 支持带/不带 `"capabilities"` 的条目并拒绝非法键/非布尔值；历史版本 `1.0.0`–`1.6.0-zh-draft` 能力映射与既有行为逐项一致；`2.0.0-p0-draft` 字符数与 token 估算显著低于 `1.5.1` 并能完整跑通 `AgentKernel` 原生正文优先回路。

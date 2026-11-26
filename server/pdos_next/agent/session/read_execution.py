@@ -13,7 +13,12 @@ from pydantic import Field, ValidationError, model_serializer, model_validator
 
 from pdos_next.agent.domain_bindings.execution import check_run_binding
 from pdos_next.agent.kernel.bindings import ReadSource, execution_key
-from pdos_next.agent.kernel.disclosure import binding_operations, disclosed_in_run, disclosure
+from pdos_next.agent.kernel.disclosure import (
+    binding_operations,
+    disclosed_in_run,
+    disclosure,
+    recorded_order,
+)
 from pdos_next.agent.session.model_binding import Isolation, ModelBinding, model_facts
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
@@ -142,7 +147,6 @@ def verify_read_source(
         current = registry.get(spec.name)
         if current != spec:
             _deny("read_registry_changed", code="VERSION_CONFLICT")
-        registry.authorize(scope, spec.name, arguments, {}, lambda *_: False)
         if not any(
             item["name"] == spec.name for item in registry.definitions(scope.isolation)
         ):
@@ -157,10 +161,25 @@ def verify_read_source(
             _deny("read_model_call_invalid")
         model = ModelBinding.model_validate(call.execution_binding)
         _model_matches_run(actual, scope, model)
+        loaded_skills = {}
+        for skill_binding in model.loaded_skills:
+            skill = catalog.configuration(skill_binding.key)
+            if (
+                skill is None
+                or skill.version != skill_binding.version
+                or skill.digest != skill_binding.digest
+            ):
+                _deny("read_route_or_registry_changed", code="VERSION_CONFLICT")
+            loaded_skills[skill.key] = skill
+        registry.authorize(scope, spec.name, arguments, loaded_skills, lambda *_: True)
         # A read is only trusted when the call it cites disclosed this tool, which
         # the binding's own loaded skills must imply (see .disclosure).
         disclosed = disclosure(
-            registry, scope.isolation, binding_operations(catalog, model.loaded_skills), scope
+            registry,
+            scope.isolation,
+            binding_operations(catalog, model.loaded_skills),
+            scope,
+            previous_order=recorded_order(actual.versions, scope.isolation),
         )
         if (
             route is None or route.version != model.model_version
