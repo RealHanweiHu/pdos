@@ -35,7 +35,7 @@ def recipient(s, ctx, project, identity):
     return {"id": str(person.id), "name": person.name}
 
 
-def activate(s, ctx, parent, product, plan, proposal, *, adoption=None):
+def activate(s, ctx, parent, product, plan, proposal, *, adoption=None, new_plan=False):
     # These controlled child commands only write work and stage facts. Reuse the
     # sealed definition body within this batch, while each child still checks
     # current authority and source eligibility through its ordinary command.
@@ -47,6 +47,7 @@ def activate(s, ctx, parent, product, plan, proposal, *, adoption=None):
         "plan_id": str(plan.id),
         "views": {},
         "adoption": adoption,
+        "new_plan": new_plan,
     }
     try:
         s.execute(
@@ -175,7 +176,65 @@ def _instantiate_eligible_tasks(
         and (allowed is None or _task_primary_stage(task, checked) in allowed)
     ]
     batch = s.info["npi_activation_definitions"]
+    from pdos_next.agent.domain_bindings.intake_candidates import _event_id as intake_event_id
+    from pdos_next.agent.session.models import AgentEvent
+    from pdos_next.core.models import RequestKey
+    from pdos_next.core.request_proof import request_proof
+
     batch["uncreated_tasks"] = {task.id for task in eligible}
+    batch["project"] = project
+    batch["project_epoch"] = request_proof(s).project_epoch
+    batch["plan"] = plan
+    batch["proposal"] = proposal
+    batch["plan_tasks"] = {task.id: task for task in tasks}
+    batch["created_tasks"] = {}
+    batch["fact_atom_verified"] = False
+    batch["followed_by_actor"] = set()
+    batch["seen_intents"] = set()
+
+    planned_ids = [
+        uuid5(parent.command_id, f"{prefix}:{task.key}")
+        for task in eligible
+        for prefix in ("execution", "assignment")
+    ]
+    if planned_ids:
+        planned_keys = [str(cid) for cid in planned_ids]
+        existing_keys = set(
+            s.scalars(
+                select(RequestKey.key).where(
+                    RequestKey.tenant_id == ctx.tenant_id,
+                    RequestKey.actor_id == ctx.actor_id,
+                    RequestKey.key.in_(planned_keys),
+                )
+            )
+        )
+        batch["absent_request_keys"] = set(planned_keys) - existing_keys
+        intake_ids = [intake_event_id(cid) for cid in planned_ids]
+        candidate_events = set(
+            s.scalars(
+                select(AgentEvent.id).where(
+                    AgentEvent.tenant_id == ctx.tenant_id,
+                    AgentEvent.id.in_(intake_ids),
+                )
+            )
+        )
+        followup_ids = set(
+            s.scalars(
+                select(AgentEvent.body["command"]["command_id"].astext).where(
+                    AgentEvent.tenant_id == ctx.tenant_id,
+                    AgentEvent.body["type"].astext == "domain_candidate",
+                    AgentEvent.body["command"]["command_id"].astext.in_(planned_keys),
+                )
+            )
+        )
+        batch["non_candidate_commands"] = {
+            cid
+            for cid in planned_ids
+            if intake_event_id(cid) not in candidate_events and str(cid) not in followup_ids
+        }
+    else:
+        batch["absent_request_keys"] = set()
+        batch["non_candidate_commands"] = set()
     raw_recipient = proposal.input_snapshot.get("execution_recipient_id")
     recipient_id = (
         _valid_recipient_id(s, ctx, project, raw_recipient) if live_roles else raw_recipient
@@ -250,6 +309,7 @@ def _instantiate_eligible_tasks(
         s.flush()
         s.execute(text("SET CONSTRAINTS work_fact_atom IMMEDIATE"))
         s.execute(text("SET CONSTRAINTS work_fact_atom DEFERRED"))
+        batch["fact_atom_verified"] = True
         for assignment in assignments:
             batch["assignment_id"] = assignment.command_id
             prepared = preview_command(s, ctx, assignment)

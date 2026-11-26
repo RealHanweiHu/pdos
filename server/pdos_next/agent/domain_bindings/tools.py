@@ -48,6 +48,7 @@ READS = frozenset(
         "assistant.comparison.read",
         "assistant.passage.read",
         "memory.search",
+        "my_work.read",
         "project.team.read",
         "supply.commitment.read",
         "work.commitment.read",
@@ -112,6 +113,7 @@ def default_registry():
     from .m3_definition_diff import SCHEMAS as DEFINITION_SCHEMAS
     from .m3_object_reads import SCHEMAS as OBJECT_SCHEMAS
     from .m3_spec_compare import SCHEMAS as COMPARE_SCHEMAS
+    from .personal_work_reads import SCHEMAS as PERSONAL_WORK_SCHEMAS
     from .platform_reads import SCHEMAS as PLATFORM_SCHEMAS
     from .project_object_reads import SCHEMAS as PROJECT_SCHEMAS
     from .project_work_reads import SCHEMAS as PROJECT_WORK_SCHEMAS
@@ -125,6 +127,7 @@ def default_registry():
         **OBJECT_SCHEMAS,
         **COMPARE_SCHEMAS,
         **DEFINITION_SCHEMAS,
+        **PERSONAL_WORK_SCHEMAS,
         **PLATFORM_SCHEMAS,
         **PROJECT_SCHEMAS,
         **PROJECT_WORK_SCHEMAS,
@@ -182,9 +185,10 @@ def default_registry():
                 isolations=isolations(name),
                 subtask=name in {"evidence.extract", "assistant.compare", "assistant.extract"},
                 allowed_scope_echo_fields=frozenset({"category_id", "product_id", "proposal_id"})
-                if name == "assistant.search" else frozenset({"product_id"})
+                if name == "assistant.search" else frozenset({"category_id", "project_id"})
+                if name == "my_work.read" else frozenset({"product_id"})
                 if name in {"product.baseline.read", "platform.read"} else frozenset(),
-                allow_null_scope_echo=name == "assistant.search",
+                allow_null_scope_echo=name in {"assistant.search", "my_work.read"},
                 parallel_safe=name not in {
                     "skill.load", "assistant.search", "assistant.extract",
                     "assistant.citations.read",

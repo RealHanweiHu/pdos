@@ -487,16 +487,37 @@ class PublicWebSnapshot(KernelRow, Base):
 class AgentInput(KernelRow, Base):
     __tablename__ = "agent_run_inputs"
     run_id: Mapped[UUID]
+    waiting_turn_id: Mapped[int | None]
     requester_id: Mapped[UUID]
     idempotency_key: Mapped[str] = mapped_column(String(160))
     payload_digest: Mapped[str] = mapped_column(String(64))
     answers: Mapped[dict] = mapped_column(JSONB)
     __table_args__ = (
         UniqueConstraint("tenant_id", "run_id", "idempotency_key"),
+        UniqueConstraint("tenant_id", "run_id", "waiting_turn_id", name="uq_agent_input_wait"),
+        ForeignKeyConstraint(
+            ["tenant_id", "run_id", "waiting_turn_id"],
+            ["agent_run_events.tenant_id", "agent_run_events.run_id", "agent_run_events.sequence"],
+            name="fk_agent_input_wait",
+        ),
         ForeignKeyConstraint(["tenant_id", "run_id"], ["agent_runs.tenant_id", "agent_runs.id"]),
         ForeignKeyConstraint(
             ["tenant_id", "requester_id"], ["principals.tenant_id", "principals.id"]
         ),
+    )
+
+
+class AgentAnswerOutbox(Base):
+    __tablename__ = "agent_answer_outbox"
+    input_id: Mapped[UUID] = mapped_column(primary_key=True)
+    tenant_id: Mapped[UUID]
+    next_attempt_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), server_default=text("now()")
+    )
+    __table_args__ = (
+        ForeignKeyConstraint(["input_id"], ["agent_run_inputs.id"]),
+        Index("ix_agent_answer_due", "tenant_id", "next_attempt_at", "input_id",
+              postgresql_where=text("next_attempt_at IS NOT NULL")),
     )
 
 

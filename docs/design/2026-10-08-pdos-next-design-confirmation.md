@@ -2811,6 +2811,32 @@ availability=not_applicable（须写理由）只豁免值未知/冲突条件；i
 - 影响：proposal_drafting 在 RFQ 运行里也预加载，改它会改变 RFQ 运行行为，虽然不触发 rfq_extraction 的重审；上线时间按用户审完资格集第十一轮之后定。代码在独立分支 `claude/d749-proposal-skeleton`（基于 `da8163ef`），与主检出未提交的 P190 不改同一函数，合并时两处调用点按“先 P190 投影、再参数补全”的顺序放在一起。
 - 判据：无库与隔离库测试覆盖补全、不一致拒收、参数不在本品类、待映射照写、`proposal.create` 与 `proposal.item.patch` 两条路径、候选补全；真实模型按 D680 的做法验证两轮：品类页预填只产骨架候选且通过校验；本人保存后同一会话继续，规格与商务目标分批写入成功。
 
+<a id="p199"></a>
+
+### P199 普通追问答复绑定提问轮次并经同事务 Outbox 持久投递（2026-11-24 定，依 11-17 授权；欠债总表 D478）
+
+- 起因：欠债总表 D478。既有实现由提问事件生成稳定答复 UUID，但投递依赖提交后的 API 进程，消费端仅校验运行及请求人；提交后进程退出或信号丢失会让运行长期停在等待态，而只按运行查答复可能把历史引用当成本轮回答。
+- 决定：
+  1. 普通答复必须归属一个已持久化的提问事件：`AgentInput.waiting_turn_id` 保存该事件在运行内的序号（与页面已有的 `question_sequence` 同义）；数据库以 `(tenant_id, run_id, waiting_turn_id)` 外键绑定提问事件并对同一组合施加唯一约束（迁移 `s0_0948`，原分支占位 `s0_0992`）。
+  2. 服务器锁定本人运行，按事件账本识别当前等待；路由 Activity 重发提问或丢失完成回执时，以同一模型轮次首次提交等待态前的提问为准；消费 Activity 在原请求人作用域内再次核对等待、输入摘要与运行状态后才交给模型。
+  3. 同一数据库事务写入答复与 Outbox；HTTP 入口首次提交后尝试即时发送，传输故障时仍返回 `202` 交由后台补发；worker 按租户以 `SKIP LOCKED` + 30 秒租约每次领取至多 100 条到期引用，Temporal 接受信号后按输入 UUID 结清，超时可重领，已离开该等待的记录直接结束。信号载荷仅含答复 UUID，派发角色仅能调用受限领取/确认函数，答案正文由消费 Activity 按原作用域读取。
+  4. 调用兼容：同键、同内容、同轮次返回原引用且不再即时重发，跨轮复用同键或同轮换键报错；账本可唯一确定首次普通等待时兼容省略序号的旧调用方，已有等待历史后必须携带 `question_sequence`；模型配置恢复请求绑定对应 `SOURCE_UNAVAILABLE` 等待事件，品类采用保留回执证明，运行中补充消息沿用原入口。
+  5. 迁移与降级：可由旧规则 `uuid5(提问事件 UUID, "answer")` 精确配对的历史输入自动补齐轮次并把仍在等待的入队补发；无法证明归属的历史行保留为历史记录；降级遇“已收到答复但仍在等待的运行”时中止。
+- 影响：`server/pdos_next/agent/session/{api,models,resolution_inputs,run_store,temporal_port}.py`、`server/pdos_next/workflows/worker.py`、`server/migrations/versions/s0_0948_answer_outbox.py`；沿用现有工作流信号与模型提示词，不改系统前缀。
+- 判据：隔离 PG + 本地 Temporal 覆盖迁移往返与旧记录回填、提交后 `os._exit(47)` 进程退出补发、禁用即时信号后后台 worker 自行补发与租约重领、同题跨轮隔离、并发双键唯一约束与 PG 权限矩阵（`tests/agent/kernel/test_answer_outbox_pg.py` 等 13 项全过，[W-B 交接](../reports/evidence/d478-answer-outbox-20261124/handoff.md)）。
+
+<a id="p200"></a>
+
+### P200 预览自足写工具通用确认卡第一批（D712）与免资格私有草稿自动质量降级（D725①）（2026-11-25 定，依 11-17 授权；细化 P165、D712、D725）
+
+- 起因：① 欠债总表 D712：小Pai 可调用的 107 项业务 T0/T1 写操作中仅约 20 项能落盘持久确认卡，其余操作预填后停在工具结果 JSON 中，用户无法在对话区或“要我决定”一键确认；② 欠债总表 D725①：P165 免资格私有草稿直写不经资格记录路径，撤回率或人工修改率越线后不会自动退回 T1 确认。
+- 决定：
+  1. **通用持久确认卡第一批（35 项预览自足写操作）**：在核对运行绑定、已完成模型调用、已加载启用技能，并经提问人干跑预览通过后，写入带防篡改摘要的确定性 `AgentEvent`（`type="domain_candidate", kind="generic"`）；按 `RequestKey → Receipt` 批量投影进候选流、“要我决定”与整包确认接口，并在 `core/service.py` 的 `preview_command()` / `execute()` 核对运行未取消/未撤回、epoch 未变与载荷未篡改；以 `PENDING_CANDIDATE_LIMIT = 52` 设只减不增棘轮（覆盖 55/107 项），并补齐全部 71 项技能披露写工具的 `command_usage.when`（`PENDING_LIMIT` 114→42）。
+  2. **免资格私有草稿纳入自动质量降级**：按 `(租户 × 技能包 × 技能版本 × 模型版本)` 计算撤回率（`>5% / 20`）与人工修改率（`>30% / 50`），任一越线或存在开放 `SkillQualityHold` 时自动退回 T1 一次确认，并在技能质量/资格只读视图返回 `private_draft_exemption`。
+- 不改变：T0/T1/T2 档位、AI 零直接写表、不可协商项 1–7；第二批 52 项需 `inputs()` 的操作按族后续接入，前端 `run-candidates.tsx` 对 `kind="generic"` 的展示接入在 Wave 1 收口。
+- 影响：`server/pdos_next/agent/domain_bindings/{generic_candidates,command_bindings,domain_candidates,private_drafts,execution,host,command_usage}.py`、`command_usage.json`、`server/pdos_next/agent/governance/{skill_quality,skill_qualification}.py`、`server/pdos_next/core/service.py` 及对应单测与 PG 回归。
+- 判据：隔离 PG 11 套测试 70/70 通过（含 `test_private_drafts_quality_pg.py` 3/3、`test_generic_candidates_pg.py` 3/3），非 DB 181/181 通过，`test_every_skill_disclosed_write_tool_has_calling_note` 通过，[W-G 交接](../reports/evidence/wg-backend-d712-d725-20261124/handoff.md)。
+
 <a id="p201"></a>
 
 ### P201 资料不可读的运行在单次读取和各列表里一样显示为隐藏；按页核对的缓存只活在一次核对里（Claude 2026-11-25 定，依 11-17 授权；欠债总表 D757 第二步；细化 10-28 企业依赖结论“扫描失效后历史回答和引用都隐藏”）

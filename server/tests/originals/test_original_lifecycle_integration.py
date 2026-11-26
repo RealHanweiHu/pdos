@@ -567,7 +567,15 @@ def test_reviewed_business_write_advances_reference_epoch_and_invalidates_previe
 
 
 @pytest.mark.parametrize(
-    "change", ["unknown_table", "unknown_column", "disabled_trigger", "disabled_category_trigger"]
+    "change",
+    [
+        "unknown_table",
+        "unknown_column",
+        "unknown_view",
+        "unknown_matview",
+        "disabled_trigger",
+        "disabled_category_trigger",
+    ],
 )
 def test_unreviewed_schema_is_unknown_and_transactional_ddl_is_always_rolled_back(
     lifecycle_work, change
@@ -583,6 +591,12 @@ def test_unreviewed_schema_is_unknown_and_transactional_ddl_is_always_rolled_bac
             )
         elif change == "unknown_column":
             session.execute(text(f'ALTER TABLE public.products ADD COLUMN "{name}" text'))
+        elif change == "unknown_view":
+            session.execute(text(f'CREATE VIEW public."{name}" AS SELECT 1::integer AS id'))
+        elif change == "unknown_matview":
+            session.execute(
+                text(f'CREATE MATERIALIZED VIEW public."{name}" AS SELECT 1::integer AS id')
+            )
         elif change == "disabled_trigger":
             session.execute(
                 text("ALTER TABLE public.artifact_versions DISABLE TRIGGER lifecycle_reference")

@@ -1,6 +1,6 @@
 ---
 key: work_management
-version: 0.1.14-draft
+version: 0.1.15-draft
 purpose: 按真实项目和原件起草任务、计划、阶段办理与外部等待，协助本人分派/承接/提交/验收与逐接收者承诺履行，起草具名状态摘要及风险跟进；不代替实际人员承接、承诺、验收或批准。
 input_schema:
   type: object
@@ -128,6 +128,13 @@ output_schema:
   - unfinished
   title: WireAgentOutput
   type: object
+x-memory:
+  scope_notes:
+    anchors: [project]
+    customer_tag: same_only
+    pinned_only: false
+    budget_tokens: 560
+  scope_recent: {budget_tokens: 400}
 context_schema:
   $ref: context-schemas.json#/profiles/project
 npi_history_schema:

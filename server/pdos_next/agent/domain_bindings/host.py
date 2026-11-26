@@ -197,7 +197,13 @@ class BoundHost:
             from . import private_drafts
 
             # P165: the requester's own private draft needs no qualification.
-            return private_drafts.exempt(session, scope, skill, operation)
+            return private_drafts.exempt(
+                session,
+                scope,
+                skill,
+                operation,
+                model_version=run.versions.get("model_version"),
+            )
 
     def model(self, scope, **kwargs):
         turn, _ = self.model_step(scope, **kwargs)

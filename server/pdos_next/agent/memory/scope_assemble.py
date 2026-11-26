@@ -5,6 +5,8 @@ person can read on the Run's own scope chain (category → product → proposal 
 project), following the loaded skills' memory recipe, keeps same-customer notes
 only, and stays inside the budget. Only an undegraded 约定 goes to the
 constraint zone; everything else is background. Neither zone can be cited.
+Loading a skill with a different effective recipe reselects within its scope
+and budget, keeping the original recency watermark.
 
 D481's lesson is applied here from the start: the Run row keeps only note IDs,
 revisions and zones. The text is read from the version table at every
@@ -189,20 +191,30 @@ def _envelope():
             "how_to_use": HOW_TO_USE}
 
 
-def build(session, run, *, skills=(), now=None):
-    """Select within the recipe and budget: (envelope or None, used refs, omitted)."""
+def _append_if_fits(value, field, item, budget):
     from pdos_next.agent.kernel.context_budget import estimate_tokens
 
+    value[field].append(item)
+    if estimate_tokens(json.dumps(value, ensure_ascii=False)) <= budget:
+        return True
+    value[field].pop()
+    return False
+
+
+def build(session, run, *, skills=(), now=None):
+    """Select within the recipe and budget: (envelope or None, used refs, omitted)."""
     plan = recipe(skills).get("scope_notes")
     if unavailable(run) is not None or plan is None:
         return None, [], 0
     value, used = _envelope(), []
-    for row, labels, zone in candidates(session, run, anchors=plan["anchors"],
-                                        pinned_only=plan.get("pinned_only", False), now=now):
+    available = candidates(session, run, anchors=plan["anchors"],
+                           pinned_only=plan.get("pinned_only", False), now=now)
+    # Reserve the omitted count in the serialized envelope, including its digits.
+    value["omitted"] = len(available)
+    for row, labels, zone in available:
         field = "conventions" if zone == "constraint" else "background"
-        value[field].append(entry(session, row, labels))
-        if estimate_tokens(json.dumps(value, ensure_ascii=False)) > plan["budget_tokens"]:
-            value[field].pop()
+        value["omitted"] -= 1
+        if not _append_if_fits(value, field, entry(session, row, labels), plan["budget_tokens"]):
             value["omitted"] += 1
             continue
         used.append({"note_id": str(row.note_id), "revision": row.revision, "zone": zone,
@@ -224,8 +236,10 @@ def rebuild(session, run, frozen, *, now=None):
         select(ScopeNoteVersion).where(ScopeNoteVersion.note_id.in_(ids)))}
     heads = reads.latest(session, ids)
     value = _envelope()
-    value["omitted"] = int(frozen.get("omitted", 0))
+    value["omitted"] = int(frozen.get("omitted", 0)) + len(refs)
+    budget = frozen.get("recipe", DEFAULT_RECIPE)["scope_notes"]["budget_tokens"]
     for item in refs:
+        value["omitted"] -= 1
         row = versions.get((item["note_id"], item["revision"]))
         head = heads.get(row.note_id) if row is not None else None
         if row is None or head is None or head.lifecycle in {"retired", "withdrawn"}:
@@ -235,8 +249,9 @@ def rebuild(session, run, frozen, *, now=None):
         labels = reads.flags(session, row, now=now)
         if labels is None:
             continue
-        value["conventions" if item["zone"] == "constraint" else "background"].append(
-            entry(session, row, labels))
+        field = "conventions" if item["zone"] == "constraint" else "background"
+        if not _append_if_fits(value, field, entry(session, row, labels), budget):
+            value["omitted"] += 1
     return value if value["conventions"] or value["background"] else None
 
 
@@ -251,21 +266,26 @@ def _record(run, used):
 
 
 def frozen(session, run, *, skills=()):
-    """(team_memory, scope_recent) for this assembly; the selection is fixed per Run."""
+    """Freeze selected references until the effective skill recipe changes."""
     from .recall import ACTIVE
 
     stored = (run.versions or {}).get(KEY)
-    if stored is None:
-        if run.state not in ACTIVE:
-            return None, None
+    plan = recipe(skills)
+    if stored is None and run.state not in ACTIVE:
+        return None, None
+    if stored is None or (run.state in ACTIVE and plan != stored.get("recipe", DEFAULT_RECIPE)):
         _value, used, omitted = build(session, run, skills=skills)
-        plan = recipe(skills)
-        stored = {"used": [{key: item[key] for key in ("note_id", "revision", "zone", "pinned")}
-                           for item in used],
-                  "omitted": omitted,
-                  "recent": ({"as_of": datetime.now(UTC).isoformat(),
-                              "budget_tokens": plan["scope_recent"]["budget_tokens"]}
-                             if "scope_recent" in plan and unavailable(run) is None else None)}
+        # skill.load projects context again. Keep the original recency watermark
+        # while applying the newly loaded skill's anchors and budget.
+        as_of = (stored or {}).get("as_of") or ((stored or {}).get("recent") or {}).get("as_of")
+        as_of = as_of or datetime.now(UTC).isoformat()
+        stored = {
+            "recipe": plan, "as_of": as_of, "omitted": omitted,
+            "used": [{key: item[key] for key in ("note_id", "revision", "zone", "pinned")}
+                     for item in used],
+            "recent": ({"as_of": as_of, "budget_tokens": plan["scope_recent"]["budget_tokens"]}
+                       if "scope_recent" in plan and unavailable(run) is None else None),
+        }
         run.versions = {**run.versions, KEY: stored}
         if used:
             _record(run, used)

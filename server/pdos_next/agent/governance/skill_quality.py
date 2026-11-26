@@ -63,6 +63,9 @@ RULES = (WITHDRAWAL, MODIFICATION, FRAMEWORK)
 # v1.1's wording (P109); modification and framework-check rates gate plans only.
 GATING = {"work_management": (WITHDRAWAL, MODIFICATION, FRAMEWORK)}
 DEFAULT_GATING = (WITHDRAWAL,)
+# D725: unqualified P165 private-draft writes have no prior human case-review
+# qualification, so both withdrawal (>5%/20) and modification (>30%/50) gate them.
+EXEMPT_GATING = (WITHDRAWAL, MODIFICATION)
 
 
 def gating(skill_key):
@@ -160,6 +163,108 @@ def open_hold(session, tenant, skill_key):
         text("SELECT kernel_skill_open_hold(:tenant,:skill)"),
         {"tenant": tenant, "skill": skill_key},
     )
+
+
+def _exempt_since(row: TenantSkillEnablement | None, skill_version: str, model_version: str):
+    """Window start for P165 exempt writes: fresh after matching qualification, else all."""
+    if (
+        row
+        and row.reviewed_at
+        and not row.qualification_revoked
+        and row.qualified_skill_version == skill_version
+        and row.qualified_model_version == model_version
+    ):
+        return row.reviewed_at
+    return None
+
+
+def exempt_breach(
+    session,
+    tenant,
+    row: TenantSkillEnablement | None,
+    skill_version: str | None,
+    model_version: str | None,
+):
+    """First P41 threshold crossed by exempt private-draft writes, or an open hold.
+
+    Fails closed when version identity or counts are unavailable so exempt writes
+    automatically step back to T1 one-confirmation upon breach (D725).
+    """
+    if not row or not skill_version or not model_version:
+        return "unavailable"
+    recorded = open_hold(session, tenant, row.skill_key)
+    if recorded:
+        return recorded
+    since = _exempt_since(row, skill_version, model_version)
+    value = counts(session, tenant, row.skill_key, skill_version, model_version, since)
+    if value is None:
+        return "unavailable"
+    for rule in EXEMPT_GATING:
+        if judge(rule, value)["state"] == "breached":
+            return rule.key
+    return None
+
+
+def exempt_view(session, tenant, skill_key, row: TenantSkillEnablement | None):
+    """Read-only status of P165 private-draft exemption and its D725 quality gate."""
+    from pdos_next.agent.domain_bindings import private_drafts
+    from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+
+    from .skill_qualification import current_model
+
+    skill = SkillCatalog().configuration(skill_key)
+    if skill is None:
+        return None
+    operations = sorted(set(skill.operations) & set(private_drafts.RULES))
+    if not operations:
+        return None
+    model = current_model(session, tenant)
+    model_version = model.metadata.model_version if model else None
+    since = (
+        _exempt_since(row, skill.version, model_version)
+        if row and model_version
+        else None
+    )
+    value = (
+        counts(session, tenant, skill_key, skill.version, model_version, since)
+        if model_version
+        else None
+    )
+    breach_reason = (
+        exempt_breach(session, tenant, row, skill.version, model_version)
+        if row and model_version
+        else None
+    )
+    active = bool(
+        row
+        and row.enabled
+        and not row.quality_paused
+        and not row.qualification_revoked
+        and model
+        and model.enabled
+        and breach_reason is None
+    )
+    return {
+        "operations": operations,
+        "skill_version": skill.version,
+        "model_version": model_version,
+        "since": _iso(since),
+        "active": active,
+        "breach": breach_reason,
+        "metrics": _value(value),
+        "rules": [
+            {
+                "key": rule.key,
+                "label": rule.label,
+                "window": rule.window,
+                "limit": rule.limit,
+                "definition": rule.definition,
+                "gating": True,
+                **judge(rule, value),
+            }
+            for rule in EXEMPT_GATING
+        ],
+    }
 
 
 def qualification_breach(session, tenant, row: TenantSkillEnablement, *, persist=False):
@@ -435,6 +540,7 @@ def view(session, ctx, skill_key):
         },
         "groups": values,
         "current": current,
+        "private_draft_exemption": exempt_view(session, ctx.tenant_id, skill_key, row),
         "model_judgement": False,
     }
 

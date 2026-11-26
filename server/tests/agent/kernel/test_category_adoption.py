@@ -287,14 +287,20 @@ def test_actual_identity_receipt_candidate_and_adoption_are_all_required(ledger,
         resolve(f)
 
 
-def test_ordinary_lookalike_answers_never_gain_server_proof_type(ledger):
-    f = ledger
-    f.entry.answers = {"input_ref": str(f.entry.id), "category_adoption": {
-        key: value for key, value in f.entry.answers.items() if key not in {"type", "proof_version"}
-    }}
-    f.entry.payload_digest = digest(f.entry.answers)
-    result = resolve(f)
-    assert type(result) is dict and not isinstance(result, VerifiedResolution)
+def test_ordinary_lookalike_answers_never_gain_server_proof_type(setup):
+    from tests.agent.kernel.test_transactions import human_session, run
+
+    store, scope = run(setup)
+    store.emit(scope, {"type": "needs_input", "questions": [{"id": "market"}]})
+    with store.transaction(scope, lock=True) as (_, row):
+        row.state = "waiting_input"
+    # A genuine, turn-bound human answer may itself contain receipt-shaped JSON.
+    body = {"input_ref": str(uuid4()), "category_adoption": {"receipt_id": str(uuid4())}}
+    with human_session(setup) as session:
+        ref = record_answers(session, setup.ctx, scope.run_id, answers=body,
+                             idempotency_key="lookalike-answer").id
+    result = adoption.resolve(setup.engine, scope, ref)
+    assert type(result) is dict and result == body
 
 
 @pytest.mark.parametrize("answers,key", [

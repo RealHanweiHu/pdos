@@ -30,7 +30,27 @@ def after_fact(s, ctx, operation, subject):
 
 
 def project(s, ctx, pid, identity, *, lock=False):
+    from pdos_next.core.request_proof import request_proof
+
     require_access(s, ctx, pid, write=lock, lock=lock)
+    batch = s.info.get("npi_activation_definitions")
+    if (
+        batch is not None
+        and batch["transaction"] is s.get_transaction()
+        and batch["scope"] == (ctx.tenant_id, ctx.actor_id, ctx.requester_id, pid)
+        and pid in request_proof(s).scope_locks
+        and batch.get("project_epoch") == request_proof(s).project_epoch
+        and s.get_nested_transaction() is None
+    ):
+        held = batch.get("project")
+        if (
+            held is not None
+            and held.id == identity
+            and held.product_id == pid
+            and held.category_id == ctx.category_id
+            and held.tenant_id == ctx.tenant_id
+        ):
+            return held
     query = select(Project).where(
         Project.tenant_id == ctx.tenant_id,
         Project.category_id == ctx.category_id,
@@ -81,6 +101,40 @@ def current_task_query(tenant_id, project_id, *, states=(), lock=False):
 
 
 def task(s, ctx, pid, task_id, *, revision=None, lock=False, fixed=False):
+    from . import plan_sources
+
+    batch = plan_sources._active_batch(s, ctx, pid)
+    if (
+        batch is not None
+        and batch.get("fact_atom_verified") is True
+        and not fixed
+        and revision in (None, 1)
+        and task_id in batch.get("created_tasks", ())
+    ):
+        row, pointer = batch["created_tasks"][task_id]
+        if (
+            row is not None
+            and pointer is not None
+            and pointer.version_id == row.id
+            and pointer.revision == 1
+            and row.revision == 1
+            and (row.tenant_id, row.category_id, row.product_id)
+            == (ctx.tenant_id, ctx.category_id, pid)
+        ):
+            # SET CONSTRAINTS work_fact_atom IMMEDIATE already verified Receipt,
+            # Audit, Outbox, RequestKey and Current atomically in PostgreSQL.
+            require(
+                digest(row.body) == row.body_sha256, "工作记录摘要无法核对。", "INTEGRITY_MISMATCH"
+            )
+            snapshot = TaskSnapshot.model_validate(row.body)
+            require(
+                snapshot.task_id == row.task_id
+                and snapshot.revision == row.revision
+                and snapshot.state == row.state,
+                "任务快照与固定记录不一致。",
+                "INTEGRITY_MISMATCH",
+            )
+            return row, snapshot, pointer
     pointer = s.scalar(
         select(WorkTaskCurrent)
         .where(

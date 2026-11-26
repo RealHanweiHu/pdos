@@ -96,3 +96,30 @@ async def dispatch_pending_runs(engine, tenant_id, port):
         else:
             delivered += 1
     return {"delivered": delivered, "unavailable": unavailable}
+
+
+async def dispatch_pending_answers(engine, tenant_id, port):
+    """Lease due answer references. Temporal acknowledgement settles an immutable input."""
+    from sqlalchemy import text
+
+    from pdos_next.core.database import tenant_session
+
+    with tenant_session(engine, tenant_id) as session:
+        rows = session.execute(
+            text("SELECT run_id,input_id FROM kernel_claim_answer_deliveries(:tenant)"),
+            {"tenant": tenant_id},
+        ).all()
+    delivered = unavailable = 0
+    for run_id, input_id in rows:
+        try:
+            await port.signal(tenant_id, run_id, input_id)
+        except Exception:
+            unavailable += 1
+            continue
+        with tenant_session(engine, tenant_id) as session:
+            session.execute(
+                text("SELECT kernel_ack_answer_delivery(:tenant,:ref)"),
+                {"tenant": tenant_id, "ref": input_id},
+            )
+        delivered += 1
+    return {"delivered": delivered, "unavailable": unavailable}

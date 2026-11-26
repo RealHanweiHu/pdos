@@ -65,10 +65,30 @@ def require_new_execution(s, ctx, project, plan, fixed):
     require(active is None, "此工作仍有在途执行任务，请维护原任务。", "VERSION_CONFLICT")
 
 
+def _active_batch(s, ctx, pid):
+    batch = s.info.get("npi_activation_definitions")
+    if (
+        batch is not None
+        and batch["transaction"] is s.get_transaction()
+        and batch["scope"] == (ctx.tenant_id, ctx.actor_id, ctx.requester_id, pid)
+        and pid in request_proof(s).scope_locks
+        and s.get_nested_transaction() is None
+    ):
+        return batch
+    return None
+
+
 def resolve(s, ctx, pid, project_id, task):
-    row = s.get(ProjectTask, UUID(str(task["id"])))
-    plan = s.get(PlanRevision, row.plan_id) if row else None
-    proposal = s.get(PlanProposal, plan.proposal_id) if plan else None
+    task_id = UUID(str(task["id"]))
+    batch = _active_batch(s, ctx, pid)
+    row = batch.get("plan_tasks", {}).get(task_id) if batch else None
+    if row is not None and batch.get("plan") and row.plan_id == batch["plan"].id:
+        plan = batch["plan"]
+        proposal = batch.get("proposal")
+    else:
+        row = s.get(ProjectTask, task_id)
+        plan = s.get(PlanRevision, row.plan_id) if row else None
+        proposal = s.get(PlanProposal, plan.proposal_id) if plan else None
     checked = (proposal.input_snapshot.get("npi") or {}).get("checked") if proposal else None
     require(
         checked
@@ -92,11 +112,17 @@ def resolve(s, ctx, pid, project_id, task):
 
 
 def sources_current(s, ctx, pid, basis):
+    from pdos_next.core.service import digest
     from pdos_next.domain.categories.products.definitions import definition_view
     from pdos_next.domain.categories.products.models import DefinitionRevision
 
     actual = resolve(s, ctx, pid, basis["project_id"], basis["task"])
     require(basis == actual, "固定计划来源已变化。", "SOURCE_STALE")
+    batch = _active_batch(s, ctx, pid)
+    proof = request_proof(s) if batch is not None else None
+    source_key = (pid, proof.source_epoch, digest(basis["sources"])) if batch is not None else None
+    if batch is not None and source_key in batch.get("validated_sources", ()):
+        return
     refs, definitions = [], []
     for source in basis["sources"]:
         kind, identity, revision = source["kind"], UUID(source["id"]), source["revision"]
@@ -121,3 +147,5 @@ def sources_current(s, ctx, pid, basis):
     validate_sources(s, ctx, None, extra_refs=refs)
     for item in definitions:
         validate_sources(s, ctx, item)
+    if batch is not None:
+        batch.setdefault("validated_sources", set()).add(source_key)

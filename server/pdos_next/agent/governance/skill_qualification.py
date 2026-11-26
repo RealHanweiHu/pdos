@@ -549,13 +549,14 @@ def reading(session, ctx, key, cursor=None):
         and row.qualified_model_digest == binding["model_digest"]
     )
     pilot = is_pilot(session, ctx.tenant_id)
-    from .skill_quality import qualification_breach
+    from .skill_quality import exempt_view, qualification_breach
 
     downgrade = (
         qualification_breach(session, ctx.tenant_id, row)
         if row and row.reviewed_by and not row.qualification_revoked and not row.quality_paused
         else None
     )
+    exemption = exempt_view(session, ctx.tenant_id, key, row)
     state = (
         "not_recorded"
         if not row or not row.reviewed_by
@@ -623,6 +624,7 @@ def reading(session, ctx, key, cursor=None):
         ],
         "next_cursor": str(batches[19].id) if len(batches) > 20 else None,
         "eval_sets": eval_sets(session, ctx, key, binding),
+        "private_draft_exemption": exemption,
     }
 
 

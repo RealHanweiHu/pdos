@@ -66,6 +66,7 @@ def test_followup_keeps_actual_session_goal_outcome_sources_and_no_old_authority
             "requested_context_selection": None,
             "requested_context_selection_digest": digest(None),
             "context_selection_start_revision": 0,
+            "subtask_routing": 1,
         }
         assert new.session_id == old.session_id and new.requester_id == old.requester_id
         assert new.held_tokens == new.used_tokens == 0
@@ -465,7 +466,9 @@ def test_thirty_turn_history_stays_bounded_and_full_history_is_available(setup):
     bound = scope(setup, previous)
     history = host.project_context(bound, "继续")["conversation"]
     assert estimate_tokens(json.dumps(history, ensure_ascii=False)) <= 4000
-    assert all(t["historical_outcome"]["truncated"] for t in history["turns"])
-    assert all(len(t["historical_outcome"]["summary"]) <= 60 for t in history["turns"][3:])
+    page_turns = [t for t in history["turns"] if not t.get("earlier_match")]
+    assert page_turns and all(t["historical_outcome"]["truncated"] for t in page_turns)
+    assert all(len(t["historical_outcome"]["summary"]) <= 60 for t in page_turns[3:])
+    assert all(t["historical_outcome"] is None for t in history["turns"] if t.get("earlier_match"))
     full = host.conversation_history(bound, {"page_size": 10})
     assert all(t["historical_outcome"]["summary"] == "长" * 1000 for t in full["turns"])

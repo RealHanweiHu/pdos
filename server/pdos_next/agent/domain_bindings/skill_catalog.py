@@ -37,12 +37,18 @@ class SkillCatalog(Catalog):
     evidence_types = {"assistant_extract": ExtractedEvidence, "assistant_compare": ComparedEvidence}
 
     def __init__(self, directory=None, *, prompt_version=None):
+        from pdos_next.agent.memory.scope_assemble import validate_recipe
         from pdos_next.agent.session.context_projection import load_contracts
         from pdos_next.agent.subtasks.extract_schemas import draft_registry
 
         super().__init__(directory, prompt_version=prompt_version, context_loader=load_contracts)
         rows = draft_registry()
         for skill in self._skills.values():
+            if "x-memory" in skill.metadata:
+                # declared_contract gives each skill its own copy of the shared profile.
+                skill.metadata["context_schema"]["x-memory"] = validate_recipe(
+                    skill.metadata.pop("x-memory")
+                )
             preload_conditions(skill.key, skill.metadata["preload_when"])
             for declaration in skill.row_schemas:
                 try:

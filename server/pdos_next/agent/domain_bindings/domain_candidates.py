@@ -21,6 +21,7 @@ G0_KIND = "g0_submit"
 STATUS_OP = "work.status_update.create"
 STATUS_KIND = "status_update"
 INTAKE_KIND = "progress_intake"
+GENERIC_KIND = "generic"
 
 
 def record(session, scope, command, intent_key):
@@ -389,7 +390,8 @@ def project_rows(session, ctx, run, page):
         UUID(event.body["candidate_id"])
         for event in page
         if event.body["type"] == "domain_candidate"
-        and event.body.get("kind") not in {"work_followup", G0_KIND, STATUS_KIND, INTAKE_KIND}
+        and event.body.get("kind")
+        not in {"work_followup", G0_KIND, STATUS_KIND, INTAKE_KIND, GENERIC_KIND}
     ]
     candidates = {
         row.id: row
@@ -412,15 +414,23 @@ def project_rows(session, ctx, run, page):
             else _bound(event, candidates.get(UUID(event.body["candidate_id"])), run)
         )
         for event in page if event.body["type"] != "verification_candidate"
-        and event.body.get("kind") not in {"work_followup", INTAKE_KIND}
+        and event.body.get("kind") not in {"work_followup", INTAKE_KIND, GENERIC_KIND}
     }
+    generic_keys = [
+        event.body.get("command", {}).get("idempotency_key")
+        for event in page
+        if event.body.get("kind") == GENERIC_KIND
+        and isinstance(event.body.get("command"), dict)
+        and isinstance(event.body["command"].get("idempotency_key"), str)
+    ]
+    all_keys = [*(cmd.idempotency_key for cmd in commands.values() if cmd), *generic_keys]
     keys = {
         row.key: row
         for row in session.scalars(
             select(RequestKey).where(
                 RequestKey.tenant_id == ctx.tenant_id,
                 RequestKey.actor_id == ctx.actor_id,
-                RequestKey.key.in_([cmd.idempotency_key for cmd in commands.values() if cmd]),
+                RequestKey.key.in_(all_keys),
             )
         )
     }
@@ -444,6 +454,11 @@ def project_rows(session, ctx, run, page):
             from .intake_candidates import item as intake_item
 
             items.append(intake_item(session, ctx, run, event))
+            continue
+        if event.body.get("kind") == GENERIC_KIND:
+            from .generic_candidates import item as generic_item
+
+            items.append(generic_item(session, ctx, run, event, keys=keys, receipts=receipts))
             continue
         if event.body["type"] == "verification_candidate":
             from pdos_next.agent.enterprise_search.verification_candidate_views import (

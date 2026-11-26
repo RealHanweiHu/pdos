@@ -16,7 +16,12 @@ from migrations import schema_s0_0749 as migration
 from pdos_next.core import models
 from pdos_next.core.database import tenant_session
 from pdos_next.originals.lifecycle.access import NON_CONSUMING, schema_covered
-from pdos_next.originals.lifecycle.catalog import COVERED_COLUMNS, GUARDED, M3_GUARDED
+from pdos_next.originals.lifecycle.catalog import (
+    COVERED_COLUMNS,
+    COVERED_VIEWS,
+    GUARDED,
+    M3_GUARDED,
+)
 from tests.categories.preproject.test_g0 import create, payload
 
 
@@ -47,10 +52,15 @@ def test_inbox_grouping_are_metadata_and_governance_still_requires_both_source_g
 
 
 class Catalog:
-    def __init__(self, *, column=None, missing=None, wrong_function=False):
-        self.columns = [(t, c) for t, columns in COVERED_COLUMNS.items() for c in columns]
+    def __init__(self, *, column=None, view_column=None, missing=None, wrong_function=False):
+        self.columns = [
+            *((t, c, "r") for t, columns in COVERED_COLUMNS.items() for c in columns),
+            *((v, c, "v") for v, columns in COVERED_VIEWS.items() for c in columns),
+        ]
         if column:
-            self.columns.append(column)
+            self.columns.append((*column, "r") if len(column) == 2 else column)
+        if view_column:
+            self.columns.append((*view_column, "v") if len(view_column) == 2 else view_column)
         self.guards = set()
         for name in (*GUARDED, "upload_attempts"):
             if name == "inbox_deliveries":
@@ -124,6 +134,9 @@ def test_each_actual_m3_guard_is_required_for_coverage(table, trigger):
 def test_unknown_columns_tables_and_wrong_guard_implementation_fail_closed():
     assert not schema_covered(Catalog(column=("proposals", "unreviewed_source")))
     assert not schema_covered(Catalog(column=("unreviewed_table", "id")))
+    assert not schema_covered(Catalog(view_column=("unreviewed_view", "id")))
+    assert not schema_covered(Catalog(view_column=("personal_inbox_reminders", "extra_col")))
+    assert not schema_covered(Catalog(column=("unreviewed_matview", "id", "m")))
     assert not schema_covered(Catalog(wrong_function=True))
 
 

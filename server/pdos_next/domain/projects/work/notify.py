@@ -30,6 +30,14 @@ def open_lane(s, ctx, payload):
     """A removed member may still act on their own open task (P56-1), nothing else."""
     task = getattr(payload, "task", None)
     if task is not None:
+        batch = s.info.get("npi_activation_definitions")
+        held = (
+            batch.get("project")
+            if batch is not None and batch["transaction"] is s.get_transaction()
+            else None
+        )
+        if held is not None and held.id == payload.project_id and held.owner_id == ctx.requester_id:
+            return
         handover.open_lane(s, ctx, payload.project_id, "work_task", task.id)
 
 
@@ -40,20 +48,36 @@ def after_task(s, ctx, operation, row):
     recipient = UUID(body["recipient_id"]) if body.get("recipient_id") else None
     latest = {"task_revision": row.revision, "state": row.state}
     human = not ctx.agent_run_id and not ctx.run_id
+    batch = s.info.get("npi_activation_definitions")
+    in_batch = bool(batch is not None and batch["transaction"] is s.get_transaction())
     if operation == CREATE:
         if human:
             notifications.follow(s, ctx, ctx.actor_id, "work_task", task_id, project_id, "created")
+            if in_batch:
+                batch.setdefault("followed_by_actor", set()).add(task_id)
             # A member's new task waits for the project owner to assign it (D659); without
             # this the owner only learns of it if someone @-mentions them.
             if row.state == "proposed":
-                from pdos_next.domain.projects.models import Project
-
-                owner = s.scalar(
-                    select(Project.owner_id).where(
-                        Project.tenant_id == ctx.tenant_id, Project.id == project_id
-                    )
+                batch = s.info.get("npi_activation_definitions")
+                held_project = (
+                    batch.get("project")
+                    if batch is not None
+                    and batch["transaction"] is s.get_transaction()
+                    and batch.get("project") is not None
+                    and batch["project"].id == project_id
+                    else None
                 )
-                if owner is not None:
+                if held_project is not None:
+                    owner = held_project.owner_id
+                else:
+                    from pdos_next.domain.projects.models import Project
+
+                    owner = s.scalar(
+                        select(Project.owner_id).where(
+                            Project.tenant_id == ctx.tenant_id, Project.id == project_id
+                        )
+                    )
+                if owner is not None and owner != ctx.actor_id:
                     notifications.emit(
                         s,
                         ctx,
@@ -124,21 +148,28 @@ def after_task(s, ctx, operation, row):
             latest=latest,
         )
         exclude.append(assignee)
-    if human:
-        notifications.follow(s, ctx, ctx.actor_id, "work_task", task_id, project_id, "commented")
-    notifications.emit_followers(
-        s,
-        ctx,
-        [("work_task", task_id)],
-        "task.returned" if returned else TASK_REASONS[operation],
-        project_id=project_id,
-        kind="work_task",
-        subject_id=task_id,
-        latest=latest,
-        important=True,
-        exclude=exclude,
+    newly_created_in_batch = bool(
+        in_batch
+        and operation == ASSIGN
+        and row.revision == 2
+        and task_id in batch.get("followed_by_actor", ())
     )
-    if operation in {ASSIGN, REVIEW, REVISE}:
+    if human and not newly_created_in_batch:
+        notifications.follow(s, ctx, ctx.actor_id, "work_task", task_id, project_id, "commented")
+    if not newly_created_in_batch:
+        notifications.emit_followers(
+            s,
+            ctx,
+            [("work_task", task_id)],
+            "task.returned" if returned else TASK_REASONS[operation],
+            project_id=project_id,
+            kind="work_task",
+            subject_id=task_id,
+            latest=latest,
+            important=True,
+            exclude=exclude,
+        )
+    if operation in {ASSIGN, REVIEW, REVISE} and not newly_created_in_batch:
         handover.settle(s, ctx, project_id)
 
 

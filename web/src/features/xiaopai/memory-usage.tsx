@@ -13,6 +13,13 @@ export type MemoryUsageValue = {
   scope_notes?: { note_id: string; zone: string; kind_label: string; statement: string; anchor: { kind_label: string; title: string | null }; state: string; changed_since: boolean }[];
 };
 const ZONES: Record<string, string> = { constraints: "口径", aliases: "叫法", background: "背景", search: "检索到" };
+function localDateLabel(value: string) {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const d = new Date(value);
+  return Number.isFinite(d.getTime())
+    ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+    : value.slice(0, 10);
+}
 
 /** "用到了 N 条记忆" under one finished answer (P85). Background only, never a source. */
 export function MemoryUsage({ api, root, runId, status }: { api: Api; root: string; runId: string; status: string }) {
@@ -31,7 +38,7 @@ export function MemoryUsage({ api, root, runId, status }: { api: Api; root: stri
   return <details className={styles.runDetails}>
     <summary>用到了 {usage.count} 条记忆</summary>
     <ul className="space-y-1 text-xs">
-      {usage.items.map(item => <li key={item.run_id}><time dateTime={item.as_of}>{item.as_of.slice(0, 10)}</time> · {item.scope.title} · {item.goal}</li>)}
+      {usage.items.map(item => <li key={item.run_id}><time dateTime={item.as_of}>{localDateLabel(item.as_of)}</time> · {item.scope.title} · {item.goal}</li>)}
       {(usage.notes ?? []).map(item => <li key={item.note_id}>{item.deleted ? "一条记忆条目（已删除，正文已清除）" : <>{ZONES[item.zone] ?? item.kind_label} · {item.text}{item.changed_since ? "（之后已修改）" : ""}</>}</li>)}
       {(usage.scope_notes ?? []).map(item => <li key={`team:${item.note_id}`}>团队备忘 · {item.kind_label} · {item.statement}{item.anchor.title ? `（${item.anchor.kind_label} ${item.anchor.title}）` : ""}{item.state !== "active" ? "（之后已停用或撤回）" : item.changed_since ? "（之后已修改）" : ""}</li>)}
       {usage.sessions.length > 0 && <li>读取了你另外 {usage.sessions.length} 个会话的记录</li>}

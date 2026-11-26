@@ -38,6 +38,13 @@ class MemoryEventFanout:
 class MemoryDailyMaintenance:
     @workflow.run
     async def run(self, reference: dict):
+        if reference.get("task") == "tool_call_copies":
+            return await workflow.execute_activity(
+                "memory_daily_task", reference,
+                start_to_close_timeout=timedelta(minutes=10),
+                heartbeat_timeout=timedelta(minutes=2),
+                retry_policy=RetryPolicy(maximum_attempts=5),
+            )
         results = []
         for task in DAILY_TASKS:
             results.append(await workflow.execute_activity(

@@ -134,6 +134,10 @@ def daily(session, tenant_id, task, *, day=None, now=None):
 def daily_task(engine, value):
     from pdos_next.core.database import tenant_session
 
+    if value["task"] == "tool_call_copies":
+        from .tool_call_copies import daily_clear
+
+        return daily_clear(value)
     with tenant_session(engine, UUID(value["tenant_id"])) as session:
         return daily(session, UUID(value["tenant_id"]), value["task"], day=value["day"])
 
@@ -152,13 +156,19 @@ async def start_daily(client, task_queue, tenant_id, *, today=None):
     from .fanout_workflow import MemoryDailyMaintenance
 
     identity = f"{DAILY_PREFIX}:{UUID(str(tenant_id))}:{day}"
-    try:
-        await client.start_workflow(
-            MemoryDailyMaintenance.run, {"tenant_id": str(tenant_id), "day": day},
-            id=identity, task_queue=task_queue,
-            id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
-            id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE)
-    except WorkflowAlreadyStartedError:
-        pass
+    reference = {"tenant_id": str(tenant_id), "day": day}
+    # A separate run isolates cleanup retries and preserves existing daily histories.
+    jobs = (
+        (identity, reference),
+        (f"{identity}:tool_call_copies", {**reference, "task": "tool_call_copies"}),
+    )
+    for job_id, args in jobs:
+        try:
+            await client.start_workflow(
+                MemoryDailyMaintenance.run, args, id=job_id, task_queue=task_queue,
+                id_conflict_policy=WorkflowIDConflictPolicy.USE_EXISTING,
+                id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE)
+        except WorkflowAlreadyStartedError:
+            pass
     _STARTED[str(tenant_id)] = day
     return identity

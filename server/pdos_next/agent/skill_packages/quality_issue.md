@@ -1,6 +1,6 @@
 ---
 key: quality_issue
-version: 0.1.3-draft
+version: 0.1.4-draft
 purpose: 按来源明确的测量或观察建立与分诊品质问题，登记围堵措施，起草 CAPA 的假设与措施，按固定规则登记复发观察，并为根因结论与 CAPA 有效性复核准备具名决定材料；根因与有效性结论本身由专业本人作出。
 input_schema:
   type: object
@@ -21,6 +21,13 @@ output_schema:
     observation_window: {type: object, description: "复发观察的规则、目标键、起止与覆盖来源；统计由代码回填"}
     unknowns: {type: array, items: {field: string, reason: string}}
     blocking: {type: array, items: {item: string, rule_or_evidence: string, responsible: string}}
+x-memory:
+  scope_notes:
+    anchors: [project, category]
+    customer_tag: same_only
+    pinned_only: false
+    budget_tokens: 600
+  scope_recent: {budget_tokens: 200}
 context_schema: {$ref: "context-schemas.json#/profiles/project"}
 context_requirements:
   - 项目、型号与品类范围（服务器绑定）

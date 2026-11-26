@@ -80,21 +80,21 @@
       "source": "DC-11 档位政策"
     },
     "build.configuration.actual.record": {
-      "when": null,
+      "when": "试制或试产中实际采用的工程/制造配置与计划配置产生差异或已核对时，按真实 observed_at 登记实际配置及逐项差异",
       "produces": "actual_configuration.recorded",
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "v1.1 附录 A"
     },
     "build.create": {
-      "when": null,
+      "when": "已立项项目需要新建一轮制造或试制 Build 时调用，固定计划工程/制造配置、计划数量、验证目标与处置要求",
       "produces": "build.created",
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "v1.1 附录 A"
     },
     "build.engineering.authorize": {
-      "when": null,
+      "when": "Build 准备度评估完成后，准备工程授权材料（含评估版本与摘要、有效期），交工程专业具名本人批准；本工具不执行决定",
       "produces": null,
       "limit": "只能准备具名决定材料，不取得执行身份。",
       "tier": "T2",
@@ -108,14 +108,14 @@
       "source": "DC-11 档位政策"
     },
     "build.manufacturing.authorize": {
-      "when": null,
+      "when": "Build 准备度评估完成后，准备制造授权材料（含评估版本与摘要、有效期），交制造专业具名本人批准；本工具不执行决定",
       "produces": null,
       "limit": "只能准备具名决定材料，不取得执行身份。",
       "tier": "T2",
       "source": "DC-11 档位政策"
     },
     "build.output.record": {
-      "when": null,
+      "when": "Build 产生实物批次时，按批次登记实际产出数量与现场观测；混合配置须拆分为独立批次分别登记",
       "produces": "build.output_recorded",
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
@@ -129,14 +129,14 @@
       "source": "DC-11 档位政策"
     },
     "build.readiness.compute": {
-      "when": null,
+      "when": "根据当前 Build 版本与执行范围调用确定性规则计算准备度评估，结论由代码给出、不由模型打分",
       "produces": "readiness.computed",
       "limit": "确定性引擎。",
       "tier": "T0",
       "source": "v1.1 附录 A"
     },
     "build.sample.allocate": {
-      "when": null,
+      "when": "批次产出样件需要分派去向时，逐件分配样件并记录保管人、位置与用途去向",
       "produces": "sample.allocated",
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
@@ -150,14 +150,14 @@
       "source": "DC-11 档位政策"
     },
     "build.sample.readiness.record": {
-      "when": null,
+      "when": "样件达到实物就绪、返修或状态变更等实际事件时，带原时区与事件来源登记就绪状态；口头意向不记为就绪",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "build.start": {
-      "when": null,
+      "when": "Build 已取得有效的工程与制造双专业授权且核对版本与摘要后，预填正式启动 Build 候选",
       "produces": "build.started",
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
@@ -213,14 +213,14 @@
       "source": "DC-11 档位政策"
     },
     "category.create": {
-      "when": null,
+      "when": "个人对话中完成品类访谈与查重后，预填新品类及初始资料候选；发起人须确认已去除客户身份且不重复建类",
       "produces": "category.created",
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "v1.1 附录 A"
     },
     "category.knowledge.add": {
-      "when": null,
+      "when": "在品类范围内新增已核对来源的品类知识条目（竞品、用户原声、价格带、细分市场等），携带 source_refs；续版已有条目用 supersedes，不覆盖人工值",
       "produces": "category.knowledge_added",
       "limit": "需资格与授权；AI 来源标 `ai_draft`。",
       "tier": "T0",
@@ -297,42 +297,42 @@
       "source": "DC-11 档位政策"
     },
     "change.impact.compute": {
-      "when": null,
+      "when": "变更请求固定快照后，按显式关联计算确定性影响评估；模型待核线索单独列示，不混入显式影响",
       "produces": "change.impact_created",
       "limit": "需当前资格与授权；可按运行撤回。",
       "tier": "T0",
       "source": "v1.1 附录 A"
     },
     "change.implementation.record": {
-      "when": null,
+      "when": "已批准变更单进入实施后，按具体变更条目逐项登记真实实施产出事实",
       "produces": "change.implementation_recorded",
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "v1.1 附录 A"
     },
     "change.order.approve": {
-      "when": null,
+      "when": "变更单与实施计划准备完成后，准备专业批准材料，交对应专业具名本人批准；本工具不执行决定",
       "produces": "change.approved",
       "limit": "只能准备具名决定材料，不取得执行身份。",
       "tier": "T2",
       "source": "v1.1 附录 A"
     },
     "change.order.prepare": {
-      "when": null,
+      "when": "影响评估完成后，结合评估依据预填变更单与具体实施计划候选",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "change.request.create": {
-      "when": null,
+      "when": "来源依据明确时建立工程变更请求，写明受影响根对象与来源引用；无明确来源不建变更请求",
       "produces": "change.requested",
       "limit": "需当前资格与授权；可按运行撤回。",
       "tier": "T0",
       "source": "v1.1 附录 A"
     },
     "change.selection.decide": {
-      "when": null,
+      "when": "变更影响评估产生多条受影响项需要逐项取舍时，准备取舍材料交具名本人决定；本工具不执行决定",
       "produces": null,
       "limit": "只能准备具名决定材料，不取得执行身份。",
       "tier": "T2",
@@ -353,28 +353,28 @@
       "source": "DC-11 档位政策"
     },
     "cost.estimate.compute": {
-      "when": null,
+      "when": "按已固定的 Build 与成本输入版本调用确定性引擎计算成本估算",
       "produces": "cost.estimated",
       "limit": "确定性引擎。",
       "tier": "T0",
       "source": "v1.1 附录 A"
     },
     "cost.inputs.record": {
-      "when": null,
+      "when": "Build 核对成本核算依据时，登记 BOM、工艺、报价、币种、时点、数量与损耗假设等成本输入",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "engineering.bom.revise": {
-      "when": null,
+      "when": "需要发布工程 BOM 新版本时调用，逐行写明物料属性与来源依据",
       "produces": "bom.revised",
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "v1.1 附录 A"
     },
     "engineering.configuration.create": {
-      "when": null,
+      "when": "按已固定的型号定义与 BOM 版本建立新的工程配置版本",
       "produces": "configuration.created",
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
@@ -465,7 +465,7 @@
       "source": "DC-11 档位政策"
     },
     "evidence.link.create": {
-      "when": null,
+      "when": "把本次运行已绑定的原件、快照或 Claim 证据关联到目标对象或条目；只追加来源关联，不改写业务值",
       "produces": "evidence.linked",
       "limit": "需当前资格与授权；可按运行撤回。",
       "tier": "T0",
@@ -514,14 +514,14 @@
       "source": "DC-11 档位政策"
     },
     "integration.handoff.authorize": {
-      "when": null,
+      "when": "放行包完成工程与制造双批准后，准备向 ERP/MES 等外部系统移交的授权材料，交具名本人批准；本工具不执行外发",
       "produces": "external_handoff.authorized",
       "limit": "只能准备具名决定材料，不取得执行身份。",
       "tier": "T2",
       "source": "v1.1 附录 A"
     },
     "integration.receipt.record": {
-      "when": null,
+      "when": "外部移交发出后，按实际回执登记发送成功、对方接收或实际生效事实；结果未知转对账",
       "produces": "external_receipt.recorded",
       "limit": "可信连接器。",
       "tier": "T0",
@@ -590,57 +590,64 @@
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
+    "my_work.read": {
+      "when": "提问人询问自己跨项目有哪些未完成任务、待承接/待验收事项、本人或他人的时间承诺、待评审/决策/到期提醒或外部等待时调用；queue 缺省 all 一次返回各分组汇总与前20条，也可按 tasks/receive/verify/commitments/received/decide/external 单组翻页，并在个人运行中按 category_id 或 project_id 收窄",
+      "produces": null,
+      "limit": "只读，恒按服务器绑定的提问人本人身份和当前权限快照查询，不含来源原件正文；非私密运行不包含私密项目或私密提案中的事项。",
+      "tier": "READ",
+      "source": "v1.1 附录 A"
+    },
     "npi.control_plan.record": {
-      "when": null,
+      "when": "在项目工艺路线下建立或修订检验控制计划草稿版本",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "npi.manufacturing_baseline.publish": {
-      "when": null,
+      "when": "制造基线草稿完备后，准备发布材料交制造专业具名本人正式发布；本工具不执行决定",
       "produces": null,
       "limit": "只能准备具名决定材料，不取得执行身份。",
       "tier": "T2",
       "source": "DC-11 档位政策"
     },
     "npi.manufacturing_baseline.record": {
-      "when": null,
+      "when": "按项目工艺路线与作业/控制文件建立或修订制造基线草稿版本",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "npi.pilot.create": {
-      "when": null,
+      "when": "进入试产阶段时，引用固定的 Build、实际配置与制造基线建立试产记录",
       "produces": "pilot.created",
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "v1.1 附录 A"
     },
     "npi.pilot.result.record": {
-      "when": null,
+      "when": "试产完成后登记实际产出与良率结果；首次通过率与最终合格率分开记录",
       "produces": "pilot.results_recorded",
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "v1.1 附录 A"
     },
     "npi.process.revise": {
-      "when": null,
+      "when": "按固定工程配置建立或修订工艺路线与工序参数新版本",
       "produces": "process.revised",
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "v1.1 附录 A"
     },
     "npi.work_instruction.record": {
-      "when": null,
+      "when": "在项目工艺路线下建立或修订作业指引草稿版本",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "platform.link.create": {
-      "when": null,
+      "when": "用户明确说明已有型号应关联、新建或解除某共用平台且基线缺少该关联时调用，写明兼容范围与平台版本",
       "produces": "platform.linked",
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
@@ -661,14 +668,14 @@
       "source": "DC-11 档位政策"
     },
     "product.definition.draft": {
-      "when": null,
+      "when": "按父定义或来源起草型号定义草稿；只写草稿且不覆盖人工已确认的值",
       "produces": "definition.draft_created",
       "limit": "需当前资格与授权；可按运行撤回。",
       "tier": "T0",
       "source": "v1.1 附录 A"
     },
     "product.definition.item.patch": {
-      "when": null,
+      "when": "对已有型号定义做条目级增量修改；只改 AI 起草且尚未被人工确认的条目",
       "produces": "definition.item_patched",
       "limit": "需资格与授权；署 AI 名、可撤回。",
       "tier": "T0",
@@ -682,7 +689,7 @@
       "source": "v1.1 附录 A"
     },
     "product.variant.rebase": {
-      "when": null,
+      "when": "父型号定义更新后，需要把派生变体变基到新父版本并逐项明确继承或覆盖选择时调用",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
@@ -703,14 +710,14 @@
       "source": "v1.1 附录 A"
     },
     "proposal.g0.decide": {
-      "when": null,
+      "when": "提案已提交 G0 评审后，仅为非负责人的评审人准备处置表材料；最终批准或退回由评审人具名办理",
       "produces": "proposal.g0_decided",
       "limit": "仅准备/不可代决定；评审人不得为负责人。",
       "tier": "T2",
       "source": "v1.1 附录 A"
     },
     "proposal.g0.submit": {
-      "when": null,
+      "when": "提案内容与提交前检查就绪后，预填提交 G0 评审候选（指定评审人）；仅提案负责人本人可确认提交",
       "produces": "proposal.g0_submitted",
       "limit": "仅提案负责人本人。",
       "tier": "T1",
@@ -759,63 +766,63 @@
       "source": "v1.1 附录 A"
     },
     "quality.capa.actions.complete": {
-      "when": null,
+      "when": "CAPA 纠正预防措施已实际实施完成时，按措施逐条登记完成情况并引用实际产出",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "quality.capa.draft": {
-      "when": null,
+      "when": "针对已建立的质量问题起草根因假设、纠正预防措施与验证要求草稿，标为 ai_draft",
       "produces": "capa.drafted",
       "limit": "需当前资格与授权；可按运行撤回。",
       "tier": "T0",
       "source": "v1.1 附录 A"
     },
     "quality.capa.followup.link": {
-      "when": null,
+      "when": "把 CAPA 措施落地后的实际产出、变更或验证记录关联回对应措施",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "quality.capa.observation.record": {
-      "when": null,
+      "when": "CAPA 措施进入观察期后，按固定规则、目标键与时间窗登记复发观察结果及覆盖来源",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "quality.capa.verification.candidate.record": {
-      "when": null,
+      "when": "CAPA 整改产出与测试证据齐备后，准备有效性复核的候选配对与映射关系",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "quality.capa.verification.review": {
-      "when": null,
+      "when": "有效性复核候选就绪后，准备复核材料交独立品质专业具名本人判定；本工具不执行决定",
       "produces": null,
       "limit": "只能准备具名决定材料，不取得执行身份。",
       "tier": "T2",
       "source": "DC-11 档位政策"
     },
     "quality.issue.containment.record": {
-      "when": null,
+      "when": "需要立即控制不良影响范围时登记临时围堵动作；围堵是临时措施，不替代根因处置",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "quality.issue.create": {
-      "when": null,
+      "when": "测试运行、实测读数或现场事件有明确失败来源时建立质量问题；同一失败不重复建单",
       "produces": "issue.created",
       "limit": "需当前资格与授权；可按运行撤回。",
       "tier": "T0",
       "source": "v1.1 附录 A"
     },
     "quality.issue.merge": {
-      "when": null,
+      "when": "两条以上质量问题具有同一失败依据时预填合并候选，写明依据与保留主问题",
       "produces": "issues.merged",
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
@@ -829,49 +836,49 @@
       "source": "DC-11 档位政策"
     },
     "quality.issue.root_cause.decide": {
-      "when": null,
+      "when": "问题调查与证据齐备后，准备根因结论材料交具名本人决定；本工具不执行决定",
       "produces": null,
       "limit": "只能准备具名决定材料，不取得执行身份。",
       "tier": "T2",
       "source": "DC-11 档位政策"
     },
     "quality.issue.triage": {
-      "when": null,
+      "when": "对已建立的质量问题做严重度分级、责任专业分流与处置去向判断",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "release.engineering.approve": {
-      "when": null,
+      "when": "放行包组装完成后，准备工程发布批准材料（含适用范围、限制与有效期），交工程专业具名本人批准",
       "produces": "release.engineering_approved",
       "limit": "只能准备具名决定材料，不取得执行身份。",
       "tier": "T2",
       "source": "v1.1 附录 A"
     },
     "release.exception.decide": {
-      "when": null,
+      "when": "放行检查存在未闭环项但确需有限放行时，准备例外材料（检查项、限制与风险控制）交具名本人决定",
       "produces": null,
       "limit": "只能准备具名决定材料，不取得执行身份。",
       "tier": "T2",
       "source": "DC-11 档位政策"
     },
     "release.exception.withdraw": {
-      "when": null,
+      "when": "已批准的有限放行例外不再适用或需提前终止时，准备撤回材料交具名本人办理",
       "produces": null,
       "limit": "只能准备具名决定材料，不取得执行身份。",
       "tier": "T2",
       "source": "DC-11 档位政策"
     },
     "release.manufacturing.approve": {
-      "when": null,
+      "when": "放行包组装完成后，准备制造放行批准材料（含适用范围、限制与有效期），交制造专业具名本人批准",
       "produces": "release.manufacturing_approved",
       "limit": "只能准备具名决定材料，不取得执行身份。",
       "tier": "T2",
       "source": "v1.1 附录 A"
     },
     "release.package.assemble": {
-      "when": null,
+      "when": "按固定主体配置与放行范围汇总定义、双配置、验证与试产记录组装放行包；缺项如实留空",
       "produces": "release.package_assembled",
       "limit": "需当前资格与授权；可按运行撤回。",
       "tier": "T0",
@@ -906,7 +913,7 @@
       "source": "工具规格原有描述"
     },
     "research.snapshot.register": {
-      "when": null,
+      "when": "将本次隔离调研中已核对读取的公开网页快照正式登记到当前品类或提案来源，供后续 Claim 和条目引用",
       "produces": "research.snapshot_registered",
       "limit": "需当前资格与授权；可按运行撤回。",
       "tier": "T0",
@@ -920,42 +927,42 @@
       "source": "DC-11 档位政策"
     },
     "supply.kit.compute": {
-      "when": null,
+      "when": "按已固定的 Build 与供应快照版本调用确定性引擎计算齐套结果",
       "produces": "kit.computed",
       "limit": "确定性引擎。",
       "tier": "T0",
       "source": "v1.1 附录 A"
     },
     "supply.snapshot.record": {
-      "when": null,
+      "when": "Build 评估物料齐套前，按采集来源登记需求、承诺、在途、库存与实际可用供应快照",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "test.disposition.decide": {
-      "when": null,
+      "when": "测试运行复核后出现不合格或偏差需做让步、返工、报废等处置时，准备处置材料交专业具名本人决定",
       "produces": "test.disposition_decided",
       "limit": "只能准备具名决定材料，不取得执行身份。",
       "tier": "T2",
       "source": "v1.1 附录 A"
     },
     "test.result.compute": {
-      "when": null,
+      "when": "实测读数导入且固定依据摘要后，调用确定性引擎按判据计算通过或失败判定，结论由代码给出",
       "produces": "test.result_computed",
       "limit": "确定性引擎。",
       "tier": "T0",
       "source": "v1.1 附录 A"
     },
     "test.results.import": {
-      "when": null,
+      "when": "按采集来源导入某测试 Run 的原始实测读数；部分导入须写明未完成项与下一责任人",
       "produces": "test.results_imported",
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "v1.1 附录 A"
     },
     "test.run.plan": {
-      "when": null,
+      "when": "按已建立的验证请求固定测试覆盖范围与执行计划，生成可复核的计划摘要",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
@@ -969,77 +976,77 @@
       "source": "DC-11 档位政策"
     },
     "test.run.review": {
-      "when": null,
+      "when": "测试结果判定完成后，准备专业复核材料交独立品质人员具名复核；本工具不执行决定",
       "produces": null,
       "limit": "只能准备具名决定材料，不取得执行身份。",
       "tier": "T2",
       "source": "DC-11 档位政策"
     },
     "test.run.start": {
-      "when": null,
+      "when": "测试 Run 计划已固定且具备开工条件时，携带计划摘要与真实开始时点登记开测",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "verification.actual_method.prepare": {
-      "when": null,
+      "when": "实际执行前核对实测方法、设备与夹具可用性；与原计划方法评估分别保留",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "verification.handoff.accept": {
-      "when": null,
+      "when": "验证方收到交样后由品质本人核对并接收样件；可部分接收，须写明实际覆盖范围",
       "produces": "handoff.accepted",
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "v1.1 附录 A"
     },
     "verification.handoff.offer": {
-      "when": null,
+      "when": "生产或技术方备好样件交付验证时，列出样件清单、覆盖范围与交样时间提出交接",
       "produces": "handoff.offered",
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "v1.1 附录 A"
     },
     "verification.handoff.return": {
-      "when": null,
+      "when": "交样数量、状态或资料不满足验证条件时退回缺项，写明退回原因与下一责任人",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "verification.method.prepare": {
-      "when": null,
+      "when": "建立验证请求前对计划测试方法、标准与资源的可用性做预评估",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "verification.preparation.record": {
-      "when": null,
+      "when": "发起正式测试前固定验证准备内容（图纸/特征、判据、数量/模穴、材料、规程、设备、预期时点与返回形式）",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "verification.request.create": {
-      "when": null,
+      "when": "按已确认固定的验证准备记录及其内容摘要建立正式验证请求",
       "produces": "verification.requested",
       "limit": "需当前资格与授权；可按运行撤回。",
       "tier": "T0",
       "source": "v1.1 附录 A"
     },
     "verification.schedule.promise": {
-      "when": null,
+      "when": "验证方在固定测试计划后，对接收者作出正式开测时间窗口承诺；承诺与预测分开记录",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "verification.schedule.propose": {
-      "when": null,
+      "when": "根据验证请求与资源意向提出暂定排期时段；暂定建议不等于已接受承诺",
       "produces": "verification.schedule_proposed",
       "limit": "需当前资格与授权；可按运行撤回。",
       "tier": "T0",

@@ -1,6 +1,7 @@
 """Calling notes are a registered, required part of a command; no DB, model or network."""
 
 import pytest
+
 from pdos_next.agent.domain_bindings.command_usage import PENDING_LIMIT, pending, registry, require
 from pdos_next.agent.domain_bindings.tools import COMPUTE, M3_TIERS, READS, default_registry
 from pdos_next.core.contracts import PAYLOADS
@@ -25,6 +26,21 @@ def test_unwritten_notes_may_only_decrease():
         f"{len(pending())} commands lack 何时调用, above the {PENDING_LIMIT} ratchet; "
         "write the note instead of raising the cap"
     )
+
+
+def test_every_skill_disclosed_write_tool_has_calling_note():
+    from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+
+    catalog, known = SkillCatalog(), registry()
+    missing = []
+    for entry in catalog.index:
+        skill = catalog.configuration(entry["key"])
+        if not skill:
+            continue
+        for op in sorted(skill.operations):
+            if op in known and known[op].tier != "READ" and not known[op].written:
+                missing.append((entry["key"], op))
+    assert missing == [], f"Skill-disclosed write tools lack 何时调用: {missing}"
 
 
 def test_no_description_is_generated_from_the_name_alone():

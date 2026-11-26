@@ -75,7 +75,7 @@ def test_pending_episode_is_indexed_through_temporal_and_only_references_enter_h
         environment = await WorkflowEnvironment.start_local(dev_server_existing_path=str(BINARY))
         try:
             client = environment.client
-            activities = Activities(setup.engine, KernelStore(setup.engine), None)
+            activities = Activities(setup.engine, None)
             with ThreadPoolExecutor(max_workers=2) as executor:
                 async with Worker(client, task_queue=QUEUE, workflows=[MemoryEpisodeIndex],
                                   activities=[activities.memory_episode_index],
