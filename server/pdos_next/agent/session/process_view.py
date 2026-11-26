@@ -4,7 +4,7 @@ import math
 import re
 from uuid import UUID, uuid4
 
-from sqlalchemy import case, func, literal, select
+from sqlalchemy import case, func, literal, or_, select
 
 from pdos_next.core.clock import now
 from pdos_next.core.models import Artifact
@@ -168,6 +168,17 @@ def read_process(
     session, run, *, before=None, source_cursor=None, receipt_cursor=None, page_size=25
 ):
     kind = AgentEvent.body["type"].astext
+    turn = AgentEvent.body["turn"]
+    # Old events without a numbered turn are individually meaningful. Pick the
+    # first sequence of each numbered start over the whole run before paging.
+    first_starts = select(func.min(AgentEvent.sequence)).where(
+        AgentEvent.run_id == run.id, kind == "model_started",
+        func.jsonb_typeof(turn) == "number",
+    ).group_by(turn).correlate(None)
+    visible_event = or_(
+        kind != "model_started", func.jsonb_typeof(turn).is_distinct_from("number"),
+        AgentEvent.sequence.in_(first_starts),
+    )
     query = select(
         AgentEvent.id,
         AgentEvent.sequence,
@@ -181,11 +192,12 @@ def read_process(
         AgentEvent.body["omitted"].label("context_omitted"),
         AgentEvent.body["issues"].label("context_issues"),
         _metric_columns(kind),
-    ).where(AgentEvent.run_id == run.id, kind.in_(KINDS))
+    ).where(AgentEvent.run_id == run.id, kind.in_(KINDS), visible_event)
     if before is not None:
         if not session.scalar(
             select(AgentEvent.id).where(
-                AgentEvent.run_id == run.id, AgentEvent.sequence == before, kind.in_(KINDS)
+                AgentEvent.run_id == run.id, AgentEvent.sequence == before,
+                kind.in_(KINDS), visible_event,
             )
         ):
             raise DomainError("FORBIDDEN_SCOPE", "过程游标不属于当前运行的公开步骤。", 403)

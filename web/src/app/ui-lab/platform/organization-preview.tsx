@@ -76,7 +76,7 @@ function ProjectLink({
     </button>
   );
 }
-export function ProjectMembershipSelect({
+function ProjectMembershipSelect({
   controller: c,
   id,
   disabled,

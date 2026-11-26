@@ -105,6 +105,9 @@ class SyntheticClient:
                         "matched_count": 999,
                     }
                 }
+        schema_props = (kwargs.get("output_schema") or {}).get("properties") or {}
+        if "rows" in payload and "rows" in schema_props:
+            return ModelTurn(structured=payload, usage=ProviderUsage(10, 2))
         if self.alternate_shape:
             if "rows" in payload:
                 payload = {"result": payload}
@@ -377,7 +380,11 @@ def test_version_metadata_is_citable_only_when_printed_on_a_read_page(setup, pri
                 call = turn.calls[0]
                 args = {**call.arguments, "page_chars": 40}
                 return replace(turn, calls=(call.model_copy(update={"arguments": args}),))
-            rows = turn.structured["result"]["rows"]
+            rows = (
+                turn.structured["rows"]
+                if "rows" in turn.structured
+                else turn.structured["result"]["rows"]
+            )
             rows.append({**rows[0], "statement": "记录中的版本标识", "quote": version_text})
             return turn
 

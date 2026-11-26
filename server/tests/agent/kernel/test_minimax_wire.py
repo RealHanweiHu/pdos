@@ -8,6 +8,7 @@ import pytest
 from pydantic import ValidationError
 
 from pdos_next.agent.domain_bindings.category_candidate import CategoryCandidateInput
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.governance.qualification_binding import fingerprint, model_identity
 from pdos_next.domain.categories.preproject.schemas import ProposalCreate
 from pdos_next.errors import DomainError
@@ -28,6 +29,10 @@ from pdos_next.providers.types import ProviderError
 from tests.agent.kernel.test_native_protocols import SCHEMA, TOOLS, reply, route
 
 PRIVATE = "SYNTHETIC_PRIVATE_REASONING_NOT_A_PUBLIC_RESULT"
+# P206: argument repair walks each tool's registered input_schema, so the decoding
+# tests send the actual registered definitions, as the gateway does.
+BUSINESS = [default_registry().get(name).definition()
+            for name in ("category.create", "proposal.create", "proposal.item.patch")]
 
 
 def minimax():
@@ -133,7 +138,7 @@ def test_minimax_proposal_arrays_reach_domain_validation_and_replay_original_wir
         groups = {"items": [{**section, "source_refs": []}]}
     value, message = proposal_reply(groups)
     configured = minimax()
-    turn = parse_turn(value, configured)
+    turn = parse_turn(value, configured, tools=BUSINESS)
     parsed = ProposalCreate.model_validate(turn.calls[0].arguments)
     assert [item.kind for item in parsed.groups.items] == (
         ["section", "option"] if layout == "many" else ["section"]
@@ -147,11 +152,11 @@ def test_minimax_proposal_arrays_reach_domain_validation_and_replay_original_wir
     native_arguments = json.loads(message["tool_calls"][0]["function"]["arguments"])
     for stored_arguments in (arguments, native_arguments):
         call["arguments"] = stored_arguments
-        body = request_body(configured, "fixed", history, TOOLS, SCHEMA, False)
+        body = request_body(configured, "fixed", history, [*TOOLS, *BUSINESS], SCHEMA, False)
         assert body["messages"][1] == message
     call["arguments"] = {**arguments, "title": "changed"}
     with pytest.raises(DomainError, match="原模型协议续接"):
-        request_body(configured, "fixed", history, TOOLS, SCHEMA, False)
+        request_body(configured, "fixed", history, [*TOOLS, *BUSINESS], SCHEMA, False)
 
 
 @pytest.mark.parametrize(("groups", "path"), [
@@ -168,7 +173,7 @@ def test_minimax_proposal_arrays_reach_domain_validation_and_replay_original_wir
 ])
 def test_minimax_proposal_still_rejects_invalid_arguments(groups, path):
     value, _ = proposal_reply(groups)
-    turn = parse_turn(value, minimax())
+    turn = parse_turn(value, minimax(), tools=BUSINESS)
     with pytest.raises(ValidationError) as error:
         ProposalCreate.model_validate(turn.calls[0].arguments)
     assert path in [item["loc"] for item in error.value.errors()]
@@ -178,9 +183,9 @@ def test_proposal_array_envelope_is_scoped_to_minimax_m3_and_proposal_create():
     groups = {"items": {"item": []}}
     value, message = proposal_reply(groups)
     for configured in (route("openai-compatible"), replace(minimax(), model="MiniMax-M3.1-Flash")):
-        assert parse_turn(value, configured).calls[0].arguments["groups"] == groups
+        assert parse_turn(value, configured, tools=BUSINESS).calls[0].arguments["groups"] == groups
     message["tool_calls"][0]["function"]["name"] = tool_name("proposal.item.patch")
-    assert parse_turn(value, minimax()).calls[0].arguments["groups"] == groups
+    assert parse_turn(value, minimax(), tools=BUSINESS).calls[0].arguments["groups"] == groups
 
 
 def test_category_lists_decode_only_at_typed_fields_and_replay_original_message():
@@ -195,25 +200,26 @@ def test_category_lists_decode_only_at_typed_fields_and_replay_original_message(
     message = value["choices"][0]["message"]
     function = {"name": tool_name("category.create"), "arguments": json.dumps(args)}
     message["tool_calls"][0]["function"] = function
-    turn = parse_turn(value, minimax())
+    turn = parse_turn(value, minimax(), tools=BUSINESS)
     decoded = turn.calls[0].arguments
     rows = CategoryCandidateInput.model_validate(decoded).groups.knowledge
     assert rows[0].content["includes"] == ["整机", "附件"]
     assert rows[0].content["material"] == {"item": ["原文"]}
     assert rows[1].content["jtbd"] == ["维护设备"]
     history = assistant(turn)
-    assert restore_assistant(minimax(), history) == [message]
+    assert restore_assistant(minimax(), history, tools=BUSINESS) == [message]
     history["tool_calls"][0]["arguments"] = args
-    assert restore_assistant(minimax(), history) == [message]
+    assert restore_assistant(minimax(), history, tools=BUSINESS) == [message]
     assert json.loads(function["arguments"]) == args
     for configured in (route("openai-compatible"), replace(minimax(), model="Other")):
-        assert parse_turn(value, configured).calls[0].arguments == args
+        assert parse_turn(value, configured, tools=BUSINESS).calls[0].arguments == args
     # An extra key or a malformed element must still reach the normal field error.
     for malformed in ({"item": [], "extra": True}, {"item": [123]}):
         boundary["includes"] = malformed
         function["arguments"] = json.dumps(args)
         with pytest.raises(ValidationError):
-            CategoryCandidateInput.model_validate(parse_turn(value, minimax()).calls[0].arguments)
+            CategoryCandidateInput.model_validate(
+                parse_turn(value, minimax(), tools=BUSINESS).calls[0].arguments)
 
 
 def test_category_empty_fields_retain_native_replay_and_keep_unexpected_values_invalid():
@@ -228,21 +234,21 @@ def test_category_empty_fields_retain_native_replay_and_keep_unexpected_values_i
     native["tool_calls"][0]["function"] = {
         "name": tool_name("category.create"), "arguments": json.dumps(args),
     }
-    turn = parse_turn(value, minimax())
+    turn = parse_turn(value, minimax(), tools=BUSINESS)
     groups = turn.calls[0].arguments["groups"]
     assert groups["parameters"] == [{"name": "压力", "standard_condition": None,
                                     "method": {"unit": "keep"}, "direction": {}}]
     assert groups["knowledge"][1]["content"] == {"prices": [], "metrics": [],
                                                  "features": [{"value": False}]}
     history = assistant(turn)
-    assert restore_assistant(minimax(), history) == [native]
+    assert restore_assistant(minimax(), history, tools=BUSINESS) == [native]
     historical = json.loads(json.dumps(args))
     historical["groups"]["knowledge"][0]["content"]["includes"] = ["整机"]
     history["tool_calls"][0]["arguments"] = historical
-    assert restore_assistant(minimax(), history) == [native]
+    assert restore_assistant(minimax(), history, tools=BUSINESS) == [native]
     historical["groups"]["parameters"][0]["name"] = "篡改"
     with pytest.raises(DomainError):
-        restore_assistant(minimax(), history)
+        restore_assistant(minimax(), history, tools=BUSINESS)
 
 
 def test_replay_keeps_an_old_batch_with_a_decoded_proposal_and_raw_category():
@@ -252,12 +258,12 @@ def test_replay_keeps_an_old_batch_with_a_decoded_proposal_and_raw_category():
         "id": "category-2", "type": "function",
         "function": {"name": tool_name("category.create"), "arguments": json.dumps(args)},
     })
-    stored = assistant(parse_turn(value, minimax()))
+    stored = assistant(parse_turn(value, minimax(), tools=BUSINESS))
     stored["tool_calls"][1]["arguments"] = args
-    assert restore_assistant(minimax(), stored) == [native]
+    assert restore_assistant(minimax(), stored, tools=BUSINESS) == [native]
     stored["tool_calls"][1]["arguments"] = {"groups": {}}
     with pytest.raises(DomainError):
-        restore_assistant(minimax(), stored)
+        restore_assistant(minimax(), stored, tools=BUSINESS)
 
 
 @pytest.mark.parametrize("inline", [False, True])

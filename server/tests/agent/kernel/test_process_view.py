@@ -8,8 +8,8 @@ from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.session.models import AgentEvent, AgentRun
-from pdos_next.agent.session.run_store import cancel_run
 from pdos_next.agent.session.process_view import read_process, record_state
+from pdos_next.agent.session.run_store import cancel_run
 from pdos_next.core.clock import now, using_clock
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, Grant
@@ -135,6 +135,8 @@ def test_timeline_uses_bounded_complete_pages_and_ignores_provider_delta_volume(
                     else {"type": "model_started", "turn": sequence},
                 )
             )
+    # A late retry of turn 3 lands on a different page from the first start.
+    store.emit(scope, {"type": "model_started", "turn": 3})
     base = path(setup, scope) + "/process?page_size=7"
     data = setup.client.get(base, headers=setup.headers).json()
     observed, cursor = [row["sequence"] for row in data["steps"]], data["next_before"]
@@ -146,6 +148,7 @@ def test_timeline_uses_bounded_complete_pages_and_ignores_provider_delta_volume(
         observed += [row["sequence"] for row in data["steps"]]
         cursor = data["next_before"]
     assert sorted(observed) == list(range(3, 76, 3)) and len(set(observed)) == 25
+    assert setup.client.get(base + "&before=76", headers=setup.headers).status_code == 403
     assert setup.client.get(base + "&before=2", headers=setup.headers).status_code == 403
     assert (
         setup.client.get(

@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P01",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 5.4,
+  "clarifications": [],
+  "run_id": "df262e15-193f-4a77-a0e4-9cc1e5835a91",
+  "tenant_id": "08ceafe1-bc6a-44ec-9201-2ef210df01ed",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 11316,
+  "held_tokens": 0,
+  "answer": "你好！我是小Pai，在 PDOS 里帮你处理汽车充气泵品类的工作。\n\n你可以直接说要做什么，比如：梳理品类边界和用户场景、比较竞品参数、整理客户 RFQ 需求、起草立项提案、准备验证测试、办变更或放行交接。要我先从哪一件开始？",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.0-p0-draft",
+    "prompt_digest": "faa08cc6a5dc8eb7041e9c2ba600202187f21f03e7320cf81aeed437bbb1b9cf",
+    "system_digest": "ce4e7be4e9f5ce2b5945b7592ab733d3cf584a085cc322fe4e9f00fc8b982358",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -3,6 +3,7 @@
 import hashlib
 import io
 import zipfile
+from collections import Counter
 from datetime import date, datetime, time
 from decimal import Decimal
 from xml.etree import ElementTree
@@ -359,6 +360,7 @@ def _pdf(content: bytes, limits: ParseLimits):
         _fail("MEDIA_TYPE_MISMATCH", "PDF original must contain a PDF header")
     try:
         from pypdf import PdfReader
+        from pypdf.errors import PdfReadError
     except ImportError as exc:
         raise ParseFailure(
             "PARSER_UNAVAILABLE", "PDF parser is unavailable", retryable=True
@@ -395,7 +397,25 @@ def _pdf(content: bytes, limits: ParseLimits):
             stream = page.get_contents()
             if stream is not None and len(stream.get_data()) > limits.max_zip_expanded_bytes:
                 _fail("DOCUMENT_LIMIT", "PDF page stream exceeds the configured limit")
-            text = page.extract_text() or ""
+            # Fixed-width columns preserve the row that each table value belongs to.
+            # Keep rotated text and avoid synthesizing blank rows from vertical spacing.
+            try:
+                text = page.extract_text(
+                    extraction_mode="layout", layout_mode_space_vertically=False,
+                    layout_mode_strip_rotated=False,
+                )
+            except (PdfReadError, ValueError, LookupError, ZeroDivisionError, NotImplementedError):
+                text = ""
+            # Layout may omit e.g. Form XObject text even on a nonempty page.
+            # Compare glyph counts: columns can legitimately reorder every word.
+            try:
+                plain = page.extract_text() or ""
+            except (PdfReadError, ValueError, LookupError, ZeroDivisionError, NotImplementedError):
+                if not text.strip():
+                    raise
+                plain = ""
+            if Counter("".join(plain.split())) - Counter("".join(text.split())):
+                text = plain
             if text.strip():
                 values.add(text, SourceLocation("page", page=number))
             else:

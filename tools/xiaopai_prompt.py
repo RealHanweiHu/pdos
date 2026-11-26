@@ -20,7 +20,7 @@ from pdos_next.agent.governance.prompt_admin import (  # noqa: E402
     register_draft,
     rollback,
 )
-from pdos_next.agent.kernel.prompts import NATIVE_OUTPUT_VERSIONS, PromptCatalog  # noqa: E402
+from pdos_next.agent.kernel.prompts import PromptCatalog, capabilities  # noqa: E402
 from xiaopai_context_admission_baseline import evaluate as evaluate_admission  # noqa: E402
 
 PACKAGE = SERVER / "pdos_next/agent/prompt_packages"
@@ -112,8 +112,9 @@ def evaluate_ab(package, questions_path, expanded_path, baseline, candidate):
     second_prefix = second["production_fixed_prefix"]
     for field in ("tool_definitions_sha256", "output_schema_sha256", "tool_count"):
         if (field == "output_schema_sha256"
-                and NATIVE_OUTPUT_VERSIONS.intersection({baseline, candidate})):
-            continue  # P145 binds a different reporting protocol to this prompt version.
+                and (capabilities(baseline).native_output
+                     or capabilities(candidate).native_output)):
+            continue  # P145/P204 binds a different reporting protocol to this prompt version.
         if first_prefix[field] != second_prefix[field]:
             raise ValueError("A/B inputs differ outside the prompt")
     baseline_cases = {case["case_id"]: case for case in first["cases"]}
@@ -246,6 +247,11 @@ def main():
         help="ab.json from tools/xiaopai_prompt_ab.py: the same-question real-model result "
         "(optional; a candidate it found worse is refused)",
     )
+    activation.add_argument(
+        "--semantic-evaluation", type=Path,
+        help="semantic.json from tools/xiaopai_prompt_judge.py: position-debiased semantic "
+        "scores bound to --quality-evaluation (optional; refuses candidate_worse)",
+    )
     restoration = commands.add_parser("rollback")
     restoration.add_argument("version")
     restoration.add_argument("--expected-active", required=True)
@@ -296,6 +302,8 @@ def main():
             current_sources=lambda: source_hashes(package, args.questions, args.expanded_inputs),
             quality=json.loads(args.quality_evaluation.read_text())
             if args.quality_evaluation else None,
+            semantic=json.loads(args.semantic_evaluation.read_text())
+            if args.semantic_evaluation else None,
         )
         print(json.dumps({"active": prompt.version, "digest": prompt.digest}))
     elif args.command == "rollback":

@@ -1,6 +1,6 @@
 # 完整体验预览 · 设计上下文
 
-这是既有 PDOS 产品世界的扩展候选。业务权威是仓库 v1.1；视觉权威是 `docs/design/2026-08-09-ui-baseline.md`。不要从此目录推导出新的业务规则或生产权限。
+本目录保留已确认的交互演示，仅作视觉参照。正式页面从业务功能目录和共享 UI 组件导入实现。演示可复用正式项目目录的展示组件 `ProjectDirectoryView`，演示数据和状态只在 `/ui-lab/platform` 路由内使用。业务权威是仓库 v1.1；视觉权威是 `docs/design/2026-08-09-ui-baseline.md`。不要从此目录推导出新的业务规则或生产权限。
 
 完整设计说明：`docs/design/2026-10-23-pdos-full-product-ui-candidate.md`。
 

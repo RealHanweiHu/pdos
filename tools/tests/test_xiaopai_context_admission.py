@@ -84,19 +84,18 @@ def test_production_prefix_rejects_old_profiles_and_admits_large_lower_bounds(ba
     assert all(registry.get(name).kind != "write" for name in names)
     assert value["production_fixed_prefix"]["tool_count"] == len(names) == 37
     assert value["provider_calls"] == value["database_operations"] == 0
-    # D599 (2026-11-18): the fixed prefix passed 16,384 once the memory tools joined
-    # it (1.0.0 measures 16,445), so F16384 is now a profile it overflows, like F8192.
-    # The working profiles are F48000 and F64000; the ceiling below keeps the prefix
-    # under half of the smaller one, so growth is still noticed.
-    assert 16384 < value["production_fixed_prefix"]["fixed_admission_tokens"] < 24000
+    # P202 + P204 (2.0.1-p0-draft activated via P195 A/B): slimming the always-on tool
+    # surface to 37 and switching to the concise Chinese prompt brought the fixed prefix
+    # back below 16,384 (~15,417 tokens), so F8192 still overflows while F16384/F48000/
+    # F64000 admit the lower bound.
+    assert 8192 < value["production_fixed_prefix"]["fixed_admission_tokens"] < 16384
     for case in value["cases"]:
-        for focus in (8192, 16384):
-            probe = case["profiles"][str(focus)]
-            assert probe["status"] == "CONTEXT_INCOMPLETE"
-            assert probe["reason_key"] == "fixed_context_exceeds_window"
-            assert probe["context_budget"]["focus"] == focus
-            assert probe["recovery"]["action"] == "configure_model_context_window"
-        for focus in (48000, 64000):
+        probe = case["profiles"]["8192"]
+        assert probe["status"] == "CONTEXT_INCOMPLETE"
+        assert probe["reason_key"] == "fixed_context_exceeds_window"
+        assert probe["context_budget"]["focus"] == 8192
+        assert probe["recovery"]["action"] == "configure_model_context_window"
+        for focus in (16384, 48000, 64000):
             probe = case["profiles"][str(focus)]
             assert probe["status"] == "admitted_lower_bound_only"
             assert probe["context_budget"]["focus"] == focus

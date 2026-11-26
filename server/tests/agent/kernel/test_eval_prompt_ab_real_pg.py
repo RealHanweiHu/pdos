@@ -46,13 +46,13 @@ from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
 
 from pdos_next.agent.domain_bindings import command_usage
+from pdos_next.agent.kernel.prompts import PromptCatalog
 from pdos_next.agent.session.activities import KernelActivities
 from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentToolCall
-from pdos_next.agent.kernel.prompts import PromptCatalog
 from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
 from pdos_next.api import create_app
-from pdos_next.workflows.worker import graph_plugin
 from pdos_next.workflows.subtask_graph import SubtaskGraphWork
+from pdos_next.workflows.worker import graph_plugin
 from pdos_next.workflows.xiaopai_graph import XiaopaiGraphWork
 from tests.agent.enterprise_search.test_retrieval_pg import index, register
 from tests.agent.memory import test_eval_memory_timeline_real_pg as timeline_real
@@ -109,8 +109,13 @@ def use_arm(monkeypatch):
     monkeypatch.setattr(timeline_real, "SOURCE", SOURCE)
     version = ARM.get("prompt_version")
     if version:
+        from pdos_next.agent.kernel import daily_reply
+
         monkeypatch.setattr(PromptCatalog, "active",
                             property(lambda self: self.version(version)))
+        # Keep standalone probes on the main prompt under evaluation rather than
+        # diverting them to xiaopai.daily@1.0.0.
+        monkeypatch.setattr(daily_reply, "eligible", lambda *_, **__: False)
     if ARM.get("model"):
         def host_config(tmp_path, tenant):
             source = json.loads(Path(SOURCE).read_text())
@@ -261,6 +266,9 @@ def test_real_model_answers_probe(setup, tmp_path, monkeypatch, probe):
     if path is None:
         pytest.skip("Already observed")
     use_arm(monkeypatch)
+    # P133: isolated subtasks (assistant.extract / assistant.compare) store sealed private
+    # transcripts under PDOS_OBJECT_ROOT; without it material_store() returns None.
+    monkeypatch.setenv("PDOS_OBJECT_ROOT", str(tmp_path / "objects"))
     before = probe.get("before", [])
     # The first turn's documents are there before anything runs; later turns add theirs.
     provide(setup, (before[0] if before else probe).get("documents", []))

@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P02",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 16.2,
+  "clarifications": [],
+  "run_id": "8f9e70b4-4d33-41e6-b164-45392a879ba2",
+  "tenant_id": "0ee34fd2-6195-42f4-82b5-f264fb9f18b5",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 11561,
+  "held_tokens": 0,
+  "answer": "DFMEA（设计失效模式与影响分析）是在产品设计阶段用的系统分析方法：把零件或功能拆开，逐个列出可能的失效模式，再分析各自的后果、发生概率和可探测性，并按风险优先级排序，驱动设计改进。\n\n核心作用是把\"设计缺陷\"在图纸冻结前抓出来，而不是等到样机试制或用户投诉时才发现；配套的评分表（S/O/D 与 RPN）用来决定先改哪个、先做验证哪个。\n\n在你们的充气泵品类里，典型会落到电机过热、密封泄漏、压力读数不准、电池续航不足这类失效模式上——需要的话，我可以按你们已立项型号的实际结构把它展开成一份 DFMEA 表。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.0-p0-draft",
+    "prompt_digest": "faa08cc6a5dc8eb7041e9c2ba600202187f21f03e7320cf81aeed437bbb1b9cf",
+    "system_digest": "ce4e7be4e9f5ce2b5945b7592ab733d3cf584a085cc322fe4e9f00fc8b982358",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

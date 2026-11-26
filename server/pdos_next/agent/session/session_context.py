@@ -115,9 +115,8 @@ class SessionBindings:
                 value["project"]["current_facts"] = current_facts
         if has_history:
             from pdos_next.agent.kernel.prompts import (
-                NATIVE_OUTPUT_VERSIONS,
-                RECALL_VERSIONS,
                 PromptCatalog,
+                capabilities,
                 dated,
             )
             from pdos_next.core.service import digest
@@ -133,11 +132,12 @@ class SessionBindings:
                     )
                     if version is None:
                         version = PromptCatalog().active.version
+                    caps = capabilities(version)
                     frozen = memory(
                         session, current, readers=getattr(self, "_history_readers", {}),
                         access_out=access, dated=dated(version),
-                        recall=version in RECALL_VERSIONS,
-                        boundaries=version in NATIVE_OUTPUT_VERSIONS,
+                        recall=caps.history_recall,
+                        boundaries=caps.native_output,
                     )
                     if current.state in {"queued", "running", "waiting_input"}:
                         current.versions = {
@@ -254,9 +254,8 @@ class SessionBindings:
 
     def conversation_history(self, scope, arguments):
         from pdos_next.agent.kernel.prompts import (
-            NATIVE_OUTPUT_VERSIONS,
-            RECALL_VERSIONS,
             PromptCatalog,
+            capabilities,
             dated,
         )
         from pdos_next.core.service import digest
@@ -273,12 +272,13 @@ class SessionBindings:
             version = run.versions.get("prompt_identities", {}).get("main", {}).get("version")
             if version is None:
                 version = PromptCatalog().active.version
+            caps = capabilities(version)
             value = memory(session, run, readers=getattr(self, "_history_readers", {}),
                            before=payload.before, page_size=payload.page_size,
                            include_research_rows=payload.include_research_rows, layered=False,
                            access_out=access, dated=dated(version),
-                           recall=version in RECALL_VERSIONS,
-                           boundaries=version in NATIVE_OUTPUT_VERSIONS)
+                           recall=caps.history_recall,
+                           boundaries=caps.native_output)
             key = f"{payload.before or ''}:{payload.page_size}:{payload.include_research_rows}"
             pages = run.versions.get("conversation_history_pages", {})
             access = {**pages.get(key, {}).get("access", {}), **access}

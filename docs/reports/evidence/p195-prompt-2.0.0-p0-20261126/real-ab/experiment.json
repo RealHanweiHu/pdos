@@ -1,0 +1,19 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "p195-2.0.0-p0-20261126",
+  "baseline": "A",
+  "repeats": 2,
+  "question": "P0 精简中文提示词 2.0.0-p0-draft（原生正文优先 + 业务安全流式 + 声明式能力）与现行 1.5.1-grounded-reply-draft 在 12 道标准探针上同题 A/B 对比，是否零退步且显著降低 token 与时延？",
+  "arms": {
+    "A": {
+      "label": "现行 1.5.1",
+      "prompt_version": "1.5.1-grounded-reply-draft",
+      "model": "MiniMax-M3"
+    },
+    "B": {
+      "label": "候选 2.0.0-p0-draft",
+      "prompt_version": "2.0.0-p0-draft",
+      "model": "MiniMax-M3"
+    }
+  }
+}

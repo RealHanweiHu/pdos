@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P02",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 9.0,
+  "clarifications": [],
+  "run_id": "92d07d38-9974-463e-962f-482cb558efec",
+  "tenant_id": "ae095f95-e241-4f64-818c-ffbf936772c6",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 11642,
+  "held_tokens": 0,
+  "answer": "DFMEA（Design Failure Mode and Effects Analysis，设计失效模式与影响分析）是一种在产品设计阶段就提前排查风险的方法：把产品结构逐层拆开，逐个部件推想\"它可能怎么失效\"，评估失效的严重度、发生频度和可探测度，据此排出整改优先级并定出改进措施。\n\n在汽车充气泵这类产品上，它通常和 PFMEA（过程失效分析）、控制计划配套使用——DFMEA 管\"设计本身先天带的毛病\"，PFMEA 管\"生产过程做出来的偏差\"，两者结合才构成完整的风险闭环。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.0-p0-draft",
+    "prompt_digest": "faa08cc6a5dc8eb7041e9c2ba600202187f21f03e7320cf81aeed437bbb1b9cf",
+    "system_digest": "ce4e7be4e9f5ce2b5945b7592ab733d3cf584a085cc322fe4e9f00fc8b982358",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

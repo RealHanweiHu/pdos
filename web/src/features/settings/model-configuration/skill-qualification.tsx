@@ -6,6 +6,7 @@ import { skillTitle, type SkillReading } from "@/lib/agent-skills";
 import { assessments, blankReview, dimensions, hasCurrentPromptBinding, matchesQualificationReceipt, parseQualificationPending, qualificationPendingKey, severities, type CaseReference, type QualificationCommand, type QualificationPreview, type QualificationReading, type QualificationReceipt, type RecoverableQualificationCommand, type ReviewCase } from "@/features/settings/lib/skill-qualification";
 import { proofClockCurrent } from "@/lib/proof-clock";
 import { SkillQualityHoldsBanner, SkillQualityPanel, useQualityHolds } from "@/features/settings/model-configuration/skill-quality";
+import { PrivateDraftExemptionStatus } from "@/features/settings/model-configuration/private-draft-exemption";
 import { SkillEvalSets } from "@/features/settings/model-configuration/skill-eval-sets";
 import type { WorkspaceTransport } from "@/lib/workspace-api";
 
@@ -99,6 +100,8 @@ export function ConnectedSkillQualification({ api, principalId, categoryId, cata
     {skill && <Button variant="outline" disabled={frozen} onClick={() => void run(current => load(skill, current).then(() => undefined))}>刷新审阅与资格</Button>}
     {reading && <>
       <div className="space-y-2 rounded-lg bg-muted/40 p-3 text-sm"><p className="font-medium">{states[reading.qualification.state] ?? reading.qualification.state}</p><p className="break-all">技能 {reading.skill_version ?? "已移除"} · 模型 {reading.model_label ?? "未登记"} / {reading.model_version ?? "未登记"}</p><p>{reading.pilot ? "已登记试点租户" : "当前租户未登记为试点"} · {reading.enabled ? "技能已启用" : "技能未启用"} · 状态第 {reading.revision} 版</p>{reading.qualification.reviewed_by_name && <p>最近资格审阅人：{reading.qualification.reviewed_by_name} · {reading.qualification.case_count} 个案例</p>}<p>自动写入仍逐次核对当前权限、来源、协议及预算；正式批准与发布保留具名办理。</p></div>
+      {/* D725②: admins read the thresholds in the quality panel below; everyone else sees the state. */}
+      <PrivateDraftExemptionStatus value={(reading as QualificationReading & { private_draft_exemption?: unknown }).private_draft_exemption} compact={reading.can_edit} />
       {reading.can_edit && <SkillQualityPanel key={reading.skill_key} api={api} skill={reading.skill_key} categoryId={categoryId} categoryRevision={reading.category_revision} onChanged={() => { setHoldsEpoch(value => value + 1); void run(current => load(skill, current).then(() => undefined)); }} />}
       {reading.can_edit && <SkillEvalSets api={api} skill={reading.skill_key} categoryId={categoryId} categoryRevision={reading.category_revision} sets={reading.eval_sets ?? []} canEdit={!frozen} onRegistered={() => void run(current => load(skill, current).then(() => undefined))} />}
       <details open className="space-y-3"><summary className="cursor-pointer font-medium text-sm">登记本人案例审阅</summary>

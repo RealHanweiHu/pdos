@@ -261,3 +261,56 @@ test("D715: when the server says the confirmation lapsed, the same candidate is 
   assert.match(c.text(), /研究来源登记已保存/); assert.equal(storage.size, 0);
  } finally { c.unmount(); }
 });
+
+// D712: a generic candidate (server-recorded after checking run, model call and loaded skill).
+const domain = load(path.join(webRoot, "src/lib/domain-candidate.ts"));
+const genericCommand = { command_id: "66666666-6666-4666-8666-666666666666", idempotency_key: `agent:${run}:model:77777777-7777-4777-8777-777777777777:0`, category_id: category, product_id: "88888888-8888-4888-8888-888888888888", operation: "work.task.review", expected_revision: 3, source_read_set: [{ artifact_id: snapshot, expected_revision: 1 }], payload: { project_id: "99999999-9999-4999-8999-999999999999", decision: "accepted", reason: "报告与原件一致" } };
+const genericItem = { kind: "generic", event_id: event, sequence: 2, state: "pending", operation: genericCommand.operation, command_id: genericCommand.command_id, idempotency_key: genericCommand.idempotency_key, command: genericCommand, receipt: null, summary: { label: "验收任务成果", title: "报告与原件一致" } };
+
+test("generic candidates are bound only as this run's frozen model command", () => {
+ assert.equal(domain.boundCandidateCommand(genericCommand, category, run, event, "generic"), true);
+ // Without the generic kind the command is not one of the client's dedicated candidates.
+ assert.equal(domain.boundCandidateCommand(genericCommand, category, run, event), false);
+ assert.equal(domain.boundCandidateCommand({ ...genericCommand, idempotency_key: "agent:other-run:model:x:0" }, category, run, event, "generic"), false);
+ assert.equal(domain.boundCandidateCommand({ ...genericCommand, operation: "ai.skill.qualify" }, category, run, event, "generic"), false);
+ assert.equal(domain.boundCandidateCommand({ ...genericCommand, payload: { ...genericCommand.payload, approval_token: "x" } }, category, run, event, "generic"), false);
+ assert.equal(domain.boundCandidateCommand(genericCommand, category, run, "not-a-uuid", "generic"), false);
+ assert.equal(domain.candidateLabel(genericItem), "验收任务成果");
+ assert.equal(domain.candidateLabel({ ...genericItem, summary: { label: " ", title: "x" } }), "验收任务成果");
+ assert.equal(domain.candidateTitle(genericItem), "报告与原件一致");
+ assert.equal(domain.candidateTitle({ ...genericItem, summary: { label: "验收任务成果", title: "验收任务成果" } }), "");
+});
+
+test("the client's generic labels mirror the server's closed allowlist exactly", () => {
+ const source = readFileSync(path.resolve(webRoot, "../server/pdos_next/agent/domain_bindings/generic_candidates.py"), "utf8");
+ const block = source.slice(source.indexOf("OPERATION_LABELS: dict[str, str] = {"), source.indexOf("OPERATIONS = frozenset(OPERATION_LABELS)"));
+ const server = Object.fromEntries([...block.matchAll(/"([a-z_.]+)": "([^"]+)"/g)].map(match => [match[1], match[2]]));
+ assert.ok(Object.keys(server).length > 0);
+ assert.deepEqual(domain.genericCandidateLabels, server);
+});
+
+test("a generic candidate shows the server label and title, previews, and saves with one confirmation", async () => {
+ storage.clear(); let committed = false, previews = 0; const writes = [];
+ const api = async (url, body) => {
+  if (url.includes("/candidates")) return { run_id: run, items: [committed ? { ...genericItem, state: "adopted", command: null, receipt: { id: "receipt-g", operation: "work.task.review", subject_id: "task", subject_type: "work_task", result: {} } } : genericItem], next_cursor: null };
+  if (url.endsWith("/preview")) { previews++; return { command: { ...body, payload: { ...body.payload, confirmation_token: "generic-preview-token" } }, expires_at: "2099-01-01T00:00:00Z", review: { effect: "登记本次验收" } }; }
+  writes.push(structuredClone(body)); committed = true; return { id: "receipt-g", operation: "work.task.review", subject_id: "task", subject_type: "work_task", result: {} };
+ };
+ const c = session(api);
+ try {
+  await c.settle(); assert.match(c.text(), /验收任务成果/); assert.match(c.text(), /报告与原件一致/);
+  await c.click("核对并预览验收任务成果"); assert.equal(previews, 1); assert.equal(writes.length, 0);
+  await c.click("确认保存"); assert.equal(writes.length, 1);
+  assert.equal(writes[0].payload.confirmation_token, "generic-preview-token");
+  assert.equal(writes[0].idempotency_key, genericCommand.idempotency_key);
+  assert.match(c.text(), /验收任务成果已保存/);
+ } finally { c.unmount(); }
+});
+
+test("two pending generic candidates join the one-pass batch with their server labels", () => {
+ const { batchEligible, batchLabel } = load(path.join(directory, "candidate-batch.ts"));
+ const second = { ...genericItem, event_id: "55555555-5555-4555-8555-555555555555", command_id: "55555555-5555-4555-8555-555555555556", command: { ...genericCommand, command_id: "55555555-5555-4555-8555-555555555556", operation: "work.task.accept" }, operation: "work.task.accept", summary: { label: "承接任务", title: "承接底座图纸" } };
+ const eligible = batchEligible([genericItem, second], category, run);
+ assert.equal(eligible.length, 2);
+ assert.equal(batchLabel(eligible[1]), "承接任务 · 承接底座图纸");
+});

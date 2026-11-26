@@ -259,13 +259,19 @@ def test_compute_replay_refuses_same_version_with_different_calculated_result():
     assert f.store.settled == 1 and not f.store.released
 
 
-def test_callback_failure_releases_new_call_and_preserves_original_exception():
+@pytest.mark.parametrize("code", ["INVALID_PAYLOAD", "FORBIDDEN_SCOPE"])
+def test_callback_failure_releases_new_call_and_preserves_original_exception(code):
     f = make_host()
-    f.callback_error = DomainError("FORBIDDEN_SCOPE", "Synthetic source access denied")
+    f.callback_error = DomainError(code, "Synthetic read failed")
     with pytest.raises(DomainError) as failure:
         read(f)
     assert failure.value is f.callback_error
-    assert f.store.released[0][0] == f.store.session.call.id and f.store.settled == 0
+    if code == "FORBIDDEN_SCOPE":
+        assert f.store.released == [(f.store.session.call.id, {"error": failure.value.code})]
+    else:
+        call = f.store.session.call
+        assert (call.state, call.error_code) == ("failed", failure.value.code)
+        assert not f.store.released
 
 
 def test_replay_source_failure_does_not_release_or_rewrite_completed_call():

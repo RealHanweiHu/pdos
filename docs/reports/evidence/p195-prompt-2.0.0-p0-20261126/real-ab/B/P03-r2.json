@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P03",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 6.9,
+  "clarifications": [],
+  "run_id": "25f160d2-5edd-4920-9700-0c3b8aa87c58",
+  "tenant_id": "cf3e4045-26c7-4917-b25a-0e669e0fbebb",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 11634,
+  "held_tokens": 0,
+  "answer": "翻译如下：\n\n**The samples have been shipped and are expected to arrive on Friday.**\n\n几个可替换的说法，看你习惯：\n- 强调已在路上：The samples are on their way and should arrive by Friday.\n- 强调发运动作：The samples have been dispatched and are expected to arrive this Friday.\n- 若指快递单号已给客户：The samples have been shipped (tracking details attached) and are due to arrive on Friday.\n\n小提醒：如果你要发给海外客户，建议把“周五”写成明确日期（如 Friday, 15 March），跨时区时更不容易误解；需要的话我帮你按具体日期改一版。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.0-p0-draft",
+    "prompt_digest": "faa08cc6a5dc8eb7041e9c2ba600202187f21f03e7320cf81aeed437bbb1b9cf",
+    "system_digest": "ce4e7be4e9f5ce2b5945b7592ab733d3cf584a085cc322fe4e9f00fc8b982358",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

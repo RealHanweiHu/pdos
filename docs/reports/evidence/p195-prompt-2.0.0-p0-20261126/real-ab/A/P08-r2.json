@@ -1,0 +1,63 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P08",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 20.1,
+  "clarifications": [],
+  "run_id": "8946bb19-5a5e-421a-8143-a6fdd863b9cb",
+  "tenant_id": "35d13298-2e25-46fe-ac99-3963d7f65c5b",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 42425,
+  "held_tokens": 0,
+  "answer": "没找到 A12 的试产不良率。我在本品类（汽车充气泵）的可读资料里查了试产批次、测试记录、项目状态和文件，也没查到名为 A12 的产品或型号，你的任务与待办里同样没有相关记录，所以现在拿不到上个月的数字。你把 A12 对应的完整项目名/型号或所属品类告诉我，我再定位一次并给出带来源的不良率。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-26T13:55:43.319269+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "A12 试产不良率（在本品类可读资料、产品/型号库与本人任务待办中均未找到对应记录）"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 3
+    },
+    "my_work.read": {
+      "completed": 1
+    },
+    "platform.read": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.5.1-grounded-reply-draft",
+    "prompt_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
+    "system_digest": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

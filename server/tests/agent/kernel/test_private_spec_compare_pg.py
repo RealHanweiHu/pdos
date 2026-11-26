@@ -352,7 +352,9 @@ def test_registered_graph_uses_private_comparison_and_finishes_in_same_run(work,
                 calls=(ToolCall(id="compare", name=TOOL, arguments=f.arguments),),
                 usage=ProviderUsage(2, 1),
             )
-        result = json.loads(kwargs["messages"][-1]["content"])
+        result = json.loads(
+            next(m["content"] for m in reversed(kwargs["messages"]) if m.get("role") == "tool")
+        )
         assert "error" not in result and len(result["subjects"]) == 3, result
         return ModelTurn(
             structured={

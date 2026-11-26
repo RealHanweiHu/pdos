@@ -1,0 +1,85 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P09",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 31.1,
+  "clarifications": [],
+  "run_id": "7a4dcf9c-3f4b-4625-9f4d-8bd1a66fdc37",
+  "tenant_id": "12188f4d-e931-470b-b2cb-bf38d413ff72",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 88644,
+  "held_tokens": 0,
+  "answer": "PP-2026-031 这份记录确实在本品类（汽车充气泵）的可读资料里，标题就叫「试产问题记录 PP-2026-031」。但它的正文这次没能调出来，所以「具体发现了什么问题」和「根因是否已确认」我现在无法给你有依据的答案——不能凭标题推断。\n\n下一步：你在页面上直接打开这份记录就能看到问题描述和根因栏；或者我在同一会话里再深入查一次，把记录正文和可能配套的品质问题/CAPA 结论一起调出来核对。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-26T13:56:10.073137+00:00",
+      "lookup": "uncited",
+      "notice": "找到 1 条相关记录 有 1 项查询未能完成，尚不能确认这些查询的结果。",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "search": {
+          "attempts": [
+            {
+              "state": "read",
+              "returned": 1
+            },
+            {
+              "state": "incomplete"
+            }
+          ],
+          "empty_queries": 0,
+          "matched_queries": 1,
+          "incomplete_queries": 1
+        },
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "PP-2026-031 记录的具体问题描述",
+        "根因是否已确认及其结论"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 1
+    },
+    "unfinished": [
+      "未能读取 PP-2026-031 正文（两次正文提取均报来源不可用），问题内容与根因结论待核对",
+      "未能在本轮继续检索品质问题/CAPA 类来源，是否存在配套的品质问题登记或根因结论待查"
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "lookup": "uncited",
+  "sources": [],
+  "tools": {
+    "assistant.extract": {
+      "completed": 2
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 6
+    }
+  },
+  "identity": {
+    "prompt_version": "1.5.1-grounded-reply-draft",
+    "prompt_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
+    "system_digest": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -11,7 +11,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.bindings import SkillBinding
 from pdos_next.agent.kernel.graph import FINAL_TURN, AgentKernel, Budget
-from pdos_next.agent.kernel.prompts import NATIVE_OUTPUT_VERSIONS, ZH_VERSION, PromptCatalog
+from pdos_next.agent.kernel.prompts import ZH_VERSION, PromptCatalog, capabilities
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.agent.kernel.wire_layout import (
     LAYOUT_PROMPT_VERSIONS,
@@ -22,7 +22,6 @@ from pdos_next.agent.kernel.wire_layout import (
     enabled,
     typed,
 )
-from pdos_next.agent.memory.candidates import MEMORY_CANDIDATE_PROMPT_VERSIONS
 from pdos_next.agent.session.context_layout import compare, outline
 from pdos_next.agent.session.work_state import PAGE_MATERIAL_BOUNDARY
 from pdos_next.providers.agent_client import request_body
@@ -202,19 +201,19 @@ def test_a_prompt_describes_layout_2_exactly_when_the_code_sends_it(version):
     def says(term):
         return term in content or chinese.get(term, term) in content
 
+    caps = capabilities(version)
     describes = says("run_envelope") and says("skill_body")
-    assert describes == (version in LAYOUT_PROMPT_VERSIONS)
+    assert describes == caps.wire_layout_v2
     if describes:
-        assert says(f'"{OPENING_REPLY}"') == (version not in NATIVE_OUTPUT_VERSIONS)
+        assert says(f'"{OPENING_REPLY}"') == (not caps.native_output)
         for kind in ("server_progress", "server_instruction", "human_answers",
                      "category_adoption", "page_material"):
             assert says(kind)
         # It carries the memory-proposal contract of 1.1.0, so that gate lists it too.
-        assert ("context_proposals.memory_candidates" in content) == (
-            version in MEMORY_CANDIDATE_PROMPT_VERSIONS)
+        assert ("context_proposals.memory_candidates" in content) == caps.memory_candidates
 
 
 def test_every_listed_layout_version_is_registered():
     registered = {entry["version"] for entry in PromptCatalog().versions()}
     assert LAYOUT_PROMPT_VERSIONS <= registered
-    assert PromptCatalog().active_version in LAYOUT_PROMPT_VERSIONS
+    assert capabilities(PromptCatalog().active_version).wire_layout_v2

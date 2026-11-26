@@ -26,6 +26,18 @@ from .extract_schemas import ExtractInput, ParameterFocus, draft_registry
 from .extract_sources import seal_for
 
 
+def _child_instructions(skill, declaration):
+    if skill.key == "progress_intake" and (declaration.kind, declaration.version) == (
+        "progress_fact", "1"
+    ):
+        _, heading, instructions = skill.content.partition(
+            "\n### 子任务说明（随 evidence.extract 下发给子任务）\n"
+        )
+        if heading and instructions.strip():
+            return instructions.strip()
+    return skill.content
+
+
 class ExtractionService:
     def __init__(self, store, commands, catalog, *, row_registry=None, concurrency=4):
         self.store, self.commands, self.catalog = store, commands, catalog
@@ -132,7 +144,7 @@ class ExtractionService:
             skill_key=skill.key,
             skill_version=skill.version,
             skill_digest=skill.digest,
-            skill_content=skill.content,
+            skill_content=_child_instructions(skill, declaration),
             focus=focus,
         )
         return SimpleNamespace(

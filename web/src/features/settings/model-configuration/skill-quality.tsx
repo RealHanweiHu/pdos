@@ -6,6 +6,7 @@ import { skillTitle } from "@/lib/agent-skills";
 import { breachLabels, criticalKinds, holdSummary, percent, ruleSummary, sampleReasons, sampleShortfall, spotOutcomes, unmarkedSample, type CriticalKind, type QualityHold, type QualityView, type SpotOutcome } from "@/features/settings/lib/skill-quality";
 import { proofClockCurrent } from "@/lib/proof-clock";
 import type { WorkspaceTransport } from "@/lib/workspace-api";
+import { PrivateDraftExemptionStatus } from "./private-draft-exemption";
 
 const fieldClass = "w-full min-w-0 rounded-lg border border-input bg-background px-3 py-2 text-sm";
 
@@ -120,6 +121,7 @@ export function SkillQualityBody({ view }: { view: QualityView }) {
         <ul className="mt-2 space-y-1">{current.spot_check.runs.map(run => <li key={run.run_id} className="break-all">{run.run_id} · {new Date(run.first_at).toLocaleString("zh-CN")} · {sampleReasons[run.reason]}</li>)}</ul>
       </details>
     </div>}
+    <PrivateDraftExemptionStatus value={(view as QualityView & { private_draft_exemption?: unknown }).private_draft_exemption} />
     <div className="space-y-2">
       <h4 className="font-medium">价值指标（全部历史）</h4>
       {!view.groups.length && <p className="text-muted-foreground">尚无自动写入记录。</p>}

@@ -273,6 +273,8 @@ def command_policy(operation):
 
 
 def command_tools(payloads=None, tiers=None, handlers=None):
+    from pdos_next.agent.subtasks.extracted_progress import tool_schema
+
     if payloads is None:
         from pdos_next.core.command_handlers import tier_of
         from pdos_next.core.contracts import PAYLOADS
@@ -309,17 +311,23 @@ def command_tools(payloads=None, tiers=None, handlers=None):
                 raw["properties"].pop(key)
                 raw["required"] = [v for v in raw.get("required", []) if v != key]
         prepares = prepare_only or tier == "T2-prepare-only"
+        candidate_keys = (
+            frozenset({"extraction_ref"})
+            if operation in {"supply.commitment.record", "work.external_wait.record"}
+            else frozenset()
+        )
         specs.append(
             ToolSpec(
                 operation,
                 usage[operation].description(operation, tier, prepare_only=prepare_only),
-                raw,
+                tool_schema(operation, raw),
                 output_schema(operation),
                 "write",
                 tier,
                 None if prepares else operation,
                 handler=handlers.get(operation),
                 prepare_only=prepare_only,
+                candidate_argument_keys=candidate_keys,
                 **policy,
             )
         )

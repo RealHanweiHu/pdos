@@ -569,9 +569,19 @@ class BoundHost:
                 **result,
                 "execution_ref": {"call_id": str(call_id), "read_kind": read_kind},
             } if isinstance(result, dict) else result
-        except Exception:
+        except Exception as error:
             if previous is None:
-                self.store.release_call(scope, call_id, error="SOURCE_UNAVAILABLE")
+                code = error.code if isinstance(error, DomainError) else "SOURCE_UNAVAILABLE"
+                if code in {"FORBIDDEN_SCOPE", "CANCELLED_RUN", "SOURCE_UNAVAILABLE"}:
+                    # This path can release a reservation after authority is lost.
+                    self.store.release_call(scope, call_id, error=code)
+                else:
+                    try:
+                        self.store.settle(scope, call_id, error=code)
+                    except DomainError as guard:
+                        if guard.code in {"FORBIDDEN_SCOPE", "CANCELLED_RUN", "SOURCE_UNAVAILABLE"}:
+                            self.store.release_call(scope, call_id, error=guard.code)
+                        raise
             raise
 
     def prepare(self, scope, spec, arguments, intent_key, *, source: WriteSource | None = None):

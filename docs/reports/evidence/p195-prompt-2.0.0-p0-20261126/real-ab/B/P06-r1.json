@@ -1,0 +1,129 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P06",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 49.9,
+  "clarifications": [],
+  "run_id": "a630dc39-f793-4b13-b73f-b2d5b26826f3",
+  "tenant_id": "9bc7bd06-bc3a-44bc-a4b7-7eae140759ba",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 97197,
+  "held_tokens": 0,
+  "answer": "在“汽车充气泵”品类下只检索到 1 份相关公司文件《充气泵出厂气密性测试规范 QS-AT-2026-014》，但该文件正文读取失败（来源不可用），压力值与保压时间这次没能逐字核对；证据库检索无命中，也没有可用的外部文档连接。",
+  "result": {
+    "status": "partial",
+    "summary": "已定位到公司出品的充气泵出厂气密性测试规范文件，但正文取回失败，试验压力与保压时间仍属未核实项。",
+    "unknowns": [
+      "出厂气密性测试的试验压力（数值与单位）未核对",
+      "保压时间（数值与单位）未核对",
+      "气密性合格判定标准（如允许压降）未核对",
+      "该规范适用的型号/产品范围与是否存在版本更替未核对"
+    ],
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-26T13:52:07.067503+00:00",
+      "lookup": "uncited",
+      "notice": "找到 1 条相关记录 有 1 项查询未能完成，尚不能确认这些查询的结果。",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "search": {
+          "attempts": [
+            {
+              "state": "read",
+              "returned": 1
+            },
+            {
+              "state": "incomplete"
+            }
+          ],
+          "empty_queries": 0,
+          "matched_queries": 1,
+          "incomplete_queries": 1
+        },
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 1
+    },
+    "task_result": {
+      "rows": [
+        {
+          "cells": {
+            "document": {
+              "text": "《充气泵出厂气密性测试规范 QS-AT-2026-014》（文件存在已核实，正文未取到）",
+              "status": "recorded",
+              "field_path": [
+                "title"
+              ],
+              "citation_id": "424757e1-6c8f-58c6-b433-4c701fdd0094"
+            }
+          }
+        },
+        {
+          "cells": {
+            "test_pressure": {
+              "text": "未取到数值，规范正文读取失败",
+              "status": "not_recorded"
+            }
+          }
+        },
+        {
+          "cells": {
+            "hold_time": {
+              "text": "未取到数值，规范正文读取失败",
+              "status": "not_recorded"
+            }
+          }
+        }
+      ],
+      "format": "cases"
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "取得《充气泵出厂气密性测试规范 QS-AT-2026-014》正文，逐字提取试验压力、保压时间与合格判定标准",
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "lookup": "uncited",
+  "sources": [],
+  "tools": {
+    "assistant.citations.read": {
+      "failed": 1
+    },
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 7
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.0-p0-draft",
+    "prompt_digest": "faa08cc6a5dc8eb7041e9c2ba600202187f21f03e7320cf81aeed437bbb1b9cf",
+    "system_digest": "ce4e7be4e9f5ce2b5945b7592ab733d3cf584a085cc322fe4e9f00fc8b982358",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

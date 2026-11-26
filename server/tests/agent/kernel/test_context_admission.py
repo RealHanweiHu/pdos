@@ -83,8 +83,20 @@ def test_old_ordinary_results_get_handles_latest_and_evidence_remain_exact():
     }
     protected = deepcopy(messages)
     protected[1]["tool_calls"][0]["name"] = "assistant.extract"
+    # Without compaction, evidence alone still cannot be cleaned (the old deadlock).
     with pytest.raises(DomainError):
-        fit_messages(route(), "fixed", [], protected, compact_tool=compact, allow_envelope=True)
+        fit_messages(route(), "fixed", [], protected, compact_tool=compact, allow_envelope=True,
+                     compaction=False)
+    # P205: the older evidence batch becomes the handoff card; the prefix and the
+    # latest batch are carried exactly, and the call fits again.
+    result, budget = fit_messages(route(), "fixed", [], protected, compact_tool=compact,
+                                  allow_envelope=True)
+    card = json.loads(result[1]["content"])
+    assert result[0] == protected[0] and result[2:] == protected[3:]
+    assert card["type"] == "work_handoff" and card["business_fact"] is False
+    assert budget["cleanup"]["compaction"]["applied"] and not budget["over_focus"]
+    assert [item["kind"] for item in budget["reductions"]] == ["work_handoff"]
+    assert budget["cleanup"]["cache_invalidation_from_message"] == 1
 
 
 def test_current_object_details_become_authorized_item_directory():

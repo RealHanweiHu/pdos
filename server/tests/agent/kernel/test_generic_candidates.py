@@ -180,6 +180,8 @@ from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentToolCall  
 
 
 def test_every_generic_operation_is_preview_self_sufficient_and_non_t2():
+    import inspect
+
     registry = default_registry()
     for op in sorted(generic_candidates.OPERATIONS):
         mod = handler(op)
@@ -188,12 +190,26 @@ def test_every_generic_operation_is_preview_self_sufficient_and_non_t2():
         assert mod is not None, op
         assert op not in PREPARE_ONLY, op
         assert op not in PHASED_MATERIAL_OPERATIONS, op
-        assert op not in MINIMAL_CURRENT_OPERATIONS, op
-        assert hasattr(mod, "validate") and hasattr(mod, "preview_view"), op
         assert "confirmation_token" in PAYLOADS[op].model_fields, op
         assert tier == "T1" or (tier == "T0" and hasattr(mod, "supports_confirmation")), op
         assert spec.kind == "write" and spec.tier in {"T0", "T1"} and not spec.prepare_only, op
         assert generic_candidates.OPERATION_LABELS[op].strip(), op
+        mode = generic_candidates.NORMALIZED_OPERATIONS.get(op)
+        if op in MINIMAL_CURRENT_OPERATIONS:
+            # Previewed through the module's prepared phase, as preview_command does.
+            assert mode is not None, op
+            assert hasattr(mod, "prepare_preview") and hasattr(mod, "preview_prepared"), op
+        else:
+            assert hasattr(mod, "validate") and hasattr(mod, "preview_view"), op
+        if mode in {"payload", "reads"}:
+            assert list(inspect.signature(mod.inputs).parameters)[-1] == "command", op
+        else:
+            assert mode is None, op
+
+
+def test_batch2_normalized_operations_are_all_generic():
+    assert set(generic_candidates.NORMALIZED_OPERATIONS) <= generic_candidates.OPERATIONS
+    assert set(generic_candidates.NORMALIZED_OPERATIONS.values()) <= {"payload", "reads"}
 
 
 def test_d712_candidate_delivery_ratchet_only_decreases():

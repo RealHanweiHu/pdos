@@ -1,7 +1,9 @@
-"""Native assistant continuation and the documented MiniMax function interface.
+"""Native assistant continuation and the function-call wire shared by every route.
 
 Continuation is private protocol data, never a business instruction or authority.
-The format is selected from the server route, not from model output.
+The format is selected from the server route, not from model output. Model-specific
+repairs live in .quirks and are selected by the route; this
+module names no model and no business tool (P206).
 """
 
 import json
@@ -12,8 +14,15 @@ from urllib.parse import urlsplit
 from pdos_next.errors import DomainError
 
 from .client import json_value
+from .quirks import (
+    ENVELOPE_RULES,
+    MINIMAX_CODEC,
+    inline_refs,
+    optional_objects,
+    quirks_for,
+)
 
-MINIMAX_CODEC = "minimax-functions/v1"
+__all__ = ["inline_refs", "optional_objects"]
 FUNCTIONS_CODEC = "openai-functions/v1"
 FUNCTION_CODECS = {MINIMAX_CODEC, FUNCTIONS_CODEC}
 FINISH_TOOL = "pdos_agent_output"
@@ -28,8 +37,7 @@ def native_channels(schema):
 
 def cache_example(route, schema):
     """A wire-only protocol example before varying run data, never an executable call."""
-    if (getattr(route, "agent_response_codec", None) != MINIMAX_CODEC
-            or getattr(route, "model", None) != "MiniMax-M3"
+    if (not quirks_for(route).protocol_example
             or not isinstance(schema, dict) or schema.get("title") != "PaiGroundedReplyChannels"):
         return []
     call_id = "pdos_protocol_example"
@@ -72,89 +80,12 @@ def response_codec(protocol, base_url, mode="auto"):
     )
 
 
-def inline_refs(schema):
-    """The same JSON Schema with its local ``#/$defs/...`` references written out.
-
-    MiniMax-M3 does not resolve ``$ref`` in function parameters. An array under a
-    referenced object comes back as ``{"item": ...}`` and the arguments stop there,
-    mid-object, in an otherwise complete reply (2026-11-18: 8 of 8 replayed final
-    outputs with question options were cut; 0 of 6 once the references were written
-    out; evidence: pdos-next-prompt-layout-ab-20261117/diagnosis.md). A schema that
-    refers to itself, or to anything but its own ``$defs``, is returned unchanged.
-    """
-    if not isinstance(schema, dict):
-        return schema
-    definitions = schema.get("$defs") or {}
-
-    def expand(node, open_names):
-        if isinstance(node, list):
-            return [expand(item, open_names) for item in node]
-        if not isinstance(node, dict):
-            return node
-        if "$ref" in node:
-            prefix, _, name = str(node["$ref"]).rpartition("/")
-            if prefix != "#/$defs" or name not in definitions or name in open_names:
-                raise LookupError(node["$ref"])
-            return {
-                **expand(definitions[name], open_names | {name}),
-                **{key: expand(value, open_names) for key, value in node.items()
-                   if key != "$ref"},
-            }
-        return {key: expand(value, open_names) for key, value in node.items()
-                if key != "$defs"}
-
-    try:
-        return expand(schema, frozenset())
-    except LookupError:
-        return schema
-
-
-def optional_objects(schema):
-    """Optional object parameters declared as ``anyOf [object, null]`` sent as the object.
-
-    MiniMax-M3 drops a large object under such a parameter: the model writes it (the
-    output tokens are billed) and the arguments come back with ``null`` in its place.
-    2026-11-22, D652: a 22-task plan draft under ``work.plan.apply`` came back null 3
-    of 5 times with the null branch and 0 of 5 without it, at the same output budget
-    (evidence: pdos-next-context-d642-20261122). Only a property that defaults to
-    null is changed, so leaving it out still means the same thing to the server, and
-    the registered schema it validates against is not touched.
-    """
-    if isinstance(schema, list):
-        return [optional_objects(item) for item in schema]
-    if not isinstance(schema, dict):
-        return schema
-    value = {key: optional_objects(item) for key, item in schema.items()}
-    properties = value.get("properties")
-    if isinstance(properties, dict):
-        for name, item in properties.items():
-            branches = item.get("anyOf") if isinstance(item, dict) else None
-            if (not isinstance(branches, list) or len(branches) != 2
-                    or {"type": "null"} not in branches or "default" not in item
-                    or item["default"] is not None):
-                continue
-            kept = next(branch for branch in branches if branch != {"type": "null"})
-            if not isinstance(kept, dict) or kept.get("type") != "object":
-                continue
-            properties[name] = {
-                **{key: part for key, part in item.items() if key not in {"anyOf", "default"}},
-                **kept,
-            }
-    return value
-
-
 def wire_schemas(route, tools, output_schema):
     """Tool definitions and the output schema as this route sends them.
 
     Admission measures what this returns, so the estimate follows the request.
     """
-    if getattr(route, "agent_response_codec", None) != MINIMAX_CODEC:
-        return tools, output_schema
-    return [
-        {**tool, "parameters": optional_objects(inline_refs(tool["parameters"]))}
-        if isinstance(tool, dict) and "parameters" in tool else tool
-        for tool in tools or []
-    ], optional_objects(inline_refs(output_schema))
+    return quirks_for(route).wire_schemas(tools, output_schema)
 
 
 def tool_name(name):
@@ -165,101 +96,19 @@ def business_name(name):
     return re.sub(r"_([01])", lambda match: "." if match[1] == "0" else "_", name)
 
 
-def business_arguments(route, name, arguments):
-    """Decode known MiniMax-M3 array envelopes before recording the domain call."""
-    if (
-        route.agent_response_codec != MINIMAX_CODEC
-        or route.model != "MiniMax-M3"
-        or not isinstance(arguments, dict)
-    ):
-        return arguments
-    if name == "category.create":
-        return _category_arguments(arguments)
-    if name != "proposal.create":
-        return arguments
-
-    groups = _json_container(arguments.get("groups"), dict)
-    if not isinstance(groups, dict):
-        return arguments
-
-    groups = dict(groups)
-    if "items" in groups:
-        items = _proposal_list(groups["items"])
-        if isinstance(items, list):
-            items = [
-                {**item, "source_refs": _proposal_list(item["source_refs"], empty_string=True)}
-                if isinstance(item, dict) and "source_refs" in item else item
-                for item in items
-            ]
-        groups["items"] = items
-    if "questions" in groups:
-        groups["questions"] = _proposal_list(groups["questions"], empty_string=True)
-    return {**arguments, "groups": groups}
+def tool_schemas(tools):
+    """Registered input schemas by business tool name, from the definitions sent."""
+    return {tool["name"]: tool.get("parameters") for tool in tools or ()
+            if isinstance(tool, dict) and isinstance(tool.get("name"), str)}
 
 
-_CONTENT_LISTS = {
-    "boundary": ("includes", "excludes", "criteria", "edge_cases"),
-    "segment": ("jtbd", "buying_criteria", "channels", "regions"),
-}
+def business_arguments(route, name, arguments, schema=None, *, rules=None):
+    """Repair a returned call against its registered schema before it is recorded.
 
-
-def _category_arguments(arguments, *, empty_fields=True):
-    groups = arguments.get("groups")
-    if not isinstance(groups, dict):
-        return arguments
-    groups = dict(groups)
-    parameters = groups.get("parameters")
-    if empty_fields and isinstance(parameters, list):
-        optional_text = {"unit", "standard_condition", "method", "acceptance_criterion"}
-        groups["parameters"] = [
-            {key: None if key in optional_text and value == {} else value
-             for key, value in item.items()} if isinstance(item, dict) else item
-            for item in parameters
-        ]
-    if not isinstance(groups.get("knowledge"), list):
-        return {**arguments, "groups": groups}
-    knowledge = []
-    for row in groups["knowledge"]:
-        if isinstance(row, dict) and isinstance(row.get("content"), dict):
-            content = row["content"]
-            decoded = {}
-            for field in _CONTENT_LISTS.get(str(row.get("kind")), ()):
-                wrapper = content.get(field)
-                if isinstance(wrapper, dict) and wrapper.keys() == {"item"}:
-                    item = wrapper["item"]
-                    if isinstance(item, (list, str, dict)):
-                        decoded[field] = item if isinstance(item, list) else [item]
-            if empty_fields and row.get("kind") == "competitor":
-                decoded.update({key: [] for key in ("metrics", "features", "prices")
-                                if content.get(key) == {}})
-            if decoded:
-                row = {**row, "content": {**content, **decoded}}
-        knowledge.append(row)
-    return {**arguments, "groups": {**groups, "knowledge": knowledge}}
-
-
-def _json_container(value, expected):
-    if isinstance(value, str):
-        try:
-            decoded = json_value(value)
-        except (ValueError, RecursionError):
-            return value
-        if isinstance(decoded, expected):
-            return decoded
-    return value
-
-
-def _proposal_list(value, *, empty_string=False):
-    # The envelope names the array element. A bare object is still invalid.
-    if isinstance(value, dict) and value.keys() == {"item"}:
-        item = value["item"]
-        if isinstance(item, dict):
-            return [item]
-        if isinstance(item, list):
-            return item
-    if empty_string and value == "":
-        return []
-    return _json_container(value, list)
+    Only the route's quirk profiles repair anything, and only values the schema can
+    never accept (see .quirks). Without the tool's schema nothing is changed.
+    """
+    return quirks_for(route).decode_arguments(name, arguments, schema, rules=rules)
 
 
 def finish_tool(schema):
@@ -304,7 +153,7 @@ def private_continuation(route, message):
     return {"protocol": route.protocol, "route_digest": route.digest, "message": fields}
 
 
-def restore_assistant(route, message, *, native=False):
+def restore_assistant(route, message, *, native=False, tools=()):
     saved = message.get("provider_continuation")
     if saved is None:
         return None
@@ -351,22 +200,20 @@ def restore_assistant(route, message, *, native=False):
                     }
                 )
         saved_calls = message.get("tool_calls", [])
-        # A historical batch can contain a decoded proposal and a still-raw
-        # category draft. Match each call in order and replay the native message.
+        schemas = tool_schemas(tools)
+        # A historical batch can contain a repaired call next to a raw one. Match each
+        # call in order and replay the native message.
         if len(normal) != len(saved_calls):
             raise ValueError
         for call, recorded in zip(normal, saved_calls, strict=True):
-            if call != recorded and {
-                **call, "arguments": business_arguments(route, call["name"], call["arguments"]),
-            } != recorded:
-                # Older category ledgers have only the lists decoded.
-                if not (route.agent_response_codec == MINIMAX_CODEC and route.model == "MiniMax-M3"
-                        and call["name"] == "category.create"
-                        and isinstance(call["arguments"], dict)
-                        and {**call, "arguments": _category_arguments(
-                            call["arguments"], empty_fields=False,
-                        )} == recorded):
-                    raise ValueError
+            if call == recorded:
+                continue
+            schema = schemas.get(call["name"])
+            # Older ledgers recorded only the array envelopes repaired.
+            if not any({**call, "arguments": business_arguments(
+                route, call["name"], call["arguments"], schema, rules=rules,
+            )} == recorded for rules in (None, ENVELOPE_RULES)):
+                raise ValueError
         if (
             finish_ids and (normal or len(finish_ids) != 1 or len(wire_message["tool_calls"]) != 1)
         ):

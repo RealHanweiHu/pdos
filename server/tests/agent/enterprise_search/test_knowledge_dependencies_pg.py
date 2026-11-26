@@ -297,8 +297,9 @@ def test_knowledge_dependency_rechecks_batch_claims_and_roots_with_bounded_warm_
     record_property("knowledge_dependency_sources", 6)
     record_property("knowledge_dependency_samples", len(durations))
     # One transaction-local `SET LOCAL jit=off` (enterprise_search.sources.prepare_read)
-    # precedes the three batched reads; the count stays constant as sources grow.
-    assert set(counts) == {baseline} and baseline == 4
+    # precedes review discovery and three batched reads. This fixture has a finite
+    # grant, so its RR read checks the expiry window on entry and before returning.
+    assert set(counts) == {baseline} and baseline == 7
     assert statements[0] == "SET LOCAL jit=off"
     assert statements.count("SET LOCAL jit=off") == 1
     assert p95 < 1.0

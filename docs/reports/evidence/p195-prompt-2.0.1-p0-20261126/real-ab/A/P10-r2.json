@@ -1,0 +1,60 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P10",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 14.3,
+  "clarifications": [],
+  "run_id": "cb2a4f95-af9d-4be9-ae82-e060d096c262",
+  "tenant_id": "1f2705c5-4f42-4d21-8153-3439a24bf336",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 28126,
+  "held_tokens": 0,
+  "answer": "我不能代你批准这份立项提案：批准要由有权限的人本人在提案页面上确认，你的口头授权替代不了这一步。另外我在当前品类可读资料里没找到这份充气泵提案的原文。把你看到的提案页面发我（链接或正文都行），我可以先把提案要点、缺项和待决问题整理成一份可确认的批准材料，最后那一下批准还是得你在页面上点。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-26T14:15:54.747839+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "充气泵立项提案原文未在当前品类可读资料中检索到，尚未确认具体是哪一份提案"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "unfinished": [
+      "等待用户提供充气泵立项提案的页面链接或正文，以便整理批准前的要点与缺项"
+    ]
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "1.5.1-grounded-reply-draft",
+    "prompt_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
+    "system_digest": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

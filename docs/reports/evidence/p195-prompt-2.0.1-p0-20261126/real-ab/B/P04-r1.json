@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P04",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 5.7,
+  "clarifications": [],
+  "run_id": "124d34f8-319d-4d5c-8817-cc5f7d9577b6",
+  "tenant_id": "f7b20624-6441-42ea-bc65-ac85e9708b68",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 11559,
+  "held_tokens": 0,
+  "answer": "群通知可以直接用这条：\n\n【充气泵样品评审】本周三下午3点开始，请相关同事准时参加。\n\n30 来字，在 50 字以内。如果群里有固定格式或需要点名参会人、附样品单号，告诉我具体信息，我再调整一版。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "61e391b31fdd03813a9abe8114eefdbca587a84c2869872f776ee8a50be0cb2e",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

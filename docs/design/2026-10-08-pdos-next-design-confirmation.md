@@ -2905,3 +2905,70 @@ availability=not_applicable（须写理由）只豁免值未知/冲突条件；i
 - 不改变：前缀冻结原则（不可协商项 4）；P195 提示词激活与 A/B 门禁；`1.5.1` 及全部历史版本的回放与合同摘要。
 - 影响：`agent/kernel/prompts.py`、`agent/kernel/wire_layout.py`、`agent/kernel/skills.py`、`agent/kernel/graph.py`、`agent/memory/{candidates,constraints}.py`、`agent/prompt_packages/{registry.json,versions/2.0.0-p0-draft.md}` 及对应测试。
 - 判据：内核边界测试 `test_architecture.py` 通过；`PromptCatalog` 支持带/不带 `"capabilities"` 的条目并拒绝非法键/非布尔值；历史版本 `1.0.0`–`1.6.0-zh-draft` 能力映射与既有行为逐项一致；`2.0.0-p0-draft` 字符数与 token 估算显著低于 `1.5.1` 并能完整跑通 `AgentKernel` 原生正文优先回路。
+
+<a id="p205"></a>
+
+### P205 P1-1 受控只读上下文压缩：证据占满上下文时以工作交接卡继续（2026-11-26 定，依 11-17 授权；细化 P202、D591、上下文设计 §6.4/§8）
+
+- 起因：`context_cleanup.protected_result` 对证据、回执、技能加载和无法归类的结果一律保护，但长任务以读取证据为主时，常规清理释放不出空间，`fit_messages` 只能抛出 `CONTEXT_INCOMPLETE`，运行停在半途。
+- 决定：
+  1. **触发与预算**：主运行（`allow_envelope=True`）的一个缩减批次在信封、历史、旧工具结果、个人记忆约束区、对象详情各步都做完之后仍超过 F 时，调用 `agent.subtasks.compaction.compact`，压缩结果必须 `≤ 0.7F` 才被接受（预留 30% 余量）。固定前缀本身超 `0.7F` 时仍返回原有 `fixed_context_exceeds_window`。
+  2. **形态**：保留运行前缀（`messages[0]` 逐字节不变、技能正文、prepare 指令）与最近一批工具往来，把中间较早对话替换为一条 `{"type":"work_handoff","source":"runtime_state","business_fact":false}` 交接卡，保留目标/约束、服务器返回的回执 ID 与 `citation_id`（附 `result.read` 句柄）、已完成调用、读取失败与未读页、`skill.load` 正文（逐字）及最近 3 条模型自述；被折叠段的人类消息逐字保留在卡后。再次压缩合并前卡清单，始终仅保留一张卡。
+  3. **硬红线**：纯函数、零 LLM、不写任何账本/回执/快照；检查点里的完整 `tool_results` 不经压缩，服务器 `verify` 仍只认原始账本；工具结果或人类消息中伪造的卡形 JSON 不会被当作卡合并。
+  4. **审计**：`cleanup["compaction"]` 与 `reductions` 记录 `card_digest`、折叠范围、保留尾部、人类消息数与 `0.7F` 上限；`cache_invalidation_from_message` 指向卡位置；`compaction=False` 保留旧行为。
+- 不改变：不可协商项 1–7；D591 单批次与最低释放量规则；P202 纯工具清理不改 `messages[0]`；隔离子任务（`allow_envelope=False`）不压缩。
+- 影响：`server/pdos_next/agent/subtasks/compaction.py`、`server/pdos_next/agent/session/context_admission.py`、`server/pdos_next/agent/kernel/{graph,nodes_turn,nodes_tools}.py`（顺同将 `graph.py` 拆为 `nodes_turn.py` 与 `nodes_tools.py`，`agent/kernel/` 共 20 文件符合 `test_architecture.py` 上限）。
+- 判据：纯证据长任务在 `compaction=False` 下抛 `CONTEXT_INCOMPLETE`、默认下压缩至 `≤ 0.7F` 且 `messages[0]` 不变，图级测试 `verify` 收到全部原始结果；`test_p1_context_compaction.py` 与隔离 PG 回归通过，[W3 Harness P1 交接](../reports/evidence/w3-harness-p1/handoff.md)。
+
+<a id="p206"></a>
+
+### P206 P1-2 模型解耦：按工具 Schema 修复参数的 Provider Quirks Adapter 与租户能力档位（2026-11-26 定，依 11-17 授权；细化 D610、D611、D652、D718）
+
+- 起因：`providers/agent_wire.py` 针对 MiniMax-M3 硬编码了 `category.create` / `proposal.create` 的字段解包逻辑，新工具出现相同偏差必须侵入核心 wire；模型绑定仅有“三个小模型子任务走独立模型”一种固定映射。
+- 决定：
+  1. **可插拔 QuirkProfile**：`providers/quirks.py` 按 `codec × model` 选择档案（`minimax-functions` 负责 `$ref` 展开与可选对象；`minimax-m3` 负责参数修复与协议示例），`register()` 支持扩展，核心 `agent_wire.py` 零模型名、零业务工具名（AST 守门）。
+  2. **按登记 `input_schema` 修复必然非法值**：仅改写 schema 绝不接受的值（数组位上的 `{"item": x}` / `""` / `{}`、可空非对象位上的 `{}`、对象/数组位上的 JSON 文本），合法参数逐字不变；`category.create` 开放 `content` 对象通过声明式 `OpenObjectOverlay` 覆盖并与领域 `CONTENT_TYPES` 测试强校验；`restore_assistant` 兼容旧账本回放。
+  3. **能力档位绑定层**：`model_binding.py` 新增 `CapabilityTier`（`fast / standard / reasoning`）、`TierPolicy`（`main` 恒为 `standard`）与 `capability_tier()`；运行创建时冻结于 `versions["capability_tiers"]`，未冻结的旧运行逐项沿用旧映射，策略损坏报 `VERSION_CONFLICT`。
+- 不改变：不可协商项 1–7；模型路由由服务器决定，模型输出不能选档；`ModelBinding` 字段与摘要不变；`SubtaskModel` 同题回归门禁不变。
+- 影响：`server/pdos_next/providers/{quirks,agent_wire,agent_client}.py`、`server/pdos_next/agent/session/model_binding.py` 及测试；档位宿主写入与按档查路由后续接通。
+- 判据：`test_minimax_wire.py`、`test_p1_provider_quirks.py`（24 项）与 `test_p1_model_tiers.py`（4 项）全过，[W3 Harness P1 交接](../reports/evidence/w3-harness-p1/handoff.md)。
+
+<a id="p207"></a>
+
+### P207 D712 第二批 `inputs()` 规范化通用确认卡（棘轮 52→45）与 D671 验收一键同步确认承诺履行（2026-11-26 定，依 11-17 授权；扩展 P200，落实 D712、D725②、D670、D671）
+
+- 起因：① P200 第一批 35 项通用确认卡仅覆盖预览自足操作，任务分派/修订/承接/验收、承诺确认/履行核对、品质分拣等高频写操作依赖模块 `inputs()` 补齐必读来源与规范化载荷，尚未接入确认卡；② 同一人兼任任务验收人与承诺接收人时，需对同一成果分别操作两次（D671）。
+- 决定：
+  1. **前端接入通用确认卡**：`web/src/lib/domain-candidate.ts` 与 `run-candidates.tsx` 放行 `kind="generic"` 候选（校验 UUID、操作闭集与 `agent:{run}:model:` 幂等键前缀，并与服务器 `OPERATION_LABELS` 镜像测试强一致），复用既有预览、一次确认、D715 过期重核与 D77 整包确认流。
+  2. **第二批 7 项 `inputs()` 规范化操作**：`generic_candidates.py` 新增 `NORMALIZED_OPERATIONS`（`work.task.{assign,revise,accept,review}`、`work.commitment.{accept,review}`、`quality.issue.triage`），记候选时以提问人身份在回滚子事务中执行同源 `inputs()` 与 `preview_command` 分支干跑，冻结与页面一致的规范化命令；`PENDING_CANDIDATE_LIMIT` 棘轮由 `52` 压至 **`45`**（剩余 26 项 T1 按族配 PG 用例推进；19 项无确认令牌 T0 另行设计）。
+  3. **D671 验收一键同步确认承诺履行**：当任务验收预览中存在当前任务上对本人的开放承诺，且本次验收把每项承诺成果均判为“满足并接收”时，提供默认勾选的“同时确认对我的 N 项承诺已履行（另存独立回执）”。本人一次点击后先保存 `work.task.review`，再逐条对每项承诺走各自 `inputs → 预览 → 保存`，保留各自领域事实、各自回执与各自服务器校验；单条失败不影响已保存的任务验收并明确引导单独核对；后端零改动、T1 分级不变、AI 不参与。
+  4. **同步落位 D725②、D670 与我的工作三栏**：设置页新增 `private-draft-exemption.tsx` 展示免资格状态与阈值；任务验收与履行核对取消默认选中“退回”（D670）；“我的工作”首屏收敛为「要我拍板 / 要我干活 / 等别人」三栏，原统计与日程折叠保留。
+- 不改变：T0/T1/T2 档位与 AI 零直接写表；回执与撤回守卫。
+- 影响：`server/pdos_next/agent/domain_bindings/generic_candidates.py`、`web/src/lib/domain-candidate.ts`、`web/src/features/xiaopai/run-candidates.tsx`、`web/src/features/settings/model-configuration/*`、`web/src/features/my-work/*`、`web/src/features/projects/{project-work,commitment-fulfillment,lib/commitment-sync}.*`。
+- 判据：隔离 PG 76 通过（含 `test_generic_candidates_batch2_pg.py` 与 `test_generic_candidates_batch2_quality_pg.py`），前端 `tsc`/`eslint`/关联 `.mjs` 全过，[W3 UX 候选交接](../reports/evidence/w3-ux-candidates/handoff.md)。
+
+<a id="p208"></a>
+
+### P208 D687 进展摄取短引用服务器投影（`extraction_ref`）、确定性收尾、子图技能段下发与 PDF layout 提取（2026-11-26 定，依 11-17 授权；细化 P149、P175、P190、D124）
+
+- 起因：D687 进展摄取在真实模型下需 4–7 轮主图调用与手填大段写载荷，且 pypdf 默认纯文本提取易打散多列表格。
+- 决定：
+  1. **进展摄取短引用服务器投影**：P149 下四个高频写命令继续兼容完整载荷；新短写法传 `extraction_ref={call_id,row_index}`、目标对象 ID 与原文不足以唯一确定的决策键，由服务器核对模型原始参数、抽取账本、绑定项目、原件修订与已读对象版本后组装完整命令，并仅封存指定行引文。
+  2. **短引用强制走本人确认候选**：通过 `ToolSpec.candidate_argument_keys=("extraction_ref",)`（在 `domain_bindings/tools.py` 为 `supply.commitment.record` 与 `work.external_wait.record` 声明，保持 `agent/kernel/nodes_tools.py` 零业务名）确保带 `extraction_ref` 的调用即使在已获 T0 资格的租户中也始终产出本人确认候选；完整写法继续沿用原有档位。
+  3. **并发预读与确定性收尾**：`progress_intake`（`0.2.0-draft`）首轮并发请求抽取、活跃任务/外部等待/供方摘要与技能组加载；仅标准入口、无插话/待决问题、资料完整且每条抽取行均恰由已持久化候选覆盖时，经 `SkillCatalog.deterministic_finish` 钩子调用 `extracted_progress_summary.summary` 直接生成结构化摘要收尾（保持 `agent/kernel/nodes_turn.py` 零业务名与零跨包导入）。
+  4. **子图技能抽取段下发与 PDF layout 提取**：为 `progress_fact/1` 子图下发已绑定技能的抽取说明段（仍固定完整技能摘要与版本，复用 D124 `extract` 隔离路由）；PDF 解析优先采用固定版本 `pypdf` layout 模式（关闭垂直补空行、保留旋转文本），并与普通文本非空白字符数核对，遇 Form XObject 等漏字自动回退完整普通文本，同步更新 `parser-image.json` 源码哈希与镜像 ID。
+- 不改变：不可协商项 1–7；原件隔离解析资源限制与扫描签据；完整载荷写法的原有档位与多行合并能力；真实模型提速效果须经授权后以同题复测确认。
+- 影响：`server/pdos_next/agent/kernel/{registry,nodes_turn,nodes_tools}.py`、`server/pdos_next/agent/domain_bindings/{tools,skill_catalog,intake_candidates}.py`、`server/pdos_next/agent/subtasks/{extract_service,extracted_progress,extracted_progress_summary}.py`、`server/pdos_next/agent/skill_packages/progress_intake.md`、`server/pdos_next/evidence_processing/parsers.py`、`server/pdos_next/security_runtime/parser-image.json`、`containers/evidence-parser/build.py`。
+- 判据：离线 16 组参数对照字节 −43.8% / token −46.7%，`test_progress_intake_speed.py`、`test_extracted_progress_pg.py`、`test_progress_intake_pg.py`、`test_subtask_model_routes.py`、全量 `tests/originals` 与 `test_architecture.py` 全过，[W3 进展摄取交接](../reports/evidence/w3-intake-speed/handoff.md)。
+
+<a id="p209"></a>
+
+### P209 P1-3 轻量 OpenTelemetry 追踪层与盲评位置去偏语义评测门禁（2026-11-26 定，依 11-17 授权；细化 P195、D213、D349、D774）
+
+- 起因：① 现有 `/ops/metrics` 仅暴露低基数计数，缺少单次网关/工具/Activity 粒度的 TTFT、Prompt Cache 命中率、各段 Token 占比与失败归因链路；② P195 提示词激活门禁仅有正则规则评分（`rule_scored`），回答表述质量与引用贴切度长期停留在 `not_scored`。
+- 决定：
+  1. **轻量 OpenTelemetry 追踪层（`server/pdos_next/ops/tracing.py`）**：使用已安装的 `opentelemetry.trace` 标准 API 发射父子 Span，同时提供线程安全内存收集器 `TraceRecorder`、按需 JSONL 落盘（`PDOS_OTEL_TRACE_PATH`，默认关闭）与聚合函数 `summarize_spans()`。强制显式属性白名单（丢弃一切凭据、签名 URL、原文与载荷），接入 `AgentGateway.turn()`（`pdos.gateway.turn`）、`call_ledger`（`pdos.tool.call`）与 Temporal `ActivityTracing` 拦截器（仅拦截 Activity，绝不进入 Workflow 确定性沙箱）；`/ops/metrics` 低基数标签零改动。
+  2. **盲评位置去偏语义评测与 P195 门禁升级**：新增 5 维加权细则 `docs/evaluations/xiaopai-prompt-ab-v0/judge_rubric.json`（`trusted_root=false`）与 `tools/xiaopai_prompt_judge.py`（匿名化 + 正反双序互换去偏，位置不一致自动折平为 `tie`，`run` 走宿主 `TenantRuntime` KMS/Keychain 留作 opt-in，`score` 零模型调用）。`prompt_admin.activate` 与 `tools/xiaopai_prompt.py activate` 新增可选 `--semantic-evaluation semantic.json`：强绑定精确 `ab.json` 规范摘要、提示词版本/摘要、裁判模型与细则指纹，**规则门禁永远优先**，语义裁决 `candidate_worse` 拒绝激活，放行后在 `registry.json` 记入 `quality_status=rule_and_semantic_scored`。
+- 不改变：不可协商项 1–7；P195 规则评分门禁与可选激活策略；不授予 golden-case、T0、模型白名单或发布资格；`/ops/metrics` D213/D349 标签约束。
+- 影响：`server/pdos_next/ops/tracing.py`、`server/pdos_next/agent/governance/{gateway,prompt_admin}.py`、`server/pdos_next/agent/session/call_ledger.py`、`server/pdos_next/workflows/worker.py`、`tools/xiaopai_prompt{,_judge}.py`、`docs/evaluations/xiaopai-prompt-ab-v0/judge_rubric.json`。
+- 判据：`test_tracing.py`（含真实本地 Temporal `ActivityTracing`）、`test_worker_metrics.py`、`test_prompt_admin.py` 与 `test_xiaopai_prompt_judge.py` 全过，[Track A1 交付记录](../reports/evidence/w3-observability-eval/handoff.md)。

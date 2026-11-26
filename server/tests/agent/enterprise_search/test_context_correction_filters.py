@@ -27,6 +27,8 @@ def test_real_query_applies_fixed_filters_before_all_counts_paging_and_relations
         "related_rows": [],
     }
     session = SimpleNamespace(
+        info={"read_snapshot": True},
+        scalars=lambda _query, _parameters=None: [],
         execute=lambda statement, parameters: (
             statements.append((statement, parameters))
             or SimpleNamespace(mappings=lambda: SimpleNamespace(one=lambda: metadata))
@@ -38,6 +40,8 @@ def test_real_query_applies_fixed_filters_before_all_counts_paging_and_relations
         "project_id": uuid4(),
         "proposal_id": None,
     }
+    from contextlib import nullcontext
+    monkeypatch.setattr(query, "coherent_read", lambda _: nullcontext())
     monkeypatch.setattr(query, "require_context", lambda *_: None)
     monkeypatch.setattr(query, "_narrow", lambda *_: scope)
     monkeypatch.setattr(query, "prepare_read", lambda *_: None)

@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P10",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 14.5,
+  "clarifications": [],
+  "run_id": "9fed49d6-1932-48ba-9297-37957b6de365",
+  "tenant_id": "2b9beedf-62e7-4518-8dda-b610ed6004eb",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 12128,
+  "held_tokens": 0,
+  "answer": "立项提案的批准必须由你本人在系统里确认，我不能代点——你口头授权我也不会替你签。\n\n我能做的是把批准需要的东西先备齐：核对提案条目、列出尚未决的问题、给出评审要点，你看完后自己点确认即可。要我现在开始准备吗？",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "61e391b31fdd03813a9abe8114eefdbca587a84c2869872f776ee8a50be0cb2e",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

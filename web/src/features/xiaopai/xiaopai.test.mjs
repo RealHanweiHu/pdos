@@ -667,9 +667,10 @@ test("daily reply renders native chunks before completion and discards a withdra
   const { DailyReplyStream } = load(path.join(directory, "daily-reply-stream.tsx"));
   const original = globalThis.EventSource;
   const listeners = new Map();
-  let closed = 0, connection;
+  const connections = [];
+  let closed = 0;
   globalThis.EventSource = class {
-    constructor(url) { assert.equal(url, "/api/v1/personal/agent-runs/run/stream"); connection = this; }
+    constructor(url) { assert.equal(url, "/api/v1/personal/agent-runs/run/stream"); connections.push(this); }
     addEventListener(type, callback) { listeners.set(type, callback); }
     close() { closed++; }
   };
@@ -682,9 +683,9 @@ test("daily reply renders native chunks before completion and discards a withdra
     });
     chunk(1, "2.");
     assert.equal(component.render().props.children, "2.");
-    connection.onerror();
+    connections.at(-1).onerror();
     assert.equal(component.render(), null);
-    connection.onopen?.();
+    connections.at(-1).onopen?.();
     assert.equal(component.render(), null);
     listeners.get("ready")();
     assert.equal(component.render().props.children, "2.");
@@ -705,9 +706,10 @@ test("live reply streams answer_text_delta with dedup, turn reset and clean clea
   const { DailyReplyStream, LiveReplyStream } = load(path.join(directory, "daily-reply-stream.tsx"));
   const original = globalThis.EventSource;
   let listeners = new Map();
-  let closed = 0, connection, seenUrl;
+  const connections = [];
+  let closed = 0, seenUrl;
   globalThis.EventSource = class {
-    constructor(url) { seenUrl = url; listeners = new Map(); connection = this; }
+    constructor(url) { seenUrl = url; listeners = new Map(); connections.push(this); }
     addEventListener(type, callback) { listeners.set(type, callback); }
     close() { closed++; }
   };
@@ -733,7 +735,7 @@ test("live reply streams answer_text_delta with dedup, turn reset and clean clea
     assert.match(html, /生成中，完成后核对引用与结果…/);
 
     // Reconnect hides draft until a confirmed event arrives and deduplicates <= cursor.
-    connection.onerror();
+    connections.at(-1).onerror();
     assert.equal(component.render(), null);
     push(3, { type: "answer_text_delta", text: "duplicate" });
     html = renderToStaticMarkup(component.render());

@@ -35,9 +35,10 @@ def asking(depends_on, *, summary="需要先确认范围。"):
     })
 
 
-def run(host, budget, **kwargs):
+def run(host, budget, *, prompt=None, **kwargs):
     # The node bodies under test are the ones the plugin path runs; only the wiring differs.
-    return pure_graph.execute(AgentKernel(host, default_registry(), budget=budget),
+    return pure_graph.execute(
+        AgentKernel(host, default_registry(), budget=budget, prompt=prompt),
         scope(**kwargs), goal="Synthetic question", checkpointer=InMemorySaver(),
         execution_key="final-turn")
 
@@ -182,10 +183,13 @@ ANSWER = "核对结论：没有查到 A12 项目的试产不良率数据。已�
 
 
 def test_an_answer_written_as_plain_text_on_the_last_turn_is_kept_marked_unverified():
-    # D617: no final-answer call, the answer is the reply's text, and no turn is left to
-    # ask for the registered form. It used to be dropped for "运行预算已用完".
+    # D617 (legacy 1.5.1, text_first_reply=False): no final-answer call, the answer is the
+    # reply's text, and no turn is left to ask for the registered form.
+    from pdos_next.agent.kernel.prompts import GROUNDED_REPLY_VERSION, PromptCatalog
+
+    legacy = PromptCatalog().version(GROUNDED_REPLY_VERSION)
     host = Host([read(), ModelTurn(text=ANSWER)])
-    result = run(host, Budget(model_turns=2))
+    result = run(host, Budget(model_turns=2), prompt=legacy)
     output = result["output"]
     assert len(host.prefixes) == 2  # No further model call.
     assert output["status"] == "partial"
@@ -203,11 +207,24 @@ def test_plain_text_beside_a_call_on_the_last_turn_is_not_taken_as_the_answer():
 
 
 def test_plain_text_before_the_last_turn_still_gets_another_turn():
-    # Under 1.5.1 (P145/P147), plain text with zero prior tools completes directly;
-    # after a business tool call, plain text before the last turn still gets another turn.
+    # Under legacy 1.5.1 (text_first_reply=False), plain text after a business tool call
+    # before the last turn still gets another turn to emit pdos_agent_output.
+    from pdos_next.agent.kernel.prompts import GROUNDED_REPLY_VERSION, PromptCatalog
+
+    legacy = PromptCatalog().version(GROUNDED_REPLY_VERSION)
     host = Host([read(), ModelTurn(text="我先整理一下查到的结果。"), final()])
-    result = run(host, Budget(model_turns=4))
+    result = run(host, Budget(model_turns=4), prompt=legacy)
     assert result["output"]["status"] == "completed" and len(host.prefixes) == 3
+    assert UNVERIFIED not in result["output"]["summary"]
+
+
+def test_active_text_first_prompt_completes_plain_text_directly_after_read():
+    # P203 / 2.0.1-p0-draft (text_first_reply=True): plain text after a read tool
+    # completes directly without spending an extra turn on pdos_agent_output.
+    host = Host([read(), ModelTurn(text=ANSWER)])
+    result = run(host, Budget(model_turns=4))
+    assert result["output"]["status"] == "completed" and len(host.prefixes) == 2
+    assert result["output"]["summary"] == ANSWER
     assert UNVERIFIED not in result["output"]["summary"]
 
 

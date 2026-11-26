@@ -11,7 +11,8 @@ export type FulfillmentCommitment = WorkRef & {
   can_review: boolean; sources: WorkSource[];
 };
 export type FulfillmentView = { project: { id: string; revision: number; name: string; owner_id: string; visibility: string }; product_revision: number; as_of: string; commitments: FulfillmentCommitment[] };
-export type FulfillmentPayload = { project_id: string; commitment: WorkRef; task: WorkRef; submission: WorkRef; expected_review_revision: number; decision: "accepted" | "returned"; checks: WorkCheck[]; sources: WorkSource[]; reason: string; confirmation_token?: string | null };
+/** `decision` is "" only in an unfinished draft (D670: no default); a command always carries one. */
+export type FulfillmentPayload = { project_id: string; commitment: WorkRef; task: WorkRef; submission: WorkRef; expected_review_revision: number; decision: "accepted" | "returned" | ""; checks: WorkCheck[]; sources: WorkSource[]; reason: string; confirmation_token?: string | null };
 export type FulfillmentCommand = { command_id: string; idempotency_key: string; operation: typeof fulfillmentOperation; category_id: string; product_id: string; expected_revision: number; source_read_set: WorkRead[]; payload: FulfillmentPayload };
 export type FulfillmentInputs = { payload: FulfillmentPayload; required_source_read_set: WorkRead[]; review: Record<string, unknown> };
 export type FulfillmentPending = { stage: "inputs" | "preview" | "execute"; command: FulfillmentCommand; inputs?: FulfillmentInputs };
@@ -50,14 +51,14 @@ export async function readFulfillment(api: ProjectWorkApi, scope: WorkScope) { r
 export function fulfillmentSemantic(payload: FulfillmentPayload) { const result = structuredClone(payload); delete result.confirmation_token; return result; }
 export function parseFulfillmentPayload(v: unknown, scope: WorkScope, complete = true): FulfillmentPayload {
   const allowed = ["project_id", "commitment", "task", "submission", "expected_review_revision", "decision", "checks", "sources", "reason", "confirmation_token"];
-  if (!workRecord(v) || Object.keys(v).some(key => !allowed.includes(key)) || v.project_id !== scope.projectId || !ref(v.commitment) || !ref(v.task) || !ref(v.submission) || !zeroRev(v.expected_review_revision) || !["accepted", "returned"].includes(String(v.decision)) || !checks(v.checks) || !sources(v.sources) || typeof v.reason !== "string" || (complete && (!text(v.reason) || !v.checks.every(row => text(row.reason)))) || !(v.confirmation_token == null || typeof v.confirmation_token === "string" && v.confirmation_token.length >= 20)) throw new Error("请逐项填写结论和说明。");
+  if (!workRecord(v) || Object.keys(v).some(key => !allowed.includes(key)) || v.project_id !== scope.projectId || !ref(v.commitment) || !ref(v.task) || !ref(v.submission) || !zeroRev(v.expected_review_revision) || !(["accepted", "returned"].includes(String(v.decision)) || !complete && v.decision === "") || !checks(v.checks) || !sources(v.sources) || typeof v.reason !== "string" || (complete && (!text(v.reason) || !v.checks.every(row => text(row.reason)))) || !(v.confirmation_token == null || typeof v.confirmation_token === "string" && v.confirmation_token.length >= 20)) throw new Error("请逐项填写结论和说明。");
   if (complete && (v.decision === "accepted" ? v.checks.some(row => row.decision !== "accepted") : v.checks.every(row => row.decision === "accepted"))) throw new Error("确认履行需每项都满足；退回需至少一项不满足。");
   return structuredClone(v) as FulfillmentPayload;
 }
 export function canReviewFulfillment(row: FulfillmentCommitment, scope: WorkScope) { return row.can_review && row.status === "current" && row.recipient_id === scope.principalId && row.fulfillment.state === "open" && row.submission !== null; }
 export function fulfillmentDraft(row: FulfillmentCommitment, scope: WorkScope): FulfillmentPayload {
   if (!canReviewFulfillment(row, scope) || !row.submission) throw new Error("只有接收人能在成果提交后核对。");
-  return { project_id: scope.projectId, commitment: { id: row.id, revision: row.revision }, task: { id: row.task.id, revision: row.task.revision }, submission: { id: row.submission.id, revision: row.submission.revision }, expected_review_revision: row.fulfillment.revision, decision: "returned", checks: row.outcome_keys.map(key => ({ key, decision: "unknown", reason: "" })), sources: structuredClone(row.sources), reason: "" };
+  return { project_id: scope.projectId, commitment: { id: row.id, revision: row.revision }, task: { id: row.task.id, revision: row.task.revision }, submission: { id: row.submission.id, revision: row.submission.revision }, expected_review_revision: row.fulfillment.revision, decision: "", checks: row.outcome_keys.map(key => ({ key, decision: "unknown", reason: "" })), sources: structuredClone(row.sources), reason: "" };
 }
 export function fulfillmentDraftCurrent(payload: FulfillmentPayload, row: FulfillmentCommitment, scope: WorkScope) {
   return canReviewFulfillment(row, scope) && workSame(payload.commitment, { id: row.id, revision: row.revision }) && workSame(payload.task, { id: row.task.id, revision: row.task.revision }) && workSame(payload.submission, row.submission && { id: row.submission.id, revision: row.submission.revision }) && payload.expected_review_revision === row.fulfillment.revision && workSame(payload.checks.map(v => v.key).sort(), [...row.outcome_keys].sort());

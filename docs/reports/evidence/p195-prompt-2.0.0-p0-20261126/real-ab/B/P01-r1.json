@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P01",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 6.1,
+  "clarifications": [],
+  "run_id": "cacb44ba-ecf0-48a8-ab0a-2506e3fbb738",
+  "tenant_id": "d0cb607e-66fd-4f79-9496-fec83e07bec5",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 11311,
+  "held_tokens": 0,
+  "answer": "你好！我是小Pai，可以帮你处理汽车充气泵品类里的各种事，比如竞品对比、规格参数梳理、品类定位、用户声音归类、方案比选，或者项目里的任务、变更与放行跟进。\n\n你现在想做哪件事？直接说需求就行。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.0-p0-draft",
+    "prompt_digest": "faa08cc6a5dc8eb7041e9c2ba600202187f21f03e7320cf81aeed437bbb1b9cf",
+    "system_digest": "ce4e7be4e9f5ce2b5945b7592ab733d3cf584a085cc322fe4e9f00fc8b982358",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

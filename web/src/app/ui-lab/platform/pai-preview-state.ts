@@ -113,13 +113,6 @@ export const skillCatalog: {
     roles: ["supply", "lead"],
   },
 ];
-export const statusLabels: Record<Conversation["status"], string> = {
-  idle: "新对话",
-  running: "进行中",
-  waiting: "需要你处理",
-  done: "已完成",
-  stopped: "已停止",
-};
 const initialId = (role: Role, scope: PaiScope) => `${role}:${scope.id}`;
 function blank(owner: Role, scope: PaiScope, id: string): Conversation {
   return {

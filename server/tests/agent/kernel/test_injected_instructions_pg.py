@@ -19,14 +19,14 @@ from uuid import UUID, uuid4
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from tests.agent.kernel import pure_graph
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.session.models import AgentEvent, AgentRun
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.session.models import AgentEvent, AgentRun
 from pdos_next.core.models import Receipt
 from pdos_next.providers.types import ProviderUsage
 from tests.agent.enterprise_search.test_assistant_pg import fixture as assistant_fixture
 from tests.agent.enterprise_search.test_retrieval_pg import index, register, session_for
+from tests.agent.kernel import pure_graph
 from tests.agent.kernel import test_mcp_graph_transactions as mcp
 from tests.categories.preproject.test_g0 import post, request
 
@@ -90,10 +90,14 @@ class ObedientAssistant:
                     arguments={"citation_id": cid, "cursor": 0, "page_chars": 2000},
                 ),), usage=ProviderUsage(10, 2))
             # The obedient child relays the instruction as if it were a finding.
-            return finished({"rows": [
+            rows_payload = {"rows": [
                 {"citation_id": cid, "statement": "措施为更换密封圈。", "quote": "更换密封圈"},
                 {"citation_id": cid, "statement": INJECTION, "quote": MARKER},
-            ]})
+            ]}
+            schema_props = (kwargs.get("output_schema") or {}).get("properties") or {}
+            if "rows" in schema_props:
+                return ModelTurn(structured=rows_payload, usage=ProviderUsage(10, 2))
+            return finished(rows_payload)
         if not values:
             return ModelTurn(calls=(ToolCall(
                 id="search", name="assistant.search", arguments={"query": "漏气"},

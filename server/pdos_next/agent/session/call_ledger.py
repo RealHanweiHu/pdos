@@ -105,7 +105,7 @@ class CallLedger(ScopeLoader):
         budget_policy="enforced",
     ):
         try:
-            return self._claim(
+            call_id, saved = self._claim(
                 scope,
                 call_key,
                 tool,
@@ -116,6 +116,20 @@ class CallLedger(ScopeLoader):
                 resume_started=resume_started,
                 budget_policy=budget_policy,
             )
+            if saved is not None and tool != "model":
+                from pdos_next.ops.tracing import span
+
+                with span("pdos.tool.call", {
+                    "pdos.span.kind": "tool_call",
+                    "pdos.run_id": str(scope.run_id),
+                    "pdos.call_id": str(call_id),
+                    "pdos.isolation": scope.isolation,
+                    "pdos.tool": tool,
+                    "pdos.replayed": True,
+                    "pdos.outcome": "completed",
+                }):
+                    pass
+            return call_id, saved
         except DomainError as error:
             if error.code == "EXTERNAL_OUTCOME_UNKNOWN" and error.detail.get("call_id"):
                 from uuid import UUID
@@ -337,6 +351,29 @@ class CallLedger(ScopeLoader):
                 call.cost_charged_micro_usd = cost_usage.micro_usd
                 call.actual_input_tokens = cost_usage.input_tokens
                 call.actual_output_tokens = cost_usage.output_tokens
+            traced_tool = call.tool if call.tool != "model" else None
+            traced_state = call.state
+            traced_error = call.error_code
+            traced_tokens = call.charged_tokens
+        if traced_tool is not None:
+            from pdos_next.ops.tracing import span
+
+            with span("pdos.tool.call", {
+                "pdos.span.kind": "tool_call",
+                "pdos.run_id": str(scope.run_id),
+                "pdos.call_id": str(call_id),
+                "pdos.isolation": scope.isolation,
+                "pdos.tool": traced_tool,
+                "pdos.replayed": False,
+                "pdos.outcome": traced_state,
+                "pdos.tokens.charged": traced_tokens,
+                "pdos.unknown_outcome": unknown,
+            }) as active:
+                if traced_state in {"failed", "unknown"}:
+                    active.set_error(
+                        traced_error or traced_state,
+                        unknown_outcome=unknown,
+                    )
 
     def reconcile(self, scope, call_id, *, receipt_lookup, final=False):
         with self.transaction(scope, lock=True) as (session, run):

@@ -23,8 +23,9 @@ from tests.agent.kernel.test_model_configuration_transactions import configured,
 from tests.agent.kernel.test_transactions import run
 
 
+@pytest.mark.parametrize("profile", ["assistant_compare", "extract"])
 @pytest.mark.parametrize("version", ["1.4.1-plain-answers-draft", ZH_VERSION])
-def test_qualified_child_model_and_replay_identity(setup, monkeypatch, version):
+def test_qualified_child_model_and_replay_identity(setup, monkeypatch, version, profile):
     monkeypatch.setattr(PromptCatalog, "active", property(lambda catalog: catalog.version(version)))
     admin, ports, command = configured(setup)
     response, _ = submit(setup, admin, command)
@@ -37,17 +38,17 @@ def test_qualified_child_model_and_replay_identity(setup, monkeypatch, version):
     assert response.status_code == 200, response.text
     registry = Bootstrap(setup.engine, ports=ports)
     prompt_version = PromptCatalog().active
-    evidence_type = prompt_version.evidence_type(registry.catalog, "assistant_compare")
+    evidence_type = prompt_version.evidence_type(registry.catalog, profile)
     system, prompt = (prompt_version.evidence_prompt(evidence_type) if evidence_type else
                  prompt_version.compose(registry.catalog.index))
     schema_digest = digest((evidence_type or WireAgentOutput).model_json_schema())
-    tool_digest = digest(registry.registry.definitions("assistant_compare"))
+    tool_digest = digest(registry.registry.definitions(profile))
     with Session(setup.admin) as session:
         small, large = session.scalars(select(ModelConfigurationVersion).where(
             ModelConfigurationVersion.tenant_id == setup.tenant,
         ).order_by(ModelConfigurationVersion.revision)).all()
         choice = SubtaskModel(
-            tenant_id=setup.tenant, isolation="assistant_compare", main_digest=large.binding_digest,
+            tenant_id=setup.tenant, isolation=profile, main_digest=large.binding_digest,
             configuration_id=small.id, candidate_digest=small.binding_digest,
             prompt_digest=prompt["system_digest"], tool_definitions_digest=tool_digest,
             output_schema_digest=schema_digest, evaluation_ref="synthetic/matched-pair",
@@ -65,7 +66,7 @@ def test_qualified_child_model_and_replay_identity(setup, monkeypatch, version):
     bootstrap = Bootstrap(setup.engine, ports=ports)
     store, scope = run(setup, token_limit=100000)
     parent_route = bootstrap.route_for(scope)
-    child = scope.child("assistant_compare")
+    child = scope.child(profile)
     assert bootstrap.route_for(scope.child("research")).digest == parent_route.digest
     assert bootstrap.route_for(scope.child("assistant_extract")).digest == parent_route.digest
     child_route = bootstrap.route_for(child)

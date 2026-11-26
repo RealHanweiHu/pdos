@@ -238,13 +238,13 @@ def annotated_sources(sources, roots):
     )
 
 
-def priority(structured, source_type=None):
+def priority(structured, source_type=None, *, review=None):
     """Current business facts precede reviewed knowledge, then ordinary originals.
 
     This orders retrieval evidence. It does not establish applicability to a
     new task or replace the native rule's fixed applicability assessment.
     """
-    state = structured["knowledge_review"]["state"].astext
+    state = (structured["knowledge_review"] if review is None else review)["state"].astext
     return case(
         (source_type.not_in(["artifact", "knowledge"]), 2)
         if source_type is not None

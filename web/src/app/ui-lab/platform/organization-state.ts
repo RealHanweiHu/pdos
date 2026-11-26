@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import type { Conversation } from "./pai-preview-state";
 import { roles, type Role, type Screen } from "./design-data";
 
-export type InboxNotice = {
+type InboxNotice = {
   id: string;
   title: string;
   body: string;
@@ -15,7 +15,7 @@ export type InboxNotice = {
   read: boolean;
   archived: boolean;
 };
-export type TeamChat = {
+type TeamChat = {
   id: string;
   title: string;
   members: string[];
@@ -24,7 +24,7 @@ export type TeamChat = {
   draft: string;
   messages: { id: string; author: string; text: string; time: string }[];
 };
-export type ProjectSet = {
+type ProjectSet = {
   id: string;
   name: string;
   description: string;

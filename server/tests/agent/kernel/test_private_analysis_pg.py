@@ -233,12 +233,14 @@ def test_private_three_way_recovery_keeps_actual_item_versions_and_old_result(wo
             session.add(AgentRun(**candidate))
             session.flush()
     assert invalid_scope.value.orig.sqlstate == "23514"
-    # The rejected s0_0761 downgrade must leave the current gate intact; since
-    # s0_0860 that is the P91 personal-source definition, not s0_0761's text.
+    # The rejected s0_0761 downgrade must leave the current gate intact (s0_0922).
     from migrations.schema_s0_0761 import DOWNGRADE_SQL
-    from migrations.schema_s0_0860 import PERSONAL_FUNCTIONS
 
-    NATIVE_GATE = PERSONAL_FUNCTIONS["kernel_source_reference_gate()"]
+    with work.admin.connect() as connection:
+        NATIVE_GATE = connection.scalar(
+            text("SELECT pg_get_functiondef('kernel_source_reference_gate()'::regprocedure)")
+        )
+    assert "project_current_context" in NATIVE_GATE and "personal_sources" in NATIVE_GATE
 
     with pytest.raises(DBAPIError, match="model-source history requires s0_0761"):
         with work.admin.begin() as connection:

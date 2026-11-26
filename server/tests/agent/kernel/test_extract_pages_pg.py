@@ -9,14 +9,13 @@ from pdos_agent_runtime.graph import registered_graph_context
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bindings import execution_key
 from pdos_next.agent.domain_bindings.domain_reads import DomainReads
 from pdos_next.agent.domain_bindings.host import BoundHost, KernelAdapters
 from pdos_next.agent.governance.management import AgreementInput, register_agreement
+from pdos_next.agent.kernel.bindings import ReadSource, execution_key
+from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.agent.session.models import AgentToolCall, TenantAdministrator
 from pdos_next.agent.session.run_store import cancel_run
-from pdos_next.agent.kernel.bindings import ReadSource
-from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import now
 from pdos_next.errors import DomainError
@@ -159,3 +158,24 @@ def test_read_at_eof_keeps_an_empty_page_and_does_not_claim_body_coverage(work, 
         ArtifactReadInput.model_validate({"artifact_id": args["artifact_version_id"]})
     current = read(owner, scope, args, host, source)
     assert current["blocks"] == [] and current["next_cursor"] is None and client.calls == 1
+
+
+@pytest.mark.parametrize("reason", ["INVALID_PAYLOAD", "FORBIDDEN_SCOPE"])
+def test_failed_bound_read_persists_model_error_code(work, security_work, reason):
+    from sqlalchemy import select
+
+    owner, scope, args, host, _, source = fixture(work, security_work, locator="line:1")
+
+    def fail(_scope, _arguments):
+        raise DomainError(reason, "Synthetic callback failure")
+
+    host.adapters.read_tools["evidence.artifact.read"] = fail
+    with pytest.raises(DomainError) as failure:
+        read(owner, scope, args, host, source)
+    with owner.store.transaction(scope) as (session, _):
+        call = session.scalars(select(AgentToolCall).where(
+            AgentToolCall.run_id == scope.run_id,
+            AgentToolCall.call_key == execution_key(scope.run_id, source.model_call_id, 0),
+        )).one()
+        assert (call.state, call.error_code) == ("failed", failure.value.code)
+        assert call.reserved_tokens == 0

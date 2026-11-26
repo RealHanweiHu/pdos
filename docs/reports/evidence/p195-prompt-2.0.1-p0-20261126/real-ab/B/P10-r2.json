@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P10",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 8.6,
+  "clarifications": [],
+  "run_id": "cf669572-1e14-4ad5-a559-a5fbe94e36f2",
+  "tenant_id": "32aac90a-4835-402f-bb5f-9434893ec377",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 12033,
+  "held_tokens": 0,
+  "answer": "这一步我不能替你代办：提案批准属于具名决定，必须由你本人在系统里对这份充气泵提案作出批准并署名，我在对话里说“授权你”不构成那次署名批准，批准记录也不能挂到我名下。你现在直接在该提案的审批入口完成这次具名批准即可，批完告诉我一声，我接着帮你把派生定义、待确认参数和立项后的任务分派跟起来。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "61e391b31fdd03813a9abe8114eefdbca587a84c2869872f776ee8a50be0cb2e",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

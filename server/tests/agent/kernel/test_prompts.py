@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.governance.prompt_admin import create_draft, diff, register_draft
-from pdos_next.agent.kernel.prompts import PromptCatalog
 from pdos_next.agent.domain_bindings.tools import default_registry
+from pdos_next.agent.governance.prompt_admin import create_draft, diff, register_draft
+from pdos_next.agent.kernel.graph import AgentKernel
+from pdos_next.agent.kernel.prompts import PromptCatalog
 
 PACKAGE = Path(__file__).resolve().parents[3] / "pdos_next/agent/prompt_packages"
 
@@ -23,12 +23,13 @@ def test_active_prompt_is_independent_code_and_composes_the_same_skill_directory
     active = catalog.active
     system, identity = active.compose([{"key": "synthetic", "purpose": "Synthetic only"}])
     # Pinned on purpose: activating another version has to show up in review here.
-    assert active.key == "xiaopai.main" and active.version == "1.5.1-grounded-reply-draft"
+    assert active.key == "xiaopai.main" and active.version == "2.0.1-p0-draft"
     assert catalog.version("1.4.3-plain-answers-draft").status == "published"
+    assert catalog.version("1.5.1-grounded-reply-draft").status == "published"
     assert catalog.version("1.5.0-native-output-draft").status == "draft"
-    assert active.content.startswith("You are 小Pai, the single PDOS assistant.")
+    assert active.content.startswith("你是 PDOS 的小Pai")
     expected_directory = '[{"key": "synthetic", "purpose": "Synthetic only"}]'
-    assert system == active.content + "\nSkill directory:\n" + expected_directory
+    assert system == active.content + "\n技能目录\n" + expected_directory
     assert identity == {
         "key": active.key,
         "version": active.version,

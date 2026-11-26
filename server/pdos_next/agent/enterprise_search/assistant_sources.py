@@ -1,19 +1,31 @@
 """Batch authoritative citation rechecks under the actual Human requester's RR/RLS."""
 
 import hashlib
+from contextlib import nullcontext
 from functools import lru_cache
 from uuid import UUID
 
-from sqlalchemy import bindparam, func, select, tuple_
+from sqlalchemy import any_, bindparam, func, select, tuple_
+from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import UUID as PGUUID
 
+from pdos_next.agent.session.models import PublicWebSnapshot
 from pdos_next.agent.subtasks.extract_read_ledger import ArtifactSeal
 from pdos_next.agent.subtasks.extract_sources import _manifest
-from pdos_next.agent.session.models import PublicWebSnapshot
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Claim, UploadedOriginal
 
 from . import assistant_dependencies as dependencies
+from .family_reads import (
+    coherent_read,
+    family_catalog,
+    family_parameters,
+    retry_changed_read,
+    take_page,
+)
 from .safety import safe_originals
+from .schemas import SOURCE_TYPES
+from .snapshot_reads import collect
 from .sources import prepare_read, select_sources
 
 FIXED_BUSINESS_RECORDS = frozenset(
@@ -48,9 +60,9 @@ def human_snapshot(engine, scope):
 
 
 @lru_cache(maxsize=1024)
-def _source_query(source_types, with_body):
+def _source_query(kind, with_body, shared=False):
     """Cache immutable SQL shape, never IDs, principals, rows or permission results."""
-    sources = select_sources(include_body=True, source_types=source_types).subquery()
+    sources = family_catalog(kind, shared=shared)
     fields = (
         list(sources.c)
         if with_body
@@ -59,12 +71,11 @@ def _source_query(source_types, with_body):
            sources.c.structured["knowledge_review"].label("knowledge_review")]
     )
     return select(*fields, func.transaction_timestamp().label("as_of")).where(
-        tuple_(sources.c.source_type, sources.c.source_id).in_(
-            bindparam("enterprise_source_keys", expanding=True),
-        ),
+        sources.c.source_id == any_(bindparam("enterprise_source_keys", type_=ARRAY(PGUUID))),
     )
 
 
+@retry_changed_read
 def current(session, citations, *, with_body=False, allow_updated=frozenset()):
     if not citations:
         return {}, {}
@@ -75,15 +86,27 @@ def current(session, citations, *, with_body=False, allow_updated=frozenset()):
     }
     keys |= relation_origins
     prepare_read(session, {key[0] for key in keys})
-    rows = (
-        session.execute(
-            _source_query(tuple(sorted({key[0] for key in keys})), with_body),
-            {"enterprise_source_keys": list(keys)},
-        )
-        .mappings()
-        .all()
-    )
-    by_key = {(row["source_type"], row["source_id"]): dict(row) for row in rows}
+    kinds = {key[0] for key in keys if key[0] in SOURCE_TYPES}
+
+    staged = len(kinds) > 1 or "knowledge" in kinds
+    with (coherent_read(session) if staged else nullcontext()) as stamp:
+        return _current(session, citations, keys, stamp, with_body, allow_updated)
+
+
+def _current(session, citations, keys, stamp, with_body, allow_updated):
+    by_key = take_page(session, None if with_body else stamp, keys)
+    unread = keys - by_key.keys()
+    kinds = {kind for kind, _ in unread if kind in SOURCE_TYPES}
+    proof = family_parameters(session, kinds)
+
+    def read(connection, kind, as_of):
+        statement = _source_query(kind, with_body, shared="artifact_roots" in proof)
+        ids = [identity for family, identity in unread if family == kind]
+        rows = connection.execute(statement, {"enterprise_source_keys": ids, **proof}).mappings()
+        return [dict(row, as_of=as_of or row["as_of"]) for row in rows]
+
+    for rows in collect(session, sorted(kinds), read):
+        by_key.update(((row["source_type"], row["source_id"]), row) for row in rows)
     refs, roots = {}, {}
     for key, row in by_key.items():
         values = row.get("source_refs") or (

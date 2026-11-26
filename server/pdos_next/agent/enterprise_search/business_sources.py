@@ -129,7 +129,7 @@ def change_orders(value):
     )
 
 
-def projectors(artifacts, selected, *, dependencies=None, identity=None):
+def projectors(artifacts, selected, *, dependencies=None, identity=None, family_read=False):
     from .sources import bound_tenant
 
     def readable(model):
@@ -137,8 +137,10 @@ def projectors(artifacts, selected, *, dependencies=None, identity=None):
             return model
         return shared_readable(model)
 
-    product = readable(Product)
-    project = readable(Project)
+    # A single-family read joins a few exact parent IDs. Let PostgreSQL use
+    # their indexes instead of materializing every visible project per family.
+    product = Product if family_read else readable(Product)
+    project = Project if family_read else readable(Project)
     build = readable(Build)
 
     def native(
@@ -326,7 +328,7 @@ def projectors(artifacts, selected, *, dependencies=None, identity=None):
                 model.product_id.is_(None) | product.id.is_not(None),
                 model.project_id.is_(None) | project.id.is_not(None),
             )
-        if len(selected) <= 1:
+        if len(selected) <= 1 and not family_read:
             return query
         # The registered JSON body is identical for its text and hash. In mixed
         # reads, compute the nested facts/read references once before deriving

@@ -203,25 +203,20 @@ def _versions():
 
 @pytest.mark.parametrize("version", _versions())
 def test_a_prompt_describes_dated_history_exactly_when_the_server_sends_it(version):
-    from pdos_next.agent.kernel.prompts import (
-        GROUNDED_REPLY_VERSION,
-        RECALL_VERSIONS,
-        PromptCatalog,
-        dated,
-    )
-    from pdos_next.agent.kernel.wire_layout import LAYOUT_PROMPT_VERSIONS
+    from pdos_next.agent.kernel.prompts import PromptCatalog, capabilities, dated
 
     content = PromptCatalog().version(version).content
+    caps = capabilities(version)
 
     def names(field):
         # English drafts quote field names; the Chinese draft writes them bare in prose.
         return re.search(rf"(?<![A-Za-z0-9_]){field}(?![A-Za-z0-9_])", content) is not None
 
-    assert names("older_turns") == (version in RECALL_VERSIONS)
+    assert names("older_turns") == caps.history_recall
     assert (names("completed_at") and names("as_of")) == dated(version)
     if dated(version):
-        assert version in LAYOUT_PROMPT_VERSIONS
-        assert (PromptCatalog().active_version == version) == (version == GROUNDED_REPLY_VERSION)
+        assert caps.wire_layout_v2
+        assert (PromptCatalog().active_version == version) == (version == "2.0.1-p0-draft")
 
 
 @pytest.mark.parametrize("state, revoked", [("updated", False), ("hidden", True)])

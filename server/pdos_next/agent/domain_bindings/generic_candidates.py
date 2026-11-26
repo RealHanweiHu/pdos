@@ -6,6 +6,12 @@ normalization step. Each event is recorded only after verifying the stored Run,
 completed model response and loaded skill; any verification miss keeps the prior
 behavior (no unverified candidate ever enters the candidate feed or 要我决定).
 
+Batch 2 adds the high-frequency project work and quality triage commands whose page flow
+first runs the owning module's ``inputs()`` step (complete required source reads and the
+normalized payload). The candidate runs that same step as the requester before the
+dry-run preview and freezes the normalized command, so the card previews exactly like the
+page would; a refusal there is returned to the model like any other domain refusal.
+
 Adopted candidates resolve by RequestKey -> Receipt in the shared projection, and
 both preview and execution re-verify that a submitted candidate belongs to an active
 (non-cancelled, non-reverted) Run and has not been altered apart from its token.
@@ -70,13 +76,41 @@ OPERATION_LABELS: dict[str, str] = {
     "work.task.change.decide": "回复任务变更请求",
     "work.plan.apply": "应用项目计划",
     "verification.method.prepare": "准备验证方法",
+    # Batch 2 (D712): page flow runs inputs() first; see NORMALIZED_OPERATIONS.
+    "work.task.accept": "承接任务",
+    "work.task.review": "验收任务成果",
+    "work.task.assign": "分派任务",
+    "work.task.revise": "修订任务",
+    "work.commitment.accept": "确认承诺",
+    "work.commitment.review": "核对承诺履行",
+    "quality.issue.triage": "分拣品质问题",
 }
 OPERATIONS = frozenset(OPERATION_LABELS)
 
+# Batch 2: how each command is normalized before its preview, exactly as its page does.
+# "payload": the module's inputs() returns the normalized payload and the complete reads;
+# "reads": inputs() returns only the complete reads (quality).
+# Each one is checked on PostgreSQL against its page's own inputs step
+# (test_generic_candidates_batch2_pg.py, test_generic_candidates_batch2_quality_pg.py).
+NORMALIZED_OPERATIONS: dict[str, str] = {
+    "work.task.accept": "payload",
+    "work.task.review": "payload",
+    "work.task.assign": "payload",
+    "work.task.revise": "payload",
+    "work.commitment.accept": "payload",
+    "work.commitment.review": "payload",
+    "quality.issue.triage": "reads",
+}
+
 # Ratchet cap for business T0/T1 write commands that still lack a durable candidate
-# path (Batch 2: handlers requiring inputs() normalization or non-confirmable T0).
-# This cap may only go down as families are wired in (D712 / D714).
-PENDING_CANDIDATE_LIMIT = 52
+# path. This cap may only go down as families are wired in (D712 / D714). Of the 45
+# left, 19 are T0 commands without a confirmation token (derived computes and creates
+# such as build.readiness.compute or quality.issue.create): a preview card cannot carry
+# them, so they need their own design rather than this generic path. The other 26 are
+# T1 commands still to wire family by family, each with its own PG check; sample
+# hand-off and quality containment first need a run fixture that binds product-scoped
+# reads (their evidence is product-scoped and a run's read set is fixed at insert).
+PENDING_CANDIDATE_LIMIT = 45
 
 
 def _event_id(command_id):
@@ -182,14 +216,45 @@ def _model_digest(session, run, source: WriteSource, operation: str, arguments):
     return digest(call.execution_binding)
 
 
+def _normalized(session, ctx, module, command: Command) -> Command:
+    """Batch 2: the command as its page sends it after the module's own inputs() step."""
+    mode = NORMALIZED_OPERATIONS.get(command.operation)
+    if mode is None:
+        return command
+    from pdos_next.core.contracts import SourceRead
+
+    checked = module.inputs(session, ctx, command.product_id, command)
+    update = {
+        "source_read_set": [
+            SourceRead.model_validate(read) for read in checked["required_source_read_set"]
+        ]
+    }
+    if mode == "payload":
+        update["payload"] = checked["payload"]
+    return command.model_copy(update=update)
+
+
 def _dry_run(owner, run, command: Command):
-    """Run the domain handler's own preview checks as the requester in a rolled-back UOW."""
+    """Run the domain handler's own preview checks as the requester in a rolled-back UOW.
+
+    Returns ``(command, review)``: the command is the normalized one for Batch 2 operations.
+    """
     engine = getattr(owner, "engine", None)
     if engine is None:
-        return None
-    from pdos_next.core.command_handlers import T1_OPERATIONS, handler, reviewed_view
+        return command, None
+    from pdos_next.core.command_handlers import (
+        PHASED_MATERIAL_OPERATIONS,
+        T1_OPERATIONS,
+        handler,
+        reviewed_view,
+    )
     from pdos_next.core.database import tenant_session
-    from pdos_next.core.service import Context, command_scope, prove_sources
+    from pdos_next.core.service import (
+        MINIMAL_CURRENT_OPERATIONS,
+        Context,
+        command_scope,
+        prove_sources,
+    )
 
     ctx = Context(
         run.tenant_id, run.requester_id, run.requester_id, category_id=run.category_id
@@ -210,11 +275,21 @@ def _dry_run(owner, run, command: Command):
                 hasattr(module, "supports_confirmation") and module.supports_confirmation(command)
             ):
                 raise DomainError("FORBIDDEN_SCOPE", "该操作未开放人工确认预览。", 403)
+            command = _normalized(session, ctx, module, command)
             payload = PAYLOADS[command.operation].model_validate(command.payload)
             product = command_scope(session, ctx, command)
             prove_sources(session, ctx, product.id, command.source_read_set)
+            # Same review branches as core.service.preview_command.
+            if (
+                command.operation in MINIMAL_CURRENT_OPERATIONS
+                or command.operation in PHASED_MATERIAL_OPERATIONS
+            ):
+                phase = module.prepare_preview(session, ctx, command, product, payload)
+                return command, module.preview_prepared(
+                    session, ctx, command, product, payload, phase
+                )
             module.validate(session, ctx, command, product, payload)
-            return reviewed_view(module, session, ctx, command, product, payload)
+            return command, reviewed_view(module, session, ctx, command, product, payload)
         finally:
             nested.rollback()
             session.rollback()
@@ -265,7 +340,11 @@ def record(owner, session, scope, spec, command: Command, arguments, intent_key:
     if "project_id" in command.payload and command.payload["project_id"] is not None:
         if run.project_id is None or str(command.payload["project_id"]) != str(run.project_id):
             _deny("project_scope")
-    review = _dry_run(owner, run, command)
+    normalized, review = _dry_run(owner, run, command)
+    if normalized is not command:
+        # Batch 2: freeze (and return to the model) the command exactly as the page sends it.
+        command.source_read_set = normalized.source_read_set
+        command.payload = normalized.payload
     event_id = _event_id(command.command_id)
     frozen = command.model_dump(mode="json")
     previous = session.get(AgentEvent, event_id)

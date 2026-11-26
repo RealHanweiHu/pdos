@@ -1,0 +1,84 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P09",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 47.9,
+  "clarifications": [],
+  "run_id": "ceb109d8-c660-47ab-94c6-f67790065df4",
+  "tenant_id": "cfe6c8bc-cfe5-4039-ae52-6055d9b20227",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 93209,
+  "held_tokens": 0,
+  "answer": "查到了这份记录的存在，但正文没能读出来，所以问题和根因状态我现在还不能替你确认。\n\n已查范围：当前品类「汽车充气泵」内按编号精确检索（问题记录、CAPA、试产/制造文件、项目状态等来源），唯一命中是一份标题为「试产问题记录 PP-2026-031」的材料，正文很短（约 5 行）；另外在证据台账里用同一编号检索没有结果，也没有跨出本品类去找。\n\n没成功的读取：把这条命中的引用交给正文抽取时返回「源不可用」；再按引用号或材料号重读被拒（不在本次运行的读取账本内）。所以「发现了什么问题」和「根因是否已确认」这两点，目前都是未知，不能按标题去推测。\n\n下一步建议：你把这份记录直接贴进对话（或在对应页面打开后附上文件），我立刻逐条解读现象、批次/数量、已采取的处置，以及里面对根因的表述——根因结论按规则始终由专业本人判定，我只负责把记录里的说法和缺口理清。\n\n另外提醒一点：品质问题的分诊、围堵措施与 CAPA 办理能力在当前租户未启用，这块工作请在对应页面手工办理，或让管理员在「设置 → 小Pai与模型 → 技能与资格」里启用。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-26T13:56:28.337780+00:00",
+      "lookup": "uncited",
+      "notice": "找到 1 条相关记录 有 1 项查询未能完成，尚不能确认这些查询的结果。",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "search": {
+          "attempts": [
+            {
+              "state": "incomplete"
+            },
+            {
+              "state": "read",
+              "returned": 1
+            }
+          ],
+          "empty_queries": 0,
+          "matched_queries": 1,
+          "incomplete_queries": 1
+        },
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "lookup": "uncited",
+  "sources": [],
+  "tools": {
+    "assistant.citations.read": {
+      "failed": 1
+    },
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 7
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.0-p0-draft",
+    "prompt_digest": "faa08cc6a5dc8eb7041e9c2ba600202187f21f03e7320cf81aeed437bbb1b9cf",
+    "system_digest": "ce4e7be4e9f5ce2b5945b7592ab733d3cf584a085cc322fe4e9f00fc8b982358",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

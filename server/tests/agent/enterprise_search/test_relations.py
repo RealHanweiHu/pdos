@@ -157,10 +157,10 @@ def test_shared_sql_alias_never_binds_a_principal_and_exact_identity_keeps_table
 def test_cached_authority_statement_binds_source_keys_at_each_execution():
     from pdos_next.agent.enterprise_search.assistant_sources import _source_query
 
-    query = _source_query(("artifact", "issue"), False)
-    assert query is _source_query(("artifact", "issue"), False)
+    query = _source_query("issue", False)
+    assert query is _source_query("issue", False)
     assert query.compile().params["enterprise_source_keys"] is None
-    assert _source_query(("artifact", "issue"), True) is not query
-    assert _source_query(("artifact",), False) is not query
+    assert _source_query("issue", True) is not query
+    assert _source_query("artifact", False) is not query
     sql = str(query.compile(dialect=postgresql.dialect()))
     assert "current_setting" in sql

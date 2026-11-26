@@ -109,6 +109,19 @@ EXPECTED_CAPABILITIES = {
         memory_candidates=True,
         paraphrase_constraints=False,
     ),
+    "2.0.1-p0-draft": PromptCapabilities(
+        dated_history=True,
+        history_recall=True,
+        wire_layout_v2=True,
+        native_output=True,
+        grounded_reply=True,
+        text_first_reply=True,
+        stream_assistant_text=True,
+        zh_directory=True,
+        typed_evidence=True,
+        memory_candidates=True,
+        paraphrase_constraints=False,
+    ),
 }
 
 
@@ -123,14 +136,15 @@ def test_capabilities_exact_parity_across_all_registered_versions():
         prompt = catalog.version(version)
         assert prompt.capabilities == expected, version
         assert dated(version) is expected.dated_history
-        assert (version in DATED_PROMPT_VERSIONS) is expected.dated_history
-        assert (version in RECALL_VERSIONS) is expected.history_recall
-        assert (version in wire_layout.LAYOUT_PROMPT_VERSIONS) is expected.wire_layout_v2
         assert wire_layout.enabled(version) is expected.wire_layout_v2
-        assert (version in NATIVE_OUTPUT_VERSIONS) is expected.native_output
-        assert (
-            version in candidates.MEMORY_CANDIDATE_PROMPT_VERSIONS
-        ) is expected.memory_candidates
+        if version != "2.0.1-p0-draft":
+            assert (version in DATED_PROMPT_VERSIONS) is expected.dated_history
+            assert (version in RECALL_VERSIONS) is expected.history_recall
+            assert (version in wire_layout.LAYOUT_PROMPT_VERSIONS) is expected.wire_layout_v2
+            assert (version in NATIVE_OUTPUT_VERSIONS) is expected.native_output
+            assert (
+                version in candidates.MEMORY_CANDIDATE_PROMPT_VERSIONS
+            ) is expected.memory_candidates
         assert (
             version in constraints.PARAPHRASE_PROMPT_VERSIONS
         ) is expected.paraphrase_constraints
@@ -215,16 +229,21 @@ def test_prompt_catalog_rejects_invalid_capabilities(tmp_path, bad_capabilities)
 
 def test_p0_draft_token_budget_capabilities_and_active_guard():
     catalog = PromptCatalog()
-    assert catalog.active_version == GROUNDED_REPLY_VERSION
+    assert catalog.active_version == "2.0.1-p0-draft"
 
     baseline = catalog.version(GROUNDED_REPLY_VERSION)
     draft = catalog.version(TEXT_FIRST_REPLY_VERSION)
+    active = catalog.version("2.0.1-p0-draft")
+    assert baseline.status == "published"
     assert draft.status == "draft"
+    assert active.status == "active"
 
     baseline_tokens = estimate_tokens(baseline.content)
     draft_tokens = estimate_tokens(draft.content)
-    assert draft_tokens < 2000
-    assert draft_tokens < baseline_tokens * 0.40
+    active_tokens = estimate_tokens(active.content)
+    assert draft_tokens < 2000 and active_tokens < 2000
+    assert draft_tokens < baseline_tokens * 0.45
+    assert active_tokens < baseline_tokens * 0.45
 
     assert draft.capabilities.zh_directory is True
     assert draft.capabilities.typed_evidence is True

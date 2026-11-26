@@ -12,6 +12,13 @@ from pdos_next.agent.kernel.disclosure import CHAIN_KEY, record_disclosure
 from pdos_next.agent.kernel.run_lease import check_attempt
 from pdos_next.agent.session.model_binding import ModelBinding, model_facts, separate_model
 from pdos_next.errors import DomainError
+from pdos_next.ops.tracing import (
+    span as trace_span_scope,
+)
+from pdos_next.ops.tracing import (
+    timing_attributes,
+    token_breakdown_attributes,
+)
 from pdos_next.providers.agent_client import AgentProviderClient, prompt_cache_policy, request_body
 from pdos_next.providers.types import ProviderError, ProviderTokenCount, ProviderUsage
 
@@ -137,6 +144,44 @@ class AgentGateway:
         self, scope, *, system, messages, tools, output_schema, emit=None, loaded_skills=(),
         prompt_identity=None,
     ):
+        with trace_span_scope("pdos.gateway.turn", {
+            "pdos.span.kind": "gateway_turn",
+            "pdos.run_id": str(scope.run_id),
+            "pdos.isolation": scope.isolation,
+            "pdos.prompt_version": (prompt_identity or {}).get("version"),
+            "pdos.skills.count": len(loaded_skills),
+            "pdos.tools.disclosed_count": len(tools),
+        }) as active_span:
+            try:
+                return self._turn(
+                    scope,
+                    system=system,
+                    messages=messages,
+                    tools=tools,
+                    output_schema=output_schema,
+                    emit=emit,
+                    loaded_skills=loaded_skills,
+                    prompt_identity=prompt_identity,
+                    active_span=active_span,
+                )
+            except DomainError as error:
+                detail = error.detail if isinstance(error.detail, dict) else {}
+                active_span.set_error(
+                    error.code,
+                    error_type=type(error).__name__,
+                    provider_reason=(
+                        detail.get("provider_reason")
+                        or (error.reason if error.reason != error.code else None)
+                    ),
+                    provider_cause=detail.get("provider_cause"),
+                    unknown_outcome=(error.code == "EXTERNAL_OUTCOME_UNKNOWN"),
+                )
+                raise
+
+    def _turn(
+        self, scope, *, system, messages, tools, output_schema, emit=None, loaded_skills=(),
+        prompt_identity=None, active_span=None,
+    ):
         if not in_registered_agent_graph():
             raise DomainError("FORBIDDEN_SCOPE", "模型只能由登记的小Pai执行图调用。")
         from pdos_next.agent.kernel import daily_reply
@@ -161,6 +206,12 @@ class AgentGateway:
         route = self.route_for(scope)
         if route is None:
             raise DomainError("SOURCE_UNAVAILABLE", "当前模型未配置，AI 暂不可用。")
+        if active_span is not None:
+            active_span.set_attributes({
+                "pdos.model": route.model,
+                "pdos.model_version": route.version,
+                "pdos.protocol": route.protocol,
+            })
         provider_key = self.provider_for(scope, route)
         if not isinstance(provider_key, str) or not provider_key:
             raise DomainError("SOURCE_UNAVAILABLE", "当前服务商身份未登记。")
@@ -390,15 +441,24 @@ class AgentGateway:
             if saved is not None:
                 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 
+                saved_usage = ProviderUsage(**saved["usage"])
                 if saved.get("context_budget"):
                     self.observe_context(
-                        scope, route, saved["context_budget"], ProviderUsage(**saved["usage"]),
+                        scope, route, saved["context_budget"], saved_usage,
                         only_if_missing=True,
                     )
+                if active_span is not None:
+                    active_span.set_attributes({
+                        "pdos.replayed": True,
+                        "pdos.call_id": str(call_id),
+                        "pdos.outcome": "completed",
+                        **token_breakdown_attributes(saved.get("context_budget"), saved_usage),
+                        **timing_attributes(saved.get("timing")),
+                    })
                 return ModelTurn(
                     saved["text"],
                     tuple(ToolCall.model_validate(c) for c in saved["calls"]),
-                    usage=ProviderUsage(**saved["usage"]),
+                    usage=saved_usage,
                     request_id=saved["request_id"],
                     structured=saved["structured"],
                     ledger_call_id=call_id,
@@ -610,6 +670,15 @@ class AgentGateway:
                 raise
             self.store.current(scope)
             self.observe_context(scope, route, context_budget, result.usage)
+            if active_span is not None:
+                active_span.set_attributes({
+                    "pdos.replayed": False,
+                    "pdos.call_id": str(call_id),
+                    "pdos.resend_attempt": resend,
+                    "pdos.outcome": "completed",
+                    **token_breakdown_attributes(context_budget, result.usage),
+                    **timing_attributes(result.timing),
+                })
             return replace(result, ledger_call_id=call_id)
 
     def _closed(self, scope, call_key, next_key):

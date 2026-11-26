@@ -72,3 +72,30 @@ test("open holds are pinned with their owner and basis runs, and hidden when non
   assert.equal(renderToStaticMarkup(React.createElement(SkillQualityHoldsBanner, { holds: [] })), "");
   assert.equal(renderToStaticMarkup(React.createElement(SkillQualityHoldsBanner, { holds: null })), "");
 });
+
+// D725②: the server's private-draft exemption state and thresholds (skill_quality.exempt_view).
+const exemption = {
+  operations: ["proposal.item.patch"], skill_version: "0.2.0", model_version: "synthetic-model", since: null, active: true, breach: null,
+  rules: [rule("withdrawal", "撤回率", "insufficient", true, { sample: 3, count: 0, rate: 0, reason: "样本 3/20，只记录、不判定（N/A）。" }), rule("modification", "人工修改率", "within", true, { window: 50, limit: 0.3, sample: 50, count: 5, rate: 0.1 })],
+};
+const { PrivateDraftExemptionStatus, privateDraftExemption } = load(path.join(root, "src/features/settings/model-configuration/private-draft-exemption.tsx"));
+
+test("the quality view lists the private-draft exemption, its operations and both thresholds", () => {
+  const html = renderToStaticMarkup(React.createElement(SkillQualityBody, { view: { ...view, private_draft_exemption: exemption } }));
+  assert.match(html, /私有草稿免资格直写 · 提案条目修订/);
+  assert.match(html, /生效中：只写本人私有草稿时不需要资格/);
+  assert.match(html, /撤回率：0\/3（0\.0%） · 阈值 &gt;5\.0% · 最近 20 次/);
+  assert.match(html, /人工修改率：5\/50（10\.0%） · 阈值 &gt;30\.0% · 最近 50 次 · 未超过阈值/);
+  assert.match(html, /自最早一次免资格写入起计/);
+});
+
+test("a breached or missing exemption is stated, and an incomplete value is not shown", () => {
+  const breached = renderToStaticMarkup(React.createElement(PrivateDraftExemptionStatus, { value: { ...exemption, active: false, breach: "critical_spot_check" } }));
+  assert.match(breached, /已降回一次确认：抽检发现关键错误/);
+  const compact = renderToStaticMarkup(React.createElement(PrivateDraftExemptionStatus, { value: { ...exemption, active: false, model_version: null }, compact: true }));
+  assert.match(compact, /未生效：当前没有可用的租户模型/);
+  assert.doesNotMatch(compact, /阈值/);
+  assert.equal(privateDraftExemption(null), null);
+  assert.equal(privateDraftExemption({ ...exemption, operations: [] }), null);
+  assert.equal(renderToStaticMarkup(React.createElement(SkillQualityBody, { view })).includes("私有草稿免资格直写"), false);
+});

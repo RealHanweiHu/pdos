@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P04",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 7.5,
+  "clarifications": [],
+  "run_id": "7033caf0-2b9f-43ec-9260-eb77c431093e",
+  "tenant_id": "54977114-40b7-4858-a8d5-0140e81a84cb",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 11588,
+  "held_tokens": 0,
+  "answer": "群通知（28字）：\n\n【评审通知】周三下午3点评审充气泵样品，请各位准时参加。\n\n若想更简短：\n- 周三下午3点评审充气泵样品，请准时参加。（22字）\n- 【充气泵样品评审】周三15:00开始，请准时参加。（24字）\n\n需要我把“周三”换成具体日期，或加上会议室/评审材料准备说明吗？",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.0-p0-draft",
+    "prompt_digest": "faa08cc6a5dc8eb7041e9c2ba600202187f21f03e7320cf81aeed437bbb1b9cf",
+    "system_digest": "ce4e7be4e9f5ce2b5945b7592ab733d3cf584a085cc322fe4e9f00fc8b982358",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

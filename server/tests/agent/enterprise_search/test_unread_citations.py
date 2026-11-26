@@ -17,7 +17,10 @@ def attach_with(monkeypatch, requested, *, issued, current, missing=None):
         "items": [{"citation_id": cid} for cid in issued], "returned": len(issued),
         "as_of": "2026-11-24T04:52:24+00:00", "coverage": {"status": "current"},
     })
-    session = SimpleNamespace(scalar=lambda _query: uuid4())
+    session = SimpleNamespace(
+        scalar=lambda _query: uuid4(),
+        scalars=lambda _query: SimpleNamespace(all=lambda: []),
+    )
     run = SimpleNamespace(id=uuid4(), versions={})
 
     @contextmanager
@@ -69,3 +72,70 @@ def test_an_issued_id_that_is_no_longer_current_still_discards_the_answer(monkey
     out = attach_with(monkeypatch, [kept, gone], issued=[kept, gone], current=[kept],
                       missing={gone: "source_changed"})
     assert out["summary"] == FALLBACK and out["status"] == "partial"
+
+
+def test_text_first_native_reply_attaches_only_verified_extracted_citations(monkeypatch):
+    from pdos_next.agent.enterprise_search import assistant_ledger, assistant_sources, navigation
+
+    extracted_id, unread_id = str(uuid4()), str(uuid4())
+    search = SimpleNamespace(tool="assistant.search", result={
+        "items": [{"citation_id": extracted_id}, {"citation_id": unread_id}], "returned": 2,
+        "as_of": "2026-11-26T04:50:00+00:00", "coverage": {"status": "current"},
+    })
+    extract = SimpleNamespace(tool="assistant.extract", result={
+        "partial": False,
+        "rows": [{"citation_id": extracted_id, "quote": "测试压力为 150 PSI", "locator": "line:3"}],
+    })
+    session = SimpleNamespace(
+        scalar=lambda _query: uuid4(),
+        scalars=lambda _query: SimpleNamespace(all=lambda: []),
+    )
+
+    def run_for(version):
+        run = SimpleNamespace(
+            id=uuid4(), versions={"prompt_identities": {"main": {"version": version}}}
+        )
+
+        @contextmanager
+        def transaction(_scope):
+            yield session, run
+
+        @contextmanager
+        def snapshot(*_args):
+            yield None
+
+        monkeypatch.setattr(assistant_ledger, "completed",
+                            lambda *_a, **_k: [(search, {}), (extract, {})])
+        monkeypatch.setattr(assistant_ledger, "issued", lambda *_a, **_k: {
+            cid: {
+                "source_type": "artifact", "source_id": cid, "source_revision": 1,
+                "content_hash": "a" * 64, "category_id": None, "product_id": None,
+                "project_id": None, "proposal_id": None, "nature": "untrusted",
+            }
+            for cid in (extracted_id, unread_id)
+        })
+        monkeypatch.setattr(assistant_answer, "extraction_rows", lambda *_a: [])
+        monkeypatch.setattr(assistant_sources, "human_snapshot", snapshot)
+        monkeypatch.setattr(navigation, "links", lambda *_a: {})
+        actual = {
+            cid: {"source_type": "artifact", "source_id": cid, "is_current": True,
+                  "read_basis_status": "current", "fixed_body_available": True,
+                  "updated": False, "body": "测试压力为 150 PSI，保压 30 秒。", "title": "气密规范"}
+            for cid in (extracted_id, unread_id)
+        }
+        adapter = SimpleNamespace(store=SimpleNamespace(transaction=transaction, engine=None),
+                                  _current=lambda *_a, **_k: (actual, {}))
+        scope = SimpleNamespace(tenant_id=uuid4(), run_id=run.id, category_id=None,
+                                project_id=None, proposal_id=None, product_id=None)
+        output = {"status": "completed", "summary": ANSWER}
+        return assistant_answer.attach(adapter, scope, output, [])
+
+    p0_out = run_for("2.0.0-p0-draft")
+    assert p0_out["status"] == "completed"
+    assert p0_out["result"]["assistant"]["lookup"] == "cited"
+    assert p0_out["result"]["assistant"]["citation_ids"] == [extracted_id]
+    assert [row["title"] for row in p0_out["result"]["assistant"]["sources"]] == ["气密规范"]
+
+    legacy_out = run_for("1.5.1-grounded-reply-draft")
+    assert legacy_out["result"]["assistant"]["citation_ids"] == []
+    assert legacy_out["result"]["assistant"]["lookup"] == "uncited"

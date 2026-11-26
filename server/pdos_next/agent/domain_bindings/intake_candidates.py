@@ -154,10 +154,10 @@ def extracted_rows(session, run):
         result = call.result if isinstance(call.result, dict) else {}
         if result.get("row_schema") != ROW_SCHEMA:
             continue
-        for row in result.get("rows") or ():
+        for index, row in enumerate(result.get("rows") or ()):
             needed = {"artifact_id", "revision", "locator", "quote"}
             if isinstance(row, dict) and needed <= row.keys():
-                rows.append({**row, "call_id": str(call.id)})
+                rows.append({**row, "call_id": str(call.id), "row_index": index})
     return rows
 
 
@@ -255,7 +255,7 @@ def _verbatim(operation, arguments):
     return text if isinstance(text, str) and text.strip() else None
 
 
-def seal_citations(session, ctx, run, operation, arguments, rows):
+def seal_citations(session, ctx, run, operation, arguments, rows, *, native_sources=None):
     """Seal each citation of an extracted row to its exact parsed line, or refuse.
 
     A citation names the row's own locator (``line:N``, ``page:N`` or
@@ -268,7 +268,9 @@ def seal_citations(session, ctx, run, operation, arguments, rows):
     def original(artifact_id, revision):
         key = (str(artifact_id), int(revision))
         if key not in originals:
-            seal, _ = seal_for(session, ctx, run.product_id, UUID(key[0]), key[1])
+            seal, artifact = seal_for(session, ctx, run.product_id, UUID(key[0]), key[1])
+            if native_sources is not None and artifact is not None and artifact.original_id is None:
+                native_sources.add(key)
             originals[key] = _Original(seal)
         return originals[key]
 
@@ -386,14 +388,28 @@ def prepare(owner, scope, spec, arguments, intent_key):
         )
         binding_digest = _model_digest(session, run, source, spec.name, arguments)
         ctx = owner.commands.context(scope)
-        rows = extracted_rows(session, run)
+        if "extraction_ref" in arguments:
+            from pdos_next.agent.subtasks.extracted_progress import project_progress
+
+            projected, row = project_progress(
+                session, run, spec.name, arguments, source.model_call_id,
+            )
+            # Seal against exactly this row even if adjacent facts share a PDF page or line.
+            rows = [row]
+        else:
+            projected, rows = arguments, extracted_rows(session, run)
         if not rows:
             raise DomainError(
                 "MISSING_REQUIRED_EVIDENCE", "先用 evidence.extract 抽取本次原件，再分送事实。",
                 422,
                 detail={"reason_key": "intake_extraction_missing"},
             )
-        sealed, used = seal_citations(session, ctx, run, spec.name, arguments, rows)
+        native_sources = set()
+        sealed, used = seal_citations(session, ctx, run, spec.name, projected, rows,
+                                      native_sources=native_sources)
+        if "extraction_ref" in arguments and spec.name == "work.task.submit":
+            for outcome in sealed["results"]:
+                outcome["sources"] = deepcopy(sealed["sources"])
         built = owner.commands.command(session, scope, spec.name, sealed, intent_key)
         command = Command(
             command_id=built.command_id,
@@ -416,7 +432,8 @@ def prepare(owner, scope, spec, arguments, intent_key):
         previous = session.get(AgentEvent, event_id)
         frozen = command.model_dump(mode="json")
         if previous is not None:
-            if previous.run_id != run.id or previous.body.get("command") != frozen:
+            body = previous.body
+            if previous.run_id != run.id or body.get("command") != frozen:
                 raise DomainError("DUPLICATE_INTENT_CONFLICT", "原进展候选内容已变化。")
         else:
             _one_card_per_target(session, run, command, event_id)
@@ -431,6 +448,11 @@ def prepare(owner, scope, spec, arguments, intent_key):
                 "source": source.model_dump(mode="json"),
                 "model_binding_digest": binding_digest,
                 "facts": [_fact(row) for row in used],
+                "intake_rows": [
+                    {"call_id": row["call_id"], "row_index": row["row_index"],
+                     "native_text": (str(row["artifact_id"]), row["revision"]) in native_sources}
+                    for row in used
+                ],
             }
             session.add(AgentEvent(
                 id=event_id,
@@ -451,6 +473,7 @@ def prepare(owner, scope, spec, arguments, intent_key):
             "operation_tier": spec.tier,
             "state": "candidate",
             "next_action": "confirm_human_command",
+            "intake_rows": body.get("intake_rows", []),
         }
 
 

@@ -20,7 +20,7 @@ export type CatalogDraft = {
   savedId?: string;
   savedVersion?: number;
 };
-export type CatalogIntent = { draft?: CatalogDraft; error?: string };
+type CatalogIntent = { draft?: CatalogDraft; error?: string };
 
 // Only explicit text and the captured page/record context populate this synthetic preview.
 export function catalogDraftFromPrompt(

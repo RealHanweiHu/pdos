@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P05",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 11.3,
+  "clarifications": [],
+  "run_id": "13159da8-4f80-424b-8377-4b9f04035e75",
+  "tenant_id": "3b4bbef3-ecad-4d20-b097-54eb14db50b1",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 11767,
+  "held_tokens": 0,
+  "answer": "PPAP (Production Part Approval Process) is the AIAG-defined process a supplier uses to prove to a customer that a part can be made at the quoted production volume with consistently acceptable quality, by submitting a package of evidence — dimensional results, material and performance test data, process capability studies, and the PFMEA/control plan — before mass production shipments begin. The customer reviews that package and then either approves the production part, grants interim approval with conditions, or rejects it, and the finished submission is closed out with the signed Part Submission Warrant (PSW).\n\nTwo practical notes: the submission level varies (Level 1 for most standard parts up to Level 5 for high-volume/complex items), and for a product like your automotive inflator pump the customer usually specifies in the RFQ which level and which PSW signatory are required — so that RFQ clause is the real starting point.",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "61e391b31fdd03813a9abe8114eefdbca587a84c2869872f776ee8a50be0cb2e",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

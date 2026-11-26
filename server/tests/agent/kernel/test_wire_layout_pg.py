@@ -9,7 +9,7 @@ import pytest
 from pdos_agent_runtime.graph import registered_graph_context
 
 from pdos_next.agent.governance.gateway import AgentGateway
-from pdos_next.agent.kernel.prompts import NATIVE_OUTPUT_VERSIONS, PromptCatalog
+from pdos_next.agent.kernel.prompts import PromptCatalog, capabilities
 from pdos_next.agent.kernel.types import ModelTurn
 from pdos_next.agent.kernel.wire_layout import OPENING_REPLY
 from pdos_next.providers.types import ProviderUsage
@@ -47,7 +47,7 @@ def test_layout_2_is_sent_and_recorded_for_layout_prompts(setup, version):
         again = gateway.turn(scope, system=system, messages=messages, tools=[],
                              output_schema=SCHEMA, prompt_identity=identity)
     sent = seen[0]
-    if version in NATIVE_OUTPUT_VERSIONS:
+    if capabilities(version).native_output:
         # Native-output prompts send fixed scope data as a user block, not the separator (D775).
         assert [message["role"] for message in sent] == ["user", "user", "user"]
         assert json.loads(sent[1]["content"])["type"] == "run_context"

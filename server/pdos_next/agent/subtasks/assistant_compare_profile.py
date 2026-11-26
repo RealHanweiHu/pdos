@@ -8,7 +8,7 @@ from pdos_next.agent.domain_bindings.deterministic_proofs import _historical_rea
 from pdos_next.agent.enterprise_search import assistant_ledger as ledger
 from pdos_next.agent.enterprise_search.assistant_schemas import ComparisonReadInput, DifferenceDraft
 from pdos_next.agent.kernel.graph import Budget
-from pdos_next.agent.kernel.prompts import ZH_VERSION
+from pdos_next.agent.kernel.prompts import capabilities
 from pdos_next.agent.kernel.tool_arguments import tool_arguments
 from pdos_next.agent.subtasks.profiles import IsolationProfile, ReadOnlySubtaskHost
 from pdos_next.core.service import digest
@@ -48,7 +48,7 @@ class AssistantCompareProfile:
 
             def context(self, bound, _goal):
                 self.current(bound)
-                field = ("differences" if host.catalog.prompt_version == ZH_VERSION
+                field = ("differences" if capabilities(host.catalog.prompt_version).typed_evidence
                          else "result.differences")
                 return {
                     "comparison_id": comparison_id,

@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P02",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 6.6,
+  "clarifications": [],
+  "run_id": "b1c0ed03-9467-4f19-b3e3-f96bc1a51742",
+  "tenant_id": "d6db9990-a94c-4842-9843-eab0bd29916a",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 13179,
+  "held_tokens": 0,
+  "answer": "DFMEA（设计失效模式与影响分析）是产品开发阶段的风险分析工具：把产品的每个功能部件拆开，逐项列出它可能怎么失效（失效模式）、失效会造成什么后果（影响）、现有设计能否预防或发现（控制措施），并按严重度、发生率、探测度算出风险优先级数（RPN）来排序整改。它在设计冻结前跑，目的是在图纸和 BOM 还没定死的时候把问题挖出来——代价远低于量产后的返工与召回。相比之下 PFMEA 面向过程，FMEDA 则侧重探测能力评估。\n\n需要的话，我可以按你们充气泵某个具体部件走一遍模板。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.5.1-grounded-reply-draft",
+    "prompt_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
+    "system_digest": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

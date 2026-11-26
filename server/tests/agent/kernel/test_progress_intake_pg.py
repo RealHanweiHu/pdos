@@ -184,6 +184,13 @@ def test_project_run_extracts_only_with_a_project_skill(work):
         binding = service._bind(session, ctx, f.scope, run, payload)
         assert binding.proposal_id is None and binding.project_id == work.project_id
         assert list(binding.seals) == [UUID(f.artifact)]
+        package = f.catalog.configuration("progress_intake")
+        assert (binding.task.skill_version, binding.task.skill_digest) == (
+            package.version, package.digest,
+        )
+        child_text = binding.task.skill_content
+        assert child_text and package.content.endswith(child_text)
+        assert "只读分配原件" in child_text and "progress_intake/supply" not in child_text
     rfq = fixture(setup, project_id=work.project_id, skill_key="rfq_extraction")
     rfq_payload = ExtractInput(
         row_schema=RowSchemaDeclaration(kind="rfq_requirement", version="1"),

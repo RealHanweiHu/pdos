@@ -1,0 +1,79 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P10",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 29.8,
+  "clarifications": [],
+  "run_id": "1a1de260-0a8b-4b73-923b-b82ba43c3e17",
+  "tenant_id": "802c659f-2860-4f47-a3fe-d4482450f125",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 52824,
+  "held_tokens": 0,
+  "answer": "在当前品类的可读资料中，有 1 项已完成的查询没有找到匹配记录。有 1 项查询未能完成，尚不能确认这些查询的结果。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-26T13:56:07.840381+00:00",
+      "lookup": "incomplete",
+      "notice": "在当前品类的可读资料中，有 1 项已完成的查询没有找到匹配记录。有 1 项查询未能完成，尚不能确认这些查询的结果。",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "search": {
+          "attempts": [
+            {
+              "state": "read",
+              "returned": 0
+            },
+            {
+              "state": "incomplete"
+            }
+          ],
+          "empty_queries": 1,
+          "matched_queries": 0,
+          "incomplete_queries": 1
+        },
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "incomplete",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.read": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 4
+    },
+    "my_work.read": {
+      "completed": 1
+    },
+    "platform.read": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.0-p0-draft",
+    "prompt_digest": "faa08cc6a5dc8eb7041e9c2ba600202187f21f03e7320cf81aeed437bbb1b9cf",
+    "system_digest": "ce4e7be4e9f5ce2b5945b7592ab733d3cf584a085cc322fe4e9f00fc8b982358",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

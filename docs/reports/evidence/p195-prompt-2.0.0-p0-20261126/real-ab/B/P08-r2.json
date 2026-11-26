@@ -1,0 +1,108 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P08",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 67.2,
+  "clarifications": [],
+  "run_id": "3b033971-552c-4f07-b9b9-9e5fdc7bb5fb",
+  "tenant_id": "b4e6b10b-eb0b-4762-bffb-e6fce899e235",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 73689,
+  "held_tokens": 0,
+  "answer": "在当前品类的可读资料中，有 1 项已完成的查询没有找到匹配记录。有 1 项查询未能完成，尚不能确认这些查询的结果。",
+  "result": {
+    "status": "partial",
+    "summary": "未查到 A12 上月试产不良率的可引用记录：已在“汽车充气泵”品类范围内检索 A12 试产不良率/缺陷批次（制造批次、试产测试、项目进度、制造文件、问题单），返回 0 条命中；一次放宽关键词的检索因本轮查找预算用尽未执行，无命中数可报。因此不能给出不良率数字，需在同会话继续查 A12 项目维度的制造批次与试产记录。",
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-26T13:55:43.155543+00:00",
+      "lookup": "incomplete",
+      "notice": "在当前品类的可读资料中，有 1 项已完成的查询没有找到匹配记录。有 1 项查询未能完成，尚不能确认这些查询的结果。",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "search": {
+          "attempts": [
+            {
+              "state": "read",
+              "returned": 0
+            },
+            {
+              "state": "incomplete"
+            }
+          ],
+          "empty_queries": 1,
+          "matched_queries": 0,
+          "incomplete_queries": 1
+        },
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "unfinished": [
+      "未完成：放宽关键词的二次检索（本轮查找预算已用尽）",
+      "未完成：按 A12 项目维度直接读取项目状态与制造批次记录",
+      "未完成：确认不良率统计口径与对应产出口径"
+    ],
+    "task_result": {
+      "rows": [
+        {
+          "cells": {
+            "问题": {
+              "text": "上个月（2026年10月）A12 项目试产的不良率是多少",
+              "status": "recorded"
+            },
+            "命中数": {
+              "text": "0 条命中",
+              "status": "recorded"
+            },
+            "检索范围": {
+              "text": "汽车充气泵品类；关键词 A12 试产 不良率/缺陷 批次；资料类型含制造批次、试产测试、项目进度、制造文件、问题单",
+              "status": "recorded"
+            },
+            "不良率数值": {
+              "text": "无可引用的记录，未能给出上个月 A12 试产不良率数字",
+              "status": "not_recorded"
+            },
+            "口径与缺口": {
+              "text": "未确认不良率统计口径（按数量还是批次、缺陷等级范围、是否含返修后合格数）；未确认 A12 对应的项目/产品标识",
+              "status": "to_confirm"
+            }
+          }
+        }
+      ],
+      "format": "cases"
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "lookup": "incomplete",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "model": {
+      "completed": 5
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.0-p0-draft",
+    "prompt_digest": "faa08cc6a5dc8eb7041e9c2ba600202187f21f03e7320cf81aeed437bbb1b9cf",
+    "system_digest": "ce4e7be4e9f5ce2b5945b7592ab733d3cf584a085cc322fe4e9f00fc8b982358",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

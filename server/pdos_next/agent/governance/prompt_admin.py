@@ -182,9 +182,56 @@ def real_model_verdict(quality, current, candidate):
     return verdict
 
 
+def semantic_verdict(semantic, current, candidate, *, quality):
+    """Verify a position-debiased LLM-as-a-Judge report bound to ``quality`` (P1-3b).
+
+    Semantic scoring complements rule scoring and never overrides a rule failure.
+    It must match the exact ``ab.json`` digest, active baseline and candidate prompt;
+    a candidate judged semantically worse is refused.
+    """
+    arms = semantic.get("arms") if isinstance(semantic, dict) else None
+    if (
+        not isinstance(arms, dict)
+        or semantic.get("schema") != "xiaopai-prompt-ab-semantic/v1"
+        or semantic.get("quality_status") != "semantic_scored"
+        or semantic.get("complete") is not True
+    ):
+        raise ValueError("The semantic evaluation is not a complete semantic_scored report")
+    if semantic.get("ab_evaluation_digest") != _digest(quality):
+        raise ValueError("The semantic evaluation does not match this rule-scored comparison")
+    judge_model = semantic.get("judge_model")
+    rubric_digest = ((semantic.get("rubric") or {}).get("sha256"))
+    if (
+        not isinstance(judge_model, str)
+        or not judge_model.strip()
+        or not isinstance(rubric_digest, str)
+        or len(rubric_digest) != 64
+    ):
+        raise ValueError("The semantic evaluation is missing judge model or rubric fingerprint")
+
+    def ran(arm, prompt):
+        identity = (arm or {}).get("identity") or {}
+        return (identity.get("prompt_version"), identity.get("prompt_digest")) == (
+            prompt.version, prompt.digest)
+
+    baseline = semantic.get("baseline")
+    if not ran(arms.get(baseline), current):
+        raise ValueError("The semantic evaluation's baseline is not the active prompt")
+    tried = [name for name, arm in arms.items() if name != baseline and ran(arm, candidate)]
+    if len(tried) != 1:
+        raise ValueError("The semantic evaluation did not score this candidate")
+    verdict = ((semantic.get("comparisons") or {}).get(tried[0]) or {}).get("verdict")
+    if verdict not in {"candidate_better", "candidate_worse", "mixed",
+                       "no_consistent_difference"}:
+        raise ValueError("The semantic evaluation has no verdict for this candidate")
+    if verdict == "candidate_worse":
+        raise ValueError("The semantic evaluation found the candidate worse")
+    return verdict, judge_model.strip(), rubric_digest
+
+
 def activate(
     directory, version, *, expected_active, evaluation, reviewer, current_sources,
-    quality=None,
+    quality=None, semantic=None,
 ):
     if not reviewer or not reviewer.strip():
         raise ValueError("A named code reviewer is required")
@@ -222,11 +269,28 @@ def activate(
             evaluation,
             current_hashes=current_sources() if callable(current_sources) else current_sources,
         )
-        measured = {} if quality is None else {
-            "quality_status": "rule_scored",
-            "quality_verdict": real_model_verdict(quality, current, candidate),
-            "quality_evaluation_digest": _digest(quality),
-        }
+        if semantic is not None and quality is None:
+            raise ValueError(
+                "Semantic evaluation requires the matching rule-scored real-model comparison"
+            )
+        measured = {}
+        if quality is not None:
+            measured = {
+                "quality_status": "rule_scored",
+                "quality_verdict": real_model_verdict(quality, current, candidate),
+                "quality_evaluation_digest": _digest(quality),
+            }
+            if semantic is not None:
+                sem_verdict, judge_model, rubric_digest = semantic_verdict(
+                    semantic, current, candidate, quality=quality,
+                )
+                measured.update({
+                    "quality_status": "rule_and_semantic_scored",
+                    "semantic_verdict": sem_verdict,
+                    "semantic_evaluation_digest": _digest(semantic),
+                    "semantic_judge_model": judge_model,
+                    "semantic_rubric_digest": rubric_digest,
+                })
         previous = data["active"]
         _entry(data, previous)["status"] = "published"
         candidate_entry["status"] = "active"

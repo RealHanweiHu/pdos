@@ -269,16 +269,92 @@ def test_create_and_register_draft_preserve_declared_capabilities(tmp_path):
 
     directory = package(tmp_path)
     source = PromptCatalog(directory).version(TEXT_FIRST_REPLY_VERSION)
-    draft = create_draft(directory, "2.0.1-p0-draft", source=TEXT_FIRST_REPLY_VERSION)
+    draft = create_draft(directory, "2.0.99-test-draft", source=TEXT_FIRST_REPLY_VERSION)
     assert draft.capabilities == source.capabilities
-    path = directory / "versions/2.0.1-p0-draft.md"
+    path = directory / "versions/2.0.99-test-draft.md"
     path.write_text(draft.content + "补充一句。\n")
     registered = register_draft(directory, draft.version)
     assert registered.capabilities == source.capabilities
     entry = next(
         item
         for item in json.loads((directory / "registry.json").read_text())["versions"]
-        if item["version"] == "2.0.1-p0-draft"
+        if item["version"] == "2.0.99-test-draft"
     )
     assert entry["capabilities"]["text_first_reply"] is True
     assert entry["capabilities"]["zh_directory"] is True
+
+
+def semantic_comparison(current, candidate, quality, verdict="candidate_better", **changes):
+    """The parts of ``xiaopai_prompt_judge.py`` semantic.json that activation reads (P1-3b)."""
+    def arm(prompt):
+        return {"identity": {"prompt_version": prompt.version, "prompt_digest": prompt.digest,
+                             "system_digest": "0" * 64, "model": "synthetic-model"}}
+
+    ab_digest = hashlib.sha256(json.dumps(
+        quality, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    return {
+        "schema": "xiaopai-prompt-ab-semantic/v1",
+        "quality_status": "semantic_scored",
+        "complete": True,
+        "judge_model": "synthetic-judge-v1",
+        "ab_evaluation_digest": ab_digest,
+        "rubric": {"version": "1.0.0", "sha256": "f" * 64, "trusted_root": False},
+        "baseline": "A",
+        "arms": {"A": arm(current), "B": arm(candidate)},
+        "comparisons": {"B": {"verdict": verdict}},
+        **changes,
+    }
+
+
+def test_activation_enforces_bound_semantic_evaluation_and_records_status(tmp_path):
+    directory = package(tmp_path)
+    original = PromptCatalog(directory).active
+    draft = create_draft(directory, "9.0.3-sem-draft", source=original.version)
+    (directory / "versions/9.0.3-sem-draft.md").write_text(draft.content + "Semantic gate check.\n")
+    candidate = register_draft(directory, draft.version)
+    value = report(directory, candidate)
+    quality = real_comparison(original, candidate, "no_consistent_difference")
+    registry = (directory / "registry.json").read_text()
+
+    def attempt(*, q=quality, s=None):
+        return activate(
+            directory, candidate.version, expected_active=original.version, evaluation=value,
+            reviewer="Synthetic Reviewer", current_sources=value["inputs"]["source_sha256"],
+            quality=q, semantic=s)
+
+    valid_sem = semantic_comparison(original, candidate, quality, "candidate_better")
+    with pytest.raises(ValueError, match="matching rule-scored"):
+        attempt(q=None, s=valid_sem)
+    assert (directory / "registry.json").read_text() == registry
+
+    for refused, reason in (
+        (
+            semantic_comparison(original, candidate, quality, "candidate_worse"),
+            "found the candidate worse",
+        ),
+        (
+            semantic_comparison(original, candidate, quality, quality_status="incomplete"),
+            "complete",
+        ),
+        (semantic_comparison(original, candidate, quality, complete=False), "complete"),
+        (
+            semantic_comparison(original, candidate, quality, ab_evaluation_digest="1" * 64),
+            "does not match",
+        ),
+        (semantic_comparison(original, candidate, quality, judge_model=""), "judge model"),
+        (semantic_comparison(candidate, candidate, quality), "baseline is not the active prompt"),
+        (semantic_comparison(original, draft, quality), "did not score this candidate"),
+    ):
+        with pytest.raises(ValueError, match=reason):
+            attempt(s=refused)
+        assert (directory / "registry.json").read_text() == registry
+
+    attempt(s=valid_sem)
+    entry = json.loads((directory / "registry.json").read_text())["history"][-1]
+    assert entry["version"] == candidate.version
+    assert entry["quality_status"] == "rule_and_semantic_scored"
+    assert entry["quality_verdict"] == "no_consistent_difference"
+    assert entry["semantic_verdict"] == "candidate_better"
+    assert entry["semantic_judge_model"] == "synthetic-judge-v1"
+    assert entry["semantic_rubric_digest"] == "f" * 64
+    assert len(entry["semantic_evaluation_digest"]) == 64

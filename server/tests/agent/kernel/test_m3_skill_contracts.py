@@ -11,7 +11,7 @@ from pdos_next.agent.domain_bindings.answer_schema import BusinessAnswer
 from pdos_next.agent.domain_bindings.category_candidate import CategoryCandidateInput
 from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.agent.domain_bindings.tools import default_registry
-from pdos_next.agent.kernel.prompts import NATIVE_OUTPUT_VERSIONS, PromptCatalog
+from pdos_next.agent.kernel.prompts import PromptCatalog, capabilities
 from pdos_next.agent.kernel.types import Clarification, WireAgentOutput, reply_channels
 from pdos_next.agent.research.tools import FanoutInput
 from pdos_next.domain.categories.preproject.evidence_schemas import ClaimWithdraw
@@ -39,7 +39,7 @@ def test_skill_declares_actual_native_wire_schema(key):
     current = skill(key)
     expected_schema = (
         reply_channels(BusinessAnswer, version=active_version)
-        if active_version in NATIVE_OUTPUT_VERSIONS
+        if capabilities(active_version).native_output
         else WireAgentOutput.model_json_schema()
     )
     assert current.metadata["output_schema"] == expected_schema
@@ -58,7 +58,7 @@ def test_skill_declares_actual_native_wire_schema(key):
 
 def test_documented_clarification_round_trip_and_three_question_limit():
     raw = example("category_framing", "wire")
-    if PromptCatalog().active_version in NATIVE_OUTPUT_VERSIONS:
+    if capabilities(PromptCatalog().active_version).native_output:
         clarification = Clarification.model_validate(raw)
         question = clarification.questions[0]
         assert question.recommended.value in {o.value for o in question.options}

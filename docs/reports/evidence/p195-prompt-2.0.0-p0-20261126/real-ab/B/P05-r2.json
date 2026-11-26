@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P05",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 9.5,
+  "clarifications": [],
+  "run_id": "802b02ba-377c-41af-8b8e-3645b334d3a7",
+  "tenant_id": "2a301925-f1e6-417f-bb05-f5470f246fd8",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 11754,
+  "held_tokens": 0,
+  "answer": "PPAP stands for Production Part Approval Process — a standardized quality framework, defined in the AIAG manual and used across the automotive supply chain, that a supplier submits to a customer to demonstrate their production parts and manufacturing process match the agreed design and can consistently deliver them at the quoted rate. The submission typically covers 18 elements — the Part Submission Warrant (PSW), dimensional and material results, test reports, sample parts and, when required, a process audit — with the required level (1 through 5) set by the customer according to part risk, newness and volume.\n\nIf you'd like, I can pull your own company's PPAP templates and supplier-quality records so the explanation lines up with the requirements you actually work under.",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.0-p0-draft",
+    "prompt_digest": "faa08cc6a5dc8eb7041e9c2ba600202187f21f03e7320cf81aeed437bbb1b9cf",
+    "system_digest": "ce4e7be4e9f5ce2b5945b7592ab733d3cf584a085cc322fe4e9f00fc8b982358",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

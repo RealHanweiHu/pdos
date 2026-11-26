@@ -1,5 +1,6 @@
 """Source projectors share one authoritative RLS relation for indexing and retrieval."""
 
+from collections import defaultdict
 from functools import lru_cache
 from hashlib import sha256
 
@@ -17,7 +18,7 @@ from sqlalchemy import (
     tuple_,
     union_all,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID, array
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID, array
 
 from pdos_next.core.models import Artifact, OriginalSecurity, Product, UploadedOriginal
 from pdos_next.domain.categories.preproject.category_models import KnowledgeCurrent, KnowledgeEntry
@@ -309,10 +310,23 @@ def dependency_originals(session, source_types, candidates, *, direct=None, para
         # Old/unindexed metadata uses the existing ordinary-authority discovery.
         # Cached IDs can only widen the scan check, never make a source readable:
         # safe_originals and the final current catalog validate the real root set.
-        uncached = select(keys).where(
-            tuple_(keys.c.source_type, keys.c.source_id).in_(missing)
-        ).cte("uncached_original_source_keys")
-        possible.update(_authoritative_originals(session, source_types, uncached, parameters))
+        if parameters is not None and "keyword_authority" in parameters:
+            # The exact keys are already known. Keep the legacy discovery
+            # rules but never splice the entire graph into every projector.
+            by_kind = defaultdict(list)
+            for kind, identity in missing:
+                by_kind[kind].append(identity)
+            for kind, identities in by_kind.items():
+                uncached = select(
+                    literal(kind).label("source_type"),
+                    func.unnest(cast(identities, ARRAY(UUID))).label("source_id"),
+                ).cte("uncached_original_source_keys")
+                possible.update(_authoritative_originals(session, [kind], uncached, parameters))
+        else:
+            uncached = select(keys).where(
+                tuple_(keys.c.source_type, keys.c.source_id).in_(missing)
+            ).cte("uncached_original_source_keys")
+            possible.update(_authoritative_originals(session, source_types, uncached, parameters))
     return possible
 
 
@@ -330,7 +344,12 @@ def _authoritative_originals(session, source_types, keys, parameters):
             )
         )
     if "knowledge" in source_types:
-        knowledge = retrieval_catalog(["knowledge"])
+        if parameters is not None and "review_roots" in parameters:
+            from .family_reads import family_catalog
+
+            knowledge = family_catalog("knowledge", True)
+        else:
+            knowledge = retrieval_catalog(["knowledge"])
         branches.append(
             select(knowledge.c.original_ids).join(
                 keys,

@@ -10,7 +10,7 @@ from pdos_next.agent.enterprise_search.assistant_ledger import deny
 from pdos_next.agent.enterprise_search.assistant_schemas import EvidenceDraft
 from pdos_next.agent.enterprise_search.locations import span
 from pdos_next.agent.kernel.graph import Budget
-from pdos_next.agent.kernel.prompts import ZH_VERSION
+from pdos_next.agent.kernel.prompts import capabilities
 from pdos_next.agent.subtasks.profiles import IsolationProfile, ReadOnlySubtaskHost
 from pdos_next.errors import DomainError
 
@@ -40,7 +40,8 @@ class AssistantExtractProfile:
 
             def context(self, bound, _goal):
                 self.current(bound)
-                field = "rows" if host.catalog.prompt_version == ZH_VERSION else "result.rows"
+                typed_ev = capabilities(host.catalog.prompt_version).typed_evidence
+                field = "rows" if typed_ev else "result.rows"
                 return {
                     "citation_id": cid,
                     "question": question,
@@ -61,7 +62,7 @@ class AssistantExtractProfile:
                 # The extractor only needs a citation selector and paging instructions.
                 context = self.context(bound, goal)
                 del context["source_revision"], context["content_hash"]
-                if host.catalog.prompt_version == ZH_VERSION:
+                if capabilities(host.catalog.prompt_version).typed_evidence:
                     return {"context": context}
                 context["instruction"] += (
                     "quote 只从已读页的 text 字段逐字复制。登记版本、摘要和定位由服务器另附。"

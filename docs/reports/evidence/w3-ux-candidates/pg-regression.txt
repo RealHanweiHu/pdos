@@ -1,0 +1,5 @@
+target 127.0.0.1:59403/pdos_test marker=57d1fd8e-5ea7-433d-a58d-0afb01dac827
+76 passed, 1 skipped in 481.96s (0:08:01)
+
+Suites: test_generic_candidates_pg, test_generic_candidates_batch2_pg, test_generic_candidates_batch2_quality_pg, test_domain_candidates_pg, test_candidate_package_pg, test_work_state_candidates_pg, test_progress_intake_pg, test_progress_intake_task_start_pg, test_progress_intake_files_pg, test_progress_intake_supply_read_pg, test_private_drafts_quality_pg, projects/work_pg, projects/fulfillment, projects/fulfillment_pg
+Skipped: fulfillment_pg/test_browser_seed.py (opt-in only, needs PDOS_FULFILLMENT_BROWSER_STATE)

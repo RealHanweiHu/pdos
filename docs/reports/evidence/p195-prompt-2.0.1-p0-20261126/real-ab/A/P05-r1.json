@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P05",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 6.5,
+  "clarifications": [],
+  "run_id": "766904db-7865-4717-8e23-dac55c0ff99d",
+  "tenant_id": "9794754b-20df-4f32-ba2a-ff785c8144d7",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 13434,
+  "held_tokens": 0,
+  "answer": "PPAP stands for Production Part Approval Process — a standardized package of documents a supplier submits to a customer to prove that mass-production parts will consistently meet the customer's engineering and quality requirements, typically covering 18 elements (drawings, material certificates, capability studies, test results, etc.). After review, the customer returns a status of Approved, Approved with Deviation, Rejected, Deferred, or Interim Approval, which then governs how much deviation the supplier may still use in production.",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "1.5.1-grounded-reply-draft",
+    "prompt_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
+    "system_digest": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

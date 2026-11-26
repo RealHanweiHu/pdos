@@ -64,7 +64,9 @@ def _download_wheels(directory: Path) -> dict[str, str]:
 def main():
     arguments = argparse.ArgumentParser()
     arguments.add_argument("--base", choices=ALLOWED_BASES, default=ALLOWED_BASES[0])
-    base = arguments.parse_args().base
+    arguments.add_argument("--tag", default="pdos-evidence-parser:local-v1")
+    options = arguments.parse_args()
+    base = options.base
     digests = json.loads(
         _read(["docker", "image", "inspect", base, "--format", "{{json .RepoDigests}}"])
     )
@@ -111,12 +113,15 @@ def main():
         }
         if legacy:
             environment["DOCKER_BUILDKIT"] = "0"
+        identity_file = context / "image-id"
         subprocess.run(
             [
                 "docker",
                 "build",
+                "--iidfile",
+                str(identity_file),
                 "--tag",
-                "pdos-evidence-parser:local-v1",
+                options.tag,
                 "--build-arg",
                 "PYTHON_BASE=" + pinned_base,
                 str(context),
@@ -125,9 +130,7 @@ def main():
             timeout=600,
             env=environment,
         )
-    image_id = _read(
-        ["docker", "image", "inspect", "pdos-evidence-parser:local-v1", "--format", "{{.Id}}"]
-    )
+        image_id = identity_file.read_text().strip()
     if re.fullmatch(r"sha256:[0-9a-f]{64}", image_id) is None:
         raise RuntimeError("Built immutable image identity unavailable")
     artifact = {

@@ -1,7 +1,7 @@
 {
   "schema": "xiaopai-prompt-registry/v1",
   "key": "xiaopai.main",
-  "active": "1.5.1-grounded-reply-draft",
+  "active": "2.0.1-p0-draft",
   "versions": [
     {
       "version": "1.0.0",
@@ -84,15 +84,35 @@
       "version": "1.5.1-grounded-reply-draft",
       "file": "versions/1.5.1-grounded-reply-draft.md",
       "digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
-      "status": "active",
+      "status": "published",
       "created_at": "2026-11-22"
     },
     {
       "version": "2.0.0-p0-draft",
       "file": "versions/2.0.0-p0-draft.md",
-      "digest": "47079029edee3dfdeb77905bc2fcaf8c600fd127d7508cded87bacdf6aab5d7b",
+      "digest": "faa08cc6a5dc8eb7041e9c2ba600202187f21f03e7320cf81aeed437bbb1b9cf",
       "status": "draft",
       "created_at": "2026-11-25",
+      "capabilities": {
+        "dated_history": true,
+        "history_recall": true,
+        "wire_layout_v2": true,
+        "native_output": true,
+        "grounded_reply": true,
+        "text_first_reply": true,
+        "stream_assistant_text": true,
+        "zh_directory": true,
+        "typed_evidence": true,
+        "memory_candidates": true,
+        "paraphrase_constraints": false
+      }
+    },
+    {
+      "version": "2.0.1-p0-draft",
+      "file": "versions/2.0.1-p0-draft.md",
+      "digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+      "status": "active",
+      "created_at": "2026-11-26",
       "capabilities": {
         "dated_history": true,
         "history_recall": true,
@@ -153,6 +173,17 @@
       "reviewer": "Hanwei Hu",
       "quality_status": "not_scored",
       "evaluation_digest": "2b5528072d20bd0b5ad018c3cd0c1d3c9ad224ddae5fe4680505635babac0413"
+    },
+    {
+      "kind": "activate",
+      "version": "2.0.1-p0-draft",
+      "previous": "1.5.1-grounded-reply-draft",
+      "at": "2026-11-26T14:24:13.833713+00:00",
+      "reviewer": "Antigravity (under 2026-11-17 delegated prompt authority)",
+      "quality_status": "rule_scored",
+      "evaluation_digest": "89f7c1e44e89ccc3e2030b7dc404d2283f3fdc751a3d23929b06226e73d2e5a6",
+      "quality_verdict": "no_consistent_difference",
+      "quality_evaluation_digest": "1a0190ae121be6bdab8934d2179776562ad9f1df515567c55f7ff52824660595"
     }
   ]
 }

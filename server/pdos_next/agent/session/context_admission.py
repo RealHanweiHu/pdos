@@ -16,7 +16,7 @@ from pdos_next.errors import DomainError
 
 def fit_messages(route, system, tools, messages, output_schema=None, *, compact_tool=None,
                  allow_envelope=False, calibration=None, compact_fragment=None,
-                 floor=LEGACY_FLOOR, loaded_skills=()):
+                 floor=LEGACY_FLOOR, loaded_skills=(), compaction=None):
     """Shrink only recoverable data, in the design's fixed order.
 
     The input/checkpoint remains intact. A trusted host signs any derived server
@@ -36,6 +36,14 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
     tool message when only older tool results were compacted (P202 appends the
     reduction notice at the tail so messages[0] stays byte-identical). It indexes
     the admitted messages; the order sent is in the prefix outline (context_layout).
+
+    P205: when ordinary reductions still leave the call above F (evidence and
+    receipts are never cleaned), a main run's batch ends with the controlled
+    read-only compaction of agent.subtasks.compaction instead of CONTEXT_INCOMPLETE:
+    the older middle of the dialogue becomes one server-authored handoff card, and
+    the call must then fit within 70% of F. It is on
+    whenever the envelope may be reduced (``allow_envelope``) unless ``compaction``
+    is False; cleanup["compaction"] records the attempt either way.
     """
     # D660: fix the factor from the messages as they arrived, before any cut.
     calibration = resolve(route, system, tools, messages, output_schema,
@@ -229,6 +237,52 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
     )
     if cleanup["applied"] and cleanup["saved_tokens"] >= minimum:
         cleanup["reason"] = "minimum_reached"
+    if compaction is None:
+        compaction = allow_envelope
+    from pdos_next.agent.subtasks.compaction import compact, compaction_due, prefix_end
+
+    if compaction and compaction_due(value, value["focus"]):
+        kept_reductions = [item for item in reductions if item["kind"] != "older_tool_result"]
+        # The untouched prefix first, so messages[0] and the provider cache survive; the
+        # envelope this batch already reduced only when that alone cannot fit.
+        prefixes = [messages[:prefix_end(messages)]]
+        reduced_prefix = deepcopy(result[:prefix_end(result)])
+        if envelope and reduced_prefix and reduced_prefix[0] != messages[0]:
+            reduced_envelope = _envelope(reduced_prefix)
+            reduced_envelope["context_reductions"] = [*previous_reductions, *kept_reductions]
+            reduced_prefix[0] = {**reduced_prefix[0],
+                                 "content": json.dumps(reduced_envelope, ensure_ascii=False)}
+            prefixes.append(reduced_prefix)
+        compacted, record = compact(
+            messages, measure=lambda candidate: measure(
+                route, system, tools, candidate, output_schema, calibration=calibration,
+                floor=floor, loaded_skills=loaded_skills,
+            ), focus=value["focus"], prefixes=prefixes,
+        )
+        cleanup["compaction"] = record
+        if compacted is not None:
+            result = compacted
+            envelope_kept = result[0] == messages[0]
+            reductions = [*([] if envelope_kept else kept_reductions), {
+                "kind": "work_handoff", "field": f"messages[{record['from_message']}]",
+                "messages": record["folded_messages"], "card_digest": record["card_digest"],
+                "read_more": {"tool": "result.read", "arguments": {}},
+            }]
+            value = {**measured(), "reductions": reductions, "cleanup": cleanup}
+            rewritten = next(
+                (index for index in range(max(len(result), len(messages)))
+                 if index >= len(messages) or index >= len(result)
+                 or result[index] != messages[index]),
+                None,
+            )
+            cleanup.update(
+                applied=True, after_tokens=value["admission_tokens"],
+                saved_tokens=before["admission_tokens"] - value["admission_tokens"],
+                cache_invalidation_from_message=rewritten,
+                reason="minimum_reached"
+                if before["admission_tokens"] - value["admission_tokens"] >= minimum
+                else cleanup["reason"],
+            )
     if value["over_focus"]:
         missing = required_items(system, tools, result, output_schema)
         # Include every still-carried segment that could not be removed safely.

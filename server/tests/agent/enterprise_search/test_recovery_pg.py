@@ -26,6 +26,7 @@ from projects.external_wait_pg.test_workflow import create_record
 from projects.external_wait_pg.test_workflow import execute as wait_execute
 from projects.test_project_first_plan import accepted, post
 from sqlalchemy import delete, event, func, select, text
+from sqlalchemy.engine import Engine
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 from verification.handoff.fixtures import artifact as product_artifact
@@ -552,11 +553,50 @@ def test_metadata_helper_cannot_read_bodies_assume_role_or_modify_other_tenants(
     assert_statistics(setup)
 
 
+def seed_project_population(person):
+    from g0_fixture import add_category_human, create_g0_project
+
+    from pdos_next.core.models import Principal
+    from pdos_next.domain.projects.models import Project
+    from tests.agent.enterprise_search.role_native_source_harness import seed_status
+
+    with Session(person.admin) as session:
+        humans = session.scalar(select(func.count(Principal.id)).where(
+            Principal.tenant_id == person.tenant, Principal.kind == "human",
+        ))
+        projects = session.scalar(select(func.count(Project.id)).where(
+            Project.tenant_id == person.tenant,
+        ))
+    owners = [person.human] + [
+        add_category_human(person, name=f"Synthetic engineer {i}") for i in range(humans, 50)
+    ]
+    for number in range(projects, 200):
+        owner = owners[number % len(owners)]
+        actor = SimpleNamespace(**{
+            **vars(person), "human": owner,
+            "headers": {"Authorization": "Bearer " + person.tokens[owner]},
+        })
+        project = create_g0_project(
+            actor, name=f"Synthetic project {number}",
+            visibility="private" if number % 2 else "category",
+        )
+        if number % 10 == 0:
+            seed_status(actor, project.project_id)
+    with Session(person.admin) as session:
+        assert session.scalar(select(func.count(Project.id)).where(
+            Project.tenant_id == person.tenant,
+        )) == 200
+        assert session.scalar(select(func.count(Principal.id)).where(
+            Principal.tenant_id == person.tenant, Principal.kind == "human",
+        )) == 50
+
+
 def test_registered_family_search_and_authority_batch_stay_constant_sql_and_under_one_second(
     all_sources,
     record_property,
 ):
     person = all_sources.person
+    seed_project_population(all_sources.work.setup)
     # Increase real derived workload across sources written by this same actor.
     for index_ in range(5):
         add_knowledge(person, index_ + 1)
@@ -620,17 +660,17 @@ def test_registered_family_search_and_authority_batch_stay_constant_sql_and_unde
     expanded = {str(uuid4()): item for item in expanded.values()}
     assert len(expanded) > len(citations)
     assert len(expanded) >= 59
-    modes = ("search", "verify_registered", "verify_expanded")
+    modes = ("search", "verify_registered", "verify_expanded", "search_and_verify")
     durations, counts, statements = {mode: [] for mode in modes}, {mode: [] for mode in modes}, []
     profile_path = os.environ.get("PDOS_ENTERPRISE_PROFILE_PATH")
     first_sql, capture_trace, active_mode = [], False, None
 
     def track(_connection, _cursor, statement, parameters, _context, _many):
-        statements.append(True)
+        statements.append(len(statement))
         if capture_trace:
             first_sql.append({"mode": active_mode, "sql": statement, "parameters": parameters})
 
-    event.listen(person.engine, "before_cursor_execute", track)
+    event.listen(Engine, "before_cursor_execute", track)
     # Exercise the prepared statement and RLS plans before measuring warm reads.
     # Forty observations keep empirical p95 within the measured distribution;
     # eleven observations with the default exclusive estimator can exceed max.
@@ -643,7 +683,7 @@ def test_registered_family_search_and_authority_batch_stay_constant_sql_and_unde
                 with readonly(person) as session:
                     statements.clear()
                     started = time.perf_counter()
-                    if mode == "search":
+                    if mode in {"search", "search_and_verify"}:
                         value = search(
                             session,
                             replace(person.ctx, category_id=None),
@@ -652,6 +692,10 @@ def test_registered_family_search_and_authority_batch_stay_constant_sql_and_unde
                                 limit=50,
                             ),
                         )
+                        if mode == "search_and_verify":
+                            issued = {str(i): hit for i, hit in enumerate(value["items"])}
+                            valid, missing = current(session, issued)
+                            assert not missing and valid.keys() == issued.keys()
                         assert value["coverage"]["status"] == "current" and value["returned"] > 0
                     else:
                         batch = citations if mode == "verify_registered" else expanded
@@ -659,8 +703,9 @@ def test_registered_family_search_and_authority_batch_stay_constant_sql_and_unde
                         assert not missing and len(actual) == len(batch), missing
                     durations[mode].append(time.perf_counter() - started)
                     counts[mode].append(len(statements))
+                    assert max(statements) < 100_000, (mode, max(statements))
     finally:
-        event.remove(person.engine, "before_cursor_execute", track)
+        event.remove(Engine, "before_cursor_execute", track)
     if profile_path:
         # Explicit local diagnostics only: context/SQL binds contain synthetic
         # identities, never DSNs, bearer tokens, model credentials or bodies.
@@ -708,7 +753,7 @@ def test_registered_family_search_and_authority_batch_stay_constant_sql_and_unde
     )
     for mode in durations:
         assert len(set(counts[mode])) == 1
-        assert statistics.quantiles(durations[mode][warmup:], n=20, method="inclusive")[18] < 0.5
+        assert statistics.quantiles(durations[mode][warmup:], n=20, method="inclusive")[18] < 0.3
     assert set(counts["verify_registered"]) == set(counts["verify_expanded"])
 
 

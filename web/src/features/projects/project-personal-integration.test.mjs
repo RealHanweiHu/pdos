@@ -40,7 +40,8 @@ test("principal and requested-project changes hide the previous named summary sy
   // D37 ⑦: without a project the old count-card page is gone; the cockpit area opens the
   // 项目 page's 驾驶舱 view, whose rows carry their own named-update first sentence.
   const env = driver({ area: "cockpit", categoryId: "", projectId: "" });
-  const overview = await env.ready();
+  const overview = env.render();
+  assert.equal(env.requests.length, 0);
   assert.match(overview, /data-project-list="驾驶舱"/); assert.match(overview, /data-principal="owner"/); assert.doesNotMatch(overview, /PRIVATE_NAMED_SUMMARY/);
   env.setProps({ location: { area: "cockpit", categoryId: "actual-category", projectId: "actual-project" } }); env.render();
   env.requests.shift()({ items: [entry], next_cursor: null, unavailable_count: 0, as_of: "2026-10-18T01:00:00Z" }); await new Promise(resolve => setImmediate(resolve));

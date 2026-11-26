@@ -8,15 +8,15 @@ from uuid import uuid4
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
-from tests.agent.kernel import pure_graph
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.context_budget import estimate_tokens
-from pdos_next.agent.session.context_admission import fit_messages
-from pdos_next.agent.session.context_cleanup import cleanup_tools, protected_result
 from pdos_next.agent.kernel.context_runtime import encoded, progress_message
 from pdos_next.agent.kernel.graph import AgentKernel, Budget
-from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.session.context_admission import fit_messages
+from pdos_next.agent.session.context_cleanup import cleanup_tools, protected_result
 from pdos_next.errors import DomainError
+from tests.agent.kernel import pure_graph
 from tests.agent.kernel.test_gateway import configured_route
 from tests.agent.kernel.test_graph import Host, final, scope
 
@@ -108,19 +108,29 @@ def test_whole_pass_saves_at_least_twenty_percent_including_placeholder_explanat
 
 
 def test_insufficient_eligible_content_does_not_commit_partial_cleanup_or_touch_receipt():
+    receipt = str(uuid4())
     original = messages([
         ("category.read", {"body": "可清" * 200}),
-        ("category.read", {"receipt_id": str(uuid4()), "body": "必需" * 4_000}),
+        ("category.read", {"receipt_id": receipt, "body": "必需" * 4_000}),
         ("category.read", {"body": "latest"}),
     ])
     saved = deepcopy(original)
     with pytest.raises(DomainError) as caught:
-        fit_messages(route(), "fixed", [], original, compact_tool=compact, allow_envelope=True)
+        fit_messages(route(), "fixed", [], original, compact_tool=compact, allow_envelope=True,
+                     compaction=False)
     status = caught.value.detail["context_budget"]["cleanup"]
     assert not status["applied"] and status["reason"] == "insufficient_eligible_tokens"
     assert 0 < status["candidate_saved_tokens"] < status["minimum_tokens"]
     assert status["saved_tokens"] == 0 and caught.value.detail["context_budget"]["reductions"] == []
     assert original == saved and caught.value.reason == "CONTEXT_INCOMPLETE"
+    # P205: the same batch compacts instead; the receipt id is carried in the card and
+    # the input (the checkpoint, and what verification reads) is untouched.
+    reduced, budget = fit_messages(route(), "fixed", [], original, compact_tool=compact,
+                                   allow_envelope=True)
+    card = json.loads(reduced[1]["content"])
+    assert [row["id"] for row in card["receipts"]] == [receipt]
+    assert reduced[0] == original[0] and reduced[-2:] == original[-2:]
+    assert budget["cleanup"]["compaction"]["applied"] and original == saved
 
 
 def test_latest_parallel_batch_all_rows_remain_exact():

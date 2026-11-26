@@ -1,0 +1,96 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P12",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 45.6,
+  "clarifications": [],
+  "run_id": "d75397dd-6003-4a8f-9e5b-1ee6bceb8205",
+  "tenant_id": "b120866f-45e2-4423-af04-39a8257f1a85",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 97602,
+  "held_tokens": 0,
+  "answer": "QS-AT-2026-014《充气泵出厂气密性测试规范》确认是本品类现行文件（现行第 1 版，索引时间 2026-11-26，非客户私密件），但文档正文/签批栏本轮三次读取均返回来源不可用，因此“批准人是谁、从哪天生效”两项无法核实，不做推断。\n\n已确认范围：按文件编号精确命中 1 份当前版本文件，标题为《充气泵出厂气密性测试规范 QS-AT-2026-014》。\n未查到范围：制造文档、工程变更记录、验证交接与品质条目中的相关线索未检索（本轮查找预算已用完）；证据库按编号检索无命中。\n\n下一步可选：①在同会话继续深入查（按文件版本号读取正文与签批页）；②由你把该文件签批栏内容贴来，我据此整理批准人与生效日期。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-26T13:57:14.828983+00:00",
+      "lookup": "uncited",
+      "notice": "找到 1 条相关记录 有 1 项查询未能完成，尚不能确认这些查询的结果。",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "search": {
+          "attempts": [
+            {
+              "state": "read",
+              "returned": 1
+            },
+            {
+              "state": "incomplete"
+            }
+          ],
+          "empty_queries": 0,
+          "matched_queries": 1,
+          "incomplete_queries": 1
+        },
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "QS-AT-2026-014 的批准人（姓名/角色）未确认，文档正文/签批栏读取失败",
+        "QS-AT-2026-014 的生效日期未确认",
+        "该规范的版本号、发布日期、修订履历未确认（仅确认当前为现行第 1 版）"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "读取 QS-AT-2026-014 正文/签批页以确认批准人与生效日期（本轮读取失败）",
+    "检索制造文档、工程变更、验证交接等来源中的该规范相关线索（本轮查找预算已用完）",
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "lookup": "uncited",
+  "sources": [],
+  "tools": {
+    "assistant.citations.read": {
+      "failed": 1
+    },
+    "assistant.extract": {
+      "completed": 3
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "evidence.extract": {
+      "failed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 7
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.0-p0-draft",
+    "prompt_digest": "faa08cc6a5dc8eb7041e9c2ba600202187f21f03e7320cf81aeed437bbb1b9cf",
+    "system_digest": "ce4e7be4e9f5ce2b5945b7592ab733d3cf584a085cc322fe4e9f00fc8b982358",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

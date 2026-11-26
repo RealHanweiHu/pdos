@@ -7,10 +7,10 @@ from uuid import UUID, uuid4
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.governance import skill_management
-from pdos_next.agent.session.models import TenantAdministrator, TenantSkillEnablement
-from pdos_next.agent.governance.policy import qualified, skill_enabled
 from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.governance import skill_management
+from pdos_next.agent.governance.policy import qualified, skill_enabled
+from pdos_next.agent.session.models import TenantAdministrator, TenantSkillEnablement
 from pdos_next.core.models import Audit, Category, Confirmation, Grant, Outbox, Receipt, now
 from tests.agent.kernel.test_transactions import run
 
@@ -59,8 +59,8 @@ def test_member_reads_real_catalog_but_only_current_admin_can_preview(setup):
     assert value.status_code == 200
     data = value.json()
     assert data["can_edit"] is False and data["category_revision"] == 1
-    assert data["prompt"]["version"] == "1.5.1-grounded-reply-draft"  # Pinned like test_prompts.
-    assert data["prompt"]["content"].startswith("You are 小Pai")
+    assert data["prompt"]["version"] == "2.0.1-p0-draft"  # Pinned like test_prompts.
+    assert data["prompt"]["content"].startswith("你是 PDOS 的小Pai")
     assert data["prompt"]["system_digest"] != data["prompt"]["content_digest"]
     assert all(row["content"] for row in data["items"])
     assert {row["skill_key"] for row in data["items"]} == {

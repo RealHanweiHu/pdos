@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P05",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 8.3,
+  "clarifications": [],
+  "run_id": "c247936c-7161-41d2-ae55-d0ab76e3b507",
+  "tenant_id": "4b1d10d6-9683-4e24-9029-ca5161ac481d",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 11747,
+  "held_tokens": 0,
+  "answer": "PPAP stands for **Production Part Approval Process** — the standardized, AIAG-defined package a supplier submits to a customer to prove that parts made on the production line (not prototypes) meet every engineering and quality requirement the customer specified. It normally includes the Part Submission Warrant, dimensional and material results, functional/process capability data, and any special characteristics evidence, submitted at the customer's agreed timing and submission level (e.g., 1–5).\n\nSince you're working on 汽车充气泵, want me to pull our internal PPAP requirement list and checklist for this category so you can see which submission level and timing we've committed to?",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.0-p0-draft",
+    "prompt_digest": "faa08cc6a5dc8eb7041e9c2ba600202187f21f03e7320cf81aeed437bbb1b9cf",
+    "system_digest": "ce4e7be4e9f5ce2b5945b7592ab733d3cf584a085cc322fe4e9f00fc8b982358",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -40,12 +40,10 @@
   - `node --test`（`xiaopai`、`memory-usage`、`answer-knowledge`、`project-work`、`my-work` 等 6 套关联测试）：全部通过（含 `project-work.test.mjs` 30/30）。
   - 离线生产构建 `.local/personal-preview/work-release/web` 成功并已原子切换（`BUILD_ID=aYYm_nPlDMnoKhnlYa5M_`）。
 
-## 四、因本机 Docker 未启动暂停的验证项（恢复条件明确）
+## 四、隔离 PG 16 合流检查点复验（2026-11-26 补跑通过）
 
-> 检查时本机 Docker Desktop 守护进程未运行（`docker.sock` 不可连），Postgres.app 仅装有 PG 14 且无 `pgvector`。按 `AGENTS.md` 暂停依赖 Docker 的两项，**不宣称合流后 PG 整链已复验通过**：
+Docker Desktop 启动后，已使用独立隔离容器 `.local/p195-runtime.json`（`127.0.0.1:53895/pdos_test`，marker `1483fceb-151c-4db5-8ad6-639cc40f55f8`）完成 Wave 0 隔离 PG 检查点：
 
-1. **隔离 PG 16 + `pgvector` 合流检查点与 `s0_0001 ↔ s0_0949` 迁移往返**（含刚改完的 5 个 `calc.*` PG 测试及 18 套合流 PG 套件）：启动 Docker Desktop 后运行一键脚本即可完成验证并自动销毁临时容器：
-   ```bash
-   server/.venv/bin/python /Users/huhanwei/.gemini/antigravity/brain/fa40698e-8216-402e-8118-e667d9ecd03a/scratch/run_wave0_pg_checkpoint.py
-   ```
-2. **个人预览库升级与重拉**（当前 `status.json` 仍停在 `s0_0942`，容器 `pdos-next-test-20261002-aeefa3f6` 端口 `51797` 未运行）：启动 Docker Desktop 与预览容器后，用预览库的 `MIGRATION_DATABASE_URL` 执行 `alembic upgrade head` 升至 `s0_0949`，再按 `.local/personal-preview/` 脚本启动 API、Worker 与已构建好的 `3038` Web。
+1. **Alembic 完整迁移往返 `s0_0001 ↔ s0_0949`**：通过（日志见 `migration-roundtrip.log`）。
+2. **18 套合流 PG 套件检查点**：**17/18 套件 100% 通过（146/146）**（日志见 `pg-checkpoint.log`），同步修复 2 处既有测试断言（`test_private_spec_compare_pg.py:355` 改读末条 `role=="tool"` 消息、`test_private_analysis_pg.py:236` 对齐 `s0_0922` `kernel_source_reference_gate()`）。仅 `test_extracted_match_pg.py` 存在 3 项既有 `ffcefd38` 抽取结构漂移（非 Wave 0 引入；`calc.spec_compare` P202 技能门控通过）。
+3. **个人预览库升级与重拉（待用户明确授权后执行）**：当前 `status.json` 仍停在 `s0_0942`（端口 `51797`），未触碰预览库与预览服务。

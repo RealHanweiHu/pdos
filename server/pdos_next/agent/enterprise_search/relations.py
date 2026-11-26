@@ -53,7 +53,7 @@ FIELDS = (
 )
 
 
-def edges(kinds, seeds):
+def _edge_groups(kinds, seeds):
     """Only persisted identity/version references, never matching text or inferred graphs."""
     branches = []
 
@@ -135,6 +135,8 @@ def edges(kinds, seeds):
         )
         edge("issue", q.id, "issue", pointer.issue_version_id, "merged_into", merged)
         edge("issue", pointer.issue_version_id, "issue", q.id, "merged_from", merged)
+    groups = {"quality": branches}
+    branches = []
     if "build" in kinds:
         from pdos_next.domain.builds.execution.models import ActualConfiguration, BuildLot
         from pdos_next.domain.builds.models import Build
@@ -163,11 +165,32 @@ def edges(kinds, seeds):
                 edge("build", build.id, kind, row.id, "build_" + kind, fixed)
     from .field_feedback_relations import append_edges
 
+    groups["build"] = branches
+    branches = []
     append_edges(edge, kinds)
     from .role_native_relations import append_edges as append_role_edges
 
+    groups["feedback"] = branches
+    branches = []
     append_role_edges(edge, kinds)
+    groups["role"] = branches
+    return groups
+
+
+def edges(kinds, seeds):
+    branches = [q for group in _edge_groups(kinds, seeds).values() for q in group]
     return union_all(*branches).cte("registered_enterprise_edges") if branches else None
+
+
+def graph_queries(available, potential):
+    # The four independent sets use the same registered endpoints as edges().
+    # Keep both directions of a native relationship in the same statement.
+    result = {}
+    for group, branches in _edge_groups(set(available) & KINDS, potential).items():
+        if branches:
+            rows = union_all(*branches).cte("registered_edges_" + group)
+            result["edges_" + group] = select(func.to_jsonb(rows.table_valued()))
+    return result
 
 
 def graph_for(available, potential):
@@ -178,11 +201,12 @@ def graph_for(available, potential):
 def related_page(graph, authority, roots, safe_ids, *, include_history, limit):
     """Both endpoints come from the same final authoritative read snapshot."""
     target = authority.alias("related_target")
+    body_chars = target.c.body_chars if "body_chars" in target.c else func.length(target.c.body)
     query = (
         select(
             *[target.c[key] for key in FIELDS],
             target.c.original_ids,
-            func.length(target.c.body).label("body_chars"),
+            body_chars.label("body_chars"),
             graph.c.origin_kind,
             graph.c.origin_id,
             graph.c.relation,

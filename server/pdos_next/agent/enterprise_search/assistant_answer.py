@@ -6,7 +6,7 @@ from uuid import UUID
 from sqlalchemy import select
 
 from pdos_next.agent.domain_bindings.execution import scope_for_run
-from pdos_next.agent.kernel.prompts import GROUNDED_REPLY_VERSION
+from pdos_next.agent.kernel.prompts import capabilities
 from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.agent.subtasks.assistant_result import attach as ordinary_answer
 from pdos_next.errors import DomainError
@@ -231,7 +231,9 @@ def apply_search_coverage(result, coverage, scope_text, *, keep_answer):
 def attach(adapter, scope, output, tool_results):
     with adapter.store.transaction(scope) as (session, run):
         identities = (getattr(run, "versions", None) or {}).get("prompt_identities", {})
-        grounded = identities.get("main", {}).get("version") == GROUNDED_REPLY_VERSION
+        main_version = identities.get("main", {}).get("version")
+        caps = capabilities(main_version)
+        grounded = caps.grounded_reply
         recalled = recalled_memory(run, tool_results)
         coverage = None
         if grounded:
@@ -321,7 +323,12 @@ def attach(adapter, scope, output, tool_results):
     # that lists no IDs. Only IDs never issued here, or no longer current, reject the prose.
     unread = {cid for cid in requested if cid in actual and cid not in valid_ids}
     invalid |= bool(set(requested) - valid_ids - unread)
-    cited = [identity for identity in requested if identity in valid_ids]
+    if caps.text_first_reply and not requested and not invalid and not proposed and evidence:
+        # P203: a native text-first answer does not call pdos_agent_output solely to echo
+        # citation IDs; attach every citation already backed by verified extracted evidence.
+        cited = list(dict.fromkeys(row["citation_id"] for row in evidence))
+    else:
+        cited = [identity for identity in requested if identity in valid_ids]
     sources = []
     seen = set()
     for row in evidence:

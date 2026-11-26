@@ -1,5 +1,6 @@
 """No-model retrieval: OR + tenant IDF/BM25 and codes, joined to current RLS sources."""
 
+from contextlib import nullcontext
 from dataclasses import dataclass
 from functools import lru_cache
 from uuid import UUID
@@ -29,13 +30,23 @@ from pdos_next.domain.categories.preproject.models import Proposal
 from pdos_next.domain.projects.models import Project
 from pdos_next.errors import DomainError
 
+from .family_reads import (
+    PAGE,
+    coherent_read,
+    family_catalog,
+    family_parameters,
+    page_authority,
+    recordset,
+    remember_page,
+    retry_changed_read,
+)
 from .models import SearchChunk, SearchCorpus, SearchSource, SearchTerm
 from .presence import source_families
 from .readable_sources import readable
-from .relations import decorate, graph_for, related_page
+from .relations import decorate, graph_for, graph_queries, related_page
 from .safety import safe_originals
 from .schemas import SearchInput as SearchInput
-from .sources import dependency_originals, identity_keys, prepare_read, retrieval_catalog
+from .sources import dependency_originals, identity_keys, prepare_read
 from .tokenizer import CHUNKER, CODE_RULE, QUERY_RULE, RANKING, analyze_query, or_query, version
 from .verified_knowledge import priority as knowledge_priority
 
@@ -75,6 +86,7 @@ def _narrow(session, ctx, data):
     return selectors
 
 
+@retry_changed_read
 def search(
     session,
     ctx,
@@ -98,6 +110,7 @@ def search(
         identity = None
     if not parsed["terms"] and not parsed["codes"] and identity is None:
         raise DomainError("INVALID_PAYLOAD", "请输入可检索的词语或对象编号。", 422)
+    session.info.pop("enterprise_issued_page", None)
     source_types = data.source_types
     # The assistant may infer a business type from the question even when the
     # numbered record was filed as an original. Add only exact-code chunks of
@@ -117,6 +130,7 @@ def search(
     families, as_of = source_families(session, ctx, source_types, family_scope)
     if not families:
         return _response(session, data, scope, parsed, [], as_of=as_of)
+    staged = len(families) > 1 or "knowledge" in families
     shape = _KeywordShape(
         families=families,
         scope_fields=tuple(key for key, value in scope.items() if value is not None),
@@ -135,11 +149,13 @@ def search(
         and exclude_project is None
         and exclude_proposal is None
     ):
-        dependencies, direct, page = _keyword_plan(shape, current_only, allow_customer_private)
+        dependencies, direct, edge_queries, page = _keyword_plan(
+            shape, current_only, allow_customer_private,
+        )
     else:
         # Explicit corrections can carry private IDs and hashes. Keep that
         # statement local to this request, using the same authority builder.
-        dependencies, direct, page = _build_keyword_plan(
+        dependencies, direct, edge_queries, page = _build_keyword_plan(
             shape,
             current_only=current_only,
             allow_customer_private=allow_customer_private,
@@ -161,15 +177,21 @@ def search(
         "keyword_before": data.before,
         **{f"keyword_{key}": scope[key] for key in shape.scope_fields},
     }
-    originals = dependency_originals(
-        session,
-        families,
-        dependencies,
-        direct=direct,
-        parameters=parameters,
-    )
-    parameters["keyword_safe_ids"] = sorted(safe_originals(session, originals))
-    metadata = session.execute(page, parameters).mappings().one()
+    with (coherent_read(session) if staged else nullcontext()) as stamp:
+        parameters.update(family_parameters(session, families))
+        if len(families) > 1:
+            parameters["keyword_authority"] = page_authority(
+                session, families, family_scope, parameters, edge_queries,
+            )
+        originals = dependency_originals(
+            session,
+            families,
+            dependencies,
+            direct=direct,
+            parameters=parameters,
+        )
+        parameters["keyword_safe_ids"] = sorted(safe_originals(session, originals))
+        metadata = session.execute(page, parameters).mappings().one()
     result = _response(
         session,
         data,
@@ -180,7 +202,10 @@ def search(
         indexed_as_of=metadata["indexed_as_of"],
         as_of=metadata["as_of"],
     )
-    return decorate(result, metadata["related_rows"])
+    result = decorate(result, metadata["related_rows"])
+    if len(families) > 1:
+        remember_page(session, stamp, parameters["keyword_authority"], result, metadata["as_of"])
+    return result
 
 
 @dataclass(frozen=True)
@@ -245,7 +270,15 @@ def _build_keyword_plan(shape, **filters):
         chunk_kinds = or_(chunk_kinds, and_(c.source_type == "artifact", c.codes.overlap(codes)))
         potential = potential.where(chunk_kinds)
     potential = potential.cte("indexed_potential_sources")
-    graph = graph_for(families, potential)
+    edge_queries = {}
+    if len(families) > 1:
+        edge_queries = graph_queries(families, potential)
+        graph = recordset("keyword_edges", {
+            "origin_kind": Text, "origin_id": PGUUID, "target_kind": Text,
+            "target_id": PGUUID, "relation": Text,
+        }) if edge_queries else None
+    else:
+        graph = graph_for(families, potential)
     dependencies = select(potential)
     if graph is not None:
         dependencies = dependencies.union(
@@ -254,7 +287,10 @@ def _build_keyword_plan(shape, **filters):
                 graph.c.target_id.label("source_id"),
             )
         )
-    authority = retrieval_catalog(families)
+    staged = len(families) > 1
+    authority = (
+        recordset("keyword_authority", PAGE) if staged else family_catalog(families[0], True)
+    )
     from .retrieval_filters import scoped_authority
 
     scoped = scoped_authority(
@@ -434,7 +470,8 @@ def _build_keyword_plan(shape, **filters):
         )
     )
     score = score * freshness
-    review_priority = knowledge_priority(s.c.structured, s.c.source_type)
+    review = s.c.knowledge_review if staged else s.c.structured["knowledge_review"]
+    review_priority = knowledge_priority(None, s.c.source_type, review=review)
     ranked = (
         select(
             c.id.label("chunk_id"),
@@ -455,7 +492,7 @@ def _build_keyword_plan(shape, **filters):
             s.c.is_current,
             s.c.read_basis_status,
             review_priority.label("knowledge_priority"),
-            s.c.structured["knowledge_review"].label("knowledge_review"),
+            review.label("knowledge_review"),
             exact.label("exact_match"),
             code_hit.label("code_hit"),
             score.label("score"),
@@ -556,7 +593,7 @@ def _build_keyword_plan(shape, **filters):
         .select_from(health)
         .join(unsafe, literal(True))
     )
-    return dependencies, potential if graph is not None else None, statement
+    return dependencies, potential if graph is not None else None, edge_queries, statement
 
 
 def _response(session, data, scope, parsed, rows, *, incomplete=False, indexed_as_of=None, as_of):

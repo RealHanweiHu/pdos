@@ -67,3 +67,13 @@ class SkillCatalog(Catalog):
                     break
         return tuple(key for _, key in sorted(matched))
 
+    def deterministic_finish(self, loaded_keys, turns, goal, results, scope):
+        """Short-circuit standard progress intake when every extracted row has a candidate."""
+        if set(loaded_keys) != {"progress_intake"} or turns != 2:
+            return None
+        from pdos_next.agent.subtasks.extracted_progress_summary import GOALS, summary
+
+        if goal not in GOALS:
+            return None
+        return summary(results, scope.project_id)
+

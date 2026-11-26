@@ -8,9 +8,11 @@ from sqlalchemy import (
     CheckConstraint,
     Date,
     ForeignKeyConstraint,
+    Index,
     Integer,
     Text,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -260,6 +262,8 @@ class ProposalDecision(Row, Base):
     created_project_id: Mapped[UUID | None]
     receipt_id: Mapped[UUID | None]
     __table_args__ = (
+        Index("search_g0_approved_reviewer", "tenant_id", "category_id", "decided_by",
+              postgresql_where=text("outcome='approved'")),
         proposal_fk(),
         UniqueConstraint("tenant_id", "submission_id"),
         UniqueConstraint("tenant_id", "category_id", "id"),

@@ -1,0 +1,96 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P06",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 39.7,
+  "clarifications": [],
+  "run_id": "6c64403b-2d0f-42e5-8bc3-8ee7b208fd1b",
+  "tenant_id": "0ab5f721-1c89-48f4-b6d0-1615ed6fb052",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 90632,
+  "held_tokens": 0,
+  "answer": "压力和保压时间这两个数值我这次没读到。品类资料里确实有对应的企业规范《充气泵出厂气密性测试规范 QS-AT-2026-014》，但这一轮打不开正文，数值取不出来。最快的办法是你在页面上直接打开这份规范看这两项；你也可以让我继续深入查，我再取一份可读的副本。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-26T13:55:26.231971+00:00",
+      "lookup": "uncited",
+      "notice": "找到 1 条相关记录 有 1 项查询未能完成，尚不能确认这些查询的结果。",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "search": {
+          "attempts": [
+            {
+              "state": "read",
+              "returned": 1
+            },
+            {
+              "state": "incomplete"
+            }
+          ],
+          "empty_queries": 0,
+          "matched_queries": 1,
+          "incomplete_queries": 1
+        },
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "出厂气密性测试的测试压力数值",
+        "出厂气密性测试的保压时间数值",
+        "该规范的测试方法与合格判据（允许压降）",
+        "规范是否区分机型/压力档位而对应不同参数"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 1
+    },
+    "unfinished": [
+      "未能读取《充气泵出厂气密性测试规范 QS-AT-2026-014》正文，压力与保压时间数值未取到",
+      "本轮查找预算已用尽，如需继续深入查需在后续会话再取可读副本"
+    ]
+  },
+  "questions": [],
+  "unfinished": [
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "lookup": "uncited",
+  "sources": [],
+  "tools": {
+    "assistant.citations.read": {
+      "failed": 1
+    },
+    "assistant.extract": {
+      "completed": 2
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 6
+    }
+  },
+  "identity": {
+    "prompt_version": "1.5.1-grounded-reply-draft",
+    "prompt_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
+    "system_digest": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

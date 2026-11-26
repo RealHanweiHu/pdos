@@ -135,16 +135,6 @@ export const projectScreens: Screen[] = [
   "stage",
   "feedback",
 ];
-export const allInternal: Role[] = [
-  "product",
-  "lead",
-  "engineering",
-  "quality",
-  "manufacturing",
-  "production",
-  "supply",
-  "management",
-];
 export const projects = [
   {
     id: "P1",

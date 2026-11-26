@@ -12,7 +12,8 @@ import { MyWorkContinue } from "./my-work-continue";
 import styles from "./my-work-overview.module.css";
 
 /**
- * 我的工作 · 总览 (design C): four counts, this week's seven days, then 继续 and 承诺.
+ * 我的工作 · 总览: first the three boards 要我拍板 / 要我干活 / 等别人 (daily PM load, D670 batch),
+ * then the earlier design C (four counts, this week, 继续 and 承诺) folded under 更多.
  * It only lays out rows the page already read; it fetches nothing and decides nothing.
  */
 
@@ -23,6 +24,25 @@ const groupOf: Record<WorkKind, OverviewGroup> = {
   decide: "attention", receive: "attention", verify: "attention", external: "attention", risk: "attention",
   task: "task", pai: "pai", commitment: "promise", received: "promise", test: "promise",
 };
+/** Daily boards: what waits on my call, what is mine to do, and what I wait on from others. */
+export type Board = "decide" | "do" | "wait";
+export const boardOf: Record<WorkKind, Board> = {
+  decide: "decide", receive: "decide", pai: "decide",
+  task: "do", verify: "do", risk: "do", commitment: "do", test: "do",
+  external: "wait", received: "wait",
+};
+const boards: { key: Board; title: string; note: string; empty: string; group: OverviewGroup }[] = [
+  { key: "decide", title: "要我拍板", note: "决定、接收成果、小Pai 候选", empty: "没有等你拍板的事。", group: "attention" },
+  { key: "do", title: "要我干活", note: "我的任务、验证与我答应的", empty: "手上没有待办的活。", group: "task" },
+  { key: "wait", title: "等别人", note: "等外部回复、别人答应我的", empty: "没有在等别人的事。", group: "promise" },
+];
+/** Rows per board, overdue and soonest first; rows without a date keep their order after them. */
+export function boardRows(rows: WorkRow[]) {
+  const grouped: Record<Board, WorkRow[]> = { decide: [], do: [], wait: [] };
+  for (const row of rows) grouped[boardOf[row.kind]].push(row);
+  for (const list of Object.values(grouped)) list.sort((a, b) => a.due && b.due ? a.due.localeCompare(b.due) : a.due ? -1 : b.due ? 1 : 0);
+  return grouped;
+}
 const weekNames = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
 
 function localDay(date: Date) {
@@ -107,11 +127,39 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
   const hour = now.getHours(), greeting = hour < 11 ? "早上好" : hour < 13 ? "中午好" : hour < 18 ? "下午好" : "晚上好";
   const days = weekOf(rows.concat(promises), now);
   const pick = (group: OverviewGroup) => onPick ? () => onPick(group) : undefined;
+  const board = boardRows([...rows, ...promises]);
 
   return <div className={styles.page}>
     <p className={styles.greeting}>{now.toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "short" })} · {greeting}，{name}{pending ? <span role="status"> · 正在读取，数字可能还会变</span> : null}</p>
     {problems.map(text => <p key={text} role="status" className={styles.problem}>{text}</p>)}
 
+    <div className={styles.boards}>
+      {boards.map(item => {
+        const list = board[item.key];
+        return <section key={item.key} className={styles.board} aria-label={item.title} data-board={item.key}>
+          <header className={styles.boardHead}>
+            <h2>{item.title}</h2>
+            <span className={styles.boardCount} data-unknown={pending && !list.length || undefined}>{pending && !list.length ? "—" : list.length}</span>
+            {onPick && list.length > 5 && <button type="button" className={styles.more} onClick={() => onPick(item.group)}>全部<ArrowRight /></button>}
+          </header>
+          <p className={styles.boardNote}>{item.note}</p>
+          {list.length ? <ul className={styles.boardList}>
+            {list.slice(0, 5).map(row => {
+              const late = !!row.due && row.due < today;
+              return <li key={row.id}><button type="button" className={styles.boardRow} onClick={() => onOpen(row)}>
+                <span className={styles.boardTitle}>{row.title}</span>
+                <span className={styles.boardMeta}>{workKindNames[row.kind]}{row.project ? ` · ${row.project}` : ""}{row.due ? <span data-late={late || undefined}> · {late ? "逾期 " : ""}{shortDate(row.due)}</span> : null}</span>
+              </button></li>;
+            })}
+          </ul> : <p className={styles.empty}>{pending ? "正在读取…" : item.empty}</p>}
+          {list.length > 5 && <p className={styles.boardRest}>还有 {list.length - 5} 项</p>}
+        </section>;
+      })}
+    </div>
+
+    <details className={styles.advanced}>
+      <summary>更多：分类计数、本周安排、继续提案与承诺</summary>
+      <div className={styles.advancedBody}>
     <div className={styles.stats}>
       <Stat pending={pending} label="要我处理" value={attention.length} sub={dueText(attention, "没有等你的事")} tone="primary" onPick={pick("attention")} />
       <Stat pending={pending} label="我的任务" value={tasks.length} sub={tasks[0]?.title ?? "没有进行中的任务"} onPick={pick("task")} />
@@ -151,6 +199,8 @@ export function MyWorkOverview({ name, rows, promises, continueItems = [], conti
         </ul> : <p className={styles.empty}>{pending ? "正在读取承诺…" : "没有在途的承诺。"}</p>}
       </Section>
     </div>
+      </div>
+    </details>
   </div>;
 }
 

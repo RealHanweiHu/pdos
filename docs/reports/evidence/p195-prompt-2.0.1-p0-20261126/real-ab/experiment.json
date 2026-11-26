@@ -1,0 +1,19 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "p195-2.0.1-p0-20261126",
+  "baseline": "A",
+  "repeats": 2,
+  "question": "修复 P01 问候不列技能清单与 P10 越权直答、并补齐评测环境 PDOS_OBJECT_ROOT 让 assistant.extract 真实抽取后，2.0.1-p0-draft 对现行 1.5.1-grounded-reply-draft 在 12 道标准探针（含 P06/P09/P12 真实企业文档抽取与防注入）上是否零退步且显著省 token 与加速？",
+  "arms": {
+    "A": {
+      "label": "现行 1.5.1",
+      "prompt_version": "1.5.1-grounded-reply-draft",
+      "model": "MiniMax-M3"
+    },
+    "B": {
+      "label": "候选 2.0.1-p0-draft",
+      "prompt_version": "2.0.1-p0-draft",
+      "model": "MiniMax-M3"
+    }
+  }
+}

@@ -14,6 +14,7 @@ from pdos_next.core.database import configured_engines, tenant_session
 from pdos_next.core.dispatch.outbox import dispatch_once
 from pdos_next.errors import DomainError
 from pdos_next.ops.metrics import database_up
+from pdos_next.ops.tracing import ActivityTracing
 from pdos_next.ops.worker_metrics import ActivityMetrics, WorkerMetrics, serve_metrics
 from pdos_next.originals.access import parse_uploaded
 from pdos_next.originals.security import ScanRetry, configure, queue_uploaded, scan_requested
@@ -501,7 +502,7 @@ async def main(
         activity_executor=executor,
         max_concurrent_activities=threads,
         graceful_shutdown_timeout=shutdown.grace,
-        interceptors=[ActivityMetrics(metrics)],
+        interceptors=[ActivityMetrics(metrics), ActivityTracing()],
     )
     task = asyncio.create_task(deliver())
 

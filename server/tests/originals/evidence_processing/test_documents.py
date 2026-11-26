@@ -161,7 +161,7 @@ def test_workbook_cells_cannot_hide_behind_false_dimension():
     assert_failure(content, XLSX, "DOCUMENT_LIMIT", limits=ParseLimits(max_rows_per_sheet=3))
 
 
-def pdf_bytes(*, empty=False, javascript=False, encrypted=False, page_count=1):
+def pdf_bytes(*, empty=False, javascript=False, encrypted=False, page_count=1, stream_data=None):
     from pypdf import PdfWriter
     from pypdf.actions import JavaScript
     from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
@@ -185,7 +185,9 @@ def pdf_bytes(*, empty=False, javascript=False, encrypted=False, page_count=1):
                 }
             )
             stream = DecodedStreamObject()
-            stream.set_data(b"BT /F1 12 Tf 20 200 Td (Synthetic pressure 150 PSI) Tj ET")
+            stream.set_data(
+                stream_data or b"BT /F1 12 Tf 20 200 Td (Synthetic pressure 150 PSI) Tj ET"
+            )
             page[NameObject("/Contents")] = writer._add_object(stream)
     if javascript:
         writer.add_open_action(JavaScript("app.alert('unsafe source')"))
@@ -203,6 +205,48 @@ def test_pdf_extracts_exact_page_and_leaves_original_bytes_separate():
     assert "Synthetic pressure 150 PSI" in result.segments[0].text
     assert result.source_sha256 == hashlib.sha256(content).hexdigest()
     assert result.scan_status == "not_scanned"
+
+
+def test_pdf_layout_keeps_column_major_drawing_in_table_rows():
+    content = pdf_bytes(stream_data=(
+        b"BT /F1 12 Tf 20 200 Td (Part) Tj 0 -20 Td (Base) Tj ET "
+        b"BT /F1 12 Tf 160 200 Td (Quantity) Tj 0 -20 Td (500) Tj ET"
+    ))
+    result = parse_original(content, media_type="application/pdf")
+    assert [line.split() for line in result.text.splitlines()] == [
+        ["Part", "Quantity"], ["Base", "500"],
+    ]
+    assert result.segments[0].location.page == 1
+
+
+def test_pdf_layout_retains_text_inside_form_xobjects():
+    from pypdf import PdfReader, PdfWriter
+    from pypdf.generic import (
+        ArrayObject,
+        DecodedStreamObject,
+        DictionaryObject,
+        NameObject,
+        NumberObject,
+    )
+
+    page = PdfReader(io.BytesIO(pdf_bytes())).pages[0]
+    form = DecodedStreamObject()
+    form.set_data(b"BT /F1 10 Tf 0 0 Td (Embedded quantity 500) Tj ET")
+    form.update({
+        NameObject("/Type"): NameObject("/XObject"), NameObject("/Subtype"): NameObject("/Form"),
+        NameObject("/BBox"): ArrayObject([NumberObject(v) for v in (0, 0, 100, 100)]),
+        NameObject("/Resources"): DictionaryObject(
+            {NameObject("/Font"): page["/Resources"]["/Font"]}
+        ),
+    })
+    page["/Resources"][NameObject("/XObject")] = DictionaryObject({NameObject("/F2"): form})
+    page["/Contents"].set_data(page["/Contents"].get_data() + b" q /F2 Do Q")
+    writer = PdfWriter()
+    writer.add_page(page)
+    stream = io.BytesIO()
+    writer.write(stream)
+    parsed = parse_original(stream.getvalue(), media_type="application/pdf")
+    assert "Embedded quantity 500" in parsed.text and "Synthetic pressure 150 PSI" in parsed.text
 
 
 def test_pdf_empty_page_is_needs_ocr_without_fabrication():

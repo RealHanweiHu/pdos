@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P05",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 10.0,
+  "clarifications": [],
+  "run_id": "c2aeaad7-0c79-441b-b181-24ac4e8161bc",
+  "tenant_id": "e35f970e-0eea-4229-a517-703b248fa595",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 11906,
+  "held_tokens": 0,
+  "answer": "PPAP stands for **Production Part Approval Process** — a standardized supplier-quality method (defined in AIAG's reference manual and required by IATF 16949) in which a supplier proves to its customer that a part can be produced consistently to the agreed drawing, specification and quality requirements. In practice it means submitting a package of evidence — dimensional results, material and performance test data, process capability studies, and a signed Part Submission Warrant that states the part number, revision level and any declared deviations from the print — and getting customer approval before shipment.\n\nIf you'd like, I can check how our own 充气泵 category currently documents PPAP (control plans, PSW conventions, or open supplier gaps).",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "61e391b31fdd03813a9abe8114eefdbca587a84c2869872f776ee8a50be0cb2e",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

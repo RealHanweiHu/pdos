@@ -1,6 +1,6 @@
 import { verificationBuildRef, type VerificationBuildRef } from "./verification-action";
 import type { SavedVerificationPreparation } from "@/features/xiaopai/verification-preparation-card";
-export const candidateLabels: Record<string, string> = {
+const dedicatedCandidateLabels: Record<string, string> = {
   "work.task.create": "资料跟进任务",
   "work.status_update.create": "项目周报",
   "verification.preparation.record": "复验准备", "verification.request.create": "复验请求",
@@ -12,6 +12,30 @@ export const candidateLabels: Record<string, string> = {
   "category.parameter.publish": "规格字典版本",
   "research.snapshot.register": "研究来源登记",
 };
+/** D712 通用确认卡：服务器 `generic_candidates.OPERATION_LABELS` 的镜像（测试核对两边一致）。
+    The server stays the authority: it records the event only after checking the run, model call
+    and loaded skill, and previews and execution check the frozen command again. */
+export const genericCandidateLabels: Record<string, string> = {
+  "scope_note.save": "团队备忘", "scope_note.retire": "停用或撤回团队备忘", "scope_note.observation.record": "范围观察",
+  "evidence.claim.withdraw": "撤回来源事实", "evidence.original.withdraw": "撤回原件",
+  "evidence.lifecycle.cancel": "取消原件生命周期变更", "evidence.lifecycle.protection.record": "登记原件保留保护",
+  "evidence.lifecycle.quarantine": "隔离原件", "evidence.lifecycle.restore": "恢复原件", "evidence.lifecycle.upload.abandon": "放弃未完成上传",
+  "product.definition.update": "更新型号定义", "product.definition.review": "评审型号定义",
+  "product.variant.derive": "派生型号草稿", "product.variant.rebase": "型号变体变基",
+  "engineering.bom.revise": "修订 BOM", "engineering.configuration.create": "建立工程配置", "engineering.interface.update": "更新接口合同",
+  "build.create": "新建试制 Build", "build.start": "启动试制 Build", "build.configuration.actual.record": "登记实作配置",
+  "build.output.record": "登记试制产出", "build.sample.allocate": "分配样件", "build.sample.readiness.record": "登记样件就绪",
+  "npi.process.revise": "修订工艺路线", "npi.tooltrial.create": "登记试模记录",
+  "cost.inputs.record": "登记成本输入", "supply.snapshot.record": "登记供料快照",
+  "work.framework.draft": "起草品类 NPI 框架", "work.stage.adopt": "采用项目阶段路径", "work.stage.milestone.bind": "绑定阶段里程碑任务",
+  "work.stage.review.submit": "提交阶段门禁评审", "work.task.change.propose": "发起已承接任务变更", "work.task.change.decide": "回复任务变更请求",
+  "work.plan.apply": "应用项目计划", "verification.method.prepare": "准备验证方法",
+  // D712 第二批：页面上要先过 inputs() 的高频写操作，服务器在记候选时已按同一 inputs() 补齐读集。
+  "work.task.accept": "承接任务", "work.task.review": "验收任务成果", "work.task.assign": "分派任务", "work.task.revise": "修订任务",
+  "work.commitment.accept": "确认承诺", "work.commitment.review": "核对承诺履行", "quality.issue.triage": "分拣品质问题",
+};
+export const candidateLabels: Record<string, string> = { ...genericCandidateLabels, ...dedicatedCandidateLabels };
+export type CandidateKind = "verification_preparation" | "work_followup" | "status_update" | "generic";
 export type DomainCommand = {
   command_id: string; idempotency_key: string; category_id: string; product_id: string | null;
   operation: string; expected_revision: number; source_read_set: unknown[];
@@ -19,7 +43,7 @@ export type DomainCommand = {
 };
 export type CandidateReceipt = { subject_revision?: number; product_id?: string | null; id: string; subject_id: string; subject_type: string; operation: string; result: Record<string, unknown> };
 export type DomainCandidate = {
-  kind?: "verification_preparation" | "work_followup" | "status_update";
+  kind?: CandidateKind;
   task?: { id: string; revision: number; title: string; state: string } | null;
   assignment?: { assignee_id: string; recipient_id: string } | null;
   target?: VerificationBuildRef; preparation?: SavedVerificationPreparation | null;
@@ -29,13 +53,26 @@ export type DomainCandidate = {
   command_id: string | null; idempotency_key: string | null;
   state: "pending" | "adopted" | "cancelled" | "unavailable";
   command: DomainCommand | null; receipt: CandidateReceipt | null;
-  summary?: { title: string; url: string; visibility: string; retrieved_at: string };
+  /** research snapshot: title/url/visibility/retrieved_at; generic (D712): server-authored title and label. */
+  summary?: { title: string; label?: string; url?: string; visibility?: string; retrieved_at?: string };
 };
 export type CandidatePage = { run_id: string; items: DomainCandidate[]; next_cursor: number | null };
 export type CandidatePreview = { command: DomainCommand; expires_at: string; review: Record<string, unknown> };
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-export function boundCandidateCommand(value: unknown, category: string, run: string, eventId?: string, kind?: "verification_preparation" | "verification_request" | "work_followup" | "status_update"): value is DomainCommand {
+export type CandidateActionKind = CandidateKind | "verification_request";
+/** Display name: the server's label for a generic candidate, else the client's own label. */
+export function candidateLabel(item: { kind?: string; operation?: string | null; summary?: { label?: string } } | null | undefined, fallback = "领域候选") {
+  const own = candidateLabels[item?.operation ?? ""];
+  const server = item?.kind === "generic" && typeof item.summary?.label === "string" && item.summary.label.trim() ? item.summary.label.trim() : "";
+  return server || own || fallback;
+}
+/** A generic candidate's short title from the server, when it says more than the label. */
+export function candidateTitle(item: { kind?: string; summary?: { title?: string; label?: string } } | null | undefined) {
+  const title = item?.kind === "generic" && typeof item.summary?.title === "string" ? item.summary.title.trim() : "";
+  return title && title !== item?.summary?.label ? title : "";
+}
+export function boundCandidateCommand(value: unknown, category: string, run: string, eventId?: string, kind?: CandidateActionKind): value is DomainCommand {
   const base = object(value) && typeof value.operation === "string" && Object.hasOwn(candidateLabels, value.operation)
     && value.category_id === category && typeof value.command_id === "string" && uuid.test(value.command_id)
     && typeof value.idempotency_key === "string" && value.idempotency_key.length >= 8
@@ -43,6 +80,11 @@ export function boundCandidateCommand(value: unknown, category: string, run: str
     && Number.isSafeInteger(value.expected_revision) && Number(value.expected_revision) > 0
     && Array.isArray(value.source_read_set) && object(value.payload);
   if (!base || !object(value) || !object(value.payload)) return false;
+  // D712: a generic candidate is the model's own command, frozen by the server for this run.
+  if (kind === "generic") return Object.hasOwn(genericCandidateLabels, value.operation as string)
+    && typeof eventId === "string" && uuid.test(eventId)
+    && String(value.idempotency_key).startsWith(`agent:${run}:model:`)
+    && ["prepared_by_run_id", "candidate_digest", "prepared_event_id", "approval_token"].every(key => (value.payload as Record<string, unknown>)[key] === undefined);
   if (value.operation === "work.status_update.create") return typeof eventId === "string" && uuid.test(eventId)
     && typeof value.product_id === "string" && uuid.test(value.product_id)
     && String(value.idempotency_key).startsWith(`agent:${run}:model:`)

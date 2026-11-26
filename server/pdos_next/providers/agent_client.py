@@ -37,6 +37,7 @@ from pdos_next.providers.agent_wire import (
     report_tools,
     restore_assistant,
     tool_name,
+    tool_schemas,
     wire_schemas,
 )
 from pdos_next.providers.client import _identifier, _usage, json_value
@@ -104,7 +105,8 @@ def request_body(route, system, messages, tools, output_schema, streaming,
         if route.agent_response_codec == MINIMAX_CODEC:
             body["reasoning_split"] = True
         return body
-    # MiniMax-M3 cuts arguments short under an unresolved $ref (see inline_refs).
+    registered = tools
+    # MiniMax-M3 cuts arguments short under an unresolved $ref (see .quirks).
     tools, output_schema = wire_schemas(route, tools, output_schema)
     native = native_channels(output_schema)
     definitions = [{**t, "name": tool_name(t["name"])} for t in tools]
@@ -113,7 +115,7 @@ def request_body(route, system, messages, tools, output_schema, streaming,
     if route.protocol == "openai-compatible":
         history = [{"role": "system", "content": system}]
         for message in messages:
-            restored = restore_assistant(route, message, native=native)
+            restored = restore_assistant(route, message, native=native, tools=registered)
             if restored is not None:
                 history.extend(restored)
                 continue
@@ -361,8 +363,14 @@ def _daily_turn(body, route, usage, request_id):
     return ModelTurn(text=text, usage=usage, request_id=request_id)
 
 
-def parse_turn(body, route, request_id=None, *, output_schema=None):
+def parse_turn(body, route, request_id=None, *, output_schema=None, tools=None):
+    """One complete provider reply as a ModelTurn.
+
+    ``tools`` are the registered definitions this request sent; a route's quirk
+    profile repairs returned arguments only against these schemas (P206).
+    """
     valid_request_id = usage = None
+    schemas = tool_schemas(tools)
     try:
         valid_request_id = _identifier(request_id or body.get("id"))
         usage = _usage(body, route.protocol)
@@ -451,7 +459,7 @@ def parse_turn(body, route, request_id=None, *, output_schema=None):
                     ToolCall(
                         id=call["id"],
                         name=name,
-                        arguments=business_arguments(route, name, arguments),
+                        arguments=business_arguments(route, name, arguments, schemas.get(name)),
                     )
                 )
             if unparsed:
@@ -980,6 +988,7 @@ class AgentProviderClient:
                     route,
                     request_id,
                     output_schema=output_schema,
+                    tools=tools,
                 )
                 if public:
                     public.finish()

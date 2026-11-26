@@ -75,6 +75,8 @@ class ToolSpec:
     prepare_only: bool = False
     # P202: None inherits ``kind == "write"``; True also gates specialist read/compute tools.
     skill_gated: bool | None = None
+    # P208: argument keys whose presence always routes a T0 tool to human confirmation.
+    candidate_argument_keys: frozenset[str] = frozenset()
 
     isolations: frozenset[str] = frozenset({"main"})
     subtask: bool = False
