@@ -1,0 +1,137 @@
+{
+ "run": "993ff345-8754-463b-998c-c8f26a23c033",
+ "started": "2026-11-25T17:30:00.667738+00:00",
+ "state": "partial",
+ "error": null,
+ "used_tokens": 338707,
+ "token_limit": 1233616,
+ "failure": null,
+ "result_keys": [
+  "assistant",
+  "blocking",
+  "bound_objects",
+  "prepared",
+  "saved_receipts",
+  "unknowns"
+ ],
+ "unfinished": [
+  "首版计划尚未提交生效：无已保存的计划回执，项目上仍是提交前状态",
+  "框架检查意见需在下一版修正：量产阶段的电池运输认证任务基准不一致且该红线成果无人承接；规划、设计、EVT、DVT、PVT 五个阶段的出口成果覆盖不足（量产移交阶段已通过）",
+  "两次提交在参数校验阶段被退回（提交字段位置与工期整数格式），已修正；第三次进入框架检查但未通过，本轮不再重复提交",
+  "里程碑与任务的对应规则只按语义绑定（规划→规格冻结、设计→安全 FMEA、EVT→EVT 样机、DVT→DVT 样机、PVT→良率报告、量产移交→首批量产放行），未获框架确认，需按负责人确认的口径调整",
+  "阶段路径尚未采用、任务尚未创建与分派、成果接收人尚未指定"
+ ],
+ "project_plan": null,
+ "model_calls": 5,
+ "cost_usd": 0.0936,
+ "calls": [
+  {
+   "tool": "model",
+   "state": "completed",
+   "error": null,
+   "input": 37296,
+   "output": 153,
+   "usd": 0.0119,
+   "calls": [
+    "skill.load",
+    "project.team.read"
+   ],
+   "plan_args": [],
+   "admitted": 42397,
+   "prefix": null
+  },
+  {
+   "tool": "project.team.read",
+   "state": "completed",
+   "error": null
+  },
+  {
+   "tool": "model",
+   "state": "completed",
+   "error": null,
+   "input": 44717,
+   "output": 17806,
+   "usd": 0.0318,
+   "calls": [
+    "work.plan.apply"
+   ],
+   "plan_args": [
+    {
+     "tool": "work.plan.apply",
+     "args_chars": 13269,
+     "draft": 12624,
+     "unparsed": false
+    }
+   ],
+   "admitted": 50052,
+   "prefix": "fixed_changed"
+  },
+  {
+   "tool": "model",
+   "state": "completed",
+   "error": null,
+   "input": 62780,
+   "output": 8580,
+   "usd": 0.0193,
+   "calls": [
+    "work.plan.apply"
+   ],
+   "plan_args": [
+    {
+     "tool": "work.plan.apply",
+     "args_chars": 12882,
+     "draft": 12785,
+     "unparsed": false
+    }
+   ],
+   "admitted": 72607,
+   "prefix": "append_only"
+  },
+  {
+   "tool": "model",
+   "state": "completed",
+   "error": null,
+   "input": 71601,
+   "output": 8682,
+   "usd": 0.0177,
+   "calls": [
+    "work.plan.apply"
+   ],
+   "plan_args": [
+    {
+     "tool": "work.plan.apply",
+     "args_chars": 12871,
+     "draft": 12774,
+     "unparsed": false
+    }
+   ],
+   "admitted": 73380,
+   "prefix": "append_only"
+  },
+  {
+   "tool": "model",
+   "state": "completed",
+   "error": null,
+   "input": 80918,
+   "output": 6174,
+   "usd": 0.013,
+   "calls": [],
+   "plan_args": [],
+   "admitted": 83092,
+   "prefix": "append_only"
+  }
+ ],
+ "events": [
+  {
+   "type": "skill_loaded"
+  },
+  {
+   "type": "run_state",
+   "status": "partial"
+  },
+  {
+   "type": "finished",
+   "status": "partial"
+  }
+ ]
+}

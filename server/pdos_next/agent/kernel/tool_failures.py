@@ -9,7 +9,11 @@ derived from the category and, where the category misleads, the concrete reason.
 
 The server also limits retries. When the same tool fails again for the same kind of
 reason, the hint says to stop calling it: a transient failure gets one retry, a
-fixable one two attempts, and anything else none.
+fixable one two attempts, and anything else none. Among fixable failures, arguments
+that failed the tool's schema and well-formed arguments a domain check refused are
+counted apart (D681), so malformed calls do not use up the correction that the
+domain's feedback asks for; each kind keeps its count through the other, and a run of
+fixable failures stops at five in all, so alternating them cannot go on forever.
 
 Nothing here changes what the tool did, the public payload of an API error, the
 ledger, or the frozen prompt prefix: the hint is part of the tool result, which is
@@ -94,8 +98,14 @@ BY_REASON = {
 # How many earlier consecutive failures of the same kind a tool may have before the
 # hint says to stop calling it.
 ATTEMPTS = {"retry_once": 1, "fix_arguments": 2, "change_approach": 2}
+# A run of fixable failures of one tool stops here whatever their kinds (D681).
+FIXABLE_LIMIT = 5
 STOP_HINT = (
-    "「{tool}」已连续 {count} 次因同类原因失败，不要再调用它：改用其他已下发的工具，"
+    "「{tool}」已有 {count} 次因同类原因失败，不要再调用它：改用其他已下发的工具，"
+    "或交付已核对的部分，并在 unfinished 写明缺口。"
+)
+FIXABLE_STOP_HINT = (
+    "「{tool}」已连续 {count} 次失败（参数和领域检查合计），不要再调用它：改用其他已下发的工具，"
     "或交付已核对的部分，并在 unfinished 写明缺口。"
 )
 
@@ -118,28 +128,55 @@ def _error(value):
     return error if isinstance(error, dict) else None
 
 
+def _kind(error, action):
+    """What counts as the same kind of failure for the retry limit.
+
+    The action, except that a fixable failure is also split by where it came from:
+    arguments that failed the tool's own schema carry ``detail.fields``
+    (``tool_arguments``, used for every tool and command payload), while a domain check
+    that refused well-formed arguments does not (D681: two malformed ``work.plan.apply``
+    calls used up the one framework correction). The public code stays the same.
+    """
+    if action != "fix_arguments":
+        return action
+    detail = error.get("detail") if isinstance(error.get("detail"), dict) else {}
+    return action, "arguments" if isinstance(detail.get("fields"), list) else "domain"
+
+
 def annotate(value, tool, history, *, classifier=classify):
     """Add ``next_step`` to a failed tool result.
 
     ``history`` holds the run's earlier tool results in call order (``tool`` and
-    ``value``). Only failures of the same tool immediately before this one, with the
-    same action, count as repeats; a success or another kind of failure resets it.
+    ``value``). The failures of the same tool immediately before this one with the same
+    action form its streak; a success or a failure with another action ends it. Within
+    the streak each kind (``_kind``) is counted on its own and keeps its count through
+    the other kind; a fixable streak also stops at ``FIXABLE_LIMIT`` failures in all.
     """
     error = _error(value)
     if error is None:
         return value
     action, hint = classifier(error)
-    repeats = 0
+    kind = _kind(error, action)
+    counts, streak = {}, 0
     for item in reversed(history):
         if item.get("tool") != tool:
             continue
         earlier = _error(item.get("value"))
-        if earlier is None or classifier(earlier)[0] != action:
+        if earlier is None:
             break
-        repeats += 1
+        earlier_action = classifier(earlier)[0]
+        if earlier_action != action:
+            break
+        earlier_kind = _kind(earlier, earlier_action)
+        counts[earlier_kind] = counts.get(earlier_kind, 0) + 1
+        streak += 1
+    repeats = counts.get(kind, 0)
     step = {"action": action, "hint": hint}
-    if repeats >= ATTEMPTS.get(action, 1):
+    if action == "fix_arguments" and streak + 1 >= FIXABLE_LIMIT:
+        step = {"action": "stop", "hint": FIXABLE_STOP_HINT.format(tool=tool, count=streak + 1),
+                "failures": streak + 1}
+    elif repeats >= ATTEMPTS.get(action, 1):
         step = {"action": "stop", "hint": STOP_HINT.format(tool=tool, count=repeats + 1)}
-    if repeats:
+    if repeats and "failures" not in step:
         step["failures"] = repeats + 1
     return {**value, "error": {**error, "next_step": step}}

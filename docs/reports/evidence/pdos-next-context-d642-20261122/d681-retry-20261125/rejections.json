@@ -1,0 +1,111 @@
+{
+ "source": "Temporal history of run 993ff345, last xiaopai.model input; server replies to the three work.plan.apply calls",
+ "replies": [
+  {
+   "code": "VALIDATION_FAILED",
+   "message": "工具参数不符合要求，请按工具定义修正。",
+   "detail": {
+    "fields": [
+     {
+      "path": "draft.schedule.tasks.0.duration_min_minutes",
+      "type": "int_type",
+      "message": "Input should be a valid integer"
+     },
+     {
+      "path": "draft.schedule.tasks.0.duration_max_minutes",
+      "type": "int_type",
+      "message": "Input should be a valid integer"
+     },
+     {
+      "path": "draft.reason",
+      "type": "missing",
+      "message": "Field required"
+     },
+     {
+      "path": "reason",
+      "type": "extra_forbidden",
+      "message": "Extra inputs are not permitted"
+     }
+    ],
+    "reason": "VALIDATION_FAILED"
+   },
+   "next_step": {
+    "action": "fix_arguments",
+    "hint": "按工具定义和本条说明修正参数后再调用；缺对象或版本时先用读取工具查到实际编号，查不到就请用户选择，不要猜。"
+   }
+  },
+  {
+   "code": "VALIDATION_FAILED",
+   "message": "工具参数不符合要求，请按工具定义修正。",
+   "detail": {
+    "fields": [
+     {
+      "path": "draft.expected_project_revision",
+      "type": "missing",
+      "message": "Field required"
+     },
+     {
+      "path": "draft.schedule.tasks.0.duration_min_minutes",
+      "type": "int_type",
+      "message": "Input should be a valid integer"
+     },
+     {
+      "path": "draft.schedule.tasks.0.duration_max_minutes",
+      "type": "int_type",
+      "message": "Input should be a valid integer"
+     }
+    ],
+    "reason": "VALIDATION_FAILED"
+   },
+   "next_step": {
+    "action": "fix_arguments",
+    "hint": "按工具定义和本条说明修正参数后再调用；缺对象或版本时先用读取工具查到实际编号，查不到就请用户选择，不要猜。",
+    "failures": 2
+   }
+  },
+  {
+   "code": "VALIDATION_FAILED",
+   "message": "计划未通过框架检查，请根据问题修正后提交一次。",
+   "detail": {
+    "framework_id": "f46ee2c7-0785-43ec-83c7-3c8f18c51d1f",
+    "framework_revision": 2,
+    "issues": [
+     {
+      "code": "TASK_BASIS_MISMATCH",
+      "key": "battery_transport_certification"
+     },
+     {
+      "code": "REDLINE_UNCOVERED",
+      "key": "battery_transport_certification"
+     },
+     {
+      "code": "MILESTONE_EXIT_NOT_COVERED",
+      "key": "design"
+     },
+     {
+      "code": "MILESTONE_EXIT_NOT_COVERED",
+      "key": "dvt"
+     },
+     {
+      "code": "MILESTONE_EXIT_NOT_COVERED",
+      "key": "evt"
+     },
+     {
+      "code": "MILESTONE_EXIT_NOT_COVERED",
+      "key": "planning"
+     },
+     {
+      "code": "MILESTONE_EXIT_NOT_COVERED",
+      "key": "pvt"
+     }
+    ],
+    "reason": "VALIDATION_FAILED"
+   },
+   "next_step": {
+    "action": "stop",
+    "hint": "「work.plan.apply」已连续 3 次因同类原因失败，不要再调用它：改用其他已下发的工具，或交付已核对的部分，并在 unfinished 写明缺口。",
+    "failures": 3
+   }
+  }
+ ]
+}

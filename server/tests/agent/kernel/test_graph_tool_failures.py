@@ -6,9 +6,9 @@ from types import SimpleNamespace
 import pytest
 
 from pdos_next.agent.domain_bindings import domain_adapter
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.graph import AgentKernel
 from pdos_next.agent.kernel.read_failures import NOTE, attach
-from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.errors import DomainError
 from tests.agent.kernel import pure_graph
@@ -209,3 +209,71 @@ def test_fixable_arguments_get_two_attempts_and_other_tools_do_not_count():
     assert actions == ["fix_arguments", "fix_arguments", "fix_arguments", "stop"]
     assert annotate({"ok": True}, "a.read", history) == {"ok": True}
     assert "next_step" not in bad["error"]  # The input is not modified.
+
+
+# D681 (11-25, run 993ff345): the server's replies to work.plan.apply, shapes as recorded.
+MALFORMED = {"error": {"code": "VALIDATION_FAILED", "detail": {
+    "fields": [{"path": "draft.reason", "type": "missing", "message": "Field required"}],
+    "reason": "VALIDATION_FAILED"}}}
+REFUSED = {"error": {"code": "VALIDATION_FAILED", "detail": {
+    "framework_id": "framework", "framework_revision": 2,
+    "issues": [{"code": "MILESTONE_EXIT_NOT_COVERED", "key": "dvt"}],
+    "reason": "VALIDATION_FAILED"}}}
+
+
+def plan_apply_steps(results):
+    from pdos_next.agent.domain_bindings.tool_recovery import classify
+    from pdos_next.agent.kernel.tool_failures import annotate
+
+    history, steps = [], []
+    for result in results:
+        value = annotate(result, "work.plan.apply", history, classifier=classify)
+        history.append({"tool": "work.plan.apply", "value": value})
+        steps.append(value["error"]["next_step"])
+    return steps
+
+
+def test_two_malformed_calls_leave_the_framework_correction_open():
+    """D681: two schema failures, then the framework check: the model may still correct."""
+    steps = plan_apply_steps([MALFORMED, MALFORMED, REFUSED])
+    assert [item["action"] for item in steps] == ["fix_arguments"] * 3
+    assert steps[1]["failures"] == 2 and "failures" not in steps[2]
+
+
+def test_three_framework_refusals_in_a_row_stop():
+    steps = plan_apply_steps([REFUSED, REFUSED, REFUSED])
+    assert [item["action"] for item in steps] == ["fix_arguments", "fix_arguments", "stop"]
+    assert steps[2]["failures"] == 3 and "work.plan.apply" in steps[2]["hint"]
+
+
+def test_three_malformed_calls_in_a_row_still_stop():
+    steps = plan_apply_steps([MALFORMED, MALFORMED, MALFORMED])
+    assert [item["action"] for item in steps] == ["fix_arguments", "fix_arguments", "stop"]
+    assert steps[2]["failures"] == 3
+
+
+def test_a_refusal_in_between_does_not_clear_the_malformed_count():
+    steps = plan_apply_steps([MALFORMED, MALFORMED, REFUSED, MALFORMED])
+    assert [item["action"] for item in steps] == ["fix_arguments"] * 3 + ["stop"]
+    assert steps[3]["failures"] == 3 and "合计" not in steps[3]["hint"]
+
+
+def test_alternating_kinds_stop_at_five_fixable_failures_in_all():
+    steps = plan_apply_steps([MALFORMED, REFUSED, MALFORMED, REFUSED, MALFORMED])
+    # Neither kind has reached three by the fourth, so the model may still correct.
+    assert [item["action"] for item in steps] == ["fix_arguments"] * 4 + ["stop"]
+    assert steps[4]["failures"] == 5 and "合计" in steps[4]["hint"]
+
+
+def test_a_success_clears_both_counts_and_the_total():
+    from pdos_next.agent.domain_bindings.tool_recovery import classify
+    from pdos_next.agent.kernel.tool_failures import annotate
+
+    history = []
+    for result in (MALFORMED, MALFORMED, REFUSED, REFUSED):
+        history.append({"tool": "work.plan.apply",
+                        "value": annotate(result, "work.plan.apply", history, classifier=classify)})
+    history.append({"tool": "work.plan.apply", "value": {"ok": True}})
+    step = annotate(MALFORMED, "work.plan.apply", history, classifier=classify)["error"][
+        "next_step"]
+    assert step["action"] == "fix_arguments" and "failures" not in step
