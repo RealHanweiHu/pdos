@@ -161,6 +161,14 @@ def test_consecutive_requests_of_one_run_share_a_byte_identical_prefix():
     Six model calls, so the round-4 progress note is in the loop as well.
     """
     host = Host([*(read(name) for name in "abcde"), final()])
+    step = 0
+
+    def distinct_read(*_args, **_kwargs):
+        nonlocal step
+        step += 1
+        return {"step": step}
+
+    host.read = distinct_read
     pure_graph.execute(AgentKernel(host, default_registry(), budget=Budget()),
         scope(), goal="Synthetic question", checkpointer=InMemorySaver(),
         execution_key="prefix-replay")

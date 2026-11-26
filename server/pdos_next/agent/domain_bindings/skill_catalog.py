@@ -44,11 +44,8 @@ class SkillCatalog(Catalog):
         super().__init__(directory, prompt_version=prompt_version, context_loader=load_contracts)
         rows = draft_registry()
         for skill in self._skills.values():
-            if "x-memory" in skill.metadata:
-                # declared_contract gives each skill its own copy of the shared profile.
-                skill.metadata["context_schema"]["x-memory"] = validate_recipe(
-                    skill.metadata.pop("x-memory")
-                )
+            if "x-memory" in skill.metadata["context_schema"]:
+                validate_recipe(skill.metadata["context_schema"]["x-memory"])
             preload_conditions(skill.key, skill.metadata["preload_when"])
             for declaration in skill.row_schemas:
                 try:

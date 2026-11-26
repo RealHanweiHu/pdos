@@ -14,17 +14,16 @@ import pytest
 from sqlalchemy import func, select
 
 from pdos_next.agent.domain_bindings import m3_definition_diff
-from pdos_next.agent.kernel.bindings import execution_key
-from pdos_next.agent.session.model_binding import ModelBinding
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.domain_bindings.deterministic_proofs import resolve_compute_proof
-from pdos_next.agent.kernel.disclosure import disclosure_digest
 from pdos_next.agent.domain_bindings.domain_reads import DomainReads
 from pdos_next.agent.domain_bindings.host import BoundHost
 from pdos_next.agent.domain_bindings.m3_calculators import ENGINES
+from pdos_next.agent.kernel.bindings import ReadSource, SkillBinding, execution_key
+from pdos_next.agent.kernel.disclosure import binding_operations, disclosure_digest
+from pdos_next.agent.session.model_binding import ModelBinding
 from pdos_next.agent.session.models import AgentToolCall, TenantSkillEnablement
 from pdos_next.agent.session.read_execution import ReadBinding
-from pdos_next.agent.kernel.bindings import ReadSource
 from pdos_next.core.models import Artifact, ObjectAudience, Product
 from pdos_next.core.service import digest
 from pdos_next.domain.categories.preproject.baseline import publication_digest
@@ -61,15 +60,28 @@ def reader(work, arguments, *, proposal_id=None, product_bound=False, tool=TOOL)
     bootstrap = Bootstrap(work.engine)
     route = SimpleNamespace(version="synthetic-diff-read@1", digest=digest("synthetic diff route"))
     bootstrap.route = lambda *_: route
+    loaded = ()
+    if bootstrap.registry.get(tool).requires_loaded_skill:
+        skill = next(
+            s for s in bootstrap.catalog._skills.values() if tool in s.operations
+        )
+        loaded = (
+            SkillBinding(
+                key=skill.key, version=skill.version, digest=skill.digest, load_event_id=uuid4(),
+            ),
+        )
     binding = ModelBinding(
         model_version=route.version,
         model_route_digest=route.digest,
-        # A call discloses only what its loaded skills and bound scope allow (P76 item 4).
-        tool_definitions_digest=disclosure_digest(bootstrap.registry, scope=scope),
+        # A call discloses only what its loaded skills and bound scope allow (P76 item 4, P202).
+        tool_definitions_digest=disclosure_digest(
+            bootstrap.registry, operations=binding_operations(bootstrap.catalog, loaded),
+            scope=scope,
+        ),
         prompt_digest=digest("synthetic diff prefix"),
         isolation="main",
         cancel_epoch=scope.cancel_epoch,
-        loaded_skills=(),
+        loaded_skills=loaded,
     )
     with store.transaction(scope) as (session, run):
         run.state = "running"

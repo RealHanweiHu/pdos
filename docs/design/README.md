@@ -13,7 +13,7 @@ git show archive/pre-restructure-2026-11-01:docs/design/<文件名>
 | 文档 | 作用 |
 |---|---|
 | [完整目标架构 v1.1](2026-10-08-pdos-complete-target-architecture-v1.1.md) | 2026-10-08 批准并冻结；产品、领域、体验、运行架构与验收（附录 A 操作、附录 B 验收场景）的唯一设计依据 |
-| [设计确认与决策记录](2026-10-08-pdos-next-design-confirmation.md) | 冻结后经用户确认的变更 P1–P122（最新 [P122 最终回答出不来的三处修正](2026-10-08-pdos-next-design-confirmation.md#p122)；[P121 记忆系统目标架构九处修订](2026-10-08-pdos-next-design-confirmation.md#p121)；[P120 来源撤回、定义更新与接口更新](2026-10-08-pdos-next-design-confirmation.md#p120)，原 P100，落地时撞号改号；[P101 下线小Pai 原执行路径](2026-10-08-pdos-next-design-confirmation.md#p101)；[P100 LangGraph 执行迁移到 Temporal 官方插件](2026-10-08-pdos-next-design-confirmation.md#p100)；P102–P104、P106–P108、P112、P114、P118 未使用或不在本分支）；与 v1.1 冲突时以较新的决策为准 |
+| [设计确认与决策记录](2026-10-08-pdos-next-design-confirmation.md) | 冻结后经用户确认及 11-17 授权后的决策记录 P1–P204（最新 [P202–P204 P0 Agent Harness](2026-10-08-pdos-next-design-confirmation.md#p202)、[P201 D757 一致隐藏](2026-10-08-pdos-next-design-confirmation.md#p201)、[P200 D712/D725①](2026-10-08-pdos-next-design-confirmation.md#p200)、[P199 D478 Outbox](2026-10-08-pdos-next-design-confirmation.md#p199)、[P198 D749 提案骨架](2026-10-08-pdos-next-design-confirmation.md#p198)；更早见正文目录）；与 v1.1 冲突时以较新的决策为准 |
 | [架构导读](2026-10-08-pdos-next-architecture-overview.md) | 汇总权威文档与实现现状的阅读入口，不新增权威 |
 | [AI 写入分级 DC-11](2026-09-20-ai-direct-write-tier-policy.md) | T0/T1/T2 政策，AGENTS.md 不可协商项 1 |
 | [Agent 运行架构收口合同](2026-10-07-agent-runtime-convergence.md) | LangGraph + Temporal 的统一运行规则 |

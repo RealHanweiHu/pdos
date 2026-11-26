@@ -244,7 +244,7 @@
 .lane .taskSummary > .taskTitle { white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
 .lane .rowMeta { grid-column: 2; flex-wrap: wrap; gap: 4px 10px; font-size: 11.5px; }
 .lane .propDate { min-width: 0; text-align: left; }
-:global(.workspace-group-head) > svg { margin-right: -2px; }
+.taskList :global(.workspace-group-head) > svg { margin-right: -2px; }
 
 /* One quiet status line under the toolbar (saved, needs confirming…); it never pushes the list around much. */
 .noticeLine { display: flex; align-items: center; gap: 6px; margin: -2px 0 8px; padding: 0 2px; color: var(--text-subtle); font-size: 12px; overflow-wrap: anywhere; animation: task-filter-in 160ms ease-out both; }

@@ -13,16 +13,15 @@ import pytest
 from sqlalchemy import func, select
 
 from pdos_next.agent.domain_bindings import m3_spec_compare
-from pdos_next.agent.kernel.bindings import execution_key
-from pdos_next.agent.session.model_binding import ModelBinding
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.domain_bindings.deterministic_proofs import resolve_compute_proof
-from pdos_next.agent.kernel.disclosure import disclosure_digest
 from pdos_next.agent.domain_bindings.host import BoundHost
 from pdos_next.agent.domain_bindings.m3_calculators import ENGINES
+from pdos_next.agent.kernel.bindings import ReadSource, SkillBinding, execution_key
+from pdos_next.agent.kernel.disclosure import binding_operations, disclosure_digest
+from pdos_next.agent.session.model_binding import ModelBinding
 from pdos_next.agent.session.models import AgentToolCall, TenantSkillEnablement
 from pdos_next.agent.session.read_execution import ReadBinding
-from pdos_next.agent.kernel.bindings import ReadSource
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_transactions import run as create_read_run
@@ -52,15 +51,24 @@ def comparison(work, subjects, *, proposal_id=None, private_context=False, read_
     bootstrap = Bootstrap(work.engine)
     route = SimpleNamespace(version="synthetic-spec-read@1", digest=digest("synthetic route"))
     bootstrap.route = lambda *_: route
+    skill = bootstrap.catalog.configuration("rfq_extraction")
+    loaded = (
+        SkillBinding(
+            key=skill.key, version=skill.version, digest=skill.digest, load_event_id=uuid4(),
+        ),
+    )
     binding = ModelBinding(
         model_version=route.version,
         model_route_digest=route.digest,
-        # A call discloses only what its loaded skills and bound scope allow (P76 item 4).
-        tool_definitions_digest=disclosure_digest(bootstrap.registry, scope=scope),
+        # A call discloses only what its loaded skills and bound scope allow (P76 item 4, P202).
+        tool_definitions_digest=disclosure_digest(
+            bootstrap.registry, operations=binding_operations(bootstrap.catalog, loaded),
+            scope=scope,
+        ),
         prompt_digest=digest("synthetic comparison prefix"),
         isolation="main",
         cancel_epoch=scope.cancel_epoch,
-        loaded_skills=(),
+        loaded_skills=loaded,
     )
     with store.transaction(scope) as (session, run):
         run.state = "running"

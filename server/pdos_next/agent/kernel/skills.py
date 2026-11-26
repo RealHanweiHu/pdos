@@ -167,6 +167,10 @@ class SkillCatalog:
             if not required <= data.keys() or data["key"] in self._skills:
                 raise ValueError("Invalid versioned skill configuration")
             data["context_schema"] = declared_contract(data["context_schema"], self.contexts)
+            if "x-memory" in data:
+                # Fold package-level x-memory into its copy of the context contract so
+                # base and domain catalogs compute identical skill qualification digests.
+                data["context_schema"]["x-memory"] = data.pop("x-memory")
             if data["output_schema"].get("title") == "WireAgentOutput" and native:
                 data["output_schema"] = reply_channels(self.answer_type,
                                                         version=self.prompt_version)

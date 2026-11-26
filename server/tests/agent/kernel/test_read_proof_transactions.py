@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from dataclasses import replace
+from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 import pytest
@@ -9,13 +10,14 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.kernel.bindings import WriteSource, execution_key
 from pdos_next.agent.domain_bindings.deterministic_proofs import resolve_compute_proof
 from pdos_next.agent.domain_bindings.host import BoundHost, KernelAdapters
 from pdos_next.agent.domain_bindings.m3_calculators import ENGINES, handlers
+from pdos_next.agent.kernel.bindings import ReadSource, SkillBinding, WriteSource, execution_key
+from pdos_next.agent.kernel.disclosure import binding_operations, disclosure_digest
+from pdos_next.agent.session.model_binding import ModelBinding
 from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.agent.session.run_store import KernelStore, cancel_run
-from pdos_next.agent.kernel.bindings import ReadSource
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_domain_adapter_transactions import fixture
 from tests.agent.kernel.test_transactions import human_session
@@ -35,13 +37,46 @@ def read_fixture(
             },
         }]}
     store = KernelStore(setup.engine)
+    read_spec = f.registry.get(tool)
+    execution_binding = deepcopy(f.model.execution_binding)
+    if read_spec.requires_loaded_skill:
+        previous = ModelBinding.model_validate(execution_binding)
+        if tool not in binding_operations(f.catalog, previous.loaded_skills):
+            owner_skill = next(
+                s for s in f.catalog._skills.values() if tool in s.operations
+            )
+            loaded = (
+                *previous.loaded_skills,
+                SkillBinding(
+                    key=owner_skill.key,
+                    version=owner_skill.version,
+                    digest=owner_skill.digest,
+                    load_event_id=uuid4(),
+                ),
+            )
+            digest_value = disclosure_digest(
+                f.registry, "main", binding_operations(f.catalog, loaded), scope=f.scope,
+            )
+            updated = previous.model_copy(
+                update={"loaded_skills": loaded, "tool_definitions_digest": digest_value}
+            )
+            execution_binding = updated.model_dump(mode="json")
+            with store.transaction(f.scope, lock=True) as (_, run):
+                run.versions = {
+                    **run.versions,
+                    "tool_definitions": {
+                        **run.versions["tool_definitions"],
+                        "main": digest_value,
+                    },
+                }
+            f.model = SimpleNamespace(execution_binding=execution_binding)
     model_id, _ = store.claim(
         f.scope, "synthetic-read-model:" + str(uuid4()), "model", {"fixture": True},
-        execution_binding=f.model.execution_binding,
+        execution_binding=execution_binding,
     )
     store.settle(f.scope, model_id, result={"calls": [{"name": tool, "arguments": arguments}]})
     f.read_arguments, f.store = arguments, store
-    f.read_spec = f.registry.get(tool)
+    f.read_spec = read_spec
     f.read_source = ReadSource(model_call_id=model_id, response_index=0)
     f.read_key = execution_key(f.scope.run_id, model_id, 0)
     f.host = BoundHost(store, KernelAdapters(
@@ -84,8 +119,8 @@ def test_real_compute_call_retains_complete_digest_and_exact_replay(setup):
 ])
 def test_sql_cannot_accept_forged_read_binding(setup, field, value):
     f = read_fixture(setup)
-    from pdos_next.agent.session.model_binding import ModelBinding
     from pdos_next.agent.domain_bindings.deterministic_proofs import canonical_hash
+    from pdos_next.agent.session.model_binding import ModelBinding
     from pdos_next.agent.session.read_execution import build_read_binding
 
     computed = ENGINES[f.read_spec.name].calculate(f.read_arguments)

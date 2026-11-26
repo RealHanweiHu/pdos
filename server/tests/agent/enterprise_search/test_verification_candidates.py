@@ -8,6 +8,8 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy.dialects import postgresql
 
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.enterprise_search.verification_candidates import (
     PREPARATION,
     _command,
@@ -18,16 +20,14 @@ from pdos_next.agent.enterprise_search.verification_candidates import (
     resolve_draft,
 )
 from pdos_next.agent.kernel.bindings import SkillBinding, WriteSource
+from pdos_next.agent.kernel.disclosure import binding_operations, disclosure
 from pdos_next.agent.session.model_binding import ModelBinding
-from pdos_next.agent.kernel.disclosure import disclosure, skill_operations
 from pdos_next.agent.session.models import (
     AgentEvent,
     AgentRun,
     AgentToolCall,
     TenantSkillEnablement,
 )
-from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
-from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.core.models import Principal, Receipt
 from pdos_next.core.service import Context, digest
 from pdos_next.domain.verification.execution.schemas import PreparationRecordPayload
@@ -267,7 +267,7 @@ def test_event_bridge_replays_actual_model_sources_then_requires_saved_preparati
         model_version=route.version, model_route_digest=route.digest, isolation="main",
         cancel_epoch=0, loaded_skills=(skill_source,), prompt_digest=digest("fixed prefix"),
         tool_definitions_digest=digest(
-            disclosure(registry, "main", skill_operations([skill]), scope=run)
+            disclosure(registry, "main", binding_operations(catalog, [skill_source]), scope=run)
         ),
     )
     run.versions = {"model_version": route.version, "model_route_digest": route.digest,

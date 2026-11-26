@@ -27,11 +27,11 @@ def sql(value):
 def test_native_role_records_use_generic_sources_and_full_tool_disclosure():
     assert len(SOURCE_TYPES) == 13 and FAMILIES <= set(SOURCE_TYPES)
     assert SearchInput(query="fixed record", source_types=sorted(FAMILIES)).source_types
-    # P76 item 4b + P202: without a loaded skill only core reads/research are disclosed;
+    # P76 item 4b + P202 + D675: without a loaded skill only core reads/research are disclosed;
     # specialist compute tools and work.reference.checklist.read require their owning skill.
     names = {tool["name"] for tool in disclosure(default_registry())}
-    assert len(names) == 36
-    assert {"assistant.search", "memory.search", "work.specification.read"} <= names
+    assert len(names) == 37
+    assert {"assistant.search", "memory.search", "my_work.read", "work.specification.read"} <= names
     assert "work.reference.checklist.read" not in names
     assert {EVENTS[name] for name in OPERATIONS} <= business_events.EVENTS
     assert {model.__tablename__ for model in MODELS["manufacturing_document"]} == {

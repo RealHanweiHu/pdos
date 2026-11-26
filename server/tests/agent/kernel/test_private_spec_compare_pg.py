@@ -12,22 +12,21 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tests.agent.kernel import pure_graph
 from pdos_next.agent.domain_bindings import m3_spec_compare
-from pdos_next.agent.kernel.bindings import execution_key
-from pdos_next.agent.session.model_binding import ModelBinding
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
-from pdos_next.agent.kernel.disclosure import disclosure_digest
-from pdos_next.agent.kernel.graph import AgentKernel
 from pdos_next.agent.domain_bindings.host import BoundHost
-from pdos_next.agent.session.models import AgentRun, AgentToolCall, TenantSkillEnablement
 from pdos_next.agent.domain_bindings.proposal_context import KEY
-from pdos_next.agent.kernel.bindings import ReadSource
+from pdos_next.agent.kernel.bindings import ReadSource, SkillBinding, execution_key
+from pdos_next.agent.kernel.disclosure import binding_operations, disclosure_digest
+from pdos_next.agent.kernel.graph import AgentKernel
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.session.models import AgentRun, AgentToolCall, TenantSkillEnablement
 from pdos_next.core.models import Artifact
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
 from pdos_next.providers.types import ProviderUsage
+from tests.agent.kernel import pure_graph
 from tests.agent.kernel.test_gateway import Client, configured_route
 from tests.agent.kernel.test_m3_original_binding_pg import QUOTE, actual_run, uploaded
 from tests.agent.kernel.test_proposal_context_pg import agree
@@ -132,15 +131,23 @@ def ledger(f):
     owner, scope = f.owner, f.scope
     route = SimpleNamespace(version="synthetic-private-spec@1", digest=digest("synthetic route"))
     owner.route = lambda *_: route
+    skill = owner.catalog.configuration("rfq_extraction")
+    loaded = (
+        SkillBinding(
+            key=skill.key, version=skill.version, digest=skill.digest, load_event_id=uuid4(),
+        ),
+    )
     binding = ModelBinding(
         model_version=route.version,
         model_route_digest=route.digest,
-        # A call discloses only what its loaded skills and bound scope allow (P76 item 4).
-        tool_definitions_digest=disclosure_digest(owner.registry, scope=scope),
+        # A call discloses only what its loaded skills and bound scope allow (P76 item 4, P202).
+        tool_definitions_digest=disclosure_digest(
+            owner.registry, operations=binding_operations(owner.catalog, loaded), scope=scope,
+        ),
         prompt_digest=digest("synthetic private comparison prefix"),
         isolation="main",
         cancel_epoch=scope.cancel_epoch,
-        loaded_skills=(),
+        loaded_skills=loaded,
     )
     with owner.store.transaction(scope) as (_, run):
         run.state = "running"
