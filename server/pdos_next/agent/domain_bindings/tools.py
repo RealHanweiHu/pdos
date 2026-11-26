@@ -78,6 +78,9 @@ COMPUTE = frozenset(
         "calc.derivation_diff",
     }
 )
+# P202: specialist compute/reference reads are only disclosed and authorized once
+# an enabled skill declaring them is loaded.
+SKILL_GATED_READS = COMPUTE | frozenset({"work.reference.checklist.read"})
 # These contracts are implemented by M3. Their execution port remains absent until the
 # owner adds the actual payload schema/command to the one common registry.
 M3_TIERS = {
@@ -197,6 +200,7 @@ def default_registry():
                 if name in PROJECT_SCHEMAS or name in PROJECT_WORK_SCHEMAS else ("category_id",)
                 if name == "work.reference.checklist.read" or name in CATEGORY_BOUND_READS
                 else (),
+                skill_gated=True if name in SKILL_GATED_READS else None,
                 version="5"
                 if name == "calc.spec_compare"
                 else "2"

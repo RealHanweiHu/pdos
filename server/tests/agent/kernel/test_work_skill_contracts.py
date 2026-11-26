@@ -125,7 +125,7 @@ def test_work_group_loading_is_monotonic_and_takes_effect_on_next_model_call(loa
     actual = replace(scope, product_id=uuid4())
     result = pure_graph.execute(kernel, actual, goal="项目工作办理", preload=[loaded.key])
     current = set(disclosed_names(registry, scope=actual)) | {
-        "work.task.create", "work.status_update.create",
+        "work.reference.checklist.read", "work.task.create", "work.status_update.create",
     }
     visible = [{item["name"] for item in tools} for _, tools in host.prefixes]
     assert visible[0] == visible[1] == current
@@ -146,7 +146,7 @@ def test_work_group_loading_is_monotonic_and_takes_effect_on_next_model_call(loa
 def test_change_completion_skill_retains_named_prepare_only_boundary():
     skill = SkillCatalog().configuration("change_control")
     registry = default_registry()
-    assert skill.version == "0.1.2-draft"
+    assert skill.version == "0.1.3-draft"
     assert registry.get("change.effectivity.record").tier == "T1"
     assert usage()["change.effectivity.record"].written
     for name in ("change.verification.record", "change.close"):

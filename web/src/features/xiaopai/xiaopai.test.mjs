@@ -701,6 +701,105 @@ test("daily reply renders native chunks before completion and discards a withdra
   }
 });
 
+test("live reply streams answer_text_delta with dedup, turn reset and clean clear on end or unavailable", () => {
+  const { DailyReplyStream, LiveReplyStream } = load(path.join(directory, "daily-reply-stream.tsx"));
+  const original = globalThis.EventSource;
+  let listeners = new Map();
+  let closed = 0, connection, seenUrl;
+  globalThis.EventSource = class {
+    constructor(url) { seenUrl = url; listeners = new Map(); connection = this; }
+    addEventListener(type, callback) { listeners.set(type, callback); }
+    close() { closed++; }
+  };
+  try {
+    const component = session({ runId: "biz-run", categoryId: "cat-1", mode: "live" }, DailyReplyStream);
+    assert.equal(component.render(), null);
+    const [unmount] = component.mountEffects();
+    assert.equal(seenUrl, "/api/v1/categories/cat-1/agent-runs/biz-run/stream");
+
+    const push = (id, event) => listeners.get("process")({
+      lastEventId: String(id), data: JSON.stringify(event),
+    });
+    // Raw text_delta and daily_text_delta are ignored in live mode.
+    push(1, { type: "text_delta", text: "raw secret" });
+    push(2, { type: "daily_text_delta", text: "daily chunk" });
+    assert.equal(component.render(), null);
+
+    // answer_text_delta renders live with muted caption.
+    push(3, { type: "answer_text_delta", text: "已完成第一项核对。" });
+    let html = renderToStaticMarkup(component.render());
+    assert.match(html, /data-live-reply="streaming"/);
+    assert.match(html, /已完成第一项核对。/);
+    assert.match(html, /生成中，完成后核对引用与结果…/);
+
+    // Reconnect hides draft until a confirmed event arrives and deduplicates <= cursor.
+    connection.onerror();
+    assert.equal(component.render(), null);
+    push(3, { type: "answer_text_delta", text: "duplicate" });
+    html = renderToStaticMarkup(component.render());
+    assert.match(html, /已完成第一项核对。/);
+    assert.doesNotMatch(html, /duplicate/);
+
+    push(4, { type: "answer_text_delta", text: "第二项已完成。" });
+    html = renderToStaticMarkup(component.render());
+    assert.match(html, /已完成第一项核对。第二项已完成。/);
+
+    // A new model turn resets earlier preamble cleanly.
+    push(5, { type: "model_started", turn: 2 });
+    assert.equal(component.render(), null);
+    push(6, { type: "answer_text_delta", text: "最终答复草稿。" });
+    assert.match(renderToStaticMarkup(component.render()), /最终答复草稿。/);
+
+    // On end (even completed), live draft clears and closes so settled PaiResponse has zero duplicate text.
+    listeners.get("end")({ data: JSON.stringify({ status: "completed", reverted: false }) });
+    assert.equal(component.render(), null);
+    assert.equal(closed, 1);
+    unmount();
+
+    // LiveReplyStream convenience wrapper defaults to mode="live" and clears on unavailable.
+    const wrapper = session({ runId: "personal-run", categoryId: null }, LiveReplyStream);
+    const wrappedElement = wrapper.render();
+    assert.equal(wrappedElement.type, DailyReplyStream);
+    assert.equal(wrappedElement.props.mode, "live");
+    assert.equal(wrappedElement.props.categoryId, null);
+  } finally {
+    if (original) globalThis.EventSource = original;
+    else delete globalThis.EventSource;
+  }
+});
+
+test("Xiaopai and PersonalXiaopai mount live stream for active business runs and daily stream for daily runs", async () => {
+  const { DailyReplyStream } = load(path.join(directory, "daily-reply-stream.tsx"));
+  for (const [Component, root] of [[Xiaopai, "v1/agent-runs"], [PersonalXiaopai, "v1/personal/agent-runs"]]) {
+    const businessRun = { ...run, status: "running", versions: {} };
+    const dailyRun = { ...run, run_id: "daily-run", status: "running", versions: { reply_profile: "daily-text/v1" } };
+    const completedRun = { ...run, run_id: "done-run", status: "completed", result: { summary: "已核对" }, versions: {} };
+    const byId = { [businessRun.run_id]: businessRun, [dailyRun.run_id]: dailyRun, [completedRun.run_id]: completedRun };
+    const api = async path => {
+      if (path.includes("/events")) return { items: [], next_cursor: 0 };
+      const matched = Object.keys(byId).find(id => path === `${root}/${id}`);
+      if (matched) return byId[matched];
+      return { items: [], next_cursor: null };
+    };
+    const component = session({ ...props, api, onCreated() {} }, Component);
+    elements(component.render(), e => e.type === SessionHistory)[0].props.onSelectRun(businessRun.run_id, businessRun.session_id);
+    await settled();
+    const liveStreams = elements(component.render(), e => e.type === DailyReplyStream);
+    assert.equal(liveStreams.length, 1);
+    assert.equal(liveStreams[0].props.mode, "live");
+
+    elements(component.render(), e => e.type === SessionHistory)[0].props.onSelectRun(dailyRun.run_id, dailyRun.session_id);
+    await settled();
+    const dailyStreams = elements(component.render(), e => e.type === DailyReplyStream);
+    assert.equal(dailyStreams.length, 1);
+    assert.equal(dailyStreams[0].props.mode, undefined);
+
+    elements(component.render(), e => e.type === SessionHistory)[0].props.onSelectRun(completedRun.run_id, completedRun.session_id);
+    await settled();
+    assert.equal(elements(component.render(), e => e.type === DailyReplyStream).length, 0);
+  }
+});
+
 const { fitsCategoryPage } = load(path.join(directory, "../categories/create/open-conversation.ts"));
 const { PaiAnswers } = load(path.join(directory, "run-answers.tsx"));
 const categoryOpenKey = "pdos-next:pai-open:person:category:category";

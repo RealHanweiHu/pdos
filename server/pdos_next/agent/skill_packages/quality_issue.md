@@ -1,6 +1,6 @@
 ---
 key: quality_issue
-version: 0.1.3-draft
+version: 0.1.4-draft
 purpose: 按来源明确的测量或观察建立与分诊品质问题，登记围堵措施，起草 CAPA 的假设与措施，按固定规则登记复发观察，并为根因结论与 CAPA 有效性复核准备具名决定材料；根因与有效性结论本身由专业本人作出。
 input_schema:
   type: object
@@ -37,19 +37,19 @@ allowed_operations:
   - {tool: evidence.search, tier: READ, note: "已登记的测量原件、照片、报告"}
   - {tool: product.baseline.read, tier: READ, note: "判据与关键特性来自已发布定义"}
   - {tool: calc.spec_compare, tier: READ, kind: compute, note: "读数与判据的数值比较交计算工具"}
-  - {tool: skill.load, tier: READ, note: "需要变更路径时加载 change_control；需要复验轮次时加载 build_execution"}
+  - {tool: skill.load, tier: READ, note: "CAPA 与根因/有效性复核加载本技能的 capa 组；需要变更路径时加载 change_control；需要复验轮次时加载 build_execution"}
   - {tool: quality.issue.create, tier: T0, note: "来源明确（run/measurement/event）才建立；同一失败不重复建"}
-  - {tool: quality.capa.draft, tier: T0, note: "假设与措施草稿，标 ai_draft"}
+  - {tool: quality.capa.draft, tool_group: capa, tier: T0, note: "假设与措施草稿，标 ai_draft"}
   - {tool: quality.issue.triage, tier: T1}
   - {tool: quality.issue.containment.record, tier: T1, note: "围堵是临时措施，不是根因处置"}
   - {tool: quality.issue.merge, tier: T1, note: "同一依据才合并；写明依据与保留项"}
-  - {tool: quality.capa.actions.complete, tier: T1, note: "逐条完成，须有实际产出引用"}
-  - {tool: quality.capa.followup.link, tier: T1, note: "把实施产出关联回措施"}
-  - {tool: quality.capa.observation.record, tier: T1, note: "按固定规则、目标键与时间窗登记复发观察及覆盖来源"}
-  - {tool: quality.capa.verification.candidate.record, tier: T1, note: "准备有效性复核的候选配对与映射"}
-  - {tool: quality.issue.root_cause.decide, tier: T2-prepare-only, note: "只准备根因材料；根因结论由专业具名作出"}
-  - {tool: quality.capa.verification.review, tier: T2-prepare-only, note: "只准备有效性复核材料；结论由专业具名作出"}
-  - {tool: quality.capa.effectiveness.decide, tier: T2-prepare-only, note: "只整理具名复核与观察记录，准备有效、无效或延长观察的决定材料；措施实施人不能决定"}
+  - {tool: quality.capa.actions.complete, tool_group: capa, tier: T1, note: "逐条完成，须有实际产出引用"}
+  - {tool: quality.capa.followup.link, tool_group: capa, tier: T1, note: "把实施产出关联回措施"}
+  - {tool: quality.capa.observation.record, tool_group: capa, tier: T1, note: "按固定规则、目标键与时间窗登记复发观察及覆盖来源"}
+  - {tool: quality.capa.verification.candidate.record, tool_group: capa, tier: T1, note: "准备有效性复核的候选配对与映射"}
+  - {tool: quality.issue.root_cause.decide, tool_group: capa, tier: T2-prepare-only, note: "只准备根因材料；根因结论由专业具名作出"}
+  - {tool: quality.capa.verification.review, tool_group: capa, tier: T2-prepare-only, note: "只准备有效性复核材料；结论由专业具名作出"}
+  - {tool: quality.capa.effectiveness.decide, tool_group: capa, tier: T2-prepare-only, note: "只整理具名复核与观察记录，准备有效、无效或延长观察的决定材料；措施实施人不能决定"}
 evidence_policy: |
   建立问题必须有真实来源：测试 Run、测量记录与事件 id 三者齐备；聊天里的描述不足以建立问题。
   读数与判据的比较由 calc.spec_compare 给出；模型不自行判合格、不改写读数。
@@ -74,6 +74,9 @@ preload_when: []
 # quality_issue · 品质问题与 CAPA
 
 ## 工具
+
+立项（`quality.issue.create`）、分诊（`quality.issue.triage`）、围堵（`quality.issue.containment.record`）、合并（`quality.issue.merge`）以及全部读取/计算工具在加载本技能后立即可用。进入 CAPA 与根因/有效性复核时先调用 `skill.load(name="quality_issue/capa")`，下一轮使用返回的工具：
+- `capa` CAPA 起草、措施完成与关联、复发观察、有效性复核候选以及根因/复核/有效性决定材料（`quality.capa.draft`、`quality.capa.actions.complete`、`quality.capa.followup.link`、`quality.capa.observation.record`、`quality.capa.verification.candidate.record`、`quality.issue.root_cause.decide`、`quality.capa.verification.review`、`quality.capa.effectiveness.decide`）。
 
 1. 固定来源：建立问题必须有 `run_id`、`measurement_id`、`event_id`（来自测试结果页面或触发事件）。可用 `quality.issue.read` 与 `test.run.read` 发现当前项目问题/测试 Run 的 id 和 revision；样件关系用 `build.lot.read` / `build.sample.read` 核对。端口不返回测量原值或失败事件，缺 measurement/event 仍须读取已绑定来源或提问，不从 Run 状态推定失败。
 2. 读依据：`evidence.search` 取已登记的测量原件与报告；`product.baseline.read` 取判据与关键特性；数值比较交 `calc.spec_compare`。

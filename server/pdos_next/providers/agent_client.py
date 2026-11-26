@@ -280,6 +280,58 @@ class PublicTextStream:
         self.pending = ""
 
 
+_ANSWER_FLUSH_MARKERS = ("\n", "。", "！", "？", ". ", "! ", "? ")
+
+
+class AnswerTextStream:
+    """Stream public prose for business turns: strip <think>, drop JSON, coalesce chunks."""
+
+    def __init__(self, emit, *, min_chunk_chars=24):
+        self.emit = emit
+        self.min_chunk_chars = min_chunk_chars
+        self.buffer = ""
+        self.decided = False
+        self.suppressed = False
+        self._public = PublicTextStream(self._accept_public)
+
+    def feed(self, event):
+        self._public.feed(event)
+
+    def _accept_public(self, event):
+        if self.suppressed:
+            return
+        text = event["text"]
+        if not text:
+            return
+        self.buffer += text
+        if not self.decided:
+            stripped = self.buffer.lstrip()
+            if not stripped:
+                return
+            self.decided = True
+            if stripped[0] in {"{", "["}:
+                self.suppressed = True
+                self.buffer = ""
+                return
+        if self._should_flush():
+            self._flush()
+
+    def _should_flush(self):
+        return len(self.buffer) >= self.min_chunk_chars or any(
+            marker in self.buffer for marker in _ANSWER_FLUSH_MARKERS
+        )
+
+    def _flush(self):
+        if self.buffer and self.decided and not self.suppressed:
+            chunk = self.buffer
+            self.buffer = ""
+            self.emit({"type": "answer_text_delta", "text": chunk})
+
+    def finish(self):
+        self._public.finish()
+        self._flush()
+
+
 def _daily_turn(body, route, usage, request_id):
     if route.protocol == "openai-compatible":
         [choice] = body["choices"]
@@ -847,14 +899,28 @@ class AgentProviderClient:
                     raise ProviderError("PROVIDER_ENCODING_DENIED", unknown=True)
                 raw, size = bytearray(), 0
                 minimax = route.agent_response_codec == MINIMAX_CODEC
-                # The main graph can still consult company sources. Until the host
-                # has bound a public-text-only turn, publish its verified answer only.
+                # P203: native-channel business replies stream filtered public prose as
+                # answer_text_delta (thinking stripped, raw JSON suppressed); the gateway
+                # restricts persistence to scope.isolation == "main".
                 verified_reply = native_channels(output_schema)
                 daily = output_schema == DAILY_TEXT
                 public = PublicTextStream(emit) if streaming and daily else None
-                listener = (lambda _: None) if minimax or verified_reply else emit
+                answer = (
+                    AnswerTextStream(emit) if streaming and not daily and verified_reply else None
+                )
+                listener = (lambda _: None) if minimax else emit
+                if public:
+                    on_event = public.feed
+                elif answer:
+                    def on_event(event):
+                        if event.get("type") == "text_delta":
+                            answer.feed(event)
+                        else:
+                            emit(event)
+                else:
+                    on_event = listener
                 accumulator = StreamAccumulator(
-                    route.protocol, public.feed if public else listener,
+                    route.protocol, on_event,
                     minimax=minimax,
                 )
                 # D718: response_bytes bounds the response itself. A streamed reply also
@@ -917,6 +983,8 @@ class AgentProviderClient:
                 )
                 if public:
                     public.finish()
+                if answer:
+                    answer.finish()
                 if minimax and not daily and not verified_reply and emit and result.text:
                     # MiniMax can inline thinking tags even on a split request. Only
                     # publish text after the complete native response is parsed.

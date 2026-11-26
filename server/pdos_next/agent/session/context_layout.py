@@ -77,8 +77,9 @@ def _reason(previous, current, shared, *, cleanup_applied, reductions):
             previous["rows"][shared][0] in {"skill", "opening"}):
         return "skills_changed"
     if label == "envelope":
-        # Cleaning old tool results also rewrites the first message, which lists the
-        # reductions; that is the invalidation D591 describes.
+        # P202 tool-only cleanups preserve the envelope and report "tool_cleanup"
+        # on the first cleaned "loop" message; envelope rewrites remain classified
+        # here for mixed batches and historical runs.
         if any(item.get("kind") != TOOL_REDUCTION for item in reductions):
             return "envelope_reduced"
         return "tool_cleanup_rewrote_envelope" if cleanup_applied else "envelope_changed"

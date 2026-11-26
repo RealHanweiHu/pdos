@@ -36,7 +36,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import func, insert, select
 from sqlalchemy.exc import DBAPIError
 
-from pdos_next.agent.kernel.prompts import RECALL_VERSIONS
+from pdos_next.agent.kernel.prompts import RECALL_VERSIONS, capabilities
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
@@ -51,8 +51,9 @@ from .models import MemoryCandidate, MemoryCandidateDecision, MemoryProposalVoid
 # rollback to 1.0.0 closes the path again.
 # 1.2.0-layout-draft is 1.1.0 plus message layout 2 (kernel/wire_layout.py); it keeps the
 # same memory_candidates contract and is still a draft awaiting its own Prompt A/B.
-MEMORY_CANDIDATE_PROMPT_VERSIONS = RECALL_VERSIONS | frozenset(
+_DEFAULT_MEMORY_CANDIDATE_PROMPT_VERSIONS = RECALL_VERSIONS | frozenset(
     {"1.1.0", "1.2.0-layout-draft", "1.3.0-turn-times-draft", "1.3.1-history-recall-draft"})
+MEMORY_CANDIDATE_PROMPT_VERSIONS = _DEFAULT_MEMORY_CANDIDATE_PROMPT_VERSIONS
 PER_RUN_LIMIT = 3
 TTL = timedelta(days=7)
 ACTIVE = ("queued", "running", "waiting_input")
@@ -184,7 +185,13 @@ def admit(session, run, proposals, goals, *, page_material):
     _mark_void(session, run, goals)
     if not proposals:
         return []
-    if prompt_version(run) not in MEMORY_CANDIDATE_PROMPT_VERSIONS:
+    version = prompt_version(run)
+    allowed = (
+        capabilities(version).memory_candidates
+        if MEMORY_CANDIDATE_PROMPT_VERSIONS is _DEFAULT_MEMORY_CANDIDATE_PROMPT_VERSIONS
+        else version in MEMORY_CANDIDATE_PROMPT_VERSIONS
+    )
+    if not allowed:
         return [_reject("memory_candidate_prompt_not_released")]
     if (run.trigger != "conversation" or (run.versions or {}).get("dingtalk")
             or run_is_off(session, run)):

@@ -59,17 +59,21 @@ def create_draft(directory, version, *, source):
         if _entry(data, version) is not None:
             raise ValueError("Prompt version already exists")
         original = PromptCatalog(directory).version(source)
+        source_entry = _entry(data, source)
         path = (directory / "versions" / f"{version}.md").resolve()
         if not path.is_relative_to((directory / "versions").resolve()):
             raise ValueError("Draft path must stay inside the package")
         path.parent.mkdir(parents=True, exist_ok=True)
-        data["versions"].append({
+        draft_entry = {
             "version": version,
             "file": f"versions/{version}.md",
             "digest": original.digest,
             "status": "draft",
             "created_at": datetime.now(UTC).date().isoformat(),
-        })
+        }
+        if source_entry and "capabilities" in source_entry:
+            draft_entry["capabilities"] = dict(source_entry["capabilities"])
+        data["versions"].append(draft_entry)
         created = False
         try:
             with path.open("x") as stream:

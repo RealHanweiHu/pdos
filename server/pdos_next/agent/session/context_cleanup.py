@@ -142,14 +142,21 @@ def cleanup_tools(messages, *, measure, compact_tool, decorate=None, compact_fra
     current = measure(candidate)
     saved = before["admission_tokens"] - current["admission_tokens"]
     if reductions and saved >= threshold:
+        first_changed = next(
+            (
+                index
+                for index in range(max(len(candidate), len(original)))
+                if index >= len(original) or index >= len(candidate)
+                or candidate[index] != original[index]
+            ),
+            None,
+        )
         status.update(applied=True, reason="minimum_reached", saved_tokens=saved,
                       replaced_results=len(reductions),
-                      # decorate() lists the reductions in the first message, so with
-                      # an envelope the provider cache is invalid from message 0.
-                      cache_invalidation_from_message=min(
-                          index for index, message in enumerate(candidate)
-                          if message != original[index]
-                      ), after_tokens=current["admission_tokens"])
+                      # P202: tool-only cleanup appends a tail notice instead of rewriting
+                      # messages[0], so invalidation starts at the first cleaned tool message.
+                      cache_invalidation_from_message=first_changed,
+                      after_tokens=current["admission_tokens"])
         return candidate, reductions, status
     if reductions:
         status["reason"] = "insufficient_eligible_tokens"

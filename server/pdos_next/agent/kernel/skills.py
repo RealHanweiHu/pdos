@@ -11,7 +11,7 @@ from pydantic import Field
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.errors import DomainError
 
-from .prompts import NATIVE_OUTPUT_VERSIONS, RECALL_VERSIONS, ZH_VERSION, PromptCatalog, dated
+from .prompts import PromptCatalog, capabilities
 from .types import NativeAnswer, reply_channels
 
 
@@ -79,14 +79,15 @@ def load_context_schemas(directory, *, prompt_version):
         raise ValueError("Unknown context schema format")
     # The resolved schema contributes to every skill's qualification digest.
     # Registering a candidate must preserve the contract of the serving prompt.
+    caps = capabilities(prompt_version)
     definitions = data["$defs"]
-    if not dated(prompt_version):
+    if not caps.dated_history:
         definitions.get("conversation", {}).get("properties", {}).pop("as_of", None)
         definitions.get("memory_turn", {}).get("properties", {}).pop("completed_at", None)
-    if prompt_version not in NATIVE_OUTPUT_VERSIONS:
+    if not caps.native_output:
         for name in ("total_turns", "included_turns", "omitted_earlier_turns", "paging_hint"):
             definitions.get("conversation", {}).get("properties", {}).pop(name, None)
-    if prompt_version not in RECALL_VERSIONS:
+    if not caps.history_recall:
         definitions.get("conversation", {}).get("properties", {}).pop("older_turns", None)
         definitions.get("memory_turn", {}).get("properties", {}).pop("earlier_match", None)
 
@@ -137,8 +138,9 @@ class SkillCatalog:
             prompt_version if prompt_version is not None else PromptCatalog().active.version
         )
         self.contexts = context_loader(directory, prompt_version=self.prompt_version)
+        caps = capabilities(self.prompt_version)
         self._skills = {}
-        native = self.prompt_version in NATIVE_OUTPUT_VERSIONS
+        native = caps.native_output
         for path in sorted(directory.glob("*.md")):
             text = path.read_text()
             if not text.startswith("---\n"):
@@ -172,7 +174,7 @@ class SkillCatalog:
                 r"^<!-- legacy reply -->\n(.*?)\n<!-- native reply -->\n(.*?)\n<!-- end reply -->$",
                 r"\2" if native else r"\1", content, flags=re.MULTILINE | re.DOTALL,
             )
-            if self.prompt_version == ZH_VERSION:
+            if caps.zh_directory:
                 # Translate prose only. Keep protocol enum values literal.
                 content = content.replace("reply 第一句", "正文第一句")
                 content = content.replace("在 reply 中", "在正文中")

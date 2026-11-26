@@ -446,6 +446,14 @@ class AgentGateway:
                     self._recheck_dispatch(scope, route, provider_key, decision, pricing,
                                            cache_sensitive=cache_sensitive)
                 dispatch_started = True
+                def forward_event(event):
+                    kind = event.get("type")
+                    if kind == "text_delta":
+                        return None
+                    if kind == "answer_text_delta" and scope.isolation != "main":
+                        return None
+                    return emit(event)
+
                 with prompt_cache_policy(cache_allowed):
                     result = self.client.turn(
                         route,
@@ -453,9 +461,7 @@ class AgentGateway:
                         messages=wire_messages,
                         tools=tools,
                         output_schema=output_schema,
-                        emit=(lambda event: emit(event)
-                              if event.get("type") != "text_delta" else None)
-                        if emit and not scope.daily_reply else emit,
+                        emit=forward_event if emit and not scope.daily_reply else emit,
                         cancelled=lambda: self._cancelled(scope),
                     )
             except ProviderError as error:

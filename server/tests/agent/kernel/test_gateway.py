@@ -9,8 +9,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.governance.gateway import AgentGateway
-from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.agent.kernel.types import ModelTurn
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.core.models import Grant, now
 from pdos_next.errors import DomainError
 from pdos_next.providers.types import ProviderError, ProviderRoute, ProviderUsage
@@ -361,3 +361,36 @@ def test_a_local_failure_after_dispatch_is_asked_again_and_names_its_cause(setup
     assert turn(gateway, scope).structured == {"ok": True} and client.calls == 2
     [resent] = [e["body"] for e in store.events(scope) if e["body"]["type"] == "model_resent"]
     assert resent["cause"] == "TimeoutError" and "synthetic pool" not in str(resent)
+
+
+def test_gateway_streams_answer_text_delta_for_main_and_blocks_subtasks_and_raw_deltas(setup):
+    store, scope = run(setup)
+
+    def emitting(args):
+        args["emit"]({"type": "text_delta", "text": "private raw delta"})
+        args["emit"]({"type": "answer_text_delta", "text": "主会话公开草稿。"})
+        return ModelTurn("主会话公开草稿。", usage=ProviderUsage(10, 4), structured={"ok": True})
+
+    gateway = AgentGateway(
+        store, cost_required=False, route_for=lambda _: configured_route(), client=Client(emitting)
+    )
+    main_events, child_events = [], []
+    with registered_graph_context("xiaopai"):
+        gateway.turn(
+            scope,
+            system="frozen",
+            messages=[{"role": "user", "content": "synthetic"}],
+            tools=[],
+            output_schema={"type": "object"},
+            emit=main_events.append,
+        )
+        gateway.turn(
+            scope.child("research"),
+            system="child frozen",
+            messages=[{"role": "user", "content": "subtask"}],
+            tools=[],
+            output_schema={"type": "object"},
+            emit=child_events.append,
+        )
+    assert main_events == [{"type": "answer_text_delta", "text": "主会话公开草稿。"}]
+    assert child_events == []

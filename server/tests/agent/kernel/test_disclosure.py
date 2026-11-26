@@ -6,6 +6,9 @@ call sites will depend on.
 """
 
 import pytest
+
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.disclosure import (
     CORE,
     check_growth,
@@ -14,8 +17,6 @@ from pdos_next.agent.kernel.disclosure import (
     disclosure_digest,
     skill_operations,
 )
-from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
-from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.errors import DomainError
 
 
@@ -41,15 +42,18 @@ def test_disclosure_hides_exactly_what_authorize_would_refuse():
 
 
 def test_no_loaded_skill_keeps_reads_and_hides_every_write():
+    from pdos_next.agent.domain_bindings.tools import SKILL_GATED_READS
+
     registry = default_registry()
     names = disclosed_names(registry, "main")
     assert "skill.load" in names
-    # Reads never required a loaded skill to be authorized, so they stay visible.
+    # Core reads never required a loaded skill to be authorized, so they stay visible.
     assert "conversation.history" in names
     assert "category.list" in names
     # P76 item 4b: T2 preparation needs a loaded skill too, so no write is disclosed;
-    # the proposal page preloads the skills that prepare G0 and share material.
+    # P202: specialist compute/checklist reads also require an enabled loaded skill.
     assert not [n for n in names if registry.get(n).kind == "write"]
+    assert not (SKILL_GATED_READS & set(names))
     assert "proposal.g0.decide" not in names and "project.create" not in names
 
 
@@ -133,11 +137,11 @@ def test_digest_matches_the_full_list_when_nothing_is_hidden():
     registry = default_registry()
     from pdos_next.core.service import digest
 
-    every_write = {
+    every_gated = {
         item["name"] for item in registry.definitions("main")
-        if registry.get(item["name"]).kind == "write"
+        if registry.get(item["name"]).requires_loaded_skill
     }
-    assert disclosure_digest(registry, "main", every_write) == digest(
+    assert disclosure_digest(registry, "main", every_gated) == digest(
         registry.definitions("main")
     )
 
@@ -151,20 +155,25 @@ def test_digest_is_stable_and_distinguishes_disclosures():
 
 
 def test_disclosure_follows_the_write_surface_not_the_skill_identity():
-    """jtbd and price_band list the same write commands, so they disclose the same.
+    """jtbd and review_pain_clustering list the same gated tools, so they disclose the same.
 
     Disclosure is derived from allowed operations; it is not keyed on which
-    skill happened to be loaded.
+    skill happened to be loaded. Under P202, price_band additionally owns
+    skill-gated calc.price_band, so adding calc.price_band to jtbd produces the
+    exact same disclosure as price_band.
     """
     registry = default_registry()
     left = skill_operations([catalog_skill("jtbd")])
-    right = skill_operations([catalog_skill("price_band")])
-    writes = {
-        n for n in left | right
-        if registry.get(n).kind == "write"
-    }
-    assert {n for n in left if registry.get(n).kind == "write"} == writes
-    assert disclosure_digest(registry, "main", left) == disclosure_digest(registry, "main", right)
+    peer = skill_operations([catalog_skill("review_pain_clustering")])
+    priced = skill_operations([catalog_skill("price_band")])
+    gated = {n for n in left | peer if registry.get(n).requires_loaded_skill}
+    assert {n for n in left if registry.get(n).requires_loaded_skill} == gated
+    assert {n for n in peer if registry.get(n).requires_loaded_skill} == gated
+    assert disclosure_digest(registry, "main", left) == disclosure_digest(registry, "main", peer)
+    assert disclosure_digest(registry, "main", left) != disclosure_digest(registry, "main", priced)
+    assert disclosure_digest(registry, "main", left | {"calc.price_band"}) == disclosure_digest(
+        registry, "main", priced
+    )
 
 
 def test_core_stays_disclosed_under_every_combination():
@@ -180,11 +189,17 @@ def test_core_stays_disclosed_under_every_combination():
 def test_disclosure_may_only_grow_within_a_run():
     assert check_growth(("a", "b"), ("a", "b", "c")) == ("c",)
     assert check_growth((), ()) == ()
+    assert check_growth(("a", "c"), ("a", "b", "c")) == ("b",)
+    assert check_growth(("a", "c"), ("a", "c", "b"), preserve_order=True) == ("b",)
     with pytest.raises(DomainError) as error:
         check_growth(("a", "b"), ("a",))
     assert error.value.code == "VERSION_CONFLICT"
     with pytest.raises(DomainError):
         check_growth(("a",), ("b",))
+    with pytest.raises(DomainError) as moved:
+        check_growth(("a", "c"), ("a", "b", "c"), preserve_order=True)
+    assert moved.value.code == "VERSION_CONFLICT"
+    assert moved.value.detail["reason_key"] == "disclosure_order_changed"
 
 
 def test_model_supplied_shapes_are_refused():
@@ -195,6 +210,12 @@ def test_model_supplied_shapes_are_refused():
         disclosure(registry, "main", {"proposal.item.patch": True})
     with pytest.raises(DomainError):
         disclosure(registry, "main", ["", "proposal.item.patch"])
+    with pytest.raises(DomainError):
+        disclosure(registry, "main", (), previous_order="skill.load")
+    with pytest.raises(DomainError):
+        disclosure(registry, "main", (), previous_order={"skill.load": True})
+    with pytest.raises(DomainError):
+        disclosure(registry, "main", (), previous_order=[""])
     with pytest.raises(DomainError):
         skill_operations([object()])
 

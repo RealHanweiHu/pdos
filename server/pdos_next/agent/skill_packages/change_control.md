@@ -1,6 +1,6 @@
 ---
 key: change_control
-version: 0.1.2-draft
+version: 0.1.3-draft
 purpose: 办理同时穿透产品与制造的工程变更：按来源建立变更请求，用确定性工具算显式影响并与 AI 待核线索分栏，准备变更单与实施计划，登记实际实施事实，维护工程配置/BOM 与派生变体版本，并为逐项取舍与专业批准准备具名决定材料；取舍与批准由专业本人作出。
 input_schema:
   type: object
@@ -36,22 +36,22 @@ allowed_operations:
   - {tool: calc.spec_compare, tier: READ, kind: compute}
   - {tool: calc.derivation_diff, tier: READ, kind: compute, note: "基线与新版定义的逐项差异"}
   - {tool: calc.cost_subtotal, tier: READ, kind: compute}
-  - {tool: skill.load, tier: READ, note: "复验轮次加载 build_execution；复验计划加载 test_verification"}
+  - {tool: skill.load, tier: READ, note: "按阶段加载本技能的 order、engineering 组；复验轮次加载 build_execution；复验计划加载 test_verification"}
   - {tool: change.request.create, tier: T0, note: "来源明确才建立；根对象与来源必须写明"}
   - {tool: change.impact.compute, tier: T0, note: "按固定快照算显式影响；推测不进此结果"}
-  - {tool: product.definition.draft, tier: T0, note: "定义草稿；人工值不覆盖"}
-  - {tool: product.definition.item.patch, tier: T0, note: "条目级补丁；只改 AI 起草且无人工值的条目"}
-  - {tool: change.order.prepare, tier: T1, note: "变更单与实施计划，带评估依据"}
-  - {tool: change.effectivity.record, tier: T1, note: "仅明确批准的继任开发 Build 实际 Lot/样件采用；不代表库存或 ERP/MES 切换"}
-  - {tool: change.verification.record, tier: T2-prepare-only, note: "只准备全部计划项与实际新 Run/样件/方法对应，交独立品质人员具名验证"}
-  - {tool: change.close, tier: T2-prepare-only, note: "只准备分别关闭材料；由本次独立复核人重核采用与验证后具名关闭"}
-  - {tool: change.implementation.record, tier: T1, note: "登记实际实施事实，关联具体条目"}
-  - {tool: engineering.configuration.create, tier: T1, note: "按固定定义与 BOM 版本建立工程配置"}
-  - {tool: engineering.bom.revise, tier: T1, note: "BOM 新版本，逐行带来源"}
-  - {tool: product.variant.derive, tier: T1, note: "按父定义版本派生变体，写明适用性"}
-  - {tool: product.variant.rebase, tier: T1, note: "变体改基线，逐项给出选择"}
-  - {tool: change.selection.decide, tier: T2-prepare-only, note: "只准备逐项取舍材料"}
-  - {tool: change.order.approve, tier: T2-prepare-only, note: "只准备专业批准材料；批准由专业具名作出"}
+  - {tool: product.definition.draft, tool_group: engineering, tier: T0, note: "定义草稿；人工值不覆盖"}
+  - {tool: product.definition.item.patch, tool_group: engineering, tier: T0, note: "条目级补丁；只改 AI 起草且无人工值的条目"}
+  - {tool: change.order.prepare, tool_group: order, tier: T1, note: "变更单与实施计划，带评估依据"}
+  - {tool: change.effectivity.record, tool_group: order, tier: T1, note: "仅明确批准的继任开发 Build 实际 Lot/样件采用；不代表库存或 ERP/MES 切换"}
+  - {tool: change.verification.record, tool_group: order, tier: T2-prepare-only, note: "只准备全部计划项与实际新 Run/样件/方法对应，交独立品质人员具名验证"}
+  - {tool: change.close, tool_group: order, tier: T2-prepare-only, note: "只准备分别关闭材料；由本次独立复核人重核采用与验证后具名关闭"}
+  - {tool: change.implementation.record, tool_group: order, tier: T1, note: "登记实际实施事实，关联具体条目"}
+  - {tool: engineering.configuration.create, tool_group: engineering, tier: T1, note: "按固定定义与 BOM 版本建立工程配置"}
+  - {tool: engineering.bom.revise, tool_group: engineering, tier: T1, note: "BOM 新版本，逐行带来源"}
+  - {tool: product.variant.derive, tool_group: engineering, tier: T1, note: "按父定义版本派生变体，写明适用性"}
+  - {tool: product.variant.rebase, tool_group: engineering, tier: T1, note: "变体改基线，逐项给出选择"}
+  - {tool: change.selection.decide, tool_group: order, tier: T2-prepare-only, note: "只准备逐项取舍材料"}
+  - {tool: change.order.approve, tool_group: order, tier: T2-prepare-only, note: "只准备专业批准材料；批准由专业具名作出"}
 evidence_policy: |
   变更请求必须有来源（问题记录、客户要求、供应变化、法规条目）；聊天里的意向不足以建立变更。
   显式影响只能来自 change.impact.compute 与声明的依赖/规则；AI 推测单列为待核线索，不写进影响结果，也不进批准范围。
@@ -76,6 +76,10 @@ preload_when: []
 # change_control · 工程变更穿透与实施
 
 ## 工具
+
+建立变更请求（`change.request.create`）、算显式影响（`change.impact.compute`）以及全部读取/计算工具在加载本技能后立即可用。其余办理先调用 `skill.load(name="change_control/<组名>")`，下一轮使用返回的工具：
+- `order` 变更单、取舍与批准材料、实施、实际采用、独立验证与关闭（`change.order.prepare`、`change.selection.decide`、`change.order.approve`、`change.implementation.record`、`change.effectivity.record`、`change.verification.record`、`change.close`）。
+- `engineering` 定义草稿/补丁、BOM、工程配置与变体派生/改基线（`product.definition.draft`、`product.definition.item.patch`、`engineering.bom.revise`、`engineering.configuration.create`、`product.variant.derive`、`product.variant.rebase`）。
 
 1. 固定对象：`change_ref`、`definition_ref`、`roots` 来自页面、触发对象或用户消息。本技能没有 Change/配置的领域读取端口，缺 id 或版本就提问。
 2. 建立与算影响：`change.request.create`（T0，来源明确）→ `change.impact.compute`（T0，按固定快照）；差异比较交 `calc.derivation_diff` 与 `calc.spec_compare`。

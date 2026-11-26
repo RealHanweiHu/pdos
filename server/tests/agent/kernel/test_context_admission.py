@@ -4,14 +4,14 @@ from dataclasses import replace
 
 import pytest
 
-from tests.agent.kernel import pure_graph
-from pdos_next.agent.session.context_admission import fit_messages
-from pdos_next.agent.kernel.context_budget import measure
-from pdos_next.agent.governance.gateway import AgentGateway
-from pdos_next.agent.kernel.graph import AgentKernel
 from pdos_next.agent.domain_bindings.tools import default_registry
+from pdos_next.agent.governance.gateway import AgentGateway
+from pdos_next.agent.kernel.context_budget import measure
+from pdos_next.agent.kernel.graph import AgentKernel
 from pdos_next.agent.kernel.types import WireAgentOutput
+from pdos_next.agent.session.context_admission import fit_messages
 from pdos_next.errors import DomainError
+from tests.agent.kernel import pure_graph
 from tests.agent.kernel.test_bound_read_host import make_host
 from tests.agent.kernel.test_gateway import configured_route
 from tests.agent.kernel.test_graph import Host, scope
@@ -72,8 +72,15 @@ def test_old_ordinary_results_get_handles_latest_and_evidence_remain_exact():
         }}
     result, budget = fit_messages(route(), "fixed", [], messages, compact_tool=compact,
                                   allow_envelope=True)
+    assert result[0] == messages[0]
     assert json.loads(result[2]["content"])["omitted"]
-    assert result[-1] == messages[-1] and budget["reductions"][0]["kind"] == "older_tool_result"
+    assert result[4] == messages[-1] and budget["reductions"][0]["kind"] == "older_tool_result"
+    assert budget["cleanup"]["cache_invalidation_from_message"] == 2
+    assert json.loads(result[-1]["content"]) == {
+        "type": "context_reductions",
+        "source": "runtime_state",
+        "reductions": budget["reductions"],
+    }
     protected = deepcopy(messages)
     protected[1]["tool_calls"][0]["name"] = "assistant.extract"
     with pytest.raises(DomainError):
@@ -129,9 +136,13 @@ def test_graph_preserves_context_incomplete_details_as_partial_without_retry():
             "missing": [{"field": "work_state.constraints", "estimated_tokens": 5_000}],
         })
     host.model = blocked
-    result = pure_graph.execute(AgentKernel(host, default_registry()), scope(), goal="当前原话")["output"]
+    result = pure_graph.execute(
+        AgentKernel(host, default_registry()), scope(), goal="当前原话"
+    )["output"]
     assert result["status"] == "partial" and result["result"]["context_incomplete"]
-    assert result["result"]["missing"] == [{"field": "work_state.constraints", "estimated_tokens": 5_000}]
+    assert result["result"]["missing"] == [
+        {"field": "work_state.constraints", "estimated_tokens": 5_000}
+    ]
     assert len(calls) == 1
 
 

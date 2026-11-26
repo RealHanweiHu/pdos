@@ -125,7 +125,22 @@ def durable_read(store, scope, handle, registry):
         if not isinstance(request, dict) or request.get("name") != call.tool:
             raise DomainError("SOURCE_UNAVAILABLE", "原读取的模型来源不一致。")
         arguments = request.get("arguments")
-        registry.authorize(scope, call.tool, arguments, {}, lambda *_: False)
+        loaded_skills = {}
+        if registry.get(call.tool).requires_loaded_skill and model is not None:
+            from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+            from pdos_next.agent.session.model_binding import ModelBinding
+
+            model_binding = ModelBinding.model_validate(model.execution_binding)
+            catalog = SkillCatalog()
+            for skill_binding in model_binding.loaded_skills:
+                skill = catalog.configuration(skill_binding.key)
+                if (
+                    skill is not None
+                    and skill.version == skill_binding.version
+                    and skill.digest == skill_binding.digest
+                ):
+                    loaded_skills[skill.key] = skill
+        registry.authorize(scope, call.tool, arguments, loaded_skills, lambda *_: True)
         return registry.get(call.tool), arguments, call.call_key, ReadSource(
             model_call_id=binding.model_call_id, response_index=binding.response_index,
         ), fingerprint

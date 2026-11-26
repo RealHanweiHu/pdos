@@ -32,9 +32,10 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
     the current object's details are only cut while the call still does not fit.
 
     cleanup["cache_invalidation_from_message"] is the first admitted message this
-    batch rewrote: 0 whenever the envelope changed, including when a tool cleanup
-    lists its reductions there. It indexes the admitted messages; the order sent is
-    in the prefix outline (context_layout).
+    batch rewrote: 0 whenever the envelope itself changed, or the first cleaned
+    tool message when only older tool results were compacted (P202 appends the
+    reduction notice at the tail so messages[0] stays byte-identical). It indexes
+    the admitted messages; the order sent is in the prefix outline (context_layout).
     """
     # D660: fix the factor from the messages as they arrived, before any cut.
     calibration = resolve(route, system, tools, messages, output_schema,
@@ -43,14 +44,21 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
     reductions = []
     envelope = _envelope(result) if allow_envelope else {}
     previous_reductions = deepcopy(envelope.get("context_reductions", []))
+    envelope_modified = False
+    tail_notice_appended = False
 
     def measured():
         return measure(route, system, tools, result, output_schema, calibration=calibration,
                        floor=floor, loaded_skills=loaded_skills)
 
     def commit_envelope():
+        nonlocal envelope_modified, tail_notice_appended
+        if tail_notice_appended:
+            result.pop()
+            tail_notice_appended = False
         envelope["context_reductions"] = [*previous_reductions, *reductions]
         result[0]["content"] = json.dumps(envelope, ensure_ascii=False)
+        envelope_modified = True
 
     def over():
         return measured()["over_focus"]
@@ -134,13 +142,33 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
                 reductions.pop()
                 commit_envelope()
 
+    base_len = len(result)
+
     def decorate(candidate, tool_reductions):
-        if envelope:
+        if not envelope:
+            return
+        if envelope_modified:
             updated = _envelope(candidate)
             updated["context_reductions"] = [
                 *previous_reductions, *reductions, *tool_reductions,
             ]
             candidate[0]["content"] = json.dumps(updated, ensure_ascii=False)
+            return
+        notice = {
+            "role": "user",
+            "content": json.dumps(
+                {
+                    "type": "context_reductions",
+                    "source": "runtime_state",
+                    "reductions": tool_reductions,
+                },
+                ensure_ascii=False,
+            ),
+        }
+        if len(candidate) > base_len:
+            candidate[base_len] = notice
+        else:
+            candidate.append(notice)
 
     result, tool_reductions, cleanup = cleanup_tools(
         result, measure=lambda candidate: measure(
@@ -149,6 +177,8 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
         ), compact_tool=compact_tool, decorate=decorate, compact_fragment=compact_fragment,
         batch_before=before,
     )
+    if not envelope_modified and len(result) > base_len:
+        tail_notice_appended = True
     reductions.extend(tool_reductions)
     if envelope:
         envelope = _envelope(result)
@@ -184,8 +214,14 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
             commit_envelope()
     value = {**measured(), "reductions": reductions, "cleanup": cleanup}
     # The record covers the whole batch, not only the tool pass.
-    rewritten = next((index for index, message in enumerate(result)
-                      if message != messages[index]), None)
+    rewritten = next(
+        (
+            index
+            for index in range(max(len(result), len(messages)))
+            if index >= len(messages) or index >= len(result) or result[index] != messages[index]
+        ),
+        None,
+    )
     cleanup.update(
         applied=rewritten is not None, after_tokens=value["admission_tokens"],
         saved_tokens=before["admission_tokens"] - value["admission_tokens"],
