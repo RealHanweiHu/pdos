@@ -10,6 +10,9 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import func, select, text
+from sqlalchemy.orm import Session
+
 from pdos_next.agent.domain_bindings.bootstrap import RuntimePorts
 from pdos_next.agent.session.models import AgentRun, AgentToolCall, TenantAdministrator
 from pdos_next.agent.session.run_store import KernelStore
@@ -17,6 +20,7 @@ from pdos_next.api import create_app
 from pdos_next.core.database import tenant_session
 from pdos_next.errors import DomainError
 from pdos_next.integrations.dingtalk.accounts import credential
+from pdos_next.integrations.dingtalk.audience import bound_people
 from pdos_next.integrations.dingtalk.graph import execute
 from pdos_next.integrations.dingtalk.models import (
     Application,
@@ -25,12 +29,10 @@ from pdos_next.integrations.dingtalk.models import (
     Delivery,
     Message,
 )
-from pdos_next.integrations.dingtalk.ports import ChannelRuntime
+from pdos_next.integrations.dingtalk.ports import ChannelRuntime, Members
 from pdos_next.integrations.dingtalk.runtime import ChannelService, configure, delivery_key
 from pdos_next.integrations.dingtalk.schemas import ChannelReference, DeliveryReference
 from pdos_next.integrations.dingtalk.synthetic import SyntheticAdapter, SyntheticKms
-from sqlalchemy import func, select, text
-from sqlalchemy.orm import Session
 
 
 @pytest.fixture
@@ -141,6 +143,8 @@ def test_verified_binding_nonce_consume_no_unbound_run_and_one_to_one(channel):
             == 0
         )
     binding, original = bind(channel)
+    members = Members(channel.app.id, "synthetic-group", ("external-owner",), True, "v1")
+    assert bound_people(setup.engine, setup.ctx, channel.app, members) == [setup.human]
     replay = channel.client.post(
         "/v1/personal/dingtalk/bindings/finish", headers=setup.headers, json=original
     )

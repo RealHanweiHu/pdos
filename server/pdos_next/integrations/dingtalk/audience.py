@@ -36,16 +36,14 @@ def bound_people(engine, ctx, app, members):
         read_snapshot=True,
     ) as session:
         # This private app metadata lookup gives no member any other person's Run or sources.
-        rows = list(
-            session.scalars(
-                select(Binding).where(
-                    Binding.application_id == app.id,
-                    Binding.active.is_(True),
-                    Binding.external_user_id.in_(members.external_user_ids),
-                )
+        rows = session.scalars(
+            select(Binding).where(
+                Binding.application_id == app.id,
+                Binding.active.is_(True),
+                Binding.external_user_id.in_(members.external_user_ids),
             )
         )
-    by_external = {row.external_user_id: row.owner_id for row in rows}
+        by_external = {row.external_user_id: row.owner_id for row in rows}
     if set(by_external) != set(members.external_user_ids):
         return None
     return sorted(set(by_external.values()), key=str)
