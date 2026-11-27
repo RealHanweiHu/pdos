@@ -45,6 +45,8 @@ def test_task_uses_stable_identity_and_can_read_an_explicit_historical_revision(
     statements = []
 
     class SQL:
+        info = {}
+
         def scalar(self, statement):
             statements.append(statement.compile().params)
             return pointer if len(statements) == 1 else old
@@ -63,6 +65,8 @@ def test_stale_current_reference_fails_before_reading_another_fact_or_common_gro
     ctx, pid, stable, _ = task_case()
 
     class SQL:
+        info = {}
+
         def scalar(self, statement):
             assert stable in statement.compile().params.values()
             return SimpleNamespace(version_id=uuid4(), revision=3)

@@ -497,9 +497,12 @@ def test_source_tree_uses_one_union_lock_and_actual_products(monkeypatch):
     )
     source = NS(id=UUID(int=20), product_id=PRODUCT)
     child_source = NS(id=UUID(int=30), product_id=child_product)
-    s = Session([row, knowledge, source, child_source, source])
+    s = Session([row, knowledge, [source, child_source]])
     baseline.validate_sources(s, ctx, root)
     assert not s.rows
+    header_read = s.queries[-1].compile().params
+    assert set(header_read["id_1"]) == {source.id, child_source.id}
+    assert header_read["tenant_id_1"] == TENANT and header_read["category_id_1"] == CATEGORY
     assert calls[0] == ("claims", {UUID(int=10), UUID(int=22)})
     assert sum(call[0] == "claims" for call in calls) == 1
     assert ("artifact", UUID(int=20), PRODUCT) in calls
@@ -597,7 +600,7 @@ def test_real_traversal_propagates_resolver_rejection(monkeypatch, source_kind):
                 )
             ]
             if source_kind == "knowledge"
-            else [NS(id=UUID(int=80), product_id=PRODUCT)]
+            else [[NS(id=UUID(int=80), product_id=PRODUCT)]]
             if source_kind == "artifact"
             else []
         )
@@ -665,7 +668,7 @@ def test_tree_and_extra_claims_share_order_and_complete_frozen_consumption(
     monkeypatch.setattr(claim_access, "resolve", resolve)
     monkeypatch.setattr(claim_access, "load_source", source)
     row = NS(tenant_id=TENANT, category_id=CATEGORY, revision=4)
-    s = Session([row, NS(id=UUID(int=20), product_id=PRODUCT)])
+    s = Session([row, [NS(id=UUID(int=20), product_id=PRODUCT)]])
     s.info = {"read_snapshot": read_snapshot}
     returned = baseline.validate_sources(
         s, NS(tenant_id=TENANT, category_id=CATEGORY), root, extra_refs=extra
