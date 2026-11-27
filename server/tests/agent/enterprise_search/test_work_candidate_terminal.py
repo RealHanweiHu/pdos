@@ -4,6 +4,7 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+
 from pdos_next.agent.enterprise_search import work_followup_candidates as candidates
 from pdos_next.core.service import Context
 from pdos_next.errors import DomainError
@@ -19,7 +20,7 @@ def case():
         category_id=category, product_id=uuid4(), project_id=uuid4(), proposal_id=None,
         session_id=uuid4(), private_context=False, data_categories=["internal"],
         customer_identities=[], state="completed", trigger="conversation", cancel_epoch=0,
-        reverted_at=None,
+        reverted_at=None, versions={},
     )
     return SimpleNamespace(session=session, ctx=ctx, run=run)
 

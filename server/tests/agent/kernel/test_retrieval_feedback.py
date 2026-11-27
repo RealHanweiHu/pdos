@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+
 from pdos_next.agent.enterprise_search import assistant_inheritance as inheritance
 from pdos_next.agent.enterprise_search import assistant_ledger as ledger
 from pdos_next.agent.session import retrieval_feedback as feedback
@@ -253,7 +254,7 @@ def change_fixture(monkeypatch, *, changed_goal=False, replay=False, action="exc
     )
     body = {
         "current_goal": {"run_id": str(run.id)},
-        "constraints": [{"id": identity}],
+        "constraints": [{"id": identity, "text": "只核对所选来源"}],
         "focus_objects": [{"kind": "artifact", "id": identity, "version": 2}],
         "exclusions": [],
         "removed_constraints": [],
@@ -279,6 +280,10 @@ def change_fixture(monkeypatch, *, changed_goal=False, replay=False, action="exc
     monkeypatch.setattr(feedback, "record", lambda *_args: order.append("feedback"))
 
     class ChangeSession:
+        def execute(self, statement):
+            assert [c["name"] for c in statement.column_descriptions] == ["id", "goal"]
+            return SimpleNamespace(all=lambda: [SimpleNamespace(id=run.id, goal="只核对所选来源")])
+
         def scalar(self, query):
             if query.column_descriptions[0]["entity"] is AgentRun:
                 assert query._for_update_arg is not None

@@ -89,6 +89,7 @@ def test_actual_start_freezes_only_original_human_sources_before_dispatch(monkey
     created = []
 
     def create(*_args, **kwargs):
+        run.goal = kwargs["goal"]
         run.intent_digest = kwargs["request_digest"]
         created.append(kwargs)
         return run
