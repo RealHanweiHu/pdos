@@ -12,24 +12,24 @@ from sqlalchemy import event, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from tests.agent.kernel import pure_graph
-from pdos_next.agent.kernel.bindings import SkillBinding, WriteSource, execution_key
-from pdos_next.agent.session.model_binding import ModelBinding
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
-from pdos_next.agent.kernel.disclosure import binding_operations, disclosure
-from pdos_next.agent.kernel.graph import AgentKernel
 from pdos_next.agent.domain_bindings.host import BoundHost
-from pdos_next.agent.session.models import TenantSkillEnablement
-from pdos_next.agent.kernel.prompts import PromptCatalog
 from pdos_next.agent.domain_bindings.proposal_context import KEY
 from pdos_next.agent.governance.qualification_binding import model_identity, tool_identity
+from pdos_next.agent.kernel.bindings import SkillBinding, WriteSource, execution_key
+from pdos_next.agent.kernel.disclosure import binding_operations, disclosure
+from pdos_next.agent.kernel.graph import AgentKernel
+from pdos_next.agent.kernel.prompts import PromptCatalog
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.session.model_binding import ModelBinding
+from pdos_next.agent.session.models import TenantSkillEnablement
 from pdos_next.core.contracts import Command
 from pdos_next.core.models import Artifact, Claim, Confirmation, LifecycleObject, Receipt, now
 from pdos_next.core.service import digest, execute
 from pdos_next.domain.categories.preproject.models import ProposalItemVersion
 from pdos_next.errors import DomainError
 from pdos_next.providers.types import ProviderUsage
+from tests.agent.kernel import pure_graph
 from tests.agent.kernel.test_domain_adapter_transactions import counts
 from tests.agent.kernel.test_gateway import Client, configured_route
 from tests.agent.kernel.test_m3_original_binding_pg import actual_run
@@ -250,6 +250,15 @@ def test_category_run_records_adopts_reads_and_replays_product_source(work, huma
     if not human:
         from migrations.schema_s0_0762 import DOWNGRADE_SQL, SCHEMA_SQL
 
+        # s0_0947 wraps the original SELECT for plan reuse. Pin the entire
+        # predecessor predicate, security-definer header and fixed search path.
+        header, body = SCHEMA_SQL[0].removesuffix("$function$\n").split("AS $function$")
+        expected = (
+            header.replace(" LANGUAGE sql\n", " LANGUAGE plpgsql\n")
+            + "AS $function$#variable_conflict use_column\nBEGIN\n RETURN ("
+            + body + ");\nEND;$function$\n"
+        )
+
         with pytest.raises(DBAPIError, match="history requires s0_0762"):
             with work.admin.begin() as connection:
                 connection.exec_driver_sql("SET LOCAL ROLE pdos_next_owner")
@@ -269,7 +278,7 @@ def test_category_run_records_adopts_reads_and_replays_product_source(work, huma
                         "::regprocedure)"
                     )
                 )
-                == SCHEMA_SQL[0]
+                == expected
             )
 
 

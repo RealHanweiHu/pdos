@@ -76,7 +76,7 @@ def test_nine_family_fixed_batches_survive_worker_restart_without_replanning(
         ctx, request_id = replace(person.ctx, category_id=None), uuid4()
         identity = await sender.rebuild(ctx, request_id)
         handle = client.get_workflow_handle(identity)
-        activities = Activities(person.engine, None, None)
+        activities = Activities(person.engine, store=None)
         executor = ThreadPoolExecutor(max_workers=2)
 
         def worker():

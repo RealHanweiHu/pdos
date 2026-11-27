@@ -63,7 +63,7 @@ def test_projection_retries_after_worker_restart_without_model_or_raw_temporal_p
             )
             assert delivery.workflow_id == workflow_id and delivery.status == "received"
             assert session.get(Outbox, UUID(reference.event_id)).delivered_at
-        activities = Activities(setup.engine, None, None)
+        activities = Activities(setup.engine, store=None)
         executor = ThreadPoolExecutor(max_workers=2)
 
         def worker():
