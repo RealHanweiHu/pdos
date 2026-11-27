@@ -76,3 +76,10 @@ def test_starter_is_offered_only_until_a_framework_exists_and_publishes_unchange
     with Session(admin) as s:
         pinned = s.get(Project, UUID(str(project.project_id))).framework_id
     assert str(pinned) == published["subject_id"]
+    root = f"/v1/categories/{setup.category}/products/{project.product_id}/project-work"
+    for path in (root, root + "/fulfillment"):
+        response = setup.client.get(
+            path, headers=setup.headers, params={"project_id": project.project_id},
+        )
+        assert response.status_code == 200, response.text
+        assert response.json()["project"]["framework_bound"] is True

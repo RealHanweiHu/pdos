@@ -32,6 +32,17 @@ def _time(value):
     )
 
 
+def project_view(project):
+    return {
+        "id": str(project.id),
+        "revision": project.revision,
+        "name": project.name,
+        "framework_bound": project.framework_id is not None,
+        "owner_id": str(project.owner_id),
+        "visibility": project.visibility,
+    }
+
+
 def task_view(row, history):
     snapshot = TaskSnapshot.model_validate(row.body)
     return {
@@ -276,14 +287,7 @@ def workspace(s, ctx, pid, project_id):
     from .changes import workspace as change_workspace
 
     return {
-        "project": {
-            "id": str(project.id),
-            "revision": project.revision,
-            "name": project.name,
-            "framework_bound": project.framework_id is not None,
-            "owner_id": str(project.owner_id),
-            "visibility": project.visibility,
-        },
+        "project": project_view(project),
         "product_revision": product.revision,
         "members": members,
         "tasks": tasks,
