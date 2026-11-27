@@ -36,6 +36,7 @@ from tests.agent.kernel.eval_v0_history_state_support import (
     observation,
     select_context,
 )
+from tests.agent.kernel.native_wire import wire_context
 from tests.agent.kernel.test_context_corrections_pg import read_state
 from tests.agent.kernel.test_run_continuation import start
 from tests.categories.preproject.test_g0 import post, request
@@ -43,7 +44,7 @@ from tests.projects.work_pg import test_workflow as flow
 
 
 def context_of(run):
-    return json.loads(run["requests"][0][0]["content"])["context"]
+    return wire_context(run["requests"][0])
 
 
 def ctx01(setup, case, focus):
@@ -77,7 +78,16 @@ def ctx01(setup, case, focus):
     checked = execute(setup, final, case["final_prompt"], focus, provider)
     assert checked["output"]["status"] == "completed", checked["output"]
     initial = context_of(checked)["conversation"]
-    assert len(initial["turns"]) == 10 and ids[2] not in str(initial)
+    recent = [row for row in initial["turns"] if not row.get("earlier_match")]
+    assert [row["run_id"] for row in recent] == list(reversed(ids[-10:]))
+    recalled = [row for row in initial["turns"] if row.get("earlier_match")]
+    assert len(recalled) == 2
+    for row in recalled:
+        assert row["run_id"] in ids[:-10]
+        assert row["historical_outcome"] is None and row["sources"] == []
+        excerpt = row["goal"].strip("…")
+        assert 0 < len(excerpt) <= 240
+        assert excerpt in turns[2 * ids.index(row["run_id"])]["content"]
     historical = next(value for value in checked["values"] if "turns" in value)
     old = {turn["run_id"]: turn for turn in historical["turns"]}
     assert ids[2] in old and ids[3] in old
