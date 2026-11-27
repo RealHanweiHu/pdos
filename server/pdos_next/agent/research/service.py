@@ -426,7 +426,7 @@ class ResearchService:
         semaphore = asyncio.Semaphore(self.limits.concurrency)
         job_id = job_id or uuid4()
 
-        from pdos_next.agent.subtasks.profiles import ProfilePaused, before_merge
+        from pdos_next.agent.subtasks.profiles import before_merge
 
         async def run(task):
             async with semaphore:
