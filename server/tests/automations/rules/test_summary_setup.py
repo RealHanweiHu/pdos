@@ -6,13 +6,14 @@ from types import SimpleNamespace as NS
 from uuid import uuid4
 
 import pytest
+from pydantic import ValidationError
+from sqlalchemy import Engine
+
 from pdos_next.agent.governance import gateway
 from pdos_next.core.service import Context, digest
 from pdos_next.domain.automations import runtime, service
 from pdos_next.domain.automations.schemas import ZERO_MODEL_BUDGET, AutomationSpec
 from pdos_next.errors import DomainError
-from pydantic import ValidationError
-from sqlalchemy import Engine
 
 
 @pytest.fixture(autouse=True)
@@ -159,5 +160,6 @@ def test_model_gateway_rejects_registered_summary_before_route_secrets_or_provid
         NS(current=forbidden), route_for=forbidden, client=NS(turn=forbidden)
     )
     with pytest.raises(DomainError) as error:
-        client.turn(NS(), system="", messages=[], tools=[], output_schema={})
+        scope = NS(run_id=uuid4(), isolation="main", daily_reply=False)
+        client.turn(scope, system="", messages=[], tools=[], output_schema={})
     assert error.value.code == "FORBIDDEN_SCOPE"

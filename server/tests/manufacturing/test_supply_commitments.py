@@ -315,9 +315,11 @@ def test_due_commitment_enters_my_work_as_an_internal_check(setup, commitment_wo
     ]
     assert len(items) == 1
     assert items[0]["kind"] == "supply_commitment_check" and items[0]["due_at"]
-    assert "不表示违约" in items[0]["reason"]
+    assert "承诺更新候选" in items[0]["reason"] and "不计入库存与齐套" in items[0]["reason"]
     listed = view(setup, commitment_work)
-    assert listed["commitments"][0]["follow_up"]["status"] == "check_due"
+    follow_up = listed["commitments"][0]["follow_up"]
+    assert follow_up["status"] == "check_due"
+    assert "不是违约判定" in follow_up["reason"]
     peer = setup.client.get(
         "/v1/personal/attention",
         params={"queue": "external"},

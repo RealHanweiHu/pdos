@@ -203,6 +203,15 @@ def test_source_io_cannot_pass_previously_active_authority_after_future_boundary
         source_reads.append(artifact.id)
         return artifact
 
+    def headers(query):
+        assert query.column_descriptions[0]["entity"] is Artifact
+        params = query.compile().params
+        assert params["id_1"] == [artifact.id]
+        assert params["tenant_id_1"] == f.tenant and params["category_id_1"] == f.ctx.category_id
+        source_reads.append(artifact.id)
+        return [artifact]
+
+    monkeypatch.setattr(f.s, "scalars", headers)
     monkeypatch.setattr(f.s, "scalar", scalar)
 
     def source_io(*args):

@@ -459,7 +459,7 @@ def test_host_import_requires_current_actual_publication_authority(work, monkeyp
 
 def test_host_common_tail_revision_cas_and_original_or_alias_replay(work, monkeypatch):
     """Real host importer/common append; only SQL and professional IO replaced."""
-    s, execute = work.s, work.s.execute
+    s, scalar = work.s, work.s.scalar
     at = datetime.now(UTC)
     monkeypatch.setitem(owner.common.EVENTS, owner.POLICY_OPERATION, owner.POLICY_EVENT)
     monkeypatch.setitem(
@@ -529,11 +529,12 @@ def test_host_common_tail_revision_cas_and_original_or_alias_replay(work, monkey
                 key = RequestKey(**values)
                 key.id, key.created_at = key.id or uuid4(), at
                 s.add_row(key)
-            return SimpleNamespace()
-        return execute(statement, *args, **kwargs)
+                return key.id
+            return None
+        return scalar(statement, *args, **kwargs)
 
     monkeypatch.setattr(s, "flush", flush_io)
-    monkeypatch.setattr(s, "execute", sql_io)
+    monkeypatch.setattr(s, "scalar", sql_io)
 
     def request(material, previous=None):
         source = original(work, material.model_dump(mode="json"))

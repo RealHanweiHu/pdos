@@ -192,6 +192,7 @@ def test_registered_graph_progressively_adds_context_and_replay_never_calls_prov
     )
     assert client.requests[1]["tools"] == disclosure(
         registry, "main", skill_operations([research, drafting]), scope=scope,
+        previous_order=[tool["name"] for tool in client.requests[0]["tools"]],
     )
     before = {tool["name"]: tool for tool in client.requests[0]["tools"]}
     after = {tool["name"]: tool for tool in client.requests[1]["tools"]}
