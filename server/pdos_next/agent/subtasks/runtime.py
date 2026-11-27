@@ -110,8 +110,11 @@ class ProfileBatch:
         if old and old["next"] != self.node:
             self.entries[key] = old
             if self.node == "settle" and old["next"] == "done":
-                state = self.material(scope, key, old)["transcript"]
+                saved = self.material(scope, key, old)
+                state = saved["transcript"]
                 self.restore(profile, state)
+                if saved.get("provider_rejected"):
+                    raise DomainError("SOURCE_UNAVAILABLE", "该条引用的提取调用被模型服务拒绝。")
                 return state
             self.paused = True
             raise ProfilePaused()
@@ -128,11 +131,24 @@ class ProfileBatch:
             if previous:
                 self.restore(profile, state)
             kernel = AgentKernel(host, self.registry, catalog=self.catalog, budget=profile.budget)
-            update = kernel.nodes(scope, hooks=PrivateMessages())[self.node](state)
-            state = {**state, **update}
+            try:
+                update = kernel.nodes(scope, hooks=PrivateMessages())[self.node](state)
+            except DomainError as error:
+                # D257: a settled provider rejection belongs to this citation. Preserve
+                # that terminal outcome while siblings continue through their nodes.
+                if not (
+                    scope.isolation == "assistant_extract" and self.node == "model"
+                    and error.code == "SOURCE_UNAVAILABLE"
+                    and error.detail.get("provider_reason") == "PROVIDER_REJECTED"
+                ):
+                    raise
+                outcome = {"next": "done", "provider_rejected": True}
+            else:
+                state = {**state, **update}
+                outcome = {"next": next_node(self.node, state)}
             saved = {
+                **outcome,
                 "transcript": state,
-                "next": next_node(self.node, state),
                 "call_id": str(self.call_id),
                 "profile": key,
                 "seal": seal,
