@@ -243,7 +243,7 @@ def test_professional_record_runs_through_authenticated_temporal_and_fixed_sourc
         # P100 permits the signed conclusion in the parent model's citation. The
         # raw measurement and review basis stay at source, and P133 keeps the
         # conclusion itself out of the isolated extraction workflow history.
-        projected_quote=conclusion,
+        projected_source=("quote", conclusion),
         forbidden_history_tokens=(work.report_rows[0]["format"],
                                   review["payload"]["expected_basis_sha256"]),
     )

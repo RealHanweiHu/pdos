@@ -48,6 +48,24 @@ async def fixed_quote(http, headers, citation):
     assert citation["quote"] in "".join(pages)
 
 
+async def check_isolated_projection(temporal, history, source, projection, forbidden_tokens):
+    field, fragment = projection
+    assert fragment in source[field]
+    children = [
+        event.child_workflow_execution_started_event_attributes
+        for event in history.events
+        if event.HasField("child_workflow_execution_started_event_attributes")
+    ]
+    assert [child.workflow_type.name for child in children] == ["SubtaskGraphWork"]
+    child = children[0].workflow_execution
+    handle = temporal.get_workflow_handle(child.workflow_id, run_id=child.run_id)
+    child_history = await handle.fetch_history()
+    for event in child_history.events:
+        contents = event.SerializeToString()
+        for token in (fragment, *forbidden_tokens):
+            assert token.encode() not in contents
+
+
 def run_http_case(
     setup,
     monkeypatch,
@@ -56,7 +74,7 @@ def run_http_case(
     expected_kind="artifact",
     expected_calls=5,
     forbidden_history_tokens=(),
-    projected_quote=None,
+    projected_source=None,
     continue_once=False,
     category_scoped=False,
     start_payload=None,
@@ -161,22 +179,11 @@ def run_http_case(
                 assert "更换密封圈" not in str(history)
                 for token in forbidden_history_tokens:
                     assert token not in str(history)
-                if projected_quote is not None:
-                    assert projected_quote in answer["sources"][0]["quote"]
-                    children = [
-                        event.child_workflow_execution_started_event_attributes
-                        for event in history.events
-                        if event.HasField("child_workflow_execution_started_event_attributes")
-                    ]
-                    assert [child.workflow_type.name for child in children] == ["SubtaskGraphWork"]
-                    child = children[0].workflow_execution
-                    extraction = temporal.get_workflow_handle(
-                        child.workflow_id, run_id=child.run_id
+                if projected_source:
+                    await check_isolated_projection(
+                        temporal, history, answer["sources"][0], projected_source,
+                        forbidden_history_tokens,
                     )
-                    child_history = await extraction.fetch_history()
-                    for event in child_history.events:
-                        for token in (projected_quote, *forbidden_history_tokens):
-                            assert token.encode() not in event.SerializeToString()
                 if expect_comparison:
                     assert answer["comparison"]["complete"] and answer["comparison"]["rows"]
                     save_payload = {
@@ -227,7 +234,13 @@ def run_http_case(
                         assert (continued["sources"][0]["relation"]
                                 == answer["sources"][0]["relation"])
 
-                    child_history = str(await child_handle.fetch_history())
+                    continued_history = await child_handle.fetch_history()
+                    if projected_source:
+                        await check_isolated_projection(
+                            temporal, continued_history, continued["sources"][0],
+                            projected_source, forbidden_history_tokens,
+                        )
+                    child_history = str(continued_history)
                     for token in ("RAW_ONLY_CHILD_MARKER", "更换密封圈", *forbidden_history_tokens):
                         assert token not in child_history
 

@@ -29,7 +29,7 @@ def test_registered_relationship_reaches_fixed_source_and_continues_without_new_
     change_work, monkeypatch
 ):
     work = change_work
-    receipt, _command, _id = created(work)
+    receipt, command, _id = created(work)
     assert apply_event(work.quality, work.issue_receipt["id"])["processed"] == 2
     assert apply_event(work.quality, receipt["id"])["processed"] == 1
     run_http_case(
@@ -42,5 +42,9 @@ def test_registered_relationship_reaches_fixed_source_and_continues_without_new_
         expected_relation="change_issue",
         continue_once=True,
         expected_continuation_calls=3,
-        forbidden_history_tokens=(work.issue_view["issue"]["title"],),
+        projected_source=("title", work.issue_view["issue"]["title"]),
+        forbidden_history_tokens=(
+            command["idempotency_key"],
+            work.quality.headers["Authorization"].removeprefix("Bearer "),
+        ),
     )
