@@ -11,11 +11,12 @@ import httpx
 import pytest
 from temporalio.client import Client
 
-from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
-from pdos_next.agent.session.activities import configure_agent_kernel
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.session.activities import configure_agent_kernel
 from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
+from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
+from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
 from pdos_next.api import create_app
 from tests.agent.enterprise_search.test_assistant_pg import SyntheticClient
 from tests.agent.enterprise_search.test_retrieval_pg import index, register
@@ -77,6 +78,7 @@ def run_http_case(
     adapters = replace(
         bootstrap.adapters(),
         cost_required=False,
+        subtask_artifacts=ResearchArtifacts(setup.tmp_path, current=bootstrap.store.current),
         provider_for=lambda *_args: "synthetic-assistant-no-egress",
     )
     bootstrap._assistant_adapter.graph = AssistantExtractProfile(
