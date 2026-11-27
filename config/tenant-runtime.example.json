@@ -12,8 +12,33 @@
       "secret_arn": "acs:kms:cn-hangzhou:000000000000:secret/replace-with-tenant-model-key"
     }
   ],
-  "research": null,
+  "research": {
+    "artifact_root": "/var/lib/pdos/research",
+    "search_endpoint": "http://searxng:8080/search",
+    "search_provider": "searxng",
+    "tavily": {
+      "provider": "tavily",
+      "secret_arn": "acs:kms:cn-hangzhou:000000000000:secret/replace-with-tavily-api-key",
+      "endpoint": "https://api.tavily.com/search",
+      "max_results": 10,
+      "enabled": true
+    },
+    "firecrawl": {
+      "provider": "firecrawl",
+      "secret_arn": "acs:kms:cn-hangzhou:000000000000:secret/replace-with-firecrawl-api-key",
+      "endpoint": "https://api.firecrawl.dev",
+      "use_for_search": false,
+      "use_for_read": true,
+      "max_results": 10,
+      "enabled": true
+    }
+  },
   "mcp": null,
+  "dingtalk": {
+    "public_base_url": "https://pdos.example.com",
+    "redirect_uri": "https://pdos.example.com/?area=settings&dingtalk_callback=1",
+    "timeout_seconds": 8.0
+  },
   "models": [
     {
       "tenant_id": "00000000-0000-4000-8000-000000000001",

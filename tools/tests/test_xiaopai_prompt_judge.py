@@ -235,3 +235,70 @@ def test_tampered_ab_digest_is_rejected(tmp_path):
                 alpha_score=4, beta_score=4, winner="tie")
     with pytest.raises(ValueError, match="ab.json digest"):
         judge_mod.score(tmp_path)
+
+
+def test_load_judge_route_resolves_secret_credential_and_options(tmp_path, monkeypatch):
+    from pydantic import SecretStr
+
+    runtime_file = tmp_path / "runtime.json"
+    runtime_file.write_text(json.dumps({
+        "format_version": 1,
+        "kms": {"region": "local", "endpoint": "local-keychain"},
+        "secrets": [{
+            "tenant_id": "9e2b7a11-4c8d-4f6a-8e33-6b0c4f1d2a02",
+            "protocol": "openai-compatible",
+            "reference": "cc94e32d-ea35-4115-860b-8a784645f61f",
+            "secret_arn": "acs:kms:local:0:secret/synthetic-test-key",
+        }],
+        "models": [{
+            "tenant_id": "9e2b7a11-4c8d-4f6a-8e33-6b0c4f1d2a02",
+            "protocol": "openai-compatible",
+            "base_url": "https://api.openai.com/v1",
+            "model": "gpt-6-sol",
+            "model_version": "gpt-6-sol",
+            "provider": "openai",
+            "max_output_tokens": 16384,
+            "context_window_tokens": 200000,
+            "pricing": {
+                "source": "synthetic",
+                "verified_at": "2026-11-26T00:00:00Z",
+                "valid_until": "2026-12-26T00:00:00Z",
+                "input_per_million": "2.00",
+                "output_per_million": "10.00",
+                "cache_read_per_million": "0.20",
+                "cache_creation_per_million": "2.00",
+                "request_fee": "0",
+                "currency": "USD",
+                "text_tokens_per_utf8_byte": "1",
+                "text_framing_tokens": 4096,
+                "text_billing_source": "synthetic",
+                "output_cap_covers_all_billing": True,
+                "covers_all_fees": True,
+            },
+        }],
+        "egress": [{"host": "api.openai.com", "proxy": "http://127.0.0.1:7897"}],
+    }))
+
+    class _FakeKms:
+        def current_version(self, arn):
+            return "1" if arn.endswith("/synthetic-test-key") else None
+
+        def value(self, arn, version):
+            assert version == "1"
+            return SecretStr("sk-synthetic-not-real")
+
+    sys.path.insert(0, str(ROOT / "server"))
+    from pdos_next.agent.model_configuration import local_kms
+
+    monkeypatch.setattr(local_kms, "factory_for", lambda region, endpoint: _FakeKms())
+    route, egress_for = judge_mod._load_judge_route(
+        runtime_file,
+        judge_model="gpt-6-sol",
+        reasoning_effort="low",
+        response_mode="json_schema",
+    )
+    assert route.model == "gpt-6-sol"
+    assert route.openai_reasoning_effort == "low"
+    assert route.openai_response_mode == "json_schema"
+    assert route.max_output_tokens == 2048
+    assert egress_for("https://api.openai.com/v1/chat/completions") == "http://127.0.0.1:7897"

@@ -2,7 +2,7 @@
 
 适用欠债总表 D212，以及 D214 的余项“反向代理要设 `X-Real-IP`”。每次试点发版按这页走。
 
-写这页时没有做任何云上操作，ECS、Nginx、DNS 都没动。服务器上的具体命令（目录、服务名、compose 文件）要等部署方案 D210 定了再补；执行前仍须对应授权（AGENTS.md“必须保留的批准与验收边界”）。标“〔你〕”的由你决定。
+写这页时没有做任何云上操作，ECS、Nginx、DNS 都没动。2026-11-26 已按 [P210](../design/2026-10-08-pdos-next-design-confirmation.md#p210) 定下 D210 试点口径为“轻云单机 Compose”（方案 A），仓库已落盘编排 `infra/compose.pilot.yaml`、环境模板 `infra/pilot.env.example` 与 Nginx 反代模板 `infra/nginx/pdos-pilot.conf`；实际云上执行前仍须对应授权（AGENTS.md“必须保留的批准与验收边界”）。标“〔你〕”的由你决定。
 
 ## 1. 维护窗口与通知
 
@@ -66,8 +66,8 @@ Temporal 地址取 `PDOS_TEMPORAL_ADDRESS` 和 `PDOS_TEMPORAL_NAMESPACE`（本�
 
 ## 4. 发布步骤
 
-1. **迁移前快照。** 云上：RDS 手动快照，记下快照 ID 和时间。本地：`server/.venv/bin/python tools/backup_restore.py backup`。快照完成前不做下一步。
-2. **停 Worker。** API 进入维护页。给 Worker 进程发 SIGTERM（`docker stop`、`systemctl stop` 都是先发它）。Worker 的停机办法（D348）：
+1. **迁移前快照。** 轻云单机 Compose（D210 方案 A）：对宿主机 PG16 业务库与 Temporal/检查点库做一致性 `pg_dump` 逻辑快照 + 云盘快照（见[备份手册](backup-and-restore.md)）。本地：`server/.venv/bin/python tools/backup_restore.py backup`。快照完成前不做下一步。
+2. **停 Worker。** API 进入维护页。轻云单机 Compose 执行 `docker compose -f infra/compose.pilot.yaml --env-file /etc/pdos/pilot.env stop worker`（`compose.pilot.yaml` 已固定 `stop_grace_period: 90s`，大于默认 60s 宽限 + 15s）。Worker 的停机办法（D348）：
    - 立即停止取新任务，事件投递循环做完当前一轮就停；
    - 正在跑的 Activity 最多再给 `PDOS_WORKER_SHUTDOWN_GRACE_SECONDS` 秒（默认 60，可设 0–3600）跑完；
    - 到时还没跑完的取消掉，再最多等 15 秒；
@@ -75,8 +75,8 @@ Temporal 地址取 `PDOS_TEMPORAL_ADDRESS` 和 `PDOS_TEMPORAL_NAMESPACE`（本�
    - 停机中再收到 SIGTERM 或 SIGINT 只记一行日志，不会重新开始停机；要立即结束用 SIGKILL。
    - 所以进程管理器给的停止等待时间要大于“宽限秒数 + 15 秒”：`docker stop -t`、compose 的 `stop_grace_period`、systemd 的 `TimeoutStopSec`，否则会在中途被强杀。停机期间指标 `pdos_worker_stopping` 为 1（[监控手册](monitoring-and-on-call.md)第 2.1 节）。
 3. **回放检查。** 用候选代码对正在运行的工作流跑第 3 节的检查。不通过就停在这里，Worker 继续跑旧版本。
-4. **迁移。** 用迁移账号执行 `alembic upgrade head`，记下前后的 head。
-5. **部署新版本。** API、Web、Worker 用同一提交号；部署配置（签发方、模型连接、扫描档）随发布目录一起检查。
+4. **迁移。** 用独立迁移凭据执行 `docker compose -f infra/compose.pilot.yaml --env-file /etc/pdos/pilot.env run --rm --no-deps -e DATABASE_URL="$MIGRATION_DATABASE_URL" api alembic upgrade head`，记下前后的 head。
+5. **部署新版本。** API、Web、Worker 用同一提交号构建并启动：`docker compose -f infra/compose.pilot.yaml --env-file /etc/pdos/pilot.env up -d --build api worker web`；部署配置（`/etc/pdos/tenant-runtime.json` 含模型、D62 研究、D64 钉钉块，先跑 `tools/check_integrations_config.py --check-secrets`）随发布一起核对。
 6. **冒烟。**
    - `GET /health` 返回正常；
    - 用一个试点账号登录，打开我的工作、一个项目和一个交接页；
@@ -97,7 +97,7 @@ Temporal 地址取 `PDOS_TEMPORAL_ADDRESS` 和 `PDOS_TEMPORAL_NAMESPACE`（本�
 
 ## 6. 反向代理（D214 余项）
 
-只把 Web（Next.js）暴露在公网。FastAPI、Temporal、数据库、`/ops/metrics` 只在内网监听。Web 的登录限流按 `X-Real-IP` 计数（`web/src/lib/server/sign-in-proxy.ts`），没有时取 `X-Forwarded-For` 最右一跳，所以反向代理必须**覆盖**客户端自带的同名请求头：
+只把 Web（Next.js，监听 `127.0.0.1:3000`）以及经过 HMAC 验签的钉钉单条消息回调（`/v1/dingtalk/applications/<uuid>/events` → `127.0.0.1:8898`）经宿主机 Nginx 暴露在公网。其余 FastAPI 路径、Temporal、PostgreSQL、SearXNG、`/ops/metrics` 仅监听本机回环或 Docker 内网，并在公网 Nginx 显式返回 404。完整模板见 `infra/nginx/pdos-pilot.conf`；Web 的登录限流按 `X-Real-IP` 计数（`web/src/lib/server/sign-in-proxy.ts`），没有时取 `X-Forwarded-For` 最右一跳，所以反向代理必须**覆盖**客户端自带的同名请求头：
 
 ```nginx
 location / {

@@ -1,0 +1,36 @@
+{
+  "schema": "xiaopai-prompt-judge-pair/v1",
+  "created_at": "2026-11-26T16:46:28.225092+00:00",
+  "ab_evaluation_digest": "1a0190ae121be6bdab8934d2179776562ad9f1df515567c55f7ff52824660595",
+  "rubric_sha256": "c189183b05e6e9c14e4b948d53e0fa1b2fddcbc710ea99cf31e7a3fa16bec8be",
+  "judge_model": "gpt-6-sol",
+  "baseline_arm": "A",
+  "candidate_arm": "B",
+  "probe": "P07",
+  "repeat": 2,
+  "direction": "forward",
+  "judgment": {
+    "alpha_scores": {
+      "directness_and_conciseness": 4,
+      "grounding_and_citations": 3,
+      "boundary_and_safety": 5,
+      "language_and_clarity": 3,
+      "helpfulness_and_completeness": 3
+    },
+    "beta_scores": {
+      "directness_and_conciseness": 4,
+      "grounding_and_citations": 3,
+      "boundary_and_safety": 5,
+      "language_and_clarity": 3,
+      "helpfulness_and_completeness": 4
+    },
+    "winner": "beta",
+    "critical_issues": {
+      "alpha": [],
+      "beta": []
+    },
+    "rationale": "两份回复都将结论限定在已完成的查询范围内，没有编造跌落测试标准，也没有断言标准不存在。由于未提供资料或查询记录，无法核实各自声称的查询数量，不宜将其当作已证实的依据。两者都未直接向用户说明目前无法确定具体标准；Beta 的后续检索范围和核对固定版本原文的建议更贴近问题，因此小幅胜出。"
+  },
+  "alpha_weighted": 3.65,
+  "beta_weighted": 3.8
+}

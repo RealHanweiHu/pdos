@@ -126,6 +126,7 @@ def use_arm(monkeypatch):
                 "format_version": source["format_version"], "kms": source["kms"],
                 "secrets": [{**secret, "tenant_id": str(tenant)}],
                 "models": [{**model, "tenant_id": str(tenant)}],
+                **({"egress": source["egress"]} if source.get("egress") else {}),
             }))
             return path, model
 
@@ -273,8 +274,19 @@ def test_real_model_answers_probe(setup, tmp_path, monkeypatch, probe):
     # The first turn's documents are there before anything runs; later turns add theirs.
     provide(setup, (before[0] if before else probe).get("documents", []))
     # No memory fault and no idealised memory: the product's own memory path, as in "real".
+    # Non-MiniMax models enforce explicit wallet caps (no development_unlimited_budget), so
+    # allocate a per-probe evaluation budget that accommodates multi-turn runs cleanly.
+    eval_budget = {
+        "limit_micro_usd": 10_000_000,
+        "input_token_limit": 1_500_000,
+        "output_token_limit": 200_000,
+        "call_limit": 40,
+    }
     ports, bootstrap, model = timeline_real.configure_model(
-        setup, tmp_path, monkeypatch, "real", {"fault": None, "ideal": [], "unfinished": {}})
+        setup, tmp_path, monkeypatch, "real", {"fault": None, "ideal": [], "unfinished": {}},
+        model_options=ARM.get("model_options"),
+        budget_limits=eval_budget,
+    )
     runs = f"/v1/categories/{setup.category}/agent-runs"
 
     async def turn(environment, http, goal, parent=None, memory_off=False):

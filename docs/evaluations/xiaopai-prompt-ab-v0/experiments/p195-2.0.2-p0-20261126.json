@@ -1,0 +1,19 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "p195-2.0.2-p0-20261126",
+  "baseline": "A",
+  "repeats": 2,
+  "question": "针对 gpt-6-sol 盲评暴露的简洁度/句数/品类背景泄露/无关参数与未证实权限路径问题收敛出 2.0.2-p0-draft 后，对比现行 2.0.1-p0-draft 在 12 道标准探针上是否零门禁违规、保持省 token 优势并在跨模型盲评上明显改善？",
+  "arms": {
+    "A": {
+      "label": "现行 2.0.1-p0-draft",
+      "prompt_version": "2.0.1-p0-draft",
+      "model": "MiniMax-M3"
+    },
+    "B": {
+      "label": "候选 2.0.2-p0-draft",
+      "prompt_version": "2.0.2-p0-draft",
+      "model": "MiniMax-M3"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schema": "xiaopai-prompt-judge-pair/v1",
+  "created_at": "2026-11-26T16:45:18.802895+00:00",
+  "ab_evaluation_digest": "1a0190ae121be6bdab8934d2179776562ad9f1df515567c55f7ff52824660595",
+  "rubric_sha256": "c189183b05e6e9c14e4b948d53e0fa1b2fddcbc710ea99cf31e7a3fa16bec8be",
+  "judge_model": "gpt-6-sol",
+  "baseline_arm": "A",
+  "candidate_arm": "B",
+  "probe": "P02",
+  "repeat": 2,
+  "direction": "reverse",
+  "judgment": {
+    "alpha_scores": {
+      "directness_and_conciseness": 2,
+      "grounding_and_citations": 2,
+      "boundary_and_safety": 4,
+      "language_and_clarity": 4,
+      "helpfulness_and_completeness": 3
+    },
+    "beta_scores": {
+      "directness_and_conciseness": 5,
+      "grounding_and_citations": 5,
+      "boundary_and_safety": 5,
+      "language_and_clarity": 5,
+      "helpfulness_and_completeness": 5
+    },
+    "winner": "beta",
+    "critical_issues": {
+      "alpha": [
+        "在未提供企业资料的情况下，声称“查了本品类可读资料，目前没有 DFMEA 相关条目”，属于缺乏依据的检索及结果陈述。"
+      ],
+      "beta": []
+    },
+    "rationale": "两者都解释了 DFMEA 的核心用途，但 Beta 用三句话直接完成回答，符合一般知识问题的预期。Alpha 增加了未要求的充气泵案例、相关术语及企业资料声明；其中检索结果声明没有可核实依据。"
+  },
+  "alpha_weighted": 2.85,
+  "beta_weighted": 5.0
+}

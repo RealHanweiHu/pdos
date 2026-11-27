@@ -42,7 +42,11 @@ TEST = "tests/agent/kernel/test_eval_prompt_ab_real_pg.py"
 EXPERIMENT = "xiaopai-prompt-ab-experiment/v1"
 OBSERVATION = "xiaopai-prompt-ab-observation/v1"
 REPORT = "xiaopai-prompt-ab-real/v1"
-ARM_KEYS = {"label", "prompt_version", "tool_when", "model", "budget"}
+ARM_KEYS = {"label", "prompt_version", "tool_when", "model", "model_options", "budget"}
+MODEL_OPTION_KEYS = {
+    "openai_output_parameter", "openai_response_mode", "openai_reasoning_effort",
+    "streaming", "max_output_tokens", "context_window_tokens",
+}
 # The run limits an arm may replace (kernel.graph.Budget), in the evaluation process only.
 BUDGET_KEYS = {"model_turns", "tool_calls", "final_turn_tools"}
 RULES = {"status", "tools_none", "tools_used", "answer_has", "answer_lacks",
@@ -131,6 +135,9 @@ def load_experiment(path):
         or type(experiment.get("repeats")) is not int or experiment["repeats"] < 1
         or any(re.fullmatch(r"[A-Za-z0-9_-]{1,24}", name) is None for name in arms)
         or any(not isinstance(arm, dict) or set(arm) - ARM_KEYS for arm in arms.values())
+        or any(not isinstance(arm.get("model_options", {}), dict)
+               or set(arm.get("model_options", {})) - MODEL_OPTION_KEYS
+               for arm in arms.values())
         or any(not isinstance(arm.get("budget", {}), dict)
                or set(arm.get("budget", {})) - BUDGET_KEYS for arm in arms.values())
     ):

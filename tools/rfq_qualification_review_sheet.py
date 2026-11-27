@@ -10,7 +10,7 @@ an unticked checklist. It judges nothing: every box is the reviewer's.
         --cases docs/evaluations/rfq-extraction-qualification-v1 \
         --runs docs/reports/evidence/rfq-qualification-20261122/runs \
         --out docs/reports/evidence/rfq-qualification-20261122/review-sheet.md \
-        [--web http://localhost:3040] [--db-runtime .local/personal-preview/runtime.json]
+        [--web http://127.0.0.1:3038] [--db-runtime .local/personal-preview/runtime.json]
 """
 
 import argparse
@@ -234,9 +234,18 @@ def section(case, record, web, runtime, cases_dir):
             out("")
             for item in items:
                 if isinstance(item, dict):
-                    text = item.get("question") or item.get("note") or item.get("topic") \
-                        or item.get("summary") or item.get("name")
-                    extra = item.get("related") or item.get("basis") or ""
+                    head = (
+                        item.get("topic") or item.get("conflict")
+                        or item.get("issue") or item.get("name")
+                    )
+                    body = item.get("question") or item.get("note") or item.get("statement") \
+                        or item.get("detail") or item.get("summary")
+                    if head and body and head != body:
+                        text = f"{head}：{body}"
+                    else:
+                        text = body or head or json.dumps(item, ensure_ascii=False)
+                    extra = item.get("related") or item.get("related_req_keys") \
+                        or item.get("req_keys") or item.get("basis") or ""
                     out(f"- {cell(text, 300)}" + (f"（{cell(extra, 60)}）" if extra else ""))
                 else:
                     out(f"- {cell(item, 300)}")

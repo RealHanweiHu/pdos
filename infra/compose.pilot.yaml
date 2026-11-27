@@ -1,0 +1,216 @@
+# PDOS Next — Pilot Light-Cloud Single-Host Compose (D210 Scheme A / P210)
+#
+# Deployment posture:
+# - One Alibaba Cloud Light Application Server / ECS runs all containers via Docker Compose.
+# - Host Nginx (infra/nginx/pdos-pilot.conf) terminates public HTTPS and overwrites X-Real-IP.
+# - PostgreSQL, Temporal, SearXNG, FastAPI, and /ops/metrics are NEVER exposed publicly.
+# - Temporal uses the same PostgreSQL 16 instance with separate databases and 30d retention (P78/D88).
+# - All model, Tavily, Firecrawl, and DingTalk app credentials stay in Aliyun KMS (zero secrets in JSON/Compose).
+#
+# Usage (only after explicit deployment authorization):
+#   cp infra/pilot.env.example /etc/pdos/pilot.env
+#   docker compose -f infra/compose.pilot.yaml --env-file /etc/pdos/pilot.env up -d
+
+name: pdos-pilot
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_SUPERUSER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?Set POSTGRES_SUPERUSER_PASSWORD in pilot.env}
+      POSTGRES_DB: ${POSTGRES_BUSINESS_DB:-pdos_next}
+      TZ: Asia/Shanghai
+    volumes:
+      - pdos_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_SUPERUSER:-postgres} -d ${POSTGRES_BUSINESS_DB:-pdos_next}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+
+  temporal:
+    image: temporalio/auto-setup:1.25.2
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB: postgres12
+      DB_PORT: 5432
+      POSTGRES_SEEDS: postgres
+      POSTGRES_USER: ${TEMPORAL_POSTGRES_USER:?Set TEMPORAL_POSTGRES_USER in pilot.env}
+      POSTGRES_PWD: ${TEMPORAL_POSTGRES_PASSWORD:?Set TEMPORAL_POSTGRES_PASSWORD in pilot.env}
+      DBNAME: ${TEMPORAL_DB:-temporal}
+      VISIBILITY_DBNAME: ${TEMPORAL_VISIBILITY_DB:-temporal_visibility}
+      DEFAULT_NAMESPACE: ${PDOS_TEMPORAL_NAMESPACE:-pdos-pilot}
+      DEFAULT_NAMESPACE_RETENTION: 30d
+      SKIP_DEFAULT_NAMESPACE_CREATION: "false"
+    ports:
+      # Localhost-only for operator workflow_replay_check.py and ops probe.
+      - "127.0.0.1:7233:7233"
+    networks:
+      - internal
+
+  searxng:
+    image: docker.io/searxng/searxng@sha256:76b0bf285aca014c7191fc4d9234c4bfb358624ac33d8883833d496c059ec072
+    restart: unless-stopped
+    environment:
+      SEARXNG_SECRET: ${PDOS_SEARXNG_SECRET:?Set PDOS_SEARXNG_SECRET in pilot.env}
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+      - pdos_searxng_cache:/var/cache/searxng
+    networks:
+      - internal
+
+  api:
+    build:
+      context: ..
+      dockerfile: infra/docker/server.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      temporal:
+        condition: service_started
+    command:
+      - uvicorn
+      - pdos_next.asgi:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8898"
+      - --no-access-log
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in pilot.env}
+      AUTH_DATABASE_URL: ${AUTH_DATABASE_URL:?Set AUTH_DATABASE_URL in pilot.env}
+      PDOS_OBJECT_ROOT: /var/lib/pdos/objects
+      PDOS_TEMPORAL_ADDRESS: temporal:7233
+      PDOS_TEMPORAL_NAMESPACE: ${PDOS_TEMPORAL_NAMESPACE:-pdos-pilot}
+      PDOS_WORKFLOWS_ENABLED: "1"
+      PDOS_TENANT_RUNTIME_CONFIG: /etc/pdos/tenant-runtime.json
+      PDOS_METRICS_TOKEN: ${PDOS_METRICS_TOKEN:-}
+      TZ: Asia/Shanghai
+    volumes:
+      - ${PDOS_TENANT_RUNTIME_HOST_PATH:-/etc/pdos/tenant-runtime.json}:/etc/pdos/tenant-runtime.json:ro
+      - pdos_objects:/var/lib/pdos/objects
+      - pdos_research:/var/lib/pdos/research
+      - pdos_mcp:/var/lib/pdos/mcp
+    ports:
+      # Localhost-only: host Nginx routes ONLY signed DingTalk webhook; ops probe hits /health and /ops/metrics.
+      - "127.0.0.1:8898:8898"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8898/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+
+  worker:
+    build:
+      context: ..
+      dockerfile: infra/docker/server.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      temporal:
+        condition: service_started
+    command:
+      - python
+      - -m
+      - pdos_next.workflows.worker
+    # Must exceed PDOS_WORKER_SHUTDOWN_GRACE_SECONDS (default 60) + 15s (D348).
+    stop_grace_period: 90s
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in pilot.env}
+      AUTH_DATABASE_URL: ${AUTH_DATABASE_URL:?Set AUTH_DATABASE_URL in pilot.env}
+      DISPATCH_DATABASE_URL: ${DISPATCH_DATABASE_URL:?Set DISPATCH_DATABASE_URL in pilot.env}
+      PDOS_OBJECT_ROOT: /var/lib/pdos/objects
+      PDOS_TEMPORAL_ADDRESS: temporal:7233
+      PDOS_TEMPORAL_NAMESPACE: ${PDOS_TEMPORAL_NAMESPACE:-pdos-pilot}
+      PDOS_WORKFLOW_TENANTS: ${PDOS_WORKFLOW_TENANTS:?Set PDOS_WORKFLOW_TENANTS in pilot.env}
+      PDOS_WORKER_ACTIVITY_THREADS: ${PDOS_WORKER_ACTIVITY_THREADS:-4}
+      PDOS_WORKER_SHUTDOWN_GRACE_SECONDS: ${PDOS_WORKER_SHUTDOWN_GRACE_SECONDS:-60}
+      PDOS_TENANT_RUNTIME_CONFIG: /etc/pdos/tenant-runtime.json
+      PDOS_METRICS_TOKEN: ${PDOS_METRICS_TOKEN:-}
+      PDOS_WORKER_METRICS_ADDRESS: 0.0.0.0:9464
+      TZ: Asia/Shanghai
+    volumes:
+      - ${PDOS_TENANT_RUNTIME_HOST_PATH:-/etc/pdos/tenant-runtime.json}:/etc/pdos/tenant-runtime.json:ro
+      - pdos_objects:/var/lib/pdos/objects
+      - pdos_research:/var/lib/pdos/research
+      - pdos_mcp:/var/lib/pdos/mcp
+    ports:
+      # Localhost-only for ops probe when PDOS_METRICS_TOKEN (>=32 chars) is set.
+      - "127.0.0.1:9464:9464"
+    networks:
+      - internal
+
+  web:
+    build:
+      context: ..
+      dockerfile: infra/docker/web.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PDOS_NEXT_API_URL: http://api:8898
+      TZ: Asia/Shanghai
+    ports:
+      # Localhost-only: host Nginx terminates HTTPS and proxies public traffic here.
+      - "127.0.0.1:3000:3000"
+    networks:
+      - internal
+
+  probe:
+    profiles: [monitoring]
+    build:
+      context: ..
+      dockerfile: infra/docker/server.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api
+      - worker
+      - web
+    command:
+      - python
+      - -m
+      - pdos_next.ops.probe
+      - --config
+      - /etc/pdos/monitoring.json
+      - --state
+      - /var/lib/pdos/probe/state.json
+    environment:
+      DISPATCH_DATABASE_URL: ${DISPATCH_DATABASE_URL:?Set DISPATCH_DATABASE_URL in pilot.env}
+      PDOS_WORKFLOW_TENANTS: ${PDOS_WORKFLOW_TENANTS:?Set PDOS_WORKFLOW_TENANTS in pilot.env}
+      PDOS_TEMPORAL_ADDRESS: temporal:7233
+      PDOS_TEMPORAL_NAMESPACE: ${PDOS_TEMPORAL_NAMESPACE:-pdos-pilot}
+      PDOS_METRICS_TOKEN: ${PDOS_METRICS_TOKEN:-}
+      PDOS_ALERT_DINGTALK_WEBHOOK: ${PDOS_ALERT_DINGTALK_WEBHOOK:-}
+      PDOS_ALERT_DINGTALK_SECRET: ${PDOS_ALERT_DINGTALK_SECRET:-}
+      PDOS_ALERT_DINGTALK_MOBILES: ${PDOS_ALERT_DINGTALK_MOBILES:-}
+      TZ: Asia/Shanghai
+    volumes:
+      - ${PDOS_MONITORING_HOST_PATH:-/etc/pdos/monitoring.json}:/etc/pdos/monitoring.json:ro
+      - pdos_probe_state:/var/lib/pdos/probe
+    networks:
+      - internal
+
+volumes:
+  pdos_pg_data:
+  pdos_objects:
+  pdos_research:
+  pdos_mcp:
+  pdos_searxng_cache:
+  pdos_probe_state:
+
+networks:
+  internal:
+    driver: bridge

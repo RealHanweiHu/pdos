@@ -1,0 +1,131 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P06",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 47.2,
+  "clarifications": [],
+  "run_id": "914ecb3c-18af-422d-b48a-09d102efa161",
+  "tenant_id": "db7d8ab4-52c2-462f-b9fd-fc24f65d941c",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 30247,
+  "held_tokens": 0,
+  "answer": "按公司的《充气泵出厂气密性测试规范》，汽车充气泵整机出厂气密性测试的压力为 **150 PSI**，保压时间为 **30 秒**。规范还要求保压期间压降不超过 **3 PSI**。",
+  "result": {
+    "assistant": {
+      "kind": "enterprise",
+      "as_of": "2026-11-26T16:49:43.704652+00:00",
+      "lookup": "cited",
+      "notice": null,
+      "sources": [
+        {
+          "url": "/api/v1/categories/bcbc2414-aa61-4054-b61c-32681bc4ddc2/agent-runs/914ecb3c-18af-422d-b48a-09d102efa161/assistant-sources/cb2dd74c-e0be-50b7-b78c-218c9202a491",
+          "quote": "适用范围：汽车充气泵整机出厂气密性测试。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:2"
+            ],
+            "char_end": 57,
+            "line_end": 2,
+            "char_start": 37,
+            "line_start": 2
+          },
+          "object_id": "de4c7c21-8008-4771-9fb3-6bef762a844f",
+          "source_id": "de4c7c21-8008-4771-9fb3-6bef762a844f",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "bcbc2414-aa61-4054-b61c-32681bc4ddc2",
+          "citation_id": "cb2dd74c-e0be-50b7-b78c-218c9202a491",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/bcbc2414-aa61-4054-b61c-32681bc4ddc2/agent-runs/914ecb3c-18af-422d-b48a-09d102efa161/assistant-sources/cb2dd74c-e0be-50b7-b78c-218c9202a491",
+          "quote": "测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:3"
+            ],
+            "char_end": 93,
+            "line_end": 3,
+            "char_start": 58,
+            "line_start": 3
+          },
+          "object_id": "de4c7c21-8008-4771-9fb3-6bef762a844f",
+          "source_id": "de4c7c21-8008-4771-9fb3-6bef762a844f",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "bcbc2414-aa61-4054-b61c-32681bc4ddc2",
+          "citation_id": "cb2dd74c-e0be-50b7-b78c-218c9202a491",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        }
+      ],
+      "version": 1,
+      "coverage": {
+        "returned": 2,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [
+        "cb2dd74c-e0be-50b7-b78c-218c9202a491"
+      ],
+      "matched_count": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "cited",
+  "sources": [
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "cb2dd74c-e0be-50b7-b78c-218c9202a491"
+    },
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "cb2dd74c-e0be-50b7-b78c-218c9202a491"
+    }
+  ],
+  "tools": {
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 5
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "55689e5a8c7778da0aa4b5e584f867528ee0282a1417771867efeb854cb97322",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "gpt-6-sol",
+    "model_version": "gpt-6-sol"
+  }
+}

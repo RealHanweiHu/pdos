@@ -522,7 +522,13 @@ def write_report(ab_dir: Path, rubric_path: Path = DEFAULT_RUBRIC) -> dict[str, 
     return report
 
 
-def _load_judge_route(runtime_path: Path, *, judge_model: str | None = None):
+def _load_judge_route(
+    runtime_path: Path,
+    *,
+    judge_model: str | None = None,
+    reasoning_effort: str | None = None,
+    response_mode: str = "auto",
+):
     """Resolve a ProviderRoute from host runtime metadata via KMS/Keychain (never .env)."""
     sys.path.insert(0, str(SERVER))
     from pdos_next.agent.model_configuration.host import TenantRuntime
@@ -548,10 +554,13 @@ def _load_judge_route(runtime_path: Path, *, judge_model: str | None = None):
         protocol=chosen.protocol,
         base_url=chosen.base_url,
         model=chosen.model,
-        api_key=material.secret,
+        api_key=material.credential,
         version=chosen.model_version,
         max_output_tokens=min(chosen.max_output_tokens, 2048),
         context_window_tokens=chosen.context_window_tokens,
+        openai_response_mode=response_mode,
+        openai_reasoning_effort=reasoning_effort,
+        timeout_seconds=60.0,
     ), host.egress_for
 
 
@@ -559,6 +568,7 @@ def run(args: argparse.Namespace) -> int:
     """Opt-in real-model judge runner (incurs provider API tokens; never called in tests)."""
     sys.path.insert(0, str(SERVER))
     from pdos_next.providers.agent_client import AgentProviderClient
+    from pdos_next.providers.types import ProviderError
 
     folder = args.ab_dir.resolve()
     ab = json.loads((folder / "ab.json").read_text())
@@ -567,7 +577,12 @@ def run(args: argparse.Namespace) -> int:
     rubric_digest = file_sha256(args.rubric)
     ab_digest = canonical_digest(ab)
     schema = build_judge_schema(rubric)
-    route, egress_for = _load_judge_route(args.model_runtime, judge_model=args.judge_model)
+    route, egress_for = _load_judge_route(
+        args.model_runtime,
+        judge_model=args.judge_model,
+        reasoning_effort=args.reasoning_effort,
+        response_mode=args.response_mode,
+    )
 
     probes = {probe["id"]: probe for probe in cases["probes"]}
     base_name = ab["baseline"]
@@ -608,13 +623,27 @@ def run(args: argparse.Namespace) -> int:
                     system, messages = build_judge_messages(
                         probe, docs, alpha_obs, beta_obs, rubric,
                     )
-                    turn = client.turn(
-                        route,
-                        system=system,
-                        messages=messages,
-                        tools=[],
-                        output_schema=schema,
-                    )
+                    turn = None
+                    for attempt in range(1, 4):
+                        try:
+                            turn = client.turn(
+                                route,
+                                system=system,
+                                messages=messages,
+                                tools=[],
+                                output_schema=schema,
+                            )
+                            break
+                        except ProviderError as err:
+                            if err.code != "PROVIDER_RESULT_UNKNOWN" or attempt >= 3:
+                                raise
+                            tag = f"{cand_name} {probe_id}-r{repeat}-{direction}"
+                            print(
+                                f"[judge] retry {attempt}/3 {tag}: {err.code} ({err.cause})",
+                                file=sys.stderr,
+                                flush=True,
+                            )
+                    assert turn is not None
                     judgment = (
                         turn.structured
                         if isinstance(turn.structured, dict)
@@ -637,6 +666,8 @@ def run(args: argparse.Namespace) -> int:
                         rubric,
                     )
                     target.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
+                    tag = f"{cand_name} {probe_id}-r{repeat}-{direction}"
+                    print(f"[judge] {tag} -> {judgment['winner']}", file=sys.stderr, flush=True)
     finally:
         client.close()
 
@@ -661,6 +692,16 @@ def main() -> int:
     start.add_argument("--model-runtime", type=Path, required=True)
     start.add_argument("--rubric", type=Path, default=DEFAULT_RUBRIC)
     start.add_argument("--judge-model", default=None)
+    start.add_argument(
+        "--reasoning-effort",
+        choices=("none", "minimal", "low", "medium", "high", "xhigh"),
+        default=None,
+    )
+    start.add_argument(
+        "--response-mode",
+        choices=("auto", "tools", "json_schema", "json_object", "text"),
+        default="auto",
+    )
     start.add_argument("--only", nargs="*")
     start.add_argument("--overwrite", action="store_true")
     again = commands.add_parser("score")

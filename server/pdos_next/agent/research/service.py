@@ -103,6 +103,7 @@ class ResearchService:
         snapshot_sink=None,
         credibility=None,
         pdf_parser=None,
+        page_reader=None,
         limits=None,
         rate_limiter: HostRateLimiter = SHARED_HOST_LIMITER,
     ):
@@ -113,6 +114,7 @@ class ResearchService:
         self.snapshot_sink, self.credibility = snapshot_sink, credibility
         self.limits, self.rate_limiter = limits or ResourceLimits(), rate_limiter
         self.pdf_parser = pdf_parser or ContainerPDFAdapter(limits=self.limits)
+        self.page_reader = page_reader
         self._allowlists, self._snapshots, self._inflight = {}, {}, {}
         self._lock = threading.RLock()
 
@@ -153,20 +155,37 @@ class ResearchService:
         if not isinstance(query, str) or not query.strip():
             raise DomainError("VALIDATION_FAILED", "研究查询不能为空。")
         provider = self.search_adapter.provider
-        await self._egress(scope, provider, query)
-        try:
-            hits = await asyncio.wait_for(
-                _invoke(self.search_adapter.search, query), self.limits.timeout_seconds
-            )
-        except TimeoutError as exc:
-            raise ResearchError(
-                "search_timeout", "Search exceeded its time budget", provider=provider
-            ) from exc
-        except ResearchError as exc:
-            # Adapter errors remain original safe errors for both main and child callers.
-            exc.message = safe_error(exc.message)
-            exc.args = (exc.message,)
-            raise
+        if callable(getattr(self.search_adapter, "search_with_egress", None)):
+            try:
+                provider, hits = await asyncio.wait_for(
+                    self.search_adapter.search_with_egress(
+                        query, lambda backend: self._egress(scope, backend, query)
+                    ),
+                    self.limits.timeout_seconds,
+                )
+            except TimeoutError as exc:
+                raise ResearchError(
+                    "search_timeout", "Search exceeded its time budget", provider=provider
+                ) from exc
+            except ResearchError as exc:
+                exc.message = safe_error(exc.message)
+                exc.args = (exc.message,)
+                raise
+        else:
+            await self._egress(scope, provider, query)
+            try:
+                hits = await asyncio.wait_for(
+                    _invoke(self.search_adapter.search, query), self.limits.timeout_seconds
+                )
+            except TimeoutError as exc:
+                raise ResearchError(
+                    "search_timeout", "Search exceeded its time budget", provider=provider
+                ) from exc
+            except ResearchError as exc:
+                # Adapter errors remain original safe errors for both main and child callers.
+                exc.message = safe_error(exc.message)
+                exc.args = (exc.message,)
+                raise
         accepted = []
         for hit in hits:
             if not isinstance(hit, SearchHit):
@@ -246,7 +265,38 @@ class ResearchService:
         )
 
     async def _fetch(self, scope, requested_url):
-        current = requested_url
+        current = canonical_url(requested_url)
+        if self.page_reader is not None and not urlsplit(current).path.lower().endswith(".pdf"):
+            host = urlsplit(current).hostname
+            await self._egress(scope, f"public-web:{host}", current)
+            await self._egress(scope, self.page_reader.provider, current)
+            try:
+                title, markdown = await _invoke(self.page_reader.read, current, self.limits)
+            except ResearchError:
+                # Fall back to per-hop pinned HTTP reads; policy refusals (DomainError) propagate.
+                pass
+            else:
+                credibility = (
+                    await _invoke(self.credibility, current)
+                    if self.credibility
+                    else "unverified_public_page"
+                )
+                snapshot = Snapshot(
+                    uuid4(),
+                    requested_url,
+                    current,
+                    title,
+                    markdown[:280],
+                    datetime.now(UTC),
+                    markdown,
+                    hashlib.sha256(markdown.encode()).hexdigest(),
+                    self.page_reader.provider,
+                    credibility,
+                    "ok",
+                )
+                if self.snapshot_sink:
+                    await _invoke(self.snapshot_sink, scope, snapshot)
+                return snapshot
         for hop in range(self.limits.redirects + 1):
             current = canonical_url(current)
             host = urlsplit(current).hostname
@@ -443,11 +493,13 @@ class ResearchChild:
         provider = self._service.search_adapter.provider
         try:
             hits = await self._service.search(self._scope, query)
-            self.searches.append(SearchTrace(query, provider, tuple(h.url for h in hits)))
+            actual = hits[0].provider if hits else provider
+            self.searches.append(SearchTrace(query, actual, tuple(h.url for h in hits)))
             return hits
         except Exception as exc:
-            failure = _failure(self.task.key, "search", exc, provider=provider)
-            self.searches.append(SearchTrace(query, provider, (), failure))
+            actual = getattr(exc, "provider", None) or provider
+            failure = _failure(self.task.key, "search", exc, provider=actual)
+            self.searches.append(SearchTrace(query, actual, (), failure))
             self.failures.append(failure)
             raise
 

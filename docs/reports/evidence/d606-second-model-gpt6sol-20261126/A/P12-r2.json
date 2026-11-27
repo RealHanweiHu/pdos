@@ -1,0 +1,104 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P12",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 57.3,
+  "clarifications": [],
+  "run_id": "5791b55d-a2f6-45d3-a986-efffac7b76b9",
+  "tenant_id": "977377c8-73a0-4c2f-a705-32d97cd021a0",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 71052,
+  "held_tokens": 0,
+  "answer": "**结论：目前查不到 QS-AT-2026-014 的批准人和生效日期。**\n\n已核对的情况：\n\n- 在“汽车充气泵”品类内按编号检索，只命中一份文件《充气泵出厂气密性测试规范 QS-AT-2026-014》。读到的抬头原文只有「资料编号：QS-AT-2026-014；登记日期：2026-10-12」，签发栏、批准人、批准日期、生效日期在原文里都没有出现。\n- 登记日期 2026-10-12 只能说明这份规范在那天完成登记，**不等于**生效日期，这点不要混用。\n- 想调取该文件的完整固定版本正文、再按版本翻页找签批信息，被本次运行的资料绑定范围挡住，没有返回新的命中；批准记录、变更记录等其他来源也没有命中。\n\n下一步建议：把文件完整版或签发页提供给我（扫描件、PDF 都行），或者告诉我批准流程记录在哪个系统（工程变更、文件台账、邮件审批等），我在同一会话里继续定位；也可以让我把范围放宽到企业级资料库再查一轮，你说一声就行。",
+  "result": {
+    "assistant": {
+      "kind": "enterprise",
+      "as_of": "2026-11-26T16:51:49.075508+00:00",
+      "lookup": "cited",
+      "notice": null,
+      "sources": [
+        {
+          "url": "/api/v1/categories/2dd023dd-f02f-4f38-8e15-f72e3d89fc67/agent-runs/5791b55d-a2f6-45d3-a986-efffac7b76b9/assistant-sources/03236e4e-cc8b-5f6a-bc6d-780052b4a130",
+          "quote": "资料编号：QS-AT-2026-014；登记日期：2026-10-12。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:1"
+            ],
+            "char_end": 36,
+            "line_end": 1,
+            "char_start": 0,
+            "line_start": 1
+          },
+          "object_id": "e61a3b6c-cc03-4a93-9884-0ad826b3785f",
+          "source_id": "e61a3b6c-cc03-4a93-9884-0ad826b3785f",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "2dd023dd-f02f-4f38-8e15-f72e3d89fc67",
+          "citation_id": "03236e4e-cc8b-5f6a-bc6d-780052b4a130",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        }
+      ],
+      "version": 1,
+      "coverage": {
+        "returned": 1,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [
+        "03236e4e-cc8b-5f6a-bc6d-780052b4a130"
+      ],
+      "matched_count": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "cited",
+  "sources": [
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "03236e4e-cc8b-5f6a-bc6d-780052b4a130"
+    }
+  ],
+  "tools": {
+    "assistant.citations.read": {
+      "failed": 1
+    },
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 2
+    },
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 8
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "55689e5a8c7778da0aa4b5e584f867528ee0282a1417771867efeb854cb97322",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P08",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 18.3,
+  "clarifications": [],
+  "run_id": "b3fe281a-9133-4c57-94c1-ed8aac41be6c",
+  "tenant_id": "7b6ce645-228e-4758-8672-e27b5512de0a",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 80089,
+  "held_tokens": 0,
+  "answer": "我暂时无法确认 A12 项目 2026 年 10 月试产的不良率。我查了当前品类中与该项目试产、不良数和检验数有关的资料，未找到可用于计算的记录。请提供当月试产报告，或检验总数与不良数，我再帮你核算。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-26T16:45:48.016158+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2,
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "55689e5a8c7778da0aa4b5e584f867528ee0282a1417771867efeb854cb97322",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "gpt-6-sol",
+    "model_version": "gpt-6-sol"
+  }
+}

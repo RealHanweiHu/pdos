@@ -74,6 +74,7 @@ def create_app(
     agent_runtime_ports=None,
     agent_api_ports=None,
     embedding_ports=None,
+    dingtalk_runtime=None,
 ):
     # Host startup choices are explicit; reject ambiguous choices before touching
     # any engine, issuer registry or other integration configuration.
@@ -288,6 +289,16 @@ def create_app(
 
     kernel_bootstrap = Bootstrap(engine, ports=agent_runtime_ports)
     kernel_temporal = RuntimeTemporal()
+    from pdos_next.integrations.dingtalk.host import (
+        close_runtime as close_dingtalk_runtime,
+    )
+    from pdos_next.integrations.dingtalk.host import (
+        configure_from_host as configure_dingtalk_host,
+    )
+
+    configured_dingtalk, owns_dingtalk = configure_dingtalk_host(
+        engine, runtime=dingtalk_runtime
+    )
 
     @asynccontextmanager
     async def lifespan(_app):
@@ -321,6 +332,8 @@ def create_app(
                 close = getattr(installed.scanner, "close", None)
                 if close:
                     await close()
+            if owns_dingtalk:
+                close_dingtalk_runtime(configured_dingtalk)
 
     app = FastAPI(title="PDOS Next · 品类与小Pai", version="0.1.0", lifespan=lifespan)
     from pdos_next.core.public_api import install

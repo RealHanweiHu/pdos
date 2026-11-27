@@ -17,6 +17,7 @@ from pdos_next.agent.model_configuration.ports import SecretBinding, SecretMater
 from pdos_next.agent.research.runtime import ResearchConfiguration
 from pdos_next.agent.subtasks.mcp_runtime import McpConfiguration
 from pdos_next.errors import DomainError
+from pdos_next.integrations.dingtalk.host import DingTalkConfiguration
 from pdos_next.providers.types import ProtocolKind
 from pdos_next.schemas.model_configuration import ModelMetadata
 from pdos_next.schemas.model_configuration.dto import ClosedDTO
@@ -206,6 +207,7 @@ class HostConfiguration(ClosedDTO):
     connections: list[ManagedConnection] = Field(default_factory=list)
     research: ResearchConfiguration | None = None
     mcp: McpConfiguration | None = None
+    dingtalk: DingTalkConfiguration | None = None
     egress: list[EgressProxy] = Field(default_factory=list)
 
     @model_validator(mode="after")
@@ -231,6 +233,10 @@ class HostConfiguration(ClosedDTO):
             slot.secret_arn.split(":")[2] != self.kms.region for slot in self.mcp.secrets
         ):
             raise ValueError("MCP KMS secret and endpoint regions must match")
+        if self.research and any(
+            arn.split(":")[2] != self.kms.region for arn in self.research.secret_arns()
+        ):
+            raise ValueError("Research KMS secret and endpoint regions must match")
         return self
 
 
@@ -340,6 +346,15 @@ class TenantRuntime:
         version = kms.current_version(slot.secret_arn)
         return kms.value(slot.secret_arn, version) if version else None
 
+    def resolve_secret_arn(self, secret_arn: str):
+        config = self.configuration()
+        parts = secret_arn.split(":")
+        if len(parts) < 5 or parts[2] != config.kms.region:
+            return None
+        kms = self.kms(config)
+        version = kms.current_version(secret_arn)
+        return kms.value(secret_arn, version) if version else None
+
     def subtask_model_for(self, scope, main_digest):
         return next((row for row in self.configuration().subtask_models
                      if (row.tenant_id, row.isolation, row.main_digest)
@@ -398,7 +413,7 @@ def runtime_ports(engine=None):
             from pdos_next.agent.research.runtime import configured_ports
 
             try:
-                research = configured_ports(engine, config)
+                research = configured_ports(engine, config, host)
             except OSError:
                 research = {}  # A missing research volume must not disable ordinary business APIs.
         try:

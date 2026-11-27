@@ -1,0 +1,41 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P02",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 8.1,
+  "clarifications": [],
+  "run_id": "d58e7e37-fedf-45a4-9082-69f68d30a119",
+  "tenant_id": "713018bf-00ea-4c5f-85ae-fbe9c2d6fe9c",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 8543,
+  "held_tokens": 0,
+  "answer": "DFMEA 是“设计失效模式与影响分析”，是一种在设计阶段提前识别产品可能怎样失效、会造成什么影响，并评估风险的方法。团队据此优先改进高风险设计，再检查改进是否有效。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "55689e5a8c7778da0aa4b5e584f867528ee0282a1417771867efeb854cb97322",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "gpt-6-sol",
+    "model_version": "gpt-6-sol"
+  }
+}

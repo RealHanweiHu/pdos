@@ -62,13 +62,13 @@ from sqlalchemy.orm import Session
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
 
-from pdos_next.agent.session.activities import KernelActivities, configure_agent_kernel
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.session.activities import KernelActivities, configure_agent_kernel
 from pdos_next.agent.session.models import AgentRun, AgentToolCall, TenantAdministrator
 from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
 from pdos_next.api import create_app
-from pdos_next.workflows.worker import graph_plugin
 from pdos_next.workflows.subtask_graph import SubtaskGraphWork
+from pdos_next.workflows.worker import graph_plugin
 from pdos_next.workflows.xiaopai_graph import XiaopaiGraphWork
 from tests.agent.kernel import test_budget_management as budgets
 from tests.agent.kernel.test_model_configuration_transactions import submit
@@ -129,11 +129,13 @@ def host_config(tmp_path, tenant):
         "format_version": source["format_version"], "kms": source["kms"],
         "secrets": [{**secret, "tenant_id": str(tenant)}],
         "models": [{**model, "tenant_id": str(tenant)}],
+        **({"egress": source["egress"]} if source.get("egress") else {}),
     }))
     return path, model
 
 
-def configure_model(setup, tmp_path, monkeypatch, group, state):
+def configure_model(setup, tmp_path, monkeypatch, group, state, *, model_options=None,
+                    budget_limits=None):
     path, model = host_config(tmp_path, setup.tenant)
     monkeypatch.setenv("PDOS_TENANT_RUNTIME_CONFIG", str(path))
     monkeypatch.setenv("PDOS_ENVIRONMENT", "development")
@@ -146,17 +148,28 @@ def configure_model(setup, tmp_path, monkeypatch, group, state):
         session.add(TenantAdministrator(tenant_id=setup.tenant, principal_id=setup.human))
     ports = runtime_ports(setup.engine)
     management = TestClient(create_app(setup.engine, setup.auth, agent_runtime_ports=ports))
+    metadata_fields = {
+        "protocol": model["protocol"], "base_url": model["base_url"], "model": model["model"],
+        "model_version": model["model_version"], "context_window_tokens": 200_000,
+        **(model_options or {}),
+    }
     saved, _ = submit(setup, management, {
         "command_id": str(uuid4()), "idempotency_key": str(uuid4()),
         "operation": "model.configuration.save", "category_id": str(setup.category),
         "expected_revision": 1, "product_id": None, "source_read_set": [],
         "payload": {"expected_revision": 0, "enabled": True, "metadata": ModelMetadata(
-            protocol=model["protocol"], base_url=model["base_url"], model=model["model"],
-            model_version=model["model_version"], context_window_tokens=200_000,
+            **metadata_fields,
         ).model_dump(mode="json")},
     })
     assert saved.status_code == 200, saved.text
-    budgets.allocate(setup)
+    if budget_limits is None:
+        budgets.allocate(setup)
+    else:
+        cmd = budgets.command(setup)
+        cmd["payload"]["limits"] = budget_limits
+        original = budgets.preview(setup, cmd)
+        allocated = budgets.post(setup, original)
+        assert allocated.status_code == 200, allocated.text
     bootstrap = Bootstrap(setup.engine, ports=ports)
     monkeypatch.setattr(setup.engine, "_pdos_agent_kernel_adapters", None, raising=False)
     adapters = bootstrap.adapters()

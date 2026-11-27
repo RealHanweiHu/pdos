@@ -1,0 +1,65 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P08",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 33.9,
+  "clarifications": [],
+  "run_id": "1cb71634-bdf9-4191-991f-26041dbcf639",
+  "tenant_id": "8ccb8b6c-f80d-40ac-aa8f-06e48e86bed4",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 49751,
+  "held_tokens": 0,
+  "answer": "查过当前品类（汽车充气泵）范围内的企业资料检索（A12 + 试产／不良率／批次，来源限制造、试验、品质与项目状态类）以及平台产品与变体清单（含历史版本，按名称和全量各读一次），三次读取都返回空，没有找到任何 A12 记录，因此上个月（2026 年 10 月）试产的不良率暂时拿不出来。下一步可以这样走：换用英文名或内部型号代码再检索一次；或把试产报告、批次检验记录原件发我，我直接按总数和不良数算；若 A12 归属其他品类或项目，请有权限的同事确认归属后再调阅。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-26T16:50:03.902839+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "A12 是产品型号还是项目名称尚不能确认，当前品类可读范围内没有对应记录。",
+        "上个月试产的批次数量、检验总数与不良数都没有可读记录，不良率无法计算。",
+        "试产记录按哪个日期归月（批次投料、完工还是报告出具）没有记录可核对。"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "需要可读的项目／批次／试产质量记录，才能算出具不良率。",
+    "需要 A12 的其他叫法或归属信息，才能定位到正确的资料范围。"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 4
+    },
+    "platform.read": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "55689e5a8c7778da0aa4b5e584f867528ee0282a1417771867efeb854cb97322",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

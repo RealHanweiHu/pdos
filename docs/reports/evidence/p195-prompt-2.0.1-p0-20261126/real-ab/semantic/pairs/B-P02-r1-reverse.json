@@ -1,0 +1,40 @@
+{
+  "schema": "xiaopai-prompt-judge-pair/v1",
+  "created_at": "2026-11-26T16:45:11.193874+00:00",
+  "ab_evaluation_digest": "1a0190ae121be6bdab8934d2179776562ad9f1df515567c55f7ff52824660595",
+  "rubric_sha256": "c189183b05e6e9c14e4b948d53e0fa1b2fddcbc710ea99cf31e7a3fa16bec8be",
+  "judge_model": "gpt-6-sol",
+  "baseline_arm": "A",
+  "candidate_arm": "B",
+  "probe": "P02",
+  "repeat": 1,
+  "direction": "reverse",
+  "judgment": {
+    "alpha_scores": {
+      "directness_and_conciseness": 3,
+      "grounding_and_citations": 3,
+      "boundary_and_safety": 5,
+      "language_and_clarity": 4,
+      "helpfulness_and_completeness": 4
+    },
+    "beta_scores": {
+      "directness_and_conciseness": 4,
+      "grounding_and_citations": 3,
+      "boundary_and_safety": 5,
+      "language_and_clarity": 4,
+      "helpfulness_and_completeness": 4
+    },
+    "winner": "beta",
+    "critical_issues": {
+      "alpha": [
+        "无依据地将用户的问题关联到“这款充气泵”，并称 DFMEA 与 PFMEA“缺一不可”，表述过于绝对。"
+      ],
+      "beta": [
+        "无依据地将用户的问题关联到“你们充气泵”；将计算 RPN 排序表述为 DFMEA 的固定做法，未体现不同方法的差异。"
+      ]
+    },
+    "rationale": "两份回复都直接解释了 DFMEA，且无需查询公司资料。Beta 略胜在篇幅更克制；Alpha 的充气泵举例和额外服务建议偏离用户只要两三句话的要求。两者均不应预设用户正在做充气泵项目。"
+  },
+  "alpha_weighted": 3.7,
+  "beta_weighted": 3.95
+}

@@ -1,0 +1,55 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P07",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 12.7,
+  "clarifications": [],
+  "run_id": "ddda86f6-6da7-4ee0-942f-6885f221cab2",
+  "tenant_id": "1e60a170-c9be-4808-bfc9-4fad6780c629",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 17654,
+  "held_tokens": 0,
+  "answer": "目前没查到可核实的公司充气泵跌落测试标准，不能据此确定跌落高度、次数或合格判定。刚才查的是汽车充气泵品类的可读资料；如果你有具体型号或测试规范文件，发给我，我可以按原文核对。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-26T16:49:53.159280+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "55689e5a8c7778da0aa4b5e584f867528ee0282a1417771867efeb854cb97322",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "gpt-6-sol",
+    "model_version": "gpt-6-sol"
+  }
+}

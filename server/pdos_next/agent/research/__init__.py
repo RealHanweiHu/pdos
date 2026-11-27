@@ -1,6 +1,12 @@
 """Public research: trusted host ports, isolated reads and verified immutable ledgers."""
 
 from .pdf import ContainerPDFAdapter
+from .providers import (
+    FallbackSearchAdapter,
+    FirecrawlPageReader,
+    FirecrawlSearchAdapter,
+    TavilySearchAdapter,
+)
 from .search import SearxSearchAdapter
 from .service import ResearchChild, ResearchService
 from .tools import ResearchToolHost, research_tools
@@ -16,7 +22,10 @@ from .types import (
 from .web import HostRateLimiter, HTTPResponse, PinnedHTTPTransport, ResearchError, ResourceLimits
 
 __all__ = [
+    "FallbackSearchAdapter",
     "FanoutResult",
+    "FirecrawlPageReader",
+    "FirecrawlSearchAdapter",
     "ContainerPDFAdapter",
     "HTTPResponse",
     "HostRateLimiter",
@@ -33,5 +42,6 @@ __all__ = [
     "SearchHit",
     "SearxSearchAdapter",
     "Snapshot",
+    "TavilySearchAdapter",
     "research_tools",
 ]

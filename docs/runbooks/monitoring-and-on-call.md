@@ -2,7 +2,7 @@
 
 适用欠债总表 D213，以及 v1.1 §10“技术界面显示延迟、错误、费用、重试、队列积压”。
 
-探针、指标端点和告警格式已实现，并在本地隔离环境跑通（[证据](../reports/evidence/w11-ops-20261108/README.md)）。钉钉群和机器人凭据要等 D64，现在只有接口和配置位；部署位置、真实地址随 D210。阈值是建议起步值，值班人和响应时限由你定，都标“〔你〕”。
+探针、指标端点和告警格式已实现，并在本地隔离环境跑通（[证据](../reports/evidence/w11-ops-20261108/README.md)）。2026-11-26 已按 [P210](../design/2026-10-08-pdos-next-design-confirmation.md#p210) 在 `infra/compose.pilot.yaml` 内置 `probe` 服务（`--profile monitoring` 启用）并在 API/Worker 接入 D64 钉钉 `OfficialAdapter` 宿主配置（`HostConfiguration.dingtalk`）；钉钉告警群机器人凭据与真实地址随目标环境启用前由你填入 `/etc/pdos/pilot.env`。阈值是建议起步值，值班人和响应时限由你定，都标“〔你〕”。
 
 ## 1. 监控项
 

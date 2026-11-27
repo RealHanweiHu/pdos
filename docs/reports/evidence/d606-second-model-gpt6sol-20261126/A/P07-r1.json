@@ -1,0 +1,58 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P07",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 27.9,
+  "clarifications": [],
+  "run_id": "87e525f9-4d6b-491a-a2a4-5a324bec8a01",
+  "tenant_id": "f4587c67-f994-4899-94fd-6deaaab8a95c",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 37075,
+  "held_tokens": 0,
+  "answer": "当前品类（汽车充气泵）范围内**没有查到**公司成文的跌落测试标准。\n\n查过的范围：在公司资料库里按“跌落测试 / 跌落高度 / 试验方法”等关键词检索了该品类的全部可读资料（工程规范、测试与验证记录、变更与制造文件等），命中为零；同时查了您以往与我处理过的相关工作记录，也没有出现过该标准的约定。索引覆盖是当前状态，所以只能说在现有资料范围内没有，而不是公司没有这份标准。\n\n下一步建议：换范围再找——例如按具体产品/项目、按含历史版本的方式检索，或您直接把那份规范/试验方案发给我，我按里面的跌落高度、姿态、次数和判定标准整理成一段可引用的说明，并核对它是否覆盖充气泵整机、含附件和包装件的情形。\n\n如果您知道该标准大致归属的文档类型（比如可靠性试验规范、整机验证标准、还是某客户的验收要求），告诉我，我可以直接照这条线再查一遍。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-26T16:45:49.233446+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "assistant.search": {
+      "completed": 1
+    },
+    "memory.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 3
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "55689e5a8c7778da0aa4b5e584f867528ee0282a1417771867efeb854cb97322",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

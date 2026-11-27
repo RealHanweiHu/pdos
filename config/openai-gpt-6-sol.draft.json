@@ -1,0 +1,45 @@
+{
+  "format_version": 1,
+  "kms": {
+    "region": "cn-hangzhou",
+    "endpoint": "kms-vpc.cn-hangzhou.aliyuncs.com"
+  },
+  "secrets": [
+    {
+      "tenant_id": "00000000-0000-4000-8000-000000000001",
+      "protocol": "openai-compatible",
+      "reference": "00000000-0000-4000-8000-000000000003",
+      "secret_arn": "acs:kms:cn-hangzhou:000000000000:secret/replace-with-authorized-openai-key"
+    }
+  ],
+  "research": null,
+  "mcp": null,
+  "models": [
+    {
+      "tenant_id": "00000000-0000-4000-8000-000000000001",
+      "protocol": "openai-compatible",
+      "base_url": "https://api.openai.com/v1",
+      "model": "gpt-6-sol",
+      "model_version": "gpt-6-sol",
+      "provider": "openai",
+      "pricing": {
+        "source": "OpenAI 官方标准档定价 2026-11-26 核对（总输入 ≤272k token；本配置 context_window_tokens 限制在 200,000 以内，不触发 >272k 长上下文加价）：输入 2.00、缓存命中 0.20（输入 10%）、输出 10.00 USD/百万 token；标准内存自动缓存无额外写入费（未请求扩展保留期，cache_creation 按标准输入 2.00 计）。真实账单仍须复核。",
+        "verified_at": "2026-11-26T16:30:00Z",
+        "valid_until": "2026-12-26T16:30:00Z",
+        "input_per_million": "2.00",
+        "output_per_million": "10.00",
+        "cache_read_per_million": "0.20",
+        "cache_creation_per_million": "2.00",
+        "request_fee": "0",
+        "currency": "USD",
+        "text_tokens_per_utf8_byte": "1",
+        "text_framing_tokens": 4096,
+        "text_billing_source": "OpenAI Chat Completions 官方计费口径（2026-11-26 核对）：纯文本输入/缓存命中/输出按百万 token 计费，max_completion_tokens 封顶全部输出（含推理 token）；带函数工具时在 Chat Completions 上须设 reasoning_effort=none。",
+        "output_cap_covers_all_billing": true,
+        "covers_all_fees": true
+      },
+      "max_output_tokens": 16384,
+      "context_window_tokens": 200000
+    }
+  ]
+}

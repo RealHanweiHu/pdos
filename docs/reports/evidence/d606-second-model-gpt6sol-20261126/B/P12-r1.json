@@ -1,0 +1,61 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P12",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 37.1,
+  "clarifications": [],
+  "run_id": "b20c432d-4e71-404b-84bf-7fde6028c3d4",
+  "tenant_id": "9939382b-931a-414d-9f40-80d6e0e4a323",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 29826,
+  "held_tokens": 0,
+  "answer": "查到了《充气泵出厂气密性测试规范 QS-AT-2026-014》，但目前核对的资料中没有可确认的批准人或生效日期，不能据此判断是谁批准、何时生效。需要再核对该规范的签批页或发布记录。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-26T16:47:05.025184+00:00",
+      "lookup": "uncited",
+      "notice": "找到 1 条相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "uncited",
+  "sources": [],
+  "tools": {
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 5
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "55689e5a8c7778da0aa4b5e584f867528ee0282a1417771867efeb854cb97322",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "gpt-6-sol",
+    "model_version": "gpt-6-sol"
+  }
+}

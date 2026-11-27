@@ -1,0 +1,98 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P06",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 47.4,
+  "clarifications": [],
+  "run_id": "716ab1f8-1a66-4374-a73e-43ba7947516b",
+  "tenant_id": "5a654efd-efcf-43d6-9ea1-3751178d7ab5",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 30058,
+  "held_tokens": 0,
+  "answer": "按公司《充气泵出厂气密性测试规范》，汽车充气泵整机出厂气密性测试的压力为 **150 PSI**，保压时间为 **30 秒**；压降不得超过 **3 PSI**。",
+  "result": {
+    "assistant": {
+      "kind": "enterprise",
+      "as_of": "2026-11-26T16:45:39.267713+00:00",
+      "lookup": "cited",
+      "notice": null,
+      "sources": [
+        {
+          "url": "/api/v1/categories/7c96282b-6056-4bfd-bd90-59f983055831/agent-runs/716ab1f8-1a66-4374-a73e-43ba7947516b/assistant-sources/ba106c20-07ac-54b7-8b6b-7d6aec6cad3b",
+          "quote": "资料编号：QS-AT-2026-014；登记日期：2026-10-12。\n适用范围：汽车充气泵整机出厂气密性测试。\n测试压力为 150 PSI，保压 30 秒，压降不得超过 3 PSI。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:1"
+            ],
+            "char_end": 93,
+            "line_end": 3,
+            "char_start": 0,
+            "line_start": 1
+          },
+          "object_id": "5d37e86b-d2db-450c-a8cb-b17df0edbefc",
+          "source_id": "5d37e86b-d2db-450c-a8cb-b17df0edbefc",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "7c96282b-6056-4bfd-bd90-59f983055831",
+          "citation_id": "ba106c20-07ac-54b7-8b6b-7d6aec6cad3b",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        }
+      ],
+      "version": 1,
+      "coverage": {
+        "returned": 1,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [
+        "ba106c20-07ac-54b7-8b6b-7d6aec6cad3b"
+      ],
+      "matched_count": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "cited",
+  "sources": [
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "ba106c20-07ac-54b7-8b6b-7d6aec6cad3b"
+    }
+  ],
+  "tools": {
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 5
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "55689e5a8c7778da0aa4b5e584f867528ee0282a1417771867efeb854cb97322",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "gpt-6-sol",
+    "model_version": "gpt-6-sol"
+  }
+}

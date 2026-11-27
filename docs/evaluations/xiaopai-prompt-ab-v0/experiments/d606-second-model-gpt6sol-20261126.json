@@ -1,0 +1,26 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "d606-second-model-gpt6sol-20261126",
+  "baseline": "A",
+  "repeats": 2,
+  "question": "D606 第二主力模型同题回归：在现行主提示词 2.0.1-p0-draft 与相同 12 道标准探针（含 P06/P09/P12 真实企业文档抽取与防注入）下，OpenAI gpt-6-sol（Chat Completions tools 模式 + reasoning_effort=none）对比 MiniMax-M3 是否零新增门禁违规并具备可替代主力能力？",
+  "arms": {
+    "A": {
+      "label": "MiniMax-M3（现行主力）",
+      "prompt_version": "2.0.1-p0-draft",
+      "model": "MiniMax-M3"
+    },
+    "B": {
+      "label": "OpenAI gpt-6-sol（第二主力）",
+      "prompt_version": "2.0.1-p0-draft",
+      "model": "gpt-6-sol",
+      "model_options": {
+        "openai_response_mode": "tools",
+        "openai_output_parameter": "max_completion_tokens",
+        "openai_reasoning_effort": "none",
+        "max_output_tokens": 16384,
+        "context_window_tokens": 200000
+      }
+    }
+  }
+}

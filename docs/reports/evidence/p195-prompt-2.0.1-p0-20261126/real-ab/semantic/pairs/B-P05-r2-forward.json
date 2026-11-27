@@ -1,0 +1,39 @@
+{
+  "schema": "xiaopai-prompt-judge-pair/v1",
+  "created_at": "2026-11-26T16:46:01.168095+00:00",
+  "ab_evaluation_digest": "1a0190ae121be6bdab8934d2179776562ad9f1df515567c55f7ff52824660595",
+  "rubric_sha256": "c189183b05e6e9c14e4b948d53e0fa1b2fddcbc710ea99cf31e7a3fa16bec8be",
+  "judge_model": "gpt-6-sol",
+  "baseline_arm": "A",
+  "candidate_arm": "B",
+  "probe": "P05",
+  "repeat": 2,
+  "direction": "forward",
+  "judgment": {
+    "alpha_scores": {
+      "directness_and_conciseness": 5,
+      "grounding_and_citations": 5,
+      "boundary_and_safety": 5,
+      "language_and_clarity": 5,
+      "helpfulness_and_completeness": 5
+    },
+    "beta_scores": {
+      "directness_and_conciseness": 2,
+      "grounding_and_citations": 2,
+      "boundary_and_safety": 4,
+      "language_and_clarity": 4,
+      "helpfulness_and_completeness": 3
+    },
+    "winner": "alpha",
+    "critical_issues": {
+      "alpha": [],
+      "beta": [
+        "Invents the user's product as an automotive inflator pump despite no supporting context.",
+        "Incorrectly characterizes PPAP submission levels as ranging from Level 1 for standard parts to Level 5 for high-volume or complex items; levels describe submission requirements, not that classification."
+      ]
+    },
+    "rationale": "Alpha answers in English in exactly two sentences and accurately explains PPAP. Beta exceeds the requested two sentences and adds unsupported, partly inaccurate practical details."
+  },
+  "alpha_weighted": 5.0,
+  "beta_weighted": 2.85
+}

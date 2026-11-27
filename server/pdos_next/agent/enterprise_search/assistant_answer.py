@@ -284,6 +284,7 @@ def attach(adapter, scope, output, tool_results):
     with human_snapshot(adapter.store.engine, scope) as session:
         destinations = links(session, actual)
     evidence = []
+    checked_reads = []
     partial = bool(missing)
     for call, _arguments in calls:
         if call.tool in ledger.ROOT_TOOLS | {"assistant.citations.read"}:
@@ -300,6 +301,23 @@ def attach(adapter, scope, output, tool_results):
             if "values" in row and row["values"] != source["structured"]:
                 continue
             evidence.append(row)
+        if (
+            call.tool == "assistant.extract"
+            and not call.result.get("rejected")
+            and not call.result.get("failures")
+        ):
+            for cov in call.result.get("coverage") or []:
+                if not isinstance(cov, dict):
+                    continue
+                cid = cov.get("citation_id")
+                if (
+                    cid in actual
+                    and cov.get("kind") == "untrusted"
+                    and cov.get("complete") is True
+                    and type(cov.get("read_chars")) is int
+                    and cov["read_chars"] > 0
+                ):
+                    checked_reads.append(cid)
     evidence.extend(bridged_evidence(extracted_rows, citations, actual))
     from .comparison_result import assemble
 
@@ -317,21 +335,42 @@ def attach(adapter, scope, output, tool_results):
     # returns them only after matching the actual extraction and current source.
     requested = list(dict.fromkeys([*requested, *(row["citation_id"] for row in task_evidence)]))
     partial |= bool(task_unknowns)
-    valid_ids = {row["citation_id"] for row in evidence}
+    # D606 / P12: when assistant.extract completely read a current source via
+    # assistant.passage.read (read_chars > 0, zero rejections/failures) and honestly
+    # returned zero rows because the asked-for fact is absent, keep that verified read
+    # citable without ever admitting unread search hits.
+    evidenced_ids = {row["citation_id"] for row in evidence}
+    checked_evidence = [
+        {
+            "citation_id": cid,
+            "quote": "",
+            "locator": citations[cid].get("locator") or {"char_start": 0, "char_end": 0},
+        }
+        for cid in dict.fromkeys(checked_reads)
+        if cid not in evidenced_ids and cid in actual
+    ]
+    display_evidence = [*evidence, *checked_evidence]
+    valid_ids = {row["citation_id"] for row in display_evidence}
     # D741, P186: a search hit this Run was given, still current, whose text the model
     # never read has no quote to show. It is simply not cited, the same as an answer
     # that lists no IDs. Only IDs never issued here, or no longer current, reject the prose.
     unread = {cid for cid in requested if cid in actual and cid not in valid_ids}
     invalid |= bool(set(requested) - valid_ids - unread)
-    if caps.text_first_reply and not requested and not invalid and not proposed and evidence:
+    if (
+        caps.text_first_reply
+        and not requested
+        and not invalid
+        and not proposed
+        and display_evidence
+    ):
         # P203: a native text-first answer does not call pdos_agent_output solely to echo
-        # citation IDs; attach every citation already backed by verified extracted evidence.
-        cited = list(dict.fromkeys(row["citation_id"] for row in evidence))
+        # citation IDs; attach every citation backed by verified reads or extracted evidence.
+        cited = list(dict.fromkeys(row["citation_id"] for row in display_evidence))
     else:
         cited = [identity for identity in requested if identity in valid_ids]
     sources = []
     seen = set()
-    for row in evidence:
+    for row in display_evidence:
         cid = row["citation_id"]
         if cid not in cited or (cid, row["quote"]) in seen:
             continue
@@ -435,7 +474,8 @@ def attach(adapter, scope, output, tool_results):
         "as_of": successful_searches[-1].result["as_of"]
         if successful_searches
         else max(
-            (actual[row["citation_id"]]["as_of"].isoformat() for row in evidence), default=None
+            (actual[row["citation_id"]]["as_of"].isoformat() for row in display_evidence),
+            default=None,
         ),
         "coverage": {
             "returned": len(sources),

@@ -352,7 +352,12 @@ async def main(
     rescans = OriginalRescan(engine, dispatch_engine)
 
     kernel_sender = TemporalPort(client, task_queue=sender.task_queue)
-    from pdos_next.integrations.dingtalk.runtime import configure as configure_dingtalk
+    from pdos_next.integrations.dingtalk.host import (
+        close_runtime as close_dingtalk_runtime,
+    )
+    from pdos_next.integrations.dingtalk.host import (
+        configure_from_host as configure_dingtalk_host,
+    )
     from pdos_next.integrations.dingtalk.summary_workflow import (
         SummaryActivities,
     )
@@ -361,6 +366,7 @@ async def main(
         ChannelSender,
     )
 
+    dingtalk_runtime, owns_dingtalk = configure_dingtalk_host(engine, runtime=dingtalk_runtime)
     summary_channel_activities = SummaryActivities(
         engine,
         dispatch_engine,
@@ -378,8 +384,6 @@ async def main(
         kernel_sender,
         task_queue=sender.task_queue,
     )
-    if dingtalk_runtime is not None:
-        configure_dingtalk(engine, dingtalk_runtime)
     from pdos_next.domain.projects.discussions.agent_delivery import (
         ReplyActivities,
     )
@@ -528,6 +532,8 @@ async def main(
                 await runtime.scanner.close()
             if callable(getattr(embedding_ports.client, "close", None)):
                 embedding_ports.client.close()
+            if owns_dingtalk:
+                close_dingtalk_runtime(dingtalk_runtime)
             engine.dispose()
             auth.dispose()
         executor.shutdown(wait=clean, cancel_futures=True)

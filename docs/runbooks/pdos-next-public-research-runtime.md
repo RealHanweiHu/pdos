@@ -5,14 +5,36 @@
 ```json
 {
   "research": {
-    "search_endpoint": "http://127.0.0.1:18888/search",
-    "search_provider": "replace-with-registered-search-provider",
-    "artifact_root": "/absolute/private/pdos-next/research"
+    "artifact_root": "/var/lib/pdos/research",
+    "search_endpoint": "http://127.0.0.1:8888/search",
+    "search_provider": "searxng",
+    "tavily": {
+      "provider": "tavily",
+      "secret_arn": "acs:kms:local:0:secret/pdos-tavily-api-key",
+      "endpoint": "https://api.tavily.com/search",
+      "max_results": 10,
+      "enabled": true
+    },
+    "firecrawl": {
+      "provider": "firecrawl",
+      "secret_arn": "acs:kms:local:0:secret/pdos-firecrawl-api-key",
+      "endpoint": "https://api.firecrawl.dev",
+      "use_for_search": false,
+      "use_for_read": true,
+      "max_results": 10,
+      "enabled": true
+    }
   }
 }
 ```
 
-上面是需要合入宿主文件的字段示例，不是一份独立宿主文件；端口为占位，不代表本机服务已运行或获得外网调用授权。`search_endpoint` 指向管理员实际选择的 Searx JSON 搜索入口，可用服务器受控的 HTTP/HTTPS 地址，禁止 URL 用户名、密码、查询参数和片段；该适配不从环境继承代理或搜索密钥，也不支持在这个块中配置认证凭据。
+上面是需要合入宿主文件的字段示例（完整示例见 `config/tenant-runtime.example.json`），不是一份独立宿主文件；`tavily` 与 `firecrawl` 为可选块（省略时保持仅 SearXNG + 直连 HTTP 的原行为），`search_endpoint` 在已启用 `tavily`（或 `firecrawl.use_for_search=true`）时也可省略。所有搜索与读取端口均禁止从环境变量继承代理或密钥（`trust_env=False, follow_redirects=False`），配置文件中只写 `secret_arn`（须与 `kms.region` 一致），运行时由 `TenantRuntime.kms` 从阿里云 KMS 或本机 macOS Keychain 即时解析。
+
+- **搜索回退链（P47 / P210）**：按 `tavily → firecrawl（若启用搜索）→ searxng` 顺序尝试；每一跳在发送前单独执行服务器 `egress` 判定并记入运行回执。若被出站策略拒绝（`FORBIDDEN_SCOPE`）或运行已取消，**立即终止，绝不回退到下一家**；仅凭据暂不可用、限流、连接失败或结果为空时尝试回退。
+- **网页读取回退链（P47 / P210）**：非 PDF 页面先对 `public-web:<hostname>` 与 `firecrawl` 均通过出站核对后调用 Firecrawl `/v2/scrape`，并校验返回的 `metadata.sourceURL` 与 `metadata.url` 未发生未核对重定向；若 Firecrawl 不可用或发生重定向，自动回退到既有逐跳直连 `PinnedHTTPTransport`（PDF 直接走直连 + 隔离解析容器）。
+- **本地自检与 Keychain 录入**：运行 `server/.venv/bin/python tools/check_integrations_config.py --print-keychain-commands` 获取不留 shell 历史的 macOS Keychain 录入命令；运行 `server/.venv/bin/python tools/check_integrations_config.py --config <宿主配置文件绝对路径> --check-secrets` 可在不解密密钥、不发外网请求的前提下核对配置与 KMS/Keychain 版本元数据。
+
+`search_endpoint` 指向管理员实际选择的 Searx JSON 搜索入口，可用服务器受控的 HTTP/HTTPS 地址，禁止 URL 用户名、密码、查询参数和片段；该适配不从环境继承代理或搜索密钥，也不支持在这个块中配置认证凭据。
 
 `search_provider` 必须与服务商协议标识一致。网页读取逐站使用 `public-web:<hostname>` 标识，在 DNS 和 HTTP 之前检查实际将发送的查询/URL。服务器从当前 Run 的客户身份、型号、绑定原件文件名/正文、提案视图及已读领域事实识别敏感匹配，按实际命中的 `customer/internal/customer_original` 类别核对当前协议；无命中的公开查询标为 `public`，不因 Run 曾接触私有资料而要求所有站点签约。调用参数中的资料类别不能改写此投影，配置文件不会创建或批准协议。模型请求仍按完整 Run 的资料类别执行原有签约检查。
 

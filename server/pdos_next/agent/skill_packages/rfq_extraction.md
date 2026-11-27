@@ -1,6 +1,6 @@
 ---
 key: rfq_extraction
-version: 0.4.9-draft
+version: 0.4.10-draft
 purpose: 经隔离子任务从客户 RFQ、规格书、图纸说明和邮件中逐条抽取需求，保留原文位置、数值、单位、工况、否定与例外，映射到规格字典并登记为证据，列出冲突、未知、差距和待问客户/专家的问题。
 row_schemas:
   - {kind: rfq_requirement, version: "1"}
@@ -90,7 +90,7 @@ preload_when:
 2. **读原件一律走 `evidence.extract`**：按原件版本发起隔离子任务（默认本提案挂载的全部原件，可分批并行），传本技能的需求行结构作为 row_schema，用户只看某主题时传 focus；子任务用 `evidence.artifact.read` 按定位分页读原文，交回结构化需求行和代码生成的覆盖说明。主循环只看这些行，不调用 `evidence.artifact.read`；`evidence.search` 对原件只返回定位与已登记 Claim、不返回正文，只用于在本提案范围内查已登记证据，不能代替抽取。
 3. `category.parameters.list` 把需求映射到参数版本；字典确实缺某参数时，起草通用新参数，用 `category.parameter.publish`（T1）请人确认。本技能在私有提案中运行，服务器在预览与确认时对候选做与去标识沉淀相同的身份检查：含客户名、该提案原件文件名或来源链接即被拒（identity_not_removed），预览列出命中项；被拒后去掉命中内容重拟，不绕过。
 4. **先核对标准型号**：拿到 `evidence.extract` 返回的实际 `execution_ref.call_id`，调用 `calc.spec_compare`，传 `subjects=[{type: product, id: 候选型号ID}]` 和 `extraction_ref={call_id, row_indices: [本次选取的行号]}`；不传 `parameter_ids`，省略 row_indices 表示本次实际抽取的全部行。服务器只消费本运行已结算并重验的 RFQ 行，按实际参数版本或唯一精确键/名称给出映射，用既有标准品引擎核对已发布定义；不接受另填客户值。映射有歧义或无对应参数时保留待映射。原单位、工况、单边上下限、否定和例外不补全、不换算；每条行号、引文、覆盖范围和非规格要求都保留。`selected_specs_meet` 只说明所选规格数值满足，不代表客户全部要求满足或人的理解已确认；未知/覆盖缺口/非规格要求须一并说明。需补参数时按第3步办理；派生差距另读候选型号/变体的固定定义，不以此结果代替 G0。
-5. **登记证据**：每条需求一条 `evidence.claim.record`（T0，性质 extracted），参数只传 `extraction_ref={call_id, row_index}`：call_id 是 `evidence.extract` 返回的 `execution_ref.call_id`，row_index 是该行在 `rows` 里的位置（从 0 开始）。来源、引文、内容和可用性由服务器从已核对的行补全，不要再写 source、content、statement、availability 或 visibility；回执只给候选编号和对应的行，不用逐条读回核对。已核对的行在同一轮一次发出全部登记，不要分成几轮：运行的模型调用次数有限，分轮登记会让后面的条目写不完。spec 类用 `proposal.item.patch`（T0，op=upsert）写 spec 条目，每条只写 `kind=spec` 和同一个 `extraction_ref={call_id, row_index}`，`content` 里只放你的判断：映射到的 `parameter_id` 与 `parameter_version`（取 `category.parameters.list` 每项的 `parameter_id` 和 `version`，不是该项的 `id`；对不上就不写，即待映射）、`item_status`（需要专业判断的写 expert_pending，其余默认 ai_draft）和一句 `reason`。值、单位、工况、措辞、例外、方法、判据和来源由服务器从该行补全，不要再写；原文单位或数值形状与字典参数不合时服务器会拒收并说明，按说明改成待映射或只登记 Claim。功能与包装类用 `evidence.link.create`（T0）关联到 section `features_in_out`，合规类到 `certification_regions`，商务类到 commercial_target，其他到 `summary`，不再只能写成叙述。目标 section 还没有时先 upsert 一段只列需求要点的简短 section。
+5. **登记证据**：每条需求一条 `evidence.claim.record`（T0，性质 extracted），参数只传 `extraction_ref={call_id, row_index}`：call_id 是 `evidence.extract` 返回的 `execution_ref.call_id`，row_index 是该行在 `rows` 里的位置（从 0 开始）。来源、引文、内容和可用性由服务器从已核对的行补全，不要再写 source、content、statement、availability 或 visibility；回执只给候选编号和对应的行，不用逐条读回核对。已核对的行在同一轮一次发出全部登记，不要分成几轮：运行的模型调用次数有限，分轮登记会让后面的条目写不完。spec 类用 `proposal.item.patch`（T0，op=upsert）写 spec 条目，每条只写 `kind=spec` 和同一个 `extraction_ref={call_id, row_index}`，`content` 里只放你的判断：映射到的 `parameter_id` 与 `parameter_version`（取 `category.parameters.list` 每项的 `parameter_id` 和 `version`，不是该项的 `id`；对不上就不写，即待映射）、`item_status`（需要专业判断的写 expert_pending，其余默认 ai_draft）和一句 `reason`。值、单位、工况、措辞、例外、方法、判据和来源由服务器从该行补全，不要再写；原文单位或数值形状与字典参数不合时服务器会拒收并说明，按说明改成待映射或只登记 Claim。功能与包装类用 `evidence.link.create`（T0）关联到 section `features_in_out`，合规类到 `certification_regions`，目标价/目标成本/采购数量三类数值商务条款关联到 `commercial_target`（仅支持 `target_price`、`cost`、`volume` 三个键，其中 `amount` 须为纯数字、`basis` 只取 `retail`/`promo`/`unknown`），交付与上市窗口关联到 section `launch_window`，付款、质保、紧急度与其他商务/杂项关联到 section `summary`，不再只能写成叙述。目标 section 还没有时先 upsert 一段只列需求要点的简短 section（`key` 只取已登记的 6 个值：`worth_it`、`target_customer_market_channel`、`features_in_out`、`certification_regions`、`launch_window`、`summary`）；非 spec 条目不要带 `extraction_ref`，且与 spec 条目分开调用 `proposal.item.patch`，避免互相牵连整批拒收。
 6. `proposal.question.create`（T1）建专家问题：所需专业角色写在问题正文，负责人只能是提案负责人或评审人（私有提案），期限必填。客户澄清问题只在输出中起草，由人通过 CRM 发送。
 7. `category.knowledge.promote`（T1）只在用户明确要求沉淀时调用，提交去标识后的摘要；人必须确认已去标识。
 
@@ -135,9 +135,9 @@ preload_when:
 - 需求表不设条数上限；超过 40 条分批输出，每批写明覆盖的章节。
 - 冲突、客户问题、专家问题各自成列表，每条 ≤60 字并关联 req_key。
 - 不在 reply 中大段引用原文；原文片段放在 citation 里。
-- 最终报告要短：需求明细已经逐条登记为 Claim、写成条目，报告里不再重复。result 顶层（与 `result.assistant` 并列）只给：`requirements` 每条只写 req_key、kind、不超过 40 字的 statement 和对应的 claim_ref 或条目；`conflicts`、`questions_for_customer`、`questions_for_experts`、`coverage_scope` 照 output_schema。不要改写成 `assistant.task_result` 的阻塞清单、案例表、评审清单或承诺表，那些格式不是需求表。
-- 写入分批：`proposal.item.patch` 每次调用最多 5 条，需求多就分几次调用，这几次调用在同一轮一起发出；spec 条目只传行引用和映射，`reason` 用一句话（不超过 30 字）写原文缺什么，不复述原文或映射过程；section 等其他条目照常写 content。`evidence.claim.record` 每次登记一行，只传抽取引用，全部登记在同一轮发出。一次调用的参数过长，生成时容易在结尾被截断，整次调用作废。
-- `result.assistant.citation_ids` 只列本次运行为所读客户原件签发的引用（`assistant.materials.read` 返回的 citation_id）；引文和定位由服务器按 `evidence.extract` 已核对的行生成，不要自己拼引文。
+- 最终报告要短：需求明细已经逐条登记为 Claim、写成条目，报告里不再重复。通过 `pdos_agent_output` 返回精简正文与 `result` 顶层对象：`requirements` 每条只写 req_key、kind、不超过 40 字的 statement 和对应的 claim_ref 或条目；`conflicts` 每条写 `topic`、`note` 与 `related`；`questions_for_customer`、`questions_for_experts`、`coverage_scope` 照 output_schema。不要改写成 `assistant.task_result` 的阻塞清单、案例表、评审清单或承诺表，那些格式不是需求表。
+- 写入分批：`proposal.item.patch` 每次调用最多 5 条，需求多就分几次调用，这几次调用在同一轮一起发出；spec 条目只传行引用和映射，`reason` 用一句话（不超过 30 字）写原文缺什么，不复述原文或映射过程；section、commercial_target 等非 spec 条目单独分批写且不传 `extraction_ref`。`evidence.claim.record` 每次登记一行，只传抽取引用，全部登记在同一轮发出。一次调用的参数过长，生成时容易在结尾被截断，整次调用作废。
+- 引文和定位由服务器按 `evidence.extract` 已核对的行自动关联，不要自己拼引文，也不必专门为了拿引用去调用本技能范围外的企业检索工具。
 
 ### 子任务说明（随 evidence.extract 下发给子任务）
 
@@ -146,7 +146,7 @@ preload_when:
 每行一条需求：
 - `kind` 是需求类别：spec、functional、compliance、packaging_labeling、commercial 或 other（不是行结构名）；`statement` 用一句话复述，不改变含义。
 - `artifact_version_id` 填本子任务的原件版本；`locator` 填读到的位置串（如 `line:12`）；`quote` 是该位置上包含这条需求的最短逐字片段。
-- 只有 spec 行带 `spec`，其余各类不带。`spec.key` 与 `spec.parameter` 照原文写项目名，`parameter_id` 留空（映射参数是主循环的事）。原文有数值时 `availability=known`：单个值写 `value` 且 `value_type=number`，"不低于/不超过/A–B" 写 `lower`/`upper` 且不写 `value`；原文没有数值或数值不可读时 `availability=unknown`，值全部留空。`unit` 照原文，没写就留空；工况写 `condition_note`，措辞写 `modality`（只按原文），例外逐字写进 `exceptions`（`{text, applies_to}`），验收方法与判据写 `verification_method`、`acceptance_criterion`。
+- 只有 spec 行带 `spec`，其余各类不带。`spec.key` 与 `spec.parameter` 照原文写项目名，`parameter_id` 留空（映射参数是主循环的事）。原文有数值时 `availability=known`：单个值写 `value` 且 `value_type=number`；"不低于/不超过/A–B" 写 `lower`/`upper` 且不写 `value`；对称偏差如 "±1.5"（无中心基准值）写 `value_type=range`、`lower=-1.5`、`upper=1.5` 且 `value=null`（不要只写 `tolerance` 而把 `value`/`lower`/`upper` 全留空）。定性文字类规格写 `value_type=text` 与 `text_value`（`availability=known`）；不含数值的功能或禁配要求用 `kind=functional` 或 `compliance`（不带 `spec`），不要标成"数值不可读"。原文确应有数值但缺失或扫描不可读时，`availability=unknown` 且 `value`/`lower`/`upper`/`text_value` 全部留空。`unit` 照原文，没写就留空；工况写 `condition_note`，措辞写 `modality`（只按原文），例外逐字写进 `exceptions`（`{text, applies_to}`），验收方法与判据写 `verification_method`、`acceptance_criterion`。
 - 缺单位、缺工况、缺方法、缺判据、数值不可读，写进 `missing`。
 
 原文没有的留空，不换算、不补全、不用译文替换原文。读不了的范围不写进行里，覆盖和未读范围由服务器统计，不猜原因。

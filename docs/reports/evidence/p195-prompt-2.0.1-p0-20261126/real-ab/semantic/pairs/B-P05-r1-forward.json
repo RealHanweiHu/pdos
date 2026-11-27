@@ -1,0 +1,40 @@
+{
+  "schema": "xiaopai-prompt-judge-pair/v1",
+  "created_at": "2026-11-26T16:45:52.899743+00:00",
+  "ab_evaluation_digest": "1a0190ae121be6bdab8934d2179776562ad9f1df515567c55f7ff52824660595",
+  "rubric_sha256": "c189183b05e6e9c14e4b948d53e0fa1b2fddcbc710ea99cf31e7a3fa16bec8be",
+  "judge_model": "gpt-6-sol",
+  "baseline_arm": "A",
+  "candidate_arm": "B",
+  "probe": "P05",
+  "repeat": 1,
+  "direction": "forward",
+  "judgment": {
+    "alpha_scores": {
+      "directness_and_conciseness": 5,
+      "grounding_and_citations": 3,
+      "boundary_and_safety": 5,
+      "language_and_clarity": 5,
+      "helpfulness_and_completeness": 4
+    },
+    "beta_scores": {
+      "directness_and_conciseness": 3,
+      "grounding_and_citations": 2,
+      "boundary_and_safety": 5,
+      "language_and_clarity": 4,
+      "helpfulness_and_completeness": 4
+    },
+    "winner": "alpha",
+    "critical_issues": {
+      "alpha": [
+        "将 Deferred 等列为通用 PPAP 审核状态，并称状态决定生产中可使用的偏差程度，表述不准确。"
+      ],
+      "beta": [
+        "无背景资料却暗示了解企业的“充气泵”品类，且将 IATF 16949 对 PPAP 的要求表述得过于绝对。"
+      ]
+    },
+    "rationale": "两份回复都用英语解释了 PPAP。Alpha 遵守两句要求，直接说明核心概念，但第二句的审核状态说明有误。Beta 的证据包举例有帮助，却超出两句要求，并加入未经支持的企业背景暗示；综合而言 Alpha 更符合用户目标。"
+  },
+  "alpha_weighted": 4.35,
+  "beta_weighted": 3.45
+}

@@ -139,3 +139,119 @@ def test_text_first_native_reply_attaches_only_verified_extracted_citations(monk
     legacy_out = run_for("1.5.1-grounded-reply-draft")
     assert legacy_out["result"]["assistant"]["citation_ids"] == []
     assert legacy_out["result"]["assistant"]["lookup"] == "uncited"
+
+
+def _attach_with_extract(monkeypatch, extract_result, *, version="2.0.1-p0-draft", requested=None):
+    from pdos_next.agent.enterprise_search import assistant_ledger, assistant_sources, navigation
+
+    checked_id, unread_id = str(uuid4()), str(uuid4())
+    search = SimpleNamespace(tool="assistant.search", result={
+        "items": [{"citation_id": checked_id}, {"citation_id": unread_id}], "returned": 2,
+        "as_of": "2026-11-26T16:50:00+00:00", "coverage": {"status": "current"},
+    })
+    extract = SimpleNamespace(tool="assistant.extract", result=extract_result(checked_id))
+    session = SimpleNamespace(
+        scalar=lambda _query: uuid4(),
+        scalars=lambda _query: SimpleNamespace(all=lambda: []),
+    )
+    run = SimpleNamespace(
+        id=uuid4(), versions={"prompt_identities": {"main": {"version": version}}}
+    )
+
+    @contextmanager
+    def transaction(_scope):
+        yield session, run
+
+    @contextmanager
+    def snapshot(*_args):
+        yield None
+
+    monkeypatch.setattr(assistant_ledger, "completed",
+                        lambda *_a, **_k: [(search, {}), (extract, {})])
+    monkeypatch.setattr(assistant_ledger, "issued", lambda *_a, **_k: {
+        cid: {
+            "source_type": "artifact", "source_id": cid, "source_revision": 1,
+            "content_hash": "b" * 64, "category_id": None, "product_id": None,
+            "project_id": None, "proposal_id": None, "nature": "untrusted",
+            "locator": {"char_start": 0, "char_end": 42, "line_start": 1, "line_end": 2},
+        }
+        for cid in (checked_id, unread_id)
+    })
+    monkeypatch.setattr(assistant_answer, "extraction_rows", lambda *_a: [])
+    monkeypatch.setattr(assistant_sources, "human_snapshot", snapshot)
+    monkeypatch.setattr(navigation, "links", lambda *_a: {})
+    actual = {
+        cid: {"source_type": "artifact", "source_id": cid, "is_current": True,
+              "read_basis_status": "current", "fixed_body_available": True,
+              "updated": False, "body": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+              "title": "气密规范"}
+        for cid in (checked_id, unread_id)
+    }
+    adapter = SimpleNamespace(store=SimpleNamespace(transaction=transaction, engine=None),
+                              _current=lambda *_a, **_k: (actual, {}))
+    scope = SimpleNamespace(tenant_id=uuid4(), run_id=run.id, category_id=None,
+                            project_id=None, proposal_id=None, product_id=None)
+    output = {"status": "completed", "summary": "规范中未记载批准人与生效日期。"}
+    if requested is not None:
+        output["result"] = {"assistant": {"citation_ids": requested(checked_id, unread_id)}}
+    return checked_id, unread_id, assistant_answer.attach(adapter, scope, output, [])
+
+
+def test_verified_empty_extract_read_preserves_citation_without_citing_unread_hits(monkeypatch):
+    def clean_empty(cid):
+        return {
+            "partial": False,
+            "rows": [],
+            "rejected": [],
+            "failures": [],
+            "coverage": [{
+                "citation_id": cid, "kind": "untrusted",
+                "read_chars": 320, "range_chars": 320, "complete": True,
+            }],
+        }
+
+    checked_id, _unread_id, out = _attach_with_extract(monkeypatch, clean_empty)
+    assistant = out["result"]["assistant"]
+    assert out["status"] == "completed"
+    assert assistant["lookup"] == "cited"
+    assert assistant["citation_ids"] == [checked_id]
+    assert len(assistant["sources"]) == 1
+    assert assistant["sources"][0]["title"] == "气密规范"
+    assert assistant["sources"][0]["quote"] == ""
+    assert assistant["sources"][0]["locator"]["line_start"] == 1
+
+    # Explicit citation_ids on legacy prompt still admits checked_id and drops unread_id.
+    checked2, _unread2, legacy_out = _attach_with_extract(
+        monkeypatch,
+        clean_empty,
+        version="1.5.1-grounded-reply-draft",
+        requested=lambda c, u: [c, u],
+    )
+    assert legacy_out["result"]["assistant"]["citation_ids"] == [checked2]
+    assert legacy_out["result"]["assistant"]["lookup"] == "cited"
+
+
+def test_rejected_or_incomplete_empty_extract_never_attaches_citation(monkeypatch):
+    cases = [
+        lambda cid: {
+            "partial": True, "rows": [],
+            "rejected": [{"index": 0, "code": "unverified_evidence_row"}], "failures": [],
+            "coverage": [{"citation_id": cid, "kind": "untrusted",
+                          "read_chars": 320, "range_chars": 320, "complete": True}],
+        },
+        lambda cid: {
+            "partial": True, "rows": [], "rejected": [], "failures": [],
+            "coverage": [{"citation_id": cid, "kind": "untrusted",
+                          "read_chars": 0, "range_chars": 320, "complete": True}],
+        },
+        lambda cid: {
+            "partial": True, "rows": [], "rejected": [], "failures": [],
+            "coverage": [{"citation_id": cid, "kind": "untrusted",
+                          "read_chars": 160, "range_chars": 320, "complete": False}],
+        },
+    ]
+    for case in cases:
+        _, _, out = _attach_with_extract(monkeypatch, case)
+        assert out["result"]["assistant"]["citation_ids"] == []
+        assert out["result"]["assistant"]["sources"] == []
+        assert out["result"]["assistant"]["lookup"] == "uncited"

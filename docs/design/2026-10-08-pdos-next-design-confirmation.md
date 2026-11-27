@@ -2972,3 +2972,17 @@ availability=not_applicable（须写理由）只豁免值未知/冲突条件；i
 - 不改变：不可协商项 1–7；P195 规则评分门禁与可选激活策略；不授予 golden-case、T0、模型白名单或发布资格；`/ops/metrics` D213/D349 标签约束。
 - 影响：`server/pdos_next/ops/tracing.py`、`server/pdos_next/agent/governance/{gateway,prompt_admin}.py`、`server/pdos_next/agent/session/call_ledger.py`、`server/pdos_next/workflows/worker.py`、`tools/xiaopai_prompt{,_judge}.py`、`docs/evaluations/xiaopai-prompt-ab-v0/judge_rubric.json`。
 - 判据：`test_tracing.py`（含真实本地 Temporal `ActivityTracing`）、`test_worker_metrics.py`、`test_prompt_admin.py` 与 `test_xiaopai_prompt_judge.py` 全过，[Track A1 交付记录](../reports/evidence/w3-observability-eval/handoff.md)。
+
+<a id="p210"></a>
+
+### P210 试点轻云单机 Compose 部署口径（D210）与公开研究 / 钉钉宿主接线（D62、D64）（用户 2026-11-26 确认方案 A）
+
+- 起因：欠债总表 D210（阿里云托管 vs B15 内网单机分叉）、D62（P47 已定 Tavily + Firecrawl → SearXNG 回退链但 `pdos-next` 仅有 SearXNG 与直连 HTTP）、D64（`OfficialAdapter` 已实现但未接入 API/Worker 默认宿主配置，且需要明确的公网 HTTPS 回调口径）。
+- 决定：
+  1. **D210 试点部署口径定为“轻云单机 Compose”（方案 A）**：单台阿里云轻量应用服务器或 ECS 通过 Docker Compose 托管全部服务（PostgreSQL 16、Temporal 官方镜像自托管且与业务库同 PG 实例分库、FastAPI API、Next.js Web、Temporal Worker、SearXNG 回退、原件隔离解析容器与可选监控探针），前置宿主机 Nginx（或同类反代）提供公网 HTTPS 终结并强制覆写 `X-Real-IP` / `X-Forwarded-For`（满足 D214 登录限流与 D64 钉钉 HTTPS 回调）；检查点保留 30 天（沿用 P78/D88）；FastAPI、Temporal、PG、SearXNG 与 `/ops/metrics` 仅绑定 `127.0.0.1` 或 Docker 内网，不直接暴露公网。域名与 ICP 备案（原 `pdos.beepump.net` 核对或新域名）及实际云上创建、部署与外发启动仍须另行明确授权。
+  2. **D62 Tavily + Firecrawl → SearXNG 回退链与 KMS/Keychain 凭据位（落地 P47）**：扩展 `ResearchConfiguration` 向后兼容原仅 SearXNG 配置，新增可选 `tavily`（搜索）与 `firecrawl`（网页读取与可选备用搜索）配置块，固定官方 HTTPS 端点、仅保存 `secret_arn`（须与 `host.kms.region` 一致）并在端口内即时经 `TenantRuntime.kms` 解析密钥，绝不读取环境变量或把密钥写入 JSON/日志/Workflow 历史。搜索按“Tavily → Firecrawl（如启用搜索）→ SearXNG”逐级回退，**每一跳发送前均单独执行服务器 `egress` 判定并记回执，策略拒绝（`FORBIDDEN_SCOPE`）或运行取消绝不回退**；网页读取对非 PDF 页面先走 Firecrawl `/v2/scrape`（先后校核 `public-web:<host>` 与 `firecrawl` 出站政策，校验返回的 `sourceURL`/`url` 未跳域），失败或遇重定向时回退到既有逐跳直连 `PinnedHTTPTransport`。
+  3. **D64 钉钉 `OfficialAdapter` 宿主接线（落地 P31、P66）**：`HostConfiguration` 新增可选 `dingtalk` 块（`public_base_url`、`redirect_uri`、`timeout_seconds`，要求显式 `https://` 且两者同源、零凭据）；应用 `appSecret` 继续登记在 `dingtalk_applications.secret_arn` 并由共享 `TenantRuntime.kms` 解析。API（`create_app`）与 Worker（`workflows/worker.py`）在未显式注入 `dingtalk_runtime` 时自动按 `PDOS_TENANT_RUNTIME_CONFIG` 装配 `ChannelRuntime` 与 `OfficialAdapter`（`trust_env=False, follow_redirects=False`，可选复用 `HostConfiguration.egress` 代理）；配置缺失或异常时不阻断其余业务接口，进程退出时关闭 HTTP 客户端。
+  4. **离线自检与本地 Keychain 录入指引**：提供 `tools/check_integrations_config.py` 只读校验宿主配置与 KMS/Keychain `current_version()` 就绪状态（不解密密钥、不发外部请求），并更新发布/备份/监控/公开研究手册。
+- 不改变：不可协商项 1–7；P26 出站判定与回执记录；P31 钉钉按提问人权限、默认私发与受众核对；P47 抓不到标“未获取”不编造；D216 境外服务商出站政策若加严仍须另立记录；云上操作、真实外发与生产开通的明确授权边界不变。
+- 影响：`server/pdos_next/agent/research/{providers,runtime,service,__init__}.py`、`server/pdos_next/agent/model_configuration/host.py`、`server/pdos_next/integrations/dingtalk/host.py`、`server/pdos_next/api.py`、`server/pdos_next/workflows/worker.py`、`infra/{compose.pilot.yaml,nginx/pdos-pilot.conf,pilot.env.example,docker/}`、`config/tenant-runtime.example.json`、`tools/check_integrations_config.py` 及对应测试与运维手册。
+- 判据：离线单测覆盖 Tavily/Firecrawl/SearXNG 回退链、策略拒绝不回退、Firecrawl 重定向回退与密钥脱敏、钉钉宿主装配/同源校验/资源关闭、自检脚本零外网校验，Ruff 与 `validate_contracts.py` 通过。

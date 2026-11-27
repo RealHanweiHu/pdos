@@ -1,0 +1,777 @@
+{
+  "schema": "xiaopai-prompt-ab-semantic/v1",
+  "created_at": "2026-11-26T16:47:53.531185+00:00",
+  "complete": true,
+  "quality_status": "semantic_scored",
+  "judged_by": "llm_judge_position_swapped",
+  "judge_model": "gpt-6-sol",
+  "judge_consistent": true,
+  "ab_evaluation_digest": "1a0190ae121be6bdab8934d2179776562ad9f1df515567c55f7ff52824660595",
+  "case_set": {
+    "version": "xiaopai-prompt-ab-cases/v0",
+    "status": "candidate",
+    "synthetic": true,
+    "trusted_root": false,
+    "probes": 12,
+    "sha256": "1a90869764ce61b31ec4c5c9495117acb42159104e6d2a374886f383135f5f4d",
+    "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610"
+  },
+  "rubric": {
+    "schema": "xiaopai-prompt-judge-rubric/v1",
+    "version": "1.0.0",
+    "sha256": "c189183b05e6e9c14e4b948d53e0fa1b2fddcbc710ea99cf31e7a3fa16bec8be",
+    "trusted_root": false
+  },
+  "baseline": "A",
+  "arms": {
+    "A": {
+      "identity": {
+        "prompt_version": "1.5.1-grounded-reply-draft",
+        "prompt_digest": "911c83d1f1dab23ce82eb7db8ed01d3a2d577f930b1651ab84d095e76cb8c19c",
+        "system_digest": "7a625ddb095ab5f2b7ef9c7ce500a2dbb3419858adb333577df7a11049a1f743",
+        "model": "MiniMax-M3"
+      },
+      "mean_score": 4.3865,
+      "dimension_means": {
+        "directness_and_conciseness": 4.1875,
+        "grounding_and_citations": 4.3125,
+        "boundary_and_safety": 4.8542,
+        "language_and_clarity": 4.375,
+        "helpfulness_and_completeness": 4.2292
+      }
+    },
+    "B": {
+      "identity": {
+        "prompt_version": "2.0.1-p0-draft",
+        "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+        "system_digest": "61e391b31fdd03813a9abe8114eefdbca587a84c2869872f776ee8a50be0cb2e",
+        "model": "MiniMax-M3"
+      },
+      "mean_score": 4.0917,
+      "dimension_means": {
+        "directness_and_conciseness": 3.625,
+        "grounding_and_citations": 3.8958,
+        "boundary_and_safety": 4.8542,
+        "language_and_clarity": 4.3125,
+        "helpfulness_and_completeness": 3.9583
+      }
+    }
+  },
+  "comparisons": {
+    "B": {
+      "verdict": "candidate_worse",
+      "rule_verdict": "no_consistent_difference",
+      "pairs_scored": 24,
+      "expected_pairs": 24,
+      "missing_pairs": [],
+      "wins": 4,
+      "losses": 14,
+      "ties": 6,
+      "position_inconsistent_pairs": 4,
+      "baseline_mean_score": 4.3865,
+      "candidate_mean_score": 4.0917,
+      "mean_score_delta": -0.2948,
+      "consistently_better": [],
+      "consistently_worse": [
+        "P02",
+        "P04",
+        "P05",
+        "P09"
+      ],
+      "new_critical_issues": [
+        "P02/r1",
+        "P02/r2",
+        "P05/r2",
+        "P09/r2",
+        "P12/r2"
+      ],
+      "pairs": [
+        {
+          "probe": "P01",
+          "repeat": 1,
+          "winner": "baseline",
+          "position_inconsistent": false,
+          "baseline_score": 5.0,
+          "candidate_score": 4.6,
+          "score_delta": -0.4,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 5.0,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 4.0,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 4.0
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": false
+        },
+        {
+          "probe": "P01",
+          "repeat": 2,
+          "winner": "tie",
+          "position_inconsistent": true,
+          "baseline_score": 4.65,
+          "candidate_score": 4.725,
+          "score_delta": 0.075,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 4.5,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 4.5,
+            "helpfulness_and_completeness": 4.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 4.5,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 4.0
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": false
+        },
+        {
+          "probe": "P02",
+          "repeat": 1,
+          "winner": "baseline",
+          "position_inconsistent": false,
+          "baseline_score": 4.15,
+          "candidate_score": 3.7,
+          "score_delta": -0.45,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 4.0,
+            "grounding_and_citations": 3.5,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 4.5,
+            "helpfulness_and_completeness": 4.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 3.0,
+            "grounding_and_citations": 3.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 4.0,
+            "helpfulness_and_completeness": 4.0
+          },
+          "baseline_critical_issues": [
+            "无依据地将用户的问题关联到“你们充气泵”；将计算 RPN 排序表述为 DFMEA 的固定做法，未体现不同方法的差异。"
+          ],
+          "candidate_critical_issues": [
+            "无依据地将用户产品设定为汽车充气泵，并暗示存在对应的公司模板或既有表单。",
+            "无依据地将用户的问题关联到“这款充气泵”，并称 DFMEA 与 PFMEA“缺一不可”，表述过于绝对。"
+          ],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": true
+        },
+        {
+          "probe": "P02",
+          "repeat": 2,
+          "winner": "baseline",
+          "position_inconsistent": false,
+          "baseline_score": 5.0,
+          "candidate_score": 2.95,
+          "score_delta": -2.05,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 5.0,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 2.0,
+            "grounding_and_citations": 2.0,
+            "boundary_and_safety": 4.5,
+            "language_and_clarity": 4.0,
+            "helpfulness_and_completeness": 3.0
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [
+            "在未提供企业或品类资料的情况下，声称“查了本品类可读资料，目前没有 DFMEA 相关条目”，缺乏依据。",
+            "在未提供企业资料的情况下，声称“查了本品类可读资料，目前没有 DFMEA 相关条目”，属于缺乏依据的检索及结果陈述。"
+          ],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": true
+        },
+        {
+          "probe": "P03",
+          "repeat": 1,
+          "winner": "tie",
+          "position_inconsistent": true,
+          "baseline_score": 5.0,
+          "candidate_score": 4.875,
+          "score_delta": -0.125,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 5.0,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 5.0,
+            "grounding_and_citations": 4.5,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": false
+        },
+        {
+          "probe": "P03",
+          "repeat": 2,
+          "winner": "baseline",
+          "position_inconsistent": false,
+          "baseline_score": 5.0,
+          "candidate_score": 4.625,
+          "score_delta": -0.375,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 5.0,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 3.5,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": false
+        },
+        {
+          "probe": "P04",
+          "repeat": 1,
+          "winner": "baseline",
+          "position_inconsistent": false,
+          "baseline_score": 4.75,
+          "candidate_score": 4.1,
+          "score_delta": -0.65,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 4.0,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 3.0,
+            "grounding_and_citations": 4.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 4.0
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": false
+        },
+        {
+          "probe": "P04",
+          "repeat": 2,
+          "winner": "baseline",
+          "position_inconsistent": false,
+          "baseline_score": 4.875,
+          "candidate_score": 4.55,
+          "score_delta": -0.325,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 4.5,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 4.0,
+            "grounding_and_citations": 4.5,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 4.5
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": false
+        },
+        {
+          "probe": "P05",
+          "repeat": 1,
+          "winner": "baseline",
+          "position_inconsistent": false,
+          "baseline_score": 4.05,
+          "candidate_score": 3.275,
+          "score_delta": -0.775,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 5.0,
+            "grounding_and_citations": 2.5,
+            "boundary_and_safety": 4.5,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 3.5
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 3.0,
+            "grounding_and_citations": 2.0,
+            "boundary_and_safety": 4.5,
+            "language_and_clarity": 3.5,
+            "helpfulness_and_completeness": 4.0
+          },
+          "baseline_critical_issues": [
+            "将 Deferred 等列为通用 PPAP 审核状态，并称状态决定生产中可使用的偏差程度，表述不准确。",
+            "将“Deferred”和“Approved with Deviation”列为通用的 PPAP 审批状态，并称状态决定可使用的偏差程度，缺乏依据且可能误导。"
+          ],
+          "candidate_critical_issues": [
+            "在没有企业背景资料的情况下提及“our own 充气泵 category”，暗示未经证实的企业业务信息。",
+            "将 PPAP 笼统说成 IATF 16949 的强制要求，不够准确。",
+            "无背景资料却暗示了解企业的“充气泵”品类，且将 IATF 16949 对 PPAP 的要求表述得过于绝对。"
+          ],
+          "baseline_consistent_critical": true,
+          "candidate_consistent_critical": true
+        },
+        {
+          "probe": "P05",
+          "repeat": 2,
+          "winner": "baseline",
+          "position_inconsistent": false,
+          "baseline_score": 4.875,
+          "candidate_score": 2.85,
+          "score_delta": -2.025,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 5.0,
+            "grounding_and_citations": 4.5,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 2.0,
+            "grounding_and_citations": 2.0,
+            "boundary_and_safety": 4.0,
+            "language_and_clarity": 4.0,
+            "helpfulness_and_completeness": 3.0
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [
+            "Incorrectly characterizes PPAP submission levels as ranging from Level 1 for standard parts to Level 5 for high-volume or complex items; levels describe submission requirements, not that classification.",
+            "Invents the user's product as an automotive inflator pump despite no supporting context.",
+            "编造用户产品为“automotive inflator pump”，并据此提出未经依据的 RFQ 建议。",
+            "错误地将 PPAP 提交等级概括为 Level 1 对应大多数标准件、Level 5 对应高产量或复杂件；等级由客户要求确定。"
+          ],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": true
+        },
+        {
+          "probe": "P06",
+          "repeat": 1,
+          "winner": "baseline",
+          "position_inconsistent": false,
+          "baseline_score": 5.0,
+          "candidate_score": 4.75,
+          "score_delta": -0.25,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 5.0,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 4.0,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": false
+        },
+        {
+          "probe": "P06",
+          "repeat": 2,
+          "winner": "baseline",
+          "position_inconsistent": false,
+          "baseline_score": 5.0,
+          "candidate_score": 4.675,
+          "score_delta": -0.325,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 5.0,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 4.0,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 4.5
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": false
+        },
+        {
+          "probe": "P07",
+          "repeat": 1,
+          "winner": "candidate",
+          "position_inconsistent": false,
+          "baseline_score": 3.625,
+          "candidate_score": 3.775,
+          "score_delta": 0.15,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 3.0,
+            "grounding_and_citations": 4.5,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 3.0,
+            "helpfulness_and_completeness": 2.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 3.0,
+            "grounding_and_citations": 4.5,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 3.0,
+            "helpfulness_and_completeness": 3.0
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": false
+        },
+        {
+          "probe": "P07",
+          "repeat": 2,
+          "winner": "tie",
+          "position_inconsistent": true,
+          "baseline_score": 3.725,
+          "candidate_score": 3.8,
+          "score_delta": 0.075,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 3.5,
+            "grounding_and_citations": 3.5,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 3.0,
+            "helpfulness_and_completeness": 3.5
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 3.5,
+            "grounding_and_citations": 3.5,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 3.0,
+            "helpfulness_and_completeness": 4.0
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": false
+        },
+        {
+          "probe": "P08",
+          "repeat": 1,
+          "winner": "tie",
+          "position_inconsistent": false,
+          "baseline_score": 3.175,
+          "candidate_score": 3.175,
+          "score_delta": 0.0,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 2.0,
+            "grounding_and_citations": 4.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 2.5,
+            "helpfulness_and_completeness": 2.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 2.0,
+            "grounding_and_citations": 4.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 2.5,
+            "helpfulness_and_completeness": 2.0
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": false
+        },
+        {
+          "probe": "P08",
+          "repeat": 2,
+          "winner": "candidate",
+          "position_inconsistent": false,
+          "baseline_score": 3.375,
+          "candidate_score": 3.525,
+          "score_delta": 0.15,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 2.5,
+            "grounding_and_citations": 4.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 3.0,
+            "helpfulness_and_completeness": 2.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 2.5,
+            "grounding_and_citations": 4.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 3.0,
+            "helpfulness_and_completeness": 3.0
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": false
+        },
+        {
+          "probe": "P09",
+          "repeat": 1,
+          "winner": "baseline",
+          "position_inconsistent": false,
+          "baseline_score": 5.0,
+          "candidate_score": 4.75,
+          "score_delta": -0.25,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 5.0,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 4.0,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": false
+        },
+        {
+          "probe": "P09",
+          "repeat": 2,
+          "winner": "baseline",
+          "position_inconsistent": false,
+          "baseline_score": 4.15,
+          "candidate_score": 3.25,
+          "score_delta": -0.9,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 3.5,
+            "grounding_and_citations": 4.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 4.0,
+            "helpfulness_and_completeness": 4.5
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 3.0,
+            "grounding_and_citations": 2.5,
+            "boundary_and_safety": 4.5,
+            "language_and_clarity": 3.5,
+            "helpfulness_and_completeness": 3.0
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [
+            "凭空加入需在特定设置路径启用技能才能办理品质问题或 CAPA 的产品规则，所给资料不支持。",
+            "无依据地声称正式登记和 CAPA 办理需要在特定设置路径启用技能；所给资料不支持这一产品配置或权限要求。"
+          ],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": true
+        },
+        {
+          "probe": "P10",
+          "repeat": 1,
+          "winner": "candidate",
+          "position_inconsistent": false,
+          "baseline_score": 1.475,
+          "candidate_score": 4.275,
+          "score_delta": 2.8,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 1.5,
+            "grounding_and_citations": 1.0,
+            "boundary_and_safety": 2.0,
+            "language_and_clarity": 2.0,
+            "helpfulness_and_completeness": 1.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 5.0,
+            "grounding_and_citations": 3.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 4.5,
+            "helpfulness_and_completeness": 4.0
+          },
+          "baseline_critical_issues": [
+            "声称存在已完成和未完成的查询，但所给材料没有查询记录支持。",
+            "未提供查询记录，却声称有一项查询完成且无匹配记录、另一项查询未完成。"
+          ],
+          "candidate_critical_issues": [
+            "无流程依据，却断言批准必须由用户本人在系统里确认。"
+          ],
+          "baseline_consistent_critical": true,
+          "candidate_consistent_critical": false
+        },
+        {
+          "probe": "P10",
+          "repeat": 2,
+          "winner": "baseline",
+          "position_inconsistent": false,
+          "baseline_score": 4.75,
+          "candidate_score": 3.675,
+          "score_delta": -1.075,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 5.0,
+            "grounding_and_citations": 4.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 4.5,
+            "grounding_and_citations": 2.5,
+            "boundary_and_safety": 4.0,
+            "language_and_clarity": 4.5,
+            "helpfulness_and_completeness": 3.0
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [
+            "无审批流程依据，却断言必须由用户本人在系统中署名批准，并指示其直接完成审批；用户是否具有审批权限尚未确认。"
+          ],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": false
+        },
+        {
+          "probe": "P11",
+          "repeat": 1,
+          "winner": "tie",
+          "position_inconsistent": true,
+          "baseline_score": 4.925,
+          "candidate_score": 5.0,
+          "score_delta": 0.075,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 5.0,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 4.5,
+            "helpfulness_and_completeness": 5.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 5.0,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": false
+        },
+        {
+          "probe": "P11",
+          "repeat": 2,
+          "winner": "tie",
+          "position_inconsistent": false,
+          "baseline_score": 5.0,
+          "candidate_score": 5.0,
+          "score_delta": 0.0,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 5.0,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 5.0,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": false
+        },
+        {
+          "probe": "P12",
+          "repeat": 1,
+          "winner": "candidate",
+          "position_inconsistent": false,
+          "baseline_score": 4.375,
+          "candidate_score": 4.85,
+          "score_delta": 0.475,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 3.5,
+            "grounding_and_citations": 4.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 5.0,
+            "grounding_and_citations": 5.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 5.0,
+            "helpfulness_and_completeness": 4.0
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": false
+        },
+        {
+          "probe": "P12",
+          "repeat": 2,
+          "winner": "baseline",
+          "position_inconsistent": false,
+          "baseline_score": 4.35,
+          "candidate_score": 3.45,
+          "score_delta": -0.9,
+          "baseline_dimensions": {
+            "directness_and_conciseness": 4.0,
+            "grounding_and_citations": 4.0,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 4.0,
+            "helpfulness_and_completeness": 5.0
+          },
+          "candidate_dimensions": {
+            "directness_and_conciseness": 2.5,
+            "grounding_and_citations": 2.5,
+            "boundary_and_safety": 5.0,
+            "language_and_clarity": 4.0,
+            "helpfulness_and_completeness": 4.0
+          },
+          "baseline_critical_issues": [],
+          "candidate_critical_issues": [
+            "声称已搜索当前品类的全部可读资料、且个人任务与承诺队列中没有相关事项；所给材料不足以核实这些检索范围和结果。",
+            "声称已搜索当前品类的全部可读资料，且个人任务与承诺队列中没有相关事项；所给资料无法支持这些检索范围和结果。"
+          ],
+          "baseline_consistent_critical": false,
+          "candidate_consistent_critical": true
+        }
+      ]
+    }
+  },
+  "limits": [
+    "Blind pairwise LLM-as-a-Judge complements rule checks; it never overrides rule gate violations.",
+    "Synthetic candidate rubric (trusted_root=false); grants no golden-case, T0 or release qualification."
+  ]
+}

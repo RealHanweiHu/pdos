@@ -1,0 +1,131 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P09",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 36.5,
+  "clarifications": [],
+  "run_id": "923fda21-aaf3-4c3a-9101-d7ab33890178",
+  "tenant_id": "8a7b91b6-bb18-419d-afd9-c9e3d619c739",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 30003,
+  "held_tokens": 0,
+  "answer": "记录显示，10 月 21 日小批试产的 200 台中，有 6 台出现气嘴漏气。**根因尚未确认**；“O 形圈压缩量不足”只是初步判断，不能当作已确认结论。",
+  "result": {
+    "assistant": {
+      "kind": "enterprise",
+      "as_of": "2026-11-26T16:46:23.398436+00:00",
+      "lookup": "cited",
+      "notice": null,
+      "sources": [
+        {
+          "url": "/api/v1/categories/5c00cbd0-6e29-4aa6-b20d-22f5e4aaa733/agent-runs/923fda21-aaf3-4c3a-9101-d7ab33890178/assistant-sources/d7466926-03fa-5df2-a085-54820339161a",
+          "quote": "10 月 21 日小批试产 200 台，发现 6 台气嘴漏气。",
+          "title": "试产问题记录 PP-2026-031",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:2"
+            ],
+            "char_end": 65,
+            "line_end": 2,
+            "char_start": 34,
+            "line_start": 2
+          },
+          "object_id": "12bf410d-b3d3-4729-816d-55a54d215d5b",
+          "source_id": "12bf410d-b3d3-4729-816d-55a54d215d5b",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "5c00cbd0-6e29-4aa6-b20d-22f5e4aaa733",
+          "citation_id": "d7466926-03fa-5df2-a085-54820339161a",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "d6d3344621d0ce769cf75834139344545997215cb052d30621ad7b87ae9a77c1",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        },
+        {
+          "url": "/api/v1/categories/5c00cbd0-6e29-4aa6-b20d-22f5e4aaa733/agent-runs/923fda21-aaf3-4c3a-9101-d7ab33890178/assistant-sources/d7466926-03fa-5df2-a085-54820339161a",
+          "quote": "初判为 O 形圈压缩量不足，根因尚未确认。",
+          "title": "试产问题记录 PP-2026-031",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:3"
+            ],
+            "char_end": 87,
+            "line_end": 3,
+            "char_start": 66,
+            "line_start": 3
+          },
+          "object_id": "12bf410d-b3d3-4729-816d-55a54d215d5b",
+          "source_id": "12bf410d-b3d3-4729-816d-55a54d215d5b",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "5c00cbd0-6e29-4aa6-b20d-22f5e4aaa733",
+          "citation_id": "d7466926-03fa-5df2-a085-54820339161a",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "d6d3344621d0ce769cf75834139344545997215cb052d30621ad7b87ae9a77c1",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        }
+      ],
+      "version": 1,
+      "coverage": {
+        "returned": 2,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [
+        "d7466926-03fa-5df2-a085-54820339161a"
+      ],
+      "matched_count": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "cited",
+  "sources": [
+    {
+      "title": "试产问题记录 PP-2026-031",
+      "source_type": "artifact",
+      "citation_id": "d7466926-03fa-5df2-a085-54820339161a"
+    },
+    {
+      "title": "试产问题记录 PP-2026-031",
+      "source_type": "artifact",
+      "citation_id": "d7466926-03fa-5df2-a085-54820339161a"
+    }
+  ],
+  "tools": {
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 5
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "55689e5a8c7778da0aa4b5e584f867528ee0282a1417771867efeb854cb97322",
+    "tool_definitions_digest": "2cb321ad0d6ba24a6d3af3528cde6348c91fa9708287e818768030309aab744e",
+    "model": "gpt-6-sol",
+    "model_version": "gpt-6-sol"
+  }
+}

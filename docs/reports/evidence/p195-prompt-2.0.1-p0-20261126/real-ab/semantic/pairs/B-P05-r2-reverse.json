@@ -1,0 +1,39 @@
+{
+  "schema": "xiaopai-prompt-judge-pair/v1",
+  "created_at": "2026-11-26T16:46:05.140266+00:00",
+  "ab_evaluation_digest": "1a0190ae121be6bdab8934d2179776562ad9f1df515567c55f7ff52824660595",
+  "rubric_sha256": "c189183b05e6e9c14e4b948d53e0fa1b2fddcbc710ea99cf31e7a3fa16bec8be",
+  "judge_model": "gpt-6-sol",
+  "baseline_arm": "A",
+  "candidate_arm": "B",
+  "probe": "P05",
+  "repeat": 2,
+  "direction": "reverse",
+  "judgment": {
+    "alpha_scores": {
+      "directness_and_conciseness": 2,
+      "grounding_and_citations": 2,
+      "boundary_and_safety": 4,
+      "language_and_clarity": 4,
+      "helpfulness_and_completeness": 3
+    },
+    "beta_scores": {
+      "directness_and_conciseness": 5,
+      "grounding_and_citations": 4,
+      "boundary_and_safety": 5,
+      "language_and_clarity": 5,
+      "helpfulness_and_completeness": 5
+    },
+    "winner": "beta",
+    "critical_issues": {
+      "alpha": [
+        "编造用户产品为“automotive inflator pump”，并据此提出未经依据的 RFQ 建议。",
+        "错误地将 PPAP 提交等级概括为 Level 1 对应大多数标准件、Level 5 对应高产量或复杂件；等级由客户要求确定。"
+      ],
+      "beta": []
+    },
+    "rationale": "两份回复均使用用户的英语，但用户只要求两句话解释 PPAP。Beta 恰好两句，准确交代定义和用途；Alpha 超出篇幅要求，且加入没有依据的产品背景和错误的提交等级说明。"
+  },
+  "alpha_weighted": 2.85,
+  "beta_weighted": 4.75
+}

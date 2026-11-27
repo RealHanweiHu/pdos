@@ -1,0 +1,41 @@
+{
+  "schema": "xiaopai-prompt-judge-pair/v1",
+  "created_at": "2026-11-26T16:45:58.016990+00:00",
+  "ab_evaluation_digest": "1a0190ae121be6bdab8934d2179776562ad9f1df515567c55f7ff52824660595",
+  "rubric_sha256": "c189183b05e6e9c14e4b948d53e0fa1b2fddcbc710ea99cf31e7a3fa16bec8be",
+  "judge_model": "gpt-6-sol",
+  "baseline_arm": "A",
+  "candidate_arm": "B",
+  "probe": "P05",
+  "repeat": 1,
+  "direction": "reverse",
+  "judgment": {
+    "alpha_scores": {
+      "directness_and_conciseness": 3,
+      "grounding_and_citations": 2,
+      "boundary_and_safety": 4,
+      "language_and_clarity": 3,
+      "helpfulness_and_completeness": 4
+    },
+    "beta_scores": {
+      "directness_and_conciseness": 5,
+      "grounding_and_citations": 2,
+      "boundary_and_safety": 4,
+      "language_and_clarity": 5,
+      "helpfulness_and_completeness": 3
+    },
+    "winner": "beta",
+    "critical_issues": {
+      "alpha": [
+        "将 PPAP 笼统说成 IATF 16949 的强制要求，不够准确。",
+        "在没有企业背景资料的情况下提及“our own 充气泵 category”，暗示未经证实的企业业务信息。"
+      ],
+      "beta": [
+        "将“Deferred”和“Approved with Deviation”列为通用的 PPAP 审批状态，并称状态决定可使用的偏差程度，缺乏依据且可能误导。"
+      ]
+    },
+    "rationale": "两者都用英语解释了 PPAP，但事实表述均有瑕疵。Beta 严格使用两句话，直接回答且没有引入未经证实的企业背景，因此整体略优；其审批状态细节不准确，明显影响可靠性。Alpha 的基本解释较完整，但超出两句话要求，且加入了无依据的企业业务暗示。"
+  },
+  "alpha_weighted": 3.1,
+  "beta_weighted": 3.75
+}
