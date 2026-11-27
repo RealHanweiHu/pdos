@@ -109,13 +109,14 @@ def test_create_finite_synthetic_manufacturing_browser_seed(
     with Session(setup.admin) as session:
         product = session.get(Product, setup.product)
         assert product is not None and product.tenant_id == setup.tenant
+        assert product.category_id == setup.category
         assert product.owner_id == setup.human
         product_revision, product_name = product.revision, product.name
         login = session.get(LoginSession, digest(token))
         grant = session.scalar(
             select(Grant).where(
                 Grant.tenant_id == setup.tenant,
-                Grant.product_id == setup.product,
+                Grant.category_id == setup.category,
                 Grant.principal_id == setup.human,
             )
         )
@@ -125,7 +126,10 @@ def test_create_finite_synthetic_manufacturing_browser_seed(
         login_until, grant_until = login.expires_at, grant.expires_at
         grant_id, grant_epoch = str(grant.id), grant.access_epoch
     facts, fact_deadlines = [], []
-    with tenant_session(setup.engine, setup.tenant) as session:
+    with tenant_session(
+        setup.engine, setup.tenant, actor_id=setup.ctx.actor_id,
+        requester_id=setup.ctx.requester_id, category_id=setup.category,
+    ) as session:
         stored = list(
             session.scalars(
                 select(ProfessionalFact).where(
