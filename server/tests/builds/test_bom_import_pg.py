@@ -289,9 +289,10 @@ def test_import_converts_by_code_waits_for_dispositions_and_saves_one_confirmed_
     assert changed["RD-200"]["fields"] == ["quantity", "reference_designators", "alternates"]
     assert changed["RD-200"]["designators"] == {"added": ["R4"], "removed": []}
     assert changed["RD-200"]["alternates"] == {"added": ["RD-300 / Capacitor"], "removed": []}
-    # P113: a declaration is not a qualification; approvals are not connected here (D433).
+    # A declared alternate has no qualification until a named Build approval exists.
     alternate_rule = next(r for r in page["rules"]["rules"] if r["code"] == "unqualified_alternate")
-    assert alternate_rule["status"] == "unknown" and alternate_rule["count"] == 1
+    assert alternate_rule["status"] == "warn" and alternate_rule["count"] == 1
+    assert alternate_rule["items"][0]["approval"] == "missing"
     saved_v2 = boms(work)[second_id]
     assert saved_v2["import_basis"]["dropped_alternates"] == [
         {"row": 5, "alternates": [{"value": "RD-999", "reason": "不是本型号已有、可用的物料"}]}
