@@ -336,8 +336,9 @@ class BoundHost:
     def collect_subtask(self, scope, work):
         from pdos_next.agent.subtasks.runtime import source_call
 
-        name, arguments, intent, source, state = source_call(self.store, scope, work["call_id"],
-                                                             allow_terminal=bool(work.get("failed")))
+        name, arguments, intent, source, state, error_code = source_call(
+            self.store, scope, work["call_id"], allow_terminal=bool(work.get("failed")),
+        )
         spec = self.adapters.tool_registry.get(name)
         if not spec.subtask or work["execution_key"] != intent:
             raise DomainError("FORBIDDEN_SCOPE", "子任务结算引用无效。")
@@ -346,6 +347,8 @@ class BoundHost:
 
             if state == "started":
                 self.store.release_call(scope, UUID(work["call_id"]), error="SOURCE_UNAVAILABLE")
+            if state == "failed" and error_code == "FORBIDDEN_SCOPE":
+                raise DomainError("FORBIDDEN_SCOPE", "当前授权不允许完成该隔离子任务。", 403)
             code = "EXTERNAL_OUTCOME_UNKNOWN" if state == "unknown" else "SOURCE_UNAVAILABLE"
             raise DomainError(code, "隔离子任务未完成，已办理动作保留。")
         if state != "completed" or name not in self.adapters.read_restores:

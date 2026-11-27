@@ -220,11 +220,11 @@ def source_call(store, scope, call_id, *, allow_terminal=False):
         arguments = requested.get("arguments")
         if not isinstance(arguments, dict) or digest([call.tool, arguments]) != call.input_digest:
             raise DomainError("FORBIDDEN_SCOPE", "子任务与已认领的工具输入不同。")
-        return call.tool, arguments, call.call_key, source, call.state
+        return call.tool, arguments, call.call_key, source, call.state, call.error_code
 
 
 def step(host, scope, work, node):
-    name, arguments, intent, source, state = source_call(host.store, scope, work["call_id"])
+    name, arguments, intent, source, state, _ = source_call(host.store, scope, work["call_id"])
     spec = host.adapters.tool_registry.get(name)
     if not spec.subtask or intent != work["execution_key"]:
         raise DomainError("FORBIDDEN_SCOPE", "子任务执行引用无效。")
