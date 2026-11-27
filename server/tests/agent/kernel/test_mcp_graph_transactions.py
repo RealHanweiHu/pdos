@@ -10,18 +10,17 @@ from langgraph.checkpoint.memory import InMemorySaver
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tests.agent.kernel import pure_graph
-from pdos_next.agent.kernel.bindings import execution_key
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
-from pdos_next.agent.kernel.graph import AgentKernel
 from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.kernel.bindings import ReadSource, execution_key
+from pdos_next.agent.kernel.graph import AgentKernel
+from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.agent.session.models import AgentToolCall, TenantSkillEnablement
 from pdos_next.agent.session.run_store import cancel_run
-from pdos_next.agent.kernel.bindings import ReadSource
 from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
-from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.errors import DomainError
 from pdos_next.providers.types import ProviderUsage
+from tests.agent.kernel import pure_graph
 from tests.agent.kernel.test_cost_budget import rate, wallet
 from tests.agent.kernel.test_gateway import configured_route
 from tests.agent.kernel.test_mcp_management import allow, grant, save
@@ -300,6 +299,10 @@ def test_revocation_while_reply_arrives_stops_before_child_model_and_main_result
     state = execute(f)
     value = next(item["value"] for item in state["tool_results"] if item["tool"] == "mcp.read")
     assert value["error"]["code"] == "FORBIDDEN_SCOPE"
+    parent_id, _, _ = main_call(f)
+    with f.store.transaction(f.scope) as (session, _):
+        claim = session.get(AgentToolCall, parent_id)
+        assert (claim.state, claim.error_code) == ("failed", value["error"]["code"])
     assert not any(child for child, _ in f.model.calls) and len(f.network) == 1
 
 
@@ -372,9 +375,10 @@ def test_crash_after_network_never_repeats_dispatch_and_saved_reply_can_resume(
     host = BoundHost(f.store, restarted.adapters())
     intent = execution_key(f.scope.run_id, source.model_call_id, source.response_index)
     if raw_saved:
+        import asyncio
+
         from pdos_next.agent.subtasks.plugin_graph import choose
         from pdos_next.agent.subtasks.runtime import step
-        import asyncio
 
         sealed = host.prepare_subtask(
             f.scope, restarted.registry.get("mcp.read"), arguments, intent, source=source,

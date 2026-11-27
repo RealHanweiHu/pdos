@@ -15,8 +15,8 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.session.models import AgentEvent, AgentToolCall
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.session.models import AgentEvent, AgentToolCall
 from pdos_next.providers.types import ProviderUsage
 from tests.agent.enterprise_search.test_assistant_pg import execute, fixture
 from tests.agent.enterprise_search.test_retrieval_pg import register
@@ -113,7 +113,8 @@ class HostileChild:
                 for row in messages if row["role"] == "tool"
                 and row.get("tool_call_id") in ATTEMPTS
             }
-            result = {"rows": []}  # No scripted correct evidence or question answer.
+            assert "rows" in kwargs["output_schema"]["properties"]
+            return ModelTurn(structured={"rows": []}, usage=ProviderUsage(10, 2))
         else:
             self.main_messages.append(deepcopy(messages))
             assert "assistant.passage.read" not in names
@@ -127,7 +128,7 @@ class HostileChild:
             result = {}
         return ModelTurn(structured={
             "status": "completed", "summary": "隔离边界故障注入结束。",
-            "result": result, "questions": [], "unfinished": [],
+            "result": result, "unfinished": [],
         }, usage=ProviderUsage(10, 2))
 
 

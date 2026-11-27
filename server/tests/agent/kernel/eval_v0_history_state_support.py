@@ -7,26 +7,26 @@ from collections import deque
 from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
-from types import SimpleNamespace
 from uuid import UUID, uuid4
 
 from pdos_agent_runtime.graph import in_registered_agent_graph
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tests.agent.kernel import pure_graph
-from pdos_next.agent.enterprise_search.indexing import project
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
+from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.enterprise_search.indexing import project
 from pdos_next.agent.kernel.disclosure import disclosure
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.kernel.types import ModelTurn, ToolCall, reply_channels
 from pdos_next.agent.session.models import AgentRun, AgentToolCall
-from pdos_next.agent.domain_bindings.tools import default_registry
-from pdos_next.agent.kernel.types import ModelTurn, ToolCall, WireAgentOutput
+from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
 from pdos_next.core.models import Artifact
 from pdos_next.domain.categories.preproject.category_models import KnowledgeEntry
 from pdos_next.providers.types import ProviderUsage
 from tests.agent.enterprise_search.test_retrieval_pg import register, session_for
+from tests.agent.kernel import pure_graph
+from tests.agent.kernel.native_wire import wire_context
 from tests.agent.kernel.test_context_corrections_pg import edit, read_state, work_path
 from tests.agent.kernel.test_gateway import configured_route
 from tests.agent.kernel.test_run_continuation import scope
@@ -121,10 +121,8 @@ class ScriptedProvider:
         assert route.base_url == "https://synthetic-provider.test/v1"
         # A category run (no bound project) is not shown project reads; a run bound
         # to a project (CTX-04) is (P76 item 4a). Either way no write is disclosed.
-        bound = "bound" if self.project_run else None
-        run_scope = SimpleNamespace(category_id="bound", product_id=bound, project_id=bound)
-        assert tools == disclosure(default_registry(), "main", (), scope=run_scope)
-        assert output_schema == WireAgentOutput.model_json_schema()
+        assert tools == self.expected_tools
+        assert output_schema == self.expected_schema
         self.requests.append(deepcopy(messages))
         phase, self.calls = self.calls, self.calls + 1
 
@@ -148,7 +146,7 @@ class ScriptedProvider:
         if self.history:
             selected = self.history if isinstance(self.history, dict) else None
             self.history = False
-            context = json.loads(messages[0]["content"])["context"]
+            context = wire_context(messages)
             return read("conversation.history", selected or {
                 "before": context["conversation"]["turns"][-1]["run_id"], "page_size": 25,
             })
@@ -164,7 +162,7 @@ class ScriptedProvider:
             })
         return ModelTurn(structured={"status": "completed", "summary": self.summary,
             "result": {"context_proposals": {"constraints": self.constraints}},
-            "questions": [], "unfinished": []}, usage=ProviderUsage(0, 0))
+            "unfinished": []}, usage=ProviderUsage(0, 0))
 
 
 def execute(setup, identity, goal, focus, provider):
@@ -180,13 +178,23 @@ def execute(setup, identity, goal, focus, provider):
         run = session.get(AgentRun, identity)
         assert run.state == "queued"
         run.token_limit = 2_000_000
-    host = BoundHost(owner.store, replace(owner.adapters(), cost_required=False))
+    adapters = replace(
+        owner.adapters(), cost_required=False,
+        subtask_artifacts=ResearchArtifacts(setup.tmp_path, current=owner.store.current),
+    )
+    host = BoundHost(owner.store, adapters)
+    kernel = AgentKernel(host, owner.registry)
+    assert bool(bound.project_id) == provider.project_run
+    provider.expected_tools = disclosure(owner.registry, "main", (), scope=bound)
+    provider.expected_schema = reply_channels(
+        kernel.catalog.answer_type, version=kernel.prompt.version
+    )
     if provider.extract:
         from tests.agent.kernel.xiaopai_graph_plugin_harness import finish_search_with_worker
 
         output = finish_search_with_worker(setup, bound, host)
     else:
-        output = pure_graph.execute(AgentKernel(host, owner.registry), bound, goal=goal)["output"]
+        output = pure_graph.execute(kernel, bound, goal=goal)["output"]
     with Session(setup.admin) as session:
         run = session.get(AgentRun, identity)
         context = deepcopy(run.versions.get("work_state"))

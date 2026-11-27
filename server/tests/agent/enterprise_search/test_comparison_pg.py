@@ -12,8 +12,8 @@ from pdos_next.agent.enterprise_search import assistant_ledger as ledger
 from pdos_next.agent.enterprise_search.assistant_materials import read as read_materials
 from pdos_next.agent.enterprise_search.assistant_schemas import MaterialsInput
 from pdos_next.agent.enterprise_search.assistant_sources import human_snapshot
-from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.core.models import Artifact
 from pdos_next.errors import DomainError
 from pdos_next.providers.types import ProviderUsage
@@ -126,6 +126,8 @@ class CompareClient:
                 ),
                 usage=ProviderUsage(10, 2),
             )
+        if "differences" in kwargs["output_schema"].get("properties", {}):
+            return ModelTurn(structured=payload, usage=ProviderUsage(10, 2))
         return ModelTurn(
             structured={
                 "status": "completed",

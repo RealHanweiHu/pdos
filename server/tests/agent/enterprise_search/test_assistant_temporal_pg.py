@@ -11,11 +11,12 @@ import httpx
 import pytest
 from temporalio.client import Client
 
-from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
-from pdos_next.agent.session.activities import configure_agent_kernel
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.session.activities import configure_agent_kernel
 from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
+from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
+from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
 from pdos_next.api import create_app
 from tests.agent.enterprise_search.test_assistant_pg import SyntheticClient
 from tests.agent.enterprise_search.test_retrieval_pg import index, register
@@ -47,6 +48,24 @@ async def fixed_quote(http, headers, citation):
     assert citation["quote"] in "".join(pages)
 
 
+async def check_isolated_projection(temporal, history, source, projection, forbidden_tokens):
+    field, fragment = projection
+    assert fragment in source[field]
+    children = [
+        event.child_workflow_execution_started_event_attributes
+        for event in history.events
+        if event.HasField("child_workflow_execution_started_event_attributes")
+    ]
+    assert [child.workflow_type.name for child in children] == ["SubtaskGraphWork"]
+    child = children[0].workflow_execution
+    handle = temporal.get_workflow_handle(child.workflow_id, run_id=child.run_id)
+    child_history = await handle.fetch_history()
+    for event in child_history.events:
+        contents = event.SerializeToString()
+        for token in (fragment, *forbidden_tokens):
+            assert token.encode() not in contents
+
+
 def run_http_case(
     setup,
     monkeypatch,
@@ -55,6 +74,7 @@ def run_http_case(
     expected_kind="artifact",
     expected_calls=5,
     forbidden_history_tokens=(),
+    projected_source=None,
     continue_once=False,
     category_scoped=False,
     start_payload=None,
@@ -77,6 +97,7 @@ def run_http_case(
     adapters = replace(
         bootstrap.adapters(),
         cost_required=False,
+        subtask_artifacts=ResearchArtifacts(setup.tmp_path, current=bootstrap.store.current),
         provider_for=lambda *_args: "synthetic-assistant-no-egress",
     )
     bootstrap._assistant_adapter.graph = AssistantExtractProfile(
@@ -158,6 +179,11 @@ def run_http_case(
                 assert "更换密封圈" not in str(history)
                 for token in forbidden_history_tokens:
                     assert token not in str(history)
+                if projected_source:
+                    await check_isolated_projection(
+                        temporal, history, answer["sources"][0], projected_source,
+                        forbidden_history_tokens,
+                    )
                 if expect_comparison:
                     assert answer["comparison"]["complete"] and answer["comparison"]["rows"]
                     save_payload = {
@@ -208,7 +234,13 @@ def run_http_case(
                         assert (continued["sources"][0]["relation"]
                                 == answer["sources"][0]["relation"])
 
-                    child_history = str(await child_handle.fetch_history())
+                    continued_history = await child_handle.fetch_history()
+                    if projected_source:
+                        await check_isolated_projection(
+                            temporal, continued_history, continued["sources"][0],
+                            projected_source, forbidden_history_tokens,
+                        )
+                    child_history = str(continued_history)
                     for token in ("RAW_ONLY_CHILD_MARKER", "更换密封圈", *forbidden_history_tokens):
                         assert token not in child_history
 

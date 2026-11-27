@@ -18,19 +18,20 @@ from pdos_agent_runtime.graph import in_registered_agent_graph
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tests.agent.kernel import pure_graph
-from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
+from pdos_next.agent.domain_bindings.host import BoundHost
 from pdos_next.agent.kernel.context_budget import TOOL_RESULT_RESERVE, budget_for, measure
 from pdos_next.agent.kernel.disclosure import disclosure
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.kernel.types import ModelTurn, ToolCall, reply_channels
 from pdos_next.agent.session.models import AgentRun, AgentToolCall
-from pdos_next.agent.kernel.types import ModelTurn, ToolCall, WireAgentOutput
+from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
+from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
 from pdos_next.core.models import Artifact, ObjectAudience
 from pdos_next.providers.types import ProviderUsage
 from tests.agent.enterprise_search.test_eval_v0_contracts_pg import explicit_target
 from tests.agent.enterprise_search.test_retrieval_pg import index
+from tests.agent.kernel import pure_graph
 from tests.agent.kernel.test_gateway import configured_route
 from tests.agent.kernel.test_run_continuation import start
 from tests.categories.preproject.test_g0 import post, request
@@ -319,7 +320,8 @@ class ScriptedSourceProvider:
                     for quote in quotes
                 ]
             }
-            summary = "脚本读取完毕，不评价模型答案。"
+            assert "rows" in request["output_schema"]["properties"]
+            return ModelTurn(structured=result, usage=ProviderUsage(0, 0))
         else:
             assert "assistant.passage.read" not in names
             if not values:
@@ -377,7 +379,6 @@ class ScriptedSourceProvider:
                 "status": "completed",
                 "summary": summary,
                 "result": result,
-                "questions": [],
                 "unfinished": [],
             },
             usage=ProviderUsage(0, 0),
@@ -476,17 +477,23 @@ def run_native(
         category_id=None if personal else setup.category,
         run_id=identity,
     )
-    host = BoundHost(owner.store, replace(owner.adapters(), cost_required=False))
+    adapters = replace(
+        owner.adapters(), cost_required=False,
+        subtask_artifacts=ResearchArtifacts(setup.tmp_path, current=owner.store.current),
+    )
+    host = BoundHost(owner.store, adapters)
     owner._assistant_adapter.graph = AssistantExtractProfile(host, owner._assistant_adapter)
     kernel = AgentKernel(host, owner.registry)
-    output = pure_graph.execute(kernel, scope, goal=goal, execution_key={"native_context": str(identity)})[
-        "output"
-    ]
+    output = pure_graph.execute(
+        kernel, scope, goal=goal, execution_key={"native_context": str(identity)}
+    )["output"]
     main = [item for item in provider.requests if item["isolation"] == "main"]
     if main:
         assert main[0]["system"] == kernel.system
         assert main[0]["tools"] == disclosure(owner.registry, scope=scope)
-        assert main[0]["output_schema"] == WireAgentOutput.model_json_schema()
+        assert main[0]["output_schema"] == reply_channels(
+            kernel.catalog.answer_type, version=kernel.prompt.version
+        )
     return owner, scope, output, response
 
 

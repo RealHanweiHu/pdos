@@ -10,11 +10,10 @@ from pdos_agent_runtime.graph import registered_graph_context
 from security_fixture import secured_parse
 from sqlalchemy import select
 
-from pdos_next.agent.kernel.bindings import SkillBinding, execution_key
+from pdos_next.agent.kernel.bindings import ReadSource, SkillBinding, execution_key
 from pdos_next.agent.kernel.disclosure import binding_operations, disclosure
-from pdos_next.agent.session.models import AgentToolCall
-from pdos_next.agent.kernel.bindings import ReadSource
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, UploadedOriginal
 from pdos_next.errors import DomainError
@@ -27,6 +26,8 @@ from tests.categories.preproject.test_derivation_transactions import synthetic_p
 from tests.categories.preproject.test_g0 import work as work
 from tests.categories.preproject.test_standard_match_pg import counts
 from tests.originals.test_original_security import security_work as security_work
+
+pytestmark = pytest.mark.usefixtures("isolated_profiles")
 
 TEXT = "Synthetic requirement: noise must not exceed 75 dB(A), measured at one meter."
 TOOL = "calc.spec_compare"
@@ -110,6 +111,8 @@ def prepare(work, security_work, *, missing=False, kind="spec"):
         work, security_work, rows_factory=row, uploader=upload, mount_quote=TEXT
     )
     extracted = extract(host, scope, source, args)
+    assert extracted["failures"] == [] and extracted["rejected"] == [], extracted
+    assert len(extracted["rows"]) == 1, extracted
     production = owner.adapters()
     host.adapters.read_tools[TOOL] = production.read_tools[TOOL]
     host.adapters.read_restores[TOOL] = production.read_restores[TOOL]

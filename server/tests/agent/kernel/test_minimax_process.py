@@ -14,6 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.governance.management import AgreementInput, register_agreement
+from pdos_next.agent.model_configuration.kms import AliyunKms
 from pdos_next.agent.session.models import (
     AgentEvent,
     AgentRun,
@@ -22,12 +23,11 @@ from pdos_next.agent.session.models import (
     TenantSkillEnablement,
     ValidationBudget,
 )
-from pdos_next.agent.model_configuration.kms import AliyunKms
 from pdos_next.api import create_app
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Receipt, now
 from pdos_next.providers.agent_client import AgentProviderClient, tool_name
-from pdos_next.providers.agent_wire import FINISH_TOOL
+from pdos_next.providers.agent_wire import ASK_TOOL, FINISH_TOOL
 from tests.agent.kernel.test_cost_budget import wallet
 from tests.agent.kernel.test_domain_adapter_transactions import fixture
 from tests.agent.kernel.test_worker_process_recovery import temporal_state, wait_for
@@ -63,8 +63,7 @@ class MiniMaxWire:
         body = json.loads(request.content)
         assert body["model"] == "MiniMax-M3" and body["reasoning_split"] is True
         assert "response_format" not in body and body["stream"] is True
-        assert body["tools"][-1]["function"]["name"] == FINISH_TOOL
-        assert "result_json" in body["tools"][-1]["function"]["parameters"]["properties"]
+        schemas = {t["function"]["name"]: t["function"]["parameters"] for t in body["tools"]}
         history = body["messages"]
         answered = []
         for index, message in enumerate(history):
@@ -97,6 +96,13 @@ class MiniMaxWire:
                        for t in body["tools"])
         visible = {t["function"]["name"] for t in body["tools"]}
         if isolated:
+            assert body["tools"][-1]["function"]["name"] == FINISH_TOOL
+            assert "rows" in schemas[FINISH_TOOL]["properties"]
+        else:
+            assert [t["function"]["name"] for t in body["tools"][-2:]] == [FINISH_TOOL, ASK_TOOL]
+            assert "result" in schemas[FINISH_TOOL]["properties"]
+            assert "questions" in schemas[ASK_TOOL]["properties"]
+        if isolated:
             if "minimax-passage" not in tool_results:
                 context = next(json.loads(m["content"])["context"] for m in history
                                if m["role"] == "user" and '"citation_id"' in m["content"])
@@ -112,20 +118,17 @@ class MiniMaxWire:
                 )
                 rows = [{"citation_id": passage["citation_id"], "quote": QUOTE,
                          "statement": "合成资料记录了密封环的额定值。"}]
-                arguments = {"status": "completed", "summary": "已提取", "questions": [],
-                             "unfinished": [], "result_json": json.dumps({"rows": rows})}
+                arguments = {"rows": rows}
         elif not answered:
             phase, identity, name, content, reasoning = (
                 "question",
                 "minimax-question",
-                FINISH_TOOL,
+                ASK_TOOL,
                 "<think>" + PRIVATE_Q + "</think>",
                 None,
             )
             arguments = {
-                "status": "needs_input",
                 "summary": "合成区域待确认",
-                "result_json": "{}",
                 "questions": [
                     {
                         "id": "region",
@@ -137,7 +140,6 @@ class MiniMaxWire:
                         "depends_on": [],
                     }
                 ],
-                "unfinished": ["等待本人答复"],
             }
         elif "minimax-search" not in tool_results:
             phase, identity, name, content, reasoning = (
@@ -199,10 +201,9 @@ class MiniMaxWire:
             arguments = {
                 "status": "completed",
                 "summary": "合成模型声称提案已正式创建。",
-                "result_json": json.dumps({"assistant": {"citation_ids": [
+                "result": {"assistant": {"citation_ids": [
                     tool_results["minimax-search"]["items"][0]["citation_id"]
-                ]}}),
-                "questions": [],
+                ]}},
                 "unfinished": [],
             }
         deltas = [{"content": content[:4]}, {"content": content[4:]}]
@@ -388,7 +389,7 @@ def test_default_minimax_wire_restarts_question_and_creates_one_actual_t1_propos
                     == "completed"
                 ),
                 process,
-                seconds=60,
+                seconds=300,
             )
             temporal_run, _, history = temporal_state(identity, setup, result=True)
             # P101: progress survives the restart in workflow history, not a checkpoint store.

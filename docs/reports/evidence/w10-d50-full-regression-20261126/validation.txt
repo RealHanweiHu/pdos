@@ -1,0 +1,31 @@
+branch=codex/w5-d50-full-regression
+base=ded9c8ef
+code_candidate=611a0076d93a
+ruff 0.16.10
+Changed Python files (68): All checks passed!
+Full repository: exit=1, diagnostics=5561 (baseline=5609)
+4695	E501 	[ ] line-too-long
+ 459	I001 	[-] unsorted-imports
+ 175	E702 	[ ] multiple-statements-on-one-line-semicolon
+  70	E701 	[ ] multiple-statements-on-one-line-colon
+  59	E402 	[ ] module-import-not-at-top-of-file
+  40	E401 	[*] multiple-imports-on-one-line
+  21	F401 	[*] unused-import
+  10	E731 	[ ] lambda-assignment
+   9	B905 	[ ] zip-without-explicit-strict
+   7	B007 	[ ] unused-loop-control-variable
+   4	E741 	[ ] ambiguous-variable-name
+   4	F841 	[ ] unused-variable
+   3	B023 	[ ] function-uses-loop-variable
+   2	UP031	[ ] printf-string-formatting
+   2	UP022	[ ] replace-stdout-stderr
+   1	F811 	[*] redefined-while-unused
+Found 5561 errors.
+[*] 520 fixable with the `--fix` option (32 hidden fixes can be enabled with the `--unsafe-fixes` option).
+
+validate_contracts.py:
+v1.1 catalog/source coverage passed: 87 operations, 105 events, 70 acceptance IDs.
+This is design coverage only; no runtime, model or manufacturing qualification inferred.
+
+git diff --check ded9c8ef: passed
+Protected paths diff against ded9c8ef: empty

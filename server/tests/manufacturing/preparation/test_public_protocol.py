@@ -357,10 +357,9 @@ def test_unchanged_canonical_specs_retain_baseline_and_s0_changes_are_explicit()
     # Later deliberate revisions are pinned to their exact digest, so any further
     # change still fails here until it is recorded the same way.
     approved_later_revisions = {
-        # 073aa96d (10-31): model connection gains context window, OpenAI response
-        # mode, streaming and managed connection id (小Pai context work).
+        # D614 (2d1156d4) added reasoning effort to the managed model connection.
         "pdos_next/schemas/model_configuration/dto.py": (
-            "0743e661d66e3efffcf9bcf22a48f2c8f1966b9b9c73555f310c8fb6f661b629"
+            "735d1a781a55d2c951cfac113d8dc8ed98c3d15f5916c0a895268b5c51379e05"
         ),
     }
     assert set(approved_later_revisions) <= set(baseline) - approved_s0_changes

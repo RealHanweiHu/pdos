@@ -10,9 +10,8 @@ from sqlalchemy import bindparam, func, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from tests.agent.kernel import pure_graph
-from pdos_next.agent.kernel.bindings import execution_key
 from pdos_next.agent.domain_bindings.domain_adapter import DomainCommands
+from pdos_next.agent.kernel.bindings import execution_key
 from pdos_next.agent.session.models import AgentSession, AgentToolCall, TenantSkillEnablement
 from pdos_next.core.contracts import Command
 from pdos_next.core.database import tenant_session
@@ -24,6 +23,7 @@ from pdos_next.domain.categories.preproject.category_models import (
 from pdos_next.domain.categories.preproject.models import ProjectOpenItem, ProposalSource
 from pdos_next.domain.categories.preproject.provenance import prepare_candidate
 from pdos_next.errors import DomainError
+from tests.agent.kernel import pure_graph
 from tests.agent.kernel.test_execution_binding import ledger
 from tests.categories.preproject.test_g0 import (
     create,
@@ -1002,8 +1002,8 @@ def test_registered_host_preparation_preserves_model_source(work, operation):
 
 
 def test_registered_graph_protected_t0_becomes_t1_candidate():
-    from pdos_next.agent.kernel.graph import AgentKernel
     from pdos_next.agent.domain_bindings.tools import default_registry
+    from pdos_next.agent.kernel.graph import AgentKernel
     from pdos_next.agent.kernel.types import ModelTurn, ToolCall
     from pdos_next.domain.categories.preproject.access import fail
     from tests.agent.kernel.test_graph import Host, final, scope
@@ -1024,7 +1024,8 @@ def test_registered_graph_protected_t0_becomes_t1_candidate():
     host.qualified = lambda *_: True
 
     def protected(*args, **kwargs):
-        fail("CONFIRMATION_REQUIRED", "human_value_protected", "合成人工值受保护")
+        fail("CONFIRMATION_REQUIRED", "human_value_protected", "合成人工值受保护",
+             allow_prepare_fallback=True)
 
     host.write = protected
     result = pure_graph.execute(AgentKernel(host, default_registry()),

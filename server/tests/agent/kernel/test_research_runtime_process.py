@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.governance.management import AgreementInput, register_agreement
+from pdos_next.agent.model_configuration.kms import AliyunKms
 from pdos_next.agent.session.models import (
     AgentRun,
     AgentToolCall,
@@ -23,15 +24,14 @@ from pdos_next.agent.session.models import (
     TenantSkillEnablement,
     ValidationBudget,
 )
-from pdos_next.agent.model_configuration.kms import AliyunKms
 from pdos_next.api import create_app
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Receipt, now
-from pdos_next.core.service import digest
 from tests.agent.kernel.test_cost_budget import wallet
 from tests.agent.kernel.test_domain_adapter_transactions import fixture
 from tests.agent.kernel.test_model_configuration_transactions import submit
 from tests.agent.kernel.test_worker_process_recovery import temporal_state, wait_for
+from tests.agent.kernel.worker_process_fixture import model_context
 from tests.agent.model_configuration.test_host_runtime import KmsSdk, document, write_config
 
 pytestmark = pytest.mark.skipif(
@@ -56,7 +56,7 @@ class OfflineResearchClient:
         assert in_registered_agent_graph()
         assert route.api_key.get_secret_value() == "synthetic-only-key"
         messages = kwargs["messages"]
-        context = json.loads(messages[0]["content"])["context"]
+        context = model_context(messages)
         kind = "research" if "research_task" in context else "main"
         number = 1 + sum(row["role"] == "tool" for row in messages)
         self.turns[kind] = number
@@ -94,6 +94,8 @@ class OfflineResearchClient:
                     }
                 ]
             }
+            if "rows" in kwargs["output_schema"].get("properties", {}):
+                return ModelTurn(structured=output, usage=ProviderUsage(20, 10))
         else:
             assert RAW not in json.dumps(messages)
             if number == 1:
@@ -195,6 +197,7 @@ def test_default_research_worker_retains_child_checkpoint_and_actual_snapshot(
                                 "base_url": "https://synthetic.invalid/v1",
                                 "model": "synthetic-model",
                                 "model_version": "synthetic@1",
+                                "context_window_tokens": 200_000,
                             },
                         },
                     },
@@ -229,11 +232,13 @@ def test_default_research_worker_retains_child_checkpoint_and_actual_snapshot(
                 if confirmation == "restart":
                     for phase in ("search", "read"):
                         marker = tmp_path / f"restart-{phase}.json"
-                        def phase_ready():
+                        def phase_ready(marker=marker, process=process):
                             if marker.exists():
                                 return True
                             if process.poll() is not None:
-                                raise AssertionError("Research worker exited before the next recorded read")
+                                raise AssertionError(
+                                    "Research worker exited before the next recorded read"
+                                )
                             return False
 
                         # The first marker includes the main and child graph startup,
@@ -248,12 +253,12 @@ def test_default_research_worker_retains_child_checkpoint_and_actual_snapshot(
                             ))
                             assert fanout.state == "started"
                             fanout_id = str(fanout.id)
-                            actual_job = str(uuid5(identity, "research.fanout:" + fanout.call_key))
                         from pdos_next.workflows.subtask_graph import child_id
                         thread = child_id(str(identity), fanout.call_key)
                         with Session(setup.admin) as session:
                             read_id = session.scalar(select(AgentToolCall.id).where(
-                                AgentToolCall.run_id == identity, AgentToolCall.tool == f"research.{phase}",
+                                AgentToolCall.run_id == identity,
+                                AgentToolCall.tool == f"research.{phase}",
                                 AgentToolCall.state == "completed"))
                             assert read_id is not None
                         current_temporal, _ = temporal_state(identity, setup)
@@ -276,7 +281,9 @@ def test_default_research_worker_retains_child_checkpoint_and_actual_snapshot(
                         result if result["status"] in {"completed", "partial", "failed"} else None
                     )
 
-                result = wait_for(terminal, process, seconds=600 if confirmation == "restart" else 90)
+                result = wait_for(
+                    terminal, process, seconds=600 if confirmation == "restart" else 90
+                )
                 assert result["status"] == "completed", result
                 report = result["result"]["result"]["research"]
                 assert report["source_count"] == report["row_count"] == 1
@@ -482,7 +489,7 @@ if __name__ == "__main__":
                 if not marker.exists():
                     marker.write_text(json.dumps(dict(
                         run_id=str(bound.run_id), session_id=str(bound.session_id), phase=phase,
-                        context=json.loads(messages[0]["content"])["context"]["research_task"],
+                        context=model_context(messages)["research_task"],
                     )))
                     while True:
                         time.sleep(0.1)
@@ -512,7 +519,8 @@ if __name__ == "__main__":
             with ThreadPoolExecutor(max_workers=4) as executor:
                 async with graph_worker(client, port.task_queue, engine, executor,
                                         technical_engine=dispatch):
-                    await dispatch_pending_runs(dispatch, UUID(os.environ["PDOS_WORKFLOW_TENANTS"]), port)
+                    tenant = UUID(os.environ["PDOS_WORKFLOW_TENANTS"])
+                    await dispatch_pending_runs(dispatch, tenant, port)
                     print("Recovery worker ready", flush=True)
                     await asyncio.Event().wait()
 

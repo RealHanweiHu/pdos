@@ -13,24 +13,25 @@ import pytest
 from sqlalchemy import event, func, select
 from sqlalchemy.orm import Session
 
-from tests.agent.kernel import pure_graph
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
-from pdos_next.agent.governance.gateway import AgentGateway
-from pdos_next.agent.kernel.graph import AgentKernel
 from pdos_next.agent.domain_bindings.host import BoundHost
 from pdos_next.agent.domain_bindings.m3_object_reads import M3ObjectReads
+from pdos_next.agent.domain_bindings.proposal_context import KEY
+from pdos_next.agent.governance.gateway import AgentGateway
 from pdos_next.agent.governance.management import register_agreement
+from pdos_next.agent.kernel.graph import AgentKernel
+from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.agent.session.models import (
     AgentRun,
     AgentToolCall,
     TenantAdministrator,
     TenantSkillEnablement,
 )
-from pdos_next.agent.domain_bindings.proposal_context import KEY
-from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.core.models import Artifact, Grant, now
 from pdos_next.errors import DomainError
 from pdos_next.providers.types import ProviderUsage
+from tests.agent.kernel import pure_graph
+from tests.agent.kernel.native_wire import wire_context
 from tests.agent.kernel.test_gateway import Client, configured_route, turn
 from tests.agent.kernel.test_m3_original_binding_pg import QUOTE, actual_run, uploaded
 from tests.agent.kernel.test_transactions import agreement, human_session
@@ -232,9 +233,9 @@ def test_registered_graph_reads_private_proposal_and_continues_with_actual_tool_
     seen = []
 
     def response(kwargs):
-        context = json.loads(kwargs["messages"][0]["content"])["context"]
+        context = wire_context(kwargs["messages"])
         assert context["proposal"]["id"] == str(scope.proposal_id)
-        assert QUOTE in kwargs["messages"][0]["content"]
+        assert QUOTE in json.dumps(context["proposal"], ensure_ascii=False)
         seen.append(kwargs["messages"])
         if len(seen) == 1:
             return ModelTurn(
@@ -253,7 +254,6 @@ def test_registered_graph_reads_private_proposal_and_continues_with_actual_tool_
                 "status": "completed",
                 "summary": "Synthetic private gap check",
                 "result": {},
-                "questions": [],
                 "unfinished": [],
             },
             usage=ProviderUsage(2, 1),

@@ -10,11 +10,23 @@ from uuid import UUID, uuid4
 import pytest
 
 from pdos_next.agent.domain_bindings.bootstrap import RuntimePorts
-from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts, ResearchReadAdapter
 from pdos_next.agent.research import HTTPResponse, ResearchToolHost, ResourceLimits
+from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts, ResearchReadAdapter
+from pdos_next.agent.subtasks.storage import material_store
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
+from pdos_next.originals.store import OriginalStore
 from tests.agent.kernel.research.test_research import Transport, scope, service
+
+
+def test_fresh_worker_material_store_shares_private_root_with_originals(tmp_path, monkeypatch):
+    root = tmp_path.resolve() / "objects"
+    monkeypatch.setenv("PDOS_OBJECT_ROOT", str(root))
+    owner = SimpleNamespace(ports=RuntimePorts(), store=SimpleNamespace(current=lambda _: None))
+    material = material_store(owner)
+    assert material.root == root / "agent-subtasks"
+    assert root.stat().st_mode & 0o077 == 0
+    OriginalStore(root).close()
 
 
 def fixture(tmp_path):

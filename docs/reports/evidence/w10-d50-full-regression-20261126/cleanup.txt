@@ -1,0 +1,9 @@
+Private Temporal 127.0.0.1:57625: stopped; process absent.
+pdos-next-test-20261002-37905d85 127.0.0.1:50115/pdos_test: marker, full Docker ID, loopback endpoint and s0_0952 verified before removal; container absent, 1 private volume(s) absent.
+pdos-next-test-20261002-5c63ae5f 127.0.0.1:50795/pdos_test: marker, full Docker ID, loopback endpoint and s0_0952 verified before removal; container absent, 1 private volume(s) absent.
+pdos-next-test-20261002-c54971c3 127.0.0.1:50793/pdos_test: marker, full Docker ID, loopback endpoint and s0_0952 verified before removal; container absent, 1 private volume(s) absent.
+pdos-next-test-20261002-61784eaf 127.0.0.1:50790/pdos_test: marker, full Docker ID, loopback endpoint and s0_0952 verified before removal; container absent, 1 private volume(s) absent.
+pdos-next-test-20261002-a8331b7b 127.0.0.1:53502/pdos_test: marker, full Docker ID, loopback endpoint and s0_0952 verified before removal; container absent, 1 private volume(s) absent.
+Linux dependency and regression client containers absent (including both collection checks).
+Both task-created finite login seed files absent.
+Preview listener 127.0.0.1:3038 is still the same pre-existing PID 69916.

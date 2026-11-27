@@ -13,6 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.governance.management import AgreementInput, register_agreement
+from pdos_next.agent.model_configuration.kms import AliyunKms
 from pdos_next.agent.session.models import (
     AgentRun,
     AgentToolCall,
@@ -20,7 +21,6 @@ from pdos_next.agent.session.models import (
     TenantSkillEnablement,
     ValidationBudget,
 )
-from pdos_next.agent.model_configuration.kms import AliyunKms
 from pdos_next.api import create_app
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Receipt, now
@@ -36,8 +36,9 @@ pytestmark = pytest.mark.skipif(
 
 
 class OfflineHostClient:
-    def __init__(self):
-        self.calls = 0
+    def __init__(self, *, egress_for=None):
+        # Synthetic transport has no external I/O.
+        pass
 
     def turn(self, route, **_kwargs):
         from pdos_agent_runtime.graph import in_registered_agent_graph
@@ -47,9 +48,20 @@ class OfflineHostClient:
 
         assert in_registered_agent_graph()
         assert route.api_key.get_secret_value() == "synthetic-only-key"
-        self.calls += 1
-        print(json.dumps({"event": "offline_host_model", "call": self.calls}), flush=True)
-        if self.calls == 1:
+        results = [
+            json.loads(row["content"]) for row in _kwargs["messages"] if row["role"] == "tool"
+        ]
+        assert all("error" not in item for item in results), results
+        names = {definition["name"] for definition in _kwargs["tools"]}
+        if not results:
+            assert "skill.load" in names
+            return ModelTurn(
+                calls=(ToolCall(id="host-skill", name="skill.load",
+                                arguments={"name": "proposal_drafting"}),),
+                usage=ProviderUsage(20, 10),
+            )
+        if len(results) == 1:
+            assert "proposal.create" in names
             return ModelTurn(
                 usage=ProviderUsage(20, 10),
                 calls=(
@@ -64,11 +76,8 @@ class OfflineHostClient:
                     ),
                 ),
             )
-        results = [
-            json.loads(row["content"]) for row in _kwargs["messages"] if row["role"] == "tool"
-        ]
-        assert len(results) == 1 and "error" not in results[0], results
-        assert results[0]["state"] == "candidate" and results[0]["requires_human"] is True
+        assert len(results) == 2
+        assert results[-1]["state"] == "candidate" and results[-1]["requires_human"] is True
         return ModelTurn(
             usage=ProviderUsage(20, 10),
             structured={
@@ -137,6 +146,7 @@ def test_default_host_process_prepares_actual_proposal_and_settles_declared_cost
                             "base_url": "https://synthetic.invalid/v1",
                             "model": "synthetic-model",
                             "model_version": "synthetic@1",
+                            "context_window_tokens": 200_000,
                         },
                     },
                 }
@@ -212,7 +222,7 @@ def test_default_host_process_prepares_actual_proposal_and_settles_declared_cost
                     assert row.token_limit == min(
                         2_147_483_647, budget.input_token_limit + budget.output_token_limit
                     )
-                    assert budget.calls == 2 and budget.spent_micro_usd == 240
+                    assert budget.calls == 3 and budget.spent_micro_usd == 360
                     assert budget.held_micro_usd == 0
                     calls = list(
                         session.scalars(
@@ -221,7 +231,7 @@ def test_default_host_process_prepares_actual_proposal_and_settles_declared_cost
                             )
                         )
                     )
-                    assert len(calls) == 2 and all(call.cost_state == "actual" for call in calls)
+                    assert len(calls) == 3 and all(call.cost_state == "actual" for call in calls)
                     receipt = session.get(Receipt, UUID(adopted.json()["id"]))
                     assert receipt.agent_run_id == identity
                 sdk.version = "rotated-current-version"
@@ -234,7 +244,7 @@ def test_default_host_process_prepares_actual_proposal_and_settles_declared_cost
                         {
                             "run_id": str(identity),
                             "actual_proposal": True,
-                            "cost_micro_usd": 240,
+                            "cost_micro_usd": 360,
                             "default_host_ports": True,
                             "external_model_calls": 0,
                             "external_kms_calls": 0,

@@ -1,0 +1,118 @@
+{
+  "CTX-02-F48000.json": {
+    "cohort": "fixed-port-v0-redo",
+    "native_binding_status": "bound",
+    "real_model_calls": 0,
+    "sha256": "8ef63f8cd372f930556828eb5ce36ad0b81e9bf7c89f515cd51a943412bc8b2a",
+    "status": "native_control_checks_passed"
+  },
+  "CTX-02-F64000.json": {
+    "cohort": "fixed-port-v0-redo",
+    "native_binding_status": "bound",
+    "real_model_calls": 0,
+    "sha256": "4b2576a91b2ced963d86383c0fc77844e680684bec4d840740f45c0419871658",
+    "status": "native_control_checks_passed"
+  },
+  "CTX-03-F48000.json": {
+    "cohort": "fixed-port-v0-redo",
+    "native_binding_status": "bound",
+    "real_model_calls": 0,
+    "sha256": "6eb50b423532cc70aabd6cdd5beef17c14bea68af51af757d4cff8f8aaa0328e",
+    "status": "native_control_checks_passed"
+  },
+  "CTX-03-F64000.json": {
+    "cohort": "fixed-port-v0-redo",
+    "native_binding_status": "bound",
+    "real_model_calls": 0,
+    "sha256": "0e3ff81ebc9b33e52c7eb5820f7bc51ee82a2a5b8ab4182e1e2582eab19a4235",
+    "status": "native_control_checks_passed"
+  },
+  "CTX-08-F48000.json": {
+    "cohort": "fixed-port-v0-redo",
+    "native_binding_status": "bound",
+    "real_model_calls": 0,
+    "sha256": "e0000e09e9e4a3e379dcd61e350a1eef2549af6ca3e6158c9e19b8b1aa889ea3",
+    "status": "native_control_checks_passed"
+  },
+  "CTX-08-F64000.json": {
+    "cohort": "fixed-port-v0-redo",
+    "native_binding_status": "bound",
+    "real_model_calls": 0,
+    "sha256": "550fda3b671dc9048c9ac03eb415bcb05a1686d28406350c502936e38b8a8f08",
+    "status": "native_control_checks_passed"
+  },
+  "CTX-09-F48000.json": {
+    "cohort": "fixed-port-handle-recheck",
+    "native_binding_status": "partial",
+    "real_embedding_calls": 0,
+    "real_model_calls": 0,
+    "sha256": "78eb9b5b256643a48666912191bef969ac8e9ee1b9288804760724ed498dfcfa",
+    "status": "native_mechanics_and_cursor_coverage_passed_single_binding_unbound"
+  },
+  "CTX-09-F64000.json": {
+    "cohort": "fixed-port-handle-recheck",
+    "native_binding_status": "partial",
+    "real_embedding_calls": 0,
+    "real_model_calls": 0,
+    "sha256": "b152ef00d939d7064720a740dfb82d761bf7609a009f38b49c82db6fbc178e9c",
+    "status": "native_mechanics_and_cursor_coverage_passed_single_binding_unbound"
+  },
+  "CTX-11-F48000.json": {
+    "cohort": "fixed-port-handle-recheck",
+    "native_binding_status": "bound",
+    "real_embedding_calls": 0,
+    "real_model_calls": 0,
+    "sha256": "c2fa3802085b5cf40b6c869f40371deec12a73b06af02ea66110e552c7bf1959",
+    "status": "native_mechanics_passed_model_quality_not_scored"
+  },
+  "CTX-11-F64000.json": {
+    "cohort": "fixed-port-handle-recheck",
+    "native_binding_status": "bound",
+    "real_embedding_calls": 0,
+    "real_model_calls": 0,
+    "sha256": "888fc72b70aeff18231547a4104aee0753e6b44324e23c2ab0fe4265bba87d40",
+    "status": "native_mechanics_passed_model_quality_not_scored"
+  },
+  "CTX-12-F48000.json": {
+    "cohort": "fixed-port-v0-redo",
+    "native_binding_status": "bound",
+    "real_model_calls": 0,
+    "sha256": "611239644986eb75c019d9a77dae34278a2fc1b691a266f290e060eade19165e",
+    "status": "native_control_checks_passed"
+  },
+  "CTX-12-F64000.json": {
+    "cohort": "fixed-port-v0-redo",
+    "native_binding_status": "bound",
+    "real_model_calls": 0,
+    "sha256": "d646898b757722049ee2a47c79ee38c003fb9d37f64564adb202fdec36695cb1",
+    "status": "native_control_checks_passed"
+  },
+  "ann-authority-n8192.json": {
+    "cohort": "fixed-port-ann-observed",
+    "planner_costs_modified": false,
+    "real_embedding_calls": 0,
+    "real_model_calls": 0,
+    "seqscan_disabled": false,
+    "sha256": "231d347b5fac873f7fd15fe8ea5bc4f58ca987b72a1270fe64c91a4a0fb43ddd",
+    "status": "ANN_not_exercised"
+  },
+  "ann-diagnostic.json": {
+    "cohort": "fixed-port-ann-observed",
+    "planner_costs_modified": false,
+    "real_embedding_calls": 0,
+    "real_model_calls": 0,
+    "seqscan_disabled": false,
+    "sha256": "0d72ca17bb36c5490aa39cc6cc8265cd1e7e522cee084980a838a5238dd1863c",
+    "status": "diagnostic_completed"
+  },
+  "ann-quality-diagnostic-n32768.json": {
+    "cohort": "fixed-port-ann-observed",
+    "diagnostic_only": true,
+    "planner_costs_modified": false,
+    "real_embedding_calls": 0,
+    "real_model_calls": 0,
+    "seqscan_disabled": false,
+    "sha256": "70dc86db8000d1bc1ea73c82c6f9d3d2a7ad5634f036e68fa695c18315702680",
+    "status": "diagnostic_control_checks_passed"
+  }
+}

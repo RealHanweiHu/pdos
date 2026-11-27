@@ -19,13 +19,13 @@ from uuid import uuid4
 import httpx
 from temporalio.client import Client
 
-from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
-from pdos_next.agent.session.activities import configure_agent_kernel
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
-from pdos_next.agent.kernel.context_budget import segments
 from pdos_next.agent.domain_bindings.host import BoundHost
-from pdos_next.agent.session.temporal_port import TemporalPort
+from pdos_next.agent.kernel.context_budget import segments
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.session.activities import configure_agent_kernel
+from pdos_next.agent.session.temporal_port import TemporalPort
+from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
 from pdos_next.api import create_app
 from pdos_next.core.models import Receipt
 from pdos_next.core.service import receipt_view
@@ -203,6 +203,16 @@ async def actual_runtime(person, provider, receipt_id, monkeypatch):
                 actual['prior_human_receipt'] = receipt_view(receipt)
             return actual
 
+        restores = dict(adapters.read_restores)
+        restore_parameters = restores['category.parameters.list']
+
+        def bounded_restore(scope, arguments, previous):
+            # Recheck the original RLS read and preserve the registered observation clock.
+            source_calls['parameters', json.dumps(arguments, sort_keys=True)] += 1
+            actual = restore_parameters(scope, arguments, previous)
+            return capacity_result(arguments['page_size'], actual)
+
+        restores['category.parameters.list'] = bounded_restore
         readers.update({'category.parameters.list': bounded_parameters,
                         'category.read': category_and_prior_receipt})
         resumable = dict(adapters.read_resumes)
@@ -211,11 +221,12 @@ async def actual_runtime(person, provider, receipt_id, monkeypatch):
 
             def observed(scope, arguments, *, intent_key, tool=tool, original=original):
                 source_calls['resumable', tool] += 1
+                source_calls['intent:' + tool, intent_key] += 1
                 return original(scope, arguments, intent_key=intent_key)
 
             resumable[tool] = observed
         adapters = replace(adapters, read_tools=readers, tool_registry=registry(),
-                           read_resumes=resumable,
+                           read_resumes=resumable, read_restores=restores,
                            cost_required=False,
                            provider_for=lambda *_: 'synthetic-assistant-no-egress')
         bootstrap._assistant_adapter.graph = AssistantExtractProfile(

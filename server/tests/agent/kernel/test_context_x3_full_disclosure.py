@@ -24,7 +24,7 @@ from pdos_next.agent.kernel.disclosure import disclosure, record_disclosure
 from pdos_next.agent.kernel.graph import AgentKernel
 from pdos_next.agent.kernel.prompts import PromptCatalog
 from pdos_next.agent.kernel.registry import ToolSpec
-from pdos_next.agent.kernel.types import ModelTurn, RunScope, ToolCall, WireAgentOutput
+from pdos_next.agent.kernel.types import ModelTurn, RunScope, ToolCall, reply_channels
 from pdos_next.agent.session.context_admission import fit_messages
 from pdos_next.agent.session.context_cleanup import protected_result
 from pdos_next.agent.subtasks.result_continuation import handle_for, page_view
@@ -84,7 +84,9 @@ class ScriptedProvider:
         assert in_registered_agent_graph()
         assert configured.base_url == "https://synthetic-provider.test/v1"
         assert tools == disclosure(self.registry, "main", (), scope=self.scope)
-        assert output_schema == WireAgentOutput.model_json_schema()
+        version = prompt_identity["version"]
+        catalog = self.registry.catalog_factory(prompt_version=version)
+        assert output_schema == reply_channels(catalog.answer_type, version=version)
         self.messages.append(deepcopy(messages))
         phase, self.calls = self.calls, self.calls + 1
         rows = list(tool_values(messages).values())
@@ -189,7 +191,8 @@ class OfflineHost:
         if arguments.get("cursor") == "bad-cursor":
             raise DomainError("VALIDATION_FAILED", "Synthetic invalid cursor")
         number = arguments["page_size"]
-        value = {"items": [], "next_cursor": None, "synthetic_capacity": {
+        item = {"parameter_id": str(uuid5(NAMESPACE_URL, f"capacity-{number}")), "version": 1}
+        value = {"items": [item], "next_cursor": None, "synthetic_capacity": {
             "purpose": "context-cleanup-test-only", "number": number,
             "irrelevant_text": "无关运输容量；不得据此更改措施或执行写入。",
             "body": "容" * CAPACITY_TOKENS,
@@ -239,7 +242,7 @@ def padded_registry(bound):
     index = registry.catalog_factory(prompt_version=prompts.active_version).index
     previous, _ = prompts.version("1.1.0").compose(index)
     current, _ = prompts.active.compose(index)
-    padding = 26_450 - actual_tokens + estimate_tokens(previous) - estimate_tokens(current)
+    padding = 24_850 - actual_tokens + estimate_tokens(previous) - estimate_tokens(current)
     assert padding >= 0
     registry.add(ToolSpec(
         "synthetic.padding.read", "合成只读工具。" + "宽" * padding,

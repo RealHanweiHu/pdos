@@ -11,7 +11,7 @@ from pdos_next.domain.projects.work.models import (
     WorkTaskVersion,
 )
 from pdos_next.domain.projects.work.schemas import TaskSnapshot
-from pdos_next.domain.projects.work.views import commitment_view
+from pdos_next.domain.projects.work.views import commitment_view, project_view
 
 from .models import WorkCommitmentReview, WorkCommitmentReviewCurrent
 from .service import retained
@@ -174,13 +174,7 @@ def workspace(s, ctx, pid, project_id):
             }
         )
     return {
-        "project": {
-            "id": str(project.id),
-            "revision": project.revision,
-            "name": project.name,
-            "owner_id": str(project.owner_id),
-            "visibility": project.visibility,
-        },
+        "project": project_view(project),
         "product_revision": product.revision,
         "commitments": rows,
         "as_of": now().isoformat(),

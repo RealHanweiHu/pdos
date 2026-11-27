@@ -228,10 +228,21 @@ def test_withdrawn_g0_source_blocks_new_consumers_but_keeps_actual_history_reada
 
     # Original withdrawal is a separate, supported action: preserve the signed
     # Claim and history while prohibiting fresh use of its underlying source.
-    save(work, evidence_request(work, "evidence.original.withdraw", {
-        "original_id": str(g0.original_id), "expected_epoch": epoch,
-        "reason": "Synthetic original is no longer usable for new work",
-    }))
+    reason = "Synthetic original is no longer usable for new work"
+    once = post(work, evidence_request(work, "evidence.original.withdraw", {
+        "original_id": str(g0.original_id), "expected_epoch": epoch, "reason": reason,
+    }), preview=True)
+    assert once.status_code == 409 and once.json()["code"] == "UNDO_BLOCKED_BY_DEPENDENCY"
+    named = evidence_request(work, "evidence.source.withdraw", {
+        "source_id": str(g0.original_id), "kind": "original",
+        "expected_revision": epoch, "reason": reason,
+    })
+    preview = post(work, named, preview=True)
+    assert preview.status_code == 200, preview.text
+    assert preview.json()["write_tier"] == "T2"
+    withdrawal = post(work, preview.json()["command"])
+    assert withdrawal.status_code == 200, withdrawal.text
+    assert withdrawal.json()["operation"] == "evidence.source.withdraw"
     with human_session(work) as session:
         source = session.get(Artifact, g0.source_id)
         assert source.status == "withdrawn" and source.content

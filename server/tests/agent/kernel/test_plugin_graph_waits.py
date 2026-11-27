@@ -17,8 +17,8 @@ from langgraph.types import Command
 from pdos_agent_runtime.graph import registered_graph_context
 
 from pdos_next.agent.domain_bindings.node_host import PluginHooks
-from pdos_next.agent.session import resolution_inputs, process_view
 from pdos_next.agent.kernel import plugin_graph
+from pdos_next.agent.session import process_view, resolution_inputs
 from pdos_next.errors import DomainError
 from tests.agent.kernel.test_category_wait import fixture, proof
 
@@ -30,7 +30,8 @@ class Store:
     @contextmanager
     def transaction(self, scope, *, lock=False):
         before = self.row.state
-        yield None, self.row
+        session = SimpleNamespace(scalars=lambda query: SimpleNamespace(all=lambda: []))
+        yield session, self.row
         if self.row.state != before:
             self.states.append(self.row.state)
 
@@ -40,10 +41,12 @@ def drive(monkeypatch, *, count=1, question=False):
     store, answers = Store(), {}
     monkeypatch.setattr(process_view, "record_state", lambda *_: None)
     monkeypatch.setattr(
-        resolution_inputs, "resolve", lambda _engine, bound, ref, verifiers: answers[(bound.run_id, ref)],
+        resolution_inputs, "resolve",
+        lambda _engine, bound, ref, verifiers: answers[(bound.run_id, ref)],
     )
     nodes = kernel.nodes(
-        scope, preload=("category_framing",), hooks=PluginHooks(store, None, kernel.registry.resolution_verifiers),
+        scope, preload=("category_framing",),
+        hooks=PluginHooks(store, None, kernel.registry.resolution_verifiers),
     )
     graph = StateGraph(plugin_graph.State)
     for name, node in nodes.items():

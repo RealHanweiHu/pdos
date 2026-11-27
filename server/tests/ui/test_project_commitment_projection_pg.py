@@ -113,6 +113,7 @@ def _paired_reads(work, phase):
 
     plain, reviews = bodies["project_work"], bodies["fulfillment"]
     assert plain["project"] == reviews["project"]
+    assert reviews["project"]["framework_bound"] is False
     assert plain["product_revision"] == reviews["product_revision"]
     by_id = {item["id"]: item for item in reviews["commitments"]}
     assert set(by_id) == {item["id"] for item in plain["commitments"]}

@@ -15,7 +15,9 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def test_history_candidate_sends_off_page_user_quote_and_time_on_first_model_call(setup, monkeypatch):
+def test_history_candidate_sends_off_page_user_quote_and_time_on_first_model_call(
+    setup, monkeypatch,
+):
     import json
     from pathlib import Path
     from uuid import UUID, uuid4
@@ -113,15 +115,12 @@ def test_partial_when_the_run_budget_cannot_cover_a_model_request(setup, monkeyp
 
 def test_an_answer_written_as_plain_text_on_the_last_turn_reaches_the_saved_result(
         setup, monkeypatch):
-    # D617 on the path production runs: the last turn's reply has text and no
-    # final-answer form. The text is saved, marked unverified, with no further request.
+    # P203: the active text-first prompt can finish after a tool without a form.
     from pdos_next.agent.kernel import graph
     from pdos_next.agent.kernel.types import ModelTurn
     from pdos_next.providers.types import ProviderUsage
 
     answer = "核对结论：没有查到 A12 项目的试产不良率数据。"
-    # D766: a tool turn first. With no tool used, the native-output prompts take plain
-    # text as a finished answer (D685), so D617's path is only reached after a tool.
     stack = prepare(setup, monkeypatch, [])
     stack.client.steps = [tool_turn(stack), ModelTurn(text=answer, usage=ProviderUsage(20, 10))]
     budget = graph.Budget
@@ -134,12 +133,14 @@ def test_an_answer_written_as_plain_text_on_the_last_turn_reaches_the_saved_resu
         return run_id, result, history
 
     run_id, result, history = serve(stack, body)
-    assert result == {"run_id": str(run_id), "status": "partial"} and stack.client.calls == 2
+    assert result == {"run_id": str(run_id), "status": "completed"} and stack.client.calls == 2
     assert harness.scheduled(history)[-3:] == [
         "xiaopai.model", "xiaopai.verify", "xiaopai.finalize"]
-    saved = harness.row(setup, run_id).result
-    assert saved["summary"] == answer + graph.UNVERIFIED
-    assert saved["unfinished"] == ["最终结构或引用尚未核对"] and saved["questions"] == []
+    saved = harness.row(setup, run_id)
+    assert saved.calls.count(("evidence.claim.record", "completed")) == 1
+    assert saved.calls.count(("model", "completed")) == 2
+    assert saved.result["summary"] == answer
+    assert saved.result["unfinished"] == [] and saved.result["questions"] == []
 
 
 def test_cancelled_while_the_model_is_answering_stops_without_another_request(
@@ -343,7 +344,6 @@ def test_completed_request_is_replayed_from_the_ledger_when_its_result_was_lost(
 ):
     from sqlalchemy.exc import OperationalError
 
-    from pdos_next.agent.kernel import plugin_graph
 
     stack = prepare(setup, monkeypatch, [final()])
     original, lost = PluginHooks.dehydrate, []
@@ -651,7 +651,6 @@ def test_run_reverted_while_the_model_is_answering_stops_and_is_not_opened_again
 def test_retried_node_repeats_its_progress_event_but_no_ledger_call(setup, monkeypatch):
     from sqlalchemy.exc import OperationalError
 
-    from pdos_next.agent.kernel import plugin_graph
 
     stack = prepare(setup, monkeypatch, [None, final()])
     stack.client.steps[0] = tool_turn(stack)
@@ -684,7 +683,8 @@ def test_retried_node_repeats_its_progress_event_but_no_ledger_call(setup, monke
     assert saved.events.count("tool_started") == saved.events.count("tool_finished") == 1
     assert saved.calls.count(("model", "completed")) == 2 and len(saved.calls) == 3
     assert process["call_counts"] == {"total": 3, "completed": 3, "pending": 0, "failed": 0}
-    assert [s["kind"] for s in process["steps"]].count("model_started") == 3
+    # The public projection shows the first start for each numbered model turn.
+    assert [s["kind"] for s in process["steps"]].count("model_started") == 2
 
 
 def test_rebuilding_scope_and_ports_for_each_node_is_cheap(setup, monkeypatch):

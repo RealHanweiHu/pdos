@@ -132,6 +132,16 @@ def world(monkeypatch):
             original_add(row, *args, **kwargs)
 
     def scalar(statement, *args, **kwargs):
+        if statement.is_insert:
+            assert statement.table.name == RequestKey.__tablename__
+            assert [column["name"] for column in statement.returning_column_descriptions] == ["id"]
+            if work.key is not None:
+                return None  # ON CONFLICT DO NOTHING yields no row.
+            work.trace.append("add:RequestKey")
+            work.key = RequestKey(**statement.compile().params)
+            work.key.id = uuid4()
+            work.added.append(work.key)
+            return work.key.id
         model = statement.column_descriptions[0]["entity"]
         if model is Product:
             work.trace.append("product")
@@ -174,14 +184,6 @@ def world(monkeypatch):
         work.trace.append("return_receipt")
         return {"id": str(row.id)}
 
-    def metadata_insert(statement, *args, **kwargs):
-        assert statement.is_insert and statement.table.name == RequestKey.__tablename__
-        work.trace.append("add:RequestKey")
-        work.key = RequestKey(**statement.compile().params)
-        work.added.append(work.key)
-        return SimpleNamespace()
-
-    monkeypatch.setattr(session, "execute", metadata_insert)
     monkeypatch.setattr(session, "add", add)
     monkeypatch.setattr(session, "scalar", scalar)
     monkeypatch.setattr(session, "get", get)

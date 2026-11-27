@@ -5,13 +5,13 @@ from types import SimpleNamespace
 from uuid import NAMESPACE_URL, uuid5
 
 from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.context_budget import estimate_tokens, measure
-from pdos_next.agent.session.context_admission import fit_messages
 from pdos_next.agent.kernel.graph import AgentKernel
 from pdos_next.agent.kernel.registry import ToolRegistry
-from pdos_next.agent.subtasks.result_continuation import handle_for, page_view
-from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.types import WireAgentOutput
+from pdos_next.agent.session.context_admission import fit_messages
+from pdos_next.agent.subtasks.result_continuation import handle_for, page_view
 
 TOOLS = ("category.read", "category.parameters.list", "assistant.search", "assistant.extract",
          "assistant.passage.read", "result.read")
@@ -26,13 +26,13 @@ def registry():
 
 
 def capacity_result(number, actual):
-    """Call this only AFTER the real READ; omit only its volatile transport time.
+    """Pad only an empty, real RLS read and retain its original observation time.
 
     Empty parameter_ids gives an actual empty RLS-scoped result. Capacity is
     deliberately synthetic transport data, never a business fact or evidence.
     """
-    value = {key: child for key, child in actual.items() if key != "as_of"}
-    assert value == {"items": [], "next_cursor": None}, value
+    value = dict(actual)
+    assert {k: v for k, v in value.items() if k != "as_of"} == {"items": [], "next_cursor": None}
     value["synthetic_capacity"] = {"purpose": "context-cleanup-test-only",
                                    "number": number, "body": "容" * CAPACITY_TOKENS}
     assert estimate_tokens(json.dumps(value, ensure_ascii=False)) < 3_936

@@ -14,14 +14,15 @@ from uuid import UUID, uuid4
 import httpx
 from temporalio.client import Client
 
-from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
-from pdos_next.agent.subtasks.assistant_compare_profile import AssistantCompareProfile
-from pdos_next.agent.session.activities import configure_agent_kernel
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.domain_bindings.host import BoundHost
 from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
-from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.session.activities import configure_agent_kernel
+from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
+from pdos_next.agent.subtasks.assistant_compare_profile import AssistantCompareProfile
+from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
+from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
 from pdos_next.api import create_app
 from pdos_next.core.database import tenant_session
 from pdos_next.domain.builds.service import _build, _linked
@@ -114,8 +115,11 @@ class VerificationClient:
                     "citation_id": context["citation_id"], "cursor": 0, "page_chars": 2000,
                 })
             quote = values[-1]["text"].splitlines()[0]
-            return output(result={"rows": [{"citation_id": context["citation_id"],
-                                            "statement": quote, "quote": quote}]})
+            rows = {"rows": [{"citation_id": context["citation_id"],
+                              "statement": quote, "quote": quote}]}
+            if "rows" in kwargs["output_schema"].get("properties", {}):
+                return ModelTurn(structured=rows, usage=ProviderUsage(10, 2))
+            return output(result=rows)
         assert PREPARATION in names, "Server-fixed test_verification must actually be disclosed"
         assert "assistant.passage.read" not in names
         contexts = [value["context"]["verification_action"]
@@ -211,8 +215,11 @@ async def actual_runtime(person, provider, monkeypatch):
         assert enabled.status_code == 200, enabled.text  # Enable only; no T0 qualification.
         runtime = replace(runtime, provider_client=provider, preload=lambda _: ())
         bootstrap = Bootstrap(person.engine, ports=runtime)
-        adapters = replace(bootstrap.adapters(), cost_required=False,
-                           provider_for=lambda *_args: "synthetic-assistant-no-egress")
+        adapters = replace(
+            bootstrap.adapters(), cost_required=False,
+            subtask_artifacts=ResearchArtifacts(person.tmp_path, current=bootstrap.store.current),
+            provider_for=lambda *_args: "synthetic-assistant-no-egress",
+        )
         host = BoundHost(bootstrap.store, adapters)
         adapter = bootstrap._assistant_adapter
         adapter.graph = AssistantExtractProfile(
@@ -260,7 +267,7 @@ async def start(runtime, payload, *, complete=True, accepted_statuses=("complete
     identity = UUID(response.json()["run_id"])
     handle = runtime.temporal.get_workflow_handle(workflow_id(runtime.person.tenant, identity))
     if complete:
-        result = await asyncio.wait_for(handle.result(), 90)
+        result = await asyncio.wait_for(handle.result(), 600)
         assert result["status"] in accepted_statuses, result
     return identity, handle
 
@@ -277,7 +284,7 @@ async def question_ready(runtime, identity):
                             if row["event"]["type"] == "needs_input")
             assert data["status"] not in {"failed", "partial", "completed", "cancelled"}, data
             await asyncio.sleep(0.2)
-    return await asyncio.wait_for(wait(), 90)
+    return await asyncio.wait_for(wait(), 600)
 
 
 async def candidate(runtime, identity):

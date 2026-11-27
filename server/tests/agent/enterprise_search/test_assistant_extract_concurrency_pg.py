@@ -6,32 +6,31 @@ real ones. Barriers inside the provider prove that the children really overlap.
 """
 
 import json
-import os
 import re
 import threading
-from contextlib import ExitStack, nullcontext
 from dataclasses import replace
 from threading import Barrier, Event, Lock
 from uuid import uuid4
 
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
-from sqlalchemy import select, text
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tests.agent.kernel import pure_graph
-from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
-from pdos_next.agent.kernel.graph import AgentKernel
 from pdos_next.agent.domain_bindings.host import BoundHost
-from pdos_next.agent.session.models import AgentRun, AgentToolCall, ValidationBudget
-from pdos_next.agent.session.run_store import cancel_run, create_run
+from pdos_next.agent.kernel.graph import AgentKernel
 from pdos_next.agent.kernel.run_lease import AttemptSuperseded, attempt_scope
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.session.models import AgentRun, AgentToolCall, ValidationBudget
+from pdos_next.agent.session.run_store import cancel_run, create_run
+from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
+from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
 from pdos_next.core.database import tenant_session
 from pdos_next.errors import DomainError
 from pdos_next.providers.types import ProviderError, ProviderUsage
 from tests.agent.enterprise_search.test_retrieval_pg import index, register
+from tests.agent.kernel import pure_graph
 from tests.agent.kernel.test_cost_budget import rate, wallet
 from tests.agent.kernel.test_gateway import configured_route
 
@@ -83,9 +82,12 @@ class Client:
                     arguments={"citation_id": cid, "cursor": 0, "page_chars": 2000},
                 ),), usage=ProviderUsage(10, 2))
             quote = re.search(r"更换密封圈\d", values[-1]["text"]).group(0)
-            return final({"rows": [
+            rows = {"rows": [
                 {"citation_id": cid, "statement": f"措施为{quote}。", "quote": quote},
-            ]})
+            ]}
+            if "rows" in kwargs["output_schema"].get("properties", {}):
+                return ModelTurn(structured=rows, usage=ProviderUsage(10, 2))
+            return final(rows)
         with self.lock:
             self.main += 1
         if not values:
@@ -158,7 +160,10 @@ def fixture(setup, client, *, concurrency):
     scope = owner.store.scope(tenant_id=setup.tenant, requester_id=setup.human,
                               writer_id=setup.agent, category_id=None, run_id=identity)
     # Real fee leases: every model call, main or child, reserves against the budget.
-    adapters = replace(owner.adapters(), rate_card_for=lambda *_: card, cost_required=True)
+    adapters = replace(
+        owner.adapters(), rate_card_for=lambda *_: card, cost_required=True,
+        subtask_artifacts=ResearchArtifacts(setup.tmp_path, current=owner.store.current),
+    )
     host = BoundHost(owner.store, adapters)
     adapter = owner._assistant_adapter
     # As in Bootstrap, the children get their own host, which the Activity never
@@ -323,7 +328,7 @@ def test_one_child_failure_is_that_citation_failure_and_the_others_complete(setu
                 raise ProviderError("PROVIDER_REJECTED")
 
     client = Client(reject_one)
-    owner, scope, host, _adapter, budget, _ctx = fixture(setup, client, concurrency=3)
+    owner, scope, host, adapter, budget, _ctx = fixture(setup, client, concurrency=3)
     output = execute(owner, scope, host)["output"]
     assert output["status"] in {"completed", "partial"}, output
     run, calls, purse = ledger(setup, scope, budget)
@@ -337,4 +342,7 @@ def test_one_child_failure_is_that_citation_failure_and_the_others_complete(setu
     assert failed[0].execution_binding["isolation"] == "assistant_extract"
     assert run.held_tokens == 0 and purse.held_micro_usd == 0
     assert purse.held_input_tokens == 0 and purse.held_output_tokens == 0
+    answered = client.child
+    assert adapter.restore_extract(scope, {"citation_ids": client.extracted}, saved) == saved
+    assert client.child == answered
     assert no_child_threads()

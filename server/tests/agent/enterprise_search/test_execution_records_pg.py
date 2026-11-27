@@ -225,12 +225,9 @@ def test_professional_record_runs_through_authenticated_temporal_and_fixed_sourc
     accepted(work.quality, command(work, "test.results.import", captured=captured, final=True))
     computed = post(work.quality, command(work, "test.result.compute"))
     assert computed.status_code == 200, computed.text
-    receipt, _ = accepted(
-        work.quality,
-        command(
-            work, "test.run.review", text="SYNTHETIC_NAMED_REVIEW_ONLY_IN_FIXED_SOURCE_20261028"
-        ),
-    )
+    conclusion = "SYNTHETIC_NAMED_REVIEW_ONLY_IN_FIXED_SOURCE_20261028"
+    review = command(work, "test.run.review", text=conclusion)
+    receipt, _ = accepted(work.quality, review)
     assert apply_event(work.quality, receipt["id"])["processed"] == 2
     reviewed = next(
         row
@@ -243,5 +240,10 @@ def test_professional_record_runs_through_authenticated_temporal_and_fixed_sourc
         NativeClient(str(reviewed["source_id"]), ["test_run"]),
         expected_kind="test_run",
         expected_calls=3,
-        forbidden_history_tokens=("SYNTHETIC_NAMED_REVIEW_ONLY_IN_FIXED_SOURCE_20261028",),
+        # P100 permits the signed conclusion in the parent model's citation. The
+        # raw measurement and review basis stay at source, and P133 keeps the
+        # conclusion itself out of the isolated extraction workflow history.
+        projected_source=("quote", conclusion),
+        forbidden_history_tokens=(work.report_rows[0]["format"],
+                                  review["payload"]["expected_basis_sha256"]),
     )

@@ -16,6 +16,19 @@ from pdos_next.workflows.worker import main
 from tests.agent.kernel.test_model_configuration_transactions import SyntheticSecrets
 
 
+def model_context(messages):
+    for message in messages:
+        if message.get("role") != "user":
+            continue
+        try:
+            payload = json.loads(message["content"])
+        except (TypeError, ValueError):
+            continue
+        if isinstance(payload, dict) and "goal" in payload and "context" in payload:
+            return payload["context"]
+    raise AssertionError("Missing run envelope in the registered graph request")
+
+
 class OfflineClient:
     def __init__(self, arguments):
         self.arguments = arguments
@@ -30,7 +43,7 @@ class OfflineClient:
             for row in messages
         )
         tool_returned = any(row.get("role") == "tool" for row in messages)
-        context = json.loads(messages[0]["content"])["context"]
+        context = model_context(messages)
         conversation = context.get("conversation")
         if conversation:
             assert conversation["root_goal"] == "Synthetic actual process recovery"

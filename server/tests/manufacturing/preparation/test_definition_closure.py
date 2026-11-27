@@ -66,6 +66,7 @@ def actual_definition_dto(monkeypatch, request):
     class ActualViewNoIOSeam:
         def __init__(self):
             self.calls = 0
+            self.info = {}
 
         def scalars(self, statement):
             self.calls += 1
@@ -339,6 +340,12 @@ def test_actual_load_fixed_reaches_unchanged_negative_authority_not_keyerror(
 
         def get_transaction(self):
             return self.transaction
+
+        def scalars(self, query):
+            assert query.column_descriptions[0]["entity"] is Artifact
+            params = query.compile().params
+            assert params["tenant_id_1"] == tenant and params["category_id_1"] == ctx.category_id
+            return [artifacts[key] for key in params["id_1"]]
 
         def scalar(self, query):
             assert query.column_descriptions[0]["entity"] is Artifact

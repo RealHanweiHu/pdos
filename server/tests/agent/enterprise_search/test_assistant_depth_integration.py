@@ -192,13 +192,14 @@ def test_actual_public_start_freezes_server_profile_before_workflow_dispatch(
     ctx = Context(tenant, human, human, category_id=category)
     parent = SimpleNamespace(id=uuid4(), private_context=False, data_categories=["public"],
                              customer_identities=(), session_id=uuid4(), goal="核对资料",
-                             versions={}) if parent_present else None
+                             state="completed", versions={}) if parent_present else None
     data = api.StartInput(goal="继续核对", idempotency_key="actual-start-depth",
                           continue_from_run_id=parent.id if parent else None,
                           lookup_depth=requested)
     effective = data.model_copy(update={"session_id": parent.session_id if parent else uuid4()})
     row = SimpleNamespace(id=uuid4(), tenant_id=tenant, requester_id=human, category_id=category,
-                          session_id=effective.session_id, state="queued", versions={},
+                          session_id=effective.session_id, goal=data.goal,
+                          state="queued", versions={},
                           continued_from_id=parent.id if parent else None)
     scalars = iter([None] * (3 if parent_present else 2))
     events, dispatched = [], []

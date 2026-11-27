@@ -9,10 +9,11 @@ from unittest.mock import Mock
 from uuid import uuid4
 
 import pytest
+
 from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.kernel.types import RunScope
 from pdos_next.agent.session.models import AgentEvent, AgentRun
 from pdos_next.agent.session.run_store import KernelStore
-from pdos_next.agent.kernel.types import RunScope
 from pdos_next.core.service import Context
 from pdos_next.domain.automations import runtime
 from pdos_next.domain.automations.schemas import AutomationSpec, Trigger
@@ -322,7 +323,7 @@ def test_normal_conversation_keeps_existing_runtime_policy_and_fallbacks():
 
 
 def test_common_store_rejects_changed_scope_trigger_before_authority_or_callback(monkeypatch):
-    from pdos_next.agent.session import run_store as persistence
+    from pdos_next.agent.session import scope_loader
 
     scope = RunScope(
         tenant_id=uuid4(),
@@ -343,6 +344,7 @@ def test_common_store_rejects_changed_scope_trigger_before_authority_or_callback
         proposal_id=scope.proposal_id,
         session_id=scope.session_id,
         trigger=runtime.TRIGGER,
+        versions={},
         private_context=scope.private_context,
         data_categories=list(scope.data_categories),
         customer_identities=list(scope.customer_identities),
@@ -362,7 +364,7 @@ def test_common_store_rejects_changed_scope_trigger_before_authority_or_callback
         }
         yield session
 
-    monkeypatch.setattr(persistence, "tenant_session", tenant_session)
+    monkeypatch.setattr(scope_loader, "tenant_session", tenant_session)
     store = KernelStore(object())
     store.authority = Mock()
     with store.transaction(scope) as (_session, actual):
