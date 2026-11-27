@@ -1,8 +1,8 @@
 branch=codex/w5-d50-full-regression
 base=ded9c8ef
-code_candidate=27c5bd7f17ab
+code_candidate=611a0076d93a
 ruff 0.16.10
-Changed Python files (65): All checks passed!
+Changed Python files (68): All checks passed!
 Full repository: exit=1, diagnostics=5561 (baseline=5609)
 4695	E501 	[ ] line-too-long
  459	I001 	[-] unsorted-imports

@@ -1,0 +1,131 @@
+[
+  {
+    "attempt": "r27-a003",
+    "authority_batch_sizes": [
+      13,
+      97
+    ],
+    "case": "registered_family_search",
+    "client": "macOS",
+    "family_counts": {
+      "artifact": 45,
+      "build": 4,
+      "capa": 1,
+      "change": 6,
+      "external_wait": 6,
+      "field_feedback": 3,
+      "issue": 4,
+      "knowledge": 6,
+      "manufacturing_document": 2,
+      "project_status": 20,
+      "supply": 6,
+      "test_run": 4,
+      "verification_handoff": 2
+    },
+    "load": "parallel",
+    "outcome": "failed",
+    "sql_counts": {
+      "search": [
+        45
+      ],
+      "search_and_verify": [
+        49
+      ],
+      "verify_expanded": [
+        39
+      ],
+      "verify_registered": [
+        39
+      ]
+    },
+    "warm_p95_seconds": {
+      "search": 0.8835297353965871,
+      "search_and_verify": 0.9664940065500559,
+      "verify_expanded": 0.7361594420035544,
+      "verify_registered": 0.6178673372018239
+    }
+  },
+  {
+    "attempt": "r27-a006",
+    "case": "similar_history",
+    "client": "macOS",
+    "load": "parallel",
+    "observed_seconds": 1.0224314651994064,
+    "outcome": "failed"
+  },
+  {
+    "attempt": "exclusive-perf-host",
+    "case": "registered_family_search",
+    "client": "macOS",
+    "load": "exclusive",
+    "measured_iterations": 40,
+    "mixed_source_family_counts": "Counter({'artifact': 45, 'project_status': 20, 'change': 6, 'external_wait': 6, 'knowledge': 6, 'supply': 6, 'build': 4, 'issue': 4, 'test_run': 4, 'field_feedback': 3, 'manufacturing_document': 2, 'verification_handoff': 2, 'capa': 1})",
+    "outcome": "failed",
+    "search_and_verify_sql_counts": "[49]",
+    "search_and_verify_warm_p95_seconds": 0.47214741250572845,
+    "search_sql_counts": "[45]",
+    "search_warm_p95_seconds": 0.4156241402022715,
+    "verify_expanded_sql_counts": "[39]",
+    "verify_expanded_warm_p95_seconds": 0.3142048902409442,
+    "verify_registered_sql_counts": "[39]",
+    "verify_registered_warm_p95_seconds": 0.28660012294712944,
+    "wall_seconds": 469.542,
+    "warmup_iterations": 5
+  },
+  {
+    "attempt": "exclusive-perf-host",
+    "case": "similar_history",
+    "client": "macOS",
+    "load": "exclusive",
+    "modes": [
+      {
+        "inclusive_p95_seconds": 0.4757979110530869,
+        "measured": 40,
+        "name": "change_detail",
+        "sql_counts": [
+          35
+        ],
+        "warm": 5
+      },
+      {
+        "inclusive_p95_seconds": 0.3701950961571129,
+        "measured": 40,
+        "name": "issue_draft",
+        "sql_counts": [
+          33
+        ],
+        "warm": 5
+      },
+      {
+        "inclusive_p95_seconds": 0.35423593720261126,
+        "measured": 40,
+        "name": "change_draft",
+        "sql_counts": [
+          33
+        ],
+        "warm": 5
+      }
+    ],
+    "outcome": "passed",
+    "wall_seconds": 49.363
+  },
+  {
+    "attempt": "exclusive-perf-linux",
+    "case": "registered_family_search",
+    "client": "Linux",
+    "load": "exclusive",
+    "measured_iterations": 40,
+    "mixed_source_family_counts": "Counter({'artifact': 45, 'project_status': 20, 'change': 6, 'external_wait': 6, 'knowledge': 6, 'supply': 6, 'build': 4, 'issue': 4, 'test_run': 4, 'field_feedback': 3, 'manufacturing_document': 2, 'verification_handoff': 2, 'capa': 1})",
+    "outcome": "passed",
+    "search_and_verify_sql_counts": "[49]",
+    "search_and_verify_warm_p95_seconds": 0.2844513229370932,
+    "search_sql_counts": "[45]",
+    "search_warm_p95_seconds": 0.25239971070404865,
+    "verify_expanded_sql_counts": "[39]",
+    "verify_expanded_warm_p95_seconds": 0.17891660355089697,
+    "verify_registered_sql_counts": "[39]",
+    "verify_registered_warm_p95_seconds": 0.17855642049908055,
+    "wall_seconds": 318.676,
+    "warmup_iterations": 5
+  }
+]
