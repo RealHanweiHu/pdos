@@ -1846,11 +1846,13 @@ PRESET_CATALOG = (
 
 for _preset in PRESET_CATALOG:
     for _kind in ("new_product", "derivative"):
-        Framework.model_validate(_preset[_kind])
+        _preset[_kind] = Framework.model_validate(_preset[_kind]).model_dump(
+            mode="json", exclude_none=True
+        )
 
 STARTERS: dict[ProjectType, dict] = {
-    "new_product": _SMART_APPLIANCE_NEW,
-    "derivative": _SMART_APPLIANCE_DERIVATIVE,
+    "new_product": PRESET_CATALOG[0]["new_product"],
+    "derivative": PRESET_CATALOG[0]["derivative"],
 }
 
 

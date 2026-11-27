@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from pdos_next.agent.session.models import TenantAdministrator
 from pdos_next.domain.projects.models import Project
 from pdos_next.domain.projects.npi.rules import Framework
-from pdos_next.domain.projects.npi.starter import STARTERS, starter
+from pdos_next.domain.projects.npi.starter import STARTERS, presets, starter
 from tests.projects.npi.test_pump_project_pg import framework_command
 from tests.projects.test_project_first_plan import accepted
 
@@ -24,6 +24,12 @@ def test_standard_frameworks_pass_the_framework_rules(project_type):
     from pdos_next.domain.projects.team.roles import DEFAULT_ROLES
 
     assert {o["role"] for o in document["outcomes"]} <= {key for key, _ in DEFAULT_ROLES}
+
+    for preset in presets(project_type):
+        offered = preset["framework"]
+        assert offered == starter(project_type, preset["key"])
+        validated = Framework.model_validate(offered)
+        assert validated.model_dump(mode="json", exclude_none=True) == offered
 
 
 def test_starter_is_offered_only_until_a_framework_exists_and_publishes_unchanged(setup, engines):
