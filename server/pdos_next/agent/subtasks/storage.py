@@ -12,5 +12,8 @@ def material_store(bootstrap):
         return existing
     root = os.environ.get("PDOS_OBJECT_ROOT")
     if root:
-        return ResearchArtifacts(Path(root) / "agent-subtasks", current=bootstrap.store.current)
+        # Worker adapters can start before the originals journal opens this shared root.
+        object_root = Path(root)
+        object_root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        return ResearchArtifacts(object_root / "agent-subtasks", current=bootstrap.store.current)
     return None
