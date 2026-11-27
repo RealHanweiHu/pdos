@@ -11,10 +11,10 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.governance.gateway import AgentGateway
-from pdos_next.agent.session.models import AgentRun, AgentToolCall, ValidationBudget
-from pdos_next.agent.session.run_store import cancel_run
 from pdos_next.agent.governance.pricing import CostUsage, RateCard
 from pdos_next.agent.kernel.types import ModelTurn
+from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentToolCall, ValidationBudget
+from pdos_next.agent.session.run_store import cancel_run
 from pdos_next.core.models import Grant, now
 from pdos_next.errors import DomainError
 from pdos_next.providers.types import ProviderError, ProviderUsage
@@ -345,7 +345,7 @@ def test_scope_revocation_in_stream_callback_after_dispatch_retains_unknown_cost
         with Session(setup.admin) as s, s.begin():
             grant = s.scalar(select(Grant).where(Grant.principal_id == setup.agent))
             grant.expires_at = now() - timedelta(seconds=1)
-        args["emit"]({"type": "text_delta", "text": "synthetic chunk"})
+        args["emit"]({"type": "answer_text_delta", "text": "synthetic chunk"})
         pytest.fail("Revoked callback must not publish the received chunk")
 
     from pdos_agent_runtime.graph import registered_graph_context
@@ -366,6 +366,8 @@ def test_scope_revocation_in_stream_callback_after_dispatch_retains_unknown_cost
         assert call.state == "unknown" and call.cost_state == "estimated_unknown"
         assert budget.held_micro_usd == 0 and budget.spent_micro_usd > 0
         assert call.result is None
+        events = s.scalars(select(AgentEvent.body).where(AgentEvent.run_id == scope.run_id)).all()
+        assert all(event.get("type") != "answer_text_delta" for event in events)
 
 
 def test_multimedia_and_unverified_text_billing_stop_before_any_reservation_or_http(setup):
