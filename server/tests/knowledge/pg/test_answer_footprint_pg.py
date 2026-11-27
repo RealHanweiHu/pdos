@@ -15,16 +15,16 @@ import pytest
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from tests.agent.kernel import pure_graph
-from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
-from pdos_next.agent.enterprise_search.assistant_ledger import carried
-from pdos_next.agent.session.api import StartInput
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
-from pdos_next.agent.kernel.graph import AgentKernel
 from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.enterprise_search.assistant_ledger import carried
+from pdos_next.agent.kernel.graph import AgentKernel
+from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.session.api import StartInput
 from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.agent.session.run_store import create_run
-from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
+from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, Receipt
 from pdos_next.domain.categories.preproject.category_models import KnowledgeEntry, PromotionProof
@@ -34,6 +34,7 @@ from pdos_next.domain.knowledge.models import KnowledgeCandidateVersion
 from pdos_next.providers.types import ProviderUsage
 from tests.agent.enterprise_search.test_assistant_pg import execute, fixture
 from tests.agent.enterprise_search.test_retrieval_pg import index
+from tests.agent.kernel import pure_graph
 from tests.agent.kernel.test_gateway import configured_route
 from tests.categories.preproject.test_g0 import create, payload, post
 from tests.categories.preproject.test_g0 import work as work  # noqa: F401
@@ -79,6 +80,8 @@ class UncitedClient:
                 )
             quote = values[-1]["text"].splitlines()[0]
             body = {"rows": [{"citation_id": cid, "statement": quote, "quote": quote}]}
+            if "rows" in kwargs["output_schema"].get("properties", {}):
+                return ModelTurn(structured=body, usage=ProviderUsage(10, 2))
             return self.output(body, "已核对真实原文。")
         if not values:
             if self.material_id:
@@ -375,7 +378,10 @@ def proposal_answer(setup, client, proposal_id, source_id):
         category_id=setup.category,
         run_id=identity,
     )
-    host = BoundHost(owner.store, replace(owner.adapters(), cost_required=False))
+    host = BoundHost(owner.store, replace(
+        owner.adapters(), cost_required=False,
+        subtask_artifacts=ResearchArtifacts(setup.tmp_path, current=owner.store.current),
+    ))
     owner._assistant_adapter.graph = AssistantExtractProfile(host, owner._assistant_adapter)
     output = pure_graph.execute(AgentKernel(host, owner.registry),
         scope,
