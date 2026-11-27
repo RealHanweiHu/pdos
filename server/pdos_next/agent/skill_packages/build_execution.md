@@ -1,6 +1,6 @@
 ---
 key: build_execution
-version: 0.1.5-draft
+version: 0.1.6-draft
 purpose: 在已立项项目内办理制造轮次：按固定计划配置建立 Build、登记实际配置与差异、产出批次与样件去向，记录制造基线/工艺/作业与控制计划，准备工程与制造双专业授权材料，并用确定性工具算齐套与成本；实际数量、参数和时点只按真实记录写入。
 input_schema:
   type: object
@@ -21,6 +21,7 @@ output_schema:
     coverage: {type: object, description: "本轮覆盖的批次/模穴/样件与未覆盖项"}
     unknowns: {type: array, items: {field: string, reason: string}}
     blocking: {type: array, items: {item: string, rule_or_evidence: string, responsible: string}}
+    recovery: {type: array, items: {item: string, option: "催交|替代料|借料|计划重排|模具修整与再试模", operation: string, tier: string, verification: "string[]", done_when: string}, description: "缺料、供方延期或模具/测试异常时的恢复选项；每项写明验证步骤与完成判据，只是可准备的方案"}
 context_schema: {$ref: "context-schemas.json#/profiles/project"}
 context_requirements:
   - 项目：id、名称、当前版本、可见范围（服务器绑定）
@@ -128,6 +129,21 @@ preload_when: []
 - 不替专业作授权、发布或放行；不自行判定模具承认。
 - 不改写他人已登记的实际记录；发现矛盾时登记差异并指出责任人。
 - 不用 PDOS 替代 ERP/MES 的库存与工单事实，只记录引用与版本。
+
+## 供应与试制异常恢复（D241）
+
+出现缺料（齐套已确保缺口 > 0）、供方延期（承诺过检查日或改期）、模具/测试异常（试模处置未接受）时，按下列固定规则列恢复选项，再按档位准备候选。供应页齐套视图里的 `recovery` 由服务器按同一规则算出，有就照抄，不另造；选项只是方案，不预约库存、不批准替代、不改计划。
+
+| 情形 | 选项 | 用哪个命令（档位） | 验证步骤 | 完成判据 |
+|---|---|---|---|---|
+| 该物料有未关闭的供方承诺 | 催交 | `supply.commitment.record`（自动档，按原文登记改期改量或关闭跟进） | 向供方核实 → 到货后 `supply.snapshot.record`（一次确认）→ 重算 `supply.kit.compute` | 新快照计入到货、该行已确保缺口为 0；只有承诺不算完成 |
+| 缺口物料没有供方承诺 | 催交 | 先取得书面交期，再 `supply.commitment.record` | 同上 | 同上 |
+| 齐套用到已核准替代或 BOM 声明了替代 | 替代料 | `supply.alternate.approve`（具名决定，只准备材料） | 本 Build + BOM 行 + 当前 BOM/配置摘要 + 比例与有效期；引用带当前具名复核的测试运行 | 工程具名批准生效、重算后该行缺口为 0；BOM 不改 |
+| 齐套用到别处未预约库存（unreserved_candidate） | 借料 | 加载 `work_management` 后 `work.task.create`（自动档，建未分派任务）→ `work.task.assign`（一次确认） | 借料任务写明借出池、数量、归还条件 → 到位后登记快照 → 重算齐套 | 新快照把借入数量计为本 Build 已确保库存；候选余额不算借到 |
+| 以上都补不上缺口（潜在缺口仍 > 0 或未知） | 计划重排 | 加载 `work_management` 后 `work.plan.apply` 或 `work.task.revise`（一次确认，负责人） | 按最晚可得日期起草，列出受影响门禁与承诺 → 确认后重算 `build.readiness.compute` | 计划按新日期确认、该短缺不再是按期开工的硬阻塞 |
+| 试模处置未接受或登记了问题 | 模具修整与再试模；必要时计划重排 | `npi.tooltrial.create`（一次确认，下一轮）；重排同上 | 修整内容写进下一轮登记 → 按已有验证准备送测 | 下一轮测试处置为接受；不改上一轮记录 |
+
+顺序固定：关键件在前，同类按已确保缺口从大到小。每个候选的 `prepared` 写明它对应哪条缺口、哪条规则，`recovery` 列表写验证步骤与完成判据。缺口未知（缺单位或数量）时写进 `unknowns`，不估数量；替代、借料和改计划都不在本技能里自行决定。
 
 **失败时**：缺对象或缺授权时停在准备材料并列出缺项与责任人；计算工具不可用时只给输入清单与"待计算"。
 

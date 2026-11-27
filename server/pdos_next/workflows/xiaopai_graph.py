@@ -10,9 +10,9 @@ from temporalio import workflow
 from temporalio.common import RetryPolicy
 from temporalio.exceptions import ActivityError
 
+from pdos_next.workflows.definitions import GRAPHS_BY_PROTOCOL, graph_protocol
 from pdos_next.workflows.graph_runtime import AnswerRefs, check_reference, close_run, drive
 
-GRAPHS = {"kernel": "xiaopai", "personal_summary": "personal-summary"}
 OPEN = {
     "start_to_close_timeout": timedelta(minutes=1),
     "retry_policy": RetryPolicy(maximum_interval=timedelta(minutes=1)),
@@ -37,10 +37,11 @@ class XiaopaiGraphWork:
     def _waiting(self, value):
         self.waiting = value
 
-    def _rollover(self, reference, opened):
+    def _rollover(self, reference, opened, protocol):
         def hand_over(values):
             workflow.continue_as_new(args=[reference, {
                 "opened": opened,
+                **({"graph_protocol": protocol} if protocol >= 2 else {}),
                 "values": {**values, "rolled_at": values.get("turns", 0)},
                 "answers": list(self.answers.queue),
                 "seen": sorted(self.answers.seen),
@@ -50,6 +51,7 @@ class XiaopaiGraphWork:
 
     @workflow.run
     async def run(self, reference: dict, carried: dict | None = None):
+        protocol = graph_protocol(carried)
         check_reference(reference)
         if carried is not None:
             opened = carried["opened"]
@@ -66,13 +68,16 @@ class XiaopaiGraphWork:
                 if opened["status"] != "waiting_input":
                     break
                 # The worker has no model configuration: wait for the person to retry.
+                if protocol >= 2:
+                    self.waiting = [{"type": "model_configuration"}]
                 await workflow.wait_condition(lambda: bool(self.answers.queue))
                 self.answers.queue.pop(0)
+                self.waiting = None
             if opened["status"] != "running":
                 return opened
         try:
             state = await drive(
-                GRAPHS[opened["kind"]],
+                GRAPHS_BY_PROTOCOL[protocol][opened["kind"]],
                 {key: opened[key] for key in ("run_id", "cancel_epoch", "goal") if key in opened},
                 {**reference, "writer_id": opened["writer_id"]},
                 self.answers,
@@ -80,7 +85,7 @@ class XiaopaiGraphWork:
                 carried=None if carried is None else {
                     "values": carried["values"], "after": "tools",
                 },
-                rollover=self._rollover(reference, opened),
+                rollover=self._rollover(reference, opened, protocol),
             )
         except ActivityError as error:
             return await close_run(

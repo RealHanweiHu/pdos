@@ -221,6 +221,45 @@ def prepare(payload, data, *, ctx: Context, at: datetime):
     )
 
 
+def prepare_sample(payload, data, *, ctx, at):
+    from .constants import SAMPLE_SEND
+    from .schemas import SampleMaterial, SamplePayload
+
+    _require(
+        isinstance(payload, SamplePayload)
+        and isinstance(data, SampleMaterial)
+        and data.scope.tenant_id == ctx.tenant_id
+        and data.category_id == ctx.category_id
+        and data.scope.project_id == payload.project_id
+        and ctx.actor_id == ctx.requester_id
+        and ctx.agent_run_id is None
+        and ctx.run_id is None,
+        "客户样品须由具名本人提交。",
+    )
+    sources, reads, verified = _sources(data, payload)
+    _require(verified and reads, "客户样品须有已核验的原件。")
+    return AuthorizationPlan(
+        operation=SAMPLE_SEND,
+        scope=data.scope,
+        category_id=data.category_id,
+        declaration=SamplePayload.model_validate(semantic(payload)),
+        package_sha256=None,
+        manifest_sha256=manifest_digest(payload.manifest),
+        mappings_sha256=mappings_digest(payload.mappings),
+        content_sha256=release.digest(
+            {"declaration": semantic(payload), "sample": data.facts, "signer": str(ctx.actor_id)}
+        ),
+        limits=(),
+        signers=(ctx.actor_id,),
+        state="READY",
+        unknown=(),
+        blocked=(),
+        sources=sources,
+        required_source_read_set=reads,
+        prepared_at=at,
+    )
+
+
 def require_authorizable(plan):
     plan = AuthorizationPlan.model_validate(plan)
     _require(

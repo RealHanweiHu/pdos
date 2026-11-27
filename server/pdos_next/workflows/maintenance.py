@@ -1,4 +1,4 @@
-"""Per-tenant original rescans on durable timers (D215).
+"""Daily memory retention and hourly original rescans on per-tenant durable timers.
 
 Each job is one long-lived workflow per tenant with a fixed id, started by the
 worker's discovery loop (the same pattern as automation supervision). It runs the
@@ -17,6 +17,7 @@ from temporalio.exceptions import ActivityError, ApplicationError
 # Active jobs discovered by new workers.
 # D215: clean scan receipts are valid 24 hours; aged-out ones are renewed hourly.
 JOBS = {
+    "memory_retention": ("purge_memory_retention", timedelta(days=1)),
     "original_rescan": ("rescan_expired_originals", timedelta(hours=1)),
 }
 PASSES_PER_HISTORY = 24

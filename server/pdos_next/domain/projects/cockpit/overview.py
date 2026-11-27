@@ -737,4 +737,20 @@ def overview(s, ctx, product_id, project_id):
             "cycle": status_cycle,
         },
         "agent_duty": _section(lambda: _duty(s, ctx, product_id, project_id, at)),
+        "agent_exceptions": _section(lambda: _agent_exceptions(s, ctx, project_id)),
+    }
+
+
+def _agent_exceptions(s, ctx, project_id):
+    """This project's open automation-rule exceptions as the reader can see them (D401)."""
+    from pdos_next.domain.automations import template_attention
+
+    items = template_attention.project_exception_items(s, ctx, project_id)
+    counted = template_attention.project_exception_counts(s, ctx, [project_id])
+    return {
+        "available": True,
+        "count": counted.get(str(project_id), {}).get("count", 0),
+        "items": items,
+        "source": template_attention.EXCEPTION_SOURCE,
+        "counts_as_todo": False,
     }

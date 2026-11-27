@@ -22,6 +22,7 @@ from .schemas import FactInput
 OPERATION_ROLES = {
     "knowledge.rule.publish": frozenset({"knowledge"}),
     "integration.handoff.authorize": frozenset({"engineering", "manufacturing", "quality"}),
+    "customer.sample.send": frozenset({"engineering"}),
     "release.exception.decide": frozenset({"engineering", "manufacturing", "quality"}),
     "release.exception.withdraw": frozenset({"engineering", "manufacturing", "quality"}),
     "release.policy.import": frozenset({"engineering", "manufacturing", "quality"}),

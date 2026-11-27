@@ -71,7 +71,10 @@ PROJECT = {
 
 PROJECT_VIEWS = frozenset({"work.plan.read"})
 
-EVIDENCE = frozenset({"evidence.search", "evidence.extract", "evidence.artifact.read"})
+EVIDENCE = frozenset({
+    "evidence.search", "evidence.extract", "evidence.artifact.read",
+    "analysis.bom.compare", "analysis.readings.stats",
+})
 
 RESEARCH = frozenset({"research.search", "research.read", "research.fanout"})
 
@@ -324,6 +327,13 @@ def collect_call(name, args, value, run):
         if name == "evidence.search":
             deps.extend(dependency("artifact", item["artifact_id"], item.get("revision"))
                         for item in value.get("items", []))
+        elif name.startswith("analysis."):
+            for item in value.get("sources", []):
+                if isinstance(item, dict) and item.get("artifact_id"):
+                    dep = dependency("artifact", item["artifact_id"], item.get("revision"))
+                    if item.get("sha256"):
+                        dep["content_hash"] = item["sha256"]
+                    deps.append(dep)
     elif name in MCP:
         if name == "mcp.read" and args.get("connector_id"):
             deps.append(dependency("connector", args["connector_id"]))

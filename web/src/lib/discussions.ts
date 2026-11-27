@@ -12,6 +12,8 @@ export type AgentCard = {
   delivery: "pending" | "public" | "private" | "none"; reason: string | null; reason_label: string | null;
   private_only: boolean; reply_message_id: string | null; share_mode: "body" | "link" | null; can_open_link: boolean;
   run_id?: string; error_code?: string | null; can_share?: boolean; customer_derived?: boolean;
+  /** D395: a task owner's “交给小Pai 处理”. D394: ask `…/candidates` for this reader's cards. */
+  delegation?: boolean; has_cards?: boolean;
 };
 /** How a message written by 小Pai came to the thread (P54). */
 export type AgentMessage = { request_id: string; kind: "reply" | "notice" | "share"; requested_by: string; share_mode: "body" | "link" | null; can_retract: boolean };

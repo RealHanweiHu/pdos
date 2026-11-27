@@ -485,7 +485,8 @@
       "ai_execution": "仅准备/不可代决定",
       "event": "customer.sample_send_authorized",
       "stage": "S4",
-      "implementation": "not_implemented"
+      "implementation": "implemented_local_slice",
+      "payload_schema": "payloads.schema.json"
     },
     {
       "operation": "customer.acceptance.record",

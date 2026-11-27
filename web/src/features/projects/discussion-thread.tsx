@@ -14,6 +14,7 @@ import { liveDelivery, type LiveMode } from "@/lib/notifications";
 import { excerptable } from "@/lib/progress-intake";
 import { DiscussionIntakeBar, defaultPick } from "./discussion-intake";
 import styles from "./discussion.module.css";
+import { DelegateToPai, ThreadCards } from "./thread-cards";
 
 type Api = typeof browserApi;
 export type ThreadTarget = { kind: "thread"; threadId: string } | { kind: "object"; subjectType: "work_task" | "artifact"; subjectId: string };
@@ -116,7 +117,7 @@ function AgentRunCard({ api, scope, threadId, card, onOpenRun, onView }: {
     <div className={styles.agentCardHead}>
       <Sparkle size={13} weight="fill" aria-hidden="true"/>
       <span className={styles.agentState} data-tone={cardTone(card)}>{card.label}</span>
-      <span className={styles.meta}>{card.own ? "你发起的" : `${card.requester_name} 发起`}{card.private_only ? " · 只给发起人看" : ""}</span>
+      <span className={styles.meta}>{card.own ? "你发起的" : `${card.requester_name} 发起`}{card.delegation ? " · 委托工作" : ""}{card.private_only ? " · 只给发起人看" : ""}</span>
       <span className={styles.agentActions}>
         {canRead && !reply && <button type="button" disabled={busy} onClick={() => void open()}>{card.own ? "查看回复" : "打开回复"}</button>}
         {card.own && card.run_id && onOpenRun && <button type="button" onClick={() => onOpenRun(card.run_id!)}>{card.state === "waiting_input" ? "去回答" : "在小Pai 中打开"}</button>}
@@ -228,6 +229,7 @@ export function DiscussionThread({ api, scope, target, title, live = true, onCha
       {editing === message.id ? <Composer api={api} scope={scope} subjectType={subjectType} subjectId={subjectId} placeholder="编辑消息" submitLabel="保存修改" initial={message.body} allowAgent={false} onSubmit={body => revise(message, "edit", body)}/> : <MessageBody message={message} people={view?.people ?? {}}/>}
       {editing === message.id && <div className={styles.row}><Button size="xs" variant="ghost" onClick={() => setEditing(null)}>取消编辑</Button></div>}
       {message.agent_request && threadId && <AgentRunCard api={api} scope={scope} threadId={threadId} card={message.agent_request} onOpenRun={onOpenRun} onView={next => { setView(next); onChanged?.(); }}/>}
+      {message.agent_request && threadId && message.agent_request.has_cards && !cardInProgress(message.agent_request) && <ThreadCards api={api} scope={scope} threadId={threadId} requestId={message.agent_request.request_id}/>}
     </li>;
   };
   const head = (heading: string) => <header className={styles.head}>
@@ -272,7 +274,11 @@ export function DiscussionThread({ api, scope, target, title, live = true, onCha
 
 /** Comments under one object (task or document), shown in its detail view. */
 /** With `events`, the comments join those records in one activity feed (the task detail). */
-export function ObjectComments({ api, scope, subjectType, subjectId, onOpenRun, events }: { api: Api; scope: DiscussionScope; subjectType: "work_task" | "artifact"; subjectId: string; onOpenRun?: (runId: string) => void; events?: ActivityEvent[] }) {
-  if (events) return <div className={styles.activityWrap}><DiscussionThread api={api} scope={scope} target={{ kind: "object", subjectType, subjectId }} title="活动" events={events} onOpenRun={onOpenRun}/></div>;
-  return <div className={styles.comments}><DiscussionThread api={api} scope={scope} target={{ kind: "object", subjectType, subjectId }} title={subjectType === "work_task" ? "任务评论" : "文档评论"} onOpenRun={onOpenRun}/></div>;
+/** With `delegation`, the task owner can hand the open task to 小Pai here (D395). */
+export function ObjectComments({ api, scope, subjectType, subjectId, onOpenRun, events, delegation }: { api: Api; scope: DiscussionScope; subjectType: "work_task" | "artifact"; subjectId: string; onOpenRun?: (runId: string) => void; events?: ActivityEvent[]; delegation?: { task: { id: string; revision: number; owner_id: string; state: string }; principalId: string; onDelegated?: () => void } }) {
+  const [generation, setGeneration] = useState(0);
+  const delegate = subjectType === "work_task" && delegation && delegation.task.id === subjectId
+    ? <DelegateToPai api={api} scope={scope} task={delegation.task} principalId={delegation.principalId} onDelegated={() => { setGeneration(value => value + 1); delegation.onDelegated?.(); }}/> : null;
+  if (events) return <div className={styles.activityWrap}>{delegate}<DiscussionThread key={generation} api={api} scope={scope} target={{ kind: "object", subjectType, subjectId }} title="活动" events={events} onOpenRun={onOpenRun}/></div>;
+  return <div className={styles.comments}>{delegate}<DiscussionThread key={generation} api={api} scope={scope} target={{ kind: "object", subjectType, subjectId }} title={subjectType === "work_task" ? "任务评论" : "文档评论"} onOpenRun={onOpenRun}/></div>;
 }

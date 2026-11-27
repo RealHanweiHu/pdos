@@ -8,7 +8,6 @@ immutable receipt originals, ordered by a CAS-protected local sequence.
 from datetime import datetime
 from uuid import UUID
 
-from pdos_next.core.models import Base, Row
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -22,7 +21,9 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from .constants import AUTHORIZE, RECEIPT_RECORD
+from pdos_next.core.models import Base, Row
+
+from .constants import AUTHORIZE, RECEIPT_RECORD, SAMPLE_SEND
 
 AUTHORIZATION = "external_handoff_authorizations"
 INTENT = "external_delivery_intents"
@@ -94,6 +95,8 @@ def delivery_intent_snapshot(handoff, authorization):
     declaration = plan.declaration.model_dump(mode="json", exclude={"approval_token"})
     return {
         "handoff": ref.model_dump(mode="json"),
+        **{k: declaration[k] for k in ("sample_allocation", "goodjob_customer_number")
+           if k in declaration},
         **{
             key: declaration[key]
             for key in (
@@ -226,12 +229,12 @@ class ExternalHandoffAuthorization(_Recorded, Base):
     write_tier: Mapped[str] = mapped_column(String(4), default="T2")
     status: Mapped[str] = mapped_column(String(16), default="authorized")
     purpose: Mapped[str] = mapped_column(Text)
-    package_id: Mapped[UUID]
-    package_revision: Mapped[int] = mapped_column(Integer)
-    engineering_decision_id: Mapped[UUID]
-    engineering_decision_revision: Mapped[int] = mapped_column(Integer)
-    manufacturing_decision_id: Mapped[UUID]
-    manufacturing_decision_revision: Mapped[int] = mapped_column(Integer)
+    package_id: Mapped[UUID | None]
+    package_revision: Mapped[int | None] = mapped_column(Integer)
+    engineering_decision_id: Mapped[UUID | None]
+    engineering_decision_revision: Mapped[int | None] = mapped_column(Integer)
+    manufacturing_decision_id: Mapped[UUID | None]
+    manufacturing_decision_revision: Mapped[int | None] = mapped_column(Integer)
     manifest_sha256: Mapped[str] = mapped_column(String(64))
     mappings_sha256: Mapped[str] = mapped_column(String(64))
     content_sha256: Mapped[str] = mapped_column(String(64))
@@ -266,7 +269,20 @@ class ExternalHandoffAuthorization(_Recorded, Base):
             deferrable=True,
             initially="DEFERRED",
         ),
-        CheckConstraint(f"operation='{AUTHORIZE}' AND write_tier='T2' AND status='authorized'"),
+        CheckConstraint(
+            f"operation IN ('{AUTHORIZE}','{SAMPLE_SEND}') AND write_tier='T2' "
+            "AND status='authorized'",
+            name="external_handoff_operation",
+        ),
+        CheckConstraint(
+            "(operation='customer.sample.send' AND purpose='customer_sample' AND "
+            "num_nonnulls(package_id,package_revision,engineering_decision_id,engineering_decision_revision,"
+            "manufacturing_decision_id,manufacturing_decision_revision)=0) OR "
+            "(operation='integration.handoff.authorize' AND "
+            "num_nonnulls(package_id,package_revision,engineering_decision_id,engineering_decision_revision,"
+            "manufacturing_decision_id,manufacturing_decision_revision)=6)",
+            name="external_handoff_release_refs",
+        ),
         CheckConstraint(
             "actor_id=requester_id AND engineering_decision_id<>manufacturing_decision_id"
         ),

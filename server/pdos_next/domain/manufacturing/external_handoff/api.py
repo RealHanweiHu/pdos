@@ -1,5 +1,6 @@
 """Project-scoped handoff reads; business writes use the common Command path."""
 
+from typing import Literal
 from uuid import UUID
 
 from fastapi import FastAPI, Request
@@ -27,14 +28,18 @@ def register_routes(app: FastAPI, engine, auth_dependency):
         product_id: UUID,
         project_id: UUID,
         history_cursor: str | None = None,
+        operation: Literal["integration.handoff.authorize", "customer.sample.send"] = (
+            "integration.handoff.authorize"
+        ),
         ctx: Context = auth_dependency,
     ):
         from .service import list_handoffs
 
-        _query(request, {"project_id", "history_cursor"})
+        _query(request, {"project_id", "history_cursor", "operation"})
         with session(ctx, reading=True) as s:
             return list_handoffs(
-                s, ctx, product_id, project_id=project_id, history_cursor=history_cursor
+                s, ctx, product_id, project_id=project_id, history_cursor=history_cursor,
+                operation=operation,
             )
 
     @app.get("/v1/categories/{category_id}/products/{product_id}/external-handoffs/{handoff_id}")

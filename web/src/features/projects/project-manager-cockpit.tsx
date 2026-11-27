@@ -82,11 +82,9 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
     <p className={s.summary} aria-label="驾驶舱汇总">
       <span>在办 <b>{data.summary.active}</b></span>
       <button type="button" className={s.count} aria-pressed={view.focus === "my_decisions"} onClick={() => focus("my_decisions")} data-alert={data.summary.my_stage_decisions > 0 || undefined}>待我决定的阶段评审 <b>{data.summary.my_stage_decisions}</b></button>
-      <span className={s.pending}>{([["资源冲突", data.summary.resource_conflicts, "resource_conflicts"], ["状态更新缺失", data.summary.status_updates_missing, "missing_updates"], ["小Pai 例外", data.summary.agent_exceptions, ""]] as const).map(([label, metric, focusKey]) =>
+      <span className={s.pending}>{([["资源冲突", data.summary.resource_conflicts, "resource_conflicts"], ["状态更新缺失", data.summary.status_updates_missing, "missing_updates"], ["小Pai 例外", data.summary.agent_exceptions, "agent_exceptions"]] as const).map(([label, metric, focusKey]) =>
         available(metric)
-          ? (focusKey
-            ? <button type="button" key={label} className={s.count} aria-pressed={view.focus === focusKey} onClick={() => focus(focusKey)} data-alert={metric.count > 0 || undefined}>{label} <b>{metric.count}</b></button>
-            : <span key={label}>{label} <b>{metric.count}</b></span>)
+          ? <button type="button" key={label} className={s.count} aria-pressed={view.focus === focusKey} onClick={() => focus(focusKey)} data-alert={metric.count > 0 || undefined} title={metric.source}>{label} <b>{metric.count}</b></button>
           : <span key={label} className={s.unavailable} title={metric.reason}>{label} <b>未接入</b></span>
       )}</span>
     </p>
@@ -160,6 +158,7 @@ function Row({ row, principalId, onOpenProject }: { row: CockpitRow; principalId
       <span className={s.risk} data-has={row.risk_count > 0 || undefined}>风险 <b>{row.risk_count}</b></span>
       {row.status_update_missing && <span className={s.decide}>状态更新缺失</span>}
       {row.resource_conflict && <span className={s.muted}>资源冲突</span>}
+      {!!row.agent_exceptions && <span className={s.decide} title="承诺到期提醒与外部等待升级规则当前触发的事项">小Pai 例外 {row.agent_exceptions}</span>}
       {row.my_decision && <span className={s.decide}>待我决定</span>}
       {!row.my_decision && row.review_pending && <span className={s.muted}>评审待负责人决定</span>}
     </div>

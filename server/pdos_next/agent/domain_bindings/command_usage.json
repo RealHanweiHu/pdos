@@ -2,6 +2,20 @@
   "format_version": 1,
   "_note": "每条已登记领域命令的调用须知，由 agent_kernel 生成工具描述时消费。when（何时调用）是必填字段：字符串为已书写，null 表示显式登记为待书写，由该领域负责人补写，不得由模型、自动化或推测填入。produces 与 limit 取自 v1.1 附录 A 或 DC-11 档位政策。新增领域命令若未在此登记，command_tools() 直接拒绝启动。",
   "commands": {
+    "analysis.bom.compare": {
+      "when": "核对运行绑定的两份 BOM 原件时调用，原件须含相同 unit 和 rows，每行是料号和整数数量",
+      "produces": null,
+      "limit": "限封存原件，由服务端复算。",
+      "tier": "READ",
+      "source": "工具规格原有描述"
+    },
+    "analysis.readings.stats": {
+      "when": "统计运行绑定的测试原件时调用，原件须含 unit 和整数读数数组 values",
+      "produces": null,
+      "limit": "限封存原件，由服务端复算。",
+      "tier": "READ",
+      "source": "工具规格原有描述"
+    },
     "ai.automation.activate": {
       "when": null,
       "produces": "ai.automation_activated",
@@ -512,6 +526,13 @@
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
+    },
+    "customer.sample.send": {
+      "when": "工程与制造已经批准开工、样件已经分配时，准备客户样品外发材料，交工程人员具名授权",
+      "produces": "customer.sample_send_authorized",
+      "limit": "只登记授权和发送意图。实际发送或接收情况由具名成员按原件登记。",
+      "tier": "T2",
+      "source": "v1.1 附录 A"
     },
     "integration.handoff.authorize": {
       "when": "放行包完成工程与制造双批准后，准备向 ERP/MES 等外部系统移交的授权材料，交具名本人批准；本工具不执行外发",

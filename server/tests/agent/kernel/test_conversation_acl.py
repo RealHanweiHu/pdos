@@ -9,10 +9,10 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.dialects import postgresql
 
-from pdos_next.agent.session import conversation, conversation_permissions
-from pdos_next.agent.session import conversation_acl as acl
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.domain_bindings.tools import default_registry
+from pdos_next.agent.session import conversation, conversation_permissions
+from pdos_next.agent.session import conversation_acl as acl
 from pdos_next.errors import DomainError
 
 
@@ -100,6 +100,28 @@ def test_pure_calculator_input_references_do_not_confer_read_provenance():
             [], [], False)
 
 
+def test_analysis_sandbox_reads_retain_artifact_revision_and_hash_dependencies():
+    left, right = str(uuid4()), str(uuid4())
+    deps, _, unverified = acl.collect_call(
+        "analysis.bom.compare",
+        {},
+        {
+            "unit": "ea",
+            "sources": [
+                {"artifact_id": left, "revision": 2, "sha256": "a" * 64},
+                {"artifact_id": right, "revision": 4, "sha256": "b" * 64},
+            ],
+            "differences": [],
+        },
+        run(),
+    )
+    assert not unverified
+    assert deps == [
+        {"kind": "artifact", "id": left, "version": 2, "content_hash": "a" * 64},
+        {"kind": "artifact", "id": right, "version": 4, "content_hash": "b" * 64},
+    ]
+
+
 def test_metadata_all_kinds_compile_as_one_union_with_no_business_bodies():
     statements = []
 
@@ -158,7 +180,11 @@ def test_unavailable_inherited_origin_cannot_be_restored_by_other_version_moveme
     original, identity = run(), str(uuid4())
     access = {str(original.id): manifest(original, unavailable=True,
         dependencies=[acl.dependency("category", identity, 1)])}
-    monkeypatch.setattr(conversation_permissions, "metadata", lambda *_: {("category", identity): [{"revision": 2}]})
+    monkeypatch.setattr(
+        conversation_permissions,
+        "metadata",
+        lambda *_: {("category", identity): [{"revision": 2}]},
+    )
     assert acl.classify(None, access) == {str(original.id): "hidden"}
 
 

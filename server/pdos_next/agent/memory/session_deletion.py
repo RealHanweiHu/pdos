@@ -5,10 +5,7 @@ rows, episode vectors, and proposals from it the owner never adopted. The
 Session leaves the owner's list and search, memory.search, the recent catalog
 and cross-session conversation.history, and cannot be continued.
 
-Kept: Run records, action receipts and audit (I17, P83 D193). How long Run
-records keep the owner's words and the answers is a retention rule that the
-pilot agreement has not set yet (D217), so the confirmation and the result say
-that plainly instead of promising it.
+Runs with receipts or external references retain their bodies under P131.
 
 The rows are removed only by the database function ``memory_delete_session``,
 which itself checks "the human owner, acting for themself, own Session". This
@@ -40,13 +37,14 @@ COUNTS = ("episodes", "marks", "index_rows", "vectors", "candidates")
 NOTICE = {
     # P94 的告知方式: say plainly what is gone now, what expires later, what stays.
     "now": "立即清除：这个会话的情景记录，置顶、隐藏和纠正标记，检索索引和向量，以及由它产生、"
-           "你没有采纳的记忆提议。它不再出现在会话列表、搜索和小Pai 的回忆里，也不能再继续。",
+    "你没有采纳的记忆提议、未处理的个人和团队提议卡。"
+    "它不再出现在会话列表、搜索和小Pai 的回忆里，也不能再继续。",
     "by_retention": "按保留期清除：以往运行的检查点和执行历史里可能仍留有当时的副本，"
-                    "最迟 30 天内清除。",
-    "kept": "仍然保留：运行记录（含你的原话和小Pai 的回答）、操作回执和审计，不随会话删除；"
-            "保留多久由试点协议规定，目前还没有定。你已采纳进“我的记忆”的条目不受影响，"
-            "可以在“我的记忆”里单独删除。其他会话调取过这个会话时带入的内容，"
-            "留在那些会话的运行记录里。",
+    "最迟 30 天内清除。无回执且未被引用的已结束运行，原话与回答正文在 30 天内清除。",
+    "kept": "有回执或被引用的运行记录保留正文，试点协议的保留年限还没有定。"
+    "操作回执在租户存续期间保留。审计记录、工作状态快照和会话标题也会保留。"
+    "已采纳的条目可以在“我的记忆”里单独删除。"
+    "其他会话曾带入的片段留在那些会话的运行记录里。",
 }
 
 

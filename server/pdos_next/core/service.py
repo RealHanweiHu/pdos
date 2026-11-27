@@ -187,6 +187,7 @@ EVENTS = {
     "npi.manufacturing_baseline.publish": "manufacturing_baseline.published",
     "release.package.assemble": "release.package_assembled",
     "integration.handoff.authorize": "external_handoff.authorized",
+    "customer.sample.send": "customer.sample_send_authorized",
     "release.exception.decide": "release.exception_decided",
     "release.exception.withdraw": "release.exception_withdrawn",
     "integration.receipt.record": "external_receipt.recorded",

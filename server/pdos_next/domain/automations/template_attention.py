@@ -15,6 +15,8 @@ when the promise is submitted, the wait gets a reply or a new check, or it close
 Working days are the Monday-to-Friday estimate (P41-10).
 """
 
+from uuid import UUID
+
 from sqlalchemy import DateTime, String, and_, case, cast, func, literal, select
 
 from pdos_next.core import models as registered_models  # noqa: F401 -- registry first
@@ -45,7 +47,7 @@ def _same(left, right, keys):
     return and_(*(getattr(left, key) == getattr(right, key) for key in keys))
 
 
-def _commitments(ctx):
+def _commitments(ctx, *, owner_only=True, project_ids=None):
     promise, pointer = WorkCommitmentVersion, WorkCommitmentCurrent
     task, current = WorkTaskVersion, WorkTaskCurrent
     now = func.transaction_timestamp()
@@ -124,7 +126,6 @@ def _commitments(ctx):
         )
         .where(
             promise.tenant_id == ctx.tenant_id,
-            promise.owner_id == ctx.requester_id,
             promise.promisor_id != promise.owner_id,
             promise.promised_at.is_not(None),
             promise.promised_at <= soon,
@@ -132,10 +133,14 @@ def _commitments(ctx):
             task.body["assignee_id"].astext == cast(promise.promisor_id, String),
         )
     )
+    if owner_only:
+        query = query.where(promise.owner_id == ctx.requester_id)
+    if project_ids is not None:
+        query = query.where(promise.project_id.in_(list(project_ids)))
     return grant_join(query, promise, ctx)
 
 
-def _waits(ctx):
+def _waits(ctx, *, owner_only=True, project_ids=None):
     current, row = ExternalWaitCurrent, ExternalWaitVersion
     check = cast(row.body["next_check_at"].astext, DateTime(timezone=True))
     replied = cast(row.body["reply"]["recorded_at"].astext, DateTime(timezone=True))
@@ -204,7 +209,6 @@ def _waits(ctx):
         )
         .where(
             row.tenant_id == ctx.tenant_id,
-            row.owner_id == ctx.requester_id,
             row.state == "open",
             row.body["responsible_id"].astext != cast(row.owner_id, String),
             row.body["next_check_at"].astext.is_not(None),
@@ -212,6 +216,10 @@ def _waits(ctx):
             func.coalesce(replied, literal("-infinity").cast(DateTime(timezone=True))) < check,
         )
     )
+    if owner_only:
+        query = query.where(row.owner_id == ctx.requester_id)
+    if project_ids is not None:
+        query = query.where(row.project_id.in_(list(project_ids)))
     return grant_join(query, row, ctx)
 
 
@@ -220,3 +228,77 @@ def queries(ctx, queue=None):
     if queue is not None and queue != QUEUE:
         return ()
     return (_commitments(ctx), _waits(ctx))
+
+
+EXCEPTION_KINDS = ("commitment_due", "external_wait_overdue")
+EXCEPTION_SOURCE = (
+    "小Pai 自动化规则例外：承诺到期提醒与外部等待升级两条确定性规则当前触发的事项，"
+    "按读者本人当前可见范围逐项目计数，未经模型、不写入（D401）。"
+)
+
+
+def _exception_queries(ctx, project_ids):
+    return (
+        _commitments(ctx, owner_only=False, project_ids=project_ids).subquery(),
+        _waits(ctx, owner_only=False, project_ids=project_ids).subquery(),
+    )
+
+
+def project_exception_counts(s, ctx, project_ids):
+    """Per-project count of open rule exceptions the reader can see (D401).
+
+    The same two always-on deterministic templates the project owner sees in
+    “要我决定”, read under the reader's own RLS instead of only as owner, so a manager
+    sees the count of every visible project and nobody sees a project they cannot read.
+    """
+    ids = sorted({UUID(str(value)) for value in project_ids})
+    if not ids:
+        return {}
+    found: dict[str, dict[str, int]] = {}
+    for sub in _exception_queries(ctx, ids):
+        rows = s.execute(
+            select(sub.c.project_id, sub.c.kind, func.count())
+            .group_by(sub.c.project_id, sub.c.kind)
+        ).all()
+        for project_id, kind, count in rows:
+            entry = found.setdefault(
+                str(project_id), {"count": 0, **{name: 0 for name in EXCEPTION_KINDS}}
+            )
+            entry[kind] = entry.get(kind, 0) + int(count)
+            entry["count"] += int(count)
+    return found
+
+
+def project_exception_items(s, ctx, project_id, *, limit=20):
+    """The reader-visible rule exceptions of one project, earliest first (D401 overview)."""
+    items = []
+    for sub in _exception_queries(ctx, [UUID(str(project_id))]):
+        items.extend(
+            s.execute(
+                select(
+                    sub.c.key,
+                    sub.c.kind,
+                    sub.c.source_id,
+                    sub.c.title,
+                    sub.c.recorded_at,
+                    sub.c.owner_id,
+                    sub.c.details,
+                )
+                .order_by(sub.c.recorded_at, sub.c.key)
+                .limit(limit)
+            ).mappings()
+        )
+    items.sort(key=lambda row: (row["recorded_at"] is None, row["recorded_at"], row["key"]))
+    return [
+        {
+            "key": row["key"],
+            "rule": row["kind"],
+            "rule_label": (row["details"] or {}).get("rule_label"),
+            "phase": (row["details"] or {}).get("phase"),
+            "source_id": str(row["source_id"]),
+            "title": row["title"],
+            "at": row["recorded_at"].isoformat() if row["recorded_at"] else None,
+            "rule_owner_id": str(row["owner_id"]) if row["owner_id"] else None,
+        }
+        for row in items[:limit]
+    ]

@@ -26,6 +26,7 @@ from pdos_next.domain.categories.preproject.access import fail
 from pdos_next.errors import DomainError
 
 from . import mentions
+from .delegation import SPEC_SCHEMA as DELEGATION_SCHEMA
 from .models import DiscussionAgentRequest, DiscussionMessage
 
 THREAD_MESSAGES = 30
@@ -88,6 +89,8 @@ CONTEXT_SCHEMA = {
                 },
             },
         },
+        # D395: the frozen WorkRequest when a task owner hands the task to 小Pai.
+        "delegation": DELEGATION_SCHEMA,
     },
 }
 HOW_TO_USE = (
@@ -213,9 +216,9 @@ def _lock(s, key):
 
 def _requested_skills(s, ctx, subject_type):
     """Preload the skill package of the thread's object type when the tenant enabled it."""
-    from pdos_next.agent.governance.policy import skill_enabled
     from pdos_next.agent.domain_bindings.requested_skills import RequestedSkill
     from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+    from pdos_next.agent.governance.policy import skill_enabled
 
     key = SKILLS_BY_SUBJECT.get(subject_type)
     if key is None:
@@ -228,7 +231,9 @@ def _requested_skills(s, ctx, subject_type):
 
 def invoke(s, ctx, project, thread, message, *, private_only, ports, full_project):
     """Start one 小Pai Run for this message; return its fixed Temporal reference."""
+    from pdos_next.agent.domain_bindings.requested_skills import validate_start
     from pdos_next.agent.enterprise_search.assistant_depth import starting_profile
+    from pdos_next.agent.memory.mode import configure_start as configure_memory
     from pdos_next.agent.session.api import StartInput, reference
     from pdos_next.agent.session.context_corrections import (
         configure_start as configure_context_start,
@@ -236,9 +241,7 @@ def invoke(s, ctx, project, thread, message, *, private_only, ports, full_projec
     from pdos_next.agent.session.conversation import merge_binding, prepare
     from pdos_next.agent.session.models import AgentEvent, AgentRun
     from pdos_next.agent.session.run_store import create_run
-    from pdos_next.agent.domain_bindings.requested_skills import validate_start
     from pdos_next.agent.session.search_preferences import configure_start
-    from pdos_next.agent.memory.mode import configure_start as configure_memory
     from pdos_next.core.models import Principal
 
     from .service import _subject
@@ -318,11 +321,18 @@ def invoke(s, ctx, project, thread, message, *, private_only, ports, full_projec
         requester.name if requester else "发起人",
         subject_title,
     )
+    from .delegation import attach as delegation_spec
+
+    spec = delegation_spec(s, thread, message)
+    request_ref = {"thread_id": str(thread.id), "message_id": str(message.id)}
+    if spec is not None:
+        context["delegation"] = spec
+        request_ref["work_request"] = "work_task_delegation"
     run.versions = {
         **run.versions,
         "assistant_depth": starting_profile(None, parent),
         "discussion_thread": context,
-        "discussion_request": {"thread_id": str(thread.id), "message_id": str(message.id)},
+        "discussion_request": request_ref,
     }
     configure_start(s, ctx, run, None)
     configure_context_start(s, ctx, run, effective, effective, parent)
@@ -402,6 +412,13 @@ def cards(s, ctx, project, thread, page):
 
     names = _people(s, ctx, {row.requester_id for row in requests})
     owner = project.owner_id == ctx.requester_id
+    from .delegation import is_delegation
+
+    delegated = {
+        row.id
+        for row in page
+        if is_delegation(row.body) and getattr(row, "state", None) != "retracted"
+    }
     by_message, by_reply = {}, {}
     for row in requests:
         own = row.requester_id == ctx.requester_id
@@ -425,6 +442,10 @@ def cards(s, ctx, project, thread, page):
             "reply_message_id": str(row.reply_message_id) if row.reply_message_id else None,
             "share_mode": row.share_mode,
             "can_open_link": row.share_mode == "link" and not own,
+            # D395: a task owner's “交给小Pai 处理” (the owner's own message, server-composed).
+            "delegation": row.message_id in delegated,
+            # D394: cards are listed per reader by `…/candidates`; this only says to ask.
+            "has_cards": not row.private_only or own,
         }
         if own:
             card["run_id"] = str(row.run_id)

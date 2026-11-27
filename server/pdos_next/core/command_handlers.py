@@ -60,6 +60,7 @@ T2_OPERATIONS = frozenset(
         "work.stage.decide",
         "work.outcome.waive",
         "knowledge.rule.publish",
+        "customer.sample.send",
         "integration.handoff.authorize",
         "release.exception.decide",
         "release.exception.withdraw",
@@ -245,6 +246,7 @@ def tier_of(operation):
 # No handler/client can opt itself into these hooks through a payload flag.
 PHASED_MATERIAL_OPERATIONS = frozenset(
     {
+        "customer.sample.send",
         "integration.handoff.authorize",
         "release.exception.decide",
         "release.exception.withdraw",
@@ -359,7 +361,9 @@ def handler(operation):
         )
 
         return release_exception_service
-    if operation in {"integration.handoff.authorize", "integration.receipt.record"}:
+    if operation in {
+        "customer.sample.send", "integration.handoff.authorize", "integration.receipt.record",
+    }:
         from pdos_next.domain.manufacturing.external_handoff import (
             service as external_handoff_service,
         )

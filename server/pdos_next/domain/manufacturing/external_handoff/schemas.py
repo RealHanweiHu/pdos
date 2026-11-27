@@ -88,9 +88,27 @@ class AuthorizePayload(DTO):
             raise ValueError("Manifest logical names must be unique")
         if len({value.artifact for value in self.manifest}) != len(self.manifest):
             raise ValueError("A fixed manifest artifact cannot repeat")
-        if self.engineering_decision == self.manufacturing_decision:
+        if (self.engineering_decision is not None
+                and self.engineering_decision == self.manufacturing_decision):
             raise ValueError("Engineering/manufacturing decisions are separate records")
         return self
+
+
+class SamplePayload(AuthorizePayload):
+    purpose: Literal["customer_sample"] = "customer_sample"
+    sample_allocation: VersionRef
+    goodjob_customer_number: Text | None = None
+    package: None = None
+    engineering_decision: None = None
+    manufacturing_decision: None = None
+
+
+class SampleMaterial(DTO):
+    scope: Scope
+    category_id: UUID
+    facts: dict
+    sources: tuple[SourceRef, ...]
+    required_source_read_set: tuple[SourceRead, ...]
 
 
 class ActualDecision(DTO):
@@ -122,11 +140,13 @@ class ActualData(DTO):
 class AuthorizationPlan(DTO):
     structural_only: Literal[True] = True
     status: Literal["unexecuted_candidate"] = "unexecuted_candidate"
-    operation: Literal["integration.handoff.authorize"] = "integration.handoff.authorize"
+    operation: Literal["integration.handoff.authorize", "customer.sample.send"] = (
+        "integration.handoff.authorize"
+    )
     scope: Scope
     category_id: UUID
-    declaration: AuthorizePayload
-    package_sha256: Hash
+    declaration: SamplePayload | AuthorizePayload
+    package_sha256: Hash | None
     manifest_sha256: Hash
     mappings_sha256: Hash
     content_sha256: Hash

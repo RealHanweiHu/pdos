@@ -20,6 +20,7 @@ from pdos_next.originals.access import parse_uploaded
 from pdos_next.originals.security import ScanRetry, configure, queue_uploaded, scan_requested
 from pdos_next.originals.store import OriginalStore
 from pdos_next.workflows.definitions import (
+    GRAPHS_BY_PROTOCOL,
     OriginalLifecycle,
     ParseOriginal,
     QueueOriginalSecurity,
@@ -223,12 +224,17 @@ def registered_graph_plugin():
     from pdos_next.agent.subtasks import plugin_graph as subtasks
     from pdos_next.domain.my_work import summary_plugin_graph
 
-    return LangGraphPlugin(graphs={
+    graphs = {
         **embedding_graphs(),
         subtasks.GRAPH: subtasks.build(),
         summary_plugin_graph.GRAPH: summary_plugin_graph.build(),
         plugin_graph.GRAPH: plugin_graph.build(),
-    })
+    }
+    for version, bindings in GRAPHS_BY_PROTOCOL.items():
+        missing = set(bindings.values()) - graphs.keys()
+        if missing:
+            raise RuntimeError(f"Missing graphs for workflow protocol {version}: {sorted(missing)}")
+    return LangGraphPlugin(graphs=graphs)
 
 
 def registered_workflows():
@@ -339,6 +345,7 @@ async def main(
         projection_sender=ProjectionSender(client, embedding=True),
         memory_fanout=True,
     )
+    from pdos_next.agent.memory.retention import RetentionActivity
     from pdos_next.agent.session.temporal_port import (
         TemporalPort,
         dispatch_pending_answers,
@@ -500,6 +507,7 @@ async def main(
             activities.memory_fanout_handle,
             activities.memory_daily_task,
             rescans.rescan,
+            RetentionActivity(dispatch_engine).purge,
             *graph_run_activities,
         ],
         plugins=[plugin],

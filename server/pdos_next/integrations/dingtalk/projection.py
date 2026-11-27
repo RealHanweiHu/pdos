@@ -6,16 +6,14 @@ from uuid import UUID
 
 from sqlalchemy import select
 
+from pdos_next.agent.domain_bindings.execution import scope_for_run
 from pdos_next.agent.enterprise_search import assistant_ledger
 from pdos_next.agent.enterprise_search.assistant_answer import checked_sources, stored_answer
 from pdos_next.agent.enterprise_search.assistant_sources import current
-from pdos_next.agent.domain_bindings.execution import scope_for_run
 from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Principal
 from pdos_next.errors import DomainError
-
-from .models import Binding
 
 # These native reads have a complete frozen enterprise citation/dependency ledger.
 # An unsupported read does not make the whole output safe merely by omitting its citation.
@@ -124,8 +122,16 @@ def owner_answer(session, run):
     )
 
 
-def group_citations(engine, ctx, app, members, answer):
-    """Ordinary member READ of the owner's already-validated fixed footprint, metadata only."""
+def group_citations(engine, ctx, app, members, answer, *, run=None, manifest=None):
+    """Citations may go into the group only when both checks pass (D392, P62 第 3 项).
+
+    1. Every source the run read is visible to every bound group member — the same
+       `audience_check` a shared thread uses before posting (`audience.check`).
+    2. Each member's ordinary read of the owner's already-validated fixed citation
+       footprint still matches (hash, revision, dependency scan, current audience).
+    """
+    from . import audience
+
     if (
         answer.withheld_reason
         or not answer.citations
@@ -134,27 +140,15 @@ def group_citations(engine, ctx, app, members, answer):
         or members.application_id != app.id
     ):
         return False
-    with tenant_session(
-        engine,
-        ctx.tenant_id,
-        actor_id=app.service_principal_id,
-        requester_id=app.service_principal_id,
-        read_snapshot=True,
-    ) as session:
-        # This private app metadata lookup gives no member any other person's Run or sources.
-        bindings = list(
-            session.scalars(
-                select(Binding).where(
-                    Binding.application_id == app.id,
-                    Binding.active.is_(True),
-                    Binding.external_user_id.in_(members.external_user_ids),
-                )
-            )
-        )
-        by_external = {row.external_user_id: row.owner_id for row in bindings}
-    if set(by_external) != set(members.external_user_ids):
+    people = audience.bound_people(engine, ctx, app, members)
+    if people is None:
         return False
-    for owner in set(by_external.values()):
+    if run is None:
+        return False  # Without the run's whole-source manifest nothing is shared (P62).
+    covered, _receipt = audience.check(engine, ctx, run, manifest, people)
+    if not covered:
+        return False
+    for owner in people:
         with tenant_session(
             engine, ctx.tenant_id, actor_id=owner, requester_id=owner, read_snapshot=True
         ) as session:

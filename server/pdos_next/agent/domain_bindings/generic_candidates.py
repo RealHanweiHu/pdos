@@ -234,6 +234,40 @@ def _normalized(session, ctx, module, command: Command) -> Command:
     return command.model_copy(update=update)
 
 
+def _thread_actor(session, ctx, run, command):
+    """P64 / D394: the named actor of a shared-thread card prepared for somebody else."""
+    from pdos_next.domain.projects.discussions.thread_candidates import named_actor
+
+    return named_actor(session, ctx, run, command)
+
+
+def _normalized_as(engine, run, actor, module, command: Command) -> Command:
+    """The page's own inputs() step as the person the card is for, rolled back.
+
+    Read-only; the caller still proves every normalized source as the requester, so
+    nothing the requester cannot read is frozen into the requester's candidate.
+    """
+    from pdos_next.core.database import tenant_session
+    from pdos_next.core.service import Context
+
+    ctx = Context(run.tenant_id, actor, actor, category_id=run.category_id)
+    with tenant_session(
+        engine, run.tenant_id, actor_id=actor, requester_id=actor, category_id=run.category_id
+    ) as session:
+        nested = session.begin_nested()
+        try:
+            return _normalized(session, ctx, module, command)
+        finally:
+            nested.rollback()
+            session.rollback()
+
+
+def _shared_thread(session, ctx, run):
+    from pdos_next.domain.projects.discussions.thread_candidates import shared_request
+
+    return shared_request(session, ctx, run) is not None
+
+
 def _dry_run(owner, run, command: Command):
     """Run the domain handler's own preview checks as the requester in a rolled-back UOW.
 
@@ -275,7 +309,17 @@ def _dry_run(owner, run, command: Command):
                 hasattr(module, "supports_confirmation") and module.supports_confirmation(command)
             ):
                 raise DomainError("FORBIDDEN_SCOPE", "该操作未开放人工确认预览。", 403)
-            command = _normalized(session, ctx, module, command)
+            try:
+                command = _normalized(session, ctx, module, command)
+            except DomainError as error:
+                actor = _thread_actor(session, ctx, run, command) if error.status == 403 else None
+                if actor is None:
+                    raise
+                # Release what the refused inputs() step locked before the actor's
+                # read-only pass opens its own transaction on the same rows.
+                nested.rollback()
+                nested = session.begin_nested()
+                command = _normalized_as(engine, run, actor, module, command)
             payload = PAYLOADS[command.operation].model_validate(command.payload)
             product = command_scope(session, ctx, command)
             prove_sources(session, ctx, product.id, command.source_read_set)
@@ -288,8 +332,17 @@ def _dry_run(owner, run, command: Command):
                 return command, module.preview_prepared(
                     session, ctx, command, product, payload, phase
                 )
-            module.validate(session, ctx, command, product, payload)
-            return command, reviewed_view(module, session, ctx, command, product, payload)
+            try:
+                module.validate(session, ctx, command, product, payload)
+                return command, reviewed_view(module, session, ctx, command, product, payload)
+            except DomainError as error:
+                # P64 / D394: in a shared thread 小Pai may prepare a card for somebody
+                # else (the assignee accepts, the recipient reviews). Only the named-actor
+                # refusal is let through, after normalization and source proof as the
+                # requester; the confirmer's own preview checks everything again.
+                if not (error.status == 403 and _shared_thread(session, ctx, run)):
+                    raise
+                return command, None
         finally:
             nested.rollback()
             session.rollback()
@@ -492,6 +545,17 @@ def item(session, ctx, run, event, *, keys=None, receipts=None):
             receipt=receipt_view(receipt),
         )
         return result
+    other = _confirmed_by_other(session, ctx, run, command)
+    if other is not None:
+        result.update(
+            operation=command.operation,
+            command_id=str(command.command_id),
+            idempotency_key=command.idempotency_key,
+            state="adopted",
+            receipt=receipt_view(other),
+            confirmed_by=str(other.requester_id),
+        )
+        return result
     try:
         for reference in command.source_read_set:
             source_for(
@@ -507,6 +571,28 @@ def item(session, ctx, run, event, *, keys=None, receipts=None):
         command=command.model_dump(mode="json"),
     )
     return result
+
+
+def _confirmed_by_other(session, ctx, run, command):
+    """P64: another thread member's receipt of this exact frozen command (read under RLS)."""
+    receipt = session.scalar(
+        select(Receipt)
+        .where(
+            Receipt.tenant_id == ctx.tenant_id,
+            Receipt.command_id == command.command_id,
+            Receipt.operation == command.operation,
+            Receipt.requester_id != run.requester_id,
+        )
+        .order_by(Receipt.created_at)
+        .limit(1)
+    )
+    if (
+        receipt is None
+        or receipt.category_id != run.category_id
+        or receipt.product_id != run.product_id
+    ):
+        return None
+    return receipt
 
 
 def check_command(session, ctx, command: Command):
@@ -526,13 +612,18 @@ def check_command(session, ctx, command: Command):
     ):
         return
     run = session.get(AgentRun, event.run_id, with_for_update=True)
-    if (
-        run is None
-        or run.tenant_id != ctx.tenant_id
-        or run.requester_id != ctx.requester_id
-        or run.category_id != ctx.category_id
-    ):
+    if run is None or run.tenant_id != ctx.tenant_id or run.category_id != ctx.category_id:
         _deny("requester")
+    if run.requester_id != ctx.requester_id:
+        # P64 / D394: a candidate prepared in a shared thread may be confirmed by another
+        # human there who still reads the thread and every source the run read; the
+        # command below is then checked as the confirmer's own. Personal runs stay own.
+        from pdos_next.domain.projects.discussions.thread_candidates import (
+            may_confirm_for_requester,
+        )
+
+        if not may_confirm_for_requester(session, ctx, run):
+            _deny("requester")
     if (
         run.reverted_at
         or run.state == "cancelled"

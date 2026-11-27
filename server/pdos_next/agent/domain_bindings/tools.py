@@ -22,6 +22,8 @@ PROPOSAL_SERVER_FIELDS = frozenset({"prepared_by_run_id", "candidate_digest", "h
 PROPOSAL_TOOLS = frozenset({"proposal.create", "proposal.item.patch"})
 READS = frozenset(
     {
+        "analysis.bom.compare",
+        "analysis.readings.stats",
         "category.list",
         "conversation.history",
         "category.read",
@@ -64,6 +66,7 @@ RESEARCH = frozenset({"research.search", "research.read", "research.fanout"})
 # platform_reads, m3_spec_compare, m3_definition_diff). category.list stays: a personal run
 # uses it to check for duplicates before drafting a category.
 CATEGORY_BOUND_READS = frozenset({
+    "analysis.bom.compare", "analysis.readings.stats",
     "category.read", "category.knowledge.list", "category.competitors.list",
     "category.parameters.list", "product.baseline.read", "calc.derivation_diff",
     "calc.spec_compare", "evidence.search", "evidence.artifact.read",
@@ -105,6 +108,7 @@ def default_registry():
     from pdos_next.agent.kernel.skills import SkillLoadInput
     from pdos_next.agent.memory.recall import MemorySearchInput
     from pdos_next.agent.session.conversation import HistoryInput
+    from pdos_next.agent.subtasks.analysis_sandbox_reads import SCHEMAS as ANALYSIS_SCHEMAS
     from pdos_next.agent.subtasks.extract_schemas import SCHEMAS as EXTRACT_SCHEMAS
     from pdos_next.agent.subtasks.mcp_schemas import SCHEMAS as MCP_SCHEMAS
     from pdos_next.agent.subtasks.result_continuation import ResultReadInput
@@ -136,6 +140,7 @@ def default_registry():
         **PROJECT_WORK_SCHEMAS,
         **ASSISTANT_SCHEMAS,
         **EXTRACT_SCHEMAS,
+        **ANALYSIS_SCHEMAS,
         "skill.load": SkillLoadInput,
         "work.reference.checklist.read": ChecklistInput,
     }
@@ -183,7 +188,7 @@ def default_registry():
                 "READ",
                 taint="external" if name in RESEARCH
                 or name == "work.reference.checklist.read"
-                or name.startswith(("evidence.", "assistant."))
+                or name.startswith(("evidence.", "assistant.", "analysis."))
                 else "trusted",
                 isolations=isolations(name),
                 subtask=name in {"evidence.extract", "assistant.compare", "assistant.extract"},

@@ -91,6 +91,7 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
   const team = available(data.team) ? data.team : null;
   const build = available(data.next_build) ? data.next_build : null;
   const duty = available(data.agent_duty) ? data.agent_duty : null;
+  const ruleExceptions = data.agent_exceptions && available(data.agent_exceptions) ? data.agent_exceptions : null;
   const commitments = data.key_commitments;
   const showFeed = (id: string) => { setFeed(id); setVisited(old => old.includes(id) ? old : [...old, id]); };
   const checkRow = (item: ExitCondition & { detail?: string }) => <li key={item.key} data-state={item.state} title={item.detail}><StateIcon state={item.state}/><span>{item.label}</span><b>{item.state_label}</b></li>;
@@ -166,6 +167,17 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
         <Prop label="小Pai 近期改动">
           {!duty ? <span className={own.muted}>{data.agent_duty.available ? "" : data.agent_duty.reason}</span>
             : <span className={own.line} title={duty.items.map(i => `${i.label} ${i.count} 次`).join("、")}>{duty.total ? `近 ${duty.window_days} 天 ${duty.total} 次：${duty.items.map(i => `${i.label} ${i.count}`).join("、")}` : `近 ${duty.window_days} 天没有改动`}</span>}
+        </Prop>
+        <Prop label="小Pai 例外">
+          {!data.agent_exceptions ? <span className={own.muted}>暂时读不到</span>
+            : !ruleExceptions ? <span className={own.muted}>{data.agent_exceptions.available ? "" : data.agent_exceptions.reason}</span>
+            : ruleExceptions.count ? <>
+              <span className={own.strong} title={ruleExceptions.source}>{ruleExceptions.count} 项按规则提醒</span>
+              <ul className={own.mini}>{ruleExceptions.items.slice(0, 2).map(item => <li key={item.key} title={ruleExceptions.source}>
+                <span>{item.title}<b className={own.kind} data-kind="decide">{item.rule_label ?? "规则"}</b></span>
+                <small data-overdue={item.phase === "overdue" || undefined}>{item.at ? dateText(item.at) : "未给日期"}{item.phase === "overdue" ? " · 已逾期" : ""}</small>
+              </li>)}</ul>
+            </> : <span className={own.muted} title={ruleExceptions.source}>没有按规则触发的例外</span>}
         </Prop>
         <Prop label="会议"><button type="button" className={own.plannedLink} onClick={() => onOpen("meetings")}>规划中，暂不能安排会议</button></Prop>
         {notifications && <Prop label="通知" wide>{notifications}</Prop>}

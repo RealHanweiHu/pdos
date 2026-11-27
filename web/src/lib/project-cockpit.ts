@@ -55,7 +55,10 @@ export type ProjectOverview = {
     } | Unavailable;
   };
   agent_duty: { available: true; window_days: number; items: { operation: string; label: string; count: number; runs: number }[]; total: number; revocable: boolean; revocation_note: string; counts_as_todo: false } | Unavailable;
+  /** D401: open automation-rule exceptions of this project under the reader's own access. */
+  agent_exceptions?: { available: true; count: number; source: string; counts_as_todo: false; items: AgentException[] } | Unavailable;
 };
+export type AgentException = { key: string; rule: "commitment_due" | "external_wait_overdue"; rule_label: string | null; phase: string | null; source_id: string; title: string; at: string | null; rule_owner_id: string | null };
 
 export type CockpitRow = {
   project: { id: string; name: string; status: string; visibility: string; owner: Person; category: { id: string; name: string }; product: { id: string; name: string }; set: { id: string; name: string | null } | null };
@@ -67,9 +70,10 @@ export type CockpitRow = {
   latest_update: { first_sentence: string | null; actor: Person; created_at: string } | null;
   status_update_missing?: boolean;
   resource_conflict?: boolean;
+  agent_exceptions?: number;
   risk_count: number; review_pending: boolean; my_decision: boolean;
 };
-export type CockpitCountMetric = { available: true; count: number; project_count?: number; configured_count?: number } | Unavailable;
+export type CockpitCountMetric = { available: true; count: number; project_count?: number; configured_count?: number; source?: string } | Unavailable;
 export type ProjectCockpit = {
   version: "project-cockpit/v1"; as_of: string; rules: Rule[];
   summary: {
@@ -123,7 +127,7 @@ export function available<T extends object>(value: T | Unavailable): value is T 
 }
 
 /** Filters a reader can save: project set, category, owner, plus one summary focus. */
-export type CockpitFocus = "" | `health:${string}` | "slipped" | "my_decisions" | "missing_updates" | "resource_conflicts";
+export type CockpitFocus = "" | `health:${string}` | "slipped" | "my_decisions" | "missing_updates" | "resource_conflicts" | "agent_exceptions";
 export type CockpitView = { set: string; category: string; owner: string; focus: CockpitFocus };
 export const emptyView: CockpitView = { set: "", category: "", owner: "", focus: "" };
 export const UNSET = "__none__";
@@ -138,6 +142,7 @@ export function filterRows(rows: CockpitRow[], view: CockpitView): CockpitRow[] 
       || (view.focus === "my_decisions" && row.my_decision)
       || (view.focus === "missing_updates" && row.status_update_missing === true)
       || (view.focus === "resource_conflicts" && row.resource_conflict === true)
+      || (view.focus === "agent_exceptions" && (row.agent_exceptions ?? 0) > 0)
       || (view.focus.startsWith("health:") && row.health.state === view.focus.slice(7))));
 }
 

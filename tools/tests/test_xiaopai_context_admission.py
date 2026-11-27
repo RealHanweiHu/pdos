@@ -82,12 +82,11 @@ def test_production_prefix_rejects_old_profiles_and_admits_large_lower_bounds(ba
     assert "work.reference.checklist.read" not in names
     assert not any(name.startswith("calc.") for name in names)
     assert all(registry.get(name).kind != "write" for name in names)
-    assert value["production_fixed_prefix"]["tool_count"] == len(names) == 37
+    assert value["production_fixed_prefix"]["tool_count"] == len(names) == 39
     assert value["provider_calls"] == value["database_operations"] == 0
-    # P202 + P204 (2.0.1-p0-draft activated via P195 A/B): slimming the always-on tool
-    # surface to 37 and switching to the concise Chinese prompt brought the fixed prefix
-    # back below 16,384 (~15,417 tokens), so F8192 still overflows while F16384/F48000/
-    # F64000 admit the lower bound.
+    # P202 + P204 (2.0.1-p0-draft activated via P195 A/B) + P1-4 (2 category-bound sandbox
+    # analysis reads): the fixed prefix stays below 16,384 tokens, so F8192 still overflows
+    # while F16384/F48000/F64000 admit the lower bound.
     assert 8192 < value["production_fixed_prefix"]["fixed_admission_tokens"] < 16384
     for case in value["cases"]:
         probe = case["profiles"]["8192"]

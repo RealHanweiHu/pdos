@@ -248,10 +248,38 @@ test("live status_updates_missing and resource_conflicts filter cockpit rows and
   const mgr = driver(ProjectManagerCockpit, { api: async () => live, principalId: id(10), onOpenProject() {} });
   mgr.render(); mgr.mount(); await tick();
   let tree = mgr.render();
-  assert.equal(elements(tree, e => e.props?.className === "unavailable").length, 1); // only agent_exceptions stays unavailable
+  assert.equal(elements(tree, e => e.props?.className === "unavailable").length, 1); // agent_exceptions unavailable in this fixture
   elements(tree, e => e.type === "button" && String(e.props.children).includes("状态更新缺失"))[0].props.onClick();
   tree = mgr.render();
   assert.equal(elements(tree, e => e.type?.name === "Row").length, 1);
   assert.match(markup(tree), /合成项目 3/);
   assert.doesNotMatch(markup(tree).replace(/ style="[^"]*"/g, ""), /%|任务数|完成率/);
+});
+
+test("live agent_exceptions (D401) filters cockpit rows and lists rule items in the overview", async () => {
+  const model = overview({
+    agent_exceptions: { available: true, count: 1, source: "规则例外", counts_as_todo: false, items: [
+      { key: "commitment_due:x", rule: "commitment_due", rule_label: "承诺到期提醒", phase: "overdue", source_id: id(70), title: "泵测报告", at: "2026-11-20T09:00:00Z", rule_owner_id: id(10) },
+    ] },
+  });
+  const ov = driver(ProjectOverviewView, { api: async () => model, scope, principalId: id(10), onOpen() {}, onWriteUpdate() {} });
+  ov.render(); ov.mount(); await tick();
+  const ovHtml = markup(ov.render());
+  assert.match(ovHtml, /1 项按规则提醒/);
+  assert.match(ovHtml, /承诺到期提醒/);
+  assert.match(ovHtml, /已逾期/);
+
+  const rows = [row(5, "risk", { agent_exceptions: 2 }), row(6, "normal", { agent_exceptions: 0 })];
+  const live = { ...cockpit(rows), summary: { ...cockpit(rows).summary,
+    resource_conflicts: { available: true, count: 0 }, status_updates_missing: { available: true, count: 0 },
+    agent_exceptions: { available: true, count: 2, project_count: 1, source: "规则例外" } } };
+  const mgr = driver(ProjectManagerCockpit, { api: async () => live, principalId: id(10), onOpenProject() {} });
+  mgr.render(); mgr.mount(); await tick();
+  let tree = mgr.render();
+  assert.equal(elements(tree, e => e.props?.className === "unavailable").length, 0);
+  elements(tree, e => e.type === "button" && String(e.props.children).includes("小Pai 例外"))[0].props.onClick();
+  tree = mgr.render();
+  assert.equal(elements(tree, e => e.type?.name === "Row").length, 1);
+  assert.match(markup(tree), /合成项目 5/);
+  assert.match(markup(tree), /小Pai 例外 2/);
 });

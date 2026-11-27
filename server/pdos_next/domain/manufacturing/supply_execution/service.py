@@ -803,7 +803,50 @@ def get_kit(s, ctx, product_id, identity):
         freshness=_freshness(s, ctx, product_id, row, value, current),
     )
     view.update({**_metadata(row), "supply_snapshot_id": str(row.supply_snapshot_id)})
+    view["recovery"] = _recovery(s, ctx, product_id, row, view)
     return row, view
+
+
+def _recovery(s, ctx, product_id, row, view):
+    """D241: deterministic recovery menu for this projection's short lines (read only)."""
+    from .recovery import shortage_options
+
+    try:
+        commitments = _build_commitments(s, ctx, product_id, row.build_id)
+    except DomainError as error:
+        if error.status == 403:
+            raise
+        return {"available": False, "reason": error.message}
+    value = shortage_options(view["result"], commitments)
+    if view.get("freshness") != "current":
+        value["stale"] = True
+        value["stale_note"] = "齐套投影需要重算；恢复选项按这次投影列出，办理前请先重算。"
+    return {"available": True, **value}
+
+
+def _build_commitments(s, ctx, product_id, build_id):
+    from pdos_next.domain.manufacturing.supply_commitments.models import (
+        SupplyCommitmentCurrent,
+    )
+    from pdos_next.domain.manufacturing.supply_commitments.service import _current as current
+    from pdos_next.domain.manufacturing.supply_commitments.service import _view
+
+    at = now()
+    pointers = s.scalars(
+        select(SupplyCommitmentCurrent)
+        .where(
+            SupplyCommitmentCurrent.tenant_id == ctx.tenant_id,
+            SupplyCommitmentCurrent.product_id == product_id,
+            SupplyCommitmentCurrent.build_id == build_id,
+            SupplyCommitmentCurrent.state == "open",
+        )
+        .order_by(SupplyCommitmentCurrent.created_at, SupplyCommitmentCurrent.id)
+        .limit(200)
+    ).all()
+    return [
+        _view(s, ctx, product_id, current(s, ctx, product_id, pointer.commitment_id)[1], at)
+        for pointer in pointers
+    ]
 
 
 def list_supply(s, ctx, product_id):

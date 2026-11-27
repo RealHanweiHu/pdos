@@ -8,8 +8,8 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 from sqlalchemy import select, text
 
 from pdos_next.agent.domain_bindings.execution import scope_for_run
-from pdos_next.agent.session.models import AgentRun
 from pdos_next.agent.governance.policy import egress
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.clock import now
 from pdos_next.core.database import tenant_session
 from pdos_next.core.service import Context, digest
@@ -82,17 +82,30 @@ class ChannelService:
             answer = owner_answer(session, run)
             members, allowed = None, False
             if include_citations and message.conversation_kind == "group":
+                from .audience import run_manifest
+
                 members = self.runtime.adapter.members(
                     app,
                     credential(self.runtime, app),
                     message.conversation_id,
                 )
+                facts = type(
+                    "RunFacts",
+                    (),
+                    {
+                        "requester_id": run.requester_id,
+                        "customer_identities": list(run.customer_identities or ()),
+                        "data_categories": list(run.data_categories or ()),
+                    },
+                )()
                 allowed = group_citations(
                     self.engine,
                     Context(message.tenant_id, message.owner_id, message.owner_id),
                     app,
                     members,
                     answer,
+                    run=facts,
+                    manifest=run_manifest(session, run),
                 )
             return {
                 "status": run.state,

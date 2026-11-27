@@ -20083,6 +20083,444 @@
       "title": "ManufacturingApprovePayload",
       "type": "object"
     },
+    "customer.sample.send": {
+      "$defs": {
+        "Destination": {
+          "additionalProperties": false,
+          "properties": {
+            "system": {
+              "minLength": 1,
+              "title": "System",
+              "type": "string"
+            },
+            "recipient_id": {
+              "minLength": 1,
+              "title": "Recipient Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "system",
+            "recipient_id"
+          ],
+          "title": "Destination",
+          "type": "object"
+        },
+        "ManifestFile": {
+          "additionalProperties": false,
+          "properties": {
+            "artifact": {
+              "$ref": "#/$defs/VersionRef"
+            },
+            "logical_name": {
+              "minLength": 1,
+              "title": "Logical Name",
+              "type": "string"
+            },
+            "content_sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "title": "Content Sha256",
+              "type": "string"
+            },
+            "external_number": {
+              "minLength": 1,
+              "title": "External Number",
+              "type": "string"
+            },
+            "external_version": {
+              "minLength": 1,
+              "title": "External Version",
+              "type": "string"
+            },
+            "sources": {
+              "items": {
+                "$ref": "#/$defs/OriginalRef"
+              },
+              "minItems": 1,
+              "title": "Sources",
+              "type": "array"
+            }
+          },
+          "required": [
+            "artifact",
+            "logical_name",
+            "content_sha256",
+            "external_number",
+            "external_version",
+            "sources"
+          ],
+          "title": "ManifestFile",
+          "type": "object"
+        },
+        "MappingRef": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "revision": {
+              "minimum": 1,
+              "title": "Revision",
+              "type": "integer"
+            },
+            "kind": {
+              "enum": [
+                "definition",
+                "engineering_configuration",
+                "process_revision",
+                "part",
+                "bom_revision",
+                "artifact",
+                "work_instruction",
+                "control_plan"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "revision",
+            "kind"
+          ],
+          "title": "MappingRef",
+          "type": "object"
+        },
+        "NumberMapping": {
+          "additionalProperties": false,
+          "properties": {
+            "ref": {
+              "$ref": "#/$defs/MappingRef"
+            },
+            "external_number": {
+              "minLength": 1,
+              "title": "External Number",
+              "type": "string"
+            },
+            "external_version": {
+              "minLength": 1,
+              "title": "External Version",
+              "type": "string"
+            },
+            "sources": {
+              "items": {
+                "$ref": "#/$defs/OriginalRef"
+              },
+              "minItems": 1,
+              "title": "Sources",
+              "type": "array"
+            }
+          },
+          "required": [
+            "ref",
+            "external_number",
+            "external_version",
+            "sources"
+          ],
+          "title": "NumberMapping",
+          "type": "object"
+        },
+        "OriginalRef": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "revision": {
+              "minimum": 1,
+              "title": "Revision",
+              "type": "integer"
+            },
+            "kind": {
+              "const": "artifact",
+              "default": "artifact",
+              "title": "Kind",
+              "type": "string"
+            },
+            "position": {
+              "maxLength": 2000,
+              "minLength": 1,
+              "title": "Position",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "revision",
+            "position"
+          ],
+          "title": "OriginalRef",
+          "type": "object"
+        },
+        "ReleaseScope": {
+          "additionalProperties": false,
+          "description": "None is unknown/uncovered; an empty set never means all objects.",
+          "properties": {
+            "quantity": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Quantity"
+            },
+            "unit": {
+              "anyOf": [
+                {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Unit"
+            },
+            "lots": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/$defs/VersionRef"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Lots"
+            },
+            "site": {
+              "anyOf": [
+                {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Site"
+            },
+            "lines": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/$defs/VersionRef"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Lines"
+            },
+            "regions": {
+              "anyOf": [
+                {
+                  "items": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Regions"
+            }
+          },
+          "title": "ReleaseScope",
+          "type": "object"
+        },
+        "SubjectConfiguration": {
+          "additionalProperties": false,
+          "properties": {
+            "definition": {
+              "$ref": "#/$defs/VersionRef"
+            },
+            "engineering_configuration": {
+              "$ref": "#/$defs/VersionRef"
+            },
+            "manufacturing_configuration": {
+              "$ref": "#/$defs/VersionRef"
+            }
+          },
+          "required": [
+            "definition",
+            "engineering_configuration",
+            "manufacturing_configuration"
+          ],
+          "title": "SubjectConfiguration",
+          "type": "object"
+        },
+        "VersionRef": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "revision": {
+              "minimum": 1,
+              "title": "Revision",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "revision"
+          ],
+          "title": "VersionRef",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "format": "uuid",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "package": {
+          "default": null,
+          "title": "Package",
+          "type": "null"
+        },
+        "engineering_decision": {
+          "default": null,
+          "title": "Engineering Decision",
+          "type": "null"
+        },
+        "manufacturing_decision": {
+          "default": null,
+          "title": "Manufacturing Decision",
+          "type": "null"
+        },
+        "subject_config": {
+          "$ref": "#/$defs/SubjectConfiguration"
+        },
+        "release_scope": {
+          "$ref": "#/$defs/ReleaseScope"
+        },
+        "purpose": {
+          "const": "customer_sample",
+          "default": "customer_sample",
+          "title": "Purpose",
+          "type": "string"
+        },
+        "visibility": {
+          "default": "private",
+          "enum": [
+            "private",
+            "category",
+            "audience"
+          ],
+          "title": "Visibility",
+          "type": "string"
+        },
+        "destination": {
+          "$ref": "#/$defs/Destination"
+        },
+        "external_id": {
+          "minLength": 1,
+          "title": "External Id",
+          "type": "string"
+        },
+        "mappings": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/NumberMapping"
+          },
+          "title": "Mappings",
+          "type": "array"
+        },
+        "manifest": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ManifestFile"
+          },
+          "title": "Manifest",
+          "type": "array"
+        },
+        "sources": {
+          "items": {
+            "$ref": "#/$defs/OriginalRef"
+          },
+          "minItems": 1,
+          "title": "Sources",
+          "type": "array"
+        },
+        "reason": {
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "approval_token": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Approval Token"
+        },
+        "sample_allocation": {
+          "$ref": "#/$defs/VersionRef"
+        },
+        "goodjob_customer_number": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Goodjob Customer Number"
+        }
+      },
+      "required": [
+        "project_id",
+        "subject_config",
+        "release_scope",
+        "destination",
+        "external_id",
+        "sources",
+        "reason",
+        "sample_allocation"
+      ],
+      "title": "SamplePayload",
+      "type": "object"
+    },
     "integration.handoff.authorize": {
       "$defs": {
         "Destination": {

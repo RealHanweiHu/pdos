@@ -28,7 +28,7 @@ from pdos_next.domain.quality.capa.fact_atom_storage import _same_uow, _uow
 from pdos_next.errors import DomainError
 
 from . import rules
-from .constants import AUTHORIZE, RECEIPT_RECORD
+from .constants import AUTHORIZE, RECEIPT_RECORD, SAMPLE_SEND
 from .models import ExternalDeliveryIntent as Intent
 from .models import ExternalHandoffAuthorization as Authorization
 from .models import ExternalHandoffCurrent as Current
@@ -41,9 +41,13 @@ from .schemas import (
     ReceiptFact,
     ReceiptPlan,
     ReceiptRecordPayload,
+    SamplePayload,
 )
 
-PAYLOADS = {AUTHORIZE: AuthorizePayload, RECEIPT_RECORD: ReceiptRecordPayload}
+AUTHORIZATIONS = (AUTHORIZE, SAMPLE_SEND)
+PAYLOADS = {
+    SAMPLE_SEND: SamplePayload, AUTHORIZE: AuthorizePayload, RECEIPT_RECORD: ReceiptRecordPayload,
+}
 semantic = rules.semantic
 category_lifecycle_fence = True
 _CAPABILITY = object()
@@ -68,7 +72,7 @@ def configure(engine):
     engine._pdos_external_handoff = Runtime(
         ActualHandoffMaterialOwner(engine),
         ActualHandoffEvidenceOwner(engine),
-        ConsumptionHost({AUTHORIZE: sys.modules[__name__]}),
+        ConsumptionHost(dict.fromkeys(AUTHORIZATIONS, sys.modules[__name__])),
     )
 
 
@@ -103,7 +107,7 @@ def _command(s, ctx, command, product, payload):
         403,
     )
     _require(command.expected_revision == product.revision, "型号版本已变化。", "VERSION_CONFLICT")
-    if command.operation == AUTHORIZE:
+    if command.operation in AUTHORIZATIONS:
         _require(
             ctx.actor_id == ctx.requester_id and ctx.run_id is None and ctx.agent_run_id is None,
             "外部移交授权须由当前具名本人决定。",
@@ -294,16 +298,18 @@ def _load(s, ctx, command, product, payload, *, require_reads=True):
     _command(s, ctx, command, product, payload)
     runtime = _runtime(s)
     authorization, intent, pointer, history, authority = None, None, None, (), {}
-    if command.operation == AUTHORIZE:
+    if command.operation in AUTHORIZATIONS:
         read = runtime.owner.read(s, ctx, product.id, payload)
         material = read.actual
-        candidate = rules.prepare(payload, material, ctx=ctx, at=now())
+        prepare = rules.prepare_sample if command.operation == SAMPLE_SEND else rules.prepare
+        candidate = prepare(payload, material, ctx=ctx, at=now())
         basis = {
             "material_owner": deepcopy(read.source_basis),
             "artifact_sources": deepcopy(read.source_basis["artifact_sources"]),
         }
         authority = professional.assess(
-            s, ctx, product.id, payload.project_id, AUTHORIZE, payload.purpose, now(), write=True
+            s, ctx, product.id, payload.project_id, command.operation, payload.purpose, now(),
+            write=True,
         )
     else:
         authorization, plan = _row(s, ctx, product.id, payload.handoff.id, payload.handoff.revision)
@@ -316,7 +322,12 @@ def _load(s, ctx, command, product, payload, *, require_reads=True):
             "VERSION_CONFLICT",
         )
         read = runtime.evidence_owner.read_receipt(
-            s, ctx, product.id, payload.source, project_id=authorization.project_id
+            s,
+            ctx,
+            product.id,
+            payload.source,
+            project_id=authorization.project_id,
+            **({"manual": True} if authorization.operation == SAMPLE_SEND else {}),
         )
         _receipt_audience(authorization, read)
         _require(
@@ -409,7 +420,7 @@ def _load(s, ctx, command, product, payload, *, require_reads=True):
 
 def _review(command, bound):
     candidate = bound.candidate.model_dump(mode="json")
-    candidate["prepared_at" if command.operation == AUTHORIZE else "received_at"] = None
+    candidate["prepared_at" if command.operation in AUTHORIZATIONS else "received_at"] = None
     return {
         "operation": command.operation,
         "before": deepcopy(bound.pointer),
@@ -492,7 +503,7 @@ def preview_view(s, ctx, command, product, payload):
 
 
 def prepare_write_review(s, ctx, command, product, payload, proof=None):
-    _require(command.operation == AUTHORIZE, "只有具名授权消费T2。")
+    _require(command.operation in AUTHORIZATIONS, "只有具名授权消费T2。")
     phase = validate(s, ctx, command, product, payload)
     rules.require_authorizable(phase.bound.candidate)
     auth = phase.bound.authority
@@ -626,7 +637,7 @@ def _columns(ctx, command, product, payload, phase, *, owner_id, visibility):
 
 def apply_prepared_write(s, ctx, command, product, payload, phase, *, consumption):
     _phase(s, ctx, command, product, payload, phase)
-    _require(command.operation == AUTHORIZE, "只有移交授权消费具名T2。")
+    _require(command.operation in AUTHORIZATIONS, "只有移交授权消费具名T2。")
     bound = phase.bound
     _still_current(s, ctx, product.id, bound)
     candidate = rules.require_authorizable(bound.candidate)
@@ -655,12 +666,20 @@ def apply_prepared_write(s, ctx, command, product, payload, phase, *, consumptio
         write_tier="T2",
         status="authorized",
         purpose=payload.purpose,
-        package_id=payload.package.id,
-        package_revision=payload.package.revision,
-        engineering_decision_id=payload.engineering_decision.id,
-        engineering_decision_revision=payload.engineering_decision.revision,
-        manufacturing_decision_id=payload.manufacturing_decision.id,
-        manufacturing_decision_revision=payload.manufacturing_decision.revision,
+        package_id=payload.package.id if payload.package else None,
+        package_revision=payload.package.revision if payload.package else None,
+        engineering_decision_id=payload.engineering_decision.id
+        if payload.engineering_decision
+        else None,
+        engineering_decision_revision=payload.engineering_decision.revision
+        if payload.engineering_decision
+        else None,
+        manufacturing_decision_id=payload.manufacturing_decision.id
+        if payload.manufacturing_decision
+        else None,
+        manufacturing_decision_revision=payload.manufacturing_decision.revision
+        if payload.manufacturing_decision
+        else None,
         manifest_sha256=candidate.manifest_sha256,
         mappings_sha256=candidate.mappings_sha256,
         content_sha256=candidate.content_sha256,
@@ -828,7 +847,8 @@ def _header(row, pointer):
         "revision": row.revision,
         "project_id": str(row.project_id),
         "purpose": row.purpose,
-        "package": {"id": str(row.package_id), "revision": row.package_revision},
+        "package": ({"id": str(row.package_id), "revision": row.package_revision}
+                    if row.package_id else None),
         "visibility": row.visibility,
         "created_at": row.created_at.isoformat(),
         "receipt_id": str(row.receipt_id),
@@ -878,9 +898,11 @@ def get_handoff(s, ctx, pid, identity):
     }
 
 
-def list_handoffs(s, ctx, pid, *, project_id, history_cursor=None):
+def list_handoffs(s, ctx, pid, *, project_id, history_cursor=None, operation=AUTHORIZE):
+    """Legacy package readers require a package reference on every row of their page."""
     _project(s, ctx, pid, project_id)
     query = select(Authorization).where(
+        Authorization.operation == operation,
         Authorization.tenant_id == ctx.tenant_id,
         Authorization.category_id == ctx.category_id,
         Authorization.product_id == pid,

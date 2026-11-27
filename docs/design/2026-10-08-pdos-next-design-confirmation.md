@@ -2986,3 +2986,56 @@ availability=not_applicable（须写理由）只豁免值未知/冲突条件；i
 - 不改变：不可协商项 1–7；P26 出站判定与回执记录；P31 钉钉按提问人权限、默认私发与受众核对；P47 抓不到标“未获取”不编造；D216 境外服务商出站政策若加严仍须另立记录；云上操作、真实外发与生产开通的明确授权边界不变。
 - 影响：`server/pdos_next/agent/research/{providers,runtime,service,__init__}.py`、`server/pdos_next/agent/model_configuration/host.py`、`server/pdos_next/integrations/dingtalk/host.py`、`server/pdos_next/api.py`、`server/pdos_next/workflows/worker.py`、`infra/{compose.pilot.yaml,nginx/pdos-pilot.conf,pilot.env.example,docker/}`、`config/tenant-runtime.example.json`、`tools/check_integrations_config.py` 及对应测试与运维手册。
 - 判据：离线单测覆盖 Tavily/Firecrawl/SearXNG 回退链、策略拒绝不回退、Firecrawl 重定向回退与密钥脱敏、钉钉宿主装配/同源校验/资源关闭、自检脚本零外网校验，Ruff 与 `validate_contracts.py` 通过。
+
+<a id="p211"></a>
+
+### P211 讨论串内按读者权限确认卡（D394）、任务委托冻结 WorkRequest（D395）、驾驶舱小Pai 例外口径（D401）与钉钉群全量受众核对（D392）（2026-11-26 定，依 11-17 授权；落实 P62、P64、P75、设计稿 §7.3）
+
+- 起因：① P64 已定串内候选可由请求人以外的有权者确认，但此前准备、读取、办理三处均要求确认人等于发起人；② 任务负责人“交给小Pai 处理”（v1.1 §02.11）尚未落地；③ 驾驶舱 `agent_exceptions` 长期标“未接入”；④ 钉钉群引文尚未复用讨论串 `agent_delivery.audience_check`（P62 第 3 项）。
+- 决定：
+  1. **D394 串内确认卡（P64）**：新增 `GET …/discussions/{thread}/agent-requests/{request}/candidates`；仅共享串且非“只给我看”的运行产出串内卡片；读者须能读讨论串且覆盖本次运行全部来源（单卡 `source_read_set` 不可见则隐藏只计数）；准备阶段仅对共享串点名操作（任务承接、承诺确认、验收）在发起人规范化 403 时改以被点名者在回滚只读事务中规范化，随后仍按发起人复核全部来源，校验阶段 403 交由确认人预览重核；办理走普通命令路径并记确认人，串内与发起人候选流同时展示发起人与确认人；T0 回执仅发起人可撤回，T2 永不入卡，他人永不拿 `run_id`。遗留：确认人侧与冻结候选逐字比对需后续 `SECURITY DEFINER` 查发起人迁移。
+  2. **D395 任务委托（WorkRequest）**：新增 `POST …/comments/work_task/{task}/delegate`（仅任务负责人、任务未关闭且 `task_revision` 一致受理），以负责人本人在任务评论串的一条 `@小Pai` 走唯一 Temporal → LangGraph 路径，服务器从任务行冻结 `WorkRequest` 放入动态上下文 `discussion_thread.delegation`（位于冻结前缀之后，不新建表）。
+  3. **D401 驾驶舱与概览“小Pai 例外”**：`agent_exceptions` = 承诺到期提醒（`commitment_due`）与外部等待升级（`external_wait_overdue`）两条始终开启的确定性模板当前触发事项数，按读者本人 RLS 逐项目只读计数（不含运维调度抑制记录）。
+  4. **D392 钉钉群全量受众核对与离线私聊摄取映射**：群内带引文前先经 `agent_delivery.audience_check`（整次运行读取来源 × 每位已绑定群成员）再过逐人引文足迹复核，任一不过只发正文与本地链接；新增 `integrations/dingtalk/intake.py` 完成私聊“进展：/记一下：/整理：”幂等映射（待 D64 公网联通并定项目绑定方式后接 `admission.admit`）。
+- 不改变：不可协商项 1–7；个人会话候选仅属本人；T1/T2 档位与真实外发授权边界；不新建数据库迁移。
+- 影响：`server/pdos_next/domain/projects/discussions/{agent,api,delegation,thread_candidates}.py`、`server/pdos_next/agent/domain_bindings/generic_candidates.py`、`server/pdos_next/domain/automations/template_attention.py`、`server/pdos_next/domain/projects/cockpit/{overview,portfolio}.py`、`server/pdos_next/integrations/dingtalk/{audience,intake,projection,runtime}.py`、`web/src/app/api/[...path]/route.ts`、`web/src/features/projects/{thread-cards*,discussion-thread,project-work,project-overview,project-manager-cockpit}.*`。
+- 判据：隔离 PG 回归与前端 `tsc`/`eslint`/`.test.mjs`/`route.test.ts` 全过，[W4 协作与恢复交接](../reports/evidence/w4-collab-recovery/handoff.md)。
+
+<a id="p212"></a>
+
+### P212 D241 供应与试制异常确定性恢复方案菜单与 `build_execution` `0.1.6-draft`（2026-11-26 定，依 11-17 授权；细化 P80、P96）
+
+- 起因：D308 替代料批准落地后 D241 依赖已解除，但齐套视图与 `build_execution` 仍仅登记供应快照、未输出可执行的异常恢复方案。
+- 决定：
+  1. 新增纯函数 `server/pdos_next/domain/manufacturing/supply_execution/recovery.py`（零库读写、零 LLM），基于固定齐套投影、供方承诺与试模结果，按确定顺序（关键件优先、已确保缺口大优先）输出恢复菜单，逐项载明对应命令、档位、验证步骤、完成判据与来源规则：催交（`supply.commitment.record` T0，仅声称，须新快照到货清零缺口）、替代料（`supply.alternate.approve` T2 只准备，须具名复核测试运行且不改 BOM）、借料（`work.task.create` T0 → `work.task.assign` T1）、计划重排（`work.plan.apply`/`work.task.revise` T1）及试模未接受（下一轮 `npi.tooltrial.create` T1 + 重排）。
+  2. 齐套视图（`get_kit` / `list_supply`）返回 `recovery` 字段（投影过期标 `stale`）；`build_execution` 升至 `0.1.6-draft` 补充 D241 章节与 `recovery` 输出契约，保持工具面不变。
+- 不改变：T0/T1/T2 档位；齐套确定性计算规则；新技能版本仍须按资格规则复审。
+- 影响：`server/pdos_next/domain/manufacturing/supply_execution/{recovery,service}.py`、`server/pdos_next/agent/skill_packages/build_execution.md`、`server/tests/manufacturing/test_supply_recovery_options.py`。
+- 判据：`test_supply_recovery_options.py`、`test_p0_tool_surface_and_cache.py` 与 `validate_contracts.py` 通过，[W4 协作与恢复交接](../reports/evidence/w4-collab-recovery/handoff.md)。
+
+<a id="p213"></a>
+
+### P213 D318 客户样品外发 `customer.sample.send`（补齐 87/87 主操作）与 D520/D551/D582 会话隐私清理及删除守卫（2026-11-26 定，依 11-17 授权；细化 P97、P131，迁移 `s0_0951`–`s0_0952`）
+
+- 起因：① `customer.sample.send` 是 87 项主操作中最后 1 项未实现命令（D318）；② P131 已拍板的会话删除后 30 天运行正文清除（D520）、旧嵌入向量 30 天回收（D551）与删除会话清理纠正分流卡（D582）尚未落地数据库守卫与每日维护。
+- 决定：
+  1. **D318 `customer.sample.send`（迁移 `s0_0951_customer_samples.py`）**：接入公共 Command 分派，复用 `external_handoff` 的 `inputs()`、具名 T2 确认、发送意图、回执登记与投影（AI 档位 `T2-prepare-only`）；放行包与工程/制造放行三对外键在样品用途下允许为空、正式放行仍强制全齐；材料所有者与库守卫核验当前工程与制造两份开工授权及已分配批次/数量/双配置；发送意图固定 `network_send=false`；`integration.receipt.record` 支持当前内部具名人手工登记回执（`internal_named_manual`），分阶段记录并保留未知结果对账；历史列表接口按 `operation=customer.sample.send` 分页。客户承认侧 `send_ref` 关联待真实外发接通后补。
+  2. **D520 + D551 + D582（迁移 `s0_0952_memory_retention.py`）**：
+     - **D520（细化 P131）**：本人删除会话后，每日维护任务（`agent/memory/retention.py` + `workflows/maintenance.py`）在 30 天内清除无回执且未被引用的终态运行正文（`goal` 替为固定占位、清空 `result`、收缩 `versions`、同步清输入答案/事件正文/模型调用副本），保留运行/会话/身份/范围/时间/撤回/用量骨架，有回执或被引用（精确外键与引用表集合见 `s0_0952_memory_retention.py`）保留正文待 D217 定年限；工作状态快照、会话标题与他会话已带入片段本批保留。
+     - **D551**：向量删除守卫放行“同配置族已有后继停用/取代满 30 天且新启用空间完整覆盖”的旧向量回收，保留嵌入回执。
+     - **D582**：`memory_delete_session` 同事务删除该会话未处理的个人/团队纠正分流卡，已决定卡清除原话并保留引用。
+- 不改变：不可协商项 1–7；真实外发未授权与 `network_send=false` 硬边界；回执与计费审计永久保留；已有客户样品历史时 `s0_0951` 降级拒绝撤除保护。
+- 影响：`server/migrations/versions/s0_0951_customer_samples.py`、`server/migrations/versions/s0_0952_memory_retention.py`、`server/pdos_next/domain/manufacturing/external_handoff/*`、`server/pdos_next/core/{command_handlers,contracts,service}.py`、`server/pdos_next/agent/memory/{retention,session_deletion}.py`、`server/pdos_next/workflows/{maintenance,worker}.py`。
+- 判据：`s0_0950 ↔ s0_0952` 往返与全链迁移通过，`test_customer_sample_pg.py`、`test_privacy_retention_pg.py`、`test_maintenance.py` 全过，[W4 交付记录](../reports/evidence/w4-sample-privacy-sandbox/handoff.md)。
+
+<a id="p214"></a>
+
+### P214 P1-4 受控只读 Python 数据分析沙箱与 Temporal 无停机版本化演进（2026-11-26 定，依 11-17 授权；细化 P133、P202）
+
+- 起因：① 硬件 BOM 交叉核对与大批量测试读数统计易在 LLM 直接心算时出错，需要与 `evidence-parser` 同等级别的断网只读本地计算沙箱；② 现有 Temporal 主工作流缺少显式版本守卫，发版涉及历史变化时须排空长等待 Run。
+- 决定：
+  1. **P1-4 受控只读分析沙箱（`containers/analysis-sandbox/` + `agent/subtasks/analysis_sandbox*.py`）**：注册两项品类范围只读工具 `analysis.bom.compare`（单件 ≤2,000 行）与 `analysis.readings.stats`（单件 ≤10,000 读数），仅接收本次运行已绑定的原件版本 ID；容器强制 `--network=none --read-only --cap-drop=ALL --user=65532:65532 --security-opt=no-new-privileges --pull=never`、零凭据/零挂载/零任意代码，通过 `PDOS_ANALYSIS_SANDBOX_IMAGE_ID` 固定不可变镜像内容 ID；服务器在宿主独立复算并重核原件一致性后才返回；集成时同步将两项工具纳入 `conversation_acl.EVIDENCE`（记录 `artifact_id`、`revision`、`sha256` 依赖，撤权/更新自动触发历史与串卡/钉钉重核）。零技能完整披露工具数由 `37` 增至 **`39`**（两项均属 `CATEGORY_BOUND_READS`，无品类个人聊天不披露，固定准入仍低于 `F16384`）。
+  2. **Temporal 无停机演进守卫（`workflows/{definitions,xiaopai_graph,worker}.py`）**：主工作流入口经 `workflow.patched("xiaopai-graph-protocol-v2")` 区分历史协议（未标旧历史走 v1、新运行走 v2），`GRAPHS_BY_PROTOCOL` 在 Worker 启动时校验全部仍受支持历史图齐备，`Continue-As-New` 透传协议版本，未知高版本协议让 Workflow Task 重试等待兼容 Worker；以 `b3aac07b` 真实录制历史夹具固化发布回放门禁。
+- 不改变：不可协商项 1–7；AI 零直接写业务表；隔离沙箱不接外网不落业务库；未来改变历史命令序列时须保留既有旧分支并通过发布回放测试。
+- 影响：`containers/analysis-sandbox/*`、`server/pdos_next/agent/subtasks/analysis_sandbox*.py`、`server/pdos_next/agent/domain_bindings/{tools,command_usage,native_registration}.py`、`server/pdos_next/agent/session/conversation_acl.py`、`server/pdos_next/workflows/{definitions,xiaopai_graph,worker}.py` 及对应测试。
+- 判据：`test_analysis_sandbox.py`（真实本机沙箱镜像 `sha256:c1fb2645…` 与篡改复算拒收）、`test_conversation_acl.py`、`test_xiaopai_upgrade.py`（`b3aac07b` 历史回放与等待中 Worker 替换恢复）全过，[W4 交付记录](../reports/evidence/w4-sample-privacy-sandbox/handoff.md)。

@@ -133,8 +133,8 @@ from pdos_next.agent.governance.skill_management import EnableSkill  # noqa: E40
 
 PAYLOADS["ai.skill.enable"] = EnableSkill
 
-from pdos_next.agent.subtasks.mcp_management import AllowConnector, GrantTool  # noqa: E402
 from pdos_next.agent.governance.skill_qualification import QualifySkill, RecordReviews  # noqa: E402
+from pdos_next.agent.subtasks.mcp_management import AllowConnector, GrantTool  # noqa: E402
 
 PAYLOADS["mcp.connector.allow"] = AllowConnector
 PAYLOADS["mcp.tool.grant"] = GrantTool
@@ -503,9 +503,13 @@ from pdos_next.domain.manufacturing.external_handoff.schemas import (  # noqa: E
 from pdos_next.domain.manufacturing.external_handoff.schemas import (  # noqa: E402
     ReceiptRecordPayload as ExternalReceiptRecordPayload,
 )
+from pdos_next.domain.manufacturing.external_handoff.schemas import (  # noqa: E402
+    SamplePayload as CustomerSamplePayload,
+)
 
 PAYLOADS.update(
     {
+        "customer.sample.send": CustomerSamplePayload,
         "integration.handoff.authorize": ExternalHandoffAuthorizePayload,
         "integration.receipt.record": ExternalReceiptRecordPayload,
     }

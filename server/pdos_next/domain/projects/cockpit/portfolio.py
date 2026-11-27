@@ -12,6 +12,7 @@ from uuid import UUID
 
 from sqlalchemy import and_, func, select
 
+from pdos_next.domain.automations import template_attention as automation_attention
 from pdos_next.domain.categories.preproject.access import human
 from pdos_next.errors import DomainError
 
@@ -184,6 +185,12 @@ def _resource_conflicts(s, ctx, entries):
     }, conflict_projects
 
 
+def _agent_exceptions(s, ctx, project_ids):
+    """Open automation-rule exceptions per visible project (D401), reader's own access."""
+    found = automation_attention.project_exception_counts(s, ctx, project_ids)
+    return {project_id: entry["count"] for project_id, entry in found.items()}
+
+
 def cockpit(s, ctx):
     human(s, ctx)
     entries, unavailable = _projects(s, ctx)
@@ -191,6 +198,7 @@ def cockpit(s, ctx):
     risks = _open_risks(s, ctx, keys)
     sets = _sets(s, ctx, keys)
     resource_summary, conflict_projects = _resource_conflicts(s, ctx, entries)
+    exceptions = _agent_exceptions(s, ctx, keys)
     rows = [
         _row(
             entry,
@@ -199,6 +207,7 @@ def cockpit(s, ctx):
             principal_id=ctx.requester_id,
             resource_conflict=entry["project"]["id"] in conflict_projects,
         )
+        | {"agent_exceptions": exceptions.get(entry["project"]["id"], 0)}
         for entry in entries
     ]
     order = {rule["state"]: index for index, rule in enumerate(rules.HEALTH_RULES)}
@@ -220,8 +229,10 @@ def cockpit(s, ctx):
                 "configured_count": configured_cadences,
             },
             "agent_exceptions": {
-                "available": False,
-                "reason": "小Pai 自动化例外尚未接入（由自动化规则提供）。",
+                "available": True,
+                "count": sum(row["agent_exceptions"] for row in rows),
+                "project_count": sum(1 for row in rows if row["agent_exceptions"]),
+                "source": automation_attention.EXCEPTION_SOURCE,
             },
         },
         "items": rows,

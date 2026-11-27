@@ -39,7 +39,7 @@ from pdos_next.domain.quality.capa.fact_atom_storage import _same_uow, _uow
 from pdos_next.errors import DomainError
 from pdos_next.schemas.verification.contracts import Scope, SourceRef
 
-from .schemas import ActualData, ActualDecision, AuthorizePayload
+from .schemas import ActualData, ActualDecision, AuthorizePayload, SampleMaterial, SamplePayload
 
 _SCHEMA = "pdos-external-handoff-material-v1"
 _MODELS = {
@@ -213,7 +213,7 @@ def _common(s, ctx, pid, row, *, decision=False):
 
 @dataclass(frozen=True, eq=False)
 class HandoffMaterialRead:
-    actual: ActualData
+    actual: ActualData | SampleMaterial
     source_basis: dict
     sources: tuple[SourceRef, ...]
     required_source_read_set: tuple[SourceRead, ...]
@@ -264,6 +264,10 @@ class ActualHandoffMaterialOwner:
 
     def _collect(self, s, ctx, pid, payload):
         require_access(s, ctx, pid)
+        if isinstance(payload, SamplePayload):
+            from .samples import collect
+
+            return collect(s, ctx, pid, payload, self.engine._pdos_external_handoff.evidence_owner)
         package, viewed = releases.get_package(s, ctx, pid, payload.package.id)
         _require(
             _accessible(package, ctx, pid, payload.project_id),
@@ -447,7 +451,8 @@ class ActualHandoffMaterialOwner:
 
     def read(self, s, ctx, pid, payload):
         require_context(s, ctx)
-        payload = AuthorizePayload.model_validate(payload)
+        if not isinstance(payload, SamplePayload):
+            payload = AuthorizePayload.model_validate(payload)
         uow, caller, runtime = _uow(s), digest(vars(ctx)), self._runtime(s)
         key = digest(
             {
@@ -476,7 +481,24 @@ class ActualHandoffMaterialOwner:
             self._binding(s, ctx, pid, read_or_actual)
             actual, source_basis = read_or_actual.actual, read_or_actual.source_basis
         else:
-            actual = ActualData.model_validate(read_or_actual)
+            actual = read_or_actual
+        if (
+            isinstance(source_basis, dict)
+            and source_basis.get("schema_version") == "customer-sample-v1"
+        ):
+            from .samples import collect
+
+            fixed = SampleMaterial.model_validate(actual)
+            read = collect(
+                s,
+                ctx,
+                pid,
+                SamplePayload.model_validate(source_basis["declaration"]),
+                self.engine._pdos_external_handoff.evidence_owner,
+            )
+            _require(read.actual == fixed and read.source_basis == source_basis, "样件依据已变化。")
+            return True
+        actual = ActualData.model_validate(actual)
         _require(
             type(source_basis) is dict
             and set(source_basis) == _BASIS_FIELDS

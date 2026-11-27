@@ -10,7 +10,7 @@ from pdos_next.core.service import Context
 from pdos_next.domain.manufacturing.baseline.api import _query
 from pdos_next.errors import DomainError
 
-from . import agent, service
+from . import agent, delegation, service
 
 PROJECT = "/v1/categories/{category_id}/products/{product_id}/projects/{project_id}"
 TOPICS = PROJECT + "/discussions"
@@ -172,6 +172,24 @@ def register_routes(app, engine, auth_dependency, agent_ports=None):
             thread = service._thread(s, ctx, project, thread_id)
             return agent.reply(s, ctx, project, thread, request_id)
 
+    @app.get(AGENT_REQUEST + "/candidates")
+    def agent_candidates(
+        request: Request,
+        product_id: UUID,
+        project_id: UUID,
+        thread_id: UUID,
+        request_id: UUID,
+        ctx: Context = auth_dependency,
+    ):
+        """D394 / P64: this run's confirmation cards as the current reader may see them."""
+        from . import thread_candidates
+
+        _query(request, set())
+        with reading(ctx) as s:
+            project = service._project(s, ctx, product_id, project_id)
+            thread = service._thread(s, ctx, project, thread_id)
+            return thread_candidates.cards(s, ctx, project, thread, request_id)
+
     @app.post(AGENT_REQUEST + "/share")
     def share_agent_reply(
         request: Request,
@@ -225,6 +243,25 @@ def register_routes(app, engine, auth_dependency, agent_ports=None):
             lambda s: service.comment(
                 s, ctx, product_id, project_id, subject_type, subject_id, data
             ),
+        )
+
+    @app.post(COMMENTS + "/delegate", status_code=201)
+    def delegate_task(
+        request: Request,
+        product_id: UUID,
+        project_id: UUID,
+        subject_type: SubjectType,
+        subject_id: UUID,
+        data: delegation.DelegateRequest,
+        ctx: Context = auth_dependency,
+    ):
+        """D395: the task owner hands the task to 小Pai (a bounded WorkRequest)."""
+        _query(request, set())
+        if subject_type != "work_task":
+            raise DomainError("VALIDATION_FAILED", "只有任务可以交给小Pai 处理。", 422)
+        return write(
+            ctx,
+            lambda s: delegation.delegate(s, ctx, product_id, project_id, subject_id, data),
         )
 
     @app.get(MENTIONABLE)

@@ -3,6 +3,8 @@
 
 def register_agent_bindings(registrar):
     owner, adapters = registrar.owner, registrar.adapters
+    from pdos_next.agent.subtasks.analysis_sandbox_reads import AnalysisReads
+
     from .domain_reads import DomainReads
     from .m3_calculators import ENGINES, handlers
     from .m3_definition_diff import DefinitionDiffReads
@@ -22,7 +24,9 @@ def register_agent_bindings(registrar):
     project_reads = ProjectObjectReads(owner.store, owner.commands)
     project_work_reads = ProjectWorkReads(owner.store, owner.commands)
     npi_references = NpiReferenceReads(owner.store, owner.commands)
+    analysis = AnalysisReads(owner.store, owner.commands)
     local_reads = {
+        **analysis.handlers(),
         **domain_reads.handlers(),
         **definition_diff.handlers(),
         **M3ObjectReads(owner.store, owner.commands).handlers(),
@@ -49,6 +53,7 @@ def register_agent_bindings(registrar):
     adapters.read_tools.update({**local_reads, **owner.ports.read_tools})
     adapters.compute_engines.update(ENGINES)
     for reader in (
+        analysis,
         domain_reads,
         spec_compare,
         definition_diff,

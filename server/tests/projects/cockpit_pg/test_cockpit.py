@@ -109,10 +109,15 @@ def test_overview_names_owners_of_open_work_and_admits_missing_stage_nodes(work)
     members = {m["principal_id"]: m for m in view["team"]["members"]}
     assert members[str(setup.human)]["is_owner"] is True
     assert "工时未知" in view["team"]["load_note"]
-    # Read-only duty summary and an unconnected update cycle, both explicit.
+    # Read-only duty summary; the update cycle is connected but not configured (D444).
     assert view["agent_duty"]["counts_as_todo"] is False
     assert view["agent_duty"]["revocable"] is False
-    assert view["status_update"]["cycle"]["available"] is False
+    assert view["status_update"]["cycle"] == {
+        "available": True, "configured": False, "cadence": None,
+    }
+    # Rule exceptions are connected (D401): an accepted-but-unpromised task has none.
+    assert view["agent_exceptions"]["available"] is True
+    assert view["agent_exceptions"]["count"] == 0 and view["agent_exceptions"]["items"] == []
     assert {rule["id"] for rule in view["rules"]} >= {
         "cockpit.actions",
         "cockpit.slip",
@@ -191,8 +196,11 @@ def test_cockpit_compares_exit_conditions_from_the_list_source(setup, definition
     assert cockpit["summary"]["my_stage_decisions"] == 1
     pending = next(h for h in cockpit["summary"]["health"] if h["state"] == "pending_approval")
     assert pending["count"] >= 1
+    # All three summary counts are connected (D402, D444, D401); none is a placeholder.
     for metric in ("resource_conflicts", "status_updates_missing", "agent_exceptions"):
-        assert cockpit["summary"][metric]["available"] is False
+        assert cockpit["summary"][metric]["available"] is True
+        assert isinstance(cockpit["summary"][metric]["count"], int)
+    assert row["agent_exceptions"] == 0
     peer = read_cockpit(setup, setup.peer)
     assert row_for(peer, project)["my_decision"] is False
     assert peer["summary"]["my_stage_decisions"] == 0

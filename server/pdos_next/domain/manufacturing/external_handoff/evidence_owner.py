@@ -41,7 +41,14 @@ from pdos_next.schemas.verification.contracts import Scope, SourceRef
 
 from . import rules
 from .evidence_schemas import HandoffContract
-from .schemas import AuthorizePayload, Destination, OriginalRef, ReceiptIssuer, ReceiptOriginal
+from .schemas import (
+    AuthorizePayload,
+    Destination,
+    OriginalRef,
+    ReceiptIssuer,
+    ReceiptOriginal,
+    SamplePayload,
+)
 
 _TOKEN = object()
 _REGISTRY = "_pdos_handoff_evidence_issuers"
@@ -666,7 +673,8 @@ class ActualHandoffEvidenceOwner:
         )
 
     def _contract(self, s, ctx, pid, payload):
-        scope, marks = self._scope(s, ctx, pid, payload.project_id, payload.purpose)
+        purpose = None if isinstance(payload, SamplePayload) else payload.purpose
+        scope, marks = self._scope(s, ctx, pid, payload.project_id, purpose)
         sources = tuple(dict.fromkeys(release._sources(payload)))
         candidates = []
         for source in payload.sources:
@@ -758,12 +766,57 @@ class ActualHandoffEvidenceOwner:
             ),
         )
 
-    def _receipt(self, s, ctx, pid, source, *, project_id):
+    def _receipt(self, s, ctx, pid, source, *, project_id, manual=False):
         original = self._parse(s, ctx, pid, source, ReceiptOriginal)
-        issuer = self._issuer(ctx, pid, original.destination, project_id)
         scope, marks = self._scope(s, ctx, pid, project_id)
         sources = (source,)
         reads, artifacts, _, source_marks = self._evidence(s, ctx, pid, sources)
+        if manual:
+            from pdos_next.core.models import Principal
+
+            human = s.get(Principal, ctx.actor_id)
+            _require(
+                ctx.actor_id == ctx.requester_id
+                and not ctx.agent_run_id
+                and not ctx.run_id
+                and human
+                and human.tenant_id == ctx.tenant_id
+                and human.active
+                and human.kind == "human",
+                "客户样品回执只能由内部具名人登记。",
+                "NAMED_DECISION_REQUIRED",
+                403,
+            )
+            proof = {
+                "nature": "internal_named_manual",
+                "actor_id": str(human.id),
+                "source": source.model_dump(mode="json"),
+                "original": common.digest(original.model_dump(mode="json")),
+                "scope": scope.model_dump(mode="json"),
+            }
+            basis = self._basis(
+                scope,
+                ctx.category_id,
+                original.destination,
+                artifacts,
+                [*marks, *source_marks],
+                proof,
+            )
+            return ReceiptRead(
+                original,
+                ReceiptIssuer(
+                    key="internal_named_manual",
+                    version="1",
+                    epoch=1,
+                    system=original.destination.system,
+                    subject_id=str(human.id),
+                    proof_sha256=common.digest(proof),
+                ),
+                sources,
+                reads,
+                basis,
+            )
+        issuer = self._issuer(ctx, pid, original.destination, project_id)
         proof = self._verified(
             s, ctx, pid, issuer, "receipt", source, artifacts[str(source.id)], original, scope
         )
@@ -824,7 +877,9 @@ class ActualHandoffEvidenceOwner:
         value = (
             self._contract(s, ctx, pid, payload)
             if kind == "contract"
-            else self._receipt(s, ctx, pid, payload, project_id=project_id)
+            else self._receipt(
+                s, ctx, pid, payload, project_id=project_id, manual=kind == "manual_receipt"
+            )
         )
         _same_uow(s, uow, ctx, caller)
         _require(runtime == self._runtime(s), "原件读取期间运行时变化。")
@@ -835,9 +890,11 @@ class ActualHandoffEvidenceOwner:
         return value
 
     def read_contract(self, s, ctx, pid, payload):
-        return self._read(s, ctx, pid, "contract", AuthorizePayload.model_validate(payload))
+        if not isinstance(payload, SamplePayload):
+            payload = AuthorizePayload.model_validate(payload)
+        return self._read(s, ctx, pid, "contract", payload)
 
-    def read_receipt(self, s, ctx, pid, source, *, project_id):
+    def read_receipt(self, s, ctx, pid, source, *, project_id, manual=False):
         _require(
             isinstance(project_id, UUID),
             "回执读取须绑定已保存授权的实际项目。",
@@ -846,7 +903,8 @@ class ActualHandoffEvidenceOwner:
         )
         value = source.model_dump(mode="json") if isinstance(source, SourceRef) else source
         return self._read(
-            s, ctx, pid, "receipt", OriginalRef.model_validate(value), project_id=project_id
+            s, ctx, pid, "manual_receipt" if manual else "receipt",
+            OriginalRef.model_validate(value), project_id=project_id
         )
 
     def current(self, s, ctx, pid, read_or_basis):
@@ -872,14 +930,24 @@ class ActualHandoffEvidenceOwner:
         )
         self._scope(s, ctx, pid, scope.project_id)
         proof = basis["verification"]
-        issuer = self._issuer(
+        manual = proof and proof.get("nature") == "internal_named_manual"
+        issuer = None if manual else self._issuer(
             ctx,
             pid,
             Destination.model_validate(basis["destination"]),
             scope.project_id,
             required=False,
         )
-        if proof is None:
+        if manual:
+            _require(
+                proof["actor_id"] == str(ctx.actor_id) == str(ctx.requester_id)
+                and not ctx.agent_run_id
+                and not ctx.run_id
+                and common.digest(proof) == basis["proof_sha256"]
+                and proof["scope"] == basis["scope"],
+                "手工登记须绑定同一具名人和原件。",
+            )
+        elif proof is None:
             expected = basis.get("unverified_issuer")
             _require(
                 (issuer is None and expected is None)

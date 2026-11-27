@@ -87,6 +87,7 @@ def test_sender_starts_each_tenant_job_once_and_tolerates_existing_runs():
 
 def test_jobs_and_periods_are_the_decided_ones():
     assert maintenance.JOBS == {
+        "memory_retention": ("purge_memory_retention", timedelta(days=1)),
         "original_rescan": ("rescan_expired_originals", timedelta(hours=1)),
     }
 

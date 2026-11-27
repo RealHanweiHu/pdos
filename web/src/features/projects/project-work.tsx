@@ -519,7 +519,7 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
     {local.receipt && !denied && view === "all" && <p className={styles.success} role="status">已{workOperationNames[local.receipt.operation]}</p>}
   </>;
   return <div className={styles.root}>
-    {detailOpen && inspected && <DetailSheet title="任务详情" size="wide" onClose={() => setInspectedId(null)}>{taskDetail(inspected, "sheet", detailNav)}<ObjectComments key={inspected.id} api={api as typeof browserApi} scope={{ categoryId, productId, projectId }} subjectType="work_task" subjectId={inspected.id} onOpenRun={onOpenRun} events={activityEvents(inspected)}/></DetailSheet>}
+    {detailOpen && inspected && <DetailSheet title="任务详情" size="wide" onClose={() => setInspectedId(null)}>{taskDetail(inspected, "sheet", detailNav)}<ObjectComments key={inspected.id} api={api as typeof browserApi} scope={{ categoryId, productId, projectId }} subjectType="work_task" subjectId={inspected.id} onOpenRun={onOpenRun} events={activityEvents(inspected)} delegation={{ task: inspected, principalId, onDelegated: () => setAttempt(value => value + 1) }}/></DetailSheet>}
     {panel && data && !denied && <DetailSheet title={panelTitles[panel]} size={panel === "changes" || panel === "fulfillment" ? "wide" : "default"} onClose={() => setPanel(null)}>
       {panel === "changes" && <TaskChanges api={api} scope={scope} data={data} disabled={!editable} onSaved={refreshAll}/>}
       {panel === "risks" && <ProjectRisks api={api} scope={scope} readVersion={readVersion + attempt} onRefresh={refreshAll}/>}
