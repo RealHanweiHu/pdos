@@ -59,7 +59,8 @@ def test_capacity_is_bounded_ordinary_transport_not_evidence_or_business_facts()
     native = {'items': [], 'next_cursor': None, 'as_of': 'volatile transport timestamp'}
     result = capacity_result(1, native)
     assert native['as_of'] == 'volatile transport timestamp'
-    assert 'as_of' not in result and not protected_result('category.parameters.list', result)
+    assert result['as_of'] == native['as_of']
+    assert not protected_result('category.parameters.list', result)
     assert result['synthetic_capacity']['purpose'] == 'context-cleanup-test-only'
     with pytest.raises(AssertionError):
         capacity_result(1, {'items': [{'id': 'must-not-hide-real-data'}], 'next_cursor': None})

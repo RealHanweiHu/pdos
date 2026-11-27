@@ -14,9 +14,9 @@ from uuid import UUID, uuid4
 import pytest
 from sqlalchemy import select
 
+from pdos_next.agent.domain_bindings.node_host import PluginHooks
 from pdos_next.agent.session.context_cleanup import protected_result
 from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentToolCall
-from pdos_next.agent.domain_bindings.node_host import PluginHooks
 from pdos_next.agent.session.temporal_port import workflow_id
 from pdos_next.core.database import tenant_session
 from pdos_next.core.service import digest
@@ -204,7 +204,10 @@ def test_actual_http_temporal_32k_cleanup_preserves_ledger_then_worker_resume_do
                            for row in progress)
                 before_io = runtime.source_calls.copy()
                 assert before_io['resumable', 'assistant.search'] == 1
-                assert before_io['resumable', 'assistant.extract'] == 1
+                # P133 may revisit one claim while the child workflow advances.
+                assert sum(kind == 'intent:assistant.extract' for kind, _ in before_io) == 1
+                assert [row['state'] for row in calls_before.values()
+                        if row['tool'] == 'assistant.extract'] == ['completed']
                 assert before_io['category', '{}'] == 1
                 # Nine ordinary reads, one actual cursor error and one explicit revalidation.
                 assert sum(count for (kind, _key), count in before_io.items()
@@ -257,7 +260,12 @@ def test_actual_http_temporal_32k_cleanup_preserves_ledger_then_worker_resume_do
                 assert runtime.source_calls == before_io
                 history = await handle.fetch_history()
                 assert '容' * 100 not in str(history) and '更换密封圈' not in str(history)
-                assert len([row for row in history.events
-                            if row.HasField('activity_task_scheduled_event_attributes')]) == 2
+                scheduled = [row.activity_task_scheduled_event_attributes.activity_type.name
+                             for row in history.events
+                             if row.HasField('activity_task_scheduled_event_attributes')]
+                assert scheduled == [
+                    'xiaopai.model', 'xiaopai.route', 'xiaopai.route',
+                    'xiaopai.model', 'xiaopai.verify', 'xiaopai.finalize',
+                ]
 
     asyncio.run(scenario())
