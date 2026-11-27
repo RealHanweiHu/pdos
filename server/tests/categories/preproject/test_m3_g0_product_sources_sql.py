@@ -490,18 +490,17 @@ def test_pg_withdrawn_actual_product_original_blocks_new_consumer_and_old_confir
     assert source_id is not None
     args = product_source_g0(work, source_id=source_id, project_owner=work.human)
     target, commands = consumer_commands(work, args)
-    save(
-        work,
-        cmd(
-            work,
-            "evidence.original.withdraw",
-            {
-                "original_id": str(original_id),
-                "expected_epoch": epoch,
-                "reason": "Synthetic fixed source withdrawn before new consumption",
-            },
-        ),
-    )
+    named = cmd(work, "evidence.source.withdraw", {
+        "source_id": str(original_id),
+        "kind": "original",
+        "expected_revision": epoch,
+        "reason": "Synthetic fixed source withdrawn before new consumption",
+    })
+    preview = post(work, named, preview=True)
+    assert preview.status_code == 200 and preview.json()["write_tier"] == "T2", preview.text
+    withdrawal = post(work, preview.json()["command"])
+    assert withdrawal.status_code == 200, withdrawal.text
+    assert withdrawal.json()["operation"] == "evidence.source.withdraw"
     assert_consumers_rejected(target, commands)
 
 
