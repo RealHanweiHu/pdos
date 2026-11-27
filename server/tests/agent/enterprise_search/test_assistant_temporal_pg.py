@@ -56,6 +56,7 @@ def run_http_case(
     expected_kind="artifact",
     expected_calls=5,
     forbidden_history_tokens=(),
+    projected_quote=None,
     continue_once=False,
     category_scoped=False,
     start_payload=None,
@@ -160,6 +161,22 @@ def run_http_case(
                 assert "更换密封圈" not in str(history)
                 for token in forbidden_history_tokens:
                     assert token not in str(history)
+                if projected_quote is not None:
+                    assert projected_quote in answer["sources"][0]["quote"]
+                    children = [
+                        event.child_workflow_execution_started_event_attributes
+                        for event in history.events
+                        if event.HasField("child_workflow_execution_started_event_attributes")
+                    ]
+                    assert [child.workflow_type.name for child in children] == ["SubtaskGraphWork"]
+                    child = children[0].workflow_execution
+                    extraction = temporal.get_workflow_handle(
+                        child.workflow_id, run_id=child.run_id
+                    )
+                    child_history = await extraction.fetch_history()
+                    for event in child_history.events:
+                        for token in (projected_quote, *forbidden_history_tokens):
+                            assert token.encode() not in event.SerializeToString()
                 if expect_comparison:
                     assert answer["comparison"]["complete"] and answer["comparison"]["rows"]
                     save_payload = {
