@@ -3,6 +3,7 @@
 
 from uuid import UUID
 
+import pytest
 from sqlalchemy import select
 
 from pdos_next.agent.subtasks.extract_read_ledger import ExtractReadLedger
@@ -171,6 +172,7 @@ def test_failed_parse_leaves_extent_honestly_unknown(work, security_work):
         assert session.scalar(select(Artifact).where(Artifact.original_id == root_id)) is None
 
 
+@pytest.mark.usefixtures("isolated_profiles")
 def test_dispatch_over_partial_original_reports_exact_extent_and_replays(work, security_work):
     owner, scope, host, client, calls, source, version_id, _, args = dispatch_fixture(
         work, security_work, rows_factory=pdf_row, uploader=uploaded_pdf,
