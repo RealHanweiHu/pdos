@@ -27,10 +27,11 @@ from pdos_next.agent.domain_bindings.host import BoundHost
 from pdos_next.agent.kernel.context_budget import TOOL_RESULT_RESERVE, budget_for
 from pdos_next.agent.kernel.disclosure import disclosure
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.kernel.types import ModelTurn, ToolCall, WireAgentOutput
+from pdos_next.agent.kernel.types import ModelTurn, ToolCall, reply_channels
 from pdos_next.agent.session.activities import KernelActivities
 from pdos_next.agent.session.models import AgentEvent, AgentToolCall, TenantSkillEnablement
 from pdos_next.agent.session.read_execution import ReadBinding
+from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
 from pdos_next.agent.subtasks.result_continuation import parse_handle
 from pdos_next.api import create_app
 from pdos_next.core.models import Artifact, Receipt
@@ -50,6 +51,7 @@ from tests.agent.kernel.eval_v0_ctx09_directory_support import (
     complete_prefix_items,
     native_directory,
 )
+from tests.agent.kernel.native_wire import wire_context
 from tests.agent.kernel.test_model_configuration_transactions import configured, submit
 from tests.categories.preproject.test_g0 import post, request
 
@@ -99,7 +101,7 @@ def stop(*, partial=False, citations=()):
         "status": "partial" if partial else "completed",
         "summary": "离线原生控制流回放结束；回答质量未评测。",
         "result": {"assistant": {"citation_ids": list(citations)}} if citations else {},
-        "questions": [], "unfinished": ["原生续读仍有缺页"] if partial else [],
+        "unfinished": ["原生续读仍有缺页"] if partial else [],
     }, usage=ProviderUsage(0, 0))
 
 
@@ -128,7 +130,7 @@ class ScriptedProvider:
         values = tool_values(messages)
         names = {tool["name"] for tool in tools}
         if self.case_id == "CTX-09":
-            assert kwargs["output_schema"] == WireAgentOutput.model_json_schema()
+            assert kwargs["output_schema"] == self.expected_schema
             if self.directory_control is not None:
                 return self.directory_control.turn(messages)
             if not values:
@@ -152,12 +154,11 @@ class ScriptedProvider:
             assert values[-1]["next_cursor"] is None
             # Mechanical quote extraction, never a semantic or answer score.
             quote = values[-1]["text"].splitlines()[7]
+            assert "rows" in kwargs["output_schema"]["properties"]
             return ModelTurn(structured={
-                "status": "completed", "summary": "离线逐字提取控制流。",
-                "questions": [], "unfinished": [],
-                "result": {"rows": [{"citation_id": cid, "quote": quote, "statement": quote}]},
+                "rows": [{"citation_id": cid, "quote": quote, "statement": quote}],
             }, usage=ProviderUsage(0, 0))
-        assert kwargs["output_schema"] == WireAgentOutput.model_json_schema()
+        assert kwargs["output_schema"] == self.expected_schema
         if not values:
             return model_call("assistant.materials.read", {
                 "artifact_ids": [self.source["artifact_id"]],
@@ -172,7 +173,7 @@ class ScriptedProvider:
             if self.title is None:
                 return stop(citations=[row["citation_id"] for row in rows])
             assert "work.task.create" in names
-            context = json.loads(messages[0]["content"])["context"]["work_followup_action"]
+            context = wire_context(messages)["work_followup_action"]
             return model_call("work.task.create", {
                 "project_id": context["project_id"], "title": self.title,
                 "goal": "收集缺失的湿热复验资料，保持原件未归档状态待本人核对。",
@@ -206,12 +207,19 @@ def native_runtime(setup, provider, focus):
         owner = Bootstrap(setup.engine, ports=runtime)
         adapters = replace(owner.adapters(), cost_required=False,
                            provider_for=lambda *_: "offline-native-context-no-egress")
+        adapters = replace(adapters, subtask_artifacts=ResearchArtifacts(
+            setup.tmp_path, current=owner.store.current,
+        ))
         host = BoundHost(owner.store, adapters)
         # Keep original registered child tools/graphs, replacing only accounting's
         # cost requirement and injecting this same offline provider into the host.
         from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
 
         owner._assistant_adapter.graph = AssistantExtractProfile(host, owner._assistant_adapter)
+        kernel = AgentKernel(host, owner.registry)
+        provider.expected_schema = reply_channels(
+            kernel.catalog.answer_type, version=kernel.prompt.version
+        )
         workflow_starts = []
 
         async def record_start(reference):
@@ -232,7 +240,7 @@ def native_runtime(setup, provider, focus):
         api = TestClient(create_app(setup.engine, setup.auth, workflow_enabled=False,
                                    agent_runtime_ports=runtime,
                                    agent_api_ports=replace(ports, binding_for=binding)))
-        yield SimpleNamespace(owner=owner, host=host, api=api, person=setup,
+        yield SimpleNamespace(owner=owner, host=host, api=api, person=setup, provider=provider,
                               activities=KernelActivities(setup.engine), starts=workflow_starts,
                               path=f"/v1/categories/{setup.category}/agent-runs")
     finally:
@@ -252,6 +260,7 @@ def advance(runtime, payload):
         tenant_id=person.tenant, requester_id=person.human, writer_id=person.agent,
         category_id=person.category, run_id=identity,
     )
+    runtime.provider.scope = scope
     route = runtime.owner.route_for(scope)
     assert budget_for(route)["window"] - budget_for(route)["reserve"] in {48_000, 64_000}
     preload = runtime.activities.preload(scope, runtime.host.adapters)
@@ -407,9 +416,6 @@ def test_model_observations_keeps_three_main_two_extract_dispatches_and_budgets(
             model_observations(altered, requests, observed_events, 48_000)
 
 
-CATEGORY_RUN = SimpleNamespace(category_id="bound", product_id=None, project_id=None)
-
-
 def assert_disclosure(runtime, provider):
     registry, catalog = runtime.owner.registry, runtime.owner.catalog
     for request_row in provider.requests:
@@ -422,8 +428,8 @@ def assert_disclosure(runtime, provider):
                       if "work.task.create" in names else ())
         # These runs are category-bound, so project reads are not shown (P76 item 4a).
         assert tools == disclosure(registry, operations=operations,
-                                   scope=CATEGORY_RUN)
-        assert request_row["output_schema"] == WireAgentOutput.model_json_schema()
+                                   scope=provider.scope)
+        assert request_row["output_schema"] == provider.expected_schema
 
 
 @PG_ONLY
