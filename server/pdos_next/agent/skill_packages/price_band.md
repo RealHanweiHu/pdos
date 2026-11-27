@@ -30,6 +30,7 @@ context_requirements:
 allowed_operations:
   - {tool: category.read, tier: READ}
   - {tool: category.competitors.list, tier: READ}
+  - {tool: category.market_table.preview, tier: READ, note: 预览已上传价格/竞品 CSV/XLSX 表，零 LLM 保留原币种与观测日期}
   - {tool: proposal.items.read, tier: READ}
   - {tool: product.baseline.read, tier: READ}
   - {tool: evidence.search, tier: READ}

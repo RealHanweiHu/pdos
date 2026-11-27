@@ -13,7 +13,7 @@ git show archive/pre-restructure-2026-11-01:docs/design/<文件名>
 | 文档 | 作用 |
 |---|---|
 | [完整目标架构 v1.1](2026-10-08-pdos-complete-target-architecture-v1.1.md) | 2026-10-08 批准并冻结；产品、领域、体验、运行架构与验收（附录 A 操作、附录 B 验收场景）的唯一设计依据 |
-| [设计确认与决策记录](2026-10-08-pdos-next-design-confirmation.md) | 冻结后经用户确认及 11-17 授权后的决策记录 P1–P214（最新 [P211–P214 Wave 2 总集成](2026-10-08-pdos-next-design-confirmation.md#p211)、[P210 轻云单机与 D62/D64 接线](2026-10-08-pdos-next-design-confirmation.md#p210)、[P205–P209 Wave 1 五线总集成](2026-10-08-pdos-next-design-confirmation.md#p205)、[P202–P204 P0 Agent Harness](2026-10-08-pdos-next-design-confirmation.md#p202)；更早见正文目录）；与 v1.1 冲突时以较新的决策为准 |
+| [设计确认与决策记录](2026-10-08-pdos-next-design-confirmation.md) | 冻结后经用户确认及 11-17 授权后的决策记录 P1–P218（最新 [P218 PDOS Agent OS 与 Skill Bundle OS 终局架构](2026-10-08-pdos-next-design-confirmation.md#p218)、[P216–P217 联网研究与竞品表格导入 P0–P2](2026-10-08-pdos-next-design-confirmation.md#p216)、[P211–P214 Wave 2 总集成](2026-10-08-pdos-next-design-confirmation.md#p211)、[P210 轻云单机与 D62/D64 接线](2026-10-08-pdos-next-design-confirmation.md#p210)；更早见正文目录）；与 v1.1 冲突时以较新的决策为准 |
 | [架构导读](2026-10-08-pdos-next-architecture-overview.md) | 汇总权威文档与实现现状的阅读入口，不新增权威 |
 | [AI 写入分级 DC-11](2026-09-20-ai-direct-write-tier-policy.md) | T0/T1/T2 政策，AGENTS.md 不可协商项 1 |
 | [Agent 运行架构收口合同](2026-10-07-agent-runtime-convergence.md) | LangGraph + Temporal 的统一运行规则 |
@@ -38,6 +38,7 @@ git show archive/pre-restructure-2026-11-01:docs/design/<文件名>
 
 | 文档 | 状态 |
 |---|---|
+| [PDOS Agent OS 与 Skill Bundle OS 终局架构规划](2026-11-26-xiaopai-harness-v2-plan.md) | 终局七大支柱架构已定稿（[P218](2026-10-08-pdos-next-design-confirmation.md#p218)，2026-11-27 升维取代 P215）；Wave H1–H4 拆解见[清单 D780–D793](../../tasks/ai-native-integrated-todo.md#harness-v2-roadmap) |
 | [日常问答与企业检索](2026-10-27-xiaopai-daily-assistant-enterprise-rag-design.md) | 实施设计 v0.4；P30–P32 已确认；切片 A–G 已实施（10-28/10-30），余项见[清单 W1](../../tasks/ai-native-integrated-todo.md#debt-board) |
 | [上下文设计](2026-10-28-xiaopai-context-design.md) | v0.2；§13 已确认为 P32；X1–X3 已实施（10-28/10-30），余项见[清单 W1](../../tasks/ai-native-integrated-todo.md#debt-board) |
 | [切片 A / X1 实施交接](2026-10-28-slice-a-x1-implementation-handoff.md) | 已实施（10-28）；代码路径已按 2026-11-01 新目录更新 |

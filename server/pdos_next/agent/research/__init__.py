@@ -17,6 +17,7 @@ from .types import (
     ParsedDocument,
     ResearchTask,
     SearchHit,
+    SearchOptions,
     Snapshot,
 )
 from .web import HostRateLimiter, HTTPResponse, PinnedHTTPTransport, ResearchError, ResourceLimits
@@ -40,6 +41,7 @@ __all__ = [
     "ResearchToolHost",
     "ResourceLimits",
     "SearchHit",
+    "SearchOptions",
     "SearxSearchAdapter",
     "Snapshot",
     "TavilySearchAdapter",

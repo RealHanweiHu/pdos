@@ -324,6 +324,21 @@ def _duty(s, ctx, product_id, project_id, at):
     return result
 
 
+def _failure_summary(failures):
+    parts = []
+    for item in failures or ():
+        if isinstance(item, str):
+            text = item.strip()
+        elif isinstance(item, dict):
+            raw = item.get("message") or item.get("summary") or item.get("detail")
+            text = raw.strip() if isinstance(raw, str) else ""
+        else:
+            text = ""
+        if text:
+            parts.append(text)
+    return "；".join(parts)
+
+
 def overview(s, ctx, product_id, project_id):
     from pdos_next.domain.projects.external_wait.views import workspace as wait_workspace
     from pdos_next.domain.projects.governance.service import promise_facts
@@ -506,7 +521,7 @@ def overview(s, ctx, product_id, project_id):
                 _action(
                     "decide", "npi_planning", "首版项目计划待办理",
                     "计划候选已备妥，请核对角色例外与接收人后一次确认。"
-                    if planning.get("candidate") else "；".join(planning.get("failures", ()))
+                    if planning.get("candidate") else _failure_summary(planning.get("failures"))
                     or "请在计划页读取失败原因并恢复首版计划。", owner,
                     view="plan", source={"type": "agent_run", "id": planning.get("run_id"),
                                          "revision": None},

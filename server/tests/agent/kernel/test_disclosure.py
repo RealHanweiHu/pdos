@@ -155,25 +155,30 @@ def test_digest_is_stable_and_distinguishes_disclosures():
 
 
 def test_disclosure_follows_the_write_surface_not_the_skill_identity():
-    """jtbd and review_pain_clustering list the same gated tools, so they disclose the same.
+    """Disclosure is derived from allowed operations, not keyed on skill identity.
 
-    Disclosure is derived from allowed operations; it is not keyed on which
-    skill happened to be loaded. Under P202, price_band additionally owns
-    skill-gated calc.price_band, so adding calc.price_band to jtbd produces the
-    exact same disclosure as price_band.
+    Under P202/P212, review_pain_clustering additionally owns skill-gated
+    category.market_table.preview, and price_band owns both calc.price_band and
+    category.market_table.preview; adding those operations to jtbd produces the
+    exact same disclosure digests.
     """
     registry = default_registry()
     left = skill_operations([catalog_skill("jtbd")])
     peer = skill_operations([catalog_skill("review_pain_clustering")])
     priced = skill_operations([catalog_skill("price_band")])
-    gated = {n for n in left | peer if registry.get(n).requires_loaded_skill}
-    assert {n for n in left if registry.get(n).requires_loaded_skill} == gated
-    assert {n for n in peer if registry.get(n).requires_loaded_skill} == gated
-    assert disclosure_digest(registry, "main", left) == disclosure_digest(registry, "main", peer)
+    left_gated = {n for n in left if registry.get(n).requires_loaded_skill}
+    peer_gated = {n for n in peer if registry.get(n).requires_loaded_skill}
+    priced_gated = {n for n in priced if registry.get(n).requires_loaded_skill}
+    assert peer_gated == left_gated | {"category.market_table.preview"}
+    assert priced_gated == left_gated | {"calc.price_band", "category.market_table.preview"}
+    assert disclosure_digest(registry, "main", left) != disclosure_digest(registry, "main", peer)
+    assert disclosure_digest(
+        registry, "main", left | {"category.market_table.preview"}
+    ) == disclosure_digest(registry, "main", peer)
     assert disclosure_digest(registry, "main", left) != disclosure_digest(registry, "main", priced)
-    assert disclosure_digest(registry, "main", left | {"calc.price_band"}) == disclosure_digest(
-        registry, "main", priced
-    )
+    assert disclosure_digest(
+        registry, "main", left | {"calc.price_band", "category.market_table.preview"}
+    ) == disclosure_digest(registry, "main", priced)
 
 
 def test_core_stays_disclosed_under_every_combination():

@@ -31,6 +31,7 @@ allowed_operations:
   - {tool: evidence.search, tier: READ, note: 查已登记的用户声音 Claim 与定位；对原件不返回正文}
   - {tool: category.knowledge.list, tier: READ}
   - {tool: category.competitors.list, tier: READ}
+  - {tool: category.market_table.preview, tier: READ, note: 已上传结构化评论 CSV/XLSX 导出表时，零 LLM 确定性分组统计并生成引文草稿}
   - {tool: category.parameters.list, tier: READ}
   - {tool: research.fanout, tier: READ, kind: research, note: 公开评论页，按型号拆子任务}
   - {tool: skill.load, tier: READ}

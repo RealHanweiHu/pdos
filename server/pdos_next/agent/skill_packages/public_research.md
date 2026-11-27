@@ -127,6 +127,7 @@ allowed_operations:
   - {tool: category.knowledge.list, tier: READ}
   - {tool: category.parameters.list, tier: READ}
   - {tool: category.competitors.list, tier: READ}
+  - {tool: category.market_table.preview, tier: READ, note: 已上传品类竞品或评论 CSV/XLSX 原件时，确定性预览导入草稿}
   - {tool: evidence.search, tier: READ}
   - {tool: research.search, tier: READ, kind: research, note: 主循环可用；返回的是线索}
   - {tool: research.fanout, tier: READ, kind: research, note: 读取不可信网页的唯一途径}

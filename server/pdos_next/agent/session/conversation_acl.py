@@ -74,6 +74,7 @@ PROJECT_VIEWS = frozenset({"work.plan.read"})
 EVIDENCE = frozenset({
     "evidence.search", "evidence.extract", "evidence.artifact.read",
     "analysis.bom.compare", "analysis.readings.stats",
+    "category.market_table.preview",
 })
 
 RESEARCH = frozenset({"research.search", "research.read", "research.fanout"})
@@ -334,6 +335,10 @@ def collect_call(name, args, value, run):
                     if item.get("sha256"):
                         dep["content_hash"] = item["sha256"]
                     deps.append(dep)
+        elif name == "category.market_table.preview" and value.get("artifact_id"):
+            deps.append(
+                dependency("artifact", value["artifact_id"], value.get("artifact_revision"))
+            )
     elif name in MCP:
         if name == "mcp.read" and args.get("connector_id"):
             deps.append(dependency("connector", args["connector_id"]))

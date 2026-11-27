@@ -34,6 +34,7 @@ def register_agent_bindings(registrar):
             artifacts,
             user_messages=owner.research_messages,
             read_refs=CategoryResearchRefs(owner.store, artifacts),
+            observed_search_urls=owner.research_observed_urls,
         )
         adapters.read_tools.update(research_adapter.handlers())
         owner._history_readers.update(

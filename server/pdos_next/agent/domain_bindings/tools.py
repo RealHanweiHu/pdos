@@ -28,6 +28,7 @@ READS = frozenset(
         "conversation.history",
         "category.read",
         "category.knowledge.list",
+        "category.market_table.preview",
         "category.parameters.list",
         "category.competitors.list",
         "platform.read",
@@ -68,6 +69,7 @@ RESEARCH = frozenset({"research.search", "research.read", "research.fanout"})
 CATEGORY_BOUND_READS = frozenset({
     "analysis.bom.compare", "analysis.readings.stats",
     "category.read", "category.knowledge.list", "category.competitors.list",
+    "category.market_table.preview",
     "category.parameters.list", "product.baseline.read", "calc.derivation_diff",
     "calc.spec_compare", "evidence.search", "evidence.artifact.read",
     "proposal.read", "proposal.items.read", "platform.read",
@@ -82,9 +84,11 @@ COMPUTE = frozenset(
         "calc.derivation_diff",
     }
 )
-# P202: specialist compute/reference reads are only disclosed and authorized once
-# an enabled skill declaring them is loaded.
-SKILL_GATED_READS = COMPUTE | frozenset({"work.reference.checklist.read"})
+# P202/P217: specialist compute/reference/import reads are only disclosed and
+# authorized once an enabled skill declaring them is loaded.
+SKILL_GATED_READS = COMPUTE | frozenset(
+    {"work.reference.checklist.read", "category.market_table.preview"}
+)
 # These contracts are implemented by M3. Their execution port remains absent until the
 # owner adds the actual payload schema/command to the one common registry.
 M3_TIERS = {
@@ -112,6 +116,7 @@ def default_registry():
     from pdos_next.agent.subtasks.extract_schemas import SCHEMAS as EXTRACT_SCHEMAS
     from pdos_next.agent.subtasks.mcp_schemas import SCHEMAS as MCP_SCHEMAS
     from pdos_next.agent.subtasks.result_continuation import ResultReadInput
+    from pdos_next.domain.categories.preproject.market_import import MarketImportPreviewInput
     from pdos_next.domain.projects.npi.checklist import ChecklistInput
 
     from .category_candidate import CategoryCandidateInput
@@ -143,6 +148,7 @@ def default_registry():
         **ANALYSIS_SCHEMAS,
         "skill.load": SkillLoadInput,
         "work.reference.checklist.read": ChecklistInput,
+        "category.market_table.preview": MarketImportPreviewInput,
     }
 
     from .category_adoption import ADOPTION, CategoryResolution
@@ -187,7 +193,7 @@ def default_registry():
                 kind,
                 "READ",
                 taint="external" if name in RESEARCH
-                or name == "work.reference.checklist.read"
+                or name in {"work.reference.checklist.read", "category.market_table.preview"}
                 or name.startswith(("evidence.", "assistant.", "analysis."))
                 else "trusted",
                 isolations=isolations(name),
@@ -279,6 +285,9 @@ def command_policy(operation):
 
 def command_tools(payloads=None, tiers=None, handlers=None):
     from pdos_next.agent.subtasks.extracted_progress import tool_schema
+    from pdos_next.agent.subtasks.research_knowledge import (
+        tool_schema as research_knowledge_tool_schema,
+    )
 
     if payloads is None:
         from pdos_next.core.command_handlers import tier_of
@@ -319,13 +328,15 @@ def command_tools(payloads=None, tiers=None, handlers=None):
         candidate_keys = (
             frozenset({"extraction_ref"})
             if operation in {"supply.commitment.record", "work.external_wait.record"}
+            else frozenset({"research_ref"})
+            if operation == "category.knowledge.add"
             else frozenset()
         )
         specs.append(
             ToolSpec(
                 operation,
                 usage[operation].description(operation, tier, prepare_only=prepare_only),
-                tool_schema(operation, raw),
+                research_knowledge_tool_schema(operation, tool_schema(operation, raw)),
                 output_schema(operation),
                 "write",
                 tier,

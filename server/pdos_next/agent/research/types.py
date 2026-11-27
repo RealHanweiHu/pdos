@@ -13,6 +13,18 @@ from pdos_next.core.schema_base import StrictModel
 
 
 @dataclass(frozen=True)
+class SearchOptions:
+    time_range: Literal["day", "week", "month", "year"] | None = None
+    include_domains: tuple[str, ...] = ()
+    exclude_domains: tuple[str, ...] = ()
+    search_depth: Literal["basic", "advanced"] = "basic"
+    max_results: int | None = None
+
+
+TaskKind = Literal["spec", "price", "voice", "regulation", "general"]
+
+
+@dataclass(frozen=True)
 class SearchHit:
     url: str
     title: str
@@ -65,6 +77,8 @@ class ResearchTask:
     brand: str | None = None
     source_type: str | None = None
     parameters: tuple[ParameterVersion, ...] = ()
+    task_kind: TaskKind = "spec"
+    seed_urls: tuple[str, ...] = ()
 
 
 class LedgerDraft(StrictModel):

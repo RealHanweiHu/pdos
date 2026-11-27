@@ -11,6 +11,7 @@ from pdos_next.core.database import tenant_session
 from pdos_next.core.service import Context, require_access
 
 from .category_metadata import CategoryMetadata
+from .market_import import MarketImportPreviewInput
 from .standard_match import StandardMatchInput
 
 
@@ -47,6 +48,16 @@ def register_routes(app, engine, auth_dependency):
         with scope(ctx) as s:
             require_access(s, ctx, None)
             return match(s, ctx, payload)
+
+    @app.post("/v1/categories/{category_id}/market-imports/preview")
+    def market_import_preview(
+        payload: MarketImportPreviewInput, ctx: Context = auth_dependency
+    ):
+        from .market_import import preview_market_import
+
+        with scope(ctx) as s:
+            require_access(s, ctx, None)
+            return preview_market_import(s, ctx, payload)
 
     @app.get("/v1/categories/{category_id}/products/{product_id}/baseline")
     def product_baseline(

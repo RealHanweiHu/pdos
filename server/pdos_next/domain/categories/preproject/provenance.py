@@ -74,6 +74,18 @@ def prepare_candidate(s, scope, operation, arguments, source, *, catalog, regist
         route=actual_route,
         prepare_only=True,
     )
+    if (
+        operation == "category.knowledge.add"
+        and isinstance(arguments, dict)
+        and "research_ref" in arguments
+    ):
+        from pdos_next.agent.subtasks.research_knowledge import project_research_knowledge
+
+        # P217: verify_source has bound the model's short research_ref arguments;
+        # the candidate the person confirms carries full verified snapshot refs & quotes.
+        arguments = project_research_knowledge(
+            s, run, arguments, model_call_id=source.model_call_id
+        )
     if operation == "proposal.item.patch":
         from pdos_next.agent.subtasks.extracted_spec import project_spec_ops
 

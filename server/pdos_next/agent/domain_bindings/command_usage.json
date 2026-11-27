@@ -206,21 +206,21 @@
       "source": "DC-11 档位政策"
     },
     "calc.price_band": {
-      "when": null,
+      "when": "对已采集的公开零售价格观察按地区/币种/口径分组计算价格带区间与中位数；模型不自行汇总统计",
       "produces": null,
       "limit": "只读，无业务写入。",
       "tier": "READ",
       "source": "DC-11 档位政策"
     },
     "calc.spec_compare": {
-      "when": null,
+      "when": "在品类范围内对同口径（同参数版本、单位、工况）的竞品与我方规格执行确定性数值对比与排序；模型不自行做差值或排名",
       "produces": null,
       "limit": "只读，无业务写入。",
       "tier": "READ",
       "source": "DC-11 档位政策"
     },
     "category.competitors.list": {
-      "when": null,
+      "when": "在品类范围内查阅已登记的竞品型号、价格与参数观察；做竞品对比或补齐调研缺口前先查重",
       "produces": null,
       "limit": "只读，无业务写入。",
       "tier": "READ",
@@ -234,18 +234,25 @@
       "source": "v1.1 附录 A"
     },
     "category.knowledge.add": {
-      "when": "在品类范围内新增已核对来源的品类知识条目（竞品、用户原声、价格带、细分市场等），携带 source_refs；续版已有条目用 supersedes，不覆盖人工值",
+      "when": "在品类范围内新增已核对来源的品类知识条目（竞品、用户原声、价格带、细分市场、法规），携带 source_refs；也可传 research_ref={job_id, row_ids?} 由服务器从已结算 research.fanout 台账与已登记快照投影为确认候选；续版已有条目用 supersedes，不覆盖人工值",
       "produces": "category.knowledge_added",
-      "limit": "需资格与授权；AI 来源标 `ai_draft`。",
+      "limit": "需资格与授权；AI 来源标 `ai_draft`；使用 research_ref 短写法时固定交由发起人确认。",
       "tier": "T0",
       "source": "v1.1 附录 A"
     },
     "category.knowledge.list": {
-      "when": null,
+      "when": "在品类范围内查阅已沉淀的品类知识摘要（竞品、用户原声、细分、法规），避免重复调研",
       "produces": null,
       "limit": "只读，无业务写入。",
       "tier": "READ",
       "source": "DC-11 档位政策"
+    },
+    "category.market_table.preview": {
+      "when": "品类内已上传竞品清册、价格表或电商/售后评论导出 CSV/XLSX 原件时，零 LLM 确定性预览解析结果与带单元格定位的 category.knowledge.add 草稿",
+      "produces": null,
+      "limit": "只读，限已扫描并隔离解析的品类可见 CSV/XLSX 原件，不捏造缺失价格、日期或身份。",
+      "tier": "READ",
+      "source": "确认稿 P217"
     },
     "category.knowledge.promote": {
       "when": "去标识沉淀",

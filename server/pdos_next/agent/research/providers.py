@@ -5,7 +5,9 @@ or proxy is ever read from process environment variables. Policy refusals (Domai
 never fall back to another provider.
 """
 
+import inspect
 import json
+import re
 from collections.abc import Awaitable, Callable, Sequence
 from urllib.parse import urlsplit
 
@@ -14,11 +16,40 @@ from pydantic import SecretStr
 
 from pdos_next.errors import DomainError
 
-from .types import SearchHit
+from .types import SearchHit, SearchOptions
 from .web import HTTPResponse, ResearchError, ResourceLimits, canonical_url, extract_markdown
 
 _DEFAULT_TAVILY_ENDPOINT = "https://api.tavily.com/search"
 _DEFAULT_FIRECRAWL_ENDPOINT = "https://api.firecrawl.dev"
+_FIRECRAWL_TBS = {"day": "qdr:d", "week": "qdr:w", "month": "qdr:m", "year": "qdr:y"}
+
+
+def _supports_options(fn) -> bool:
+    try:
+        sig = inspect.signature(fn)
+    except (TypeError, ValueError):
+        return False
+    return "options" in sig.parameters or any(
+        p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+    )
+
+
+def _normalized_site_key(url: str) -> tuple[str, str, str]:
+    parsed = urlsplit(canonical_url(url))
+    host = (parsed.hostname or "").lower()
+    if host.startswith("www."):
+        host = host[4:]
+    path = parsed.path.rstrip("/") or "/"
+    return host, path, parsed.query
+
+
+def _compatible_firecrawl_url(requested: str, reported: str) -> bool:
+    """Allow safe same-site canonical normalization (www., trailing slash, http->https)."""
+    req = urlsplit(canonical_url(requested))
+    rep = urlsplit(canonical_url(reported))
+    if req.scheme == "https" and rep.scheme != "https":
+        return False
+    return _normalized_site_key(requested) == _normalized_site_key(reported)
 
 
 def _validate_https_endpoint(endpoint: str, label: str) -> str:
@@ -171,22 +202,37 @@ class TavilySearchAdapter:
         self._transport = transport
         self.timeout, self.max_response_bytes = timeout, max_response_bytes
 
-    async def search(self, query: str) -> tuple[SearchHit, ...]:
+    async def search(
+        self, query: str, *, options: SearchOptions | None = None
+    ) -> tuple[SearchHit, ...]:
         api_key = _resolve_secret(
             self._secret_resolver, self.provider, "search_credentials_unavailable"
         )
         proxy = self._proxy_for(self.endpoint) if self._proxy_for else None
+        limit = (
+            min(max(options.max_results, 1), 20)
+            if options and options.max_results is not None
+            else self.max_results
+        )
+        payload: dict[str, object] = {
+            "query": query,
+            "max_results": limit,
+            "search_depth": options.search_depth if options else "basic",
+            "include_answer": False,
+            "include_raw_content": False,
+        }
+        if options is not None:
+            if options.time_range:
+                payload["time_range"] = options.time_range
+            if options.include_domains:
+                payload["include_domains"] = list(options.include_domains)
+            if options.exclude_domains:
+                payload["exclude_domains"] = list(options.exclude_domains)
         status, content, meta = await _bounded_post_json(
             self.endpoint,
             provider=self.provider,
             api_key=api_key,
-            payload={
-                "query": query,
-                "max_results": self.max_results,
-                "search_depth": "basic",
-                "include_answer": False,
-                "include_raw_content": False,
-            },
+            payload=payload,
             timeout=self.timeout,
             max_response_bytes=self.max_response_bytes,
             proxy=proxy,
@@ -247,21 +293,31 @@ class FirecrawlSearchAdapter:
         self._transport = transport
         self.timeout, self.max_response_bytes = timeout, max_response_bytes
 
-    async def search(self, query: str) -> tuple[SearchHit, ...]:
+    async def search(
+        self, query: str, *, options: SearchOptions | None = None
+    ) -> tuple[SearchHit, ...]:
         api_key = _resolve_secret(
             self._secret_resolver, self.provider, "search_credentials_unavailable"
         )
         proxy = self._proxy_for(self.endpoint) if self._proxy_for else None
+        limit = (
+            min(max(options.max_results, 1), 20)
+            if options and options.max_results is not None
+            else self.max_results
+        )
+        payload: dict[str, object] = {
+            "query": query,
+            "limit": limit,
+            "sources": ["web"],
+            "timeout": int(min(self.timeout, 15.0) * 1000),
+        }
+        if options is not None and options.time_range:
+            payload["tbs"] = _FIRECRAWL_TBS[options.time_range]
         status, content, meta = await _bounded_post_json(
             self.endpoint,
             provider=self.provider,
             api_key=api_key,
-            payload={
-                "query": query,
-                "limit": self.max_results,
-                "sources": ["web"],
-                "timeout": int(min(self.timeout, 15.0) * 1000),
-            },
+            payload=payload,
             timeout=self.timeout,
             max_response_bytes=self.max_response_bytes,
             proxy=proxy,
@@ -323,7 +379,7 @@ class FirecrawlPageReader:
         self._transport = transport
         self.timeout, self.max_response_bytes = timeout, max_response_bytes
 
-    async def read(self, url: str, limits: ResourceLimits) -> tuple[str, str]:
+    async def read(self, url: str, limits: ResourceLimits) -> tuple[str, str, str]:
         target = canonical_url(url)
         api_key = _resolve_secret(
             self._secret_resolver, self.provider, "reader_credentials_unavailable"
@@ -335,9 +391,8 @@ class FirecrawlPageReader:
             api_key=api_key,
             payload={
                 "url": target,
-                "formats": ["html"],
+                "formats": ["markdown"],
                 "onlyMainContent": True,
-                "onlyCleanContent": False,
                 "skipTlsVerification": False,
                 "timeout": int(min(limits.timeout_seconds, 15.0) * 1000),
                 "maxAge": 0,
@@ -379,13 +434,17 @@ class FirecrawlPageReader:
                 "Firecrawl scrape missing sourceURL or final URL",
                 provider=self.provider,
             )
-        # Reject remote redirects without a verified hop trace; caller falls back to pinned GET.
-        if canonical_url(source_url) != target or canonical_url(final_url) != target:
+        # Allow safe same-site canonical normalization; reject cross-host or path-changing
+        # redirects so caller falls back to per-hop verified pinned GET.
+        if not _compatible_firecrawl_url(target, source_url) or not _compatible_firecrawl_url(
+            target, final_url
+        ):
             raise ResearchError(
                 "reader_redirect_unverified",
                 "Firecrawl reported a redirected URL; falling back to per-hop read",
                 provider=self.provider,
             )
+        resolved_final = canonical_url(final_url)
         page_status = metadata.get("statusCode")
         if not isinstance(page_status, int) or not 200 <= page_status < 300:
             raise ResearchError(
@@ -394,11 +453,40 @@ class FirecrawlPageReader:
                 provider=self.provider,
                 http_status=page_status if isinstance(page_status, int) else None,
             )
+        raw_md = data.get("markdown")
+        if isinstance(raw_md, str) and raw_md.strip():
+            encoded_md = raw_md.encode("utf-8")
+            if len(encoded_md) > limits.max_body_bytes:
+                raise ResearchError(
+                    "body_limit",
+                    "Firecrawl markdown exceeds the byte budget",
+                    provider=self.provider,
+                )
+            markdown = re.sub(r"\n[ \t]*\n(?:[ \t]*\n)+", "\n\n", raw_md).strip()
+            if len(markdown) > limits.max_markdown_chars:
+                raise ResearchError(
+                    "markdown_limit",
+                    "Firecrawl markdown exceeds the character budget",
+                    provider=self.provider,
+                )
+            title = (
+                " ".join(metadata["title"].split())[:240]
+                if isinstance(metadata.get("title"), str) and metadata["title"].strip()
+                else next(
+                    (
+                        line.lstrip("# ").strip()[:240]
+                        for line in markdown.splitlines()
+                        if line.strip()
+                    ),
+                    "",
+                )
+            )
+            return title, markdown, resolved_final
         html = data.get("html")
         if not isinstance(html, str) or not html.strip():
             raise ResearchError(
                 "empty_read_result",
-                "Firecrawl returned no readable HTML",
+                "Firecrawl returned no readable content",
                 provider=self.provider,
             )
         encoded = html.encode("utf-8")
@@ -413,8 +501,8 @@ class FirecrawlPageReader:
             limits,
         )
         if not title and isinstance(metadata.get("title"), str):
-            title = metadata["title"].strip()[:240]
-        return title, markdown
+            title = " ".join(metadata["title"].split())[:240]
+        return title, markdown, resolved_final
 
 
 class FallbackSearchAdapter:
@@ -434,17 +522,21 @@ class FallbackSearchAdapter:
     def providers(self) -> tuple[str, ...]:
         return tuple(adapter.provider for adapter in self.adapters)
 
-    async def search(self, query: str) -> tuple[SearchHit, ...]:
+    async def search(
+        self, query: str, *, options: SearchOptions | None = None
+    ) -> tuple[SearchHit, ...]:
         async def noop(_provider: str):
             return None
 
-        _, hits = await self.search_with_egress(query, noop)
+        _, hits = await self.search_with_egress(query, noop, options=options)
         return hits
 
     async def search_with_egress(
         self,
         query: str,
         check_egress: Callable[[str], Awaitable[None]],
+        *,
+        options: SearchOptions | None = None,
     ) -> tuple[str, tuple[SearchHit, ...]]:
         last_error: ResearchError | None = None
         empty_provider: str | None = None
@@ -453,7 +545,11 @@ class FallbackSearchAdapter:
             # DomainError (FORBIDDEN_SCOPE / CANCELLED_RUN) propagates immediately.
             await check_egress(adapter.provider)
             try:
-                hits = await adapter.search(query)
+                hits = (
+                    await adapter.search(query, options=options)
+                    if options is not None and _supports_options(adapter.search)
+                    else await adapter.search(query)
+                )
             except DomainError:
                 raise
             except ResearchError as exc:

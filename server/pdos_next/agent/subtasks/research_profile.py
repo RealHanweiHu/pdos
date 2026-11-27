@@ -66,13 +66,16 @@ class ResearchProfile:
                     "research_task": context,
                     "output_contract": LedgerDraft.model_json_schema(),
                     "instruction": "Return result.rows as LedgerDraft objects. "
+                    "If research_task.seed_urls are provided, read those verified URLs directly "
+                    "with research.read before running another research.search. "
                     "If the task names an allowed product page, read it first. "
                     "For a focused product question, finish as soon as an actual page supports "
-                    "a row. Use a free_key when no parameter version is bound. For long results "
-                    "finish reading their result.read pages before opening another source. "
-                    "Copy snapshot_id and locator verbatim from that research.read response. "
-                    "Put only the exact chars:start:end page locator in locator, with no URL, "
-                    "line number or quote offsets. Quote an exact substring of that page.",
+                    "a row. Use a free_key when no parameter version is bound; for voice, "
+                    "regulation or general task_kind, brand/model may be null when not applicable. "
+                    "For long results finish reading their result.read pages before opening "
+                    "another source. Copy snapshot_id and locator verbatim from that research.read "
+                    "response. Put only the exact chars:start:end page locator in locator, with no "
+                    "URL, line number or quote offsets. Quote an exact substring of that page.",
                     **({"research_skill": instruction.context()} if instruction else {}),
                 }
 
@@ -103,12 +106,19 @@ class ResearchProfile:
                     data = tool_arguments(SearchInput, arguments)
 
                     def callback(*_):
-                        hits = asyncio.run_coroutine_threadsafe(
-                            child.search(data.query), loop
-                        ).result()
+                        opts = data.options()
+                        coro = (
+                            child.search(data.query, options=opts)
+                            if opts is not None
+                            else child.search(data.query)
+                        )
+                        hits = asyncio.run_coroutine_threadsafe(coro, loop).result()
+                        provider = (
+                            hits[0].provider if hits else child._service.search_adapter.provider
+                        )
                         return {
                             "hits": [asdict(h) for h in hits],
-                            "provider": child._service.search_adapter.provider,
+                            "provider": provider,
                         }
 
                     def restore(previous):

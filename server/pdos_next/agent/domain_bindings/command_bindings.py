@@ -193,6 +193,28 @@ class CommandBindings:
 
             return [run.goal, *[json.dumps(row.answers, ensure_ascii=False) for row in answers]]
 
+    def research_observed_urls(self, scope):
+        from pdos_next.agent.session.models import AgentToolCall
+
+        urls = []
+        with self.store.transaction(scope) as (session, run):
+            results = session.scalars(
+                select(AgentToolCall.result).where(
+                    AgentToolCall.run_id == run.id,
+                    AgentToolCall.tool == "research.search",
+                    AgentToolCall.state == "completed",
+                )
+            ).all()
+        for value in results:
+            hits = value.get("hits") if isinstance(value, dict) else None
+            if not isinstance(hits, list):
+                continue
+            for item in hits:
+                url = item.get("url") if isinstance(item, dict) else None
+                if isinstance(url, str) and url not in urls:
+                    urls.append(url)
+        return tuple(urls)
+
     def research_parameters(self, scope):
         from pdos_next.agent.research.types import ParameterVersion
         from pdos_next.domain.categories.preproject.category_models import ParameterCurrent

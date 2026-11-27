@@ -98,9 +98,18 @@ class ResearchArtifacts:
 
 
 class ResearchReadAdapter:
-    def __init__(self, tool_host, artifacts: ResearchArtifacts, *, user_messages, read_refs=None):
+    def __init__(
+        self,
+        tool_host,
+        artifacts: ResearchArtifacts,
+        *,
+        user_messages,
+        read_refs=None,
+        observed_search_urls=None,
+    ):
         self.tool_host, self.artifacts, self.user_messages = tool_host, artifacts, user_messages
         self.read_refs = read_refs
+        self.observed_search_urls = observed_search_urls
 
     def resume(self, scope, arguments, *, intent_key):
         identity = uuid5(scope.run_id, "research.fanout:" + intent_key)
@@ -112,9 +121,13 @@ class ResearchReadAdapter:
         return self(scope, arguments, name="research.fanout", job_id=identity)
 
     def __call__(self, scope, arguments, *, name, job_id=None):
-        # URLs are extracted from actual persisted human messages at the host.
+        # URLs are extracted from actual persisted human messages and prior persisted search hits.
         for message in self.user_messages(scope):
             self.tool_host.service.register_user_message(scope, message)
+        if self.observed_search_urls is not None:
+            self.tool_host.service.register_observed_urls(
+                scope, self.observed_search_urls(scope)
+            )
         def pin_plan(tasks):
             self.artifacts.put(scope, uuid5(job_id, "research_plan"), {
                 "kind": "research_plan", "tasks": [asdict(task) for task in tasks],
@@ -125,9 +138,14 @@ class ResearchReadAdapter:
             if job_id is not None else self.tool_host.call(scope, name, arguments)
         )
         if name == "research.search":
-            # The tool host retains its list contract; the persisted read uses
-            # the same object envelope as the isolated research graph.
-            return {"hits": result, "provider": self.tool_host.service.search_adapter.provider}
+            # P211: record the actual backend provider that served these hits so
+            # restore_search matches after a fallback (e.g. Tavily -> SearXNG).
+            provider = (
+                result[0]["provider"]
+                if result
+                else self.tool_host.service.search_adapter.provider
+            )
+            return {"hits": result, "provider": provider}
         if name == "research.fanout":
             if "snapshot_read_refs" in result:
                 raise DomainError("SOURCE_UNAVAILABLE", "研究结果不能自行声明服务器读取引用。")

@@ -30,7 +30,10 @@ class SearxSearchAdapter:
         self._headers.setdefault("Accept-Encoding", "identity")
         self.timeout, self.max_response_bytes = timeout, max_response_bytes
 
-    async def search(self, query: str) -> tuple[SearchHit, ...]:
+    async def search(self, query: str, *, options=None) -> tuple[SearchHit, ...]:
+        params = {"q": query, "format": "json"}
+        if options is not None and options.time_range:
+            params["time_range"] = options.time_range
         async with httpx.AsyncClient(
             transport=self._transport,
             trust_env=False,
@@ -39,9 +42,7 @@ class SearxSearchAdapter:
             headers=self._headers,
         ) as client:
             try:
-                async with client.stream(
-                    "GET", self.endpoint, params={"q": query, "format": "json"}
-                ) as response:
+                async with client.stream("GET", self.endpoint, params=params) as response:
                     if response.headers.get("Content-Encoding", "identity").lower() != "identity":
                         raise ResearchError(
                             "search_encoding_unsupported",
@@ -100,6 +101,8 @@ class SearxSearchAdapter:
                 for hit in hits
             ):
                 raise ValueError("metadata")
+            if options is not None and options.max_results:
+                return hits[: options.max_results]
             return hits
         except (ValueError, TypeError, KeyError) as exc:
             raise ResearchError(

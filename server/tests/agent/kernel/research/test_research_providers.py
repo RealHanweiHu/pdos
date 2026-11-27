@@ -375,3 +375,228 @@ def test_host_configuration_composes_tavily_firecrawl_searxng_and_checks_kms_reg
     bad_url["research"]["tavily"]["endpoint"] = "http://api.tavily.com/search"
     with pytest.raises(DomainError):
         TenantRuntime(write_config(tmp_path / "bad-url.json", bad_url)).configuration()
+
+
+def test_fallback_search_receipt_provider_matches_hits_and_restores_cleanly(tmp_path):
+    from pdos_next.agent.research.tools import ResearchToolHost
+    from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts, ResearchReadAdapter
+
+    tavily = TavilySearchAdapter(
+        lambda: SecretStr("kms-key"),
+        transport=httpx.MockTransport(lambda _req: httpx.Response(429, text="rate limited")),
+    )
+
+    class SearxStub:
+        provider = "searxng-local"
+
+        async def search(self, _query):
+            return (
+                SearchHit(
+                    "https://fallback.example/spec",
+                    "Spec",
+                    "from searx",
+                    "searxng-local",
+                ),
+            )
+
+    svc = ResearchService(
+        FallbackSearchAdapter((tavily, SearxStub())),
+        egress=Egress(),
+        transport=DirectTransport(),
+        resolver=public_dns,
+        rate_limiter=HostRateLimiter(interval=0),
+    )
+    artifacts = ResearchArtifacts(tmp_path / "artifacts", current=lambda _scope: None)
+    adapter = ResearchReadAdapter(
+        ResearchToolHost(svc, researcher=lambda *_: (), parameter_versions=lambda *_: ()),
+        artifacts,
+        user_messages=lambda _scope: (),
+    )
+    bound = scope()
+    receipt = adapter(bound, {"query": "air pump spec"}, name="research.search")
+    assert receipt["provider"] == "searxng-local"
+    assert receipt["hits"][0]["provider"] == "searxng-local"
+    restored = adapter.restore_search(bound, {"query": "air pump spec"}, receipt)
+    assert restored == receipt
+
+
+def test_firecrawl_native_markdown_and_same_site_normalization_succeed():
+    bound = scope().child("research")
+    target = "https://maker.example/specs"
+    direct = DirectTransport()
+    seen_payloads = []
+
+    def handler(request: httpx.Request):
+        seen_payloads.append(json.loads(request.content))
+        return httpx.Response(
+            200,
+            json={
+                "success": True,
+                "data": {
+                    "markdown": "| Spec | Value |\n| --- | --- |\n| Max Pressure | 150 PSI |",
+                    "metadata": {
+                        "title": "Maker Specs",
+                        "sourceURL": target,
+                        "url": "https://www.maker.example/specs/",
+                        "statusCode": 200,
+                    },
+                },
+            },
+        )
+
+    svc = ResearchService(
+        TavilySearchAdapter(lambda: SecretStr("k")),
+        egress=Egress(),
+        transport=direct,
+        resolver=public_dns,
+        rate_limiter=HostRateLimiter(interval=0),
+        page_reader=FirecrawlPageReader(
+            lambda: SecretStr("kms-fc-key"),
+            transport=httpx.MockTransport(handler),
+        ),
+    )
+    svc.register_user_message(bound, target)
+    page = run(svc.read(bound, target))
+    assert seen_payloads[0]["formats"] == ["markdown"]
+    assert page.snapshot.provider == "firecrawl"
+    assert page.snapshot.final_url == "https://www.maker.example/specs/"
+    assert "| Max Pressure | 150 PSI |" in page.markdown
+    assert direct.requests == []
+
+
+def test_search_options_forward_to_tavily_and_check_egress_for_include_domains():
+    from pdos_next.agent.research.tools import SearchInput
+
+    seen = []
+
+    def handler(request: httpx.Request):
+        seen.append(json.loads(request.content))
+        return httpx.Response(
+            200,
+            json={
+                "results": [
+                    {
+                        "url": "https://rtings.com/pump",
+                        "title": "RTINGS",
+                        "content": "Measured 145 PSI",
+                    }
+                ]
+            },
+        )
+
+    parsed = SearchInput(
+        query="portable tire inflator review",
+        time_range="year",
+        include_domains=["RTINGS.com"],
+        exclude_domains=["spam.example"],
+        search_depth="advanced",
+        max_results=5,
+    )
+    egress = Egress()
+    svc = ResearchService(
+        TavilySearchAdapter(lambda: SecretStr("k"), transport=httpx.MockTransport(handler)),
+        egress=egress,
+        transport=DirectTransport(),
+        resolver=public_dns,
+        rate_limiter=HostRateLimiter(interval=0),
+    )
+    hits = run(svc.search(scope(), parsed.query, options=parsed.options()))
+    assert len(hits) == 1
+    assert seen[0]["time_range"] == "year"
+    assert seen[0]["include_domains"] == ["rtings.com"]
+    assert seen[0]["exclude_domains"] == ["spam.example"]
+    assert seen[0]["search_depth"] == "advanced"
+    assert seen[0]["max_results"] == 5
+    assert "rtings.com" in egress.calls[0][1]
+
+    with pytest.raises(ValueError):
+        SearchInput(query="test", include_domains=["127.0.0.1"])
+    with pytest.raises(ValueError):
+        SearchInput(query="test", include_domains=["https://rtings.com/path"])
+
+
+def test_fanout_admits_only_observed_seed_urls_and_supports_non_spec_task_kinds():
+    from pdos_next.agent.research.types import ResearchTask
+
+    observed_url = "https://eur-lex.example/red-2014-53"
+    fabricated_url = "https://unobserved.example/secret"
+    direct = DirectTransport(
+        {
+            observed_url: HTTPResponse(
+                200,
+                (("content-type", "text/html"),),
+                b"<title>EU RED</title><p>Radio Equipment Directive 2014/53/EU applies to BLE.</p>",
+            )
+        }
+    )
+    svc = ResearchService(
+        TavilySearchAdapter(lambda: SecretStr("k")),
+        egress=Egress(),
+        transport=direct,
+        resolver=public_dns,
+        rate_limiter=HostRateLimiter(interval=0),
+    )
+    bound = scope()
+    svc.register_observed_urls(bound, [observed_url])
+
+    seen_seeds = []
+    unobserved_rejected = []
+
+    async def researcher(task, child):
+        seen_seeds.append(task.seed_urls)
+        # Verify the unobserved URL was NOT admitted into child's allowlist.
+        try:
+            await svc.read(child._scope, fabricated_url)
+        except DomainError as exc:
+            unobserved_rejected.append(exc.code)
+        page = await child.read(task.seed_urls[0])
+        return [
+            {
+                "free_key": "eu_red_directive",
+                "value": "RED 2014/53/EU applies to BLE",
+                "quote": "Radio Equipment Directive 2014/53/EU applies to BLE.",
+                "snapshot_id": page.snapshot.id,
+                "locator": page.locator,
+            }
+        ]
+
+    result = run(
+        svc.fanout(
+            bound,
+            [
+                ResearchTask(
+                    "eu_reg",
+                    "Check EU BLE regulation",
+                    task_kind="regulation",
+                    seed_urls=(observed_url, fabricated_url),
+                )
+            ],
+            researcher,
+        )
+    )
+    assert seen_seeds == [(observed_url,)]
+    assert unobserved_rejected == ["FORBIDDEN_SCOPE"]
+    assert result.status == "completed"
+    assert result.ledger[0].status == "ok"
+    assert result.ledger[0].brand is None and result.ledger[0].model is None
+
+
+def test_host_configuration_accepts_research_isolation_in_subtask_models(tmp_path):
+    tenant = uuid4()
+    doc = document(tenant)
+    doc["subtask_models"] = [
+        {
+            "tenant_id": str(tenant),
+            "isolation": "research",
+            "main_digest": "a" * 64,
+            "configuration_id": str(uuid4()),
+            "candidate_digest": "b" * 64,
+            "prompt_digest": "c" * 64,
+            "tool_definitions_digest": "d" * 64,
+            "output_schema_digest": "e" * 64,
+            "evaluation_ref": "docs/evaluations/synthetic-research-fast",
+            "scores": {"case-1": [0.8, 0.9]},
+        }
+    ]
+    cfg = TenantRuntime(write_config(tmp_path / "host-research-tier.json", doc)).configuration()
+    assert cfg.subtask_models[0].isolation == "research"

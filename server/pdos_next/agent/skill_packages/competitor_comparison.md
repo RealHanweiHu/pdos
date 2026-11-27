@@ -33,6 +33,7 @@ context_requirements:
   - 提案可见性（私有提案的对比结果不进品类共享；私有运行不能写品类知识）
 allowed_operations:
   - {tool: category.competitors.list, tier: READ}
+  - {tool: category.market_table.preview, tier: READ, note: 预览已上传竞品 CSV/XLSX 清册，零 LLM 生成可核对竞品草稿}
   - {tool: category.parameters.list, tier: READ}
   - {tool: proposal.items.read, tier: READ}
   - {tool: product.baseline.read, tier: READ}

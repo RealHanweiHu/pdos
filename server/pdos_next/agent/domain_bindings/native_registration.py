@@ -10,6 +10,7 @@ def register_agent_bindings(registrar):
     from .m3_definition_diff import DefinitionDiffReads
     from .m3_object_reads import M3ObjectReads
     from .m3_spec_compare import SpecCompareReads
+    from .market_table_reads import MarketTableReads
     from .npi_reference_reads import NpiReferenceReads
     from .personal_work_reads import PersonalWorkReads
     from .platform_reads import PlatformReads
@@ -24,6 +25,7 @@ def register_agent_bindings(registrar):
     project_reads = ProjectObjectReads(owner.store, owner.commands)
     project_work_reads = ProjectWorkReads(owner.store, owner.commands)
     npi_references = NpiReferenceReads(owner.store, owner.commands)
+    market_tables = MarketTableReads(owner.store, owner.commands)
     analysis = AnalysisReads(owner.store, owner.commands)
     local_reads = {
         **analysis.handlers(),
@@ -37,6 +39,7 @@ def register_agent_bindings(registrar):
         **project_reads.handlers(),
         **project_work_reads.handlers(),
         **npi_references.handlers(),
+        **market_tables.handlers(),
     }
 
     owner._history_readers = {
@@ -62,6 +65,7 @@ def register_agent_bindings(registrar):
         project_reads,
         project_work_reads,
         npi_references,
+        market_tables,
     ):
         adapters.read_restores.update(
             {

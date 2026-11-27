@@ -177,7 +177,7 @@ class EgressProxy(ClosedDTO):
 
 class SubtaskModel(ClosedDTO):
     tenant_id: UUID
-    isolation: Literal["extract", "assistant_extract", "assistant_compare"]
+    isolation: Literal["research", "extract", "assistant_extract", "assistant_compare"]
     main_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
     configuration_id: UUID
     candidate_digest: str = Field(pattern=r"^[a-f0-9]{64}$")

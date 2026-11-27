@@ -3039,3 +3039,58 @@ availability=not_applicable（须写理由）只豁免值未知/冲突条件；i
 - 不改变：不可协商项 1–7；AI 零直接写业务表；隔离沙箱不接外网不落业务库；未来改变历史命令序列时须保留既有旧分支并通过发布回放测试。
 - 影响：`containers/analysis-sandbox/*`、`server/pdos_next/agent/subtasks/analysis_sandbox*.py`、`server/pdos_next/agent/domain_bindings/{tools,command_usage,native_registration}.py`、`server/pdos_next/agent/session/conversation_acl.py`、`server/pdos_next/workflows/{definitions,xiaopai_graph,worker}.py` 及对应测试。
 - 判据：`test_analysis_sandbox.py`（真实本机沙箱镜像 `sha256:c1fb2645…` 与篡改复算拒收）、`test_conversation_acl.py`、`test_xiaopai_upgrade.py`（`b3aac07b` 历史回放与等待中 Worker 替换恢复）全过，[W4 交付记录](../reports/evidence/w4-sample-privacy-sandbox/handoff.md)。
+
+<a id="p215"></a>
+
+### P215 小Pai Harness v2 与 Skill 体系整体演进规划（Wave H1–H3）（2026-11-26 定，用户确认固化；续接 P202–P209、P214，清单 D780–D791）
+
+- 起因：P0+P1 Agent Harness（P202–P209、P214）落地后，对照主流 Agent Harness（Claude Code / Agent SDK、OpenAI Codex、Manus、Anthropic Tool/Caching）与当前代码实测，仍有六处系统性短板：① 主循环 202 项工具中 37 项 `skill_gated` 工具无活跃技能归属（27 项纯管理/原件生命周期操作与 10 项业务缺口混杂）；② 19 个技能包全为 `*-draft` 且重复粘贴 `WireAgentOutput` 样板，`preload_when` / `deterministic_finish` 硬编码特判，仅 6/19 接入 `tool_group`、4/19 声明 `x-memory`；③ `evaluation-rubric.md` 缺 6 个核心工程技能细则且技能改版无统一双门禁；④ `CapabilityTier`（P206）尚未接通宿主配置与按档路由；⑤ 缺少确定性 Lifecycle Hook 抽象、结构化 Micro-Compaction、写候选前置 Dry-Run 校验与轻量化 `run_plan` 步骤板；⑥ 缺少面向多硬件品类的 Core Skill + Category Overlay 分层与跨多对象只读并行探索子图。
+- 决定：固化 [小Pai Harness v2 与 Skill 体系演进规划](2026-11-26-xiaopai-harness-v2-plan.md)，按三波次分期落地（清单 `D780`–`D791`）：
+  1. **Wave H1（地基与 Skill v2 标准化，D780–D783）**：`ToolSpec.exposure` 三态分层（27 项治理/生命周期操作标 `human_only` 移出 Agent 暴露面，10 项业务缺口规划归属，CI 守门零孤儿工具）；Skill Schema v2（`output_profile` 瘦身、泛化 `preload_when`/`finish_policy`/`recommended_tier`、补全 `tool_group` 与 `x-memory`）；内核 5 阶段声明式 Lifecycle Hook（`before_model`/`before_tool`/`after_tool`/`before_compact`/`before_finish`）；补齐 6 工程技能 `evaluation-rubric.md`（19/19）。
+  2. **Wave H2（速度、验证与异构路由跃迁，D784–D788）**：打通 `CapabilityTier` 端到端宿主配置与服务器端路由；将 P208 `extraction_ref` 抽象为通用 `RefProjectionSpec` 推广至重表单技能；落地结构化 Micro-Compaction 与 Anthropic 双断点 Prompt Caching；落地 Pre-Candidate Dry-Run Verifier 并按族收口 D712 剩余 26 项 T1 确认卡（棘轮 `45→≤19`）；新增可选轻量化 `run_plan` 尾注步骤板与前端过程进度投影。
+  3. **Wave H3（规模化扩展与评测自驱闭环，D789–D791）**：实现 Core Skill（代码契约）+ Category Overlay（品类受控参考段）分层；新增受控只读并行探索子图（`explore` Subtask，Temporal 子工作流 + `fast` 档 + 继承 RLS/ACL）；建设 `tools/xiaopai_skill_eval.py` 技能级规则+盲评双门禁、OTel→`skill_quality.py` 质量联动、脱敏失败轨迹回归草稿导出与多模型准入矩阵；新增 `field_feedback` 技能并完成 `experience_distillation` 试点转正准备。
+- 不改变：不可协商项 1–7（唯一小Pai 单 Agent、Temporal+LangGraph 唯一路径、前缀冻结、服务器绑定政策事实、AI 零直接写表、不开放主循环任意 Bash/代码执行、不自动写入 golden-case）；付费实模批量评测与外部上线继续须显式授权；技能版本变更照例触发受影响租户 T0 资格重审。
+- 影响：本次仅落盘规划稿、设计索引与执行清单拆解（`docs/design/2026-11-26-xiaopai-harness-v2-plan.md`、`docs/design/README.md`、`tasks/ai-native-integrated-todo.md`）；后续实施按 Wave H1→H3 分闭环推进并遵守 `workflow.patched` 与 `test_architecture.py` 门禁。
+- 判据：设计稿与确认稿、索引、清单交叉链接无断链，`validate_contracts.py` 通过（87/105/70 零漂移）。
+
+<a id="p216"></a>
+
+### P216 联网研究链条与竞品工具 P0+P1 升级（2026-11-26 定，用户批准 P0+P1；细化 P47、P206、P210）
+
+- 起因：对联网搜索（Tavily + Firecrawl → SearXNG）和竞品/上游研究工具全链审计发现：① 搜索回退到备用后端时，外层回执 `provider` 仍写死为主适配器，导致重启重放 `restore_search` 报 `SOURCE_UNAVAILABLE`；② Firecrawl 请求 `html` 再走极简 `HTMLParser` 丢表格结构，且逐字 URL 校验导致 `www.`/尾斜杠/`http→https` 规范化跳转误回退到直连 HTTP；③ `research.search` 仅暴露 `{query}`，无法利用时效/域名/深度过滤；④ `research.fanout` 无法从主循环继承已搜到的 `seed_urls`，子任务被迫重复搜索；⑤ `LedgerDraft` 强制 `brand+model+value` 导致痛点/法规/一般调研误判 `partial`；⑥ `SubtaskModel` 未纳入 `research` 隔离档位，`command_usage.json` 缺少 4 项竞品/计算工具 `when` 说明。
+- 决定：
+  1. **P0 修复**：① `research_adapter.py` 与 `research_profile.py` 按实际命中结果的 `provider` 写入搜索回执，确保回退后重放与 `restore_search` 一致；② `FirecrawlPageReader` 改用原生 `formats: ["markdown"]`（兼容仅返回 `html` 的夹具），并放行同主域仅规范化差异（`www.`、尾斜杠、`http→https` 升级，仍须通过 `canonical_url`）的页面，跨站重定向继续回退逐跳直连 `PinnedHTTPTransport`；③ 补齐 `command_usage.json` 中 `category.competitors.list`、`category.knowledge.list`、`calc.spec_compare`、`calc.price_band` 的 `when` 提示。
+  2. **P1 升级**：① `research.search` 新增可选 `time_range`、`include_domains`、`exclude_domains`、`search_depth`、`max_results`（域名经严格主机名正则校验，且 `include_domains` 一并送入服务器 `egress` 投影）；② `research.fanout` 任务新增可选 `seed_urls`（仅接纳同 Run 持久化用户消息或已完成 `research.search` 回执中已出现的合法 URL，绝不允许模型凭空扩权）与 `task_kind`（`spec | price | voice | regulation | general`，默认 `spec` 保持原行为；`voice/regulation/general` 仅要求键、值与逐字原文片段，不再因无 `brand/model` 误标 `partial`）；③ `HostConfiguration.SubtaskModel.isolation` 纳入 `"research"`，允许租户按 P206 能力档位为研究子图绑定快速模型。
+- 不改变：不可协商项 1–7；主循环禁止直读网页原文；URL 白名单与 `egress` 出站策略；策略拒绝不回退；逐字片段校验与不可变快照哈希。
+- 影响：`server/pdos_next/agent/research/{types,search,providers,service,tools,__init__}.py`、`server/pdos_next/agent/subtasks/{research_adapter,research_profile,research_registration}.py`、`server/pdos_next/agent/domain_bindings/{command_bindings,command_usage.json}`、`server/pdos_next/agent/model_configuration/host.py`、`server/pdos_next/agent/skill_packages/public_research.md` 及对应测试。
+- 判据：离线单测覆盖回退回放一致性、Firecrawl Markdown 与同主域/跨站重定向判定、搜索过滤参数与出站核对、受控 `seed_urls` 防越权、非规格 `task_kind` 台账判定、`research` 能力档位绑定；Ruff、`validate_contracts.py` 与本地预览真实 `research.fanout` 端到端冒烟通过。
+
+<a id="p217"></a>
+
+### P217 竞品与市场调研 P2 闭环：调研台账 `research_ref` 服务器投影与 CSV/XLSX 确定性表格导入（2026-11-27 定，用户批准 P2；扩展 P202、P208、P216）
+
+- 起因：联网调研落地到品类竞品库仍需主循环手工把 `research.fanout` 台账行抄写成大段 `category.knowledge.add` JSON（容易抄错快照 ID、参数版本与原文引文）；同时，面对强反爬电商站（Amazon/京东/天猫价格、销量、批量评论），需要一条与在线公开研究同构、零模型捏造的 CSV/XLSX 导出表确定性导入入口。
+- 决定：
+  1. **`category.knowledge.add` 的 `research_ref` 服务器投影（`agent/subtasks/research_knowledge.py`）**：复用 P208 的 `ToolSpec.candidate_argument_keys`（保持 `agent/kernel/` 零业务名/零跨包导入）与双形态工具 Schema（完整手写载荷保持原契约与档位不变）。携带 `research_ref={job_id, row_ids?}` 时强制走本人确认候选（T1），由服务器在 `provenance.prepare_candidate` 中核验该 `research.fanout` 账本与本品类已登记 `PublicWebSnapshot`（未登记快照明确列出待登记 `snapshot_id`），自动组装 `Reference(type="snapshot", id, version=1, quote)` 与 `CompetitorContent`（`brand/model/metrics/prices/observation`）、`VoiceContent` 或 `RegulationContent` 载荷，消除模型手抄 UUID 与逐字片段出错。私有上下文仍禁止写品类知识。
+  2. **确定性 CSV/XLSX 竞品与用户原声表格导入（`domain/categories/preproject/market_import.py`）**：复用 `bom_import` 的只读隔离解析原则（只读已上传、已扫描、已隔离解析的 `Artifact` 派生文本与单元格/行定位，绝不直读原件字节），支持 `competitor`（卖家精灵/Helium 10/竞品参数表，支持映射品类参数字典列）与 `voice`（电商评论/差评导出，按主题与平台确定性聚合统计 `sample_size` 与评分分布）两种模式；无法解析的数值/日期严格保留 `null` 并报告单元格/行号问题，零捏造，产出可直接确认保存的 `category.knowledge.add` 草稿载荷。
+  3. **按需披露只读工具与预览接口**：新增 `category.market_table.preview`（纳入 P202 `SKILL_GATED_READS` 与 `CATEGORY_BOUND_READS`，零技能基线工具面不膨胀；在 `public_research`、`competitor_comparison`、`price_band`、`review_pain_clustering` 四个技能包中声明；纳入 `conversation_acl.EVIDENCE` 保留原件版本闭包），并同步提供只读 HTTP 端点 `POST /v1/categories/{category_id}/market-imports/preview`。
+- 不改变：不可协商项 1–7；P202 零技能工具集大小与前缀缓存；完整 `category.knowledge.add` 契约与私有提案不可写品类知识红线；原件隔离解析与病毒扫描门禁。
+- 影响：`server/pdos_next/agent/subtasks/research_knowledge.py`、`server/pdos_next/domain/categories/preproject/{market_import,provenance,api}.py`、`server/pdos_next/agent/domain_bindings/{market_table_reads,tools,native_registration,command_usage.json}`、`server/pdos_next/agent/session/conversation_acl.py`、`server/pdos_next/agent/skill_packages/{public_research,competitor_comparison,price_band,review_pain_clustering}.md` 及对应测试。
+- 判据：离线单测覆盖 `research_ref` 竞品/原声/法规投影、未登记快照拦截、私有上下文拒绝、跨 Run/未观测行拒绝、CSV/XLSX 竞品表与评论表确定性解析及参数列映射、零技能工具面守门；Ruff、`pytest` 与 `validate_contracts.py` 通过。
+
+<a id="p218"></a>
+
+### P218 小Pai 终局架构升维：PDOS Agent OS 七大支柱与目录化 Skill Bundle OS（2026-11-27 定，用户确认纳入清单；升维取代 P215，清单 D780–D793）
+
+- 起因：在 P215 渐进式规划落盘后，逐行对照源码复核发现 5 处直接冲突或重复（① `test_architecture.py` 硬限 `agent/kernel/ <= 20` 文件且 `graph.py` 已有 `HostPorts`/`hooks`，叠加第二套 Hook 框架会冲突；② 将 27 项 `human_only` 物理删出注册表会破坏契约覆盖与历史回放；③ `providers/agent_client.py` 已对 Anthropic 打好双 `cache_control: ephemeral` 断点，属于重复规划；④ 无序微压缩与 D591 批清理防缓存抖动及证据 fail-closed 保护存在张力；⑤ 技能单文件混放契约与文案导致“改一个字废除全租户 T0 资格”）。随后在 2026-11-27 讨论中，用户明确要求**不背历史兼容包袱、按第一性原理终局理想态规划小Pai Harness 与 Skill 体系**并正式纳入执行清单。
+- 决定：将 [2026-11-26-xiaopai-harness-v2-plan.md](2026-11-26-xiaopai-harness-v2-plan.md) 升维定稿为 **PDOS Agent OS（7 大原生支柱）**，按 **Wave H1–H4（`D780`–`D793`）** 推进：
+  1. **能力总线双表解耦（`D780`、`D792`、`D785`）**：彻底拆分 `Domain Command Catalog`（服务 HTTP/页面/审计/历史回放，保留全部命令含 27 项治理与原件生命周期命令，修正 P215 物理删除冲突）与 `Agent Action Space`（`ToolSpec.exposure="human_only"` 彻底移出 Agent 披露与授权）；**Layer 0 收敛为 ≤10 个常驻原语（`<3k token`）**（`workspace.search` / `workspace.inspect` / `artifact.open` / `result.read` / `skill.activate` / `subtask.dispatch` / `ask_user` / `propose_context`，取代 25+ 零散 `*.read`/`*.list` 并淘汰旧 `WireAgentOutput` 通道）；**Layer 1 写动作全面 Ref-First**（通用 `RefProjectionSpec`，扩展 P208 `extraction_ref` 与 P217 `research_ref`）；CI 守门零孤儿门控工具。
+  2. **目录化 Skill Bundle OS 三层解耦（`D781`、`D789`、`D783`）**：由 19 个扁平 Markdown 草稿升级为目录化包 `skills/<skill_key>/{manifest.yaml, SKILL.md, references/, verifiers.py, evals/{rubric.yaml, cases.jsonl}}`，消除重复 JSON Schema 与硬编码特判，补齐 `tool_group` / `x-memory` 及 `field_feedback` / `experience_distillation` 业务闭环；实行**三层解耦**：`Contract Digest`（工具/档位/验证器/投影，决定安全边界与 T0 资格）、`Guidance Layer`（`SKILL.md` 与按需 `references/`，独立版本追踪与 A/B 评测）、**`Category Overlay`**（各硬件品类数据面检查项/规范/蓝图/`scope_note`，按 `category_id × skill_key` 动态挂载为 `business_fact: true, instruction: false` 只读参考段，新增品类零技能代码改动、零资格失效）；强制 100% 技能附 `rubric.yaml`（缺则构建失败）。
+  3. **微内核 + 6 阶段声明式 Middleware 管线（`D782`）**：保留 `test_architecture.py` 的 AST 零业务名、零领域模型导入红线，但**解除人为的 20 文件硬限**（修正 P215 冲突），拆分为清晰微内核包，用统一 6 阶段 Middleware（`Authority` / `Routing` / `Context` / `Verifier` / `ExecutionControl` / `AuditTelemetry`）取代散装 `HostPorts` 与散落特判。
+  4. **Active Context Compiler 与统一 `WorkingState`（`D788`、`D786`）**：合并 `S5 work_state`、`server_progress` 与多步 `plan_steps` 为唯一事实源 `WorkingState`（尾注 + 交接胶囊无损保留 + 前端过程树）；按 4 层冷热分层（Tier 0 静态冻结镜像 / Tier 1 技能与 Overlay 断点 / Tier 2 Offload-by-Default 骨架卸载 + 遵守 D591 批释放与证据 fail-closed / Tier 3 动态尾注）编译上下文；复用并实测 `providers/agent_client.py` 已有 Anthropic 双断点缓存（消除 P215 重复项）。
+  5. **统一受控子任务运行时与 Independent Critic（`D790`、`D793`）**：将现有 5 套子图统一抽象为 Temporal 插件 **Subtask Profile 引擎**（继承 RLS/ACL/租约/账本），定义 4 种标准 Profile：`Untrusted Reader`、`Batch Explore / Audit`（`fast` 档并行只读盘点）、`Compute Sandbox`（扩展 P214 断网不可变镜像至 CPK/公差/What-If）及 **`Independent Critic`（`D793` 高风险 T2 前置独立只读复核子图，干净上下文 + `reasoning` 档，在 G0/规格冻结/制造放行/CAPA 送签前找茬拦截）**。
+  6. **Model-Agnostic Fabric（`D784`）**：端到端打通 `CapabilityTier`（`fast / standard / reasoning`）服务器端冻结路由、同级白名单故障切流与全协议方言封装（`providers/codecs/` + `quirks.py`）。
+  7. **Verifier 闭环 & Eval/Governance Factory（`D787`、`D791`）**：`VerifierMiddleware` 回滚子事务同源 `inputs()+preview` 干跑预检与 `repair_hint` 自修复 + D712 剩余 26 项 T1 确认卡收敛（棘轮 `45→≤19`）；建设技能 CI/CD 双门禁（`Contract → Replay → Rule → Position-Debiased Semantic → Cost/TTFT/Cache` → `1.0.0`）、`Skill Health Console`（OTel + 撤回/修改率自动降级）、脱敏失败轨迹回归候选池（永不自动写 golden-case）与组织经验飞轮。
+- 不改变：不可协商项 1–7（唯一小Pai 单 Agent、Temporal+LangGraph 唯一路径、零信任服务器授权、AI 零直接写表、不开放主循环任意 Bash/自由代码执行、不自动写 golden-case、付费实模与外部上线须明确授权）；`workflow.patched` 历史兼容红线；`Contract Digest` 变更仍强制触发受影响租户 T0 资格重审（Guidance 文案改动是否独立放行或沿用重审须在 `D781` 实施前按安全边界明示）。
+- 影响：`docs/design/2026-11-26-xiaopai-harness-v2-plan.md`、`docs/design/README.md`、`tasks/ai-native-integrated-todo.md`（`D780`–`D793`）。
+- 判据：规划稿、确认稿 P218、设计索引与整合清单四处口径一致，5 处既有源码冲突均已显式纠正，`validate_contracts.py`（87/105/70）通过。

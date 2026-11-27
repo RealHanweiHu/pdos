@@ -47,8 +47,8 @@ from .web import (
 )
 
 
-async def _invoke(callback, *args):
-    result = callback(*args)
+async def _invoke(callback, *args, **kwargs):
+    result = callback(*args, **kwargs)
     return await result if inspect.isawaitable(result) else result
 
 
@@ -130,6 +130,18 @@ class ResearchService:
             self._allowlists.setdefault(_scope_key(scope), set()).update(urls)
         return tuple(sorted(urls))
 
+    def register_observed_urls(self, scope: RunScope, urls: Sequence[str]):
+        """Rehydrate server-persisted search hit URLs into this Run's allowlist."""
+        valid = set()
+        for raw in urls:
+            try:
+                valid.add(canonical_url(raw))
+            except ResearchError:
+                continue
+        with self._lock:
+            self._allowlists.setdefault(_scope_key(scope), set()).update(valid)
+        return tuple(sorted(valid))
+
     def forget(self, scope: RunScope):
         """End a round's URL grants and in-memory text cache; persisted snapshots belong to host."""
         key = _scope_key(scope)
@@ -149,17 +161,26 @@ class ResearchService:
                 detail={"reason_key": "provider_data_agreement"},
             )
 
-    async def search(self, scope: RunScope, query: str) -> tuple[SearchHit, ...]:
+    async def search(
+        self, scope: RunScope, query: str, *, options=None
+    ) -> tuple[SearchHit, ...]:
         if scope.isolation not in {"main", "research"}:
             raise DomainError("FORBIDDEN_SCOPE", "该隔离任务没有公开研究工具。")
         if not isinstance(query, str) or not query.strip():
             raise DomainError("VALIDATION_FAILED", "研究查询不能为空。")
+        egress_text = (
+            query
+            if not (options and options.include_domains)
+            else f"{query} {' '.join(options.include_domains)}"
+        )
         provider = self.search_adapter.provider
         if callable(getattr(self.search_adapter, "search_with_egress", None)):
             try:
                 provider, hits = await asyncio.wait_for(
                     self.search_adapter.search_with_egress(
-                        query, lambda backend: self._egress(scope, backend, query)
+                        query,
+                        lambda backend: self._egress(scope, backend, egress_text),
+                        options=options,
                     ),
                     self.limits.timeout_seconds,
                 )
@@ -172,11 +193,19 @@ class ResearchService:
                 exc.args = (exc.message,)
                 raise
         else:
-            await self._egress(scope, provider, query)
+            await self._egress(scope, provider, egress_text)
             try:
-                hits = await asyncio.wait_for(
-                    _invoke(self.search_adapter.search, query), self.limits.timeout_seconds
+                sig = inspect.signature(self.search_adapter.search)
+                takes_options = options is not None and (
+                    "options" in sig.parameters
+                    or any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values())
                 )
+                call = (
+                    _invoke(self.search_adapter.search, query, options=options)
+                    if takes_options
+                    else _invoke(self.search_adapter.search, query)
+                )
+                hits = await asyncio.wait_for(call, self.limits.timeout_seconds)
             except TimeoutError as exc:
                 raise ResearchError(
                     "search_timeout", "Search exceeded its time budget", provider=provider
@@ -271,20 +300,25 @@ class ResearchService:
             await self._egress(scope, f"public-web:{host}", current)
             await self._egress(scope, self.page_reader.provider, current)
             try:
-                title, markdown = await _invoke(self.page_reader.read, current, self.limits)
+                fetched = await _invoke(self.page_reader.read, current, self.limits)
             except ResearchError:
                 # Fall back to per-hop pinned HTTP reads; policy refusals (DomainError) propagate.
                 pass
             else:
+                if len(fetched) == 3:
+                    title, markdown, final_url = fetched
+                else:
+                    title, markdown = fetched
+                    final_url = current
                 credibility = (
-                    await _invoke(self.credibility, current)
+                    await _invoke(self.credibility, final_url)
                     if self.credibility
                     else "unverified_public_page"
                 )
                 snapshot = Snapshot(
                     uuid4(),
                     requested_url,
-                    current,
+                    final_url,
                     title,
                     markdown[:280],
                     datetime.now(UTC),
@@ -396,10 +430,32 @@ class ResearchService:
 
         async def run(task):
             async with semaphore:
-                child = ResearchChild(self, scope.child("research"), task, job_id=job_id)
+                child_scope = scope.child("research")
+                # P211: only seed_urls already observed in this Run's allowlist are admitted.
+                with self._lock:
+                    parent_allowed = set(self._allowlists.get(_scope_key(scope), set()))
+                verified_seeds = []
+                for raw_url in task.seed_urls:
+                    try:
+                        canon = canonical_url(raw_url)
+                    except ResearchError:
+                        continue
+                    if canon in parent_allowed and canon not in verified_seeds:
+                        verified_seeds.append(canon)
+                verified_task = (
+                    replace(task, seed_urls=tuple(verified_seeds))
+                    if tuple(verified_seeds) != task.seed_urls
+                    else task
+                )
+                if verified_seeds:
+                    with self._lock:
+                        self._allowlists.setdefault(_scope_key(child_scope), set()).update(
+                            verified_seeds
+                        )
+                child = ResearchChild(self, child_scope, verified_task, job_id=job_id)
                 rejected, rows = 0, []
                 try:
-                    drafts = await _invoke(researcher, task, child)
+                    drafts = await _invoke(researcher, verified_task, child)
                     for raw in drafts:
                         try:
                             draft = LedgerDraft.model_validate(raw)
@@ -489,10 +545,10 @@ class ResearchChild:
         self.job_id = job_id
         self.searches, self.reads, self.pages, self.failures = [], [], {}, []
 
-    async def search(self, query):
+    async def search(self, query, *, options=None):
         provider = self._service.search_adapter.provider
         try:
-            hits = await self._service.search(self._scope, query)
+            hits = await self._service.search(self._scope, query, options=options)
             actual = hits[0].provider if hits else provider
             self.searches.append(SearchTrace(query, actual, tuple(h.url for h in hits)))
             return hits
@@ -529,9 +585,18 @@ class ResearchChild:
             raise ResearchError(
                 "parameter_version_not_bound", "Parameter version was not server supplied"
             )
-        complete = (
-            bool(draft.brand or self.task.brand) and bool(draft.model) and draft.value is not None
-        )
+        if self.task.task_kind in {"voice", "regulation", "general"}:
+            complete = (
+                bool(draft.free_key or draft.parameter_id)
+                and draft.value is not None
+                and bool(draft.quote.strip())
+            )
+        else:
+            complete = (
+                bool(draft.brand or self.task.brand)
+                and bool(draft.model)
+                and draft.value is not None
+            )
         return LedgerRow(
             uuid4(),
             self.task.key,
