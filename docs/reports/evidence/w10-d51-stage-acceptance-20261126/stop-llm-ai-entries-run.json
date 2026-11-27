@@ -1,0 +1,25 @@
+{
+ "files": {
+  "tests/ops/test_d51_stop_llm_pg.py": {
+   "rc": 0,
+   "seconds": 36.5,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 27.74s"
+   ]
+  }
+ },
+ "started": "2026-11-27T10:47:53",
+ "totals": {
+  "tests": 1,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0
+ },
+ "timeouts": [],
+ "finished": "2026-11-27T10:48:30"
+}

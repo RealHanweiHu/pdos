@@ -1,0 +1,37 @@
+{
+  "histories": 250,
+  "workflow_types": [
+    "AutomationRuleWork",
+    "DingTalkCompletion",
+    "DingTalkSummaryDelivery",
+    "DiscussionAgentReply",
+    "EnterpriseEmbedding",
+    "EnterpriseEmbeddingProjection",
+    "EnterpriseProjection",
+    "EnterpriseRebuild",
+    "MemoryDailyMaintenance",
+    "MemoryEpisodeIndex",
+    "MemoryEpisodeVectors",
+    "SubtaskGraphWork",
+    "TenantMaintenance",
+    "XiaopaiGraphWork"
+  ],
+  "unregistered_types": [],
+  "failures": [
+    {
+      "workflow_id": "pdos-next:xiaopai:681ce28c-fb71-40ed-b67b-852862508f7b:0e1dce0c-4647-4667-9f3f-22c14a7441d9",
+      "workflow_type": "XiaopaiGraphWork",
+      "run_id": "e53a2526-84f8-49a4-bf18-e5ae5238785a",
+      "error": "NondeterminismError",
+      "message": "Workflow activation completion failed: Failure { failure: Some(Failure { message: \"[TMPRL1100] Nondeterminism error: Activity machine does not handle this event: HistoryEvent(id: 19, WorkflowExecutionContinuedAsNew)\", source: \"\", stack_trace: \"\", encoded_attributes: None, cause: None, failure_info: "
+    },
+    {
+      "workflow_id": "pdos-next:xiaopai:681ce28c-fb71-40ed-b67b-852862508f7b:0e1dce0c-4647-4667-9f3f-22c14a7441d9",
+      "workflow_type": "XiaopaiGraphWork",
+      "run_id": "01a21b2d-84ce-7eda-8744-ce9c69eb89bc",
+      "error": "NondeterminismError",
+      "message": "Workflow activation completion failed: Failure { failure: Some(Failure { message: \"[TMPRL1100] Nondeterminism error: Activity machine does not handle this event: HistoryEvent(id: 31, WorkflowExecutionContinuedAsNew)\", source: \"\", stack_trace: \"\", encoded_attributes: None, cause: None, failure_info: "
+    }
+  ],
+  "passed": false
+}

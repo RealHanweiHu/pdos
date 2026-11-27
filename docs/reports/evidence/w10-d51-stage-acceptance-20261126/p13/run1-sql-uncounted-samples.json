@@ -1,0 +1,1345 @@
+{
+  "method": "ported S0 B6 (archive/pre-restructure-2026-11-01)",
+  "samples_per_path": 30,
+  "synthetic_only": true,
+  "llm_calls": 0,
+  "setup_excluded": true,
+  "outcome": "measured",
+  "cpu_count": 10,
+  "summary": {
+    "manufacturing_resource_read": {
+      "samples": 30,
+      "failures": 0,
+      "p50_seconds": 0.267,
+      "p95_seconds": 0.346,
+      "max_seconds": 0.35,
+      "p95_sql": 0,
+      "threshold_seconds": 1.0,
+      "within_threshold": true
+    },
+    "change_capture": {
+      "samples": 30,
+      "failures": 0,
+      "p50_seconds": 1.427,
+      "p95_seconds": 1.937,
+      "max_seconds": 2.119,
+      "p95_sql": 0,
+      "threshold_seconds": 3.0,
+      "within_threshold": true
+    },
+    "change_impact_inputs": {
+      "samples": 30,
+      "failures": 0,
+      "p50_seconds": 0.473,
+      "p95_seconds": 0.759,
+      "max_seconds": 0.78,
+      "p95_sql": 0,
+      "threshold_seconds": 1.0,
+      "within_threshold": true
+    },
+    "change_impact": {
+      "samples": 30,
+      "failures": 0,
+      "p50_seconds": 2.291,
+      "p95_seconds": 3.14,
+      "max_seconds": 3.2,
+      "p95_sql": 0,
+      "threshold_seconds": 3.0,
+      "within_threshold": false
+    },
+    "change_impact_replay": {
+      "samples": 30,
+      "failures": 0,
+      "p50_seconds": 0.052,
+      "p95_seconds": 0.108,
+      "max_seconds": 0.111,
+      "p95_sql": 0,
+      "threshold_seconds": 1.0,
+      "within_threshold": true
+    },
+    "coverage_publication": {
+      "samples": 30,
+      "failures": 0,
+      "p50_seconds": 2.072,
+      "p95_seconds": 2.466,
+      "max_seconds": 2.47,
+      "p95_sql": 234,
+      "threshold_seconds": 3.0,
+      "within_threshold": true
+    }
+  },
+  "samples": {
+    "manufacturing_resource_read": [
+      {
+        "elapsed_seconds": 0.2673245830083033,
+        "app_sql_count": 0,
+        "load_1m_before": 3.81884765625,
+        "load_1m_after": 3.81884765625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.35034308399190195,
+        "app_sql_count": 0,
+        "load_1m_before": 3.81884765625,
+        "load_1m_after": 3.81884765625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.3195035410026321,
+        "app_sql_count": 0,
+        "load_1m_before": 3.81884765625,
+        "load_1m_after": 3.81884765625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.3113427909993334,
+        "app_sql_count": 0,
+        "load_1m_before": 3.81884765625,
+        "load_1m_after": 3.81884765625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.22382170798664447,
+        "app_sql_count": 0,
+        "load_1m_before": 3.81884765625,
+        "load_1m_after": 3.81884765625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.21678745800454635,
+        "app_sql_count": 0,
+        "load_1m_before": 3.81884765625,
+        "load_1m_after": 3.81884765625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.23875474999658763,
+        "app_sql_count": 0,
+        "load_1m_before": 3.81884765625,
+        "load_1m_after": 3.81884765625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.2501259169948753,
+        "app_sql_count": 0,
+        "load_1m_before": 3.81884765625,
+        "load_1m_after": 3.81884765625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.26602670799184125,
+        "app_sql_count": 0,
+        "load_1m_before": 3.81884765625,
+        "load_1m_after": 3.5927734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.29368858398811426,
+        "app_sql_count": 0,
+        "load_1m_before": 3.5927734375,
+        "load_1m_after": 3.5927734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.3013633749942528,
+        "app_sql_count": 0,
+        "load_1m_before": 3.5927734375,
+        "load_1m_after": 3.5927734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.2709145830012858,
+        "app_sql_count": 0,
+        "load_1m_before": 3.5927734375,
+        "load_1m_after": 3.5927734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.25827700000081677,
+        "app_sql_count": 0,
+        "load_1m_before": 3.5927734375,
+        "load_1m_after": 3.5927734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.21561037500214297,
+        "app_sql_count": 0,
+        "load_1m_before": 3.5927734375,
+        "load_1m_after": 3.5927734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.3461776670010295,
+        "app_sql_count": 0,
+        "load_1m_before": 3.5927734375,
+        "load_1m_after": 3.5927734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.2904659579944564,
+        "app_sql_count": 0,
+        "load_1m_before": 3.5927734375,
+        "load_1m_after": 3.5927734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.25434125000901986,
+        "app_sql_count": 0,
+        "load_1m_before": 3.5927734375,
+        "load_1m_after": 3.5927734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.252079917001538,
+        "app_sql_count": 0,
+        "load_1m_before": 3.5927734375,
+        "load_1m_after": 3.5927734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.3172682500007795,
+        "app_sql_count": 0,
+        "load_1m_before": 3.5927734375,
+        "load_1m_after": 3.5927734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.22480070899473503,
+        "app_sql_count": 0,
+        "load_1m_before": 3.5927734375,
+        "load_1m_after": 3.5927734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.263077458992484,
+        "app_sql_count": 0,
+        "load_1m_before": 3.5927734375,
+        "load_1m_after": 3.5927734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.21475874999305233,
+        "app_sql_count": 0,
+        "load_1m_before": 3.5927734375,
+        "load_1m_after": 3.5927734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.26226554201275576,
+        "app_sql_count": 0,
+        "load_1m_before": 3.5927734375,
+        "load_1m_after": 3.5927734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.31459845800418407,
+        "app_sql_count": 0,
+        "load_1m_before": 3.5927734375,
+        "load_1m_after": 3.5927734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.28431366599397734,
+        "app_sql_count": 0,
+        "load_1m_before": 3.5927734375,
+        "load_1m_after": 3.5927734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.2877791249920847,
+        "app_sql_count": 0,
+        "load_1m_before": 3.5927734375,
+        "load_1m_after": 3.5927734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.32333287500659935,
+        "app_sql_count": 0,
+        "load_1m_before": 3.5927734375,
+        "load_1m_after": 5.306640625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.2859474170109024,
+        "app_sql_count": 0,
+        "load_1m_before": 5.306640625,
+        "load_1m_after": 5.306640625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.28239370899973437,
+        "app_sql_count": 0,
+        "load_1m_before": 5.306640625,
+        "load_1m_after": 5.306640625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.24898483300057705,
+        "app_sql_count": 0,
+        "load_1m_before": 5.306640625,
+        "load_1m_after": 5.306640625,
+        "success": true
+      }
+    ],
+    "change_capture": [
+      {
+        "elapsed_seconds": 1.4827968750032596,
+        "app_sql_count": 0,
+        "load_1m_before": 5.306640625,
+        "load_1m_after": 5.306640625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.119209917000262,
+        "app_sql_count": 0,
+        "load_1m_before": 5.03173828125,
+        "load_1m_after": 4.86865234375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.4217901249940041,
+        "app_sql_count": 0,
+        "load_1m_before": 5.27587890625,
+        "load_1m_after": 5.27587890625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.534020832987153,
+        "app_sql_count": 0,
+        "load_1m_before": 4.84521484375,
+        "load_1m_after": 4.77734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.4272127080039354,
+        "app_sql_count": 0,
+        "load_1m_before": 4.59033203125,
+        "load_1m_after": 4.59033203125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.5341848340030992,
+        "app_sql_count": 0,
+        "load_1m_before": 4.19189453125,
+        "load_1m_after": 4.19189453125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.4234147910028696,
+        "app_sql_count": 0,
+        "load_1m_before": 4.60400390625,
+        "load_1m_after": 4.60400390625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.5990078750037355,
+        "app_sql_count": 0,
+        "load_1m_before": 5.17333984375,
+        "load_1m_after": 5.17333984375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.3970245829987107,
+        "app_sql_count": 0,
+        "load_1m_before": 5.14501953125,
+        "load_1m_after": 5.14501953125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.5837831670069136,
+        "app_sql_count": 0,
+        "load_1m_before": 5.18310546875,
+        "load_1m_after": 5.248046875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.4349842499941587,
+        "app_sql_count": 0,
+        "load_1m_before": 5.35693359375,
+        "load_1m_after": 5.35693359375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.936806041005184,
+        "app_sql_count": 0,
+        "load_1m_before": 5.8603515625,
+        "load_1m_after": 5.8603515625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.3165920410101535,
+        "app_sql_count": 0,
+        "load_1m_before": 6.12158203125,
+        "load_1m_after": 6.12158203125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.4365142499882495,
+        "app_sql_count": 0,
+        "load_1m_before": 6.64404296875,
+        "load_1m_after": 6.59228515625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.3670200839987956,
+        "app_sql_count": 0,
+        "load_1m_before": 6.76025390625,
+        "load_1m_after": 6.76025390625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.3478440410108306,
+        "app_sql_count": 0,
+        "load_1m_before": 6.1142578125,
+        "load_1m_after": 6.1142578125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.4859421250002924,
+        "app_sql_count": 0,
+        "load_1m_before": 5.4814453125,
+        "load_1m_after": 5.36279296875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.406962332999683,
+        "app_sql_count": 0,
+        "load_1m_before": 5.07275390625,
+        "load_1m_after": 5.07275390625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.4466939170088153,
+        "app_sql_count": 0,
+        "load_1m_before": 6.0224609375,
+        "load_1m_after": 5.7001953125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.3652743330021622,
+        "app_sql_count": 0,
+        "load_1m_before": 5.36474609375,
+        "load_1m_after": 5.36474609375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.3813432500028284,
+        "app_sql_count": 0,
+        "load_1m_before": 5.79541015625,
+        "load_1m_after": 5.79541015625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.3486607920058304,
+        "app_sql_count": 0,
+        "load_1m_before": 6.15966796875,
+        "load_1m_after": 6.546875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.5200438750034664,
+        "app_sql_count": 0,
+        "load_1m_before": 6.30859375,
+        "load_1m_after": 6.30859375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.3686363750020973,
+        "app_sql_count": 0,
+        "load_1m_before": 6.75732421875,
+        "load_1m_after": 6.9365234375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.3295977910020156,
+        "app_sql_count": 0,
+        "load_1m_before": 6.49755859375,
+        "load_1m_after": 6.49755859375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.5244030419999035,
+        "app_sql_count": 0,
+        "load_1m_before": 6.193359375,
+        "load_1m_after": 6.193359375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.475046667008428,
+        "app_sql_count": 0,
+        "load_1m_before": 5.78857421875,
+        "load_1m_after": 6.36572265625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.397356250003213,
+        "app_sql_count": 0,
+        "load_1m_before": 6.72265625,
+        "load_1m_after": 6.72265625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.4305296249949606,
+        "app_sql_count": 0,
+        "load_1m_before": 6.1435546875,
+        "load_1m_after": 6.6123046875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.3369971250067465,
+        "app_sql_count": 0,
+        "load_1m_before": 7.1455078125,
+        "load_1m_after": 7.1455078125,
+        "success": true
+      }
+    ],
+    "change_impact_inputs": [
+      {
+        "elapsed_seconds": 0.4322201250033686,
+        "app_sql_count": 0,
+        "load_1m_before": 5.306640625,
+        "load_1m_after": 5.306640625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.7802894169872161,
+        "app_sql_count": 0,
+        "load_1m_before": 4.86865234375,
+        "load_1m_after": 4.86865234375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.47285408299649134,
+        "app_sql_count": 0,
+        "load_1m_before": 5.27587890625,
+        "load_1m_after": 5.27587890625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.4093801249982789,
+        "app_sql_count": 0,
+        "load_1m_before": 4.77734375,
+        "load_1m_after": 4.77734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.3989601670036791,
+        "app_sql_count": 0,
+        "load_1m_before": 4.59033203125,
+        "load_1m_after": 4.59033203125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.5092303330020513,
+        "app_sql_count": 0,
+        "load_1m_before": 4.19189453125,
+        "load_1m_after": 4.73681640625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.7594643749907846,
+        "app_sql_count": 0,
+        "load_1m_before": 4.60400390625,
+        "load_1m_after": 4.60400390625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.4893313750071684,
+        "app_sql_count": 0,
+        "load_1m_before": 5.17333984375,
+        "load_1m_after": 4.8388671875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.48024395799438935,
+        "app_sql_count": 0,
+        "load_1m_before": 5.14501953125,
+        "load_1m_after": 5.14501953125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.5419813749904279,
+        "app_sql_count": 0,
+        "load_1m_before": 5.248046875,
+        "load_1m_after": 5.248046875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.35470695899857674,
+        "app_sql_count": 0,
+        "load_1m_before": 5.35693359375,
+        "load_1m_after": 5.35693359375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.5954496669874061,
+        "app_sql_count": 0,
+        "load_1m_before": 5.8603515625,
+        "load_1m_after": 5.8603515625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.4227769589924719,
+        "app_sql_count": 0,
+        "load_1m_before": 6.12158203125,
+        "load_1m_after": 6.12158203125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.4560771249962272,
+        "app_sql_count": 0,
+        "load_1m_before": 6.59228515625,
+        "load_1m_after": 6.59228515625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.43787887498911005,
+        "app_sql_count": 0,
+        "load_1m_before": 6.76025390625,
+        "load_1m_after": 6.76025390625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.4886308330023894,
+        "app_sql_count": 0,
+        "load_1m_before": 6.1142578125,
+        "load_1m_after": 6.1142578125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.48625124999671243,
+        "app_sql_count": 0,
+        "load_1m_before": 5.36279296875,
+        "load_1m_after": 5.36279296875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.4852172499959124,
+        "app_sql_count": 0,
+        "load_1m_before": 5.07275390625,
+        "load_1m_after": 5.07275390625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.45382462500128895,
+        "app_sql_count": 0,
+        "load_1m_before": 5.7001953125,
+        "load_1m_after": 5.7001953125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.4075921670009848,
+        "app_sql_count": 0,
+        "load_1m_before": 5.36474609375,
+        "load_1m_after": 5.36474609375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.47331645799567923,
+        "app_sql_count": 0,
+        "load_1m_before": 5.79541015625,
+        "load_1m_after": 5.79541015625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.5564747500029625,
+        "app_sql_count": 0,
+        "load_1m_before": 6.546875,
+        "load_1m_after": 6.546875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.5063093329954427,
+        "app_sql_count": 0,
+        "load_1m_before": 6.30859375,
+        "load_1m_after": 6.30859375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.4548794999864185,
+        "app_sql_count": 0,
+        "load_1m_before": 6.9365234375,
+        "load_1m_after": 6.9365234375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.4814414579886943,
+        "app_sql_count": 0,
+        "load_1m_before": 6.49755859375,
+        "load_1m_after": 6.49755859375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.4573303330107592,
+        "app_sql_count": 0,
+        "load_1m_before": 6.193359375,
+        "load_1m_after": 6.193359375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.5002974590024678,
+        "app_sql_count": 0,
+        "load_1m_before": 6.36572265625,
+        "load_1m_after": 6.36572265625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.4899608330015326,
+        "app_sql_count": 0,
+        "load_1m_before": 6.72265625,
+        "load_1m_after": 6.72265625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.4542388330009999,
+        "app_sql_count": 0,
+        "load_1m_before": 6.6123046875,
+        "load_1m_after": 6.6123046875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.47045866699772887,
+        "app_sql_count": 0,
+        "load_1m_before": 7.1455078125,
+        "load_1m_after": 7.1455078125,
+        "success": true
+      }
+    ],
+    "change_impact": [
+      {
+        "elapsed_seconds": 2.109180625004228,
+        "app_sql_count": 0,
+        "load_1m_before": 5.306640625,
+        "load_1m_after": 5.12158203125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.4307956249976996,
+        "app_sql_count": 0,
+        "load_1m_before": 4.86865234375,
+        "load_1m_after": 4.86865234375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.3761383750097593,
+        "app_sql_count": 0,
+        "load_1m_before": 5.27587890625,
+        "load_1m_after": 5.09326171875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.2230833750072634,
+        "app_sql_count": 0,
+        "load_1m_before": 4.77734375,
+        "load_1m_after": 4.77734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.3462138330069138,
+        "app_sql_count": 0,
+        "load_1m_before": 4.59033203125,
+        "load_1m_after": 4.3828125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.2928962919977494,
+        "app_sql_count": 0,
+        "load_1m_before": 4.73681640625,
+        "load_1m_after": 4.73681640625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 3.1998450420069275,
+        "app_sql_count": 0,
+        "load_1m_before": 4.60400390625,
+        "load_1m_after": 5.27587890625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.3151149170007557,
+        "app_sql_count": 0,
+        "load_1m_before": 4.8388671875,
+        "load_1m_after": 4.8388671875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.418284458006383,
+        "app_sql_count": 0,
+        "load_1m_before": 5.14501953125,
+        "load_1m_after": 5.14501953125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.7074011669901665,
+        "app_sql_count": 0,
+        "load_1m_before": 5.248046875,
+        "load_1m_after": 5.248046875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.541065917001106,
+        "app_sql_count": 0,
+        "load_1m_before": 5.35693359375,
+        "load_1m_after": 5.328125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.2899210000032326,
+        "app_sql_count": 0,
+        "load_1m_before": 5.8603515625,
+        "load_1m_after": 5.87109375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.360861459004809,
+        "app_sql_count": 0,
+        "load_1m_before": 6.12158203125,
+        "load_1m_after": 6.35205078125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.1969606670027133,
+        "app_sql_count": 0,
+        "load_1m_before": 6.59228515625,
+        "load_1m_after": 6.59228515625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.236858457996277,
+        "app_sql_count": 0,
+        "load_1m_before": 6.76025390625,
+        "load_1m_after": 6.298828125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.219179791994975,
+        "app_sql_count": 0,
+        "load_1m_before": 6.1142578125,
+        "load_1m_after": 5.78466796875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 3.140475250009331,
+        "app_sql_count": 0,
+        "load_1m_before": 5.36279296875,
+        "load_1m_after": 5.36279296875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.396451667009387,
+        "app_sql_count": 0,
+        "load_1m_before": 5.07275390625,
+        "load_1m_after": 5.06689453125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.2050362500012852,
+        "app_sql_count": 0,
+        "load_1m_before": 5.7001953125,
+        "load_1m_after": 5.7001953125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.141968541996903,
+        "app_sql_count": 0,
+        "load_1m_before": 5.36474609375,
+        "load_1m_after": 5.36474609375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.1345552089915145,
+        "app_sql_count": 0,
+        "load_1m_before": 5.79541015625,
+        "load_1m_after": 5.6513671875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.276994667001418,
+        "app_sql_count": 0,
+        "load_1m_before": 6.546875,
+        "load_1m_after": 6.546875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.386746124990168,
+        "app_sql_count": 0,
+        "load_1m_before": 6.30859375,
+        "load_1m_after": 7.08447265625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.290664249987458,
+        "app_sql_count": 0,
+        "load_1m_before": 6.9365234375,
+        "load_1m_after": 6.9365234375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.1601327499956824,
+        "app_sql_count": 0,
+        "load_1m_before": 6.49755859375,
+        "load_1m_after": 6.49755859375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.201750499996706,
+        "app_sql_count": 0,
+        "load_1m_before": 6.193359375,
+        "load_1m_after": 5.857421875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.4759414169966476,
+        "app_sql_count": 0,
+        "load_1m_before": 6.36572265625,
+        "load_1m_after": 6.36572265625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.2842396670021117,
+        "app_sql_count": 0,
+        "load_1m_before": 6.72265625,
+        "load_1m_after": 6.50439453125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.4119454579922603,
+        "app_sql_count": 0,
+        "load_1m_before": 6.6123046875,
+        "load_1m_after": 6.6123046875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.231875083001796,
+        "app_sql_count": 0,
+        "load_1m_before": 7.1455078125,
+        "load_1m_after": 7.1455078125,
+        "success": true
+      }
+    ],
+    "change_impact_replay": [
+      {
+        "elapsed_seconds": 0.04722312498779502,
+        "app_sql_count": 0,
+        "load_1m_before": 5.12158203125,
+        "load_1m_after": 5.12158203125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.053512375001446344,
+        "app_sql_count": 0,
+        "load_1m_before": 4.86865234375,
+        "load_1m_after": 4.86865234375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.04535670799668878,
+        "app_sql_count": 0,
+        "load_1m_before": 5.09326171875,
+        "load_1m_after": 5.09326171875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.05184079200262204,
+        "app_sql_count": 0,
+        "load_1m_before": 4.77734375,
+        "load_1m_after": 4.77734375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.04716108299908228,
+        "app_sql_count": 0,
+        "load_1m_before": 4.3828125,
+        "load_1m_after": 4.3828125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.05502741699456237,
+        "app_sql_count": 0,
+        "load_1m_before": 4.73681640625,
+        "load_1m_after": 4.73681640625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.11137529199186247,
+        "app_sql_count": 0,
+        "load_1m_before": 5.27587890625,
+        "load_1m_after": 5.27587890625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.059362500003771856,
+        "app_sql_count": 0,
+        "load_1m_before": 4.8388671875,
+        "load_1m_after": 4.8388671875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.04970758299168665,
+        "app_sql_count": 0,
+        "load_1m_before": 5.14501953125,
+        "load_1m_after": 5.37353515625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.05617604100552853,
+        "app_sql_count": 0,
+        "load_1m_before": 5.248046875,
+        "load_1m_after": 5.248046875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.06502579100197181,
+        "app_sql_count": 0,
+        "load_1m_before": 5.328125,
+        "load_1m_after": 5.328125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.05224166699917987,
+        "app_sql_count": 0,
+        "load_1m_before": 5.87109375,
+        "load_1m_after": 5.87109375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.05446479200327303,
+        "app_sql_count": 0,
+        "load_1m_before": 6.35205078125,
+        "load_1m_after": 6.35205078125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.04717395800980739,
+        "app_sql_count": 0,
+        "load_1m_before": 6.59228515625,
+        "load_1m_after": 6.59228515625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.06104008300462738,
+        "app_sql_count": 0,
+        "load_1m_before": 6.298828125,
+        "load_1m_after": 6.298828125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.038827875003335066,
+        "app_sql_count": 0,
+        "load_1m_before": 5.78466796875,
+        "load_1m_after": 5.78466796875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.04994520799664315,
+        "app_sql_count": 0,
+        "load_1m_before": 5.36279296875,
+        "load_1m_after": 5.36279296875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.04531012500228826,
+        "app_sql_count": 0,
+        "load_1m_before": 5.06689453125,
+        "load_1m_after": 5.06689453125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.042134499992243946,
+        "app_sql_count": 0,
+        "load_1m_before": 5.7001953125,
+        "load_1m_after": 5.7001953125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.08880925000994466,
+        "app_sql_count": 0,
+        "load_1m_before": 5.36474609375,
+        "load_1m_after": 5.36474609375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.10767433300497942,
+        "app_sql_count": 0,
+        "load_1m_before": 5.6513671875,
+        "load_1m_after": 5.6513671875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.04390749998856336,
+        "app_sql_count": 0,
+        "load_1m_before": 6.546875,
+        "load_1m_after": 6.546875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.048175083997193724,
+        "app_sql_count": 0,
+        "load_1m_before": 7.08447265625,
+        "load_1m_after": 7.08447265625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.05284337500052061,
+        "app_sql_count": 0,
+        "load_1m_before": 6.9365234375,
+        "load_1m_after": 6.9365234375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.057896541999070905,
+        "app_sql_count": 0,
+        "load_1m_before": 6.49755859375,
+        "load_1m_after": 6.49755859375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.05479337499127723,
+        "app_sql_count": 0,
+        "load_1m_before": 5.857421875,
+        "load_1m_after": 5.857421875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.052017499998328276,
+        "app_sql_count": 0,
+        "load_1m_before": 6.36572265625,
+        "load_1m_after": 6.36572265625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.039717791994917206,
+        "app_sql_count": 0,
+        "load_1m_before": 6.50439453125,
+        "load_1m_after": 6.50439453125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.05751420800515916,
+        "app_sql_count": 0,
+        "load_1m_before": 6.6123046875,
+        "load_1m_after": 6.6123046875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 0.04660899999726098,
+        "app_sql_count": 0,
+        "load_1m_before": 7.1455078125,
+        "load_1m_after": 7.1455078125,
+        "success": true
+      }
+    ],
+    "coverage_publication": [
+      {
+        "elapsed_seconds": 2.127001290995395,
+        "app_sql_count": 234,
+        "load_1m_before": 5.03173828125,
+        "load_1m_after": 5.03173828125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.1686857500026235,
+        "app_sql_count": 234,
+        "load_1m_before": 5.0390625,
+        "load_1m_after": 5.27587890625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.0101194589951774,
+        "app_sql_count": 234,
+        "load_1m_before": 4.84521484375,
+        "load_1m_after": 4.84521484375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.1188132079987554,
+        "app_sql_count": 234,
+        "load_1m_before": 4.5546875,
+        "load_1m_after": 4.59033203125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.0438533750129864,
+        "app_sql_count": 234,
+        "load_1m_before": 4.19189453125,
+        "load_1m_after": 4.19189453125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.14062558299338,
+        "app_sql_count": 234,
+        "load_1m_before": 4.91796875,
+        "load_1m_after": 4.91796875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.0983896249963436,
+        "app_sql_count": 234,
+        "load_1m_before": 5.17333984375,
+        "load_1m_after": 5.17333984375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.048671332988306,
+        "app_sql_count": 234,
+        "load_1m_before": 5.33203125,
+        "load_1m_after": 5.33203125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.4701274580002064,
+        "app_sql_count": 234,
+        "load_1m_before": 5.37353515625,
+        "load_1m_after": 5.18310546875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.4375382919970434,
+        "app_sql_count": 234,
+        "load_1m_before": 5.38818359375,
+        "load_1m_after": 5.35693359375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.414376375003485,
+        "app_sql_count": 234,
+        "load_1m_before": 6.0224609375,
+        "load_1m_after": 6.0224609375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.9963257079944015,
+        "app_sql_count": 234,
+        "load_1m_before": 5.87109375,
+        "load_1m_after": 6.12158203125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.138833582997904,
+        "app_sql_count": 234,
+        "load_1m_before": 6.64404296875,
+        "load_1m_after": 6.64404296875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.967727167007979,
+        "app_sql_count": 234,
+        "load_1m_before": 6.30419921875,
+        "load_1m_after": 6.30419921875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.0982753749995027,
+        "app_sql_count": 234,
+        "load_1m_before": 6.298828125,
+        "load_1m_after": 6.1142578125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.0316110420098994,
+        "app_sql_count": 234,
+        "load_1m_before": 5.4814453125,
+        "load_1m_after": 5.4814453125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.0462872089992743,
+        "app_sql_count": 234,
+        "load_1m_before": 5.25341796875,
+        "load_1m_after": 5.07275390625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.9130642079981044,
+        "app_sql_count": 234,
+        "load_1m_before": 6.0224609375,
+        "load_1m_after": 6.0224609375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 1.9264912919898052,
+        "app_sql_count": 234,
+        "load_1m_before": 5.48388671875,
+        "load_1m_after": 5.48388671875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.093390125010046,
+        "app_sql_count": 234,
+        "load_1m_before": 5.25537109375,
+        "load_1m_after": 5.79541015625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.071974542006501,
+        "app_sql_count": 234,
+        "load_1m_before": 6.15966796875,
+        "load_1m_after": 6.15966796875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.014870291997795,
+        "app_sql_count": 234,
+        "load_1m_before": 6.4228515625,
+        "load_1m_after": 6.30859375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.049450999998953,
+        "app_sql_count": 234,
+        "load_1m_before": 6.75732421875,
+        "load_1m_after": 6.75732421875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.073233083996456,
+        "app_sql_count": 234,
+        "load_1m_before": 6.541015625,
+        "load_1m_after": 6.541015625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.0264023339987034,
+        "app_sql_count": 234,
+        "load_1m_before": 6.29736328125,
+        "load_1m_after": 6.193359375,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.0513610409980174,
+        "app_sql_count": 234,
+        "load_1m_before": 5.78857421875,
+        "load_1m_after": 5.78857421875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.4662062080024043,
+        "app_sql_count": 234,
+        "load_1m_before": 6.17626953125,
+        "load_1m_after": 6.72265625,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.2437791249976726,
+        "app_sql_count": 234,
+        "load_1m_before": 6.1435546875,
+        "load_1m_after": 6.1435546875,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.2708576250006445,
+        "app_sql_count": 234,
+        "load_1m_before": 6.72314453125,
+        "load_1m_after": 6.72314453125,
+        "success": true
+      },
+      {
+        "elapsed_seconds": 2.0258110419963486,
+        "app_sql_count": 234,
+        "load_1m_before": 7.2138671875,
+        "load_1m_after": 6.7958984375,
+        "success": true
+      }
+    ]
+  }
+}

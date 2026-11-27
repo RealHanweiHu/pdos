@@ -37,7 +37,7 @@ P133 首次切换涉及父图节点改名和隔离任务调度。先暂停向旧
 
 **为什么。** 等待中的工作流（等回答的小Pai运行、每小时一次的重扫和每天一次的清理计时器、钉钉投递重试）在 Worker 换代码后，会用新代码把整段历史重放一遍。新代码给出的命令顺序和历史不一致时，这个工作流就卡在 “Nondeterminism error” 上，后面的工作都不会再做。
 
-**什么算工作流代码。** `server/pdos_next/workflows/worker.py` 里 `registered_workflows()` 列出的 16 个类，以及它们的 `run`、signal、query 方法里决定命令顺序的逻辑。Activity 的实现不算（每次执行都重新读业务事实），但 Activity 的名字、参数和返回结构要保持兼容。
+**什么算工作流代码。** `server/pdos_next/workflows/worker.py` 里 `registered_workflows()` 列出的 21 个类（2026-11-26 核对），以及它们的 `run`、signal、query 方法里决定命令顺序的逻辑。Activity 的实现不算（每次执行都重新读业务事实），但 Activity 的名字、参数和返回结构要保持兼容。
 
 **规则。**
 1. 增删或调换 `execute_activity`、`sleep`、`wait_condition`、子工作流、`continue_as_new`，或改变它们的条件，都要放在 `workflow.patched("<改动名-v1>")` 后面：

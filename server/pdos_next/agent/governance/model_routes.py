@@ -48,11 +48,15 @@ class ModelBindings:
         revision = session.scalar(
             text("SELECT kernel_model_configuration_lock(:tenant)"), {"tenant": scope.tenant_id}
         )
+        # D51 停 LLM: keep the registered reason (public code stays SOURCE_UNAVAILABLE) so
+        # the failed run tells its requester to ask the administrator, not to retry later.
         if revision is None:
-            raise DomainError("SOURCE_UNAVAILABLE", "模型配置尚未登记。")
+            raise DomainError("MODEL_NOT_CONFIGURED", "租户还没有配置可用的模型。")
         version = SessionConfigurationStore(session).current(scope.tenant_id)
-        if version is None or not version.enabled:
-            raise DomainError("SOURCE_UNAVAILABLE", "当前租户模型尚未启用。")
+        if version is None:
+            raise DomainError("MODEL_NOT_CONFIGURED", "租户还没有配置可用的模型。")
+        if not version.enabled:
+            raise DomainError("MODEL_DISABLED", "租户当前的模型已停用。")
         run = session.get(AgentRun, scope.run_id) if getattr(scope, "run_id", None) else None
         versions = run.versions if run is not None and run.tenant_id == scope.tenant_id else {}
         isolation = getattr(scope, "isolation", "main")

@@ -1,0 +1,337 @@
+{
+ "files": {
+  "tests/agent/enterprise_search/test_action_taint_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 66.9,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 58.44s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_assistant_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 31.7,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 24.13s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_business_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 76.7,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 68.65s (0:01:08)"
+   ]
+  },
+  "tests/agent/enterprise_search/test_citation_inheritance_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 44.4,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 37.10s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_embedding_projection_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 17.7,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 10.04s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_embedding_query_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 34.3,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 26.44s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_knowledge_dependencies_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 34.0,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 26.15s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_scope_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 64.5,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 56.77s"
+   ]
+  },
+  "tests/agent/kernel/test_answer_outbox_pg.py": {
+   "rc": 0,
+   "seconds": 37.2,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 29.67s"
+   ]
+  },
+  "tests/agent/kernel/test_category_adoption_graph_plugin_pg.py": {
+   "rc": 0,
+   "seconds": 19.4,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 12.29s"
+   ]
+  },
+  "tests/agent/kernel/test_evidence_subtask_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 27.3,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 20.18s"
+   ]
+  },
+  "tests/agent/kernel/test_mcp_graph_plugin_pg.py": {
+   "rc": 0,
+   "seconds": 25.9,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 18.83s"
+   ]
+  },
+  "tests/agent/kernel/test_project_current_context_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 31.8,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 24.22s"
+   ]
+  },
+  "tests/agent/kernel/test_public_temporal_domain.py": {
+   "rc": 0,
+   "seconds": 31.3,
+   "tests": 2,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "2 passed in 23.92s"
+   ]
+  },
+  "tests/agent/memory/test_memory_index_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 12.7,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 5.70s"
+   ]
+  },
+  "tests/agent/memory/test_memory_vectors_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 22.9,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 15.44s"
+   ]
+  },
+  "tests/automations/pg/test_personal_summary_graph_plugin_pg.py": {
+   "rc": 0,
+   "seconds": 82.2,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 74.87s (0:01:14)"
+   ]
+  },
+  "tests/integrations/dingtalk/test_official_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 140.6,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 133.02s (0:02:13)"
+   ]
+  },
+  "tests/integrations/dingtalk/test_summary_delivery_pg.py": {
+   "rc": 0,
+   "seconds": 93.0,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 84.95s (0:01:24)"
+   ]
+  },
+  "tests/ops/test_tracing.py": {
+   "rc": 0,
+   "seconds": 7.5,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 1.03s"
+   ]
+  },
+  "tests/ops/test_worker_metrics.py": {
+   "rc": 0,
+   "seconds": 7.2,
+   "tests": 11,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "11 passed in 0.78s"
+   ]
+  },
+  "tests/projects/discussions_pg/test_agent_thread_temporal.py": {
+   "rc": 0,
+   "seconds": 14.4,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 7.49s"
+   ]
+  },
+  "tests/projects/npi/test_automatic_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 123.5,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 115.44s (0:01:55)"
+   ]
+  },
+  "tests/quality/issues/test_temporal_and_nature.py": {
+   "rc": 0,
+   "seconds": 6.6,
+   "tests": 7,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "7 passed in 0.20s"
+   ]
+  },
+  "tests/workflows/test_graph_plugin_pilot.py": {
+   "rc": 0,
+   "seconds": 65.5,
+   "tests": 7,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "7 passed in 58.98s"
+   ]
+  },
+  "tests/workflows/test_worker_shutdown.py": {
+   "rc": 0,
+   "seconds": 10.8,
+   "tests": 13,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "13 passed in 4.45s"
+   ]
+  },
+  "tests/workflows/test_xiaopai_upgrade.py": {
+   "rc": 0,
+   "seconds": 8.2,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 1.57s"
+   ]
+  }
+ },
+ "started": "2026-11-27T11:30:51",
+ "totals": {
+  "tests": 81,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0
+ },
+ "timeouts": [],
+ "finished": "2026-11-27T11:49:49"
+}

@@ -1,0 +1,602 @@
+{
+ "files": {
+  "tests/agent/enterprise_search/test_action_footprint_temporal_pg.py": {
+   "rc": 1,
+   "seconds": 292.7,
+   "tests": 3,
+   "failures": 2,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.agent.enterprise_search.test_action_footprint_temporal_pg::test_child_new_private_context_cannot_become_a_shared_candidate_through_special_guard",
+    "tests.agent.enterprise_search.test_action_footprint_temporal_pg::test_private_native_target_preserves_explicit_citations_without_binding_uncited_context"
+   ],
+   "tail": [
+    "/opt/homebrew/Caskroom/miniforge/base/lib/python3.12/asyncio/timeouts.py:115: TimeoutError",
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/tests/agent/enterprise_search/verification_action_harness.py:264: AssertionError: {'run_id': 'cb838371-3eab-43cf-8010-a3f87939188c', 'status': 'partial'}",
+    "FAILED tests/agent/enterprise_search/test_action_footprint_temporal_pg.py::test_child_new_private_context_cannot_become_a_shared_candidate_through_special_guard",
+    "FAILED tests/agent/enterprise_search/test_action_footprint_temporal_pg.py::test_private_native_target_preserves_explicit_citations_without_binding_uncited_context",
+    "2 failed, 1 passed in 283.54s (0:04:43)"
+   ]
+  },
+  "tests/agent/enterprise_search/test_action_taint_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 63.8,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 55.12s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_assistant_depth_temporal_pg.py": {
+   "rc": 1,
+   "seconds": 28.4,
+   "tests": 1,
+   "failures": 1,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.agent.enterprise_search.test_assistant_depth_temporal_pg::test_public_fast_then_deep_same_session_uses_actual_claim_limits_and_idempotent_replay"
+   ],
+   "tail": [
+    "ERROR    pdos_next.agent.governance.gateway:gateway.py:609 Model call failed locally after dispatch (KeyError):",
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/tests/agent/enterprise_search/verification_action_harness.py:264: AssertionError: {'run_id': '2c3f85b6-33d8-48b4-9868-f26f38332a3f', 'status': 'partial'}",
+    "FAILED tests/agent/enterprise_search/test_assistant_depth_temporal_pg.py::test_public_fast_then_deep_same_session_uses_actual_claim_limits_and_idempotent_replay",
+    "1 failed in 20.37s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_assistant_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 28.7,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 21.24s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_business_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 65.4,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 57.72s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_citation_inheritance_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 46.6,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 39.18s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_comparison_temporal_pg.py": {
+   "rc": 1,
+   "seconds": 36.8,
+   "tests": 1,
+   "failures": 1,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.agent.enterprise_search.test_comparison_temporal_pg::test_http_document_pair_reaches_verified_differences_and_idempotent_private_table"
+   ],
+   "tail": [
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/tests/agent/enterprise_search/test_assistant_temporal_pg.py:137: AssertionError: {'run_id': 'c8f94ea7-81ee-4978-ab6b-f2c6db0090ef', 'status': 'partial'}",
+    "FAILED tests/agent/enterprise_search/test_comparison_temporal_pg.py::test_http_document_pair_reaches_verified_differences_and_idempotent_private_table",
+    "1 failed in 28.68s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_embedding_projection_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 18.0,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 9.87s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_embedding_query_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 34.4,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 26.75s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_execution_records_pg.py": {
+   "rc": 1,
+   "seconds": 154.8,
+   "tests": 2,
+   "failures": 1,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.agent.enterprise_search.test_execution_records_pg::test_professional_record_runs_through_authenticated_temporal_and_fixed_source"
+   ],
+   "tail": [
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/tests/agent/enterprise_search/test_assistant_temporal_pg.py:160: assert 'SYNTHETIC_N...RCE_20261028' not in 'WorkflowHis...d: 75\\n}\\n])'",
+    "FAILED tests/agent/enterprise_search/test_execution_records_pg.py::test_professional_record_runs_through_authenticated_temporal_and_fixed_source",
+    "1 failed, 1 passed in 145.79s (0:02:25)"
+   ]
+  },
+  "tests/agent/enterprise_search/test_knowledge_dependencies_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 36.7,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 28.48s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_recovery_temporal_pg.py": {
+   "rc": 1,
+   "seconds": 71.5,
+   "tests": 1,
+   "failures": 1,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.agent.enterprise_search.test_recovery_temporal_pg::test_nine_family_fixed_batches_survive_worker_restart_without_replanning"
+   ],
+   "tail": [
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/tests/agent/enterprise_search/test_recovery_temporal_pg.py:79: TypeError: Activities.__init__() takes 3 positional arguments but 4 were given",
+    "FAILED tests/agent/enterprise_search/test_recovery_temporal_pg.py::test_nine_family_fixed_batches_survive_worker_restart_without_replanning",
+    "1 failed in 62.21s (0:01:02)"
+   ]
+  },
+  "tests/agent/enterprise_search/test_relations_temporal_pg.py": {
+   "rc": 1,
+   "seconds": 67.2,
+   "tests": 1,
+   "failures": 1,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.agent.enterprise_search.test_relations_temporal_pg::test_registered_relationship_reaches_fixed_source_and_continues_without_new_search"
+   ],
+   "tail": [
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/tests/agent/enterprise_search/test_assistant_temporal_pg.py:160: assert 'Synthetic definite failure' not in 'WorkflowHis...d: 75\\n}\\n])'",
+    "FAILED tests/agent/enterprise_search/test_relations_temporal_pg.py::test_registered_relationship_reaches_fixed_source_and_continues_without_new_search",
+    "1 failed in 58.95s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_scope_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 61.6,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 53.92s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_temporal_pg.py": {
+   "rc": 1,
+   "seconds": 11.1,
+   "tests": 1,
+   "failures": 1,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.agent.enterprise_search.test_temporal_pg::test_projection_retries_after_worker_restart_without_model_or_raw_temporal_payload"
+   ],
+   "tail": [
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/tests/agent/enterprise_search/test_temporal_pg.py:66: TypeError: Activities.__init__() takes 3 positional arguments but 4 were given",
+    "FAILED tests/agent/enterprise_search/test_temporal_pg.py::test_projection_retries_after_worker_restart_without_model_or_raw_temporal_payload",
+    "1 failed in 3.56s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_verification_action_temporal_pg.py": {
+   "rc": 1,
+   "seconds": 572.8,
+   "tests": 6,
+   "failures": 6,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.agent.enterprise_search.test_verification_action_temporal_pg::test_actual_verification_chain_recovers_lost_responses_without_second_model",
+    "tests.agent.enterprise_search.test_verification_action_temporal_pg::test_missing_count_interrupts_real_graph_and_only_explicit_answer_becomes_three",
+    "tests.agent.enterprise_search.test_verification_action_temporal_pg::test_actual_authority_changes_block_native_adoption_at_each_boundary[aux_permission-before_preview]",
+    "tests.agent.enterprise_search.test_verification_action_temporal_pg::test_actual_authority_changes_block_native_adoption_at_each_boundary[aux_permission-after_preview]",
+    "tests.agent.enterprise_search.test_verification_action_temporal_pg::test_actual_authority_changes_block_native_adoption_at_each_boundary[execution_version-after_preview]",
+    "tests.agent.enterprise_search.test_verification_action_temporal_pg::test_actual_authority_changes_block_native_adoption_at_each_boundary[aux_permission-after_preparation]"
+   ],
+   "tail": [
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/tests/agent/enterprise_search/verification_action_harness.py:264: AssertionError: {'run_id': '5b3f04d6-f816-4bc3-96a5-82dda7ead470', 'status': 'partial'}",
+    "FAILED tests/agent/enterprise_search/test_verification_action_temporal_pg.py::test_actual_verification_chain_recovers_lost_responses_without_second_model",
+    "FAILED tests/agent/enterprise_search/test_verification_action_temporal_pg.py::test_missing_count_interrupts_real_graph_and_only_explicit_answer_becomes_three",
+    "FAILED tests/agent/enterprise_search/test_verification_action_temporal_pg.py::test_actual_authority_changes_block_native_adoption_at_each_boundary[aux_permission-before_preview]",
+    "FAILED tests/agent/enterprise_search/test_verification_action_temporal_pg.py::test_actual_authority_changes_block_native_adoption_at_each_boundary[aux_permission-after_preview]",
+    "FAILED tests/agent/enterprise_search/test_verification_action_temporal_pg.py::test_actual_authority_changes_block_native_adoption_at_each_boundary[execution_version-after_preview]",
+    "FAILED tests/agent/enterprise_search/test_verification_action_temporal_pg.py::test_actual_authority_changes_block_native_adoption_at_each_boundary[aux_permission-after_preparation]",
+    "6 failed in 563.61s (0:09:23)"
+   ]
+  },
+  "tests/agent/enterprise_search/test_work_followup_temporal_pg.py": {
+   "rc": 1,
+   "seconds": 345.6,
+   "tests": 4,
+   "failures": 3,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.agent.enterprise_search.test_work_followup_temporal_pg::test_task_follows_real_answer_clarification_native_create_assign_and_fresh_work_state[setup0]",
+    "tests.agent.enterprise_search.test_work_followup_temporal_pg::test_explicit_child_read_of_new_private_b_cannot_enter_a_shared_task_candidate[setup0]",
+    "tests.agent.enterprise_search.test_work_followup_temporal_pg::test_native_original_withdrawal_blocks_the_already_prepared_human_create[setup0]"
+   ],
+   "tail": [
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/tests/agent/enterprise_search/verification_action_harness.py:264: AssertionError: {'run_id': 'ba69dfe9-7a2c-4932-be3e-1246e331c526', 'status': 'partial'}",
+    "FAILED tests/agent/enterprise_search/test_work_followup_temporal_pg.py::test_task_follows_real_answer_clarification_native_create_assign_and_fresh_work_state[setup0]",
+    "FAILED tests/agent/enterprise_search/test_work_followup_temporal_pg.py::test_explicit_child_read_of_new_private_b_cannot_enter_a_shared_task_candidate[setup0]",
+    "FAILED tests/agent/enterprise_search/test_work_followup_temporal_pg.py::test_native_original_withdrawal_blocks_the_already_prepared_human_create[setup0]",
+    "3 failed, 1 passed in 335.15s (0:05:35)"
+   ]
+  },
+  "tests/agent/kernel/test_answer_outbox_pg.py": {
+   "rc": 0,
+   "seconds": 45.3,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 37.10s"
+   ]
+  },
+  "tests/agent/kernel/test_category_adoption_graph_plugin_pg.py": {
+   "rc": 0,
+   "seconds": 20.7,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 12.95s"
+   ]
+  },
+  "tests/agent/kernel/test_context_x3_temporal_pg.py": {
+   "rc": 1,
+   "seconds": 44.9,
+   "tests": 1,
+   "failures": 1,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.agent.kernel.test_context_x3_temporal_pg::test_actual_http_temporal_32k_cleanup_preserves_ledger_then_worker_resume_does_not_regrow"
+   ],
+   "tail": [
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/tests/agent/kernel/context_x3_temporal_harness.py:67: AssertionError: {'status': 'partial', 'after': 46, 'next_cursor': 48, 'recent_types': ['tool_finished', 'model_started', 'egress_checked', 'context_observed', 'tool_started', 'model_started', 'egress_checked', 'context_observed']}",
+    "FAILED tests/agent/kernel/test_context_x3_temporal_pg.py::test_actual_http_temporal_32k_cleanup_preserves_ledger_then_worker_resume_does_not_regrow",
+    "1 failed in 36.71s"
+   ]
+  },
+  "tests/agent/kernel/test_evidence_subtask_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 29.1,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 21.33s"
+   ]
+  },
+  "tests/agent/kernel/test_mcp_graph_plugin_pg.py": {
+   "rc": 0,
+   "seconds": 27.1,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 19.72s"
+   ]
+  },
+  "tests/agent/kernel/test_minimax_process.py": {
+   "rc": 1,
+   "seconds": 20.5,
+   "tests": 1,
+   "failures": 1,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.agent.kernel.test_minimax_process::test_default_minimax_wire_restarts_question_and_creates_one_actual_t1_proposal"
+   ],
+   "tail": [
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/tests/agent/kernel/test_worker_process_recovery.py:42: AssertionError: Worker exited; inspect its private synthetic log",
+    "FAILED tests/agent/kernel/test_minimax_process.py::test_default_minimax_wire_restarts_question_and_creates_one_actual_t1_proposal",
+    "1 failed in 12.51s"
+   ]
+  },
+  "tests/agent/kernel/test_project_current_context_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 30.3,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 22.05s"
+   ]
+  },
+  "tests/agent/kernel/test_public_temporal_domain.py": {
+   "rc": 0,
+   "seconds": 37.1,
+   "tests": 2,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "2 passed in 28.85s"
+   ]
+  },
+  "tests/agent/kernel/test_research_runtime_process.py": {
+   "rc": 1,
+   "seconds": 692.2,
+   "tests": 4,
+   "failures": 4,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.agent.kernel.test_research_runtime_process::test_default_research_worker_retains_child_checkpoint_and_actual_snapshot[api]",
+    "tests.agent.kernel.test_research_runtime_process::test_default_research_worker_retains_child_checkpoint_and_actual_snapshot[browser_success]",
+    "tests.agent.kernel.test_research_runtime_process::test_default_research_worker_retains_child_checkpoint_and_actual_snapshot[browser_recovery]",
+    "tests.agent.kernel.test_research_runtime_process::test_default_research_worker_retains_child_checkpoint_and_actual_snapshot[restart]"
+   ],
+   "tail": [
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/tests/agent/kernel/test_research_runtime_process.py:280: AssertionError: {'run_id': '3b5b5496-c400-4024-991b-67f8f0688f7b', 'goal': 'Synthetic default host public research', 'session_id': '686f6b48-2fb8-4475-914d-12dbf50d3ed9', 'conversation': {'previous_run_id': None, 'next_run_id': None}, ...}",
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/tests/agent/kernel/test_worker_process_recovery.py:47: AssertionError: Actual Worker/Temporal state did not reach the expected checkpoint",
+    "FAILED tests/agent/kernel/test_research_runtime_process.py::test_default_research_worker_retains_child_checkpoint_and_actual_snapshot[api]",
+    "FAILED tests/agent/kernel/test_research_runtime_process.py::test_default_research_worker_retains_child_checkpoint_and_actual_snapshot[browser_success]",
+    "FAILED tests/agent/kernel/test_research_runtime_process.py::test_default_research_worker_retains_child_checkpoint_and_actual_snapshot[browser_recovery]",
+    "FAILED tests/agent/kernel/test_research_runtime_process.py::test_default_research_worker_retains_child_checkpoint_and_actual_snapshot[restart]",
+    "4 failed in 681.75s (0:11:21)"
+   ]
+  },
+  "tests/agent/kernel/test_work_state_candidates_temporal_pg.py": {
+   "rc": 1,
+   "seconds": 127.7,
+   "tests": 1,
+   "failures": 1,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.agent.kernel.test_work_state_candidates_temporal_pg::test_actual_main_graph_verification_candidate_is_carried_without_a_second_model"
+   ],
+   "tail": [
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/tests/agent/enterprise_search/verification_action_harness.py:264: AssertionError: {'run_id': 'f8f8b89d-62c5-4a90-85ba-0aca81278adc', 'status': 'partial'}",
+    "FAILED tests/agent/kernel/test_work_state_candidates_temporal_pg.py::test_actual_main_graph_verification_candidate_is_carried_without_a_second_model",
+    "1 failed in 119.21s (0:01:59)"
+   ]
+  },
+  "tests/agent/memory/test_memory_index_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 15.4,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 6.66s"
+   ]
+  },
+  "tests/agent/memory/test_memory_vectors_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 27.3,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 18.36s"
+   ]
+  },
+  "tests/automations/pg/test_personal_summary_graph_plugin_pg.py": {
+   "rc": 0,
+   "seconds": 82.0,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 73.64s (0:01:13)"
+   ]
+  },
+  "tests/automations/pg/test_service_temporal_pg.py": {
+   "rc": 1,
+   "seconds": 22.2,
+   "tests": 1,
+   "failures": 1,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.automations.pg.test_service_temporal_pg::test_actual_schedule_timer_survives_own_worker_restart_and_http_pause"
+   ],
+   "tail": [
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/tests/automations/pg/test_service_temporal_pg.py:163: assert datetime.datetime(2026, 11, 27, 17, 40, 18, 679949, tzinfo=datetime.timezone.utc) < datetime.datetime(2026, 11, 27, 17, 40, 17, 459101, tzinfo=datetime.timezone.utc)",
+    "FAILED tests/automations/pg/test_service_temporal_pg.py::test_actual_schedule_timer_survives_own_worker_restart_and_http_pause",
+    "1 failed in 14.41s"
+   ]
+  },
+  "tests/integrations/dingtalk/test_channel_temporal_pg.py": {
+   "rc": 1,
+   "seconds": 80.7,
+   "tests": 1,
+   "failures": 1,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.integrations.dingtalk.test_channel_temporal_pg::test_same_xiaopai_native_run_private_answer_group_share_and_lost_receipt"
+   ],
+   "tail": [
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/server/.venv/lib/python3.12/site-packages/sqlalchemy/orm/loading.py:1633: sqlalchemy.orm.exc.DetachedInstanceError: Instance <Binding at 0x17d3653a0> is not bound to a Session; attribute refresh operation cannot proceed (Background on this error at: https://sqlalche.me/e/21/bhk3)",
+    "FAILED tests/integrations/dingtalk/test_channel_temporal_pg.py::test_same_xiaopai_native_run_private_answer_group_share_and_lost_receipt",
+    "1 failed in 72.56s (0:01:12)"
+   ]
+  },
+  "tests/integrations/dingtalk/test_official_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 144.2,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 135.37s (0:02:15)"
+   ]
+  },
+  "tests/integrations/dingtalk/test_summary_delivery_pg.py": {
+   "rc": 0,
+   "seconds": 102.1,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 92.33s (0:01:32)"
+   ]
+  },
+  "tests/ops/test_tracing.py": {
+   "rc": 0,
+   "seconds": 9.2,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 1.24s"
+   ]
+  },
+  "tests/ops/test_worker_metrics.py": {
+   "rc": 0,
+   "seconds": 8.8,
+   "tests": 11,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "11 passed in 0.95s"
+   ]
+  },
+  "tests/projects/discussions_pg/test_agent_thread_temporal.py": {
+   "rc": 0,
+   "seconds": 18.0,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 9.88s"
+   ]
+  },
+  "tests/projects/npi/test_automatic_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 160.2,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 149.56s (0:02:29)"
+   ]
+  },
+  "tests/quality/issues/test_temporal_and_nature.py": {
+   "rc": 0,
+   "seconds": 10.0,
+   "tests": 7,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "7 passed in 0.23s"
+   ]
+  },
+  "tests/workflows/test_graph_plugin_pilot.py": {
+   "rc": 0,
+   "seconds": 70.5,
+   "tests": 7,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "7 passed in 61.80s (0:01:01)"
+   ]
+  },
+  "tests/workflows/test_worker_shutdown.py": {
+   "rc": 0,
+   "seconds": 13.7,
+   "tests": 13,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "13 passed in 4.92s"
+   ]
+  },
+  "tests/workflows/test_xiaopai_upgrade.py": {
+   "rc": 0,
+   "seconds": 11.5,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 2.10s"
+   ]
+  }
+ },
+ "started": "2026-11-27T08:47:42",
+ "totals": {
+  "tests": 110,
+  "failures": 26,
+  "errors": 0,
+  "skipped": 0
+ },
+ "timeouts": [],
+ "finished": "2026-11-27T09:50:49"
+}

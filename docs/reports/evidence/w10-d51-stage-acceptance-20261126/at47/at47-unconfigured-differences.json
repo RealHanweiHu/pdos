@@ -1,0 +1,1385 @@
+{
+  "test_results": [
+    {
+      "path": ".runs[0].authority.disposition_decide.fact_refs",
+      "backup": [
+        {
+          "id": "197c6107-8976-4d12-b077-5f37c49f0e40",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "197c6107-8976-4d12-b077-5f37c49f0e40",
+          "fact_sha256": "1d8ee40d2d8256ba6270490e9a69ddf35ac48d0f9729bdf36103a1a4a00772dd",
+          "state": "active",
+          "operations": [
+            "npi.control_plan.record",
+            "npi.manufacturing_baseline.publish",
+            "npi.manufacturing_baseline.record",
+            "npi.work_instruction.record"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:03.182565+00:00",
+          "valid_until": "2026-11-27T19:14:03.182565+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "e279353d-79f5-4393-9a51-b7919827b764",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "e279353d-79f5-4393-9a51-b7919827b764",
+          "fact_sha256": "781c5eb528562a0da81008529d725c077226ca4b322e4bdd2f9c4a890434e2be",
+          "state": "active",
+          "operations": [
+            "release.engineering.approve",
+            "release.policy.import"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:37.394338+00:00",
+          "valid_until": "2026-11-27T19:14:37.394338+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "9d5644bf-30bc-4f59-a77b-556327a908b2",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "9d5644bf-30bc-4f59-a77b-556327a908b2",
+          "fact_sha256": "75cb88fe44401c31b42c4862b7965f8a3180cacbd3bf6d8e4b44428d09a3b141",
+          "state": "active",
+          "operations": [
+            "build.manufacturing.authorize",
+            "build.start"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "3c8a7176-86a3-444c-b59e-3c3efd7bac8f",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "3c8a7176-86a3-444c-b59e-3c3efd7bac8f",
+          "fact_sha256": "ec1bb2fe8ba31cca0ee8116881837a91b777b28729a5a921e382d90a66502215",
+          "state": "active",
+          "operations": [
+            "release.engineering.approve",
+            "release.policy.import"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:37.394338+00:00",
+          "valid_until": "2026-11-27T19:14:37.394338+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "f0ca9bb6-1a18-4aba-919d-70d5bd377fe0",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "f0ca9bb6-1a18-4aba-919d-70d5bd377fe0",
+          "fact_sha256": "5a35a3d51e88030a3fac9593f756f6ce9be4d2109e0e5c5fc58f529733197acb",
+          "state": "active",
+          "operations": [
+            "build.engineering.authorize"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "4e03a143-9389-495a-b9b2-82d2e9563758",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "4e03a143-9389-495a-b9b2-82d2e9563758",
+          "fact_sha256": "17ebb142be1f9750e030d411e1a9be2c43e5efe1ef97e8750030637b10a1713f",
+          "state": "active",
+          "operations": [
+            "npi.control_plan.record",
+            "npi.manufacturing_baseline.publish",
+            "npi.manufacturing_baseline.record",
+            "npi.work_instruction.record"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:03.182565+00:00",
+          "valid_until": "2026-11-27T19:14:03.182565+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "42258621-1865-4005-a0be-408285fae39c",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "42258621-1865-4005-a0be-408285fae39c",
+          "fact_sha256": "cce92df127d525f7c9e1f41a2ab76a4d7dfc9f9d92a08925e19b71717cb55ba4",
+          "state": "active",
+          "operations": [
+            "build.sample.readiness.record"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "6331e3b5-c777-47d0-b6ac-bb615d178840",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "6331e3b5-c777-47d0-b6ac-bb615d178840",
+          "fact_sha256": "320c49f379e925798c319829659d9f00960aa4439464e36be86a28fdf2db8af7",
+          "state": "active",
+          "operations": [
+            "integration.handoff.authorize"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:38.499914+00:00",
+          "valid_until": "2026-11-27T19:09:38.499914+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "e7b3470d-6fde-4b68-a64d-f6130c058e40",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "e7b3470d-6fde-4b68-a64d-f6130c058e40",
+          "fact_sha256": "0342375c8c09f5912141f3411c05eeeca6550bb4ca7a60a550cef13e870ac485",
+          "state": "active",
+          "operations": [
+            "build.manufacturing.authorize",
+            "build.start"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "243d4669-60ea-4ca8-81ae-5dde9ed400b7",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "243d4669-60ea-4ca8-81ae-5dde9ed400b7",
+          "fact_sha256": "2ec4d8d554b334b31d51f24ed28976a4feda5630364e3d05968a1092eb1d1b51",
+          "state": "active",
+          "operations": [
+            "integration.handoff.authorize"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:38.499914+00:00",
+          "valid_until": "2026-11-27T19:09:38.499914+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "0220ff5f-4730-419f-a848-4580d41ee73e",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "0220ff5f-4730-419f-a848-4580d41ee73e",
+          "fact_sha256": "06698f7284a35184b3677781644cd876d4020091efeb2c078aaf80e70b62bdcc",
+          "state": "active",
+          "operations": [
+            "build.sample.readiness.record"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "9b661dfa-b58a-4f23-8ef8-aa209f3c7bd3",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "9b661dfa-b58a-4f23-8ef8-aa209f3c7bd3",
+          "fact_sha256": "a5b2e5a18dc3d0a69d9e423fb9b19e4dd51035cf99b796065de6795cdbb60d12",
+          "state": "active",
+          "operations": [
+            "build.engineering.authorize"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        }
+      ],
+      "restored": []
+    },
+    {
+      "path": ".runs[0].authority.disposition_decide.facts_revision",
+      "backup": "4320ad84c8673b8a0ee176998a58c6499e72be0c7fc0f2ff1a953f2d712a6080",
+      "restored": "c5be835a79609d047bc43366437b3e6df36cffff79d42629b0e679e51b8f4629"
+    },
+    {
+      "path": ".runs[0].authority.disposition_decide.reason_codes",
+      "backup": [
+        "PROFESSIONAL_DUTY_REQUIRED",
+        "PROFESSIONAL_QUALIFICATION_REQUIRED"
+      ],
+      "restored": [
+        "PROFESSIONAL_DUTY_REQUIRED",
+        "PROFESSIONAL_QUALIFICATION_REQUIRED",
+        "SYNTHETIC_AUTHORITY_NOT_ALLOWED",
+        "TRUSTED_ISSUER_UNAVAILABLE"
+      ]
+    },
+    {
+      "path": ".runs[0].authority.disposition_decide.required_source_read_set",
+      "backup": [
+        {
+          "artifact_id": "51a1a050-3c32-42cd-bb05-ca794d8a140f",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "6a3b4ea1-bd1b-42ee-9a5b-416a8a406868",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "847633f8-fbbb-4a94-a410-eacc61af981b",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "a322d5ba-beb3-4be7-9fb2-8255562a2012",
+          "expected_revision": 1
+        }
+      ],
+      "restored": []
+    },
+    {
+      "path": ".runs[0].authority.result_compute.fact_refs",
+      "backup": [
+        {
+          "id": "197c6107-8976-4d12-b077-5f37c49f0e40",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "197c6107-8976-4d12-b077-5f37c49f0e40",
+          "fact_sha256": "1d8ee40d2d8256ba6270490e9a69ddf35ac48d0f9729bdf36103a1a4a00772dd",
+          "state": "active",
+          "operations": [
+            "npi.control_plan.record",
+            "npi.manufacturing_baseline.publish",
+            "npi.manufacturing_baseline.record",
+            "npi.work_instruction.record"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:03.182565+00:00",
+          "valid_until": "2026-11-27T19:14:03.182565+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "e279353d-79f5-4393-9a51-b7919827b764",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "e279353d-79f5-4393-9a51-b7919827b764",
+          "fact_sha256": "781c5eb528562a0da81008529d725c077226ca4b322e4bdd2f9c4a890434e2be",
+          "state": "active",
+          "operations": [
+            "release.engineering.approve",
+            "release.policy.import"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:37.394338+00:00",
+          "valid_until": "2026-11-27T19:14:37.394338+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "9d5644bf-30bc-4f59-a77b-556327a908b2",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "9d5644bf-30bc-4f59-a77b-556327a908b2",
+          "fact_sha256": "75cb88fe44401c31b42c4862b7965f8a3180cacbd3bf6d8e4b44428d09a3b141",
+          "state": "active",
+          "operations": [
+            "build.manufacturing.authorize",
+            "build.start"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "3c8a7176-86a3-444c-b59e-3c3efd7bac8f",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "3c8a7176-86a3-444c-b59e-3c3efd7bac8f",
+          "fact_sha256": "ec1bb2fe8ba31cca0ee8116881837a91b777b28729a5a921e382d90a66502215",
+          "state": "active",
+          "operations": [
+            "release.engineering.approve",
+            "release.policy.import"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:37.394338+00:00",
+          "valid_until": "2026-11-27T19:14:37.394338+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "f0ca9bb6-1a18-4aba-919d-70d5bd377fe0",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "f0ca9bb6-1a18-4aba-919d-70d5bd377fe0",
+          "fact_sha256": "5a35a3d51e88030a3fac9593f756f6ce9be4d2109e0e5c5fc58f529733197acb",
+          "state": "active",
+          "operations": [
+            "build.engineering.authorize"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "4e03a143-9389-495a-b9b2-82d2e9563758",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "4e03a143-9389-495a-b9b2-82d2e9563758",
+          "fact_sha256": "17ebb142be1f9750e030d411e1a9be2c43e5efe1ef97e8750030637b10a1713f",
+          "state": "active",
+          "operations": [
+            "npi.control_plan.record",
+            "npi.manufacturing_baseline.publish",
+            "npi.manufacturing_baseline.record",
+            "npi.work_instruction.record"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:03.182565+00:00",
+          "valid_until": "2026-11-27T19:14:03.182565+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "42258621-1865-4005-a0be-408285fae39c",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "42258621-1865-4005-a0be-408285fae39c",
+          "fact_sha256": "cce92df127d525f7c9e1f41a2ab76a4d7dfc9f9d92a08925e19b71717cb55ba4",
+          "state": "active",
+          "operations": [
+            "build.sample.readiness.record"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "6331e3b5-c777-47d0-b6ac-bb615d178840",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "6331e3b5-c777-47d0-b6ac-bb615d178840",
+          "fact_sha256": "320c49f379e925798c319829659d9f00960aa4439464e36be86a28fdf2db8af7",
+          "state": "active",
+          "operations": [
+            "integration.handoff.authorize"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:38.499914+00:00",
+          "valid_until": "2026-11-27T19:09:38.499914+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "e7b3470d-6fde-4b68-a64d-f6130c058e40",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "e7b3470d-6fde-4b68-a64d-f6130c058e40",
+          "fact_sha256": "0342375c8c09f5912141f3411c05eeeca6550bb4ca7a60a550cef13e870ac485",
+          "state": "active",
+          "operations": [
+            "build.manufacturing.authorize",
+            "build.start"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "243d4669-60ea-4ca8-81ae-5dde9ed400b7",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "243d4669-60ea-4ca8-81ae-5dde9ed400b7",
+          "fact_sha256": "2ec4d8d554b334b31d51f24ed28976a4feda5630364e3d05968a1092eb1d1b51",
+          "state": "active",
+          "operations": [
+            "integration.handoff.authorize"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:38.499914+00:00",
+          "valid_until": "2026-11-27T19:09:38.499914+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "0220ff5f-4730-419f-a848-4580d41ee73e",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "0220ff5f-4730-419f-a848-4580d41ee73e",
+          "fact_sha256": "06698f7284a35184b3677781644cd876d4020091efeb2c078aaf80e70b62bdcc",
+          "state": "active",
+          "operations": [
+            "build.sample.readiness.record"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "9b661dfa-b58a-4f23-8ef8-aa209f3c7bd3",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "9b661dfa-b58a-4f23-8ef8-aa209f3c7bd3",
+          "fact_sha256": "a5b2e5a18dc3d0a69d9e423fb9b19e4dd51035cf99b796065de6795cdbb60d12",
+          "state": "active",
+          "operations": [
+            "build.engineering.authorize"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        }
+      ],
+      "restored": []
+    },
+    {
+      "path": ".runs[0].authority.result_compute.facts_revision",
+      "backup": "9c08dd2deea5317708ff969cbee98125e761f40697fa9cc796730476c4267e33",
+      "restored": "058024a8631320ad8b693579c1b90f8e4f934b78eea49f1f4696d6286c149d86"
+    },
+    {
+      "path": ".runs[0].authority.result_compute.reason_codes",
+      "backup": [
+        "PROFESSIONAL_DUTY_REQUIRED",
+        "PROFESSIONAL_QUALIFICATION_REQUIRED"
+      ],
+      "restored": [
+        "PROFESSIONAL_DUTY_REQUIRED",
+        "PROFESSIONAL_QUALIFICATION_REQUIRED",
+        "SYNTHETIC_AUTHORITY_NOT_ALLOWED",
+        "TRUSTED_ISSUER_UNAVAILABLE"
+      ]
+    },
+    {
+      "path": ".runs[0].authority.result_compute.required_source_read_set",
+      "backup": [
+        {
+          "artifact_id": "51a1a050-3c32-42cd-bb05-ca794d8a140f",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "6a3b4ea1-bd1b-42ee-9a5b-416a8a406868",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "847633f8-fbbb-4a94-a410-eacc61af981b",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "a322d5ba-beb3-4be7-9fb2-8255562a2012",
+          "expected_revision": 1
+        }
+      ],
+      "restored": []
+    },
+    {
+      "path": ".runs[0].authority.results_import.fact_refs",
+      "backup": [
+        {
+          "id": "197c6107-8976-4d12-b077-5f37c49f0e40",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "197c6107-8976-4d12-b077-5f37c49f0e40",
+          "fact_sha256": "1d8ee40d2d8256ba6270490e9a69ddf35ac48d0f9729bdf36103a1a4a00772dd",
+          "state": "active",
+          "operations": [
+            "npi.control_plan.record",
+            "npi.manufacturing_baseline.publish",
+            "npi.manufacturing_baseline.record",
+            "npi.work_instruction.record"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:03.182565+00:00",
+          "valid_until": "2026-11-27T19:14:03.182565+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "e279353d-79f5-4393-9a51-b7919827b764",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "e279353d-79f5-4393-9a51-b7919827b764",
+          "fact_sha256": "781c5eb528562a0da81008529d725c077226ca4b322e4bdd2f9c4a890434e2be",
+          "state": "active",
+          "operations": [
+            "release.engineering.approve",
+            "release.policy.import"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:37.394338+00:00",
+          "valid_until": "2026-11-27T19:14:37.394338+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "9d5644bf-30bc-4f59-a77b-556327a908b2",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "9d5644bf-30bc-4f59-a77b-556327a908b2",
+          "fact_sha256": "75cb88fe44401c31b42c4862b7965f8a3180cacbd3bf6d8e4b44428d09a3b141",
+          "state": "active",
+          "operations": [
+            "build.manufacturing.authorize",
+            "build.start"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "3c8a7176-86a3-444c-b59e-3c3efd7bac8f",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "3c8a7176-86a3-444c-b59e-3c3efd7bac8f",
+          "fact_sha256": "ec1bb2fe8ba31cca0ee8116881837a91b777b28729a5a921e382d90a66502215",
+          "state": "active",
+          "operations": [
+            "release.engineering.approve",
+            "release.policy.import"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:37.394338+00:00",
+          "valid_until": "2026-11-27T19:14:37.394338+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "f0ca9bb6-1a18-4aba-919d-70d5bd377fe0",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "f0ca9bb6-1a18-4aba-919d-70d5bd377fe0",
+          "fact_sha256": "5a35a3d51e88030a3fac9593f756f6ce9be4d2109e0e5c5fc58f529733197acb",
+          "state": "active",
+          "operations": [
+            "build.engineering.authorize"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "4e03a143-9389-495a-b9b2-82d2e9563758",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "4e03a143-9389-495a-b9b2-82d2e9563758",
+          "fact_sha256": "17ebb142be1f9750e030d411e1a9be2c43e5efe1ef97e8750030637b10a1713f",
+          "state": "active",
+          "operations": [
+            "npi.control_plan.record",
+            "npi.manufacturing_baseline.publish",
+            "npi.manufacturing_baseline.record",
+            "npi.work_instruction.record"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:03.182565+00:00",
+          "valid_until": "2026-11-27T19:14:03.182565+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "42258621-1865-4005-a0be-408285fae39c",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "42258621-1865-4005-a0be-408285fae39c",
+          "fact_sha256": "cce92df127d525f7c9e1f41a2ab76a4d7dfc9f9d92a08925e19b71717cb55ba4",
+          "state": "active",
+          "operations": [
+            "build.sample.readiness.record"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "6331e3b5-c777-47d0-b6ac-bb615d178840",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "6331e3b5-c777-47d0-b6ac-bb615d178840",
+          "fact_sha256": "320c49f379e925798c319829659d9f00960aa4439464e36be86a28fdf2db8af7",
+          "state": "active",
+          "operations": [
+            "integration.handoff.authorize"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:38.499914+00:00",
+          "valid_until": "2026-11-27T19:09:38.499914+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "e7b3470d-6fde-4b68-a64d-f6130c058e40",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "e7b3470d-6fde-4b68-a64d-f6130c058e40",
+          "fact_sha256": "0342375c8c09f5912141f3411c05eeeca6550bb4ca7a60a550cef13e870ac485",
+          "state": "active",
+          "operations": [
+            "build.manufacturing.authorize",
+            "build.start"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "243d4669-60ea-4ca8-81ae-5dde9ed400b7",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "243d4669-60ea-4ca8-81ae-5dde9ed400b7",
+          "fact_sha256": "2ec4d8d554b334b31d51f24ed28976a4feda5630364e3d05968a1092eb1d1b51",
+          "state": "active",
+          "operations": [
+            "integration.handoff.authorize"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:38.499914+00:00",
+          "valid_until": "2026-11-27T19:09:38.499914+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "0220ff5f-4730-419f-a848-4580d41ee73e",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "0220ff5f-4730-419f-a848-4580d41ee73e",
+          "fact_sha256": "06698f7284a35184b3677781644cd876d4020091efeb2c078aaf80e70b62bdcc",
+          "state": "active",
+          "operations": [
+            "build.sample.readiness.record"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "9b661dfa-b58a-4f23-8ef8-aa209f3c7bd3",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "9b661dfa-b58a-4f23-8ef8-aa209f3c7bd3",
+          "fact_sha256": "a5b2e5a18dc3d0a69d9e423fb9b19e4dd51035cf99b796065de6795cdbb60d12",
+          "state": "active",
+          "operations": [
+            "build.engineering.authorize"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        }
+      ],
+      "restored": []
+    },
+    {
+      "path": ".runs[0].authority.results_import.facts_revision",
+      "backup": "f534ae501fa3980d8ef19874ca047f74430449f4bd1e2d594d2e115caff066aa",
+      "restored": "aa96bd0c9040c09362e5ec336c0b38b791db0c35d7569a1d0342269699b1276c"
+    },
+    {
+      "path": ".runs[0].authority.results_import.reason_codes",
+      "backup": [
+        "PROFESSIONAL_DUTY_REQUIRED",
+        "PROFESSIONAL_QUALIFICATION_REQUIRED"
+      ],
+      "restored": [
+        "PROFESSIONAL_DUTY_REQUIRED",
+        "PROFESSIONAL_QUALIFICATION_REQUIRED",
+        "SYNTHETIC_AUTHORITY_NOT_ALLOWED",
+        "TRUSTED_ISSUER_UNAVAILABLE"
+      ]
+    },
+    {
+      "path": ".runs[0].authority.results_import.required_source_read_set",
+      "backup": [
+        {
+          "artifact_id": "51a1a050-3c32-42cd-bb05-ca794d8a140f",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "6a3b4ea1-bd1b-42ee-9a5b-416a8a406868",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "847633f8-fbbb-4a94-a410-eacc61af981b",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "a322d5ba-beb3-4be7-9fb2-8255562a2012",
+          "expected_revision": 1
+        }
+      ],
+      "restored": []
+    },
+    {
+      "path": ".runs[0].authority.run_review.fact_refs",
+      "backup": [
+        {
+          "id": "197c6107-8976-4d12-b077-5f37c49f0e40",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "197c6107-8976-4d12-b077-5f37c49f0e40",
+          "fact_sha256": "1d8ee40d2d8256ba6270490e9a69ddf35ac48d0f9729bdf36103a1a4a00772dd",
+          "state": "active",
+          "operations": [
+            "npi.control_plan.record",
+            "npi.manufacturing_baseline.publish",
+            "npi.manufacturing_baseline.record",
+            "npi.work_instruction.record"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:03.182565+00:00",
+          "valid_until": "2026-11-27T19:14:03.182565+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "e279353d-79f5-4393-9a51-b7919827b764",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "e279353d-79f5-4393-9a51-b7919827b764",
+          "fact_sha256": "781c5eb528562a0da81008529d725c077226ca4b322e4bdd2f9c4a890434e2be",
+          "state": "active",
+          "operations": [
+            "release.engineering.approve",
+            "release.policy.import"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:37.394338+00:00",
+          "valid_until": "2026-11-27T19:14:37.394338+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "9d5644bf-30bc-4f59-a77b-556327a908b2",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "9d5644bf-30bc-4f59-a77b-556327a908b2",
+          "fact_sha256": "75cb88fe44401c31b42c4862b7965f8a3180cacbd3bf6d8e4b44428d09a3b141",
+          "state": "active",
+          "operations": [
+            "build.manufacturing.authorize",
+            "build.start"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "3c8a7176-86a3-444c-b59e-3c3efd7bac8f",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "3c8a7176-86a3-444c-b59e-3c3efd7bac8f",
+          "fact_sha256": "ec1bb2fe8ba31cca0ee8116881837a91b777b28729a5a921e382d90a66502215",
+          "state": "active",
+          "operations": [
+            "release.engineering.approve",
+            "release.policy.import"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:37.394338+00:00",
+          "valid_until": "2026-11-27T19:14:37.394338+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "f0ca9bb6-1a18-4aba-919d-70d5bd377fe0",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "f0ca9bb6-1a18-4aba-919d-70d5bd377fe0",
+          "fact_sha256": "5a35a3d51e88030a3fac9593f756f6ce9be4d2109e0e5c5fc58f529733197acb",
+          "state": "active",
+          "operations": [
+            "build.engineering.authorize"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "4e03a143-9389-495a-b9b2-82d2e9563758",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "4e03a143-9389-495a-b9b2-82d2e9563758",
+          "fact_sha256": "17ebb142be1f9750e030d411e1a9be2c43e5efe1ef97e8750030637b10a1713f",
+          "state": "active",
+          "operations": [
+            "npi.control_plan.record",
+            "npi.manufacturing_baseline.publish",
+            "npi.manufacturing_baseline.record",
+            "npi.work_instruction.record"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:03.182565+00:00",
+          "valid_until": "2026-11-27T19:14:03.182565+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "42258621-1865-4005-a0be-408285fae39c",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "42258621-1865-4005-a0be-408285fae39c",
+          "fact_sha256": "cce92df127d525f7c9e1f41a2ab76a4d7dfc9f9d92a08925e19b71717cb55ba4",
+          "state": "active",
+          "operations": [
+            "build.sample.readiness.record"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "6331e3b5-c777-47d0-b6ac-bb615d178840",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "6331e3b5-c777-47d0-b6ac-bb615d178840",
+          "fact_sha256": "320c49f379e925798c319829659d9f00960aa4439464e36be86a28fdf2db8af7",
+          "state": "active",
+          "operations": [
+            "integration.handoff.authorize"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:38.499914+00:00",
+          "valid_until": "2026-11-27T19:09:38.499914+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "e7b3470d-6fde-4b68-a64d-f6130c058e40",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "qualification",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "e7b3470d-6fde-4b68-a64d-f6130c058e40",
+          "fact_sha256": "0342375c8c09f5912141f3411c05eeeca6550bb4ca7a60a550cef13e870ac485",
+          "state": "active",
+          "operations": [
+            "build.manufacturing.authorize",
+            "build.start"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "243d4669-60ea-4ca8-81ae-5dde9ed400b7",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-publication:544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "isolated-publication-v1",
+          "series_id": "243d4669-60ea-4ca8-81ae-5dde9ed400b7",
+          "fact_sha256": "2ec4d8d554b334b31d51f24ed28976a4feda5630364e3d05968a1092eb1d1b51",
+          "state": "active",
+          "operations": [
+            "integration.handoff.authorize"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:28:38.499914+00:00",
+          "valid_until": "2026-11-27T19:09:38.499914+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "0220ff5f-4730-419f-a848-4580d41ee73e",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "manufacturing",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "0220ff5f-4730-419f-a848-4580d41ee73e",
+          "fact_sha256": "06698f7284a35184b3677781644cd876d4020091efeb2c078aaf80e70b62bdcc",
+          "state": "active",
+          "operations": [
+            "build.sample.readiness.record"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        },
+        {
+          "id": "9b661dfa-b58a-4f23-8ef8-aa209f3c7bd3",
+          "revision": 1,
+          "epoch": 1,
+          "kind": "duty",
+          "role": "engineering",
+          "nature": "synthetic",
+          "issuer_key": "synthetic-professional-544b0ad5-86d3-483f-a021-f492e516a775",
+          "issuer_version": "v1",
+          "series_id": "9b661dfa-b58a-4f23-8ef8-aa209f3c7bd3",
+          "fact_sha256": "a5b2e5a18dc3d0a69d9e423fb9b19e4dd51035cf99b796065de6795cdbb60d12",
+          "state": "active",
+          "operations": [
+            "build.engineering.authorize"
+          ],
+          "purposes": [
+            "Verify preparation"
+          ],
+          "valid_from": "2026-11-27T18:17:58.474440+00:00",
+          "valid_until": "2026-11-27T19:07:58.474440+00:00",
+          "issuer_epoch": 1
+        }
+      ],
+      "restored": []
+    },
+    {
+      "path": ".runs[0].authority.run_review.facts_revision",
+      "backup": "b910f636a840e4ad3a054fe84a61d8f56aadab75785b650bdb3d4260939be63d",
+      "restored": "722e6a726bf3f1e3550987082b17b870cfd1320a60c4b44e683cdb00d3885713"
+    },
+    {
+      "path": ".runs[0].authority.run_review.reason_codes",
+      "backup": [
+        "PROFESSIONAL_DUTY_REQUIRED",
+        "PROFESSIONAL_QUALIFICATION_REQUIRED"
+      ],
+      "restored": [
+        "PROFESSIONAL_DUTY_REQUIRED",
+        "PROFESSIONAL_QUALIFICATION_REQUIRED",
+        "SYNTHETIC_AUTHORITY_NOT_ALLOWED",
+        "TRUSTED_ISSUER_UNAVAILABLE"
+      ]
+    },
+    {
+      "path": ".runs[0].authority.run_review.required_source_read_set",
+      "backup": [
+        {
+          "artifact_id": "51a1a050-3c32-42cd-bb05-ca794d8a140f",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "6a3b4ea1-bd1b-42ee-9a5b-416a8a406868",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "847633f8-fbbb-4a94-a410-eacc61af981b",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "a322d5ba-beb3-4be7-9fb2-8255562a2012",
+          "expected_revision": 1
+        }
+      ],
+      "restored": []
+    },
+    {
+      "path": ".runs[0].required_source_read_set",
+      "backup": [
+        {
+          "artifact_id": "02b62f2e-939f-416d-9e2f-267292282729",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "07c52742-fba1-4d2e-a2d7-5922a44ac100",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "51a1a050-3c32-42cd-bb05-ca794d8a140f",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "6a3b4ea1-bd1b-42ee-9a5b-416a8a406868",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "7f0fc511-d1bc-4cef-b946-76a3f4b8d885",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "847633f8-fbbb-4a94-a410-eacc61af981b",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "8ec8cc00-fe3b-40e0-a1bd-a3bbc9186905",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "a322d5ba-beb3-4be7-9fb2-8255562a2012",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "ae68854e-69e0-46c0-9ddf-6d71459c39ea",
+          "expected_revision": 1
+        }
+      ],
+      "restored": [
+        {
+          "artifact_id": "02b62f2e-939f-416d-9e2f-267292282729",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "07c52742-fba1-4d2e-a2d7-5922a44ac100",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "7f0fc511-d1bc-4cef-b946-76a3f4b8d885",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "847633f8-fbbb-4a94-a410-eacc61af981b",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "8ec8cc00-fe3b-40e0-a1bd-a3bbc9186905",
+          "expected_revision": 1
+        },
+        {
+          "artifact_id": "ae68854e-69e0-46c0-9ddf-6d71459c39ea",
+          "expected_revision": 1
+        }
+      ]
+    }
+  ],
+  "publication": [
+    {
+      "path": ".source_status",
+      "backup": "current",
+      "restored": "needs_recheck"
+    }
+  ],
+  "package": [
+    {
+      "path": ".applicability",
+      "backup": "current",
+      "restored": "needs_recheck"
+    },
+    {
+      "path": ".decisions[0].applicability",
+      "backup": "current",
+      "restored": "needs_recheck"
+    },
+    {
+      "path": ".decisions[1].applicability",
+      "backup": "current",
+      "restored": "needs_recheck"
+    }
+  ],
+  "project_packages": [],
+  "handoff": [
+    {
+      "path": ".applicability",
+      "backup": "current",
+      "restored": "needs_recheck"
+    }
+  ],
+  "handoff_receipts": [],
+  "project_handoffs": []
+}

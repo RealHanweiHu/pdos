@@ -1,0 +1,14 @@
+{
+  "histories": 27,
+  "workflow_types": [
+    "AutomationRuleWork",
+    "EnterpriseProjection",
+    "EnterpriseRebuild",
+    "SubtaskGraphWork",
+    "TenantMaintenance",
+    "XiaopaiGraphWork"
+  ],
+  "unregistered_types": [],
+  "failures": [],
+  "passed": true
+}

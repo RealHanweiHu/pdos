@@ -1,0 +1,61 @@
+{
+ "files": {
+  "tests/categories/preproject/test_g0_downstream_sources_pg.py": {
+   "rc": 0,
+   "seconds": 36.4,
+   "tests": 2,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "2 passed in 28.02s"
+   ]
+  },
+  "tests/manufacturing/release/test_policy_owner.py": {
+   "rc": 0,
+   "seconds": 9.0,
+   "tests": 19,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "19 passed in 1.31s"
+   ]
+  },
+  "tests/projects/npi/test_framework_starter_pg.py": {
+   "rc": 0,
+   "seconds": 17.4,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 8.85s"
+   ]
+  },
+  "tests/projects/work/test_owner.py": {
+   "rc": 0,
+   "seconds": 8.5,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 0.46s"
+   ]
+  }
+ },
+ "started": "2026-11-27T10:46:16",
+ "totals": {
+  "tests": 29,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0
+ },
+ "timeouts": [],
+ "finished": "2026-11-27T10:47:28"
+}
