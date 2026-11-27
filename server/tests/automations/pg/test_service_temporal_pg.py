@@ -78,8 +78,8 @@ def _not_admitted(setup, ref):
         assert session.scalar(select(AgentRun.id).where(AgentRun.tenant_id == setup.tenant)) is None
 
 
-async def _history_until(handle, predicate):
-    async with asyncio.timeout(10):
+async def _history_until(handle, predicate, *, timeout=10):
+    async with asyncio.timeout(timeout):
         while True:
             history = await handle.fetch_history(rpc_timeout=timedelta(seconds=2))
             if predicate(history.events):
@@ -139,7 +139,8 @@ def test_actual_schedule_timer_survives_own_worker_restart_and_http_pause(setup)
 
         try:
             async with worker():
-                scheduled_at = now() + timedelta(seconds=5)
+                # Leave time for actual command activation and the first worker shutdown.
+                scheduled_at = now() + timedelta(seconds=20)
                 spec = _spec(
                     setup,
                     wallet,
@@ -194,6 +195,7 @@ def test_actual_schedule_timer_survives_own_worker_restart_and_http_pause(setup)
                     and event.timer_fired_event_attributes.timer_id == timer_id
                     for event in events
                 ),
+                timeout=(scheduled_at - now()).total_seconds() + 10,
             )
             assert len(calls) == 1
             await asyncio.to_thread(_not_admitted, setup, ref)
@@ -245,7 +247,7 @@ def test_actual_schedule_timer_survives_own_worker_restart_and_http_pause(setup)
                     )
 
     async def bounded():
-        async with asyncio.timeout(45):
+        async with asyncio.timeout(90):
             await actual()
 
     asyncio.run(bounded())

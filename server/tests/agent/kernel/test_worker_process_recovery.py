@@ -94,6 +94,7 @@ def prepare(setup, monkeypatch):
     assert os.environ["PDOS_TEMPORAL_NAMESPACE"].startswith("pdos-next-m3-worker-")
     f = fixture(setup)
     management, ports, command = configured(setup)
+    command["payload"]["metadata"]["context_window_tokens"] = 200_000
     saved, _ = submit(setup, management, command)
     assert saved.status_code == 200, saved.text
     with Session(setup.admin) as session, session.begin():
