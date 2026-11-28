@@ -852,11 +852,73 @@ def audit_outbound(directory: Path) -> dict:
     return result
 
 
+TEMPORAL_IMAGE = "temporalio/auto-setup:1.29.1"
+
+
+def serve_postgres_temporal(directory: Path) -> int:
+    """Start a Temporal server on the restored PostgreSQL persistence and visibility DBs.
+
+    Same official image as tools/workflow_environment.py. The restored schema is used as
+    is (no schema setup, no database creation). The server joins a private network with
+    the restored state container, binds loopback only, and is recorded in restore.json so
+    ``destroy`` removes it together with the network.
+    """
+    state = json.loads((directory / "restore.json").read_text())
+    if state.get("temporal_container"):
+        return state["temporal_port"]
+    workflows = json.loads((directory / "workflows.json").read_text())
+    marker = state["marker"]
+    holder = next(c for c in state["containers"] if c["container"] == workflows["db_container"])
+    check_container(holder["container"], holder["container_id"], holder["label"], marker)
+    network = f"pdos-next-restore-{marker[:8]}-net"
+    docker("network", "create", "--label", f"pdos.next.marker={marker}", network)
+    state.setdefault("networks", []).append(network)
+    private_json(directory / "restore.json", state)
+    docker("network", "connect", "--alias", "state-db", network, holder["container"])
+    name = f"pdos-next-restore-{marker[:8]}-temporal"
+    env = {
+        "DB": "postgres12",
+        "POSTGRES_SEEDS": "state-db",
+        "DB_PORT": "5432",
+        "POSTGRES_USER": "pdos_temporal",
+        "POSTGRES_PWD": workflows["temporal_password"],
+        "DBNAME": "pdos_temporal",
+        "VISIBILITY_DBNAME": "pdos_visibility",
+        "SKIP_DB_CREATE": "true",
+        "SKIP_SCHEMA_SETUP": "true",
+        "DEFAULT_NAMESPACE": "pdos-next",
+    }
+    flags = []
+    for key in env:
+        flags += ["-e", key]
+    container_id = docker(
+        "run", "-d", "--pull", "never", "--name", name,
+        "--label", f"pdos.next.marker={marker}",
+        "--label", f"pdos.next.restored-from={state.get('restored_from', '')}",
+        "--network", network, *flags, "-p", "127.0.0.1::7233", TEMPORAL_IMAGE,
+        env={**os.environ, **env},
+    )
+    state["containers"].append(
+        {"container": name, "container_id": container_id, "label": "pdos.next.marker"}
+    )
+    binding = inspect(name)["NetworkSettings"]["Ports"]["7233/tcp"][0]
+    if binding["HostIp"] != "127.0.0.1":
+        raise RuntimeError("Restored Temporal is not bound to loopback")
+    port = check_port(int(binding["HostPort"]))
+    state.update(temporal_container=name, temporal_port=port, temporal_persistence="postgresql")
+    private_json(directory / "restore.json", state)
+    return port
+
+
 def serve_temporal(directory: Path) -> None:
     directory = directory.resolve()
     restore_urls(directory)
     binary = LOCAL / "tools" / "temporal"
     history = directory / "temporal.sqlite"
+    if not history.exists() and (directory / "workflows.json").exists():
+        port = serve_postgres_temporal(directory)
+        print(f"Restored PostgreSQL-backed Temporal on loopback:{port}")
+        return
     if not binary.is_file() or not history.is_file():
         raise RuntimeError("Local Temporal binary or restored history file missing")
     port = check_port(free_port())
@@ -893,6 +955,11 @@ def destroy(directory: Path) -> None:
         check_container(item["container"], item["container_id"], item["label"], state["marker"])
     for item in state["containers"]:
         docker("rm", "-f", "-v", item["container"])
+    for network in state.get("networks", []):
+        labels = json.loads(docker("network", "inspect", network))[0].get("Labels") or {}
+        if labels.get("pdos.next.marker") != state["marker"]:
+            raise RuntimeError("Restore network marker mismatch")
+        docker("network", "rm", network)
     shutil.rmtree(directory)
     print("Removed only this restore's marked containers and private files.")
 

@@ -191,14 +191,18 @@ def _start_maintenance(address, tenant):
     from temporalio.client import Client
     from temporalio.worker import Worker
 
-    from pdos_next.workflows.maintenance import MaintenanceSender, TenantMaintenance, workflow_id
+    from pdos_next.workflows.maintenance import (
+        JOBS,
+        MaintenanceSender,
+        TenantMaintenance,
+        workflow_id,
+    )
 
     async def run():
         client = await Client.connect(address, namespace="pdos-next")
         await MaintenanceSender(client, task_queue=MAINTENANCE_QUEUE).discover(tenant)
-        identities = [
-            workflow_id(job, tenant) for job in ("checkpoint_retention", "original_rescan")
-        ]
+        # The current job set (checkpoint_retention retired with the PG checkpoint store).
+        identities = [workflow_id(job, tenant) for job in JOBS]
         # Workflow code only: each run schedules its first Activity, which no worker
         # picks up, so both stay running with real history, like an in-flight pass.
         async with Worker(client, task_queue=MAINTENANCE_QUEUE, workflows=[TenantMaintenance]):
@@ -322,7 +326,13 @@ def test_at47_backup_restore_replay_keeps_chain_and_sends_nothing_twice(
     evidence = {
         "version": "pdos-at47-drill/v1",
         "scenario": "AT-47 备份恢复重放：配置到交接链可核对，不重复外发",
-        "environment": "local marked synthetic environment; native Temporal dev server (SQLite)",
+        "environment": "local marked synthetic environment; "
+        + (
+            "native Temporal dev server (SQLite)"
+            if workflows_state.get("storage_mode")
+            else "self-hosted Temporal (temporalio/auto-setup) on PostgreSQL 16 persistence"
+            " and visibility databases"
+        ),
         "steps": {},
     }
 

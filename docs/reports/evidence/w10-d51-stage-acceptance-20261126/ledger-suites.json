@@ -1,0 +1,917 @@
+{
+ "files": {
+  "tests/agent/enterprise_search/test_unread_citations.py": {
+   "rc": 0,
+   "seconds": 7.2,
+   "tests": 6,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "6 passed in 0.21s"
+   ]
+  },
+  "tests/agent/kernel/research/test_pdf_and_coverage.py": {
+   "rc": 0,
+   "seconds": 8.4,
+   "tests": 7,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "7 passed in 1.39s"
+   ]
+  },
+  "tests/agent/kernel/research/test_research.py": {
+   "rc": 0,
+   "seconds": 7.2,
+   "tests": 52,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "52 passed in 0.29s"
+   ]
+  },
+  "tests/agent/kernel/test_disclosure.py": {
+   "rc": 0,
+   "seconds": 37.2,
+   "tests": 19,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "19 passed in 30.29s"
+   ]
+  },
+  "tests/agent/kernel/test_execution_binding.py": {
+   "rc": 0,
+   "seconds": 47.1,
+   "tests": 49,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "49 passed in 39.72s"
+   ]
+  },
+  "tests/agent/kernel/test_m3_definition_diff.py": {
+   "rc": 0,
+   "seconds": 7.7,
+   "tests": 13,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "13 passed in 0.31s"
+   ]
+  },
+  "tests/agent/kernel/test_private_drafts.py": {
+   "rc": 0,
+   "seconds": 8.7,
+   "tests": 24,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "24 passed in 0.89s"
+   ]
+  },
+  "tests/agent/kernel/test_project_work_task_context.py": {
+   "rc": 0,
+   "seconds": 8.8,
+   "tests": 19,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "19 passed in 0.95s"
+   ]
+  },
+  "tests/agent/kernel/test_work_skill_contracts.py": {
+   "rc": 0,
+   "seconds": 34.8,
+   "tests": 30,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "30 passed in 26.61s"
+   ]
+  },
+  "tests/agent/memory/test_memory_m3_rules.py": {
+   "rc": 0,
+   "seconds": 9.1,
+   "tests": 23,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "23 passed in 1.23s"
+   ]
+  },
+  "tests/automations/rules/test_rules.py": {
+   "rc": 0,
+   "seconds": 7.7,
+   "tests": 26,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "26 passed in 0.05s"
+   ]
+  },
+  "tests/automations/rules/test_service_storage.py": {
+   "rc": 0,
+   "seconds": 7.5,
+   "tests": 10,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "10 passed in 0.17s"
+   ]
+  },
+  "tests/automations/rules/test_service_transport.py": {
+   "rc": 0,
+   "seconds": 8.2,
+   "tests": 14,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "14 passed in 0.52s"
+   ]
+  },
+  "tests/automations/rules/test_trigger_time.py": {
+   "rc": 0,
+   "seconds": 7.5,
+   "tests": 18,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "18 passed in 0.05s"
+   ]
+  },
+  "tests/categories/derivation_engine/test_derivation.py": {
+   "rc": 0,
+   "seconds": 9.3,
+   "tests": 52,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "52 passed in 0.53s"
+   ]
+  },
+  "tests/categories/discovery/test_discovery.py": {
+   "rc": 0,
+   "seconds": 9.8,
+   "tests": 63,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "63 passed in 0.36s"
+   ]
+  },
+  "tests/categories/products/test_variants_payload.py": {
+   "rc": 0,
+   "seconds": 9.3,
+   "tests": 22,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "22 passed in 0.07s"
+   ]
+  },
+  "tests/change/control/test_change_control.py": {
+   "rc": 0,
+   "seconds": 16.3,
+   "tests": 105,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "105 passed in 7.95s"
+   ]
+  },
+  "tests/change/coverage/test_scoped_applicability.py": {
+   "rc": 0,
+   "seconds": 9.7,
+   "tests": 21,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "21 passed in 1.00s"
+   ]
+  },
+  "tests/change/execution/test_native_change_run_verification.py": {
+   "rc": 0,
+   "seconds": 9.9,
+   "tests": 14,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "14 passed in 1.11s"
+   ]
+  },
+  "tests/change/execution/test_part_operation_edges.py": {
+   "rc": 0,
+   "seconds": 8.7,
+   "tests": 15,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "15 passed in 0.32s"
+   ]
+  },
+  "tests/change/graph_closure/test_closure.py": {
+   "rc": 0,
+   "seconds": 9.2,
+   "tests": 71,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "71 passed in 0.98s"
+   ]
+  },
+  "tests/core/command_catalog/test_catalog.py": {
+   "rc": 0,
+   "seconds": 9.1,
+   "tests": 7,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "7 passed in 0.30s"
+   ]
+  },
+  "tests/integrations/dingtalk/test_official.py": {
+   "rc": 0,
+   "seconds": 8.0,
+   "tests": 28,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "28 passed in 0.43s"
+   ]
+  },
+  "tests/integrations/dingtalk/test_summary_delivery.py": {
+   "rc": 0,
+   "seconds": 8.1,
+   "tests": 7,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "7 passed in 0.59s"
+   ]
+  },
+  "tests/originals/lifecycle_execution/test_ports.py": {
+   "rc": 0,
+   "seconds": 8.4,
+   "tests": 17,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "17 passed in 0.61s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_assistant_extract_concurrency_pg.py": {
+   "rc": 0,
+   "seconds": 118.7,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 110.19s (0:01:50)"
+   ]
+  },
+  "tests/agent/enterprise_search/test_assistant_originals_pg.py": {
+   "rc": 0,
+   "seconds": 43.9,
+   "tests": 2,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "2 passed in 35.26s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_knowledge_retrieval_authority_pg.py": {
+   "rc": 1,
+   "seconds": 57.1,
+   "tests": 8,
+   "failures": 1,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.agent.enterprise_search.test_knowledge_retrieval_authority_pg::test_knowledge_dependency_sql_count_is_batched_and_warm_latency_under_one_second"
+   ],
+   "tail": [
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/pdos_next/agent/enterprise_search/family_reads.py:132: pdos_next.agent.enterprise_search.family_reads._ReadChanged: 读取期间来源或授权已变化，请重新检索。",
+    "FAILED tests/agent/enterprise_search/test_knowledge_retrieval_authority_pg.py::test_knowledge_dependency_sql_count_is_batched_and_warm_latency_under_one_second",
+    "1 failed, 7 passed in 47.96s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_retrieval_pg.py": {
+   "rc": 0,
+   "seconds": 50.8,
+   "tests": 13,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "13 passed in 40.56s"
+   ]
+  },
+  "tests/agent/kernel/test_budget_management.py": {
+   "rc": 0,
+   "seconds": 43.3,
+   "tests": 10,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "10 passed in 34.38s"
+   ]
+  },
+  "tests/agent/kernel/test_candidate_package_pg.py": {
+   "rc": 0,
+   "seconds": 25.6,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 16.88s"
+   ]
+  },
+  "tests/agent/kernel/test_child_attempt_stop_pg.py": {
+   "rc": 0,
+   "seconds": 123.9,
+   "tests": 8,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "8 passed in 114.72s (0:01:54)"
+   ]
+  },
+  "tests/agent/kernel/test_cost_budget.py": {
+   "rc": 0,
+   "seconds": 34.9,
+   "tests": 17,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "17 passed in 26.55s"
+   ]
+  },
+  "tests/agent/kernel/test_injected_instructions_pg.py": {
+   "rc": 0,
+   "seconds": 80.2,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 71.59s (0:01:11)"
+   ]
+  },
+  "tests/agent/kernel/test_material_candidate_edits_pg.py": {
+   "rc": 0,
+   "seconds": 77.5,
+   "tests": 14,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "14 passed in 67.93s (0:01:07)"
+   ]
+  },
+  "tests/agent/kernel/test_mcp.py": {
+   "rc": 0,
+   "seconds": 16.9,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 7.74s"
+   ]
+  },
+  "tests/agent/kernel/test_mcp_graph_transactions.py": {
+   "rc": 0,
+   "seconds": 139.6,
+   "tests": 10,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "10 passed in 129.49s (0:02:09)"
+   ]
+  },
+  "tests/agent/kernel/test_mcp_management.py": {
+   "rc": 0,
+   "seconds": 94.3,
+   "tests": 19,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "19 passed in 86.19s (0:01:26)"
+   ]
+  },
+  "tests/agent/kernel/test_private_drafts_quality_pg.py": {
+   "rc": 0,
+   "seconds": 43.0,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 34.94s"
+   ]
+  },
+  "tests/agent/kernel/test_public_run_revert.py": {
+   "rc": 0,
+   "seconds": 26.5,
+   "tests": 6,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "6 passed in 18.53s"
+   ]
+  },
+  "tests/agent/kernel/test_research_projection_pg.py": {
+   "rc": 0,
+   "seconds": 36.4,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 28.02s"
+   ]
+  },
+  "tests/agent/kernel/test_retired_pipeline.py": {
+   "rc": 0,
+   "seconds": 14.2,
+   "tests": 2,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "2 passed in 6.81s"
+   ]
+  },
+  "tests/agent/kernel/test_revoked_terminal.py": {
+   "rc": 0,
+   "seconds": 17.4,
+   "tests": 6,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "6 passed in 9.63s"
+   ]
+  },
+  "tests/agent/kernel/test_run_continuation.py": {
+   "rc": 0,
+   "seconds": 83.2,
+   "tests": 19,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "19 passed in 74.66s (0:01:14)"
+   ]
+  },
+  "tests/agent/kernel/test_run_reconciliation.py": {
+   "rc": 0,
+   "seconds": 33.0,
+   "tests": 12,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "12 passed in 24.67s"
+   ]
+  },
+  "tests/agent/kernel/test_search_preferences_pg.py": {
+   "rc": 0,
+   "seconds": 17.7,
+   "tests": 2,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "2 passed in 10.09s"
+   ]
+  },
+  "tests/agent/kernel/test_skill_qualification.py": {
+   "rc": 0,
+   "seconds": 325.1,
+   "tests": 20,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "20 passed in 316.29s (0:05:16)"
+   ]
+  },
+  "tests/agent/kernel/test_skill_quality_pg.py": {
+   "rc": 0,
+   "seconds": 156.1,
+   "tests": 7,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "7 passed in 147.84s (0:02:27)"
+   ]
+  },
+  "tests/agent/kernel/test_transactions.py": {
+   "rc": 0,
+   "seconds": 22.9,
+   "tests": 10,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "10 passed in 14.96s"
+   ]
+  },
+  "tests/agent/memory/test_memory_candidates_pg.py": {
+   "rc": 0,
+   "seconds": 26.0,
+   "tests": 7,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "7 passed in 18.04s"
+   ]
+  },
+  "tests/agent/memory/test_memory_notes_pg.py": {
+   "rc": 0,
+   "seconds": 36.9,
+   "tests": 11,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "11 passed in 28.46s"
+   ]
+  },
+  "tests/agent/memory/test_memory_recall_pg.py": {
+   "rc": 0,
+   "seconds": 89.0,
+   "tests": 21,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "21 passed in 80.13s (0:01:20)"
+   ]
+  },
+  "tests/agent/memory/test_memory_storage_pg.py": {
+   "rc": 0,
+   "seconds": 21.2,
+   "tests": 7,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "7 passed in 13.46s"
+   ]
+  },
+  "tests/agent/memory/test_memory_vectors_pg.py": {
+   "rc": 0,
+   "seconds": 42.7,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 34.25s"
+   ]
+  },
+  "tests/agent/memory/test_memory_work_state_pg.py": {
+   "rc": 0,
+   "seconds": 33.8,
+   "tests": 8,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "8 passed in 26.06s"
+   ]
+  },
+  "tests/automations/pg/test_personal_summary_pg.py": {
+   "rc": 0,
+   "seconds": 77.0,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 69.15s (0:01:09)"
+   ]
+  },
+  "tests/automations/pg/test_service_budget_pg.py": {
+   "rc": 0,
+   "seconds": 27.2,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 19.88s"
+   ]
+  },
+  "tests/categories/products/test_category_audience_transactions.py": {
+   "rc": 0,
+   "seconds": 16.0,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 8.64s"
+   ]
+  },
+  "tests/categories/products/test_definition_item_revert_mixed_pg.py": {
+   "rc": 0,
+   "seconds": 22.7,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 15.33s"
+   ]
+  },
+  "tests/categories/products/test_definition_item_revert_pg.py": {
+   "rc": 0,
+   "seconds": 37.5,
+   "tests": 8,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "8 passed in 29.97s"
+   ]
+  },
+  "tests/categories/products/test_platform_links_pg.py": {
+   "rc": 0,
+   "seconds": 34.7,
+   "tests": 10,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "10 passed in 26.79s"
+   ]
+  },
+  "tests/categories/products/test_variants_transactions.py": {
+   "rc": 0,
+   "seconds": 51.9,
+   "tests": 16,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "16 passed in 43.98s"
+   ]
+  },
+  "tests/change/execution/test_default_action_fulfillment_wiring.py": {
+   "rc": 0,
+   "seconds": 11.1,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 4.35s"
+   ]
+  },
+  "tests/change/manufacturing_transactions/test_graph.py": {
+   "rc": 0,
+   "seconds": 51.4,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 43.95s"
+   ]
+  },
+  "tests/core/test_category_scope.py": {
+   "rc": 0,
+   "seconds": 24.1,
+   "tests": 11,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "11 passed in 16.54s"
+   ]
+  },
+  "tests/core/test_command_proof.py": {
+   "rc": 0,
+   "seconds": 30.9,
+   "tests": 16,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "16 passed in 23.30s"
+   ]
+  },
+  "tests/core/test_trusted_source_work.py": {
+   "rc": 0,
+   "seconds": 44.5,
+   "tests": 21,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "21 passed in 36.88s"
+   ]
+  },
+  "tests/integrations/dingtalk/test_official_pg.py": {
+   "rc": 0,
+   "seconds": 14.6,
+   "tests": 2,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "2 passed in 7.22s"
+   ]
+  },
+  "tests/knowledge/scope_notes/test_scope_note_context_pg.py": {
+   "rc": 0,
+   "seconds": 34.2,
+   "tests": 9,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "9 passed in 26.58s"
+   ]
+  },
+  "tests/knowledge/scope_notes/test_scope_note_scopes_pg.py": {
+   "rc": 0,
+   "seconds": 22.9,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 15.29s"
+   ]
+  },
+  "tests/knowledge/scope_notes/test_scope_note_t0_pg.py": {
+   "rc": 0,
+   "seconds": 31.6,
+   "tests": 8,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "8 passed in 24.24s"
+   ]
+  },
+  "tests/knowledge/scope_notes/test_scope_notes_pg.py": {
+   "rc": 0,
+   "seconds": 35.9,
+   "tests": 15,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "15 passed in 28.08s"
+   ]
+  },
+  "tests/my_work/attention_pg/test_handoff_and_results.py": {
+   "rc": 0,
+   "seconds": 98.0,
+   "tests": 2,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "2 passed in 90.41s (0:01:30)"
+   ]
+  },
+  "tests/originals/test_source_withdraw_pg.py": {
+   "rc": 0,
+   "seconds": 17.4,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 10.40s"
+   ]
+  }
+ },
+ "started": "2026-11-27T10:55:07",
+ "totals": {
+  "tests": 1142,
+  "failures": 1,
+  "errors": 0,
+  "skipped": 0
+ },
+ "timeouts": [],
+ "finished": "2026-11-27T11:44:06"
+}

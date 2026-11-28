@@ -1,0 +1,233 @@
+{
+  "version": "pdos-d51-at47-cli/v1",
+  "steps": [
+    {
+      "step": "backup",
+      "command": "server/.venv/bin/python tools/backup_restore.py backup",
+      "exit_code": 0,
+      "seconds": 17.16,
+      "stdout_tail": [
+        "Backup written: .local/backups/20261127T183242Z-f01e09b1",
+        "{\"business\": {\"rows\": 78146, \"tables\": 316}, \"temporal\": {\"rows\": 8810, \"tables\": 39}, \"temporal_visibility\": {\"rows\": 305, \"tables\": 3}}"
+      ],
+      "stderr_tail": []
+    },
+    {
+      "step": "restore",
+      "command": "server/.venv/bin/python tools/backup_restore.py restore .local/backups/20261127T183242Z-f01e09b1",
+      "exit_code": 0,
+      "seconds": 24.93,
+      "stdout_tail": [
+        "Restored into new marked environment: .local/restores/14390993",
+        "{\"business\": \"match\", \"objects\": \"match\", \"temporal\": \"match\", \"temporal_visibility\": \"match\"}"
+      ],
+      "stderr_tail": []
+    },
+    {
+      "step": "verify",
+      "command": "server/.venv/bin/python tools/backup_restore.py verify .local/backups/20261127T183242Z-f01e09b1 .local/restores/14390993",
+      "exit_code": 0,
+      "seconds": 5.32,
+      "stdout_tail": [
+        "{\"business\": \"match\", \"objects\": \"match\", \"temporal\": \"match\", \"temporal_visibility\": \"match\"}"
+      ],
+      "stderr_tail": []
+    },
+    {
+      "step": "audit-outbound",
+      "command": "server/.venv/bin/python tools/backup_restore.py audit-outbound .local/restores/14390993",
+      "exit_code": 0,
+      "seconds": 0.51,
+      "stdout_tail": [
+        "      \"ef0320ea-53ef-4a72-a837-fa73290fd6dd\",",
+        "      \"f0c0755c-e4ae-4031-aefc-38e1bf1204d0\",",
+        "      \"f122d06e-692a-419b-9d7f-adddf197873e\",",
+        "      \"f18f103b-565b-4651-912e-fa87a4cb10af\",",
+        "      \"fbaf6f40-17e8-43b7-970f-1590d8e57cf7\",",
+        "      \"fc477ac9-43dc-4d1d-b4f7-58cdfa039a64\",",
+        "      \"fc50b282-b632-4441-96e8-b0e76f974bea\",",
+        "      \"fdfb2506-0fc6-4453-b403-96c2793bc7da\",",
+        "      \"ff9ae5e3-c22a-4992-be54-3dd9df4a8fa4\"",
+        "    ]",
+        "  }",
+        "}"
+      ],
+      "stderr_tail": []
+    },
+    {
+      "step": "serve-temporal",
+      "command": "server/.venv/bin/python tools/backup_restore.py serve-temporal .local/restores/14390993",
+      "exit_code": 0,
+      "seconds": 1.51,
+      "stdout_tail": [
+        "Restored PostgreSQL-backed Temporal on loopback:59897"
+      ],
+      "stderr_tail": []
+    },
+    {
+      "step": "destroy",
+      "command": "server/.venv/bin/python tools/backup_restore.py destroy .local/restores/14390993",
+      "exit_code": 0,
+      "seconds": 2.29,
+      "stdout_tail": [
+        "Removed only this restore's marked containers and private files."
+      ],
+      "stderr_tail": []
+    }
+  ],
+  "backup": {
+    "databases": {
+      "business": {
+        "tables": 316,
+        "rows": 78146,
+        "alembic_version": "s0_0952",
+        "temporal_persistence": null
+      },
+      "temporal": {
+        "tables": 39,
+        "rows": 8810,
+        "alembic_version": null,
+        "temporal_persistence": "postgresql"
+      },
+      "temporal_visibility": {
+        "tables": 3,
+        "rows": 305,
+        "alembic_version": null,
+        "temporal_persistence": "postgresql"
+      }
+    },
+    "files": 6,
+    "bytes": 36071173,
+    "objects": 559,
+    "temporal_sqlite": null,
+    "kms": {
+      "included": false,
+      "reason": "Local profile has no KMS. Production keys stay in Alibaba Cloud KMS; only key references and the KMS recovery procedure are part of a backup."
+    }
+  },
+  "verify": {
+    "business": "match",
+    "objects": "match",
+    "temporal": "match",
+    "temporal_visibility": "match"
+  },
+  "audit_outbound": {
+    "outbox_events": {
+      "meaning": "domain events not yet delivered; redelivered once",
+      "count": 8276
+    },
+    "dingtalk_deliveries": {
+      "meaning": "DingTalk sends not confirmed",
+      "count": 0
+    },
+    "dingtalk_summary_deliveries": {
+      "meaning": "DingTalk summaries not confirmed",
+      "count": 0
+    },
+    "external_handoff_currents": {
+      "meaning": "handoff send result unknown",
+      "count": 0
+    },
+    "agent_tool_calls": {
+      "meaning": "tool calls started or with unknown outcome",
+      "count": 12
+    },
+    "model_invocations": {
+      "meaning": "model calls not finished",
+      "count": 0
+    },
+    "agent_runs": {
+      "meaning": "小Pai runs not finished",
+      "count": 111
+    }
+  },
+  "restored_temporal": {
+    "persistence": "postgresql",
+    "seconds_until_ready_and_replayed": 19.86,
+    "workflows_by_type_status": {
+      "SecureOriginal|RUNNING": 2,
+      "QueueOriginalSecurity|RUNNING": 2,
+      "TenantMaintenance|RUNNING": 12,
+      "AutomationRuleWork|RUNNING": 1,
+      "EnterpriseProjection|RUNNING": 2,
+      "EnterpriseRebuild|RUNNING": 2,
+      "SubtaskGraphWork|RUNNING": 5,
+      "XiaopaiGraphWork|RUNNING": 9,
+      "ShutdownFixture|TERMINATED": 4,
+      "XiaopaiGraphWork|COMPLETED": 124,
+      "XiaopaiGraphWork|FAILED": 4,
+      "AskWork|COMPLETED": 6,
+      "XiaopaiGraphWork|CONTINUED_AS_NEW": 6,
+      "DiscussionAgentReply|COMPLETED": 1,
+      "ShutdownFixture|FAILED": 2,
+      "ShutdownFixture|COMPLETED": 2,
+      "DingTalkSummaryDelivery|COMPLETED": 1,
+      "DingTalkCompletion|COMPLETED": 3,
+      "SubtaskGraphWork|COMPLETED": 66,
+      "MemoryEpisodeVectors|COMPLETED": 1,
+      "MemoryEpisodeIndex|COMPLETED": 2,
+      "MemoryDailyMaintenance|COMPLETED": 8,
+      "EnterpriseEmbeddingProjection|COMPLETED": 4,
+      "EnterpriseEmbedding|COMPLETED": 2,
+      "SubtaskGraphWork|FAILED": 1
+    },
+    "replay_running": {
+      "histories": 35,
+      "workflow_types": [
+        "AutomationRuleWork",
+        "EnterpriseProjection",
+        "EnterpriseRebuild",
+        "QueueOriginalSecurity",
+        "SecureOriginal",
+        "SubtaskGraphWork",
+        "TenantMaintenance",
+        "XiaopaiGraphWork"
+      ],
+      "unregistered_types": [],
+      "failures": [],
+      "passed": true
+    },
+    "replay_recorded_all": {
+      "histories": 258,
+      "unregistered_types": [],
+      "failures": [
+        {
+          "workflow_id": "pdos-next:xiaopai:681ce28c-fb71-40ed-b67b-852862508f7b:0e1dce0c-4647-4667-9f3f-22c14a7441d9",
+          "workflow_type": "XiaopaiGraphWork",
+          "run_id": "e53a2526-84f8-49a4-bf18-e5ae5238785a",
+          "error": "NondeterminismError",
+          "message": "Workflow activation completion failed: Failure { failure: Some(Failure { message: \"[TMPRL1100] Nondeterminism error: Activity machine does not handle this event: HistoryEvent(id: 19, WorkflowExecutionContinuedAsNew)\", source: \"\", stack_trace: \"\", encoded_attributes: None, cause: None, failure_info: "
+        },
+        {
+          "workflow_id": "pdos-next:xiaopai:681ce28c-fb71-40ed-b67b-852862508f7b:0e1dce0c-4647-4667-9f3f-22c14a7441d9",
+          "workflow_type": "XiaopaiGraphWork",
+          "run_id": "01a21b2d-84ce-7eda-8744-ce9c69eb89bc",
+          "error": "NondeterminismError",
+          "message": "Workflow activation completion failed: Failure { failure: Some(Failure { message: \"[TMPRL1100] Nondeterminism error: Activity machine does not handle this event: HistoryEvent(id: 31, WorkflowExecutionContinuedAsNew)\", source: \"\", stack_trace: \"\", encoded_attributes: None, cause: None, failure_info: "
+        }
+      ],
+      "passed": false,
+      "workflow_types": [
+        "AutomationRuleWork",
+        "DingTalkCompletion",
+        "DingTalkSummaryDelivery",
+        "DiscussionAgentReply",
+        "EnterpriseEmbedding",
+        "EnterpriseEmbeddingProjection",
+        "EnterpriseProjection",
+        "EnterpriseRebuild",
+        "MemoryDailyMaintenance",
+        "MemoryEpisodeIndex",
+        "MemoryEpisodeVectors",
+        "QueueOriginalSecurity",
+        "SecureOriginal",
+        "SubtaskGraphWork",
+        "TenantMaintenance",
+        "XiaopaiGraphWork"
+      ]
+    }
+  },
+  "result": "passed",
+  "backup_removed": true,
+  "total_seconds": 71.58
+}

@@ -1,0 +1,39 @@
+{
+  "histories": 31,
+  "workflow_types": [
+    "AutomationRuleWork",
+    "EnterpriseProjection",
+    "EnterpriseRebuild",
+    "ShutdownFixture",
+    "SubtaskGraphWork",
+    "TenantMaintenance",
+    "XiaopaiGraphWork"
+  ],
+  "unregistered_types": [
+    "ShutdownFixture"
+  ],
+  "failures": [
+    {
+      "workflow_id": "stuck-0fdcb895-971b-40ba-806a-6f35578c2ab8",
+      "workflow_type": "ShutdownFixture",
+      "run_id": "01a21e21-6503-7b4a-b15e-e113e59ed6e9",
+      "error": "RuntimeError",
+      "message": "4: Workflow activation completion failed: Failure { failure: Some(Failure { message: \"Workflow class ShutdownFixture is not registered on this worker, available workflows: AutomationRuleWork, DingTalkCompletion, DingTalkSummaryDelivery, DiscussionAgentReply, EnterpriseEmbedding, EnterpriseEmbeddingP"
+    },
+    {
+      "workflow_id": "cooperative-03c31bb5-2e73-4346-99a4-73e297dd2304",
+      "workflow_type": "ShutdownFixture",
+      "run_id": "01a21e21-6294-726f-bf46-92b7d79cc70a",
+      "error": "RuntimeError",
+      "message": "4: Workflow activation completion failed: Failure { failure: Some(Failure { message: \"Workflow class ShutdownFixture is not registered on this worker, available workflows: AutomationRuleWork, DingTalkCompletion, DingTalkSummaryDelivery, DiscussionAgentReply, EnterpriseEmbedding, EnterpriseEmbeddingP"
+    },
+    {
+      "workflow_id": "running-743b812f-499d-4745-bcab-8b9b1694d774",
+      "workflow_type": "ShutdownFixture",
+      "run_id": "01a21e21-5bd7-754b-8fe9-0f7b18c3e89c",
+      "error": "RuntimeError",
+      "message": "4: Workflow activation completion failed: Failure { failure: Some(Failure { message: \"Workflow class ShutdownFixture is not registered on this worker, available workflows: AutomationRuleWork, DingTalkCompletion, DingTalkSummaryDelivery, DiscussionAgentReply, EnterpriseEmbedding, EnterpriseEmbeddingP"
+    }
+  ],
+  "passed": false
+}

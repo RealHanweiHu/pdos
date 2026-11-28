@@ -1,0 +1,84 @@
+{
+  "model_states": {
+    "未配置模型": {
+      "run_id": "a0243a34-1354-4418-a473-ca44728a743d",
+      "seconds_to_settle": 11.32,
+      "status": "failed",
+      "error_code": "SOURCE_UNAVAILABLE",
+      "failure": {
+        "category": "SOURCE_UNAVAILABLE",
+        "reason": "MODEL_NOT_CONFIGURED",
+        "stage": "model",
+        "stage_label": "调用模型",
+        "cause": "租户还没有配置可用的模型。",
+        "next_step": "请联系租户管理员在「设置 → 小Pai与模型」完成模型配置。",
+        "retry": false
+      },
+      "event_types": [
+        "accepted",
+        "context_projected",
+        "model_started",
+        "run_state"
+      ]
+    },
+    "模型已停用": {
+      "run_id": "cb99383f-5eb1-451c-8336-a60da9a836df",
+      "seconds_to_settle": 2.92,
+      "status": "failed",
+      "error_code": "SOURCE_UNAVAILABLE",
+      "failure": {
+        "category": "SOURCE_UNAVAILABLE",
+        "reason": "MODEL_DISABLED",
+        "stage": "model",
+        "stage_label": "调用模型",
+        "cause": "租户当前的模型已停用。",
+        "next_step": "请联系租户管理员在「设置 → 小Pai与模型」启用或更换模型。",
+        "retry": false
+      },
+      "event_types": [
+        "accepted",
+        "context_projected",
+        "model_started",
+        "run_state"
+      ]
+    }
+  },
+  "temporal_runs": {
+    "a0243a34-1354-4418-a473-ca44728a743d": {
+      "temporal_status": "COMPLETED",
+      "events": 31,
+      "activities": [
+        "open_xiaopai_graph_run",
+        "xiaopai.prepare_context",
+        "xiaopai.model",
+        "close_xiaopai_graph_run"
+      ],
+      "workflow_task_failures": 0
+    },
+    "cb99383f-5eb1-451c-8336-a60da9a836df": {
+      "temporal_status": "COMPLETED",
+      "events": 31,
+      "activities": [
+        "open_xiaopai_graph_run",
+        "xiaopai.prepare_context",
+        "xiaopai.model",
+        "close_xiaopai_graph_run"
+      ],
+      "workflow_task_failures": 0
+    }
+  },
+  "tenant_workflows": {
+    "TenantMaintenance|RUNNING": 2,
+    "MemoryEpisodeIndex|COMPLETED": 2,
+    "XiaopaiGraphWork|COMPLETED": 2,
+    "MemoryDailyMaintenance|COMPLETED": 2
+  },
+  "held_tokens": 0,
+  "worker_exit_code": 0,
+  "worker_tracebacks": 2,
+  "worker_expected_node_refusals": 2,
+  "worker_unexpected_errors": 0,
+  "worker_nondeterminism": 0,
+  "blocked_provider_or_http_calls": [],
+  "elapsed_seconds": 23.2
+}

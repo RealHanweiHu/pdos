@@ -1,0 +1,193 @@
+{
+ "files": {
+  "tests/agent/enterprise_search/test_action_footprint_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 323.8,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 313.55s (0:05:13)"
+   ]
+  },
+  "tests/agent/enterprise_search/test_assistant_depth_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 106.9,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 98.52s (0:01:38)"
+   ]
+  },
+  "tests/agent/enterprise_search/test_comparison_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 35.7,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 26.77s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_execution_records_pg.py": {
+   "rc": 0,
+   "seconds": 160.6,
+   "tests": 2,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "2 passed in 151.54s (0:02:31)"
+   ]
+  },
+  "tests/agent/enterprise_search/test_recovery_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 115.5,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 107.02s (0:01:47)"
+   ]
+  },
+  "tests/agent/enterprise_search/test_relations_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 117.1,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 105.81s (0:01:45)"
+   ]
+  },
+  "tests/agent/enterprise_search/test_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 16.4,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 8.24s"
+   ]
+  },
+  "tests/agent/enterprise_search/test_verification_action_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 696.8,
+   "tests": 6,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "6 passed in 686.26s (0:11:26)"
+   ]
+  },
+  "tests/agent/enterprise_search/test_work_followup_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 287.9,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 278.50s (0:04:38)"
+   ]
+  },
+  "tests/agent/kernel/test_context_x3_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 45.8,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 38.06s"
+   ]
+  },
+  "tests/agent/kernel/test_minimax_process.py": {
+   "rc": 0,
+   "seconds": 80.4,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 72.83s (0:01:12)"
+   ]
+  },
+  "tests/agent/kernel/test_research_runtime_process.py": {
+   "rc": 0,
+   "seconds": 300.7,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 292.73s (0:04:52)"
+   ]
+  },
+  "tests/agent/kernel/test_work_state_candidates_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 134.8,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 126.06s (0:02:06)"
+   ]
+  },
+  "tests/automations/pg/test_service_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 39.4,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 31.00s"
+   ]
+  },
+  "tests/integrations/dingtalk/test_channel_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 84.8,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 76.23s (0:01:16)"
+   ]
+  }
+ },
+ "started": "2026-11-27T10:46:16",
+ "totals": {
+  "tests": 29,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0
+ },
+ "timeouts": [],
+ "finished": "2026-11-27T11:28:42"
+}

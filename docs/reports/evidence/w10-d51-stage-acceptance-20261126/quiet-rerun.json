@@ -1,0 +1,37 @@
+{
+ "files": {
+  "tests/agent/enterprise_search/test_knowledge_retrieval_authority_pg.py": {
+   "rc": 0,
+   "seconds": 60.3,
+   "tests": 8,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "8 passed in 52.67s"
+   ]
+  },
+  "tests/agent/kernel/test_skill_management.py": {
+   "rc": 0,
+   "seconds": 96.7,
+   "tests": 10,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "10 passed in 87.08s (0:01:27)"
+   ]
+  }
+ },
+ "started": "2026-11-27T13:03:21",
+ "totals": {
+  "tests": 18,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0
+ },
+ "timeouts": [],
+ "finished": "2026-11-27T13:05:57"
+}

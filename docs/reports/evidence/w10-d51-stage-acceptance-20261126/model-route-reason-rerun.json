@@ -1,0 +1,73 @@
+{
+ "files": {
+  "tests/agent/kernel/test_xiaopai_graph_plugin_pg.py": {
+   "rc": 0,
+   "seconds": 310.8,
+   "tests": 20,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "20 passed in 300.63s (0:05:00)"
+   ]
+  },
+  "tests/agent/kernel/test_api.py": {
+   "rc": 0,
+   "seconds": 24.1,
+   "tests": 7,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "7 passed in 15.75s"
+   ]
+  },
+  "tests/agent/model_configuration/test_configuration.py": {
+   "rc": 0,
+   "seconds": 7.5,
+   "tests": 71,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "71 passed in 0.21s"
+   ]
+  },
+  "tests/agent/kernel/test_subtask_model_routes.py": {
+   "rc": 0,
+   "seconds": 36.7,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 28.49s"
+   ]
+  },
+  "tests/agent/kernel/test_graph_tool_failures.py": {
+   "rc": 0,
+   "seconds": 18.4,
+   "tests": 25,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "25 passed in 11.17s"
+   ]
+  }
+ },
+ "started": "2026-11-27T10:48:30",
+ "totals": {
+  "tests": 128,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0
+ },
+ "timeouts": [],
+ "finished": "2026-11-27T10:55:07"
+}

@@ -1,0 +1,1117 @@
+{
+ "files": {
+  "tests/builds/start/test_rules.py": {
+   "rc": 0,
+   "seconds": 7.2,
+   "tests": 51,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "51 passed in 0.08s"
+   ]
+  },
+  "tests/builds/start/test_transactions.py": {
+   "rc": 0,
+   "seconds": 192.4,
+   "tests": 18,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "18 passed in 184.29s (0:03:04)"
+   ]
+  },
+  "tests/builds/start/test_writer_projection.py": {
+   "rc": 0,
+   "seconds": 8.3,
+   "tests": 12,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "12 passed in 1.16s"
+   ]
+  },
+  "tests/builds/test_build_execution.py": {
+   "rc": 0,
+   "seconds": 357.6,
+   "tests": 60,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "60 passed in 349.82s (0:05:49)"
+   ]
+  },
+  "tests/builds/test_resources/test_owned_snapshot_rows.py": {
+   "rc": 0,
+   "seconds": 7.4,
+   "tests": 70,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "70 passed in 0.64s"
+   ]
+  },
+  "tests/builds/test_resources/test_rules.py": {
+   "rc": 0,
+   "seconds": 7.2,
+   "tests": 37,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "37 passed in 0.49s"
+   ]
+  },
+  "tests/builds/test_resources/test_transactions.py": {
+   "rc": 0,
+   "seconds": 283.3,
+   "tests": 10,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "10 passed in 275.34s (0:04:35)"
+   ]
+  },
+  "tests/categories/preproject/test_g0_downstream_sources_pg.py": {
+   "rc": 1,
+   "seconds": 24.7,
+   "tests": 2,
+   "failures": 2,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.categories.preproject.test_g0_downstream_sources_pg::test_withdrawn_g0_source_blocks_new_consumers_but_keeps_actual_history_readable[claim-only]",
+    "tests.categories.preproject.test_g0_downstream_sources_pg::test_withdrawn_g0_source_blocks_new_consumers_but_keeps_actual_history_readable[nested-knowledge-claim]"
+   ],
+   "tail": [
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/tests/categories/preproject/test_g0.py:97: AssertionError: {\"code\":\"UNDO_BLOCKED_BY_DEPENDENCY\",\"message\":\"原件已被签署决定使用，不能一次确认撤回；请走具名撤回（evidence.source.withdraw）。\",\"detail\":{\"reason\":\"UNDO_BLOCKED_BY_DEPENDENCY\"}}",
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/tests/categories/preproject/test_g0.py:97: AssertionError: {\"code\":\"UNDO_BLOCKED_BY_DEPENDENCY\",\"message\":\"原件已被签署决定使用，不能一次确认撤回；请走具名撤回（evidence.source.withdraw）。\",\"detail\":{\"reason\":\"UNDO_BLOCKED_BY_DEPENDENCY\"}}",
+    "FAILED tests/categories/preproject/test_g0_downstream_sources_pg.py::test_withdrawn_g0_source_blocks_new_consumers_but_keeps_actual_history_readable[claim-only]",
+    "FAILED tests/categories/preproject/test_g0_downstream_sources_pg.py::test_withdrawn_g0_source_blocks_new_consumers_but_keeps_actual_history_readable[nested-knowledge-claim]",
+    "2 failed in 16.56s"
+   ]
+  },
+  "tests/categories/preproject/test_g0_handoff_pg.py": {
+   "rc": 0,
+   "seconds": 32.5,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 24.95s"
+   ]
+  },
+  "tests/categories/preproject/test_g0.py": {
+   "rc": 0,
+   "seconds": 47.8,
+   "tests": 23,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "23 passed in 39.81s"
+   ]
+  },
+  "tests/categories/preproject/test_pilot_g0.py": {
+   "rc": 0,
+   "seconds": 17.2,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 9.74s"
+   ]
+  },
+  "tests/categories/preproject/test_project_g0_guard.py": {
+   "rc": 0,
+   "seconds": 29.4,
+   "tests": 8,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "8 passed in 21.84s"
+   ]
+  },
+  "tests/delivery/test_customer_acceptance_pg.py": {
+   "rc": 0,
+   "seconds": 31.4,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 23.88s"
+   ]
+  },
+  "tests/manufacturing/external_handoff/test_customer_sample_pg.py": {
+   "rc": 0,
+   "seconds": 37.3,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 30.38s"
+   ]
+  },
+  "tests/manufacturing/external_handoff/test_evidence_owner.py": {
+   "rc": 0,
+   "seconds": 8.0,
+   "tests": 20,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "20 passed in 1.16s"
+   ]
+  },
+  "tests/manufacturing/external_handoff/test_material_owner.py": {
+   "rc": 0,
+   "seconds": 8.1,
+   "tests": 15,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "15 passed in 1.40s"
+   ]
+  },
+  "tests/manufacturing/external_handoff/test_rules.py": {
+   "rc": 0,
+   "seconds": 6.9,
+   "tests": 28,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "28 passed in 0.22s"
+   ]
+  },
+  "tests/manufacturing/external_handoff/test_service.py": {
+   "rc": 0,
+   "seconds": 7.3,
+   "tests": 10,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "10 passed in 0.58s"
+   ]
+  },
+  "tests/manufacturing/release_exceptions/test_models.py": {
+   "rc": 0,
+   "seconds": 6.9,
+   "tests": 6,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "6 passed in 0.29s"
+   ]
+  },
+  "tests/manufacturing/release_exceptions/test_owner.py": {
+   "rc": 0,
+   "seconds": 7.3,
+   "tests": 8,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "8 passed in 0.66s"
+   ]
+  },
+  "tests/manufacturing/release_exceptions/test_release_consumption.py": {
+   "rc": 0,
+   "seconds": 6.6,
+   "tests": 18,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "18 passed in 0.21s"
+   ]
+  },
+  "tests/manufacturing/release_exceptions/test_rules.py": {
+   "rc": 0,
+   "seconds": 6.8,
+   "tests": 29,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "29 passed in 0.20s"
+   ]
+  },
+  "tests/manufacturing/release_exceptions/test_service.py": {
+   "rc": 0,
+   "seconds": 7.4,
+   "tests": 10,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "10 passed in 0.71s"
+   ]
+  },
+  "tests/manufacturing/release_exceptions/test_storage_schema.py": {
+   "rc": 0,
+   "seconds": 6.8,
+   "tests": 9,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "9 passed in 0.16s"
+   ]
+  },
+  "tests/manufacturing/release_policy_transactions/test_decisions.py": {
+   "rc": 0,
+   "seconds": 51.0,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 42.16s"
+   ]
+  },
+  "tests/manufacturing/release_transactions/test_transactions.py": {
+   "rc": 0,
+   "seconds": 106.6,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 97.12s (0:01:37)"
+   ]
+  },
+  "tests/manufacturing/release/test_material_owner.py": {
+   "rc": 0,
+   "seconds": 8.3,
+   "tests": 16,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "16 passed in 1.47s"
+   ]
+  },
+  "tests/manufacturing/release/test_migration.py": {
+   "rc": 0,
+   "seconds": 7.7,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 0.64s"
+   ]
+  },
+  "tests/manufacturing/release/test_models.py": {
+   "rc": 0,
+   "seconds": 7.7,
+   "tests": 6,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "6 passed in 0.04s"
+   ]
+  },
+  "tests/manufacturing/release/test_policy_migration.py": {
+   "rc": 0,
+   "seconds": 8.7,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 0.58s"
+   ]
+  },
+  "tests/manufacturing/release/test_policy_models.py": {
+   "rc": 0,
+   "seconds": 7.0,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 0.04s"
+   ]
+  },
+  "tests/manufacturing/release/test_policy_owner.py": {
+   "rc": 1,
+   "seconds": 8.8,
+   "tests": 19,
+   "failures": 1,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.manufacturing.release.test_policy_owner::test_host_common_tail_revision_cas_and_original_or_alias_replay"
+   ],
+   "tail": [
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/tests/manufacturing/preparation/test_publication_material_owner.py:81: AttributeError: 'Insert' object has no attribute 'column_descriptions'",
+    "FAILED tests/manufacturing/release/test_policy_owner.py::test_host_common_tail_revision_cas_and_original_or_alias_replay",
+    "1 failed, 18 passed in 1.38s"
+   ]
+  },
+  "tests/manufacturing/release/test_policy_rules.py": {
+   "rc": 0,
+   "seconds": 7.9,
+   "tests": 37,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "37 passed in 0.06s"
+   ]
+  },
+  "tests/manufacturing/release/test_policy_storage_schema.py": {
+   "rc": 0,
+   "seconds": 7.8,
+   "tests": 7,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "7 passed in 0.05s"
+   ]
+  },
+  "tests/manufacturing/release/test_rules.py": {
+   "rc": 0,
+   "seconds": 7.3,
+   "tests": 22,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "22 passed in 0.08s"
+   ]
+  },
+  "tests/manufacturing/release/test_service.py": {
+   "rc": 0,
+   "seconds": 7.5,
+   "tests": 8,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "8 passed in 0.54s"
+   ]
+  },
+  "tests/manufacturing/release/test_storage_schema.py": {
+   "rc": 0,
+   "seconds": 7.0,
+   "tests": 8,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "8 passed in 0.06s"
+   ]
+  },
+  "tests/projects/npi/test_activation_read_cost_pg.py": {
+   "rc": 0,
+   "seconds": 35.9,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 28.66s"
+   ]
+  },
+  "tests/projects/npi/test_automatic_merge_pg.py": {
+   "rc": 0,
+   "seconds": 49.7,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 41.41s"
+   ]
+  },
+  "tests/projects/npi/test_automatic_pg.py": {
+   "rc": 0,
+   "seconds": 25.9,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 17.51s"
+   ]
+  },
+  "tests/projects/npi/test_automatic_temporal_pg.py": {
+   "rc": 0,
+   "seconds": 156.1,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 146.66s (0:02:26)"
+   ]
+  },
+  "tests/projects/npi/test_candidate_origin_pg.py": {
+   "rc": 0,
+   "seconds": 44.5,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 36.40s"
+   ]
+  },
+  "tests/projects/npi/test_checklist.py": {
+   "rc": 0,
+   "seconds": 8.7,
+   "tests": 2,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "2 passed in 0.04s"
+   ]
+  },
+  "tests/projects/npi/test_definition_freeze_pg.py": {
+   "rc": 0,
+   "seconds": 25.1,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 16.46s"
+   ]
+  },
+  "tests/projects/npi/test_framework_starter_pg.py": {
+   "rc": 1,
+   "seconds": 14.2,
+   "tests": 3,
+   "failures": 2,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.projects.npi.test_framework_starter_pg::test_standard_frameworks_pass_the_framework_rules[derivative]",
+    "tests.projects.npi.test_framework_starter_pg::test_standard_frameworks_pass_the_framework_rules[new_product]"
+   ],
+   "tail": [
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/tests/projects/npi/test_framework_starter_pg.py:20: AssertionError: assert {'stages': [{...actory'], ...} == {'activation_...目关闭评审'}], ...}",
+    "FAILED tests/projects/npi/test_framework_starter_pg.py::test_standard_frameworks_pass_the_framework_rules[derivative]",
+    "FAILED tests/projects/npi/test_framework_starter_pg.py::test_standard_frameworks_pass_the_framework_rules[new_product]",
+    "2 failed, 1 passed in 6.26s"
+   ]
+  },
+  "tests/projects/npi/test_framework.py": {
+   "rc": 0,
+   "seconds": 8.4,
+   "tests": 9,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "9 passed in 0.60s"
+   ]
+  },
+  "tests/projects/npi/test_outcome_sources.py": {
+   "rc": 0,
+   "seconds": 7.7,
+   "tests": 6,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "6 passed in 0.25s"
+   ]
+  },
+  "tests/projects/npi/test_pump_project_pg.py": {
+   "rc": 0,
+   "seconds": 54.5,
+   "tests": 2,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "2 passed in 46.12s"
+   ]
+  },
+  "tests/projects/npi/test_pvt_metrics.py": {
+   "rc": 0,
+   "seconds": 8.7,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 0.53s"
+   ]
+  },
+  "tests/projects/npi/test_review_cases.py": {
+   "rc": 0,
+   "seconds": 7.0,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 0.04s"
+   ]
+  },
+  "tests/projects/npi/test_stage_metrics.py": {
+   "rc": 0,
+   "seconds": 7.8,
+   "tests": 6,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "6 passed in 0.03s"
+   ]
+  },
+  "tests/projects/npi/test_task_split_pg.py": {
+   "rc": 0,
+   "seconds": 38.2,
+   "tests": 2,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "2 passed in 29.26s"
+   ]
+  },
+  "tests/projects/npi/test_test_templates_pg.py": {
+   "rc": 0,
+   "seconds": 17.9,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 10.23s"
+   ]
+  },
+  "tests/projects/npi/test_withdrawal_pg.py": {
+   "rc": 0,
+   "seconds": 69.3,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 61.18s (0:01:01)"
+   ]
+  },
+  "tests/projects/test_launch_plan_integration.py": {
+   "rc": 0,
+   "seconds": 7.9,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 0.74s"
+   ]
+  },
+  "tests/projects/test_project_first_plan.py": {
+   "rc": 0,
+   "seconds": 84.1,
+   "tests": 22,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "22 passed in 76.08s (0:01:16)"
+   ]
+  },
+  "tests/projects/test_project_plan_revision.py": {
+   "rc": 0,
+   "seconds": 19.6,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 12.05s"
+   ]
+  },
+  "tests/projects/work_pg/test_changes.py": {
+   "rc": 0,
+   "seconds": 128.9,
+   "tests": 9,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "9 passed in 120.37s (0:02:00)"
+   ]
+  },
+  "tests/projects/work_pg/test_followup_pg.py": {
+   "rc": 0,
+   "seconds": 47.4,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 39.08s"
+   ]
+  },
+  "tests/projects/work_pg/test_g0_continuation.py": {
+   "rc": 0,
+   "seconds": 20.1,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 12.68s"
+   ]
+  },
+  "tests/projects/work_pg/test_npi_templates.py": {
+   "rc": 0,
+   "seconds": 23.8,
+   "tests": 2,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "2 passed in 16.11s"
+   ]
+  },
+  "tests/projects/work_pg/test_personal_projection.py": {
+   "rc": 0,
+   "seconds": 53.1,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 44.91s"
+   ]
+  },
+  "tests/projects/work_pg/test_revision.py": {
+   "rc": 0,
+   "seconds": 43.6,
+   "tests": 2,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "2 passed in 35.96s"
+   ]
+  },
+  "tests/projects/work_pg/test_workflow.py": {
+   "rc": 0,
+   "seconds": 65.2,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 57.41s"
+   ]
+  },
+  "tests/projects/work/test_business_days.py": {
+   "rc": 0,
+   "seconds": 6.9,
+   "tests": 18,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "18 passed in 0.04s"
+   ]
+  },
+  "tests/projects/work/test_g0_service.py": {
+   "rc": 0,
+   "seconds": 6.8,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 0.15s"
+   ]
+  },
+  "tests/projects/work/test_g0_sources.py": {
+   "rc": 0,
+   "seconds": 6.9,
+   "tests": 28,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "28 passed in 0.37s"
+   ]
+  },
+  "tests/projects/work/test_g0_storage.py": {
+   "rc": 0,
+   "seconds": 6.5,
+   "tests": 11,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "11 passed in 0.05s"
+   ]
+  },
+  "tests/projects/work/test_models.py": {
+   "rc": 0,
+   "seconds": 6.8,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 0.25s"
+   ]
+  },
+  "tests/projects/work/test_owner.py": {
+   "rc": 1,
+   "seconds": 6.9,
+   "tests": 5,
+   "failures": 2,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [
+    "tests.projects.work.test_owner::test_task_uses_stable_identity_and_can_read_an_explicit_historical_revision",
+    "tests.projects.work.test_owner::test_stale_current_reference_fails_before_reading_another_fact_or_common_group"
+   ],
+   "tail": [
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/pdos_next/domain/projects/work/plan_sources.py:69: AttributeError: 'SQL' object has no attribute 'info'",
+    "/Users/huhanwei/Developer/ai-native-R&D-platform/.claude/worktrees/wt-w5-d51-stage-acceptance/server/pdos_next/domain/projects/work/plan_sources.py:69: AttributeError: 'SQL' object has no attribute 'info'",
+    "FAILED tests/projects/work/test_owner.py::test_task_uses_stable_identity_and_can_read_an_explicit_historical_revision",
+    "FAILED tests/projects/work/test_owner.py::test_stale_current_reference_fails_before_reading_another_fact_or_common_group",
+    "2 failed, 3 passed in 0.36s"
+   ]
+  },
+  "tests/projects/work/test_personal_projection.py": {
+   "rc": 0,
+   "seconds": 7.1,
+   "tests": 28,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "28 passed in 0.54s"
+   ]
+  },
+  "tests/projects/work/test_rules.py": {
+   "rc": 0,
+   "seconds": 6.6,
+   "tests": 16,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "16 passed in 0.05s"
+   ]
+  },
+  "tests/projects/work/test_service.py": {
+   "rc": 0,
+   "seconds": 6.9,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 0.14s"
+   ]
+  },
+  "tests/projects/work/test_status_cadence.py": {
+   "rc": 0,
+   "seconds": 6.6,
+   "tests": 6,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "6 passed in 0.03s"
+   ]
+  },
+  "tests/projects/work/test_storage_schema.py": {
+   "rc": 0,
+   "seconds": 6.8,
+   "tests": 7,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "7 passed in 0.08s"
+   ]
+  },
+  "tests/verification/handoff/test_basis_snapshot_reuse.py": {
+   "rc": 0,
+   "seconds": 7.0,
+   "tests": 15,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "15 passed in 0.33s"
+   ]
+  },
+  "tests/verification/handoff/test_pure.py": {
+   "rc": 0,
+   "seconds": 7.2,
+   "tests": 42,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "42 passed in 0.42s"
+   ]
+  },
+  "tests/verification/handoff/test_transactions.py": {
+   "rc": 0,
+   "seconds": 312.9,
+   "tests": 12,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "12 passed in 305.07s (0:05:05)"
+   ]
+  },
+  "tests/verification/launch/test_formal_projection_reuse.py": {
+   "rc": 0,
+   "seconds": 7.7,
+   "tests": 14,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "14 passed in 0.46s"
+   ]
+  },
+  "tests/verification/launch/test_multi_run_chain.py": {
+   "rc": 0,
+   "seconds": 95.6,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 87.75s (0:01:27)"
+   ]
+  },
+  "tests/verification/launch/test_multi_run_quality_chain.py": {
+   "rc": 0,
+   "seconds": 131.9,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 122.91s (0:02:02)"
+   ]
+  },
+  "tests/verification/launch/test_pure.py": {
+   "rc": 0,
+   "seconds": 7.4,
+   "tests": 47,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "47 passed in 0.48s"
+   ]
+  },
+  "tests/verification/launch/test_read_projection_reuse.py": {
+   "rc": 0,
+   "seconds": 7.8,
+   "tests": 14,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "14 passed in 0.43s"
+   ]
+  },
+  "tests/verification/launch/test_transactions.py": {
+   "rc": 0,
+   "seconds": 495.2,
+   "tests": 14,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "14 passed in 485.58s (0:08:05)"
+   ]
+  },
+  "tests/verification/results/test_disposition_outcome_pg.py": {
+   "rc": 0,
+   "seconds": 309.3,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 297.54s (0:04:57)"
+   ]
+  },
+  "tests/verification/results/test_guards.py": {
+   "rc": 0,
+   "seconds": 355.4,
+   "tests": 6,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "6 passed in 344.54s (0:05:44)"
+   ]
+  },
+  "tests/verification/results/test_pure.py": {
+   "rc": 0,
+   "seconds": 9.1,
+   "tests": 43,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "43 passed in 0.79s"
+   ]
+  },
+  "tests/verification/results/test_runtime_guards.py": {
+   "rc": 0,
+   "seconds": 224.3,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 206.63s (0:03:26)"
+   ]
+  },
+  "tests/verification/results/test_stage_metrics_pg.py": {
+   "rc": 0,
+   "seconds": 457.4,
+   "tests": 1,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "1 passed in 421.00s (0:07:01)"
+   ]
+  },
+  "tests/verification/results/test_transactions.py": {
+   "rc": 0,
+   "seconds": 485.0,
+   "tests": 2,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "2 passed in 455.36s (0:07:35)"
+   ]
+  }
+ },
+ "started": "2026-11-27T08:47:42",
+ "totals": {
+  "tests": 1054,
+  "failures": 7,
+  "errors": 0,
+  "skipped": 0
+ },
+ "timeouts": [],
+ "finished": "2026-11-27T10:22:23"
+}

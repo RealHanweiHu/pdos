@@ -42,7 +42,7 @@ test("a verified unknown-outcome receipt stops for explicit registration without
 });
 test("missing trusted issuer stays unknown and no payload can self-register an issuer", () => {
   const c = command(true), value = inputs(c, false); assert.ok(handoffInputs(value, c, scope)); assert.equal(handoffReady(value), false);
-  assert.throws(() => parseHandoffPayload({ ...payload(true), issuer: { key: "self-claimed" } }, handoffOperations[1], scope), /发行者/);
+  assert.throws(() => parseHandoffPayload({ ...payload(true), issuer: { key: "self-claimed" } }, handoffOperations[1], scope), /发出方由系统确认/);
 });
 test("T2 preview permits null expiry and rejects a changed fixed manifest digest", () => {
   const p = waiting(), value = prepared(p); assert.ok(handoffPrepared(value, p, scope)); (value.review.after as Record<string, unknown>).manifest_sha256 = "f".repeat(64); assert.equal(handoffPrepared(value, p, scope), null);

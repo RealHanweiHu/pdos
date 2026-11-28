@@ -1,0 +1,541 @@
+{
+ "files": {
+  "tests/builds/professional_authority/test_transactions.py": {
+   "rc": 0,
+   "seconds": 165.0,
+   "tests": 27,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "27 passed in 155.07s (0:02:35)"
+   ]
+  },
+  "tests/builds/resource_readiness/test_rules.py": {
+   "rc": 0,
+   "seconds": 10.8,
+   "tests": 63,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "63 passed in 0.14s"
+   ]
+  },
+  "tests/builds/test_bom_import_rules.py": {
+   "rc": 0,
+   "seconds": 9.9,
+   "tests": 16,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "16 passed in 0.13s"
+   ]
+  },
+  "tests/categories/preproject/test_category_context_pg.py": {
+   "rc": 0,
+   "seconds": 53.6,
+   "tests": 10,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "10 passed in 42.72s"
+   ]
+  },
+  "tests/categories/preproject/test_category_materials.py": {
+   "rc": 0,
+   "seconds": 10.7,
+   "tests": 11,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "11 passed in 0.40s"
+   ]
+  },
+  "tests/categories/preproject/test_category_matrix_pg.py": {
+   "rc": 0,
+   "seconds": 61.8,
+   "tests": 7,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "7 passed in 50.77s"
+   ]
+  },
+  "tests/categories/preproject/test_evidence_commands_pg.py": {
+   "rc": 0,
+   "seconds": 101.6,
+   "tests": 16,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "16 passed in 89.10s (0:01:29)"
+   ]
+  },
+  "tests/categories/preproject/test_material_commands_pg.py": {
+   "rc": 0,
+   "seconds": 41.1,
+   "tests": 6,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "6 passed in 28.76s"
+   ]
+  },
+  "tests/categories/preproject/test_parameters.py": {
+   "rc": 0,
+   "seconds": 11.0,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 0.50s"
+   ]
+  },
+  "tests/categories/preproject/test_proposal_views.py": {
+   "rc": 0,
+   "seconds": 11.5,
+   "tests": 56,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "56 passed in 0.63s"
+   ]
+  },
+  "tests/categories/preproject/test_review_fixes.py": {
+   "rc": 0,
+   "seconds": 169.8,
+   "tests": 30,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "30 passed in 157.24s (0:02:37)"
+   ]
+  },
+  "tests/categories/preproject/test_spec_compare.py": {
+   "rc": 0,
+   "seconds": 11.6,
+   "tests": 37,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "37 passed in 0.62s"
+   ]
+  },
+  "tests/categories/preproject/test_standard_match.py": {
+   "rc": 0,
+   "seconds": 10.5,
+   "tests": 19,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "19 passed in 0.18s"
+   ]
+  },
+  "tests/categories/preproject/test_standard_match_pg.py": {
+   "rc": 0,
+   "seconds": 47.9,
+   "tests": 11,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "11 passed in 35.15s"
+   ]
+  },
+  "tests/manufacturing/preparation/test_preparation.py": {
+   "rc": 0,
+   "seconds": 11.6,
+   "tests": 80,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "80 passed in 1.09s"
+   ]
+  },
+  "tests/manufacturing/supply_cost_engine/test_costs.py": {
+   "rc": 0,
+   "seconds": 10.6,
+   "tests": 25,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "25 passed in 0.13s"
+   ]
+  },
+  "tests/manufacturing/test_alternate_approval_pg.py": {
+   "rc": 0,
+   "seconds": 229.2,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 215.05s (0:03:35)"
+   ]
+  },
+  "tests/manufacturing/test_cost_execution.py": {
+   "rc": 0,
+   "seconds": 353.6,
+   "tests": 37,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "37 passed in 340.35s (0:05:40)"
+   ]
+  },
+  "tests/manufacturing/test_fixture_acceptance_pg.py": {
+   "rc": 0,
+   "seconds": 87.9,
+   "tests": 6,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "6 passed in 76.12s (0:01:16)"
+   ]
+  },
+  "tests/manufacturing/test_supply_commitment_rules.py": {
+   "rc": 0,
+   "seconds": 11.0,
+   "tests": 8,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "8 passed in 0.08s"
+   ]
+  },
+  "tests/manufacturing/test_supply_commitments.py": {
+   "rc": 0,
+   "seconds": 79.6,
+   "tests": 6,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "6 passed in 68.34s (0:01:08)"
+   ]
+  },
+  "tests/manufacturing/test_supply_execution.py": {
+   "rc": 0,
+   "seconds": 269.6,
+   "tests": 29,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "29 passed in 256.91s (0:04:16)"
+   ]
+  },
+  "tests/manufacturing/test_tool_trials_pg.py": {
+   "rc": 0,
+   "seconds": 90.1,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 79.96s (0:01:19)"
+   ]
+  },
+  "tests/manufacturing/test_tool_trials_rules.py": {
+   "rc": 0,
+   "seconds": 8.9,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 0.22s"
+   ]
+  },
+  "tests/manufacturing/trials/test_handlers.py": {
+   "rc": 0,
+   "seconds": 9.1,
+   "tests": 45,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "45 passed in 0.29s"
+   ]
+  },
+  "tests/manufacturing/trials/test_native_material_owner.py": {
+   "rc": 0,
+   "seconds": 11.4,
+   "tests": 27,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "27 passed in 2.93s"
+   ]
+  },
+  "tests/manufacturing/trials/test_pilot_count_correction.py": {
+   "rc": 0,
+   "seconds": 9.5,
+   "tests": 13,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "13 passed in 0.08s"
+   ]
+  },
+  "tests/manufacturing/trials/test_rules.py": {
+   "rc": 0,
+   "seconds": 8.8,
+   "tests": 40,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "40 passed in 0.10s"
+   ]
+  },
+  "tests/projects/discussions_pg/test_agent_thread.py": {
+   "rc": 0,
+   "seconds": 75.7,
+   "tests": 11,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "11 passed in 65.84s (0:01:05)"
+   ]
+  },
+  "tests/projects/discussions_pg/test_discussions.py": {
+   "rc": 0,
+   "seconds": 39.0,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 29.60s"
+   ]
+  },
+  "tests/projects/discussions_pg/test_handover_and_tasks.py": {
+   "rc": 0,
+   "seconds": 74.7,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 64.79s (0:01:04)"
+   ]
+  },
+  "tests/projects/discussions_pg/test_thread_candidates.py": {
+   "rc": 0,
+   "seconds": 99.4,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 89.95s (0:01:29)"
+   ]
+  },
+  "tests/projects/planning_engine/test_forecast.py": {
+   "rc": 0,
+   "seconds": 9.5,
+   "tests": 58,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "58 passed in 0.33s"
+   ]
+  },
+  "tests/projects/team_pg/test_project_team.py": {
+   "rc": 0,
+   "seconds": 80.5,
+   "tests": 11,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "11 passed in 70.53s (0:01:10)"
+   ]
+  },
+  "tests/projects/test_forecast_refresh_compose.py": {
+   "rc": 0,
+   "seconds": 9.1,
+   "tests": 5,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "5 passed in 0.08s"
+   ]
+  },
+  "tests/projects/test_forecast_refresh_pg.py": {
+   "rc": 0,
+   "seconds": 65.7,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 56.14s"
+   ]
+  },
+  "tests/quality/capa/test_actual_applicability_owner.py": {
+   "rc": 0,
+   "seconds": 10.3,
+   "tests": 43,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "43 passed in 1.68s"
+   ]
+  },
+  "tests/quality/followup/test_pure.py": {
+   "rc": 0,
+   "seconds": 9.0,
+   "tests": 52,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "52 passed in 0.31s"
+   ]
+  },
+  "tests/quality/issues/test_quality_issues.py": {
+   "rc": 0,
+   "seconds": 9.5,
+   "tests": 108,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "108 passed in 0.69s"
+   ]
+  },
+  "tests/verification/kernel/test_handlers.py": {
+   "rc": 0,
+   "seconds": 9.8,
+   "tests": 79,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "79 passed in 0.46s"
+   ]
+  },
+  "tests/verification/kernel/test_partial_result_responsibility.py": {
+   "rc": 0,
+   "seconds": 9.0,
+   "tests": 4,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "4 passed in 0.26s"
+   ]
+  },
+  "tests/verification/launch_v2/test_start_versioned_owner.py": {
+   "rc": 0,
+   "seconds": 9.9,
+   "tests": 64,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "64 passed in 1.00s"
+   ]
+  },
+  "tests/verification/measurement/test_verifier.py": {
+   "rc": 0,
+   "seconds": 9.1,
+   "tests": 87,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "87 passed in 0.33s"
+   ]
+  },
+  "tests/verification/preparation/test_transactions.py": {
+   "rc": 0,
+   "seconds": 153.1,
+   "tests": 11,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "11 passed in 143.36s (0:02:23)"
+   ]
+  }
+ },
+ "started": "2026-11-27T12:12:05",
+ "totals": {
+  "tests": 1191,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0
+ },
+ "timeouts": [],
+ "finished": "2026-11-27T12:55:06"
+}

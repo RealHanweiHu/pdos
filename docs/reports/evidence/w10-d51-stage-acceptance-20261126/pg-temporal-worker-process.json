@@ -1,0 +1,25 @@
+{
+ "files": {
+  "tests/agent/kernel/test_worker_process_recovery.py": {
+   "rc": 0,
+   "seconds": 125.9,
+   "tests": 3,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "failed": [],
+   "tail": [
+    "3 passed in 117.74s (0:01:57)"
+   ]
+  }
+ },
+ "started": "2026-11-27T11:28:43",
+ "totals": {
+  "tests": 3,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0
+ },
+ "timeouts": [],
+ "finished": "2026-11-27T11:30:48"
+}
