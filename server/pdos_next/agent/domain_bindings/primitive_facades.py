@@ -35,6 +35,9 @@ INSPECT_KINDS: dict[str, str] = {
     "platform": "platform.read",
     "analysis_bom_compare": "analysis.bom.compare",
     "analysis_readings_stats": "analysis.readings.stats",
+    "analysis_cpk_compute": "analysis.cpk.compute",
+    "analysis_tolerance_stackup": "analysis.tolerance.stackup",
+    "analysis_what_if_simulate": "analysis.what_if.simulate",
     # Project-bound reads (scope_requires = ("category_id", "product_id", "project_id"))
     "project_team": "project.team.read",
     "work_plan": "work.plan.read",
@@ -108,8 +111,11 @@ INSPECT_PARAM_HINTS: dict[str, str] = {
     "proposal_items": "{proposal_id}",
     "product_baseline": "{product_id}",
     "platform": "{platform_id}",
-    "analysis_bom_compare": "{left_artifact_version_id,right_artifact_version_id}",
-    "analysis_readings_stats": "{artifact_version_id}",
+    "analysis_bom_compare": "{left_artifact_id,right_artifact_id}",
+    "analysis_readings_stats": "{artifact_id}",
+    "analysis_cpk_compute": "{artifact_id}",
+    "analysis_tolerance_stackup": "{artifact_id}",
+    "analysis_what_if_simulate": "{artifact_id}",
     "project_team": "{}",
     "work_plan": "{}",
     "work_specification": "{}",
@@ -129,7 +135,14 @@ def _kind_context_available(kind: str, scope) -> bool:
     """Hide ID-bound or artifact-bound kinds when the bound RunScope lacks those objects."""
     if scope is None:
         return True
-    if kind in {"analysis_bom_compare", "analysis_readings_stats", "assistant_materials"}:
+    if kind in {
+        "analysis_bom_compare",
+        "analysis_readings_stats",
+        "analysis_cpk_compute",
+        "analysis_tolerance_stackup",
+        "analysis_what_if_simulate",
+        "assistant_materials",
+    }:
         return bool(getattr(scope, "artifact_ids", ()))
     if kind in {"proposal", "proposal_items"}:
         return getattr(scope, "proposal_id", None) is not None
@@ -151,7 +164,11 @@ def available_kinds(registry, facade_name: str, scope=None) -> tuple[str, ...]:
 
 def _inspect_definition(registry, scope=None) -> dict:
     kinds = list(available_kinds(registry, "workspace.inspect", scope))
-    hints = "; ".join(f"{k}:{INSPECT_PARAM_HINTS.get(k, '{}')}" for k in kinds)
+    hints = "; ".join(
+        f"{k}:{INSPECT_PARAM_HINTS[k]}"
+        for k in kinds
+        if INSPECT_PARAM_HINTS.get(k, "{}") != "{}"
+    )
     return {
         "name": "workspace.inspect",
         "description": (

@@ -102,12 +102,16 @@ class QualifySkill(StrictModel):
     model_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     prompt_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     case_refs: list[CaseReference] = Field(default_factory=list, max_length=20)
+    category_id: UUID | None = None
+    overlay_digest: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     approval_token: str | None = Field(default=None, min_length=20, max_length=128)
 
     @model_validator(mode="after")
     def decision_material(self):
         if not self.reason.strip():
             raise ValueError("请填写本人决定理由。")
+        if (self.category_id is None) != (self.overlay_digest is None):
+            raise ValueError("品类叠加层资格绑定须同时提供 category_id 与 overlay_digest。")
         if self.decision == "批准" and (
             len(self.case_refs) < 10
             or not all((self.skill_digest, self.tool_digest, self.model_digest, self.prompt_digest))
@@ -129,8 +133,8 @@ class Prepared:
 
 def semantic(payload):
     data = payload.model_dump(mode="json", exclude={"confirmation_token", "approval_token"})
-    # Requests that cite no evaluation set keep their original digest.
-    for key in ("eval_set_id", "eval_case_ids"):
+    # Requests that cite no evaluation set or overlay keep their original digest.
+    for key in ("eval_set_id", "eval_case_ids", "category_id", "overlay_digest"):
         if key in data and data[key] is None:
             data.pop(key)
     return data
@@ -449,6 +453,22 @@ def apply_validated(session, ctx, command, scope, payload, plan):
             reason=payload.reason,
             receipt_id=receipt,
         )
+        prev_qual = (
+            session.get(SkillQualification, row.qualification_id)
+            if row.qualification_id
+            else None
+        )
+        prev_overlays = {}
+        if (
+            payload.decision == "批准"
+            and prev_qual is not None
+            and isinstance(prev_qual.after_snapshot, dict)
+            and (row.qualified_skill_digest, row.qualified_tool_digest, row.qualified_model_digest)
+            == (payload.skill_digest, payload.tool_digest, payload.model_digest)
+        ):
+            existing = prev_qual.after_snapshot.get("category_overlays")
+            if isinstance(existing, dict):
+                prev_overlays = dict(existing)
         row.qualification_id, row.qualification_revoked = result.id, payload.decision == "撤销"
         row.revision, row.receipt_id = payload.expected_revision + 1, receipt
         if payload.decision == "批准":
@@ -468,7 +488,12 @@ def apply_validated(session, ctx, command, scope, payload, plan):
                 f"{ref.batch_id}:{ref.index}:prompt:{plan.review['prompt_digest']}"
                 for ref in payload.case_refs
             ]
-        result.after_snapshot = snapshot(row)
+            if payload.category_id is not None and payload.overlay_digest is not None:
+                prev_overlays[str(payload.category_id)] = payload.overlay_digest
+        snap = snapshot(row)
+        if prev_overlays:
+            snap["category_overlays"] = prev_overlays
+        result.after_snapshot = snap
         result.action_result = {
             "skill_key": payload.skill_key,
             "prompt_digest": plan.review.get("prompt_digest"),

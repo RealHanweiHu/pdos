@@ -46,6 +46,7 @@ class KernelAdapters:
     source_action_guard: object | None = None
     skeleton_offload: bool = False
     failover_for: object | None = None
+    overlay_catalog: object | None = None
 
 
 class BoundHost:
@@ -55,8 +56,11 @@ class BoundHost:
     superseded = None
 
     def __init__(self, store: KernelStore, adapters: KernelAdapters):
+        from .category_overlays import CategoryOverlayCatalog
+
         self.store, self.adapters = store, adapters
         self.catalog = adapters.skill_catalog or SkillCatalog()
+        self.overlays = adapters.overlay_catalog or CategoryOverlayCatalog()
         self.gateway = AgentGateway(
             store,
             route_for=adapters.route_for,
@@ -123,6 +127,28 @@ class BoundHost:
                 thread = run.versions.get("discussion_thread")
                 if thread is not None:
                     raw["discussion_thread"] = thread
+                # D789 (P219): per-category overlay (business_fact: true, instruction: false),
+                # appended to dynamic context after skills load; never in the fixed prefix.
+                if scope.category_id is not None and skills:
+                    cat_meta = raw.get("category") if isinstance(raw.get("category"), dict) else {}
+                    aliases = tuple(
+                        v for v in (cat_meta.get("name"),) if isinstance(v, str) and v.strip()
+                    )
+                    overlay_ctx, overlay_digests = self.overlays.mount_context(
+                        scope.category_id,
+                        skills,
+                        session=session,
+                        tenant_id=scope.tenant_id,
+                        aliases=aliases,
+                    )
+                    if overlay_ctx is not None:
+                        raw["category_overlay"] = overlay_ctx
+                        existing_digests = dict(run.versions.get("category_overlay_digests") or {})
+                        existing_digests.update(overlay_digests)
+                        run.versions = {
+                            **run.versions,
+                            "category_overlay_digests": existing_digests,
+                        }
             action = run.versions.get("verification_action")
             if action is not None:
                 from pdos_next.agent.enterprise_search.verification_actions import context_value
@@ -182,6 +208,14 @@ class BoundHost:
 
             from .tools import default_registry
 
+            overlay_digest = (
+                (run.versions.get("category_overlay_digests") or {}).get(skill.key)
+                or (
+                    self.overlays.overlay_digest(scope.category_id, skill.key)
+                    if hasattr(self, "overlays") and scope.category_id is not None
+                    else None
+                )
+            )
             if policy.qualified(
                 session,
                 scope,
@@ -195,6 +229,7 @@ class BoundHost:
                     )
                     or run.versions.get("prompt_prefixes", {}).get(scope.isolation)
                 ),
+                overlay_digest=overlay_digest,
             ):
                 return True
             from . import private_drafts

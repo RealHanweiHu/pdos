@@ -14,7 +14,16 @@ from pdos_next.agent.kernel.tool_arguments import tool_arguments
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.errors import DomainError
 
-from .analysis_sandbox import Readings, Rows, analyze_sealed
+from .analysis_sandbox import (
+    CpkReadings,
+    Reading,
+    Readings,
+    Rows,
+    ToleranceDimensions,
+    WhatIfItems,
+    WhatIfScenarios,
+    analyze_sealed,
+)
 from .extract_sources import seal_for
 
 Unit = Annotated[str, StringConstraints(strict=True, min_length=1, max_length=32)]
@@ -25,7 +34,7 @@ class BomSources(StrictModel):
     right_artifact_id: UUID
 
 
-class ReadingSource(StrictModel):
+class ArtifactSource(StrictModel):
     artifact_id: UUID
 
 
@@ -39,7 +48,41 @@ class ReadingFile(StrictModel):
     values: Readings
 
 
-SCHEMAS = {"analysis.bom.compare": BomSources, "analysis.readings.stats": ReadingSource}
+class CpkFile(StrictModel):
+    unit: Unit
+    values: CpkReadings
+    lsl: Reading
+    usl: Reading
+
+
+class ToleranceFile(StrictModel):
+    unit: Unit
+    dimensions: ToleranceDimensions
+    target_min: Reading | None = None
+    target_max: Reading | None = None
+
+
+class WhatIfFile(StrictModel):
+    unit: Unit
+    items: WhatIfItems
+    scenarios: WhatIfScenarios
+
+
+SCHEMAS = {
+    "analysis.bom.compare": BomSources,
+    "analysis.readings.stats": ArtifactSource,
+    "analysis.cpk.compute": ArtifactSource,
+    "analysis.tolerance.stackup": ArtifactSource,
+    "analysis.what_if.simulate": ArtifactSource,
+}
+
+FILE_SCHEMAS = {
+    "analysis.bom.compare": BomFile,
+    "analysis.readings.stats": ReadingFile,
+    "analysis.cpk.compute": CpkFile,
+    "analysis.tolerance.stackup": ToleranceFile,
+    "analysis.what_if.simulate": WhatIfFile,
+}
 
 
 def _unique_keys(pairs):
@@ -73,6 +116,39 @@ class AnalysisReads:
                 sources.append(sealed)
             return sources
 
+    def _build_job(self, name: str, files: list) -> tuple[str, dict]:
+        unit = files[0].unit
+        if name == "analysis.bom.compare":
+            if files[1].unit != unit:
+                raise ValueError("Incompatible units")
+            return unit, {"operation": "bom.compare", "left": files[0].rows, "right": files[1].rows}
+        if name == "analysis.readings.stats":
+            return unit, {"operation": "readings.stats", "values": files[0].values}
+        if name == "analysis.cpk.compute":
+            f = files[0]
+            return unit, {
+                "operation": "cpk.compute",
+                "values": f.values,
+                "lsl": f.lsl,
+                "usl": f.usl,
+            }
+        if name == "analysis.tolerance.stackup":
+            f = files[0]
+            return unit, {
+                "operation": "tolerance.stackup",
+                "dimensions": f.dimensions,
+                "target_min": f.target_min,
+                "target_max": f.target_max,
+            }
+        if name == "analysis.what_if.simulate":
+            f = files[0]
+            return unit, {
+                "operation": "what_if.simulate",
+                "items": f.items,
+                "scenarios": f.scenarios,
+            }
+        raise ValueError(f"Unknown analysis tool: {name}")
+
     def call(self, scope, arguments, *, name):
         payload = tool_arguments(SCHEMAS[name], arguments)
         bom = isinstance(payload, BomSources)
@@ -80,19 +156,13 @@ class AnalysisReads:
             (payload.left_artifact_id, payload.right_artifact_id) if bom else (payload.artifact_id,)
         )
         sources = self._sources(scope, identities)
-        schema = BomFile if bom else ReadingFile
+        schema = FILE_SCHEMAS[name]
         try:
             files = [
                 schema.model_validate(json.loads(s.text, object_pairs_hook=_unique_keys))
                 for s in sources
             ]
-            unit = files[0].unit
-            if bom:
-                if files[1].unit != unit:
-                    raise ValueError("Incompatible units")
-                job = {"operation": "bom.compare", "left": files[0].rows, "right": files[1].rows}
-            else:
-                job = {"operation": "readings.stats", "values":files[0].values}
+            unit, job = self._build_job(name, files)
         except (ValueError, RecursionError):
             raise DomainError(
                 "VALIDATION_FAILED", "分析材料须符合定量 JSON 格式且单位一致。", 422

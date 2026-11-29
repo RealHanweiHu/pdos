@@ -13,26 +13,16 @@ from pdos_next.agent.kernel.registry import ToolSpec
 from pdos_next.agent.kernel.types import RunScope
 from pdos_next.errors import DomainError
 
+from .profile_registry import default_profile_registry
+
 # Each profile admits its own page reader plus the shared continuation reader.
 # Public source discovery may also run in the parent.
-PAGE_READERS = {
-    "research": "research.read",
-    "extract": "evidence.artifact.read",
-    "mcp": "mcp.result.read",
-    "assistant_extract": "assistant.passage.read",
-    "assistant_compare": "assistant.comparison.read",
-}
+# D790 (P219): derived from the single SubtaskProfileRegistry source of truth.
+PAGE_READERS = default_profile_registry().page_readers()
 
 
 def isolations(tool):
-    if tool == "result.read":
-        return frozenset({"main", *PAGE_READERS})
-    if tool == "research.search":
-        return frozenset({"main", "research"})
-    for kind, reader in PAGE_READERS.items():
-        if reader == tool:
-            return frozenset({kind})
-    return frozenset({"main"})
+    return default_profile_registry().isolations_for(tool)
 
 
 _driver = ContextVar("isolated_profile_driver", default=None)

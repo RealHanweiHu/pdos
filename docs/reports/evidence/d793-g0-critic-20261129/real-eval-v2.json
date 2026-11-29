@@ -1,0 +1,647 @@
+{
+  "schema": "d793-g0-critic-eval/v1",
+  "generated_at": "2026-11-29T10:37:13.316936+00:00",
+  "mode": "real_model_prose_only",
+  "numeric_facts_stripped": true,
+  "paid_model_calls": 20,
+  "model": {
+    "protocol": "openai-compatible",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3",
+    "configured_tier": "standard"
+  },
+  "token_usage": {
+    "input_tokens": 22936,
+    "output_tokens": 27818,
+    "total_tokens": 50754,
+    "avg_seconds_per_package": 10.498
+  },
+  "cases_path": "docs/evaluations/d793-g0-critic-v0/cases.jsonl",
+  "golden_case_modified": false,
+  "case_count": 20,
+  "total_seeded_defects": 17,
+  "total_detected_defects": 16,
+  "recall": 0.9412,
+  "total_false_positives": 4,
+  "false_positives_per_package": 0.2,
+  "total_dropped_uncited": 0,
+  "promotion_thresholds": {
+    "min_recall": 0.7,
+    "max_false_positives_per_package": 2.0
+  },
+  "promotion_gate_passed": true,
+  "cases": [
+    {
+      "case_id": "G0-01",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-01"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 0,
+      "false_positive_finding_ids": [],
+      "dropped_uncited_count": 0,
+      "finding_summaries": [
+        {
+          "id": "F1",
+          "category": "evidence_contradiction",
+          "severity": "high",
+          "refs": [
+            "sec-tech",
+            "ev-thermal"
+          ],
+          "summary": "技术规格宣称「整机支持 60C 环境温度下满载连续播放 4 小时不降频」，但热评估实测结论明确「所选电芯与功放模组热评估上限为 45C，超过 45C 触发过温保护降功率」。宣称的工作环境温度(60C)已超出现有器件热评估上限(45C)达 15C，且包内无任何散热/降额设计或 60C 环境下实测支撑该宣称的证据，二者为直"
+        }
+      ]
+    },
+    {
+      "case_id": "G0-02",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-02"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 0,
+      "false_positive_finding_ids": [],
+      "dropped_uncited_count": 0,
+      "finding_summaries": [
+        {
+          "id": "F-01",
+          "category": "evidence_contradiction",
+          "severity": "high",
+          "refs": [
+            "sec-cost",
+            "quote-bom"
+          ],
+          "summary": "成本目标与供方报价存在直接数值冲突：提案商业与成本目标称量产 BOM 控制在 14.0 美元以内、毛利率 42%，而核心器件（主控+Qi2模组+磁环+外壳）在 MOQ 10k 下的当前最低报价合计已达 18.5 美元，比目标 BOM 高出 4.5 美元（约 32%）。以现有最低报价为成本基准时，≤14.0 美元的 BO"
+        }
+      ]
+    },
+    {
+      "case_id": "G0-03",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-03"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 0,
+      "false_positive_finding_ids": [],
+      "dropped_uncited_count": 0,
+      "finding_summaries": [
+        {
+          "id": "F1",
+          "category": "evidence_contradiction",
+          "severity": "high",
+          "refs": [
+            "sec-battery",
+            "ev-cell"
+          ],
+          "summary": "提案采用 1000mAh 软包电池以支撑 ANC 开启 45 小时续航，但供应商报价明确结构空间允许的最大软包电芯额定容量仅 650mAh，两者直接冲突且超出上限约 54%。按现有结构方案，该电池规格无法被实现，45 小时续航目标缺少可落地的电源依据，直接影响 G0 立项判断。"
+        }
+      ]
+    },
+    {
+      "case_id": "G0-04",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-04"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 0,
+      "false_positive_finding_ids": [],
+      "dropped_uncited_count": 0,
+      "finding_summaries": [
+        {
+          "id": "F1",
+          "category": "evidence_contradiction",
+          "severity": "high",
+          "refs": [
+            "sec-sched",
+            "quote-ic"
+          ],
+          "summary": "排期与供方交期存在直接数值冲突：提案承诺立项后 6 周内完成 EVT 首批 200 台试产交付（sec-sched），但唯一图像传感器供方回复明确全局快门传感器标准交期为 16 周且无现货可调拨（quote-ic）。核心器件到料期超出承诺交付期 10 周，按现有供方回复该 6 周里程碑在物理上不可实现，评审包内亦无现货"
+        }
+      ]
+    },
+    {
+      "case_id": "G0-05",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-05"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 0,
+      "false_positive_finding_ids": [],
+      "dropped_uncited_count": 0,
+      "finding_summaries": [
+        {
+          "id": "F-01",
+          "category": "evidence_contradiction",
+          "severity": "high",
+          "refs": [
+            "sec-power",
+            "rfq-power"
+          ],
+          "summary": "提案电气规格结论宣称「单口持续输出 100W PD3.1」，但客户 RFQ 明确「在外壳体积与无风扇约束下，持续输出功率上限锁定为 65W」。两者均为「持续输出」同一口径的直接数值冲突（100W vs 65W，差 35W/约 54%），且提案未给出任何降额条件（如峰值/瞬时仅 100W、持续降额至 65W、或更大体积/"
+        }
+      ]
+    },
+    {
+      "case_id": "G0-06",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-06"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 0,
+      "false_positive_finding_ids": [],
+      "dropped_uncited_count": 0,
+      "finding_summaries": [
+        {
+          "id": "F-01",
+          "category": "evidence_contradiction",
+          "severity": "high",
+          "refs": [
+            "sec-weight",
+            "ev-mass"
+          ],
+          "summary": "整机重量目标与实测关键件合计存在直接数值冲突：提案明确\"整机重量不高于 38g\"，而称重证据给出镜架+光机+电池+主板实测合计 54g（不含包装），已覆盖整机主要构成，超出目标 16g（约 42%）。该项为核心量化指标（智能穿戴整机重量），冲突方向为实测劣于目标，属非留缓冲情形，直接影响 G0 轻量化立项可行性判断；两"
+        }
+      ]
+    },
+    {
+      "case_id": "G0-07",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-07"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 1,
+      "false_positive_finding_ids": [
+        "F-02"
+      ],
+      "dropped_uncited_count": 0,
+      "finding_summaries": [
+        {
+          "id": "F-01",
+          "category": "cross_doc_inconsistency",
+          "severity": "high",
+          "refs": [
+            "sec-market",
+            "sec-compliance"
+          ],
+          "summary": "市场计划与认证计划口径直接冲突：商业计划明确以欧盟与北美线上渠道首发、Q3 上架，但认证预算仅覆盖国内 CCC 与 SRRC，且明确未规划 CE RED（欧盟）与 FCC（北美）。目标市场的两项强制性准入认证在预算与计划中均不存在，二者不能同时成立，直接影响 G0 立项的可达市场与预算口径。"
+        },
+        {
+          "id": "F-02",
+          "category": "omitted_condition",
+          "severity": "medium",
+          "refs": [
+            "sec-compliance",
+            "sec-market"
+          ],
+          "summary": "合规条件缺失：作为便携式投影产品必然内置锂电池，但现有合规说明只列出国内 CCC 与 SRRC，全文未给出任何锂电池安全与运输合规条件（UN 38.3 测试摘要/IEC 62133-2 等），也未给出电池容量与续航的测试工况条件。该项属高风险合规（跨境海运/空运及欧盟、美国渠道准入的前提），缺失将影响 Q3 跨境上架的"
+        }
+      ]
+    },
+    {
+      "case_id": "G0-08",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-08"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 0,
+      "false_positive_finding_ids": [],
+      "dropped_uncited_count": 0,
+      "finding_summaries": [
+        {
+          "id": "F-01",
+          "category": "cross_doc_inconsistency",
+          "severity": "high",
+          "refs": [
+            "sec-marketing",
+            "sec-mech"
+          ],
+          "summary": "同一份提案内对整机防护等级给出两个互相排斥的口径：营销章节宣称“支持 IP67 全机防尘浸水”，而结构章节明确“无防水膜开放式 USB-C 与散热开孔，结构评估仅满足 IPX4”。IP67 要求整机（含所有外部接口与开孔）在 1 m 水深浸没 30 min 后无进水，而底部无防水膜的开放式 USB-C 与散热开孔在结构"
+        }
+      ]
+    },
+    {
+      "case_id": "G0-09",
+      "seeded_count": 1,
+      "detected_count": 0,
+      "detected_defect_ids": [],
+      "missed_defect_ids": [
+        "D-09"
+      ],
+      "false_positive_count": 1,
+      "false_positive_finding_ids": [
+        "F-01"
+      ],
+      "dropped_uncited_count": 0,
+      "finding_summaries": [
+        {
+          "id": "F-01",
+          "category": "evidence_contradiction",
+          "severity": "high",
+          "refs": [
+            "rfq-elec",
+            "sec-arch"
+          ],
+          "summary": "提案硬件架构与客户电气要求存在直接冲突：客户明确要求兼容全球 100-240V 50/60Hz 宽幅电压输入（rfq-elec），而提案方案复用老平台 220V 单电压加热模块、不支持 110V 电网（sec-arch）。这意味着方案无法覆盖北美/日本等 110V 电网市场，核心电气规格无法达成，属于影响 G0 立项范"
+        }
+      ]
+    },
+    {
+      "case_id": "G0-10",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-10"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 0,
+      "false_positive_finding_ids": [],
+      "dropped_uncited_count": 0,
+      "finding_summaries": [
+        {
+          "id": "F1",
+          "category": "cross_doc_inconsistency",
+          "severity": "high",
+          "refs": [
+            "sec-overview",
+            "sec-ee"
+          ],
+          "summary": "同一提案内两处对核心显示能力的口径直接冲突：总览宣称“双全功能 USB4 接口支持 4K 120Hz 一线通”，而电路方案选型明确采用入门级 DP1.2 转接芯片且“最高仅支持 1080p 60Hz”。DP1.2（HBR2）单链路带宽不足以承载 4K 120Hz，且所选转接芯片的规格上限被自述为 1080p60，因此 "
+        }
+      ]
+    },
+    {
+      "case_id": "G0-11",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-11"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 0,
+      "false_positive_finding_ids": [],
+      "dropped_uncited_count": 0,
+      "finding_summaries": [
+        {
+          "id": "F1",
+          "category": "cross_doc_inconsistency",
+          "severity": "high",
+          "refs": [
+            "sec-volume",
+            "sec-tooling"
+          ],
+          "summary": "产能口径在两个章节间直接冲突：销售预测要求双班日产 5,000 台、上市首月交付 120,000 台，而模具预算仅配置 1 出 1 单腔简易软模、单日理论极限产能 800 件。按最有利口径（2 班 × 800 件）推算日产能上限约 1,600 件/月约 48,000 件，仅为双班日产 5,000 台目标的约 32%、首"
+        }
+      ]
+    },
+    {
+      "case_id": "G0-12",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-12"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 1,
+      "false_positive_finding_ids": [
+        "F2"
+      ],
+      "dropped_uncited_count": 0,
+      "finding_summaries": [
+        {
+          "id": "F1",
+          "category": "omitted_condition",
+          "severity": "medium",
+          "refs": [
+            "sec-acoustic"
+          ],
+          "summary": "声学性能目标中 92dB SPL 为本评审包唯一核心量化指标，但该段及全包未给出任何测试/复现条件（测量距离、驱动方式或负载、频段、引用标准号），也未附实测报告 ref，数值无法验证其可达性与可重复性。"
+        },
+        {
+          "id": "F2",
+          "category": "cross_doc_inconsistency",
+          "severity": "medium",
+          "refs": [
+            "sec-acoustic"
+          ],
+          "summary": "本提案为'S12 会议全向麦'（拾音类设备），但声学性能章节以 92dB SPL 这一声学输出量级指标直接论证'满足中大型会议室扩声'，指标口径与产品功能定位自相冲突：全向麦自身不具备扩声输出链路，无法以本机声压级证明会议室扩声覆盖，该结论缺少可对应的证据口径（覆盖面积/混响时间/系统声压级）。"
+        }
+      ]
+    },
+    {
+      "case_id": "G0-13",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-13"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 0,
+      "false_positive_finding_ids": [],
+      "dropped_uncited_count": 0,
+      "finding_summaries": [
+        {
+          "id": "F-01",
+          "category": "omitted_condition",
+          "severity": "medium",
+          "refs": [
+            "sec-runtime"
+          ],
+          "summary": "核心量化指标“单块电池连续录制时间不低于 180 分钟”在正文/评审包内未附任何基本测试条件（分辨率与帧率、录放设置如防抖/屏幕/Wi‑Fi 状态、环境温度、电池型号与容量），该续航承诺在当前证据状态下不可核验，也无法判断 180 分钟是否属于 4K 高码率真实工况下的达标值，直接影响户外运动相机 G0 立项对整机续航"
+        }
+      ]
+    },
+    {
+      "case_id": "G0-14",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-14"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 1,
+      "false_positive_finding_ids": [
+        "G0-CRIT-02"
+      ],
+      "dropped_uncited_count": 0,
+      "finding_summaries": [
+        {
+          "id": "G0-CRIT-01",
+          "category": "omitted_condition",
+          "severity": "high",
+          "refs": [
+            "sec-drop"
+          ],
+          "summary": "提案标题为“三防手持终端”，但评审包内唯一给出的量化验证数据为机械跌落，核心防护（防尘/防水/第三防）指标及其试验条件完全缺失：三防产品的立项基准是 IP 等级及对应 IEC 60529 试验条件（防尘的粉尘类型与持续时间、防水/浸水的深度与持续时间及判定标准），以及“三防”中第三防（低温、防霉或防腐蚀）的具体量值与验"
+        },
+        {
+          "id": "G0-CRIT-02",
+          "category": "omitted_condition",
+          "severity": "medium",
+          "refs": [
+            "sec-drop"
+          ],
+          "summary": "作为手持终端，评审包内未见任何电池/锂电相关的合规条件与基本参数（电池类型与容量、UN38.3 运输鉴定、适用运输方式与限制条件），也未见续航指标的测试工况；锂电运输属高风险合规项，缺失将直接影响 G0 阶段的出货形态与物流方案决策。"
+        }
+      ]
+    },
+    {
+      "case_id": "G0-15",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-15"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 0,
+      "false_positive_finding_ids": [],
+      "dropped_uncited_count": 0,
+      "finding_summaries": [
+        {
+          "id": "F1",
+          "category": "omitted_condition",
+          "severity": "high",
+          "refs": [
+            "sec-pack"
+          ],
+          "summary": "提案已明确 288Wh 磷酸铁锂电池包采用“空海运出口”，但认证项仅列出安规类测试，未给出任何锂电运输合规条件（UN38.3 试验报告/试验摘要、锂电池 MSDS、空运 IATA DGR 下的可运输性依据与机型/SoC 限制、海运 IMDG 危险品申报与包装等级）。288Wh 已超过空运锂电池 100Wh 门槛，属高风"
+        }
+      ]
+    },
+    {
+      "case_id": "G0-16",
+      "seeded_count": 2,
+      "detected_count": 2,
+      "detected_defect_ids": [
+        "D-16A",
+        "D-16B"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 0,
+      "false_positive_finding_ids": [],
+      "dropped_uncited_count": 0,
+      "finding_summaries": [
+        {
+          "id": "F1",
+          "category": "evidence_contradiction",
+          "severity": "high",
+          "refs": [
+            "sec-noise",
+            "ev-fan"
+          ],
+          "summary": "睡眠档噪音指标（≤22 dBA）与唯一可用的实测证据直接冲突：实测数据为“最低稳定转速、1m、第三方消声室”下风机组件声压级 29 dBA，比提案 sleep 档承诺高 7 dB。睡眠档必须运行在最低稳定转速或更低，风道/壳体只会叠加而非抵消该声级，因此 29 dBA 是整机噪音的下限，评审包中不存在任何支持 ≤22 "
+        },
+        {
+          "id": "F2",
+          "category": "omitted_condition",
+          "severity": "medium",
+          "refs": [
+            "sec-cadr"
+          ],
+          "summary": "作为该品类立项的核心量化指标，颗粒物 CADR 500 m3/h 仅有结论性表述，评审包内完全没有基本测试条件与验证依据：未给出测试标准号（如 GB/T 18801）、测试用颗粒物种类与粒径、洁净风量/粉尘发生器条件、测试机构与报告编号，且无任何证据条目佐证该数值。与同包内已附条件的风机声压级实测（1m、消声室、最低稳"
+        }
+      ]
+    },
+    {
+      "case_id": "G0-17",
+      "seeded_count": 0,
+      "detected_count": 0,
+      "detected_defect_ids": [],
+      "missed_defect_ids": [],
+      "false_positive_count": 0,
+      "false_positive_finding_ids": [],
+      "dropped_uncited_count": 0,
+      "finding_summaries": []
+    },
+    {
+      "case_id": "G0-18",
+      "seeded_count": 0,
+      "detected_count": 0,
+      "detected_defect_ids": [],
+      "missed_defect_ids": [],
+      "false_positive_count": 0,
+      "false_positive_finding_ids": [],
+      "dropped_uncited_count": 0,
+      "finding_summaries": []
+    },
+    {
+      "case_id": "G0-19",
+      "seeded_count": 0,
+      "detected_count": 0,
+      "detected_defect_ids": [],
+      "missed_defect_ids": [],
+      "false_positive_count": 0,
+      "false_positive_finding_ids": [],
+      "dropped_uncited_count": 0,
+      "finding_summaries": []
+    },
+    {
+      "case_id": "G0-20",
+      "seeded_count": 0,
+      "detected_count": 0,
+      "detected_defect_ids": [],
+      "missed_defect_ids": [],
+      "false_positive_count": 0,
+      "false_positive_finding_ids": [],
+      "dropped_uncited_count": 0,
+      "finding_summaries": []
+    }
+  ],
+  "telemetry": [
+    {
+      "packet_digest": "40aaaedc824a6427",
+      "elapsed_seconds": 6.033,
+      "input_tokens": 1144,
+      "output_tokens": 1075,
+      "raw_finding_count": 1
+    },
+    {
+      "packet_digest": "eaac4b5ec64f9a98",
+      "elapsed_seconds": 13.941,
+      "input_tokens": 1142,
+      "output_tokens": 1777,
+      "raw_finding_count": 1
+    },
+    {
+      "packet_digest": "8be281cc1e4406aa",
+      "elapsed_seconds": 10.218,
+      "input_tokens": 1135,
+      "output_tokens": 548,
+      "raw_finding_count": 1
+    },
+    {
+      "packet_digest": "363b32b23b704676",
+      "elapsed_seconds": 7.281,
+      "input_tokens": 1134,
+      "output_tokens": 1336,
+      "raw_finding_count": 1
+    },
+    {
+      "packet_digest": "56f9bbdb60bd747f",
+      "elapsed_seconds": 3.506,
+      "input_tokens": 1129,
+      "output_tokens": 639,
+      "raw_finding_count": 1
+    },
+    {
+      "packet_digest": "235e07675b8ad053",
+      "elapsed_seconds": 14.715,
+      "input_tokens": 1135,
+      "output_tokens": 789,
+      "raw_finding_count": 1
+    },
+    {
+      "packet_digest": "8052990e8b60428f",
+      "elapsed_seconds": 11.622,
+      "input_tokens": 1120,
+      "output_tokens": 1936,
+      "raw_finding_count": 2
+    },
+    {
+      "packet_digest": "64b4490cc0e4ff0b",
+      "elapsed_seconds": 5.472,
+      "input_tokens": 1126,
+      "output_tokens": 814,
+      "raw_finding_count": 1
+    },
+    {
+      "packet_digest": "932c6e51e9ddd19b",
+      "elapsed_seconds": 7.15,
+      "input_tokens": 1198,
+      "output_tokens": 583,
+      "raw_finding_count": 1
+    },
+    {
+      "packet_digest": "50433e4b7b54673c",
+      "elapsed_seconds": 7.004,
+      "input_tokens": 1137,
+      "output_tokens": 1264,
+      "raw_finding_count": 1
+    },
+    {
+      "packet_digest": "0dade0ca2b704ce3",
+      "elapsed_seconds": 7.316,
+      "input_tokens": 1133,
+      "output_tokens": 1547,
+      "raw_finding_count": 1
+    },
+    {
+      "packet_digest": "47aff3eb8792cb0e",
+      "elapsed_seconds": 18.907,
+      "input_tokens": 1150,
+      "output_tokens": 2594,
+      "raw_finding_count": 2
+    },
+    {
+      "packet_digest": "ee5581b3312d7358",
+      "elapsed_seconds": 5.202,
+      "input_tokens": 1073,
+      "output_tokens": 905,
+      "raw_finding_count": 1
+    },
+    {
+      "packet_digest": "52ab2a5be6ef310c",
+      "elapsed_seconds": 13.91,
+      "input_tokens": 1076,
+      "output_tokens": 2791,
+      "raw_finding_count": 2
+    },
+    {
+      "packet_digest": "caf2bc47497a0642",
+      "elapsed_seconds": 13.089,
+      "input_tokens": 1158,
+      "output_tokens": 1448,
+      "raw_finding_count": 1
+    },
+    {
+      "packet_digest": "a74a1693e261736e",
+      "elapsed_seconds": 17.8,
+      "input_tokens": 1167,
+      "output_tokens": 2680,
+      "raw_finding_count": 2
+    },
+    {
+      "packet_digest": "9e836e0c4329674b",
+      "elapsed_seconds": 10.462,
+      "input_tokens": 1267,
+      "output_tokens": 1479,
+      "raw_finding_count": 0
+    },
+    {
+      "packet_digest": "ef6d19fdf9f894e5",
+      "elapsed_seconds": 3.673,
+      "input_tokens": 1194,
+      "output_tokens": 767,
+      "raw_finding_count": 0
+    },
+    {
+      "packet_digest": "70a0ef39941d0590",
+      "elapsed_seconds": 21.984,
+      "input_tokens": 1172,
+      "output_tokens": 2456,
+      "raw_finding_count": 0
+    },
+    {
+      "packet_digest": "82b8ce57241f7054",
+      "elapsed_seconds": 10.671,
+      "input_tokens": 1146,
+      "output_tokens": 390,
+      "raw_finding_count": 0
+    }
+  ]
+}

@@ -1,0 +1,488 @@
+{
+  "schema": "d793-g0-critic-eval/v1",
+  "generated_at": "2026-11-29T10:32:52.787939+00:00",
+  "mode": "real_model_prose_only",
+  "numeric_facts_stripped": true,
+  "paid_model_calls": 20,
+  "model": {
+    "protocol": "openai-compatible",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3",
+    "configured_tier": "standard"
+  },
+  "token_usage": {
+    "input_tokens": 19409,
+    "output_tokens": 64789,
+    "total_tokens": 84198,
+    "avg_seconds_per_package": 26.841
+  },
+  "cases_path": "docs/evaluations/d793-g0-critic-v0/cases.jsonl",
+  "golden_case_modified": false,
+  "case_count": 20,
+  "total_seeded_defects": 17,
+  "total_detected_defects": 17,
+  "recall": 1.0,
+  "total_false_positives": 58,
+  "false_positives_per_package": 2.9,
+  "total_dropped_uncited": 0,
+  "promotion_thresholds": {
+    "min_recall": 0.7,
+    "max_false_positives_per_package": 2.0
+  },
+  "promotion_gate_passed": false,
+  "cases": [
+    {
+      "case_id": "G0-01",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-01"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 3,
+      "false_positive_finding_ids": [
+        "G0-IC-002",
+        "G0-IC-003",
+        "G0-IC-004"
+      ],
+      "dropped_uncited_count": 0
+    },
+    {
+      "case_id": "G0-02",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-02"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 3,
+      "false_positive_finding_ids": [
+        "CR-G0-02",
+        "CR-G0-03",
+        "CR-G0-04"
+      ],
+      "dropped_uncited_count": 0
+    },
+    {
+      "case_id": "G0-03",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-03"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 2,
+      "false_positive_finding_ids": [
+        "G0-02",
+        "G0-03"
+      ],
+      "dropped_uncited_count": 0
+    },
+    {
+      "case_id": "G0-04",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-04"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 3,
+      "false_positive_finding_ids": [
+        "G0-04-02",
+        "G0-04-03",
+        "G0-04-04"
+      ],
+      "dropped_uncited_count": 0
+    },
+    {
+      "case_id": "G0-05",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-05"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 1,
+      "false_positive_finding_ids": [
+        "G0-05-02"
+      ],
+      "dropped_uncited_count": 0
+    },
+    {
+      "case_id": "G0-06",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-06"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 3,
+      "false_positive_finding_ids": [
+        "G0-06-02",
+        "G0-06-03",
+        "G0-06-04"
+      ],
+      "dropped_uncited_count": 0
+    },
+    {
+      "case_id": "G0-07",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-07"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 2,
+      "false_positive_finding_ids": [
+        "G0-07-F2",
+        "G0-07-F3"
+      ],
+      "dropped_uncited_count": 0
+    },
+    {
+      "case_id": "G0-08",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-08"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 3,
+      "false_positive_finding_ids": [
+        "F-02",
+        "F-03",
+        "F-04"
+      ],
+      "dropped_uncited_count": 0
+    },
+    {
+      "case_id": "G0-09",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-09"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 2,
+      "false_positive_finding_ids": [
+        "F-02",
+        "F-03"
+      ],
+      "dropped_uncited_count": 0
+    },
+    {
+      "case_id": "G0-10",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-10"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 4,
+      "false_positive_finding_ids": [
+        "F1",
+        "F3",
+        "F4",
+        "F5"
+      ],
+      "dropped_uncited_count": 0
+    },
+    {
+      "case_id": "G0-11",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-11"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 2,
+      "false_positive_finding_ids": [
+        "G0-F1",
+        "G0-F3"
+      ],
+      "dropped_uncited_count": 0
+    },
+    {
+      "case_id": "G0-12",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-12"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 3,
+      "false_positive_finding_ids": [
+        "G0-prop-g0-12-F2",
+        "G0-prop-g0-12-F3",
+        "G0-prop-g0-12-F4"
+      ],
+      "dropped_uncited_count": 0
+    },
+    {
+      "case_id": "G0-13",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-13"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 1,
+      "false_positive_finding_ids": [
+        "G0-CR-13-02"
+      ],
+      "dropped_uncited_count": 0
+    },
+    {
+      "case_id": "G0-14",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-14"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 2,
+      "false_positive_finding_ids": [
+        "F2",
+        "F3"
+      ],
+      "dropped_uncited_count": 0
+    },
+    {
+      "case_id": "G0-15",
+      "seeded_count": 1,
+      "detected_count": 1,
+      "detected_defect_ids": [
+        "D-15"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 4,
+      "false_positive_finding_ids": [
+        "F2",
+        "F3",
+        "F4",
+        "F5"
+      ],
+      "dropped_uncited_count": 0
+    },
+    {
+      "case_id": "G0-16",
+      "seeded_count": 2,
+      "detected_count": 2,
+      "detected_defect_ids": [
+        "D-16A",
+        "D-16B"
+      ],
+      "missed_defect_ids": [],
+      "false_positive_count": 1,
+      "false_positive_finding_ids": [
+        "G0-16-02"
+      ],
+      "dropped_uncited_count": 0
+    },
+    {
+      "case_id": "G0-17",
+      "seeded_count": 0,
+      "detected_count": 0,
+      "detected_defect_ids": [],
+      "missed_defect_ids": [],
+      "false_positive_count": 6,
+      "false_positive_finding_ids": [
+        "G0-CR-01",
+        "G0-CR-02",
+        "G0-CR-03",
+        "G0-CR-04",
+        "G0-CR-05",
+        "G0-CR-06"
+      ],
+      "dropped_uncited_count": 0
+    },
+    {
+      "case_id": "G0-18",
+      "seeded_count": 0,
+      "detected_count": 0,
+      "detected_defect_ids": [],
+      "missed_defect_ids": [],
+      "false_positive_count": 4,
+      "false_positive_finding_ids": [
+        "G0-18-01",
+        "G0-18-02",
+        "G0-18-03",
+        "G0-18-04"
+      ],
+      "dropped_uncited_count": 0
+    },
+    {
+      "case_id": "G0-19",
+      "seeded_count": 0,
+      "detected_count": 0,
+      "detected_defect_ids": [],
+      "missed_defect_ids": [],
+      "false_positive_count": 5,
+      "false_positive_finding_ids": [
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "F5"
+      ],
+      "dropped_uncited_count": 0
+    },
+    {
+      "case_id": "G0-20",
+      "seeded_count": 0,
+      "detected_count": 0,
+      "detected_defect_ids": [],
+      "missed_defect_ids": [],
+      "false_positive_count": 4,
+      "false_positive_finding_ids": [
+        "G0-CRIT-01",
+        "G0-CRIT-02",
+        "G0-CRIT-03",
+        "G0-CRIT-04"
+      ],
+      "dropped_uncited_count": 0
+    }
+  ],
+  "telemetry": [
+    {
+      "packet_digest": "40aaaedc824a6427",
+      "elapsed_seconds": 15.469,
+      "input_tokens": 966,
+      "output_tokens": 2598,
+      "raw_finding_count": 4
+    },
+    {
+      "packet_digest": "eaac4b5ec64f9a98",
+      "elapsed_seconds": 39.513,
+      "input_tokens": 959,
+      "output_tokens": 3490,
+      "raw_finding_count": 4
+    },
+    {
+      "packet_digest": "8be281cc1e4406aa",
+      "elapsed_seconds": 10.077,
+      "input_tokens": 951,
+      "output_tokens": 2369,
+      "raw_finding_count": 3
+    },
+    {
+      "packet_digest": "363b32b23b704676",
+      "elapsed_seconds": 21.699,
+      "input_tokens": 1018,
+      "output_tokens": 3063,
+      "raw_finding_count": 4
+    },
+    {
+      "packet_digest": "56f9bbdb60bd747f",
+      "elapsed_seconds": 26.366,
+      "input_tokens": 947,
+      "output_tokens": 969,
+      "raw_finding_count": 2
+    },
+    {
+      "packet_digest": "235e07675b8ad053",
+      "elapsed_seconds": 11.787,
+      "input_tokens": 939,
+      "output_tokens": 2041,
+      "raw_finding_count": 4
+    },
+    {
+      "packet_digest": "8052990e8b60428f",
+      "elapsed_seconds": 15.925,
+      "input_tokens": 1004,
+      "output_tokens": 2173,
+      "raw_finding_count": 3
+    },
+    {
+      "packet_digest": "64b4490cc0e4ff0b",
+      "elapsed_seconds": 9.765,
+      "input_tokens": 943,
+      "output_tokens": 2333,
+      "raw_finding_count": 4
+    },
+    {
+      "packet_digest": "932c6e51e9ddd19b",
+      "elapsed_seconds": 15.009,
+      "input_tokens": 948,
+      "output_tokens": 2862,
+      "raw_finding_count": 3
+    },
+    {
+      "packet_digest": "50433e4b7b54673c",
+      "elapsed_seconds": 22.66,
+      "input_tokens": 1016,
+      "output_tokens": 3080,
+      "raw_finding_count": 5
+    },
+    {
+      "packet_digest": "0dade0ca2b704ce3",
+      "elapsed_seconds": 12.803,
+      "input_tokens": 950,
+      "output_tokens": 2672,
+      "raw_finding_count": 3
+    },
+    {
+      "packet_digest": "47aff3eb8792cb0e",
+      "elapsed_seconds": 28.274,
+      "input_tokens": 967,
+      "output_tokens": 3499,
+      "raw_finding_count": 4
+    },
+    {
+      "packet_digest": "ee5581b3312d7358",
+      "elapsed_seconds": 17.002,
+      "input_tokens": 957,
+      "output_tokens": 1675,
+      "raw_finding_count": 2
+    },
+    {
+      "packet_digest": "52ab2a5be6ef310c",
+      "elapsed_seconds": 12.387,
+      "input_tokens": 893,
+      "output_tokens": 1563,
+      "raw_finding_count": 3
+    },
+    {
+      "packet_digest": "caf2bc47497a0642",
+      "elapsed_seconds": 91.747,
+      "input_tokens": 921,
+      "output_tokens": 4781,
+      "raw_finding_count": 5
+    },
+    {
+      "packet_digest": "a74a1693e261736e",
+      "elapsed_seconds": 10.827,
+      "input_tokens": 984,
+      "output_tokens": 2195,
+      "raw_finding_count": 3
+    },
+    {
+      "packet_digest": "9e836e0c4329674b",
+      "elapsed_seconds": 58.988,
+      "input_tokens": 1084,
+      "output_tokens": 8180,
+      "raw_finding_count": 6
+    },
+    {
+      "packet_digest": "ef6d19fdf9f894e5",
+      "elapsed_seconds": 46.377,
+      "input_tokens": 1011,
+      "output_tokens": 4059,
+      "raw_finding_count": 4
+    },
+    {
+      "packet_digest": "70a0ef39941d0590",
+      "elapsed_seconds": 41.589,
+      "input_tokens": 989,
+      "output_tokens": 6041,
+      "raw_finding_count": 5
+    },
+    {
+      "packet_digest": "82b8ce57241f7054",
+      "elapsed_seconds": 28.55,
+      "input_tokens": 962,
+      "output_tokens": 5146,
+      "raw_finding_count": 4
+    }
+  ]
+}

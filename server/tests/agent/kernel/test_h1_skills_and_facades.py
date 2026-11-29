@@ -161,7 +161,7 @@ def test_d792_facade_primitives_shrink_fixed_admission_below_9000_and_keep_legac
     base_tools = disclosure(registry, "main", (), facade_primitives=False)
     base_names = {item["name"] for item in base_tools}
     assert "workspace.inspect" not in base_names and "workspace.search" not in base_names
-    assert len(base_tools) == 39
+    assert len(base_tools) == 42  # 39 baseline + 3 D790 Compute Sandbox tools
     base_measure = measure(
         route, base_kernel.system, base_tools, empty, base_kernel.output_schema("main")
     )

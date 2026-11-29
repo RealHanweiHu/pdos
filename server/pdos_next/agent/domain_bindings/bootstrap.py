@@ -57,7 +57,7 @@ class Bootstrap(ModelBindings, SessionBindings, CommandBindings):
             self.engine._pdos_research_artifacts = self.ports.research_artifacts
 
     def adapters(self):
-        from pdos_next.agent.subtasks import isolation_registration, research_registration
+        from pdos_next.agent.subtasks.profile_registry import default_profile_registry
         from pdos_next.agent.subtasks.storage import material_store
 
         from . import enterprise_registration, native_registration
@@ -83,13 +83,9 @@ class Bootstrap(ModelBindings, SessionBindings, CommandBindings):
             skeleton_offload=True,
         )
         registrar = SimpleNamespace(owner=self, adapters=adapters)
-        for module in (
-            native_registration,
-            enterprise_registration,
-            isolation_registration,
-            research_registration,
-        ):
+        for module in (native_registration, enterprise_registration):
             module.register_agent_bindings(registrar)
+        default_profile_registry().register_all_bindings(registrar)
         return registrar.adapters
 
     def api_ports(self, temporal):

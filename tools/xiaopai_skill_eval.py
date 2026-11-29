@@ -96,6 +96,16 @@ def run_contract_gate(
     if py_files:
         errors.append(f"executable_files_in_skill_packages: {py_files}")
 
+    try:
+        from pdos_next.agent.domain_bindings.category_overlays import CategoryOverlayCatalog
+
+        known_keys = frozenset(item["key"] for item in cat.index)
+        overlay_cat = CategoryOverlayCatalog(known_skills=known_keys)
+        overlay_count = len(overlay_cat.all_overlays())
+    except Exception as exc:
+        errors.append(f"category_overlay_validation: {exc}")
+        overlay_count = 0
+
     snaps = snapshot_skills(cat, skill_key=skill_key)
     changes: dict[str, str] = {}
     if baseline:
@@ -115,6 +125,7 @@ def run_contract_gate(
         "stage": "contract",
         "passed": not errors,
         "skill_count": len(snaps),
+        "overlay_count": overlay_count,
         "errors": errors,
         "skills": snaps,
         **({"changes": changes} if changes else {}),

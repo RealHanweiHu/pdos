@@ -24,6 +24,9 @@ READS = frozenset(
     {
         "analysis.bom.compare",
         "analysis.readings.stats",
+        "analysis.cpk.compute",
+        "analysis.tolerance.stackup",
+        "analysis.what_if.simulate",
         "category.list",
         "conversation.history",
         "category.read",
@@ -71,6 +74,7 @@ RESEARCH = frozenset({"research.search", "research.read", "research.fanout"})
 # uses it to check for duplicates before drafting a category.
 CATEGORY_BOUND_READS = frozenset({
     "analysis.bom.compare", "analysis.readings.stats",
+    "analysis.cpk.compute", "analysis.tolerance.stackup", "analysis.what_if.simulate",
     "category.read", "category.knowledge.list", "category.competitors.list",
     "category.market_table.preview",
     "category.parameters.list", "product.baseline.read", "calc.derivation_diff",

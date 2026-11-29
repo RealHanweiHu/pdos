@@ -78,9 +78,26 @@ def skill_enabled(session, scope, skill):
     return bool(row and row.enabled)
 
 
+def _overlay_qualified(session, scope, row, overlay_digest):
+    """D789 (P219): when a category overlay is active, check its per-category digest."""
+    if overlay_digest is None:
+        return True
+    if scope.category_id is None or row is None or not row.qualification_id:
+        return False
+    from pdos_next.agent.session.models import SkillQualification
+
+    qual = session.get(SkillQualification, row.qualification_id)
+    if qual is None or not isinstance(qual.after_snapshot, dict):
+        return False
+    approved = qual.after_snapshot.get("category_overlays")
+    if not isinstance(approved, dict):
+        return False
+    return approved.get(str(scope.category_id)) == overlay_digest
+
+
 def qualified(
     session, scope, skill, model_version, *, model_digest=None, tool_digest=None,
-    prompt_digest=None, lock=False,
+    prompt_digest=None, overlay_digest=None, lock=False,
 ):
     from .skill_qualification import is_pilot
 
@@ -118,6 +135,7 @@ def qualified(
         and row.reviewed_by
         and row.reviewed_at
         and len(set(row.review_case_refs)) >= 10
+        and _overlay_qualified(session, scope, row, overlay_digest)
     )
     if not eligible:
         return False

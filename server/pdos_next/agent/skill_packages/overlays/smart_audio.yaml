@@ -1,0 +1,24 @@
+# Pure-data Category Overlay reference package (D789 / P219).
+# Mounted strictly as dynamic read-only context (business_fact: true, instruction: false).
+overlays:
+  - category_id: smart_audio_reference
+    skill_key: rfq_extraction
+    version: 0.1.0-ref
+    business_fact: true
+    instruction: false
+    checklist:
+      - 核对声学频响曲线范围、THD+N 失真率与声压级（SPL）测试距离条件
+      - 核对蓝牙芯片方案、编解码支持（SBC/AAC/LDAC）与天线净空约束
+      - 核对电池容量（mAh）、循环寿命、快充协议与 NTC 温控要求
+    standards:
+      - IEC 62368-1（音视频与信息技术设备安全）
+      - SRRC / FCC Part 15C / CE RED（无线射频认证）
+      - UN38.3 / IEC 62133-2（锂电池运输与安全）
+    npi_focus:
+      - EVT 阶段锁定腔体声学仿真与喇叭单体供方备选
+      - DVT 阶段完成全温区充放电、跌落与 IPX 防水气密性验证
+    verified_scope_notes:
+      - note_id: ref-audio-spl-cond
+        revision: 1
+        statement: 声学参数缺少测试距离或负载阻抗条件时必须标注条件未知，不按默认 1m 推断。
+        verified: true

@@ -68,6 +68,11 @@ def combine_contracts(catalog, skills):
     from pdos_next.domain.projects.discussions.agent import CONTEXT_SCHEMA as THREAD_SCHEMA
 
     properties["discussion_thread"] = deepcopy(THREAD_SCHEMA)
+    from pdos_next.agent.domain_bindings.category_overlays import (
+        CONTEXT_SCHEMA as OVERLAY_SCHEMA,
+    )
+
+    properties["category_overlay"] = deepcopy(OVERLAY_SCHEMA)
     definitions = schemas[0]["$defs"]
     for skill in skills:
         if skill.key == "work_management" and "npi_history_schema" in skill.metadata:

@@ -16,6 +16,27 @@
       "tier": "READ",
       "source": "工具规格原有描述"
     },
+    "analysis.cpk.compute": {
+      "when": "计算运行绑定的过程能力原件 Cp/Cpk 时调用，原件须含 unit、整数读数 values 及上下规格限 lsl/usl",
+      "produces": null,
+      "limit": "限封存原件，由断网沙箱执行并由服务端独立复算。",
+      "tier": "READ",
+      "source": "D790 P214 计算沙箱扩展"
+    },
+    "analysis.tolerance.stackup": {
+      "when": "计算运行绑定的公差链原件最坏情况与 RSS 累积公差时调用，原件须含 unit 与整数尺寸链 dimensions",
+      "produces": null,
+      "limit": "限封存原件，由断网沙箱执行并由服务端独立复算。",
+      "tier": "READ",
+      "source": "D790 P214 计算沙箱扩展"
+    },
+    "analysis.what_if.simulate": {
+      "when": "对运行绑定的成本与交期基线原件做多方案 What-If 模拟时调用，原件须含 unit、items 与 scenarios",
+      "produces": null,
+      "limit": "限封存原件，由断网沙箱执行并由服务端独立复算。",
+      "tier": "READ",
+      "source": "D790 P214 计算沙箱扩展"
+    },
     "ai.automation.activate": {
       "when": null,
       "produces": "ai.automation_activated",

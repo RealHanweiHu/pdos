@@ -74,6 +74,7 @@ PROJECT_VIEWS = frozenset({"work.plan.read"})
 EVIDENCE = frozenset({
     "evidence.search", "evidence.extract", "evidence.artifact.read",
     "analysis.bom.compare", "analysis.readings.stats",
+    "analysis.cpk.compute", "analysis.tolerance.stackup", "analysis.what_if.simulate",
     "category.market_table.preview",
 })
 
