@@ -83,7 +83,13 @@ class ScriptedProvider:
 
         assert in_registered_agent_graph()
         assert configured.base_url == "https://synthetic-provider.test/v1"
-        assert tools == disclosure(self.registry, "main", (), scope=self.scope)
+        assert tools == disclosure(
+            self.registry,
+            "main",
+            (),
+            scope=self.scope,
+            facade_primitives=PromptCatalog().active.capabilities.facade_primitives,
+        )
         version = prompt_identity["version"]
         catalog = self.registry.catalog_factory(prompt_version=version)
         assert output_schema == reply_channels(catalog.answer_type, version=version)
@@ -236,9 +242,15 @@ class OfflineHost:
 def padded_registry(bound):
     """Keep the historical fixed prefix plus tools constant across prompt versions."""
     registry = default_registry()
-    actual = disclosure(registry, "main", (), scope=bound)
-    actual_tokens = estimate_tokens(json.dumps(actual, ensure_ascii=False, sort_keys=True))
     prompts = PromptCatalog()
+    actual = disclosure(
+        registry,
+        "main",
+        (),
+        scope=bound,
+        facade_primitives=prompts.active.capabilities.facade_primitives,
+    )
+    actual_tokens = estimate_tokens(json.dumps(actual, ensure_ascii=False, sort_keys=True))
     index = registry.catalog_factory(prompt_version=prompts.active_version).index
     previous, _ = prompts.version("1.1.0").compose(index)
     current, _ = prompts.active.compose(index)
@@ -261,7 +273,15 @@ def test_full_initial_disclosure_long_run_cleans_and_resumes_at_declared_window(
     host, saver = OfflineHost(window, provider, registry), InMemorySaver()
     kernel = AgentKernel(host, host.registry)
     provider.scope = bound
-    baseline = deepcopy(disclosure(host.registry, "main", (), scope=bound))
+    baseline = deepcopy(
+        disclosure(
+            host.registry,
+            "main",
+            (),
+            scope=bound,
+            facade_primitives=kernel.prompt.capabilities.facade_primitives,
+        )
+    )
     paused = pure_graph.execute(kernel, bound, goal=GOAL, checkpointer=saver)
     assert paused["__interrupt__"] and provider.calls == 6
     assert paused["tools_used"] == 13
@@ -354,7 +374,8 @@ def test_oversized_initial_disclosure_32k_stops_registered_graph_before_fake_pro
     host = OfflineHost(window, provider)
     host.registry = oversized_registry()
     bound = RunScope(*(uuid4() for _ in range(6)))
-    state = pure_graph.execute(AgentKernel(host, host.registry), bound, goal=GOAL)
+    kernel = AgentKernel(host, host.registry)
+    state = pure_graph.execute(kernel, bound, goal=GOAL)
     output = state["output"]
     assert output["status"] == "partial" and output["result"]["context_incomplete"]
     assert output["result"]["missing"] and output["unfinished"] == []
@@ -365,5 +386,11 @@ def test_oversized_initial_disclosure_32k_stops_registered_graph_before_fake_pro
     assert output["result"]["recovery"] == {
         "action": "configure_model_context_window", "new_run_required": True,
     }
-    assert host.disclosures[0] == disclosure(host.registry, "main", (), scope=bound)
+    assert host.disclosures[0] == disclosure(
+        host.registry,
+        "main",
+        (),
+        scope=bound,
+        facade_primitives=kernel.prompt.capabilities.facade_primitives,
+    )
     assert provider.calls == 0 and not host.reads and state["tool_results"] == []

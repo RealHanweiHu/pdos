@@ -38,7 +38,7 @@
 
 ## 三、切流与保留策略
 
-- **本次保留 `active = 2.0.1-p0-draft` 及全部 31 项底层工具**：因 10+ 项既有 PG 集成测试与提示词锁定测试按 `2.0.1-p0-draft` 固定工具清单编写，先完整落盘 `2.1.1-h2-draft` 过门证据；待安排专项切流提交同步更新测试夹具后，即可直接经 `tools/xiaopai_prompt.py activate 2.1.1-h2-draft --evaluation .../offline-control/report.json --quality-evaluation .../real-ab/ab.json` 激活，且旧工具继续保留以兼容历史运行回放。
+- **已激活为 `active = 2.1.1-h2-draft`（2026-11-28 用户确认）**：已通过 `tools/xiaopai_prompt.py activate 2.1.1-h2-draft` 绑定本目录 `offline-control/report.json` 与 `real-ab/ab.json` 完成激活，同步更新锁定旧版本测试夹具；全部 31 项底层读工具继续保留在 `ToolRegistry` 中以兼容历史运行回放与随时回滚。
 
 ## 四、证据清单
 

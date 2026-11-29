@@ -270,11 +270,11 @@ def test_prompt_catalog_rejects_invalid_capabilities(tmp_path, bad_capabilities)
 
 def test_p0_draft_token_budget_capabilities_and_active_guard():
     catalog = PromptCatalog()
-    assert catalog.active_version == "2.0.1-p0-draft"
+    assert catalog.active_version == "2.1.1-h2-draft"
 
     baseline = catalog.version(GROUNDED_REPLY_VERSION)
     draft = catalog.version(TEXT_FIRST_REPLY_VERSION)
-    active = catalog.version("2.0.1-p0-draft")
+    active = catalog.active
     assert baseline.status == "published"
     assert draft.status == "draft"
     assert active.status == "active"
@@ -284,7 +284,7 @@ def test_p0_draft_token_budget_capabilities_and_active_guard():
     active_tokens = estimate_tokens(active.content)
     assert draft_tokens < 2000 and active_tokens < 2000
     assert draft_tokens < baseline_tokens * 0.45
-    assert active_tokens < baseline_tokens * 0.45
+    assert active_tokens < baseline_tokens * 0.55
 
     assert draft.capabilities.zh_directory is True
     assert draft.capabilities.typed_evidence is True

@@ -216,7 +216,7 @@ def test_a_prompt_describes_dated_history_exactly_when_the_server_sends_it(versi
     assert (names("completed_at") and names("as_of")) == dated(version)
     if dated(version):
         assert caps.wire_layout_v2
-        assert (PromptCatalog().active_version == version) == (version == "2.0.1-p0-draft")
+        assert (PromptCatalog().active_version == version) == (version == "2.1.1-h2-draft")
 
 
 @pytest.mark.parametrize("state, revoked", [("updated", False), ("hidden", True)])

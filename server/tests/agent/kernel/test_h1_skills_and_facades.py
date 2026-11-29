@@ -145,9 +145,10 @@ def test_d781_three_layer_digest_separates_contract_from_guidance_and_overlay(tm
 def test_d792_facade_primitives_shrink_fixed_admission_below_9000_and_keep_legacy_tools():
     registry = default_registry()
     prompts = PromptCatalog()
-    baseline_prompt = prompts.active
-    h1_prompt = prompts.version("2.1.0-h1-draft")
+    baseline_prompt = prompts.version("2.0.1-p0-draft")
+    h1_prompt = prompts.active
     assert baseline_prompt.capabilities.facade_primitives is False
+    assert h1_prompt.version == "2.1.1-h2-draft"
     assert h1_prompt.capabilities.facade_primitives is True
 
     empty = [

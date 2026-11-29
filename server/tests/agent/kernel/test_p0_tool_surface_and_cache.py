@@ -304,12 +304,21 @@ def test_four_engineering_skills_use_lazy_tool_groups_and_expand_cleanly(
     pure_graph.execute(kernel, bound, goal="工程技能分组检查", preload=[skill_key])
 
     visible = [{item["name"] for item in tools} for _, tools in host.prefixes]
-    expected_now = set(disclosed_names(registry, operations=initial_visible, scope=bound))
+    use_facades = kernel.prompt.capabilities.facade_primitives
+    expected_now = set(
+        disclosed_names(
+            registry, operations=initial_visible, scope=bound, facade_primitives=use_facades
+        )
+    )
     assert visible[0] == expected_now
     for index, group in enumerate(ordered_groups, start=1):
         expected_now |= {n for n, owner in skill.group_by_tool.items() if owner == group}
         assert visible[index] == expected_now
-    assert visible[-1] == set(disclosed_names(registry, operations=skill.operations, scope=bound))
+    assert visible[-1] == set(
+        disclosed_names(
+            registry, operations=skill.operations, scope=bound, facade_primitives=use_facades
+        )
+    )
 
 
 # --- 4. Cache-preserving tool-only context cleanup ---

@@ -6,10 +6,9 @@ import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
 from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.domain_bindings.tools import command_tools, default_registry
 from pdos_next.agent.kernel.graph import AgentKernel, Budget
 from pdos_next.agent.kernel.registry import ToolRegistry
-from pdos_next.agent.domain_bindings.tools import command_tools
-from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.types import ModelTurn, RunScope, ToolCall
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.errors import DomainError
@@ -181,7 +180,9 @@ def test_t2_preparation_without_a_skill_that_lists_it_is_refused():
     host = Host(
         [
             ModelTurn(
-                calls=(ToolCall(id="p", name="project.create", arguments={"name": "suggestion"}),)
+                calls=(
+                    ToolCall(id="p", name="work.stage.decide", arguments={"name": "suggestion"}),
+                )
             ),
             final(),
         ]
@@ -201,9 +202,9 @@ def test_whole_run_revert_target_is_t1_preparation_and_never_execution_identity(
         run_id: str
 
     target = str(uuid4())
-    registry = ToolRegistry(command_tools(
-        {"ai.run.revert": RevertTarget}, {"ai.run.revert": "T0"}
-    ))
+    raw_spec = command_tools({"ai.run.revert": RevertTarget}, {"ai.run.revert": "T0"})[0]
+    assert raw_spec.exposure == "human_only"
+    registry = ToolRegistry([replace(raw_spec, exposure="skill_gated")])
     spec = registry.get("ai.run.revert")
     assert spec.tier == "T1" and "run_id" in spec.input_schema["properties"]
     host = Host([
