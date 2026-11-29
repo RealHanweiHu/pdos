@@ -18,6 +18,7 @@ from pdos_next.agent.kernel.disclosure import (
     disclosed_in_run,
     disclosure,
     recorded_order,
+    uses_facade_primitives,
 )
 from pdos_next.agent.kernel.types import RunScope
 from pdos_next.agent.session.model_binding import ModelBinding
@@ -303,6 +304,7 @@ def verify_source(
         binding_operations(catalog, model.loaded_skills),
         scope,
         previous_order=recorded_order(run.versions, model.isolation),
+        facade_primitives=uses_facade_primitives(run.versions, model.isolation),
     )
     if (
         current != spec

@@ -22,6 +22,13 @@ output_schema:
     time_facts: {type: object, description: "承诺、预计与实际分列；暂定时段标 tentative"}
     unknowns: {type: array, items: {field: string, reason: string}}
     blocking: {type: array, items: {item: string, rule_or_evidence: string, responsible: string}}
+x-memory:
+  scope_notes:
+    anchors: [project, product]
+    customer_tag: same_only
+    pinned_only: false
+    budget_tokens: 520
+  scope_recent: {budget_tokens: 240}
 context_schema: {$ref: "context-schemas.json#/profiles/project"}
 context_requirements:
   - 项目、型号与品类范围（服务器绑定）

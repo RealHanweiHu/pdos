@@ -6,8 +6,8 @@ from uuid import UUID
 
 from sqlalchemy import select
 
-from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.agent.kernel.tool_arguments import tool_arguments
+from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.core.service import Context, digest
 from pdos_next.errors import DomainError
 
@@ -115,19 +115,38 @@ class AssistantReadAdapter:
         return deepcopy(previous)
 
     def _started(self, scope, name, arguments, intent_key):
+        from pdos_next.agent.domain_bindings.primitive_facades import (
+            facade_tools_for,
+            resolve_call_target,
+        )
+
         if scope.isolation != "main":
             ledger.deny("main_only")
+        allowed = {name} | facade_tools_for({name})
         with self.store.transaction(scope) as (session, _run):
             call = session.scalar(
                 select(AgentToolCall).where(
                     AgentToolCall.run_id == scope.run_id,
                     AgentToolCall.call_key == intent_key,
-                    AgentToolCall.tool == name,
+                    AgentToolCall.tool.in_(allowed),
                     AgentToolCall.state == "started",
                 )
             )
-            if call is None or call.input_digest != digest([name, arguments]):
+            if call is None:
                 ledger.deny("active_call_required")
+            if call.tool == name:
+                if call.input_digest != digest([name, arguments]):
+                    ledger.deny("active_call_required")
+            else:
+                try:
+                    target_name, target_args = resolve_call_target(session, call)
+                except DomainError:
+                    ledger.deny("active_call_required")
+                if (
+                    target_name != name
+                    or digest([name, target_args]) != digest([name, arguments])
+                ):
+                    ledger.deny("active_call_required")
             return call.id
 
     def _selected(self, scope, identities=None):
@@ -272,7 +291,9 @@ class AssistantReadAdapter:
         # every child Activity while reporting when that fixed view was first read.
         structured_time = next((row["as_of"] for row in actual.values()
                                 if row["nature"] == "structured"), None)
-        as_of = source_read_time(structured_time.isoformat()) if structured_time is not None else None
+        as_of = (
+            source_read_time(structured_time.isoformat()) if structured_time is not None else None
+        )
         rows, coverage, rejected = [], [], []
         failures = [{"citation_id": cid, "code": code} for cid, code in missing.items()]
         isolated = [cid for cid in selected
@@ -283,12 +304,18 @@ class AssistantReadAdapter:
         # and are merged below in citation order, as the serial loop did.
         from pdos_next.agent.subtasks.profiles import before_merge, visit_all
 
-        outcomes = dict(zip(isolated, fanout.run(
-            [partial(visit_all, partial(self.graph, scope.child("assistant_extract", citation_ids={UUID(cid)}),
-                     selected[cid], actual[cid], data.question, call_id))
-             for cid in isolated],
-            getattr(self.graph, "concurrency", 1),
-        ), strict=True))
+        readers = [
+            partial(
+                visit_all,
+                partial(
+                    self.graph, scope.child("assistant_extract", citation_ids={UUID(cid)}),
+                    selected[cid], actual[cid], data.question, call_id,
+                ),
+            )
+            for cid in isolated
+        ]
+        results = fanout.run(readers, getattr(self.graph, "concurrency", 1))
+        outcomes = dict(zip(isolated, results, strict=True))
         before_merge()
         for cid in selected:
             source = actual.get(cid)

@@ -118,6 +118,8 @@ def admit_call(session, scope, run, call_id, tool, arguments):
     The same call is excluded on retry. Completed restores skip this path. Scope,
     read source and current route were verified by BoundHost before the claim.
     """
+    from pdos_next.agent.domain_bindings.primitive_facades import resolve_call_target
+
     mode = mode_for(run)
     if mode is None or tool not in TOOLS:
         return
@@ -131,10 +133,20 @@ def admit_call(session, scope, run, call_id, tool, arguments):
         raise DomainError("INVALID_PAYLOAD", "查找须使用登记的原生参数。", 422) from None
     calls = session.scalars(select(AgentToolCall).where(
         AgentToolCall.tenant_id == run.tenant_id, AgentToolCall.run_id == run.id,
-        AgentToolCall.tool.in_(TOOLS), AgentToolCall.state.in_(["started", "completed"]),
+        AgentToolCall.tool.in_(TOOLS | {"workspace.search"}),
+        AgentToolCall.state.in_(["started", "completed"]),
         AgentToolCall.id != call_id,
     )).all()
-    searches = sum(call.tool == "assistant.search" for call in calls)
+    searches = 0
+    for call in calls:
+        if call.tool == "assistant.search":
+            searches += 1
+        elif call.tool == "workspace.search":
+            try:
+                if resolve_call_target(session, call)[0] == "assistant.search":
+                    searches += 1
+            except DomainError:
+                pass
     admit_read(mode, tool, arguments, other_search_calls=searches)
     if tool == "assistant.extract":
         from .assistant_ledger import select_issued

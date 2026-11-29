@@ -22,7 +22,9 @@ allowed_operations:
   - {tool: memory.search, tier: READ}
   - {tool: evidence.search, tier: READ}
   - {tool: scope_note.save, tier: T1, note: "只预填，由负责人确认"}
+  - {tool: scope_note.retire, tier: T1, note: "只预填停用或撤回备忘候选，由负责人确认"}
   - {tool: knowledge.candidate.create, tier: T0, note: "现有档位：须资格与当前授权；没有资格时进入“AI 需要你”例外队列"}
+  - {tool: knowledge.rule.publish, tier: T2-prepare-only, note: "只准备知识规则发布材料，由具名决定办理"}
 evidence_policy: |
   只用原始记录、条目和业务对象作依据；小Pai 以往的回答、范围简报、派生物都不是来源。
   一次成功不推广：单个案例只生成案例记录，适用条件锁定在那个型号、Build、工况上。

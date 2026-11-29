@@ -65,14 +65,17 @@ def test_proposal_skills_disclose_the_g0_and_share_preparation_p44():
     reviewing = frozenset(disclosed_names(registry, "main", skill_operations(
         [catalog_skill(key) for key in catalog.preloaded("reviewing")]
     )))
-    assert {"proposal.g0.submit", "proposal.share"} <= drafting
+    assert {"proposal.g0.submit", "proposal.share", "project.create"} <= drafting
+    # project.create stays T2-prepare-only (never executes directly).
+    assert registry.get("project.create").tier == "T2-prepare-only"
+    assert registry.get("project.create").operation_key is None
     # gap_check, preloaded in both views, prepares the reviewer's G0 decision material.
     assert "proposal.g0.decide" in reviewing and "proposal.share" not in reviewing
     # Governance preparation stays outside every skill, so 小Pai never sees it.
     every = frozenset(disclosed_names(registry, "main", skill_operations(
         [catalog_skill(entry["key"]) for entry in catalog.index]
     )))
-    for name in ("project.create", "category.member.grant", "provider.agreement.register",
+    for name in ("category.member.grant", "provider.agreement.register",
                  "ai.skill.qualify", "mcp.connector.allow", "knowledge.rule.publish"):
         assert name not in every
 

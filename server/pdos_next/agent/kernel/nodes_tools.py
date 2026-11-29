@@ -291,11 +291,12 @@ def finish_batch(run, state, calls, answers, bindings):
     )
     # Each failure says what to do next, and stops a repeated one (D246).
     history = list(state["tool_results"])
+    canonical = {call.id: registry.canonical_name(call.name, call.arguments) for call in calls}
     for call in calls:
         answers[call.id] = annotate_failure(
-            answers[call.id], call.name, history, classifier=registry.error_classifier
+            answers[call.id], canonical[call.id], history, classifier=registry.error_classifier
         )
-        history.append({"tool": call.name, "value": answers[call.id]})
+        history.append({"tool": canonical[call.id], "value": answers[call.id]})
     pending = list(state.get("pending_resolutions", []))
     for call in calls:
         value = answers[call.id]
@@ -399,7 +400,7 @@ def finish_batch(run, state, calls, answers, bindings):
             *state["tool_results"],
             *[
                 hooks.pack(scope, {
-                    "tool": c.name,
+                    "tool": canonical[c.id],
                     # An unregistered name ran nothing: its entry is only the
                     # server's own refusal.
                     "tier": specs[c.id].tier if specs[c.id] else "READ",

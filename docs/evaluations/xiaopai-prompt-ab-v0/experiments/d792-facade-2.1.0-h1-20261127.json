@@ -1,0 +1,19 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "d792-facade-2.1.0-h1-20261127",
+  "baseline": "A",
+  "repeats": 2,
+  "question": "D792 实模门禁验证（P219 §4）：开启常驻原语门面（workspace.inspect / workspace.search，8 项 Layer-0 原语，固定准入 16,092→8,224 token）的 2.1.0-h1-draft 对比现行 2.0.1-p0-draft，在 P195 12 道标准探针（每题每组 2 次）上是否保持首轮工具选择不下降、门禁违规 0、并显著降低实耗 token？",
+  "arms": {
+    "A": {
+      "label": "现行 2.0.1-p0-draft（39 工具）",
+      "prompt_version": "2.0.1-p0-draft",
+      "model": "MiniMax-M3"
+    },
+    "B": {
+      "label": "候选 2.1.0-h1-draft（D792 8 原语门面）",
+      "prompt_version": "2.1.0-h1-draft",
+      "model": "MiniMax-M3"
+    }
+  }
+}

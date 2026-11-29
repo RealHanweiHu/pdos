@@ -44,6 +44,9 @@ class PromptCapabilities:
     typed_evidence: bool = False
     memory_candidates: bool = False
     paraphrase_constraints: bool = False
+    # D792 (P219): disclose compact Layer-0 facade primitives (workspace.inspect/search)
+    # instead of 27 individual always-on read/search tools; legacy prompts keep False.
+    facade_primitives: bool = False
 
 
 _CAPABILITY_FIELDS = frozenset(PromptCapabilities.__dataclass_fields__)

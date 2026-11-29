@@ -131,11 +131,12 @@ class DomainCommands:
                         403,
                     )
                 payload[key] = actual
-        if operation == "proposal.item.patch":
-            from pdos_next.agent.subtasks.extracted_spec import project_spec_ops
+        from pdos_next.agent.subtasks.ref_projections import default_ref_projections
 
-            # P190: a spec op that names a verified row is filled from it before checks.
-            payload = project_spec_ops(session, run, payload)
+        projections = default_ref_projections()
+        if projections.projects_command(operation):
+            # P190 / D785: verified Ref-First rows fill canonical fields before checks.
+            payload = projections.project_arguments(session, run, operation, payload)
         if operation in {"proposal.create", "proposal.item.patch"}:
             from .spec_parameters import fill_spec_parameters
 
@@ -154,8 +155,8 @@ class DomainCommands:
         from .m3_object_reads import _references
         from .proposal_context import KEY, reference_key, stored_references
 
-        # Server-filled row sources (P190) pass the same read pinning as written ones.
-        refs = list(_references(payload if operation == "proposal.item.patch" else arguments))
+        # Server-filled row sources (P190/D785) pass the same read pinning as written ones.
+        refs = list(_references(payload if projections.projects_command(operation) else arguments))
         for ref in refs:
             if ref.type in {"artifact", "original"}:
                 self._require_artifact_read(pinned, ref.id, ref.version)

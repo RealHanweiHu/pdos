@@ -18,8 +18,10 @@ from pdos_next.errors import DomainError
 
 ROOT_TOOLS = frozenset({"assistant.search", "assistant.materials.read"})
 TOOLS = ROOT_TOOLS | {"assistant.extract", "assistant.citations.read", "assistant.compare"}
-# Every tool whose completed calls carried() reads, for a page prefetch (D757).
-LEDGER_TOOLS = TOOLS | {"conversation.history"}
+# Every tool whose completed calls carried() reads, for a page prefetch (D757),
+# including D792 facades that dispatch to those tools.
+FACADE_TOOLS = frozenset({"workspace.search", "workspace.inspect"})
+LEDGER_TOOLS = TOOLS | {"conversation.history"} | FACADE_TOOLS
 # The AgentRun columns the carried-source proofs read: the Run scope plus lineage,
 # state, epoch, revert and versions. A page loads only these, never the answer body.
 RUN_COLUMNS = (
@@ -46,18 +48,25 @@ def citation_id(run_id, call_id, item):
 
 
 def completed(session, scope, tools=TOOLS, *, archive=False):
+    from pdos_next.agent.domain_bindings.primitive_facades import (
+        FACADE_TARGETS,
+        facade_tools_for,
+        unwrap_facade_request,
+    )
+
+    queried = set(tools) | facade_tools_for(tools)
     page = page_memo(session)
-    if page is not None and scope.run_id in page["calls"] and set(tools) <= LEDGER_TOOLS:
+    if page is not None and scope.run_id in page["calls"] and queried <= LEDGER_TOOLS:
         # The same rows the query below returns, read for the whole page at once.
         calls = [call for call in page["calls"][scope.run_id]
-                 if call.tenant_id == scope.tenant_id and call.tool in tools]
+                 if call.tenant_id == scope.tenant_id and call.tool in queried]
     else:
         calls = session.scalars(
             select(AgentToolCall)
             .where(
                 AgentToolCall.tenant_id == scope.tenant_id,
                 AgentToolCall.run_id == scope.run_id,
-                AgentToolCall.tool.in_(tools),
+                AgentToolCall.tool.in_(queried),
                 AgentToolCall.state == "completed",
             )
             .order_by(AgentToolCall.created_at, AgentToolCall.id)
@@ -72,12 +81,20 @@ def completed(session, scope, tools=TOOLS, *, archive=False):
             _run, actual, binding, arguments = _historical_read(
                 session, scope, call.id, "ordinary/v1", deny=deny
             )
-        if binding.isolation != "main" or actual.tool not in tools:
+        canon_tool, canon_args = actual.tool, arguments
+        if actual.tool in FACADE_TARGETS:
+            try:
+                canon_tool, canon_args = unwrap_facade_request(actual.tool, arguments)
+            except DomainError:
+                deny("isolation_invalid")
+            if canon_tool not in tools:
+                continue
+        if binding.isolation != "main" or canon_tool not in tools:
             deny("isolation_invalid")
         result.append(
             (
-                SimpleNamespace(id=actual.id, tool=actual.tool, result=deepcopy(actual.result)),
-                deepcopy(arguments),
+                SimpleNamespace(id=actual.id, tool=canon_tool, result=deepcopy(actual.result)),
+                deepcopy(canon_args),
             )
         )
     return result

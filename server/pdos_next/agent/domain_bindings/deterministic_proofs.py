@@ -130,8 +130,16 @@ def archived_citation_read(session, scope, call_id, *, deny):
         actual, call, binding, arguments = _completed_read(
             session, run, scope, call_id, "ordinary/v1", deny=deny, epoch=original_epoch
         )
+    from .primitive_facades import FACADE_TARGETS, unwrap_facade_request
+
+    canonical_tool = call.tool
+    if call.tool in FACADE_TARGETS:
+        try:
+            canonical_tool, _ = unwrap_facade_request(call.tool, arguments)
+        except DomainError:
+            deny("archive_tool_invalid")
     if (
-        call.tool not in {
+        canonical_tool not in {
             "assistant.search", "assistant.materials.read", "assistant.citations.read",
             "conversation.history",
         }

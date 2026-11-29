@@ -59,6 +59,7 @@ def source_hashes(package, questions, expanded):
         SERVER / "pdos_next/agent/memory/candidates.py",
         SERVER / "pdos_next/agent/governance/gateway.py",
         SERVER / "pdos_next/agent/domain_bindings/host.py",
+        SERVER / "pdos_next/agent/domain_bindings/primitive_facades.py",
         SERVER / "pdos_next/agent/domain_bindings/execution.py",
         SERVER / "pdos_next/agent/governance/policy.py",
         SERVER / "pdos_next/agent/governance/skill_management.py",
@@ -115,6 +116,10 @@ def evaluate_ab(package, questions_path, expanded_path, baseline, candidate):
                 and (capabilities(baseline).native_output
                      or capabilities(candidate).native_output)):
             continue  # P145/P204 binds a different reporting protocol to this prompt version.
+        if (field in {"tool_definitions_sha256", "tool_count"}
+                and (capabilities(baseline).facade_primitives
+                     != capabilities(candidate).facade_primitives)):
+            continue  # D792 binds Layer-0 facade primitives to the prompt version's capabilities.
         if first_prefix[field] != second_prefix[field]:
             raise ValueError("A/B inputs differ outside the prompt")
     baseline_cases = {case["case_id"]: case for case in first["cases"]}

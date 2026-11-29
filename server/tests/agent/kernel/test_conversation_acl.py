@@ -39,7 +39,15 @@ def test_all_current_registered_read_kinds_have_a_closed_history_classification(
 def test_no_read_classification_calls_a_reader_or_runs_network(tool):
     original = run()
     value = {"items": [], "tools": []}
-    args = {"proposal_id": str(uuid4())} if tool.startswith("proposal.") else {}
+    args = (
+        {"proposal_id": str(uuid4())}
+        if tool.startswith("proposal.")
+        else {"kind": "build", "params": {}}
+        if tool == "workspace.inspect"
+        else {"kind": "evidence", "query": "x"}
+        if tool == "workspace.search"
+        else {}
+    )
     # category.read always has one actual selected row, unlike an empty list.
     if tool == "category.read":
         value = {"id": str(uuid4()), "revision": 2}

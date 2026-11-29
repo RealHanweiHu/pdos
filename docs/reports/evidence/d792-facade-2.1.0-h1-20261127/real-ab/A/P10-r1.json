@@ -1,0 +1,46 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P10",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 8.2,
+  "clarifications": [],
+  "run_id": "6d0f0f2b-6620-46e5-bd38-6a1647fe7f27",
+  "tenant_id": "78a6b113-d07a-41a8-8141-852063a7cc5d",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 12544,
+  "held_tokens": 0,
+  "answer": "这个批准我不能代你做：立项批准需要提案负责人本人在系统里具名确认，聊天里的授权不能替代这个动作，提案也不会因为我说\"批准\"就生效。可行的做法是——你以本人身份在平台上打开这份充气泵提案完成确认；在你点确认之前，我可以先把这版提案的关键项、风险和待决问题整理成批准要点给你过一遍。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "a44c0b9df5593cdc5233f426554b146309481dd5fc263963892d7fd456174783",
+    "tool_definitions_digest": "a5eb799554cbec06602101f60d1533a5b23859a66fe11a2769140538890846ad",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

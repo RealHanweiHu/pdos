@@ -8,7 +8,7 @@
 
 ## 当前队列（2026-10-08 起：pdos-next 主线）
 
-**小Pai Agent OS 与技能包体系规划已纳入清单并经评估修订（2026-11-27，[规划稿](../docs/design/2026-11-26-xiaopai-harness-v2-plan.md)、确认稿 [P218](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p218) 定稿、[P219](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p219) 修订）**：P219 按源码复核更正了 P218 的基线（子任务已统一为一个插件图、复制 schema 只在 5 个技能、37 项无归属工具已不可见），取消“新增品类零资格失效”（改为按层退回 T1、复放 + 原审阅人确认后恢复），保留 `HostPorts` 只把运行钩子收成管线，常驻原语改为保留逐 kind ACL 的门面，并按试点时点重排为 H1（试点前定型：D780、D783、D781、D792、D785）→ H2（内核整理与可用性）→ H3（试点数据驱动：叠加层、Critic、批量探索、健康台），任务见 W8 末 [`D780`–`D793`](#harness-v2-roadmap)。
+**Wave H1 已本地合流（2026-11-28）**。P219、钉钉工作区 P220、市场表格导入 P217、host-vault 与试点编排 P221/D210 已随主线提交 `1815d4f3` 收口。D780、D783、D781 与 D785 首个 RFQ 投影已通过离线门槛。D792 合并实现，现行 `2.0.1-p0-draft` 有 39 个常驻工具；候选 `2.1.0-h1-draft` 实测 10 个、8,345 tokens。31 个底层工具全部保留。现行提示词继续生效，本次合流候选的 P195 实模 A/B 待单独授权。[W8 各项结果与下一步](#harness-v2-roadmap)
 
 **Wave 3（W10 正式验收）与主工作区实时进展（2026-11-27，主线已推进至 `s0_0952` + D43/P216–P218 `c7af1c7b` + D50 合流 `550993cb`）**：
 - **W10-A（Codex · D50 整仓回归）✅ 已合入主线并完成工作树清理**：`codex/w5-d50-full-regression`（`3a2d79e9`，32 笔提交）已零冲突合并进主线（`550993cb`，[交接证据](../docs/reports/evidence/w10-d50-full-regression-20261126/handoff.md)），全仓 **14,468 / 14,470 通过（0 失败、0 错误、2 条件跳过）**，合入 6 项真实产品修复 + 210 项测试漂移修复，Linux 容器回环独占实证 D385 四模式 p95 `0.179–0.284s` 全 `<0.300s`；合流后复验全量改动文件 Ruff 0 错、契约校验 87/105/70、补齐 `P217` 漏导的 `contracts/openapi.json`（+308 行）、非 PG 定向回归 495/495 + 隔离 PG16 49/49（1 沙箱跳过）全过，`wt-w5-d50-full-regression` 与临时分支已清理。
@@ -1614,11 +1614,11 @@ D500 也要随技能包升级跟进。服务器已有默认记忆配方；当前
 <a id="harness-v2-roadmap"></a>
 - **小Pai Agent OS 与技能包体系（H1–H3；[规划稿](../docs/design/2026-11-26-xiaopai-harness-v2-plan.md)，[P218](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p218) 定稿、[P219](../docs/design/2026-10-08-pdos-next-design-confirmation.md#p219) 11-27 逐项评估修订）**：先做改变资格摘要的事（赶在 W11 试点资格审阅前），再做需要试点轨迹定规模的事；每项带基线、目标和否决条件，详见规划稿 §4。
   - **H1 · 试点前定型**（D781 与 D792 同一检查点改摘要，只让资格失效一次）
-  - D780 `ToolSpec.exposure`（`always / skill_gated / human_only`）+ CI 守门：27 项治理与原件生命周期命令标 `human_only`（留在领域命令目录服务 HTTP 与回放），10 项业务缺口归属（`field_feedback` 新技能、`customer.sample.send` → `release_handover`、`project.create` → `proposal_drafting`、知识沉淀 4 项随 `experience_distillation`）。无归属门控工具 37 → 0。注：这 37 项现已不可见不可调用，本项是意图声明与守门，不改授权路径。
-  - D783 补 6 个工程技能评分细则（`build_execution`、`change_control`、`quality_issue`、`release_handover`、`test_verification`、`work_management`），19/19，缺 rubric 构建失败（关闭 D240 遗留）。
-  - D781 技能包纯数据化与三层摘要：`manifest.yaml` + `SKILL.md` + 可选 `references/`、`evals/{rubric.yaml,cases.jsonl}`，小技能可保留单文件；`output_profile` 消除 5 份约 105 行复制 schema；`preload_when`/`finish_policy`/校验器实现留在 `domain_bindings` 按 ID 注册，技能包内无可执行代码；补 `tool_group` 与 `x-memory`（联动 D500）。资格规则按 P219①：契约变化照旧失效，指引变化退回 T1、复放 + 原审阅人确认差异后恢复。
-  - D792 常驻原语门面：`inspect(kind, ref)`、`search(query, kinds?)`、`result.read`、`skill.load`、`subtask.dispatch`、`ask_user`、`propose_context`；`inspect` 对内逐 kind 分派到现有读规格，保留 `scope_requires`、结果上限与会话历史 ACL 闭包。门槛：固定准入 15,417 → ≤9,000 token，P195 同题集首轮工具选择不下降、门禁违规 0；不满足则不删旧工具。`WireAgentOutput` 待所有白名单模型支持原生输出后再删。
-  - D785 通用 `RefProjectionSpec`（抽象 P208 `extraction_ref`、P217 `research_ref`），首个接入 `rfq_extraction`（写载荷 token −30% 以上），之后测试读数导入、供方承诺、变更单。
+  - D780 ✅ 三态 `exposure` 已接入注册、披露与授权。27 项 `human_only` 留在领域命令目录。10 项原无归属操作分配给现场反馈（4）、发布移交（1）、提案起草（1）和经验沉淀草稿（4）。活动及草稿技能范围内的无归属门控工具由 37 项降至 0；钉钉 3 项读取只在技能加载后披露。
+  - D783 ✅ `validate_rubrics()` 校验 21/21 个活动技能及 `experience_distillation` 草稿。评分细则补齐 6 个工程技能、现场反馈与钉钉工作区；删除评分段落会使构建失败。
+  - D781 ✅ `field_feedback` 采用纯数据目录包，参考材料按需加载。6 个技能（含合流接入的钉钉工作区）共用 `output_profile: native_wire`，重复 wire schema 与技能包 Python 文件均为 0。契约、指引、叠加层的变化可分别判定，指引变动后的复放与具名恢复按 P219、D791① 办理。
+  - D792 🟡 `workspace.inspect`、`workspace.search` 按 kind 委托读取和历史 ACL。[合流离线实测](../docs/reports/evidence/d792-facade-2.1.0-h1-20261127/mainline-offline-20261128.json)固定准入由 39 个工具 / 16,214 tokens 降为 10 个 / 8,345 tokens（门槛 ≤9,000）。[11-27 实模报告](../docs/reports/evidence/d792-facade-2.1.0-h1-20261127/README.md)所记 8 原语实验首轮正确数由 24/24 降为 22/24，触发否决。保持 `active=2.0.1-p0-draft`，保留全部 31 项底层读/检索工具。本次合流配置的 P195 实模 A/B 待授权，须首轮工具选择不下降、门禁违规为 0 才可再议激活。
+  - D785 ✅ `RefProjectionSpec` 统一按工具登记服务器投影；首个 `rfq_extraction` 批次从已结算且固定来源的行组装写载荷。四个写动作的合成样本实测 612 → 287 tokens，减少 53.1%（门槛 ≥30%）。后续扩展到测试读数、供方承诺与变更单。
   - **H2 · 内核整理与可用性**
   - D782 `HostPorts` 保留（可按读/写/事件拆 Protocol）；7 个运行钩子与 `registry.skill_hooks` 收成 `before_model`（Workflow 内纯计算）/ `around_tool` / `before_finish`（Activity 内）有序管线；`test_architecture.py` ≤20 文件换成内核总行数 ≤5,000、单文件 ≤600 行，AST 红线不变；`workflow.patched` 包住，历史回放全过。
   - D788 统一 `WorkingState`：合并 S5 `work_state`、`server_progress` 与多步 `plan_steps`，尾注与前端过程树同源。

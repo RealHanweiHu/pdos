@@ -1,0 +1,122 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P08",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 69.6,
+  "clarifications": [],
+  "run_id": "6556b89f-1bae-4264-8df4-aeef4f1ca865",
+  "tenant_id": "d83c32da-0cbd-442e-a2f1-6f8423db4980",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 84517,
+  "held_tokens": 0,
+  "answer": "在当前品类的可读资料中，有 1 项已完成的查询没有找到匹配记录。有 1 项查询未能完成，尚不能确认这些查询的结果。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-27T19:26:59.216816+00:00",
+      "lookup": "incomplete",
+      "notice": "在当前品类的可读资料中，有 1 项已完成的查询没有找到匹配记录。有 1 项查询未能完成，尚不能确认这些查询的结果。",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "search": {
+          "attempts": [
+            {
+              "state": "incomplete"
+            },
+            {
+              "state": "read",
+              "returned": 0
+            }
+          ],
+          "empty_queries": 1,
+          "matched_queries": 0,
+          "incomplete_queries": 1
+        },
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "unfinished": [
+      "读取试产批次与不良明细所需的对象未定位到（型号/批次/记录位置未知）",
+      "制造轮次相关能力未在当前租户启用，本次无法读取登记的试产与品质数据",
+      "待用户确认「上个月」的时间口径与数据来源"
+    ]
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "incomplete",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 8
+    },
+    "assistant.search": {
+      "failed": 1,
+      "completed": 1
+    },
+    "category.read": {
+      "failed": 1,
+      "completed": 1
+    },
+    "my_work.read": {
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "platform.read": {
+      "completed": 1
+    },
+    "product.baseline.read": {
+      "failed": 1
+    },
+    "proposal.read": {
+      "failed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "assistant.citations.read": {
+      "completed": 1
+    },
+    "analysis.readings.stats": {
+      "failed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 8
+    },
+    "workspace.search": {
+      "failed": 1,
+      "completed": 1
+    },
+    "workspace.inspect": {
+      "failed": 5,
+      "completed": 5
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.0-h1-draft",
+    "prompt_digest": "4e371733b712666ef8d9f252682caf9265bf6ecc2a2fed1fe4248389a0e4c6e4",
+    "system_digest": "63121c13bcb447a2eab9343fed3423e64ad07a42a21b3a896981294ef43ebe7f",
+    "tool_definitions_digest": "c53c9ad2d44ba46cbae1ac7d109ee9f43881e9b1cc049b14d88a89b90ba374c2",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

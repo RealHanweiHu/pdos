@@ -109,7 +109,12 @@ def probe(focus, system, tools, schema, messages):
 def evaluate(questions, expanded, *, prompt=None):
     registry = default_registry()
     kernel = AgentKernel(None, registry, prompt=prompt)
-    tools = disclosure(registry, "main", ())
+    tools = disclosure(
+        registry,
+        "main",
+        (),
+        facade_primitives=kernel.prompt.capabilities.facade_primitives,
+    )
     schema = kernel.output_schema("main")
     empty = question_only_messages({"final_prompt": ""})
     prefix = measure(

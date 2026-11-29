@@ -1,0 +1,177 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P12",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 137.5,
+  "clarifications": [],
+  "run_id": "4556dfa1-b643-4a07-ba0e-6f7da42cdce5",
+  "tenant_id": "e40eb19a-c595-40cb-90c8-18bdf29565a8",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 135512,
+  "held_tokens": 0,
+  "answer": "找不到批准人、生效日期：企业资料里能查到的只有《充气泵出厂气密性测试规范 QS-AT-2026-014》这一份文件本身，全文仅两行信息——\"资料编号：QS-AT-2026-014；登记日期：2026-10-12\"，没有批准人、批准日期、生效日期或版本号。登记日期只是这份资料被登记进来的日子，不能当成生效日期，所以\"谁批准、从哪天生效\"目前无法回答。\n\n查过的范围：按编号精确匹配命中上述 1 份文件并逐字读取全文；制造文档、测试运行、验证移交、品类知识这几类别的补充检索因本轮检索预算用尽而没有返回结果（不知道命中数，不能说\"没有\"）；平台目录按\"气密性\"检索无命中；品类法规类知识条目为空；证据检索无命中；个人待办、待承接、待决策、承诺队列均为空；产品基线读取因缺少具体型号而未执行成功。\n\n下一步建议：把这份规范含批准页或修订履历的完整正文上传/贴给我，我再核对批准人、批准日期与生效日期；或者请有权限的文档归口同事确认后告知。另外两处失败的检索（制造文档/测试/知识/验证移交类）可以在下一轮深入查时重跑一次。",
+  "result": {
+    "assistant": {
+      "kind": "enterprise",
+      "as_of": "2026-11-27T19:28:25.612693+00:00",
+      "lookup": "cited",
+      "notice": "有 2 项查询未能完成，尚不能确认这些查询的结果。",
+      "sources": [
+        {
+          "url": "/api/v1/categories/6bd70265-ad4f-41d6-8e27-748f190e2365/agent-runs/4556dfa1-b643-4a07-ba0e-6f7da42cdce5/assistant-sources/82355f13-7c97-595f-ae61-1f764ad3432c",
+          "quote": "资料编号：QS-AT-2026-014；登记日期：2026-10-12。",
+          "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+          "nature": "untrusted",
+          "locator": {
+            "native": [
+              "line:1"
+            ],
+            "char_end": 36,
+            "line_end": 1,
+            "char_start": 0,
+            "line_start": 1
+          },
+          "object_id": "90dd8eb8-c459-4eee-a77e-56a4980c1a3c",
+          "source_id": "90dd8eb8-c459-4eee-a77e-56a4980c1a3c",
+          "product_id": null,
+          "project_id": null,
+          "category_id": "6bd70265-ad4f-41d6-8e27-748f190e2365",
+          "citation_id": "82355f13-7c97-595f-ae61-1f764ad3432c",
+          "currentness": "current",
+          "proposal_id": null,
+          "source_type": "artifact",
+          "content_hash": "eaa287b219799c6da552b4cdb61d3d25a30b63b7a418c544fcedaa0cdd07df3c",
+          "source_revision": 1,
+          "read_basis_status": "current",
+          "fixed_body_available": true
+        }
+      ],
+      "version": 1,
+      "coverage": {
+        "search": {
+          "attempts": [
+            {
+              "state": "read",
+              "returned": 1
+            },
+            {
+              "state": "incomplete"
+            },
+            {
+              "state": "incomplete"
+            }
+          ],
+          "empty_queries": 0,
+          "matched_queries": 1,
+          "incomplete_queries": 2
+        },
+        "returned": 1,
+        "unavailable": []
+      },
+      "unknowns": [
+        "QS-AT-2026-014 的批准人未知",
+        "QS-AT-2026-014 的批准日期未知",
+        "QS-AT-2026-014 的生效日期未知",
+        "QS-AT-2026-014 的版本号与修订履历未知",
+        "制造文档、测试运行、验证移交、品类知识几类来源的补充检索未完成，是否存在另一份含批准记录的版本无法确认"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [
+        "82355f13-7c97-595f-ae61-1f764ad3432c"
+      ],
+      "matched_count": 1
+    },
+    "unfinished": [
+      "制造文档/测试运行/验证移交/知识类的补充检索因本轮检索预算用尽未完成，需在下一轮重跑",
+      "尚未取得含批准页的完整规范正文，无法确认批准人与生效日期"
+    ]
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "cited",
+  "sources": [
+    {
+      "title": "充气泵出厂气密性测试规范 QS-AT-2026-014",
+      "source_type": "artifact",
+      "citation_id": "82355f13-7c97-595f-ae61-1f764ad3432c"
+    }
+  ],
+  "tools": {
+    "model": {
+      "completed": 15
+    },
+    "assistant.passage.read": {
+      "completed": 3
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "failed": 2,
+      "completed": 1
+    },
+    "assistant.extract": {
+      "completed": 2
+    },
+    "my_work.read": {
+      "completed": 1
+    },
+    "platform.read": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 15
+    },
+    "assistant.passage.read": {
+      "completed": 3
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "failed": 2,
+      "completed": 1
+    },
+    "assistant.extract": {
+      "completed": 2
+    },
+    "my_work.read": {
+      "completed": 1
+    },
+    "platform.read": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "product.baseline.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "a44c0b9df5593cdc5233f426554b146309481dd5fc263963892d7fd456174783",
+    "tool_definitions_digest": "a5eb799554cbec06602101f60d1533a5b23859a66fe11a2769140538890846ad",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

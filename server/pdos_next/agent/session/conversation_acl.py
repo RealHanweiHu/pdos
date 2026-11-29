@@ -96,8 +96,10 @@ CURRENT_ONLY = frozenset({
     "dingtalk.todos.read", "dingtalk.calendar.read", "dingtalk.directory.read",
 })
 
+FACADES = frozenset({"workspace.inspect", "workspace.search"})
+
 READ_TOOLS = (ASSISTANT | CATEGORY | OBJECTS | PROJECT.keys() | PROJECT_VIEWS | EVIDENCE
-              | RESEARCH | MCP | PURE | OTHER | CURRENT_ONLY)
+              | RESEARCH | MCP | PURE | OTHER | CURRENT_ONLY | FACADES)
 
 TABLES = {
     "category": "categories", "product": "products", "proposal": "proposals",
@@ -277,6 +279,20 @@ def _object_dependencies(name, args, value):
 
 def collect_call(name, args, value, run):
     """Return exact known dependencies; unknown tools are explicitly unverified."""
+    if name in FACADES:
+        from pdos_next.agent.domain_bindings.primitive_facades import FACADE_TARGETS
+
+        kind = args.get("kind") if isinstance(args, dict) else None
+        target = FACADE_TARGETS[name].get(kind) if isinstance(kind, str) else None
+        if target is None:
+            return [], [], True
+        raw_params = args.get("params") if isinstance(args, dict) else None
+        if raw_params is not None and not isinstance(raw_params, dict):
+            return [], [], True
+        inner_args = dict(raw_params or {})
+        if name == "workspace.search" and isinstance(args, dict) and "query" in args:
+            inner_args["query"] = args["query"]
+        return collect_call(target, inner_args, value, run)
     deps, citations, unverified = [], [], name not in READ_TOOLS or name in CURRENT_ONLY
     if not isinstance(value, dict):
         return deps, citations, True
@@ -536,6 +552,8 @@ def _manifests(session, runs, *, ancestors=None):
         if bound.get("kind") != "read":
             continue
         try:
+            from pdos_next.agent.domain_bindings.primitive_facades import unwrap_facade_request
+
             from .read_execution import ReadBinding
 
             binding = ReadBinding.model_validate(bound)
@@ -550,6 +568,10 @@ def _manifests(session, runs, *, ancestors=None):
                         "tenant_id", "category_id", "requester_id", "writer_id", "session_id",
                         "product_id", "proposal_id"))):
                 raise ValueError("Unproven history read")
+            try:
+                canon_name, _ = unwrap_facade_request(request["name"], request["arguments"])
+            except DomainError as exc:
+                raise ValueError("Unproven facade read") from exc
             deps, refs, unknown = collect_call(name, request["arguments"], call["result"],
                                              by_run[str(call["run_id"])])
             manifest["dependencies"].extend(deps)
@@ -570,10 +592,10 @@ def _manifests(session, runs, *, ancestors=None):
             if name == "research.read" and binding.read_kind == "registered_snapshot/v1":
                 manifest["dependencies"].append(
                     dependency("snapshot", call["result"]["snapshot_id"], 1))
-            if name == "conversation.history":
+            if canon_name == "conversation.history":
                 manifest["history_runs"].extend(turn["run_id"] for turn in
                     call["result"].get("turns", []) if turn.get("outcome_state") != "hidden")
-            if name == "assistant.citations.read":
+            if canon_name == "assistant.citations.read":
                 manifest["inherited"].extend(call["result"].get("items", []))
             if name == "research.fanout":
                 value = call["result"]

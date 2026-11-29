@@ -1,0 +1,47 @@
+{
+  "mainline_parent": "1815d4f3",
+  "wave_parent": "4b257b2a",
+  "active": "2.0.1-p0-draft",
+  "method": "tools.xiaopai_context_admission_baseline.evaluate",
+  "versions": {
+    "2.0.1-p0-draft": {
+      "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+      "source": "AgentKernel(None, default_registry()).system; disclosure(main, ())",
+      "prompt_identity": {
+        "key": "xiaopai.main",
+        "version": "2.0.1-p0-draft",
+        "content_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+        "system_digest": "5e945351d88bffa47e46223565558051e2d7921ab15188bc6022e2b30861b896"
+      },
+      "loaded_skills": [],
+      "tool_count": 39,
+      "system_sha256": "5e945351d88bffa47e46223565558051e2d7921ab15188bc6022e2b30861b896",
+      "tool_definitions_sha256": "ddedb7818455799183b1b9646002c51c02ddecacba4cfae617349e24398b08f0",
+      "output_schema_sha256": "a1738a7196fce9f3fb525414282084754c498316fb7a8a18b53179a20fb4c5d2",
+      "system_estimated_tokens": 3280,
+      "tools_and_output_schema_estimated_tokens": 10793,
+      "fixed_admission_tokens": 16214,
+      "calibration": "first_call_estimate_with_production_15_percent_margin"
+    },
+    "2.1.0-h1-draft": {
+      "prompt_digest": "4e371733b712666ef8d9f252682caf9265bf6ecc2a2fed1fe4248389a0e4c6e4",
+      "source": "AgentKernel(None, default_registry()).system; disclosure(main, ())",
+      "prompt_identity": {
+        "key": "xiaopai.main",
+        "version": "2.1.0-h1-draft",
+        "content_digest": "4e371733b712666ef8d9f252682caf9265bf6ecc2a2fed1fe4248389a0e4c6e4",
+        "system_digest": "d1b365fb188795cbe6f1e562da1f6c959a91c9c8f66b401c059009c1a8a45fd7"
+      },
+      "loaded_skills": [],
+      "tool_count": 10,
+      "system_sha256": "d1b365fb188795cbe6f1e562da1f6c959a91c9c8f66b401c059009c1a8a45fd7",
+      "tool_definitions_sha256": "1d4057995cf20d0e1f39ef6f3357106006ef3799b3e870b9c74b0b26c4b416f3",
+      "output_schema_sha256": "a1738a7196fce9f3fb525414282084754c498316fb7a8a18b53179a20fb4c5d2",
+      "system_estimated_tokens": 3430,
+      "tools_and_output_schema_estimated_tokens": 3800,
+      "fixed_admission_tokens": 8345,
+      "calibration": "first_call_estimate_with_production_15_percent_margin"
+    }
+  },
+  "provider_calls": 0
+}

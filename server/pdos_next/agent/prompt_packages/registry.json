@@ -146,6 +146,27 @@
         "memory_candidates": true,
         "paraphrase_constraints": false
       }
+    },
+    {
+      "version": "2.1.0-h1-draft",
+      "file": "versions/2.1.0-h1-draft.md",
+      "digest": "4e371733b712666ef8d9f252682caf9265bf6ecc2a2fed1fe4248389a0e4c6e4",
+      "status": "draft",
+      "created_at": "2026-11-27",
+      "capabilities": {
+        "dated_history": true,
+        "history_recall": true,
+        "wire_layout_v2": true,
+        "native_output": true,
+        "grounded_reply": true,
+        "text_first_reply": true,
+        "stream_assistant_text": true,
+        "zh_directory": true,
+        "typed_evidence": true,
+        "memory_candidates": true,
+        "paraphrase_constraints": false,
+        "facade_primitives": true
+      }
     }
   ],
   "history": [

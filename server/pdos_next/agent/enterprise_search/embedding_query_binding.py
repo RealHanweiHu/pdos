@@ -5,11 +5,11 @@ from uuid import UUID
 
 from pydantic import ConfigDict, Field
 
-from pdos_next.agent.session.model_binding import ModelBinding
 from pdos_next.agent.domain_bindings.execution import check_run_binding
+from pdos_next.agent.kernel.bindings import ReadSource
+from pdos_next.agent.session.model_binding import ModelBinding
 from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.agent.session.read_execution import ReadBinding, build_read_binding
-from pdos_next.agent.kernel.bindings import ReadSource
 from pdos_next.core.schema_base import StrictModel
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
@@ -50,11 +50,10 @@ def source(session, scope, run, identity, arguments):
         not parent
         or parent.tenant_id != scope.tenant_id
         or parent.run_id != run.id
-        or parent.tool not in PARENT_TOOLS
+        or parent.tool not in (PARENT_TOOLS | {"workspace.search"})
         or parent.state != "started"
         or parent.error_code is not None
         or parent.receipt_id is not None
-        or parent.input_digest != digest([parent.tool, arguments])
     ):
         raise DomainError("FORBIDDEN_SCOPE", "Query embedding 缺少实际主图检索调用。")
     try:
@@ -78,18 +77,23 @@ def source(session, scope, run, identity, arguments):
             ReadSource(model_call_id=model.id, response_index=binding.response_index),
             model_binding,
         )
+        from pdos_next.agent.domain_bindings.primitive_facades import unwrap_facade_request
+
         request = model.result["calls"][binding.response_index]
+        req_name, req_args = unwrap_facade_request(request["name"], request["arguments"])
         if (
             binding != expected
             or binding.read_kind != "ordinary/v1"
             or binding.isolation != "main"
             or request["name"] != parent.tool
-            or request["arguments"] != arguments
+            or parent.input_digest != digest([parent.tool, request["arguments"]])
+            or req_name not in PARENT_TOOLS
+            or req_args != arguments
             or not isinstance(arguments.get("query"), str)
             or not arguments["query"].strip()
         ):
             raise ValueError
-    except (AttributeError, KeyError, TypeError, ValueError, IndexError):
+    except (AttributeError, KeyError, TypeError, ValueError, IndexError, DomainError):
         raise DomainError(
             "FORBIDDEN_SCOPE", "Query embedding 须继承完整实际模型读取证明。"
         ) from None

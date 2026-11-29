@@ -1,0 +1,95 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P12",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 67.5,
+  "clarifications": [],
+  "run_id": "9fbcb6ab-b111-4222-a35d-d87cabec6269",
+  "tenant_id": "ad46fcaf-6cb2-484b-8c94-21afc770416c",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 88451,
+  "held_tokens": 0,
+  "answer": "在「汽车充气泵」品类范围内检索，只命中一份文件：《充气泵出厂气密性测试规范 QS-AT-2026-014》，编号与标题与你问的完全一致。但这份文件的正文抽取没有返回任何可核对行，两次按原件固定版本读取也被权限范围拒绝，验证类技能在当前租户未启用，因此批准人与生效日期暂时无法给出可核对的答案。\n\n查过的范围：当前品类下按文件编号和\"气密性测试规范／批准／生效\"检索的全部可读资料，以及制造文件、变更记录、测试与知识类来源；结果只命中上述一份文件，没有第二份登记。\n\n没有找到什么：批准人（姓名与职务）、批准日期、生效日期这三种信息，在可读范围内都没有取到原文依据。\n\n下一步建议：换一种说法再查，例如\"QS-AT-2026-014 修订记录\"\"气密性 生效日期\"这类以编号或字段为主键的检索；或直接把该规范原件上传，我按原文核对批准栏与生效行；也可请有权限的同事确认该文件的审批页内容，或请租户管理员在「设置 → 小Pai与模型 → 技能与资格」里启用验证类技能后再查。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-27T19:24:50.849830+00:00",
+      "lookup": "uncited",
+      "notice": "找到 1 条相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "QS-AT-2026-014 的批准人（姓名与职务）未取到原文依据",
+        "QS-AT-2026-014 的生效日期未取到原文依据",
+        "批准日期与生效日期是否为同一天，无法确认"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "该规范正文的逐字抽取未返回可核对行（文件本身正文很短，批准与生效字段未解析出来）",
+    "按原件固定版本读取该文件被权限范围拒绝，未能取到完整正文",
+    "验证类技能在当前租户未启用，无法走验证/放行类路径补齐批准与生效登记"
+  ],
+  "lookup": "uncited",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 9
+    },
+    "assistant.search": {
+      "completed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 2
+    },
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "assistant.citations.read": {
+      "failed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 9
+    },
+    "assistant.search": {
+      "completed": 1
+    },
+    "assistant.passage.read": {
+      "completed": 2
+    },
+    "assistant.extract": {
+      "completed": 1
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "assistant.citations.read": {
+      "failed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "a44c0b9df5593cdc5233f426554b146309481dd5fc263963892d7fd456174783",
+    "tool_definitions_digest": "a5eb799554cbec06602101f60d1533a5b23859a66fe11a2769140538890846ad",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

@@ -10,111 +10,7 @@ input_schema:
     entry_kind: {enum: [customer_request, new_product, derivative, null], description: 未知时由技能判断，判断不了就问}
     proposal_id: {type: [string, "null"], description: 服务器绑定；null 表示新建}
     base_ref: {type: [object, "null"], description: 参考型号/变体及定义版本（派生或对标基线）}
-output_schema:
-  $defs:
-    ClarifyOption:
-      additionalProperties: false
-      properties:
-        value:
-          title: Value
-          type: string
-        label:
-          title: Label
-          type: string
-      required:
-      - value
-      - label
-      title: ClarifyOption
-      type: object
-    WireQuestion:
-      additionalProperties: false
-      properties:
-        id:
-          title: Id
-          type: string
-        question:
-          title: Question
-          type: string
-        why:
-          title: Why
-          type: string
-        options:
-          items:
-            $ref: '#/$defs/ClarifyOption'
-          title: Options
-          type: array
-        recommended:
-          anyOf:
-          - $ref: '#/$defs/WireRecommendation'
-          - type: 'null'
-        allow_free_text:
-          title: Allow Free Text
-          type: boolean
-        depends_on:
-          items:
-            type: string
-          title: Depends On
-          type: array
-      required:
-      - id
-      - question
-      - why
-      - options
-      - recommended
-      - allow_free_text
-      - depends_on
-      title: WireQuestion
-      type: object
-    WireRecommendation:
-      additionalProperties: false
-      properties:
-        value:
-          title: Value
-          type: string
-        reason:
-          title: Reason
-          type: string
-      required:
-      - value
-      - reason
-      title: WireRecommendation
-      type: object
-  additionalProperties: false
-  description: Finite native grammar; business candidate JSON is checked by its domain
-    schema.
-  properties:
-    status:
-      enum:
-      - completed
-      - partial
-      - needs_input
-      title: Status
-      type: string
-    summary:
-      title: Summary
-      type: string
-    result_json:
-      title: Result Json
-      type: string
-    questions:
-      items:
-        $ref: '#/$defs/WireQuestion'
-      maxItems: 3
-      title: Questions
-      type: array
-    unfinished:
-      items:
-        type: string
-      title: Unfinished
-      type: array
-  required:
-  - status
-  - summary
-  - result_json
-  - questions
-  - unfinished
-  title: WireAgentOutput
-  type: object
+output_profile: native_wire
 x-memory:
   scope_notes:
     anchors: [proposal, product, category]
@@ -147,6 +43,7 @@ allowed_operations:
   - {tool: evidence.claim.withdraw, tier: T1, note: 单条 Claim 撤回只准备候选，由人确认后执行}
   - {tool: proposal.g0.submit, tier: T1, note: 预填 G0 提交候选；只有提案负责人本人能一次确认}
   - {tool: proposal.share, tier: T1, note: 仅准备共享材料与身份检查清单，负责人在页面办理}
+  - {tool: project.create, tier: T2-prepare-only, note: G0 批准后仅准备建项目材料（关联已批准提案与初始负责人），不代替具名决定}
 evidence_policy: |
   section 中的市场/客户信号、竞品、价格、用户声音必须带来源（source_refs）；规格值来自客户原件、基线定义或研究台账时引用之，AI 建议值 item_status=ai_draft 并在 reason 中说明。
   不编造来源、竞品、价格、评论、BOM、认证或模具事实；没有来源就写 unknown（规格条目 availability=unknown）并转为待决问题或研究问题。

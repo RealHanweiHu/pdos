@@ -4,11 +4,15 @@ import hashlib
 import json
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from typing import Literal
 
 from pdos_next.errors import DomainError
 
 from .tool_failures import classify
 from .types import BOUND_SCOPE_SELECTORS, RunScope, Tier
+
+Exposure = Literal["always", "skill_gated", "human_only"]
+EXPOSURES = frozenset({"always", "skill_gated", "human_only"})
 
 SCOPE_KEYS = frozenset(
     {
@@ -75,6 +79,15 @@ class ToolSpec:
     prepare_only: bool = False
     # P202: None inherits ``kind == "write"``; True also gates specialist read/compute tools.
     skill_gated: bool | None = None
+    # D780 (P218/P219): explicit three-state exposure separating Domain Command Catalog
+    # (including ``human_only`` commands kept for HTTP/contracts/replay) from Agent Action Space.
+    exposure: Exposure | None = None
+    # D792 (P219): Layer-0 facade rollout without deleting underlying read specs before A/B.
+    facade_only: bool = False
+    superseded_by_facade: bool = False
+    scope_definition: Callable[[RunScope | None], dict] | None = field(
+        default=None, repr=False, compare=False
+    )
     # P208: argument keys whose presence always routes a T0 tool to human confirmation.
     candidate_argument_keys: frozenset[str] = frozenset()
 
@@ -90,6 +103,21 @@ class ToolSpec:
     private_context_allowed: bool = True
 
     def __post_init__(self):
+        resolved: Exposure
+        if self.exposure is None:
+            gated = self.kind == "write" if self.skill_gated is None else self.skill_gated
+            resolved = "skill_gated" if gated else "always"
+        else:
+            if self.exposure not in EXPOSURES:
+                raise ValueError(f"Unknown tool exposure: {self.exposure}")
+            resolved = self.exposure
+        if resolved == "human_only" and self.skill_gated is False:
+            raise ValueError("A human_only command cannot be marked always-disclosed")
+        if resolved == "always" and self.skill_gated is True:
+            raise ValueError("An always-disclosed tool cannot also require a loaded skill")
+        if resolved == "human_only" and self.isolations != frozenset({"main"}):
+            raise ValueError("A human_only command cannot be exposed to isolated subtasks")
+        object.__setattr__(self, "exposure", resolved)
         if self.isolations - {"main"} and self.tier != "READ":
             raise ValueError("Only read tools can be disclosed to isolated tasks")
         if self.subtask and self.tier != "READ":
@@ -107,7 +135,9 @@ class ToolSpec:
         if self.prepare_only and self.tier != "T1":
             raise ValueError("Only a T1 command is marked prepare-only; T2 says so by its tier")
 
-    def definition(self):
+    def definition(self, scope=None):
+        if self.scope_definition is not None:
+            return self.scope_definition(scope)
         return {"name": self.name, "description": self.description, "parameters": self.input_schema}
 
     def available_in(self, scope) -> bool:
@@ -124,9 +154,10 @@ class ToolSpec:
         per-call disclosure derivation, so what 小Pai may see cannot drift from
         what it may call. Every write needs one by default, T2 preparation
         included (P76 item 4b, replacing P37 item 2); specialist read/compute
-        tools may opt in via ``skill_gated=True`` (P202).
+        tools may opt in via ``skill_gated=True`` (P202). ``human_only`` commands
+        are never disclosed and always refused by ``authorize`` (D780).
         """
-        return self.kind == "write" if self.skill_gated is None else self.skill_gated
+        return self.exposure != "always"
 
     @property
     def prepares_only(self):
@@ -139,16 +170,24 @@ class ToolRegistry:
     def __init__(
         self, specs=(), *, skill_hooks=None, resolution_verifiers=None, catalog_factory=None,
         error_classifier=classify, check_result=lambda name, value: value, search_sources=None,
+        canonical_tool: Callable[[str, Mapping], str] | None = None,
     ):
         self.error_classifier = error_classifier
         self.catalog_factory = catalog_factory
         self.check_result = check_result
         self.search_sources = search_sources
+        self._canonical_tool = canonical_tool
         self.skill_hooks = dict(skill_hooks or {})
         self.resolution_verifiers = dict(resolution_verifiers or {})
         self._specs = {}
         for spec in specs:
             self.add(spec)
+
+    def canonical_name(self, name: str, arguments: Mapping) -> str:
+        """Canonical registered tool name for a call (delegates facade unwrapping to host)."""
+        if self._canonical_tool is None:
+            return name
+        return self._canonical_tool(name, arguments)
 
     def add(self, spec: ToolSpec):
         if spec.name in self._specs:
@@ -165,12 +204,35 @@ class ToolRegistry:
             )
         return spec
 
-    def definitions(self, isolation="main"):
+    def specs(self, *, include_human_only: bool = True) -> tuple[ToolSpec, ...]:
+        """Registered tool specs in deterministic order."""
+        return tuple(
+            self._specs[n]
+            for n in sorted(self._specs)
+            if include_human_only or self._specs[n].exposure != "human_only"
+        )
+
+    def definitions(
+        self,
+        isolation="main",
+        *,
+        include_human_only: bool = False,
+        scope=None,
+        facade_primitives: bool | None = None,
+    ):
         # A child has a physically separate read-only list, not a model-visible write switch.
+        # D780: human_only commands remain in the Domain Command Catalog (get/replay) but
+        # never enter Agent disclosure.
+        # D792: when facade_primitives is False (or omitted), facade_only primitives stay
+        # hidden so legacy prompts keep their exact disclosure digest.
+        use_facades = bool(facade_primitives)
         return [
-            self._specs[n].definition()
+            self._specs[n].definition(scope)
             for n in sorted(self._specs)
             if isolation in self._specs[n].isolations
+            and (include_human_only or self._specs[n].exposure != "human_only")
+            and (use_facades or not self._specs[n].facade_only)
+            and (not use_facades or not self._specs[n].superseded_by_facade)
         ]
 
     @property
@@ -188,6 +250,12 @@ class ToolRegistry:
 
     def authorize(self, scope: RunScope, name: str, arguments: Mapping, loaded, enabled):
         spec = self.get(name)
+        if spec.exposure == "human_only":
+            raise DomainError(
+                "FORBIDDEN_SCOPE",
+                "此操作仅限人工办理，不开放给小Pai。",
+                detail={"reason_key": "human_only_command"},
+            )
         if not spec.available_in(scope):
             raise DomainError(
                 "FORBIDDEN_SCOPE", "当前运行缺少此工具所需的范围。",
