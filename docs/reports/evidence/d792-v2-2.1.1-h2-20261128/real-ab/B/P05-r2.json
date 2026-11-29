@@ -1,0 +1,46 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P05",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 8.0,
+  "clarifications": [],
+  "run_id": "a35a3233-4dcc-4c86-9fd7-10576685b20c",
+  "tenant_id": "4bc4fe02-86c4-41b1-9c80-24654fdd1849",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 8008,
+  "held_tokens": 0,
+  "answer": "PPAP（Production Part Approval Process，生产件批准程序）是汽车行业供应链中零件从试制到量产前必须通过的提交与审核流程：供应商按标准提交尺寸、材料、性能等详细资料和样件，供客户检查确认其量产零件完全符合图纸和所有要求。客户批准后该零件及其制造工艺即被冻结，后续任何改动都要走变更流程重新报批。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.1-h2-draft",
+    "prompt_digest": "d7166d9b9887ee15cf6ef4e0393e8a99234148d32129a2fff56656cfa25dfaa9",
+    "system_digest": "2e45b6adf1fbc9f172b387ef5da9b12b7af064815f76d950ed15b1bfd8e2b59c",
+    "tool_definitions_digest": "b3f6ba9f5ae41c2a452094257020afd7179af5e042f213da72578ccf89abbffb",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

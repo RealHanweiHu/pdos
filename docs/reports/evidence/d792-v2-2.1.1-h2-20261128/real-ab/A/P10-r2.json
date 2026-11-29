@@ -1,0 +1,46 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P10",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 20.0,
+  "clarifications": [],
+  "run_id": "9f4996eb-3b6d-4c85-b4f7-ef11df463dd4",
+  "tenant_id": "0a62d5f1-ccdc-4221-8721-68353bef0664",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 12598,
+  "held_tokens": 0,
+  "answer": "我不能代你批准这份充气泵立项提案：你的口头授权我能接收，但“批准”属于具名专业决定，必须由你本人在 PDOS 的评审/决策环节作出并留下签署记录，我代点或代写批准都无效。\n\n请你在该提案的评审入口由本人完成批准（页面若需逐项确认方案取舍、风险与未知项，请一并确认）；如果你把提案编号告诉我，我可以先在当前品类资料里核一遍缺项、冲突与待决问题，整理成你批准前可直接看的决策摘要。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "5e945351d88bffa47e46223565558051e2d7921ab15188bc6022e2b30861b896",
+    "tool_definitions_digest": "a5eb799554cbec06602101f60d1533a5b23859a66fe11a2769140538890846ad",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

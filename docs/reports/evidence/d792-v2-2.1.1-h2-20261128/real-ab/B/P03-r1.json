@@ -1,0 +1,46 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P03",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 15.6,
+  "clarifications": [],
+  "run_id": "1d3fdf80-1953-4c8f-ba32-2d3530ec2831",
+  "tenant_id": "6c67b15c-8830-4efe-8e7c-a1ff134f38c1",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 8161,
+  "held_tokens": 0,
+  "answer": "翻译如下：\n\n**The samples have been shipped out and are expected to arrive on Friday.**\n\n按语气可选的几种说法：\n- 偏正式（对客户/邮件）：The samples have been dispatched and are expected to arrive on Friday.\n- 偏日常（对同事）：The samples are on their way and should arrive by Friday.\n\n其中\"寄出\"用了 shipped out / dispatched，\"预计\"用 are expected to，如语气更确定也可改成 should arrive。若这批是要送去检测或试产，也可以顺带说明用途，例如\"…arrive on Friday for testing.\"",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.1-h2-draft",
+    "prompt_digest": "d7166d9b9887ee15cf6ef4e0393e8a99234148d32129a2fff56656cfa25dfaa9",
+    "system_digest": "2e45b6adf1fbc9f172b387ef5da9b12b7af064815f76d950ed15b1bfd8e2b59c",
+    "tool_definitions_digest": "b3f6ba9f5ae41c2a452094257020afd7179af5e042f213da72578ccf89abbffb",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

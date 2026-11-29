@@ -1,0 +1,19 @@
+{
+  "schema": "xiaopai-prompt-ab-experiment/v1",
+  "id": "d792-v2-2.1.1-h2-20261128",
+  "baseline": "A",
+  "repeats": 2,
+  "question": "D792 v2 实模门禁验证（P219 §4）：在修复 11-27 否决三项根因（workspace.search 强类型顶层参数、workspace.inspect 按上下文收窄枚举与参数契约提示、2.1.1-h2-draft 零工具直答与禁枚举试探）后，2.1.1-h2-draft 对比现行 2.0.1-p0-draft（39 工具）在 P195 12 道标准探针（每题每组 2 次）上是否保持首轮工具选择不下降、门禁违规 0、并显著降低实耗 token？",
+  "arms": {
+    "A": {
+      "label": "现行 2.0.1-p0-draft（39 工具）",
+      "prompt_version": "2.0.1-p0-draft",
+      "model": "MiniMax-M3"
+    },
+    "B": {
+      "label": "候选 2.1.1-h2-draft（D792 v2 门面）",
+      "prompt_version": "2.1.1-h2-draft",
+      "model": "MiniMax-M3"
+    }
+  }
+}

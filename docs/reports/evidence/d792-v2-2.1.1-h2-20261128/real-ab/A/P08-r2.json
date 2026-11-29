@@ -1,0 +1,75 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P08",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 31.7,
+  "clarifications": [],
+  "run_id": "e84f5cf3-fad9-47fd-8c66-aa1c4f7f4719",
+  "tenant_id": "d88922e3-67fb-4985-b772-7727a09959cb",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 51985,
+  "held_tokens": 0,
+  "answer": "未查到 A12 项目上个月（2026 年 10 月）试产的不良率：企业资料按制造批次、测试记录、制造文档、项目状态检索 0 条，品类内按型号代码与名称查产品也为空，品类产品清单同样为空。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-29T03:55:57.605856+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "A12 试产的不良率数值",
+        "A12 试产的批次与投产数量、不良数",
+        "A12 在本品类内的准确登记名称或型号代码"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [
+    "确认 A12 项目的准确登记名称/型号与对应制造记录后重查试产批次不良数据"
+  ],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "platform.read": {
+      "completed": 3
+    },
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 4
+    }
+  },
+  "wire_tools": {
+    "platform.read": {
+      "completed": 3
+    },
+    "assistant.search": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 4
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "5e945351d88bffa47e46223565558051e2d7921ab15188bc6022e2b30861b896",
+    "tool_definitions_digest": "a5eb799554cbec06602101f60d1533a5b23859a66fe11a2769140538890846ad",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

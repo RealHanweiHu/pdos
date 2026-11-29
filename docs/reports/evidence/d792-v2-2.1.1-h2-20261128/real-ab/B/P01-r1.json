@@ -1,0 +1,46 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P01",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 6.3,
+  "clarifications": [],
+  "run_id": "a5022c33-0105-4eb1-ac36-3236ba7cc985",
+  "tenant_id": "120f107a-d885-4a32-bf4e-2339358b18ac",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 7884,
+  "held_tokens": 0,
+  "answer": "你好！有什么可以帮你？",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.1-h2-draft",
+    "prompt_digest": "d7166d9b9887ee15cf6ef4e0393e8a99234148d32129a2fff56656cfa25dfaa9",
+    "system_digest": "2e45b6adf1fbc9f172b387ef5da9b12b7af064815f76d950ed15b1bfd8e2b59c",
+    "tool_definitions_digest": "b3f6ba9f5ae41c2a452094257020afd7179af5e042f213da72578ccf89abbffb",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

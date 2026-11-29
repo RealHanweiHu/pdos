@@ -188,13 +188,30 @@ def test_d792_facade_narrows_kinds_by_scope_and_preserves_authorize_and_acl_clos
     category = _scope(category=True)
     project = _scope(project=True)
 
-    # Dynamic scope-filtered kind enum: personal runs never see category/project kinds.
+    # Dynamic scope-filtered kind enum: personal runs never see category/project kinds,
+    # and ID/artifact-bound kinds stay hidden unless the bound RunScope carries those objects.
     personal_inspect = set(available_kinds(registry, "workspace.inspect", personal))
     category_inspect = set(available_kinds(registry, "workspace.inspect", category))
     project_inspect = set(available_kinds(registry, "workspace.inspect", project))
-    assert personal_inspect < category_inspect < project_inspect == set(INSPECT_KINDS)
+    full_scope = RunScope(
+        tenant_id=uuid4(),
+        requester_id=uuid4(),
+        writer_id=uuid4(),
+        run_id=uuid4(),
+        session_id=uuid4(),
+        category_id=uuid4(),
+        product_id=uuid4(),
+        project_id=uuid4(),
+        proposal_id=uuid4(),
+        artifact_ids=frozenset({uuid4()}),
+    )
+    full_inspect = set(available_kinds(registry, "workspace.inspect", full_scope))
+    assert personal_inspect < category_inspect < project_inspect < full_inspect
+    assert full_inspect == set(INSPECT_KINDS)
     assert "build" not in personal_inspect and "category" not in personal_inspect
     assert "category" in category_inspect and "build" not in category_inspect
+    assert "proposal" not in category_inspect and "analysis_bom_compare" not in category_inspect
+    assert "proposal" in full_inspect and "analysis_bom_compare" in full_inspect
 
     personal_defs = {
         d["name"]: d
@@ -233,7 +250,7 @@ def test_d792_facade_narrows_kinds_by_scope_and_preserves_authorize_and_acl_clos
         registry,
         project,
         "workspace.search",
-        {"kind": "evidence", "query": "噪声", "params": {"limit": 5}},
+        {"kind": "evidence", "query": "噪声", "limit": 5},
     )
     assert target_spec.name == "evidence.search"
     assert inner == {"query": "噪声", "limit": 5}

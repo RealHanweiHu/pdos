@@ -71,7 +71,7 @@ class InspectFacadeInput(StrictModel):
     kind: str = Field(min_length=1, max_length=64, description="要查看的对象或视图类别")
     params: dict[str, Any] = Field(
         default_factory=dict,
-        description="按类别传递的筛选、分页或对象参数（如 id/cursor/limit/before/view）",
+        description="按类别传递的筛选、分页或对象参数（勿传 category_id/tenant_id）",
     )
 
 
@@ -82,10 +82,60 @@ class SearchFacadeInput(StrictModel):
         description="检索源：enterprise(企业资料)/evidence(证据)/memory(历史记忆)/web(公开网页)",
     )
     query: str = Field(min_length=1, max_length=1000, description="检索词")
+    limit: int | None = Field(default=None, ge=1, le=50, description="可选返回条数上限（整数）")
+    source_types: list[str] | None = Field(
+        default=None, description="可选来源类型筛选（仅 enterprise 检索使用）",
+    )
+    cursor: str | None = Field(default=None, max_length=512, description="可选分页游标")
     params: dict[str, Any] = Field(
         default_factory=dict,
-        description="可选检索参数（如 source_types/limit/cursor/region）",
+        description="可选其他检索参数（勿传 category_id/tenant_id）",
     )
+
+
+# D792 v2: Concise per-kind params hint so the model never guesses invalid keys.
+INSPECT_PARAM_HINTS: dict[str, str] = {
+    "my_work": "{}",
+    "categories": "{}",
+    "conversation_history": "{before?,limit?}",
+    "assistant_citations": "{cursor?,limit?}",
+    "assistant_materials": "{}",
+    "category": "{}",
+    "category_knowledge": "{kind?,query?,limit?,cursor?}",
+    "category_parameters": "{cursor?,limit?}",
+    "category_competitors": "{query?,limit?,cursor?}",
+    "proposal": "{proposal_id}",
+    "proposal_items": "{proposal_id}",
+    "product_baseline": "{product_id}",
+    "platform": "{platform_id}",
+    "analysis_bom_compare": "{left_artifact_version_id,right_artifact_version_id}",
+    "analysis_readings_stats": "{artifact_version_id}",
+    "project_team": "{}",
+    "work_plan": "{}",
+    "work_specification": "{}",
+    "work_task": "{status?,cursor?,limit?}",
+    "work_commitment": "{cursor?,limit?}",
+    "work_external_wait": "{cursor?,limit?}",
+    "supply_commitment": "{cursor?,limit?}",
+    "build": "{build_id?}",
+    "build_lot": "{build_id?}",
+    "build_sample": "{build_id?,cursor?,limit?}",
+    "test_run": "{build_id?,cursor?,limit?}",
+    "quality_issue": "{status?,cursor?,limit?}",
+}
+
+
+def _kind_context_available(kind: str, scope) -> bool:
+    """Hide ID-bound or artifact-bound kinds when the bound RunScope lacks those objects."""
+    if scope is None:
+        return True
+    if kind in {"analysis_bom_compare", "analysis_readings_stats", "assistant_materials"}:
+        return bool(getattr(scope, "artifact_ids", ()))
+    if kind in {"proposal", "proposal_items"}:
+        return getattr(scope, "proposal_id", None) is not None
+    if kind == "product_baseline":
+        return getattr(scope, "product_id", None) is not None
+    return True
 
 
 def available_kinds(registry, facade_name: str, scope=None) -> tuple[str, ...]:
@@ -95,16 +145,20 @@ def available_kinds(registry, facade_name: str, scope=None) -> tuple[str, ...]:
         kind
         for kind, target_name in mapping.items()
         if registry.get(target_name).available_in(scope)
+        and (facade_name != "workspace.inspect" or _kind_context_available(kind, scope))
     )
 
 
 def _inspect_definition(registry, scope=None) -> dict:
     kinds = list(available_kinds(registry, "workspace.inspect", scope))
+    hints = "; ".join(f"{k}:{INSPECT_PARAM_HINTS.get(k, '{}')}" for k in kinds)
     return {
         "name": "workspace.inspect",
         "description": (
-            "按类别只读查看当前权限范围内的工作区对象、列表、历史或只读分析。"
-            "kind 仅包含本次运行可读的类别；具体筛选/分页参数放 params。"
+            "按类别只读查看当前权限范围内的工作区对象、列表或历史。"
+            "category_id/tenant_id 由服务器自动绑定，绝勿放入 params；"
+            "通用问答、越权审批或检索未命中时禁止逐个枚举试探。"
+            f"各 kind 允许的 params：{hints}"
         ),
         "parameters": {
             "type": "object",
@@ -114,7 +168,9 @@ def _inspect_definition(registry, scope=None) -> dict:
                 "kind": {"type": "string", "enum": kinds, "description": "要读取的对象类别"},
                 "params": {
                     "type": "object",
-                    "description": "对应类别的查询/分页/定位参数",
+                    "description": (
+                        "对应类别的查询/分页/定位参数（无参数留空 {}，勿传 category_id）"
+                    ),
                 },
             },
         },
@@ -128,6 +184,8 @@ def _search_definition(registry, scope=None) -> dict:
         "description": (
             "按来源检索企业资料(enterprise)、已登记证据(evidence)、"
             "历史记忆(memory)或公开网页线索(web)。"
+            "通用常识问答或越权审批绝不调用；limit(整数)/source_types/cursor 直接放顶层，"
+            "勿传 category_id。"
         ),
         "parameters": {
             "type": "object",
@@ -136,9 +194,21 @@ def _search_definition(registry, scope=None) -> dict:
             "properties": {
                 "kind": {"type": "string", "enum": kinds, "description": "检索来源类别"},
                 "query": {"type": "string", "minLength": 1, "description": "检索词"},
+                "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "description": "返回条数上限（整数）",
+                },
+                "source_types": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "可选来源类型筛选（enterprise 检索使用）",
+                },
+                "cursor": {"type": "string", "description": "可选分页游标"},
                 "params": {
                     "type": "object",
-                    "description": "可选过滤或分页参数（如 source_types/limit/cursor）",
+                    "description": "其他可选过滤参数（勿传 category_id/tenant_id）",
                 },
             },
         },
@@ -195,6 +265,15 @@ def unwrap_facade_request(name: str, arguments: Mapping) -> tuple[str, dict]:
         if "query" in inner and inner["query"] != parsed.query:
             raise DomainError("VALIDATION_FAILED", "params.query 与顶层 query 冲突。")
         inner["query"] = parsed.query
+        for field_name in ("limit", "source_types", "cursor"):
+            val = getattr(parsed, field_name)
+            if val is not None:
+                if field_name in inner and inner[field_name] != val:
+                    raise DomainError(
+                        "VALIDATION_FAILED",
+                        f"params.{field_name} 与顶层 {field_name} 冲突。",
+                    )
+                inner[field_name] = val
 
     target_name = FACADE_TARGETS[name].get(kind)
     if target_name is None:

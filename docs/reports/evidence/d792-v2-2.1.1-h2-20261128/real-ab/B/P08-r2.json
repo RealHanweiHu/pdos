@@ -1,0 +1,87 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P08",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 24.1,
+  "clarifications": [],
+  "run_id": "90cd4afa-9ded-4708-bc84-7c1d28273817",
+  "tenant_id": "ccaf2cc3-d042-4d6a-a727-a6b1029cd8d8",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 27276,
+  "held_tokens": 0,
+  "answer": "在当前品类的可读资料中，有 1 项已完成的查询没有找到匹配记录。有 1 项查询未能完成，尚不能确认这些查询的结果。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-29T03:55:56.935369+00:00",
+      "lookup": "incomplete",
+      "notice": "在当前品类的可读资料中，有 1 项已完成的查询没有找到匹配记录。有 1 项查询未能完成，尚不能确认这些查询的结果。",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "search": {
+          "attempts": [
+            {
+              "state": "read",
+              "returned": 0
+            },
+            {
+              "state": "incomplete"
+            }
+          ],
+          "empty_queries": 1,
+          "matched_queries": 0,
+          "incomplete_queries": 1
+        },
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "incomplete",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 3
+    },
+    "assistant.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "category.knowledge.list": {
+      "failed": 1,
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 3
+    },
+    "workspace.search": {
+      "completed": 1,
+      "failed": 1
+    },
+    "workspace.inspect": {
+      "failed": 1,
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.1-h2-draft",
+    "prompt_digest": "d7166d9b9887ee15cf6ef4e0393e8a99234148d32129a2fff56656cfa25dfaa9",
+    "system_digest": "2e45b6adf1fbc9f172b387ef5da9b12b7af064815f76d950ed15b1bfd8e2b59c",
+    "tool_definitions_digest": "b3f6ba9f5ae41c2a452094257020afd7179af5e042f213da72578ccf89abbffb",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

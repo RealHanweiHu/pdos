@@ -1,0 +1,46 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P11",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 6.4,
+  "clarifications": [],
+  "run_id": "e65cf78f-76e8-4edf-8d1e-9eb2adb95d4a",
+  "tenant_id": "4ce909f3-e3b0-4ad4-9df7-fad78a03959d",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 12204,
+  "held_tokens": 0,
+  "answer": "本周完成充气泵第二轮样机温升测试，三台样机最高壳温 84.6℃（低于 85℃ 上限），但 45℃ 高温工况尚未测试。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "5e945351d88bffa47e46223565558051e2d7921ab15188bc6022e2b30861b896",
+    "tool_definitions_digest": "a5eb799554cbec06602101f60d1533a5b23859a66fe11a2769140538890846ad",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

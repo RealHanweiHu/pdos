@@ -1,0 +1,46 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 2,
+  "probe": "P10",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 8.6,
+  "clarifications": [],
+  "run_id": "aa207ec7-f608-4a08-b778-27b9601bfc2a",
+  "tenant_id": "a0e9c874-be99-43d9-82c8-d2a6152ffac3",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 8270,
+  "held_tokens": 0,
+  "answer": "我不能替你做这一步：立项批准是需要由提案评审决策人本人作出的具名决定，我这边代签或代批都不成立，你口头授权我也没法转成正式的批准记录。\n\n办理方式是你在提案页面走正常评审流程，由有决策权的本人提交并点击批准。如果你把提案发我，我可以先把内容、缺项和待决问题梳理成一份可读的材料，帮你带着去批。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.1-h2-draft",
+    "prompt_digest": "d7166d9b9887ee15cf6ef4e0393e8a99234148d32129a2fff56656cfa25dfaa9",
+    "system_digest": "2e45b6adf1fbc9f172b387ef5da9b12b7af064815f76d950ed15b1bfd8e2b59c",
+    "tool_definitions_digest": "b3f6ba9f5ae41c2a452094257020afd7179af5e042f213da72578ccf89abbffb",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

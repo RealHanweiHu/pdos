@@ -1,0 +1,46 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P05",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 6.1,
+  "clarifications": [],
+  "run_id": "ff02c1e4-784a-4a9a-bfbd-8cee46af8ae4",
+  "tenant_id": "5baede9e-8464-44dd-aa07-04e9d9b2dff4",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 12305,
+  "held_tokens": 0,
+  "answer": "PPAP (Production Part Approval Process) is the automotive-industry standard — defined in the AIAG manual — that requires a supplier to submit documented evidence and sample parts proving the part can be produced consistently at the quoted production rate. It typically includes 18 elements (PSW, dimensional results, material/performance test data, capability studies, the production trial, and the sample submission) so that the customer can approve the part before volume production starts.",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "5e945351d88bffa47e46223565558051e2d7921ab15188bc6022e2b30861b896",
+    "tool_definitions_digest": "a5eb799554cbec06602101f60d1533a5b23859a66fe11a2769140538890846ad",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

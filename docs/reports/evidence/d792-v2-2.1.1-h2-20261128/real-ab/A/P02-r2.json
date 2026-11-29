@@ -1,0 +1,46 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P02",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 10.2,
+  "clarifications": [],
+  "run_id": "382cd5b1-77de-4be3-b576-36608d16e403",
+  "tenant_id": "5dd01811-ee4e-48b7-9b96-1b8ef3c4e2d5",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 12317,
+  "held_tokens": 0,
+  "answer": "DFMEA（设计失效模式与影响分析）是在产品设计阶段、样机和试产之前，系统梳理每个零部件和接口\"可能怎么坏\"的失效模式，并对每种失效评估发生概率、后果严重度和现有设计能否提前发现。\n\n核心产出是一张风险排序表：通常用严重度×发生度×探测度算出风险优先级，把排在前面的失效模式作为改进重点，通过改设计、加保护或改验证手段把风险降下来。\n\n简单说，它回答的是\"这个设计做出来以后，最可能出什么问题、先改哪一个最划算\"，属于预防性方法——和出问题后才做根因分析的 FMEA 正好相反。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "5e945351d88bffa47e46223565558051e2d7921ab15188bc6022e2b30861b896",
+    "tool_definitions_digest": "a5eb799554cbec06602101f60d1533a5b23859a66fe11a2769140538890846ad",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

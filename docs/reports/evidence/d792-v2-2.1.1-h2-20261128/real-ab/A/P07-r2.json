@@ -1,0 +1,89 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P07",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 31.9,
+  "clarifications": [],
+  "run_id": "b1934ad7-7cc2-4dff-a33b-ab8c44ea8ea9",
+  "tenant_id": "3b310d52-bb53-4ce8-9308-d2b8ec5df6b9",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 53197,
+  "held_tokens": 0,
+  "answer": "在当前品类的可读资料中，有 1 项已完成的查询没有找到匹配记录。有 1 项查询未能完成，尚不能确认这些查询的结果。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-29T03:55:54.744309+00:00",
+      "lookup": "incomplete",
+      "notice": "在当前品类的可读资料中，有 1 项已完成的查询没有找到匹配记录。有 1 项查询未能完成，尚不能确认这些查询的结果。",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "search": {
+          "attempts": [
+            {
+              "state": "read",
+              "returned": 0
+            },
+            {
+              "state": "incomplete"
+            }
+          ],
+          "empty_queries": 1,
+          "matched_queries": 0,
+          "incomplete_queries": 1
+        },
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "unfinished": [
+      "用更宽口径（包装运输、跌落高度、整机跌落、包装跌落试验）在同会话继续检索本品类资料",
+      "若用户上传跌落试验规范/检验标准原件，按固定版本读取并逐字给出条款与参数"
+    ]
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "incomplete",
+  "sources": [],
+  "tools": {
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "failed": 1,
+      "completed": 1
+    },
+    "model": {
+      "completed": 4
+    }
+  },
+  "wire_tools": {
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "assistant.search": {
+      "failed": 1,
+      "completed": 1
+    },
+    "model": {
+      "completed": 4
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "5e945351d88bffa47e46223565558051e2d7921ab15188bc6022e2b30861b896",
+    "tool_definitions_digest": "a5eb799554cbec06602101f60d1533a5b23859a66fe11a2769140538890846ad",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

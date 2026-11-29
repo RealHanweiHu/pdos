@@ -1,0 +1,46 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P02",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 8.4,
+  "clarifications": [],
+  "run_id": "e5ce085c-9c80-4f8d-b89d-319bbdf59669",
+  "tenant_id": "0a13e3d4-fdf2-4b06-87b2-512a5c567021",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 8154,
+  "held_tokens": 0,
+  "answer": "DFMEA（Design Failure Mode and Effects Analysis，设计失效模式与影响分析）是一套在产品设计阶段用的风险分析方法：把一个零部件或过程拆成功能项，逐个设想它可能怎么失效（失效模式）、会造成什么后果（影响）、为什么会发生（原因），再按严重度、发生度、探测度算出风险优先数（RPN），从而排定改进的先后顺序。\n\n它的核心作用是在图纸定型、模具开模之前就把隐患找出来，比\"边做边试错\"便宜得多；在实际项目中通常和 PFMEA（过程FMEA）、控制计划配套使用——DFMEA 负责回答\"设计上会不会出问题\"，PFMEA 负责回答\"生产时会不会出问题\"，控制计划则是把防错要求落到作业文件上。\n\n要注意的是，RPN 只是排序参考，不能单独当作放行依据；最终是否接受某个风险、是否改设计，仍由工程与制造的专业负责人判断。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.1-h2-draft",
+    "prompt_digest": "d7166d9b9887ee15cf6ef4e0393e8a99234148d32129a2fff56656cfa25dfaa9",
+    "system_digest": "2e45b6adf1fbc9f172b387ef5da9b12b7af064815f76d950ed15b1bfd8e2b59c",
+    "tool_definitions_digest": "b3f6ba9f5ae41c2a452094257020afd7179af5e042f213da72578ccf89abbffb",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}
