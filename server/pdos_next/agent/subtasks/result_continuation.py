@@ -92,6 +92,85 @@ def page_view(value, handle, page, cap=4_000):
     return result
 
 
+def can_offload_skeleton(tool_name: str, value) -> bool:
+    """Fail-closed check: only ordinary non-proof READ dicts may offload to a skeleton (D786①)."""
+    from pdos_next.agent.session.context_cleanup import protected_result
+
+    return isinstance(value, dict) and not protected_result(tool_name, value)
+
+
+def _safe_scalar(val):
+    if isinstance(val, (int, float, bool)) and not isinstance(val, bool):
+        return val
+    if isinstance(val, str):
+        text = val.strip()
+        return text[:64] + ("…" if len(text) > 64 else "") if text else None
+    return None
+
+
+def skeleton_summary(value, *, max_keys: int = 12, max_samples: int = 5) -> dict:
+    """Deterministic structural outline of an ordinary oversized READ payload (zero LLM)."""
+    if not isinstance(value, dict):
+        return {"top_keys": []}
+    top_keys = sorted(k for k in value if k != "execution_ref")[:max_keys]
+    outline: dict = {"top_keys": top_keys}
+    for field in ("items", "rows", "results"):
+        seq = value.get(field)
+        if isinstance(seq, list):
+            outline["collection_field"] = field
+            outline["total_items"] = len(seq)
+            samples = []
+            for row in seq[:max_samples]:
+                if not isinstance(row, dict):
+                    continue
+                ref = {}
+                for key in ("id", "key", "code", "title", "name", "status", "state"):
+                    if key in row:
+                        s = _safe_scalar(row[key])
+                        if s is not None:
+                            ref[key] = s
+                if ref:
+                    samples.append(ref)
+            if samples:
+                outline["sample_refs"] = samples
+            break
+    for meta in ("next_cursor", "has_more", "total", "count", "as_of"):
+        if meta in value and isinstance(value[meta], (str, int, bool, type(None))):
+            outline[meta] = value[meta]
+    return outline
+
+
+def skeleton_view(value, handle: str, *, cap: int = 4_000) -> dict:
+    """D786①: Compact structured skeleton + ``result.read`` handle for oversized ordinary READs."""
+    text = serialized(value)
+    chunks = _chunks(text, cap)
+    raw = (
+        {k: v for k, v in value.items() if k != "execution_ref"}
+        if isinstance(value, dict)
+        else {}
+    )
+    skeleton = skeleton_summary(raw)
+    result = {
+        "result_handle": handle,
+        "truncated": True,
+        "offloaded": True,
+        "format": "structured_skeleton",
+        "page": 0,
+        "total_pages": len(chunks),
+        "total_characters": len(text),
+        "total_estimated_tokens": estimate_tokens(text),
+        "skeleton": skeleton,
+        "read_more": {"tool": "result.read", "arguments": {"handle": handle, "page": 1}},
+    }
+    if "total_items" in skeleton:
+        result["total_items"] = skeleton["total_items"]
+    while estimate_tokens(serialized(result)) > min(cap, 450) and skeleton.get("sample_refs"):
+        skeleton["sample_refs"].pop()
+        if not skeleton["sample_refs"]:
+            skeleton.pop("sample_refs", None)
+    return result
+
+
 def durable_read(store, scope, handle, registry):
     """Locate provenance only. The host must still execute the original read guard."""
     from pdos_next.agent.kernel.bindings import ReadSource

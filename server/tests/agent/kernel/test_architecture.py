@@ -28,7 +28,12 @@ def test_kernel_has_no_business_imports_tables_or_skill_names():
     sql_table = re.compile(r'\b(?:FROM|JOIN|UPDATE|INTO|TABLE)\s+(?:public\.)?"?(\w+)', re.I)
     violations = []
     paths = sorted(KERNEL.rglob("*.py"))
-    assert len(paths) <= 20
+    # D782 (P219): enforce line budgets (<= 5,000 total, <= 600 per file) over file count.
+    file_lines = {path.name: len(path.read_text().splitlines()) for path in paths}
+    total_lines = sum(file_lines.values())
+    assert total_lines <= 5000, f"agent/kernel/ total lines {total_lines} > 5000: {file_lines}"
+    oversized = {name: count for name, count in file_lines.items() if count > 600}
+    assert not oversized, f"agent/kernel/ files exceeding 600 lines: {oversized}"
     for path in paths:
         for node in ast.walk(ast.parse(path.read_text())):
             if isinstance(node, ast.ImportFrom):

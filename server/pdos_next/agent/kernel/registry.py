@@ -171,6 +171,7 @@ class ToolRegistry:
         self, specs=(), *, skill_hooks=None, resolution_verifiers=None, catalog_factory=None,
         error_classifier=classify, check_result=lambda name, value: value, search_sources=None,
         canonical_tool: Callable[[str, Mapping], str] | None = None,
+        pipeline_handlers=(),
     ):
         self.error_classifier = error_classifier
         self.catalog_factory = catalog_factory
@@ -179,6 +180,7 @@ class ToolRegistry:
         self._canonical_tool = canonical_tool
         self.skill_hooks = dict(skill_hooks or {})
         self.resolution_verifiers = dict(resolution_verifiers or {})
+        self.pipeline_handlers = tuple(pipeline_handlers or ())
         self._specs = {}
         for spec in specs:
             self.add(spec)

@@ -9,6 +9,15 @@ export type RunFailureView = {
   cause: string; next_step: string; retry: boolean;
 };
 
+export type WorkingStatePlanStep = {
+  step_id: string; tool: string; status: "pending" | "in_progress" | "done" | "failed"; turn: number;
+};
+export type WorkingStateProjection = {
+  version: number; work_state_revision: number | null; turn: number | null;
+  tools_used: number | null; carried_unfinished_count: number | null;
+  remaining_budget: { model_turns: number | null; tool_calls: number | null; tokens: number | null } | null;
+  plan_steps: WorkingStatePlanStep[];
+};
 export type RunProcessData = {
   run_id: string; status: string; reverted: boolean; error_code: string | null;
   started_at: string; observed_at: string; last_recorded_at: string | null; ended_at: string | null; elapsed_seconds: number | null;
@@ -16,7 +25,8 @@ export type RunProcessData = {
   source_count: number; business_receipt_count: number;
   sources: { id: string; title: string; bound_revision: number; current_revision: number }[]; next_source_cursor: string | null;
   receipts: { id: string; operation: string; subject_id: string; subject_revision: number }[];
-  next_receipt_cursor: string | null; steps: ProcessStep[]; next_before: number | null;
+  next_receipt_cursor: string | null; working_state?: WorkingStateProjection | null;
+  steps: ProcessStep[]; next_before: number | null;
 };
 export const usedSkillName = skillTitle;
 export function actionLabel(tool: string | null): string {
@@ -39,6 +49,7 @@ export function processStepLabel(step: ProcessStep): string {
     case "context_admission_observed": return "必需上下文未装入，本次模型调用已停止";
     case "model_started": return "整理已取得的信息并选择下一步";
     case "model_resent": return "模型回复中断或不可用，已重新请求";
+    case "model_failover": return "主模型限流，已按同档位白名单切换备用模型";
     case "tool_started": return actionLabel(step.tool);
     case "tool_finished": return `本步处理已返回 · ${actionLabel(step.tool)}`;
     case "category_candidate": return "已准备品类草案";

@@ -174,12 +174,16 @@ def annotate(value, tool, history, *, classifier=classify):
         counts[earlier_kind] = counts.get(earlier_kind, 0) + 1
         streak += 1
     repeats = counts.get(kind, 0)
+    detail = error.get("detail") if isinstance(error.get("detail"), dict) else {}
+    repair_hint = detail.get("repair_hint") if isinstance(detail.get("repair_hint"), dict) else None
     step = {"action": action, "hint": hint}
     if action == "fix_arguments" and streak + 1 >= FIXABLE_LIMIT:
         step = {"action": "stop", "hint": FIXABLE_STOP_HINT.format(tool=tool, count=streak + 1),
                 "failures": streak + 1}
     elif repeats >= ATTEMPTS.get(action, 1):
         step = {"action": "stop", "hint": STOP_HINT.format(tool=tool, count=repeats + 1)}
+    elif repair_hint is not None:
+        step["repair_hint"] = repair_hint
     if repeats and "failures" not in step:
         step["failures"] = repeats + 1
     return {**value, "error": {**error, "next_step": step}}

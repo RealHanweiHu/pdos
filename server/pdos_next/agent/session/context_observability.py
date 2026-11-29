@@ -41,6 +41,58 @@ def carried_counts(messages):
     }
 
 
+def provider_cache_summary(records) -> dict[str, dict]:
+    """D786①: Aggregate provider cache hit rates from existing ledger usage rows.
+
+    Never fabricates hit ratios when a provider does not report cache fields.
+    Each record may be a mapping with ``provider`` (str) and ``usage`` (dict).
+    """
+    buckets: dict[str, dict] = {}
+    for row in records:
+        if not isinstance(row, dict):
+            continue
+        provider = row.get("provider") or "unknown"
+        usage = row.get("usage")
+        if not isinstance(usage, dict):
+            continue
+        inp = usage.get("input_tokens")
+        inp_val = inp if type(inp) is int and inp >= 0 else 0
+        read = usage.get("cache_read_tokens")
+        read_val = read if type(read) is int and read >= 0 else 0
+        creation = usage.get("cache_creation_tokens")
+        creation_val = creation if type(creation) is int and creation >= 0 else 0
+        bucket = buckets.setdefault(
+            str(provider),
+            {
+                "calls": 0,
+                "reported_calls": 0,
+                "input_tokens": 0,
+                "cache_read_tokens": 0,
+                "cache_creation_tokens": 0,
+            },
+        )
+        bucket["calls"] += 1
+        bucket["input_tokens"] += inp_val
+        bucket["cache_read_tokens"] += read_val
+        bucket["cache_creation_tokens"] += creation_val
+        if read_val > 0 or creation_val > 0:
+            bucket["reported_calls"] += 1
+    out: dict[str, dict] = {}
+    for provider, stats in sorted(buckets.items()):
+        total_in = stats["input_tokens"]
+        reported = stats["reported_calls"] > 0
+        out[provider] = {
+            **stats,
+            "cache_hit_ratio": (
+                round(stats["cache_read_tokens"] / total_in, 4)
+                if reported and total_in > 0
+                else None
+            ),
+            "reporting": "positive_usage_reported" if reported else "zero_or_unreported",
+        }
+    return out
+
+
 def call_metrics(*, budget, usage, messages, cleanup_count=0, previous_error_streak=0):
     """Provider actuals are aggregate only; never fabricate actual segment tokens."""
     actual = usage.get("input_tokens", 0)

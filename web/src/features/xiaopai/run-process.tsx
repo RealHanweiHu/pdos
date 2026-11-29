@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { BookOpen, CaretDown, CaretRight, ChatCircleDots, Check, ListChecks, MagnifyingGlass, NotePencil, WarningCircle } from "@phosphor-icons/react";
-import { contextIssueLabel, conversationProgress, mergeProcessSteps, processAge, processStepLabel, progressCounts, progressTitle } from "@/lib/run-process";
+import { actionLabel, contextIssueLabel, conversationProgress, mergeProcessSteps, processAge, processStepLabel, progressCounts, progressTitle } from "@/lib/run-process";
 import type { ProcessStep, RunProcessData } from "@/lib/run-process";
 import styles from "./run-progress.module.css";
 import { ContextMetricsDetails } from "./context-metrics";
@@ -103,6 +103,14 @@ export function RunProcess({ value, api, root, presentation = "record", waitingL
     <div className="flex flex-wrap items-center justify-between gap-2 text-sm"><span className="font-medium">处理过程</span><span className="subtle">{value.ended_at ? "受理至结束" : active ? "从受理起（含等待）" : ""} {processAge(value, clock.snapshot === value.observed_at ? clock.seconds : 0)}</span></div>
     <p role="status" className="text-sm break-words">{title}</p>
     <p className="subtle">已保存 {value.call_counts.completed} 次处理 · 已提交 {value.business_receipt_count} 条动作{value.call_counts.pending > 0 ? ` · ${value.call_counts.pending} 次处理中或待核实` : ""}</p>
+    {value.working_state && value.working_state.plan_steps.length > 0 && (
+      <div className="space-y-1 text-xs" aria-label="本次执行步骤板">
+        <p className="subtle">执行状态{value.working_state.work_state_revision != null ? ` · 工作状态第 ${value.working_state.work_state_revision} 版` : ""} · 已完成 {value.working_state.plan_steps.filter(s => s.status === "done").length}/{value.working_state.plan_steps.length}</p>
+        <ol className="space-y-0.5">{value.working_state.plan_steps.map(step => (
+          <li key={step.step_id} className="subtle">{step.status === "done" ? "✓" : step.status === "failed" ? "!" : "…"} {actionLabel(step.tool)}</li>
+        ))}</ol>
+      </div>
+    )}
     <ContextMetricsDetails steps={steps} />
     <details><summary className="cursor-pointer text-sm">查看步骤、依据与提交记录</summary>
       <div className="mt-3 space-y-3 text-sm">

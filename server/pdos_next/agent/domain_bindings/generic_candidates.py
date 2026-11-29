@@ -84,14 +84,41 @@ OPERATION_LABELS: dict[str, str] = {
     "work.commitment.accept": "确认承诺",
     "work.commitment.review": "核对承诺履行",
     "quality.issue.triage": "分拣品质问题",
+    # Batch 3 (D787 / D712 ratchet 45 -> 19): remaining 26 T1 commands across families.
+    "field.feedback.action.record": "登记现场反馈措施",
+    "field.feedback.followup.link": "关联现场反馈后续",
+    "field.feedback.locate": "定位现场反馈",
+    "work.risk.followup.record": "登记风险跟进",
+    "quality.capa.actions.complete": "完成 CAPA 措施",
+    "quality.capa.followup.link": "关联 CAPA 后续",
+    "quality.capa.observation.record": "登记 CAPA 观察记录",
+    "quality.capa.verification.candidate.record": "登记 CAPA 验证候选",
+    "quality.issue.containment.record": "登记品质问题围堵",
+    "quality.issue.merge": "合并品质问题",
+    "test.results.import": "导入测试结果",
+    "test.run.plan": "编制测试运行计划",
+    "test.run.start": "启动测试运行",
+    "verification.schedule.promise": "承诺验证排期",
+    "verification.actual_method.prepare": "准备实际验证方法",
+    "verification.handoff.accept": "接收验证样件交接",
+    "verification.handoff.offer": "发起验证样件交接",
+    "verification.handoff.return": "归还验证样件",
+    "change.effectivity.record": "登记变更生效",
+    "change.implementation.record": "登记变更实施",
+    "change.order.prepare": "准备变更单",
+    "npi.control_plan.record": "登记控制计划",
+    "npi.manufacturing_baseline.record": "登记制造基线",
+    "npi.pilot.create": "新建试产 Pilot",
+    "npi.pilot.result.record": "登记试产结果",
+    "npi.work_instruction.record": "登记作业指导书",
 }
 OPERATIONS = frozenset(OPERATION_LABELS)
 
-# Batch 2: how each command is normalized before its preview, exactly as its page does.
-# "payload": the module's inputs() returns the normalized payload and the complete reads;
-# "reads": inputs() returns only the complete reads (quality).
-# Each one is checked on PostgreSQL against its page's own inputs step
-# (test_generic_candidates_batch2_pg.py, test_generic_candidates_batch2_quality_pg.py).
+# Normalization modes before rollback-subtransaction dry-run preview (D712 / D787):
+# - "payload": inputs(s, ctx, pid, command) -> {payload, required_source_read_set}
+# - "reads": inputs(s, ctx, pid, command) -> {required_source_read_set}
+# - "command": inputs(s, ctx, pid, command) -> {command, review}
+# - "verification_request": inputs(s, ctx, pid, request_id, revision, sample_refs) -> reads
 NORMALIZED_OPERATIONS: dict[str, str] = {
     "work.task.accept": "payload",
     "work.task.review": "payload",
@@ -100,17 +127,37 @@ NORMALIZED_OPERATIONS: dict[str, str] = {
     "work.commitment.accept": "payload",
     "work.commitment.review": "payload",
     "quality.issue.triage": "reads",
+    "field.feedback.action.record": "payload",
+    "field.feedback.followup.link": "payload",
+    "field.feedback.locate": "payload",
+    "work.risk.followup.record": "payload",
+    "quality.capa.actions.complete": "reads",
+    "quality.capa.followup.link": "reads",
+    "quality.capa.verification.candidate.record": "reads",
+    "quality.issue.containment.record": "reads",
+    "quality.issue.merge": "reads",
+    "test.results.import": "reads",
+    "test.run.plan": "reads",
+    "test.run.start": "reads",
+    "verification.schedule.promise": "reads",
+    "change.effectivity.record": "command",
+    "change.implementation.record": "command",
+    "change.order.prepare": "command",
+    "npi.control_plan.record": "command",
+    "npi.manufacturing_baseline.record": "command",
+    "npi.pilot.create": "command",
+    "npi.pilot.result.record": "command",
+    "npi.work_instruction.record": "command",
+    "verification.actual_method.prepare": "verification_request",
+    "verification.handoff.accept": "verification_request",
+    "verification.handoff.offer": "verification_request",
+    "verification.handoff.return": "verification_request",
 }
 
 # Ratchet cap for business T0/T1 write commands that still lack a durable candidate
-# path. This cap may only go down as families are wired in (D712 / D714). Of the 45
-# left, 19 are T0 commands without a confirmation token (derived computes and creates
-# such as build.readiness.compute or quality.issue.create): a preview card cannot carry
-# them, so they need their own design rather than this generic path. The other 26 are
-# T1 commands still to wire family by family, each with its own PG check; sample
-# hand-off and quality containment first need a run fixture that binds product-scoped
-# reads (their evidence is product-scoped and a run's read set is fixed at insert).
-PENDING_CANDIDATE_LIMIT = 45
+# path (D712 / D714 / D787). All 26 remaining T1 operations are now wired, leaving only
+# the 19 token-less T0 derived computes and creates.
+PENDING_CANDIDATE_LIMIT = 19
 
 
 def _event_id(command_id):
@@ -217,13 +264,42 @@ def _model_digest(session, run, source: WriteSource, operation: str, arguments):
 
 
 def _normalized(session, ctx, module, command: Command) -> Command:
-    """Batch 2: the command as its page sends it after the module's own inputs() step."""
+    """Normalize the command via its owning module's inputs() step before dry-run preview."""
     mode = NORMALIZED_OPERATIONS.get(command.operation)
     if mode is None:
         return command
     from pdos_next.core.contracts import SourceRead
 
+    if mode == "verification_request":
+        payload = PAYLOADS[command.operation].model_validate(command.payload)
+        if hasattr(payload, "samples"):
+            sample_refs = tuple(payload.samples)
+        elif hasattr(payload, "assessments"):
+            sample_refs = tuple(dict.fromkeys(item.sample for item in payload.assessments))
+        else:
+            cov = (*getattr(payload, "coverage", ()), *getattr(payload, "returned_coverage", ()))
+            sample_refs = tuple(
+                dict.fromkeys(item.sample for item in cov if hasattr(item, "sample"))
+            )
+        checked = module.inputs(
+            session,
+            ctx,
+            command.product_id,
+            payload.request_id,
+            payload.expected_request_revision,
+            sample_refs,
+        )
+        return command.model_copy(
+            update={
+                "source_read_set": [
+                    SourceRead.model_validate(read)
+                    for read in checked["required_source_read_set"]
+                ]
+            }
+        )
     checked = module.inputs(session, ctx, command.product_id, command)
+    if mode == "command":
+        return Command.model_validate(checked["command"])
     update = {
         "source_read_set": [
             SourceRead.model_validate(read) for read in checked["required_source_read_set"]
@@ -232,6 +308,68 @@ def _normalized(session, ctx, module, command: Command) -> Command:
     if mode == "payload":
         update["payload"] = checked["payload"]
     return command.model_copy(update=update)
+
+
+def dry_run_repair_error(operation: str, error: Exception) -> DomainError:
+    """D787: Convert a rolled-back dry-run refusal into a structured repair_hint error."""
+    from pdos_next.agent.kernel.tool_failures import BY_CATEGORY
+
+    if isinstance(error, ValidationError):
+        fields = [
+            {
+                "path": ".".join(str(part) for part in item["loc"])[:160],
+                "type": item["type"],
+            }
+            for item in error.errors(include_input=False, include_url=False)[:8]
+        ]
+        hint = {
+            "stage": "dry_run_preview",
+            "operation": operation,
+            "error_code": "VALIDATION_FAILED",
+            "action": "fix_arguments",
+            "fields": fields,
+        }
+        return DomainError(
+            "VALIDATION_FAILED",
+            "候选预检未通过，请按字段提示修正参数后重试。",
+            422,
+            detail={"fields": fields, "repair_hint": hint},
+        )
+    if isinstance(error, DomainError):
+        detail = dict(error.detail or {})
+        if "repair_hint" not in detail:
+            detail["repair_hint"] = {
+                "stage": "dry_run_preview",
+                "operation": operation,
+                "error_code": error.code,
+                "reason": error.reason,
+                "action": BY_CATEGORY.get(error.code, "stop"),
+                **(
+                    {"fields": detail["fields"]}
+                    if isinstance(detail.get("fields"), list)
+                    else {}
+                ),
+            }
+        return DomainError(
+            error.code,
+            error.message,
+            error.status,
+            detail=detail,
+            recovery=error.recovery,
+        )
+    return DomainError(
+        "VALIDATION_FAILED",
+        "候选预检未通过，请核对当前对象与参数后重试。",
+        422,
+        detail={
+            "repair_hint": {
+                "stage": "dry_run_preview",
+                "operation": operation,
+                "error_code": "VALIDATION_FAILED",
+                "action": "fix_arguments",
+            }
+        },
+    )
 
 
 def _thread_actor(session, ctx, run, command):
@@ -343,6 +481,8 @@ def _dry_run(owner, run, command: Command):
                 if not (error.status == 403 and _shared_thread(session, ctx, run)):
                     raise
                 return command, None
+        except (ValidationError, DomainError) as error:
+            raise dry_run_repair_error(command.operation, error) from None
         finally:
             nested.rollback()
             session.rollback()

@@ -2,7 +2,7 @@
 
 import logging
 import traceback
-from dataclasses import asdict, replace
+from dataclasses import asdict, dataclass, replace
 from time import sleep
 
 from pdos_agent_runtime.graph import in_registered_agent_graph
@@ -10,7 +10,13 @@ from pdos_agent_runtime.graph import in_registered_agent_graph
 from pdos_next.agent.domain_bindings.execution import validate_skill_load
 from pdos_next.agent.kernel.disclosure import CHAIN_KEY, record_disclosure
 from pdos_next.agent.kernel.run_lease import check_attempt
-from pdos_next.agent.session.model_binding import ModelBinding, model_facts, separate_model
+from pdos_next.agent.session.model_binding import (
+    CapabilityTier,
+    ModelBinding,
+    capability_tier,
+    model_facts,
+    separate_model,
+)
 from pdos_next.errors import DomainError
 from pdos_next.ops.tracing import (
     span as trace_span_scope,
@@ -36,6 +42,17 @@ RESENT_AFTER = frozenset({
 RESEND_PAUSE_SECONDS = 2
 
 
+@dataclass(frozen=True)
+class FailoverCandidate:
+    """D784 (P219): Candidate for same-tier, same-whitelist, same-policy model failover."""
+
+    route: object
+    provider_key: str
+    tier: CapabilityTier
+    whitelisted: bool = True
+    allowed_data_categories: tuple[str, ...] | None = None
+
+
 class AgentGateway:
     def __init__(
         self,
@@ -50,12 +67,14 @@ class AgentGateway:
         data_categories_for=None,
         context_admitter=None,
         egress_for=None,
+        failover_for=None,
     ):
         # route_for captures tenant configuration/secrets/capability qualification at the host.
         self.store, self.route_for = store, route_for
         self.provider_for = provider_for or (lambda scope, route: route.version)
         self.rate_card_for, self.cost_required = rate_card_for, cost_required
         self.egress_for = egress_for
+        self.failover_for = failover_for
         self.client = client or AgentProviderClient(egress_for=egress_for)
         self.context_guard = context_guard
         self.data_categories_for = data_categories_for
@@ -348,6 +367,10 @@ class AgentGateway:
             request["execution_binding"] = binding
             decision = egress(session, scope, provider_key, data_categories=source_categories)
             cache_allowed = getattr(decision, "prompt_cache_allowed", False) is True
+            active_tier = capability_tier(run.versions, scope.isolation)
+            active_categories = tuple(
+                sorted(source_categories if source_categories is not None else run.data_categories)
+            )
             from pdos_next.providers.agent_wire import cache_example
 
             cache_sensitive = (route.protocol == "anthropic-native"
@@ -383,7 +406,10 @@ class AgentGateway:
 
         # P185: a model request that was cut off or came back unusable is closed in the
         # ledger and asked again as a new request, at most MODEL_RESENDS times.
+        # D784: same-tier, same-whitelist, same-policy failover runs only at model-call boundaries.
         original, resend = request, 0
+        tried_routes = {(route.digest, provider_key)}
+        active_failover = None
         while True:
             request = original if not resend else {**original, "resend": resend}
             call_key = "model:" + digest(request)
@@ -480,8 +506,11 @@ class AgentGateway:
                         **self._egress_via(route.target_url),
                     },
                 )
-                self._recheck_dispatch(scope, route, provider_key, decision, pricing,
-                                       cache_sensitive=cache_sensitive)
+                self._recheck_dispatch(
+                    scope, route, provider_key, decision, pricing,
+                    cache_sensitive=cache_sensitive,
+                    failover_active=active_failover is not None,
+                )
                 if (route.protocol == "anthropic-native"
                         and context_budget["admission_tokens"] * 10 >= context_budget["focus"] * 9):
                     count, count_call_id = self._count_context(
@@ -582,6 +611,38 @@ class AgentGateway:
                         reason=error.code, cause=error.cause,
                     )
                     continue
+                if (
+                    code == "RATE_LIMITED"
+                    and not unknown
+                    and self.failover_for is not None
+                ):
+                    switched = self._failover_at_boundary(
+                        scope,
+                        route=route,
+                        provider_key=provider_key,
+                        active_tier=active_tier,
+                        active_categories=active_categories,
+                        source_categories=source_categories,
+                        tried_routes=tried_routes,
+                        reason=error.code,
+                        failed_call_id=call_id,
+                        tools=tools,
+                        system=system,
+                        loaded_skills=loaded_skills,
+                    )
+                    if switched is not None:
+                        route, provider_key, decision, binding, active_failover = switched
+                        cache_allowed = getattr(decision, "prompt_cache_allowed", False) is True
+                        tried_routes.add((route.digest, provider_key))
+                        original = {
+                            **original,
+                            "route": route.digest,
+                            "provider_key": provider_key,
+                            "execution_binding": binding,
+                            "failover_from": str(call_id),
+                        }
+                        resend = 0
+                        continue
                 raise DomainError(
                     "MODEL_PROVIDER_RATE_LIMITED" if code == "RATE_LIMITED" else code,
                     "模型服务暂时限流。" if code == "RATE_LIMITED"
@@ -638,6 +699,8 @@ class AgentGateway:
                 saved["continuation"] = result.continuation
             if result.timing is not None:
                 saved["timing"] = result.timing  # D578: read back only by the observation.
+            if active_failover is not None:
+                saved["failover"] = active_failover
             usage = result.usage.input_tokens + result.usage.output_tokens
             cost_usage = None
             if pricing:
@@ -721,16 +784,109 @@ class AgentGateway:
         sleep(RESEND_PAUSE_SECONDS * (resend + 1))
         return resend + 1
 
+    def _failover_at_boundary(
+        self,
+        scope,
+        *,
+        route,
+        provider_key: str,
+        active_tier: CapabilityTier,
+        active_categories: tuple[str, ...],
+        source_categories,
+        tried_routes: set,
+        reason: str,
+        failed_call_id,
+        tools,
+        system,
+        loaded_skills,
+    ):
+        """Select and bind a same-whitelist, same-tier, same-policy fallback at call boundary."""
+        from pdos_next.core.service import digest
+
+        candidates = self.failover_for(
+            scope, route, tier=active_tier, data_categories=active_categories,
+        )
+        if not candidates:
+            return None
+        with self.store.transaction(scope, lock=True) as (session, run):
+            for candidate in candidates:
+                if not isinstance(candidate, FailoverCandidate):
+                    continue
+                if not candidate.whitelisted or candidate.tier != active_tier:
+                    continue
+                if (candidate.route.digest, candidate.provider_key) in tried_routes:
+                    continue
+                if (
+                    candidate.allowed_data_categories is not None
+                    and not set(active_categories) <= set(candidate.allowed_data_categories)
+                ):
+                    continue
+                try:
+                    new_decision = egress(
+                        session, scope, candidate.provider_key, data_categories=source_categories,
+                    )
+                except DomainError:
+                    continue
+                failover_record = {
+                    "from_provider": provider_key,
+                    "to_provider": candidate.provider_key,
+                    "from_model_version": route.version,
+                    "to_model_version": candidate.route.version,
+                    "tier": active_tier,
+                    "reason": reason,
+                    "failed_call_id": str(failed_call_id),
+                }
+                facts = {
+                    "model_version": candidate.route.version,
+                    "model_route_digest": candidate.route.digest,
+                    "provider_key": candidate.provider_key,
+                }
+                if separate_model(run.versions, scope.isolation):
+                    facts = {
+                        "subtask_models": {
+                            **run.versions.get("subtask_models", {}),
+                            scope.isolation: facts,
+                        }
+                    }
+                history = list(run.versions.get("failover_history", ()))
+                history.append(failover_record)
+                run.versions = {
+                    **run.versions,
+                    **facts,
+                    "failover_history": history,
+                }
+                new_binding = ModelBinding(
+                    model_version=candidate.route.version,
+                    model_route_digest=candidate.route.digest,
+                    tool_definitions_digest=digest(tools),
+                    prompt_digest=digest(system),
+                    isolation=scope.isolation,
+                    cancel_epoch=scope.cancel_epoch,
+                    loaded_skills=tuple(loaded_skills),
+                ).model_dump(mode="json")
+                self.store.emit(scope, {"type": "model_failover", **failover_record})
+                return (
+                    candidate.route,
+                    candidate.provider_key,
+                    new_decision,
+                    new_binding,
+                    failover_record,
+                )
+        return None
+
     def _recheck_dispatch(self, scope, route, provider_key, decision, pricing, *,
-                          cache_sensitive=False):
+                          cache_sensitive=False, failover_active=False):
         """Every count/generation attempt uses the same current host-bound scope."""
         from pdos_next.agent.domain_bindings.proposal_context import check
 
         self.store.current(scope)
-        latest = self.route_for(scope)
-        if (latest is None or latest.digest != route.digest
-                or self.provider_for(scope, latest) != provider_key):
-            raise DomainError("VERSION_CONFLICT", "模型配置已变化。")
+        if not failover_active:
+            latest = self.route_for(scope)
+            if (latest is None or latest.digest != route.digest
+                    or self.provider_for(scope, latest) != provider_key):
+                raise DomainError("VERSION_CONFLICT", "模型配置已变化。")
+        else:
+            latest = route
         check(self.store, scope)
         if self.context_guard is not None:
             self.context_guard(scope)

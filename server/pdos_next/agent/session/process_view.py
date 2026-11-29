@@ -20,6 +20,7 @@ KINDS = (
     "context_admission_observed",
     "model_started",
     "model_resent",
+    "model_failover",
     "tool_started",
     "tool_finished",
     "needs_input",
@@ -135,6 +136,51 @@ def public_context_metrics(value, kind):
                          for item in missing[:256] if isinstance(item, dict)] \
         if isinstance(missing, list) else []
     return result
+
+
+WORKING_STEP_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,64}\Z")
+WORKING_STEP_STATUSES = frozenset({"pending", "in_progress", "done", "failed"})
+
+
+def public_working_state(value):
+    """Project a content-free WorkingState event for the public process tree (D788)."""
+    if not isinstance(value, dict):
+        return None
+    raw_steps = value.get("plan_steps")
+    steps = []
+    if isinstance(raw_steps, list):
+        for item in raw_steps[:12]:
+            if not isinstance(item, dict):
+                continue
+            step_id = item.get("step_id")
+            tool = item.get("tool")
+            status = item.get("status")
+            turn = _metric_value(item.get("turn"), "count")
+            if (
+                isinstance(step_id, str) and WORKING_STEP_ID.fullmatch(step_id)
+                and isinstance(tool, str) and WORKING_STEP_ID.fullmatch(tool)
+                and isinstance(status, str) and status in WORKING_STEP_STATUSES
+            ):
+                steps.append({
+                    "step_id": step_id,
+                    "tool": tool,
+                    "status": status,
+                    "turn": turn if turn is not None else 0,
+                })
+    budget = value.get("remaining_budget")
+    projected_budget = {
+        key: _metric_value(budget.get(key), "count")
+        for key in ("model_turns", "tool_calls", "tokens")
+    } if isinstance(budget, dict) else None
+    return {
+        "version": 1,
+        "work_state_revision": _metric_value(value.get("work_state_revision"), "count"),
+        "turn": _metric_value(value.get("turn"), "count"),
+        "tools_used": _metric_value(value.get("tools_used"), "count"),
+        "carried_unfinished_count": _metric_value(value.get("carried_unfinished_count"), "count"),
+        "remaining_budget": projected_budget,
+        "plan_steps": steps,
+    }
 
 
 def _metric_columns(kind):
@@ -256,6 +302,12 @@ def read_process(
         if source_ids
         else []
     )
+    latest_ws = session.scalar(
+        select(AgentEvent.body)
+        .where(AgentEvent.run_id == run.id, kind == "working_state_updated")
+        .order_by(AgentEvent.sequence.desc())
+        .limit(1)
+    )
     # The page uses a snapshot time for running/waiting age. Only a real terminal
     # event fixes the end; legacy histories without one keep an explicit unknown.
     return {
@@ -298,6 +350,7 @@ def read_process(
         "next_receipt_cursor": str(receipt_page[page_size - 1].id)
         if len(receipt_page) > page_size
         else None,
+        "working_state": public_working_state(latest_ws) if latest_ws else None,
         "steps": [
             {
                 "id": str(row.id),

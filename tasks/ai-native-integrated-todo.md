@@ -1619,13 +1619,13 @@ D500 也要随技能包升级跟进。服务器已有默认记忆配方；当前
   - D781 ✅ `field_feedback` 采用纯数据目录包，参考材料按需加载。6 个技能（含合流接入的钉钉工作区）共用 `output_profile: native_wire`，重复 wire schema 与技能包 Python 文件均为 0。契约、指引、叠加层的变化可分别判定，指引变动后的复放与具名恢复按 P219、D791① 办理。
   - D792 🟡 `workspace.inspect`、`workspace.search` 按 kind 委托读取和历史 ACL。[合流离线实测](../docs/reports/evidence/d792-facade-2.1.0-h1-20261127/mainline-offline-20261128.json)固定准入由 39 个工具 / 16,214 tokens 降为 10 个 / 8,345 tokens（门槛 ≤9,000）。[11-27 实模报告](../docs/reports/evidence/d792-facade-2.1.0-h1-20261127/README.md)所记 8 原语实验首轮正确数由 24/24 降为 22/24，触发否决。保持 `active=2.0.1-p0-draft`，保留全部 31 项底层读/检索工具。本次合流配置的 P195 实模 A/B 待授权，须首轮工具选择不下降、门禁违规为 0 才可再议激活。
   - D785 ✅ `RefProjectionSpec` 统一按工具登记服务器投影；首个 `rfq_extraction` 批次从已结算且固定来源的行组装写载荷。四个写动作的合成样本实测 612 → 287 tokens，减少 53.1%（门槛 ≥30%）。后续扩展到测试读数、供方承诺与变更单。
-  - **H2 · 内核整理与可用性**
-  - D782 `HostPorts` 保留（可按读/写/事件拆 Protocol）；7 个运行钩子与 `registry.skill_hooks` 收成 `before_model`（Workflow 内纯计算）/ `around_tool` / `before_finish`（Activity 内）有序管线；`test_architecture.py` ≤20 文件换成内核总行数 ≤5,000、单文件 ≤600 行，AST 红线不变；`workflow.patched` 包住，历史回放全过。
-  - D788 统一 `WorkingState`：合并 S5 `work_state`、`server_progress` 与多步 `plan_steps`，尾注与前端过程树同源。
-  - D786① 大结果骨架 + `result.read` 句柄（超 `max_result_tokens` 默认落账本），遵守 D591 批最小释放量与证据/回执 fail-closed；冻结前缀运行内字节不变，按厂商用账本已有缓存字段统计命中率。D786② 分层编译器与交接胶囊列入 H3，长任务样本触顶才启动（D591 现约 950 次真实调用触发 0 次）。
-  - D784 补 `reasoning` 档映射与设置页（按隔离类型冻结取档已在 `session/model_binding.py`）；同级切流只在同白名单、同档位、同数据类别政策下于模型调用边界发生，记入回执；隔离环境注入限流验证。
-  - D787 写候选落盘前回滚子事务干跑 `inputs() + preview`，返回结构化 `repair_hint` 当场自修（受 D681 预算约束）；D712 剩余 T1 通用确认卡棘轮 45 → ≤19。
-  - D791① `tools/xiaopai_skill_eval.py`：契约 → 确定性复放 → 规则评分进 CI（不花钱），同时作 D781 资格恢复的复放工具；位置去偏语义盲评与成本/TTFT 门禁调用真实模型，按次授权。
+  - **H2 · 内核整理与可用性**（2026-11-28 主会话全部落地，零付费调用，未提交/未推送）
+  - D782 ✅ `HostPorts` 保留并按 `ReadPorts` / `WritePorts` / `EventPorts` 拆分 Protocol；新增 `agent/kernel/pipeline.py` 收口 `before_model`（Workflow 纯计算）/ `around_tool` / `before_finish`（Activity）三阶段有序管线；`test_architecture.py` 改为内核总行数 ≤5,000、单文件 ≤600 行且 AST 红线不变；`XiaopaiGraphWork.run` 用 `workflow.patched("xiaopai-hook-pipeline-v1")` 包住，`test_xiaopai_upgrade.py`（含 `b3aac07b` 历史回放）与 `test_h2_hook_pipeline.py` 全过。
+  - D788 ✅ 新增 `agent/kernel/working_state.py` 统一 `WorkingState`（合并 S5 `work_state`、`server_progress` 与确定性 `plan_steps`），尾注（≤300 tokens）与 `process_view.public_working_state` / 前端过程树（`run-process.tsx`）同源投影，`test_h2_working_state.py`、`test_context_runtime.py` 与 `run-process.test.mjs` 全过。
+  - D786① ✅ `result_continuation.py` 新增确定性 `skeleton_view` / `can_offload_skeleton`（超 `max_result_tokens` 的常规主循环只读结果在 `bootstrap.py` 默认卸载为 ≤450 token 结构化骨架 + `result.read(handle, page=1)` 句柄；证据/回执/引用/隔离读取 fail-closed 保留原分页，遵守 D591 批最小释放量）；`context_observability.provider_cache_summary` 按厂商汇总已有账本缓存命中率（不虚构未上报值）；`test_h2_skeleton_offload.py`、D591 与 `test_result_continuation.py` 全过。
+  - D784 ✅ `model_configuration/host.py` 补 `ModelHost`/`SubtaskModel` `reasoning` 档、`tier_policy` 与 `FailoverRoute`，前端模型设置页展示能力档位与切流状态；`AgentGateway._failover_at_boundary` 在模型调用边界（遇限流、未产出未知用量）仅向同白名单、同档位、同 P26 数据类别政策候选切流，发 `model_failover` 事件并记入模型回执与 `run.versions["failover_history"]`；`test_h2_tier_and_failover.py` 与 `model-configuration/render.test.mjs` 全过。
+  - D787 ✅ `generic_candidates.py` 扩展 `_normalized`（`payload`/`reads`/`command`/`verification_request`）与 `dry_run_repair_error` 回滚子事务干跑结构化 `repair_hint`（接入 `tool_failures.py` 并严守 D681 重试预算）；补齐全部 26 项剩余 T1 操作，`PENDING_CANDIDATE_LIMIT` 棘轮 **45 → 19**（仅余 19 项无确认令牌的 T0 命令），`test_generic_candidates.py` 与 `test_h2_dry_run_verifier.py` 全过。
+  - D791① ✅ 新增 `tools/xiaopai_skill_eval.py` 免费 CI 门禁（`contract → replay → rule scorer`，0 模型调用、不写 golden-case），同时支持 `--baseline` 三层摘要对比与 D781 指引变更资格恢复复放；21/21 活动技能 `ci` 门禁 0 违规通过，`test_h2_skill_eval_ci.py` 全过（付费语义盲评仍由 `tools/xiaopai_prompt_judge.py` 按次授权）。
   - **H3 · 试点数据驱动**
   - D789 品类叠加层：按 `category_id × skill_key` 挂载品类检查项、规范、NPI 关注点与已核实 `scope_note`（`business_fact: true, instruction: false`）；叠加层自带摘要，变化只让该品类该技能退回 T1。判据：新增一个品类只加数据即可运行，其他品类资格不变。
   - D793 Independent Critic：在 D682 确定性门禁预检之后运行，只查预检覆盖不到的矛盾与漏项；干净上下文、零写权限、`reasoning` 档，输出带引用意见附在送签包上，不阻断具名签核。先在 G0 试点，20 个植入缺陷的合成案例检出率 ≥70%、误报 ≤2/包才推广到规格冻结、制造放行、CAPA 关闭。

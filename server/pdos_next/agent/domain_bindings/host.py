@@ -44,6 +44,8 @@ class KernelAdapters:
     citation_guard: object | None = None
     subtask_artifacts: object | None = None
     source_action_guard: object | None = None
+    skeleton_offload: bool = False
+    failover_for: object | None = None
 
 
 class BoundHost:
@@ -66,6 +68,7 @@ class BoundHost:
             context_guard=self.context_guard,
             data_categories_for=adapters.citation_guard,
             context_admitter=self.admit_context,
+            failover_for=adapters.failover_for,
         )
 
     def current(self, scope):
@@ -489,9 +492,16 @@ class BoundHost:
             raise DomainError("SOURCE_STALE", "原结果已变化，请重新读取资料。")
         return page_view(current, data.handle, data.page, min(spec.max_result_tokens, 4_000) - 64)
 
-    def tool_message(self, scope, spec, value, *, force=False):
+    def tool_message(self, scope, spec, value, *, force=False, offload_skeleton=None):
         from pdos_next.agent.kernel.context_budget import estimate_tokens
-        from pdos_next.agent.subtasks.result_continuation import handle_for, page_view, serialized
+        from pdos_next.agent.subtasks.result_continuation import (
+            can_offload_skeleton,
+            handle_for,
+            page_view,
+            serialized,
+            skeleton_summary,
+            skeleton_view,
+        )
 
         from .primitive_facades import FACADE_TARGETS
         from .tools import default_registry
@@ -514,6 +524,7 @@ class BoundHost:
             return value
         from uuid import UUID
 
+        effective_tool = spec.name
         with self.store.transaction(scope) as (session, _):
             call = session.get(AgentToolCall, UUID(reference["call_id"]))
             raw = {key: child for key, child in value.items() if key != "execution_ref"}
@@ -529,17 +540,36 @@ class BoundHost:
                 from .primitive_facades import resolve_call_target
 
                 target_name, _ = resolve_call_target(session, call)
+                effective_tool = target_name
                 registry = self.adapters.tool_registry or default_registry()
                 limit = min(limit, registry.get(target_name).max_result_tokens)
                 if not force and estimate_tokens(serialized(value)) <= limit:
                     return value
             handle = handle_for(call.id, call.result)
+        use_skeleton = (
+            offload_skeleton is True
+            or (
+                offload_skeleton is None
+                and (getattr(self.adapters, "skeleton_offload", False) or spec.facade_only)
+            )
+        )
+        if (
+            not force
+            and use_skeleton
+            and scope.isolation == "main"
+            and can_offload_skeleton(effective_tool, raw)
+        ):
+            return skeleton_view(value, handle, cap=min(limit, 4_000) - 64)
         result = page_view(value, handle, 1, min(limit, 4_000) - 64)
         if force:
             result = {key: child for key, child in result.items() if key != "preview"}
             result.update(omitted=True, read_more={
                 "tool": "result.read", "arguments": {"handle": handle, "page": 1},
             })
+            if can_offload_skeleton(effective_tool, raw):
+                candidate = {**result, "skeleton": skeleton_summary(raw)}
+                if estimate_tokens(serialized(candidate)) < estimate_tokens(serialized(value)):
+                    result = candidate
         return result
 
     def read_callback(

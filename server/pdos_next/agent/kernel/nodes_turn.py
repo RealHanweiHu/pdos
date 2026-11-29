@@ -17,6 +17,11 @@ from pdos_next.errors import DomainError
 from . import daily_reply
 from .bindings import SkillBinding
 from .disclosure import disclosure
+from .pipeline import (
+    BeforeFinishContext,
+    BeforeModelContext,
+    build_default_pipeline,
+)
 from .types import AgentOutput, ModelTurn
 from .wire_layout import typed
 
@@ -114,11 +119,20 @@ class RunBinding:
     the model can influence travels in the checkpointed state instead.
     """
 
-    def __init__(self, kernel, scope, *, preload=(), hooks):
+    def __init__(self, kernel, scope, *, preload=(), hooks, pipeline=None):
         self.kernel, self.scope, self.preload, self.hooks = kernel, scope, preload, hooks
         self.ports, self.registry = kernel.ports, kernel.registry
         self.catalog, self.budget = kernel.catalog, kernel.budget
         self.prompt, self.kernel_system = kernel.prompt, kernel.system
+        self.pipeline = pipeline or build_default_pipeline(
+            self.registry,
+            hooks,
+            ports=self.ports,
+            catalog=self.catalog,
+            final_turn_notice=FINAL_TURN,
+            stalled_notice=FINAL_TURN_STALLED,
+            steered_notice=STEERED,
+        )
         caps = self.prompt.capabilities
         self.native = scope.isolation == "main" and caps.native_output
         self.grounded = self.native and caps.grounded_reply
@@ -223,8 +237,8 @@ class RunBinding:
 
 
 def prepare(run, state):
-    (ports, registry, catalog, scope, daily) = (
-        run.ports, run.registry, run.catalog, run.scope, run.daily,
+    (ports, catalog, scope, daily) = (
+        run.ports, run.catalog, run.scope, run.daily,
     )
     ports.current(scope)
     loaded = {}
@@ -244,14 +258,11 @@ def prepare(run, state):
         envelope["row_schemas"] = row_schemas
     messages = [{"role": "user", "content": json.dumps(envelope, ensure_ascii=False)},
                 *({"role": "user", "content": skill.content} for skill in skills)]
-    for key in loaded:
-        hook = registry.skill_hooks.get(key)
-        if hook:
-            for instruction in hook.on_prepare_messages(scope, state["goal"]):
-                messages.append(run.server_message(
-                    "server_instruction", "runtime_state", {"instruction": instruction},
-                    legacy=instruction,
-                ))
+    prepared = run.pipeline.run_before_model(BeforeModelContext(
+        phase="prepare", scope=scope, goal=state["goal"], state=state,
+        loaded=loaded, messages=messages, server_message=run.server_message, daily=daily,
+    ))
+    messages = prepared.messages
     return {
         "run_id": str(scope.run_id),
         "messages": messages,
@@ -300,39 +311,26 @@ def model(run, state):
     steered = list(state.get("steered") or [])
     fresh = read_steers(scope, steered) if main and not daily and callable(
         read_steers) else []
-    finish_deterministically = getattr(run.catalog, "deterministic_finish", None)
     if (main and not daily and not fresh and not steered
             and not state["validation_failures"]
-            and not state.get("pending_resolutions")
-            and callable(finish_deterministically)):
-        result = finish_deterministically(
-            loaded, state["turns"], state["goal"],
-            hooks.unpack(scope, state["tool_results"]), scope,
-        )
-        if result is not None:
-            return {"calls": [], "output": result}
+            and not state.get("pending_resolutions")):
+        det = run.pipeline.run_before_finish(BeforeFinishContext(
+            phase="deterministic", scope=scope, state=state, output={}, loaded=loaded,
+        ))
+        if det.deterministic_result is not None:
+            return {"calls": [], "output": det.deterministic_result}
     ports.emit(scope, {"type": "model_started", "turn": state["turns"] + 1})
     messages = hooks.hydrate(scope, state["messages"])
     if fresh:
         steered = [*steered, *(item["id"] for item in fresh)]
         ports.emit(scope, {"type": "steer_applied",
                            "input_ids": [item["id"] for item in fresh]})
-        messages = [
-            *messages,
-            *(run.server_message(
-                "human_answers", "requester",
-                {"during_run": True, "answers": {"message": item["text"]}},
-                legacy="用户在处理过程中补充：" + item["text"],
-            ) for item in fresh),
-            run.server_message("server_instruction", "runtime_state",
-                           {"instruction": STEERED}, legacy=STEERED),
-        ]
-    if last and not daily:
-        final = FINAL_TURN_STALLED if stalled else FINAL_TURN
-        messages = [*messages, run.server_message(
-            "server_instruction", "runtime_state", {"instruction": final},
-            legacy=final,
-        )]
+    turn_ctx = run.pipeline.run_before_model(BeforeModelContext(
+        phase="turn", scope=scope, goal=state["goal"], state=state, loaded=loaded,
+        messages=messages, server_message=run.server_message,
+        steered_messages=fresh, is_last_turn=last, is_stalled=stalled, daily=daily,
+    ))
+    messages = turn_ctx.messages
     tools_for_call = (
         [] if daily else run.disclosed(
             loaded, state["loaded"], state.get("disclosed_order") or (),
@@ -533,12 +531,10 @@ def verify(run, state):
                     detail={"result_pages": pending},
                 )
         actual = hooks.unpack(scope, state["tool_results"])
-        result = ports.verify(scope, result, actual)
-        if scope.isolation == "main":
-            from .read_failures import attach as attach_read_failures
-
-            # D479: a read whose source never answered cannot back "completed".
-            result = attach_read_failures(result, actual)
+        verified = run.pipeline.run_before_finish(BeforeFinishContext(
+            phase="verify", scope=scope, state=state, output=result, tool_results=actual,
+        ))
+        result = verified.output
         AgentOutput.model_validate(result)
         return {"output": result}
     except (ValueError, ValidationError, DomainError) as error:
@@ -587,8 +583,11 @@ def verify(run, state):
 
 
 def finalize(run, state):
-    ports, scope, hooks = run.ports, run.scope, run.hooks
+    ports, scope = run.ports, run.scope
     ports.current(scope)
-    ports.finish(scope, hooks.final(scope, state["output"]))
+    finished = run.pipeline.run_before_finish(BeforeFinishContext(
+        phase="finalize", scope=scope, state=state, output=state["output"],
+    ))
+    ports.finish(scope, finished.output)
     ports.emit(scope, {"type": "finished", "status": state["output"]["status"]})
     return {}

@@ -85,6 +85,7 @@ class ModelHost(ClosedDTO):
     max_output_tokens: int = Field(default=2048, strict=True, ge=1, le=524288)
     context_window_tokens: int | None = Field(default=None, strict=True, ge=1024, le=10_000_000)
     development_unlimited_budget: bool = Field(default=False, strict=True)
+    tier: Literal["fast", "standard", "reasoning"] = "standard"
 
     @model_validator(mode="after")
     def valid_route(self):
@@ -186,6 +187,7 @@ class EgressProxy(ClosedDTO):
 class SubtaskModel(ClosedDTO):
     tenant_id: UUID
     isolation: Literal["research", "extract", "assistant_extract", "assistant_compare"]
+    tier: Literal["fast", "standard", "reasoning"] = "fast"
     main_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
     configuration_id: UUID
     candidate_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -206,12 +208,31 @@ class SubtaskModel(ClosedDTO):
         return self
 
 
+class FailoverRoute(ClosedDTO):
+    """D784 (P219): Same-whitelist, same-tier, same-data-category failover binding."""
+
+    tenant_id: UUID
+    tier: Literal["fast", "standard", "reasoning"]
+    primary_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    fallback_configuration_id: UUID
+    fallback_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    allowed_data_categories: tuple[str, ...] = ()
+
+    @model_validator(mode="after")
+    def distinct_fallback(self):
+        if self.primary_digest == self.fallback_digest:
+            raise ValueError("Failover route must point to a distinct whitelisted configuration")
+        return self
+
+
 class HostConfiguration(ClosedDTO):
     format_version: Literal[1]
     kms: KmsLocation
     secrets: list[SecretSlot]
     models: list[ModelHost]
     subtask_models: list[SubtaskModel] = Field(default_factory=list)
+    failover_routes: list[FailoverRoute] = Field(default_factory=list)
+    tier_policy: dict[str, Literal["fast", "standard", "reasoning"]] = Field(default_factory=dict)
     connections: list[ManagedConnection] = Field(default_factory=list)
     research: ResearchConfiguration | None = None
     mcp: McpConfiguration | None = None
@@ -220,6 +241,14 @@ class HostConfiguration(ClosedDTO):
 
     @model_validator(mode="after")
     def unique_bindings(self):
+        if self.tier_policy.get("main", "standard") != "standard":
+            raise ValueError("Main execution profile must stay on the standard tier")
+        failover_keys = {
+            (r.tenant_id, r.tier, r.primary_digest, r.fallback_digest)
+            for r in self.failover_routes
+        }
+        if len(failover_keys) != len(self.failover_routes):
+            raise ValueError("Duplicate failover route")
         child_keys = {(row.tenant_id, row.main_digest, row.isolation)
                       for row in self.subtask_models}
         if len(child_keys) != len(self.subtask_models):
@@ -367,6 +396,20 @@ class TenantRuntime:
         return next((row for row in self.configuration().subtask_models
                      if (row.tenant_id, row.isolation, row.main_digest)
                      == (scope.tenant_id, scope.isolation, main_digest)), None)
+
+    def tier_policy_for(self):
+        from pdos_next.agent.session.model_binding import DEFAULT_TIER_POLICY, TierPolicy
+
+        raw = self.configuration().tier_policy
+        return TierPolicy(tiers=raw) if raw else DEFAULT_TIER_POLICY
+
+    def failover_routes_for(self, scope, primary_digest: str, tier: str):
+        return tuple(
+            row
+            for row in self.configuration().failover_routes
+            if (row.tenant_id, row.primary_digest, row.tier)
+            == (scope.tenant_id, primary_digest, tier)
+        )
 
     def provider_for(self, scope, route):
         return self.model(scope, route).provider

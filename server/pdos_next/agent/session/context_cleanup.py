@@ -31,6 +31,8 @@ def protected_result(name, value):
         return True
     if not isinstance(value, dict) or value.get("omitted") or value.get("truncated"):
         return True
+    if value.get("offloaded") or value.get("format") == "structured_skeleton":
+        return True
 
     def protected(node):
         if isinstance(node, dict):

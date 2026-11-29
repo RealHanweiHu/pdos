@@ -52,6 +52,7 @@ class XiaopaiGraphWork:
     @workflow.run
     async def run(self, reference: dict, carried: dict | None = None):
         protocol = graph_protocol(carried)
+        hook_pipeline = workflow.patched("xiaopai-hook-pipeline-v1")
         check_reference(reference)
         if carried is not None:
             opened = carried["opened"]
@@ -79,7 +80,7 @@ class XiaopaiGraphWork:
             state = await drive(
                 GRAPHS_BY_PROTOCOL[protocol][opened["kind"]],
                 {key: opened[key] for key in ("run_id", "cancel_epoch", "goal") if key in opened},
-                {**reference, "writer_id": opened["writer_id"]},
+                {**reference, "writer_id": opened["writer_id"], "hook_pipeline": hook_pipeline},
                 self.answers,
                 waiting=self._waiting,
                 carried=None if carried is None else {

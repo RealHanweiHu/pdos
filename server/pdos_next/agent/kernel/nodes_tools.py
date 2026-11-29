@@ -23,6 +23,7 @@ from .bindings import (
     execution_key,
 )
 from .nodes_turn import TOOLS_SPENT
+from .pipeline import AroundToolContext
 from .skills import SkillLoadInput
 from .tool_arguments import tool_arguments
 from .tool_failures import annotate as annotate_failure
@@ -149,71 +150,64 @@ def tools(run, state):
                 if group := skill.group_by_tool.get(spec.name):
                     raise DomainError("FORBIDDEN_SCOPE",
                                       f"请先用 skill.load 加载 {skill.key}/{group}。")
-        ports.emit(scope, {"type": "tool_started", "tool": spec.name, "call_id": call.id})
-        if spec.kind != "write":
-            if state["model_call_id"]:
-                read = ports.prepare_subtask if spec.subtask else ports.read
-                result = read(
-                    scope, spec, call.arguments, intent,
-                    source=ReadSource(
-                        model_call_id=UUID(state["model_call_id"]), response_index=index,
-                    ),
-                )
-            else:
+        def _execute_tool(_ctx: AroundToolContext):
+            if spec.kind != "write":
+                if state["model_call_id"]:
+                    read = ports.prepare_subtask if spec.subtask else ports.read
+                    return read(
+                        scope, spec, call.arguments, intent,
+                        source=ReadSource(
+                            model_call_id=UUID(state["model_call_id"]), response_index=index,
+                        ),
+                    )
                 # Pure graph harnesses may have no persistent model row.
                 # BoundHost refuses this path; it never creates trusted reads.
-                result = ports.read(scope, spec, call.arguments, intent)
-        elif forced_candidate or spec.tier in {"T1", "T2-prepare-only"}:
-            if spec.prepare_requires_source:
-                binding = model_skills[sources[0].key] if sources else None
-                if not binding:
-                    raise DomainError(
-                        "FORBIDDEN_SCOPE", "准备动作须来自实际已加载方法的模型调用。"
+                return ports.read(scope, spec, call.arguments, intent)
+            if forced_candidate or spec.tier in {"T1", "T2-prepare-only"}:
+                if spec.prepare_requires_source:
+                    binding = model_skills[sources[0].key] if sources else None
+                    if not binding:
+                        raise DomainError(
+                            "FORBIDDEN_SCOPE", "准备动作须来自实际已加载方法的模型调用。"
+                        )
+                    if not state["model_call_id"]:
+                        raise DomainError(
+                            "SOURCE_UNAVAILABLE", "准备动作缺少实际模型调用账本。",
+                        )
+                    source = WriteSource(
+                        skill=SkillBinding.model_validate(binding),
+                        model_call_id=UUID(state["model_call_id"]), response_index=index,
                     )
-                if not state["model_call_id"]:
-                    raise DomainError(
-                        "SOURCE_UNAVAILABLE", "准备动作缺少实际模型调用账本。",
-                    )
-                source = WriteSource(
-                    skill=SkillBinding.model_validate(binding),
-                    model_call_id=UUID(state["model_call_id"]), response_index=index,
-                )
-                result = ports.prepare(scope, spec, call.arguments, intent, source=source)
-            else:
-                result = ports.prepare(scope, spec, call.arguments, intent)
-        else:
+                    return ports.prepare(scope, spec, call.arguments, intent, source=source)
+                return ports.prepare(scope, spec, call.arguments, intent)
             skill = next(
-                (
-                    s
-                    for s in sources if ports.qualified(scope, s, spec.name)
-                ),
+                (s for s in sources if ports.qualified(scope, s, spec.name)),
                 None,
             )
             if skill is None:
-                result = ports.prepare(scope, spec, call.arguments, intent)
-            else:
-                if not state["model_call_id"]:
-                    raise DomainError("SOURCE_UNAVAILABLE", "T0 缺少实际模型调用账本。")
-                source = WriteSource(
-                    skill=SkillBinding.model_validate(model_skills[skill.key]),
-                    model_call_id=UUID(state["model_call_id"]), response_index=index,
-                )
-                try:
-                    result = ports.write(scope, spec, call.arguments, intent, source=source)
-                except DomainError as error:
-                    if (error.code != "CONFIRMATION_REQUIRED"
-                        or not spec.fallback_to_prepare_on_confirmation
-                        or error.detail.get("allow_prepare_fallback") is not True):
-                        raise
-                    result = ports.prepare(scope, spec, call.arguments, intent)
-                else:
-                    result = ports.receipt(scope, result)
-        ports.current(scope)
-        if not isinstance(result, DeferredRead):
-            ports.emit(
-                scope, {"type": "tool_finished", "tool": spec.name, "call_id": call.id}
+                return ports.prepare(scope, spec, call.arguments, intent)
+            if not state["model_call_id"]:
+                raise DomainError("SOURCE_UNAVAILABLE", "T0 缺少实际模型调用账本。")
+            source = WriteSource(
+                skill=SkillBinding.model_validate(model_skills[skill.key]),
+                model_call_id=UUID(state["model_call_id"]), response_index=index,
             )
-        return result
+            try:
+                written = ports.write(scope, spec, call.arguments, intent, source=source)
+            except DomainError as error:
+                if (error.code != "CONFIRMATION_REQUIRED"
+                    or not spec.fallback_to_prepare_on_confirmation
+                    or error.detail.get("allow_prepare_fallback") is not True):
+                    raise
+                return ports.prepare(scope, spec, call.arguments, intent)
+            return ports.receipt(scope, written)
+
+        tool_ctx = AroundToolContext(
+            scope=scope, spec=spec, call=call, index=index, intent=intent,
+            state=state, loaded=loaded, model_skills=model_skills,
+            sources=sources, forced_candidate=forced_candidate,
+        )
+        return run.pipeline.run_around_tool(tool_ctx, _execute_tool)
 
     # Authorization always happens in each worker before its fresh query.
     parallel, serial = [], []
@@ -340,7 +334,8 @@ def finish_batch(run, state, calls, answers, bindings):
             for c in calls
         ],
     ]
-    from .context_runtime import idle_progress, progress_message, retrieval_progress
+    from .context_runtime import idle_progress, retrieval_progress
+    from .working_state import build_working_state
 
     retrieval = {}
     # Counted for every main run, so the stall stop does not depend on the prompt
@@ -361,15 +356,23 @@ def finish_batch(run, state, calls, answers, bindings):
                                                 registry.search_sources),
                      "turn": state["turns"]}
     tokens = getattr(ports, "runtime_budget", None)
-    progress = progress_message(
-        messages=messages, goal=state["goal"], turn=state["turns"],
+    zero_gain = retrieval.get("zero_gain_rounds", 0) if native else 0
+    ws = build_working_state(
+        messages=messages,
+        goal=state["goal"],
+        turn=state["turns"],
         tools_used=state["tools_used"] + len(calls),
-        model_limit=budget.model_turns, tool_limit=run.tool_allowance(state["model_skills"]),
-        zero_gain_rounds=retrieval.get("zero_gain_rounds", 0) if native else 0,
+        model_limit=budget.model_turns,
+        tool_limit=run.tool_allowance(state["model_skills"]),
+        zero_gain_rounds=zero_gain,
         token_remaining=tokens(scope) if state["turns"] >= 4 and callable(tokens) else None,
+        tool_results=history,
+        pending_resolutions=pending,
     )
-    if progress:
-        messages.append(progress)
+    if main:
+        ports.emit(scope, {"type": "working_state_updated", **ws.to_process_projection()})
+    if state["turns"] >= 4 or zero_gain >= 2:
+        messages.append(ws.to_tail_message())
     history_reads_only = False
     if grounded and not text_first:
         only_history_before = (not state["tools_used"]

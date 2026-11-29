@@ -37,6 +37,7 @@ from .nodes_turn import (
     stalled_search,
     without_questions,
 )
+from .pipeline import HandlerSpec, HookPipeline
 from .prompts import PromptCatalog, history_contract
 from .registry import ToolRegistry
 from .skills import SkillCatalog
@@ -45,13 +46,13 @@ from .types import ModelTurn, RunScope, WireAgentOutput, reply_channels
 # Names other modules and tests import from here.
 __all__ = [
     "FINAL_TURN", "FINAL_TURN_STALLED", "SKILL_TOOL_CEILING", "STALL_ROUNDS", "STALLED_STOP",
-    "STEERED", "STOPPED", "TOOLS_SPENT", "UNVERIFIED", "AgentKernel", "Budget", "GraphState",
-    "HostPorts", "VerifiedResolution", "kept_summary", "skill_tool_allowance",
-    "stalled_search", "without_questions",
+    "STEERED", "STOPPED", "TOOLS_SPENT", "UNVERIFIED", "AgentKernel", "Budget", "EventPorts",
+    "GraphState", "HandlerSpec", "HookPipeline", "HostPorts", "ReadPorts", "VerifiedResolution",
+    "WritePorts", "kept_summary", "skill_tool_allowance", "stalled_search", "without_questions",
 ]
 
 
-class HostPorts(Protocol):
+class ReadPorts(Protocol):
     def current(self, scope: RunScope) -> None: ...
     def context(self, scope: RunScope, goal: str) -> dict: ...
     def enabled(self, scope: RunScope, skill) -> bool: ...
@@ -67,6 +68,9 @@ class HostPorts(Protocol):
     def prepare_subtask(self, scope: RunScope, spec, arguments: dict, intent: str,
                         *, source: ReadSource) -> DeferredRead | dict: ...
     def collect_subtask(self, scope: RunScope, work: dict) -> dict: ...
+
+
+class WritePorts(Protocol):
     def prepare(
         self, scope: RunScope, spec, arguments: dict, intent_key: str,
         *, source: WriteSource | None = None,
@@ -78,9 +82,16 @@ class HostPorts(Protocol):
     def recover(
         self, scope: RunScope, spec, arguments: dict, intent_key: str, *, source: WriteSource
     ) -> dict | None: ...
+
+
+class EventPorts(Protocol):
     def verify(self, scope: RunScope, result: dict, tool_results: list[dict]) -> dict: ...
     def emit(self, scope: RunScope, event: dict) -> UUID: ...
     def finish(self, scope: RunScope, result: dict) -> None: ...
+
+
+class HostPorts(ReadPorts, WritePorts, EventPorts, Protocol):
+    """Combined server-bound port contract (D782: retained intact over Read/Write/Event)."""
 
 
 class GraphState(TypedDict, total=False):
@@ -145,9 +156,9 @@ class AgentKernel:
             return reply_channels(self.catalog.answer_type, version=self.prompt.version)
         return WireAgentOutput.model_json_schema()
 
-    def nodes(self, scope: RunScope, *, preload=(), hooks):
+    def nodes(self, scope: RunScope, *, preload=(), hooks, pipeline=None):
         """The node bodies bound to one run, by graph node name."""
-        run = RunBinding(self, scope, preload=preload, hooks=hooks)
+        run = RunBinding(self, scope, preload=preload, hooks=hooks, pipeline=pipeline)
         return {
             "prepare_context": partial(nodes_turn.prepare, run),
             "model": partial(nodes_turn.model, run),

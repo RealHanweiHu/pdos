@@ -51,10 +51,16 @@ export interface ReadinessReading {
   state: "unavailable" | "authorizer_check";
   code: ReadinessCode | string;
 }
+export type CapabilityTier = "fast" | "standard" | "reasoning";
+export interface TierPolicySummary {
+  tiers: Partial<Record<"main" | "research" | "extract" | "mcp" | "assistant_extract" | "assistant_compare", CapabilityTier>>;
+  failover_count?: number;
+}
 export interface ModelConfigurationProps {
   reading: ConfigurationReading | null;
   canEdit: boolean;
   readiness: ReadinessReading | null;
+  tierPolicy?: TierPolicySummary | null;
   // Parent uses the existing controlled-command preview/confirmation/receipt shell.
   // This component neither confirms nor saves, and never consumes a confirmation token.
   onPreview?: (request: SaveConfiguration) => Promise<void>;

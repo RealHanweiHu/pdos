@@ -80,6 +80,7 @@ class Bootstrap(ModelBindings, SessionBindings, CommandBindings):
             context_guard=self.check_conversation,
             skill_catalog=self.catalog,
             tool_registry=self.registry,
+            skeleton_offload=True,
         )
         registrar = SimpleNamespace(owner=self, adapters=adapters)
         for module in (
