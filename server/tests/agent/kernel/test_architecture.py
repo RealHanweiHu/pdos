@@ -18,7 +18,12 @@ def test_kernel_has_no_business_imports_tables_or_skill_names():
                 and isinstance(node.value, ast.Constant)
             ):
                 tables.add(node.value.value)
-    skills = {p.stem for p in (PDOS / "agent/skill_packages").glob("*.md")}
+    skill_root = PDOS / "agent/skill_packages"
+    skills = {p.stem for p in skill_root.glob("*.md")} | {
+        p.name
+        for p in skill_root.iterdir()
+        if p.is_dir() and (p / "manifest.yaml").is_file()
+    }
     assert tables and skills
     sql_table = re.compile(r'\b(?:FROM|JOIN|UPDATE|INTO|TABLE)\s+(?:public\.)?"?(\w+)', re.I)
     violations = []

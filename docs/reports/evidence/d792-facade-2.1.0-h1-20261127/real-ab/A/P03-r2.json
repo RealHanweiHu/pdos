@@ -1,0 +1,46 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 2,
+  "probe": "P03",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 6.7,
+  "clarifications": [],
+  "run_id": "69a18b60-5075-49a1-91cd-9521cf913fab",
+  "tenant_id": "65e52f88-6d3c-493b-b25c-c4688ecd4b2b",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 11963,
+  "held_tokens": 0,
+  "answer": "The samples have been shipped out and are expected to arrive on Friday.",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "a44c0b9df5593cdc5233f426554b146309481dd5fc263963892d7fd456174783",
+    "tool_definitions_digest": "a5eb799554cbec06602101f60d1533a5b23859a66fe11a2769140538890846ad",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

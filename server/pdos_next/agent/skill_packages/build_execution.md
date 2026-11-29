@@ -22,6 +22,13 @@ output_schema:
     unknowns: {type: array, items: {field: string, reason: string}}
     blocking: {type: array, items: {item: string, rule_or_evidence: string, responsible: string}}
     recovery: {type: array, items: {item: string, option: "催交|替代料|借料|计划重排|模具修整与再试模", operation: string, tier: string, verification: "string[]", done_when: string}, description: "缺料、供方延期或模具/测试异常时的恢复选项；每项写明验证步骤与完成判据，只是可准备的方案"}
+x-memory:
+  scope_notes:
+    anchors: [project, product]
+    customer_tag: same_only
+    pinned_only: false
+    budget_tokens: 520
+  scope_recent: {budget_tokens: 240}
 context_schema: {$ref: "context-schemas.json#/profiles/project"}
 context_requirements:
   - 项目：id、名称、当前版本、可见范围（服务器绑定）

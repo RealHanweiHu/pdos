@@ -1,0 +1,66 @@
+key: field_feedback
+version: 0.1.0-draft
+purpose: 按客户或现场原件登记现场反馈、定位关联的工程/制造配置与批次、记录围堵或改进响应，并将后续验证/变更回执关联回原反馈；不覆盖原件事实，也不以客户口头意见冒充正式承认。
+verifier_ids:
+  - artifact_sources_required
+  - citation_grounded
+input_schema:
+  type: object
+  required: [instruction]
+  properties:
+    instruction: {type: string, description: "用户本轮要求，如“把这条售后反馈建档并定位到当前批次”“登记这条客户投诉的围堵动作”"}
+    feedback_ref: {type: [object, "null"], description: "已有现场反馈的 id 与 expected_revision"}
+    artifact_refs: {type: array, items: string, description: "客户/现场原件版本 id；建立反馈与后续动作均须带精确原件引用"}
+output_schema:
+  type: object
+  required: [bound_objects, prepared, unknowns]
+  properties:
+    bound_objects: {type: array, items: {object_type: string, id: string, revision: integer, basis: "page|trigger|user_message|domain_read"}}
+    prepared: {type: array, items: {operation: string, tier: string, payload_summary: string, sources: "Citation[]"}}
+    location: {type: [object, "null"], description: "定位到的项目、工程配置、制造配置与批次版本；未证实留空"}
+    responses: {type: array, items: {kind: "containment|improvement|followup", summary: string, receipts: "string[]"}}
+    unknowns: {type: array, items: {field: string, reason: string}}
+    blocking: {type: array, items: {item: string, rule_or_evidence: string, responsible: string}}
+x-memory:
+  scope_notes:
+    anchors: [project, product, category]
+    customer_tag: same_only
+    pinned_only: false
+    budget_tokens: 480
+  scope_recent: {budget_tokens: 200}
+context_schema: {$ref: "context-schemas.json#/profiles/category"}
+context_requirements:
+  - 品类与型号范围（服务器绑定）；若已进入具体项目，附项目与批次上下文
+  - 客户或现场原件的精确版本与定位引用（不能只靠聊天转述建档）
+  - 工程配置、制造配置、批次及后续结果回执的精确 id 与版本（由领域读取或页面给出）
+allowed_operations:
+  - {tool: conversation.history, tier: READ}
+  - {tool: evidence.search, tier: READ, note: "查已登记原件与关联回执；对原件只返回定位与已登记 Claim"}
+  - {tool: evidence.extract, tier: READ, note: "读取客户或现场原件正文须走隔离子任务"}
+  - {tool: product.baseline.read, tier: READ, note: "核对已发布型号与定义基线"}
+  - {tool: build.read, tier: READ, note: "项目范围内核对 Build 与配置版本"}
+  - {tool: build.lot.read, tier: READ, note: "项目范围内核对批次 id 与版本"}
+  - {tool: quality.issue.read, tier: READ, note: "项目范围内核对关联品质问题"}
+  - {tool: skill.load, tier: READ, note: "需立项品质问题加载 quality_issue；需工程变更加载 change_control"}
+  - {tool: field.feedback.create, tier: T0, note: "按原件建立现场/客户反馈，默认 private，区分 observation/opinion/change_request/conditional_acceptance/formal_acceptance_claim"}
+  - {tool: field.feedback.locate, tier: T1, note: "把反馈显式定位到精确工程配置（及可选制造配置/批次），由本人一次确认"}
+  - {tool: field.feedback.action.record, tier: T1, note: "登记围堵（containment）或改进（improvement）动作，带真实发生时间与原件来源"}
+  - {tool: field.feedback.followup.link, tier: T1, note: "将已固定的外部/验证/变更结果回执 id 关联回该反馈，回执不可重复"}
+evidence_policy: |
+  现场与客户反馈的四项写入都要求精确原件引用（SourceRef.kind=artifact）；客户口头转述或聊天片段未登记为原件前不能充当原件来源。
+  客户或现场上报的型号、批次、配置标签记在 reported 字段中，是“对方声称”；只有通过 field.feedback.locate 绑定已核对版本才构成内部物理定位。
+  formal_acceptance_claim 仅记录客户声称，不等于客户正式承认（customer.acceptance.record）。
+  默认 visibility=private；客户原件与投诉细节不自动沉淀为品类共享知识。
+failure_policy: |
+  缺原件引用：说明需要哪份原件版本，不编造 artifact_id 或定位。
+  缺配置或批次版本：先用 build.read / build.lot.read / product.baseline.read 核对，仍缺时只提问对应对象版本，不猜测。
+  缺结果回执 id：不预填 field.feedback.followup.link，列出缺哪条实际回执。
+budget:
+  status: 建议值（待真实模型实测后调整）
+  model_turns: 6
+  tool_calls: 12
+  tokens: 约 35k
+model_capability_requirements: [native_tool_calling, json_schema_output]
+evaluation_suite: {rubric: "evals/rubric.yaml", case_types: [客户售后原件建档, 物理批次定位, 围堵与回执关联], min_cases: 10}
+owner: Claude（2026-11-17 决策权）
+preload_when: []

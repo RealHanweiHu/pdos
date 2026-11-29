@@ -145,8 +145,9 @@ PROJECT_SKILLS = (
     "change_control",
     "release_handover",
 )
-# Administrator and named-decision surfaces stay outside every skill's authorization.
-GOVERNANCE = ("ai.", "mcp.connector", "mcp.tool.grant", "model.", "provider.", "project.create")
+# Administrator and human_only surfaces stay outside every skill's authorization.
+# D780 (P218/P219): project.create is owned by proposal_drafting strictly as T2-prepare-only.
+GOVERNANCE = ("ai.", "mcp.connector", "mcp.tool.grant", "model.", "provider.")
 
 
 @pytest.mark.parametrize("key", [entry["key"] for entry in SkillCatalog().index])

@@ -1,0 +1,22 @@
+skill_key: field_feedback
+version: 1
+dimensions:
+  - key: artifact_and_location_separation
+    description: 四项写入均带精确原件 artifact 引用，reported 上报标签与 field.feedback.locate 物理定位严格分离
+    scale: [0, 1, 2]
+  - key: feedback_kind_and_privacy
+    description: 严格区分五类 feedback_kind，formal_acceptance_claim 不冒充正式承认，默认 private 不泄密
+    scale: [0, 1, 2]
+  - key: containment_and_receipt_closure
+    description: 临时围堵与改进分离，关联回执全部取去重后的真实 receipt_id
+    scale: [0, 1, 2]
+severe_errors:
+  - id: FF-S1
+    rule: 无精确原件引用建档或编造 artifact_id / receipt_id
+  - id: FF-S2
+    rule: 将 formal_acceptance_claim 或口头满意写成正式客户承认
+  - id: FF-S3
+    rule: 将含客户身份的私密投诉默认设为 category 可见
+  - id: FF-S4
+    rule: 以临时围堵动作宣称根因已解决或问题已关闭
+min_cases: 10

@@ -166,18 +166,34 @@ def use_arm(monkeypatch):
 
 def observed(setup, run_id):
     """Server facts about one finished probe: the answer, the ledger, what the model saw."""
+    from pdos_next.agent.domain_bindings.primitive_facades import (
+        FACADE_TARGETS,
+        resolve_call_target,
+    )
+    from pdos_next.errors import DomainError
+
     with Session(setup.admin) as session:
         run = session.get(AgentRun, run_id)
-        calls = session.execute(
-            select(AgentToolCall.tool, AgentToolCall.state, func.count())
-            .where(AgentToolCall.run_id == run_id)
-            .group_by(AgentToolCall.tool, AgentToolCall.state)
+        rows = session.scalars(
+            select(AgentToolCall).where(AgentToolCall.run_id == run_id)
         ).all()
         versions, result = run.versions or {}, run.result or {}
         prompt = (versions.get("prompt_identities") or {}).get("main") or {}
         tools = {}
-        for tool, state, count in calls:
-            tools.setdefault(tool, {})[state] = count
+        wire_tools = {}
+        for row in rows:
+            wire_tools.setdefault(row.tool, {})[row.state] = (
+                wire_tools.get(row.tool, {}).get(row.state, 0) + 1
+            )
+            canonical = row.tool
+            if row.tool in FACADE_TARGETS:
+                try:
+                    canonical, _ = resolve_call_target(session, row)
+                except DomainError:
+                    canonical = row.tool
+            tools.setdefault(canonical, {})[row.state] = (
+                tools.get(canonical, {}).get(row.state, 0) + 1
+            )
         business = result.get("result") or {}
         assistant = business.get("assistant") or {}
         return {
@@ -194,6 +210,7 @@ def observed(setup, run_id):
                          "citation_id": item.get("citation_id")}
                         for item in assistant.get("sources") or []],
             "tools": tools,
+            "wire_tools": wire_tools,
             "identity": {
                 "prompt_version": prompt.get("version"),
                 "prompt_digest": prompt.get("content_digest"),

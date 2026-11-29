@@ -230,6 +230,12 @@ def apply_search_coverage(result, coverage, scope_text, *, keep_answer):
 
 def attach(adapter, scope, output, tool_results):
     with adapter.store.transaction(scope) as (session, run):
+        from pdos_next.agent.domain_bindings.primitive_facades import (
+            FACADE_TARGETS,
+            facade_tools_for,
+            resolve_call_target,
+        )
+
         identities = (getattr(run, "versions", None) or {}).get("prompt_identities", {})
         main_version = identities.get("main", {}).get("version")
         caps = capabilities(main_version)
@@ -237,26 +243,44 @@ def attach(adapter, scope, output, tool_results):
         recalled = recalled_memory(run, tool_results)
         coverage = None
         if grounded:
-            attempts = session.scalars(select(AgentToolCall).where(
+            raw_attempts = session.scalars(select(AgentToolCall).where(
                 AgentToolCall.tenant_id == scope.tenant_id, AgentToolCall.run_id == run.id,
-                AgentToolCall.tool == "assistant.search",
+                AgentToolCall.tool.in_({"assistant.search", "workspace.search"}),
                 AgentToolCall.execution_binding["isolation"].astext == "main",
             ).order_by(AgentToolCall.created_at, AgentToolCall.id)).all()
+            attempts = []
+            for attempt in raw_attempts:
+                if attempt.tool == "assistant.search":
+                    attempts.append(attempt)
+                else:
+                    try:
+                        if resolve_call_target(session, attempt)[0] == "assistant.search":
+                            attempts.append(attempt)
+                    except DomainError:
+                        pass
             coverage = search_coverage(attempts)
         calls = ledger.completed(session, scope)
         citations = ledger.issued(session, scope)
         extracted_rows = extraction_rows(session, scope)
-        attempted = (
-            session.scalar(
-                select(AgentToolCall.id)
-                .where(
-                    AgentToolCall.run_id == scope.run_id,
-                    AgentToolCall.tool.in_(ledger.TOOLS),
-                )
-                .limit(1)
+        raw_attempted = session.scalars(
+            select(AgentToolCall)
+            .where(
+                AgentToolCall.run_id == scope.run_id,
+                AgentToolCall.tool.in_(ledger.TOOLS | facade_tools_for(ledger.TOOLS)),
             )
-            is not None
-        )
+        ).all()
+        attempted = False
+        for row in raw_attempted:
+            if row.tool in ledger.TOOLS:
+                attempted = True
+                break
+            if row.tool in FACADE_TARGETS:
+                try:
+                    if resolve_call_target(session, row)[0] in ledger.TOOLS:
+                        attempted = True
+                        break
+                except DomainError:
+                    pass
     if not attempted:
         return ordinary_answer(output, tool_results)
     result = deepcopy(output)

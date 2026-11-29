@@ -23,13 +23,29 @@ from collections.abc import Iterable, Mapping
 
 from pdos_next.errors import DomainError
 
+from .prompts import capabilities
+
 # Always disclosed: without it 小Pai could never ask for a skill to be loaded.
 CORE = frozenset({"skill.load"})
 
 
-def _ordered(registry, isolation):
+def uses_facade_primitives(versions: Mapping | None, isolation: str) -> bool:
+    """Whether the prompt recorded on ``versions`` for ``isolation`` uses D792 facades."""
+    if isolation != "main" or not isinstance(versions, Mapping):
+        return False
+    identities = versions.get("prompt_identities")
+    if not isinstance(identities, Mapping):
+        return False
+    entry = identities.get(isolation)
+    version = entry.get("version") if isinstance(entry, Mapping) else None
+    return capabilities(version).facade_primitives
+
+
+def _ordered(registry, isolation, *, scope=None, facade_primitives: bool = False):
     """The isolation's full disclosable list, in the registry's own order."""
-    return registry.definitions(isolation)
+    return registry.definitions(
+        isolation, scope=scope, facade_primitives=facade_primitives,
+    )
 
 
 def skill_operations(skills: Iterable) -> frozenset[str]:
@@ -57,6 +73,7 @@ def disclosure(
     scope=None,
     *,
     previous_order: Iterable[str] = (),
+    facade_primitives: bool = False,
 ):
     """Return the tool definitions this model call may see.
 
@@ -69,6 +86,9 @@ def disclosure(
     When ``previous_order`` is given (P202), already-disclosed eligible tools keep
     their exact earlier positions and newly disclosed tools are appended at the
     tail in registry alphabetical order.
+    When ``facade_primitives`` is True (D792), compact Layer-0 facade primitives
+    replace superseded fine-grained read/search tools while keeping all underlying
+    specs registered in the registry.
     """
     if isinstance(operations, (str, bytes, Mapping)):
         raise DomainError("VALIDATION_FAILED", "披露须按操作名集合推导。")
@@ -80,9 +100,12 @@ def disclosure(
     prior = tuple(previous_order or ())
     if any(not isinstance(name, str) or not name for name in prior):
         raise DomainError("VALIDATION_FAILED", "技能操作名须为登记的工具名。")
+    use_facades = bool(facade_primitives) and isolation == "main"
     eligible = [
         item
-        for item in _ordered(registry, isolation)
+        for item in _ordered(
+            registry, isolation, scope=scope, facade_primitives=use_facades,
+        )
         if registry.get(item["name"]).available_in(scope)
         and (
             item["name"] in CORE
@@ -110,11 +133,17 @@ def disclosed_names(
     scope=None,
     *,
     previous_order: Iterable[str] = (),
+    facade_primitives: bool = False,
 ):
     return tuple(
         item["name"]
         for item in disclosure(
-            registry, isolation, operations, scope, previous_order=previous_order
+            registry,
+            isolation,
+            operations,
+            scope,
+            previous_order=previous_order,
+            facade_primitives=facade_primitives,
         )
     )
 
@@ -126,6 +155,7 @@ def disclosure_digest(
     scope=None,
     *,
     previous_order: Iterable[str] = (),
+    facade_primitives: bool = False,
 ):
     """Digest of this call's disclosure, comparable with the recorded binding.
 
@@ -137,7 +167,14 @@ def disclosure_digest(
     from pdos_next.core.service import digest
 
     return digest(
-        disclosure(registry, isolation, operations, scope, previous_order=previous_order)
+        disclosure(
+            registry,
+            isolation,
+            operations,
+            scope,
+            previous_order=previous_order,
+            facade_primitives=facade_primitives,
+        )
     )
 
 

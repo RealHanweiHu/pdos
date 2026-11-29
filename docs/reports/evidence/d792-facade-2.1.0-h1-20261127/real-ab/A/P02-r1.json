@@ -1,0 +1,46 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "A",
+  "repeat": 1,
+  "probe": "P02",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 16.3,
+  "clarifications": [],
+  "run_id": "2d83eb8d-74c9-4988-8fbf-a478cd72ee25",
+  "tenant_id": "928d507f-1364-4870-bb2e-5e493fa38453",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 12213,
+  "held_tokens": 0,
+  "answer": "DFMEA 就是设计失效模式与影响分析：在一个产品或过程的设计阶段，系统地列出每个零部件可能出现的失效方式，逐一评估它会造成什么后果、严重度多大、根因是什么、现有设计能不能防住，并把这份清单转成设计改进措施和后续验证计划。\n\n简单说，它就是\"在东西还没造出来之前，先把可能出问题的地方想一遍\"，属于前期预防工具——出问题后做的 FMEA 关注的是\"已经出事了怎么防\"，DFMEA 关注的是\"还没出事时怎么设计得更难出事\"。\n\n在汽车行业一般按 AIAG-VDA 那套七步法做，输出物是一张覆盖功能、结构、接口的失效模式表；如果你要看我们公司具体用的表单或评分口径，我可以再查一下工程资料。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "lookup": "not_run",
+      "version": 1
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "not_run",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.0.1-p0-draft",
+    "prompt_digest": "403b9399e743c798d0c4cc4c5af841f47f01efc81df2a49c76fc2f86ab2f32b5",
+    "system_digest": "a44c0b9df5593cdc5233f426554b146309481dd5fc263963892d7fd456174783",
+    "tool_definitions_digest": "a5eb799554cbec06602101f60d1533a5b23859a66fe11a2769140538890846ad",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

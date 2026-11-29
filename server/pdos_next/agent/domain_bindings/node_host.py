@@ -151,7 +151,14 @@ class PluginHooks:
                     continue
                 packed = entry["value"]
                 call = self._call(session, scope, packed["ledger_ref"]["call_id"])
-                if call.tool != entry["tool"] or digest(call.result) != packed["result_digest"]:
+                tool_matches = call.tool == entry["tool"]
+                if not tool_matches:
+                    from .primitive_facades import FACADE_TARGETS, resolve_call_target
+
+                    if call.tool in FACADE_TARGETS:
+                        target_name, _ = resolve_call_target(session, call)
+                        tool_matches = target_name == entry["tool"]
+                if not tool_matches or digest(call.result) != packed["result_digest"]:
                     raise DomainError("FORBIDDEN_SCOPE", "账本中的读取结果与执行图记录不一致。")
                 restored.append(
                     {

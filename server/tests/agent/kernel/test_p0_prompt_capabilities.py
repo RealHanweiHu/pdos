@@ -135,6 +135,20 @@ EXPECTED_CAPABILITIES = {
         memory_candidates=True,
         paraphrase_constraints=False,
     ),
+    "2.1.0-h1-draft": PromptCapabilities(
+        dated_history=True,
+        history_recall=True,
+        wire_layout_v2=True,
+        native_output=True,
+        grounded_reply=True,
+        text_first_reply=True,
+        stream_assistant_text=True,
+        zh_directory=True,
+        typed_evidence=True,
+        memory_candidates=True,
+        paraphrase_constraints=False,
+        facade_primitives=True,
+    ),
 }
 
 
@@ -150,7 +164,7 @@ def test_capabilities_exact_parity_across_all_registered_versions():
         assert prompt.capabilities == expected, version
         assert dated(version) is expected.dated_history
         assert wire_layout.enabled(version) is expected.wire_layout_v2
-        if version not in {"2.0.1-p0-draft", "2.0.2-p0-draft"}:
+        if version not in {"2.0.1-p0-draft", "2.0.2-p0-draft", "2.1.0-h1-draft"}:
             assert (version in DATED_PROMPT_VERSIONS) is expected.dated_history
             assert (version in RECALL_VERSIONS) is expected.history_recall
             assert (version in wire_layout.LAYOUT_PROMPT_VERSIONS) is expected.wire_layout_v2
@@ -293,7 +307,7 @@ def test_p0_draft_token_budget_capabilities_and_active_guard():
 
 def test_skill_catalog_and_kernel_build_cleanly_for_p0_draft():
     catalog = SkillCatalog(prompt_version=TEXT_FIRST_REPLY_VERSION)
-    assert len(catalog.index) == 19
+    assert len(catalog.index) == 20
 
     conv_props = catalog.contexts["$defs"]["conversation"]["properties"]
     turn_props = catalog.contexts["$defs"]["memory_turn"]["properties"]

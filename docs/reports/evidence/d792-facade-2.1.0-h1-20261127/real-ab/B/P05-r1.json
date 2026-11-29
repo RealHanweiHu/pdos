@@ -1,0 +1,63 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P05",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 17.1,
+  "clarifications": [],
+  "run_id": "0c0793bc-7b9b-45bf-ac94-d6557295aa77",
+  "tenant_id": "74b8ce4b-b6ca-48b7-9f4a-8f0fb059aaf7",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 16866,
+  "held_tokens": 0,
+  "answer": "PPAP (Production Part Approval Process) is the automotive-industry standard procedure a supplier follows to demonstrate that a production part — drawing, material, tooling, process, and capability — matches what the customer signed off on, typically by submitting a documentation package of drawings, test results, dimensional data, and process capability. The customer then reviews it and returns one of five outcomes: approval, interim approval, rejection, or a request for resubmission after corrective action, with Level 3 (full submission) being the usual default requirement.\n\nI searched our category records for any company-specific PPAP practice and found nothing indexed, so this is the general industry definition — tell me if you'd like it mapped onto this automotive inflator pump's approval flow.",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-27T19:22:13.281513+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "model": {
+      "completed": 2
+    },
+    "assistant.search": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "model": {
+      "completed": 2
+    },
+    "workspace.search": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.0-h1-draft",
+    "prompt_digest": "4e371733b712666ef8d9f252682caf9265bf6ecc2a2fed1fe4248389a0e4c6e4",
+    "system_digest": "63121c13bcb447a2eab9343fed3423e64ad07a42a21b3a896981294ef43ebe7f",
+    "tool_definitions_digest": "c53c9ad2d44ba46cbae1ac7d109ee9f43881e9b1cc049b14d88a89b90ba374c2",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

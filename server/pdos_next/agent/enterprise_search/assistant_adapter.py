@@ -115,19 +115,38 @@ class AssistantReadAdapter:
         return deepcopy(previous)
 
     def _started(self, scope, name, arguments, intent_key):
+        from pdos_next.agent.domain_bindings.primitive_facades import (
+            facade_tools_for,
+            resolve_call_target,
+        )
+
         if scope.isolation != "main":
             ledger.deny("main_only")
+        allowed = {name} | facade_tools_for({name})
         with self.store.transaction(scope) as (session, _run):
             call = session.scalar(
                 select(AgentToolCall).where(
                     AgentToolCall.run_id == scope.run_id,
                     AgentToolCall.call_key == intent_key,
-                    AgentToolCall.tool == name,
+                    AgentToolCall.tool.in_(allowed),
                     AgentToolCall.state == "started",
                 )
             )
-            if call is None or call.input_digest != digest([name, arguments]):
+            if call is None:
                 ledger.deny("active_call_required")
+            if call.tool == name:
+                if call.input_digest != digest([name, arguments]):
+                    ledger.deny("active_call_required")
+            else:
+                try:
+                    target_name, target_args = resolve_call_target(session, call)
+                except DomainError:
+                    ledger.deny("active_call_required")
+                if (
+                    target_name != name
+                    or digest([name, target_args]) != digest([name, arguments])
+                ):
+                    ledger.deny("active_call_required")
             return call.id
 
     def _selected(self, scope, identities=None):

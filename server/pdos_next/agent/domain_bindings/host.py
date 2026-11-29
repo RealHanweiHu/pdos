@@ -367,8 +367,20 @@ class BoundHost:
     ):
         check_attempt(self.superseded)
         from pdos_next.agent.enterprise_search.assistant_depth import TOOLS, mode_for
+        from pdos_next.domain.automations.runtime import guard_tool
 
-        if scope.isolation == "main" and spec.name in TOOLS:
+        from .primitive_facades import FACADE_TARGETS, resolve_facade_call
+        from .tools import default_registry
+
+        target_spec, target_args = spec, arguments
+        if spec.name in FACADE_TARGETS:
+            guard_tool(self.store, scope, spec.name)
+            registry = self.adapters.tool_registry or default_registry()
+            target_spec, target_args = resolve_facade_call(
+                registry, scope, spec.name, arguments,
+            )
+
+        if scope.isolation == "main" and target_spec.name in TOOLS:
             with self.store.transaction(scope) as (_, run):
                 mode = mode_for(run)
             if mode is not None:
@@ -376,30 +388,37 @@ class BoundHost:
                 # request sees the first settled claim; retries keep its ID.
                 with self.store.composition_lock(scope, "assistant-depth/v1", wait=True):
                     return self._registered_read(
-                        scope, spec, arguments, intent_key, source=source, completed=completed
+                        scope, spec, arguments, intent_key,
+                        source=source, completed=completed,
+                        target=(target_spec, target_args),
                     )
         return self._registered_read(
-            scope, spec, arguments, intent_key, source=source, completed=completed
+            scope, spec, arguments, intent_key,
+            source=source, completed=completed,
+            target=(target_spec, target_args),
         )
 
-    def _registered_read(self, scope, spec, arguments, intent_key, *, source, completed):
+    def _registered_read(
+        self, scope, spec, arguments, intent_key, *, source, completed, target=None,
+    ):
         from pdos_next.domain.automations.runtime import guard_tool
 
-        guard_tool(self.store, scope, spec.name)
+        target_spec, target_args = (spec, arguments) if target is None else target
+        guard_tool(self.store, scope, target_spec.name)
         if spec.name == "result.read":
             return self.read_result(scope, spec, arguments, intent_key, source=source)
-        if self.adapters.source_action_guard is not None and spec.name in {
+        if self.adapters.source_action_guard is not None and target_spec.name in {
             "research.search", "research.fanout", "mcp.read",
         }:
-            self.adapters.source_action_guard(scope, spec.name)
-        callback = self.adapters.read_tools.get(spec.name)
+            self.adapters.source_action_guard(scope, target_spec.name)
+        callback = self.adapters.read_tools.get(target_spec.name)
         if callback is None:
             raise DomainError(
-                "SOURCE_UNAVAILABLE", "此读取能力尚未配置。", detail={"tool": spec.name}
+                "SOURCE_UNAVAILABLE", "此读取能力尚未配置。", detail={"tool": target_spec.name}
             )
-        engine = self.adapters.compute_engines.get(spec.name)
-        restore = self.adapters.read_restores.get(spec.name)
-        resume = self.adapters.read_resumes.get(spec.name)
+        engine = self.adapters.compute_engines.get(target_spec.name)
+        restore = self.adapters.read_restores.get(target_spec.name)
+        resume = self.adapters.read_resumes.get(target_spec.name)
         if resume is not None and completed:
             # A durable page handle proves the original call is already settled.
             # Independent pages can verify the immutable result concurrently.
@@ -408,20 +427,29 @@ class BoundHost:
 
             return self.read_callback(
                 scope, spec, arguments, intent_key, source=source, callback=missing_result,
-                restore=lambda previous: restore(scope, arguments, previous),
+                restore=lambda previous: restore(scope, target_args, previous),
+                target=(target_spec, target_args),
             )
         if resume is not None:
             with self.store.composition_lock(scope, intent_key):
                 return self.read_callback(
                     scope, spec, arguments, intent_key, source=source,
-                    callback=lambda bound, args: resume(bound, args, intent_key=intent_key),
-                    restore=(lambda previous: restore(scope, arguments, previous)),
-                    resume_started=True,
+                    callback=lambda bound, _args: resume(
+                        bound, target_args, intent_key=intent_key,
+                    ),
+                    restore=(lambda previous: restore(scope, target_args, previous)),
+                    resume_started=True, target=(target_spec, target_args),
                 )
         return self.read_callback(
             scope, spec, arguments, intent_key, source=source,
-            callback=callback, engine=engine,
-            restore=(lambda previous: restore(scope, arguments, previous)) if restore else None,
+            callback=(
+                callback
+                if target_spec == spec
+                else lambda bound, _args: callback(bound, target_args)
+            ),
+            engine=engine,
+            restore=(lambda previous: restore(scope, target_args, previous)) if restore else None,
+            target=(target_spec, target_args),
         )
 
     def read_result(self, scope, spec, arguments, intent_key, *, source, original_reader=None):
@@ -465,13 +493,21 @@ class BoundHost:
         from pdos_next.agent.kernel.context_budget import estimate_tokens
         from pdos_next.agent.subtasks.result_continuation import handle_for, page_view, serialized
 
+        from .primitive_facades import FACADE_TARGETS
+        from .tools import default_registry
+
         if spec.name == "evidence.claim.record" and isinstance(value, dict):
             from .claim_candidate import model_view
 
             value = model_view(value)
-        if not force and estimate_tokens(serialized(value)) <= spec.max_result_tokens:
-            return value
         reference = value.get("execution_ref") if isinstance(value, dict) else None
+        limit = spec.max_result_tokens
+        if (
+            not force
+            and spec.name not in FACADE_TARGETS
+            and estimate_tokens(serialized(value)) <= limit
+        ):
+            return value
         if spec.tier != "READ" or spec.name in {"skill.load", "result.read"} or not reference:
             # Receipts, skill bodies and errors are required content. The call
             # budget guard will report them explicitly rather than silently cut.
@@ -489,8 +525,16 @@ class BoundHost:
                 or call.execution_binding.get("isolation") != scope.isolation
             ):
                 raise DomainError("FORBIDDEN_SCOPE", "超长结果缺少当前运行的可信读取账本。")
+            if spec.name in FACADE_TARGETS:
+                from .primitive_facades import resolve_call_target
+
+                target_name, _ = resolve_call_target(session, call)
+                registry = self.adapters.tool_registry or default_registry()
+                limit = min(limit, registry.get(target_name).max_result_tokens)
+                if not force and estimate_tokens(serialized(value)) <= limit:
+                    return value
             handle = handle_for(call.id, call.result)
-        result = page_view(value, handle, 1, min(spec.max_result_tokens, 4_000) - 64)
+        result = page_view(value, handle, 1, min(limit, 4_000) - 64)
         if force:
             result = {key: child for key, child in result.items() if key != "preview"}
             result.update(omitted=True, read_more={
@@ -501,6 +545,7 @@ class BoundHost:
     def read_callback(
         self, scope, spec, arguments, intent_key, *, source, callback,
         engine=None, read_kind="ordinary/v1", metadata=None, restore=None, resume_started=False,
+        target=None,
     ):
         """Registered graph composition supplies callbacks and proof policy.
 
@@ -511,6 +556,7 @@ class BoundHost:
         from .deterministic_proofs import canonical_hash
         from .tools import default_registry
 
+        target_spec, target_args = (spec, arguments) if target is None else target
         # The isolated children read through here on a host built at startup; a given-up
         # attempt stops before claiming the read, so no new source request goes out (D269).
         check_attempt(self.superseded)
@@ -526,7 +572,7 @@ class BoundHost:
                 catalog=self.catalog,
                 intent_key=intent_key,
             )
-            computed = engine.calculate(arguments) if engine is not None else None
+            computed = engine.calculate(target_args) if engine is not None else None
             if engine is not None:
                 read_kind = "compute/v1"
                 metadata = {
@@ -542,22 +588,22 @@ class BoundHost:
         )
         from pdos_next.agent.subtasks.profiles import before_settlement, bind_claim
 
-        bind_claim(spec, call_id)
+        bind_claim(target_spec, call_id)
         try:
-            if previous is None and scope.isolation == "main" and spec.name in {
+            if previous is None and scope.isolation == "main" and target_spec.name in {
                 "assistant.search", "assistant.extract",
             }:
                 from pdos_next.agent.enterprise_search.assistant_depth import admit_call
 
                 with self.store.transaction(scope, lock=True) as (session, run):
-                    admit_call(session, scope, run, call_id, spec.name, arguments)
+                    admit_call(session, scope, run, call_id, target_spec.name, target_args)
             if previous is not None and restore is not None:
                 result = restore(previous)
             else:
                 result = computed if engine is not None else callback(scope, arguments)
             from .proposal_tool_results import checked
 
-            checked(spec.name, result)
+            checked(target_spec.name, result)
             if previous is not None:
                 fingerprint = canonical_hash if engine is not None else digest
                 if fingerprint(result) != fingerprint(previous):
@@ -566,7 +612,7 @@ class BoundHost:
                         detail={"reason": "read_result_changed"},
                     )
             else:
-                before_settlement(spec, result)
+                before_settlement(target_spec, result)
                 self.store.settle(scope, call_id, result=result)
             return {
                 **result,

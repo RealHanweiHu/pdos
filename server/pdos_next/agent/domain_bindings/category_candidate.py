@@ -9,7 +9,12 @@ from sqlalchemy import func, select
 
 from pdos_next.agent.governance import policy
 from pdos_next.agent.kernel.bindings import WriteSource, execution_key
-from pdos_next.agent.kernel.disclosure import binding_operations, disclosure, recorded_order
+from pdos_next.agent.kernel.disclosure import (
+    binding_operations,
+    disclosure,
+    recorded_order,
+    uses_facade_primitives,
+)
 from pdos_next.agent.kernel.tool_arguments import tool_arguments
 from pdos_next.agent.session.model_binding import ModelBinding
 from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentSession, AgentToolCall
@@ -145,6 +150,7 @@ def _source(session, run, owner, source, binding, arguments, intent_key, *, spec
         owner.registry, binding.isolation,
         binding_operations(owner.catalog, binding.loaded_skills), scope,
         previous_order=recorded_order(run.versions, binding.isolation),
+        facade_primitives=uses_facade_primitives(run.versions, binding.isolation),
     )
     if (
         not model or model.tenant_id != run.tenant_id or model.run_id != run.id

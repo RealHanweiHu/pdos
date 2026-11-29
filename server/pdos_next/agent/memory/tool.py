@@ -9,15 +9,33 @@ from .recall import MemorySearchInput, search, unavailable
 
 
 def _started_call(session, run, arguments):
-    """The single started memory.search call these exact arguments belong to."""
+    """The single started memory.search (or facade workspace.search) call for these arguments."""
+    from pdos_next.agent.domain_bindings.primitive_facades import resolve_call_target
     from pdos_next.agent.session.models import AgentToolCall
+    from pdos_next.errors import DomainError
 
-    rows = session.scalars(select(AgentToolCall.id).where(
-        AgentToolCall.run_id == run.id, AgentToolCall.tool == "memory.search",
+    rows = session.scalars(select(AgentToolCall).where(
+        AgentToolCall.run_id == run.id,
+        AgentToolCall.tool.in_(("memory.search", "workspace.search")),
         AgentToolCall.state == "started",
-        AgentToolCall.input_digest == digest(["memory.search", arguments]),
     )).all()
-    return rows[0] if len(rows) == 1 else None
+    matched = []
+    expected_digest = digest(["memory.search", arguments])
+    for call in rows:
+        if call.tool == "memory.search":
+            if call.input_digest == expected_digest:
+                matched.append(call.id)
+        else:
+            try:
+                target_name, target_args = resolve_call_target(session, call)
+            except DomainError:
+                continue
+            if (
+                target_name == "memory.search"
+                and digest(["memory.search", target_args]) == expected_digest
+            ):
+                matched.append(call.id)
+    return matched[0] if len(matched) == 1 else None
 
 
 MEMORY_SNAPSHOT = "memory_query_profile"

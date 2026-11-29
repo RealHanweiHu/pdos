@@ -123,6 +123,7 @@ class RunBinding:
         self.native = scope.isolation == "main" and caps.native_output
         self.grounded = self.native and caps.grounded_reply
         self.text_first = self.native and caps.text_first_reply
+        self.facade_primitives = scope.isolation == "main" and caps.facade_primitives
         self.daily = scope.daily_reply and scope.isolation == "main"
         self.output_schema = (daily_reply.SCHEMA if self.daily
                               else kernel.output_schema(scope.isolation))
@@ -155,6 +156,7 @@ class RunBinding:
         return json.loads(json.dumps(disclosure(
             self.registry, self.scope.isolation, operations, self.scope,
             previous_order=previous_order,
+            facade_primitives=self.facade_primitives,
         )))
 
     def load_binding(self, skill):

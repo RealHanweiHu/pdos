@@ -18,6 +18,7 @@ from pdos_next.agent.kernel.disclosure import (
     disclosed_in_run,
     disclosure,
     recorded_order,
+    uses_facade_primitives,
 )
 from pdos_next.agent.session.model_binding import Isolation, ModelBinding, model_facts
 from pdos_next.core.service import digest
@@ -147,8 +148,10 @@ def verify_read_source(
         current = registry.get(spec.name)
         if current != spec:
             _deny("read_registry_changed", code="VERSION_CONFLICT")
+        use_facades = uses_facade_primitives(actual.versions, scope.isolation)
         if not any(
-            item["name"] == spec.name for item in registry.definitions(scope.isolation)
+            item["name"] == spec.name
+            for item in registry.definitions(scope.isolation, facade_primitives=use_facades)
         ):
             _deny("read_tool_isolation_mismatch")
         call = session.get(AgentToolCall, source.model_call_id)
@@ -172,6 +175,10 @@ def verify_read_source(
                 _deny("read_route_or_registry_changed", code="VERSION_CONFLICT")
             loaded_skills[skill.key] = skill
         registry.authorize(scope, spec.name, arguments, loaded_skills, lambda *_: True)
+        if spec.facade_only:
+            from pdos_next.agent.domain_bindings.primitive_facades import resolve_facade_call
+
+            resolve_facade_call(registry, scope, spec.name, arguments, loaded=loaded_skills)
         # A read is only trusted when the call it cites disclosed this tool, which
         # the binding's own loaded skills must imply (see .disclosure).
         disclosed = disclosure(
@@ -180,6 +187,7 @@ def verify_read_source(
             binding_operations(catalog, model.loaded_skills),
             scope,
             previous_order=recorded_order(actual.versions, scope.isolation),
+            facade_primitives=use_facades,
         )
         if (
             route is None or route.version != model.model_version

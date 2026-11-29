@@ -1,0 +1,110 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P08",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "completed",
+  "seconds": 64.6,
+  "clarifications": [],
+  "run_id": "c59386bf-aa07-4bad-8297-b9914bff9aa2",
+  "tenant_id": "d78b43df-37f1-49e6-9277-18609cb426e0",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 84780,
+  "held_tokens": 0,
+  "answer": "**没查到 A12 试产的不良率数据。**\n\n查过的范围：企业资料（按「A12 项目 试产 不良率」检索，0 命中）、已登记证据（按「A12」检索，0 命中）、本品类「汽车充气泵」的知识条目与平台资料（均为空）、我的任务与待办队列（无记录）、可用外部数据连接器（未提供任何可读工具）。\n\n没有成功读到的对象：品类下那 1 个型号的基线、提案与试产/品质类明细——这些读取要求先指定具体型号或提案编号，而当前范围里没检索到对应编号，我不便猜测。\n\n下一步建议（三选一）：\n1. 补充线索：告诉我 A12 的完整型号/项目名，或直接把试产批次不良数与批次总数（及统计月份）给我，我据此算出不良率并注明口径。\n2. 换入口查：在「汽车充气泵」品类下用型号列表进入 A12，再看试产记录与品质统计页，把该页的数据或截图贴给我。\n3. 由有权限的同事确认：A12 试产数据可能登记在 MES/ERP 或被客户私有资料隔离，需相应权限的人在对应页面查看。\n\n另外提示：本租户未启用制造执行与品质问题这两项技能，我无法从对话侧直接调取试产轮次与不良率统计，这部分只能在对应页面查看。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-27T19:22:34.183619+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    }
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "proposal.read": {
+      "failed": 1
+    },
+    "analysis.readings.stats": {
+      "failed": 1
+    },
+    "model": {
+      "completed": 8
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "product.baseline.read": {
+      "failed": 1
+    },
+    "platform.read": {
+      "completed": 1
+    },
+    "assistant.materials.read": {
+      "failed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "category.read": {
+      "failed": 1,
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "analysis.bom.compare": {
+      "failed": 1
+    },
+    "assistant.search": {
+      "completed": 1
+    },
+    "my_work.read": {
+      "completed": 1
+    },
+    "category.knowledge.list": {
+      "completed": 1
+    },
+    "assistant.citations.read": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "workspace.inspect": {
+      "failed": 6,
+      "completed": 6
+    },
+    "model": {
+      "completed": 8
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "workspace.search": {
+      "completed": 2
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.0-h1-draft",
+    "prompt_digest": "4e371733b712666ef8d9f252682caf9265bf6ecc2a2fed1fe4248389a0e4c6e4",
+    "system_digest": "63121c13bcb447a2eab9343fed3423e64ad07a42a21b3a896981294ef43ebe7f",
+    "tool_definitions_digest": "c53c9ad2d44ba46cbae1ac7d109ee9f43881e9b1cc049b14d88a89b90ba374c2",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}

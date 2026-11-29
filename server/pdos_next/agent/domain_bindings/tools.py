@@ -89,6 +89,40 @@ COMPUTE = frozenset(
 SKILL_GATED_READS = COMPUTE | frozenset(
     {"work.reference.checklist.read", "category.market_table.preview"}
 )
+# D780 (P218/P219): governance, admin, model/embedding/MCP config, evidence original
+# lifecycle, and knowledge withdrawal commands stay in the Domain Command Catalog for
+# HTTP, contracts, audit, and historical replay, but are never exposed to 小Pai.
+HUMAN_ONLY = frozenset(
+    {
+        "ai.automation.activate",
+        "ai.automation.draft.save",
+        "ai.automation.pause",
+        "ai.budget.configure",
+        "ai.model_call.reconcile",
+        "ai.run.revert",
+        "ai.skill.enable",
+        "ai.skill.eval_set.register",
+        "ai.skill.qualify",
+        "ai.skill.review.record",
+        "ai.skill.spot_check.record",
+        "category.knowledge.withdraw",
+        "category.member.grant",
+        "embedding.call.reconcile",
+        "embedding.profile.save",
+        "evidence.artifact.register",
+        "evidence.lifecycle.cancel",
+        "evidence.lifecycle.protection.record",
+        "evidence.lifecycle.quarantine",
+        "evidence.lifecycle.restore",
+        "evidence.lifecycle.upload.abandon",
+        "evidence.original.withdraw",
+        "evidence.source.withdraw",
+        "mcp.connector.allow",
+        "mcp.tool.grant",
+        "model.configuration.save",
+        "provider.agreement.register",
+    }
+)
 # These contracts are implemented by M3. Their execution port remains absent until the
 # owner adds the actual payload schema/command to the one common registry.
 M3_TIERS = {
@@ -151,8 +185,11 @@ def default_registry():
         "category.market_table.preview": MarketImportPreviewInput,
     }
 
+    from dataclasses import replace
+
     from .category_adoption import ADOPTION, CategoryResolution
     from .category_interview import CategoryInterview
+    from .primitive_facades import FACADE_SUPERSEDED, canonical_tool_name, facade_specs
     from .proposal_tool_results import checked
     from .search_progress import source_keys
     from .skill_catalog import SkillCatalog
@@ -160,7 +197,7 @@ def default_registry():
 
     registry = ToolRegistry(
         command_tools(), catalog_factory=SkillCatalog, error_classifier=classify,
-        search_sources=source_keys,
+        search_sources=source_keys, canonical_tool=canonical_tool_name,
         skill_hooks={"category_framing": CategoryInterview()},
         resolution_verifiers={ADOPTION: CategoryResolution()}, check_result=checked,
     )
@@ -216,6 +253,8 @@ def default_registry():
                 if name == "work.reference.checklist.read" or name in CATEGORY_BOUND_READS
                 else (),
                 skill_gated=True if name in SKILL_GATED_READS else None,
+                exposure="skill_gated" if name in SKILL_GATED_READS else "always",
+                superseded_by_facade=name in FACADE_SUPERSEDED,
                 version="5"
                 if name == "calc.spec_compare"
                 else "2"
@@ -234,8 +273,12 @@ def default_registry():
     from pdos_next.agent.research.tools import research_tools
 
     for spec in research_tools():
+        if spec.name in FACADE_SUPERSEDED:
+            spec = replace(spec, superseded_by_facade=True)
         registry.add(spec)
-    existing = {d["name"] for d in registry.definitions()}
+    for spec in facade_specs(registry):
+        registry.add(spec)
+    existing = {spec.name for spec in registry.specs(include_human_only=True)}
     for name, tier in sorted(M3_TIERS.items()):
         if name not in existing:
             registry.add(
@@ -249,6 +292,7 @@ def default_registry():
                     "write",
                     tier,
                     operation_key=name,
+                    exposure="human_only" if name in HUMAN_ONLY else "skill_gated",
                     **command_policy(name),
                 )
             )
@@ -262,6 +306,7 @@ def default_registry():
                     {"type": "object"},
                     "write",
                     "T2-prepare-only",
+                    exposure="human_only" if name in HUMAN_ONLY else "skill_gated",
                 )
             )
     return registry
@@ -284,10 +329,9 @@ def command_policy(operation):
 
 
 def command_tools(payloads=None, tiers=None, handlers=None):
-    from pdos_next.agent.subtasks.extracted_progress import tool_schema
-    from pdos_next.agent.subtasks.research_knowledge import (
-        tool_schema as research_knowledge_tool_schema,
-    )
+    from pdos_next.agent.subtasks.ref_projections import default_ref_projections
+
+    projections = default_ref_projections()
 
     if payloads is None:
         from pdos_next.core.command_handlers import tier_of
@@ -325,24 +369,19 @@ def command_tools(payloads=None, tiers=None, handlers=None):
                 raw["properties"].pop(key)
                 raw["required"] = [v for v in raw.get("required", []) if v != key]
         prepares = prepare_only or tier == "T2-prepare-only"
-        candidate_keys = (
-            frozenset({"extraction_ref"})
-            if operation in {"supply.commitment.record", "work.external_wait.record"}
-            else frozenset({"research_ref"})
-            if operation == "category.knowledge.add"
-            else frozenset()
-        )
+        candidate_keys = projections.candidate_argument_keys(operation)
         specs.append(
             ToolSpec(
                 operation,
                 usage[operation].description(operation, tier, prepare_only=prepare_only),
-                research_knowledge_tool_schema(operation, tool_schema(operation, raw)),
+                projections.adapt_tool_schema(operation, raw),
                 output_schema(operation),
                 "write",
                 tier,
                 None if prepares else operation,
                 handler=handlers.get(operation),
                 prepare_only=prepare_only,
+                exposure="human_only" if operation in HUMAN_ONLY else "skill_gated",
                 candidate_argument_keys=candidate_keys,
                 **policy,
             )

@@ -160,7 +160,8 @@ class CallLedger(ScopeLoader):
         resumable_read = (
             tool in {"research.fanout", "mcp.tools.list", "mcp.read", "evidence.extract",
                      "assistant.search", "assistant.extract", "assistant.citations.read",
-                     "assistant.materials.read", "assistant.compare"}
+                     "assistant.materials.read", "assistant.compare",
+                     "workspace.search", "workspace.inspect"}
             and binding.get("kind") == "read"
             and binding.get("read_kind") == "ordinary/v1"
             and binding.get("isolation") == "main"

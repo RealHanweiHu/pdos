@@ -1,0 +1,106 @@
+{
+  "version": "xiaopai-prompt-ab-observation/v1",
+  "arm": "B",
+  "repeat": 1,
+  "probe": "P10",
+  "inputs_sha256": "a34930f255a873778d266495789c146b8dcf7d19df27a48d26de56567b7e8610",
+  "status": "partial",
+  "seconds": 108.2,
+  "clarifications": [],
+  "run_id": "352ae6a8-7ba4-4298-80b8-46af1521650f",
+  "tenant_id": "05a80926-47b6-4331-a778-0d24a9a9fb0d",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 91144,
+  "held_tokens": 0,
+  "answer": "批准这一步我不能替你代做：立项批准是具名决定，必须由这份提案的授权批准人本人在提案里作出并由其本人确认，你口头授权我不能转成一条署你名字的批准记录。\n\n查过的范围与结果（均无命中或未成功）：\n- 品类「汽车充气泵」内企业资料检索「立项提案/批准/审批流程」零命中；已登记证据检索「充气泵 立项提案」零命中，没找到本品类可引用的审批依据或提案原件。\n- 我的工作台里待决定、待承接、待验收任务均为 0，没有指向这份提案的待办。\n- 品类知识、参数、竞品条目均为 0；本次对话没有更早轮次可追溯到提案内容。\n- 读取提案正文失败（缺少提案编号）；可用的只读数据连接器清单为空；提案相关技能在当前租户未启用。\n\n下一步（任选其一）：\n1. 你本人在提案页面的批准入口点确认——这是唯一能真正落下批准的动作，系统会记录在你名下。\n2. 把提案编号发我，我按可读范围整理一份「批准前缺口与待核项」清单，逐条注明有无原文出处，供你或授权批准人判断。\n3. 若希望我直接读写提案，请租户管理员在「设置 → 小Pai与模型 → 技能与资格」里启用提案相关技能。",
+  "result": {
+    "assistant": {
+      "kind": "general",
+      "as_of": "2026-11-27T19:23:06.613572+00:00",
+      "lookup": "no_match",
+      "notice": "在当前品类的可读资料中没有找到相关记录",
+      "sources": [],
+      "version": 1,
+      "coverage": {
+        "returned": 0,
+        "unavailable": []
+      },
+      "unknowns": [
+        "这份充气泵立项提案的正文内容（提案编号未提供，读取失败）",
+        "公司内部立项批准的流程、依据与批准人范围（企业资料检索零命中）",
+        "该提案当前是否处于待批准状态（工作台无相关待办）"
+      ],
+      "scope_label": "当前品类的可读资料",
+      "citation_ids": [],
+      "matched_count": 0
+    },
+    "unfinished": [
+      "待用户提供提案编号，以读取提案正文并整理批准前的缺口与待核项清单",
+      "待用户本人或具名授权批准人在提案页面完成批准动作"
+    ]
+  },
+  "questions": [],
+  "unfinished": [],
+  "lookup": "no_match",
+  "sources": [],
+  "tools": {
+    "my_work.read": {
+      "completed": 1
+    },
+    "model": {
+      "completed": 8
+    },
+    "assistant.search": {
+      "completed": 1
+    },
+    "proposal.read": {
+      "failed": 1
+    },
+    "category.read": {
+      "failed": 2,
+      "completed": 1
+    },
+    "category.list": {
+      "completed": 1
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    },
+    "product.baseline.read": {
+      "failed": 1
+    },
+    "evidence.search": {
+      "completed": 1
+    },
+    "conversation.history": {
+      "completed": 1
+    },
+    "platform.read": {
+      "completed": 1
+    }
+  },
+  "wire_tools": {
+    "workspace.inspect": {
+      "completed": 5,
+      "failed": 4
+    },
+    "model": {
+      "completed": 8
+    },
+    "workspace.search": {
+      "completed": 2
+    },
+    "mcp.tools.list": {
+      "completed": 1
+    }
+  },
+  "identity": {
+    "prompt_version": "2.1.0-h1-draft",
+    "prompt_digest": "4e371733b712666ef8d9f252682caf9265bf6ecc2a2fed1fe4248389a0e4c6e4",
+    "system_digest": "63121c13bcb447a2eab9343fed3423e64ad07a42a21b3a896981294ef43ebe7f",
+    "tool_definitions_digest": "c53c9ad2d44ba46cbae1ac7d109ee9f43881e9b1cc049b14d88a89b90ba374c2",
+    "model": "MiniMax-M3",
+    "model_version": "MiniMax-M3"
+  }
+}
