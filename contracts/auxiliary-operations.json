@@ -902,7 +902,7 @@
       "executor": "named_human",
       "event": null,
       "record": "dingtalk_account_bindings",
-      "purpose": "读取本人的钉钉设置、绑定与投递记录，只限本人范围。",
+      "purpose": "读取本人的钉钉设置、绑定、投递记录与已绑定钉钉工作区（待办、日程、组织基础名录），只限本人范围。",
       "api_bindings": [
         {
           "method": "GET",
@@ -915,10 +915,42 @@
         {
           "method": "GET",
           "path": "/v1/personal/dingtalk/deliveries"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/personal/dingtalk/todos"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/personal/dingtalk/calendar"
+        },
+        {
+          "method": "GET",
+          "path": "/v1/personal/dingtalk/directory"
         }
       ],
       "implementation": "implemented_local_endpoint",
-      "source": "设计确认稿 P71（用户 2026-11-02）"
+      "source": "设计确认稿 P71、P220"
+    },
+    {
+      "operation": "dingtalk.todo.write",
+      "write_tier": "T1",
+      "executor": "named_human",
+      "event": null,
+      "record": "dingtalk_account_bindings",
+      "purpose": "本人在预览并核对内容摘要后一次确认创建或更新个人钉钉待办；含幂等键与 P26 出站核对，不外发客户私有原件（P220）。",
+      "api_bindings": [
+        {
+          "method": "POST",
+          "path": "/v1/personal/dingtalk/todos/preview"
+        },
+        {
+          "method": "POST",
+          "path": "/v1/personal/dingtalk/todos/confirm"
+        }
+      ],
+      "implementation": "implemented_local_endpoint",
+      "source": "设计确认稿 P220（2026-11-27）"
     },
     {
       "operation": "project.set.save",

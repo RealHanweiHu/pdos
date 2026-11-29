@@ -28,6 +28,10 @@ def check_config(
     kms_factory=None,
 ) -> dict:
     from pdos_next.agent.model_configuration.host import TenantRuntime
+    from pdos_next.agent.model_configuration.host_vault import (
+        HOST_VAULT_ENDPOINT,
+        HOST_VAULT_REGION,
+    )
     from pdos_next.agent.model_configuration.local_kms import (
         LOCAL_ENDPOINT,
         LOCAL_REGION,
@@ -47,6 +51,12 @@ def check_config(
         }
 
     is_local_keychain = (cfg.kms.region, cfg.kms.endpoint) == (LOCAL_REGION, LOCAL_ENDPOINT)
+    is_host_vault = (cfg.kms.region, cfg.kms.endpoint) == (HOST_VAULT_REGION, HOST_VAULT_ENDPOINT)
+    kms_mode = (
+        "local-keychain"
+        if is_local_keychain
+        else ("host-vault" if is_host_vault else "aliyun-kms")
+    )
     kms = host.kms(cfg) if check_secrets else None
 
     def secret_status(arn: str) -> dict:
@@ -129,7 +139,7 @@ def check_config(
         "kms": {
             "region": cfg.kms.region,
             "endpoint": cfg.kms.endpoint,
-            "mode": "local-keychain" if is_local_keychain else "aliyun-kms",
+            "mode": kms_mode,
         },
         "research": research_report,
         "dingtalk": dingtalk_report,

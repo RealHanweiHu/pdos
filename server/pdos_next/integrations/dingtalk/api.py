@@ -1,5 +1,6 @@
 """Authenticated account/share controls plus signed one-message ingress; no business actions."""
 
+from datetime import datetime
 from uuid import UUID
 
 from fastapi import Request
@@ -17,10 +18,16 @@ from .schemas import (
     BindingBegin,
     BindingFinish,
     BindingRevoke,
+    CalendarQueryInput,
     ChannelReference,
+    DirectoryQueryInput,
     ShareConfirm,
     SharePrepare,
+    TodoConfirmInput,
+    TodoPreviewInput,
+    TodoQueryInput,
 )
+from .workspace import DingTalkWorkspaceService
 
 
 def register_routes(app, engine, auth_engine, auth_dependency, bootstrap, metadata_engine=None):
@@ -165,3 +172,54 @@ def register_routes(app, engine, auth_engine, auth_dependency, bootstrap, metada
             ref = ChannelReference(tenant_id=ctx.tenant_id, message_id=row.message_id)
         # lookup only; this endpoint never invokes send, create_run or a model.
         return service().reconcile(ref, delivery_id)
+
+    def workspace():
+        return DingTalkWorkspaceService(configured(engine))
+
+    @app.get("/v1/personal/dingtalk/todos")
+    def personal_todos(
+        is_done: bool | None = None,
+        next_token: str | None = None,
+        ctx=auth_dependency,
+    ):
+        query = TodoQueryInput(is_done=is_done, next_token=next_token)
+        with transaction(ctx, read=True) as session:
+            return workspace().read_todos(session, ctx, query)
+
+    @app.get("/v1/personal/dingtalk/calendar")
+    def personal_calendar(
+        time_min: datetime | None = None,
+        time_max: datetime | None = None,
+        max_results: int = 30,
+        next_token: str | None = None,
+        ctx=auth_dependency,
+    ):
+        query = CalendarQueryInput(
+            time_min=time_min,
+            time_max=time_max,
+            max_results=max_results,
+            next_token=next_token,
+        )
+        with transaction(ctx, read=True) as session:
+            return workspace().read_calendar(session, ctx, query)
+
+    @app.get("/v1/personal/dingtalk/directory")
+    def personal_directory(
+        dept_id: int = 1,
+        cursor: int = 0,
+        size: int = 50,
+        ctx=auth_dependency,
+    ):
+        query = DirectoryQueryInput(dept_id=dept_id, cursor=cursor, size=size)
+        with transaction(ctx, read=True) as session:
+            return workspace().read_directory(session, ctx, query)
+
+    @app.post("/v1/personal/dingtalk/todos/preview")
+    def todo_preview(data: TodoPreviewInput, ctx=auth_dependency):
+        with transaction(ctx, read=True) as session:
+            return workspace().preview_todo(session, ctx, data)
+
+    @app.post("/v1/personal/dingtalk/todos/confirm")
+    def todo_confirm(data: TodoConfirmInput, ctx=auth_dependency):
+        with transaction(ctx, read=True) as session:
+            return workspace().confirm_todo(session, ctx, data)

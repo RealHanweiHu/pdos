@@ -95,6 +95,10 @@ class LocalKeychainKms:
 def factory_for(region, endpoint):
     if (region, endpoint) == (LOCAL_REGION, LOCAL_ENDPOINT):
         return LocalKeychainKms(region, endpoint)
+    from .host_vault import HOST_VAULT_ENDPOINT, HOST_VAULT_REGION, HostVaultKms
+
+    if (region, endpoint) == (HOST_VAULT_REGION, HOST_VAULT_ENDPOINT):
+        return HostVaultKms(region, endpoint)
     from .kms import AliyunKms
 
     return AliyunKms(region, endpoint)

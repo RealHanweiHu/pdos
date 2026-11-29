@@ -57,6 +57,9 @@ def test_compute_and_checklist_tools_are_skill_gated_and_reduce_zero_skill_token
     assert SKILL_GATED_READS == COMPUTE | {
         "work.reference.checklist.read",
         "category.market_table.preview",
+        "dingtalk.todos.read",
+        "dingtalk.calendar.read",
+        "dingtalk.directory.read",
     }
     for name in sorted(SKILL_GATED_READS):
         spec = registry.get(name)
@@ -95,6 +98,9 @@ def test_compute_and_checklist_tools_are_skill_gated_and_reduce_zero_skill_token
         ("calc.derivation_diff", "derivative_diff"),
         ("work.reference.checklist.read", "work_management"),
         ("category.market_table.preview", "competitor_comparison"),
+        ("dingtalk.todos.read", "dingtalk_workspace"),
+        ("dingtalk.calendar.read", "dingtalk_workspace"),
+        ("dingtalk.directory.read", "dingtalk_workspace"),
     ],
 )
 def test_skill_gated_non_write_tools_refuse_without_skill_and_allow_with_owning_skill(

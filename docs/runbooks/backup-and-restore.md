@@ -32,9 +32,12 @@
 2. 做不到同一时刻时，**业务库的恢复点不能晚于 Temporal 库**。业务库较早时，备份点之后已投递的事件会再投一次，但事件对应的工作流 ID 是确定的（`pdos-security-queue:{租户}:{原件}` 等），Temporal 里已有同 ID 的运行，不会再跑第二次（演练情形 B）。反过来，Temporal 较早而业务库较晚时，业务库认为事件已投递，Temporal 里却没有对应工作流，这些工作就会悄悄丢失。
 3. 外发以“结果未知时先核对、不重发”为准（AT-30）。恢复后任何“计划中 / 发送中 / 结果未知”的外发都先向对方核实，不由系统自动重发。
 
-## 4. 本地工具
+## 4. 本地与试点单机 Compose 工具
 
-`tools/backup_restore.py`，从仓库根目录用 `server/.venv/bin/python` 执行。只认本 worktree `.local/` 下由 `local_environment.py`、`workflow_environment.py`、`agent_runtime_environment.py` 写的身份文件，操作前逐个核对容器 ID、标签和库内标记，不接受命令行传入的连接串，不打印任何凭据。
+- **本机开发/合成演练**：`tools/backup_restore.py`，从仓库根目录用 `server/.venv/bin/python` 执行。只认本 worktree `.local/` 下由 `local_environment.py`、`workflow_environment.py`、`agent_runtime_environment.py` 写的身份文件，操作前逐个核对容器 ID、标签和库内标记，不接受命令行传入的连接串，不打印任何凭据。
+- **轻云单机 Compose（D210 方案 A / D211 云上实演）**：`tools/pilot_compose_ops.py`，直接面向运行中的 `pdos-pilot` Docker Compose 栈（PG16 + pgvector 不对外暴露端口）：
+  - `backup --env-file /etc/pdos/pilot.env --out-dir /var/backups/pdos [--oss-uri oss://<备份桶>/pdos-pilot]`：通过 `pg_export_snapshot()` 在同一可重复读快照里导出 `roles.sql`（无口令）、`business.dump`、`temporal.dump`、`temporal_visibility.dump` 及全表行数与内容摘要，并只读打包 `pdos_objects`/`pdos_research` 卷与 `manifest.json`（`pdos-pilot-backup/v1`），可选上传至独立 OSS 备份桶。
+  - `restore-drill --backup-dir <备份目录> [--out-dir <演练报告目录>] [--keep]`：校验全部文件 SHA-256，拉起**全新隔离的** `pgvector/pgvector:0.8.6-pg16-bookworm` 容器（绝不触碰线上容器与卷），重建角色并轮换新口令，恢复三库与卷并逐表逐文件核对，自动跑完 AT-47 外发审计（与下方 `audit-outbound` 同口径），记录实测 RTO 并自动清理隔离容器。
 
 | 命令 | 作用 |
 |---|---|

@@ -5,6 +5,7 @@ def register_agent_bindings(registrar):
     owner, adapters = registrar.owner, registrar.adapters
     from pdos_next.agent.subtasks.analysis_sandbox_reads import AnalysisReads
 
+    from .dingtalk_reads import DingTalkReads
     from .domain_reads import DomainReads
     from .m3_calculators import ENGINES, handlers
     from .m3_definition_diff import DefinitionDiffReads
@@ -27,6 +28,7 @@ def register_agent_bindings(registrar):
     npi_references = NpiReferenceReads(owner.store, owner.commands)
     market_tables = MarketTableReads(owner.store, owner.commands)
     analysis = AnalysisReads(owner.store, owner.commands)
+    dingtalk_reads = DingTalkReads(owner.store, owner.commands)
     local_reads = {
         **analysis.handlers(),
         **domain_reads.handlers(),
@@ -53,10 +55,13 @@ def register_agent_bindings(registrar):
             for name, engine in ENGINES.items()
         }
     )
-    adapters.read_tools.update({**local_reads, **owner.ports.read_tools})
+    adapters.read_tools.update(
+        {**local_reads, **dingtalk_reads.handlers(), **owner.ports.read_tools}
+    )
     adapters.compute_engines.update(ENGINES)
     for reader in (
         analysis,
+        dingtalk_reads,
         domain_reads,
         spec_compare,
         definition_diff,

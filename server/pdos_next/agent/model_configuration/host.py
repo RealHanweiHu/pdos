@@ -11,6 +11,10 @@ from uuid import UUID, uuid5
 from pydantic import Field, model_validator
 
 from pdos_next.agent.governance.pricing import RateCard
+from pdos_next.agent.model_configuration.host_vault import (
+    HOST_VAULT_ENDPOINT,
+    HOST_VAULT_REGION,
+)
 from pdos_next.agent.model_configuration.kms import AliyunKms
 from pdos_next.agent.model_configuration.local_kms import LOCAL_ENDPOINT, LOCAL_REGION
 from pdos_next.agent.model_configuration.ports import SecretBinding, SecretMaterial
@@ -29,9 +33,13 @@ class KmsLocation(ClosedDTO):
 
     @model_validator(mode="after")
     def shared_gateway(self):
-        # The ("local", "local-keychain") pair selects the macOS Keychain development
-        # backend and is never dialed; all other configs require the exact Aliyun gateway.
-        if (self.region, self.endpoint) != (LOCAL_REGION, LOCAL_ENDPOINT) and (
+        # ("local", "local-keychain") selects macOS Keychain for local development;
+        # ("host-vault", "host-vault") selects the P221 Linux single-host encrypted vault.
+        # All other configs require an exact Aliyun KMS gateway endpoint.
+        if (self.region, self.endpoint) not in {
+            (LOCAL_REGION, LOCAL_ENDPOINT),
+            (HOST_VAULT_REGION, HOST_VAULT_ENDPOINT),
+        } and (
             self.endpoint
             not in {
                 f"kms.{self.region}.aliyuncs.com",

@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useId, useState } from "react";
-import { ArrowClockwise, ArrowLeft, ArrowRight, ArrowUpRight, Cube, Info, MagnifyingGlass, Sparkle, Plus } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowLeft, ArrowRight, ArrowUpRight, Cube, FileArrowUp, Info, MagnifyingGlass, Sparkle, Plus } from "@phosphor-icons/react";
 import { DetailSheet } from "@/components/ui/detail-sheet";
 import { Person } from "@/components/ui/list-rows";
 import type { VizTone } from "@/components/ui/viz";
@@ -12,6 +12,8 @@ import { CategoryMatrix } from "@/features/categories/preproject/category-matrix
 import { CompetitorSegments } from "@/features/categories/preproject/competitor-segments";
 import { StandardMatch } from "@/features/categories/preproject/standard-match";
 import { CompetitorCharts, RegulationCharts, VoiceCharts, competitorCoverage } from "@/features/categories/preproject/material-charts";
+import { MarketImportSheet } from "@/features/categories/preproject/market-import-sheet";
+import type { MarketImportMode } from "@/lib/market-import";
 import { CategoryMetadataEditor } from "./category-metadata-editor";
 import { XiaopaiAccessRow } from "./xiaopai-access";
 import { CategoryMembersRow } from "./category-members";
@@ -91,6 +93,8 @@ export function CategoryHome({ categoryId, categoryName, categoryPurpose = "", c
   const [view, setView] = useState<View>("overview");
   const [query, setQuery] = useState("");
   const [finding, setFinding] = useState(false);
+  const [importing, setImporting] = useState<{ categoryId: string; api: Api; mode: MarketImportMode } | null>(null);
+  const importOpen = importing?.categoryId === categoryId && importing.api === api ? importing.mode : null;
   const panelId = useId();
   useEffect(() => {
     const saved = (event: Event) => { if ((event as CustomEvent).detail?.categoryId === categoryId) setReload(value => value + 1); };
@@ -142,7 +146,7 @@ export function CategoryHome({ categoryId, categoryName, categoryPurpose = "", c
     {view === "overview" ? <div className={styles.columns}>
       <div className={styles.main}>
         <section aria-label="品类资料">
-          <header className={styles.blockHead}><h2>品类资料</h2><button type="button" className={styles.blockLink} onClick={openPai}><Sparkle size={12} aria-hidden="true"/>问小Pai 完善资料</button></header>
+          <header className={styles.blockHead}><h2>品类资料</h2><button type="button" className={styles.blockLink} onClick={() => setImporting({ categoryId, api, mode: "competitor" })}><FileArrowUp size={12} aria-hidden="true"/>导入表格</button><button type="button" className={styles.blockLink} onClick={openPai}><Sparkle size={12} aria-hidden="true"/>问小Pai 完善资料</button></header>
           <div className={styles.tiles}>{tiles.map(tile => <button type="button" key={tile.id} className={styles.tile} onClick={() => { setView(tile.id); setQuery(""); }}>
             <span className={styles.tileLabel}><strong>{tile.label}</strong><ArrowUpRight size={12} aria-hidden="true"/></span>
             <b className={styles.tileValue} data-quiet={tile.quiet || undefined}>{tile.value}</b>
@@ -167,7 +171,7 @@ export function CategoryHome({ categoryId, categoryName, categoryPurpose = "", c
         <p className={styles.sideNote}>客户的原始材料只留在各自的提案里，去掉客户信息后才能放进品类资料。</p>
       </aside>
     </div> : <>
-    <div className={styles.listToolbar}><span>{viewError || loading ? activeView.label : view === "parameters" ? `${parameters?.length ?? 0} 个参数` : view === "products" ? `${products?.length ?? 0} 个型号` : `${relevant.length} 条记录`}</span>{(view === "competitor" || view === "voice") && <label className={styles.withdrawnToggle}><input type="checkbox" aria-label="显示已撤回" checked={withdrawn} onChange={event => { setWithdrawn(event.target.checked); refresh(); }}/>显示已撤回</label>}<span className={styles.toolbarSpacer}/><Button variant="ghost" size="xs" onClick={openPai}><Sparkle/>小Pai新增</Button><label className={styles.search}><MagnifyingGlass size={14} aria-hidden="true"/><input type="search" aria-label={`搜索${activeView.label}`} placeholder="搜索资料" value={query} onChange={event => setQuery(event.target.value)}/></label>{materialKind && <Button size="xs" variant="outline" onClick={() => setMaterial({ categoryId, api, kind: materialKind, item: null })}><Plus/>新增{materialKind === "parameter" ? "参数" : materialKind === "competitor" ? "竞品" : "声音"}</Button>}</div>
+    <div className={styles.listToolbar}><span>{viewError || loading ? activeView.label : view === "parameters" ? `${parameters?.length ?? 0} 个参数` : view === "products" ? `${products?.length ?? 0} 个型号` : `${relevant.length} 条记录`}</span>{(view === "competitor" || view === "voice") && <label className={styles.withdrawnToggle}><input type="checkbox" aria-label="显示已撤回" checked={withdrawn} onChange={event => { setWithdrawn(event.target.checked); refresh(); }}/>显示已撤回</label>}<span className={styles.toolbarSpacer}/>{(view === "competitor" || view === "voice") && <Button variant="outline" size="xs" onClick={() => setImporting({ categoryId, api, mode: view })}><FileArrowUp aria-hidden="true"/>导入 CSV/XLSX</Button>}<Button variant="ghost" size="xs" onClick={openPai}><Sparkle/>小Pai新增</Button><label className={styles.search}><MagnifyingGlass size={14} aria-hidden="true"/><input type="search" aria-label={`搜索${activeView.label}`} placeholder="搜索资料" value={query} onChange={event => setQuery(event.target.value)}/></label>{materialKind && <Button size="xs" variant="outline" onClick={() => setMaterial({ categoryId, api, kind: materialKind, item: null })}><Plus/>新增{materialKind === "parameter" ? "参数" : materialKind === "competitor" ? "竞品" : "声音"}</Button>}</div>
     {!viewError && !loading && relevant.length > 0 && !withdrawn && (view === "competitor" ? <CompetitorCharts items={relevant} parameters={parameters} categoryId={categoryId} products={products} api={api}/> : view === "voice" ? <VoiceCharts items={relevant}/> : view === "regulation" ? <RegulationCharts items={relevant}/> : null)}
     <section className={styles.panel} id={panelId} aria-label={activeView.label}>
       <div className={styles.panelHead}><h2>{activeView.label}</h2><span>{view === "matrix" ? "只读分布" : viewError || loading ? "" : view === "products" ? `${products?.length ?? 0} 个型号` : view === "parameters" ? `${parameters?.length ?? 0} 项参数` : `${relevant.length} 条当前记录`}</span></div>
@@ -189,6 +193,7 @@ export function CategoryHome({ categoryId, categoryName, categoryPurpose = "", c
     </section>
     </>}
     {finding && <DetailSheet title="查找品类提案" onClose={() => setFinding(false)}><h2>{categoryName} · 提案</h2><p>仅显示当前身份可访问的提案。</p><ProposalList categoryId={categoryId} api={api} compact/></DetailSheet>}
+    {importOpen && <MarketImportSheet key={`${categoryId}:${importOpen}`} categoryId={categoryId} categoryName={categoryName} initialMode={importOpen} parameters={parameters ?? []} api={api} onClose={() => setImporting(null)} onImported={refresh}/>}
     {view === "products" && products && <details className={styles.standardMatch}><summary><Info size={15} aria-hidden="true"/><span>先核对现有型号</span><span>已有规格能否满足？展开核对标准品</span></summary><StandardMatch key={categoryId} categoryId={categoryId} products={products} api={api} onOpenProduct={id => onOpenWorkbench("products", id)}/></details>}
   </div>;
 }

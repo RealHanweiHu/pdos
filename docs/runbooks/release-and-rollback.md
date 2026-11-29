@@ -66,7 +66,7 @@ Temporal 地址取 `PDOS_TEMPORAL_ADDRESS` 和 `PDOS_TEMPORAL_NAMESPACE`（本�
 
 ## 4. 发布步骤
 
-1. **迁移前快照。** 轻云单机 Compose（D210 方案 A）：对宿主机 PG16 业务库与 Temporal/检查点库做一致性 `pg_dump` 逻辑快照 + 云盘快照（见[备份手册](backup-and-restore.md)）。本地：`server/.venv/bin/python tools/backup_restore.py backup`。快照完成前不做下一步。
+1. **迁移前快照。** 轻云单机 Compose（D210 方案 A）：用 `tools/pilot_compose_ops.py backup --env-file /etc/pdos/pilot.env --out-dir /var/backups/pdos` 做宿主机 PG16 业务库、Temporal 库与对象卷的一致性逻辑快照（并可选加 `--oss-uri oss://<备份桶>/pdos-pilot` 异地归档）+ 阿里云云盘快照（见[备份手册](backup-and-restore.md)）。本地：`server/.venv/bin/python tools/backup_restore.py backup`。快照完成前不做下一步。
 2. **停 Worker。** API 进入维护页。轻云单机 Compose 执行 `docker compose -f infra/compose.pilot.yaml --env-file /etc/pdos/pilot.env stop worker`（`compose.pilot.yaml` 已固定 `stop_grace_period: 90s`，大于默认 60s 宽限 + 15s）。Worker 的停机办法（D348）：
    - 立即停止取新任务，事件投递循环做完当前一轮就停；
    - 正在跑的 Activity 最多再给 `PDOS_WORKER_SHUTDOWN_GRACE_SECONDS` 秒（默认 60，可设 0–3600）跑完；
@@ -75,8 +75,8 @@ Temporal 地址取 `PDOS_TEMPORAL_ADDRESS` 和 `PDOS_TEMPORAL_NAMESPACE`（本�
    - 停机中再收到 SIGTERM 或 SIGINT 只记一行日志，不会重新开始停机；要立即结束用 SIGKILL。
    - 所以进程管理器给的停止等待时间要大于“宽限秒数 + 15 秒”：`docker stop -t`、compose 的 `stop_grace_period`、systemd 的 `TimeoutStopSec`，否则会在中途被强杀。停机期间指标 `pdos_worker_stopping` 为 1（[监控手册](monitoring-and-on-call.md)第 2.1 节）。
 3. **回放检查。** 用候选代码对正在运行的工作流跑第 3 节的检查。不通过就停在这里，Worker 继续跑旧版本。
-4. **迁移。** 用独立迁移凭据执行 `docker compose -f infra/compose.pilot.yaml --env-file /etc/pdos/pilot.env run --rm --no-deps -e DATABASE_URL="$MIGRATION_DATABASE_URL" api alembic upgrade head`，记下前后的 head。
-5. **部署新版本。** API、Web、Worker 用同一提交号构建并启动：`docker compose -f infra/compose.pilot.yaml --env-file /etc/pdos/pilot.env up -d --build api worker web`；部署配置（`/etc/pdos/tenant-runtime.json` 含模型、D62 研究、D64 钉钉块，先跑 `tools/check_integrations_config.py --check-secrets`）随发布一起核对。
+4. **迁移与部署前自检。** 先跑 `server/.venv/bin/python tools/pilot_compose_ops.py preflight --env-file /etc/pdos/pilot.env --nginx-conf /etc/nginx/conf.d/pdos-pilot.conf --check-secrets --check-tls-files` 校验配置、KMS 凭据元数据与 Nginx 规则（零密钥打印）；再用独立迁移服务（仅使用 `MIGRATION_DATABASE_URL`，绝不传入 API/Worker）执行 `docker compose -f infra/compose.pilot.yaml --env-file /etc/pdos/pilot.env --profile ops run --rm migrate`，记下前后的 head。首次建库时 PostgreSQL 容器自动执行 `infra/postgres/init-pilot-db.sh` 创建最小权限角色、`pgvector >= 0.8.6` 与 Temporal 分库。
+5. **部署新版本。** API、Web、Worker 用同一提交号构建并启动：`docker compose -f infra/compose.pilot.yaml --env-file /etc/pdos/pilot.env up -d --build api worker web`（启用监控探针时加 `--profile monitoring`，并确认 `/etc/pdos/monitoring.json` 基于 `config/ops/monitoring.pilot.example.json` 指向 Compose 内网地址）；首次试点租户开通使用 `tools/pilot_compose_ops.py provision-tenant ... --confirm-pilot-db`（邀请链接只落 `0600` 文件，不输出到终端）。
 6. **冒烟。**
    - `GET /health` 返回正常；
    - 用一个试点账号登录，打开我的工作、一个项目和一个交接页；

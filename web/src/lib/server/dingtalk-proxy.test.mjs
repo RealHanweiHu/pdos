@@ -33,3 +33,12 @@ test("shared BFF routing does not grant unknown personal channel paths or browse
   assert.equal((await route.GET(request("GET", undefined, "?owner_id=" + id), { params: Promise.resolve({ path: actual.split("/") }) })).status, 422);
   assert.equal(calls.length, 0);
 });
+test("workspace todos GET forwards whitelisted filter and blocks owner spoofing", async t => {
+  const calls = env(t);
+  const ok = await dingtalkRequest(request("GET", undefined, "?is_done=false"), "v1/personal/dingtalk/todos");
+  assert.equal(ok.status, 200);
+  assert.equal(calls[0].url, "http://api.invalid/v1/personal/dingtalk/todos?is_done=false");
+  const bad = await dingtalkRequest(request("GET", undefined, "?owner_id=" + id), "v1/personal/dingtalk/todos");
+  assert.equal(bad.status, 422);
+  assert.equal(calls.length, 1);
+});

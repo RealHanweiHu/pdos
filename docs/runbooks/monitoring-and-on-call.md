@@ -44,7 +44,7 @@ Worker 进程自己开一个只答 `GET /ops/metrics` 的监听，口径与上�
 
 `python -m pdos_next.ops.probe --config <配置> [--state <状态文件>] [--once]`，在 `server/` 下用 `server/.venv/bin/python` 执行。不带 `--once` 时按配置里的间隔（默认 60 秒）一直跑，部署成常驻进程或定时任务随 D210。
 
-配置示例：`config/ops/monitoring.example.json`，内容是地址、阈值、告警通道和值班的配置位。探针用到的环境变量：
+配置示例：本机直连见 `config/ops/monitoring.example.json`，轻云单机 Compose（`--profile monitoring` 容器内网）见 `config/ops/monitoring.pilot.example.json`（指向 `http://api:8898`、`http://web:3000`、`http://worker:9464`），内容是地址、阈值、告警通道和值班的配置位。探针用到的环境变量：
 
 | 变量 | 用途 |
 |---|---|

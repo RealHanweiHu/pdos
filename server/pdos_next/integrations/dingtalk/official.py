@@ -9,6 +9,7 @@ import base64
 import hashlib
 import hmac
 import json
+import re
 import time
 from urllib.parse import urlencode, urlsplit
 
@@ -18,6 +19,9 @@ from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
 
 from .ports import ExternalIdentity, Members, SingleMessage
+
+_SAFE_SEGMENT = re.compile(r"^[A-Za-z0-9._:@-]{1,200}$")
+_MAX_ITEMS = 100
 
 
 class OfficialAdapter:
@@ -265,3 +269,368 @@ class OfficialAdapter:
             else ("failed" if state == "RECALLED" else "pending")
         )
         return {**receipt, "status": status}
+
+    @staticmethod
+    def _segment(value, label="参数"):
+        if (
+            not isinstance(value, str)
+            or not _SAFE_SEGMENT.fullmatch(value)
+            or ".." in value
+        ):
+            raise DomainError("VALIDATION_FAILED", f"钉钉{label}格式无效。", 422)
+        return value
+
+    @staticmethod
+    def _bounded(value, maximum=500):
+        if not isinstance(value, str):
+            return None
+        cleaned = value.strip()
+        return cleaned[:maximum] if cleaned else None
+
+    @staticmethod
+    def _opt_int(value):
+        return value if type(value) is int else None
+
+    def _checked_detail_url(self, detail_url):
+        parsed = urlsplit(detail_url)
+        expected = urlsplit(self.redirect_uri)
+        if (
+            parsed.scheme != "https"
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.password is not None
+            or (parsed.scheme, parsed.netloc.lower())
+            != (expected.scheme, expected.netloc.lower())
+        ):
+            raise DomainError("VALIDATION_FAILED", "待办详情链接须指向当前 PDOS HTTPS 入口。", 422)
+        return detail_url
+
+    def user_profile(self, application, credential, external_user_id):
+        """Resolve bound corporate userid to unionId and non-sensitive directory fields."""
+        userid = self._segment(external_user_id, "员工标识")
+        data = self._request(
+            "POST",
+            "/topapi/v2/user/get",
+            legacy=True,
+            data={
+                "access_token": self._app_token(application, credential),
+                "userid": userid,
+                "language": "zh_CN",
+            },
+        )
+        result = data.get("result")
+        if data.get("errcode") not in (0, "0") or not isinstance(result, dict):
+            raise DomainError("SOURCE_UNAVAILABLE", "钉钉成员资料尚未核实。")
+        dept_ids = [
+            item for item in (result.get("dept_id_list") or []) if type(item) is int
+        ][:50]
+        # Strip mobile, telephone, email, remark and private profile extensions.
+        return {
+            "userid": self._text(result.get("userid") or userid),
+            "union_id": self._text(result.get("unionid")),
+            "name": self._bounded(result.get("name"), 200) or "",
+            "title": self._bounded(result.get("title"), 200),
+            "dept_ids": dept_ids,
+            "active": bool(result.get("active", True)),
+        }
+
+    def list_todos(
+        self,
+        application,
+        credential,
+        union_id,
+        *,
+        is_done=None,
+        role_types=None,
+        next_token=None,
+    ):
+        """Query the bound user's enterprise DingTalk todos."""
+        uid = self._segment(union_id, "用户 unionId")
+        body = {}
+        if is_done is not None:
+            body["isDone"] = bool(is_done)
+        if role_types:
+            body["roleTypes"] = [list(role_types)]
+        if next_token:
+            body["nextToken"] = self._bounded(next_token, 500)
+        data = self._request(
+            "POST",
+            f"/v1.0/todo/users/{uid}/org/tasks/query",
+            token=self._app_token(application, credential),
+            json=body,
+        )
+        raw_items = data.get("todoCards")
+        if not isinstance(raw_items, list):
+            raw_items = []
+        items = []
+        for entry in raw_items[:_MAX_ITEMS]:
+            if not isinstance(entry, dict):
+                continue
+            task_id = self._bounded(entry.get("taskId"), 200)
+            subject = self._bounded(entry.get("subject"), 500)
+            if not task_id or not subject:
+                continue
+            executors = [
+                value
+                for value in (entry.get("executorIds") or [])
+                if isinstance(value, str) and value
+            ][:20]
+            items.append(
+                {
+                    "task_id": task_id,
+                    "subject": subject,
+                    "done": bool(entry.get("isDone", False)),
+                    "priority": self._opt_int(entry.get("priority")),
+                    "due_time_ms": self._opt_int(entry.get("dueTime")),
+                    "created_time_ms": self._opt_int(entry.get("createdTime")),
+                    "modified_time_ms": self._opt_int(entry.get("modifiedTime")),
+                    "source": self._bounded(entry.get("source"), 100),
+                    "creator_id": self._bounded(entry.get("creatorId"), 200),
+                    "executor_ids": executors,
+                }
+            )
+        return {
+            "items": items,
+            "next_token": self._bounded(data.get("nextToken"), 500),
+            "total_count": self._opt_int(data.get("totalCount")),
+        }
+
+    def create_todo(
+        self,
+        application,
+        credential,
+        union_id,
+        *,
+        subject,
+        description=None,
+        due_time_ms=None,
+        priority=20,
+        executor_union_ids=(),
+        participant_union_ids=(),
+        detail_url=None,
+        source_id=None,
+    ):
+        """Create one DingTalk todo for the bound user; sourceId guards idempotency."""
+        uid = self._segment(union_id, "用户 unionId")
+        clean_subject = self._text(subject.strip(), 500)
+        body = {
+            "subject": clean_subject,
+            "creatorId": uid,
+            "priority": priority,
+            "executorIds": [
+                self._segment(item, "执行人 unionId")
+                for item in (executor_union_ids or (uid,))
+            ],
+        }
+        if description is not None and description.strip():
+            body["description"] = description.strip()[:2000]
+        if due_time_ms is not None:
+            body["dueTime"] = int(due_time_ms)
+        if participant_union_ids:
+            body["participantIds"] = [
+                self._segment(item, "参与人 unionId") for item in participant_union_ids
+            ]
+        if detail_url:
+            checked = self._checked_detail_url(detail_url)
+            body["detailUrl"] = {"pcUrl": checked, "appUrl": checked}
+        if source_id:
+            body["sourceId"] = self._segment(str(source_id), "幂等来源标识")
+        data = self._request(
+            "POST",
+            f"/v1.0/todo/users/{uid}/tasks",
+            token=self._app_token(application, credential),
+            params={"operatorId": uid},
+            json=body,
+        )
+        task_id = self._text(data.get("id"), 200)
+        return {
+            "task_id": task_id,
+            "subject": self._bounded(data.get("subject"), 500) or clean_subject,
+            "done": bool(data.get("done", False)),
+            "priority": self._opt_int(data.get("priority")) or priority,
+            "due_time_ms": self._opt_int(data.get("dueTime")) or due_time_ms,
+            "source_id": self._bounded(data.get("sourceId"), 200) or (
+                str(source_id) if source_id else None
+            ),
+        }
+
+    def update_todo(
+        self,
+        application,
+        credential,
+        union_id,
+        task_id,
+        *,
+        subject=None,
+        description=None,
+        due_time_ms=None,
+        done=None,
+    ):
+        """Update an existing DingTalk todo owned/visible to the bound user."""
+        uid = self._segment(union_id, "用户 unionId")
+        tid = self._segment(task_id, "待办标识")
+        body = {}
+        if subject is not None and subject.strip():
+            body["subject"] = self._text(subject.strip(), 500)
+        if description is not None:
+            body["description"] = description.strip()[:2000]
+        if due_time_ms is not None:
+            body["dueTime"] = int(due_time_ms)
+        if done is not None:
+            body["done"] = bool(done)
+        if not body:
+            raise DomainError("VALIDATION_FAILED", "待办更新至少包含一项变更字段。", 422)
+        data = self._request(
+            "PUT",
+            f"/v1.0/todo/users/{uid}/tasks/{tid}",
+            token=self._app_token(application, credential),
+            params={"operatorId": uid},
+            json=body,
+        )
+        if data.get("result") is False:
+            raise DomainError("SOURCE_UNAVAILABLE", "钉钉待办更新尚未确认成功。")
+        return {
+            "task_id": tid,
+            "updated": True,
+            **({"done": bool(done)} if done is not None else {}),
+            **({"subject": body["subject"]} if "subject" in body else {}),
+        }
+
+    def list_calendar_events(
+        self,
+        application,
+        credential,
+        union_id,
+        *,
+        time_min,
+        time_max,
+        max_results=50,
+        next_token=None,
+    ):
+        """Read the bound user's primary DingTalk calendar events."""
+        uid = self._segment(union_id, "用户 unionId")
+        params = {
+            "timeMin": self._text(time_min, 64),
+            "timeMax": self._text(time_max, 64),
+            "maxResults": max(1, min(int(max_results), _MAX_ITEMS)),
+            "singleEvents": "true",
+        }
+        if next_token:
+            params["nextToken"] = self._bounded(next_token, 500)
+        data = self._request(
+            "GET",
+            f"/v1.0/calendar/users/{uid}/calendars/primary/events",
+            token=self._app_token(application, credential),
+            params=params,
+        )
+        raw_events = data.get("events")
+        if not isinstance(raw_events, list):
+            raw_events = []
+        items = []
+        for entry in raw_events[:_MAX_ITEMS]:
+            if not isinstance(entry, dict):
+                continue
+            event_id = self._bounded(entry.get("id"), 200)
+            if not event_id:
+                continue
+            start_obj = entry.get("start") if isinstance(entry.get("start"), dict) else {}
+            end_obj = entry.get("end") if isinstance(entry.get("end"), dict) else {}
+            location_obj = (
+                entry.get("location") if isinstance(entry.get("location"), dict) else {}
+            )
+            organizer_obj = (
+                entry.get("organizer") if isinstance(entry.get("organizer"), dict) else {}
+            )
+            attendees = entry.get("attendees") if isinstance(entry.get("attendees"), list) else []
+            items.append(
+                {
+                    "event_id": event_id,
+                    "summary": self._bounded(entry.get("summary"), 500) or "（无标题日程）",
+                    "start": self._bounded(
+                        start_obj.get("dateTime") or start_obj.get("date"), 64
+                    ),
+                    "end": self._bounded(end_obj.get("dateTime") or end_obj.get("date"), 64),
+                    "status": self._bounded(entry.get("status"), 64),
+                    "is_all_day": bool(entry.get("isAllDay", False)),
+                    "location": self._bounded(location_obj.get("displayName"), 200),
+                    "organizer_name": self._bounded(organizer_obj.get("displayName"), 200),
+                    "attendee_count": len(attendees),
+                }
+            )
+        return {
+            "items": items,
+            "next_token": self._bounded(data.get("nextToken"), 500),
+        }
+
+    def list_departments(self, application, credential, *, dept_id=1):
+        """Read sub-departments from the corporate DingTalk directory."""
+        data = self._request(
+            "POST",
+            "/topapi/v2/department/listsub",
+            legacy=True,
+            data={
+                "access_token": self._app_token(application, credential),
+                "dept_id": int(dept_id),
+                "language": "zh_CN",
+            },
+        )
+        raw_items = data.get("result")
+        if data.get("errcode") not in (0, "0") or not isinstance(raw_items, list):
+            raise DomainError("SOURCE_UNAVAILABLE", "钉钉部门列表尚未核实。")
+        items = []
+        for entry in raw_items[:_MAX_ITEMS]:
+            if not isinstance(entry, dict) or type(entry.get("dept_id")) is not int:
+                continue
+            items.append(
+                {
+                    "dept_id": entry["dept_id"],
+                    "name": self._bounded(entry.get("name"), 200) or "",
+                    "parent_id": self._opt_int(entry.get("parent_id")),
+                }
+            )
+        return items
+
+    def list_department_members(self, application, credential, *, dept_id=1, cursor=0, size=50):
+        """Read non-sensitive member directory entries for a DingTalk department."""
+        data = self._request(
+            "POST",
+            "/topapi/v2/user/list",
+            legacy=True,
+            data={
+                "access_token": self._app_token(application, credential),
+                "dept_id": int(dept_id),
+                "cursor": max(0, int(cursor)),
+                "size": max(1, min(int(size), 100)),
+                "language": "zh_CN",
+            },
+        )
+        result = data.get("result")
+        if data.get("errcode") not in (0, "0") or not isinstance(result, dict):
+            raise DomainError("SOURCE_UNAVAILABLE", "钉钉部门成员名录尚未核实。")
+        raw_list = result.get("list") if isinstance(result.get("list"), list) else []
+        items = []
+        for entry in raw_list[:_MAX_ITEMS]:
+            if not isinstance(entry, dict):
+                continue
+            userid = self._bounded(entry.get("userid"), 200)
+            if not userid:
+                continue
+            # Strictly exclude mobile, telephone, email, job_number, remark, avatar.
+            dept_ids = [
+                item for item in (entry.get("dept_id_list") or []) if type(item) is int
+            ][:50]
+            items.append(
+                {
+                    "userid": userid,
+                    "union_id": self._bounded(entry.get("unionid"), 200),
+                    "name": self._bounded(entry.get("name"), 200) or "",
+                    "title": self._bounded(entry.get("title"), 200),
+                    "dept_ids": dept_ids,
+                    "active": bool(entry.get("active", True)),
+                }
+            )
+        return {
+            "items": items,
+            "has_more": bool(result.get("has_more", False)),
+            "next_cursor": self._opt_int(result.get("next_cursor")),
+        }

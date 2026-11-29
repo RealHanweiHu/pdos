@@ -232,13 +232,36 @@ def _build_mapping(
     return mapping, headers
 
 
-def _row_ref(artifact_id: UUID, artifact_revision: int, line: int, quote: str) -> dict:
+def _verbatim_quote(cell_text: str, raw_lines: list[str] | None, line_no: int) -> str:
+    """Return a non-empty verbatim substring guaranteed to match lines[line_no - 1]."""
+    candidate = next(
+        (part.strip() for part in cell_text.splitlines() if part.strip()),
+        cell_text.strip(),
+    )[:500]
+    if raw_lines is not None and 1 <= line_no <= len(raw_lines):
+        raw_line = raw_lines[line_no - 1]
+        if candidate and candidate in raw_line:
+            return candidate
+        fallback = raw_line[:500].strip()
+        if fallback and fallback in raw_line:
+            return fallback
+        return raw_line[:500]
+    return candidate
+
+
+def _row_ref(
+    artifact_id: UUID,
+    artifact_revision: int,
+    line: int,
+    quote: str,
+    raw_lines: list[str] | None = None,
+) -> dict:
     return {
         "type": "artifact",
         "id": str(artifact_id),
         "version": artifact_revision,
         "line": line,
-        "quote": quote[:500],
+        "quote": _verbatim_quote(quote, raw_lines, line),
     }
 
 
@@ -255,6 +278,8 @@ def parse_market_table(
     default_currency: str | None = None,
     default_observed_on: str | None = None,
     max_rows: int = 100,
+    raw_lines: list[str] | None = None,
+    source_visibility: str | None = None,
 ) -> dict:
     """Pure deterministic conversion from a parsed Table into preview rows & KnowledgeAdd drafts."""
     selected_sheet = sheet if sheet in table.cells else (table.sheets[0] if table.sheets else None)
@@ -311,13 +336,17 @@ def parse_market_table(
                     }
                 )
                 continue
-            first_cell = next(iter(row_cells.values()))
-            row_quote = " | ".join(
-                f"{headers.get(c, c)}={cell.text.strip()}"
-                for c, cell in sorted(row_cells.items())
-                if cell.text.strip()
+            row_quote = (
+                raw_lines[model_cell.line - 1].strip()
+                if table.format == "csv"
+                and raw_lines is not None
+                and 1 <= model_cell.line <= len(raw_lines)
+                and raw_lines[model_cell.line - 1].strip()
+                else model_cell.text.strip()
             )
-            ref = _row_ref(table.artifact_id, table.artifact_revision, first_cell.line, row_quote)
+            ref = _row_ref(
+                table.artifact_id, table.artifact_revision, model_cell.line, row_quote, raw_lines
+            )
 
             prices = []
             price_cell = cell_val(row_cells, "price")
@@ -375,7 +404,8 @@ def parse_market_table(
                                 table.artifact_id,
                                 table.artifact_revision,
                                 price_cell.line,
-                                f"{brand} {model}: {price_cell.text.strip()}",
+                                price_cell.text,
+                                raw_lines,
                             ),
                         }
                     )
@@ -398,7 +428,8 @@ def parse_market_table(
                             table.artifact_id,
                             table.artifact_revision,
                             pcell.line,
-                            f"{pcol['column_name']}={pcell.text.strip()}",
+                            pcell.text,
+                            raw_lines,
                         ),
                     }
                 )
@@ -444,6 +475,9 @@ def parse_market_table(
         return {
             "converter": CONVERTER,
             "mode": mode,
+            "format": table.format,
+            "sheets": [s for s in table.sheets if s is not None],
+            "source_visibility": source_visibility,
             "artifact_id": str(table.artifact_id),
             "artifact_revision": table.artifact_revision,
             "sheet": selected_sheet,
@@ -500,7 +534,7 @@ def parse_market_table(
                     "message": f"第 {row_num} 行评分无法解析，保留为空。",
                 }
             )
-        ref = _row_ref(table.artifact_id, table.artifact_revision, qcell.line, quote)
+        ref = _row_ref(table.artifact_id, table.artifact_revision, qcell.line, quote, raw_lines)
         entry = {
             "row": row_num,
             "locator": _cell_locator(table, selected_sheet, row_num, mapping.get("quote")),
@@ -547,6 +581,9 @@ def parse_market_table(
     return {
         "converter": CONVERTER,
         "mode": mode,
+        "format": table.format,
+        "sheets": [s for s in table.sheets if s is not None],
+        "source_visibility": source_visibility,
         "artifact_id": str(table.artifact_id),
         "artifact_revision": table.artifact_revision,
         "sheet": selected_sheet,
@@ -567,7 +604,9 @@ def parse_market_table(
     }
 
 
-def read_category_table(session, ctx, artifact_id: UUID, expected_revision: int) -> Table:
+def _read_category_table_with_meta(
+    session, ctx, artifact_id: UUID, expected_revision: int
+) -> tuple[Table, list[str], str]:
     """Read a category-visible uploaded CSV/XLSX original through ACL and security checks."""
     from pdos_next.core.service import source_for
     from pdos_next.originals.access import require_original
@@ -596,13 +635,21 @@ def read_category_table(session, ctx, artifact_id: UUID, expected_revision: int)
     if not any(table.cells.values()):
         raise DomainError("EMPTY_CONTENT", "原件没有可导入的单元格。", 422)
     table.artifact_id, table.artifact_revision = artifact.id, artifact.revision
+    return table, lines, original.visibility
+
+
+def read_category_table(session, ctx, artifact_id: UUID, expected_revision: int) -> Table:
+    """Read a category-visible uploaded CSV/XLSX original through ACL and security checks."""
+    table, _, _ = _read_category_table_with_meta(session, ctx, artifact_id, expected_revision)
     return table
 
 
 def preview_market_import(session, ctx, payload: MarketImportPreviewInput) -> dict:
-    from .category_models import ParameterCurrent
+    from .category_models import ParameterCurrent, ParameterVersion
 
-    table = read_category_table(session, ctx, payload.artifact_id, payload.expected_revision)
+    table, raw_lines, source_visibility = _read_category_table_with_meta(
+        session, ctx, payload.artifact_id, payload.expected_revision
+    )
     resolved_params = []
     if payload.parameter_columns:
         current = {
@@ -611,6 +658,15 @@ def preview_market_import(session, ctx, payload: MarketImportPreviewInput) -> di
                 select(ParameterCurrent).where(ParameterCurrent.category_id == ctx.category_id)
             )
         }
+        units = {
+            (row.parameter_id, row.version): row.unit
+            for row in session.scalars(
+                select(ParameterVersion).where(
+                    ParameterVersion.category_id == ctx.category_id,
+                    ParameterVersion.parameter_id.in_(list(current)),
+                )
+            )
+        } if current else {}
         for spec in payload.parameter_columns:
             version = current.get(spec.parameter_id)
             if version is None:
@@ -619,12 +675,16 @@ def preview_market_import(session, ctx, payload: MarketImportPreviewInput) -> di
                     f"参数 {spec.parameter_id} 不属于当前品类的已发布参数字典。",
                     403,
                 )
+            canonical_unit = units.get((spec.parameter_id, version))
+            resolved_unit = canonical_unit if spec.unit is None else spec.unit
+            if resolved_unit != canonical_unit:
+                raise DomainError("VALIDATION_FAILED", "单位与所引参数版本不一致。", 422)
             resolved_params.append(
                 {
                     "column_name": spec.column_name,
                     "parameter_id": spec.parameter_id,
                     "parameter_version": version,
-                    "unit": spec.unit,
+                    "unit": resolved_unit,
                     "condition_note": spec.condition_note,
                     "nature": spec.nature,
                 }
@@ -641,4 +701,6 @@ def preview_market_import(session, ctx, payload: MarketImportPreviewInput) -> di
         default_currency=payload.default_currency,
         default_observed_on=payload.default_observed_on,
         max_rows=payload.max_rows,
+        raw_lines=raw_lines,
+        source_visibility=source_visibility,
     )

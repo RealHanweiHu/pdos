@@ -31,6 +31,9 @@ READS = frozenset(
         "category.market_table.preview",
         "category.parameters.list",
         "category.competitors.list",
+        "dingtalk.todos.read",
+        "dingtalk.calendar.read",
+        "dingtalk.directory.read",
         "platform.read",
         "build.read",
         "build.lot.read",
@@ -84,10 +87,16 @@ COMPUTE = frozenset(
         "calc.derivation_diff",
     }
 )
-# P202/P217: specialist compute/reference/import reads are only disclosed and
-# authorized once an enabled skill declaring them is loaded.
+# P202/P217/P220: specialist compute/reference/import/external-channel reads are only
+# disclosed and authorized once an enabled skill declaring them is loaded.
 SKILL_GATED_READS = COMPUTE | frozenset(
-    {"work.reference.checklist.read", "category.market_table.preview"}
+    {
+        "work.reference.checklist.read",
+        "category.market_table.preview",
+        "dingtalk.todos.read",
+        "dingtalk.calendar.read",
+        "dingtalk.directory.read",
+    }
 )
 # These contracts are implemented by M3. Their execution port remains absent until the
 # owner adds the actual payload schema/command to the one common registry.
@@ -120,6 +129,7 @@ def default_registry():
     from pdos_next.domain.projects.npi.checklist import ChecklistInput
 
     from .category_candidate import CategoryCandidateInput
+    from .dingtalk_reads import SCHEMAS as DINGTALK_SCHEMAS
     from .domain_reads import SCHEMAS
     from .m3_calculators import SCHEMAS as COMPUTE_SCHEMAS
     from .m3_definition_diff import SCHEMAS as DEFINITION_SCHEMAS
@@ -135,6 +145,7 @@ def default_registry():
         "conversation.history": HistoryInput,
         "memory.search": MemorySearchInput,
         **SCHEMAS,
+        **DINGTALK_SCHEMAS,
         **COMPUTE_SCHEMAS,
         **OBJECT_SCHEMAS,
         **COMPARE_SCHEMAS,
@@ -194,7 +205,7 @@ def default_registry():
                 "READ",
                 taint="external" if name in RESEARCH
                 or name in {"work.reference.checklist.read", "category.market_table.preview"}
-                or name.startswith(("evidence.", "assistant.", "analysis."))
+                or name.startswith(("evidence.", "assistant.", "analysis.", "dingtalk."))
                 else "trusted",
                 isolations=isolations(name),
                 subtask=name in {"evidence.extract", "assistant.compare", "assistant.extract"},

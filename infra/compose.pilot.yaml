@@ -1,29 +1,47 @@
 # PDOS Next — Pilot Light-Cloud Single-Host Compose (D210 Scheme A / P210)
 #
 # Deployment posture:
-# - One Alibaba Cloud Light Application Server / ECS runs all containers via Docker Compose.
+# - One Alibaba Cloud ECS (recommended, supports Instance RAM Role + VPC KMS) or
+#   Light Application Server runs all containers via Docker Compose.
 # - Host Nginx (infra/nginx/pdos-pilot.conf) terminates public HTTPS and overwrites X-Real-IP.
 # - PostgreSQL, Temporal, SearXNG, FastAPI, and /ops/metrics are NEVER exposed publicly.
+# - PostgreSQL uses pgvector/pgvector:0.8.6-pg16-bookworm (required by migration s0_0836)
+#   and boots least-privilege roles + Temporal DBs via infra/postgres/init-pilot-db.sh.
 # - Temporal uses the same PostgreSQL 16 instance with separate databases and 30d retention (P78/D88).
 # - All model, Tavily, Firecrawl, and DingTalk app credentials stay in Aliyun KMS (zero secrets in JSON/Compose).
 #
 # Usage (only after explicit deployment authorization):
-#   cp infra/pilot.env.example /etc/pdos/pilot.env
-#   docker compose -f infra/compose.pilot.yaml --env-file /etc/pdos/pilot.env up -d
+#   cp infra/pilot.env.example /etc/pdos/pilot.env && chmod 600 /etc/pdos/pilot.env
+#   docker compose -f infra/compose.pilot.yaml --env-file /etc/pdos/pilot.env up -d postgres temporal searxng
+#   docker compose -f infra/compose.pilot.yaml --env-file /etc/pdos/pilot.env --profile ops run --rm migrate
+#   docker compose -f infra/compose.pilot.yaml --env-file /etc/pdos/pilot.env up -d --build api worker web
 
 name: pdos-pilot
 
 services:
   postgres:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:0.8.6-pg16-bookworm
     restart: unless-stopped
+    command:
+      - postgres
+      - -c
+      - max_locks_per_transaction=256
     environment:
       POSTGRES_USER: ${POSTGRES_SUPERUSER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?Set POSTGRES_SUPERUSER_PASSWORD in pilot.env}
       POSTGRES_DB: ${POSTGRES_BUSINESS_DB:-pdos_next}
+      PDOS_APP_PASSWORD: ${PDOS_APP_PASSWORD:?Set PDOS_APP_PASSWORD in pilot.env}
+      PDOS_AUTH_PASSWORD: ${PDOS_AUTH_PASSWORD:?Set PDOS_AUTH_PASSWORD in pilot.env}
+      PDOS_DISPATCH_PASSWORD: ${PDOS_DISPATCH_PASSWORD:?Set PDOS_DISPATCH_PASSWORD in pilot.env}
+      PDOS_MIGRATE_PASSWORD: ${PDOS_MIGRATE_PASSWORD:?Set PDOS_MIGRATE_PASSWORD in pilot.env}
+      TEMPORAL_POSTGRES_USER: ${TEMPORAL_POSTGRES_USER:-temporal_app}
+      TEMPORAL_POSTGRES_PASSWORD: ${TEMPORAL_POSTGRES_PASSWORD:?Set TEMPORAL_POSTGRES_PASSWORD in pilot.env}
+      TEMPORAL_DB: ${TEMPORAL_DB:-temporal}
+      TEMPORAL_VISIBILITY_DB: ${TEMPORAL_VISIBILITY_DB:-temporal_visibility}
       TZ: Asia/Shanghai
     volumes:
       - pdos_pg_data:/var/lib/postgresql/data
+      - ./postgres/init-pilot-db.sh:/docker-entrypoint-initdb.d/01-init-pilot-db.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_SUPERUSER:-postgres} -d ${POSTGRES_BUSINESS_DB:-pdos_next}"]
       interval: 10s
@@ -42,16 +60,17 @@ services:
       DB: postgres12
       DB_PORT: 5432
       POSTGRES_SEEDS: postgres
-      POSTGRES_USER: ${TEMPORAL_POSTGRES_USER:?Set TEMPORAL_POSTGRES_USER in pilot.env}
+      POSTGRES_USER: ${TEMPORAL_POSTGRES_USER:-temporal_app}
       POSTGRES_PWD: ${TEMPORAL_POSTGRES_PASSWORD:?Set TEMPORAL_POSTGRES_PASSWORD in pilot.env}
       DBNAME: ${TEMPORAL_DB:-temporal}
       VISIBILITY_DBNAME: ${TEMPORAL_VISIBILITY_DB:-temporal_visibility}
+      SKIP_DB_CREATE: "true"
       DEFAULT_NAMESPACE: ${PDOS_TEMPORAL_NAMESPACE:-pdos-pilot}
       DEFAULT_NAMESPACE_RETENTION: 30d
       SKIP_DEFAULT_NAMESPACE_CREATION: "false"
     ports:
       # Localhost-only for operator workflow_replay_check.py and ops probe.
-      - "127.0.0.1:7233:7233"
+      - "127.0.0.1:${PDOS_TEMPORAL_HOST_PORT:-7233}:7233"
     networks:
       - internal
 
@@ -63,6 +82,24 @@ services:
     volumes:
       - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
       - pdos_searxng_cache:/var/cache/searxng
+    networks:
+      - internal
+
+  migrate:
+    profiles: [ops]
+    build:
+      context: ..
+      dockerfile: infra/docker/server.Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command:
+      - alembic
+      - upgrade
+      - head
+    environment:
+      MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:?Set MIGRATION_DATABASE_URL in pilot.env}
+      TZ: Asia/Shanghai
     networks:
       - internal
 
@@ -93,15 +130,26 @@ services:
       PDOS_WORKFLOWS_ENABLED: "1"
       PDOS_TENANT_RUNTIME_CONFIG: /etc/pdos/tenant-runtime.json
       PDOS_METRICS_TOKEN: ${PDOS_METRICS_TOKEN:-}
+      PDOS_ANALYSIS_SANDBOX_IMAGE_ID: ${PDOS_ANALYSIS_SANDBOX_IMAGE_ID:-}
+      # P221 host-vault encrypted secret store (zero-cost pilot KMS backend)
+      PDOS_HOST_VAULT_DIR: /etc/pdos/vault
+      PDOS_HOST_VAULT_KEY_FILE: /etc/pdos/vault-key/master.key
+      # Aliyun KMS credential chain (optional when kms.mode is aliyun-kms)
+      ALIBABA_CLOUD_ECS_METADATA: ${ALIBABA_CLOUD_ECS_METADATA:-}
+      ALIBABA_CLOUD_ACCESS_KEY_ID: ${ALIBABA_CLOUD_ACCESS_KEY_ID:-}
+      ALIBABA_CLOUD_ACCESS_KEY_SECRET: ${ALIBABA_CLOUD_ACCESS_KEY_SECRET:-}
+      ALIBABA_CLOUD_SECURITY_TOKEN: ${ALIBABA_CLOUD_SECURITY_TOKEN:-}
       TZ: Asia/Shanghai
     volumes:
       - ${PDOS_TENANT_RUNTIME_HOST_PATH:-/etc/pdos/tenant-runtime.json}:/etc/pdos/tenant-runtime.json:ro
+      - ${PDOS_HOST_VAULT_HOST_DIR:-/etc/pdos/vault}:/etc/pdos/vault
+      - ${PDOS_HOST_VAULT_KEY_HOST_DIR:-/etc/pdos/vault-key}:/etc/pdos/vault-key:ro
       - pdos_objects:/var/lib/pdos/objects
       - pdos_research:/var/lib/pdos/research
       - pdos_mcp:/var/lib/pdos/mcp
     ports:
       # Localhost-only: host Nginx routes ONLY signed DingTalk webhook; ops probe hits /health and /ops/metrics.
-      - "127.0.0.1:8898:8898"
+      - "127.0.0.1:${PDOS_API_HOST_PORT:-8898}:8898"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8898/health', timeout=3)"]
       interval: 15s
@@ -139,15 +187,26 @@ services:
       PDOS_TENANT_RUNTIME_CONFIG: /etc/pdos/tenant-runtime.json
       PDOS_METRICS_TOKEN: ${PDOS_METRICS_TOKEN:-}
       PDOS_WORKER_METRICS_ADDRESS: 0.0.0.0:9464
+      PDOS_ANALYSIS_SANDBOX_IMAGE_ID: ${PDOS_ANALYSIS_SANDBOX_IMAGE_ID:-}
+      # P221 host-vault encrypted secret store (read-only mount on worker)
+      PDOS_HOST_VAULT_DIR: /etc/pdos/vault
+      PDOS_HOST_VAULT_KEY_FILE: /etc/pdos/vault-key/master.key
+      # Aliyun KMS credential chain (optional when kms.mode is aliyun-kms)
+      ALIBABA_CLOUD_ECS_METADATA: ${ALIBABA_CLOUD_ECS_METADATA:-}
+      ALIBABA_CLOUD_ACCESS_KEY_ID: ${ALIBABA_CLOUD_ACCESS_KEY_ID:-}
+      ALIBABA_CLOUD_ACCESS_KEY_SECRET: ${ALIBABA_CLOUD_ACCESS_KEY_SECRET:-}
+      ALIBABA_CLOUD_SECURITY_TOKEN: ${ALIBABA_CLOUD_SECURITY_TOKEN:-}
       TZ: Asia/Shanghai
     volumes:
       - ${PDOS_TENANT_RUNTIME_HOST_PATH:-/etc/pdos/tenant-runtime.json}:/etc/pdos/tenant-runtime.json:ro
+      - ${PDOS_HOST_VAULT_HOST_DIR:-/etc/pdos/vault}:/etc/pdos/vault:ro
+      - ${PDOS_HOST_VAULT_KEY_HOST_DIR:-/etc/pdos/vault-key}:/etc/pdos/vault-key:ro
       - pdos_objects:/var/lib/pdos/objects
       - pdos_research:/var/lib/pdos/research
       - pdos_mcp:/var/lib/pdos/mcp
     ports:
       # Localhost-only for ops probe when PDOS_METRICS_TOKEN (>=32 chars) is set.
-      - "127.0.0.1:9464:9464"
+      - "127.0.0.1:${PDOS_WORKER_METRICS_HOST_PORT:-9464}:9464"
     networks:
       - internal
 
@@ -165,7 +224,7 @@ services:
       TZ: Asia/Shanghai
     ports:
       # Localhost-only: host Nginx terminates HTTPS and proxies public traffic here.
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${PDOS_WEB_HOST_PORT:-3000}:3000"
     networks:
       - internal
 

@@ -3082,6 +3082,8 @@ availability=not_applicable（须写理由）只豁免值未知/冲突条件；i
 
 ### P218 小Pai 终局架构升维：PDOS Agent OS 七大支柱与目录化 Skill Bundle OS（2026-11-27 定，用户确认纳入清单；升维取代 P215，清单 D780–D793）
 
+> 2026-11-27 已由 [P219](#p219) 逐项评估修订：资格按层处理（取消“零资格失效”）、`HostPorts` 保留、子任务等基线更正、按试点时点重排为 H1–H3。下文保留原决定以供追溯，冲突处以 P219 为准。
+
 - 起因：在 P215 渐进式规划落盘后，逐行对照源码复核发现 5 处直接冲突或重复（① `test_architecture.py` 硬限 `agent/kernel/ <= 20` 文件且 `graph.py` 已有 `HostPorts`/`hooks`，叠加第二套 Hook 框架会冲突；② 将 27 项 `human_only` 物理删出注册表会破坏契约覆盖与历史回放；③ `providers/agent_client.py` 已对 Anthropic 打好双 `cache_control: ephemeral` 断点，属于重复规划；④ 无序微压缩与 D591 批清理防缓存抖动及证据 fail-closed 保护存在张力；⑤ 技能单文件混放契约与文案导致“改一个字废除全租户 T0 资格”）。随后在 2026-11-27 讨论中，用户明确要求**不背历史兼容包袱、按第一性原理终局理想态规划小Pai Harness 与 Skill 体系**并正式纳入执行清单。
 - 决定：将 [2026-11-26-xiaopai-harness-v2-plan.md](2026-11-26-xiaopai-harness-v2-plan.md) 升维定稿为 **PDOS Agent OS（7 大原生支柱）**，按 **Wave H1–H4（`D780`–`D793`）** 推进：
   1. **能力总线双表解耦（`D780`、`D792`、`D785`）**：彻底拆分 `Domain Command Catalog`（服务 HTTP/页面/审计/历史回放，保留全部命令含 27 项治理与原件生命周期命令，修正 P215 物理删除冲突）与 `Agent Action Space`（`ToolSpec.exposure="human_only"` 彻底移出 Agent 披露与授权）；**Layer 0 收敛为 ≤10 个常驻原语（`<3k token`）**（`workspace.search` / `workspace.inspect` / `artifact.open` / `result.read` / `skill.activate` / `subtask.dispatch` / `ask_user` / `propose_context`，取代 25+ 零散 `*.read`/`*.list` 并淘汰旧 `WireAgentOutput` 通道）；**Layer 1 写动作全面 Ref-First**（通用 `RefProjectionSpec`，扩展 P208 `extraction_ref` 与 P217 `research_ref`）；CI 守门零孤儿门控工具。
@@ -3094,3 +3096,51 @@ availability=not_applicable（须写理由）只豁免值未知/冲突条件；i
 - 不改变：不可协商项 1–7（唯一小Pai 单 Agent、Temporal+LangGraph 唯一路径、零信任服务器授权、AI 零直接写表、不开放主循环任意 Bash/自由代码执行、不自动写 golden-case、付费实模与外部上线须明确授权）；`workflow.patched` 历史兼容红线；`Contract Digest` 变更仍强制触发受影响租户 T0 资格重审（Guidance 文案改动是否独立放行或沿用重审须在 `D781` 实施前按安全边界明示）。
 - 影响：`docs/design/2026-11-26-xiaopai-harness-v2-plan.md`、`docs/design/README.md`、`tasks/ai-native-integrated-todo.md`（`D780`–`D793`）。
 - 判据：规划稿、确认稿 P218、设计索引与整合清单四处口径一致，5 处既有源码冲突均已显式纠正，`validate_contracts.py`（87/105/70）通过。
+
+<a id="p219"></a>
+
+### P219 P218 逐项评估修订：资格按层处理、端口保留、按试点时点重排（2026-11-27 定，Claude 按决策权；修订 P218，清单 D780–D793）
+
+- 起因：对照源码复核 P218 时发现：① 基线有误——子任务已是一个 `xiaopai-subtask` 插件图加 5 个 profile，而非 5 套独立子图；复制 schema 只在 5 个技能（各约 105 行），不是 19 个；37 项无归属门控工具已因 `requires_loaded_skill` 不可见不可调用；账本已按 OpenAI/Anthropic 记缓存读写；`CapabilityTier` 已按隔离类型冻结取档；D591 在约 950 次真实调用中触发 0 次。② “新增品类零资格失效”“Guidance 改动不废资格”与 v1.1 §06.12 冲突：T0 资格绑定技能摘要（含正文）、工具、模型、提示词摘要，改变模型所见内容的改动都会改变行为。③ “Middleware 取代 `HostPorts`”混淆了领域端口（15 个，内核零业务名的依托）与运行钩子（7 个 + `skill_hooks`）；Authority/Verifier/Audit 要查库，必须在 Activity 里跑。④ 14 项按支柱分波，没有度量门槛；改工具/技能/提示词摘要的项目应在试点资格审阅前做完，缺实测压力的项目应等试点轨迹。
+- 决定（[修订后规划稿](2026-11-26-xiaopai-harness-v2-plan.md)）：
+  1. **资格按层处理**：契约、工具、提示词、模型变化照现行规则失效；指引变化使技能退回 T1，对已审阅案例集确定性复放 + 规则评分后由原审阅人一次确认差异即恢复；品类叠加层变化只让该品类退回 T1。P165 不受影响。
+  2. **技能包只放数据**：manifest、`SKILL.md`、`references/`、`evals/`；校验器、`finish_policy`、`preload_when` 实现留在 `domain_bindings` 按 ID 注册。小技能可保留单文件。
+  3. **端口保留、钩子成管线**：`HostPorts` 不取代；运行钩子收成 `before_model`（Workflow 内纯计算）/ `around_tool` / `before_finish`（Activity 内）三个插入点；`test_architecture.py` 的 ≤20 文件换成内核总行数 ≤5,000、单文件 ≤600 行，AST 红线不变。
+  4. **常驻原语做成门面**：`inspect(kind, ref)` 对内逐 kind 分派到现有读规格，保留 `scope_requires`、结果上限与会话历史 ACL 闭包；目标改为固定准入 15,417 → ≤9,000 token 且 P195 同题集工具选择不下降，否则不删旧工具。
+  5. **按证据收窄**：D786 先做骨架 + 句柄，分层编译器等长任务触顶；D790 改为 profile 登记表化，Batch Explore 等真实场景；D793 在 D682 确定性预检之后、只出带引用意见不阻断签核，先在 G0 以合成案例检出率 ≥70%、误报 ≤2/包为推广门槛；D791 拆为门禁/复放（提前）与健康台/回归池（试点后）；同级切流只在同白名单、同档位、同数据类别政策下于模型调用边界发生并记入回执。
+  6. **重排为 H1–H3**：H1 试点前定型（D780、D783、D781、D792、D785 首个技能，D781 与 D792 同一检查点改摘要）；H2 内核整理与可用性（D782、D788、D786①、D784、D787、D791①）；H3 试点数据驱动（D789、D793、D790、D786②、D791②）。
+- 不改变：P218 的不可协商边界、单 Agent、Temporal + LangGraph 唯一路径、`workflow.patched` 回放、零直接写表、不自动写 golden-case；付费语义盲评按次授权。
+- 影响：`docs/design/2026-11-26-xiaopai-harness-v2-plan.md`、`docs/design/README.md`、`tasks/ai-native-integrated-todo.md`（D780–D793 原位改写）。本次只改文档，不动代码。
+- 判据：规划稿、P218/P219、设计索引与清单口径一致；§1 基线数字可由 `default_registry()` 与技能目录复算（203/39/164/37）。
+
+<a id="p220"></a>
+
+### P220 钉钉工作区接入小Pai：待办/日程/通讯录读取、本人确认待办写入与 MCP 快捷预设（2026-11-27 定，依 11-17 授权；扩展 P31、P71、P202、P210）
+
+- 起因：D64（`OfficialAdapter` 宿主接线）已落地且用户确认采用 `https://pdos.beepump.net` 作为公网 HTTPS 入口、并在本机 Keychain 登记企业内部应用凭据，但小Pai 在 PDOS 内尚不能读取用户本人的钉钉待办、日程和企业基础名录，也不能协助准备/确认钉钉待办同步；同时 MCP 管理台手工填写钉钉官方待办 MCP 的 JSON Schema 门槛较高。
+- 决定：
+  1. **D64 本地预览宿主配置（`https://pdos.beepump.net`）**：在本地预览配置 `.local/personal-preview/tenant-runtime.json` 写入 `dingtalk` 块（`public_base_url` 与 `redirect_uri` 同源 HTTPS），应用密钥走 macOS Keychain（`acs:kms:local:0:secret/pdos-dingtalk-app-secret`）；实际云上 Nginx/DNS 部署与真实外发仍守既有批准边界。
+  2. **钉钉企业内部应用协议与工作区服务（`integrations/dingtalk/{official,workspace}.py`）**：
+     - 扩展 `OfficialAdapter`（复用企业内部应用 `client_id` + Keychain/KMS `appSecret` 与 `trust_env=False / follow_redirects=False` / 512 KiB 响应上限，令牌永不出端口）：`user_profile`（`topapi/v2/user/get`，仅取 `unionid`、`name`、`title`、`dept_id_list`，剥离手机号/邮箱）、`list_todos`（`POST /v1.0/todo/users/{unionId}/org/tasks/query`）、`create_todo`（`POST /v1.0/todo/users/{unionId}/tasks`，带 `sourceId` 幂等键，可选 `detailUrl` 须与当前 PDOS `public_base_url` 同源 HTTPS）、`update_todo`（`PUT /v1.0/todo/users/{unionId}/tasks/{taskId}`）、`list_calendar_events`（`GET /v1.0/calendar/users/{unionId}/calendars/primary/events`）、`list_departments` / `list_department_members`（`topapi/v2/department/listsub`、`topapi/v2/user/list`，仅返回非敏感目录字段）。
+     - 新增 `DingTalkWorkspaceService`：一切操作强制绑定当前登录人已激活的 `Binding`（绝不信任模型或请求体传入的 `userid`/`unionid`）；每次出站前经 `policy.egress(session, scope, "dingtalk", ...)` 核对 P26 协议与数据类别；读取结果标记 `taint: "external_untrusted"` 且只透出白名单结构字段；待办创建与更新严格采用**双阶段 T1 确认**（`preview` 生成确定性 `preview_digest`、`confirm` 核验 `preview_digest` 与幂等 `request_key` 后方可执行，并拒绝客户原件及敏感内容直接外发）。
+  3. **小Pai 按需披露只读工具与 `dingtalk_workspace` 技能包（零技能工具面不膨胀）**：
+     - 新增 3 项只读工具 `dingtalk.todos.read`、`dingtalk.calendar.read`、`dingtalk.directory.read`（纳入 P202 `SKILL_GATED_READS` 与 `conversation_acl.CURRENT_ONLY`），零技能首轮固定工具数与前缀缓存零增长；未绑定钉钉或未配置宿主端口时返回显式状态提示，不伪造数据。
+     - 新增技能包 `server/pdos_next/agent/skill_packages/dingtalk_workspace.md`（同步补齐 `evaluation-rubric.md` 细则），声明上述 3 项只读工具并指导小Pai 结合 `my_work.read`、`mcp.tools.list` / `mcp.read` 完成跨 PDOS 与钉钉的待办/日程/成员核对及待办确认引导（绝不静默代写外部待办）。
+  4. **个人 API 与前端工作台 / MCP 钉钉预设**：
+     - `integrations/dingtalk/api.py` 新增 `GET /v1/personal/dingtalk/{todos,calendar,directory}` 与 `POST /v1/personal/dingtalk/todos/{preview,confirm}`，同步登记至 `contracts/auxiliary-operations.json` 并重导 `contracts/openapi.json`；前端 `web/src/features/settings/dingtalk-settings.tsx` 补齐钉钉待办读取、预览确认创建/完成、日程与名录查看以及回调 URL 核对；`mcp-management.tsx` 新增一键填入钉钉官方待办 MCP（`dingtalk-todo`）标准工具 Schema 预设，降低接入 `mcp.dingtalk.com` Streamable HTTP 的配置成本。
+- 不改变：不可协商项 1–7；P31 群聊默认私发与客户资料不出站边界；P202 零技能工具集大小与前缀缓存；`agent/kernel/` 零业务导入与文件上限；真实外发与云上部署须对应明确授权。
+- 影响：`server/pdos_next/integrations/dingtalk/{official,workspace,schemas,api,settings}.py`、`server/pdos_next/agent/domain_bindings/{dingtalk_reads,tools,native_registration,command_usage.json}`、`server/pdos_next/agent/session/conversation_acl.py`、`server/pdos_next/agent/skill_packages/{dingtalk_workspace.md,evaluation-rubric.md}`、`contracts/{auxiliary-operations.json,openapi.json}`、`web/src/lib/{dingtalk,agent-skills}.ts`、`web/src/lib/server/dingtalk-proxy.ts`、`web/src/features/settings/{dingtalk-settings.tsx,model-configuration/mcp-management.tsx,lib/mcp-presets.ts}` 及对应测试。
+- 判据：离线单测覆盖 `OfficialAdapter` 待办/日程/名录 MockTransport 协议与敏感字段剥离、`DingTalkWorkspaceService` 绑定隔离/P26 出站/双阶段确认防重、`dingtalk_workspace` 技能门控与零技能工具面守门；Ruff、`pytest`、`validate_contracts.py`、前端 `tsc`/`eslint`/`.test.mjs` 与 `tools/check_integrations_config.py` 全过。
+
+<a id="p221"></a>
+
+### P221 试点单机零月费加密凭据库 `host-vault`（2026-11-27 定，用户批准；细化 P29、P210）
+
+- 起因：2026-11-27 实查用户阿里云账号确认：阿里云 KMS 1.0 共享版已于 2025-09-30 停服（EOS），账号在 `cn-beijing` 与 `cn-hangzhou` 均为 0 台 KMS 3.0 实例、0 主密钥、0 凭据；新购 KMS 3.0 软件实例月费约 ¥1,000+，对单机试点成本过高，且现有 `local-keychain` 仅支持 macOS Keychain、Linux 容器不可用。用户在 2026-11-27 批准先以零月费宿主机加密凭据库跑通单机试点。
+- 决定：
+  1. **在同一 `TenantRuntime.kms` 接口下新增 `HostVaultKms`（`server/pdos_next/agent/model_configuration/host_vault.py`）**：宿主配置 `kms` 允许 `{"region": "host-vault", "endpoint": "host-vault"}`，凭据引用沿用 `acs:kms:host-vault:0:secret/<name>` 格式，与既有 `SecretSlot`、`ResearchConfiguration`、MCP、钉钉校验规则完全兼容。
+  2. **加密与边界等价于 `AliyunKms`**：采用 AES-256-GCM 认证加密，AAD 强绑定 `pdos-host-vault/v1:<secret_arn>:<version>`；密文库（`/etc/pdos/vault/secrets.enc.json`，权限 `0600`）与独立 256 位主密钥（`/etc/pdos/vault-key/master.key`，权限 `0600`，容器内只读挂载）物理分目录存放；`current_version(arn)` 只读未加密版本元数据、绝不碰主密钥也不解密；`create()` 使用文件锁与原子替换并支持同版本同值幂等核对。明文凭据绝不进入 `tenant-runtime.json`、环境变量、数据库、日志、运行回执或 Temporal Workflow 历史。
+  3. **运维与平滑升级**：`tools/pilot_compose_ops.py` 新增 `vault-init` 与 `vault-set`（经标准输入/无回显写入，不经命令行参数传值），`tools/check_integrations_config.py` 与 `preflight` 识别 `host-vault` 模式；未来规模化启用阿里云 KMS 3.0 时，只需把 `kms` 块和 `secret_arn` 切回云 KMS，业务代码与运行记录零改动。
+- 不改变：不可协商项 1–7；P29 页面管理员写入凭据走 KMS 端口、不落业务表；P210 Compose 单机隔离边界；后续云上部署与真实外发仍须对应明确授权。
+- 影响：`server/pdos_next/agent/model_configuration/{host_vault,host,local_kms}.py`、`infra/{compose.pilot.yaml,pilot.env.example}`、`tools/{check_integrations_config,pilot_compose_ops}.py` 及对应测试。
+- 判据：离线单测覆盖 AES-256-GCM 加解密、AAD 篡改拒绝、`current_version` 零解密、版本错配拒绝、原子创建与幂等复核、`preflight` 与 `check_integrations_config` 识别 `host-vault`，Ruff 与 `validate_contracts.py` 通过。

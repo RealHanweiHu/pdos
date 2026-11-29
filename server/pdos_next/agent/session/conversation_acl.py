@@ -92,6 +92,8 @@ CURRENT_ONLY = frozenset({
     "supply.commitment.read",
     # D675: personal cross-project attention changes continuously; a later turn reads live state.
     "my_work.read",
+    # P220: live external DingTalk personal workspace reads; never frozen as internal ACL copy.
+    "dingtalk.todos.read", "dingtalk.calendar.read", "dingtalk.directory.read",
 })
 
 READ_TOOLS = (ASSISTANT | CATEGORY | OBJECTS | PROJECT.keys() | PROJECT_VIEWS | EVIDENCE

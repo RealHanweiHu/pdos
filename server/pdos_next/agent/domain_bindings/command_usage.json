@@ -387,6 +387,27 @@
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
+    "dingtalk.calendar.read": {
+      "when": "需要查看当前登录人本人在钉钉主日历中的近期日程或排期冲突时调用",
+      "produces": null,
+      "limit": "仅限本人已绑定的钉钉账号，只读、标记 external_untrusted，不读取他人日历。",
+      "tier": "READ",
+      "source": "确认稿 P220"
+    },
+    "dingtalk.directory.read": {
+      "when": "需要核对本企业钉钉部门架构或成员姓名/职位/部门归属时调用",
+      "produces": null,
+      "limit": "仅返回非敏感组织名录字段（不含手机号与邮箱），只读、标记 external_untrusted。",
+      "tier": "READ",
+      "source": "确认稿 P220"
+    },
+    "dingtalk.todos.read": {
+      "when": "需要查看当前登录人本人的钉钉待办列表、核对未完成事项或与 PDOS 任务/承诺对账时调用",
+      "produces": null,
+      "limit": "仅限本人已绑定的钉钉账号，只读、标记 external_untrusted，不修改外部待办。",
+      "tier": "READ",
+      "source": "确认稿 P220"
+    },
     "engineering.bom.revise": {
       "when": "需要发布工程 BOM 新版本时调用，逐行写明物料属性与来源依据",
       "produces": "bom.revised",

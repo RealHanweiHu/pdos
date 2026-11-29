@@ -1,0 +1,39 @@
+# Shared-ECS resource guardrail override for Beijing host 8.140.197.68 (D210 / P210).
+# Use alongside infra/compose.pilot.yaml to cap memory per container so co-hosted
+# ERP Dashboard, CEHub, and CRM workloads are protected from memory contention.
+#
+# Usage:
+#   docker compose -f infra/compose.pilot.yaml -f infra/compose.pilot.shared-ecs.yaml \
+#     --env-file /etc/pdos/pilot.env up -d
+
+services:
+  postgres:
+    mem_limit: 1024m
+    command:
+      - postgres
+      - -c
+      - max_locks_per_transaction=256
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - work_mem=8MB
+      - -c
+      - max_connections=100
+
+  temporal:
+    mem_limit: 768m
+
+  searxng:
+    mem_limit: 256m
+
+  api:
+    mem_limit: 768m
+
+  worker:
+    mem_limit: 1024m
+
+  web:
+    mem_limit: 512m
+
+  probe:
+    mem_limit: 256m

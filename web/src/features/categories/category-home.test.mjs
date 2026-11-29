@@ -32,6 +32,7 @@ function load(filename) {
     : specifier === "@/features/categories/preproject/category-matrix" ? { CategoryMatrix: leaf("CategoryMatrix") }
     : specifier === "@/features/categories/preproject/competitor-segments" ? { CompetitorSegments: leaf("CompetitorSegments") }
     : specifier === "@/features/categories/preproject/standard-match" ? { StandardMatch: leaf("StandardMatch") }
+    : specifier === "@/features/categories/preproject/market-import-sheet" ? { MarketImportSheet: leaf("MarketImportSheet") }
     : specifier.startsWith("@/") ? load(path.join(webRoot, "src", specifier.slice(2)))
     : specifier.startsWith(".") ? load(path.resolve(path.dirname(filename), specifier)) : dependency(specifier);
   loaded._compile(ts.transpileModule(readFileSync(filename, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText, filename);
@@ -128,4 +129,22 @@ test("a refresh hides late records from its earlier read even before effect clea
   elements(tree, e => e.props?.["aria-label"] === "刷新品类资料")[0].props.onClick(); component.render();
   for (const read of pending) read.resolve(read.route.endsWith("/products") ? [] : { items: read.route.includes("/knowledge?") ? knowledge : [], next_cursor: null });
   await tick(); tree = component.render(); assert.doesNotMatch(markup(tree), /合成品牌|合成边界/); assert.match(markup(tree), /正在读取竞品库/);
+});
+test("competitor and voice views open MarketImportSheet in matching mode and scope switch hides it", async () => {
+  const calls = [], component = create(api(calls)); component.render(); component.mount(); await tick();
+  let tree = component.render();
+  const importBtn = elements(tree, e => typeof e.type !== "string" && Array.isArray(e.props?.children) && e.props.children.includes("导入 CSV/XLSX"))[0];
+  assert.ok(importBtn); importBtn.props.onClick(); tree = component.render();
+  let sheet = elements(tree, e => e.props?.initialMode)[0];
+  assert.equal(sheet.props.initialMode, "competitor");
+  assert.equal(sheet.props.categoryId, category);
+  sheet.props.onClose(); tree = component.render();
+  assert.equal(elements(tree, e => e.props?.initialMode).length, 0);
+  switchView(tree, "用户声音"); tree = component.render();
+  const voiceImportBtn = elements(tree, e => typeof e.type !== "string" && Array.isArray(e.props?.children) && e.props.children.includes("导入 CSV/XLSX"))[0];
+  assert.ok(voiceImportBtn); voiceImportBtn.props.onClick(); tree = component.render();
+  sheet = elements(tree, e => e.props?.initialMode)[0];
+  assert.equal(sheet.props.initialMode, "voice");
+  component.setProps({ categoryId: "33333333-3333-4333-8333-333333333333", categoryName: "另一个品类" }); tree = component.render();
+  assert.equal(elements(tree, e => e.props?.initialMode).length, 0);
 });

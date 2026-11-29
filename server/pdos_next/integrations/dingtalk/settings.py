@@ -42,6 +42,7 @@ def view(session, ctx, runtime=None):
                 else {}
             ),
         }
+    public_base_url = getattr(runtime, "public_base_url", None) if runtime is not None else None
     return {
         "principal_id": str(ctx.actor_id),
         "can_manage": admin,
@@ -49,6 +50,23 @@ def view(session, ctx, runtime=None):
         "application": application,
         "group_citations_available": bool(
             runtime and getattr(runtime.adapter, "group_citations", False)
+        ),
+        **(
+            {
+                "public_base_url": public_base_url,
+                "oauth_redirect_uri": f"{public_base_url}/?area=settings&dingtalk_callback=1",
+                **(
+                    {
+                        "events_callback_url": (
+                            f"{public_base_url}/v1/dingtalk/applications/{app.id}/events"
+                        )
+                    }
+                    if app is not None
+                    else {}
+                ),
+            }
+            if admin and isinstance(public_base_url, str) and public_base_url
+            else {}
         ),
         "bindings": [
             {

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { browserApi } from "@/lib/browser-api";
-import { bindingCallback, bindingStorageKey, parseBindStart, parseDingPreview, parseDingSettings, prepareBindStart, removeCallback, validDingBody, type DingApi, type DingBinding, type DingPreview, type DingSettings } from "@/lib/dingtalk";
+import { bindingCallback, bindingStorageKey, parseBindStart, parseDingPreview, parseDingSettings, prepareBindStart, removeCallback, validDingBody, type DingApi, type DingBinding, type DingCalendarEvent, type DingDirectoryView, type DingPreview, type DingSettings, type DingTodoItem, type DingTodoPreview } from "@/lib/dingtalk";
 import { Button } from "@/components/ui/button";
 
 type Pending = { path: string; body: Record<string, unknown> };
@@ -19,6 +19,12 @@ export function DingTalkSettings({ principalId, api = browserApi }: { principalI
   const [form, setForm] = useState(blank), [reason, setReason] = useState("");
   const [receipts, setReceipts] = useState<Receipt[] | null>(null), [runId, setRunId] = useState("");
   const [quotes, setQuotes] = useState(false), [preview, setPreview] = useState<DingPreview | null>(null);
+  const [todos, setTodos] = useState<DingTodoItem[] | null>(null);
+  const [calendar, setCalendar] = useState<DingCalendarEvent[] | null>(null);
+  const [directory, setDirectory] = useState<DingDirectoryView | null>(null);
+  const [todoSubject, setTodoSubject] = useState(""), [todoDescription, setTodoDescription] = useState("");
+  const [todoDue, setTodoDue] = useState(""), [todoPriority, setTodoPriority] = useState<10 | 20 | 30 | 40>(20);
+  const [todoPreview, setTodoPreview] = useState<{ request: Record<string, unknown>; result: DingTodoPreview } | null>(null);
   const active = useRef(true), requestBusy = useRef(false);
   function applyReading(value: DingSettings) {
     if (!active.current) return;
@@ -120,9 +126,84 @@ export function DingTalkSettings({ principalId, api = browserApi }: { principalI
         await refresh(); setNotice("已保存应用登记；运行时是否可用请以当前状态为准。");
       }); }}>
         <p className="subtle">只登记 KMS 凭据引用及版本。不要在这里填写 Client Secret 或令牌。</p>
+        {reading.oauth_redirect_uri && <div className="rounded-lg bg-muted/50 p-3 text-xs space-y-1">
+          <p className="font-medium">钉钉开放平台回调地址核对</p>
+          <p className="break-all">登录回调（OAuth redirect_uri）：<code>{reading.oauth_redirect_uri}</code></p>
+          {reading.events_callback_url && <p className="break-all">机器人 HTTP 接收地址：<code>{reading.events_callback_url}</code></p>}
+        </div>}
         {([ ["corp_id", "企业 CorpId"], ["client_id", "应用 ClientId"], ["robot_code", "机器人 RobotCode"], ["secret_arn", "KMS Secret ARN"], ["secret_version", "KMS 凭据版本"] ] as const).map(([key, label]) => <label key={key} className="block text-sm">{label}<input className="mt-1 block w-full rounded-lg border p-2" required value={form[key]} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}/></label>)}
         <label className="flex gap-2 text-sm"><input type="checkbox" checked={form.active} disabled={!reading.configured && !form.active} onChange={e => setForm(f => ({ ...f, active: e.target.checked }))}/>启用当前登记</label><Button disabled={disabled || form.active && !reading.configured}>保存应用登记</Button>
       </form></details>}
+      <details><summary>钉钉待办、日程与组织名录</summary><div className="mt-3 space-y-3">
+        <p className="subtle">所有读取均绑定当前本人钉钉账号，返回结果标为外部数据；创建或完成钉钉待办须先预览核对再一次确认。</p>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" disabled={disabled || !bound || !reading.configured || !reading.application?.active} onClick={() => void work(async () => {
+            const v = await api<{ items: DingTodoItem[] }>("v1/personal/dingtalk/todos?is_done=false");
+            if (active.current) setTodos(Array.isArray(v.items) ? v.items : []);
+          })}>读取我的钉钉待办（未完成）</Button>
+          <Button variant="outline" disabled={disabled || !bound || !reading.configured || !reading.application?.active} onClick={() => void work(async () => {
+            const v = await api<{ items: DingCalendarEvent[] }>("v1/personal/dingtalk/calendar");
+            if (active.current) setCalendar(Array.isArray(v.items) ? v.items : []);
+          })}>读取近期日程（7 天）</Button>
+          <Button variant="outline" disabled={disabled || !bound || !reading.configured || !reading.application?.active} onClick={() => void work(async () => {
+            const v = await api<DingDirectoryView>("v1/personal/dingtalk/directory");
+            if (active.current) setDirectory(v);
+          })}>读取企业部门与成员</Button>
+        </div>
+        {todos && <div className="space-y-2">
+          <p className="text-sm font-medium">我的钉钉待办 · {todos.length} 条</p>
+          {!todos.length && <p className="subtle">当前没有未完成的钉钉待办。</p>}
+          <ul className="space-y-2">{todos.map(item => <li key={item.task_id} className="rounded-lg border p-3 text-sm flex flex-wrap items-center justify-between gap-2">
+            <div><p className="font-medium">{item.subject}</p><p className="subtle text-xs">{item.done ? "已完成" : "待完成"}{item.due_time_ms ? ` · 截止 ${new Date(item.due_time_ms).toLocaleString("zh-CN")}` : ""}</p></div>
+            {!item.done && <Button size="sm" variant="outline" disabled={disabled} onClick={() => void work(async () => {
+              const req = { action: "update", task_id: item.task_id, done: true };
+              const res = await api<DingTodoPreview>("v1/personal/dingtalk/todos/preview", req);
+              if (active.current) setTodoPreview({ request: req, result: res });
+            })}>预览标记完成</Button>}
+          </li>)}</ul>
+        </div>}
+        {calendar && <div className="space-y-2">
+          <p className="text-sm font-medium">近期钉钉日程 · {calendar.length} 条</p>
+          {!calendar.length && <p className="subtle">未来 7 天暂无日程。</p>}
+          <ul className="space-y-2">{calendar.map(ev => <li key={ev.event_id} className="rounded-lg border p-3 text-sm"><p className="font-medium">{ev.summary}</p><p className="subtle text-xs">{ev.start ?? "未标注开始"} → {ev.end ?? "未标注结束"}{ev.location ? ` · ${ev.location}` : ""}</p></li>)}</ul>
+        </div>}
+        {directory && <div className="space-y-2">
+          <p className="text-sm font-medium">企业组织名录 · {directory.departments.length} 个子部门 · {directory.members.length} 位成员</p>
+          {!!directory.departments.length && <p className="subtle text-xs">部门：{directory.departments.map(d => `${d.name} (#${d.dept_id})`).join("、")}</p>}
+          <ul className="space-y-1 text-sm">{directory.members.map(m => <li key={m.userid} className="rounded-lg border px-3 py-2">{m.name}{m.title ? ` · ${m.title}` : ""}</li>)}</ul>
+        </div>}
+        <div className="rounded-lg border p-3 space-y-3">
+          <p className="text-sm font-medium">新建个人钉钉待办（预览后一次确认）</p>
+          <label className="block text-sm">待办标题<input className="mt-1 block w-full rounded-lg border p-2" maxLength={500} value={todoSubject} onChange={e => setTodoSubject(e.target.value)} placeholder="不要包含客户原件或受限私有资料" /></label>
+          <label className="block text-sm">补充说明（可选）<textarea className="mt-1 block w-full rounded-lg border p-2" rows={2} maxLength={2000} value={todoDescription} onChange={e => setTodoDescription(e.target.value)} /></label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm">截止时间（可选）<input type="datetime-local" className="mt-1 block w-full rounded-lg border p-2" value={todoDue} onChange={e => setTodoDue(e.target.value)} /></label>
+            <label className="block text-sm">优先级<select className="mt-1 block w-full rounded-lg border p-2" value={todoPriority} onChange={e => setTodoPriority(Number(e.target.value) as 10 | 20 | 30 | 40)}><option value={10}>较低</option><option value={20}>普通</option><option value={30}>紧急</option><option value={40}>非常紧急</option></select></label>
+          </div>
+          <Button variant="outline" disabled={disabled || !bound || !reading.configured || !reading.application?.active || !todoSubject.trim()} onClick={() => void work(async () => {
+            const req: Record<string, unknown> = { action: "create", subject: todoSubject.trim(), priority: todoPriority };
+            if (todoDescription.trim()) req.description = todoDescription.trim();
+            if (todoDue) req.due_time = new Date(todoDue).toISOString();
+            const res = await api<DingTodoPreview>("v1/personal/dingtalk/todos/preview", req);
+            if (active.current) setTodoPreview({ request: req, result: res });
+          })}>预览新建钉钉待办</Button>
+        </div>
+        {todoPreview && <div className="rounded-lg border border-primary/40 p-3 space-y-2 text-sm">
+          <p className="font-medium">确认写入钉钉待办 · {todoPreview.result.action === "create" ? "新建" : "更新"}</p>
+          <p className="subtle">{todoPreview.result.notice}</p>
+          <p className="break-all text-xs">预览摘要：{todoPreview.result.preview_digest}</p>
+          <pre className="rounded bg-muted/50 p-2 text-xs overflow-auto">{JSON.stringify(todoPreview.result.payload, null, 2)}</pre>
+          <div className="flex flex-wrap gap-2">
+            <Button disabled={disabled} onClick={() => void work(async () => {
+              await api("v1/personal/dingtalk/todos/confirm", { ...todoPreview.request, preview_digest: todoPreview.result.preview_digest, request_key: crypto.randomUUID() });
+              if (!active.current) return;
+              setTodoPreview(null); setTodoSubject(""); setTodoDescription(""); setTodoDue("");
+              setNotice("钉钉待办已按本人确认写入；请重新读取待办列表核对。");
+            })}>确认写入钉钉待办</Button>
+            <Button variant="outline" disabled={busy} onClick={() => setTodoPreview(null)}>取消预览</Button>
+          </div>
+        </div>}
+      </div></details>
       <details><summary>将已有回答分享到原群</summary><div className="mt-3 space-y-3"><p className="subtle">只处理本人在该群发起的原运行。默认分享正文与 PDOS 继续链接；客户来源派生内容仅给本地链接。</p>
         <label className="block text-sm">原运行 ID<input className="mt-1 block w-full rounded-lg border p-2" value={runId} onChange={e => { setRunId(e.target.value); setPreview(null); }}/></label>
         <label className="flex gap-2 text-sm"><input type="checkbox" checked={quotes} disabled={!reading.group_citations_available || disabled} onChange={e => { setQuotes(e.target.checked); setPreview(null); }}/>包括引文面板</label>{!reading.group_citations_available && <p className="subtle">当前协议无法核实全员受众，不能分享引文面板。</p>}

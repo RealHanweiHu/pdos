@@ -38,7 +38,7 @@ git show archive/pre-restructure-2026-11-01:docs/design/<文件名>
 
 | 文档 | 状态 |
 |---|---|
-| [PDOS Agent OS 与 Skill Bundle OS 终局架构规划](2026-11-26-xiaopai-harness-v2-plan.md) | 终局七大支柱架构已定稿（[P218](2026-10-08-pdos-next-design-confirmation.md#p218)，2026-11-27 升维取代 P215）；Wave H1–H4 拆解见[清单 D780–D793](../../tasks/ai-native-integrated-todo.md#harness-v2-roadmap) |
+| [小Pai Agent OS 与技能包体系规划](2026-11-26-xiaopai-harness-v2-plan.md) | [P218](2026-10-08-pdos-next-design-confirmation.md#p218) 定稿（取代 P215），[P219](2026-10-08-pdos-next-design-confirmation.md#p219) 逐项评估修订并重排为 H1–H3；拆解见[清单 D780–D793](../../tasks/ai-native-integrated-todo.md#harness-v2-roadmap) |
 | [日常问答与企业检索](2026-10-27-xiaopai-daily-assistant-enterprise-rag-design.md) | 实施设计 v0.4；P30–P32 已确认；切片 A–G 已实施（10-28/10-30），余项见[清单 W1](../../tasks/ai-native-integrated-todo.md#debt-board) |
 | [上下文设计](2026-10-28-xiaopai-context-design.md) | v0.2；§13 已确认为 P32；X1–X3 已实施（10-28/10-30），余项见[清单 W1](../../tasks/ai-native-integrated-todo.md#debt-board) |
 | [切片 A / X1 实施交接](2026-10-28-slice-a-x1-implementation-handoff.md) | 已实施（10-28）；代码路径已按 2026-11-01 新目录更新 |

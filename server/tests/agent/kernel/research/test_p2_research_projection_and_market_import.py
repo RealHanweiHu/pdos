@@ -330,8 +330,13 @@ def test_parse_market_table_competitor_csv_and_xlsx():
                 "nature": "claimed",
             }
         ],
+        raw_lines=csv_lines,
+        source_visibility="category",
     )
 
+    assert preview["format"] == "csv"
+    assert preview["sheets"] == []
+    assert preview["source_visibility"] == "category"
     assert preview["summary"] == {
         "total_rows": 4,
         "imported_rows": 3,
@@ -341,8 +346,17 @@ def test_parse_market_table_competitor_csv_and_xlsx():
     issue_codes = {item["code"] for item in preview["issues"]}
     assert {"missing_identity", "invalid_date", "invalid_price"} <= issue_codes
 
-    # Every emitted draft validates strictly against KnowledgeAdd
+    # Every emitted draft validates strictly against KnowledgeAdd and satisfies verbatim line check
     validated = [KnowledgeAdd.model_validate(draft) for draft in preview["drafts"]]
+    for item in validated:
+        for ref in item.source_refs:
+            assert ref.quote in csv_lines[ref.line - 1]
+        for price in item.content["prices"]:
+            ref = price["source_ref"]
+            assert ref["quote"] in csv_lines[ref["line"] - 1]
+        for metric in item.content["metrics"]:
+            ref = metric["source_ref"]
+            assert ref["quote"] in csv_lines[ref["line"] - 1]
     assert validated[0].content["brand"] == "Xiaomi"
     assert validated[0].content["prices"][0]["amount"] == "49.99"
     assert validated[0].content["prices"][0]["currency"] == "USD"
@@ -379,10 +393,18 @@ def test_parse_market_table_competitor_csv_and_xlsx():
     xtable = _xlsx_table(xlsx_lines, locator_map)
     xtable.artifact_id = artifact_id
     xtable.artifact_revision = 1
-    xpreview = parse_market_table(xtable, mode="competitor", default_region="CN")
+    xpreview = parse_market_table(
+        xtable, mode="competitor", default_region="CN", raw_lines=xlsx_lines
+    )
+    assert xpreview["format"] == "xlsx"
+    assert xpreview["sheets"] == ["Competitors"]
     assert xpreview["sheet"] == "Competitors"
     assert len(xpreview["drafts"]) == 1
     xdraft = KnowledgeAdd.model_validate(xpreview["drafts"][0])
+    assert xdraft.source_refs[0].quote in xlsx_lines[xdraft.source_refs[0].line - 1]
+    assert xdraft.content["prices"][0]["source_ref"]["quote"] in xlsx_lines[
+        xdraft.content["prices"][0]["source_ref"]["line"] - 1
+    ]
     assert xdraft.content["brand"] == "小米"
     assert xdraft.content["prices"][0]["currency"] == "CNY"
     assert xdraft.content["prices"][0]["amount"] == "199"

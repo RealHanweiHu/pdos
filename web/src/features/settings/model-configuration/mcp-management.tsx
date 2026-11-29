@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { skillTitle, type SkillReading } from "@/lib/agent-skills";
 import { localDatetime, matchMcpReceipt, mcpPendingKey, mcpStates, parseMcpPending, type McpCommand, type McpDetail, type McpGrant, type McpHistory, type McpIndex, type McpPreview, type McpReceipt, type McpTool } from "@/features/settings/lib/mcp-management";
+import { DINGTALK_TODO_MCP_PRESET } from "@/features/settings/lib/mcp-presets";
 import { proofClockCurrent } from "@/lib/proof-clock";
 import type { WorkspaceTransport } from "@/lib/workspace-api";
 
@@ -117,6 +118,13 @@ export function ConnectedMcpManagement({ api, principalId, categoryId }: { api: 
   }
   const frozen = busy || !!preview || !!pending || broken, canEdit = !!index?.can_edit && !frozen;
   function editTool(item: McpTool) { setToolName(item.name); setDescription(item.description); setToolKind(item.kind); setInputSchema(JSON.stringify(item.input_schema, null, 2)); setOutputSchema(item.output_schema ? JSON.stringify(item.output_schema, null, 2) : ""); setRemoved(old => old.filter(name => name !== item.name)); setToolOpen(true); toolForm.current?.focus(); }
+  function applyDingTalkPreset(toolIndex = 0) {
+    const preset = DINGTALK_TODO_MCP_PRESET, tool = preset.tools[toolIndex] ?? preset.tools[0];
+    if (!selected) setConnectorKey(preset.connectorKey);
+    if (!reason.trim()) setReason(preset.reasonHint);
+    editTool(tool);
+    setNotice(`已填入钉钉待办 MCP 预设（${tool.name}）；请核对 Streamable HTTP 地址与服务器凭据引用后再预览准入。`);
+  }
   function editGrant(item: McpGrant) { setEditingGrant(item); setGrantTool(item.tool); setGrantSkill(item.skill_key ?? ""); setGrantExpiry(localDatetime(item.expires_at)); setExternalWrite(item.allow_external_write && selected?.tools.find(tool => tool.name === item.tool)?.kind === "write"); grantForm.current?.focus(); }
   return <section aria-label="MCP 连接器与工具授权" className="space-y-4 rounded-lg border border-border p-4 sm:p-5">
     <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">MCP 连接器与工具授权</h2><Button variant="outline" disabled={frozen} onClick={() => void run(async current => { await loadIndex(current); if (selected) { const value = await loadDetail(selected.connector.id, current); if (epoch.current === current) configure(value); } })}>刷新 MCP 登记</Button></div>
@@ -130,6 +138,14 @@ export function ConnectedMcpManagement({ api, principalId, categoryId }: { api: 
     {index?.can_edit && <>
       {selected && <Button variant="outline" disabled={frozen} onClick={() => { configure(null); setNotice(""); }}>登记另一个连接器</Button>}
       <fieldset disabled={!canEdit} className="space-y-3 rounded-lg border border-border p-3"><legend className="px-1 font-medium">{selected ? `变更 ${selected.connector.key}` : "登记新连接器"}</legend>
+        <div className="flex flex-wrap items-center gap-2 rounded-lg bg-muted/40 p-2 text-xs">
+          <span className="font-medium">快速填入钉钉待办 MCP 预设：</span>
+          {DINGTALK_TODO_MCP_PRESET.tools.map((presetTool, idx) => (
+            <Button key={presetTool.name} type="button" size="sm" variant="outline" disabled={!canEdit} onClick={() => applyDingTalkPreset(idx)}>
+              {presetTool.name}（{presetTool.kind === "read" ? "只读" : "写入"}）
+            </Button>
+          ))}
+        </div>
         <div className="grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-sm"><span>MCP 服务商标识</span><input className={field} value={connectorKey} disabled={!!selected} maxLength={160} onChange={event => setConnectorKey(event.target.value)} /></label><label className="space-y-1 text-sm"><span>MCP 服务地址</span><input className={field} value={endpoint} maxLength={1000} onChange={event => setEndpoint(event.target.value)} placeholder="https://…/mcp" /></label></div>
         <label className="block space-y-1 text-sm"><span>服务器凭据引用（非密钥）</span><input className={field} value={credentialRef} maxLength={200} autoComplete="off" onChange={event => setCredentialRef(event.target.value)} placeholder={selected ? "留空沿用已登记引用" : "服务器已有的凭据引用"} /></label>
         <p className="text-xs text-muted-foreground">凭据可用性尚未核对，登记不会证明连接成功。每次调用的服务商与资料类别记入回执；已登记有效服务商数据协议的，按协议限制可发送的资料类别。</p>
