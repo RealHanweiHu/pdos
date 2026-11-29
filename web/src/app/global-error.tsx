@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { isChunkLoadError } from "@/lib/chunk-load-error";
 
 const fallbackStyles = `
   :root {
@@ -117,6 +118,8 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const incomplete = isChunkLoadError(error);
+
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -129,7 +132,7 @@ export default function GlobalError({
           <span className="ge-badge">应用恢复</span>
           <h1 className="ge-title">应用暂时无法显示</h1>
           <p className="ge-desc">
-            PDOS 研发工作区在加载页面框架时遇到异常。已保存的数据不受影响，你可以重试当前视图，或重新进入工作台首页。
+            {incomplete ? "页面文件没有下载完整，可能是网络较慢、代理中断，或系统刚更新过。已保存的数据不受影响，请重新加载。" : "PDOS 研发工作区在加载页面框架时遇到异常。已保存的数据不受影响，你可以重试当前视图，或重新进入工作台首页。"}
           </p>
           {error.digest && (
             <p className="ge-digest">参考编号：{error.digest}</p>
@@ -138,9 +141,9 @@ export default function GlobalError({
             <button
               type="button"
               className="ge-btn ge-btn-primary"
-              onClick={() => reset()}
+              onClick={() => incomplete ? window.location.reload() : reset()}
             >
-              重试
+              {incomplete ? "重新加载" : "重试"}
             </button>
             <button
               type="button"

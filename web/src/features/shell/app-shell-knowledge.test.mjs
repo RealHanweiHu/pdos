@@ -33,17 +33,11 @@ const react = { ...React,
   },
 };
 const child = name => Object.defineProperty(function ChildEntry(props) { return React.createElement("div", { "data-entry": name }, props.children); }, "displayName", { value: name });
-const entries = Object.fromEntries(["Button", "ConnectedAutomationRules", "MyWork", "ProjectList", "ProjectCockpit", "CategoryArea", "KnowledgeIndex", "PaiRail", "ObjectSearch"].map(name => [name, child(name)]));
+const entries = Object.fromEntries(["Button", "MyWork", "Inbox", "ProjectList", "ProjectCockpit", "ProjectSets", "CategoryArea", "KnowledgeIndex", "PlatformSettings", "PaiRail", "ObjectSearch"].map(name => [name, child(name)]));
 const browserApi = (...args) => currentEnvironment.api(...args);
 const childModules = {
   "@/components/ui/button": { Button: entries.Button },
-  "@/features/settings/automation-rules": { ConnectedAutomationRules: entries.ConnectedAutomationRules },
-  "@/features/my-work/my-work": { MyWork: entries.MyWork },
-  "@/features/projects/project-list": { ProjectList: entries.ProjectList },
-  "@/features/projects/project-cockpit": { ProjectCockpit: entries.ProjectCockpit },
-  "@/features/categories/category-workspace": { CategoryArea: entries.CategoryArea },
-  "@/features/knowledge/knowledge-index": { KnowledgeIndex: entries.KnowledgeIndex },
-  "@/features/xiaopai/pai-rail": { PaiRail: entries.PaiRail },
+  "@/features/shell/area-entries": entries,
   "@/features/shell/object-search": { ObjectSearch: entries.ObjectSearch },
 };
 const modules = new Map();

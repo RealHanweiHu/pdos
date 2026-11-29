@@ -8,17 +8,11 @@ import { Button } from "@/components/ui/button";
 import { ListSkeleton } from "@/components/ui/list-states";
 import { browserApi } from "@/lib/browser-api";
 import { categoryGuideHref, defaultGlobalLocation, globalAreas, globalHref, normalizeGlobalSearch, productManagementCategories, productManagementHref, projectWorkbenchHref, resolveGlobalLocation, type GlobalArea, type GlobalLocation } from "@/lib/global-navigation";
-import { chooseSettingsSection, PlatformSettings, settingsSections, useSettingsSection } from "@/features/settings/platform-settings";
+import { chooseSettingsSection, settingsSections, useSettingsSection } from "@/features/settings/lib/settings-sections";
 import { SimilarHistoryPaiContext, similarHistoryMaterial } from "@/features/xiaopai/similar-history/similar-history-pai";
-import { Inbox } from "@/features/my-work/inbox";
-import { MyWork } from "@/features/my-work/my-work";
-import { ProjectList } from "@/features/projects/project-list";
 import { projectView } from "@/lib/project-workspace-navigation";
-import { ProjectCockpit } from "@/features/projects/project-cockpit";
-import { CategoryArea } from "@/features/categories/category-workspace";
-import { ProjectSets } from "../projects/project-sets";
-import { KnowledgeIndex } from "@/features/knowledge/knowledge-index";
-import { PaiRail, type PaiContext } from "@/features/xiaopai/pai-rail";
+import { CategoryArea, Inbox, KnowledgeIndex, MyWork, PaiRail, PlatformSettings, ProjectCockpit, ProjectList, ProjectSets } from "@/features/shell/area-entries";
+import type { PaiContext } from "@/features/xiaopai/pai-rail";
 import { ObjectSearch } from "@/features/shell/object-search";
 import { bareEntry, countText, defaultHomeArea, homeWaitMs, readPendingCount, shellPreferences, type ShellPreferences } from "@/features/shell/lib/shell-preferences";
 import { preferencesSavedEvent } from "@/lib/personal-preferences";
@@ -212,14 +206,17 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
 
   useEffect(() => {
     if (auth !== "ready" || location.area !== "category" || new URLSearchParams(window.location.search).get("focus") !== "proposals") return;
-    const frame = requestAnimationFrame(() => {
+    // The category area downloads separately, so its section may appear after this effect runs.
+    let frame = 0, retry: ReturnType<typeof setTimeout> | undefined, attempts = 0;
+    const focusProposals = () => { frame = requestAnimationFrame(() => {
       const section = document.querySelector<HTMLElement>('section[aria-label="立项提案"]');
-      if (!section) return;
+      if (!section) { if (attempts++ < 100) retry = setTimeout(focusProposals, 100); return; }
       section.tabIndex = -1;
       section.scrollIntoView({ block: "start" });
       section.focus({ preventScroll: true });
-    });
-    return () => cancelAnimationFrame(frame);
+    }); };
+    focusProposals();
+    return () => { cancelAnimationFrame(frame); clearTimeout(retry); };
   }, [auth, location]);
 
   function pushAndApply(href: string) {

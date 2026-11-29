@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { ArrowClockwise, House, WarningCircle } from "@phosphor-icons/react";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { isChunkLoadError } from "@/lib/chunk-load-error";
 
 export default function ErrorPage({
   error,
@@ -12,6 +13,8 @@ export default function ErrorPage({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const incomplete = isChunkLoadError(error);
+
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -31,7 +34,7 @@ export default function ErrorPage({
               页面暂时无法显示
             </h1>
             <p className="subtle leading-relaxed">
-              当前页面在渲染时遇到异常。已保存的业务数据不会因此丢失，你可以尝试重新加载，或先返回工作台继续处理其他工作。
+              {incomplete ? "页面文件没有下载完整，可能是网络较慢、代理中断，或系统刚更新过。已保存的业务数据不受影响，请重新加载。" : "当前页面在渲染时遇到异常。已保存的业务数据不会因此丢失，你可以尝试重新加载，或先返回工作台继续处理其他工作。"}
             </p>
           </div>
         </div>
@@ -43,9 +46,9 @@ export default function ErrorPage({
         )}
 
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          <Button type="button" onClick={() => reset()}>
+          <Button type="button" onClick={() => incomplete ? window.location.reload() : reset()}>
             <ArrowClockwise aria-hidden="true" />
-            重试
+            {incomplete ? "重新加载" : "重试"}
           </Button>
           <Link href="/" className={buttonVariants({ variant: "outline" })}>
             <House aria-hidden="true" />

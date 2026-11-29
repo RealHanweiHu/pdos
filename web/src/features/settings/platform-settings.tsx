@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { browserApi } from "@/lib/browser-api";
 import { categoryTransport } from "@/lib/category-transport";
 import { ConnectedModelSettings } from "./model-configuration/connected-settings";
@@ -23,26 +23,9 @@ import { NpiFrameworkSettings } from "./npi-frameworks";
 import { Button } from "@/components/ui/button";
 import { readProjectIndex } from "@/lib/portfolio-reads";
 import { memberRows, readTeams, responsibilityText, type MemberRow, type Participant, type ProjectRef } from "./lib/member-responsibilities";
+import { chooseSettingsSection, settingsSections, useSettingsSection } from "./lib/settings-sections";
 import styles from "./platform-settings.module.css";
 
-/** Settings sections as the sidebar lists them in settings (2026-11-25 design): one personal group, one workspace group. */
-export function settingsSections(administrator: boolean): { group: string; items: (readonly [string, string])[] }[] {
-  return [
-    { group: "我自己", items: [["preferences", "个人偏好"]] },
-    { group: "工作区", items: [...(administrator ? [["accounts", "账户与邀请"] as const] : []), ["members", "成员与范围"], ["roles", "项目角色"], ["calendar", "工作日历"], ["frameworks", "NPI 框架"], ["pai", "小Pai与模型"], ["integrations", "集成与治理"]] },
-  ];
-}
-/** The open section lives in the URL (`?settings=`), so the sidebar and the page stay in step and a reload keeps it. */
-const SETTINGS_EVENT = "pdos:settings-section";
-const readSection = () => new URLSearchParams(window.location.search).get("settings") ?? "preferences";
-function subscribeSection(callback: () => void) { window.addEventListener(SETTINGS_EVENT, callback); window.addEventListener("popstate", callback); return () => { window.removeEventListener(SETTINGS_EVENT, callback); window.removeEventListener("popstate", callback); }; }
-export function useSettingsSection(): string { return useSyncExternalStore(subscribeSection, readSection, () => "preferences"); }
-export function chooseSettingsSection(id: string) {
-  const params = new URLSearchParams(window.location.search);
-  if (id === "preferences") params.delete("settings"); else params.set("settings", id);
-  window.history.replaceState(null, "", `?${params}`);
-  window.dispatchEvent(new Event(SETTINGS_EVENT));
-}
 // Tenant-wide pages: no category scope selector (D214 accounts, D221 working calendar).
 const tenantTabs = new Set(["preferences", "accounts", "calendar", "roles"]);
 function Retained({ active, children }: { active: boolean; children: ReactNode }) {
