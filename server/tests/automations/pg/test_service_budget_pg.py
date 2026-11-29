@@ -86,7 +86,7 @@ def _schedule_root(setup, ref):
         return row.id, row.run_id, row.chain_id
 
 
-def _synthetic_child(setup, ref, parent_run_id, key):
+def _synthetic_child(setup, ref, parent_run_id, key, *, depth=1):
     """Trusted fixture invokes the host owner; it does not fabricate an Outbox receipt."""
     with service_runtime.session(setup.engine, ref) as session:
         grant, _, spec = service_runtime.saved(session, ref, admission=True)
@@ -113,8 +113,32 @@ def _synthetic_child(setup, ref, parent_run_id, key):
             text("SELECT automation_service_start(:attempt)"), {"attempt": attempt_id}
         )
         session.expire(attempt)
-        assert attempt.parent_run_id == parent_run_id and attempt.depth == 1
+        assert attempt.parent_run_id == parent_run_id and attempt.depth == depth
         return attempt_id, run_id, attempt.chain_id, attempt.state, attempt.error_code
+
+
+def test_cross_rule_fanout_cannot_restart_or_outgrow_the_original_chain(setup):
+    wallet = _ready(setup)
+    root_spec = _spec(setup, wallet)
+    root_spec["max_cascade_depth"] = 1
+    _, first = _activate(setup, root_spec)
+    _, second = _activate_second(setup, _spec(setup, wallet))
+    _, root_run, chain = _schedule_root(setup, first)
+    _, child_run, inherited, state, error = _synthetic_child(setup, second, root_run, "child")
+    assert inherited == chain and state == "admitted" and error is None
+    _, run, inherited, state, error = _synthetic_child(setup, first, root_run, "same-rule")
+    assert (run, inherited, state, error) == (None, chain, "suppressed", "SELF_TRIGGERED")
+
+    for index in range(32):
+        _, run, inherited, state, error = _synthetic_child(
+            setup, first, child_run, f"fanout:{index}", depth=2
+        )
+        assert (run, inherited, state, error) == (
+            None, chain, "suppressed", "CASCADE_DEPTH_EXCEEDED",
+        )
+    with Session(setup.admin) as session:
+        actual_runs = session.scalars(select(AgentRun.id).where(AgentRun.tenant_id == setup.tenant))
+        assert set(actual_runs) == {root_run, child_run}
 
 
 def test_actual_service_chain_keeps_unknown_cost_across_rules_and_suppresses_depth(setup):

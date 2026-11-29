@@ -17,8 +17,8 @@ from sqlalchemy import select, text, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.session.models import AgentEvent, AgentRun
 from pdos_next.agent.memory.models import MemorySessionSetting
+from pdos_next.agent.session.models import AgentEvent, AgentRun
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact, ObjectAudience
 from pdos_next.core.service import Context
@@ -129,6 +129,24 @@ def share(setup, project, person, thread_id, request_id, mode, *, acknowledged=F
     )
     assert response.status_code == expect, response.text
     return response.json()
+
+
+def test_shared_thread_without_agent_mention_creates_no_request_run_or_reply(setup):
+    project = create_g0_project(setup, visibility="category")
+    tenant_runs = select(AgentRun.id).where(AgentRun.tenant_id == setup.tenant)
+    with Session(setup.admin) as session:
+        before = set(session.scalars(tenant_runs))
+
+    topic = post_topic(setup, project, setup.human, "小Pai 上次整理的清单在这里。")
+    thread_id = topic["thread"]["id"]
+    post(setup, project, setup.peer, thread_id, f"{h.mention(setup.human, '负责人')} 我已核对。")
+
+    messages = h.thread(setup, project, setup.human, thread_id)["messages"]
+    assert [message["author_id"] for message in messages] == [str(setup.human), str(setup.peer)]
+    assert all(m["agent_request"] is None and m["agent"] is None for m in messages)
+    assert requests(setup, thread_id) == []
+    with Session(setup.admin) as session:
+        assert set(session.scalars(tenant_runs)) == before
 
 
 def test_mention_starts_a_bound_run_in_the_requesters_own_session(setup):

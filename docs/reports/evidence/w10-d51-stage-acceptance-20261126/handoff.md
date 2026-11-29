@@ -127,7 +127,7 @@ PDOS_P13_PERFORMANCE=1 PDOS_P13_DIRECTORY=<证据目录>/p13 server/.venv/bin/py
 
 说明：`contracts/acceptance.json` 现有 70 项，编号是 AT-01..AT-66 加 AT-71..AT-74（AT-67..AT-70 还没写，对应 P82/P83），下表按文件实际编号列出。“本次实际执行”是这次在主线 `47d7e28e` + 本分支上实跑的结果（PG Temporal、拦截器开启的批次以较新的为准）；“自动化已验”只说明模拟场景通过，**不代表**右列的真实模型质量、人工试点或外部系统确认已完成。
 
-按阶段：S0 18 项、S1 29 项、S2 9 项、S3 3 项、S4 10 项、S5 1 项。自动化结论：67 项自动化已验，3 项已验但有缺口（AT-10、AT-43、AT-66，见 §7.1），AT-62 的功能部分已验、p95 按 §5 只是观察。右列有内容的 29 项还需要真实模型、人工试点或外部系统确认，**本次没有做这些确认**；右列为“—”的 41 项，场景本身在合成环境里就能判定。
+按阶段：S0 18 项、S1 29 项、S2 9 项、S3 3 项、S4 10 项、S5 1 项。11-27 检查点的自动化结论：67 项自动化已验，3 项已验但有缺口（AT-10、AT-43、AT-66，见 §7.1 的 11-28 续验），AT-62 的功能部分已验、p95 按 §5 只是观察。右列有内容的 29 项还需要真实模型、人工试点或外部系统确认，**本次没有做这些确认**；右列为“—”的 41 项，场景本身在合成环境里就能判定。
 
 本次实跑的批次（主线 + 本分支）：主干停 LLM 90 个文件 1,054 项、台账 75 个文件 1,142 项、台账补充 44 个文件 1,191 项、PG Temporal 43 个文件 113 项、安静复跑 2 个文件 18 项；去重后 252 个文件，0 失败、0 超时。台账批次里唯一的失败是 `test_knowledge_retrieval_authority_pg.py` 的热延迟用例：失败点是 `_ReadChanged`（读已提交的调用方在读取期间看到快照变化，这是故意设的保护），当时其他批次正往同一个测试库写数据；机器空下来后单独复跑 8/8 通过（[quiet-rerun.json](quiet-rerun.json)）。前端台账测试 46/46 通过（[frontend-ledger-tests.log](frontend-ledger-tests.log)、[frontend-ledger-tests-ts.log](frontend-ledger-tests-ts.log)）。
 
@@ -141,8 +141,8 @@ PDOS_P13_PERFORMANCE=1 PDOS_P13_DIRECTORY=<证据目录>/p13 server/.venv/bin/py
 | AT-06 | S1 | 规格缺少单位或条件 | `categories/preproject/test_g0.py` 23/23✔<br>`categories/derivation_engine/test_derivation.py` 52/52✔<br>`categories/preproject/test_proposal_views.py` 56/56✔<br>`projects/npi/test_definition_freeze_pg.py` 1/1✔ | 自动化已验 | — |
 | AT-07 | S2 | 计划与实际配置不同 | `builds/test_build_execution.py` 60/60✔ | 自动化已验 | — |
 | AT-08 | S2 | 一个Build多批不同配置 | `builds/test_build_execution.py` 60/60✔<br>`manufacturing/trials/test_handlers.py` 45/45✔<br>`manufacturing/trials/test_native_material_owner.py` 27/27✔ | 自动化已验 | — |
-| AT-09 | S2 | 测试中途改固件 | `verification/measurement/test_verifier.py` 87/87✔<br>`verification/launch_v2/test_start_versioned_owner.py` 64/64✔ | 自动化已验 | “允许分段”规则未实现，只走“新 Run”路径（场景允许二选一） |
-| AT-10 | S2 | 旧证据复用到新版本 | `change/coverage/test_scoped_applicability.py` 21/21✔<br>`change/execution/test_native_change_run_verification.py` 14/14✔<br>`quality/capa/test_actual_applicability_owner.py` 43/43✔ | 自动化已验（有缺口） | 缺“旧测试证据跨版本复用”专门命令与测试（缺口） |
+| AT-09 | S2 | 测试中途改固件 | `verification/measurement/test_verifier.py` 87/87✔<br>`verification/launch_v2/test_start_versioned_owner.py` 64/64✔ | 自动化已验 | 已选路径：配置变更后新开 Run，旧 Run 保留原配置与原始读数 |
+| AT-10 | S2 | 旧证据复用到新版本 | `change/coverage/test_scoped_applicability.py` 21/21✔<br>`change/execution/test_native_change_run_verification.py` 16/16✔（11-28）<br>`quality/capa/test_actual_applicability_owner.py` 43/43✔ | 自动化已验（有缺口） | 11-28 已补工程/制造配置升版负向对照；显式采用旧证据的通用命令仍缺，见 §7.1 |
 | AT-11 | S2 | 样件破坏性冲突 | `builds/test_resources/test_rules.py` 37/37✔<br>`builds/test_resources/test_transactions.py` 10/10✔<br>`verification/kernel/test_handlers.py` 79/79✔ | 自动化已验 | — |
 | AT-12 | S2 | 试模前验证策划 | `verification/preparation/test_transactions.py` 11/11✔<br>`manufacturing/preparation/test_preparation.py` 80/80✔<br>`manufacturing/test_tool_trials_pg.py` 5/5✔<br>`manufacturing/test_tool_trials_rules.py` 5/5✔ | 自动化已验 | — |
 | AT-13 | S2 | 样件就绪资料未齐 | `verification/kernel/test_handlers.py` 79/79✔<br>`verification/handoff/test_pure.py` 42/42✔ | 自动化已验 | — |
@@ -175,7 +175,7 @@ PDOS_P13_PERFORMANCE=1 PDOS_P13_DIRECTORY=<证据目录>/p13 server/.venv/bin/py
 | AT-40 | S0 | 相同幂等键不同载荷 | `agent/kernel/test_transactions.py` 10/10✔<br>`core/test_trusted_source_work.py` 21/21✔<br>`builds/professional_authority/test_transactions.py` 27/27✔<br>`manufacturing/test_supply_commitments.py` 6/6✔ | 自动化已验 | — |
 | AT-41 | S0 | 取消与命令并发 | `agent/kernel/test_execution_binding.py` 49/49✔<br>`agent/kernel/test_child_attempt_stop_pg.py` 8/8✔<br>`agent/kernel/test_xiaopai_graph_plugin_pg.py` 20/20✔<br>`agent/kernel/test_mcp_graph_transactions.py` 10/10✔ | 自动化已验 | — |
 | AT-42 | S0 | 撤回遇人工编辑/下游消费 | `agent/kernel/test_public_run_revert.py` 6/6✔<br>`categories/products/test_definition_item_revert_mixed_pg.py` 3/3✔<br>`core/test_trusted_source_work.py` 21/21✔<br>`projects/npi/test_withdrawal_pg.py` 4/4✔ | 自动化已验 | — |
-| AT-43 | S5 | 自动触发风暴 | `automations/rules/test_rules.py` 26/26✔<br>`automations/rules/test_trigger_time.py` 18/18✔<br>`automations/rules/test_service_storage.py` 10/10✔<br>`automations/pg/test_service_budget_pg.py` 1/1✔ | 自动化已验（有缺口） | 缺风暴规模/级联整链与“原关注项聚合”后端用例（缺口） |
+| AT-43 | S5 | 自动触发风暴 | `automations/rules/test_rules.py` 26/26✔<br>`automations/rules/test_trigger_time.py` 18/18✔<br>`automations/rules/test_service_storage.py` 10/10✔<br>`automations/pg/test_service_budget_pg.py` 2/2✔、`test_service_fulfillment_pg.py` 4/4✔（11-28） | 自动化已验（11-28 补验，见 §7.1） | — |
 | AT-44 | S0 | Worker重启恢复 | `agent/kernel/test_worker_process_recovery.py` 3/3✔<br>`workflows/test_graph_plugin_pilot.py` 7/7✔<br>`workflows/test_xiaopai_upgrade.py` 3/3✔ | 自动化已验 | — |
 | AT-45 | S0 | 模型失能 | `ops/test_d51_stop_llm_pg.py` 1/1✔<br>`agent/kernel/test_api.py` 7/7✔<br>`agent/model_configuration/test_configuration.py` 71/71✔<br>`web/src/features/categories/proposals/proposal-create-form.test.mjs` 前端✔ | 自动化已验 | — |
 | AT-46 | S0 | 来源撤回传播 | `originals/test_source_withdraw_pg.py` 5/5✔<br>`core/test_trusted_source_work.py` 21/21✔<br>`categories/preproject/test_standard_match_pg.py` 11/11✔ | 自动化已验 | — |
@@ -198,19 +198,23 @@ PDOS_P13_PERFORMANCE=1 PDOS_P13_DIRECTORY=<证据目录>/p13 server/.venv/bin/py
 | AT-63 | S1 | 试点资格（v1.1） | `agent/kernel/test_skill_qualification.py` 20/20✔<br>`agent/kernel/test_private_drafts.py` 24/24✔ | 自动化已验 | 用户本人 10–20 案审阅记录（租户×技能包×模型版本） |
 | AT-64 | S1 | NPI 框架与自主计划（P33、P41） | `projects/npi/test_framework.py` 9/9✔<br>`projects/npi/test_pump_project_pg.py` 2/2✔<br>`agent/kernel/test_skill_quality_pg.py` 7/7✔<br>`agent/kernel/test_private_drafts_quality_pg.py` 3/3✔<br>`projects/npi/test_withdrawal_pg.py` 4/4✔<br>`projects/npi/test_automatic_temporal_pg.py` 4/4✔ | 自动化已验 | 正式框架、真实模型评测、资格审阅、具名验收 |
 | AT-65 | S1 | 项目成员与讨论（P34 第 1–3 项） | `projects/team_pg/test_project_team.py` 11/11✔<br>`projects/discussions_pg/test_discussions.py` 4/4✔<br>`projects/discussions_pg/test_agent_thread.py` 11/11✔<br>`projects/discussions_pg/test_handover_and_tasks.py` 5/5✔ | 自动化已验 | — |
-| AT-66 | S1 | 共享串 @小Pai 与通知（P34 第 4–7 项） | `projects/discussions_pg/test_agent_thread.py` 11/11✔<br>`projects/discussions_pg/test_thread_candidates.py` 4/4✔<br>`automations/rules/test_service_transport.py` 14/14✔<br>`web/src/lib/discussions.test.mjs` 前端✔ | 自动化已验（有缺口） | 缺“小Pai 不回复未 @ 它的讨论”的直接负向断言（缺口） |
+| AT-66 | S1 | 共享串 @小Pai 与通知（P34 第 4–7 项） | `projects/discussions_pg/test_agent_thread.py` 12/12✔（11-28）<br>`projects/discussions_pg/test_thread_candidates.py` 4/4✔<br>`automations/rules/test_service_transport.py` 14/14✔<br>`web/src/lib/discussions.test.mjs` 前端✔ | 自动化已验（11-28 补验，见 §7.1） | — |
 | AT-71 | S1 | 个人记忆隔离与跨会话回忆（P90） | `agent/memory/test_memory_recall_pg.py` 21/21✔<br>`agent/memory/test_memory_storage_pg.py` 7/7✔<br>`web/src/lib/personal-memory.test.mjs` 前端✔ | 自动化已验 | 真实语料下前 5 条召回质量 |
 | AT-72 | S1 | 记忆写入边界（P90） | `agent/memory/test_memory_candidates_pg.py` 7/7✔<br>`agent/memory/test_memory_work_state_pg.py` 8/8✔<br>`agent/memory/test_memory_notes_pg.py` 11/11✔<br>`knowledge/scope_notes/test_scope_notes_pg.py` 15/15✔ | 自动化已验 | — |
 | AT-73 | S1 | 范围备忘的受众与客户隔离（P90） | `knowledge/scope_notes/test_scope_notes_pg.py` 15/15✔<br>`knowledge/scope_notes/test_scope_note_context_pg.py` 9/9✔<br>`knowledge/scope_notes/test_scope_note_scopes_pg.py` 5/5✔ | 自动化已验 | — |
 | AT-74 | S1 | 记忆不冒充事实（P90） | `agent/memory/test_memory_m3_rules.py` 23/23✔<br>`agent/memory/test_memory_vectors_pg.py` 5/5✔<br>`agent/memory/test_memory_recall_pg.py` 21/21✔<br>`knowledge/scope_notes/test_scope_notes_pg.py` 15/15✔ | 自动化已验 | 真实嵌入服务失败时的表现 |
 
-### 7.1 缺口（自动化也没覆盖到的）
+<a id="d51-mainline-automation"></a>
 
-- **AT-09**：“允许分段”规则没有实现，只有“新开 Run”这条路径有测试；场景允许二选一，暂不算失败，但要在附录 B 里写明选了哪条。
-- **AT-10**：没有“旧测试证据跨版本复用”的专门命令和测试；现有测试只覆盖适用范围判定。
-- **AT-43**：没有风暴规模 / 级联整链和“原关注项聚合”的后端用例；单条规则、触发时间、预算都有测试。
-- **AT-62**：p95 全路径仍按 P13 暂缓；部署环境的采样等 D210。
-- **AT-66**：缺“小Pai 不回复没 @ 它的讨论串”的直接负向断言。
+### 7.1 主线补验与剩余边界（2026-11-28）
+
+主线 `cc9222d4` 加本节 5 个新增用例，在新建 PG16.14 容器 `2691fbef` 上通过 8 个受影响文件的全部 249 项回归（含无需数据库的规则用例）。测试显式绑定 `127.0.0.1:56987/pdos_test`，核对容器、库名与标记；LLM/网络拦截器计数为 0。结束后已销毁本次容器及其匿名卷。[回归输出](mainline-regression-20261128.txt)
+
+- **AT-09** 采用附录 B 的“测试中途变更配置后新开 Run”路径。原 Run、报告和测量保留开始时固定的样件与配置；新配置另行规划、启动和记录 Run。
+- **AT-10** 已复核 v1.1 的证据适用性规则（I07）。变更验证可通过具名映射核对 Run、样件、测试项、方法、固定要求和实施生效配置。增加两个对照，分别只提升目标工程或制造配置的修订号，同一原始证据和映射均以 `FORBIDDEN_SCOPE` 拒绝，原版验证仍可重现。现有 `knowledge.rule.publish` 的适用性评估绑定知识规则发布。通用的“判断旧测试证据可用于不同版本及指定用途”仍缺正式命令来记录差异、采用规则、条件和有效期，正向复用尚待实现。[变更验证测试](../../../../server/tests/change/execution/test_native_change_run_verification.py)
+- **AT-43** 同一承诺 4 个修订的真实 Outbox 事件各递送 16 次。两次调度后持久化 4 个触发、冷却期内仅 1 个 Run，个人注意队列只返回原承诺的 1 个关注项，指向第 4 版。跨规则用例通过受控准入和显式合成父因果输入验证，根深度上限为 1 时，子规则获准一次，同规则自触发被抑制，32 个深度为 2 的分支全部沿用原链并被抑制。[事件与关注项测试](../../../../server/tests/automations/pg/test_service_fulfillment_pg.py)、[级联测试](../../../../server/tests/automations/pg/test_service_budget_pg.py)
+- **AT-66** 两位成员通过项目讨论接口发帖、回复。正文提到“小Pai”、标记另一位成员时，持久化请求为空，租户 Run 集合与发帖前相同，串内仅有两位成员自己的消息。[讨论串测试](../../../../server/tests/projects/discussions_pg/test_agent_thread.py)
+- **AT-62** 全路径 p95 仍按 P13 暂缓，等 D210 部署环境独占采样。
 
 ## 8. 给集成方（本分支没有改清单和合同）
 

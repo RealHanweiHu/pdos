@@ -260,6 +260,28 @@ def test_explicit_applicability_cannot_be_replaced_by_same_project_configuration
         read(native, mappings=mappings)
 
 
+@pytest.mark.parametrize("index", [0, 1], ids=["engineering", "manufacturing"])
+def test_old_run_mapping_does_not_cover_the_next_configuration_revision(native, index):
+    # Keep the object ID, purpose, method, sample, original bytes and named mapping fixed.
+    # Only the effective revision of one target configuration advances.
+    original = read(native)
+    assert original.fact.applicable
+    implemented = list(native.order.implementations)
+    effective = list(native.order.effectivity)
+    old, = implemented[index].outputs
+    successor = old.model_copy(update={"revision": old.revision + 1})
+    implemented[index] = implemented[index].model_copy(update={"outputs": (successor,)})
+    effective[index] = effective[index].model_copy(update={"output_refs": (successor,)})
+    order = native.order.model_copy(update={
+        "implementations": tuple(implemented), "effectivity": tuple(effective),
+    })
+    request = native.request.model_copy(update={"orders": (order,)})
+    with pytest.raises(owner.DomainError, match="实际实施配置") as denied:
+        read(native, request=request, order=order)
+    assert denied.value.code == "FORBIDDEN_SCOPE"
+    assert read(native).fact == original.fact
+
+
 def test_real_build_must_contain_actual_implemented_output_and_not_merely_a_matching_title(native):
     native.build.engineering_configuration_id = uuid4()
     with pytest.raises(owner.DomainError, match="实际项目/双配置"):

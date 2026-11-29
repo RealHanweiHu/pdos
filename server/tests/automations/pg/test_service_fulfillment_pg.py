@@ -16,8 +16,9 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.session.models import AgentRun
+from pdos_next.core.dispatch.outbox import claim_events
 from pdos_next.core.models import now
-from pdos_next.core.service import digest
+from pdos_next.core.service import EVENTS, digest
 from pdos_next.domain.automations import service_runtime
 from pdos_next.domain.projects.fulfillment.models import WorkCommitmentReviewCurrent
 from pdos_next.domain.projects.work.constants import (
@@ -37,6 +38,7 @@ from tests.automations.pg.test_service_relative_pg import (
     _retained_promises,
     _save,
 )
+from tests.my_work.attention_pg.test_work import page
 from tests.projects.fulfillment_pg import test_workflow as fulfillment
 from tests.projects.work_pg import test_workflow as flow
 from tests.projects.work_pg.test_workflow import original_security_work  # noqa: F401
@@ -234,6 +236,60 @@ def _stopped(setup, rule_id, ref, *, admitted_count):
     frozen = _state(setup)
     assert service_runtime.tick(setup.engine, ref)["reason"] == "GOAL_REACHED"
     assert _state(setup) == frozen
+
+
+def test_promise_event_storm_keeps_one_current_attention_item_and_one_cooldown_run(relative_work):
+    work, setup = relative_work, relative_work.setup
+    wallet = _ready(setup)
+    accepted = _accepted(work)
+    spec = _spec(
+        setup, wallet, kind="domain_event",
+        config={"event_types": [EVENTS[COMMIT]], "merge_window_seconds": 0},
+    )
+    spec["cooldown_seconds"] = 3600
+    rule_id, ref = _activate(setup, spec)
+
+    due = now() - timedelta(hours=1)
+    promise = _promise(work, accepted, setup.human, due.isoformat())
+
+    def attention():
+        return [
+            row for row in page(work, "decide")["items"]
+            if row["kind"] == "commitment_due"
+            and row["details"]["work_task_id"] == str(work.task_id)
+        ]
+
+    original, = attention()
+    versions = [promise["subject_id"]]
+    for minutes in (1, 2, 3):
+        promise = _promise(
+            work, accepted, setup.human, (due + timedelta(minutes=minutes)).isoformat(), promise
+        )
+        versions.append(promise["subject_id"])
+
+    events = [
+        event for event in claim_events(setup.dispatch, setup.tenant, limit=100)
+        if event.subject_id in versions and event.event_type == EVENTS[COMMIT]
+    ]
+    assert sorted(event.subject_id for event in events) == sorted(versions)
+    for _ in range(16):
+        for event in events:
+            assert service_runtime.queue_event(setup.engine, ref, event) is not None
+
+    for _ in range(2):
+        assert service_runtime.tick(setup.engine, ref)["state"] == "active"
+    attempts = _attempts(setup, ref["grant_id"])
+    assert len(attempts) == 4
+    assert {a["origin"]["event_id"] for a in attempts} == {e.event_id for e in events}
+    assert [a["state"] for a in attempts].count("queued") == 3
+    assert [a["state"] for a in attempts].count("admitted") == 1
+    assert sum(a["run_id"] is not None for a in attempts) == 1
+    assert reading(setup, rule_id)["rule"]["admitted_count"] == 1
+    current, = attention()
+    assert current["id"] == original["id"]
+    assert current["source"]["id"] == original["source"]["id"]
+    assert current["source"]["version_id"] == promise["subject_id"]
+    assert current["source"]["revision"] == promise["subject_revision"] == 4
 
 
 def test_actual_recipient_goal_stops_queued_current_and_sql_rejects_superseded_source(
