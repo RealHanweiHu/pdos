@@ -1108,6 +1108,7 @@ with Session(engine) as s, s.begin():
     if s.scalar(select(HumanCredential.id).where(HumanCredential.login_name == login)):
         raise SystemExit(f"Login name {login!r} already exists")
     s.add(Principal(id=person, tenant_id=tenant, name=args["admin_name"], kind="human"))
+    s.add(Principal(tenant_id=tenant, name="小Pai", kind="agent"))
     s.flush()
     s.add_all([
         TenantAdministrator(tenant_id=tenant, principal_id=person),

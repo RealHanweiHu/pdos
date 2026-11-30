@@ -19,6 +19,7 @@ from pdos_next.core.models import (
     Grant,
     HumanCredential,
     LoginSession,
+    Principal,
     WorkspaceInvite,
     now,
 )
@@ -120,6 +121,13 @@ def test_self_registration_creates_isolated_workspace_with_budget_and_category(s
             )
         ).all()
         assert len(budgets) == 1
+        from pdos_next.core.category_scope import active_xiaopai_id
+
+        writer = active_xiaopai_id(s, new_tenant)
+        assert writer is not None and writer != new_principal
+        assert s.get(Principal, writer).kind == "agent"
+        for model in (HumanCredential, TenantAdministrator, Grant):
+            assert s.scalar(select(model.id).where(model.principal_id == writer)) is None
         expected_usd = auth_sign_in.DEFAULT_ONBOARDING_BUDGET["limit_micro_usd"]
         assert budgets[0].limit_micro_usd == expected_usd
         assert budgets[0].call_limit == auth_sign_in.DEFAULT_ONBOARDING_BUDGET["call_limit"]

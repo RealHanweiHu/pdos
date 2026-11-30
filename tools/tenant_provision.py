@@ -121,6 +121,7 @@ def create(args):
         if session.scalar(select(HumanCredential.id).where(HumanCredential.login_name == login)):
             raise SystemExit(f"Refusing: login name {login!r} is already taken.")
         session.add(Principal(id=person, tenant_id=tenant, name=display, kind="human"))
+        session.add(Principal(tenant_id=tenant, name="小Pai", kind="agent"))
         session.flush()
         session.add_all(
             [
