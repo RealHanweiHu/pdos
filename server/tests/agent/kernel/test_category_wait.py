@@ -74,7 +74,8 @@ def test_loading_framing_in_chat_explains_directory_lookup_before_preparing_the_
     scope, host, _, saver = fixture()
     host.turns = iter([
         ModelTurn(calls=(ToolCall(id="load", name="skill.load",
-                                  arguments={"name": "category_framing"}),), ledger_call_id=uuid4()),
+                                  arguments={"name": "category_framing"}),),
+                  ledger_call_id=uuid4()),
         ModelTurn(calls=(ToolCall(id="directory", name="workspace.inspect",
                                   arguments={"kind": "categories"}),)),
         ModelTurn(calls=(ToolCall(id="draft", name="category.create", arguments={

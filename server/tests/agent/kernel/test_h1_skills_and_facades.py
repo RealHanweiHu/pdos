@@ -221,6 +221,13 @@ def test_d792_facade_narrows_kinds_by_scope_and_preserves_authorize_and_acl_clos
     assert set(personal_defs["workspace.inspect"]["parameters"]["properties"]["kind"]["enum"]) == (
         personal_inspect
     )
+    project_def = next(
+        d for d in disclosure(registry, "main", (), scope=project, facade_primitives=True)
+        if d["name"] == "workspace.inspect"
+    )
+    assert "project_status" not in personal_defs["workspace.inspect"]["description"]
+    assert "project_status:{}" in project_def["description"]
+    assert "仅调此项" in project_def["description"]
     search_kinds = personal_defs["workspace.search"]["parameters"]["properties"]["kind"]["enum"]
     assert set(search_kinds) == set(available_kinds(registry, "workspace.search", personal))
     assert "evidence" not in search_kinds

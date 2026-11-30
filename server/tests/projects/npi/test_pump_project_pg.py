@@ -7,8 +7,8 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from pdos_next.agent.session.models import TenantAdministrator
 from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.session.models import TenantAdministrator
 from pdos_next.core.dispatch.outbox import Envelope
 from pdos_next.core.models import Outbox
 from pdos_next.domain.projects.models import Project

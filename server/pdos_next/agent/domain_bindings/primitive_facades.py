@@ -118,7 +118,7 @@ INSPECT_PARAM_HINTS: dict[str, str] = {
     "analysis_cpk_compute": "{artifact_id?}",
     "analysis_tolerance_stackup": "{artifact_id?}",
     "analysis_what_if_simulate": "{artifact_id?}",
-    "project_status": "{}",
+    "project_status": "{}（只问阶段、健康度、延期、概念成本差额、未关问题或逾期承诺时，仅调此项）",
     "project_team": "{}",
     "work_plan": "{plan_id?,task_key?}",
     "work_specification": "{}",

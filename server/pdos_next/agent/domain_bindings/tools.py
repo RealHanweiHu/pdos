@@ -169,7 +169,7 @@ def default_registry():
 
     from .category_candidate import CategoryCandidateInput
     from .dingtalk_reads import SCHEMAS as DINGTALK_SCHEMAS
-    from .domain_reads import SCHEMAS
+    from .domain_reads import SCHEMAS, EmptyInput
     from .m3_calculators import SCHEMAS as COMPUTE_SCHEMAS
     from .m3_definition_diff import SCHEMAS as DEFINITION_SCHEMAS
     from .m3_object_reads import SCHEMAS as OBJECT_SCHEMAS
@@ -318,7 +318,8 @@ def default_registry():
                 ToolSpec(
                     name,
                     describe(name, "T2-prepare-only"),
-                    {"type": "object"},
+                    (EmptyInput.model_json_schema() if name == "project.create"
+                     else {"type": "object"}),
                     {"type": "object"},
                     "write",
                     "T2-prepare-only",

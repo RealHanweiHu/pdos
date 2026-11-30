@@ -44,6 +44,18 @@ class CommandBindings:
                 return candidate
         with self.commands.transaction(scope) as session:
             self.store.authority(session, scope)
+            if spec.name == "project.create":
+                from pdos_next.agent.kernel.tool_arguments import tool_arguments
+
+                from .domain_reads import EmptyInput
+
+                tool_arguments(EmptyInput, arguments)
+                return {
+                    "state": "guidance", "requires_human": True, "write_tier": "T2",
+                    "proposal_id": str(scope.proposal_id) if scope.proposal_id else None,
+                    "next_step": "准备提案、立项版定义和项目负责人人选后，提交 G0 评审。"
+                                 "评审人批准时系统自动建立项目。",
+                }
             if spec.name == "category.create":
                 from .category_candidate import prepare
 

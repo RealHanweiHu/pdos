@@ -9,16 +9,16 @@ from uuid import uuid4
 
 import pytest
 
-from tests.agent.kernel import pure_graph
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.enterprise_search import verification_kernel
 from pdos_next.agent.enterprise_search.verification_candidates import PREPARATION, resolve_draft
 from pdos_next.agent.kernel.bindings import SkillBinding, WriteSource, execution_key
-from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.kernel.graph import AgentKernel
-from pdos_next.agent.domain_bindings.tools import default_registry
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.errors import DomainError
 from pdos_next.schemas.verification.contracts import BuildRef
+from tests.agent.kernel import pure_graph
 from tests.agent.kernel.test_bound_read_host import make_host
 from tests.agent.kernel.test_graph import Host, final, scope
 
@@ -255,7 +255,7 @@ def test_action_context_uses_frozen_server_value_and_no_action_adds_nothing(monk
     assert "verification_action" not in second["context"]
 
 
-@pytest.mark.parametrize("operation", [PREPARATION, "project.create"])
+@pytest.mark.parametrize("operation", [PREPARATION, "proposal.share", "project.create"])
 def test_bootstrap_no_action_and_ordinary_candidates_keep_original_ai_metadata_path(
     monkeypatch, operation,
 ):
@@ -281,6 +281,10 @@ def test_bootstrap_no_action_and_ordinary_candidates_keep_original_ai_metadata_p
         (actual, current.writer_id),
     ))
     result = owner.prepare_candidate(f.scope, spec, {}, f.intent)
-    assert result["command"] == command and result["state"] == "candidate"
+    if operation == "project.create":
+        assert result["state"] == "guidance" and "G0" in result["next_step"]
+        assert "command" not in result and "event_id" not in result
+    else:
+        assert result["command"] == command and result["state"] == "candidate"
     assert entered == [f.scope.writer_id] and checked == [(session, f.scope.writer_id)]
     assert not f.recorded

@@ -295,6 +295,15 @@ def test_personal_work_read_aggregates_tasks_promises_attention_and_isolates_pee
     listed = human_port.call(human_scope, {"queue": "projects"})
     assert listed["projects"] == human_all["projects"] and "overview" not in listed
     assert all("private" not in item for item in listed["projects"]["items"])
+    assert sum(listed["projects"]["summary"]["health_counts"].values()) == len(page["projects"])
+    exact = human_port.call(human_scope, {"queue": "projects", "project_id": str(work.project_id)})
+    assert [row["id"] for row in exact["projects"]["items"]] == [str(work.project_id)]
+    narrowed = human_port.call(human_scope, {"queue": "projects", "category_id": str(uuid4())})
+    assert narrowed["projects"]["items"] == []
+    assert narrowed["projects"]["summary"]["delayed"] == 0
+    with pytest.raises(DomainError) as missing:
+        human_port.call(human_scope, {"queue": "projects", "project_id": str(uuid4())})
+    assert missing.value.code == "NOT_FOUND"
 
     # Pagination works cleanly on single queue ("tasks" has 2 items for peer).
     page1 = peer_port.call(peer_scope, {"queue": "tasks", "page_size": 1})

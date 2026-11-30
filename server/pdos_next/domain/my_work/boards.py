@@ -105,7 +105,9 @@ def _promise_rows(kind, page, covered=()):
     return rows
 
 
-def _project_view(entry):
+def project_view(entry):
+    from pdos_next.domain.projects.cockpit.rules import delay_days
+
     project = entry["project"]
     governance = project.get("governance") or {}
     stage, health = governance.get("current_stage") or {}, governance.get("health") or {}
@@ -122,6 +124,7 @@ def _project_view(entry):
         "stage": stage.get("name"),
         "health": health.get("label"),
         "health_reason": health.get("reason"),
+        "delay_days": delay_days(governance.get("timeline")),
         "next_gate": governance.get("next_gate_name"),
         "plan_state": project.get("plan_state"),
         "forecast_finish": (plan.get("forecast") or {}).get("latest_finish"),
@@ -287,6 +290,6 @@ def _compose(ctx, as_of, pages, work, starts, waiting, portfolio, decisions, wit
         "run_decisions": decisions,
     }
     if with_projects:
-        result["projects"] = [_project_view(entry) for entry in portfolio["items"]]
+        result["projects"] = [project_view(entry) for entry in portfolio["items"]]
         result["unavailable_projects"] = portfolio["unavailable_count"]
     return result

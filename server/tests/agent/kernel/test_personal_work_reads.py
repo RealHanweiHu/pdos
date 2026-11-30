@@ -174,9 +174,9 @@ def test_handler_guards_isolation_cursor_data_category_and_restore(monkeypatch):
     monkeypatch.setattr(module, "_read_attention", fake_attention)
     overview = {"counts": {"decide": 2, "do": 1, "wait": 0, "reminder": 2, "late": 0}}
 
-    def fake_overview(engine, ctx):
+    def fake_overview(engine, ctx, *, projects_only, category_id, project_id):
         assert engine == "synthetic" and ctx.requester_id == scope.requester_id
-        return dict(overview), {
+        return (None if projects_only or category_id or project_id else dict(overview)), {
             "items": [{"name": "A2", "stage": "概念", "private": True}],
             "total_records": 1,
             "unavailable_count": 0,
@@ -272,3 +272,17 @@ def test_wording_names_every_kind_board_and_queue_the_read_can_return():
     assert {"tasks", "commitments", "received", "projects"} <= set(reads.WORDING["queues"])
     assert all(isinstance(text, str) and text for group in ("queues", "boards", "kinds", "states")
                for text in reads.WORDING[group].values())
+
+
+@pytest.mark.parametrize(("unavailable", "more"), [(0, True), (1, False), (0, False)])
+def test_project_summary_reports_only_verified_totals(unavailable, more):
+    result = module._project_counts(
+        [{"health": "有风险", "delay_days": 2}, {"health": None, "delay_days": None}],
+        unavailable, more,
+    )
+    assert result["returned"] == 2
+    assert result["total_records"] == (None if unavailable or more else 2)
+    assert result["summary"] == {
+        "health_counts": {"有风险": 1, "待核对": 1}, "delayed": 1, "delay_unknown": 1,
+        "complete": not unavailable and not more,
+    }

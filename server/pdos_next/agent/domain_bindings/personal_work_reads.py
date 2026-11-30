@@ -7,6 +7,7 @@ to widen tenant, requester, category, product, project, or private-context bound
 
 # The common model registry initializes before its domain children.
 # ruff: noqa: I001
+from collections import Counter
 from functools import partial
 from typing import Literal
 from uuid import UUID
@@ -123,10 +124,18 @@ def _is_personal(run):
     )
 
 
-def _overview(engine, ctx):
-    """The page's own three boards and project list (domain/my_work/boards.py)."""
+def _overview(engine, ctx, *, projects_only, category_id, project_id):
+    """Use the same project projection as the page, applying requested scope before paging."""
     from pdos_next.domain.my_work import boards
+    from pdos_next.domain.my_work.views import projects
 
+    if projects_only or category_id or project_id:
+        with tenant_session(engine, ctx.tenant_id, actor_id=ctx.actor_id,
+                            requester_id=ctx.requester_id, read_snapshot=True) as session:
+            page = projects(session, ctx, category_id=category_id, project_id=project_id,
+                            page_size=boards.QUEUE_PAGE)
+        return None, _project_counts([boards.project_view(row) for row in page["items"]],
+                                     page["unavailable_count"], bool(page["next_cursor"]))
     page = boards.read(engine, ctx, with_projects=True)
     return {
         # `reminder` is the sidebar badge (a sum over these same rows). Given to the model
@@ -142,10 +151,24 @@ def _overview(engine, ctx):
         },
         "truncated": page["truncated"],
         "unavailable_runs": page["unavailable_runs"],
-    }, {
-        "items": page["projects"],
-        "total_records": len(page["projects"]),
-        "unavailable_count": page["unavailable_projects"],
+    }, _project_counts(
+        page["projects"], page["unavailable_projects"], "projects" in page["truncated"]
+    )
+
+
+def _project_counts(items, unavailable_count, has_more):
+    delays = [item["delay_days"] for item in items]
+    complete = not has_more and not unavailable_count
+    return {
+        "items": items, "returned": len(items), "total_records": len(items) if complete else None,
+        "unavailable_count": unavailable_count,
+        "has_more": has_more,
+        "summary": {
+            "health_counts": dict(Counter(item["health"] or "待核对" for item in items)),
+            "delayed": sum(days is not None and days > 0 for days in delays),
+            "delay_unknown": delays.count(None),
+            "complete": complete,
+        },
     }
 
 
@@ -553,7 +576,7 @@ class PersonalWorkReads:
                     "_private_seen": private_excluded and allow_private,
                 }
 
-            included = mark_private and bool(result.pop("_private_seen", False))
+            included = bool(result.pop("_private_seen", False)) and mark_private
             if (
                 personal
                 and payload.queue == "all"
@@ -563,8 +586,11 @@ class PersonalWorkReads:
                 if guide is not None:
                     result["getting_started"] = guide
         if personal and payload.queue in {"all", "projects"}:
-            overview, project_list = _overview(self.store.engine, ctx)
-            if payload.queue == "all" and all(value is None for value in scope_view.values()):
+            overview, project_list = _overview(
+                self.store.engine, ctx, projects_only=payload.queue == "projects",
+                category_id=category_id, project_id=project_id,
+            )
+            if overview is not None:
                 result["overview"] = overview
             result["projects"] = project_list
             included = included or (

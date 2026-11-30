@@ -87,7 +87,8 @@ class CategoryInterview:
         if research_requested(goal):
             return (RESEARCH_INSTRUCTION,)
         if scope.category_id is None:
-            return ("品类查重读取品类目录（workspace.inspect 的 categories，旧版工具为 category.list）。"
+            return ("品类查重读取品类目录（workspace.inspect 的 categories，"
+                    "旧版工具为 category.list）。"
                     "按本人提供的信息起草时，用目录查重即可。企业文档检索会把命中的资料带入这次办理；"
                     "如确实需要依据已登记资料起草，请本人先选择相关资料和办理目标。",)
         return ()

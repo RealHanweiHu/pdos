@@ -170,7 +170,8 @@ def _open_items(session, ctx, project_ids, *, mine):
     return open_items
 
 
-def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, view="full"):
+def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, category_id=None,
+             view="full"):
     _personal(session, ctx)
     # Project, product and upstream audiences follow the human requester under RLS.
     # A delegated run additionally needs its unique active writer's category grant.
@@ -181,6 +182,9 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, view="
             Grant.principal_id == writer,
             or_(Grant.expires_at.is_(None), Grant.expires_at > func.statement_timestamp()),
         )
+    filters = [Project.category_id == category_id] if category_id else []
+    if view == "pai":
+        filters.append(Project.category_id.in_(pai_categories))
     rows, next_cursor = _page(
         session,
         ctx,
@@ -188,7 +192,7 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, view="
         cursor=cursor,
         page_size=page_size,
         identity=project_id,
-        extra=(Project.category_id.in_(pai_categories),) if view == "pai" else (),
+        extra=filters,
         fields=("category_id", "product_id", "owner_id", "name", "status", "g0_decision_id")
         + (
             ("purpose", "scope", "visibility", "revision", "current_plan_id", "created_at")
