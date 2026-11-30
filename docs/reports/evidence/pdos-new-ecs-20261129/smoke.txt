@@ -1,0 +1,26 @@
+新 ECS 独立部署核验（2026-11-29，按操作者时区）
+实例 i-2zegs03qgfe8rtbcw642（cn-beijing）
+提交 d5ca030356c86c4f206cb6016267d6169672c3be
+部署源码 2597 个文件，路径与内容的 SHA-256 汇总 313f3d03d8e6c6d9e1ad806c2d26ee8ac9b6a367fe07ec79baf0fa78ac43c7c9
+目标数据库 pdos-pilot_pdos_pg_data 卷上的 pdos_next，迁移前无 alembic_version 表。
+以下摘自该 ECS 的 /root/pdos-smoke.log。容器状态后为重启次数。
+
+SOURCE_HEAD s0_0952
+MIGRATION_VERIFIED s0_0952
+RETENTION_DAYS 30.0
+POLLERS workflow 1
+POLLERS activity 1
+ADMIN pilot-admin 0o600
+LOGIN 200
+JS_ASSET 200
+API 200
+PREFLIGHT True
+probe-1 | {"alerts": [], "sent": [], "recovered": []}
+api running 0
+postgres running 0
+probe running 0
+searxng running 0
+temporal running 0
+web running 0
+worker running 0
+VERIFIED

@@ -1,0 +1,27 @@
+2026-11-30 本地 Chromium / 正式 Next 构建 + FastAPI / 独立 pdos_test
+下列段落来自合成浏览器快照。已移除自动化元素编号。
+
+正常注册成功  |  cookie-created.txt
+  paragraph: 你是「收尾注册合成品类」的负责人。你可以访问：「收尾注册合成品类」（产品管理）。你也是本工作区的管理员。
+已收起提示后从设置恢复  |  after-settings.txt
+  paragraph: 已重新显示起步指引与页面操作提示，回到「我的工作」即可查看。
+恢复后项目任务提示  |  hint-restored.txt
+  button "知道了"
+初始项目试制入口  |  builds.txt
+  paragraph: 还没有试制轮次。项目负责人选定工程配置与制造配置后，可在这里建立首轮。
+BOM 提交前  |  bom-preview.txt
+  heading "确认BOM 草稿版本" [level=2]
+工程配置引用新保存的 BOM  |  eng.txt
+  option "收尾合成 BOM · v1"
+制造配置引用新保存的工程配置  |  mfg.txt
+  option "收尾工程配置 · v1"
+试制计划引用新保存的制造配置  |  round.txt
+  option "收尾制造配置 · v1"
+刷新后读回首轮  |  round-saved.txt
+  cell "查看 收尾首轮合成试制 轮次摘要 原型验证 · v1 Build and verify a synthetic design":
+规则起草使用事实  |  update-draft.txt
+  status: 已按11月23日以来登记的事实起草，引用 0 项任务。按已登记的任务、阶段、成本和问题由规则生成，没有经过模型；发布前请核对并补充判断。
+保存周报后的状态  |  update-saved.txt
+  status: 已发布周报
+管理者一页  |  weekly.txt
+  listitem: 本周新立项：Synthetic development。

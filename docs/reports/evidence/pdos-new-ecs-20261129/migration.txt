@@ -1,0 +1,64 @@
+PDOS 业务迁移与生产切换（2026-11-29，操作者时区）
+
+源实例 i-2zecarted66et3haouk7（8.140.197.68），目标实例 i-2zegs03qgfe8rtbcw642（101.200.215.186）。
+第一次演练：旧机在线备份通过内网双向 TLS 传到新机。初始归档 SHA-256 为 814e6582c3ba56bec111597c84e564ba50db95246357c5380bdd6b4c7fb6dfa8。
+新机隔离项目 pdos-rehearsal 使用 d5ca0303，恢复后按清单比对文件 SHA-256、各表行数和内容摘要。
+
+数据库                     表数    行数
+pdos_next                   316      26
+temporal                     36     520
+temporal_visibility           3      26
+
+业务库 Alembic 版本 s0_0952。源库有 1 个租户、1 个登录账号。
+objects、research、mcp 各 0 个文件，恢复目标三卷均通过容器运行账号写权限检查。
+七类待处理出站/执行记录均为 0。演练未启动业务 worker，用候选版本离线回放了两个仍开放的工作流，失败 0。
+
+新机 API 健康、HTTPS 登录页和页面引用的 JS 通过，HTTPS /ops/metrics 返回 404。
+独立客户端以正式域名固定连接新公网 IP，证书验证通过，/login 返回 200。HTTP 返回 301。
+旧机到新机的内网 HTTPS 返回 200，双向 TLS 归档通道返回 200。
+新机演练的 Docker 网段与旧机内网地址重叠，已加仅到旧机的临时 /32 回程路由，并为最终项目预留独立网段。
+旧机 PDOS 单站维护及转发配置已在一次性 Nginx 容器中通过 nginx -t。
+演练结束时旧机 PDOS、Hub、CRM 均返回 200，权威 A 记录仍为 8.140.197.68，TTL 600 秒。
+
+该次演练完成时，旧机仍承接业务写入。
+主机端原始核验位于新机 /root/pdos-cutover/initial-restore/verified.json 和 /root/pdos-cutover/prepare-edge.log。
+
+最终生产切换（用户确认维护窗口后执行）
+
+旧机单站进入维护模式，依次停止 web、api、probe、worker、temporal，再取最终备份。
+两端独立计算的最终归档 SHA-256 均为 06cc53db09e3ecfa4b870af8a3e7c998dfbaf852c688b0b47f922a7fb54181c6。
+源端上传未收到完整的 HTTP 确认，新机实际已完整接收。复核两端 SHA-256、内部清单及恢复后的数据库数据后启用旧站转发。
+
+数据库                     表数    行数    已核对序列数
+pdos_next                   316      26           2
+temporal                     36     588           1
+temporal_visibility           3      28           0
+
+三个数据库逐表行数与内容摘要、序列 last_value 与 is_called 均一致，业务库 head 为 s0_0952。
+objects、research、mcp 文件卷与归档一致，文件数均为零，容器运行账号对三卷均有写权限。
+七类待处理出站/执行记录合计 0。两条开放工作流均回放通过，工作流和活动队列各有一个轮询者。
+新机正式项目 pdos-live 的七个容器运行，探针告警 0。新机 /etc/pdos/compose 已指向正式项目。
+旧机 pdos-pilot 全部容器已停止，数据卷、最终归档及旧机备份保留。旧机 Nginx 为仍访问旧 IP 的 PDOS 请求提供经 TLS 验证的转发。Hub、CRM 仍从旧机返回 200。
+新机演练项目与初始空库项目均无运行中的容器。演练数据卷保留。临时接收服务已关闭，演练用回程路由已撤销。
+
+阿里云 DNS 单条记录 pdos.beepump.net A（默认线路）由 8.140.197.68 改为 101.200.215.186，TTL 保持 600 秒。
+dns11.hichina.com 与 dns12.hichina.com 均通过 TCP 返回权威应答（aa），A 为 101.200.215.186，TTL 600。
+公共递归解析 223.5.5.5 已返回新 IP。新机侧自然解析的 HTTPS 登录请求实际连接 101.200.215.186，返回 200，TLS 校验通过。
+独立客户端固定连接到新、旧两个公网 IP，/login 均为 200、/api/v1/session 在无凭据时均为 401、/ops/metrics 均为 404，新机登录页静态 JS 为 200。检查期间该客户端的默认解析曾保留旧 IP，访问由旧站转发至新机。
+真实用户密码登录未测试。
+
+备份定时任务已移至新机，每日北京时间 03:30 执行。首份正式备份 /var/backups/pdos-live/20261130T021705Z-pdos-live 已逐文件校验；旧机定时任务原件保存在 /root/pdos-cutover/pdos-pilot-backup.cron.saved。
+切换时新机暂用已签发的过渡证书。随后已按用户授权改用新机专用账号管理的生产证书，续期验证见下。
+最终核验文件在新机 /root/pdos-cutover/final-restore/verified.json、final-verify.log、launch-final.log 和 production-evidence.log（日志均在 /root/pdos-cutover/ 下）；旧机转发核验证据在 /root/pdos-cutover/complete-relay.log。
+
+PDOS 专用证书与自动续期（2026-11-29，操作者时区）
+
+按用户授权在新 ECS 注册独立的 Let’s Encrypt 生产 ACME 账号，接受订户协议 v1.8，未登记联系邮箱。配置与账号密钥保存在新机 /etc/letsencrypt-pdos/。
+协议：https://letsencrypt.org/documents/LE-SA-v1.8-July-06-2026.pdf
+证书仅包含 pdos.beepump.net，HTTP-01 验证使用 /var/www/pdos-acme。生产证书到期时间为 2027-02-28 01:36:23 UTC（北京时间 09:36:23）。
+Nginx 直接加载 /etc/letsencrypt-pdos/live/pdos.beepump.net/ 下的受管证书。部署钩子核验域名、证书链及私钥匹配，执行 nginx -t、热加载，再通过 TLS 核对实际提供的叶证书。
+pdos-certbot-renew.timer 已启用并处于 active；每天北京时间 03:15 和 15:15 起的 45 分钟随机窗口内检查。正式 systemd 服务手动运行结果为 success，退出码 0。
+Certbot renew --dry-run --run-deploy-hooks 通过，Let’s Encrypt 测试环境模拟续期成功，钩子实际执行。2026-11-30T02:40:36Z 记录 reload-and-verify-ok，演练前后生产证书指纹一致。
+公网客户端自然解析和固定新 IP 均连接 101.200.215.186，验证受信任的域名证书并协商 TLS 1.3；/login 返回 200。
+生产叶证书 SHA-256：b8a3655fd5e30ff6c21523f0b3f0080c8bbf4e28884c8dca47c743d7c6e19e5d。
+服务器演练记录 /root/pdos-cutover/cert-renew-drill.log，续期部署记录 /var/log/letsencrypt-pdos/nginx-deploy.log。

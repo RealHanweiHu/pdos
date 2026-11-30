@@ -3195,6 +3195,7 @@ P187 补记（2026-11-29，D742、D740）。用户在执行中修正范围后，
 - 影响：`server/pdos_next/agent/model_configuration/host.py`、`server/pdos_next/agent/domain_bindings/{bootstrap,enterprise_registration}.py`、`server/pdos_next/agent/governance/model_routes.py`、`server/pdos_next/agent/enterprise_search/{embedding_profiles,embedding_rerank,evidence_gate,assistant_adapter}.py`、`server/tests/agent/enterprise_search/`、本地预览 `.local/personal-preview/tenant-runtime.json`。
 - 判据：Ruff 0 错、`validate_contracts.py` 与 `test_architecture.py` 通过；无库与隔离 PG 用例覆盖默认 `enterprise_query_embedding`（无启用 Profile 零出站 / 有启用 Profile 自动混合）、`qwen3.7-text-rerank` 按需跳过/精确编号置顶/RLS 与 P26 拦截/失败降级回 RRF、`evidence_gate` 轮次计数与 2 轮上限提示；本地预览库 14 源 / 40 chunk 完成 `qwen3.7-text-embedding` 真实向量化并实测 `qwen3.7-text-rerank` 端到端通过。
 
+**11-30 实施核对**。D792 后主图对企业和记忆检索使用 `workspace.search`。查询向量仍是一次由真实主图读取派生、独立计费的操作。迁移 `s0_0962` 让数据库从已封存的实际模型请求核对该门面的 `enterprise` 或 `memory` 类别，再分别使用原有的企业或记忆向量配置快照。原始工具名、模型回复位置、完整请求摘要、来源权限、价格和预算核对继续生效。[联验记录](../reports/evidence/shared-closeout-20261130/verification.md)
 
 <a id="p225"></a>
 
@@ -3257,6 +3258,8 @@ P187 补记（2026-11-29，D742、D740）。用户在执行中修正范围后，
 - 不改变：不可协商项 1–7；租户隔离与品类权限根不变；管理员自我规则与数据库限制性策略不变；不触碰线上云主机部署与既有生产数据。
 - 影响：迁移 `s0_0955`（`server/migrations/schema_s0_0955.py`、`versions/s0_0955_cloud_user_registration.py`）、`server/pdos_next/core/{models,error_catalog}.py`、`server/pdos_next/core/accounts/{sign_in,management,api}.py`、`server/pdos_next/originals/lifecycle/{access,catalog}.py`、`contracts/{auxiliary-operations,openapi}.json`、`web/src/app/register/`、`web/src/app/api/{auth,v1/accounts}/`、`web/src/lib/server/{request-origin,sign-in-proxy,accounts-proxy}.ts`、`web/src/features/{account,settings/accounts}*`。
 - 判据：隔离 PG 迁移往返 `s0_0954 ↔ s0_0955` 通过；PG 集成测试覆盖新建工作区隔离与默认预算/品类、团队邀请码注册（限次/过期/撤销/创建人停用/仅授管理员负责品类）、单人建号一步配品类与预算、单次邀请自动补预算、注册限流、关闭开关与 RLS/列权限负向边界；`validate_contracts.py` 与表目录守卫通过；Web BFF 单测覆盖全部新入口与 `X-Forwarded-Proto: https`，`typecheck` / `lint` 通过。
+
+**11-30 开户补正。** 云端试点的首次个人对话曾因缺少租户执行身份返回 409。新工作区由自助注册或开户工具创建时，在同一事务中建立一个启用的小Pai 执行身份。登录凭据、管理权、品类授权及模型配置仍按各自流程办理。本次只修改新开户路径；既有租户由管理员核实其身份生命周期后处理。迁移 `s0_0961`。
 
 <a id="p229"></a>
 
@@ -3397,6 +3400,7 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
 - 不改变：不可协商项 1–7；任务、承诺、履行核对各自的命令、档位和回执；`/v1/personal/project-work` 各队列的内容（“承诺”页仍列全部承诺）；谁能看到什么。
 - 影响：`server/pdos_next/domain/my_work/boards.py`、`attention_work.py`；`web/src/features/my-work/lib/personal-boards.ts`、`my-work-overview.tsx`。
 - 判据：隔离 PG 用例走完创建、分派、承接、承诺、开始、提交、验收、核对履行，每一步核对双方三块的行与数字。
+
 <a id="p237"></a>
 
 ### P237 小Pai 欢迎页的“现在的情况”：固定的两问不经模型直接给出（2026-11-30 定，依 11-17 授权；细化 P222、D795）
@@ -3410,6 +3414,21 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
 - 取舍：不做“识别问法后跳过模型”的拦截，问法一多就会判断错，而且会让同一句话有时走模型有时不走；把答案放在提问之前，问不问都能看到。
 - 影响：`server/pdos_next/domain/my_work/views.py`（看板读取加 `projects` 参数）、`web/src/app/api/[...path]/route.ts`、`web/src/features/xiaopai/quick-status.tsx`、`web/src/features/settings/personal-preference-welcome.tsx`、`web/src/features/categories/create/personal-xiaopai.tsx`。
 - 判据：组件用例核对卡片内容与读取结果逐项一致、截断时说明、没有事项时显示 0；BFF 用例核对参数只对这一条路径放行；隔离 PG 用例核对带参数时返回本人项目。
+
+<a id="p238"></a>
+
+### P238 检索提示分清“查询没完成”和“资料没全部可查”，后者在已有引用时不再把整轮标成部分完成（Claude 2026-11-30 定，依 11-17 授权；清单 D810 的 P3；细化 P181 与 D733 的“一项查询失败时保留有独立依据的回答”）
+
+- 起因：11-29 用户走查的 P3。回答后固定挂着“有 N 项查询未能完成，尚不能确认这些查询的结果”，运行标成“部分完成”，提示里看不出是哪一问、为什么、怎么补。主因是任务依据过期（P233，已修）；余下的在检索覆盖规则里。只读预览库最近 12 天的 21 次检索：3 次真的失败（`SOURCE_UNAVAILABLE`），1 次限流，12 次其实正常返回了结果，只是当时有部分可读资料还没完成索引或安全复核（`coverage.status = partial`）。现规则把这两种情况算成同一种“未能完成”，都把整轮标成部分完成。个人预览里总有几份扫描失效的旧原件，所以后一种几乎每次都触发。
+- 决定：
+  1. **分成两类计数。** “未能完成的查询”只指最后一次尝试失败、出错或没有返回条数的查询。“资料未全部可查的查询”指查询正常完成、返回了条数，但检索当时有部分可读资料没有完成索引或安全复核。
+  2. **未能完成的查询，提示写明是哪一问、什么原因、怎么补。** 查询词取自该次工具调用绑定的原始模型请求（核对摘要一致才用），最多列 3 条，每条截到 40 个字；原因按错误码归成几类白话（限流、超时、资料或检索服务暂不可用、无权读取、参数无效）；结尾写“可以让我重查”。取不到查询词时只写原因。整轮仍标部分完成；没有独立依据时回答仍换成这句提示（P181 不变）。
+  3. **资料未全部可查，且没有未能完成的查询时，看有没有查到东西。** 查到了记录（有引用，或有匹配记录）：不再把整轮标成部分完成，原回答保留，只在提示里加一句“检索时有部分可读资料尚未完成索引或安全复核，结果可能不全；需要完整结果时可稍后让我重查”。什么都没查到：不能说“没有找到”，照旧标部分完成，提示写成“没有找到匹配记录，但……所以不能确认没有；可稍后让我重查”。
+  4. 只对已启用“有依据作答”的主提示词版本生效。更早的版本保持原行为。
+- 不改变：不可协商项 1–7。引用核对规则（P12、P186）、引用失效或无效时丢弃回答、比较和任务结果未核对完时标部分完成，都照旧。检索结果本身的 `coverage` 字段不变。`assistant.coverage.search` 多出 `limited_queries` 和 `failed` 两个字段，`incomplete_queries` 的含义收窄为真正未能完成的查询；前端只显示提示文字，不读这些计数。
+- 取舍：没有做“后面换了问法查成功，就算前面失败的那一问已经补上”。服务器分不清换了问法的是同一问还是另一问，猜错会把没查到的事说成查到了。也没有在“资料未全部可查”时完全不提示：用户问“全部有哪些”时，这句话有用。
+- 影响：`server/pdos_next/agent/enterprise_search/assistant_answer.py`，`server/tests/agent/kernel/test_search_coverage.py`。
+- 判据：无库用例覆盖两类计数、提示里的查询词与原因、有引用时不标部分完成、没查到时仍标部分完成、未能完成的查询照旧；`tests/agent/enterprise_search` 与按关键词筛出的 `tests/agent` 回归通过。
 
 <a id="p239"></a>
 

@@ -1,0 +1,256 @@
+{
+  "date_pacific": "2026-11-30",
+  "site": "https://pdos.beepump.net",
+  "tenant_id": "ed76e240-9c9d-43c3-b368-d9c7e6332a7c",
+  "release": {
+    "tag": "d5ca0303-p235-b110a4b175",
+    "base": "d5ca0303",
+    "routing_source": "449d7787",
+    "source_overlay_sha256": "2ff8e300f53cd090e36ca26551c66ecfa659f38e64efc5c25558db478a19a2b8",
+    "application_scope": "Routing backport onto deployed API, Worker and Web with canonical Alembic prerequisites.",
+    "database": "pdos_next",
+    "alembic_from": "s0_0952",
+    "alembic_to": "s0_0960",
+    "server_image_sha256": "743193d0072f2179a95e625089872130557424334418b9eb98f2425e62f0778e",
+    "web_image_sha256": "84e1a4aac1f98a512611fad4585f5d5a56e041203a77a1352892a014b2d71ddf",
+    "pre_release_backup": "20261130T162136Z-pdos-live",
+    "post_release_backup": "20261130T162358Z-pdos-live",
+    "temporal_open_histories_replayed": 2,
+    "replay_failures": 0,
+    "worker_workflow_and_activity_pollers_observed": true,
+    "containers_running": 7,
+    "api_healthy": true,
+    "outbox_monitor": "The oldest undelivered event was over 6000 seconds old during the release check. All three synthetic model runs completed."
+  },
+  "tenant_configuration": {
+    "default_revision": 4,
+    "models": {
+      "fast": "qwen3.8-flash",
+      "standard": "MiniMax-M3",
+      "reasoning": "qwen3.8-max"
+    },
+    "api_worker_config_sha256": "39281b18afc25bb3f7cbab1b491b5f15932246c59d3a444a44a7a47f1f9e146d",
+    "confirmed_versions": [
+      {
+        "model": "qwen3.8-flash",
+        "revision": 2,
+        "version": "mc:f437816a-fc2b-502a-bef2-5258946a62c6:2:44ea39400b1ecf7e0f03c68ae3464b30093d34cdbf154b16b7fec649efd8293d",
+        "receipt": "00b8f50e-25d0-48f6-b661-7e7731edbe55",
+        "command_id": "cac30cf9-2095-4c6b-bc1e-88172e5b96f2"
+      },
+      {
+        "model": "qwen3.8-max",
+        "revision": 3,
+        "version": "mc:0d7d1221-223b-58c2-8627-5a7ad0e966ea:3:6fe89c292ba6070f37a4512461984b44993fad0a55d112e2552dfc6df97ca829",
+        "receipt": "f4aaa115-7b38-4246-8b4c-630ade8dec88",
+        "command_id": "3beea8ff-d698-4432-a577-39f230c539cf"
+      },
+      {
+        "model": "MiniMax-M3",
+        "revision": 4,
+        "version": "mc:fe24aad5-74ba-5c31-bed8-ca1d7f7e512b:4:b2847794c96982358fda69bff157905cc05f7f31c8750dd2398f4190a828e813",
+        "receipt": "6b87de52-ab29-4984-bfdc-beaa5d1bdd92",
+        "command_id": "f379d4be-767e-48cc-8d3f-25a93471c371"
+      }
+    ],
+    "registrations": [
+      {
+        "tenant_id": "ed76e240-9c9d-43c3-b368-d9c7e6332a7c",
+        "tier": "fast",
+        "main_digest": "b2847794c96982358fda69bff157905cc05f7f31c8750dd2398f4190a828e813",
+        "configuration_id": "f437816a-fc2b-502a-bef2-5258946a62c6",
+        "candidate_digest": "44ea39400b1ecf7e0f03c68ae3464b30093d34cdbf154b16b7fec649efd8293d",
+        "evaluation_ref": "PDOS paired personal runs ee171631-9ee7-4887-aaec-1f9005a68ea8 / 28a41948-b5b0-4333-a696-d963f9c22eb0; docs/reports/evidence/task-model-routing-20261130/cloud-verification.json",
+        "scores": {
+          "arithmetic": [
+            1,
+            1
+          ]
+        }
+      },
+      {
+        "tenant_id": "ed76e240-9c9d-43c3-b368-d9c7e6332a7c",
+        "tier": "reasoning",
+        "main_digest": "b2847794c96982358fda69bff157905cc05f7f31c8750dd2398f4190a828e813",
+        "configuration_id": "0d7d1221-223b-58c2-8627-5a7ad0e966ea",
+        "candidate_digest": "6fe89c292ba6070f37a4512461984b44993fad0a55d112e2552dfc6df97ca829",
+        "evaluation_ref": "PDOS paired personal runs c3a5df2e-1080-42b9-b4c6-5bd3dc33b585 / fccaada5-4e9e-46de-97f3-b2dfe254f27d; docs/reports/evidence/task-model-routing-20261130/cloud-verification.json",
+        "scores": {
+          "critical_path": [
+            0.5,
+            1
+          ]
+        }
+      }
+    ],
+    "settings_ui": "https://pdos.beepump.net/?area=settings&settings=pai"
+  },
+  "synthetic_personal_runs": {
+    "entry": "POST /api/v1/personal/agent-runs",
+    "fresh_session_per_run": true,
+    "memory_turn_off": true,
+    "final_automatic_routing": [
+      {
+        "case": "fast",
+        "goal": "7+5 等于多少？",
+        "run_id": "d11a7814-2f76-4f91-9c20-bd0b4d26d363",
+        "requested_tier": "fast",
+        "selected_tier": "fast",
+        "selection_reason": "standalone_question",
+        "state": "completed",
+        "model": "qwen3.8-flash",
+        "provider": "dashscope.aliyuncs.com",
+        "provider_request_id": "24a313ee-b45a-900f-9ee7-158772624401",
+        "answer": "12",
+        "score": 1,
+        "input_tokens": 122,
+        "output_tokens": 31,
+        "cost_micro_usd": 28,
+        "cost_state": "actual",
+        "business_tool_calls": 0,
+        "source_count": 0
+      },
+      {
+        "case": "standard",
+        "goal": "本题是合成测试。请把短语「蓝色方块」抄写一次，回复只含这个短语。",
+        "run_id": "156c084f-dca0-4795-a361-aad3969622a7",
+        "requested_tier": "standard",
+        "selected_tier": "standard",
+        "selection_reason": "ordinary_task",
+        "state": "completed",
+        "model": "MiniMax-M3",
+        "provider": "minimax",
+        "provider_request_id": "075cd5f4509c18d2e15eb1c23baa00b1",
+        "answer": "蓝色方块",
+        "score": 1,
+        "input_tokens": 7896,
+        "output_tokens": 5,
+        "cost_micro_usd": 2443,
+        "cost_state": "actual",
+        "business_tool_calls": 0,
+        "source_count": 0
+      },
+      {
+        "case": "reasoning",
+        "goal": "深入分析这道合成排程题。A 工序耗时 8 分钟，B 工序耗时 9 分钟，两者同时开始。C 必须等 A 和 B 都完成后才能开始，耗时 2 分钟。只回答较慢工序的字母、逗号和全部完成所需的分钟数，无需查询资料。",
+        "run_id": "81be00f9-5174-4499-a8cc-65cf0883c65e",
+        "requested_tier": "reasoning",
+        "selected_tier": "reasoning",
+        "selection_reason": "analytical_goal",
+        "state": "completed",
+        "model": "qwen3.8-max",
+        "provider": "dashscope.aliyuncs.com",
+        "provider_request_id": "d28eb58a-38f2-9d3e-a0e7-38c5b72446ee",
+        "answer": "B,11",
+        "score": 1,
+        "input_tokens": 8214,
+        "output_tokens": 79,
+        "cost_micro_usd": 3915,
+        "cost_state": "actual",
+        "business_tool_calls": 0,
+        "source_count": 0
+      }
+    ],
+    "matched_evaluations": [
+      {
+        "tier": "fast",
+        "baseline": {
+          "case": "fast",
+          "goal": "7+5 等于多少？",
+          "run_id": "ee171631-9ee7-4887-aaec-1f9005a68ea8",
+          "requested_tier": null,
+          "selected_tier": null,
+          "selection_reason": null,
+          "state": "completed",
+          "model": "MiniMax-M3",
+          "provider": "minimax",
+          "provider_request_id": "075cd46348d43008d567695256aeb37f",
+          "answer": "12",
+          "score": 1,
+          "input_tokens": 256,
+          "output_tokens": 3,
+          "cost_micro_usd": 53,
+          "cost_state": "actual",
+          "business_tool_calls": 0,
+          "source_count": 0
+        },
+        "candidate": {
+          "case": "fast",
+          "goal": "7+5 等于多少？",
+          "run_id": "28a41948-b5b0-4333-a696-d963f9c22eb0",
+          "requested_tier": null,
+          "selected_tier": null,
+          "selection_reason": null,
+          "state": "completed",
+          "model": "qwen3.8-flash",
+          "provider": "dashscope.aliyuncs.com",
+          "provider_request_id": "fa4a5b1a-2305-9c6d-a435-86bdc8cb6724",
+          "answer": "12。",
+          "score": 1,
+          "input_tokens": 122,
+          "output_tokens": 56,
+          "cost_micro_usd": 38,
+          "cost_state": "actual",
+          "business_tool_calls": 0,
+          "source_count": 0
+        }
+      },
+      {
+        "tier": "reasoning",
+        "baseline": {
+          "case": "reasoning",
+          "goal": "深入分析这道合成排程题。A 工序耗时 8 分钟，B 工序耗时 9 分钟，两者同时开始。C 必须等 A 和 B 都完成后才能开始，耗时 2 分钟。只回答较慢工序的字母、逗号和全部完成所需的分钟数，无需查询资料。",
+          "run_id": "c3a5df2e-1080-42b9-b4c6-5bd3dc33b585",
+          "requested_tier": null,
+          "selected_tier": null,
+          "selection_reason": null,
+          "state": "completed",
+          "model": "MiniMax-M3",
+          "provider": "minimax",
+          "provider_request_id": "075cd46dcbcf1ba29c5eec9089344654",
+          "answer": "B, 11\n\n依据：A、B 同时开始，较慢的是 B（9 分钟）；C 需等两者都完成后才能开始，总时长 = max(8, 9) + 2 = 11 分钟。",
+          "score": 0.5,
+          "input_tokens": 7991,
+          "output_tokens": 295,
+          "cost_micro_usd": 2838,
+          "cost_state": "actual",
+          "business_tool_calls": 0,
+          "source_count": 0
+        },
+        "candidate": {
+          "case": "reasoning",
+          "goal": "深入分析这道合成排程题。A 工序耗时 8 分钟，B 工序耗时 9 分钟，两者同时开始。C 必须等 A 和 B 都完成后才能开始，耗时 2 分钟。只回答较慢工序的字母、逗号和全部完成所需的分钟数，无需查询资料。",
+          "run_id": "fccaada5-4e9e-46de-97f3-b2dfe254f27d",
+          "requested_tier": null,
+          "selected_tier": null,
+          "selection_reason": null,
+          "state": "completed",
+          "model": "qwen3.8-max",
+          "provider": "dashscope.aliyuncs.com",
+          "provider_request_id": "62f9648b-c34f-9f36-bc78-946c0794d9a1",
+          "answer": "B, 11",
+          "score": 1,
+          "input_tokens": 8204,
+          "output_tokens": 44,
+          "cost_micro_usd": 14976,
+          "cost_state": "actual",
+          "business_tool_calls": 0,
+          "source_count": 0
+        }
+      }
+    ],
+    "rubric": "Correct answer alone: 1. Correct answer on first line with extra explanation: 0.5. Otherwise: 0.",
+    "final_checks_cost_micro_usd": 6386,
+    "all_seven_calls_cost_micro_usd": 24291,
+    "wallet_before": {
+      "calls": 1,
+      "spent_micro_usd": 2416,
+      "held_micro_usd": 0
+    },
+    "wallet_after": {
+      "calls": 8,
+      "held_micro_usd": 0,
+      "spent_micro_usd": 26707
+    }
+  }
+}

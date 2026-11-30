@@ -1,0 +1,78 @@
+2026-11-30  PDOS 云端试点 AI 宿主配置
+
+目标经 cloud-init query instance_id 核对为 i-2zegs03qgfe8rtbcw642。
+Compose 项目 pdos-live，API 与 Worker 均继续使用 pdos-server:d5ca0303。
+只读事务核对业务库 pdos_next，Alembic s0_0952。
+Worker 服务租户 ed76e240-9c9d-43c3-b368-d9c7e6332a7c。
+导入前该租户模型 head revision=0、模型版本数 0、预算数 0、agent_runs 数 0。
+
+host-vault 加密导入并在两个容器分别验证读取
+  MiniMax-M3，openai-compatible，已绑定试点租户、有效价卡，development_unlimited_budget=false。
+  百炼 qwen3.7-text-embedding，已预存确定性管理连接的独立凭据，等待在应用内登记。
+  Tavily / Firecrawl，按测试配置接入公开研究；SearXNG 使用原云端服务地址。
+
+生产模型元数据仅由 API 写入独立 model-config 目录，Worker 只读。原部署及备份入口
+均已纳入 model-config.yaml。/etc/pdos/pdos-live/tenant-runtime.json 指向该目录下
+的当前文件；变更前的元数据与启动、备份脚本均留在 /etc/pdos/pdos-live。
+
+API、Worker 进程身份均核对凭据可解析、MiniMax 价卡有效、模型在租户设置候选中可见。
+两端读取的配置 SHA-256 均为 fe0ace68e799bdc1a04ed9c85942a2cc65ed57c6628ba19b068827d6f4d1da80。
+部署后 api healthy，七项服务均运行。Temporal pdos-next-domain-v1 的 workflow 和 activity
+队列 describe 均返回 poller。公网 /login HTTP 200，匿名 /api/v1/session HTTP 401，TLS 校验成功。
+Worker 对 api.minimax.cn、dashscope.aliyuncs.com、api.tavily.com、api.firecrawl.dev
+逐一建立并验证 TLS。此验证只到握手阶段。
+
+待办：使用真实 PDOS 租户管理员会话确认默认模型、成员预算及向量连接/profile；
+生产版本缺少 qwen3.7-text-rerank 适配。此次未发起供应商推理、后台向量化或真实业务资料出站。
+
+同日应用激活与生产回读（北京 22:40 起）
+pilot-admin 在已认证应用会话经 preview → confirm 办理。
+租户默认模型 MiniMax-M3，https://api.minimax.cn/v1，revision 1，enabled=true，credential_status=bound。
+模型回执 c1255c0e-aab6-47bb-9f22-f1bf00d6e23a。
+成员列表 1 人，原活动预算 0。预算回执 2eae1297-9a62-43d4-91da-7453b3d49c46；
+选中预算 231a7799-e9a3-4a1c-9217-7b6e5fdbd710，上限 5 USD、500 次，
+输入 2,000,000、输出 500,000 tokens，生产额度约束生效。
+百炼标准 API 已保存对话连接 daccaf14-7d34-537d-8a34-0bdd5fc57e25，
+模型 MiniMax/MiniMax-M3；北京端点，原生工具调用。管理员切换预览返回 bound，默认模型继续为直连。
+使用百炼 <=512k 阶梯与缓存命中价，按现有预算价卡汇率折算：
+每百万输入 / 输出 / 缓存命中 tokens 为 0.314378 / 1.257511 / 0.062876 USD，上下文限 200k。
+生产 Worker 使用保存的凭据访问百炼 /models，返回 HTTP 200 并命中精确模型 ID。
+独立向量连接 6b8a1e79-bbc1-5713-934b-f96ecaeea7ee，已在 Worker 核对凭据。后台索引没有单独分配额度。
+合成验证：通过个人会话正式接口发起 7+5 测试，关闭记忆、不附来源。服务返回
+HTTP 409 SOURCE_UNAVAILABLE：租户须登记唯一的小 Pai 执行身份。未创建运行。
+核对 pdos_next/s0_0952：该租户 principals 只有 human/active 1 行；agent_runs 0。
+验证后活动预算 calls=0、spent_micro_usd=0、held_micro_usd=0。
+
+
+同日追加四个可选模型连接，生产回读
+服务商标准文本 API，均使用 max_completion_tokens，输出上限 16,384，上下文上限 200,000。
+OpenAI 采用 reasoning_effort=none，使用 Chat Completions 的应用侧函数工具。
+Terra 选 GPT-5.6 Terra。GPT-6.1 Terra 的函数工具需要 Responses API。
+参考 https://developers.openai.com/api/docs/guides/migrate-to-responses 和 https://developers.openai.com/api/docs/models/gpt-6.1-terra 。
+
+模型与连接 ID                                USD / 百万 tokens（输入、输出、缓存读、缓存写）
+gpt-6-luna     962cca46-7793-5b3b-a6d4-eec9a4c5649c    0.10 / 0.50 / 0.01 / 0.125
+gpt-5.6-terra  c7d30cff-3c48-54a6-8ae9-3d47a7fde644    2 / 12 / 0.2 / 2.5
+qwen3.8-flash  6161644f-6992-5a80-b65a-6218c2fff3c6    0.119763 / 0.404200 / 0.014971 / 0.187130
+qwen3.8-max    d6448cd0-53dc-5395-916a-3b42deba3900    1.796445 / 5.389333 / 0.224556 / 2.245556
+OpenAI 取标准短上下文费率。百炼取北京标准同步文本价格，以原成员预算使用的 6.679863 CNY/USD 折算，保留六位小数向上取整。四张价卡复核期 30 天。
+来源 https://developers.openai.com/api/docs/models/gpt-6-luna ，https://developers.openai.com/api/docs/models/gpt-5.6-terra ，https://help.aliyun.com/zh/model-studio/qwen3-8-flash ，https://help.aliyun.com/zh/model-studio/qwen3-8-max 。
+
+管理员回读中四个型号各有唯一连接，pricing_configured=true。对每条连接预览切换，均为 HTTP 200、credential_status=bound。
+生产 Worker 逐条解析凭据，校验路由价卡有效、development_unlimited_budget=false。
+百炼在云端用两条连接各自保存的凭据访问标准 API /models，均返回 HTTP 200 且含精确模型 ID。
+OpenAI 在本机用同一来源的凭据访问官方 /v1/models 返回 HTTP 200，含上述两型号。云端 Worker 的直连目录请求出现 ConnectError；
+进一步核对 DNS 有结果，TCP 未能建连，宿主没有为 api.openai.com 配置出站路径。
+四条连接的切换仅作预览。最后回读默认 MiniMax-M3（enabled=true，revision=1），原活动预算 5 USD / 500 次，calls=0，held_micro_usd=0，spent_micro_usd=0。
+本轮无付费推理。通过小Pai 正式入口验证回答和实扣仍依赖上文所列的租户执行身份。
+
+同日小Pai 执行身份修复与端到端验证
+重新核验实例 i-2zegs03qgfe8rtbcw642、pdos-live、pdos_next/s0_0952、试点租户及管理员。
+修复前该租户只有 1 个人类主体，试点开户脚本仅创建了管理员主体。
+在同一事务补建唯一启用的 agent 主体 ef476265-7941-4472-9147-a10020c38792，并记录 account.create 操作事件。
+身份回读显示登录凭据 0、登录会话 0、租户管理员角色 0、品类授权 0。
+本次修复后的首个个人会话通过 POST /api/v1/personal/agent-runs 提交，接口返回 202。
+合成题 7+5，关闭记忆，来源数 0。运行 d05a353c-a413-4e59-a61e-3def1e080d3a 完成，回答为 12。
+API 与数据库均核对到 MiniMax-M3，writer_id 为上述 agent，requester_id 为实际发起成员。业务写入回执数 0。
+原活动预算 231a7799-e9a3-4a1c-9217-7b6e5fdbd710，调用次数由 0 到 1，7818 输入 tokens、3 输出 tokens，
+已记 2416 micro-USD（0.002416 USD），预留余额 0。默认配置仍为 MiniMax-M3，enabled=true。

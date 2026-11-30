@@ -93,4 +93,3 @@ PYTHONPATH=server:packages/pdos-agent-runtime/src server/.venv/bin/python tools/
 - 私有项目隔离、非负责人不能改成本，只有隔离库用例覆盖；预览只用了管理员一个账号。
 - 新建试制轮次表单里“计划开始（UTC，未知可空）”仍按 UTC 填写，与 D799 的时间口径不一致，没有改。
 - 3038 的打包版前端没有换，新页面只在 3040 上。
-
