@@ -237,3 +237,16 @@ def test_finalize_propagates_late_source_failure_before_clearing_original_phase(
         )
     assert error.value.reason == "SOURCE_UNAVAILABLE"
     assert subject._work_phase is value
+
+
+def test_merge_basis_keeps_the_later_epoch_of_one_original_and_refuses_real_differences():
+    """P233: a scan renewal between two fixes changes only the original's epoch."""
+    fixed = {"id": "a", "revision": 1, "hash": "h", "original": {"id": "o", "epoch": 2}}
+    renewed = deepcopy(fixed) | {"original": {"id": "o", "epoch": 5}}
+    for groups in (({"artifacts": [fixed]}, {"artifacts": [renewed]}),
+                   ({"artifacts": [renewed]}, {"artifacts": [fixed]})):
+        assert service._merge_basis(*groups) == {"artifacts": [renewed]}
+    for changed in (fixed | {"hash": "other"}, fixed | {"original": {"id": "x", "epoch": 2}}):
+        with pytest.raises(DomainError) as error:
+            service._merge_basis({"artifacts": [fixed]}, {"artifacts": [changed]})
+        assert error.value.reason == "SOURCE_STALE"

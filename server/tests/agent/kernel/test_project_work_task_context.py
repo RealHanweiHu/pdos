@@ -194,9 +194,13 @@ def test_revoked_source_and_scan_epoch_are_rejected(monkeypatch):
                                                source_state="active", disposition="active")]
     monkeypatch.setattr(work, "safe_originals", lambda _session, ids: set(ids))
     assert collect(reading)[4] is True
-    reading.source_rows[OriginalSecurity][0].epoch = 3
+    # P233: a scan renewal moves the epoch on; the task stays while the gate says safe.
+    reading.source_rows[OriginalSecurity][0].epoch = 9
+    values, *_rest, missing, _snapshot = collect(reading)
+    assert len(values) == 1 and not missing
+    reading.source_rows[OriginalSecurity][0].epoch = 1
     assert collect(reading)[0] == []
-    reading.source_rows[OriginalSecurity][0].epoch = 2
+    reading.source_rows[OriginalSecurity][0].epoch = 9
     monkeypatch.setattr(work, "safe_originals", lambda *_: set())
     assert collect(reading)[0] == []
     reading.source_rows[Artifact] = []

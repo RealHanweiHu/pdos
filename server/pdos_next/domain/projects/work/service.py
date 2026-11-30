@@ -84,12 +84,26 @@ def _sources(payload):
     return sorted(refs.values(), key=lambda ref: (str(ref.id), ref.revision, ref.position))
 
 
+def _apart_from_epoch(value):
+    original = value.get("original")
+    if not isinstance(original, dict):
+        return value, 0
+    rest = {key: item for key, item in original.items() if key != "epoch"}
+    return {**value, "original": rest}, original.get("epoch") or 0
+
+
 def _merge_basis(*groups):
     values = {}
     for group in groups:
         for value in group.get("artifacts", []):
             old = values.get(value["id"])
-            rules.require(old is None or old == value, "固定原件存在不一致版本。", "SOURCE_STALE")
+            if old is not None and old != value:
+                # P233: one original fixed before and after a scan renewal differs only in
+                # its security epoch. Callers have checked both current; keep the later.
+                (before, was), (after, now) = _apart_from_epoch(old), _apart_from_epoch(value)
+                rules.require(before == after, "固定原件存在不一致版本。", "SOURCE_STALE")
+                if was >= now:
+                    continue
             values[value["id"]] = deepcopy(value)
     return {"artifacts": [values[key] for key in sorted(values)]}
 

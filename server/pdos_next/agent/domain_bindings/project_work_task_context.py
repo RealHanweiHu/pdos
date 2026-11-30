@@ -245,9 +245,12 @@ def _sources(session, ctx, project, versions):
                     original, state = original_rows.get(actual.original_id), states.get(
                         (actual.original_id, actual.product_id))
                     frozen = expected.get("original")
+                    # P233: a later epoch is a scan renewal; `safe` already proves the
+                    # current receipt clean and valid. Only an epoch behind the fixed one,
+                    # which no renewal produces, is a change.
                     if (actual.original_id not in safe or original is None or state is None
                             or frozen is not None and (str(actual.original_id) != frozen["id"]
-                                                       or state.epoch != frozen["epoch"])
+                                                       or state.epoch < frozen["epoch"])
                             or state.source_state != "active" or state.disposition != "active"):
                         raise DomainError("SOURCE_UNAVAILABLE", "任务原件状态已变化。", 403)
                     if original.product_id and original.product_id not in products:

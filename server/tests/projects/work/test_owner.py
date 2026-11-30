@@ -97,8 +97,7 @@ def test_foreign_product_row_is_rejected_before_its_receipt_group_is_considered(
     assert error.value.reason == "FORBIDDEN_SCOPE"
 
 
-@pytest.mark.parametrize("fault", ["withdrawn", "epoch"])
-def test_source_current_rechecks_direct_metadata_without_reading_original_bodies(fault):
+def _fixed_original(fault, *, epoch=3, clean=False):
     tenant, category, actor, pid, artifact_id, original_id = (uuid4() for _ in range(6))
     ctx = Context(tenant, actor, actor, category_id=category)
     expected = {
@@ -119,6 +118,7 @@ def test_source_current_rechecks_direct_metadata_without_reading_original_bodies
         original_id=original_id,
         product_id=pid,
     )
+    request_id, asked = uuid4(), []
 
     class SQL:
         def execute(self, statement):
@@ -129,9 +129,48 @@ def test_source_current_rechecks_direct_metadata_without_reading_original_bodies
             return SimpleNamespace(first=lambda: actual)
 
         def scalar(self, statement):
-            assert original_id in statement.compile().params.values()
-            return SimpleNamespace(epoch=3, source_state="active", disposition="active")
+            values = statement.compile().params.values()
+            assert original_id in values
+            if "original_scan_results" not in str(statement):
+                return SimpleNamespace(
+                    epoch=epoch,
+                    original_id=original_id,
+                    current_request_id=None if fault == "never_scanned" else request_id,
+                    source_state="withdrawn" if fault == "source_withdrawn" else "active",
+                    disposition="active",
+                )
+            # P233: only the current request, at the current epoch, with a clean result.
+            assert {tenant, request_id, epoch, "clean"} <= set(values)
+            asked.append(statement)
+            return uuid4() if clean else None
 
+    return SQL(), ctx, pid, {"artifacts": [expected]}, asked
+
+
+@pytest.mark.parametrize(
+    ("fault", "epoch", "clean"),
+    [
+        ("withdrawn", 2, True),  # the derived record itself was withdrawn
+        ("source_withdrawn", 3, True),  # withdrawal moves the epoch and stays withdrawn
+        ("epoch", 3, False),  # renewal asked, no clean result for it
+        ("never_scanned", 3, True),
+        ("behind", 1, True),  # no renewal lowers the epoch
+    ],
+)
+def test_source_current_rechecks_direct_metadata_without_reading_original_bodies(
+    fault, epoch, clean
+):
+    sql, ctx, pid, basis, asked = _fixed_original(fault, epoch=epoch, clean=clean)
     with pytest.raises(DomainError) as error:
-        owner.sources_current(SQL(), ctx, pid, {"artifacts": [expected]})
+        owner.sources_current(sql, ctx, pid, basis)
     assert error.value.reason == "SOURCE_UNAVAILABLE"
+    assert len(asked) == (1 if fault == "epoch" else 0)
+
+
+def test_source_current_survives_a_clean_scan_renewal():
+    """P233: the daily rescan moves the epoch on; a fixed original stays current."""
+    sql, ctx, pid, basis, asked = _fixed_original("renewed", epoch=9, clean=True)
+    assert owner.sources_current(sql, ctx, pid, basis) is True
+    assert len(asked) == 1
+    same, ctx, pid, basis, asked = _fixed_original("same", epoch=2, clean=False)
+    assert owner.sources_current(same, ctx, pid, basis) is True and asked == []

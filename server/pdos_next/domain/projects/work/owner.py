@@ -4,7 +4,12 @@ from uuid import UUID
 
 from sqlalchemy import select
 
-from pdos_next.core.models import Artifact, OriginalSecurity
+from pdos_next.core.models import (
+    Artifact,
+    OriginalScanRequest,
+    OriginalScanResult,
+    OriginalSecurity,
+)
 from pdos_next.core.service import digest, require_access
 from pdos_next.domain.change.implementation_owner import common_group
 from pdos_next.domain.projects.models import Project
@@ -196,6 +201,40 @@ def commitment(s, ctx, pid, task_id, actor_id, recipient_id, *, lock=False):
     return row, snapshot, pointer
 
 
+def _security_unchanged(s, ctx, state, fixed_epoch):
+    """P233: a scan renewal moves the epoch on without changing what was fixed.
+
+    Every scan request takes the next epoch and the scheduled rescan asks once a day, so
+    equality alone turned every fixed original unreadable a day after it was fixed.
+    Withdrawal also moves the epoch, but leaves the source withdrawn for good, which the
+    caller checks. A later epoch therefore counts as unchanged only while the current
+    request is the one at that epoch and its result is clean.
+    """
+    if state.epoch == fixed_epoch:
+        return True
+    if state.epoch < fixed_epoch or state.current_request_id is None:
+        return False
+    return (
+        s.scalar(
+            select(OriginalScanResult.id)
+            .join(
+                OriginalScanRequest,
+                (OriginalScanRequest.tenant_id == OriginalScanResult.tenant_id)
+                & (OriginalScanRequest.id == OriginalScanResult.request_id),
+            )
+            .where(
+                OriginalScanResult.tenant_id == ctx.tenant_id,
+                OriginalScanResult.request_id == state.current_request_id,
+                OriginalScanResult.original_id == state.original_id,
+                OriginalScanRequest.revision == state.epoch,
+                OriginalScanResult.revision == state.epoch,
+                OriginalScanResult.status == "clean",
+            )
+        )
+        is not None
+    )
+
+
 def sources_current(s, ctx, pid, basis):
     """Recheck retained direct metadata, never reload historical source bodies."""
     for expected in basis.get("merge_sources", ()):
@@ -261,8 +300,8 @@ def sources_current(s, ctx, pid, basis):
             require(
                 state is not None
                 and str(actual.original_id) == original["id"]
-                and state.epoch == original["epoch"]
-                and state.source_state == state.disposition == "active",
+                and state.source_state == state.disposition == "active"
+                and _security_unchanged(s, ctx, state, original["epoch"]),
                 "固定原件的安全或撤回状态已变化。",
                 "SOURCE_UNAVAILABLE",
             )

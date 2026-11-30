@@ -15,6 +15,8 @@ import pytest
 from g0_fixture import create_g0_project
 from originals.test_original_security import execute as original_post
 from originals.test_original_security import preview as original_preview
+from originals.test_original_security import scan as original_scan
+from originals.test_original_security import scan_result as original_scan_result
 from originals.test_original_security import withdraw_command
 from projects.test_project_first_plan import accepted, cmd, post
 from sqlalchemy import event, select, update
@@ -23,10 +25,10 @@ from sqlalchemy.orm import Session
 
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.domain_bindings.host import BoundHost
-from pdos_next.agent.session.models import AgentRun
 from pdos_next.agent.domain_bindings.project_current_context import KEY, KIND, _link, checked_result
 from pdos_next.agent.domain_bindings.project_work_task_context import collect
 from pdos_next.agent.kernel.types import AgentOutput
+from pdos_next.agent.session.models import AgentRun
 from pdos_next.core.models import Grant, now
 from pdos_next.domain.projects.models import ProjectTask
 from pdos_next.domain.projects.work import owner
@@ -210,6 +212,32 @@ def test_actual_source_withdrawal_blocks_frozen_context_and_canonical_source_gua
     with pytest.raises(DomainError) as actual:
         bootstrap.project_context(scope, "已撤回原件不应再出站。")
     assert actual.value.code == "SOURCE_UNAVAILABLE"
+
+
+def test_scan_renewal_keeps_fixed_task_sources_current_and_work_can_continue(tasks):
+    """P233: the daily rescan moves the original's epoch on. Fixed sources stay current
+    once the renewal is clean, and are refused while its result is still out."""
+    work, setup = tasks, tasks.setup
+    with flow.scoped(work) as session:
+        fixed = deepcopy(session.scalar(select(WorkTaskVersion).where(
+            WorkTaskVersion.task_id == work.pressure_id,
+            WorkTaskVersion.revision == 2,
+        )).source_basis)
+    epoch = fixed["artifacts"][0]["original"]["epoch"]
+    receipt = original_scan(work.security, work.original_id, expected_epoch=epoch)
+    with flow.scoped(work) as session, pytest.raises(DomainError) as pending:
+        owner.sources_current(session, setup.ctx, setup.product, fixed)
+    assert pending.value.code == "SOURCE_UNAVAILABLE"
+    assert original_scan_result(work.security, receipt)["status"] == "clean"
+    with flow.scoped(work) as session:
+        assert owner.sources_current(session, setup.ctx, setup.product, fixed) is True
+    value, _ = measured(work)
+    assert len(value[0]) == 2 and not value[6]
+    _, _, facts = project_facts(work)
+    assert facts["complete"] is True and not facts["missing"]
+    # The task fixed before the renewal can still be worked on.
+    flow.execute(work, flow.ACCEPT, flow.payload(work, task=flow.task(work, "assigned")),
+                 actor=setup.peer)
 
 
 def test_actual_ordinary_work_fact_tampering_is_rejected_without_changing_projection(tasks):
