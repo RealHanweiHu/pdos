@@ -4,6 +4,7 @@ import asyncio
 import logging
 import os
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from uuid import UUID
 
 from temporalio import activity
@@ -30,6 +31,26 @@ from pdos_next.workflows.definitions import (
 from pdos_next.workflows.graph_worker import GraphWorker
 from pdos_next.workflows.shutdown import GracefulShutdown, exit_after, grace_period, serve
 from pdos_next.workflows.transport import TemporalSender
+
+
+async def poll_deliveries(tenants, steps, stop, metrics):
+    """Retry each tenant's discovery steps independently after a transient failure."""
+    while not stop.is_set():
+        for tenant in tenants:
+            for name, discover in steps:
+                if stop.is_set():
+                    return
+                try:
+                    await discover(tenant)
+                except Exception as error:
+                    metrics.discovery_error()
+                    logging.getLogger(__name__).warning(
+                        "%s discovery unavailable: %s", name, type(error).__name__
+                    )
+        try:
+            await asyncio.wait_for(stop.wait(), 1)
+        except TimeoutError:
+            pass
 
 
 class Activities:
@@ -336,6 +357,7 @@ async def main(
     )
     automation_sender = ServiceAutomationSender(client, engine, dispatch_engine)
     from pdos_next.agent.enterprise_search.events import ProjectionSender
+    from pdos_next.agent.memory.fanout import start_daily
     from pdos_next.agent.memory.index import dispatch_pending as dispatch_memory_index
     from pdos_next.agent.memory.vectors import dispatch_pending as dispatch_memory_vectors
 
@@ -405,73 +427,23 @@ async def main(
     threads = activity_threads()
     metrics = WorkerMetrics(slots=threads)
 
-    def unavailable(step, error):
-        metrics.discovery_error()
-        logging.getLogger(__name__).warning(
-            "%s discovery unavailable: %s", step, type(error).__name__
-        )
-
-    async def deliver():
-        while not stop.is_set():
-            for tenant in tenants:
-                if stop.is_set():
-                    break
-                try:
-                    await automation_sender.discover(tenant)
-                except Exception as error:
-                    unavailable("Automation", error)
-                try:
-                    await maintenance.discover(tenant)
-                except Exception as error:
-                    unavailable("Maintenance", error)
-                await dispatch_once(dispatch_engine, tenant, sender)
-                await dispatch_pending_runs(dispatch_engine, tenant, kernel_sender)
-                try:
-                    await dispatch_pending_answers(dispatch_engine, tenant, kernel_sender)
-                except Exception as error:
-                    unavailable("Answer delivery", error)
-                try:
-                    await dispatch_memory_index(
-                        dispatch_engine,
-                        tenant,
-                        client,
-                        task_queue=sender.task_queue,
-                    )
-                except Exception as error:
-                    unavailable("Memory index", error)
-                try:
-                    # P85 第 3 项: only when the profile selects “本人会话记录”.
-                    await dispatch_memory_vectors(
-                        dispatch_engine,
-                        tenant,
-                        client,
-                        task_queue=sender.task_queue,
-                    )
-                except Exception as error:
-                    unavailable("Memory vector", error)
-                try:
-                    # 记忆 M3: author hand-overs and the procedural summary, once a day.
-                    from pdos_next.agent.memory.fanout import start_daily
-
-                    await start_daily(client, sender.task_queue, tenant)
-                except Exception as error:
-                    unavailable("Memory daily", error)
-                try:
-                    # D37 ⑥: deliver 小Pai's thread replies once their Run has ended.
-                    await dispatch_discussion_replies(
-                        dispatch_engine,
-                        tenant,
-                        client,
-                        task_queue=sender.task_queue,
-                    )
-                except Exception as error:
-                    unavailable("Discussion reply", error)
-                if dingtalk_runtime is not None:
-                    await channel_sender.discover(tenant)
-            try:
-                await asyncio.wait_for(stop.wait(), 1)
-            except TimeoutError:
-                pass
+    queue = sender.task_queue
+    steps = [
+        ("Automation", automation_sender.discover),
+        ("Maintenance", maintenance.discover),
+        ("Outbox", partial(dispatch_once, dispatch_engine, sender=sender)),
+        ("Pending runs", partial(dispatch_pending_runs, dispatch_engine, port=kernel_sender)),
+        ("Answer delivery", partial(dispatch_pending_answers, dispatch_engine, port=kernel_sender)),
+        ("Memory index", partial(dispatch_memory_index, dispatch_engine, client=client,
+                                 task_queue=queue)),
+        ("Memory vector", partial(dispatch_memory_vectors, dispatch_engine, client=client,
+                                  task_queue=queue)),
+        ("Memory daily", partial(start_daily, client, queue)),
+        ("Discussion reply", partial(dispatch_discussion_replies, dispatch_engine, client=client,
+                                     task_queue=queue)),
+    ]
+    if dingtalk_runtime is not None:
+        steps.append(("DingTalk", channel_sender.discover))
 
     plugin, graph_run_activities = graph_plugin(
         engine, technical_engine=dispatch_engine, embedding_activities=embedding_activities
@@ -518,7 +490,7 @@ async def main(
         graceful_shutdown_timeout=shutdown.grace,
         interceptors=[ActivityMetrics(metrics), ActivityTracing()],
     )
-    task = asyncio.create_task(deliver())
+    task = asyncio.create_task(poll_deliveries(tenants, steps, stop, metrics))
 
     async def stop_intake():
         stop.set()

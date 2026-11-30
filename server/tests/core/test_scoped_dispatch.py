@@ -28,6 +28,17 @@ def test_dispatcher_claims_only_bound_tenant_metadata_and_preserves_scope(setup)
         delivery = s.scalar(select(Inbox).where(Inbox.event_id == UUID(event.event_id)))
         assert delivery.category_id == setup.category and delivery.status == "received"
 
+    # A category-scoped event cannot acquire a tenant-wide receipt even if
+    # an importer supplies a valid tenant/event pair.
+    with Session(setup.admin) as s, pytest.raises(DBAPIError) as refused, s.begin():
+        s.add(Inbox(
+            tenant_id=setup.tenant, category_id=None, product_id=None,
+            event_id=UUID(event.event_id),
+            consumer="scope-regression", status="pending",
+        ))
+        s.flush()
+    assert refused.value.orig.sqlstate == "23514"
+
 
 def test_application_cannot_use_dispatcher_and_dispatcher_cannot_read_business(setup):
     source(setup)

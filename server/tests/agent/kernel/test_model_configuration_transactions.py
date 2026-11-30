@@ -11,12 +11,12 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
-from pdos_next.agent.session.models import TenantAdministrator
 from pdos_next.agent.model_configuration.persistence import (
     ModelConfigurationHead,
     ModelConfigurationVersion,
 )
 from pdos_next.agent.model_configuration.ports import SecretBinding, SecretMaterial
+from pdos_next.agent.session.models import TenantAdministrator
 from pdos_next.api import create_app
 from pdos_next.core.models import Audit, Confirmation, Outbox, Receipt
 from pdos_next.errors import DomainError
@@ -272,3 +272,20 @@ def test_tenant_admin_without_category_switches_model_with_common_proof(setup, t
             s.scalar(select(Receipt.confirmation_id).where(Receipt.tenant_id == setup.tenant))
             is not None
         )
+
+    # The dispatcher must be able to consume this real tenant-level event even
+    # when the administrator has no readable category.
+    from pdos_next.core.dispatch.outbox import acknowledge, claim_events
+    from pdos_next.core.models import Inbox
+
+    events = claim_events(setup.dispatch, setup.tenant)
+    assert len(events) == 1
+    event = events[0]
+    assert event.event_type == "model.configuration_saved"
+    assert event.category_id is None and event.product_id is None
+    assert acknowledge(setup.dispatch, event, ignored=True)
+    assert not acknowledge(setup.dispatch, event, ignored=True)
+    with Session(setup.admin) as s:
+        delivery = s.scalars(select(Inbox).where(Inbox.tenant_id == setup.tenant)).one()
+        assert str(delivery.event_id) == event.event_id
+        assert delivery.category_id is None and delivery.status == "ignored"

@@ -872,6 +872,7 @@ class OriginalSecurity(Row, Base):
 
 class Inbox(Row, Base):
     __tablename__ = "inbox_deliveries"
+    category_id: Mapped[UUID | None] = mapped_column(index=True, server_default=FetchedValue())
     event_id: Mapped[UUID]
     product_id: Mapped[UUID | None]
     consumer: Mapped[str] = mapped_column(String(80))

@@ -14,7 +14,7 @@ CONSUMER = "temporal-work-v1"
 class Envelope:
     event_id: str
     tenant_id: str
-    category_id: str
+    category_id: str | None
     product_id: str | None
     subject_id: str
     subject_revision: int

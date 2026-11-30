@@ -31,6 +31,39 @@ BINARY = Path(__file__).resolve().parents[3] / ".local/tools/temporal"
 CONFIG = Path(__file__).resolve().parents[3] / "config/ops/monitoring.example.json"
 
 
+def test_delivery_continues_for_other_steps_and_tenants_and_retries(caplog):
+    from pdos_next.workflows.worker import poll_deliveries
+
+    async def scenario():
+        stop = asyncio.Event()
+        metrics = WorkerMetrics(slots=1)
+        seen = []
+
+        async def outbox(tenant):
+            seen.append(("outbox", tenant))
+            if len(seen) == 1:
+                raise ConnectionError("synthetic private detail")
+
+        async def pending(tenant):
+            seen.append(("pending", tenant))
+            if len(seen) == 6:
+                stop.set()
+
+        await asyncio.wait_for(
+            poll_deliveries([1, 2], [("Outbox", outbox), ("Pending runs", pending)], stop, metrics),
+            timeout=5,
+        )
+        assert seen == [
+            ("outbox", 1), ("pending", 1), ("outbox", 2), ("pending", 2),
+            ("outbox", 1), ("pending", 1),
+        ]
+        assert metrics.discovery_errors == 1
+
+    asyncio.run(scenario())
+    assert "Outbox discovery unavailable: ConnectionError" in caplog.text
+    assert "synthetic private detail" not in caplog.text
+
+
 def _port():
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
