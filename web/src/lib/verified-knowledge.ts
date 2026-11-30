@@ -43,11 +43,11 @@ export async function runAnswerKnowledge(api: ProjectWorkApi, pending: AnswerKno
   }
   if (pending.stage === "preview") {
     const value = await api<unknown>(`${root}/preview`, command);
-    if (!validMaterialPreview(value, command as MaterialCommand) || !sameCandidateCommand(command, value.command as DomainCommand)) throw new Error("原去标识请求尚未核对，请保留原请求。");
+    if (!validMaterialPreview(value, command as MaterialCommand) || !sameCandidateCommand(command, value.command as DomainCommand)) throw new Error("没能确认去标识是否完成，请再试一次，不会重复办理。");
     return { stage: "preview" as const, prepared: value };
   }
   const receipt = await api<unknown>(root, command);
-  if (!validMaterialReceipt(receipt, command as MaterialCommand)) throw new Error("知识保存回执待读回，请重试原请求。");
+  if (!validMaterialReceipt(receipt, command as MaterialCommand)) throw new Error("没能确认知识是否保存成功，请再试一次，不会重复保存。");
   return { stage: "saved" as const, receipt, command };
 }
 export function parseKnowledgeShare(value: unknown, category: string, run: string): KnowledgeShare {

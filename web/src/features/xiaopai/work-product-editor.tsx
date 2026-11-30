@@ -92,14 +92,14 @@ export function WorkProductEditor({ product, original, open, onClose, onSaved, o
       }
       if (status === 401 || status === 403) { clearPending(); onUnavailable(); }
       else if (status && status >= 400 && status < 500 && status !== 408 && status !== 429) clearPending();
-      setError(failure instanceof Error ? failure.message : "保存结果待核对，原请求已保留。");
+      setError(failure instanceof Error ? failure.message : "没能确认是否保存成功。再试一次不会重复保存。");
     } finally { setBusy(false); }
   }
   return <dialog ref={dialog} className="candidate-editor material-workspace" aria-label={`${product.kind === "table" ? "表格" : "文档"}成果编辑区`} onCancel={event => { event.preventDefault(); onClose(); }}>
     <header className="candidate-editor-heading"><div><h3 ref={heading} tabIndex={-1}>{product.title}</h3><p className="subtle">{product.kind === "table" ? "表格" : "文档"} · v{product.revision} · {product.origin === "ai_draft" ? "AI 原文" : "人工修订"}</p></div><PaiMobileWorkspaceSwitch view="chat" onClick={onMobileChat ?? onClose} /><Button size="sm" variant="ghost" aria-label="收起成果" onClick={onClose}><X size={16}/></Button></header>
     <div className={`candidate-editor-body ${styles.editor}`}>
       {error && <p role="alert">{error}</p>}
-      {pending && <div className={styles.recovery}><p>保存结果待核对，原请求已保留。再次提交只会核对同一请求。</p><Button size="sm" variant="outline" disabled={busy} onClick={() => void save()}>核对原保存请求</Button></div>}
+      {pending && <div className={styles.recovery}><p>没能确认是否保存成功。再试一次不会重复保存。</p><Button size="sm" variant="outline" disabled={busy} onClick={() => void save()}>核对原保存请求</Button></div>}
       {product.source_currentness === "updated" && <p role="status" className="subtle">来源资料已更新，保留当前成果；引用其中事实前请重新核对。</p>}
       {editing ? <div className={styles.form}><label>成果标题<input aria-label="成果标题" value={title} disabled={busy} onChange={event => setTitle(event.target.value)} maxLength={200}/></label><label>成果正文<textarea aria-label="编辑成果内容" value={body} disabled={busy} onChange={event => setBody(event.target.value)} maxLength={200000}/></label><div className={styles.actions}><Button size="sm" variant="ghost" disabled={busy} onClick={() => { setTitle(product.title); setBody(product.body); setEditing(false); }}>取消</Button><Button size="sm" disabled={busy} onClick={() => void save()}><Check size={14}/>保存修改</Button></div></div>
         : <><div className={styles.toolbar}><span>仅你可见 · 未发布到项目</span><Button size="sm" variant="ghost" disabled={busy} onClick={() => setEditing(true)}><PencilSimple size={14}/>继续编辑</Button></div><Body product={product}/>{original && original.body !== product.body && <details className={styles.original}><summary>查看原 AI 内容</summary><Body product={original}/></details>}</>}

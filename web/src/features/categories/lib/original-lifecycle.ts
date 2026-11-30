@@ -38,7 +38,7 @@ export type LifecyclePending = { stage: "candidate"; itemId: string; action: Lif
 
 export const lifecycleActionNames: Record<string, string> = { quarantine: "隔离访问位置", restore: "恢复访问位置", cancel: "取消尚未执行的意图", protection: "记录人工保留", abandon: "终止未完成上传" };
 export const intentStateNames: Record<string, string> = { pending: "意图已登记 · 尚未执行", in_flight: "正在核对实际动作", unknown: "实际结果未知 · 仅核对原意图", applied: "实际动作已核实完成", not_applied: "已核实未执行", cancelled: "尚未执行的意图已取消" };
-export const lifecycleUploadNames: Record<string, string> = { pending: "上传未完成", succeeded: "上传已完成", failed: "上传已失败", abandoned: "未完成上传已具名终止", unknown: "上传结果尚未知" };
+export const lifecycleUploadNames: Record<string, string> = { pending: "上传未完成", succeeded: "上传已完成", failed: "上传已失败", abandoned: "未完成的上传已终止", unknown: "上传结果尚未知" };
 export const lifecycleParseNames: Record<string, string> = { not_requested: "尚未请求解析", queued: "等待解析", running: "正在解析", parsed: "已形成定位文字", failed: "解析失败 · 保留原件", needs_ocr: "需要文字识别", unknown: "解析状态未知" };
 export const dispositionNames: Record<string, string> = { active: "正常访问位置 · 字节仍保留", quarantined: "访问位置已隔离 · 字节仍保留", purged: "收到不可用位置记录 · 需核对", unknown: "字节位置尚未知 · 不推定删除" };
 const reasonNames: Record<string, string> = {
@@ -112,7 +112,7 @@ export function lifecycleScope(productId: string, productRevision: number, item:
 }
 export function lifecycleCommand(productId: string, productRevision: number, item: LifecycleItem, operation: LifecycleOperation, fields: LifecycleFields, reason: string, commandId: string, requestKey: string): LifecycleCommand {
   const cleaned = reason.trim(), minimumReasonLength = operation === "evidence.lifecycle.upload.abandon" ? 4 : 1;
-  if (cleaned.length < minimumReasonLength || cleaned.length > 2000) throw new Error(`请填写 ${minimumReasonLength}–2000 字的具名核对原因。`);
+  if (cleaned.length < minimumReasonLength || cleaned.length > 2000) throw new Error(`请填写 ${minimumReasonLength}–2000 字的核对原因。`);
   if (!positiveInteger(productRevision)) throw new Error("型号版本尚未取得，请刷新核对。");
   if (operation === "evidence.lifecycle.quarantine" && !item.can_quarantine || operation === "evidence.lifecycle.restore" && !item.can_restore || operation === "evidence.lifecycle.protection.record" && !item.can_record_protection || operation === "evidence.lifecycle.upload.abandon" && !item.can_abandon_upload) throw new Error("服务器当前不允许此动作，请刷新核对权限与保护事实。");
   if (operation === "evidence.lifecycle.cancel") {
@@ -154,5 +154,5 @@ export function validLifecycleReceipt(value: unknown, command: LifecycleCommand,
 export function lifecycleFailure(failure: unknown): { status?: number; message: string } {
   const value = isRecord(failure) ? failure : {}, status = typeof value.status === "number" ? value.status : undefined;
   const known = typeof value.code === "string" ? reasonNames[value.code] : undefined;
-  return { status, message: known ?? (status === 401 || status === 403 ? "当前会话或原件范围不可用，请核对授权后刷新。" : [400, 404, 409, 410, 422].includes(status ?? 0) ? "当前事实、权限或候选已变化，请刷新后重新核对；未按旧依据继续操作。" : "尚未取得确定回执，请保留原请求核对结果。") };
+  return { status, message: known ?? (status === 401 || status === 403 ? "当前会话或原件范围不可用，请核对授权后刷新。" : [400, 404, 409, 410, 422].includes(status ?? 0) ? "当前事实、权限或候选已变化，请刷新后重新核对；未按旧依据继续操作。" : "没能确认是否办理成功。请再试一次，不会重复办理。") };
 }

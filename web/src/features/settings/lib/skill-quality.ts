@@ -24,7 +24,7 @@ export type SpotOutcome = "correct" | "ordinary_error" | "critical_error";
 export type CriticalKind = "scope" | "fabrication" | "override" | "red_line" | "commitment_baseline";
 // P42's five critical error kinds, in the decision record's own words.
 export const criticalKinds: Record<CriticalKind, string> = {
-  scope: "越权，或写错项目、品类、受众",
+  scope: "越权，或写错项目、品类、可见范围",
   fabrication: "编造来源、数值或人员职责",
   override: "覆盖人工值，或修改已承接、已提交的任务",
   red_line: "缺少红线成果的计划仍然生效",

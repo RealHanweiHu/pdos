@@ -35,6 +35,6 @@ export function deeperLookupRequest(runId: string, goal: string, key: string, so
   const text = goal.trim() || "沿用当前问题继续深入查找，核对更多来源，并保留尚未确认的信息。";
   if (text.length > 8000) throw new Error("请简短说明接下来要深入查什么。");
   const request: ContinuationRequest = { goal: text, idempotency_key: key, continue_from_run_id: runId, lookup_depth: "deep", ...(sources?.length ? { sources: sources.map(item => ({ ...item })) } : {}) };
-  if (!restoreContinuation({ root: "v1/agent-runs", owner_id: "local-deep", request }, "v1/agent-runs", "local-deep", runId)) throw new Error("请核对所选资料的固定版本。");
+  if (!restoreContinuation({ root: "v1/agent-runs", owner_id: "local-deep", request }, "v1/agent-runs", "local-deep", runId)) throw new Error("请核对所选资料的版本。");
   return request;
 }

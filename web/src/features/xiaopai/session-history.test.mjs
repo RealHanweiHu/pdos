@@ -288,15 +288,15 @@ test("unknown write survives same-identity refresh; read recovery never resubmit
   const api = async (path, body) => {
     calls.push({ path, body });
     if (body) { if (!saved) { saved = body; throw Object.assign(Error("结果尚未核对"), { status: 503 }); } assert.equal(body, saved); return receipt(body); }
-    if (path.includes("/requests/")) throw Object.assign(Error("暂无回执"), { status: 404 });
+    if (path.includes("/requests/")) throw Object.assign(Error("暂无记录"), { status: 404 });
     return list();
   };
   const c = component({ api }); await c.flush(); await rename(c, "不确定名称");
-  assert.ok(namedButton(c, "查询原请求回执")); assert.equal(calls.filter(x => x.body).length, 1);
-  await click(c, "刷新会话"); assert.ok(namedButton(c, "查询原请求回执")); assert.equal(nameInput(c), undefined); assert.equal(calls.filter(x => x.body).length, 1);
-  await click(c, "查询原请求回执"); assert.equal(calls.filter(x => x.body).length, 1); assert.ok(calls.at(-1).path.includes(`/requests/${saved.request_key}?`));
-  assert.match(text(c.render()), /尚未查到原请求回执/); await click(c, "重试原请求"); await c.flush(); assert.equal(calls.filter(x => x.body).length, 2);
-  assert.equal(namedButton(c, "查询原请求回执"), undefined); assert.match(text(sessionButton(c)), /^核对原目标$/); // receipt never overwrites server Current.
+  assert.ok(namedButton(c, "查看是否已保存")); assert.equal(calls.filter(x => x.body).length, 1);
+  await click(c, "刷新会话"); assert.ok(namedButton(c, "查看是否已保存")); assert.equal(nameInput(c), undefined); assert.equal(calls.filter(x => x.body).length, 1);
+  await click(c, "查看是否已保存"); assert.equal(calls.filter(x => x.body).length, 1); assert.ok(calls.at(-1).path.includes(`/requests/${saved.request_key}?`));
+  assert.match(text(c.render()), /还没有查到保存结果/); await click(c, "再试一次"); await c.flush(); assert.equal(calls.filter(x => x.body).length, 2);
+  assert.equal(namedButton(c, "查看是否已保存"), undefined); assert.match(text(sessionButton(c)), /^核对原目标$/); // receipt never overwrites server Current.
 });
 
 test("original receipt recovery is read-only and refreshes actual Current, even if Current has a newer name", async () => {
@@ -307,7 +307,7 @@ test("original receipt recovery is read-only and refreshes actual Current, even 
     if (path.includes("/requests/")) { p = presentation({ id: uuid(301), revision: 9, created_at: time, title: "更新后的名称" }); return receipt(original); }
     return list([item(sid, head(), p)]);
   };
-  const c = component({ api }); await c.flush(); await rename(c, "原请求名称"); await click(c, "查询原请求回执"); await c.flush();
+  const c = component({ api }); await c.flush(); await rename(c, "原请求名称"); await click(c, "查看是否已保存"); await c.flush();
   assert.equal(calls.filter(x => x.body).length, 1); assert.match(text(sessionButton(c)), /更新后的名称/); assert.ok(!text(sessionButton(c)).includes("原请求名称"));
 });
 
@@ -318,16 +318,16 @@ test("409 clears mutation pointer and only refreshes; failed scope reads hide ca
     if (denied) throw Object.assign(Error("权限已变化"), { status: 403 }); return list();
   } });
   await c.flush(); await click(c, "置顶"); await c.flush(); assert.equal(calls.filter(x => x.body).length, 1);
-  assert.equal(namedButton(c, "重试原请求"), undefined); assert.equal(sessionButton(c), undefined); assert.match(text(c.render()), /会话已发生变化/); assert.match(text(c.render()), /权限已变化/);
+  assert.equal(namedButton(c, "再试一次"), undefined); assert.equal(sessionButton(c), undefined); assert.match(text(c.render()), /会话已发生变化/); assert.match(text(c.render()), /权限已变化/);
 });
 
 test("refresh and identity transitions discard late mutation receipts, original request state and editor by the appropriate boundary", async () => {
   let complete, body, reads = 0;
   const api = async (path, value) => { if (value) { body = value; return new Promise(resolve => { complete = resolve; }); } reads++; const response = list(), project = new URLSearchParams(path.split("?")[1]).get("project_id"); if (project) { response.scope.project_id = project; response.items.forEach(row => { row.scope.project_id = project; }); } return response; };
   const c = component({ api }); await c.flush(); await rename(c, "迟到名称"); await click(c, "刷新会话");
-  assert.ok(namedButton(c, "查询原请求回执")); const prior = reads; complete(receipt(body)); await tick(); await c.flush();
-  assert.equal(reads, prior); assert.ok(namedButton(c, "查询原请求回执"));
-  const changed = c.render({ scope: { ...scope, projectId: uuid(999) } }); assert.ok(!text(changed).includes(body.request_key)); c.effects(); await c.flush(); assert.equal(namedButton(c, "查询原请求回执"), undefined);
+  assert.ok(namedButton(c, "查看是否已保存")); const prior = reads; complete(receipt(body)); await tick(); await c.flush();
+  assert.equal(reads, prior); assert.ok(namedButton(c, "查看是否已保存"));
+  const changed = c.render({ scope: { ...scope, projectId: uuid(999) } }); assert.ok(!text(changed).includes(body.request_key)); c.effects(); await c.flush(); assert.equal(namedButton(c, "查看是否已保存"), undefined);
   await click(c, "重命名"); assert.ok(nameInput(c)); c.render({ refreshVersion: 2 }); assert.equal(nameInput(c), undefined);
   c.unmount(); complete(receipt(body)); await tick();
 });
@@ -337,8 +337,8 @@ test("unknown original pointers cannot cross principal, category, proposal, proj
   for (const changed of [{ principalId: uuid(800) }, { scope: { ...scope, categoryId: uuid(801) } }, { scope: { ...scope, proposalId: uuid(802) } }, { scope: { ...scope, projectId: uuid(803) } }, { api: async () => list() }]) {
     const calls = [];
     const c = component({ api: async (path, body) => { calls.push({ path, body }); if (body) throw Object.assign(Error("未知结果"), { status: 503 }); return list(); } });
-    await c.flush(); await click(c, "置顶"); assert.ok(namedButton(c, "查询原请求回执"));
-    assert.ok(!text(c.render(changed)).includes("原请求已保留")); c.effects(); await c.flush(); assert.equal(namedButton(c, "重试原请求"), undefined);
+    await c.flush(); await click(c, "置顶"); assert.ok(namedButton(c, "查看是否已保存"));
+    assert.ok(!text(c.render(changed)).includes("没能确认会话修改是否成功")); c.effects(); await c.flush(); assert.equal(namedButton(c, "再试一次"), undefined);
     assert.equal(calls.filter(x => x.body).length, 1); c.unmount();
   }
 });
@@ -346,8 +346,8 @@ test("unknown original pointers cannot cross principal, category, proposal, proj
 test("a late read recovery after refresh cannot apply its receipt or clear the retained original pointer", async () => {
   let original, finish; let reads = 0;
   const api = async (path, body) => { if (body) { original = body; throw Object.assign(Error("结果未知"), { status: 503 }); } if (path.includes("/requests/")) return new Promise(resolve => { finish = resolve; }); reads++; return list(); };
-  const c = component({ api }); await c.flush(); await click(c, "置顶"); await click(c, "查询原请求回执"); await click(c, "刷新会话");
-  const prior = reads; finish(receipt(original)); await tick(); await c.flush(); assert.equal(reads, prior); assert.ok(namedButton(c, "查询原请求回执")); assert.ok(text(c.render()).includes(original.request_key));
+  const c = component({ api }); await c.flush(); await click(c, "置顶"); await click(c, "查看是否已保存"); await click(c, "刷新会话");
+  const prior = reads; finish(receipt(original)); await tick(); await c.flush(); assert.equal(reads, prior); assert.ok(namedButton(c, "查看是否已保存")); assert.ok(text(c.render()).includes(original.request_key));
 });
 
 const { ConversationHistory } = load(path.join(directory, "conversation-history.tsx"));

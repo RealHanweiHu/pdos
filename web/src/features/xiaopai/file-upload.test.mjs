@@ -143,7 +143,7 @@ test("new upload keeps private scope and persists only pointer before the origin
   const posts = s.calls.filter(call => call.body); assert.equal(posts.length, 1); assert.equal(posts[0].path, `v1/categories/${scope.categoryId}/originals`);
   assert.equal(posts[0].body.visibility, "private"); assert.equal(posts[0].body.expected_revision, 4); assert.equal(posts[0].body.source_label, "本人提供的客户规格");
   const pointer = JSON.parse(storage.get(keyFor(scope))); assert.equal(pointer.request_key, posts[0].body.idempotency_key); assert.ok(!JSON.stringify(pointer).includes("content_base64")); assert.ok(!JSON.stringify(pointer).includes("真实文件字节"));
-  assert.match(reading(c), /已读回原件保存回执/); assert.match(reading(c), /原件版本 v2/); assert.match(reading(c), /当前尚无可选择的可用登记来源/);
+  assert.match(reading(c), /原件已保存/); assert.match(reading(c), /原件版本 v2/); assert.match(reading(c), /当前尚无可选择的可用登记来源/);
   assert.equal(named(c, "核对并重试原上传"), undefined); assert.ok(named(c, "上传另一份文件"));
 });
 
@@ -172,7 +172,7 @@ test("identity, scope or API changes while file encoding is pending cannot issue
 test("committed pointer reload only reads GET and a failed receipt read cannot resend a known accepted upload", async () => {
   const s = server(), c = component(s); await open(c); choose(c); metadata(c); await click(c, "本人确认上传"); c.unmount();
   const count = s.calls.filter(call => call.body).length, reopened = component(s); await settle(reopened);
-  assert.match(reading(reopened), /已读回原件保存回执/); assert.equal(s.calls.filter(call => call.body).length, count);
+  assert.match(reading(reopened), /原件已保存/); assert.equal(s.calls.filter(call => call.body).length, count);
   s.state.receiptFailure = Object.assign(Error("读取被拒绝"), { status: 403 }); await click(reopened, "核对原上传记录");
   assert.ok(!text(reopened.render()).includes("原规格.txt")); assert.ok(storage.get(keyFor(scope))); assert.equal(s.calls.filter(call => call.body).length, count);
 });
@@ -180,7 +180,7 @@ test("committed pointer reload only reads GET and a failed receipt read cannot r
 test("reserved response keeps nonce and original metadata; retry requires reselected matching bytes and never follows target revision", async () => {
   const s = server(); s.state.postFailure = Object.assign(Error("响应丢失"), { status: 500 });
   const c = component(s); await open(c); choose(c); metadata(c); await click(c, "本人确认上传");
-  const original = structuredClone(s.calls.find(call => call.body)); assert.match(reading(c), /结果仍待核对/);
+  const original = structuredClone(s.calls.find(call => call.body)); assert.match(reading(c), /还没能确认是否保存成功/);
   assert.equal(fileInput(c).props.value, undefined); assert.equal(named(c, "核对并重试原上传").props.disabled, true);
   choose(c, smallFile("原规格.txt", "different-content")); await click(c, "核对并重试原上传"); assert.equal(s.calls.filter(call => call.body).length, 1);
   s.state.postFailure = null; s.state.targetRevision = 9; await click(c, "核对上传目标"); choose(c); await click(c, "核对并重试原上传");
@@ -189,7 +189,7 @@ test("reserved response keeps nonce and original metadata; retry requires resele
 
 test("storage failure permits explicit upload with a memory-only warning and keeps the same nonce", async () => {
   storageFails = true; const s = server(); s.state.postFailure = Object.assign(Error("响应未知"), { status: 500 }); const c = component(s);
-  await open(c); choose(c); metadata(c); await click(c, "本人确认上传"); assert.match(text(c.render()), /原请求仅暂存在此页/);
+  await open(c); choose(c); metadata(c); await click(c, "本人确认上传"); assert.match(text(c.render()), /这次上传只暂存在本页/);
   assert.equal(storage.size, 0); choose(c); s.state.postFailure = null; await click(c, "核对并重试原上传");
   const posts = s.calls.filter(call => call.body); assert.equal(posts.length, 2); assert.deepEqual(posts[0], posts[1]);
 });
@@ -198,16 +198,16 @@ test("explicit rejection plus not_observed permits reselection but a lone not_ob
   const s = server();
   const uploadApi = async (path, body) => { if (body) { s.calls.push({ path, body }); throw Object.assign(Error("超过接收大小"), { status: 413 }); } return receipt(path, "not_observed"); };
   const c = component({ ...s, uploadApi }); await open(c); choose(c); metadata(c); await click(c, "本人确认上传");
-  assert.equal(storage.has(keyFor(scope)), false); assert.match(text(c.render()), /已被明确拒绝/); assert.equal(named(c, "核对原上传记录"), undefined);
+  assert.equal(storage.has(keyFor(scope)), false); assert.match(text(c.render()), /已被拒绝/); assert.equal(named(c, "核对原上传记录"), undefined);
   const intent = await createUploadIntent(smallFile(), { title: "原标题", sourceLabel: "原说明" }, target()); storage.set(keyFor(scope), JSON.stringify(intent.pointer));
-  const reopened = component(s); await settle(reopened); assert.match(reading(reopened), /尚未观察到/); assert.match(reading(reopened), /不表示上传失败/); assert.equal(s.calls.filter(call => call.body).length, 1);
+  const reopened = component(s); await settle(reopened); assert.match(reading(reopened), /还没有查到这次上传的保存结果/); assert.match(reading(reopened), /不表示上传失败/); assert.equal(s.calls.filter(call => call.body).length, 1);
 });
 
 test("known POST response followed by GET403 preserves the pointer and uses read-back wording", async () => {
   const s = server(), c = component(s); await open(c); choose(c); metadata(c);
   s.state.receiptFailure = Object.assign(Error("回读不可用"), { status: 403 }); await click(c, "本人确认上传");
-  assert.ok(storage.get(keyFor(scope))); assert.match(text(c.render()), /已收到上传响应，回读暂不可用/); assert.ok(!text(c.render()).includes("人工标题"));
-  const count = s.calls.filter(call => call.body).length; s.state.receiptFailure = null; await click(c, "核对原上传记录"); assert.match(reading(c), /已读回原件保存回执/); assert.equal(s.calls.filter(call => call.body).length, count);
+  assert.ok(storage.get(keyFor(scope))); assert.match(text(c.render()), /上传已有响应，但暂时读不到保存结果/); assert.ok(!text(c.render()).includes("人工标题"));
+  const count = s.calls.filter(call => call.body).length; s.state.receiptFailure = null; await click(c, "核对原上传记录"); assert.match(reading(c), /原件已保存/); assert.equal(s.calls.filter(call => call.body).length, count);
 });
 
 test("nonJSON500 stays unknown with reserved record; explicit same-byte retry retains the original nonce", async () => {
@@ -223,9 +223,9 @@ test("nonJSON500 stays unknown with reserved record; explicit same-byte retry re
   };
   try {
     const c = component({ api: s.api }); await open(c); choose(c); metadata(c); await click(c, "本人确认上传");
-    assert.match(reading(c), /结果仍待核对/); assert.ok(storage.get(keyFor(scope))); assert.ok(!text(c.render()).includes("Internal Server Error"));
+    assert.match(reading(c), /还没能确认是否保存成功/); assert.ok(storage.get(keyFor(scope))); assert.ok(!text(c.render()).includes("Internal Server Error"));
     choose(c); await click(c, "核对并重试原上传");
-    const posts = s.calls.filter(call => call.body); assert.equal(posts.length, 2); assert.deepEqual(posts[0], posts[1]); assert.match(reading(c), /已读回原件保存回执/);
+    const posts = s.calls.filter(call => call.body); assert.equal(posts.length, 2); assert.deepEqual(posts[0], posts[1]); assert.match(reading(c), /原件已保存/);
   } finally { globalThis.fetch = savedFetch; }
 });
 
@@ -240,7 +240,7 @@ test("scope switch after intent persistence but before library hash validation c
 test("abandoned is a terminal preparation record; starting another file only removes the local pointer", async () => {
   const intent = await createUploadIntent(smallFile(), { title: "原标题", sourceLabel: "原说明" }, target()); storage.set(keyFor(scope), JSON.stringify(intent.pointer));
   const s = server(); s.state.value = "abandoned"; const c = component(s); await settle(c);
-  assert.match(reading(c), /已明确终止/); await click(c, "上传另一份文件"); assert.equal(storage.has(keyFor(scope)), false); assert.equal(s.calls.filter(call => call.body).length, 0); assert.match(text(c.render()), /服务器原件与回执保留/);
+  assert.match(reading(c), /已明确终止/); await click(c, "上传另一份文件"); assert.equal(storage.has(keyFor(scope)), false); assert.equal(s.calls.filter(call => call.body).length, 0); assert.match(text(c.render()), /服务器上的原件和记录都保留/);
 });
 
 test("corrupt local pointer is retained and cannot be overwritten by a new POST", async () => {

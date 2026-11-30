@@ -22,7 +22,7 @@ function CardRow({ api, scope, card, onDone }: { api: Api; scope: DiscussionScop
     <span className={styles.meta}> · {cardFor(card)}</span>
     {card.can_confirm && <span className={styles.row}>
       {previewed
-        ? <><Button size="xs" disabled={busy} onClick={() => void confirm()}>确认办理</Button><Button size="xs" variant="ghost" disabled={busy} onClick={() => setPreviewed(null)}>取消</Button><span className={styles.meta}>按你本人的当前权限办理，回执同时记下发起人和你。</span></>
+        ? <><Button size="xs" disabled={busy} onClick={() => void confirm()}>确认办理</Button><Button size="xs" variant="ghost" disabled={busy} onClick={() => setPreviewed(null)}>取消</Button><span className={styles.meta}>按你本人的当前权限办理，记录里会同时写明发起人和你。</span></>
         : <Button size="xs" variant="outline" disabled={busy} onClick={() => void check()}>核对后确认…</Button>}
     </span>}
     {error && <p role="alert" className={styles.error}>{error}</p>}
@@ -59,7 +59,7 @@ export function ThreadCards({ api, scope, threadId, requestId }: { api: Api; sco
     {!!cards.t0_receipts.length && <p className={styles.meta}>小Pai 已自动办理：{cards.t0_receipts.map(item => item.label).join("、")}{cards.t0_more ? " 等" : ""}{cards.reverted ? "（已撤回）" : ""}</p>}
     {cards.can_revert && <div className={styles.row}>
       {revert
-        ? <><Button size="xs" variant="outline" disabled={busy} onClick={() => void confirmRevert()}>确认撤回</Button><Button size="xs" variant="ghost" disabled={busy} onClick={() => setRevert(null)}>取消</Button><span className={styles.meta}>撤回这次运行的自动写入，原回执保留为历史。</span></>
+        ? <><Button size="xs" variant="outline" disabled={busy} onClick={() => void confirmRevert()}>确认撤回</Button><Button size="xs" variant="ghost" disabled={busy} onClick={() => setRevert(null)}>取消</Button><span className={styles.meta}>撤回这次运行的自动写入，原来的记录保留为历史。</span></>
         : <Button size="xs" variant="ghost" disabled={busy} onClick={() => void previewRevert()}>撤回自动办理…</Button>}
     </div>}
     {cards.items.some(card => card.state === "pending") && <p className={styles.meta}>{cards.note}</p>}
@@ -84,7 +84,7 @@ export function DelegateToPai({ api, scope, task, principalId, onDelegated }: {
       <input aria-label="给小Pai 的补充说明" placeholder="补充说明（可不填）" value={text} maxLength={1000} onChange={event => setText(event.target.value)}/>
       <Button size="xs" disabled={busy} onClick={() => void send()}>交给小Pai</Button>
       <Button size="xs" variant="ghost" disabled={busy} onClick={() => setOpen(false)}>取消</Button>
-      <span className={styles.meta}>你仍是负责人；小Pai 按你的权限推进，需要确认的事会在这里出卡，具名决定只准备材料。</span>
+      <span className={styles.meta}>你仍是负责人；小Pai 按你的权限推进，需要确认的事会在这里出卡；须本人签批的决定，小Pai 只准备材料。</span>
     </> : <Button size="xs" variant="outline" onClick={() => setOpen(true)}>交给小Pai 处理…</Button>}
     {error && <p role="alert" className={styles.error}>{error}</p>}
   </div>;

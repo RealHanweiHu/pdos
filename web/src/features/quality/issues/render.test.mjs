@@ -47,10 +47,10 @@ test("source withdrawal retains failure references and prevents old raw value le
   assert.equal(html.includes("已关闭"), false);
 });
 test("previous ineffective named decisions remain visible when a later decision is effective", () => {
-  const oldDecision = { text: "合成旧复验无效原因保留", result: "ineffective", actorId: "synthetic-old-reviewer", actorLabel: "合成旧具名复核人", decidedAt: "2026-10-01T17:00:00Z", sources: [failure.source], independent: true, verificationRuns: context.independentVerificationRuns };
-  const latest = { ...oldDecision, text: "合成新的具名有效结论", result: "effective", decidedAt: "2026-10-02T17:00:00Z" };
+  const oldDecision = { text: "合成旧复验无效原因保留", result: "ineffective", actorId: "synthetic-old-reviewer", actorLabel: "合成旧复核人", decidedAt: "2026-10-01T17:00:00Z", sources: [failure.source], independent: true, verificationRuns: context.independentVerificationRuns };
+  const latest = { ...oldDecision, text: "合成新的有效结论", result: "effective", decidedAt: "2026-10-02T17:00:00Z" };
   const html = render(QualityIssueReading, { issue: { ...issue, capa: { ...issue.capa, effectiveness: latest, effectivenessHistory: [oldDecision, latest] } } });
-  for (const text of ["合成旧复验无效原因保留", "合成新的具名有效结论", "合成旧具名复核人", "历史有效性决定"]) assert.ok(html.includes(text), text);
+  for (const text of ["合成旧复验无效原因保留", "合成新的有效结论", "合成旧复核人", "历史有效性决定"]) assert.ok(html.includes(text), text);
 });
 test("null authority measurement never becomes an empty fabricated value", () => {
   const html = render(QualityIssueReading, { issue: { ...issue, failures: [{ ...failure, rawValue: null, unit: null, conditions: null }] } });

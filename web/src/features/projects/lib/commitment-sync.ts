@@ -53,7 +53,7 @@ export async function syncCommitmentFulfillment(api: ProjectWorkApi, scope: Work
 }
 
 export function syncNotice(outcome: SyncOutcome) {
-  if (!outcome.failed.length) return outcome.saved.length ? `已验收，并同时确认了 ${outcome.saved.length} 项承诺履行；两者各有回执。` : "已验收。";
+  if (!outcome.failed.length) return outcome.saved.length ? `已验收，并同时确认了 ${outcome.saved.length} 项承诺履行；两者各有记录。` : "已验收。";
   const reasons = outcome.failed.map(item => item.message).join("；");
   return `已验收${outcome.saved.length ? `，${outcome.saved.length} 项承诺履行已同步确认` : ""}；${outcome.failed.length} 项承诺履行没有同步保存：${reasons} 可在“承诺履行”里单独核对。`;
 }

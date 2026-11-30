@@ -56,7 +56,7 @@ test("null is an absent original wrapper while malformed or wrong-scope data is 
 
 test("saved IDs/hashes are collapsed and exact while complete snapshots, hidden metadata and unverified hash claims are absent", () => {
   const build = fixture(), html = render(build); for (const raw of ["a".repeat(64), "b".repeat(64), id(9), id(7), `${id(3)} · v3`, "版本与校验值"]) assert.ok(html.includes(raw), raw);
-  assert.doesNotMatch(html, /MUST_NOT_RENDER|DO_NOT_DUMP|NO_AUTHORITY_DUMP|COVERAGE_INPUT_MUST_NOT_RENDER|<pre|<form|<input|<button|指纹已验证/);
+  assert.doesNotMatch(html, /MUST_NOT_RENDER|DO_NOT_DUMP|NO_AUTHORITY_DUMP|COVERAGE_INPUT_MUST_NOT_RENDER|<pre|<form|<input|<button|校验值已验证/);
   const visible = collapsedText(React.createElement(ProjectBuildReadiness, { build, scope })); assert.ok(!visible.includes(id(9))); assert.ok(!visible.includes(id(7))); assert.ok(!visible.includes("a".repeat(64)));
 });
 

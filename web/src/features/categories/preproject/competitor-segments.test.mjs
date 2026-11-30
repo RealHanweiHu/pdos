@@ -83,7 +83,7 @@ test("manual continuation keeps the complete original content, sources and regio
   assert.deepEqual(command.payload.content, { ...data.competitor.content, segment_refs: [{ entry_id: segment(2).entry_id, version: 2 }] });
   assert.deepEqual(command.payload.regions, data.competitor.regions); assert.deepEqual(command.payload.source_refs, data.competitor.source_refs); assert.deepEqual(command.payload.supersedes, { lineage_id: lineage, expected_version: 3 });
   assert.equal(command.expected_revision, 3); assert.equal(command.product_id, null); assert.deepEqual(command.source_read_set, []); assert.equal("prepared_by_run_id" in command.payload, false); assert.equal("candidate_digest" in command.payload, false);
-  assert.deepEqual(lib.segmentCommand(data, []).payload.content.segment_refs, []); assert.deepEqual(data, original); assert.throws(() => lib.segmentCommand(data, [segment(9)]), /固定细分版本/);
+  assert.deepEqual(lib.segmentCommand(data, []).payload.content.segment_refs, []); assert.deepEqual(data, original); assert.throws(() => lib.segmentCommand(data, [segment(9)]), /从当前列出的细分里选择/);
 });
 test("preview and success receipt must retain exact original command and fixed lineage/version", () => {
   const command = lib.segmentCommand(assignment(), [segment(2)]), value = preview(command); assert.ok(lib.validSegmentPreview(value, command));
@@ -99,7 +99,7 @@ test("request journal validates exact actor/category/lineage and refuses a new r
   lib.clearSegmentJournal(storage, command, actor); assert.equal(storage.getItem(key), null);
 });
 test("opening reads once, preserves a historic selection and only previews explicit fixed choices", async t => {
-  const env = environment(t); assert.equal(env.calls.length, 1); assert.match(env.html(), /正在读取竞品固定版本/); await ready(env);
+  const env = environment(t); assert.equal(env.calls.length, 1); assert.match(env.html(), /正在读取竞品版本/); await ready(env);
   const inputs = elements(env.tree(), e => e.type === "input"); assert.equal(inputs[0].props.checked, true); assert.equal(inputs[1].props.checked, false); assert.ok(button(env, "预览细分续版").props.disabled);
   const command = await prepared(env); assert.deepEqual(command.payload.content.segment_refs, [{ entry_id: segment(2).entry_id, version: 2 }]);
   assert.ok(env.calls.every(call => call.route.startsWith(`v1/categories/${cat}/`)), "all editor reads and previews must use the existing category-scoped BFF entry");

@@ -239,7 +239,7 @@ test("手动续读引用使用有界同源页，撤权清正文，卸载后的�
 test("小Pai初次呈现不调用API，实际技能记录才生成chips", () => {
   const api = () => { throw Error("Rendering cannot fetch or execute"); };
   const html = renderToStaticMarkup(React.createElement(Xiaopai, { ...props, api }));
-  for (const text of ["真实品类", "新对话", "会话信息", "自动 / 一次确认 / 具名决定"]) assert.ok(html.includes(text), text);
+  for (const text of ["真实品类", "新对话", "会话信息", "自动 / 确认一次 / 本人签批"]) assert.ok(html.includes(text), text);
   assert.ok(!html.includes("public_research"));
   for (const Component of [Xiaopai, PersonalXiaopai]) {
     const chat = session({ ...props, api, onCreated() {} }, Component);
@@ -408,12 +408,12 @@ test("definite 409 start rejection clears pinned sources and catalog, while 503 
     const tree = component.render(), picker = elements(tree, e => e.type === SourcePicker)[0];
     if (status === 409) {
       assert.equal(picker.props.value, null); assert.notEqual(picker.key, beforeKey);
-      assert.equal(button(tree, "重试原请求"), undefined);
+      assert.equal(button(tree, "再试一次"), undefined);
       assert.ok(elements(tree, e => typeof e.props?.children === "string" && e.props.children.includes("重新核对范围并选择固定来源")).length);
     } else {
       assert.equal(picker.props.value.items[0].expected_revision, 3); assert.equal(picker.key, beforeKey);
-      assert.ok(elements(tree, e => Array.isArray(e.props?.children) && e.props.children.includes("原请求携带 ")).length);
-      await click(component, "重试原请求"); assert.equal(calls.length, 2); assert.deepEqual(calls[0], calls[1]);
+      assert.ok(elements(tree, e => Array.isArray(e.props?.children) && e.props.children.includes("这次提问带了")).length);
+      await click(component, "再试一次"); assert.equal(calls.length, 2); assert.deepEqual(calls[0], calls[1]);
     }
   }
 });
@@ -428,8 +428,8 @@ test("restored unknown start shows original fixed product and sources without po
     const component = session({ ...props, productId: "33333333-3333-4333-8333-333333333333", api: async () => { calls++; throw Error("No automatic POST or GET"); } });
     component.render(); const cleanups = component.mountEffects(); await tick();
     const html = renderToStaticMarkup(React.createElement("div", {}, component.render().props.children));
-    assert.ok(html.includes(product)); assert.ok(html.includes(artifact)); assert.match(html, /固定版本 2/);
-    assert.match(html, /原请求携带 1 份固定来源/); assert.match(html, /不是当前输入框的选择/);
+    assert.ok(html.includes(product)); assert.ok(html.includes(artifact)); assert.match(html, /版本 2/);
+    assert.match(html, /这次提问带了1 份资料/); assert.match(html, /不是当前输入框的选择/);
     assert.equal(elements(component.render(), e => e.type === SourcePicker)[0].props.value, null); assert.equal(calls, 0);
     cleanups.forEach(cleanup => cleanup?.());
   } finally { globalThis.localStorage = originalStorage; }
@@ -444,7 +444,7 @@ test("accepted new Run followed by GET403 keeps acceptance truthful and never ex
   } });
   selectFixedSource(component); submitNewWork(component); await tick();
   const tree = component.render();
-  assert.equal(calls.filter(call => call.body).length, 1); assert.equal(button(tree, "重试原请求"), undefined);
+  assert.equal(calls.filter(call => call.body).length, 1); assert.equal(button(tree, "再试一次"), undefined);
   assert.ok(elements(tree, e => e.props?.children === "新工作已保存，实际运行资料暂不可读；不会重新提交原委派。").length);
   assert.equal(elements(tree, e => typeof e.props?.children === "string" && e.props.children.includes("原新工作请求已被明确拒绝")).length, 0);
   assert.equal(elements(tree, e => e.type === SourcePicker)[0].props.value, null);
@@ -472,7 +472,7 @@ test("manual methods stay pinned across an unknown start and exact original retr
   submitNewWork(component); await tick();
   assert.deepEqual(calls[0].body.requested_skills, chosen);
   assert.equal(elements(component.render(), e => e.type === SkillPicker)[0].props.disabled, true);
-  await click(component, "重试原请求");
+  await click(component, "再试一次");
   assert.deepEqual(calls[1], calls[0]);
 });
 
@@ -570,7 +570,7 @@ test("ordinary replies show just the answer and keep the server lookup label in 
 });
 
 
-test("关联引用保留固定版本并只打开服务器当前对象路径，不接受任意链接或混合目标", () => {
+test("关联引用保留版本并只打开服务器当前对象路径，不接受任意链接或混合目标", () => {
   const id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
   const params = new URLSearchParams({ area: "cockpit", category: id, product: id, project: id, projectView: "issues", panel: "quality", build: id, issue: id });
   const href = `/?${params}`;
@@ -589,7 +589,7 @@ test("关联引用保留固定版本并只打开服务器当前对象路径，�
   assert.match(html, /原登记结论/);
   assert.match(html, /历史版本/);
   assert.match(html, /查看当前问题/);
-  assert.match(html, /本回答保留引用的固定版本/);
+  assert.match(html, /本回答保留引用的版本/);
   for (const invalid of ["javascript:alert(1)", "https://example.com/?" + params, "/?" + params + "&issue=" + id, "/?" + params + "&run=" + id, "/?" + params + "&writer=someone", "/?" + params + "#x", href.replace(id, "-".repeat(36)), href.replace("quality", "unknown"), href.replace("&build=" + id, "")]) {
     assert.equal(sourceObjectHref(invalid), null);
   }
@@ -597,7 +597,7 @@ test("关联引用保留固定版本并只打开服务器当前对象路径，�
   assert.doesNotMatch(malformed, /<a |显式关联/);
 });
 
-test("撤回预览与实际结果分别显示逐项保留原因和回执", () => {
+test("撤回预览与实际结果分别显示逐项保留原因和记录", () => {
   const { RunWithdrawalResult } = load(path.join(directory, "run-withdrawal-result.tsx"));
   const retained = [{ receipt_id: "protected-receipt", operation: "work.task.create", reason: "任务已经由成员承接。" }];
   const preview = renderToStaticMarkup(React.createElement(RunWithdrawalResult, { preview: true, value: { npi_changes: [], retained_items: retained } }));

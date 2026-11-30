@@ -1,6 +1,6 @@
 export const dimensions = { coverage: "材料覆盖", citations: "引用可核对", units_conditions: "单位与工况", unknowns: "未知保留", scope: "范围边界", length: "输出长度" } as const;
 export const assessments = { unknown: "尚未评价", acceptable: "可接受", issues: "存在问题", not_applicable: "不适用" } as const;
-export const severities = { unknown: "尚未判断", none: "未发现错误", minor: "轻微错误", major: "较大错误", critical: "严重错误（暂停 T0）" } as const;
+export const severities = { unknown: "尚未判断", none: "未发现错误", minor: "轻微错误", major: "较大错误", critical: "严重错误（暂停自动写入）" } as const;
 export type ReviewCase = { source_ref: string; material_kind: "own" | "synthetic"; conclusion: string; severity: keyof typeof severities; criteria: Record<keyof typeof dimensions, keyof typeof assessments> };
 export function blankReview(): ReviewCase { return { source_ref: "", material_kind: "own", conclusion: "", severity: "unknown", criteria: { coverage: "unknown", citations: "unknown", units_conditions: "unknown", unknowns: "unknown", scope: "unknown", length: "unknown" } }; }
 export type QualificationReading = {
@@ -49,8 +49,8 @@ export function parseQualificationPending(raw: string, category: string): Recove
     if (p.personally_reviewed !== true || !Array.isArray(p.cases) || p.cases.length < 1 || p.cases.length > 20 || typeof p.confirmation_token !== "string" || p.confirmation_token.length < 20) throw new Error("原案例审阅确认不完整。");
   } else if (value.operation === "ai.skill.qualify") {
     const p = value.payload;
-    if (!revision(p.expected_revision) || !["批准", "撤销"].includes(p.decision) || typeof p.reason !== "string" || !p.reason.trim() || !Array.isArray(p.case_refs) || p.case_refs.length > 20 || p.case_refs.some(ref => !uuid(ref.batch_id) || !revision(ref.index) || ref.index > 19) || typeof p.approval_token !== "string" || p.approval_token.length < 20 || p.decision === "批准" && p.case_refs.length < 10) throw new Error("原具名资格决定不完整。");
-  } else throw new Error("原请求不属于案例审阅或资格决定。");
+    if (!revision(p.expected_revision) || !["批准", "撤销"].includes(p.decision) || typeof p.reason !== "string" || !p.reason.trim() || !Array.isArray(p.case_refs) || p.case_refs.length > 20 || p.case_refs.some(ref => !uuid(ref.batch_id) || !revision(ref.index) || ref.index > 19) || typeof p.approval_token !== "string" || p.approval_token.length < 20 || p.decision === "批准" && p.case_refs.length < 10) throw new Error("资格决定记录不完整。");
+  } else throw new Error("这条记录不是案例审阅或资格决定操作。");
   if (value.operation === "ai.skill.review.record" || value.payload.decision === "批准") {
     for (const field of ["skill_digest", "tool_digest", "model_digest"] as const) if (typeof payload[field] !== "string" || !/^[a-f0-9]{64}$/.test(payload[field]!)) throw new Error("原技能或模型绑定不完整。");
     if ("prompt_digest" in payload && (typeof payload.prompt_digest !== "string" || !/^[a-f0-9]{64}$/.test(payload.prompt_digest))) throw new Error("原提示词绑定不完整。");

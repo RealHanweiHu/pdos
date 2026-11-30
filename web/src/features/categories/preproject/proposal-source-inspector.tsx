@@ -4,12 +4,12 @@ const fieldNames: Record<string, string> = {
   type: "来源类型", kind: "来源类型", id: "来源编号", version: "引用版本",
   current_version: "当前版本", locator: "原文定位", quote: "引用片段",
   status: "来源状态", availability: "可用性", title: "标题", url: "原始地址",
-  content_hash: "内容摘要", snapshot_id: "快照编号", claim_id: "事实编号",
-  line: "原文行号", statement: "具名陈述",
+  content_hash: "文件校验值", snapshot_id: "快照编号", claim_id: "事实编号",
+  line: "原文行号", statement: "本人说明",
 };
 const sourceTypes: Record<string, string> = {
   artifact: "原文材料", original: "原件", snapshot: "网页快照", knowledge: "品类知识",
-  claim: "事实陈述", human: "具名人员", definition: "产品定义", parameter: "参数字典",
+  claim: "事实陈述", human: "本人说明", definition: "产品定义", parameter: "参数字典",
 };
 
 /** Render only the server's permitted reference. Never fetch or navigate a source URL. */

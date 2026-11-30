@@ -1,7 +1,7 @@
 "use client";
 
 /* 对话内一次核对多项候选（D710）。两项以上可直接预览的候选时出现；逐项预览、逐项保存、
-   逐项列结果。需要编辑、具名或多步办理的候选仍在各自的卡片上办理。预览过期时保存前先
+   逐项列结果。需要编辑、本人签批或多步办理的候选仍在各自的卡片上办理。预览过期时保存前先
    重新核对一次（D715），内容没变就直接保存，变了才请本人再看。 */
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -85,7 +85,7 @@ export function RunCandidateBatch({ api, categoryId, runId, items, disabled, onC
         <details open={stage.previews.length <= 3 || undefined}><summary className="cursor-pointer text-sm">原值、新值与来源</summary><div className="mt-2"><CandidateReviewBody preview={{ command: preview.command, review: preview.review, expires_at: preview.expiresAt ?? "" }}/></div></details>
       </li>)}</ol>}
       {stage.failures.length > 0 && <div role="alert" className="space-y-1 text-sm"><p>以下 {stage.failures.length} 项未能生成预览，不在本次保存内，可在各自的卡片上办理：</p><ul className="list-disc pl-5">{stage.failures.map(failure => <li key={failure.eventId} className="break-words">{name(failure.eventId)}：{failure.message}</li>)}</ul></div>}
-      <p className="subtle text-xs">每项各自保存、各有回执；某一项未保存不影响其他项。预览 10 分钟内有效，过期后保存时会先重新核对，内容没变就直接保存。</p>
+      <p className="subtle text-xs">每项各自保存、各有记录；某一项未保存不影响其他项。预览 10 分钟内有效，过期后保存时会先重新核对，内容没变就直接保存。</p>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" disabled={disabled || !stage.previews.length} onClick={() => void save(stage.previews, stage.failures)}>{changedCount ? `看过变化，确认保存 ${stage.previews.length} 项` : `确认保存 ${stage.previews.length} 项`}</Button>
         <Button size="sm" variant="ghost" onClick={() => setStage(null)}>先不保存</Button>

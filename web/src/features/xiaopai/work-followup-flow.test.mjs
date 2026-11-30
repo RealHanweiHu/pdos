@@ -156,13 +156,13 @@ test("a lost native create response retains the same request and refresh never r
   let ui = session(WorkFollowupCandidate, props);
   try {
     await ui.settle(); await ui.click("核对任务材料"); await ui.click("确认创建任务");
-    assert.equal(p.count(), 1); assert.match(ui.text(), /原请求结果待核实/);
+    assert.equal(p.count(), 1); assert.match(ui.text(), /没能确认上一次操作的结果/);
     const before = p.calls.length; ui.unmount(); ui = session(WorkFollowupCandidate, props); await ui.settle();
     assert.equal(p.calls.length, before);
-    await ui.click("核对原请求"); assert.equal(p.count(), 1);
+    await ui.click("再试一次"); assert.equal(p.count(), 1);
     const posts = p.calls.filter(value => value.route.endsWith("/commands"));
     assert.equal(posts.length, 2); assert.deepEqual(posts[0].body, posts[1].body);
-    assert.match(ui.text(), /已取得本次创建回执/);
+    assert.match(ui.text(), /已创建。/);
   } finally { ui.unmount(); }
 });
 

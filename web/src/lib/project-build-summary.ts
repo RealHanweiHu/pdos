@@ -40,7 +40,7 @@ const runStatus = (value: unknown): value is ProjectBuildRunStatus => typeof val
 const iso = (value: unknown): value is string => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
 const nullableIso = (value: unknown) => value === null || iso(value);
 const strings = (value: unknown): value is string[] => Array.isArray(value) && value.every(item => typeof item === "string");
-function invalid(): never { throw new Error("项目轮次、当前测试索引或固定版本无法核对，请刷新后重新选择 Build。"); }
+function invalid(): never { throw new Error("项目轮次、测试列表或版本对不上，请刷新后重新选择轮次。"); }
 const pairKey = (pair: ProjectBuildPair) => JSON.stringify([pair.sample_id, pair.item_id]);
 
 function checkScope(scope: ProjectBuildScope): void {

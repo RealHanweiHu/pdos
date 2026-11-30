@@ -26,7 +26,7 @@ function AssignmentReader(props: Props) {
   }, [api, categoryId, entryId, attempt]);
   return <section className={styles.editor} aria-label="维护竞品细分">
     <header className={styles.header}><h3>维护竞品细分</h3><Button type="button" variant="ghost" size="xs" onClick={props.onClose}>关闭细分维护</Button></header>
-    {data ? <SegmentEditor key={`${data.category_id}:${data.competitor.id}:${data.principal_id}`} {...props} initial={data}/> : error ? <div className={styles.notice} role="alert"><p>{error}</p><Button type="button" size="xs" variant="outline" onClick={() => { setFailure(null); setAttempt(v => v + 1); }}>重新读取细分维护资料</Button></div> : <p className={styles.notice} role="status">正在读取竞品固定版本与可选细分…</p>}
+    {data ? <SegmentEditor key={`${data.category_id}:${data.competitor.id}:${data.principal_id}`} {...props} initial={data}/> : error ? <div className={styles.notice} role="alert"><p>{error}</p><Button type="button" size="xs" variant="outline" onClick={() => { setFailure(null); setAttempt(v => v + 1); }}>重新读取细分维护资料</Button></div> : <p className={styles.notice} role="status">正在读取竞品版本与可选细分…</p>}
   </section>;
 }
 function SegmentEditor({ initial, api, categoryId, onSaved, onClose }: Props & { initial: CompetitorAssignment }) {
@@ -43,7 +43,7 @@ function SegmentEditor({ initial, api, categoryId, onSaved, onClose }: Props & {
       if (!live.current || generation.current !== own) return;
       try {
         const raw = window.sessionStorage.getItem(segmentJournalKey(principalId, categoryId, lineageId));
-        if (raw) { setPending(readSegmentJournal(raw, principalId, categoryId, lineageId)); setError("找到待核对的原保存请求；不会自动发送，请本人核对原请求取得回执。"); }
+        if (raw) { setPending(readSegmentJournal(raw, principalId, categoryId, lineageId)); setError("找到一次没有结果的保存；不会自动重发，请点“再试一次”确认结果。"); }
       } catch (failure) { setBlocked(true); setError((failure as Error).message); }
       setChecked(true);
     });
@@ -94,7 +94,7 @@ function SegmentEditor({ initial, api, categoryId, onSaved, onClose }: Props & {
       setPending(command); setPrepared(null); setPreviewRequest(null);
       const value = await api<unknown>(`v1/categories/${categoryId}/commands`, command);
       if (!valid(own)) return;
-      if (!validSegmentReceipt(value, command)) throw new Error("尚未取得与原请求一致的保存回执，请核对原保存请求。");
+      if (!validSegmentReceipt(value, command)) throw new Error("没能确认是否保存成功，请再试一次，不会重复保存。");
       setReceipt(value); setRejected(false);
       try { clearSegmentJournal(window.sessionStorage, command, principalId); setPending(null); }
       catch (err) { setError(`保存已成功；${(err as Error).message}`); }
@@ -124,9 +124,9 @@ function SegmentEditor({ initial, api, categoryId, onSaved, onClose }: Props & {
   const locked = !checked || blocked || busy || !!pending || !!prepared;
   const changed = canonical(selected.map(({ entry_id, version }) => ({ entry_id, version })).sort((a, b) => segmentKey(a).localeCompare(segmentKey(b)))) !== canonical((data?.selected_segments ?? []).map(({ entry_id, version }) => ({ entry_id, version })).sort((a, b) => segmentKey(a).localeCompare(segmentKey(b))));
   return <div className={styles.body}>
-    {receipt && <p className={styles.success} role="status">人工续版已保存 · v{receipt.result.version} · 回执 {receipt.id}。旧版本与原作者记录保留。</p>}
+    {receipt && <p className={styles.success} role="status">人工续版已保存 · v{receipt.result.version} · 记录 {receipt.id}。旧版本与原作者记录保留。</p>}
     {error && <p className={styles.notice} role="alert">{error}</p>}
-    {pending && <div className={styles.recovery}><p>{rejected ? "服务器已明确拒绝原保存请求，未取得成功回执。" : "原保存结果待核对；新编辑已暂停。"} 固定基版 v{pending.expected_revision}。</p><p className={styles.ids}>请求 {pending.command_id}</p>{rejected ? <Button type="button" variant="outline" size="xs" disabled={busy} onClick={() => void endRejected()}>结束已拒绝请求并刷新列表</Button> : <Button type="button" variant="outline" size="xs" disabled={busy || !data || blocked} onClick={() => void save(pending)}>核对原保存请求</Button>}<small>核对沿用原请求与幂等标识，不生成新保存请求。</small></div>}
+    {pending && <div className={styles.recovery}><p>{rejected ? "服务器拒绝了这次保存，没有保存成功。" : "原保存结果待核对；新编辑已暂停。"} 固定基版 v{pending.expected_revision}。</p><p className={styles.ids}>请求 {pending.command_id}</p>{rejected ? <Button type="button" variant="outline" size="xs" disabled={busy} onClick={() => void endRejected()}>结束已拒绝请求并刷新列表</Button> : <Button type="button" variant="outline" size="xs" disabled={busy || !data || blocked} onClick={() => void save(pending)}>核对原保存请求</Button>}<small>再试一次不会重复保存。</small></div>}
     {!data ? <div className={styles.notice}><p>当前竞品正文未展示，请重新读取当前权限与来源。</p><Button type="button" variant="outline" size="xs" disabled={busy} onClick={() => void refresh()}>重新读取当前竞品</Button></div> : <>
       <div className={styles.identity}><strong>{typeof data.competitor.content?.brand === "string" ? data.competitor.content.brand : "竞品正文不可读"} {typeof data.competitor.content?.model === "string" ? data.competitor.content.model : ""}</strong><span>当前读取 v{data.competitor.version} · {data.competitor.origin === "ai_draft" ? "AI 草稿" : data.competitor.origin === "human" ? "人工" : data.competitor.origin}</span></div>
       {!data.can_edit && <div className={styles.notice}><p>当前仅可查看，不能保存。</p>{data.blockers.map((item, index) => <p key={index}>{item.message}</p>)}</div>}

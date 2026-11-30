@@ -117,7 +117,7 @@ test("baseline fixed old document identity and hash never borrow a newer current
   const env = environment(t), value = reading(), baseline = value.versions[2], newer = value.versions[0];
   newer.title = "当前新版不可当旧正文"; newer.body.input.title = newer.title; newer.body.input.steps[0].text = "当前新正文不可回填";
   await ready(env, value); const html = recordHtml(env, baseline.id); assert.ok(html.includes(id(88))); assert.ok(html.includes("a".repeat(64))); assert.match(html, /固定 v3/); assert.match(html, /未知 \/ 未提供固定引用/);
-  assert.doesNotMatch(html, /当前新版不可当旧正文|当前新正文不可回填/); assert.match(html, /明确选择后才读取固定正文，不从当前文档补齐/); assert.equal(env.calls.length, 1);
+  assert.doesNotMatch(html, /当前新版不可当旧正文|当前新正文不可回填/); assert.match(html, /选中后才读取当时的正文，不用当前文档补齐/); assert.equal(env.calls.length, 1);
 });
 
 test("source needs_recheck preserves draft facts without calling it withdrawn, approved or ready", async t => {
@@ -178,7 +178,7 @@ test("explicit fixed WI and CP GETs preserve old versions, body, gaps, sources a
   const newer = value.versions[0]; newer.revision = 2; newer.series_id = wi.id; newer.previous_id = wi.id; newer.previous_revision = 1; newer.body.input.previous_id = wi.id; newer.body.input.expected_previous_revision = 1; newer.title = "当前新WI不替代基线"; newer.body.input.title = newer.title; newer.body.input.steps[0].text = "当前版新作业内容";
   await ready(env, value); assert.equal(env.calls.length, 1); assert.doesNotMatch(env.html(), /基线固定旧版原标题|仅固定旧版保存的作业正文/);
   await click(env, readLabel(baseline)); assert.equal(env.pending().route, `v1/categories/${scope.categoryId}/products/${scope.productId}/manufacturing-preparations/work_instruction/${id(88)}?revision=1`); assert.match(env.html(), /尚未取得标题、正文与原缺项/); assert.doesNotMatch(env.html(), /基线固定旧版原标题/);
-  await ready(env, child(baseline)); const fixedHtml = recordHtml(env, baseline.id); for (const raw of ["基线固定旧版原标题", "仅固定旧版保存的作业正文", "固定历史版本", "来源状态：需重核", "9007199254740993.123456789", "保存时扭矩未知", "合成保存依据原句", "正文读取接口未返回可复验的正文指纹", "a".repeat(64)]) assert.ok(fixedHtml.includes(raw), raw); assert.doesNotMatch(fixedHtml, /当前版新作业内容|当前新WI不替代基线|指纹已验证|来源已撤回/);
+  await ready(env, child(baseline)); const fixedHtml = recordHtml(env, baseline.id); for (const raw of ["基线固定旧版原标题", "仅固定旧版保存的作业正文", "固定历史版本", "来源状态：需重核", "9007199254740993.123456789", "保存时扭矩未知", "合成保存依据原句", "没有拿到可以复核正文的校验值", "a".repeat(64)]) assert.ok(fixedHtml.includes(raw), raw); assert.doesNotMatch(fixedHtml, /当前版新作业内容|当前新WI不替代基线|校验值已验证|来源已撤回/);
   await click(env, readLabel(baseline, cp)); assert.doesNotMatch(recordHtml(env, baseline.id), /仅固定旧版保存的作业正文/); assert.match(env.pending().route, /control_plan\/.*revision=1$/); await ready(env, child(baseline, cp)); assert.match(recordHtml(env, baseline.id), /仅固定旧版保存的控制特性/); assert.doesNotMatch(recordHtml(env, baseline.id), /仅固定旧版保存的作业正文/); assert.ok(env.calls.every(call => call.body === undefined));
 });
 

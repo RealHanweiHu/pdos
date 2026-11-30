@@ -12,12 +12,12 @@ export async function readSummaryChannels(api: WorkspaceApi, principalId: string
 export function summaryReceipt(v: unknown): v is SummaryDeliveryReceipt { return object(v) && uuid(v.delivery_id) && uuid(v.run_id) && ["planned", "sending", "delivered", "unknown", "blocked", "cancelled"].includes(String(v.state)) && Number.isSafeInteger(v.attempts) && Number(v.attempts) >= 0 && (v.error_code === null || typeof v.error_code === "string"); }
 export async function readSummaryReceipts(api: WorkspaceApi, principalId: string): Promise<SummaryDeliveryReceipt[]> {
   const v = await api<unknown>("v1/personal/inbox/summary-deliveries");
-  if (!object(v) || v.principal_id !== principalId || !Array.isArray(v.items) || !v.items.every(summaryReceipt)) throw new Error("本人摘要投递回执尚未核实。");
+  if (!object(v) || v.principal_id !== principalId || !Array.isArray(v.items) || !v.items.every(summaryReceipt)) throw new Error("没能确认你的摘要是否已投递。");
   return v.items;
 }
 export async function reconcileSummaryReceipt(api: WorkspaceApi, deliveryId: string): Promise<SummaryDeliveryReceipt> {
-  if (!uuid(deliveryId)) throw new Error("请从原摘要投递回执继续。");
+  if (!uuid(deliveryId)) throw new Error("请先查看上一次摘要的投递结果。");
   const v = await api<unknown>(`v1/personal/inbox/summary-deliveries/${deliveryId}/reconcile`, {});
-  if (!summaryReceipt(v) || v.delivery_id !== deliveryId) throw new Error("尚未核对到原投递回执，可稍后继续查询。");
+  if (!summaryReceipt(v) || v.delivery_id !== deliveryId) throw new Error("还没有查到投递结果，可以稍后再查。");
   return v;
 }

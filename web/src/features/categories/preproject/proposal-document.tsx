@@ -42,7 +42,7 @@ type Assignment = { kind: string; owner_id: string; due_date: string };
 
 const statuses: Record<string, string> = { draft: "草稿", returned: "已退回", in_review: "G0 评审中", approved: "已批准", rejected: "不立项" };
 const decisionNames: Record<string, string> = { approved: "已批准立项", returned: "已退回完善", rejected: "不立项" };
-const sourceTypeNames: Record<string, string> = { artifact: "原文材料", original: "原件", snapshot: "网页快照", knowledge: "品类知识", claim: "事实陈述", human: "具名人员", definition: "产品定义", parameter: "参数字典" };
+const sourceTypeNames: Record<string, string> = { artifact: "原文材料", original: "原件", snapshot: "网页快照", knowledge: "品类知识", claim: "事实陈述", human: "本人说明", definition: "产品定义", parameter: "参数字典" };
 const entryNames: Record<string, string> = { customer_request: "客户需求", new_product: "自主新品", derivative: "派生迭代" };
 
 const variantNames: Record<string, string> = { customer: "客户变体", region: "地区变体", configuration: "配置变体" };
@@ -277,7 +277,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
       localStorage.setItem(patchKey, JSON.stringify(request));
       setPatchRequest(request);
       const receipt = await api<{ id: string; operation: string }>(`${root}/commands`, request.command);
-      if (!receipt.id || receipt.operation !== "proposal.item.patch") throw new Error("保存回执未完整取得，请核对原请求。");
+      if (!receipt.id || receipt.operation !== "proposal.item.patch") throw new Error("没能确认是否保存成功，请再试一次，不会重复保存。");
       if (!live.current) return false;
       try { localStorage.removeItem(patchKey); } catch { /* A retained successful command is safe to reconcile with its original idempotency key. */ }
       const savedOps = request.command.payload.ops as ProposalPatch[];
@@ -357,7 +357,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
   const missing = readiness.filter(check => !check.done).length;
   const g0Prepared = !!prepared && prepared.command.operation.startsWith("proposal.g0.");
   const g0Form = editable && owner ? "submit" : deciding && frozenAvailable ? "decide" : owner && proposal?.status === "in_review" && !proposal?.decision ? "reassign" : "";
-  const g0Title = g0Form === "submit" ? "提交 G0 立项评审" : g0Form === "decide" ? "具名 G0 决定" : g0Form === "reassign" ? "更换评审人" : proposal?.decision ? "G0 决定" : "G0 评审";
+  const g0Title = g0Form === "submit" ? "提交 G0 立项评审" : g0Form === "decide" ? "G0 评审决定" : g0Form === "reassign" ? "更换评审人" : proposal?.decision ? "G0 决定" : "G0 评审";
   const openWorthIt = () => { setReviewOpen(false); setDocumentTab("narrative"); setWorthOpen(true); };
   const primaryAction = !proposal ? null : proposal.decision?.project_id
     ? <Button asChild size="sm"><Link href={`/?area=cockpit&category=${categoryId}&project=${proposal.decision.project_id}`}>进入项目<ArrowUpRight size={14}/></Link></Button>
@@ -368,7 +368,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
     else if (tab === "benchmark" && !["spec-benchmark", "feature-config"].includes(selectedView)) changeView("spec-benchmark");
   };
   const confirmBody = prepared && <>
-      <Dialog.Title className="text-lg font-semibold">{prepared.command.operation === "proposal.g0.decide" ? "确认具名 G0 决定" : prepared.command.operation === "proposal.question.create" ? (prepared.command.payload.supersedes_item_id ? "确认问题的责任安排" : "确认新增问题") : proposal?.status === "in_review" ? "确认更换评审人" : "确认提交 G0"}</Dialog.Title><Dialog.Description className="my-4">{prepared.review.effect ?? (prepared.command.operation === "proposal.question.create" ? "确认后登记问题、负责人与期限。" : proposal?.status === "in_review" ? "同一份提交内容改交新的评审人；原评审人的待办随之失效，不能再作决定。" : "提交副本将锁定，评审人获得此提案读取权限。")}</Dialog.Description>
+      <Dialog.Title className="text-lg font-semibold">{prepared.command.operation === "proposal.g0.decide" ? "确认 G0 评审决定" : prepared.command.operation === "proposal.question.create" ? (prepared.command.payload.supersedes_item_id ? "确认问题的责任安排" : "确认新增问题") : proposal?.status === "in_review" ? "确认更换评审人" : "确认提交 G0"}</Dialog.Title><Dialog.Description className="my-4">{prepared.review.effect ?? (prepared.command.operation === "proposal.question.create" ? "确认后登记问题、负责人与期限。" : proposal?.status === "in_review" ? "同一份提交内容改交新的评审人；原评审人的待办随之失效，不能再作决定。" : "提交副本将锁定，评审人获得此提案读取权限。")}</Dialog.Description>
       {error && <p role="alert" className="mb-4 text-sm text-destructive">{error}</p>}
       {prepared.command.operation === "proposal.g0.submit" && <p className="mb-4 text-sm">评审人：{people.find(person => person.id === prepared.command.payload.reviewer_id)?.name}</p>}
       {prepared.command.operation === "proposal.question.create" && <div className="space-y-2 mb-4 text-sm"><p>{String(prepared.command.payload.question)}</p><p>负责人：{people.find(person => person.id === prepared.command.payload.owner_id)?.name} · 期限：{String(prepared.command.payload.due_date)}</p><p>{prepared.command.payload.supersedes_item_id ? "确认后重新标记为待答复，原问题与答复保留在版本记录中。" : "确认后新增为待答复问题，负责人可读此提案。"}</p></div>}
@@ -386,17 +386,17 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
         try { await api(`${root}/commands`, prepared.command); if (live.current) { const payload = prepared.command.payload, created = prepared.command.operation === "proposal.question.create", done = created && !payload.supersedes_item_id ? creatingQuestion.current : ""; if (done) creatingQuestion.current = ""; setPrepared(null); if (prepared.command.operation.startsWith("proposal.g0.")) setReviewOpen(false); setSaveNotice("已保存，可继续与小Pai完善。"); await reload(() => { if (created && typeof payload.supersedes_item_id === "string") onDraft(payload.supersedes_item_id, null); if (done) setNewQuestions(rows => rows.filter(row => row.key !== done)); }); } }
         catch (failure) { if (live.current) setError((failure as Error).message); }
         finally { if (live.current) setBusy(false); }
-      }}>确认办理</Button><Button variant="outline" disabled={busy} onClick={() => setPrepared(null)}>返回修改</Button></div><p className="mt-3 text-xs text-muted-foreground">暂未取得回执时可重试本次办理，重复请求会返回原结果。</p>
+      }}>确认办理</Button><Button variant="outline" disabled={busy} onClick={() => setPrepared(null)}>返回修改</Button></div><p className="mt-3 text-xs text-muted-foreground">没能确认是否办理成功时可以再试一次，不会重复办理。</p>
   </>;
   return <div className={styles.page} data-embedded={embedded} data-pai-open={!!paiOpen} data-mobile-view={mobileView}>
     {!embedded && <Link href={`/?area=category&category=${categoryId}&focus=proposals`} className={styles.backLink}><ArrowLeft size={13}/>全部提案</Link>}
     {documentError && <p role="alert" className={styles.alert}>{documentError}</p>}
     {error && <div role="alert" className={styles.alert}><WarningCircle size={16} /><span>{error}</span></div>}
     {saveNotice && <p role="status" className={styles.saveNotice}>{saveNotice}</p>}
-    {patchRequest?.principalId === me && <div className={styles.recovery} role="status"><p>保存结果尚待核对，原请求与编辑内容已保留。</p><Button size="sm" variant="outline" disabled={busy} onClick={() => void savePatch(patchRequest)}>按原请求核对保存结果</Button></div>}
+    {patchRequest?.principalId === me && <div className={styles.recovery} role="status"><p>没能确认是否保存成功，你编辑的内容还在。</p><Button size="sm" variant="outline" disabled={busy} onClick={() => void savePatch(patchRequest)}>再试一次</Button></div>}
     <div className={styles.mobileSwitch} role="group" aria-label="提案工作区">{(["document", "pai"] as const).map(view => <Button key={view} size="sm" variant={mobileView === view ? "secondary" : "ghost"} aria-pressed={mobileView === view} onClick={() => { setMobileView(view); if (view === "pai") setPaiOpen(true); }}>{view === "document" ? "编辑提案" : "问小Pai"}</Button>)}</div>
     <div className={styles.layout} data-mobile-view={mobileView}>
-    {!proposal || !documentReady ? <p role="status" className={styles.loading}>{documentError ? "请核对当前会话与提案受众后重新读取。" : "正在读取提案…"}</p> : <div className={styles.document}>
+    {!proposal || !documentReady ? <p role="status" className={styles.loading}>{documentError ? "请确认你已登录并有权查看这份提案后重新读取。" : "正在读取提案…"}</p> : <div className={styles.document}>
       <header className={styles.documentHeader}>
         <div className={styles.heading}>
           <h1>{proposal.display_document.title}</h1>
@@ -415,7 +415,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
         {!embedded && <Button type="button" size="icon-sm" variant="ghost" className={styles.refresh} aria-label="刷新提案" title="刷新提案" disabled={busy} onClick={() => { void reload(); }}><ArrowClockwise size={14}/></Button>}
       </div>
       <div className={styles.documentContent}>
-        {deciding && <p className="panel text-sm">{frozenAvailable ? "当前评审的是提交时的固定副本。未知规格可带入立项，须逐条明确后续处置。" : "提交副本的来源不在当前可读范围，请核对权限后刷新。"}</p>}
+        {deciding && <p className="panel text-sm">{frozenAvailable ? "当前评审的是提交时的那一版。未知规格可带入立项，须逐条明确后续处置。" : "提交副本的来源不在当前可读范围，请核对权限后刷新。"}</p>}
         {documentTab === "narrative" && editable && !embedded && !docItems.length && !worthOpen && <section className={styles.starter}>
           <span aria-hidden="true"><Sparkle size={18}/></span>
           <div><h2>从客户原件开始</h2><p>把询价单或规格表交给小Pai，它会逐条抽出需求和规格并标出缺口；你确认后才写进提案。</p></div>
@@ -460,7 +460,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
             <header><span className={styles.status} data-state={proposal.decision.outcome === "approved" ? "approved" : proposal.decision.outcome === "rejected" ? "rejected" : "returned"}>{decisionNames[proposal.decision.outcome] ?? proposal.decision.outcome}</span><small>{people.find(person => person.id === proposal.decision?.decided_by)?.name ?? "原签发人"}{proposal.decision.decided_at && <> · <time dateTime={proposal.decision.decided_at}>{new Date(proposal.decision.decided_at).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}</time></>}</small></header>
             <p className={styles.decisionText}>{proposal.decision.rationale}</p>
             {proposal.decision.project_id && <p className={styles.decisionLink}><span>项目</span><Link href={`/?area=cockpit&category=${categoryId}&project=${proposal.decision.project_id}`}>进入项目<ArrowUpRight size={12}/></Link></p>}
-          </> : <p className={styles.decisionNone}><span className={styles.status} data-state="draft">还没有 G0 决定</span><small>{proposal.status === "in_review" ? `评审中，等待${reviewerName ?? "具名评审人"}作出决定。` : "提交评审后，具名评审人的决定和理由会显示在这里。"}</small></p>}
+          </> : <p className={styles.decisionNone}><span className={styles.status} data-state="draft">还没有 G0 决定</span><small>{proposal.status === "in_review" ? `评审中，等待${reviewerName ?? "评审人"}作出决定。` : "提交评审后，评审人的决定和理由会显示在这里。"}</small></p>}
         </section>}
         {documentTab === "evidence" && decisionNotes.length > 0 && <section className={styles.panel}><header className={styles.panelHeading}><h2>取舍记录</h2><span>{decisionNotes.length}</span></header>{decisionNotes.map(item => <p key={`${item.item_id}:${item.version}`} className={styles.noteRow}>{String(item.content.text ?? item.content.statement ?? item.content.summary ?? "")}</p>)}</section>}
         {documentTab === "evidence" && <section className={styles.panel} aria-label="依据">
@@ -497,12 +497,12 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
       </aside>}
     </div>
     {!embedded && paiOpen !== null && proposal && me && <aside className={styles.assistant} hidden={!paiOpen}><ProposalPai key={`${me}:${categoryId}:${proposalId}`} categoryId={categoryId} proposalId={proposalId} principalId={me} proposalTitle={proposal.display_document.title} onClose={() => { setPaiOpen(false); setMobileView("document"); }} materialContext={{ kind: "proposal", id: proposalId, title: proposal.display_document.title, version: proposal.revision, draft: { unsaved_items: drafts, document: proposal.display_document } }}/></aside>}
-    {shareReceipt && !owner && <p role="status" className="panel text-sm">{shareReceipt.operation === "proposal.share" ? "共享成功" : "事实已撤回，引用条目值保留"} · 回执：{shareReceipt.id}</p>}
+    {shareReceipt && !owner && <p role="status" className="panel text-sm">{shareReceipt.operation === "proposal.share" ? "共享成功" : "事实已撤回，引用条目值保留"} · 记录：{shareReceipt.id}</p>}
     {proposal && documentReady && <Dialog.Root open={reviewOpen || g0Prepared} onOpenChange={open => { if (!open && !busy) { setReviewOpen(false); setPrepared(null); } }}><Dialog.Portal><Dialog.Overlay className={styles.overlay} /><Dialog.Content onCloseAutoFocus={event => { event.preventDefault(); reviewTrigger.current?.focus(); }} onEscapeKeyDown={event => { if (busy) event.preventDefault(); }} onPointerDownOutside={event => { if (busy) event.preventDefault(); }} className={styles.dialog}>
       {g0Form && <ol className={styles.steps} aria-label="办理步骤"><li aria-current={!g0Prepared ? "step" : undefined}><span>1</span>填写</li><li aria-current={g0Prepared ? "step" : undefined}><span>2</span>核对并确认</li></ol>}
       {g0Prepared ? <div className={styles.dialogBody}>{confirmBody}</div> : <div className={styles.dialogBody}>
         <Dialog.Title className={styles.dialogTitle}>{g0Title}</Dialog.Title>
-        <Dialog.Description className={styles.dialogLead}>{g0Form === "submit" ? `提交后这一版（v${proposal.revision}）会固定下来，评审人可以读这份提案。` : g0Form === "decide" ? "你评审的是提交时的固定副本。批准会建立项目；未知规格要逐条安排后续处置。" : g0Form === "reassign" ? "评审人作决定前可以改交给另一位；提交内容不变。" : "这份提案的评审记录。"}</Dialog.Description>
+        <Dialog.Description className={styles.dialogLead}>{g0Form === "submit" ? `提交后这一版（v${proposal.revision}）会固定下来，评审人可以读这份提案。` : g0Form === "decide" ? "你评审的是提交时的那一版。批准会建立项目；未知规格要逐条安排后续处置。" : g0Form === "reassign" ? "评审人作决定前可以改交给另一位；提交内容不变。" : "这份提案的评审记录。"}</Dialog.Description>
         {g0Form === "submit" && <div className={styles.checkGrid}>
           <div data-warn={!hasWorthIt || undefined}><span>为什么值得做</span>{hasWorthIt ? <strong>已写</strong> : <button type="button" onClick={openWorthIt}>还没写 · 去写</button>}</div>
           <div data-warn={options.length < 2 || undefined}><span>方案</span><strong>{options.length} 个{options.length < 2 ? " · 下面写理由" : ""}</strong></div>
@@ -510,12 +510,12 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
         </div>}
         <div className={styles.reviewBody}>
         {editable && owner && <form className="panel space-y-3" onSubmit={event => { event.preventDefault(); preview("proposal.g0.submit", { proposal_id: proposalId, expected_revision: proposal.revision, reviewer_id: reviewer, no_alternative_reason: alternativeReason || null }); }}>
-          <h2 className="font-semibold">提交 G0 立项评审</h2><label className="block text-sm">具名评审人<select required value={reviewer} onChange={event => setReviewer(event.target.value)}><option value="">选择产品经理</option>{people.filter(person => person.reviewer_eligible).map(person => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label>
+          <h2 className="font-semibold">提交 G0 立项评审</h2><label className="block text-sm">评审人<select required value={reviewer} onChange={event => setReviewer(event.target.value)}><option value="">选择产品经理</option>{people.filter(person => person.reviewer_eligible).map(person => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label>
           {options.length < 2 && <label className="block text-sm">没有替代方案的理由<textarea required value={alternativeReason} onChange={event => setAlternativeReason(event.target.value)} /></label>}
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <Button disabled={busy || !!prepared || !reviewer}>核对提交内容</Button>
           {people.some(person => person.reviewer_eligible)
-            ? <p className="text-xs text-muted-foreground">评审人须有品类产品管理权限；试点租户支持负责人本人具名评审。</p>
+            ? <p className="text-xs text-muted-foreground">评审人须有品类产品管理权限；试点租户支持负责人本人评审。</p>
             : <p className="text-sm" role="status">还没有可选的评审人。评审人须是你以外、有本品类产品管理权限的同事：请品类负责人在<a className="underline" href={`/?area=category&category=${categoryId}`}>品类页的「管理成员」</a>里添加，再回到这里提交。</p>}
         </form>}
         {deciding && frozenAvailable && <form className="panel space-y-3" onSubmit={event => {
@@ -528,7 +528,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
               subject_type: item.subject_type, subject_id: item.subject_id, note: item.title, ...dispositions[item.subject_id],
             })) : [] });
         }}>
-          <h2 className="font-semibold">具名 G0 决定</h2><label className="block text-sm">决定<select value={outcome} onChange={event => setOutcome(event.target.value)}><option value="approved">批准立项</option><option value="returned">退回完善</option><option value="rejected">不立项</option></select></label>
+          <h2 className="font-semibold">G0 评审决定</h2><label className="block text-sm">决定<select value={outcome} onChange={event => setOutcome(event.target.value)}><option value="approved">批准立项</option><option value="returned">退回完善</option><option value="rejected">不立项</option></select></label>
           {outcome === "approved" && <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={forceFullPath} onChange={event => setForceFullPath(event.target.checked)} />
             如符合轻量路径条件，仍采用完整路径
@@ -546,14 +546,14 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
             })}
           </>}
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          <Button disabled={busy || !!prepared}>核对具名决定</Button>
+          <Button disabled={busy || !!prepared}>核对评审决定</Button>
         </form>}
-        {proposal.decision && <section className="panel space-y-2"><h2 className="flex items-center gap-2 font-semibold"><CheckCircle />决定记录</h2><p className="text-sm">{proposal.decision.rationale}</p><p className="subtle">具名评审人：{people.find(person => person.id === proposal.decision?.decided_by)?.name ?? "原签发人"}{proposal.decision.decided_at && <> · <time dateTime={proposal.decision.decided_at}>{new Date(proposal.decision.decided_at).toLocaleString("zh-CN")}</time></>}</p></section>}
+        {proposal.decision && <section className="panel space-y-2"><h2 className="flex items-center gap-2 font-semibold"><CheckCircle />决定记录</h2><p className="text-sm">{proposal.decision.rationale}</p><p className="subtle">评审人：{people.find(person => person.id === proposal.decision?.decided_by)?.name ?? "原签发人"}{proposal.decision.decided_at && <> · <time dateTime={proposal.decision.decided_at}>{new Date(proposal.decision.decided_at).toLocaleString("zh-CN")}</time></>}</p></section>}
         {proposal.decision?.outcome === "approved" && <ProposalHandoff categoryId={categoryId} proposalId={proposalId} decision={proposal.decision} />}
         {/* P138: while undecided, the owner can hand the same frozen document to another reviewer. */}
         {owner && proposal.status === "in_review" && !proposal.decision && <form className="panel space-y-3" aria-label="更换评审人" onSubmit={event => { event.preventDefault(); preview("proposal.g0.submit", { proposal_id: proposalId, expected_revision: proposal.revision, reviewer_id: reviewer, no_alternative_reason: alternativeReason || null }); }}>
           <h2 className="font-semibold">更换评审人</h2>
-          <p className="text-sm text-muted-foreground">当前评审人：{people.find(person => person.id === proposal.submission?.reviewer_id)?.name ?? "具名评审人"}。评审人尚未决定时可以改交另一位；提交内容不变，原评审人的待办随之失效。</p>
+          <p className="text-sm text-muted-foreground">当前评审人：{people.find(person => person.id === proposal.submission?.reviewer_id)?.name ?? "评审人"}。评审人尚未决定时可以改交另一位；提交内容不变，原评审人的待办随之失效。</p>
           <label className="block text-sm">新的评审人<select required value={reviewer} onChange={event => setReviewer(event.target.value)}><option value="">选择产品经理</option>{people.filter(person => person.reviewer_eligible && person.id !== proposal.submission?.reviewer_id).map(person => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label>
           {options.length < 2 && <label className="block text-sm">没有替代方案的理由<textarea required value={alternativeReason} onChange={event => setAlternativeReason(event.target.value)} /></label>}
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

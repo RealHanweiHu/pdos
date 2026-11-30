@@ -90,7 +90,7 @@ function SourceCard({ source, anchorId, collapsed = false }: { source: Source; a
     {(source.group === "current" || source.group === "same_category") && <p className={styles.lookupNote}>{source.group === "same_category" ? "同品类其他项目" : source.group_label === "当前提案" ? "当前提案" : "当前项目"}</p>}
     {relation && <p className={styles.lookupNote}>显式关联 · {relation}</p>}
     {source.quote && <blockquote>{source.quote}</blockquote>}
-    {objectHref && <a className="text-sm underline underline-offset-4" href={objectHref} title="打开当前登记对象；本回答保留引用的固定版本">{typeof source.object_label === "string" ? source.object_label : "查看当前对象"}</a>}
+    {objectHref && <a className="text-sm underline underline-offset-4" href={objectHref} title="打开当前登记对象；本回答保留引用的版本">{typeof source.object_label === "string" ? source.object_label : "查看当前对象"}</a>}
     {updated && <p role="status" className={styles.lookupNote}>保留原回答引用，当前事实请重新查询。</p>}
     {(!updated || source.fixed_body_available === true && !fixedBlocked) && source.url && sourcePath.test(source.url) && <SourceSnippet key={source.url} url={source.url} historical={updated} onUnavailable={() => setUnavailable(true)} onChanged={() => { setChanged(true); setFixedBlocked(true); }} />}
   </>;

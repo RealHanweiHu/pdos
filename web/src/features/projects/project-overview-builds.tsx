@@ -26,6 +26,6 @@ export function ProjectOverviewBuilds({ api, scope }: { api: ProjectBuildApi; sc
       {build ? <dl className={styles.buildFacts}><dt>轮次用途</dt><dd>{build.purpose}</dd><dt>工程配置</dt><dd>{build.engineering_configuration.name} · v{build.engineering_configuration.revision}</dd><dt>制造配置</dt><dd>{build.manufacturing_configuration.name} · v{build.manufacturing_configuration.revision}</dd><dt>计划数量</dt><dd>{build.planned_quantity} {build.unit}</dd><dt>验证目标</dt><dd>{build.verification_objectives || "尚未登记"}</dd></dl> : <p className={styles.noteInline}>按已保存轮次查看固定配置、计划数量与验证目标。</p>}
       {build && <p className={styles.noteInline}>{build.source_status === "current" ? "固定依据当前可读" : "固定依据需重核"}。计划数量与实际产出分别记录。</p>}
     </>}
-    <div className={styles.rowActions}><a className={styles.outlineLink} href={href("summary")}>查看本项目 Builds<ArrowRight size={13}/></a>{build && <a className={styles.outlineLink} href={href("handoff")}>交样与接收</a>}</div>
+    <div className={styles.rowActions}><a className={styles.outlineLink} href={href("summary")}>查看本项目试制轮次<ArrowRight size={13}/></a>{build && <a className={styles.outlineLink} href={href("handoff")}>交样与接收</a>}</div>
   </div>;
 }

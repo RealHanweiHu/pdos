@@ -91,7 +91,7 @@ test("native journal preserves deep after a lost response, replays exact body an
   const write = c.current(); assert.deepEqual(write.body, original); c.reject(Error("response lost")); await sent; await c.settle();
   assert.equal(JSON.parse([...c.store.values()].find(v => v.includes('"request"'))).request.lookup_depth, "deep");
   assert.equal(JSON.parse([...c.store.values()].find(v => v.includes('"request"'))).request.context_revision, 5);
-  const retry = nodes(c.tree()).find(v => v.type === "button" && words(v) === "核对并重试原请求"); assert.ok(retry); retry.props.onClick(); await c.settle();
+  const retry = nodes(c.tree()).find(v => v.type === "button" && words(v) === "再试一次"); assert.ok(retry); retry.props.onClick(); await c.settle();
   c.respond({ run_id: id(1), owner_id: id(8), can_continue: true, existing: null }); await c.settle();
   assert.deepEqual(c.current().body, original); c.respond({ run_id: id(30), continued_from_id: id(1) }); await c.settle(); assert.deepEqual(c.opened, [id(30)]);
 });

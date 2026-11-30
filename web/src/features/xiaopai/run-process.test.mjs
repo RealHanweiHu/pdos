@@ -33,7 +33,7 @@ function load(filename) {
 const { RunProcess } = load(path.join(directory, "run-process.tsx"));
 const value={run_id:"run",status:"partial",reverted:false,error_code:null,started_at:"2026-10-16T00:00:00Z",observed_at:"2026-10-16T00:01:00Z",last_recorded_at:"2026-10-16T00:01:00Z",ended_at:"2026-10-16T00:01:00Z",elapsed_seconds:60,call_counts:{total:2,completed:2,pending:0,failed:0},source_count:1,sources:[{id:"source",title:"Actual private filename <script>",bound_revision:1,current_revision:1}],next_source_cursor:null,business_receipt_count:1,receipts:[{id:"actual-receipt",operation:"evidence.claim.record",subject_id:"claim",subject_revision:1}],next_receipt_cursor:null,steps:[{id:"step",sequence:1,at:"2026-10-16T00:01:00Z",kind:"run_state",tool:null,skill:null,version:null,status:"partial"}],next_before:null};
 const render=value=>renderToStaticMarkup(React.createElement(RunProcess,{value,api:()=>{throw new Error("Rendering cannot fetch or execute");},root:"v1/agent-runs"}));
-test("过程保留真实部分结果与提交回执，绑定依据转义且不渲染模型原文",()=>{
+test("过程保留真实部分结果与提交记录，绑定依据转义且不渲染模型原文",()=>{
  const html=render({...value,model_text:"PRIVATE REASONING",tool_arguments:"PRIVATE PARAMETERS"});
  for(const text of ["处理过程","1 分 0 秒","已提交 1 条动作","actual-receipt","仍有待完成事项","Actual private filename &lt;script&gt;","步骤返回不等于业务批准"]) assert.ok(html.includes(text),text);
  for(const secret of ["PRIVATE REASONING","PRIVATE PARAMETERS","<script>"]) assert.ok(!html.includes(secret));

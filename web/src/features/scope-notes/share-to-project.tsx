@@ -35,7 +35,7 @@ export function ShareToProject({ api = browserApi, text, kind, sharedFrom, prese
   const ready = project && view?.anchor.id === project.id ? view : null;
   return <div className={styles.share} role="group" aria-label={title}>
     <p className={styles.strong}>{title}</p>
-    <p className={styles.hint}>会在所选项目下新建一条团队备忘，项目受众都能看到；你的个人记忆条目保持不变，仍只有你本人可见。</p>
+    <p className={styles.hint}>会在所选项目下新建一条团队备忘，能看到这个项目的人都能看到；你的个人记忆条目保持不变，仍只有你本人可见。</p>
     <label className={styles.reason}>项目<select value={chosen} disabled={!projects} onChange={event => { setChosen(event.target.value); setView(null); setError(""); }}><option value="">{projects ? "请选择项目" : "正在读取…"}</option>{projects?.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
     {error && <p role="alert" className={styles.error}>{error}</p>}
     {ready && !ready.can_write && <p role="status" className={styles.hint}>你对这个项目所在品类只有读取权限，不能记团队备忘。</p>}

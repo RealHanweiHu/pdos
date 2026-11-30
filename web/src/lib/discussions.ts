@@ -113,7 +113,7 @@ export function mentionChoices(options: Mentionable | null, query: string): Choi
   const match = (value: string) => !q || value.toLowerCase().includes(q);
   const people: Choice[] = options.people.filter(person => !person.is_self && (match(person.name) || person.roles.some(match))).map(person => ({
     key: `person:${person.principal_id}`, kind: "person", label: person.name,
-    detail: person.can_see ? person.roles.join("、") || (person.is_member ? "项目成员" : "可查看") : "不在本项目受众中",
+    detail: person.can_see ? person.roles.join("、") || (person.is_member ? "项目成员" : "可查看") : "不在本项目的可见范围内",
     token: mentionToken("person", person.name, person.principal_id), disabled: !person.can_see,
     reason: person.can_see ? undefined : options.can_invite ? "提及不授予访问权；可先在团队页邀请加入。" : "提及不授予访问权。",
   }));
@@ -167,7 +167,7 @@ export function cardNote(card: AgentCard): string | null {
 
 export function mentionError(error: unknown): string | null {
   const value = error as { detail?: { reason?: string; blocked?: { name: string }[] }; message?: string } | null;
-  if (value?.detail?.reason === "mention_not_visible") return `不在本项目受众中：${(value.detail.blocked ?? []).map(item => item.name).join("、")}。提及不授予访问权。`;
+  if (value?.detail?.reason === "mention_not_visible") return `不在本项目的可见范围内：${(value.detail.blocked ?? []).map(item => item.name).join("、")}。提及不授予访问权。`;
   if (value?.detail?.reason === "agent_mention_edit") return "编辑不会发起小Pai，请另发一条消息 @小Pai。";
   return null;
 }

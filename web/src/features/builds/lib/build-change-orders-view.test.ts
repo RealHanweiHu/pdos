@@ -18,7 +18,7 @@ function selectionCandidate(): OrderCandidate {
 }
 function draft(): OrderDraft { return { ...blankOrderDraft(id(18)), selectedSelectionIds: [id(14)], reason: "准备本次明确范围，保留未知", dispositions: { [orderRefKey(object)]: { ...blankOrderDisposition(), handling: "covered_by_plan", itemIds: [item.id], rationale: "由本次真实计划项覆盖固定对象", source } } }; }
 function prepareCommand(): OrderCommand { return makeOrderPrepare(product, orderPreparePayload(context(), draft(), now), id(19), id(20)); }
-function selectionPreview(): OrderPreview { const candidate = selectionCandidate(); return { command: { ...structuredClone(candidate.command), payload: { ...structuredClone(candidate.command.payload), approval_token: "t".repeat(32) } }, expires_at: "2026-10-17T10:10:00Z", write_tier: "T2", named_decision: true, review: { operation: "change.selection.decide", before: { change_id: changeId, change_revision: 2, selection: null, revision: 0 }, after: { selection_revision: 1, material: structuredClone(candidate.material), issue_version_id: id(30) }, effect: "仅保存本项具名适用性，不批准变更令" } }; }
+function selectionPreview(): OrderPreview { const candidate = selectionCandidate(); return { command: { ...structuredClone(candidate.command), payload: { ...structuredClone(candidate.command.payload), approval_token: "t".repeat(32) } }, expires_at: "2026-10-17T10:10:00Z", write_tier: "T2", named_decision: true, review: { operation: "change.selection.decide", before: { change_id: changeId, change_revision: 2, selection: null, revision: 0 }, after: { selection_revision: 1, material: structuredClone(candidate.material), issue_version_id: id(30) }, effect: "仅保存本项适用性，不批准变更令" } }; }
 function preparePreview(): OrderPreview { const command = prepareCommand(); return { command: { ...command, payload: { ...command.payload, confirmation_token: "t".repeat(32) } }, expires_at: "2026-10-17T10:10:00Z", review: { operation: "change.order.prepare", before: { id: changeId, revision: 2 }, after: { id: changeId, revision: 3, status: "review", orders: [{ assessment_id: id(10), plan: command.payload.plan, approvals: [] }] }, effect: "准备正式变更令，保留未知" } }; }
 
 test("project Change index and context reject another project and malformed provenance", () => {
@@ -120,7 +120,7 @@ test("domain or command graph provenance keeps every real object and never becom
 });
 
 test("a stale Selection with an unavailable receipt remains readable with explicit gaps and grants no plan eligibility", () => {
-  const ctx = context(), stale = { ...ctx.selections[0], receipt_id: null, source_status: "needs_recheck", missing: [{ code: "SOURCE_STALE", detail: "原回执与来源尚不能完整核对" }] };
+  const ctx = context(), stale = { ...ctx.selections[0], receipt_id: null, source_status: "needs_recheck", missing: [{ code: "SOURCE_STALE", detail: "原记录与来源尚不能完整核对" }] };
   const normalized = normalizeOrderContext({ ...ctx, selections: [stale] }, changeId, project); assert.equal(normalized.selections[0].receipt_id, null); assert.equal(orderSelectionUsable(normalized.selections[0], now), false); assert.throws(() => orderPreparePayload(normalized, draft(), now));
 });
 
@@ -143,7 +143,7 @@ test("development adoption is explicit and fixes the actual old Build and the se
   const oldBuild = { id: id(80), revision: 3, kind: "build", key: null }, ctx: OrderContext = { ...fieldContext(), adoption_condition: "仅明确前轮的继任开发 Build；其他范围另行办理。", old_builds: [{ ref: oldBuild, label: "实际前轮" }] }, work = { ...blankFieldPlanDraft(id(42), id(43)), feedbackKey: fieldBasisKey(ctx.field_basis_options![0]), executorId: principal, objectKey: orderRefKey(object), conditions: "原有自由条件\n继续保留", description: "未来建立明确的新工程配置", verification: "新配置另作实测复验", status: "applicable" as const, reason: "本人明确采用范围" };
   const generic = fieldPlanRequest(ctx, work, product.id, now).body.item as OrderItem;
   assert.deepEqual(generic.intent.basis, [object]); assert.deepEqual(generic.selection.conditions, ["原有自由条件", "继续保留"]);
-  assert.throws(() => fieldPlanRequest(ctx, { ...work, adoptionMode: true }, product.id, now), /前轮 Build/);
+  assert.throws(() => fieldPlanRequest(ctx, { ...work, adoptionMode: true }, product.id, now), /前一轮/);
   const opted = fieldPlanRequest(ctx, { ...work, adoptionMode: true, oldBuildKey: orderRefKey(oldBuild) }, product.id, now).body.item as OrderItem;
   assert.deepEqual(opted.intent.basis, [object, oldBuild]); assert.deepEqual(opted.selection.conditions, [ctx.adoption_condition]); assert.deepEqual(opted.selection.objects, [object]); assert.deepEqual(opted.selection.units, generic.selection.units);
   assert.throws(() => fieldPlanRequest({ ...ctx, old_builds: [] }, { ...work, adoptionMode: true, oldBuildKey: orderRefKey(oldBuild) }, product.id, now));

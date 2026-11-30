@@ -148,7 +148,7 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
             {!!team.vacant_roles.length && <span className={own.vacant} title={team.vacant_roles.join("、")}>空缺 {team.vacant_roles.length} 个角色</span>}
           </>}
         </Prop>
-        <Prop label="下一 Build" link={build?.build ? <button type="button" className={own.propLink} onClick={() => onOpen("builds", "summary")}>打开<ArrowRight size={11} aria-hidden="true"/></button> : undefined}>
+        <Prop label="下一轮试制" link={build?.build ? <button type="button" className={own.propLink} onClick={() => onOpen("builds", "summary")}>打开<ArrowRight size={11} aria-hidden="true"/></button> : undefined}>
           {!build ? <span className={own.muted}>{data.next_build.available ? "" : data.next_build.reason}</span> : build.build ? <>
             <span className={own.strong}>{build.build.name}</span>
             <span className={own.muted}>{build.build.planned_start ? `${dateText(build.build.planned_start)} 开工` : "开工日期未定"} · {build.build.planned_quantity} {build.build.unit}</span>

@@ -44,7 +44,7 @@ export function AnswerComparison({ value }: { value: unknown }) {
   const data = comparison(value);
   if (!data) return value == null ? null : <p role="alert" className="text-sm text-muted-foreground">比较结果暂不可核对，请重新读取原记录。</p>;
   const reasons: Record<string, string> = { ambiguous_headers: "表头不唯一或超出可核对范围", ambiguous_row_keys: "作为行标识的首列有空值或重复", row_key_header_missing: "缺少原版使用的行标识列", cell_without_header: "部分单元格没有对应表头", cell_too_large: "部分单元格内容超出本次可核对范围", incomplete_parse: "解析覆盖尚不完整", different_parsed_formats: "两份资料的解析格式不同", comparison_size_limit: "资料超出当前比较体积", comparison_unit_limit: "资料段落或单元格数量超出当前范围" };
-  return <section aria-label="固定版本资料比较" className="space-y-2">
+  return <section aria-label="版本资料比较" className="space-y-2">
     <p className="text-sm">差异 · 已核对 {data.rows.length} / {data.stats.changes} 处变化</p>
     {!data.complete && <p role="status" className="text-sm text-muted-foreground">比较尚未完整，未读取、未对齐或未完整解析的部分仍待核对，不能视为无变化。</p>}
     {data.stats.unmatched_sections > 0 && <p className="text-sm text-muted-foreground">另有 {data.stats.unmatched_sections} 处解析或对齐缺口。</p>}
@@ -53,7 +53,7 @@ export function AnswerComparison({ value }: { value: unknown }) {
     {data.rows.length > 0 && <p className="text-xs text-muted-foreground sm:hidden">左右滑动查看其余列。</p>}
     {data.rows.length === 0 ? <p className="text-sm">{data.complete ? "已解析并对齐的内容未发现值差异。" : "尚无完整核对的差异行。"}</p> : <div className="max-w-full overflow-x-auto rounded-lg border border-border" role="region" aria-label="差异表，可横向滚动" tabIndex={0}>
       <table className="w-full min-w-[40rem] table-fixed text-left text-sm">
-        <caption className="sr-only">固定版本变化、两侧原文、文中影响依据与待确认事项</caption>
+        <caption className="sr-only">版本变化、两侧原文、文中影响依据与待确认事项</caption>
         <thead className="border-b border-border bg-muted/40"><tr>{["变化项", "旧版原文", "新版原文", "文中影响依据", "待确认"].map(title => <th key={title} scope="col" className="px-3 py-2 font-medium">{title}</th>)}</tr></thead>
         <tbody>{data.rows.map(row => <tr key={row.change_id} className="border-b border-border align-top last:border-0">
           <th scope="row" className="break-words px-3 py-2 font-medium">{row.label}<small className="block font-normal text-muted-foreground">{!row.aligned ? "未能对齐" : row.kind === "added" ? "新增" : row.kind === "removed" ? "删除" : "修改"}</small></th>

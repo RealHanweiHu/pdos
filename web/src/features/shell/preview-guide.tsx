@@ -59,7 +59,7 @@ export function PreviewGuide({ progress }: { progress: ReactNode }) {
       <section className="border-b border-border pb-8">
         <p className="mb-3 text-xs font-medium text-primary">实际应用 · 本机合成演练</p>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">看进展，也亲手走一遍。</h1>
-        <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--text-subtle)]">从下面的入口进入当前应用。已保存的提案、项目和回执会保留；专业工作台中的空态和未接入项也按实际情况展示。</p>
+        <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--text-subtle)]">从下面的入口进入当前应用。已保存的提案、项目和记录会保留；专业工作台中的空态和未接入项也按实际情况展示。</p>
         <div className="mt-5 flex flex-wrap gap-3"><Button asChild><Link href="/?area=work">进入工作区<ArrowRight/></Link></Button><Button variant="outline" asChild><a href="#current-progress-heading">查看当前进展</a></Button></div>
       </section>
 
@@ -81,7 +81,7 @@ export function PreviewGuide({ progress }: { progress: ReactNode }) {
 
       <section className="border-l-2 border-primary pl-4" aria-labelledby="pai-state"><h2 id="pai-state" className="font-semibold">小Pai 当前体验边界</h2><p className="mt-2 text-sm leading-7 text-[var(--text-subtle)]">本次演示已验证提案真实起草和本人确认保存，启用范围为起草与查漏。个人入口仍偏向建立品类，项目与专业技能尚未全部接续。可先回看已保存运行；发起新工作仍受当前技能配置和调用额度限制。</p><p className="subtle mt-2">打开导览、浏览记录不会发起模型调用；不会自动扩充额度或启用更多技能。</p></section>
       {progress}
-      <footer className="border-t border-border pt-5 text-xs text-[var(--text-subtle)]">预览使用本机合成环境。实际保存走现有确认与具名决定流程；尚未完成的功能不会用演示结果代替。</footer>
+      <footer className="border-t border-border pt-5 text-xs text-[var(--text-subtle)]">预览使用本机合成环境。实际保存走现有的确认与签批流程；尚未完成的功能不会用演示结果代替。</footer>
     </main>
   </>;
 }

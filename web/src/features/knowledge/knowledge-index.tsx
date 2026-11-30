@@ -165,7 +165,7 @@ function PublishPipeline({ onCandidates, onAnswers }: { onCandidates: () => void
     <p>知识发布后，小Pai 回答问题、起草提案时会按品类和适用范围引用它，并标出出处。</p>
     <ol>
       <li><span>1</span><strong>候选</strong><small>质量问题关闭、对话里被纠正时，小Pai 会整理出候选；也可以人工记录。</small></li>
-      <li><span>2</span><strong>审阅</strong><small>具名审阅人确认内容、品类和适用范围。</small></li>
+      <li><span>2</span><strong>审阅</strong><small>由审阅人本人确认内容、品类和适用范围。</small></li>
       <li><span>3</span><strong>已发布</strong><small>列在这里，被引用时可以追到来源；过时后转入已失效。</small></li>
     </ol>
     <div><Button size="sm" onClick={onCandidates}>去看候选</Button><Button size="sm" variant="secondary" onClick={onAnswers}>查看核实答案</Button></div>

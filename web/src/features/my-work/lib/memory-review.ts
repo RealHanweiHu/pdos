@@ -73,7 +73,7 @@ function isLesson(value: unknown): value is Lesson {
 }
 
 export const lessonBlockedLabels: Record<string, string> = {
-  applicability_incomplete: "型号、Build 或工况取不全，不能入库。",
+  applicability_incomplete: "型号、轮次或工况不全，不能入库。",
   no_root_source: "问题记录没有引用由人上传的原件，不能入库。",
 };
 

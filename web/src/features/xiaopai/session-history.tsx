@@ -142,7 +142,7 @@ function HistoryPages({ api, scope, principalId, currentSessionId, currentRunId,
       if (operationGeneration.current !== own || scopeRef.current.listKey !== key || scopeRef.current.api !== api) return;
       const status = (failure as { status?: number }).status;
       if (recovery || status === undefined || status >= 500) {
-        setOperation({ request, key, state: "unknown", error: recovery && status === 404 ? "尚未查到原请求回执；可再次查询或明确重试原请求。" : message(failure) });
+        setOperation({ request, key, state: "unknown", error: recovery && status === 404 ? "还没有查到保存结果；可以再查一次，或者点“再试一次”。" : message(failure) });
         if (status === 401 || status === 403) { clear(); setList({ key, value: null, loading: false, error: "当前会话范围须重新核对。" }); }
       } else {
         setOperation(null); clear(); setRefresh(value => value + 1);
@@ -163,10 +163,10 @@ function HistoryPages({ api, scope, principalId, currentSessionId, currentRunId,
     {operationError && <p role="alert">{operationError}</p>}
     {deleted && <p role="status">会话已删除。</p>}
     {pending && <section className={styles.recovery} aria-label="核对原会话修改">
-      <p role="status">{pending.state === "unknown" ? "会话修改结果尚未核对。原请求已保留；“刷新会话”只重新读取，不会再次提交。" : pending.state === "recovering" ? "正在查询原请求回执…" : "正在提交会话修改…"}</p>
+      <p role="status">{pending.state === "unknown" ? "没能确认会话修改是否成功。“刷新会话”只重新读取，不会再次提交。" : pending.state === "recovering" ? "正在查看是否已保存…" : "正在提交会话修改…"}</p>
       {pending.error && <p role="alert">{pending.error}</p>}
-      <details className={styles.identifiers}><summary>原请求标识</summary><p>{pending.request.body.request_key}</p></details>
-      {pending.state === "unknown" && <div className={styles.actions}><Button size="sm" variant="secondary" disabled={disabled} onClick={() => void manage(pending.request, true)}>查询原请求回执</Button><Button size="sm" variant="outline" disabled={disabled} onClick={() => void manage(pending.request)}>重试原请求</Button></div>}
+      <details className={styles.identifiers}><summary>操作编号</summary><p>{pending.request.body.request_key}</p></details>
+      {pending.state === "unknown" && <div className={styles.actions}><Button size="sm" variant="secondary" disabled={disabled} onClick={() => void manage(pending.request, true)}>查看是否已保存</Button><Button size="sm" variant="outline" disabled={disabled} onClick={() => void manage(pending.request)}>再试一次</Button></div>}
     </section>}
     {tooLong && <p role="alert">搜索词最多 160 个字符。</p>}
     {listCurrent.loading && <p role="status">正在读取会话…</p>}

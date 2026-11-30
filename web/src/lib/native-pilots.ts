@@ -176,7 +176,7 @@ export async function requireNativeOriginal(record: NativeRecord, pilotId: strin
   if (!mpSame(original.ref, record.source) || !mpSame(original.value, nativeOriginalResult(pilotId, record))) throw new Error("当前录入值与已登记原文不一致；请准备对应实际原件后重新选择。");
 }
 export function makeNativeDetails(id: string, purpose: string, build: Build, lot: BuildLot, actual: ActualConfiguration, source: NativeSource, publication: NativeRef | null, line: NativeRef | null): NativeDetails {
-  if (lot.build_id !== build.id || lot.project_id !== build.project_id || lot.actual_configuration_id !== actual.id || actual.build_id !== build.id || actual.project_id !== build.project_id) throw new Error("批次与实际配置不属于本项目所选Build。");
+  if (lot.build_id !== build.id || lot.project_id !== build.project_id || lot.actual_configuration_id !== actual.id || actual.build_id !== build.id || actual.project_id !== build.project_id) throw new Error("批次与实际配置不属于本项目所选的轮次。");
   const named = (kind: string, value: { id: string; revision: number }) => ({ kind, id: value.id, revision: value.revision });
   return detailsSemantic({ pilot_id: id, purpose, basis: { build: named("build", build), lot: named("build_lot", lot), actual_configuration: named("actual_configuration", actual), engineering_configuration: named("engineering_configuration", actual.actual.engineering_configuration), process_revision: named("process_revision", actual.actual.manufacturing_configuration), unit: lot.unit }, manufacturing_baseline: publication, line, source }) as NativeDetails;
 }

@@ -434,7 +434,7 @@ test("unknown proposal saves retry the original command and authority failures c
  const env = environment(t); await ready(env);
  const saving = specs(env).props.mutate([{ op: "upsert", kind: "spec", content: {}, source_refs: [] }]); await env.flush();
  const original = env.pending(call => call.options.method === "POST"); original.done = true; original.reject(new Error("Lost response")); await saving; await env.flush();
- assert.equal(env.store.size, 1); await click(env, "按原请求核对保存结果");
+ assert.equal(env.store.size, 1); await click(env, "再试一次");
  const retry = env.pending(call => call.options.method === "POST"); assert.equal(retry.options.body, original.options.body);
  env.respond(retry, { message: "Access revoked" }, 403); await env.flush();
  assert.equal(env.store.size, 0); assert.equal(specs(env), undefined); assert.equal(elements(env.tree(), node => node.type === ProposalPai).length,0);

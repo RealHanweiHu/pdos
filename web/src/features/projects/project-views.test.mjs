@@ -190,7 +190,7 @@ test("one real activity stream occupies the overview main column and leaves when
   overview.props.onWriteUpdate(); tree = component.render();
   assert.equal(elements(tree, e => e.props?.["aria-label"] === "写项目状态更新").length, 1);
   assert.equal(activity[0].props.api, props.api); assert.equal(activity[0].props.readVersion, 5); assert.deepEqual(activity[0].props.scope, { categoryId: "cat", productId: "model", projectId: "one", principalId: "me" });
-  assert.doesNotMatch(markup(tree), /项目已建立|更早的具名更新可进入工作与计划查看/);
+  assert.doesNotMatch(markup(tree), /项目已建立|更早的更新可进入工作与计划查看/);
   elements(tree, e => e.props?.id === "project-tab-plan")[0].props.onClick(); tree = component.render(); assert.equal(elements(tree, e => e.type === ProjectActivity).length, 0);
   elements(tree, e => e.props?.id === "project-tab-now")[0].props.onClick();
   const updated = entry("next"); updated.category.id = "next-cat"; updated.product.id = "next-model"; const nextApi = async () => {};

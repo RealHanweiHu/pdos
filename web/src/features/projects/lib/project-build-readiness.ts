@@ -62,7 +62,7 @@ function sameRef(left: unknown, right: unknown): boolean {
   return fixedRef(left) && fixedRef(right) && left.id === right.id && left.revision === right.revision;
 }
 function invalid(): never {
-  throw new Error("本轮保存的准备检查与所选 Build 固定版本无法核对。请刷新后重读；不能以当前配置补齐历史检查。");
+  throw new Error("这一轮保存的准备检查与所选轮次的版本对不上，请刷新后重新读取。");
 }
 
 /** Parse this already-read Build only; preserve its saved result rather than recomputing readiness or hashes. */

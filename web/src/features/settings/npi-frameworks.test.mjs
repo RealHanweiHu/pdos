@@ -103,6 +103,6 @@ test("NpiFrameworkSettings initial SSR renders category deterministic NPI flow h
       principalId: "user-1",
     }),
   );
-  assert.match(html, /品类 NPI 确定性流程与框架/);
+  assert.match(html, /品类 NPI 流程与框架/);
   assert.match(html, /正在读取框架版本/);
 });

@@ -85,7 +85,7 @@ for (const blocker of ["historical", "source", "capability", "root", "completion
     else if (blocker === "completion") (capa.actions as Record<string, unknown>[])[0].completion = { id: "actual" };
     else if (blocker === "effectiveness") capa.effectiveness = { result: "ineffective" };
     else if (blocker === "effectiveness_history") capa.effectiveness_history = [{ result: "ineffective" }];
-    else if (blocker === "root") row.issue.root_cause = { text: "具名结论" };
+    else if (blocker === "root") row.issue.root_cause = { text: "结论" };
     else if (blocker === "closure") row.issue.closure = { text: "已关闭" };
     else if (blocker === "needs_recheck") row.issue.needs_recheck = true;
     else row.issue.merged_into = "target";

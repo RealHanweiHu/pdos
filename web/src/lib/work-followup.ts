@@ -38,7 +38,7 @@ export function workFollowupStart(run: WorkAnswerRun, citationIds: string[], sou
   const originals = new Map<string, number>();
   for (const value of sources) {
     if (!uuid(value.artifact_id) || !Number.isSafeInteger(value.expected_revision) || value.expected_revision < 1
-      || originals.has(value.artifact_id) && originals.get(value.artifact_id) !== value.expected_revision) throw new Error("请核对任务原件的固定版本。");
+      || originals.has(value.artifact_id) && originals.get(value.artifact_id) !== value.expected_revision) throw new Error("请核对任务原件的版本。");
     originals.set(value.artifact_id, value.expected_revision);
   }
   if (!originals.size) throw new Error("请明确选择任务原件；聊天内容不能代替原件。");

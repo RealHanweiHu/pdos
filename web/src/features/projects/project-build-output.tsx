@@ -42,7 +42,7 @@ function ScopedBuildOutput({ api, scope, build, onAccessRejected }: Props) {
       const failed = failure as Error & { status?: number };
       const message = failed instanceof Error ? failed.message : "没能读取产出与样件。";
       setReading({ api, build, attempt, data: null, error: message });
-      if (failed?.status !== 503) onAccessRejected?.(`没能读取这个 Build，已隐藏：${message}`);
+      if (failed?.status !== 503) onAccessRejected?.(`没能读取这个轮次，已隐藏：${message}`);
     });
     return () => { active = false; };
   }, [api, categoryId, productId, projectId, build, attempt, onAccessRejected]);

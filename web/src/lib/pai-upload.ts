@@ -41,7 +41,7 @@ const nullableText = (v: unknown) => v === null || typeof v === "string";
 const nullableUuid = (v: unknown) => v === null || uuid(v);
 const sameId = (a: unknown, b: unknown) => typeof a === "string" && typeof b === "string" ? a.toLowerCase() === b.toLowerCase() : a === b;
 const iso = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(v) && Number.isFinite(Date.parse(v));
-function invalid(): never { throw new Error("上传身份、原请求或服务器回执无法核对，请保留原请求并重新读取。"); }
+function invalid(): never { throw new Error("没能确认这次上传的结果，请重新读取。"); }
 
 /** Python str.strip whitespace, deliberately excluding JavaScript's extra FEFF. */
 export function pythonWhitespaceStrip(value: string): string {
@@ -186,7 +186,7 @@ export const paiUploadApi: PaiUploadApi = async <T>(resource: string, body?: unk
   const response = await fetch(`/api/${resource}`, { method: body === undefined ? "GET" : "POST", headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store" });
   const raw = await response.text(); let value: unknown;
   try { value = raw ? JSON.parse(raw) : null; } catch { value = null; }
-  if (!response.ok) throw Object.assign(new Error(object(value) && typeof value.message === "string" && !/storage[_ -]?key|traceback|stack trace/i.test(value.message) ? value.message : response.status === 413 ? "上传请求超过接收大小限制。" : response.status === 401 || response.status === 403 ? "当前身份或上传范围不可用。" : "尚未取得上传回执，请保留原请求核对。"), { status: response.status, code: object(value) && typeof value.code === "string" ? value.code : response.status === 413 ? "FILE_TOO_LARGE" : "UPLOAD_RESPONSE_UNAVAILABLE" });
+  if (!response.ok) throw Object.assign(new Error(object(value) && typeof value.message === "string" && !/storage[_ -]?key|traceback|stack trace/i.test(value.message) ? value.message : response.status === 413 ? "上传请求超过接收大小限制。" : response.status === 401 || response.status === 403 ? "当前身份或上传范围不可用。" : "没能确认是否上传成功，请再试一次。"), { status: response.status, code: object(value) && typeof value.code === "string" ? value.code : response.status === 413 ? "FILE_TOO_LARGE" : "UPLOAD_RESPONSE_UNAVAILABLE" });
   return value as T;
 };
 
@@ -200,7 +200,7 @@ export async function uploadOriginal(api: PaiUploadApi, scope: PaiUploadScope, i
   if (bytes.length !== pointer.file.byte_count || await sha256(bytes) !== pointer.file.content_hash) invalid();
   const destination = `v1/categories/${scope.categoryId}/${scope.productId ? `products/${scope.productId}/` : ""}originals`;
   let postError: Error | null = null;
-  const errorFor = (failure: unknown) => Object.assign(new Error(object(failure) && typeof failure.message === "string" ? failure.message : "原上传回执尚待核对。"), {
+  const errorFor = (failure: unknown) => Object.assign(new Error(object(failure) && typeof failure.message === "string" ? failure.message : "没能确认上次上传是否成功。"), {
     ...(object(failure) && typeof failure.status === "number" ? { status: failure.status } : {}),
     ...(object(failure) && typeof failure.code === "string" ? { code: failure.code } : {}),
   });

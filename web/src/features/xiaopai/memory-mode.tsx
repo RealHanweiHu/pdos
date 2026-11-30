@@ -7,7 +7,7 @@ import styles from "./pai-conversation.module.css";
 type Api = <T>(path: string, body?: unknown) => Promise<T>;
 type Mode = { version: "memory-session-mode/v1"; session_id: string; revision: number; memory_off: boolean; effect: string };
 const EFFECT = "不读你以往的记录，也不留下这次对话的情景记录；团队备忘与审计照常。";
-const TURN_EFFECT = "只对你发的下一条消息：不读你以往的记录，不留下这一轮的情景记录和记忆提议；之后恢复。运行回执与审计照常。";
+const TURN_EFFECT = "只对你发的下一条消息：不读你以往的记录，不留下这一轮的情景记录和记忆提议；之后恢复。运行记录与审计照常。";
 
 /** “本轮不记” (P121 第 8 项): this message only; the Session's own switch is not changed. */
 function TurnOff({ checked, onChange, covered, disabled }: { checked: boolean; onChange: (value: boolean) => void; covered: boolean; disabled: boolean }) {

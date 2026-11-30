@@ -35,6 +35,6 @@ export async function requestKnowledgeShare(api: ProjectWorkApi, pending: Knowle
   if (!workRecord(value) || value.state !== "shared" || !workUuid(value.id)
     || value.recipient_id !== pending.recipient_id || value.request_key !== pending.request.request_key
     || value.run_id !== pending.run_id || value.kind !== pending.request.kind
-    || value.feedback_id !== pending.request.feedback_id) throw new Error("原提交结果尚未核对；原请求已保留，请读取原结果。");
+    || value.feedback_id !== pending.request.feedback_id) throw new Error("没能确认是否提交成功，请先查看结果。");
   return value;
 }

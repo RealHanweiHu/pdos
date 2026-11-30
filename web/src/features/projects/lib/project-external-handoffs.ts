@@ -11,7 +11,7 @@ const text = (value: unknown): value is string => typeof value === "string" && !
 const instant = (value: unknown): value is string => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
 const hash = (value: unknown) => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
 const uuidOrder = (id: string) => id.replaceAll("-", "").toLowerCase();
-function invalid(): never { throw new Error("本项目移交、固定版本或原回执水位不完整，请刷新后重新选择；不能用旧材料或当前状态补齐。"); }
+function invalid(): never { throw new Error("本项目移交、版本或原回执水位不完整，请刷新后重新选择；不能用旧材料或当前状态补齐。"); }
 function scopeRoot(scope: ProjectExternalHandoffScope): string {
   if (!mpRecord(scope) || ![scope.categoryId, scope.productId, scope.projectId, scope.principalId].every(mpUuid)) invalid();
   return `v1/categories/${scope.categoryId}/products/${scope.productId}/external-handoffs`;

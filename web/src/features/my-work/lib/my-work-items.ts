@@ -252,7 +252,7 @@ export function commitmentRows(
           "原测试",
           `Build ${item.build.id} · 请求 ${item.request.id} · Run ${item.run.id}`,
         ],
-        ["办理", "进入后选择上述 Build、请求与 Run。"],
+        ["办理", "进入后选择上述轮次、请求与测试。"],
       ],
       target: { href: testStartWorkbenchHref(item) },
     });

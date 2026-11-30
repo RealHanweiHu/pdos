@@ -11,7 +11,7 @@ import styles from "./proposal-document.module.css";
 const labels: Record<string, string> = {
   measured: "实测", observed: "实测", claimed: "宣传", vendor_claimed: "宣传", inferred: "推断", unknown: "未知",
   known: "已知", conflicted: "冲突", not_applicable: "不适用", confirmed: "人工确认", ai_draft: "AI 草稿", expert_pending: "待专家确认",
-  target: "目标", decided: "具名决定", computed: "计算结果",
+  target: "目标", decided: "决定", computed: "计算结果",
   open: "待答复", answered: "已答复", carried: "已转入项目", retail: "零售价", wholesale: "批发价",
   item_status_unknown: "规格状态未知", item_status_expert_pending: "待专家确认",
   availability_unknown: "信息未知", availability_conflicted: "信息存在冲突",
@@ -265,7 +265,7 @@ export function ProposalViews({ view, result, document: currentDocument, people 
   return <section className={styles.view} aria-label="提案视图">
     {navigation && onViewChange && <nav aria-label="切换提案视图" className={styles.tabs}>{(Object.keys(proposalViewNames) as ProposalViewName[]).map(name => <Button className={styles.viewChip} size="xs" key={name} type="button" variant={view === name ? "secondary" : "ghost"} aria-current={view === name ? "page" : undefined} onClick={() => onViewChange(name)}>{proposalViewNames[name]}</Button>)}</nav>}
     <h2 className={navigation && onViewChange ? styles.viewTitle : "sr-only"}>{proposalViewNames[view]}</h2>
-    {current && !loading && !error && (["frozen", "submission"].includes(result!.document_mode) || result!.context_changes.length > 0) && <p className={styles.viewNote}>{["frozen", "submission"].includes(result!.document_mode) ? `提交固定副本 · 第 ${result!.revision} 版` : ""}{result!.context_changes.length > 0 ? `${["frozen", "submission"].includes(result!.document_mode) ? " · " : ""}相关资料已有变化，请核对来源。` : ""}</p>}
+    {current && !loading && !error && (["frozen", "submission"].includes(result!.document_mode) || result!.context_changes.length > 0) && <p className={styles.viewNote}>{["frozen", "submission"].includes(result!.document_mode) ? `提交时的版本 · 第 ${result!.revision} 版` : ""}{result!.context_changes.length > 0 ? `${["frozen", "submission"].includes(result!.document_mode) ? " · " : ""}相关资料已有变化，请核对来源。` : ""}</p>}
     {content}
     {!loading && (error || !current) && onRetry && <Button type="button" variant="outline" onClick={onRetry}>重新读取当前视图</Button>}
   </section>;

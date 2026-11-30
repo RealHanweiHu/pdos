@@ -37,7 +37,7 @@ function Action({ api, categoryId, run, disabled, additionalSources = [], initia
       else if (value.items.length === 1) setSelected(value.items[0].id);
     } catch (failure) {
       if (!alive.current || own !== generation.current) return;
-      setError(failure instanceof Error ? failure.message : "本项目Build暂不可读。");
+      setError(failure instanceof Error ? failure.message : "暂时读不到本项目的试制轮次。");
       if ([401, 403].includes((failure as { status?: number }).status ?? 0)) { setOpen(false); onUnavailable?.(); }
     } finally { if (alive.current && own === generation.current) setBusy(false); }
   }
@@ -55,10 +55,10 @@ function Action({ api, categoryId, run, disabled, additionalSources = [], initia
   return <section aria-label="准备复验请求" className="min-w-0 space-y-3 rounded-lg border border-border p-3 text-sm [overflow-wrap:anywhere]">
     <header className="flex flex-wrap items-center justify-between gap-2"><h4 className="font-medium">准备复验请求</h4><Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => setOpen(false)}>收起</Button></header>
     {error && <p role="alert">{error}</p>}
-    {busy ? <p role="status" className="text-muted-foreground">正在读取本项目Build…</p> : <>
-      <label className="block space-y-1">本次复验Build<select className="w-full min-w-0" aria-label="本次复验Build" value={selected} disabled={disabled} onChange={event => setSelected(event.target.value)}><option value="">请选择本项目Build</option>{builds.map(row => <option key={row.id} value={row.id}>{row.name} · v{row.revision}</option>)}</select></label>
+    {busy ? <p role="status" className="text-muted-foreground">正在读取本项目的试制轮次…</p> : <>
+      <label className="block space-y-1">本次复验轮次<select className="w-full min-w-0" aria-label="本次复验轮次" value={selected} disabled={disabled} onChange={event => setSelected(event.target.value)}><option value="">请选择本项目Build</option>{builds.map(row => <option key={row.id} value={row.id}>{row.name} · v{row.revision}</option>)}</select></label>
       {build && <p className="text-muted-foreground">{build.name} · v{build.revision}<br/>工程配置：{build.engineering_configuration.name} · v{build.engineering_configuration.revision}<br/>制造配置：{build.manufacturing_configuration.name} · v{build.manufacturing_configuration.revision}</p>}
-      {!builds.length && <p className="text-muted-foreground">本项目暂未读到可选Build。</p>}
+      {!builds.length && <p className="text-muted-foreground">本项目还没有可选的试制轮次。</p>}
       <fieldset disabled={disabled} className="space-y-1"><legend className="mb-1 font-medium">参考案例</legend>{sources.map(source => <label key={source.citation_id} className="flex min-w-0 items-start gap-2"><input type="checkbox" checked={citations.includes(source.citation_id)} onChange={event => setCitations(old => event.target.checked ? [...old, source.citation_id] : old.filter(cid => cid !== source.citation_id))}/><span>{source.title} · v{source.source_revision}</span></label>)}</fieldset>
       <div className="flex flex-wrap gap-2"><Button type="button" size="sm" variant="outline" disabled={disabled || !build || !citations.length} onClick={start}>开始准备</Button><Button type="button" size="sm" variant="ghost" disabled={disabled} onClick={() => void load()}>刷新Build</Button></div>
     </>}

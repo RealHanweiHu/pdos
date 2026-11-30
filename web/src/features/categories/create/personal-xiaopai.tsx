@@ -378,7 +378,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
       const result = await api<{ run_id: string; execution_state?: string; status?: string; answer_ref?: string }>(value.path, value.body);
       if (!mounted.current) return;
       if (answeredRunId) {
-        if (result.run_id !== answeredRunId || result.status !== "resume_requested" || !result.answer_ref) throw new Error("答复受理结果尚未核对，请保留原请求重试。");
+        if (result.run_id !== answeredRunId || result.status !== "resume_requested" || !result.answer_ref) throw new Error("没能确认答复是否已送达，请再试一次，不会重复发送。");
         resumeAccepted(answeredRunId, answeredInput!);
       }
       request.current = null; setPending(null);
@@ -524,7 +524,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
       </div></PaiRunRecord>
       </PaiMessage>
     </>}
-    {run && backgroundRun !== run.run_id && adoptions.map(({ proof, category }) => <PaiDocumentCard key={proof.receipt_id} title={category.name} metadata="品类 · 已保存" action="返回编辑" onOpen={() => { setMobileView("editor"); setSavedCategory(category); requestAnimationFrame(() => savedDialog.current?.show()); }}><details className="px-3 pb-3 text-xs text-muted-foreground"><summary className="cursor-pointer">保存记录</summary><p>品类创建已完成，原候选已采用。</p><p className="break-all">创建回执：{proof.receipt_id}</p><p className="break-all">个人运行：{proof.run_id}</p><p className="break-all">候选摘要：{proof.candidate_digest}</p><p className="break-all">采用输入：{proof.input_ref}</p></details></PaiDocumentCard>)}
+    {run && backgroundRun !== run.run_id && adoptions.map(({ proof, category }) => <PaiDocumentCard key={proof.receipt_id} title={category.name} metadata="品类 · 已保存" action="返回编辑" onOpen={() => { setMobileView("editor"); setSavedCategory(category); requestAnimationFrame(() => savedDialog.current?.show()); }}><details className="px-3 pb-3 text-xs text-muted-foreground"><summary className="cursor-pointer">保存记录</summary><p>品类创建已完成，原候选已采用。</p><p className="break-all">创建记录编号：{proof.receipt_id}</p><p className="break-all">个人运行：{proof.run_id}</p><p className="break-all">候选摘要：{proof.candidate_digest}</p><p className="break-all">采用输入：{proof.input_ref}</p></details></PaiDocumentCard>)}
     {run && backgroundRun !== run.run_id && candidates.map(candidate => <PaiDocumentCard key={candidate.candidate_digest} title={candidate.working_copy?.edits.name ?? candidate.input.name} {...candidateCard(["failed", "cancelled"].includes(run.status), !!run.reverted)} onOpen={() => { setMobileView("editor"); setMaterial({ runId: run.run_id, candidate, sourceRun: run }); requestAnimationFrame(() => materialDialog.current?.show()); }} />)}
         </div>
         {run && backgroundRun !== run.run_id && questionSet && !resumingRunId && <QuestionCard key={questionSet.id}

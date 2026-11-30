@@ -74,7 +74,7 @@ export function ToolTrials({ api, product, build }: Props) {
     <p className="subtle text-xs">登记本轮试模，同时建立验证请求；首次试模会一并登记模具。</p>
     {action.error && <p role="alert" className="text-sm text-destructive [overflow-wrap:anywhere]">{action.error}</p>}
     {action.notice && <p role="status" className="text-sm">{action.notice}</p>}
-    {items === null ? <p className="subtle text-sm">正在加载…</p> : items.length === 0 ? <p className="subtle text-sm">本 Build 还没有试模记录。</p> : <ul className="space-y-2">{items.map(row => { const tool = tooling.find(value => value.id === row.tooling.id); return <li key={row.id} className="border-t border-border pt-2 text-sm">
+    {items === null ? <p className="subtle text-sm">正在加载…</p> : items.length === 0 ? <p className="subtle text-sm">本轮还没有试模记录。</p> : <ul className="space-y-2">{items.map(row => { const tool = tooling.find(value => value.id === row.tooling.id); return <li key={row.id} className="border-t border-border pt-2 text-sm">
       <p>{row.trial.round} · {row.trial.purpose}</p>
       <p className="subtle text-xs">模具 {row.tooling.part ? `${row.tooling.part} ${row.tooling.version ?? ""}` : tool ? tool.part : row.tooling.id.slice(0, 8)} v{row.tooling.revision} · 验证请求 {row.request_id.slice(0, 8)} · {timeText(row.recorded_at)}</p>
       {row.trial.issues.length > 0 && <p className="text-xs [overflow-wrap:anywhere]">问题：{row.trial.issues.join("；")}</p>}
@@ -97,7 +97,7 @@ export function ToolTrials({ api, product, build }: Props) {
       <label className="block text-xs">纠正措施（每行一条）<textarea rows={2} value={actions} onChange={e => setActions(e.target.value)}/></label>
       <label className="block text-xs sm:col-span-2">理由<input value={reason} onChange={e => setReason(e.target.value)}/></label>
     </div>
-    {preparations.length === 0 && items !== null && <p className="subtle text-xs">本 Build 还没有验证准备，请先建立。</p>}
+    {preparations.length === 0 && items !== null && <p className="subtle text-xs">本轮还没有验证准备，请先建立。</p>}
     {action.prepared ? <NamedCommandReview prepared={action.prepared} busy={action.busy} onCancel={action.cancel} onConfirm={() => void action.confirm("tool_trial", "试模已登记，验证请求已建立。", saved)}/> : <Button size="sm" variant="outline" disabled={action.busy || !ready} onClick={preview}>登记试模</Button>}
   </section>;
 }

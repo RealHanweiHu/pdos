@@ -55,10 +55,10 @@ function overview(changes = {}) {
     version: "project-overview/v1", as_of: "2026-11-09T08:00:00Z", rules: [{ id: "cockpit.actions", version: 1, text: "需要办理规则" }],
     project: { id: scope.projectId, revision: 1, name: "合成项目", status: "active", visibility: "category", owner: person(10, "合成负责人"), product: { id: scope.productId, name: "合成型号" } },
     stage: { available: true, reason: null, stages: [{ key: "concept", name: "概念", status: "passed" }, { key: "planning", name: "计划", status: "current" }], current: { key: "planning", name: "计划" }, completed: false },
-    health: { state: "pending_approval", label: "待批准", reason: "出口条件已具备，等待具名阶段决定", rule: { id: "project.health.pending_approval", version: 1 }, basis: { gate_state: "READY", conditions: [], overdue_commitments: [], review_pending: true, stage_adopted: true } },
-    next_node: { name: "计划出口", times: { task_key: null, baseline: null, forecast: null, commitments: [], actual: null }, slip: { state: "unknown", reason: "关联门禁里程碑没有可读预测" }, exit_conditions: [{ key: "baseline", label: "当前计划的具名批准基线", state: "UNKNOWN", state_label: "未知" }], exit_outcomes: { available: false, label: "阶段节点未建", reason: "阶段节点与框架出口成果尚未建立（W6 ④ D36）" } },
+    health: { state: "pending_approval", label: "待批准", reason: "出口条件已具备，等待阶段决定", rule: { id: "project.health.pending_approval", version: 1 }, basis: { gate_state: "READY", conditions: [], overdue_commitments: [], review_pending: true, stage_adopted: true } },
+    next_node: { name: "计划出口", times: { task_key: null, baseline: null, forecast: null, commitments: [], actual: null }, slip: { state: "unknown", reason: "关联门禁里程碑没有可读预测" }, exit_conditions: [{ key: "baseline", label: "当前计划的批准基线", state: "UNKNOWN", state_label: "未知" }], exit_outcomes: { available: false, label: "阶段节点未建", reason: "阶段节点与框架出口成果尚未建立（W6 ④ D36）" } },
     actions: { available: true, partial_reasons: [], items: [
-      { kind: "decide", kind_label: "待决定", type: "stage_review", title: "阶段评审待具名决定：计划", reason: "只由项目负责人具名办理", responsible: person(10, "合成负责人"), due_at: null, target: { view: "gates", panel: null }, source: { type: "stage_review", id: null, revision: null } },
+      { kind: "decide", kind_label: "待决定", type: "stage_review", title: "阶段评审待决定：计划", reason: "只由项目负责人办理", responsible: person(10, "合成负责人"), due_at: null, target: { view: "gates", panel: null }, source: { type: "stage_review", id: null, revision: null } },
       { kind: "receive", kind_label: "待接收", type: "task_assigned", title: "合成图纸交付", reason: "等待承接人承接", responsible: person(11, "合成承接人"), due_at: null, target: { view: "tasks", panel: null }, source: { type: "task", id: id(20), revision: 2 } },
     ] },
     next_build: { available: true, build: null, not_started: 0, unavailable_count: 0 },

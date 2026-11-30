@@ -19,7 +19,7 @@ type Snapshot = Record<string, unknown> & { id: string; revision: number; status
 type PreviewFixture = ApprovalPreview & { review: ApprovalPreview["review"] & { before: Snapshot; after: Snapshot } };
 
 function savedDecision(discipline: ApprovalDiscipline): ApprovalDecision {
-  return { actor_id: id(discipline === "engineering" ? 20 : 21), at: "2026-10-16T11:00:00Z", text: `${discipline} 已具名核对`, sources: [source, policySource], discipline, decision_id: id(22), content_digest: "fixed-order-content", expires_at: null };
+  return { actor_id: id(discipline === "engineering" ? 20 : 21), at: "2026-10-16T11:00:00Z", text: `${discipline} 已核对`, sources: [source, policySource], discipline, decision_id: id(22), content_digest: "fixed-order-content", expires_at: null };
 }
 function order(approvals: ApprovalDecision[] = []): ApprovalOrder {
   return {
@@ -48,7 +48,7 @@ function preview(value = scope(), discipline: ApprovalDiscipline = "engineering"
   currentOrder.approvals.push(decision);
   after.revision += 1;
   after.status = currentOrder.required_disciplines.every(name => currentOrder.approvals.some(row => row.discipline === name)) ? "approved" : "review";
-  return { command: { ...original, payload: { ...original.payload, approval_token: "original-named-proof-token-1234567890" } }, expires_at: expiresAt, write_tier: "T2", named_decision: true, review: { operation: original.operation, before, after, effect: "保存本专业具名决定，其他专业独立办理" } };
+  return { command: { ...original, payload: { ...original.payload, approval_token: "original-named-proof-token-1234567890" } }, expires_at: expiresAt, write_tier: "T2", named_decision: true, review: { operation: original.operation, before, after, effect: "保存本专业决定，其他专业独立办理" } };
 }
 function validates(value: unknown, original = command(), currentScope = scope()): boolean { return validApprovalPreview(value, original, currentScope, orderId, principal, now); }
 function saved(value = scope(), discipline: ApprovalDiscipline = "engineering") {

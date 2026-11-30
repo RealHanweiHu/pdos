@@ -37,11 +37,11 @@ function Candidate({ api, candidate, scope, disabled, onRefresh, onUnavailable }
       if (saved) {
         const pending = saved.pending?.command;
         if (pending && (pending.operation === "work.task.create" && !workSame(pending, command)
-          || pending.operation === "work.task.assign" && pending.payload.task && (pending.payload.task as { id?: string }).id !== candidate.task?.id)) throw new Error("本机原请求与该任务候选不一致。");
+          || pending.operation === "work.task.assign" && pending.payload.task && (pending.payload.task as { id?: string }).id !== candidate.task?.id)) throw new Error("浏览器里暂存的操作与这条任务候选对不上。");
         current.current = saved; setLocal(saved);
       }
       setReady(true);
-      } catch { setError("本机原请求暂不可核对，已停止提交。请恢复本机存储后刷新。"); }
+      } catch { setError("浏览器里暂存的操作读不出来，已停止提交。请检查浏览器的存储设置后刷新。"); }
     });
     return () => { alive.current = false; };
     // The event is immutable; a refresh only rereads native status and receipts.
@@ -56,7 +56,7 @@ function Candidate({ api, candidate, scope, disabled, onRefresh, onUnavailable }
     localStorage.setItem(storageKey, JSON.stringify(value)); current.current = value; setLocal(value);
   }
   function failure(value: unknown) {
-    setError(value instanceof Error ? value.message : "请求结果尚未核实，请核对原请求。");
+    setError(value instanceof Error ? value.message : "没能确认结果，请再试一次。");
     if ([401, 403].includes((value as { status?: number }).status ?? 0)) {
       setInputs(null); setPrepared(null); setDenied(true);
       try { localStorage.removeItem(storageKey); } catch { /* The denied view remains hidden. */ }
@@ -112,7 +112,7 @@ function Candidate({ api, candidate, scope, disabled, onRefresh, onUnavailable }
     {error && <p role="alert">{error}</p>}
     {savedCreate ? <><p>任务已创建 · 当前状态：{({ proposed: "待分派", assigned: "已分派，待本人承接", accepted: "已承接", in_progress: "进行中", submitted: "已提交", completed: "已完成" } as Record<string, string>)[task.state] ?? "请打开核对"}</p><Link className="underline" href={projectWorkspaceHref(scope.categoryId, scope.productId, scope.projectId, "tasks")}>打开项目任务</Link>{candidate.assignment && task.state === "proposed" && <Button size="sm" variant="outline" disabled={!safeToAct || !!prepared} onClick={() => void assignment()}>核对分派</Button>}</> : <><p className="text-muted-foreground">小Pai起草 · 尚未创建</p><p>目标：{String(command.payload.goal)}</p><ul>{outcomeRows.map(value => <li key={value.key}>{value.text}{value.required ? "（必需）" : ""}</li>)}</ul><p>原件引用：{Array.isArray(command.payload.sources) ? command.payload.sources.length : 0} 条。日期待本人另行明确，不作出日期承诺。</p>{!inputs ? <Button size="sm" variant="outline" disabled={!safeToAct || candidate.state !== "pending"} onClick={() => void review()}>核对任务材料</Button> : <><p>材料已由原项目工作入口核对。确认后创建当前固定任务。</p><Button size="sm" disabled={!safeToAct || candidate.state !== "pending"} onClick={() => { if (workFollowupCandidate(candidate, scope)) void perform({ stage: "execute", command: candidate.command }); }}>确认创建任务</Button></>}</>}
     {prepared && <section className="space-y-2 rounded border p-2" aria-label="确认任务分派"><p>分派由本人确认，执行人仍须自行承接。</p>{people && <p>执行人：{people.assignee}；成果接收人：{people.recipient}</p>}<p>{workPreviewCurrent(prepared) ? "本次分派确认材料有效。" : "确认已过期，请重新核对分派。"}</p><Button disabled={!safeToAct || !workPreviewCurrent(prepared)} onClick={() => void perform({ stage: "execute", command: prepared.command })}>确认分派</Button></section>}
-    {local.pending && <div className="space-y-2"><p>原请求结果待核实。刷新不会再次提交。</p><Button variant="outline" disabled={!ready || disabled || busy} onClick={() => void perform(local.pending!)}>核对原请求</Button></div>}
-    {local.receipt && local.completed && workReceipt(local.receipt, local.completed) && <p role="status">{local.receipt.operation === "work.task.assign" ? "已取得本次分派回执。" : "已取得本次创建回执。"}</p>}
+    {local.pending && <div className="space-y-2"><p>没能确认上一次操作的结果。刷新不会再次提交。</p><Button variant="outline" disabled={!ready || disabled || busy} onClick={() => void perform(local.pending!)}>再试一次</Button></div>}
+    {local.receipt && local.completed && workReceipt(local.receipt, local.completed) && <p role="status">{local.receipt.operation === "work.task.assign" ? "已分派。" : "已创建。"}</p>}
   </article>;
 }

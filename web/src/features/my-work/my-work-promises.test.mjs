@@ -84,7 +84,7 @@ test("cards display server timing without guessing from the browser clock or sub
   const env = environment(t), awaiting = record("waiting"), expired = record("past", "past_due_no_start_record");
   awaiting.promise.occurred_at = "2000-01-01T00:00:00Z"; awaiting.request.owner_name = "错误接收人"; expired.promise.occurred_at = "2050-01-01T00:00:00Z";
   env.calls[0].resolve(page([awaiting, expired, record("on-time", "started_on_or_before"), record("late", "started_late")])); await env.flush(); const rendered = env.html();
-  for (const text of ["我作出的开测承诺记录（已接测试）", "尚未登记实际开测", "承诺时点已过，未登记开测", "实际开测未晚于承诺", "实际开测晚于承诺", "接收方尚未记录", "Asia/Shanghai", "样件 2", "测试项 3", "配对 6", "进入后仍需选择上述 Build、请求与 Run"]) assert.ok(rendered.includes(text), text);
+  for (const text of ["我作出的开测承诺记录（已接测试）", "尚未登记实际开测", "承诺时点已过，未登记开测", "实际开测未晚于承诺", "实际开测晚于承诺", "接收方尚未记录", "Asia/Shanghai", "样件 2", "测试项 3", "配对 6", "进入后仍需选择上述轮次、请求与测试"]) assert.ok(rendered.includes(text), text);
   assert.doesNotMatch(rendered, /错误接收人|未读|自动定位|剩余|逾期天数|接收成功|<form/); assert.ok(env.calls.every(call => call.body === undefined));
 });
 

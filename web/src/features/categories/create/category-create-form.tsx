@@ -125,7 +125,7 @@ export function CategoryCreateForm({ candidate, runId, disabled = false, api = p
     try {
       const result = await api<{ subject_id: string; id?: string; continuation_state?: string }>("v1/categories", request.current);
       if (!active.current) return;
-      if (!result.subject_id) throw new Error("创建结果不完整，请使用原请求重试。");
+      if (!result.subject_id) throw new Error("没能确认是否创建成功，请再试一次，不会重复创建。");
       const category = { id: result.subject_id, name: request.current.human_edits?.name ?? request.current.name, purpose: request.current.human_edits?.purpose ?? request.current.purpose,
         ...(result.id ? { receiptId: result.id } : {}), ...(result.continuation_state ? { continuationState: result.continuation_state } : {}) };
       setCreated(category);
@@ -134,7 +134,7 @@ export function CategoryCreateForm({ candidate, runId, disabled = false, api = p
       onCreated(category);
     } catch (failure) {
       setRejected(failure instanceof RequestRejected);
-      setError(failure instanceof Error ? failure.message : "创建未完成，请使用原请求重试。");
+      setError(failure instanceof Error ? failure.message : "创建没有完成，请再试一次，不会重复创建。");
       if (active.current && request.current) onDraftChange?.({ request: request.current, preview, attempted: true, rejected: failure instanceof RequestRejected });
     }
     finally { lock.current = false; setBusy(false); }
@@ -165,7 +165,7 @@ export function CategoryCreateForm({ candidate, runId, disabled = false, api = p
   }
 
   if (created) return <section className="panel space-y-3">
-    <p role="status">品类「{created.name}」已创建。{created.continuationState === "awaiting_delivery" ? "小 Pai 的后续通知等待派送，创建回执已保存。" : ""}</p>
+    <p role="status">品类「{created.name}」已创建。{created.continuationState === "awaiting_delivery" ? "品类已创建，小Pai 的后续通知稍后送达。" : ""}</p>
     <CategoryMetadataEditor key={created.id} categoryId={created.id} api={api} embedded/>
     {created.receiptId && <details className="text-xs text-muted-foreground"><summary>创建记录</summary><p className="break-all">{created.receiptId}</p></details>}
     <Button asChild variant="outline"><a href={`/?area=category&category=${created.id}`}>进入已创建品类</a></Button>
@@ -218,7 +218,7 @@ export function CategoryCreateForm({ candidate, runId, disabled = false, api = p
       <p className={styles.muted}>请在 {new Date(preview.expires_at).toLocaleString("zh-CN", { hour12: false })} 前确认。</p>
     </section>}
     {!archived && <div className={styles.actions}>{preview
-      ? <Button type="button" disabled={busy || disabled} onClick={() => void create()}>{busy ? "正在提交…" : attempted ? "使用原请求重试创建" : "本人确认并创建品类"}</Button>
+      ? <Button type="button" disabled={busy || disabled} onClick={() => void create()}>{busy ? "正在提交…" : attempted ? "再试一次" : "本人确认并创建品类"}</Button>
       : <Button type="button" disabled={busy || disabled || !deidentified || !name.trim() || !purpose.trim()}
         onClick={() => void review()}>{busy ? "正在核对…" : hasRequest ? "重试原预览请求" : "查看创建预览"}</Button>}
       {hasRequest && !busy && (!attempted || rejected) && <Button type="button" variant="ghost" onClick={() => {

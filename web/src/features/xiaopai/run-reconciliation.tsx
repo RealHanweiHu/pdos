@@ -56,7 +56,7 @@ export function RunReconciliation({ api, root, run, onSettled }: { api: Api; roo
       if (request.expected_cancel_epoch !== latest.cancel_epoch) throw new Error("运行版本已变化，请核对当前状态后重新办理。");
       remember(request);
       const result = await api<{ run_id: string; status: string; reconciliation: ReconciliationRecord | null; workflow_cleanup_pending?: boolean }>(endpoint, { expected_cancel_epoch: request.expected_cancel_epoch });
-      if (result.run_id !== run.run_id || !result.reconciliation) throw new Error("未取得匹配的核对记录，请保留原请求再核对。");
+      if (result.run_id !== run.run_id || !result.reconciliation) throw new Error("没有查到对应的结果，请再试一次。");
       remember(null);
       setNotice(result.workflow_cleanup_pending ? "原工作已结束等待，已做结果保留；执行服务恢复后清理后台等待。" : "原工作已结束等待，已做结果保留。原目标尚未全部完成，可调整目标后另开新工作。");
       await load(); await onSettled();
@@ -92,7 +92,7 @@ export function RunReconciliation({ api, root, run, onSettled }: { api: Api; roo
       {reading.completed && <div className="text-sm space-y-2"><p>已于 {new Date(reading.completed.closed_at).toLocaleString("zh-CN")} {reading.completed.mode === "automatic" ? "自动" : "由管理员"}核对，保留 {reading.completed.business_receipt_count} 条已提交动作。</p>{reading.completed.external_effect_unknown && <p>外部发送的实际结果仍不确定，请先向对方核实，避免重复发送。</p>}<p className="subtle break-all">核对记录 {reading.completed.event_id}</p></div>}
       {reading.can_finalize && !pending && <Button variant="outline" disabled={busy} onClick={() => void perform()}>保留已做结果，结束本次等待</Button>}
       <Button variant="outline" size="sm" disabled={busy} onClick={() => { setError(""); void load().catch(failure => setError(failure.message)); }}>读取原核对记录</Button>
-      <details><summary className="cursor-pointer text-sm">查看调用与实际提交记录</summary><ul className="mt-3 space-y-2">{reading.calls.map(call => <li key={call.id} className="text-sm break-words">{call.tool} · {states[call.state] ?? call.state}<span className="block subtle break-all">{call.id}</span></li>)}</ul>{reading.next_call_cursor && <Button size="sm" variant="outline" disabled={busy} onClick={() => void more("calls", reading.next_call_cursor!)}>更多原调用</Button>}<ul className="mt-3 space-y-2">{reading.receipts.map(receipt => <li key={receipt.id} className="text-sm break-words">{receipt.operation} · 第 {receipt.subject_revision} 版<span className="block subtle break-all">回执 {receipt.id}</span></li>)}</ul>{reading.next_receipt_cursor && <Button size="sm" variant="outline" disabled={busy} onClick={() => void more("receipts", reading.next_receipt_cursor!)}>更多提交回执</Button>}</details>
+      <details><summary className="cursor-pointer text-sm">查看调用与实际提交记录</summary><ul className="mt-3 space-y-2">{reading.calls.map(call => <li key={call.id} className="text-sm break-words">{call.tool} · {states[call.state] ?? call.state}<span className="block subtle break-all">{call.id}</span></li>)}</ul>{reading.next_call_cursor && <Button size="sm" variant="outline" disabled={busy} onClick={() => void more("calls", reading.next_call_cursor!)}>更多原调用</Button>}<ul className="mt-3 space-y-2">{reading.receipts.map(receipt => <li key={receipt.id} className="text-sm break-words">{receipt.operation} · 第 {receipt.subject_revision} 版<span className="block subtle break-all">记录 {receipt.id}</span></li>)}</ul>{reading.next_receipt_cursor && <Button size="sm" variant="outline" disabled={busy} onClick={() => void more("receipts", reading.next_receipt_cursor!)}>更多提交记录</Button>}</details>
     </>}
   </section>;
 }

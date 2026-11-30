@@ -43,7 +43,7 @@ test("people who cannot see the object stay listed but disabled; @全体 only fo
   // 小Pai stays listed first, greyed like people who cannot see the object (D37 ⑥).
   assert.deepEqual(choices.map(choice => [choice.label, choice.disabled]), [["小Pai", true], ["许晴", false], ["陈舟", true], ["品质", false]]);
   assert.match(choices[2].reason, /提及不授予访问权/);
-  assert.equal(choices[2].detail, "不在本项目受众中");
+  assert.equal(choices[2].detail, "不在本项目的可见范围内");
   assert.deepEqual(mentionChoices(options, "品").map(choice => choice.label), ["许晴", "品质"]);
   assert.equal(mentionChoices({ ...options, can_mention_all: true }, "全").at(-1).token, "@[全体](all)");
 });
@@ -53,7 +53,7 @@ test("anchors, paths and refusal text", () => {
   assert.equal(anchorLabel(message, { revision: 2 }), "评论于 v2");
   assert.equal(anchorLabel(message, { revision: 4 }), "评论于 v2 · 当前 v4");
   assert.equal(anchorLabel({ subject_revision: null }, null), null);
-  assert.equal(mentionError({ detail: { reason: "mention_not_visible", blocked: [{ name: "陈舟" }] } }), "不在本项目受众中：陈舟。提及不授予访问权。");
+  assert.equal(mentionError({ detail: { reason: "mention_not_visible", blocked: [{ name: "陈舟" }] } }), "不在本项目的可见范围内：陈舟。提及不授予访问权。");
   assert.equal(mentionError(new Error("x")), null);
   const scope = { categoryId: "c", productId: "p", projectId: "j" };
   assert.equal(commentsPath(scope, "work_task", "t"), "v1/categories/c/products/p/projects/j/comments/work_task/t");

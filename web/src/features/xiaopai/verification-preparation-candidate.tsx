@@ -37,11 +37,11 @@ function Candidate({ api, categoryId, candidate, disabled, onPreview, onCreate, 
         const build = builds.items.find(row => row.id === target.id && row.revision === target.revision
           && row.engineering_configuration.id === target.engineering_configuration.id && row.engineering_configuration.revision === target.engineering_configuration.revision
           && row.manufacturing_configuration.id === target.manufacturing_configuration.id && row.manufacturing_configuration.revision === target.manufacturing_configuration.revision);
-        if (!build) throw new Error("原Build或配置已变化，请刷新候选。");
+        if (!build) throw new Error("轮次或配置已变化，请刷新候选。");
         let preparation: ProfessionalPreparation | null = null, product: { id: string; revision: number } | null = null, request: ProfessionalRequest | null = null;
         if (candidate.state === "adopted") {
           const fixed = candidate.preparation;
-          if (!fixed || candidate.receipt?.subject_id !== fixed.preparation_id || candidate.receipt.id !== fixed.receipt_id || candidate.receipt.operation !== "verification.preparation.record") throw new Error("保存准备的回执尚未核对，请刷新。");
+          if (!fixed || candidate.receipt?.subject_id !== fixed.preparation_id || candidate.receipt.id !== fixed.receipt_id || candidate.receipt.operation !== "verification.preparation.record") throw new Error("没能确认准备是否保存成功，请刷新。");
           const [data, workspace] = await Promise.all([
             api<unknown>(`v1/products/${target.product_id}/verification-professional?project_id=${target.project_id}`),
             api<{ product: { id: string; revision: number } }>(`v1/products/${target.product_id}/workspace`),

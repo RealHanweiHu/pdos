@@ -110,12 +110,12 @@ export function draftFromCapture(input: CaptureInput): SupplyDraft {
   return { reason: input.reason, records, references: distinct };
 }
 export function checkPrepared(prepared: PreparedSupply, input: CaptureInput): void {
-  if (!preparedValid(prepared, input.build_id) || prepared.capture.input_snapshot.capture_key !== input.capture_key || prepared.capture.input_snapshot.expected_build_revision !== input.expected_build_revision || prepared.snapshot_record_payload.expected_build_revision !== input.expected_build_revision) throw new Error("来源捕获回执不对应原请求，请保留原标识重试。");
+  if (!preparedValid(prepared, input.build_id) || prepared.capture.input_snapshot.capture_key !== input.capture_key || prepared.capture.input_snapshot.expected_build_revision !== input.expected_build_revision || prepared.snapshot_record_payload.expected_build_revision !== input.expected_build_revision) throw new Error("返回的结果与这次操作对不上，请再试一次。");
 }
 export function snapshotCanCompute(snapshot: SupplySnapshot | undefined, build: Build | undefined, principalId: string): boolean { return !!snapshot && !!build && snapshot.build_id === build.id && snapshot.owner_id === principalId && build.owner_id === principalId && snapshot.freshness === "current" && build.source_status === "current" && build.readiness?.is_current === true && snapshot.source_refs.length > 0 && snapshot.source_refs.every(ref => ref.state === "current"); }
 export function kitPayload(build: Build, snapshot: SupplySnapshot, current: { snapshot_id: string; revision: number }): KitComputePayload {
   const revision = Number(snapshot.revision);
-  if (snapshot.build_id !== build.id || snapshot.id !== current.snapshot_id || !Number.isInteger(revision) || revision < 1 || revision !== current.revision || snapshot.binding.basis.build.build_id !== build.id || snapshot.binding.basis.build.ref.version !== String(build.revision)) throw new Error("当前供给快照与固定 Build 版本不一致，请刷新服务器绑定。");
+  if (snapshot.build_id !== build.id || snapshot.id !== current.snapshot_id || !Number.isInteger(revision) || revision < 1 || revision !== current.revision || snapshot.binding.basis.build.build_id !== build.id || snapshot.binding.basis.build.ref.version !== String(build.revision)) throw new Error("当前供给快照与所选轮次的版本不一致，请刷新。");
   return { build_id: build.id, expected_build_revision: build.revision, supply_snapshot_id: snapshot.id, expected_supply_revision: revision };
 }
 

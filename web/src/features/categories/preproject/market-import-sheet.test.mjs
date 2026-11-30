@@ -253,7 +253,7 @@ test("competitor preview, two-step confirmation and save complete end-to-end", a
   assert.match(html, /market\.csv/);
 
   // Click preview button
-  const previewBtn = elements(tree, e => textOf(e).includes("确定性解析并预览") && typeof e.props?.onClick === "function")[0];
+  const previewBtn = elements(tree, e => textOf(e).includes("解析并预览") && typeof e.props?.onClick === "function")[0];
   assert.ok(previewBtn);
   previewBtn.props.onClick();
   await tick(); await tick();
@@ -305,7 +305,7 @@ test("private original warns clearly and blocks writing into shared category kno
   await tick(); await tick();
 
   let tree = comp.render();
-  const previewBtn = elements(tree, e => textOf(e).includes("确定性解析并预览") && typeof e.props?.onClick === "function")[0];
+  const previewBtn = elements(tree, e => textOf(e).includes("解析并预览") && typeof e.props?.onClick === "function")[0];
   previewBtn.props.onClick();
   await tick(); await tick();
 

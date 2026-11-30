@@ -124,7 +124,7 @@ function PlatformsPanel({ product, categoryId, principalId, api, onSaved }: Prop
     let saved = false;
     try {
       const receipt = await api<{ id: string; subject_type: string; result: { platform_id: string; link_version: number } }>("v1/commands", request);
-      if (!receipt.id || receipt.subject_type !== "platform_link" || !receipt.result?.platform_id) throw new Error("保存结果尚未确认，请按原请求重试。");
+      if (!receipt.id || receipt.subject_type !== "platform_link" || !receipt.result?.platform_id) throw new Error("没能确认是否保存成功，请再试一次，不会重复保存。");
       if (!alive.current) return;
       saved = true; setPending(null); closePreview();
       const next = { ...editor, mode: "existing" as const, platformId: receipt.result.platform_id, reason: "" };
@@ -170,12 +170,12 @@ function PlatformsPanel({ product, categoryId, principalId, api, onSaved }: Prop
     finally { if (epoch === readEpoch.current) historyRequests.current.delete(platform.id); }
   }
   const scope = variants.find(row => row.id === editor.variantId);
-  const privacy = scope ? (scope.visibility === "category" ? "品类成员可见" : "仅该变体原有受众可见") : "随型号原有权限展示";
+  const privacy = scope ? (scope.visibility === "category" ? "品类成员可见" : "只有原来能看到该变体的人可见") : "随型号原有权限展示";
   return <section className="product-panel-section min-w-0" aria-labelledby="platforms-heading">
     <header className="product-panel-head"><div><h2 id="platforms-heading">平台</h2><p>这个型号复用哪些平台，以及适用范围和平台版本。关联本身不代表已验证兼容。</p></div><div className="product-panel-actions"><Button size="icon-sm" variant="ghost" aria-label="刷新平台" title="刷新" disabled={!editable || loading} onClick={() => void refresh(editor.variantId)}><ArrowsClockwise /></Button></div></header>
     {error && <p role="alert" className="mb-4 break-words text-destructive">{error}</p>}
     {notice && <p role="status" className="mb-4">{notice}</p>}
-    {pending && <div className="mb-5 rounded-lg border border-border p-4"><p>保存结果尚未确认。请使用原请求核对，避免重复新建平台。</p><Button className="mt-3" disabled={busy} onClick={() => void submit(pending)}>按原请求重试</Button></div>}
+    {pending && <div className="mb-5 rounded-lg border border-border p-4"><p>没能确认是否保存成功。请点“再试一次”，不要另外新建，以免出现重复的平台。</p><Button className="mt-3" disabled={busy} onClick={() => void submit(pending)}>再试一次</Button></div>}
 
     {loading ? <p role="status" className="subtle">正在读取平台记录…</p> : linked.length === 0 ? <p className="product-panel-empty">还没有关联平台。</p> : <div className="space-y-3">{linked.map(platform => {
       const latest = platform.links.find(link => link.version === link.current_version);
@@ -188,7 +188,7 @@ function PlatformsPanel({ product, categoryId, principalId, api, onSaved }: Prop
     })}</div>}
     {linkCursor && <Button variant="outline" className="mt-4" disabled={!editable} onClick={() => void more("links")}>加载更多关联</Button>}
     <details className="product-panel-disclosure"><summary>关联或解除平台</summary><div>
-    <label>关联对象<select value={editor.variantId} disabled={!editable || loading} onChange={event => edit({ ...editor, variantId: event.target.value })}><option value="">当前型号</option>{variants.map(row => <option key={row.id} value={row.id}>{row.name} · {row.visibility === "category" ? "品类成员可见" : "限原有受众"}</option>)}</select></label>
+    <label>关联对象<select value={editor.variantId} disabled={!editable || loading} onChange={event => edit({ ...editor, variantId: event.target.value })}><option value="">当前型号</option>{variants.map(row => <option key={row.id} value={row.id}>{row.name} · {row.visibility === "category" ? "品类成员可见" : "限原来能看到的人"}</option>)}</select></label>
     <p className="subtle mb-4">{privacy}{variantMore && "；当前仅列出首批可见变体。"}</p>
     <div className="grid gap-x-5 lg:grid-cols-2"><div>
       <label>平台来源<select value={editor.mode} disabled={!editable} onChange={event => edit({ ...editor, mode: event.target.value as Editor["mode"] })}><option value="existing">选择已有平台</option><option value="new">新建平台并关联</option></select></label>

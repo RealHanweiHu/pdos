@@ -40,7 +40,7 @@ export function EmbeddingProfileEditor({ profile, budget, disabled = false, onPr
       <label className="grid gap-1 text-sm" htmlFor={`${prefix}-budget`}>租户索引预算（USD）<input id={`${prefix}-budget`} className={inputClass} required inputMode="decimal" autoComplete="off" value={amount} onChange={event => setAmount(event.target.value)}/><span className="text-xs text-muted-foreground">跨品类共用，包含已发生和保守占账费用。</span></label>
       <div className="space-y-2 text-sm"><p>允许后台索引的数据类别</p>{(["public", "synthetic", "internal", "customer"] as const).map(item => <label className="flex items-center gap-2" key={item} htmlFor={`${prefix}-${item}`}><input id={`${prefix}-${item}`} type="checkbox" checked={metadata.data_categories.includes(item)} onChange={event => category(item, event.target.checked)}/>{embeddingCategoryName(item)}</label>)}</div>
       <label className="flex items-start gap-2 text-sm sm:col-span-2" htmlFor={`${prefix}-original`}><input className="mt-1" id={`${prefix}-original`} type="checkbox" checked={metadata.include_customer_original} onChange={event => category("customer_original", event.target.checked)}/><span>另行包含客户原件<span className="mt-1 block text-xs text-muted-foreground">确认启用后，可读且符合出站类别限制的客户原件会发送给此 Embedding 服务商。</span></span></label>
-      <label className="flex items-start gap-2 text-sm sm:col-span-2" htmlFor={`${prefix}-owner-session`}><input className="mt-1" id={`${prefix}-owner-session`} type="checkbox" checked={metadata.data_categories.includes("owner_session")} onChange={event => category("owner_session", event.target.checked)}/><span>另行包含本人会话记录（情景向量化）<span className="mt-1 block text-xs text-muted-foreground">默认不包含。确认启用后，每位成员自己的提问原话（不含页面资料、不含回答）由服务器以本人身份发送给此服务商生成向量，只用于本人的“以往工作”检索；私有提案中的对话不发送；每批出站记回执并计入索引预算。</span></span></label>
+      <label className="flex items-start gap-2 text-sm sm:col-span-2" htmlFor={`${prefix}-owner-session`}><input className="mt-1" id={`${prefix}-owner-session`} type="checkbox" checked={metadata.data_categories.includes("owner_session")} onChange={event => category("owner_session", event.target.checked)}/><span>另行包含本人会话记录（情景向量化）<span className="mt-1 block text-xs text-muted-foreground">默认不包含。确认启用后，每位成员自己的提问原话（不含页面资料、不含回答）由服务器以本人身份发送给此服务商生成向量，只用于本人的“以往工作”检索；私有提案中的对话不发送；每批发送都会留下记录并计入索引预算。</span></span></label>
       <label className="flex items-start gap-2 text-sm sm:col-span-2" htmlFor={`${prefix}-enabled`}><input className="mt-1" id={`${prefix}-enabled`} type="checkbox" checked={enabled} onChange={event => setEnabled(event.target.checked)}/><span>启用后台 Embedding 索引<span className="mt-1 block text-xs text-muted-foreground">保存停用配置不会出站。启用须在下一步核对服务商、数据类别、预计来源与费用，再一次确认。</span></span></label>
     </fieldset>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
@@ -136,7 +136,7 @@ export function ConnectedEmbeddingSettings({ api, categoryId, principalId }: { a
     if (epoch.current === current) { setPending(original); setPreview(null); }
     try {
       const receipt = await api<unknown>("v1/commands", original);
-      if (!embeddingReceiptMatches(receipt, original, principalId)) throw new Error("回执与原请求不一致，请保留同一请求继续核对。");
+      if (!embeddingReceiptMatches(receipt, original, principalId)) throw new Error("返回的结果与这次操作对不上，请再试一次。");
     } catch (failure) {
       const status = (failure as { status?: number }).status;
       if (epoch.current === current && status !== undefined && status >= 400 && status < 500) { localStorage.removeItem(key); setPending(null); }
@@ -144,7 +144,7 @@ export function ConnectedEmbeddingSettings({ api, categoryId, principalId }: { a
     }
     localStorage.removeItem(key);
     if (epoch.current === current) { setPending(null); setNotice(original.operation === "embedding.call.reconcile" ? "原调用费用已对账，未重发 Embedding 请求。" : "Embedding 配置已保存，默认检索仍为关键词。"); }
-    try { await load(current); } catch { if (epoch.current === current) setError("已取得保存回执；当前配置读取失败，请刷新核对。"); }
+    try { await load(current); } catch { if (epoch.current === current) setError("已保存；当前配置没有读出来，请刷新。"); }
   }
   const disabled = busy || !reading || !!pending || !!preview || broken;
   const profile = reading?.profiles.find(item => item.profile_id === selected) ?? null;
@@ -159,7 +159,7 @@ export function ConnectedEmbeddingSettings({ api, categoryId, principalId }: { a
       <EmbeddingProfileEditor key={`${profile?.profile_version_id ?? "new"}:${reading.budget?.revision ?? 0}`} profile={profile} budget={reading.budget} disabled={disabled} onPreview={prepare} api={api}/>
       <EmbeddingUsage reading={reading} disabled={disabled} onPreview={prepare} onMore={() => void run(async current => { await load(current, reading.next_cursor!); }).catch(() => {})}/>
     </>}
-    {pending && <div className="space-y-3 rounded-lg border border-primary/40 p-3 text-sm"><p>原{pending.operation === "embedding.call.reconcile" ? "费用对账" : "配置保存"}结果尚待核对。保留同一请求，重开本页不会自动提交。</p><Button disabled={busy || !reading} onClick={() => void run(current => save(pending, current)).catch(() => {})}>核对并重试原请求</Button></div>}
+    {pending && <div className="space-y-3 rounded-lg border border-primary/40 p-3 text-sm"><p>原{pending.operation === "embedding.call.reconcile" ? "费用对账" : "配置保存"}结果尚待核对。保留同一请求，重开本页不会自动提交。</p><Button disabled={busy || !reading} onClick={() => void run(current => save(pending, current)).catch(() => {})}>再试一次</Button></div>}
     {broken && <Button variant="outline" disabled={busy || !reading} onClick={() => { try { localStorage.removeItem(key); setBroken(false); setError(""); } catch { setError("恢复记录暂时无法移除。"); } }}>已核对当前配置，移除损坏的恢复记录</Button>}
     <dialog ref={dialog} aria-label="一次确认 Embedding 设置或费用" className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-lg border border-border bg-background p-5 text-foreground backdrop:bg-black/50" onCancel={event => { event.preventDefault(); if (!busy) setPreview(null); }}>{preview && <div className="space-y-4 [overflow-wrap:anywhere]"><EmbeddingReview preview={preview}/><div className="flex flex-wrap justify-end gap-2"><Button variant="outline" disabled={busy} onClick={() => setPreview(null)}>返回修改</Button><Button disabled={busy || !proofClockCurrent("T1", preview.expires_at)} onClick={() => { if (!proofClockCurrent("T1", preview.expires_at)) { setPreview(null); setError("本次确认已过期，请重新预览。"); return; } void run(current => save(preview.command, current)).catch(() => {}); }}>本人一次确认保存</Button></div></div>}</dialog>
   </section>;

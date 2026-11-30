@@ -31,13 +31,13 @@ export function ConnectedAgentBudgets({ api, principalId, categoryId, member, on
     return value;
   }
   function accept(original: BudgetCommand, receipt: BudgetReceipt, current: number) {
-    if (!matchBudgetReceipt(receipt, original, principalId, categoryId, memberId)) throw new Error("回执与原预算请求不一致，请保留原请求继续核对。");
+    if (!matchBudgetReceipt(receipt, original, principalId, categoryId, memberId)) throw new Error("返回的结果与这次预算操作对不上，请再试一次。");
     if (epoch.current !== current) return;
     setPending(null); setPreview(null);
-    setNotice(`${original.payload.action === "allocate" ? "新预算已建立" : "活动预算已停用"} · 回执 ${receipt.id}`);
+    setNotice(`${original.payload.action === "allocate" ? "新预算已建立" : "活动预算已停用"} · 记录 ${receipt.id}`);
     onChanged?.();
     try { localStorage.removeItem(key); }
-    catch { setError("已取得回执；本地恢复记录未清除，重新打开时会再次只读核对。"); }
+    catch { setError("已办理成功。浏览器里暂存的操作记录还没清掉，重新打开时会再查看一次结果。"); }
   }
   useEffect(() => {
     const current = ++epoch.current; locked.current = true;
@@ -99,16 +99,16 @@ export function ConnectedAgentBudgets({ api, principalId, categoryId, member, on
     }
     accept(original, receipt, current);
     try { await load(current); }
-    catch { if (epoch.current === current) setError("预算变更已取得回执，列表读取失败，请刷新。"); }
+    catch { if (epoch.current === current) setError("预算变更已保存；列表没有读出来，请刷新。"); }
   }
   const disabled = busy || !reading?.can_edit || !!pending || !!preview || broken;
   const title = member ? `${member.name} 的模型预算` : "我的模型预算";
   return <section aria-label={title} className="space-y-4 rounded-lg border border-border p-4 sm:p-5">
     <div className="flex flex-wrap justify-between gap-3"><h2 className="font-semibold">{title}</h2><Button variant="outline" disabled={busy} onClick={() => void run(async current => { await load(current); })}>刷新预算与用量</Button></div>
-    <p className="text-sm text-muted-foreground">{member ? `为 ${member.name} 办理的预算供其本人的小Pai 运行使用，在当前租户跨品类、跨运行累计；回执记录你是分配人。` : "本人预算在当前租户跨品类、跨运行累计。"}配置额度不会充值或发起模型调用；实际调用仍核对协议、资格与当前权限。</p>
+    <p className="text-sm text-muted-foreground">{member ? `为 ${member.name} 办理的预算供其本人的小Pai 运行使用，在当前租户跨品类、跨运行累计；记录里会写明你是分配人。` : "本人预算在当前租户跨品类、跨运行累计。"}配置额度不会充值或发起模型调用；实际调用仍核对协议、资格与当前权限。</p>
     {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
     {notice && <p ref={noticeFocus} tabIndex={-1} role="status" className="break-all text-sm">{notice}</p>}
-    {busy && <p role="status" className="text-sm">正在核对预算与回执…</p>}
+    {busy && <p role="status" className="text-sm">正在读取预算和变更记录…</p>}
     {reading && <div className="space-y-3">
       <p className="text-sm text-muted-foreground">{whose}预算配置 · 第 {reading.control_revision} 版</p>
       {reading.development_unlimited && <p role="status" className="text-sm">本地开发期 MiniMax 不应用费用、调用次数和 token 配额；实际用量、费用及停止状态继续记录。其他模型仍按各自预算执行。</p>}
@@ -131,12 +131,12 @@ export function ConnectedAgentBudgets({ api, principalId, categoryId, member, on
       {!!preview.review.retired_budgets.length && <details><summary className="cursor-pointer">查看受影响预算</summary>{preview.review.retired_budgets.map(row => <p key={row.id} className="break-all">{row.id} · 第 {row.previous_revision} → {row.next_revision} 版</p>)}</details>}
       <div className="flex flex-wrap gap-2"><Button disabled={busy || !reading?.can_edit || !proofClockCurrent("T1", preview.expires_at)} onClick={() => void run(current => save(preview.command, current))}>确认此预算变更</Button><Button variant="outline" disabled={busy} onClick={() => setPreview(null)}>返回修改</Button></div>
     </section>}
-    {pending && <section ref={focus} tabIndex={-1} aria-label="恢复原预算请求" className="space-y-3 rounded-lg border border-primary/40 p-3 text-sm"><h3 className="font-medium">原预算{pending.payload.action === "allocate" ? "建立" : "停用"}结果待核对</h3><p>重新打开先查询原回执；原请求未完成时，由你明确重试同一请求。确认过期则重新预览。</p><Button disabled={busy} onClick={() => void run(async current => {
+    {pending && <section ref={focus} tabIndex={-1} aria-label="恢复原预算请求" className="space-y-3 rounded-lg border border-primary/40 p-3 text-sm"><h3 className="font-medium">原预算{pending.payload.action === "allocate" ? "建立" : "停用"}结果待核对</h3><p>重新打开时先查看上一次的结果；还没有结果的话，由你点“再试一次”。核对内容过期则重新核对。</p><Button disabled={busy} onClick={() => void run(async current => {
       const result = await api<{ receipt: BudgetReceipt | null }>("v1/agent-budgets/recover", pending);
       if (result.receipt) { accept(pending, result.receipt, current); await load(current); }
-      else { const value = await load(current); if (!value.can_edit) throw new Error("当前已无预算变更权限，请先核对原回执。"); await save(pending, current); }
+      else { const value = await load(current); if (!value.can_edit) throw new Error("你现在没有预算变更权限，只能查看上一次操作的结果。"); await save(pending, current); }
     })}>核对并重试原预算请求</Button></section>}
-    {reading && <details className="space-y-3"><summary className="cursor-pointer text-sm">查看{whose}预算历史</summary><div className="mt-3 space-y-3">{reading.items.map(row => <article key={row.id} className="space-y-2 rounded-lg border border-border p-3 text-sm"><p>{row.active ? "活动" : "已停用"} · {new Date(row.created_at).toLocaleString("zh-CN")} · 第 {row.revision} 版</p><Usage row={row} /><p className="break-all text-xs text-muted-foreground">预算 {row.id}<br />变更回执：{row.receipt_id ?? "尚无管理回执"}</p></article>)}{reading.next_cursor && <Button variant="outline" disabled={busy} onClick={() => void run(async current => { await load(current, reading.next_cursor!); })}>读取更多预算历史</Button>}</div></details>}
+    {reading && <details className="space-y-3"><summary className="cursor-pointer text-sm">查看{whose}预算历史</summary><div className="mt-3 space-y-3">{reading.items.map(row => <article key={row.id} className="space-y-2 rounded-lg border border-border p-3 text-sm"><p>{row.active ? "活动" : "已停用"} · {new Date(row.created_at).toLocaleString("zh-CN")} · 第 {row.revision} 版</p><Usage row={row} /><p className="break-all text-xs text-muted-foreground">预算 {row.id}<br />变更记录编号：{row.receipt_id ?? "尚无管理记录"}</p></article>)}{reading.next_cursor && <Button variant="outline" disabled={busy} onClick={() => void run(async current => { await load(current, reading.next_cursor!); })}>读取更多预算历史</Button>}</div></details>}
     {broken && <Button variant="outline" className="h-auto whitespace-normal" disabled={busy || !reading} onClick={() => { try { localStorage.removeItem(key); setBroken(false); setError(""); } catch { setError("本地恢复记录暂时无法移除。"); } }}>已核对当前预算，移除损坏的恢复记录</Button>}
   </section>;
 }
@@ -170,7 +170,7 @@ export function MemberAgentBudgets({ api, principalId, categoryId }: { api: Work
   const others = rows.filter(row => !row.self);
   return <section aria-label="成员模型预算" className="space-y-4 rounded-lg border border-border p-4 sm:p-5">
     <div className="flex flex-wrap justify-between gap-3"><h2 className="font-semibold">成员模型预算</h2><Button variant="outline" disabled={busy} onClick={() => load()}>刷新成员与用量</Button></div>
-    <p className="text-sm text-muted-foreground">成员没有预算时，小Pai 对其第一次提问就会停下。为成员办理或停用预算须一次确认，回执记录分配人与成员。</p>
+    <p className="text-sm text-muted-foreground">成员没有预算时，小Pai 对其第一次提问就会停下。为成员办理或停用预算须确认一次，记录里会写明分配人与成员。</p>
     {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
     {busy && !rows.length && <p role="status" className="text-sm">正在读取成员与预算…</p>}
     {!busy && !others.length && !error && <p className="text-sm">当前租户没有其他在用成员。</p>}

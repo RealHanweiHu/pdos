@@ -57,7 +57,7 @@ test("invalid key and route errors never echo entered credential material", () =
 });
 test("native registration form explains no chat switch and keeps key solely in password input", () => {
   let saves = 0; const html = render(EmbeddingConnectionEditor, { onSave: async () => { saves++; }, onCancel() {} });
-  for (const text of ["独立 API Key", "保存连接不会切换当前聊天模型", "换 Key 时新增一份连接", "不进入配置预览、历史、回执或本地恢复记录", "Embedding 价格与计量"]) assert.ok(html.includes(text));
+  for (const text of ["独立 API Key", "保存连接不会切换当前聊天模型", "换 Key 时新增一份连接", "不会出现在配置预览、历史、记录或浏览器暂存里", "Embedding 价格与计量"]) assert.ok(html.includes(text));
   assert.match(html, /type="password"[^>]*autoComplete="new-password"/); assert.equal(html.includes(form.key), false); assert.equal(html.includes("最大输出 tokens"), false); assert.equal(html.includes("Chat Completions"), false); assert.equal(saves, 0);
   const ids = [...html.matchAll(/id="([^"]+)"/g)].map(match => match[1]); assert.equal(new Set(ids).size, ids.length); for (const id of ids) assert.ok(html.includes(`for="${id}"`));
   assert.equal((html.match(/<form/g) ?? []).length, 1);

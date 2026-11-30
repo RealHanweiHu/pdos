@@ -49,7 +49,7 @@ export function RunAside({ process, skills }: { process?: RunProcessData | null;
     </section>}
     {process.business_receipt_count > 0 && <section>
       <h3>已提交</h3>
-      <p>{process.business_receipt_count} 条动作，回执在运行记录里</p>
+      <p>{process.business_receipt_count} 条动作，记录在运行记录里</p>
     </section>}
   </aside>;
 }

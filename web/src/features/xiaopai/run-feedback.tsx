@@ -56,7 +56,7 @@ export function RunFeedback({api,root,runId}:{api:Api;root:string;runId:string})
         if(own!==generation.current)return;
         const accepted=originalPage.items[0];
         if(accepted){
-          if(!sameFeedback(request.request,accepted.request))throw new Error("原请求对应不同反馈，请核对原记录后再处理本地草稿。");
+          if(!sameFeedback(request.request,accepted.request))throw new Error("暂存的操作对应的是另一条反馈，请先查看那条记录，再处理这里的草稿。");
           remember(null);setCategories([]);setComment("");setSkill("");setNotice(`已读回原反馈，记录 ${accepted.id}。`);
           setReading({...value,items:[accepted,...value.items.filter(row=>row.id!==accepted.id)]});
         }
@@ -73,7 +73,7 @@ export function RunFeedback({api,root,runId}:{api:Api;root:string;runId:string})
         const found=validate(await api<FeedbackReading>(`${endpoint}?request_key=${request.request.idempotency_key}`));
         if(own!==generation.current)return;
         if(found.items[0]){
-          if(!sameFeedback(request.request,found.items[0].request))throw new Error("原请求对应不同反馈，请核对原记录。");
+          if(!sameFeedback(request.request,found.items[0].request))throw new Error("暂存的操作对应的是另一条反馈，请先查看那条记录。");
           remember(null);setCategories([]);setComment("");setSkill("");setReading({...found,items:[found.items[0],...reading.items.filter(row=>row.id!==found.items[0].id)]});setNotice(`已读回原反馈，记录 ${found.items[0].id}。`);return;
         }
       }
@@ -82,7 +82,7 @@ export function RunFeedback({api,root,runId}:{api:Api;root:string;runId:string})
       if(own!==generation.current)return;
       if(result.run_id!==runId||!result.feedback||!sameFeedback(request.request,result.feedback.request))throw new Error("反馈保存结果尚未核对，请保留同一请求。");
       remember(null);setCategories([]);setComment("");setSkill("");setReading({...reading,items:[result.feedback,...reading.items.filter(row=>row.id!==result.feedback.id)]});setNotice(`反馈已保存，记录 ${result.feedback.id}。`);
-    }catch(failure){if(own===generation.current){setError(failure instanceof Error?failure.message:"保存结果待核对，请保留原请求。");if((failure as {status?:number}).status===403){setDenied(true);setReading(null);}}}
+    }catch(failure){if(own===generation.current){setError(failure instanceof Error?failure.message:"没能确认是否保存成功，请再试一次，不会重复保存。");if((failure as {status?:number}).status===403){setDenied(true);setReading(null);}}}
     finally{if(own===generation.current){lock.current=false;setBusy(false);}}
   };
   const more=async()=>{

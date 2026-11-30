@@ -23,7 +23,7 @@ export function SkillEvalSets({ api, skill, categoryId, categoryRevision, sets, 
   }
   return <section aria-label="资格评测集" className="space-y-3 rounded-lg border border-border p-3 text-sm">
     <h3 className="font-medium">资格评测集</h3>
-    <p className="text-muted-foreground">按“租户 × 技能包”登记固定版本，审阅时引用其中的案例，并按当前模型版本统计已审阅的覆盖。登记不授予任何资格；评测集定版与参考要点由你本人负责，小Pai 不能写入。</p>
+    <p className="text-muted-foreground">按“租户 × 技能包”登记版本，审阅时引用其中的案例，并按当前模型版本统计已审阅的覆盖。登记不授予任何资格；评测集定版与参考要点由你本人负责，小Pai 不能写入。</p>
     {error && <p role="alert" className="break-words text-destructive">{error}</p>}{notice && <p role="status" className="break-all">{notice}</p>}
     {!sets.length && <p className="text-muted-foreground">尚未登记评测集。</p>}
     {sets.length > 0 && <ul className="space-y-2">{sets.map(set => <li key={set.id} className="space-y-1 rounded-lg bg-muted/40 p-2"><p className="font-medium">第 {set.version} 版 · {set.title}</p><p className="break-all text-xs text-muted-foreground">{set.case_count} 个案例 · sha256 {set.cases_sha256.slice(0, 12)}… · {set.registered_by_name} · {new Date(set.created_at).toLocaleString("zh-CN")}</p><p>当前技能与模型已审阅 {set.reviewed_case_ids.length} / {set.case_count} 个案例</p></li>)}</ul>}
@@ -47,7 +47,7 @@ export function SkillEvalSets({ api, skill, categoryId, categoryRevision, sets, 
       <div className="flex flex-wrap gap-2"><Button disabled={busy || !proofClockCurrent("T1", preview.expires_at)} onClick={() => void act(async () => {
         const receipt = await api<{ id: string }>("v1/commands", preview.command);
         setPreview(null); setTitle(""); setRaw(""); setSigned(false);
-        setNotice(`评测集已登记 · 回执 ${receipt.id}`); onRegistered();
+        setNotice(`评测集已登记 · 记录 ${receipt.id}`); onRegistered();
       })}>确认登记</Button><Button variant="outline" disabled={busy} onClick={() => setPreview(null)}>返回</Button></div>
     </section>}
   </section>;

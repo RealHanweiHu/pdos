@@ -215,5 +215,5 @@ test("a named fulfillment decision never supplies an unknown promise date or rew
 test("can_review is never a read filter or a write action, and missing actor names keep the exact actor identity", async t => {
   const env = environment(t), value = sample(); value.members = []; const projection = fulfillmentSample(value); projection.commitments.forEach(row => { row.can_review = false; }); setReviews(projection.commitments[0], [review(projection.commitments[0])]);
   await ready(env, value, projection); assert.equal(rowCount(env), 3); assert.match(env.html(), /核对人：未知成员/); assert.ok(!env.html().includes(projection.commitments[0].fulfillment.review.actor_id));
-  assert.ok(env.calls.every(call => call.body === undefined)); assert.doesNotMatch(env.html(), /本人确认|保存并|具名接收按钮/);
+  assert.ok(env.calls.every(call => call.body === undefined)); assert.doesNotMatch(env.html(), /本人确认|保存并|接收按钮/);
 });

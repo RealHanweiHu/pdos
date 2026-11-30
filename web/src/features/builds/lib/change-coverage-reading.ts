@@ -90,7 +90,7 @@ export function readChangeCoverage(input: CoverageReadingInput, now = Date.now()
     && ["real", "synthetic"].includes(String(graph.nature)) && typeof capture.current === "boolean" && capture.source_status === (capture.current ? "current" : "needs_recheck")
     && Array.isArray(graph.nodes) && graph.nodes.length > 0 && Array.isArray(graph.edges)
     && Array.isArray(graph.coverage) && Array.isArray(graph.roots) && graph.roots.length > 0 && Array.isArray(graph.sources) && graph.sources.length > 0;
-  if (!headerValid) { issues.add("固定图身份、范围、受众、期限或完整结构待核对。"); result.impact.status = "needs_review"; return finish(); }
+  if (!headerValid) { issues.add("这一版图的编号、范围、可见范围、期限或结构不完整。"); result.impact.status = "needs_review"; return finish(); }
   if (capture.graph_sha256 !== undefined && !result.snapshot.hash) issues.add("服务器提供的固定图摘要格式待核对。");
   const nodes = graph.nodes as unknown[], edges = graph.edges as unknown[], coverage = graph.coverage as unknown[], roots = graph.roots as unknown[], sources = graph.sources as unknown[];
   const nodeLabels = new Map<string, string>(), nodeRecords = new Map<string, JsonRow>();
@@ -113,9 +113,9 @@ export function readChangeCoverage(input: CoverageReadingInput, now = Date.now()
     edgeIds.add(edge.id);
   }
   const reads = new Map<string, number>();
-  if (!Array.isArray(capture.required_source_read_set)) issues.add("完整来源读集缺失。");
+  if (!Array.isArray(capture.required_source_read_set)) issues.add("缺少要用到的资料清单。");
   else for (const read of capture.required_source_read_set) {
-    if (!row(read) || !fields(read, ["artifact_id", "expected_revision"]) || !uuid(read.artifact_id) || !revision(read.expected_revision) || reads.has(read.artifact_id)) { issues.add("完整来源读集身份、版本或唯一性待核对。"); continue; }
+    if (!row(read) || !fields(read, ["artifact_id", "expected_revision"]) || !uuid(read.artifact_id) || !revision(read.expected_revision) || reads.has(read.artifact_id)) { issues.add("资料清单里有编号、版本不全或重复的条目。"); continue; }
     reads.set(read.artifact_id, read.expected_revision);
   }
   const supportedSource = (value: unknown) => source(value) && (value.kind !== "artifact" || reads.get(String(value.id)) === value.revision);

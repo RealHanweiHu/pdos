@@ -92,6 +92,6 @@ test("legacy recovery retains only verified project drafts and the exact unknown
 });
 test("incomplete legacy scope or cancelled reads never create a replacement local request", async () => {
   const saved={buildId:"b",drafts:{b:{}},prepared:{},pending:null},data=new Map([["legacy",JSON.stringify(saved)]]),storage={getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value)};
-  await assert.rejects(restoreProjectBuildDraft(storage,"new","legacy",v=>v,async()=>({items:[],unavailable_count:1}),"p","project",()=>true),/尚未读全/);assert.equal(data.has("new"),false);
+  await assert.rejects(restoreProjectBuildDraft(storage,"new","legacy",v=>v,async()=>({items:[],unavailable_count:1}),"p","project",()=>true),/没有读全/);assert.equal(data.has("new"),false);
   await restoreProjectBuildDraft(storage,"new","legacy",v=>v,async()=>({items:[]}),"p","project",()=>false);assert.equal(data.has("new"),false);
 });

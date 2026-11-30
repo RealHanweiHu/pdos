@@ -166,7 +166,7 @@ test("whole-group adoption preserves sealed content, original run and digest acr
   assert.deepEqual(dto.groups.knowledge, candidate.input.groups.knowledge); assert.deepEqual(dto.groups.parameters, []);
   await click(component, "本人确认并创建品类");
   assert.equal(button(component.render(), "返回修改并重新预览"), undefined);
-  await click(component, "使用原请求重试创建");
+  await click(component, "再试一次");
   assert.deepEqual(calls[1], calls[2]); assert.equal(calls.filter(call => call.path.endsWith("preview")).length, 1);
 });
 test("snapshot-dependent knowledge cannot survive omission of research group", () => {
@@ -254,8 +254,8 @@ test("committed creation awaiting signal delivery renders success and cannot sub
     ? preview(dto) : { subject_id: adoption.category_id, id: adoption.receipt_id, continuation_state: "awaiting_delivery" } });
   check(component, 3); await click(component, "查看创建预览"); await click(component, "本人确认并创建品类");
   assert.equal(created[0].id, adoption.category_id); assert.equal(created[0].continuationState, "awaiting_delivery");
-  assert.equal(button(component.render(), "使用原请求重试创建"), undefined);
-  assert.ok(elements(component.render(), e => e.props?.role === "status")[0].props.children.includes("小 Pai 的后续通知等待派送，创建回执已保存。"));
+  assert.equal(button(component.render(), "再试一次"), undefined);
+  assert.ok(elements(component.render(), e => e.props?.role === "status")[0].props.children.includes("品类已创建，小Pai 的后续通知稍后送达。"));
 });
 test("switching away while creation is pending cannot navigate using the old run response", async () => {
   let complete; const created = [];
@@ -499,10 +499,10 @@ test("failed run refresh hides material but restores the original confirmation t
   readFails = false; await click(parent, "刷新实际结果"); await click(parent, "查看与编辑");
   const restoredProps = elements(parent.render(), e => e.type === CategoryCreateForm)[0].props;
   const restored = session(CategoryCreateForm, restoredProps);
-  await click(restored, "使用原请求重试创建");
+  await click(restored, "再试一次");
   assert.equal(requests.length, 3); assert.deepEqual(requests[1], requests[2]); assert.equal(opened[0].id, adoption.category_id);
   const anotherRun = session(CategoryCreateForm, { ...restoredProps, runId: "other-run" });
-  assert.equal(button(anotherRun.render(), "使用原请求重试创建"), undefined);
+  assert.equal(button(anotherRun.render(), "再试一次"), undefined);
   assert.equal(elements(anotherRun.render(), e => e.type === "input" && e.props.type === "checkbox").at(-1).props.checked, false);
 });
 test("close and Escape dismiss only this question card without answering", () => {

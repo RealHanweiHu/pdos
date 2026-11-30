@@ -80,7 +80,7 @@ test("ordinary preview is modal on mobile and returns to non-modal desktop chat"
 
 test("snapshot is listed without a write, then one preview and one confirmation save it",async()=>{
  storage.clear();const p=port("success"),c=session(p.api);
- try{await c.settle();assert.equal(p.writes.length,0);assert.match(c.text(),/Actual retained source/);assert.match(c.text(),/原私有上下文受众/);
+ try{await c.settle();assert.equal(p.writes.length,0);assert.match(c.text(),/Actual retained source/);assert.match(c.text(),/原来能看到的人/);
  await c.click("核对并预览研究来源登记");assert.equal(p.previews,1);
  await c.click("确认保存");assert.equal(p.writes.length,1);assert.match(c.text(),/研究来源登记已保存/);assert.equal(storage.size,0);
  }finally{c.unmount();}
@@ -94,7 +94,7 @@ test("lost success response restores the actual receipt on reopening without a s
 test("an uncommitted request remains recoverable with exactly its original command and token",async()=>{
  storage.clear();const p=port("before_commit"),first=session(p.api);let second;
  try{await first.settle();await first.click("核对并预览研究来源登记");await first.click("确认保存");first.unmount();second=session(p.api);await second.settle();
- await second.click("核对原请求");assert.equal(p.writes.length,2);assert.deepEqual(p.writes[1],p.writes[0]);assert.equal(p.previews,1);assert.equal(storage.size,0);
+ await second.click("再试一次");assert.equal(p.writes.length,2);assert.deepEqual(p.writes[1],p.writes[0]);assert.equal(p.previews,1);assert.equal(storage.size,0);
  }finally{first.unmount();second?.unmount();}
 });
 
@@ -146,7 +146,7 @@ test("pending candidate on a later page keeps the original request and requires 
   await c.click("查看更多候选");
   assert.equal(p.writes.length, 0); assert.equal([...storage.values()][0], saved);
   assert.ok(nodes(c.render(), node => node.props?.onClick && text(node.props.children) === "核对并预览研究来源登记").every(node => node.props.disabled));
-  await c.click("核对原请求"); assert.deepEqual(p.writes, [p.command]);
+  await c.click("再试一次"); assert.deepEqual(p.writes, [p.command]);
   assert.equal(p.previews.length, 0); assert.equal(storage.size, 0);
  } finally { c.unmount(); }
 });
@@ -181,7 +181,7 @@ for (const state of ["cancelled", "unavailable"]) test(`later-page ${state} cand
  storage.clear(); const p = pagedRecovery(state), c = session(p.api);
  try {
   await c.settle(); const saved = [...storage.values()][0]; await c.click("查看更多候选");
-  const replay = nodes(c.render(), node => node.props?.onClick && text(node.props.children) === "核对原请求")[0];
+  const replay = nodes(c.render(), node => node.props?.onClick && text(node.props.children) === "再试一次")[0];
   assert.ok(replay.props.disabled); assert.equal([...storage.values()][0], saved);
   const previews = nodes(c.render(), node => node.props?.onClick && text(node.props.children) === "核对并预览研究来源登记");
   assert.ok(previews.length > 0); assert.ok(previews.every(node => node.props.disabled));
@@ -197,7 +197,7 @@ test("later-page authority loss removes local recovery and does not send the ori
  });
  try {
   await c.settle(); await c.click("查看更多候选");
-  assert.equal(storage.size, 0); assert.ok(!c.text().includes("保存结果待核对，已保留原请求"));
+  assert.equal(storage.size, 0); assert.ok(!c.text().includes("没能确认是否保存成功"));
   assert.equal(p.writes.length, 0); assert.equal(p.previews.length, 0);
  } finally { c.unmount(); }
 });

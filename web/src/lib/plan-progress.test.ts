@@ -16,7 +16,7 @@ const fixture = `# PDOS AI-native 整合执行清单 v9.9
 
 | 范围 | 已可使用的能力 | 必要缺口 |
 |---|---|---|
-| G0 可信执行 | 共同命令/回执 \`SOURCE_STALE\` 已定位 | 真实模型资格 |
+| G0 可信执行 | 共同命令/记录 \`SOURCE_STALE\` 已定位 | 真实模型资格 |
 | G1 产品起点 | 人工定义已接通 | 计划续版 |
 
 | 顺序 | 施工动作 | 此闭环必须留下的结果 |
@@ -101,7 +101,7 @@ test("parses functional loops and expands id ranges", () => {
 test("parses queue tables and note paragraphs", () => {
   const plan = parsePlanProgress(fixture);
   assert.deepEqual(plan.nextAreas.map((area) => area.label), ["G0 可信执行", "G1 产品起点"]);
-  assert.equal(plan.nextAreas[0].ready, "共同命令/回执 SOURCE_STALE 已定位");
+  assert.equal(plan.nextAreas[0].ready, "共同命令/记录 SOURCE_STALE 已定位");
   assert.equal(plan.nextAreas[0].gaps, "真实模型资格");
   assert.equal(plan.steps.length, 2);
   assert.equal(plan.steps[0].order, "1");

@@ -100,7 +100,7 @@ test("unknown policy blocks engineering and manufacturing approvals after fixed 
 
 test("ready engineering uses common named preview and waits for the one explicit decision", async t => {
   const env = environment(t), detail = fixed(true); await ready(env, [detail]); await change(env, "已保存发布包", detail.id); env.respond(env.pending(`/release-packages/${detail.id}`), detail); await env.flush(); await change(env, "操作", engineering);
-  const draft = JSON.parse(env.local().drafts[`${engineering}:${detail.id}:1`]); draft.reason = "本人具名决定"; await change(env, "高级材料 JSON", JSON.stringify(draft)); await click(env, "核对并提交"); const request = env.pending("/release/inputs"); env.respond(request, inputs(request.body, true)); await env.flush(); const common = env.pending("v1/commands/preview"); env.respond(common, preview(common.body)); await env.flush(); assert.equal(executes(env).length, 0);
+  const draft = JSON.parse(env.local().drafts[`${engineering}:${detail.id}:1`]); draft.reason = "本人决定"; await change(env, "高级材料 JSON", JSON.stringify(draft)); await click(env, "核对并提交"); const request = env.pending("/release/inputs"); env.respond(request, inputs(request.body, true)); await env.flush(); const common = env.pending("v1/commands/preview"); env.respond(common, preview(common.body)); await env.flush(); assert.equal(executes(env).length, 0);
   await click(env, "签署决定"); assert.equal(executes(env).length, 1); assert.ok(executes(env)[0].body.payload.approval_token);
 });
 

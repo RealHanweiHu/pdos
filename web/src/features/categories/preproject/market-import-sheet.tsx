@@ -309,7 +309,7 @@ export function MarketImportSheet({
         setUploadFile(null);
         if (fileInputRef.current) fileInputRef.current.value = "";
         if (result.reading.source?.availability.available) {
-          setNotice("原件已上传、扫描并解析完成，已自动选中，可直接点击「确定性解析并预览」。");
+          setNotice("原件已上传、扫描并解析完成，已自动选中，可直接点击「解析并预览」。");
           setUploadPointer(null);
           await loadSources(scope, result.reading.source.artifact_id);
         } else {
@@ -565,7 +565,7 @@ export function MarketImportSheet({
           );
           if (!aliveRef.current) return;
           if (!validMaterialReceipt(receipt, status.preview.command)) {
-            throw new Error("回执核对不一致，请刷新列表确认是否已写入。");
+            throw new Error("返回的结果对不上，请刷新列表确认是否已写入。");
           }
           nextStatuses[idx] = {
             state: "saved",
@@ -636,7 +636,7 @@ export function MarketImportSheet({
     >
       <div className={styles.root}>
         <p className={styles.intro}>
-          确定性零 LLM 解析已扫描隔离解析的 CSV / XLSX 表格：无法解析的价格、日期或评分严格保留为空并标出行号定位，不捏造任何字段；确认后以人工签名写入品类共享资料库。
+          按规则解析已扫描的 CSV / XLSX 表格，不经模型：解析不了的价格、日期或评分保留为空并标出行号，不会补造任何字段；确认后以你的名义写入品类共享资料库。
         </p>
 
         <div className={styles.modeBar} role="group" aria-label="导入类型">
@@ -950,7 +950,7 @@ export function MarketImportSheet({
               onClick={() => void runPreview()}
             >
               <FileArrowUp aria-hidden="true" />
-              {previewing ? "正在确定性解析…" : preview ? "重新解析预览" : "确定性解析并预览"}
+              {previewing ? "正在解析…" : preview ? "重新解析预览" : "解析并预览"}
             </Button>
             {preview && (
               <span className={styles.hint}>

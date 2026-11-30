@@ -30,7 +30,7 @@ function rule() {
   return { id: id(20), version_id: id(21), revision: 1, project_id: id(3), owner_id: id(9), visibility: "category", title: "固定范围经验规则", rule_text: "按原配置和原件执行", nature: "synthetic",
     candidate: { id: id(6), revision: 1 }, candidate_version_id: id(206),
     applicability: { target: { kind: "engineering_configuration", id: id(8), revision: 1 }, purpose: "指定用途", differences: ["原材料差异"], adopted_rule: "原采用规则", conditions: ["原条件"],
-      decision: "applicable", rationale: "保存时具名核对", valid_from: at, valid_until: null, candidate_version: { id: id(206), revision: 1 }, assessor_id: id(4), withdrawal_reason: null },
+      decision: "applicable", rationale: "保存时核对", valid_from: at, valid_until: null, candidate_version: { id: id(206), revision: 1 }, assessor_id: id(4), withdrawal_reason: null },
     usability: { state: "needs_recheck", reason_codes: ["source_changed"] }, sources: [clone(source)], author_id: id(4), created_at: at, can_revise: false,
     history: [{ id: id(21), revision: 1, actor_id: id(4), created_at: at, receipt_id: id(22) }] };
 }

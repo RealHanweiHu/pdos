@@ -50,7 +50,7 @@ test("the commitment review is its own inputs → preview → save, after the ta
   assert.deepEqual(saved.payload.task, { id: id(7), revision: 6 });
   assert.deepEqual(saved.payload.checks, [{ key: "report", decision: "accepted", reason: "已核对报告原件" }]);
   assert.equal(saved.payload.confirmation_token, "fulfillment-confirmation-token");
-  assert.match(syncNotice(outcome), /同时确认了 1 项承诺履行；两者各有回执/);
+  assert.match(syncNotice(outcome), /同时确认了 1 项承诺履行；两者各有记录/);
 });
 
 test("a commitment that cannot be confirmed is reported and nothing is written for it", async () => {

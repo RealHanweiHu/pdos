@@ -43,7 +43,7 @@ export function verificationAnswerSources(run: VerificationAnswerRun): Verificat
 }
 export function verificationStart(run: VerificationAnswerRun, selection: VerificationBuildRef, citationIds: string[], sources: SourceRead[], key: string, buildName: string) {
   const action = { selection, citation_ids: citationIds }, available = new Set(verificationAnswerSources(run).map(source => source.citation_id));
-  if (!validVerificationAction(action) || selection.product_id !== run.product_id || selection.project_id !== run.project_id || citationIds.some(id => !available.has(id))) throw new Error("请重新核对本项目Build与所选案例依据。");
+  if (!validVerificationAction(action) || selection.product_id !== run.product_id || selection.project_id !== run.project_id || citationIds.some(id => !available.has(id))) throw new Error("请重新核对本项目的试制轮次与所选案例依据。");
   return { path: "v1/agent-runs" as const, body: {
     goal: `请参考所选历史案例，为“${buildName}”准备复验请求。明确本次测试项与样本数，方法和判据缺少依据的保留待确认。`,
     idempotency_key: key, continue_from_run_id: run.run_id, sources: sources.map(({ artifact_id, expected_revision }) => ({ artifact_id, expected_revision })),

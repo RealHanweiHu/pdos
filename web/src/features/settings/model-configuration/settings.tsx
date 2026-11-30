@@ -26,7 +26,7 @@ export function ModelConfigurationSettings(props: ModelConfigurationProps) {
       <div className="grid gap-1 rounded-md border border-border/70 bg-muted/30 p-3 text-xs text-muted-foreground" aria-label="能力档位与同级切流">
         <p className="font-medium text-foreground">能力档位路由（标准 / 快速 / 深度推理）</p>
         <p>主循环：标准档（standard） · 抽取/对比：{props.tierPolicy.tiers.extract ?? "fast"} · 深度推理：{Object.entries(props.tierPolicy.tiers).filter(([, t]) => t === "reasoning").map(([k]) => k).join("、") || "按宿主配置按需绑定"}</p>
-        <p>同级白名单切流：{props.tierPolicy.failover_count ? `已配置 ${props.tierPolicy.failover_count} 条备用路由（同档位、同数据类别政策、调用边界切换并入回执）` : "未配置备用路由（可在宿主配置登记同档位白名单切流）"}</p>
+        <p>同级白名单切流：{props.tierPolicy.failover_count ? `已配置 ${props.tierPolicy.failover_count} 条备用路由（同档位、同数据类别政策、调用边界切换计入运行记录）` : "未配置备用路由（可在宿主配置登记同档位白名单切流）"}</p>
       </div>
     )}
     <SettingsEditor key={`${props.reading?.version_id ?? "new"}:${props.reading?.revision ?? 0}`} {...props} />

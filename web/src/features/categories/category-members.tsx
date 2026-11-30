@@ -152,7 +152,7 @@ export function CategoryMembersRow({ categoryId, api }: { categoryId: string; ap
           </>}
       </section>}
       {decision && <div className={styles.memberConfirm} role="group" aria-label="确认成员授权">
-        <p>{decisionText(decision)}这是你作为品类负责人的具名决定，可随时调整。</p>
+        <p>{decisionText(decision)}这是你作为品类负责人做的决定，可随时调整。</p>
         {(decision.kind === "revoke" || decision.kind === "access") && (!shownImpact
           ? <p className={styles.membersNote} role="status">正在核对这次调整的影响…</p>
           : shownImpact.value

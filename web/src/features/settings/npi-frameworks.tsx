@@ -172,16 +172,16 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
           || result.command.operation !== value.command.operation
           || result.review.operation !== value.command.operation
           || result.command.payload.project_type !== value.command.payload.project_type) {
-          throw new Error("确认材料与本次请求不一致，请重新核对原请求。");
+          throw new Error("返回的核对内容与这次操作对不上，请重新核对。");
         }
         if (alive.current) { retain(null); setPrepared(result); }
       } else {
         const receipt = await api<{ id: string; subject_type: string; subject_revision: number }>("v1/commands", value.command);
-        if (!receipt.id || receipt.subject_type !== "npi_framework_revision") throw new Error("保存回执尚待核实，请按原请求重试。");
+        if (!receipt.id || receipt.subject_type !== "npi_framework_revision") throw new Error("没能确认是否保存成功，请再试一次，不会重复保存。");
         saved = true;
         if (alive.current) {
           retain(null); setPrepared(null); setEditing(false); setReason("");
-          setNotice(`框架 v${receipt.subject_revision} 已保存，回执 ${receipt.id}`);
+          setNotice(`框架 v${receipt.subject_revision} 已保存，记录 ${receipt.id}`);
           setAttempt(count => count + 1);
         }
       }
@@ -238,8 +238,8 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
   return <section className="space-y-4 pt-4" aria-label="NPI 框架设置">
     <header className="flex flex-wrap items-center justify-between gap-2">
       <div>
-        <h2 className="font-semibold">品类 NPI 确定性流程与框架</h2>
-        <p className="text-xs text-muted-foreground">按品类定义阶段门禁、条件裁剪特征、红线成果与标准任务工期蓝图；立项后自动编译确定性排期并按门禁逐级解锁。</p>
+        <h2 className="font-semibold">品类 NPI 流程与框架</h2>
+        <p className="text-xs text-muted-foreground">按品类定义阶段门禁、条件裁剪特征、红线成果与标准任务工期蓝图；立项后按框架自动排出计划，并按门禁逐级解锁。</p>
       </div>
       <Button size="sm" variant="ghost" disabled={disabled} onClick={() => { setError(""); setAttempt(v => v + 1); }}>刷新框架</Button>
     </header>
@@ -250,8 +250,8 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
     {notice && <p role="status" className="rounded-md border border-border bg-muted/40 p-2.5 text-xs">{notice}</p>}
     {!reading && !error && <p role="status">正在读取框架版本…</p>}
     {pending && <div className="space-y-2">
-      <p>原请求已保留，可核对本次结果。</p>
-      <Button size="sm" disabled={busy} onClick={() => void run(pending)}>按原请求核对结果</Button>
+      <p>可以再试一次确认结果，不会重复保存。</p>
+      <Button size="sm" disabled={busy} onClick={() => void run(pending)}>再试一次</Button>
       {pending.stage === "preview" && <Button size="sm" variant="outline" onClick={() => retain(null)}>返回编辑</Button>}
     </div>}
     {reading && <>
@@ -306,7 +306,7 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
             <div className="space-y-5">
               {/* 1. 确定性执行与品类特征策略 */}
               <section className="space-y-3 rounded-lg bg-muted/30 p-3">
-                <h3 className="font-medium">1. 确定性执行策略与本品类规格特征</h3>
+                <h3 className="font-medium">1. 执行策略与本品类规格特征</h3>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="block">
                     阶段任务解锁方式
@@ -450,7 +450,7 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
                         })}/><span>红线必达</span></label>
                         <label className="!mb-0 flex items-center gap-1"><input type="checkbox" className="!m-0 !w-auto" checked={outcome.waivable} disabled={disabled || outcome.redline} onChange={e => updateDoc({
                           ...doc, outcomes: doc.outcomes.map(o => o.key === outcome.key ? { ...o, waivable: e.target.checked, when_any: e.target.checked && !o.when_any.length ? [conditionOptions[0].key] : o.when_any } : o),
-                        })}/><span>允许具名豁免</span></label>
+                        })}/><span>允许负责人豁免</span></label>
                         <Button type="button" size="sm" variant="ghost" aria-label={`移除成果 ${outcome.name}`} disabled={disabled} onClick={() => updateDoc(removeOutcomeCascade(doc, outcome.key))}><Trash/></Button>
                       </div>
                       <div className="flex flex-wrap items-center gap-1">
@@ -503,7 +503,7 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
                     <div className="flex items-center justify-between gap-2">
                       <div>
                         <h4 className="text-xs font-semibold">本阶段显式冻结点（{stageFreezePoints.length} 项）</h4>
-                        <p className="text-[11px] text-muted-foreground">声明本阶段门禁过关时同步冻结的技术状态或制造基线范围，进入门禁确定性预检清单。</p>
+                        <p className="text-[11px] text-muted-foreground">声明本阶段门禁过关时同步冻结的技术状态或制造基线范围，进入评审前检查清单。</p>
                       </div>
                       <Button type="button" size="sm" variant="outline" disabled={disabled} onClick={() => {
                         const key = nextUniqueKey(`${currentStage.key}_freeze`, doc.freeze_points.map(fp => fp.key));
@@ -558,8 +558,8 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
                   <div className="space-y-2 border-t border-border pt-3">
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <h4 className="text-xs font-semibold">本阶段确定性标准任务蓝图（{stageBlueprints.length} 项）</h4>
-                        <p className="text-[11px] text-muted-foreground">用于零 LLM 确定性编译完整项目排期；无足够历史样本时采用此处核准的标准工期区间。</p>
+                        <h4 className="text-xs font-semibold">本阶段标准任务蓝图（{stageBlueprints.length} 项）</h4>
+                        <p className="text-[11px] text-muted-foreground">用于不经模型、按规则排出完整项目计划；历史样本不够时采用这里核准的标准工期区间。</p>
                       </div>
                       <Button type="button" size="sm" variant="outline" disabled={disabled} onClick={() => {
                         const key = nextUniqueKey(`${currentStage.key}_task`, doc.task_blueprints.map(bp => bp.key));
@@ -685,7 +685,7 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
           {item.framework.activation_mode === "stage_gated" ? " · 按门禁逐级解锁" : ""}
           {!!(item.framework.task_blueprints ?? []).length && ` · ${(item.framework.task_blueprints ?? []).length} 项标准任务`}
         </summary>
-        <p className={styles.note}>{item.reason} · 具名人 {item.author_id} · {item.created_at} · 回执 {item.receipt_id}</p>
+        <p className={styles.note}>{item.reason} · 签批人 {item.author_id} · {item.created_at} · 记录 {item.receipt_id}</p>
         {!!(item.framework.custom_attributes ?? []).length && <p className="text-xs text-muted-foreground">
           品类专属特征：{(item.framework.custom_attributes ?? []).map(attr => `${attr.name}(${attr.key})`).join("、")}
         </p>}
@@ -703,11 +703,11 @@ export function NpiFrameworkSettings({ api, categoryId, principalId }: {
       </details>)}</div>
       {(reading.items.at(-1)?.revision ?? 0) > 1 && <Button size="sm" variant="outline" disabled={disabled} onClick={() => void older()}>读取更早版本</Button>}
     </>}
-    {prepared && <DetailSheet title={prepared.review.state === "draft" ? "确认保存框架草稿" : prepared.review.state === "published" ? "具名发布框架" : "具名停用框架"} onClose={() => { if (!busy) setPrepared(null); }}>
+    {prepared && <DetailSheet title={prepared.review.state === "draft" ? "确认保存框架草稿" : prepared.review.state === "published" ? "发布框架" : "停用框架"} onClose={() => { if (!busy) setPrepared(null); }}>
       <div className="space-y-4">
         <p>v{prepared.review.next_revision} · {stateNames[prepared.review.state]}</p><p>{prepared.review.reason}</p>
         <ul>{prepared.review.changes.map(change => <li key={`${change.section}:${change.key}`}>{change.before ? change.after ? "修改" : "移除" : "新增"}{change.after?.redline ? "红线" : ""} · {frameworkDiffLabel(change)}</li>)}</ul>
-        <p className={styles.note}>项目继续采用各自固定版本，新版本差异可在项目中核对升级。</p>
+        <p className={styles.note}>项目继续采用各自版本，新版本差异可在项目中核对升级。</p>
         <details><summary>核对本版全部内容</summary><pre className="overflow-x-auto text-xs">{JSON.stringify(prepared.review.framework, null, 2)}</pre></details>
         {error && <p role="alert">{error}</p>}
         <div className="flex gap-2"><Button variant="outline" disabled={busy} onClick={() => setPrepared(null)}>返回编辑</Button><Button disabled={busy} onClick={() => void run({ stage: "execute", command: prepared.command })}>{prepared.review.state === "draft" ? "确认保存草稿" : prepared.review.state === "published" ? "本人发布本版框架" : "本人停用框架"}</Button></div>

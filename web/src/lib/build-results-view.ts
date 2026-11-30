@@ -8,7 +8,7 @@ import { handoffEventSource, handoffReads, handoffRefKey, handoffStable, handoff
 export type ResultsApi = <T>(path: string, body?: unknown) => Promise<T>;
 export const resultsOperations = ["test.results.import", "test.result.compute", "test.run.review", "test.disposition.decide"] as const;
 export type ResultsOperation = typeof resultsOperations[number];
-export const resultsNames: Record<ResultsOperation, string> = { "test.results.import": "原报告结果返回", "test.result.compute": "固定结果确定性判定", "test.run.review": "品质具名专业复核", "test.disposition.decide": "具名结果处置" };
+export const resultsNames: Record<ResultsOperation, string> = { "test.results.import": "原报告结果返回", "test.result.compute": "按规则判定结果", "test.run.review": "品质专业复核", "test.disposition.decide": "结果处置" };
 export const resultsTier = (operation: ResultsOperation): "T0" | "T1" | "T2" => operation === "test.results.import" ? "T1" : operation === "test.result.compute" ? "T0" : "T2";
 export const resultsRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 export const resultsRevision = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) > 0;
@@ -28,7 +28,7 @@ export const resultsCapability = (value: unknown, key: string): boolean => resul
 export const resultsCapabilityKeys: Record<ResultsOperation, string> = { "test.results.import": "results_import", "test.result.compute": "result_compute", "test.run.review": "run_review", "test.disposition.decide": "disposition_decide" };
 export function resultsAuthority(value: unknown, operation: ResultsOperation): unknown { if (!resultsRecord(value)) return undefined; const scoped = value[resultsCapabilityKeys[operation]]; return resultsRecord(scoped) && scoped.operation === operation ? scoped : value.operation === operation ? value : undefined; }
 export const resultsSynthetic = (value: unknown): boolean => resultsRecord(value) && (value.synthetic === true || value.nature === "synthetic" || Object.values(value).some(row => resultsRecord(row) && (row.synthetic === true || row.nature === "synthetic")));
-export function resultsReason(value: string): string { const text = value.trim(); if (!text || text.length > 2000) throw new Error("请填写本次具名办理原因，最多 2000 字。"); return text; }
+export function resultsReason(value: string): string { const text = value.trim(); if (!text || text.length > 2000) throw new Error("请填写本次办理原因，最多 2000 字。"); return text; }
 export function resultsRaw(value: unknown): string { return value === null || value === undefined ? "原报告未提供" : typeof value === "string" ? value : "原值类型待核对"; }
 export function resultsVerdict(value: unknown): string { return ({ pending: "尚未形成判定", pass: "固定范围数值判定通过", fail: "固定范围数值判定未通过", indeterminate: "原值、元数据或判据缺项，不能确定", invalid: "已明确记录为无效" } as Record<string, string>)[String(value)] ?? "判定尚待核对"; }
 
@@ -44,7 +44,7 @@ export async function resultsEvent(draft: ResultsEventDraft, now = Date.now()): 
 export type ResultsCommand = { command_id: string; idempotency_key: string; product_id: string; expected_revision: number; operation: ResultsOperation; payload: Record<string, unknown>; source_read_set: SourceRead[] };
 export type ResultsPreview = { command: ResultsCommand; expires_at: string | null; write_tier?: "T1" | "T2"; confirmation_token?: string; approval_token?: string; review: Record<string, unknown> & { before: unknown; after: unknown; effect: string } };
 export function makeResultsCommand(product: { id: string; revision: number }, operation: ResultsOperation, payload: Record<string, unknown>, reads: SourceRead[], id: string, key: string): ResultsCommand {
-  if (!product.id || !resultsRevision(product.revision) || !resultsOperations.includes(operation) || !id || !key) throw new Error("型号、固定版本或原请求标识尚不完整。");
+  if (!product.id || !resultsRevision(product.revision) || !resultsOperations.includes(operation) || !id || !key) throw new Error("型号、版本或操作编号不完整。");
   return { command_id: id, idempotency_key: key, product_id: product.id, expected_revision: product.revision, operation, payload, source_read_set: resultsReads(reads) };
 }
 function normalizedPayload(value: unknown, field = ""): unknown {
@@ -78,7 +78,7 @@ export function validResultsInputs(value: unknown, command: ResultsCommand): val
 }
 export function resultsError(failure: unknown, readOnly = false): { status?: number; message: string } {
   const value = resultsRecord(failure) ? failure : {}, status = typeof value.status === "number" ? value.status : undefined;
-  return { status, message: readOnly ? "当前运行、原报告、结果或专业事实读取失败，请刷新核对；本次读取没有发起提交。" : status === 401 || status === 403 ? "当前范围、具名职责或专业资格不可用，请刷新核对。" : [400, 404, 409, 410, 422].includes(status ?? 0) ? "当前版本、原报告、精确位置、结果依据或专业资格已不符合办理条件，请刷新查看具体缺项。" : "尚未取得确定回执，请保留原请求、原标识与完整载荷核对，不另造一次操作。" };
+  return { status, message: readOnly ? "当前运行、原报告、结果或专业事实读取失败，请刷新核对；本次读取没有发起提交。" : status === 401 || status === 403 ? "当前范围、职责或专业资格不可用，请刷新核对。" : [400, 404, 409, 410, 422].includes(status ?? 0) ? "当前版本、原报告、精确位置、结果依据或专业资格已不符合办理条件，请刷新查看具体缺项。" : "没能确认是否办理成功。请再试一次，不会重复办理。" };
 }
 
 export type ResultsRow = Record<string, unknown> & { id: string; revision: number; required_source_read_set: SourceRead[]; source_status?: string; is_current?: boolean };
@@ -154,7 +154,7 @@ export const blankResultsWork = (): ResultsWork => ({ reportId: "", selections: 
 export async function importResultsPayload(request: ResultsRequest, run: ResultsRun, capture: ResultsCapture | undefined, work: ResultsWork, nextOwners: { id: string }[]): Promise<Record<string, unknown>> {
   const binding = currentResultsBinding(request, run), at = await resultsEvent(work.returned), actualEnd = work.final ? await resultsEvent(work.ended) : null;
   if (run.status !== "running" || !work.final && !capture) throw new Error("部分返回必须选择本运行的原报告候选，不能用空记录补造返回。");
-  if (capture && (capture.run_id !== run.run_id || capture.source_status !== "current" || capture.results_import_payload.expected_run_revision !== run.revision || capture.results_import_payload.expected_request_revision !== request.revision)) throw new Error("所选原报告候选来源失效或固定版本发生变化，请重新核对原位置。");
+  if (capture && (capture.run_id !== run.run_id || capture.source_status !== "current" || capture.results_import_payload.expected_run_revision !== run.revision || capture.results_import_payload.expected_request_revision !== request.revision)) throw new Error("所选原报告候选来源失效或版本发生变化，请重新核对原位置。");
   const incomplete = work.incompleteReason.trim(), owner = work.nextOwnerId;
   if (!work.final && (!incomplete || !owner || !nextOwners.some(row => row.id === owner))) throw new Error("部分返回须明确尚未完成原因和服务器列出的下一责任人。");
   if (actualEnd && Date.parse(actualEnd.occurred_at) > Date.parse(at.occurred_at)) throw new Error("实际结束不得晚于本次结果返回时间，两者分别取真实出处。");
@@ -168,7 +168,7 @@ export async function professionalResultsPayload(request: ResultsRequest, run: R
   if (!projection || !resultsRevision(projection.revision) || projection.basis_sha256 !== run.basis_sha256) throw new Error("当前固定结果投影或完整依据摘要需重新核对，不能沿用旧批准。");
   const draft = operation === "test.run.review" ? work.reviewed : work.disposed, at = await resultsEvent(draft), text = (operation === "test.run.review" ? work.reviewText : work.dispositionText).trim();
   if (!text || text.length > 2000) throw new Error("请明确填写独立专业结论或处置意见，最多 2000 字。");
-  const sources = [...new Map([...work.references, ...(draft.reference ? [draft.reference] : [])].map(ref => [resultsRefKey(ref), ref])).values()]; if (!resultsRefs(sources)) throw new Error("本次具名批准的精确来源不完整。");
+  const sources = [...new Map([...work.references, ...(draft.reference ? [draft.reference] : [])].map(ref => [resultsRefKey(ref), ref])).values()]; if (!resultsRefs(sources)) throw new Error("本次批准的精确来源不完整。");
   return { ...binding, projection_id: projection.id, expected_projection_revision: projection.revision, expected_basis_sha256: run.basis_sha256, text, at, sources, reason: resultsReason(operation === "test.run.review" ? work.reviewReason : work.dispositionReason) };
 }
 export function validResultsReceipt(value: unknown, command: ResultsCommand): value is { id: string; subject_id: string; subject_type: string; operation: ResultsOperation } { return resultsRecord(value) && typeof value.id === "string" && !!value.id && typeof value.subject_id === "string" && !!value.subject_id && value.operation === command.operation && value.subject_type === (command.operation === "test.result.compute" ? "test_result_projection" : "test_run"); }

@@ -14,7 +14,7 @@ export type CarriedSource = { artifact_id: string; expected_revision: number; ti
 type Category = { id: string; name: string };
 const failureMessage = (failure: unknown) => failure instanceof Error ? failure.message : "资料暂不可读。";
 const unavailable = (code: string | null) => ({
-  SOURCE_STALE: "固定版本已变化，请刷新后重新选择。", SOURCE_UNAVAILABLE: "来源已撤回或不可继续使用。", FORBIDDEN_SCOPE: "当前不可使用该来源。",
+  SOURCE_STALE: "版本已变化，请刷新后重新选择。", SOURCE_UNAVAILABLE: "来源已撤回或不可继续使用。", FORBIDDEN_SCOPE: "当前不可使用该来源。",
   ORIGINAL_SECURITY_BLOCKED: "安全扫描或解析尚未完成。", ORIGINAL_SECURITY_UNAVAILABLE: "安全记录待核对。",
 } as Record<string, string>)[code ?? ""] ?? "当前可用性待核对。";
 
@@ -98,7 +98,7 @@ export function PersonalAttachments({ api, principalId, value, onChange, open, o
     </Button>
     {open && <section className={picker.panel} aria-label="添加附件">
       <div className={picker.heading}><strong>添加附件</strong><Button type="button" variant="ghost" size="sm" onClick={() => onOpenChange(false)}>收起</Button></div>
-      <p className={picker.hint}>可选你有权读取的已登记原件，或上传新文件。原件仍归属所在品类，本次对话只携带你选的固定版本。</p>
+      <p className={picker.hint}>可选你有权读取的已登记原件，或上传新文件。原件仍归属所在品类，本次对话只带上你选的那一版。</p>
       {categories && categories.length > 0 && <label className={picker.hint}>新文件存放到
         <select value={target} disabled={disabled} onChange={event => setTarget(event.target.value)} aria-label="新文件存放的品类">
           {categories.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}

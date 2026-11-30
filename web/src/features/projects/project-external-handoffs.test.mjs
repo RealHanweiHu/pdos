@@ -101,7 +101,7 @@ test("saved authority snapshot, original material diagnostics and source kinds r
 
 test("sent, accepted and effective server states and covered ranges never derive from authorization or raw receipt outcomes", async t => {
   const env = environment(t), value = detail(); await ready(env, value); const before = clone(value.reading); assert.match(env.html(), /发送服务器阶段/); assert.match(env.html(), /接收服务器阶段/); assert.match(env.html(), /实际生效服务器阶段/); assert.match(env.html(), /部分范围/); assert.match(env.html(), /已拒绝/); assert.match(env.html(), /未记录/); assert.match(env.html(), /发送结果未知/); assert.match(env.html(), /阶段事实冲突/);
-  await click(env, "展开原回执历史"); await respond(env, historyPage(value)); assert.deepEqual(value.reading, before); assert.match(env.html(), /回执收件方与授权不一致|回执文件指纹与授权不一致/); assert.doesNotMatch(env.html(), /已完成全部交付|资格已批准|全部已生效/);
+  await click(env, "展开原回执历史"); await respond(env, historyPage(value)); assert.deepEqual(value.reading, before); assert.match(env.html(), /回执收件方与授权不一致|回执文件校验值与授权不一致/); assert.doesNotMatch(env.html(), /已完成全部交付|资格已批准|全部已生效/);
 });
 
 test("receipt pagination forwards sequence and appends all same-watermark history without recomputing stage status", async t => {

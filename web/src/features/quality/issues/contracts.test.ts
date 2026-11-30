@@ -30,7 +30,7 @@ test("canonical JSON ignores object key order while material target revision rem
   assert.notEqual(canonical({ id: "synthetic-issue", revision: 1 }), canonical({ id: "synthetic-issue", revision: 2 }));
 });
 test("missing committed receipt remains unresolved even if host unknown flag has not yet updated", () => {
-  assert.equal(unresolvedAction({ ...action, receipt: { outcome: "committed", receiptId: null, message: "合成缺失回执" } }), true);
+  assert.equal(unresolvedAction({ ...action, receipt: { outcome: "committed", receiptId: null, message: "合成缺失记录" } }), true);
   assert.equal(unresolvedAction({ ...action, receipt: { outcome: "unknown", receiptId: null, message: "合成未知" } }), true);
   assert.equal(unresolvedAction({ ...action, receipt: { outcome: "committed", receiptId: "synthetic-receipt", message: "合成已确认" } }), false);
 });

@@ -372,7 +372,7 @@ export function restoreMaterialCommand(
       (typeof p.confirmation_token !== "string" ||
         p.confirmation_token.length < 20))
   )
-    throw new Error("原请求与当前资料不一致，已停止保存。");
+    throw new Error("资料在你编辑期间有变化，已停止保存。请重新读取后再改。");
   return value as MaterialCommand;
 }
 

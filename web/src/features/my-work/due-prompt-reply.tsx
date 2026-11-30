@@ -52,7 +52,7 @@ export function DuePromptReply({
         "v1/commands",
         intakeSourceCommand(categoryId, productId, project.product_revision, contextualText, project.project.visibility),
       );
-      if (!receipt.subject_id) throw new Error("原文登记未取得确认回执，请重试。");
+      if (!receipt.subject_id) throw new Error("没能确认原文是否登记成功，请重试。");
       const intent = intakeStart(projectId, productId, { id: receipt.subject_id, revision: receipt.subject_revision || 1 }, skill);
       const started = await scoped<{ run_id?: string }>(intent.path, intent.body);
       if (!started.run_id) throw new Error("未能取得小Pai整理运行编号，请重试。");

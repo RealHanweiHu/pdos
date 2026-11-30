@@ -20,11 +20,11 @@ export function parseMcpPending(raw: string, category: string): McpCommand {
   const p = value.payload;
   if (value.operation === "mcp.connector.allow") {
     const p = value.payload;
-    if (typeof p.key !== "string" || !p.key || p.key.length > 160 || p.decision !== "批准" || typeof p.reason !== "string" || !p.reason.trim() || !Array.isArray(p.tools) || p.tools.length > 50 || !Array.isArray(p.remove_tools) || p.remove_tools.length > 50 || typeof p.approval_token !== "string" || p.approval_token.length < 20 || p.approval_token.length > 128) throw new Error("原 MCP 具名登记证明不完整。");
+    if (typeof p.key !== "string" || !p.key || p.key.length > 160 || p.decision !== "批准" || typeof p.reason !== "string" || !p.reason.trim() || !Array.isArray(p.tools) || p.tools.length > 50 || !Array.isArray(p.remove_tools) || p.remove_tools.length > 50 || typeof p.approval_token !== "string" || p.approval_token.length < 20 || p.approval_token.length > 128) throw new Error("MCP 登记记录不完整。");
   } else if (value.operation === "mcp.tool.grant") {
     const p = value.payload;
     if (!uuid(p.connector_id) || !uuid(p.grant_id) || typeof p.tool !== "string" || !p.tool || p.tool.length > 160 || typeof p.skill_key !== "string" || !p.skill_key || p.skill_key.length > 160 || typeof p.allow_external_write !== "boolean" || typeof p.confirmation_token !== "string" || p.confirmation_token.length < 20 || p.confirmation_token.length > 128 || p.active && (typeof p.connector_digest !== "string" || !/^[a-f0-9]{64}$/.test(p.connector_digest) || typeof p.expires_at !== "string" || !Number.isFinite(Date.parse(p.expires_at)))) throw new Error("原 MCP 工具授权证明不完整。");
-  } else throw new Error("原请求不属于 MCP 登记或授权。");
+  } else throw new Error("这条记录不是 MCP 登记或授权操作。");
   if (Object.prototype.hasOwnProperty.call(p, "tenant_id") || Object.prototype.hasOwnProperty.call(p, "actor_id")) throw new Error("原 MCP 请求包含无效身份范围。");
   return value;
 }

@@ -102,7 +102,7 @@ export function CategoryMetadataEditor({
       }>(`v1/categories/${categoryId}/metadata`, request);
       if (!live.current) return;
       if (!result.id || result.subject_id !== categoryId)
-        throw new Error("保存回执暂不可核对，请重试原请求。");
+        throw new Error("没能确认是否保存成功，请再试一次，不会重复保存。");
       setData({
         ...data,
         name: request.name,

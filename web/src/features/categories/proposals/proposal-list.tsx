@@ -28,7 +28,7 @@ const statusLabels: Record<string, string> = {
 const visibilityLabels: Record<string, string> = {
   private: "私有提案",
   category: "品类共享",
-  audience: "指定受众",
+  audience: "指定成员",
 };
 type Props = {
   compact?: boolean;

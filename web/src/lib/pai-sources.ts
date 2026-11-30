@@ -24,7 +24,7 @@ const nullableText = (value: unknown) => value === null || typeof value === "str
 const sameId = (a: unknown, b: unknown) => typeof a === "string" && typeof b === "string" ? a.toLowerCase() === b.toLowerCase() : a === b;
 const keys = (value: Record<string, unknown>, expected: string[]) => Object.keys(value).length === expected.length && expected.every(key => Object.hasOwn(value, key));
 const timestamp = (value: unknown): value is string => typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value));
-function invalid(): never { throw new Error("来源、固定版本或当前身份范围无法核对，请重新读取并选择。"); }
+function invalid(): never { throw new Error("来源、版本或当前身份范围无法核对，请重新读取并选择。"); }
 
 function expectedScope(scope: PaiSourcesScope): SourceScope {
   if (!object(scope) || !uuid(scope.principalId) || !uuid(scope.categoryId) || !nullableUuid(scope.productId) || !nullableUuid(scope.proposalId)) invalid();

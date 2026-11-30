@@ -40,8 +40,8 @@ test("opening reads only and explicit removal keeps the original key after a los
   const writes = [], calls = []; let state = initial;
   const c = session(async (path, body) => { calls.push({ path, body }); if (!body) return state; writes.push(structuredClone(body)); if (writes.length === 1) throw Error("response lost"); state = { ...initial, revision: 2, constraints: [] }; return state; });
   await c.settle(); assert.equal(writes.length, 0); assert.match(text(c.render()), /单位未知/);
-  await c.click("移除约束"); assert.match(text(c.render()), /修改结果待核对/);
-  await c.click("核对并重试原请求"); assert.equal(writes.length, 2); assert.deepEqual(writes[0], writes[1]);
+  await c.click("移除约束"); assert.match(text(c.render()), /没能确认修改是否成功/);
+  await c.click("再试一次"); assert.equal(writes.length, 2); assert.deepEqual(writes[0], writes[1]);
   assert.equal(writes[0].expected_revision, 1); assert.equal(writes[0].action, "remove_constraint");
   assert.equal(calls.at(-1).body, undefined); assert.match(text(c.render()), /第 2 版/);
   assert.doesNotMatch(text(c.render()), /约束：单位未知/);
@@ -75,7 +75,7 @@ test("explicit scope edits preserve the same full choice and request key after a
   c.props.background = true; await c.settle(); assert.equal(writes.length, 0);
   const control = nodes(c.render()).find(node => node.type?.name === "SearchScope");
   control.props.onChange({ scope: "current", include_customer_private: false }); await c.settle();
-  await c.click("核对并重试原请求");
+  await c.click("再试一次");
   assert.equal(writes.length, 2); assert.deepEqual(writes[0], writes[1]);
   assert.equal(writes[0].action, "set_search_scope"); assert.equal("item_id" in writes[0], false);
   assert.deepEqual(writes[0].search_preferences, { scope: "current", include_customer_private: false });
@@ -128,7 +128,7 @@ test("explicit refresh replaces a pending summary with the adopted receipt witho
   assert.match(text(c.render()), /待本人确认/);
   state = "adopted";
   await c.click("刷新携带内容");
-  assert.match(text(c.render()), /已采用.*回执 real-receipt/);
+  assert.match(text(c.render()), /已采用.*记录 real-receipt/);
   assert.doesNotMatch(text(c.render()), /待本人确认/);
   assert.ok(calls.every(call => call.body === undefined));
 });

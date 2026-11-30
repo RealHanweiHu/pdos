@@ -6,7 +6,7 @@ import { exactHandoffRef, handoffEventSource, handoffReads, handoffRefKey, hando
 export type LaunchApi = <T>(path: string, body?: unknown) => Promise<T>;
 export const launchOperations = ["test.run.plan", "verification.schedule.promise", "test.run.start"] as const;
 export type LaunchOperation = typeof launchOperations[number];
-export const launchNames: Record<LaunchOperation, string> = { "test.run.plan": "固定完整测试计划", "verification.schedule.promise": "品质具名承诺", "test.run.start": "具名实际开测" };
+export const launchNames: Record<LaunchOperation, string> = { "test.run.plan": "固定完整测试计划", "verification.schedule.promise": "品质承诺", "test.run.start": "实际开测" };
 export const launchCapabilityKeys: Record<LaunchOperation, string> = { "test.run.plan": "run_plan", "verification.schedule.promise": "schedule_promise", "test.run.start": "run_start" };
 export const launchRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 export const launchCapability = (value: unknown, key: string): boolean => launchRecord(value) && value[key] === true;
@@ -20,7 +20,7 @@ export const launchRefReads = (refs: DefinitionReference[]): SourceRead[] => lau
 export const launchRefs = (value: unknown): value is DefinitionReference[] => Array.isArray(value) && value.every(validHandoffRef);
 export const launchRevision = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) > 0;
 export const launchHash = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
-export function launchReason(value: string): string { const reason = value.trim(); if (!reason || reason.length > 2000) throw new Error("请填写本次具名核对原因，最多 2000 字。"); return reason; }
+export function launchReason(value: string): string { const reason = value.trim(); if (!reason || reason.length > 2000) throw new Error("请填写本次核对原因，最多 2000 字。"); return reason; }
 
 export type LaunchEventDraft = { occurredAt: string; timezone: string; reference: DefinitionReference | null };
 export const blankLaunchEvent = (): LaunchEventDraft => ({ occurredAt: "", timezone: "", reference: null });
@@ -69,7 +69,7 @@ export type LaunchCommand = { command_id: string; idempotency_key: string; produ
 export type PendingLaunch = { stage: "inputs" | "preview" | "execute"; command: LaunchCommand };
 export type LaunchPreview = { command: LaunchCommand; expires_at: string; review: Record<string, unknown> & { before: unknown; after: Record<string, unknown>; effect: string } };
 export function makeLaunchCommand(product: { id: string; revision: number }, operation: LaunchOperation, payload: Record<string, unknown>, reads: SourceRead[], commandId: string, key: string): LaunchCommand {
-  if (!launchOperations.includes(operation) || !product.id || !launchRevision(product.revision) || !commandId || !key) throw new Error("操作、型号范围或原请求标识尚不完整。");
+  if (!launchOperations.includes(operation) || !product.id || !launchRevision(product.revision) || !commandId || !key) throw new Error("操作、型号范围或操作编号不完整。");
   return { command_id: commandId, idempotency_key: key, product_id: product.id, expected_revision: product.revision, operation, payload, source_read_set: launchReads(reads) };
 }
 function normalizedPayload(value: unknown, field = ""): unknown {
@@ -93,7 +93,7 @@ export function validLaunchPreview(value: unknown, command: LaunchCommand, now =
 }
 export function launchError(failure: unknown, readOnly = false): { status?: number; message: string } {
   const value = launchRecord(failure) ? failure : {}, status = typeof value.status === "number" ? value.status : undefined;
-  return { status, message: readOnly ? "当前测试范围、资源或专业事实读取失败，请刷新核对；尚未发起新的提交。" : status === 401 || status === 403 ? "此操作的范围、具名职责或专业资格当前不可用，请刷新核对。" : [400, 404, 409, 410, 422].includes(status ?? 0) ? "当前请求、计划、来源、资格或资源窗口已不符合办理条件，请刷新后核对缺项。" : "尚未取得确定回执，请保留原命令、原标识与载荷核对，不另造一次操作。" };
+  return { status, message: readOnly ? "当前测试范围、资源或专业事实读取失败，请刷新核对；尚未发起新的提交。" : status === 401 || status === 403 ? "此操作的范围、职责或专业资格当前不可用，请刷新核对。" : [400, 404, 409, 410, 422].includes(status ?? 0) ? "当前请求、计划、来源、资格或资源窗口已不符合办理条件，请刷新后核对缺项。" : "没能确认是否办理成功。请再试一次，不会重复办理。" };
 }
 export type LaunchWork = { resourceFactId: string; planReason: string; references: DefinitionReference[] };
 export const blankLaunchWork = (): LaunchWork => ({ resourceFactId: "", planReason: "", references: [] });

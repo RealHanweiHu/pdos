@@ -16,7 +16,7 @@ export async function restoreProjectBuildDraft<T extends BuildLocal>(storage: St
   if (!saved) return null;
   const reading = await readProfessionalBuilds(api, productId, projectId);
   if (!active()) return null;
-  if (reading.incomplete || reading.unavailable > 0) throw new Error("旧草稿的项目范围尚未读全，已保留原请求。请重新读取后恢复。");
+  if (reading.incomplete || reading.unavailable > 0) throw new Error("旧草稿所属的项目范围没有读全，草稿还在。请重新读取后再恢复。");
   const allowed = new Set(reading.items.map(row => row.id));
   const pending = record(saved.pending) ? saved.pending : null;
   const payload = pending && record(pending.command) && record(pending.command.payload) ? pending.command.payload : pending && record(pending.request) ? pending.request : null;

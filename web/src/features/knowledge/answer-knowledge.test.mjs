@@ -91,7 +91,7 @@ test("structured-only real answer candidate uses native inputs then execute with
 });
 
 test("corrupt pending journal preserves the unknown request and stops new writes", async t => {
-  const storage = memory(); storage.setItem(`pdos.answer-knowledge.v1:${actor}:${category}:${run}:category.knowledge.add`, "{}"); const e = env(t, seed(), storage); await e.flush(); assert.equal(e.calls.length, 0); assert.match(e.html(), /存储暂不可用/);
+  const storage = memory(); storage.setItem(`pdos.answer-knowledge.v1:${actor}:${category}:${run}:category.knowledge.add`, "{}"); const e = env(t, seed(), storage); await e.flush(); assert.equal(e.calls.length, 0); assert.match(e.html(), /暂时不能暂存这次操作/);
   assert.equal(e.find(node => node.props?.onClick && label(node) === "保存知识")[0].props.disabled, true);
   assert.equal(lib.restoreAnswerKnowledge({}, category), null);
 });
@@ -160,8 +160,8 @@ test("exact successful gap recovery clears the journal without any replay and re
   const key = shareLib.knowledgeShareStorage(actor, root, run); storage.setItem(key, JSON.stringify(pending));
   const e = actionsEnv(t, { storage }); await e.flush();
   e.calls[0].resolve({ ...shareReceipt(pending.request), request_key: id(91) }); await e.flush();
-  assert.equal(storage.map.size, 1); assert.match(e.html(), /尚未核对/);
-  await e.click("读取原请求结果"); e.calls[1].resolve(shareReceipt(pending.request)); await e.flush();
+  assert.equal(storage.map.size, 1); assert.match(e.html(), /没能确认是否提交成功/);
+  await e.click("查看结果"); e.calls[1].resolve(shareReceipt(pending.request)); await e.flush();
   assert.equal(storage.map.size, 0); assert.ok(e.calls.every(call => call.route.endsWith("/gaps/recover")));
   assert.match(e.html(), /未再次提交/);
 });

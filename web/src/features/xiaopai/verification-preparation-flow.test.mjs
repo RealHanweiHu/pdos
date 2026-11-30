@@ -120,7 +120,7 @@ test("request recovery selects its original logical request even when another re
 });
 test("an uncommitted native request is replayed only by explicit click with exactly the same original body", async () => {
   storage.clear(); const p = port({ requestMode: "before_commit" }), view = panel(p.api);
-  try { await adopt(view); await view.click("创建复验请求"); const original = structuredClone(p.posts[1]); assert.equal(storage.size, 1); await view.click("核对原请求"); assert.equal(p.posts.length, 3); assert.deepEqual(p.posts[2], original); assert.equal(storage.size, 0); assert.match(view.text(), /打开复验请求/); } finally { view.unmount(); }
+  try { await adopt(view); await view.click("创建复验请求"); const original = structuredClone(p.posts[1]); assert.equal(storage.size, 1); await view.click("再试一次"); assert.equal(p.posts.length, 3); assert.deepEqual(p.posts[2], original); assert.equal(storage.size, 0); assert.match(view.text(), /打开复验请求/); } finally { view.unmount(); }
 });
 test("case action reads current project Builds before explicit selection and delegates one closed continuation intent", async () => {
   storage.clear(); const p = port(), started = [];

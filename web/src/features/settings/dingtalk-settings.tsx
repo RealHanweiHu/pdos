@@ -74,14 +74,14 @@ export function DingTalkSettings({ principalId, api = browserApi }: { principalI
     if (!active.current) return;
     if (original.path.endsWith("/revoke")) {
       const row = value as { binding_id?: string; active?: boolean };
-      if (row.binding_id !== original.body.binding_id || row.active !== false) throw new Error("撤绑回执尚未核实，请保留原请求。");
+      if (row.binding_id !== original.body.binding_id || row.active !== false) throw new Error("没能确认是否撤绑成功，请再试一次，不会重复办理。");
     } else if (original.path.endsWith("/confirm")) {
       const row = value as { consent_id?: string; state?: string };
-      if (!row.consent_id || !row.state) throw new Error("分享受理回执尚未核实，请保留原请求。");
+      if (!row.consent_id || !row.state) throw new Error("没能确认分享是否已受理，请再试一次，不会重复分享。");
       setPreview(null);
     }
     sessionStorage.removeItem(pendingKey(principalId));
-    setPending(null); setNotice(original.path.endsWith("/confirm") ? "分享已受理；请读取投递回执核对实际结果。" : "已撤销绑定，未完成的工作将按原守卫取消。");
+    setPending(null); setNotice(original.path.endsWith("/confirm") ? "分享已受理；实际是否送达请查看投递结果。" : "已撤销绑定，未完成的工作将按原守卫取消。");
     await refresh();
   }
   function revoke(row: DingBinding) {
@@ -206,13 +206,13 @@ export function DingTalkSettings({ principalId, api = browserApi }: { principalI
       </div></details>
       <details><summary>将已有回答分享到原群</summary><div className="mt-3 space-y-3"><p className="subtle">只处理本人在该群发起的原运行。默认分享正文与 PDOS 继续链接；客户来源派生内容仅给本地链接。</p>
         <label className="block text-sm">原运行 ID<input className="mt-1 block w-full rounded-lg border p-2" value={runId} onChange={e => { setRunId(e.target.value); setPreview(null); }}/></label>
-        <label className="flex gap-2 text-sm"><input type="checkbox" checked={quotes} disabled={!reading.group_citations_available || disabled} onChange={e => { setQuotes(e.target.checked); setPreview(null); }}/>包括引文面板</label>{!reading.group_citations_available && <p className="subtle">当前协议无法核实全员受众，不能分享引文面板。</p>}
+        <label className="flex gap-2 text-sm"><input type="checkbox" checked={quotes} disabled={!reading.group_citations_available || disabled} onChange={e => { setQuotes(e.target.checked); setPreview(null); }}/>包括引文面板</label>{!reading.group_citations_available && <p className="subtle">当前协议下无法确认群里所有人都有权查看，不能分享引文面板。</p>}
         <Button variant="outline" disabled={disabled || !reading.configured} onClick={() => void work(async () => { const value = await api<unknown>("v1/personal/dingtalk/share/preview", { run_id: runId, include_citations: quotes }); if (active.current) setPreview(parseDingPreview(value, runId, window.location.origin)); })}>预览原群实际分享内容</Button>
         {preview && <div className="rounded-lg border p-3 space-y-3"><p className="text-sm">目标群：{preview.payload.target_id}</p><p className="whitespace-pre-wrap">{preview.payload.text}</p><p className="break-all text-sm">{preview.payload.url}</p>{preview.payload.citations?.map((c, i) => <blockquote className="border-l-2 pl-3" key={i}>{c.title}<p>{c.quote}</p></blockquote>)}{preview.withheld_reason && <p className="subtle">正文已按当前来源边界收起：{preview.withheld_reason}</p>}<Button disabled={disabled} onClick={() => void work(() => submit({ path: "v1/personal/dingtalk/share/confirm", body: { run_id: preview.run_id, include_citations: quotes, preview_digest: preview.preview_digest, request_key: crypto.randomUUID() } }))}>确认将此预览发到原群</Button></div>}
       </div></details>
     </>}
-    {pending && <div className="space-y-2"><p>原操作尚未取得匹配回执。不会创建新的分享或撤绑请求。</p><Button disabled={busy} variant="outline" onClick={() => void work(() => submit(pending))}>核对并重试原请求</Button></div>}
-    <div className="space-y-3"><Button variant="outline" disabled={busy} onClick={() => void work(async () => { const v = await api<{ items: Receipt[] }>("v1/personal/dingtalk/deliveries"); if (!Array.isArray(v.items)) throw new Error("投递回执尚未核实。"); if (active.current) setReceipts(v.items); })}>读取本人投递回执</Button>
+    {pending && <div className="space-y-2"><p>没能确认上一次操作是否成功。不会另外发起新的分享或撤绑。</p><Button disabled={busy} variant="outline" onClick={() => void work(() => submit(pending))}>再试一次</Button></div>}
+    <div className="space-y-3"><Button variant="outline" disabled={busy} onClick={() => void work(async () => { const v = await api<{ items: Receipt[] }>("v1/personal/dingtalk/deliveries"); if (!Array.isArray(v.items)) throw new Error("没能确认是否已投递。"); if (active.current) setReceipts(v.items); })}>查看我的投递结果</Button>
       {receipts && <ul className="space-y-2">{receipts.map(row => <li className="rounded-lg border p-3 space-y-1" key={row.delivery_id}><p>{row.phase} · {stateName[row.state] ?? "状态待核对"} · 发送尝试 {row.attempts}</p>{row.error_code && <p className="subtle">{row.error_code}</p>}{["unknown", "sending"].includes(row.state) && <Button size="sm" variant="outline" disabled={busy} onClick={() => void work(async () => { const next = await api<Receipt>(`v1/personal/dingtalk/deliveries/${row.delivery_id}/reconcile`, {}); if (next.delivery_id !== row.delivery_id) throw new Error("核对结果不属于原投递。"); setReceipts(old => old?.map(r => r.delivery_id === next.delivery_id ? next : r) ?? null); })}>只核对原投递结果</Button>}</li>)}</ul>}
     </div>
   </section>;

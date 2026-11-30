@@ -63,8 +63,8 @@ test("unknown message outcome preserves the exact original request for explicit 
  button(tree,"发起聊天").props.onClick();tree=app.render();app.mount();await tick();tree=app.render();
  const checkbox=elements(tree,node=>node.type==="input"&&node.props.type==="checkbox")[0];assert.ok(checkbox);checkbox.props.onChange({target:{checked:true}});
  field(tree,"标题").props.onChange({target:{value:"合成协作"}});field(tree,"消息").props.onChange({target:{value:"合成消息"}});tree=app.render();
- const form=elements(tree,node=>node.type==="form")[0];form.props.onSubmit({preventDefault(){}});await tick();tree=app.render();assert.equal(sent.length,1);assert.ok([...saved.values()][0].includes("合成消息"));assert.ok(button(tree,"按原请求重试"));
- failed=false;button(tree,"按原请求重试").props.onClick();await tick();app.render();assert.equal(sent.length,2);assert.deepEqual(sent[0],sent[1]);assert.equal(saved.size,0);app.unmount();
+ const form=elements(tree,node=>node.type==="form")[0];form.props.onSubmit({preventDefault(){}});await tick();tree=app.render();assert.equal(sent.length,1);assert.ok([...saved.values()][0].includes("合成消息"));assert.ok(button(tree,"再试一次"));
+ failed=false;button(tree,"再试一次").props.onClick();await tick();app.render();assert.equal(sent.length,2);assert.deepEqual(sent[0],sent[1]);assert.equal(saved.size,0);app.unmount();
 });
 test("permission loss clears pending requests and hides message bodies",async()=>{
  const saved=storage();let fail=false;

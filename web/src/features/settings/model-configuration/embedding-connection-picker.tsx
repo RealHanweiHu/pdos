@@ -22,7 +22,7 @@ export function EmbeddingConnectionEditor({ disabled = false, onSave, onCancel }
     catch (failure) {
       if (epoch.current !== current) return;
       const status = (failure as { status?: number }).status;
-      if (status === undefined || status >= 500) { setPending(request); setError("安全保存结果尚未确认，保留原请求可再次核对。刷新后先查看已保存连接。"); }
+      if (status === undefined || status >= 500) { setPending(request); setError("没能确认是否保存成功，可以再试一次。刷新后请先查看已保存的连接。"); }
       else { setPending(null); setError(status === 403 ? "当前没有保存连接的管理员权限。" : "保存未完成，请核对连接、价格与服务器安全存储。"); }
     } finally { locked.current = false; if (epoch.current === current) setBusy(false); }
   }
@@ -37,7 +37,7 @@ export function EmbeddingConnectionEditor({ disabled = false, onSave, onCancel }
     <div className="grid min-w-0 gap-3 sm:grid-cols-2">
       <fieldset disabled={unavailable} className="contents">
         {([{ key: "name", label: "显示名称", max: 120, required: false }, { key: "model", label: "Embedding 模型 ID", max: 160, required: true }, { key: "base", label: "Embedding 基础 URL", max: 500, required: true }, { key: "version", label: "模型版本", max: 160, required: true }] as const).map(field => <label key={field.key} className="grid min-w-0 gap-1 text-sm" htmlFor={`${prefix}-${field.key}`}>{field.label}<input className={inputClass} id={`${prefix}-${field.key}`} type={field.key === "base" ? "url" : "text"} required={field.required} maxLength={field.max} autoComplete="off" value={form[field.key]} onChange={event => change(field.key, event.target.value)}/>{field.key === "base" && <span className="text-xs text-muted-foreground">填写基础地址，不含 /embeddings。</span>}</label>)}
-        <label className="grid min-w-0 gap-1 text-sm sm:col-span-2" htmlFor={`${prefix}-key`}>独立 API Key<input className={inputClass} id={`${prefix}-key`} required type="password" maxLength={8192} autoComplete="new-password" spellCheck={false} value={form.key} onChange={event => change("key", event.target.value)}/><span className="text-xs text-muted-foreground">密钥不进入配置预览、历史、回执或本地恢复记录。</span></label>
+        <label className="grid min-w-0 gap-1 text-sm sm:col-span-2" htmlFor={`${prefix}-key`}>独立 API Key<input className={inputClass} id={`${prefix}-key`} required type="password" maxLength={8192} autoComplete="new-password" spellCheck={false} value={form.key} onChange={event => change("key", event.target.value)}/><span className="text-xs text-muted-foreground">密钥不会出现在配置预览、历史、记录或浏览器暂存里。</span></label>
         <details className="space-y-3 sm:col-span-2"><summary className="cursor-pointer text-sm">Embedding 价格与计量（USD）</summary><div className="mt-3 space-y-3"><label className="flex items-center gap-2 text-sm" htmlFor={`${prefix}-priced`}><input id={`${prefix}-priced`} type="checkbox" checked={form.priced} onChange={event => change("priced", event.target.checked)}/>同时保存已核对的计量资料</label><p className="text-xs text-muted-foreground">不填可先保存连接；启用索引前须有有效计量。本次核对有效期为 30 天。Embedding 只计输入 tokens 和请求费用。</p>{form.priced && <>
           <label className="grid gap-1 text-sm" htmlFor={`${prefix}-source`}>价格与计费依据<input className={inputClass} id={`${prefix}-source`} required maxLength={2000} value={form.source} onChange={event => change("source", event.target.value)}/></label>
           <div className="grid gap-3 sm:grid-cols-2">{([{ key: "inputRate", label: "输入 / 百万 tokens（USD）" }, { key: "requestFee", label: "每次请求费用（USD）" }, { key: "byteBound", label: "每 UTF-8 字节的 token 上界" }, { key: "framing", label: "额外封装 token 上界" }] as const).map(field => <label key={field.key} className="grid gap-1 text-sm" htmlFor={`${prefix}-${field.key}`}>{field.label}<input className={inputClass} id={`${prefix}-${field.key}`} type="number" required min={field.key === "byteBound" ? 1 : 0} step={field.key === "framing" ? 1 : "any"} value={form[field.key]} onChange={event => change(field.key, event.target.value)}/></label>)}</div>
@@ -76,7 +76,7 @@ export function EmbeddingConnectionPicker({ api, disabled, onChoose, onEditingCh
       const result = await api<ModelConnection>("v1/model-connections", request);
       const saved = embeddingConnectionFrom(result);
       if (!saved) throw new Error("未取得匹配的公开连接信息，请核对原保存请求。");
-      if (saved.base_url.replace(/\/+$/, "") !== request.metadata.base_url || saved.model !== request.metadata.model || saved.model_version !== request.metadata.model_version) throw new Error("保存回执与原连接配置不一致，请核对原请求。");
+      if (saved.base_url.replace(/\/+$/, "") !== request.metadata.base_url || saved.model !== request.metadata.model || saved.model_version !== request.metadata.model_version) throw new Error("返回的保存结果与你填写的连接配置对不上，请再试一次。");
       if (epoch.current !== current) return;
       setConnections(rows => [...rows.filter(row => row.id !== saved.id), saved]); setSelected(saved.id); setAdding(false); onEditingChange(false); setNotice("独立连接已安全保存，当前聊天模型保持原选择。已带入配置表单；填写维度后再预览确认。"); onChoose(embeddingConnectionMetadata(saved));
     }}/>}

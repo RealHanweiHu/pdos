@@ -70,7 +70,7 @@ export function usePersonalProjectWork(api: PersonalProjectWorkApi, principalId:
     try {
       const page = parsePersonalProjectWork(await api<unknown>(personalProjectWorkPath(queue, cursor)), principalId, queue);
       if (generation !== epoch.current) return;
-      if ((page.next_cursor !== null && (page.next_cursor === cursor || current.cursors.includes(page.next_cursor))) || page.items.some(v => current.items.some(old => old.id === v.id))) throw new Error("分页返回了重复游标或记录，已保留原页，请刷新或重试。");
+      if ((page.next_cursor !== null && (page.next_cursor === cursor || current.cursors.includes(page.next_cursor))) || page.items.some(v => current.items.some(old => old.id === v.id))) throw new Error("翻页时读到了重复的记录，已保留当前页，请刷新或重试。");
       const items = [...current.items, ...page.items];
       if (page.total_records < items.length) throw new Error("队列数量已变化，已保留原页，请刷新重读。");
       setStored({ ...current, status: "ready", items, totalRecords: page.total_records, asOf: page.as_of, nextCursor: page.next_cursor, cursors: [...current.cursors, cursor], loadingMore: false, moreError: "" });

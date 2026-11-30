@@ -24,7 +24,7 @@ export const professionalViews = {
   issues: { title: "问题与变更", description: "从现象和原始依据出发，追踪原因、措施、专业决定与复验。", panels: [
     ["quality", "问题与分诊"], ["followup", "原因与措施"], ["changes", "变更与实施"],
   ] },
-  review: { title: "评审与交付", description: "核对固定版本、用途、例外与专业结论，完成具名办理。", panels: [
+  review: { title: "评审与交付", description: "核对版本、用途、例外与专业结论，完成办理。", panels: [
     ["packages", "发布与交付包"], ["exceptions", "例外与决定"], ["external", "外部移交"],
   ] },
   feedback: { title: "现场反馈", description: "保留现场现象和原始依据，跟进分诊与后续改进。", panels: [["field", "反馈"]] },

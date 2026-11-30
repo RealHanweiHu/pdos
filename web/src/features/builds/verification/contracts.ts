@@ -228,7 +228,7 @@ export function handoffProblems(request: VerificationRequest, samples: SampleRef
     const cumulative = mergeCoverage(request.acceptedCoverage, coverage);
     const omitted = request.offeredCoverage?.pairs.filter(pair => !cumulative.pairs.some(value => pairKey(value) === pairKey(pair))) ?? [];
     if (omitted.some(pair => !returnedItems.some(item => item.kind === "coverage" && item.id === pairKey(pair)))) problems.push("部分接收须为未接收样件与测试项逐项记录原因和下一责任人。");
-    if (coverageGaps(request, samples, cumulative).length > 0 && (!(partialReason || returnedItems[0]?.reason)?.trim() || !(nextOwnerId || returnedItems[0]?.nextOwnerId)?.trim())) problems.push("原请求数量或模穴仍有差距，须明确部分接收原因与下一责任人。");
+    if (coverageGaps(request, samples, cumulative).length > 0 && (!(partialReason || returnedItems[0]?.reason)?.trim() || !(nextOwnerId || returnedItems[0]?.nextOwnerId)?.trim())) problems.push("数量或模穴与申请时相比仍有差距，须写明部分接收的原因和下一责任人。");
   }
   return Array.from(new Set(problems));
 }
@@ -237,8 +237,8 @@ export function measurementProblems(measurement: MeasurementInput, run: TestRun,
   const problems: string[] = [];
   const sample = run.samples.find(item => item.id === measurement.sample.id);
   const item = request.testItems.find(item => item.id === measurement.testItemId);
-  if (!sample || canonical(sample) !== canonical(measurement.sample)) problems.push("测量样件或实际配置与 Run 固定版本不一致。");
-  if (!item || !run.coverage.pairs.some(pair => pair.sampleId === measurement.sample.id && pair.testItemId === measurement.testItemId)) problems.push("测量样件与测试项不在 Run 精确覆盖范围内。");
+  if (!sample || canonical(sample) !== canonical(measurement.sample)) problems.push("测量的样件或实际配置与这次测试登记的版本不一致。");
+  if (!item || !run.coverage.pairs.some(pair => pair.sampleId === measurement.sample.id && pair.testItemId === measurement.testItemId)) problems.push("测量的样件与测试项不在这次测试的范围内。");
   if (measurement.method && item && canonical(measurement.method) !== canonical({ id: item.method.id, revision: item.method.revision })) problems.push("测量方法版本与固定测试项不一致。");
   const fields: MissingMeasurementField[] = ["rawValue", "unit", "conditions", "equipment", "environment", "method", "sourcePosition", "observedAt", "originalTimezone"];
   for (const field of fields) {
@@ -268,7 +268,7 @@ export function mergeCoverage(previous: Coverage | null, current: Coverage): Cov
 
 export function startProblems(data: Pick<RunStartIntent, "time" | "execution">, context: VerificationContext): string[] {
   const problems: string[] = [];
-  if (!context.executor || data.execution.executorId !== context.executor.id) problems.push("开测执行人须为服务器绑定的当前具名身份。");
+  if (!context.executor || data.execution.executorId !== context.executor.id) problems.push("开测执行人须是当前登录的本人。");
   problems.push(...eventTimeProblems(data.time, "真实开始"));
   if (!context.startResources.equipment.some(value => canonical(value) === canonical(data.execution.equipment)) || !context.startResources.calibration.some(value => canonical(value) === canonical(data.execution.calibration))) problems.push("设备与校准须选择服务器当前可见的固定来源版本。");
   if (!data.execution.environment.trim() || !data.execution.conditions.trim()) problems.push("真实环境与工况须明确记录。");

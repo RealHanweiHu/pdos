@@ -43,7 +43,7 @@ export function segmentCommand(data: CompetitorAssignment, selected: Pick<FixedS
   if (!data.can_edit || !data.competitor.content) throw new Error("当前竞品不可编辑，请重新读取权限与来源。");
   const pairs = new Map([...data.selected_segments, ...data.segments].map(item => [segmentKey(item), item]));
   const seen = new Set<string>();
-  for (const item of selected) { const key = segmentKey(item); if (!pairs.has(key) || seen.has(key)) throw new Error("请选择当前读集提供的固定细分版本。"); seen.add(key); }
+  for (const item of selected) { const key = segmentKey(item); if (!pairs.has(key) || seen.has(key)) throw new Error("请从当前列出的细分里选择。"); seen.add(key); }
   return { command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(), category_id: data.category_id, product_id: null, operation: "category.knowledge.add", expected_revision: data.competitor.version, source_read_set: [], payload: {
     kind: "competitor", content: { ...structuredClone(data.competitor.content), segment_refs: selected.map(({ entry_id, version }) => ({ entry_id, version })) }, regions: structuredClone(data.competitor.regions), source_refs: structuredClone(data.competitor.source_refs), supersedes: { lineage_id: data.competitor.lineage_id, expected_version: data.competitor.version },
   } };
@@ -80,11 +80,11 @@ export function persistSegmentJournal(storage: Storage, command: SegmentCommand,
   const existing = storage.getItem(key);
   if (existing && canonical(readSegmentJournal(existing, principalId, command.category_id, lineageId)) !== canonical(command)) throw new Error("尚有原保存请求待核对，未发送新请求。");
   storage.setItem(key, serialized);
-  if (storage.getItem(key) !== serialized) throw new Error("无法保存原请求，尚未发送；请恢复会话存储后重试。");
+  if (storage.getItem(key) !== serialized) throw new Error("浏览器没能暂存这次操作，所以还没有发送。请检查浏览器的存储设置后重试。");
 }
 export function clearSegmentJournal(storage: Storage, command: SegmentCommand, principalId: string): void {
   const key = segmentJournalKey(principalId, command.category_id, command.payload.supersedes.lineage_id), existing = storage.getItem(key);
-  if (existing && canonical(readSegmentJournal(existing, principalId, command.category_id, command.payload.supersedes.lineage_id)) !== canonical(command)) throw new Error("另有原请求待核对，已保留恢复记录。");
+  if (existing && canonical(readSegmentJournal(existing, principalId, command.category_id, command.payload.supersedes.lineage_id)) !== canonical(command)) throw new Error("还有一次操作没有结果，请先处理它。");
   storage.removeItem(key);
-  if (storage.getItem(key) !== null) throw new Error("成功回执已取得，原请求恢复记录暂未清理。");
+  if (storage.getItem(key) !== null) throw new Error("已办理成功。浏览器里暂存的操作记录还没清掉，不影响结果。");
 }

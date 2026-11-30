@@ -52,7 +52,7 @@ export function summarizeGatePreflight(data: Governance): GatePreflightSummary |
     ? `\n本阶段显式冻结点：${freezePoints.map(fp => `「${fp.name}」（${fp.scope}）`).join("；")}。`
     : "";
   const gaps = [
-    ...(specUnfrozen ? ["产品规格定义尚未完成具名冻结"] : []),
+    ...(specUnfrozen ? ["产品规格定义尚未完成冻结"] : []),
     ...(baselineUnapproved ? [`当前计划 v${data.plan!.revision} 尚未批准为 G1 基线`] : []),
     ...blockedChecks.map(c => `[阻塞] ${c.label}：${c.detail}`),
     ...unknownChecks.map(c => `[待补齐] ${c.label}：${c.detail}`),
@@ -62,7 +62,7 @@ export function summarizeGatePreflight(data: Governance): GatePreflightSummary |
     ? `请对本项目当前阶段「${data.current_stage.name}」（stage_id=${data.current_stage.id}, governance_revision=${data.revision}）执行门禁评审预检与缺口追讨：\n` +
       gaps.map((line, idx) => `${idx + 1}. ${line}`).join("\n") +
       freezeSuffix +
-      "\n请先用 work.task.read 与 work.reference.checklist.read 核查在途任务和交付证据缺口，为缺失成果准备追讨任务候选（T0/T1），并汇总本阶段门禁评审准备清单（阶段提交与具名批准仍由本人确认）。"
+      "\n请先用 work.task.read 与 work.reference.checklist.read 核查在途任务和交付证据缺口，为缺失成果准备追讨任务候选（T0/T1），并汇总本阶段门禁评审准备清单（阶段提交与批准仍由本人确认）。"
     : `当前阶段「${data.current_stage.name}」（stage_id=${data.current_stage.id}, governance_revision=${data.revision}）各项出口条件与评审指标已就绪${freezeSuffix ? `。${freezeSuffix.trim()}` : ""}，请帮我核对证据版本新鲜度并起草 work.stage.review.submit 阶段评审提交说明候选（T1）。`;
   return {
     stageName: data.current_stage.name,

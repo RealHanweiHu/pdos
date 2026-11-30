@@ -26,7 +26,7 @@ test("incomplete documentation can be offered, while acceptance still blocks aff
 
 test("accepting every offered pair still requires a reason for remaining original quantity gaps", () => {
   const limited = { ...request, testItems: [{ ...request.testItems[0], method: { ...request.testItems[0].method, sampleQuantity: 2, cavities: ["1", "2"] } }], documents: [request.documents[0]], offeredCoverage: coverageA };
-  assert.match(handoffProblems(limited, [sampleA], coverageA, [], "handoff.accept").join(" "), /数量或模穴仍有差距/);
+  assert.match(handoffProblems(limited, [sampleA], coverageA, [], "handoff.accept").join(" "), /数量或模穴与申请时相比仍有差距/);
   assert.deepEqual(handoffProblems(limited, [sampleA], coverageA, [], "handoff.accept", "真实样件按明确部分范围接收", "next-person"), []);
 });
 
@@ -70,7 +70,7 @@ test("rejected ports, enlarged scopes and changed pair scopes block confirmation
 test("measurement preserves its raw string and validates exact sample and method versions", () => {
   assert.deepEqual(measurementProblems(measurement, run, request), []);
   assert.equal(measurement.rawValue, "001.2300");
-  assert.match(measurementProblems({ ...measurement, sample: { ...sampleA, actualConfiguration: { id: "actual-a", revision: 4 } } }, run, request).join(" "), /固定版本/);
+  assert.match(measurementProblems({ ...measurement, sample: { ...sampleA, actualConfiguration: { id: "actual-a", revision: 4 } } }, run, request).join(" "), /版本/);
   assert.match(measurementProblems({ ...measurement, method: { id: "method-a", revision: 2 } }, run, request).join(" "), /方法版本/);
 });
 
@@ -122,6 +122,6 @@ test("real event times need offset, original timezone and a fixed source", () =>
 test("named start binds the current server actor and server resource versions", () => {
   const execution = { equipment: context.startResources.equipment[0], calibration: context.startResources.calibration[0], executorId: "server-human", environment: "23℃", conditions: "干燥" };
   assert.deepEqual(startProblems({ time: eventTime, execution }, context), []);
-  assert.match(startProblems({ time: eventTime, execution: { ...execution, executorId: "payload-admin" } }, context).join(" "), /当前具名身份/);
+  assert.match(startProblems({ time: eventTime, execution: { ...execution, executorId: "payload-admin" } }, context).join(" "), /当前登录的本人/);
   assert.match(startProblems({ time: eventTime, execution: { ...execution, calibration: { ...execution.calibration, revision: 2 } } }, context).join(" "), /固定来源版本/);
 });

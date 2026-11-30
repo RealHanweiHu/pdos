@@ -62,7 +62,7 @@ export function ruleItemText(rule: BomRule, item: RuleItem): string {
   if (rule.code === "duplicate_designator") return `${item.designator}：${(item.lines ?? []).map(place).join("、")}`;
   if (rule.code === "designator_quantity_mismatch") return `${place(item)}：用量 ${item.quantity}，位号 ${item.designators} 个`;
   if (rule.code === "missing_unit") return `${place(item)}：${item.level === "fail" ? "有用量但没有单位" : "用量与单位都未知"}`;
-  if (rule.code === "unqualified_alternate") return `${place(item)}：替代料 ${item.alternate}${item.approval === "not_connected" ? "（批准记录未接入）" : "未经具名批准，齐套不计入"}`;
+  if (rule.code === "unqualified_alternate") return `${place(item)}：替代料 ${item.alternate}${item.approval === "not_connected" ? "（批准记录未接入）" : "未经批准，齐套不计入"}`;
   if (rule.code === "quantity") return `${place(item)}：${item.problem === "unknown" ? "用量未知" : item.problem === "non_positive" ? `数量 ${item.value} 不是正数` : `数量 ${item.value} 无法识别`}`;
   return place(item);
 }

@@ -49,7 +49,7 @@ function SimilarHistoryReading({ api, productId, issueId, changeId, versionId, o
           setPending(null); setReading(null);
           setError(status === 409 ? "候选已变化，请重新查找后选择。" : "当前访问不可用，已隐藏原相似记录。");
         }
-        setNotice(failure instanceof Error ? failure.message : "反馈尚未记录，可重试原请求。");
+        setNotice(failure instanceof Error ? failure.message : "反馈还没有记下，可以再试一次。");
       }
       return false;
     } finally { lock.current = false; if (mounted.current) setBusy(false); }

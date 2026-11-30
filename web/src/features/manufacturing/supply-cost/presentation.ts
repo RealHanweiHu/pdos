@@ -18,7 +18,7 @@ export function selectablePools(pools: PoolChoice[], materialId: string) {
 export function checkPreview(preview: SupplyEntryPreview, draft: SupplyDraft, binding: BasisBindingView, now = Date.now()): void {
   if (!preview.review_id || !preview.confirmation_token || !/^[a-f0-9]{64}$/.test(preview.binding_sha256)) throw new Error("预览不完整，尚未提交，请重试。");
   if (!Number.isFinite(Date.parse(preview.expires_at)) || Date.parse(preview.expires_at) <= now) throw new Error("预览已过期，请重新预览。");
-  if (preview.basis_binding.basis_sha256 !== binding.basis_sha256 || preview.basis_binding.demand_sha256 !== binding.demand_sha256) throw new Error("Build 或需求已变化，请刷新。");
+  if (preview.basis_binding.basis_sha256 !== binding.basis_sha256 || preview.basis_binding.demand_sha256 !== binding.demand_sha256) throw new Error("轮次或需求已变化，请刷新。");
   if (preview.basis_binding.basis.build.ref.sha256 !== binding.basis.build.ref.sha256 || preview.basis_binding.basis.bom.ref.sha256 !== binding.basis.bom.ref.sha256 || preview.basis_binding.basis.bom.engineering_configuration.sha256 !== binding.basis.bom.engineering_configuration.sha256 || preview.basis_binding.manufacturing_configuration.sha256 !== binding.manufacturing_configuration.sha256) throw new Error("配置或来源已变化，请刷新。");
   if (preview.source.source_id !== draft.source_id || preview.source.version !== draft.source_revision || preview.source.state !== "current") throw new Error("来源已变化或不可用，请重新选择。");
   if (preview.source.valid_until !== null && (!Number.isFinite(Date.parse(preview.source.valid_until)) || Date.parse(preview.source.valid_until) <= now)) throw new Error("来源已过期，请重新预览。");

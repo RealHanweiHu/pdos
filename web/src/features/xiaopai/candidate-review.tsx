@@ -8,7 +8,7 @@ import { candidateLabels, type CandidatePreview } from "@/lib/domain-candidate";
 const fields: Record<string, string> = {
   payload: "本次内容", product_name: "型号", variant_name: "变体", platform: "平台",
   operation: "办理类型",
-  reviewer_id: "具名评审人", no_alternative_reason: "无替代方案的理由",
+  reviewer_id: "评审人", no_alternative_reason: "无替代方案的理由",
   new_platform: "新建平台", code: "编号", name: "名称", title: "名称", description: "说明",
   compatibility: "兼容范围", platform_version: "平台版本", reason: "原因", effect: "本次影响",
   action: "动作", next_link_version: "新关联版本", expected_link_version: "原关联版本",
@@ -30,7 +30,7 @@ const fields: Record<string, string> = {
   fact_summary: "本期进展", next_steps: "下一步", task_refs: "引用任务版本",
   declaration: "申报内容", project: "项目",
 };
-const values: Record<string, string> = { ...candidateLabels, attach: "关联", detach: "解除", unknown: "未知", ai_draft: "AI 草稿", known: "已知", upsert: "新增或修订", remove: "移除", new_product: "自主新品", customer_requirement: "客户需求", derivative: "派生迭代", private: "私有", category: "品类授权成员", section: "说明章节", option: "备选方案", spec: "规格要求", new: "新方案", do_nothing: "保持现状", worth_it: "立项价值", number: "数值", boolean: "是或否", decided: "已作产品决定", open: "待处理", human: "具名人员" };
+const values: Record<string, string> = { ...candidateLabels, attach: "关联", detach: "解除", unknown: "未知", ai_draft: "AI 草稿", known: "已知", upsert: "新增或修订", remove: "移除", new_product: "自主新品", customer_requirement: "客户需求", derivative: "派生迭代", private: "私有", category: "品类授权成员", section: "说明章节", option: "备选方案", spec: "规格要求", new: "新方案", do_nothing: "保持现状", worth_it: "立项价值", number: "数值", boolean: "是或否", decided: "已作产品决定", open: "待处理", human: "本人说明" };
 const internal = new Set(["confirmation_token", "prepared_by_run_id", "candidate_digest", "prepared_event_id"]);
 const enumerated = new Set(["operation", "action", "availability", "item_status", "origin", "kind", "visibility", "value_type", "nature", "status", "entry_kind", "target_kind", "type"]);
 export function display(value: unknown): unknown {
@@ -51,7 +51,7 @@ export function platformReview(preview: CandidatePreview) {
   return <div className="space-y-2"><p>{String(review.product_name ?? "当前型号")}{typeof review.variant_name === "string" && ` / ${review.variant_name}`}</p>{detail(review.platform)}<p>动作：{payload.action === "detach" ? "解除关联" : "关联平台"}</p><p>兼容范围：{typeof payload.compatibility === "string" && payload.compatibility || "待确认"}</p><p>平台版本：{typeof payload.platform_version === "string" && payload.platform_version || "待确认"}</p><p>原因：{String(payload.reason ?? "未填写")}</p><p className="subtle">{String(review.effect ?? "核对本次保存范围。")}</p></div>;
 }
 export function snapshotReview(review: Record<string, unknown>) {
-  return <div className="space-y-2 break-words"><p className="font-medium">{String(review.title ?? "实际读取的来源")}</p><p className="subtle">{String(review.url ?? "")}</p><p>保存范围：{review.visibility === "private" ? "原私有上下文受众" : review.visibility === "category" ? "当前品类授权成员" : "范围待核对"}</p><p>{String(review.effect ?? "登记原研究快照，保留小Pai来源与本人确认。")}</p></div>;
+  return <div className="space-y-2 break-words"><p className="font-medium">{String(review.title ?? "实际读取的来源")}</p><p className="subtle">{String(review.url ?? "")}</p><p>保存范围：{review.visibility === "private" ? "原来能看到的人" : review.visibility === "category" ? "当前品类授权成员" : "范围待核对"}</p><p>{String(review.effect ?? "登记原研究快照，保留小Pai来源与本人确认。")}</p></div>;
 }
 /** D715: what reads differently after an expired preview was checked again. Nothing is saved until the person confirms once more. */
 export function ReviewChangeList({ changes }: { changes: { key: string; before: unknown; after: unknown }[] }) {

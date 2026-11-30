@@ -62,7 +62,7 @@ export function validEmbeddingPreview(value: unknown, original: EmbeddingCommand
 }
 export function parseEmbeddingPending(raw: string, categoryId: string): EmbeddingCommand {
   const value: unknown = JSON.parse(raw);
-  if (!record(value) || !exactKeys(value, ["command_id", "idempotency_key", "category_id", "product_id", "operation", "expected_revision", "source_read_set", "payload"]) || !uuid(value.command_id) || !uuid(value.idempotency_key) || value.category_id !== categoryId || !uuid(categoryId) || value.product_id !== null || !integer(value.expected_revision, 1) || !Array.isArray(value.source_read_set) || value.source_read_set.length !== 0 || typeof value.operation !== "string" || !validPayload(value.operation, value.payload) || !record(value.payload) || typeof value.payload.confirmation_token !== "string") throw new Error("原 Embedding 请求恢复记录无效，请核对当前配置与回执。");
+  if (!record(value) || !exactKeys(value, ["command_id", "idempotency_key", "category_id", "product_id", "operation", "expected_revision", "source_read_set", "payload"]) || !uuid(value.command_id) || !uuid(value.idempotency_key) || value.category_id !== categoryId || !uuid(categoryId) || value.product_id !== null || !integer(value.expected_revision, 1) || !Array.isArray(value.source_read_set) || value.source_read_set.length !== 0 || typeof value.operation !== "string" || !validPayload(value.operation, value.payload) || !record(value.payload) || typeof value.payload.confirmation_token !== "string") throw new Error("浏览器里暂存的 Embedding 操作记录无效，请刷新后查看当前配置。");
   return value as EmbeddingCommand;
 }
 export function embeddingReceiptMatches(value: unknown, command: EmbeddingCommand, principalId: string): boolean {

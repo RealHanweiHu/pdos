@@ -289,7 +289,7 @@ test("historical paging preserves its actual project and exact original cursor, 
 
 test("reading v1 then v2 of the same baseline shows each fixed publication reason without changing history", async t => {
   const first = { ...publication(21, scope.projectId, 1), is_current: false }, second = publication(22, scope.projectId, 2);
-  first.body.declaration = { reason: "第一版具名发布说明" }; second.body.declaration = { reason: "第二版续接发布说明" };
+  first.body.declaration = { reason: "第一版发布说明" }; second.body.declaration = { reason: "第二版续接发布说明" };
   assert.deepEqual(first.body.baseline_snapshot, second.body.baseline_snapshot);
   const fixedHistory = structuredClone([first, second]), env = environment(t);
   await ready(env, { versions: [first, second] });

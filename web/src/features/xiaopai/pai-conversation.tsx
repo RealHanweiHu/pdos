@@ -200,8 +200,8 @@ export function PaiDocumentCard({ title, metadata, action, onOpen, disabled, chi
 }
 
 export function PaiPolicy() {
-  return <details className={styles.policy}><summary>办理方式：自动 / 一次确认 / 具名决定</summary>
-    <p>自动须具备当前资格和授权；一次确认先核对候选再保存；具名决定由有权人员在正式入口办理。</p>
+  return <details className={styles.policy}><summary>办理方式：自动 / 确认一次 / 本人签批</summary>
+    <p>自动须具备当前资格和授权；一次确认先核对候选再保存；须本人签批的决定由有权限的人在正式入口办理。</p>
   </details>;
 }
 

@@ -46,7 +46,7 @@ export function MemoryPolicySettings({ api = browserApi }: { api?: Api }) {
       <label className={styles.dateLabel}>工作状态闲置多少天后不再自动带入<input type="number" min={1} max={365} step={1} value={draft.work_state_idle_days} onChange={event => setDraft(old => old && { ...old, work_state_idle_days: Math.max(1, Math.min(365, Number(event.target.value) || 1)) })}/></label>
       <div className={styles.setting}><label className={styles.dateLabel}>团队备忘复核期限（天）<input type="number" min={1} max={365} step={1} value={draft.scope_note_review_days} onChange={event => setDraft(old => old && { ...old, scope_note_review_days: Math.max(1, Math.min(365, Number(event.target.value) || 1)) })}/></label><p className={styles.meta}>缺省 90 天。之后新记或修改的备忘按这个期限起算；已有备忘保持原来的复核日期。到期标“待复核”，照常带入但降为背景。</p></div>
     </fieldset>
-    <p className={styles.meta}>情景向量化：{value.episode_vectors.enabled ? "已启用（当前 Embedding 配置勾选了“本人会话记录”）" : "未启用"}。在“模型配置 › Embedding”里勾选或取消“本人会话记录”，每次出站都记回执。</p>
+    <p className={styles.meta}>情景向量化：{value.episode_vectors.enabled ? "已启用（当前 Embedding 配置勾选了“本人会话记录”）" : "未启用"}。在“模型配置 › Embedding”里勾选或取消“本人会话记录”，每次发送都会留下记录。</p>
     {error && <p role="alert" className={styles.error}>{error}</p>}
     <div className={styles.actions}><Button type="button" size="sm" disabled={busy} onClick={() => void save()}>{busy ? "正在保存…" : "保存策略"}</Button></div>
   </section>;

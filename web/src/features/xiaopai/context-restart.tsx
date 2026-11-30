@@ -71,7 +71,7 @@ export function ContextRestart({ api, root, runId, sessionId, revision, goal, pr
       const result = await api<{ run_id: string; session_id: string; continued_from_id: string | null; restarted_from_id: string | null }>(root, request);
       if (own !== generation.current) return;
       if (!uuid.test(result.run_id) || !uuid.test(result.session_id) || result.session_id === sessionId
-        || result.continued_from_id !== null || result.restarted_from_id !== runId) throw new Error("新会话受理结果尚未核对，请保留原请求。");
+        || result.continued_from_id !== null || result.restarted_from_id !== runId) throw new Error("没能确认新会话是否已开始，请再试一次，不会重复创建。");
       await onOpen(result.run_id, result.session_id);
       remember(null);
     } catch (failure) {

@@ -86,7 +86,7 @@ test("checked plan sources remain readable through execution and commitment", ()
 
 
 test("task cancellation preserves the original promise and requires its named release", () => {
-  const cancellation={actor_id:id(4),recorded_at:at,reason:"具名取消"};
+  const cancellation={actor_id:id(4),recorded_at:at,reason:"取消"};
   const task:WorkTask={id:id(6),version_id:id(82),revision:3,state:"cancelled",title:"保留任务",goal:"原目标",
     outcomes:[{key:"report",text:"原成果",required:true}],owner_id:id(4),assignee_id:id(7),recipient_id:id(4),
     plan_task:null,sources:[source],actual_start:null,submission:null,review:null,history:[],cancellation};
@@ -95,7 +95,7 @@ test("task cancellation preserves the original promise and requires its named re
   assert.equal(parseProjectWork(view,scope).tasks[0].state,"cancelled");
   assert.deepEqual(taskActions(task,id(4),id(4)),[]);
   assert.throws(()=>parseProjectWork({...view,tasks:[{...task,cancellation:null}]},scope));
-  const body={project_id:scope.projectId,task:{id:task.id,revision:2},sources:[source],reason:"具名取消",action:"cancel"};
+  const body={project_id:scope.projectId,task:{id:task.id,revision:2},sources:[source],reason:"取消",action:"cancel"};
   assert.ok(parseWorkPayload(body,"work.task.revise",scope));
   assert.throws(()=>parseWorkPayload({...body,title:"修改原任务"},"work.task.revise",scope));
   const original=payload("work.commitment.accept");

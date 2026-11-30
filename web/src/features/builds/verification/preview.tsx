@@ -48,7 +48,7 @@ export function useVerificationAction(contextKey: string, ready: boolean, callba
     if (value.outcome === "unknown") { setUnknown(true); setError(value.message || "没能确认是否保存成功，请先核对。"); return; }
     if (value.outcome === "rejected") { setUnknown(false); setPreview(null); setError(value.message || "提交被拒绝，请修改后重试。"); return; }
     if (!value.receiptId || !value.message) { setUnknown(true); setError("没能确认是否保存成功，请先核对。"); return; }
-    setUnknown(false); setPreview(null); setNotice(`${value.message} 回执：${value.receiptId}`);
+    setUnknown(false); setPreview(null); setNotice(`${value.message} 记录：${value.receiptId}`);
     try { await callbacks.onCommitted?.(value); }
     catch { if (alive.current) setError("已保存，但没能刷新，请手动刷新。"); }
   }
@@ -60,7 +60,7 @@ export function useVerificationAction(contextKey: string, ready: boolean, callba
     attempted.current.add(preview.token);
     lock.current = true; setBusy(true); setError("");
     try { const value = await callbacks.onConfirm(preview); if (alive.current) await receipt(value); }
-    catch (failure) { if (alive.current) { setUnknown(true); setError(`保存结果未知，请核对原动作回执。${failure instanceof Error ? failure.message : ""}`); } }
+    catch (failure) { if (alive.current) { setUnknown(true); setError(`没能确认是否保存成功，请先查看结果。${failure instanceof Error ? failure.message : ""}`); } }
     finally { lock.current = false; if (alive.current) setBusy(false); }
   }
 
@@ -68,7 +68,7 @@ export function useVerificationAction(contextKey: string, ready: boolean, callba
     if (!preview || !callbacks.onResolve || lock.current || !unknown) return;
     lock.current = true; setBusy(true); setError("");
     try { const value = await callbacks.onResolve(preview); if (alive.current) await receipt(value); }
-    catch (failure) { if (alive.current) setError(failure instanceof Error ? failure.message : "回执仍未确认。"); }
+    catch (failure) { if (alive.current) setError(failure instanceof Error ? failure.message : "仍然没能确认结果。"); }
     finally { lock.current = false; if (alive.current) setBusy(false); }
   }
 
@@ -83,7 +83,7 @@ export function VerificationActionReview({ action, ready }: { action: Verificati
   return <div className="space-y-3">
     {action.error && <p role="alert" className="rounded-lg border border-destructive p-3 text-sm text-destructive">{action.error}</p>}
     {action.notice && <p role="status" className="rounded-lg border border-border p-3 text-sm">{action.notice}</p>}
-    {preview && <section className="min-w-0 rounded-lg border border-primary p-4 text-sm" aria-label="服务器实质预览" aria-busy={action.busy}>
+    {preview && <section className="min-w-0 rounded-lg border border-primary p-4 text-sm" aria-label="服务器核对内容" aria-busy={action.busy}>
       <h3 className="flex items-center gap-2 font-semibold"><CheckCircle aria-hidden/>确认本次明确范围</h3>
       <p className="mt-2 whitespace-pre-wrap break-words">{preview.summary}</p>
       <dl className="mt-3 grid gap-x-3 gap-y-2 sm:grid-cols-[auto_minmax(0,1fr)]"><dt className="opacity-70">请求版本</dt><dd className="break-words">{preview.scope.request.id} · v{preview.scope.request.revision}</dd><dt className="opacity-70">测试项范围</dt><dd className="break-words">{preview.scope.coverage.testItemIds.join("、") || "无"}</dd><dt className="opacity-70">逐件对应覆盖</dt><dd className="break-words">{preview.scope.coverage.pairs.map(pair => `${pair.sampleId} / ${pair.testItemId}`).join("；") || "无"}</dd><dt className="opacity-70">到期时点</dt><dd className="break-words">{preview.expiresAt}</dd><dt className="opacity-70">预览摘要</dt><dd className="break-all font-mono text-xs">{preview.digest}</dd></dl>
@@ -91,7 +91,7 @@ export function VerificationActionReview({ action, ready }: { action: Verificati
       {preview.missing.length > 0 && <ul className="mt-3 space-y-2">{preview.missing.map((item, index) => <li key={`${item.kind}:${index}`} className="flex gap-2"><WarningCircle className="mt-0.5 shrink-0" aria-hidden/><span>{item.blocking ? "阻塞：" : "范围外缺项："}{item.description}</span></li>)}</ul>}
       {action.problem && <p role="status" className="mt-3 text-destructive">{action.problem}</p>}
       {action.unknown && <p className="mt-3">上次操作没有确认结果，请先核对。</p>}
-      <div className="mt-4 flex flex-wrap gap-2"><Button type="button" disabled={!ready || action.busy || action.unknown || !!action.problem} onClick={() => void action.confirm()}>确认</Button><Button type="button" variant="outline" disabled={action.busy || action.unknown} onClick={action.cancel}>取消预览并修改</Button>{action.unknown && <Button type="button" variant="outline" disabled={action.busy || !action.canResolve} onClick={() => void action.resolve()}>核对原动作回执</Button>}</div>
+      <div className="mt-4 flex flex-wrap gap-2"><Button type="button" disabled={!ready || action.busy || action.unknown || !!action.problem} onClick={() => void action.confirm()}>确认</Button><Button type="button" variant="outline" disabled={action.busy || action.unknown} onClick={action.cancel}>取消预览并修改</Button>{action.unknown && <Button type="button" variant="outline" disabled={action.busy || !action.canResolve} onClick={() => void action.resolve()}>查看结果</Button>}</div>
     </section>}
   </div>;
 }

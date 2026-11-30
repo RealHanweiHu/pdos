@@ -26,7 +26,7 @@ function detail(item: ReviewItem) {
   if (item.kind === "object_updated" && item.object) return `${item.object.title ?? "引用的对象"}：记下时第 ${item.object.recorded_version ?? "?"} 版，现在第 ${item.object.current_version ?? "?"} 版。`;
   if (item.kind === "author_departed") return "作者已离开，这条团队备忘的复核转给你。";
   if (item.kind === "fact") return item.object?.title ? `涉及：${item.object.title}。请在业务对象或原件上改正，记忆不替事实打补丁。` : "请在业务对象或原件上改正，记忆不替事实打补丁。";
-  if (item.kind === "team") return "在对应页面的团队备忘区记下这一条（会显示受众），记下后这里标为已处理。";
+  if (item.kind === "team") return "在对应页面的团队备忘区记下这一条（会显示谁能看到），记下后这里标为已处理。";
   return null;
 }
 

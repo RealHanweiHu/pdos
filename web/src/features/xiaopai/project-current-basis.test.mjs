@@ -56,8 +56,8 @@ test("v2 native task plan and commitment references render using the backend pro
   const html = renderToStaticMarkup(tree);
   assert.match(html, /已读项目当前记录/);
   assert.match(html, /任务 · /); assert.match(html, /计划任务 · /); assert.match(html, /承诺 · /);
-  assert.match(html, new RegExp(`回执 ${id(7)}`));
-  assert.match(html, new RegExp(`回执 ${id(10)}`));
+  assert.match(html, new RegExp(`记录 ${id(7)}`));
+  assert.match(html, new RegExp(`记录 ${id(10)}`));
   assert.equal(nodes(tree).filter(node => node.type === "a").length, 3);
   assert.ok(nodes(tree).filter(node => node.type === "a").every(node => node.props.href === tasksUrl));
   assert.equal(projectBasisHref(tasksUrl), tasksUrl);

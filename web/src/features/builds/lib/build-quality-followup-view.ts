@@ -5,7 +5,7 @@ import { sourceLines, type DefinitionSource } from "@/lib/product-view";
 export type FollowupApi = <T>(path: string, body?: unknown) => Promise<T>;
 export const followupOperations = ["quality.issue.root_cause.decide", "quality.capa.actions.complete", "quality.capa.followup.link"] as const;
 export type FollowupOperation = typeof followupOperations[number];
-export const followupNames: Record<FollowupOperation, string> = { "quality.issue.root_cause.decide": "具名根因决定", "quality.capa.actions.complete": "记录本人措施完成", "quality.capa.followup.link": "保存固定整改输出回链" };
+export const followupNames: Record<FollowupOperation, string> = { "quality.issue.root_cause.decide": "根因决定", "quality.capa.actions.complete": "记录本人措施完成", "quality.capa.followup.link": "保存固定整改输出回链" };
 export const followupTier = (operation: FollowupOperation): "T1" | "T2" => operation === "quality.issue.root_cause.decide" ? "T2" : "T1";
 export const followupRecord = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 export const followupRevision = (value: unknown): value is number => Number.isSafeInteger(value) && Number(value) > 0;
@@ -20,7 +20,7 @@ export type FollowupRead = { artifact_id: string; expected_revision: number };
 export function followupReads(...groups: FollowupRead[][]): FollowupRead[] {
   const refs = new Map<string, FollowupRead>();
   for (const row of groups.flat()) {
-    if (!followupRecord(row) || !followupUuid(row.artifact_id) || !followupRevision(row.expected_revision)) throw new Error("来源读集缺少有效身份或固定版本。");
+    if (!followupRecord(row) || !followupUuid(row.artifact_id) || !followupRevision(row.expected_revision)) throw new Error("资料清单里有条目缺少编号或版本。");
     const previous = refs.get(row.artifact_id);
     if (previous && previous.expected_revision !== row.expected_revision) throw new Error("同一来源不能在一次办理中混用两个版本。");
     refs.set(row.artifact_id, { artifact_id: row.artifact_id, expected_revision: row.expected_revision });
@@ -70,7 +70,7 @@ export const validOutputRef = (value: unknown): value is FollowupOutputRef => fo
 export const followupOutputKey = (ref: FollowupOutputRef): string => JSON.stringify([ref.kind, ref.id, ref.revision, ref.key]);
 export type FollowupCommand = { command_id: string; idempotency_key: string; product_id: string; expected_revision: number; operation: FollowupOperation; payload: Record<string, unknown>; source_read_set: FollowupRead[] };
 export function followupCommand(product: { id: string; revision: number }, operation: FollowupOperation, payload: Record<string, unknown>, reads: FollowupRead[], id: string, key: string): FollowupCommand {
-  if (!followupUuid(product.id) || !followupRevision(product.revision) || !followupOperations.includes(operation) || !followupUuid(id) || !followupUuid(key)) throw new Error("当前型号版本、操作或原请求标识不完整。");
+  if (!followupUuid(product.id) || !followupRevision(product.revision) || !followupOperations.includes(operation) || !followupUuid(id) || !followupUuid(key)) throw new Error("型号版本、操作或操作编号不完整。");
   return { command_id: id, idempotency_key: key, product_id: product.id, expected_revision: product.revision, operation, payload, source_read_set: followupReads(reads) };
 }
 export type FollowupPreview = { command: FollowupCommand; expires_at: string | null; review: Record<string, unknown> & { before: unknown; after: unknown; effect: string }; write_tier?: "T2"; named_decision?: boolean };
@@ -139,26 +139,26 @@ export function restoreFollowupLocal(value: unknown, productId: string, principa
   return { selectedBuildId, selectedIssueId: selectedBuildId || pending ? target : "", selectedVersionId: selectedBuildId || pending ? value.selectedVersionId : "", work: selectedBuildId || pending ? value.work : blankFollowupWork(), drafts, pending };
 }
 export function selectFollowupBuild(local: FollowupLocal, buildId: string): FollowupLocal {
-  if (local.pending) throw new Error("原请求回执尚待核对，不能切换轮次另造操作。");
+  if (local.pending) throw new Error("上一次操作还没有结果，暂时不能切换轮次另外办理。");
   if (buildId && !followupUuid(buildId)) throw new Error("请选择服务器实际返回的试制轮次。");
   if (buildId === local.selectedBuildId) return local;
   return { ...local, selectedBuildId: buildId, selectedIssueId: "", selectedVersionId: "", work: blankFollowupWork(), drafts: { ...local.drafts, ...(local.selectedIssueId ? { [local.selectedIssueId]: local.work } : {}) } };
 }
 export function selectFollowupIssue(local: FollowupLocal, issueId: string, versionId = ""): FollowupLocal {
-  if (local.pending) throw new Error("原请求回执尚待核对，不能切换办理范围另造操作。");
+  if (local.pending) throw new Error("上一次操作还没有结果，暂时不能切换范围另外办理。");
   if ((issueId && !followupUuid(issueId)) || (versionId && !followupUuid(versionId))) throw new Error("请选择服务器实际返回的问题和版本。");
   const drafts = { ...local.drafts, ...(local.selectedIssueId ? { [local.selectedIssueId]: local.work } : {}) };
   return { ...local, selectedIssueId: issueId, selectedVersionId: versionId, work: issueId === local.selectedIssueId ? local.work : drafts[issueId] ?? blankFollowupWork(), drafts };
 }
 export function followupError(value: unknown, reading = false): { status?: number; message: string } {
   const status = followupRecord(value) && typeof value.status === "number" ? value.status : undefined;
-  return { status, message: reading ? "当前整改、固定输出或复验事实读取失败，请刷新核对；本次读取未发起操作。" : status === 401 || status === 403 ? "当前范围、来源、职责或专业资格不可用，请重新核对。" : [400, 404, 409, 410, 422].includes(status ?? 0) ? "固定版本、来源、专业或事件依据已变化，请刷新查看明确缺项。" : "尚未取得确定回执，请保留同一命令、载荷与原标识恢复，不另造一次操作。" };
+  return { status, message: reading ? "当前整改、固定输出或复验事实读取失败，请刷新核对；本次读取未发起操作。" : status === 401 || status === 403 ? "当前范围、来源、职责或专业资格不可用，请重新核对。" : [400, 404, 409, 410, 422].includes(status ?? 0) ? "版本、来源、专业或事件依据已变化，请刷新查看明确缺项。" : "没能确认是否办理成功。请再试一次，不会重复办理。" };
 }
 export function followupFailureRecovery(committed: boolean, status?: number): { clearPrivate: boolean; mode: "saved_read_failed" | "scope_rejected" | "original_request" } {
   const clearPrivate = status === 401 || status === 403;
   return { clearPrivate, mode: committed ? "saved_read_failed" : clearPrivate ? "scope_rejected" : "original_request" };
 }
-export const followupStates: Record<string, string> = { actioning: "措施办理中", awaiting_verification: "等待独立验证，尚未决定有效性", open: "待具名分诊", triaged: "已具名分诊", closed: "保留已关闭历史", current: "当前来源已核对", needs_recheck: "来源或专业依据需重新核对", not_evaluated_historical: "历史固定版本，当前资格未评估", indeterminate: "不确定，保留复验缺项", unknown: "未知，不能当作已证实", pass: "固定范围数值通过", fail: "确定性判定失败", invalid: "已知无效", draft: "研究草稿，未批准发布", planned: "计划已保存，实际事件未补造", observed: "已有实物观察事实", performed: "已有实际执行事实", real: "真实事实", synthetic: "本地合成演练", server_on_save: "仅在保存时由服务器记录", INTEGRATION_REQUIRED: "所需可信证据接口尚未接入" };
+export const followupStates: Record<string, string> = { actioning: "措施办理中", awaiting_verification: "等待独立验证，尚未决定有效性", open: "待分诊", triaged: "已分诊", closed: "保留已关闭历史", current: "当前来源已核对", needs_recheck: "来源或专业依据需重新核对", not_evaluated_historical: "历史版本，当前资格没有重新评估", indeterminate: "不确定，保留复验缺项", unknown: "未知，不能当作已证实", pass: "固定范围数值通过", fail: "规则判定未通过", invalid: "已知无效", draft: "研究草稿，未批准发布", planned: "计划已保存，实际事件未补造", observed: "已有实物观察事实", performed: "已有实际执行事实", real: "真实事实", synthetic: "本地合成演练", server_on_save: "仅在保存时由服务器记录", INTEGRATION_REQUIRED: "所需可信证据接口尚未接入" };
 
 export type FollowupIssue = { id: string; issue_id: string; revision: number; purpose: string; is_current: boolean; source_status: string; issue: Record<string, unknown> & { title: string; status: string }; required_source_read_set: FollowupRead[]; authority?: unknown; policy?: unknown; [key: string]: unknown };
 export type FollowupAction = { action_id: string; executor_id: string; label: string; completion: unknown; can_prepare_completion: boolean; can_complete: boolean; completion_verified?: null; reason_codes: string[] };
@@ -186,7 +186,7 @@ export function canFollowup(data: FollowupData | null, operation: string): boole
   return !!data && followupOperations.includes(operation as FollowupOperation) && data.issue.id === data.current.version_id && data.issue.revision === data.current.revision && data.issue.is_current === true && data.issue.source_status === "current" && !data.issue.issue.merged_into && data.issue.issue.needs_recheck !== true && data.operations[operation]?.allowed === true;
 }
 export function rootCausePayload(data: FollowupData, work: FollowupWork): Record<string, unknown> {
-  if (!canFollowup(data, "quality.issue.root_cause.decide") || data.issue.issue.status !== "actioning" || data.issue.issue.root_cause != null) throw new Error("当前状态或具名根因能力不允许办理，已有结论不能覆盖。");
+  if (!canFollowup(data, "quality.issue.root_cause.decide") || data.issue.issue.status !== "actioning" || data.issue.issue.root_cause != null) throw new Error("当前状态下不能办理，或你没有判定根因的权限；已有的结论不能覆盖。");
   followupSourceReads(work.rootSources);
   const sources = [...new Map(work.rootSources.map(ref => [followupSourceKey(ref), ref])).values()].sort((a, b) => a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id) || a.revision - b.revision || a.position.localeCompare(b.position));
   return { issue_id: data.issue.issue_id, expected_issue_revision: data.issue.revision, text: followupText(work.rootText), sources };

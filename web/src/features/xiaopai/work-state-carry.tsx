@@ -82,7 +82,7 @@ export function WorkStateCarry({ api, root, sessionId, disabled = false, onUnava
       } else if (status === 409 || status === 404 || status === 422) {
         original.current = null; setPending(null); setRefresh(count => count + 1);
         setReading({ resource, error: "携带内容已变化，正在重新读取。" });
-      } else setReading({ resource, value, error: "修改结果待核对，请重试原请求或刷新查看。" });
+      } else setReading({ resource, value, error: "没能确认修改是否成功，请再试一次或刷新查看。" });
     } finally { lock.current = false; if (own === generation.current) setBusy(false); }
   }
   const content = (
@@ -103,7 +103,7 @@ export function WorkStateCarry({ api, root, sessionId, disabled = false, onUnava
         </form>
         {value.exclusions.map(item => <p key={item.id}>排除：{item.reason} <Button type="button" size="sm" variant="ghost" disabled={disabled || busy || !!pending} onClick={() => void submit({ action: "remove_exclusion", item_id: item.id })}>移除排除条件</Button></p>)}
         <p>携带 {value.focus_objects.length} 个焦点对象 · 已完成 {value.completed_count} 项动作</p>
-        {(value.candidates ?? []).map((item, index) => <p key={item.event_id}>候选 {index + 1} · {({ domain: "业务草稿", category: "新品类", snapshot: "研究快照", verification_preparation: "复验准备" } as Record<string, string>)[item.kind] ?? "工作候选"} · {({ pending: "待本人确认", adopted: "已采用", cancelled: "已取消", unavailable: "当前不可用" })[item.state] ?? "当前不可用"}{item.state === "adopted" && item.receipt_id && <span> · 回执 {item.receipt_id}</span>}</p>)}
+        {(value.candidates ?? []).map((item, index) => <p key={item.event_id}>候选 {index + 1} · {({ domain: "业务草稿", category: "新品类", snapshot: "研究快照", verification_preparation: "复验准备" } as Record<string, string>)[item.kind] ?? "工作候选"} · {({ pending: "待本人确认", adopted: "已采用", cancelled: "已取消", unavailable: "当前不可用" })[item.state] ?? "当前不可用"}{item.state === "adopted" && item.receipt_id && <span> · 记录 {item.receipt_id}</span>}</p>)}
         {value.focus_objects.filter(item => item.kind === "artifact").map((item, index) => <p key={`${item.id}:${item.version}`}>{item.title || `资料 ${index + 1}`} · 第 {item.version} 版 <Button type="button" size="sm" variant="ghost" disabled={disabled || busy || !!pending || value.exclusions.some(excluded => excluded.id === item.id)} onClick={() => void submit({ action: "exclude_source", item_id: item.id })}>不相关</Button></p>)}
         {(value.citations ?? []).map(item => <p key={item.citation_id}>{item.title} · 第 {item.source_revision} 版{item.currentness === "history" ? " · 历史依据" : ""} <Button type="button" size="sm" variant="ghost" disabled={disabled || busy || !!pending || value.exclusions.some(excluded => excluded.id === item.citation_id)} onClick={() => void submit({ action: "exclude_source", item_id: item.citation_id })}>不相关</Button></p>)}
         {value.citation_directory?.has_more && <p>更多引用可在对话中继续读取。</p>}
@@ -112,7 +112,7 @@ export function WorkStateCarry({ api, root, sessionId, disabled = false, onUnava
         {value.notes.map(note => <p key={note}>{note}</p>)}
         {value.context_incomplete && <p role="alert">工作状态超出预算，请移除不再需要的约束后继续。</p>}
       </>}
-      {pending && <Button type="button" size="sm" variant="outline" disabled={disabled || busy || !value} onClick={() => void submit(pending)}>核对并重试原请求</Button>}
+      {pending && <Button type="button" size="sm" variant="outline" disabled={disabled || busy || !value} onClick={() => void submit(pending)}>再试一次</Button>}
       <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => { original.current = null; setPending(null); setRefresh(count => count + 1); }}><ArrowClockwise size={13} aria-hidden="true"/>刷新携带内容</Button>
     </div>
   );

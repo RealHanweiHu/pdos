@@ -35,13 +35,13 @@ function Handoff({ categoryId, proposalId, decision }: { categoryId: string; pro
         {data.identity.variant && <p className="subtle">所属型号：{data.identity.product.name}</p>}
         <p className="text-sm">立项定义 v{data.definition.revision} · 已封存立项副本</p>
         <p className="subtle">立项保留未知与草稿状态，后续规格冻结在项目内办理。</p>
-        <div className="space-y-1 text-sm"><p>项目：{data.project.name}</p><p>负责人：{data.project.owner.name ?? "具名负责人"}</p></div>
+        <div className="space-y-1 text-sm"><p>项目：{data.project.name}</p><p>负责人：{data.project.owner.name ?? "负责人"}</p></div>
         <Link className="inline-block text-sm font-medium underline" href={g0ProjectHref(categoryId, data.project.id)}>进入项目驾驶舱</Link>
         <div className="space-y-2 border-t pt-3"><h3 className="text-sm font-medium">带入项目的任务与风险 · {data.open_items.length} 项</h3>
           {data.open_items.length === 0 && <p className="subtle">本次没有需要带入的待决事项。</p>}
-          {data.open_items.map(item => <div key={item.id} className="space-y-1 text-sm"><p className="break-words">{item.kind === "risk" ? "风险" : "任务"} · {item.title}</p><p className="subtle">{item.owner.name ?? "具名负责人"} · {item.due_date} · {itemStatuses[item.status] ?? item.status}</p></div>)}
+          {data.open_items.map(item => <div key={item.id} className="space-y-1 text-sm"><p className="break-words">{item.kind === "risk" ? "风险" : "任务"} · {item.title}</p><p className="subtle">{item.owner.name ?? "负责人"} · {item.due_date} · {itemStatuses[item.status] ?? item.status}</p></div>)}
         </div>
-        <details className="text-sm"><summary className="cursor-pointer">具名决定与回执</summary><p className="mt-2">{data.decision.signer.name ?? "具名评审人"} · <time dateTime={data.decision.decided_at}>{new Date(data.decision.decided_at).toLocaleString("zh-CN")}</time></p><p className="mt-2 break-all text-xs text-muted-foreground">{data.decision.receipt_id}</p></details>
+        <details className="text-sm"><summary className="cursor-pointer">决定人与记录编号</summary><p className="mt-2">{data.decision.signer.name ?? "评审人"} · <time dateTime={data.decision.decided_at}>{new Date(data.decision.decided_at).toLocaleString("zh-CN")}</time></p><p className="mt-2 break-all text-xs text-muted-foreground">{data.decision.receipt_id}</p></details>
       </>}
   </section>;
 }

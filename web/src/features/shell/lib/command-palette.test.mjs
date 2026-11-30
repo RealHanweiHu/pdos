@@ -29,13 +29,13 @@ const creates = signals => paletteCommands(signals).filter(command => command.gr
 const ops = signals => creates(signals).map(command => command.operation).sort();
 const nav = signals => paletteCommands(signals).filter(command => command.group === "navigate").map(command => command.label);
 
-test("每条命令都来自登记表：已实现、档位一致，且不含具名决定", () => {
+test("每条命令都来自登记表：已实现、档位一致，且不含决定", () => {
   for (const [operation, tier] of Object.entries(paletteOperations)) {
     const entry = registry.get(operation);
     assert.ok(entry, `${operation} 未登记`);
     assert.equal(entry.write_tier, tier, `${operation} 档位与登记表不一致`);
     assert.match(entry.implementation, /^implemented_local_/, `${operation} 尚未实现`);
-    assert.notEqual(tier, "T2", `${operation} 是具名决定，不能进入面板`);
+    assert.notEqual(tier, "T2", `${operation} 是决定，不能进入面板`);
   }
   assert.deepEqual(Object.values(createIntents).sort(), Object.keys(paletteOperations).sort());
   const everything = paletteCommands({ productManagement: pm(categoryA, categoryB), project: member(true) });

@@ -99,7 +99,7 @@ test("Pai prefill is a natural comparison request while metadata retains both fi
   const material = similarHistoryMaterial({ anchor, candidate }, id(11));
   assert.equal(material.id, anchor.issue_id); assert.equal(material.kind, "quality_issue"); assert.equal(material.version, 7); assert.equal(material.request.id, id(11));
   for (const value of [anchor.title, candidate.title, "v7", "v3", "案例表", "差异", "可参考措施", "缺少的信息"]) assert.ok(material.request.prompt.includes(value));
-  for (const value of [anchor.issue_id, anchor.version_id, candidate.object_id, candidate.source_id, "服务器", "权限", "固定版本", "待重读", "重复", "已验证"]) assert.ok(!material.request.prompt.includes(value));
+  for (const value of [anchor.issue_id, anchor.version_id, candidate.object_id, candidate.source_id, "服务器", "权限", "版本", "待重读", "重复", "已验证"]) assert.ok(!material.request.prompt.includes(value));
   assert.ok(material.request.prompt.length < 120);
   assert.deepEqual(JSON.parse(JSON.stringify(material.draft)), { selection_kind: "unverified_object_metadata", current: { kind: "issue", object_id: id(3), version_id: id(4), revision: 7 }, candidate: { kind: "change", object_id: id(9), version_id: id(10), revision: 3 } });
   assert.equal(material.sources, undefined); assert.equal(material.run_id, undefined);

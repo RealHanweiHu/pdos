@@ -49,14 +49,14 @@ export function validReceipt(raw: unknown, command: NamedCommand, subjectType: s
 export async function previewCommand(api: ProjectApi, command: NamedCommand, tier: Tier) {
   const raw = await api<unknown>("v1/commands/preview", command);
   const prepared = preparedCommand(raw, command, tier);
-  if (!prepared) throw new Error(tier === "T2" ? "服务器没有返回与本次请求一致的具名决定预览，请重新核对。" : "服务器没有返回与本次请求一致的确认预览，请重新核对。");
+  if (!prepared) throw new Error(tier === "T2" ? "服务器返回的核对内容与这次操作对不上，请重新核对。" : "服务器没有返回与本次请求一致的确认预览，请重新核对。");
   return prepared;
 }
 
 export async function submitPrepared(api: ProjectApi, prepared: PreparedCommand, subjectType: string) {
   if (prepared.expires_at !== null && Date.parse(prepared.expires_at) <= Date.now()) throw new Error("确认已过期，请重新预览。");
   const raw = await api<unknown>("v1/commands", prepared.command);
-  if (!validReceipt(raw, prepared.command, subjectType)) throw new Error("提交结果尚未核实，请按原请求重试。");
+  if (!validReceipt(raw, prepared.command, subjectType)) throw new Error("没能确认是否提交成功，请再试一次，不会重复提交。");
   return raw;
 }
 
@@ -65,4 +65,4 @@ export function reviewEffect(review: Record<string, unknown>): string {
   return typeof review.effect === "string" ? review.effect : "";
 }
 
-export const tierNames: Record<Tier, string> = { T1: "本人确认一次后生效", T2: "具名决定，由有权本人办理" };
+export const tierNames: Record<Tier, string> = { T1: "本人确认一次后生效", T2: "须本人签批，由有权限的人办理" };

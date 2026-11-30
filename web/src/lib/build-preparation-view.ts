@@ -85,7 +85,7 @@ export type ProcessDraft = RevisionDraft & { engineeringId: string; site: string
 export const buildTypeNames: Record<BuildType, string> = { prototype: "原型验证", tool_trial: "试模 / 工装试验", pilot: "试产验证" };
 export const preparationNames: Record<PreparationOperation, string> = {
   "engineering.bom.revise": "BOM 草稿版本", "engineering.configuration.create": "工程配置草稿",
-  "npi.process.revise": "制造配置草稿版本", "build.create": "Build 计划", "build.readiness.compute": "Build 准备缺项计算",
+  "npi.process.revise": "制造配置草稿版本", "build.create": "试制计划", "build.readiness.compute": "试制准备缺项计算",
 };
 export const preparationReceiptTypes: Record<PreparationOperation, string> = {
   "engineering.bom.revise": "bom_revision", "engineering.configuration.create": "engineering_configuration",
@@ -129,7 +129,7 @@ function validExternal(value: unknown): boolean { return isRecord(value) && ["sy
 export function externalPayload(draft: ExternalDraft, refs: DefinitionReference[]): ExternalReference | null {
   if (![draft.system, draft.externalId, draft.revision, draft.asOfUtc, draft.hash, draft.referenceKey].some(value => value.trim())) return null;
   if (!draft.system.trim() || !draft.externalId.trim()) throw new Error("外部引用需要系统名称与外部编号。");
-  if (draft.hash && !/^[a-fA-F0-9]{64}$/.test(draft.hash.trim())) throw new Error("内容摘要须为 64 位十六进制值；未核验时留空并选择原文依据。");
+  if (draft.hash && !/^[a-fA-F0-9]{64}$/.test(draft.hash.trim())) throw new Error("文件校验值须为 64 位十六进制值；没有核验过就留空，并选择原文依据。");
   const basis = refs.find(ref => JSON.stringify([ref.artifact_id, ref.expected_revision, ref.line, ref.quote]) === draft.referenceKey) ?? null;
   let as_of = utcInput(draft.asOfUtc, "外部引用截至时间");
   if (draft.asOfOriginal && Number.isFinite(new Date(draft.asOfOriginal).getTime()) && draft.asOfUtc === new Date(draft.asOfOriginal).toISOString().slice(0, -1)) as_of = draft.asOfOriginal;

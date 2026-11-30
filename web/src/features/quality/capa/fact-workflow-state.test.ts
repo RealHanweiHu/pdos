@@ -37,7 +37,7 @@ function named(): NamedReviewPayload { const h = host(); return { issue_id: h.bi
   action_fulfillment: [{ action_id: h.actions[0].action_id, conclusion: "unknown", reason: "不从存在回链推定完成", sources: [source] }], conclusion: "unknown", reason: "独立专业复核仍待核对", sources: [source], visibility: "private" }; }
 function command(op = observationOperation as FactCommand["operation"]): FactCommand { return newFactCommand(host(), op, op === observationOperation ? observation() : named(), id(50), id(51)); }
 function preview(c = command()) {
-  const review = { operation: c.operation, payload_semantic: c.payload, stable_anchor: { origin: { ref: { id: id(80), revision: 6 }, issue: { root_cause: { text: "固定具名根因" },
+  const review = { operation: c.operation, payload_semantic: c.payload, stable_anchor: { origin: { ref: { id: id(80), revision: 6 }, issue: { root_cause: { text: "固定根因" },
     capa: { actions: [{ text: "实际整改", completion: { text: "完成事实", at: observation().at } }] } } }, failures: [{ failure: { measurement_id: id(81) }, result: { verified: { run: {
       measurements: [{ id: id(81), raw_value: "11.0000", unit: "V", conditions: "23C", equipment_label: "固定原设备", observed_at: instant, observed_timezone: "UTC" }],
     } } } }] }, binding: { kind: c.operation === observationOperation ? "observation" : "review", current_issue_version_id: id(6), series: null,

@@ -167,11 +167,11 @@ for (const [name, mutate] of [
 ]) {
   test(`rejects ${name} without returning a partial or empty result`, () => {
     const build = savedBuild(), currentScope = clone(scope); mutate(build, currentScope);
-    assert.throws(() => parseProjectBuildReadiness(build, currentScope), /固定版本无法核对/);
+    assert.throws(() => parseProjectBuildReadiness(build, currentScope), /版本对不上/);
   });
 }
 
 test("null still requires the explicit selected Build and project scope to be valid", () => {
   const build = savedBuild(); build.readiness = null;
-  assert.throws(() => parseProjectBuildReadiness(build, { ...scope, projectId: id(70) }), /固定版本无法核对/);
+  assert.throws(() => parseProjectBuildReadiness(build, { ...scope, projectId: id(70) }), /版本对不上/);
 });

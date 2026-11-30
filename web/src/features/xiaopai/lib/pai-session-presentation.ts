@@ -154,7 +154,7 @@ function receipt(value: unknown, scope: PaiSessionScope, expected: PageScope, re
 export async function writePresentation(api: PaiSessionApi, scope: PaiSessionScope, request: PresentationRequest): Promise<PresentationReceipt> {
   const expected = scopeInput(scope); if (!uuid(request.sessionId)) invalid(); validatePresentationBody(request.body);
   const value = await api<unknown>(withProposal(expected, `agent-sessions/${request.sessionId}/presentation`), request.body);
-  try { return receipt(value, scope, expected, request); } catch { throw Object.assign(new Error("修改回执无法核对，请保留原请求并查询回执。"), { status: 503 }); }
+  try { return receipt(value, scope, expected, request); } catch { throw Object.assign(new Error("没能确认修改是否成功，请先查看是否已保存。"), { status: 503 }); }
 }
 export async function recoverPresentation(api: PaiSessionApi, scope: PaiSessionScope, request: PresentationRequest): Promise<PresentationReceipt> {
   const expected = scopeInput(scope); if (!uuid(request.sessionId)) invalid(); validatePresentationBody(request.body);

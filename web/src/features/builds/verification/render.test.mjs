@@ -36,7 +36,7 @@ const owners = [{ id: "next-person", label: "合成下一责任人" }];
 
 test("request reading keeps samples, documents, tentative scheduling and sourced times separate", () => {
   const html = renderToStaticMarkup(React.createElement(VerificationRequestReading, { request, samples: [] }));
-  for (const content of ["资料齐套", "实际样件", "暂定时段与正式接收", "计划 Build 不能替代样件", "实物就绪", "资料齐套", "部分结果返回", "尚未记录"]) assert.ok(html.includes(content), content);
+  for (const content of ["资料齐套", "实际样件", "暂定时段与正式接收", "计划中的轮次不能代替样件", "实物就绪", "资料齐套", "部分结果返回", "尚未记录"]) assert.ok(html.includes(content), content);
   assert.equal(html.includes("测试通过"), false);
 });
 
@@ -45,13 +45,13 @@ test("missing ports visibly disable actual reception without a synthetic success
   assert.ok(html.includes("待主线接入"));
   assert.match(html, /<button[^>]*disabled=""[^>]*>核对接收范围<\/button>/);
   assert.ok(html.includes("尚无实际 SampleUnit"));
-  assert.equal(html.includes("回执："), false);
+  assert.equal(html.includes("记录："), false);
 });
 
 test("a failed run retains execution status independently and limits result interpretation to its scope", () => {
   const reportedRun = { ...run, status: "results_pending", result: "fail", measurements: [{ ...measurement, id: "measurement-a", computedResult: "indeterminate", professionalConclusion: null }] };
   const html = renderToStaticMarkup(React.createElement(VerificationTestRuns, { request: { ...request, status: "executing" }, samples: [sampleA, sampleB], runs: [reportedRun], context, callbacks, nextOwners: owners }));
-  for (const content of ["执行：等待结果核对", "本 Run 范围判定：不通过", "001.2300", "确定性判定：不确定", "专业结论：尚未记录", "原请求覆盖差距", "最终结果（仍可为不确定或无效）"]) assert.ok(html.includes(content), content);
+  for (const content of ["执行：等待结果核对", "本次测试的范围判定：不通过", "001.2300", "规则判定：不确定", "专业结论：尚未记录", "与申请范围的差距", "最终结果（仍可为不确定或无效）"]) assert.ok(html.includes(content), content);
   assert.equal(html.includes("请求通过"), false);
 });
 

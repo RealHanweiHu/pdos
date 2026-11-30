@@ -328,7 +328,7 @@ function MaterialForm({
         throw new Error("还有原保存请求待核对，未发送新请求。");
       sessionStorage.setItem(journal, raw);
       if (sessionStorage.getItem(journal) !== raw)
-        throw new Error("原请求无法保存在本机，尚未发送。");
+        throw new Error("浏览器没能暂存这次操作，所以还没有发送。");
       setPending(command);
       setPrepared(null);
       const receipt = await api<unknown>(
@@ -337,7 +337,7 @@ function MaterialForm({
       );
       if (!live.current || own !== permissionEpoch.current) return;
       if (!validMaterialReceipt(receipt, command))
-        throw new Error("尚未取得一致的回执，请核对原保存请求。");
+        throw new Error("没能确认是否保存成功，请再试一次，不会重复保存。");
       accepted = true;
       setNotice(
         `已保存 · v${receipt.subject_revision}。可以继续编辑或与小Pai完善。`,
@@ -348,7 +348,7 @@ function MaterialForm({
       if (!live.current || own !== permissionEpoch.current) return;
       sessionStorage.removeItem(journal);
       if (sessionStorage.getItem(journal) !== null)
-        throw new Error("已保存，原请求记录尚未清理，请核对原请求。");
+        throw new Error("已保存。浏览器里暂存的操作记录还没清掉，再点一次即可。");
       setPending(null);
       setCurrent(latest);
       setCandidateSaved(true);
@@ -825,7 +825,7 @@ function MaterialForm({
                     <table>
                       <thead>
                         <tr>
-                          <th>参数 / 固定版本</th>
+                          <th>参数 / 版本</th>
                           <th>数值或文本</th>
                           <th>上下限</th>
                           <th>性质 / 工况</th>
@@ -943,7 +943,7 @@ function MaterialForm({
                 补充本人来源说明
                 <textarea
                   rows={2}
-                  placeholder="填写后会作为具名陈述保存；原有固定来源仍然保留。"
+                  placeholder="填写后会作为你本人的说明保存；原有来源仍然保留。"
                   value={statement}
                   onChange={(event) => setStatement(event.target.value)}
                 />
@@ -1035,7 +1035,7 @@ function MaterialForm({
           <footer className={styles.footer}>
             {pending ? (
               <>
-                <span>保存结果待核对，原请求已保留。</span>
+                <span>没能确认是否保存成功。再试一次不会重复保存。</span>
                 <Button
                   size="sm"
                   disabled={busy || !ready}

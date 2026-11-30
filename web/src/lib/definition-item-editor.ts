@@ -63,7 +63,7 @@ export function itemSummary(content: ItemContent): string {
 }
 export function itemProblem(content: ItemContent, refs: ItemReference[]): string | null {
   if (!content.key.trim() || !content.parameter.trim()) return "请填写条目标识和参数名称。";
-  if (content.item_status === "confirmed" && !refs.length) return "确认条目前，请明确选择来源或填写本人具名陈述。";
+  if (content.item_status === "confirmed" && !refs.length) return "确认条目前，请选择来源或填写你本人的说明。";
   if (content.availability === "not_applicable" && !content.reason?.trim()) return "请说明不适用的原因。";
   if (content.availability === "known") {
     if (["number", "range"].includes(content.value_type)) {

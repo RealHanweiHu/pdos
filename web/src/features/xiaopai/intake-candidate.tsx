@@ -14,7 +14,7 @@ type Props = { api: WorkspaceTransport; categoryId: string; candidate: DomainCan
 
 const failureText = (failure: unknown) => {
   const message = (failure as Error)?.message;
-  return message && !/^(Failed to fetch|Load failed)$/.test(message) ? message : "连接中断。原请求可重新核对，同一请求不会重复登记。";
+  return message && !/^(Failed to fetch|Load failed)$/.test(message) ? message : "连接中断。可以再试一次，不会重复登记。";
 };
 
 /** P149: one routed fact. The person sees the original line and records it themself. */
@@ -39,7 +39,7 @@ export function IntakeCandidate({ api, categoryId, candidate, disabled, onRefres
   }
   async function record(body: unknown) {
     const result = await api<CandidateReceipt>("v1/commands", body);
-    if (!result.id || result.operation !== command?.operation) throw new Error("登记结果尚未核对，请刷新后查看回执。");
+    if (!result.id || result.operation !== command?.operation) throw new Error("没能确认是否登记成功，请刷新后查看。");
     setReceipt(result); setPreview(null); setChanges([]); onRefresh();
   }
   const check = () => attempt(async () => {
@@ -78,7 +78,7 @@ export function IntakeCandidate({ api, categoryId, candidate, disabled, onRefres
       <blockquote className="break-words border-l-2 pl-2 text-sm text-muted-foreground">{fact.quote}</blockquote>
       <figcaption className="subtle text-xs">{locatorLabel(fact.locator)}</figcaption>
     </figure>)}
-    {(receipt || candidate.receipt) && <p role="status" className="subtle break-all text-xs">回执 {(receipt ?? candidate.receipt)!.id}</p>}
+    {(receipt || candidate.receipt) && <p role="status" className="subtle break-all text-xs">记录 {(receipt ?? candidate.receipt)!.id}</p>}
     {(receipt || candidate.state === "adopted" && candidate.receipt) && <CandidateUndo api={api} categoryId={categoryId} operation={candidate.operation ?? ""} receipt={(receipt ?? candidate.receipt)!} disabled={disabled} onUndone={onRefresh}/>}
     {error && <p role="alert" className="break-words text-sm">{error}</p>}
     {candidate.state === "pending" && command && !receipt && !preview && <Button size="sm" variant="outline" disabled={disabled || busy} onClick={() => void check()}>{directIntake(command.operation) ? "核对后登记" : "核对这条"}</Button>}

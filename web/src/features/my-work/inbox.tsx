@@ -306,7 +306,7 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
           ? "已保存，最新内容暂未读回。请刷新查看。"
           : status && status < 500
             ? "内容已保留，请核对后再发送。"
-            : "结果待核实。请用原请求重试，避免重复发送。",
+            : "没能确认结果。请点“再试一次”，不会重复发送。",
       );
     } finally {
       locked.current = false;
@@ -551,7 +551,7 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
             disabled={busy}
             onClick={() => void execute(pending)}
           >
-            按原请求重试
+            再试一次
           </Button>
         </div>
       )}

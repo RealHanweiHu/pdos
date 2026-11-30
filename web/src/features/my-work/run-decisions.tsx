@@ -19,7 +19,7 @@ const reviewCodes: Record<string, string> = {
   EXTERNAL_OUTCOME_UNKNOWN: "上次外部操作的结果需要核对",
   SOURCE_UNAVAILABLE: "模型服务暂不可用，可在对话中重试",
 };
-const separate: Record<string, string> = { separate_entry: "需在对话中逐步办理", named_decision: "具名决定，须单独办理" };
+const separate: Record<string, string> = { separate_entry: "需在对话中逐步办理", named_decision: "须本人签批，要单独办理" };
 const effect = (review: Record<string, unknown>) => typeof review.effect === "string" && review.effect.trim() ? review.effect : "核对本次保存范围。";
 const candidateTitle = (item: RunDecision["candidates"][number]) => {
   const payload = item.command?.payload ?? {};
@@ -118,7 +118,7 @@ function RunCard({ api, item, focusEvent, onOpenRun, onChanged }: { api: RunDeci
         {stage.kind === "review" && <>
           {stage.previews.length > 0 && <ol className={styles.previewList}>{stage.previews.map((preview, index) => <li key={preview.eventId}><strong>{label(preview.eventId, preview.operation)}</strong><p>{effect(preview.review)}</p><details className={styles.review} open={stage.previews.length === 1 || undefined}><summary>核对第 {index + 1} 项的原值、新值、来源与未定项</summary><CandidateReviewBody preview={{ command: preview.command, review: preview.review, expires_at: preview.expiresAt ?? "" }}/></details></li>)}</ol>}
           {stage.failures.length > 0 && <div className={styles.failures} role="alert"><p>以下 {stage.failures.length} 项未能生成预览，不进入本次整包：</p><ul>{stage.failures.map(failure => <li key={failure.eventId}>{label(failure.eventId, failure.operation)}：{failure.message}</li>)}</ul></div>}
-          <p className={styles.note}>每项仍按自身档位分别保存并各有回执；某项失败不影响其他项，结果逐条列出。预览 10 分钟内有效。</p>
+          <p className={styles.note}>每项各自保存、各有记录；某一项失败不影响其他项，结果逐条列出。核对内容 10 分钟内有效。</p>
           <div className={styles.actions}><Button disabled={!stage.previews.length} onClick={() => void save(stage.previews)}><CheckCircle/>确认整包（{stage.previews.length} 项）</Button><Button variant="outline" onClick={close}>返回</Button></div>
         </>}
         {stage.kind === "saving" && <p role="status">正在逐条保存 {stage.previews.length} 项…</p>}

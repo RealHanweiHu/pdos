@@ -69,7 +69,7 @@ test("human edit uses exact current revision and returns to the saved reading st
 test("unknown save keeps the exact request and replays it without a duplicate", async () => {
   const requests = [];
   const c = session(product, async (path, body) => { requests.push(structuredClone(body)); if (requests.length === 1) throw Error("network lost"); return revised; });
-  await c.settle(); await c.click("继续编辑"); await c.click("保存修改"); assert.match(renderToStaticMarkup(c.render()), /原请求已保留/);
+  await c.settle(); await c.click("继续编辑"); await c.click("保存修改"); assert.match(renderToStaticMarkup(c.render()), /再试一次不会重复保存/);
   await c.click("核对原保存请求"); assert.equal(requests.length, 2); assert.deepEqual(requests[0], requests[1]);
 });
 

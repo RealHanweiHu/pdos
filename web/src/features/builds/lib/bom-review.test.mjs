@@ -26,7 +26,7 @@ test("rule items read as places in the BOM or the original", () => {
   assert.equal(review.ruleItemText({ ...duplicate, code: "missing_unit" }, { key: "y", level: "warn" }), "行 y：用量与单位都未知");
   const alternate = { ...duplicate, code: "unqualified_alternate" };
   assert.equal(review.ruleItemText(alternate, { key: "a", alternate: "RD-9 / Cap", approval: "not_connected", level: "warn" }), "行 a：替代料 RD-9 / Cap（批准记录未接入）");
-  assert.equal(review.ruleItemText(alternate, { key: "a", alternate: "RD-9", approval: "missing", level: "warn" }), "行 a：替代料 RD-9未经具名批准，齐套不计入");
+  assert.equal(review.ruleItemText(alternate, { key: "a", alternate: "RD-9", approval: "missing", level: "warn" }), "行 a：替代料 RD-9未经批准，齐套不计入");
   assert.equal(review.ruleStatusTitles.unknown, "暂不能判断");
   assert.equal(review.ruleItemText({ ...duplicate, code: "designator_quantity_mismatch" }, { key: "z", quantity: "3", designators: 2, level: "warn" }), "行 z：用量 3，位号 2 个");
 });

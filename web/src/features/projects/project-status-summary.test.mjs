@@ -17,7 +17,7 @@ const render = update => renderToStaticMarkup(React.createElement(ProjectStatusS
 const update = { id: "named-update", revision: 1, actor: { id: "actual-author", name: "本人原署名" }, fact_summary: "本期实际验收结果", next_steps: "下一步核对剩余项", task_refs: [{ id: "fixed-task", revision: 8 }], created_at: "2026-10-18T01:00:00Z", receipt_id: "actual-receipt" };
 
 test("unread and no signed update are distinct states", () => {
-  assert.match(render(undefined), /尚未读取/); assert.match(render(null), /尚无具名状态更新/);
+  assert.match(render(undefined), /还没有读取/); assert.match(render(null), /负责人还没有更新过状态/);
 });
 test("named summary keeps actual author, receipt and fixed task version", () => {
   const html = render(update);

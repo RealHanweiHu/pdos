@@ -41,7 +41,7 @@ export function PrivateDraftExemptionStatus({ value, compact = false }: { value:
     {!compact && <>
       <p className="break-all text-muted-foreground">技能 {exemption.skill_version} · 模型 {exemption.model_version ?? "未登记"}{exemption.since ? ` · 自 ${new Date(exemption.since).toLocaleString("zh-CN")} 起计` : " · 自最早一次免资格写入起计"}</p>
       <ul className="space-y-1">{exemption.rules.map(rule => <li key={rule.key} className="break-words">{ruleSummary(rule)}{rule.reason && <span className="block text-muted-foreground">{rule.reason}</span>}</li>)}</ul>
-      <p className="text-muted-foreground">只适用于发起人本人负责、别人看不到、从未提交评审的草稿。越过任一阈值或有未关闭的质量暂停时自动降回一次确认；重新审阅并具名批准后按新窗口重新计。</p>
+      <p className="text-muted-foreground">只适用于发起人本人负责、别人看不到、从未提交评审的草稿。越过任一阈值或有未关闭的质量暂停时自动降回一次确认；重新审阅并由负责人批准后按新窗口重新计。</p>
     </>}
   </section>;
 }

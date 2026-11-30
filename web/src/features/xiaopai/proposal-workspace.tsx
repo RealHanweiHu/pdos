@@ -280,7 +280,7 @@ export function PaiProposalWorkspace({
         (request.payload.proposal_id &&
           result.subject_id !== request.payload.proposal_id)
       )
-        throw new Error("保存结果尚未核对，请重试原请求。");
+        throw new Error("没能确认是否保存成功，请再试一次，不会重复保存。");
       if (!live.current) return;
       remember(null);
       setPending(null);
@@ -502,13 +502,13 @@ export function PaiProposalWorkspace({
         <footer className="candidate-editor-footer">
           {pending ? (
             <>
-              <span role="status">{busy ? "正在保存…" : "保存结果待核对，原请求已保留。"}</span>
+              <span role="status">{busy ? "正在保存…" : "没能确认是否保存成功。再试一次不会重复保存。"}</span>
               <Button
                 size="sm"
                 disabled={busy || !ready}
                 onClick={() => void save(pending)}
               >
-                核对原请求
+                再试一次
               </Button>
             </>
           ) : !unavailable && preview ? (

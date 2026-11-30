@@ -442,7 +442,7 @@ function ScopedKnowledgeLibrary({
             </Button>
           </div>
           <p className={styles.context}>
-            在当前明确范围内办理经验候选；正式发布仍须实际型号、项目、配置和具名资格。
+            在当前明确范围内办理经验候选；正式发布仍须实际型号、项目、配置和资格。
           </p>
           <KnowledgeExperience
             api={api}
@@ -582,7 +582,7 @@ function ScopedKnowledgeLibrary({
             <p className={styles.notice}>
               {entries.length
                 ? "本次返回内容没有匹配项，不代表其他知识不存在。"
-                : "本次读集没有返回候选或规则，不推断全品类或其他型号没有知识。"}
+                : "这次没有读到候选或规则；这不代表整个品类或其他型号没有知识。"}
             </p>
           )}
           {selected && (
@@ -617,7 +617,7 @@ function ScopedKnowledgeLibrary({
             </section>
           )}
           <p className={styles.foot}>
-            候选不等于正式规则。“当前可用”保留服务器判定，仅限原固定配置、用途、条件与时限；不自动适用于全部配置或授予发布资格。历史仅含服务器返回的固定版本元数据，不补旧正文。
+            候选不等于正式规则。“当前可用”保留服务器判定，仅限原固定配置、用途、条件与时限；不自动适用于全部配置或授予发布资格。历史只列各版本的基本信息，不含旧正文。
           </p>
         </>
       )}
@@ -653,7 +653,7 @@ export function KnowledgeCandidateReading({
       </p>
       <Sources values={value.sources} />
       <details className={styles.details}>
-        <summary>实际结果固定回执（{value.result_receipts.length} 条）</summary>
+        <summary>实际结果记录（{value.result_receipts.length} 条）</summary>
         {value.result_receipts.length ? (
           <ul>
             {value.result_receipts.map((ref) => (
@@ -724,7 +724,7 @@ export function KnowledgeRuleReading({
       <TextList label="相对候选的差异" values={assessment.differences} />
       <TextSection label="本配置采用的规则" text={assessment.adopted_rule} />
       <TextList label="适用条件" values={assessment.conditions} />
-      <TextSection label="具名判断依据" text={assessment.rationale} />
+      <TextSection label="判断依据" text={assessment.rationale} />
       <details className={styles.details}>
         <summary>
           服务器可用性原因码（{value.usability.reason_codes.length} 条）
@@ -862,21 +862,21 @@ function Identities({ value }: { value: KnowledgeCandidate | KnowledgeRule }) {
 function History({ values }: { values: KnowledgeHistory[] }) {
   return (
     <details className={styles.details}>
-      <summary>固定版本历史（{values.length} 条元数据）</summary>
-      <p>以下仅是已返回的版本、原署名、时点与回执；未读取历史正文。</p>
+      <summary>版本历史（{values.length} 条元数据）</summary>
+      <p>以下只是各版本的署名、时间和记录编号；没有读取历史正文。</p>
       <div
         className={styles.scroll}
         role="region"
-        aria-label="知识固定版本历史"
+        aria-label="知识版本历史"
         tabIndex={0}
       >
         <table className={styles.table}>
           <thead>
             <tr>
-              <th>固定版本</th>
+              <th>版本</th>
               <th>原署名标识</th>
               <th>保存原时点</th>
-              <th>原回执</th>
+              <th>原记录</th>
             </tr>
           </thead>
           <tbody>

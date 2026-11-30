@@ -6,7 +6,7 @@ import { proofClockCurrent } from "@/lib/proof-clock";
 
 export const completionOperations = ["change.effectivity.record", "change.verification.record", "change.close"] as const;
 export type CompletionOperation = typeof completionOperations[number];
-export const completionNames: Record<CompletionOperation, string> = { "change.effectivity.record": "记录 Build 采用", "change.verification.record": "独立验证变更", "change.close": "关闭变更" };
+export const completionNames: Record<CompletionOperation, string> = { "change.effectivity.record": "记录本轮采用", "change.verification.record": "独立验证变更", "change.close": "关闭变更" };
 export const completionTier = (operation: CompletionOperation): "T1" | "T2" => operation === "change.effectivity.record" ? "T1" : "T2";
 export type FixedNativeRef = { id: string; revision: number };
 export type RunScopeMapping = { item_id: string; run: Ref; sample_id: string; test_item_id: string; method: OrderReadSource; requirement_sha256: string; rationale: string };
@@ -44,7 +44,7 @@ export function normalizeCompletionContext(value: unknown, changeId: string, pro
   const capabilities = value.capabilities;
   if (completionOperations.some(operation => !qualityRecord(capabilities[operation]) || typeof capabilities[operation].allowed !== "boolean" || !gaps(capabilities[operation].blockers))) throw new Error("没能读取采用、验证或关闭的条件，请重试。");
   if (value.items.some(row => !qualityRecord(row) || !qualityRecord(row.item) || !uuid(row.item.id) || !qualityRecord(row.item.selection) || !Array.isArray(row.item.selection.objects) || !row.item.selection.objects.every(fixed) || !qualityRecord(row.item.intent) || !uuid(row.item.intent.id) || !text(row.item.intent.description) || !text(row.item.verification_requirement) || !hash(row.requirement_sha256) || typeof row.effectivity_recorded !== "boolean" || !Array.isArray(row.implemented_outputs) || !row.implemented_outputs.every(ref => reference(ref))) || !unique(value.items, row => String(row.item.id))) throw new Error("没能读取计划项、核验要求或实施结果，请重试。");
-  if (value.adoptions.some(row => !qualityRecord(row) || !fixed(row.lot) || !fixed(row.build) || !text(row.build_name) || !qualityTime(row.occurred_at) || !Array.isArray(row.samples) || row.samples.some(sample => !qualityRecord(sample) || !reference(sample.ref, "sample") || !text(sample.label)) || !unique(row.samples, sample => completionRefKey(sample.ref))) || !unique(value.adoptions, row => completionRefKey(row.lot))) throw new Error("Build、批次或样件缺少版本信息，请重试。");
+  if (value.adoptions.some(row => !qualityRecord(row) || !fixed(row.lot) || !fixed(row.build) || !text(row.build_name) || !qualityTime(row.occurred_at) || !Array.isArray(row.samples) || row.samples.some(sample => !qualityRecord(sample) || !reference(sample.ref, "sample") || !text(sample.label)) || !unique(row.samples, sample => completionRefKey(sample.ref))) || !unique(value.adoptions, row => completionRefKey(row.lot))) throw new Error("轮次、批次或样件缺少版本信息，请重试。");
   if (value.runs.some(row => !qualityRecord(row) || !reference(row.run, "test_run") || !text(row.label) || !fixed(row.build) || !Array.isArray(row.mappings) || row.mappings.some(pair => !qualityRecord(pair) || !uuid(pair.sample_id) || typeof pair.test_item_id !== "string" || !pair.test_item_id || pair.test_item_id.length > 120 || !text(pair.test_item_label) || !source(pair.method)) || !unique(row.mappings, completionPairKey)) || !unique(value.runs, row => completionRefKey(row.run))) throw new Error("没能读取测试运行、样件或测试项，请重试。");
   qualityReads(value.required_source_read_set as SourceRead[]);
   return value as unknown as CompletionContext;
@@ -60,7 +60,7 @@ export function completionMaterial(context: CompletionContext, operation: Comple
   const target: Target = { change_id: context.change_id, expected_change_revision: context.change_revision, visibility: context.visibility };
   if (operation === "change.effectivity.record") {
     const item = context.items.find(row => row.item.id === draft.itemId), adoption = context.adoptions.find(row => completionRefKey(row.lot) === draft.adoptionKey), samples = draft.sampleKeys.map(key => adoption?.samples.find(row => completionRefKey(row.ref) === key));
-    if (!item || item.effectivity_recorded || !item.implemented_outputs.length || !adoption || !samples.length || samples.some(row => !row) || new Set(draft.sampleKeys).size !== draft.sampleKeys.length) throw new Error("请选择已实施的计划项、Build 批次和样件。");
+    if (!item || item.effectivity_recorded || !item.implemented_outputs.length || !adoption || !samples.length || samples.some(row => !row) || new Set(draft.sampleKeys).size !== draft.sampleKeys.length) throw new Error("请选择已实施的计划项、轮次批次和样件。");
     return { operation, payload: { ...target, item_id: item.item.id, lot: { ...adoption.lot }, sample_refs: samples.map(row => ({ ...row!.ref })) } };
   }
   if (operation === "change.close") { if (!text(draft.closeText.trim())) throw new Error("请填写关闭说明。"); return { operation, payload: { ...target, text: draft.closeText.trim() } }; }

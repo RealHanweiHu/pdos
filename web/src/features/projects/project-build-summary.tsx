@@ -41,16 +41,16 @@ function ScopedBuildSummary({ api, categoryId, productId, projectId, initialBuil
     return () => { active = false; };
   }, [api, categoryId, productId, projectId, attempt]);
   return <div className={styles.content}>
-    <section className={styles.panel} aria-label="本项目 Builds">
-      <header className={styles.heading}><h2>本项目 Builds</h2><Button type="button" variant="outline" size="xs" onClick={() => setAttempt(value => value + 1)}>刷新</Button></header>
-      {error ? <div className={styles.notice} role="alert"><p>没能读取 Build：{error}</p><Button type="button" variant="outline" size="xs" onClick={() => setAttempt(value => value + 1)}>重试</Button></div> : !data ? <p className={styles.notice} role="status">正在读取…</p> : <>
+    <section className={styles.panel} aria-label="本项目试制轮次">
+      <header className={styles.heading}><h2>本项目试制轮次</h2><Button type="button" variant="outline" size="xs" onClick={() => setAttempt(value => value + 1)}>刷新</Button></header>
+      {error ? <div className={styles.notice} role="alert"><p>没能读取试制轮次：{error}</p><Button type="button" variant="outline" size="xs" onClick={() => setAttempt(value => value + 1)}>重试</Button></div> : !data ? <p className={styles.notice} role="status">正在读取…</p> : <>
         {(data.unavailableCount > 0 || data.hasMore) && <p className={styles.note}>{data.unavailableCount > 0 && `另有 ${data.unavailableCount} 条记录你无权查看。`}{data.hasMore && "还有更多未显示。"}</p>}
-        {data.items.length > 0 ? <div className={styles.scroll}><table className={styles.table}><thead><tr><th>Build / 目的</th><th>工程配置</th><th>制造配置</th><th>计划数量</th><th>计划时间</th><th>状态</th><th></th></tr></thead><tbody>{data.items.map(item => <tr key={item.id} data-selected={selected?.id === item.id}>
+        {data.items.length > 0 ? <div className={styles.scroll}><table className={styles.table}><thead><tr><th>轮次 / 目的</th><th>工程配置</th><th>制造配置</th><th>计划数量</th><th>计划时间</th><th>状态</th><th></th></tr></thead><tbody>{data.items.map(item => <tr key={item.id} data-selected={selected?.id === item.id}>
           <td><button type="button" className={styles.name} aria-label={`查看 ${item.name} 轮次摘要`} aria-pressed={selected?.id === item.id} onClick={() => setSelection({ api, attempt, id: item.id, target: initialBuild })}>{item.name}</button><small>{typeNames[item.type] ?? item.type} · v{item.revision}</small><small>{item.purpose}</small></td>
           <td>{item.engineering_configuration.name}<small>v{item.engineering_configuration.revision}</small></td><td>{item.manufacturing_configuration.name}<small>v{item.manufacturing_configuration.revision}</small></td>
           <td className={styles.mono}>{item.planned_quantity} {item.unit}</td><td><span>{print(item.planned_start)}</span><small>至 {print(item.planned_end)}</small></td><td>{item.status === "planned" ? "已计划" : item.status}<small>{item.source_status === "current" ? "依据有效" : "依据需重新确认"}</small></td>
           <td><a className={styles.link} href={workHref(scope, item.id, "builds", "prepare")}>打开<ArrowRight size={12} aria-hidden="true"/></a></td>
-        </tr>)}</tbody></table></div> : <p className={styles.notice}>{data.unavailableCount > 0 || data.hasMore ? "没有可显示的 Build（部分记录未显示）。" : "还没有 Build。"}</p>}
+        </tr>)}</tbody></table></div> : <p className={styles.notice}>{data.unavailableCount > 0 || data.hasMore ? "没有可显示的轮次（部分记录未显示）。" : "还没有 Build。"}</p>}
       </>}
     </section>
     {selected && <SelectedBuild key={`${selected.id}:${selected.revision}`} api={api} scope={scope} build={selected} builds={data!.items} onAccessRejected={rejectAccess}/>}
@@ -68,16 +68,16 @@ function SelectedBuild({ api, scope, build, builds, onAccessRejected }: { api: P
       .catch(failure => { if (active) {
         const failed = failure as Error & { status?: number };
         setReading({ api, attempt, data: null, error: failed.message });
-        if (failed.status !== 503) onAccessRejected(`没能读取这个 Build，已隐藏：${failed.message}`);
+        if (failed.status !== 503) onAccessRejected(`没能读取这个轮次，已隐藏：${failed.message}`);
       } });
     return () => { active = false; };
   }, [api, categoryId, productId, projectId, build, attempt, onAccessRejected]);
   const fixed = data?.build, previous = fixed?.previous_build_id ? builds.find(item => item.id === fixed.previous_build_id) : undefined;
-  return <section className={styles.panel} aria-label="Build 摘要">
-    <header className={styles.heading}><h3>Build 摘要</h3><span className={styles.actions}><ExportButton exportUrl={exportHref("test-summary", { categoryId, productId }, build.id)} label="导出测试汇总"/><Button type="button" size="xs" variant="outline" onClick={() => setAttempt(value => value + 1)}>刷新摘要</Button></span></header>
+  return <section className={styles.panel} aria-label="试制轮次摘要">
+    <header className={styles.heading}><h3>试制轮次摘要</h3><span className={styles.actions}><ExportButton exportUrl={exportHref("test-summary", { categoryId, productId }, build.id)} label="导出测试汇总"/><Button type="button" size="xs" variant="outline" onClick={() => setAttempt(value => value + 1)}>刷新摘要</Button></span></header>
     {error ? <div className={styles.notice} role="alert"><p>没能读取摘要：{error}</p><Button type="button" size="xs" variant="outline" onClick={() => setAttempt(value => value + 1)}>重试</Button></div> : !data || !fixed ? <p className={styles.notice} role="status">正在读取摘要…</p> : <>
       <dl className={styles.facts}><div><dt>Build</dt><dd>{fixed.name} · v{fixed.revision}</dd></div><div><dt>目的</dt><dd>{fixed.purpose}</dd></div><div><dt>计划数量</dt><dd className={styles.mono}>{fixed.planned_quantity} {fixed.unit}</dd></div><div><dt>前轮</dt><dd>{fixed.previous_build_id ? previous?.name ?? "（名称未知）" : "无"}</dd></div><div><dt>工程配置</dt><dd>{fixed.engineering_configuration.name} · v{fixed.engineering_configuration.revision}</dd></div><div><dt>制造配置</dt><dd>{fixed.manufacturing_configuration.name} · v{fixed.manufacturing_configuration.revision}</dd></div><div className={styles.full}><dt>验证目标</dt><dd>{print(fixed.verification_objectives)}</dd></div><div className={styles.full}><dt>处置要求</dt><dd>{print(fixed.disposition_plan)}</dd></div></dl>
-      <details className={styles.details}><summary>版本与依据状态</summary><dl className={styles.identityFacts}><div><dt>Build 标识</dt><dd>{fixed.id} · v{fixed.revision}</dd></div><div><dt>项目版本</dt><dd>v{fixed.project_revision}</dd></div>{[["工程配置", fixed.engineering_configuration], ["制造配置", fixed.manufacturing_configuration]].map(([label, value]) => { const config = value as ProjectBuildRecord["engineering_configuration"]; return <div key={String(label)}><dt>{String(label)}</dt><dd>{config.name} · v{config.revision}<small>{config.id} · {sourceState(config.source_status)}</small></dd></div>; })}<div><dt>前轮标识</dt><dd>{print(fixed.previous_build_id)}</dd></div></dl></details>
+      <details className={styles.details}><summary>版本与依据状态</summary><dl className={styles.identityFacts}><div><dt>轮次编号</dt><dd>{fixed.id} · v{fixed.revision}</dd></div><div><dt>项目版本</dt><dd>v{fixed.project_revision}</dd></div>{[["工程配置", fixed.engineering_configuration], ["制造配置", fixed.manufacturing_configuration]].map(([label, value]) => { const config = value as ProjectBuildRecord["engineering_configuration"]; return <div key={String(label)}><dt>{String(label)}</dt><dd>{config.name} · v{config.revision}<small>{config.id} · {sourceState(config.source_status)}</small></dd></div>; })}<div><dt>前轮标识</dt><dd>{print(fixed.previous_build_id)}</dd></div></dl></details>
       <div className={styles.actions}><a className={styles.link} href={workHref(scope, fixed.id, "builds", "prepare")}>打开 Build<ArrowRight size={12}/></a><a className={styles.link} href={workHref(scope, fixed.id, "verification", "results")}>测试结果与处置<ArrowRight size={12}/></a><a className={styles.link} href={workHref(scope, fixed.id, "verification", "handoff")}>交样与接收<ArrowRight size={12}/></a></div>
       <ProjectBuildReadiness scope={scope} build={fixed}/>
       <ProjectBuildOutput api={api} scope={scope} build={fixed} onAccessRejected={onAccessRejected}/>

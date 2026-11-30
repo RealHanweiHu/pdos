@@ -12,7 +12,7 @@ export type SourceSelection = { scope: string; items: SelectedSource[] };
 export const sourcePickerScope = (scope: PaiSourcesScope) => JSON.stringify([scope.principalId, scope.categoryId, scope.productId, scope.proposalId]);
 const failureMessage = (failure: unknown) => failure instanceof Error ? failure.message : "来源读取暂不可用。";
 const unavailableReason = (code: string | null) => ({
-  SOURCE_STALE: "固定版本已变化，请刷新后重新选择。", SOURCE_UNAVAILABLE: "来源已撤回或不可继续使用。", FORBIDDEN_SCOPE: "当前范围不可使用该来源。",
+  SOURCE_STALE: "版本已变化，请刷新后重新选择。", SOURCE_UNAVAILABLE: "来源已撤回或不可继续使用。", FORBIDDEN_SCOPE: "当前范围不可使用该来源。",
   ORIGINAL_SECURITY_BLOCKED: "当前安全扫描或来源状态尚未满足使用要求。", ORIGINAL_SECURITY_UNAVAILABLE: "来源安全记录待核对。",
 } as Record<string, string>)[code ?? ""] ?? "当前可用性尚待核对。";
 const parseLabel = (status: string) => ({ uploaded: "已上传，尚未解析", parsed: "已登记解析结果", needs_ocr: "需要文字识别", failed: "解析未完成" } as Record<string, string>)[status] ?? "解析状态待核对";
@@ -76,7 +76,7 @@ function ScopedSourcePicker({ api, scope, value, onChange, disabled }: PickerPro
       <p className={styles.hint}>{scope.proposalId ? "为本提案选择当前品类的可读资料；提案自动携带的资料以运行绑定记录为准。" : scope.productId ? "当前品类及关联型号的可读登记资料。" : "当前品类的可读登记资料；关联型号后可选择该型号资料。"}此处不上传新文件。</p>
       {loading && <p role="status">正在读取登记来源…</p>}{error && <p role="alert">{error}</p>}
       <div className={styles.list}>{reading?.items.map(source => <div className={styles.option} key={source.artifact_id}>
-        <label className={styles.choice}><input type="checkbox" disabled={disabled || loading || !source.availability.available} checked={selected.some(item => item.artifact_id === source.artifact_id && item.expected_revision === source.artifact_revision)} onChange={event => choose(source, event.target.checked)} /><span><strong>{source.title}</strong><span className={styles.meta}>固定版本 v{source.artifact_revision} · {source.original ? "已登记附件" : "登记资料"} · {source.availability.available ? "可选择" : "当前不可选择"}</span></span></label>
+        <label className={styles.choice}><input type="checkbox" disabled={disabled || loading || !source.availability.available} checked={selected.some(item => item.artifact_id === source.artifact_id && item.expected_revision === source.artifact_revision)} onChange={event => choose(source, event.target.checked)} /><span><strong>{source.title}</strong><span className={styles.meta}>版本 v{source.artifact_revision} · {source.original ? "已登记附件" : "登记资料"} · {source.availability.available ? "可选择" : "当前不可选择"}</span></span></label>
         {!source.availability.available && <p className={styles.hint}>{unavailableReason(source.availability.code)}</p>}
         <SourceDetails value={source} />
       </div>)}</div>

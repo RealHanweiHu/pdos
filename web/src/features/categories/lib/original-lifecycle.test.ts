@@ -6,7 +6,7 @@ const raw = { id: "object-a", title: "未完成上传的合成原件", filename:
 const inventory = normalizeInventory({ items: [raw], policy: { version: "policy-a", profile: "local-synthetic", failed_upload_grace_seconds: 60, quarantine_grace_seconds: 120 }, coverage_complete: true });
 const item = inventory.items[0], now = Date.parse("2026-10-02T10:01:00Z");
 const candidate = { candidate_id: "candidate-a", action: "quarantine", object_id: item.id, digest: "a".repeat(64), eligible: true, reasons: [], captured_at: "2026-10-02T10:05:00Z", not_before: null, lifecycle_revision: item.revision };
-const command = lifecycleCommand("product-a", 7, item, "evidence.lifecycle.quarantine", { candidate_id: candidate.candidate_id, digest: candidate.digest }, "具名核对合成隔离意图", "command-a", "key-a");
+const command = lifecycleCommand("product-a", 7, item, "evidence.lifecycle.quarantine", { candidate_id: candidate.candidate_id, digest: candidate.digest }, "核对合成隔离意图", "command-a", "key-a");
 function prepared(original: LifecycleCommand = command) { return { command: { ...original, payload: { ...original.payload, confirmation_token: "server-confirmation-token" } }, expires_at: "2026-10-02T10:05:00Z", review: { before: { ...candidate }, after: { action: "quarantine", status: "pending", reason: original.payload.reason, physical_effect_applied: false }, effect: "只记录意图，不删除字节，不授予安全资格。" } }; }
 
 test("unknown protection facts are preserved and absent capabilities never become permission", () => {
@@ -79,4 +79,4 @@ test("receipts are checked against the actual operation and correct subject fami
   const abandon = lifecycleCommand("product-a", 7, item, "evidence.lifecycle.upload.abandon", { object_id: item.id, expected_revision: 2 }, "终止未完成上传", "c", "k");
   assert.equal(validLifecycleReceipt({ ...receipt, operation: abandon.operation, subject_type: "upload_attempt", subject_id: "attempt-a" }, abandon, item), true); assert.equal(validLifecycleReceipt({ ...receipt, operation: abandon.operation, subject_type: "upload_attempt", subject_id: "attempt-b" }, abandon, item), false);
 });
-test("storage paths, raw stack traces and untrusted server details never enter the error surface", () => { const error = lifecycleFailure({ status: 500, message: "Traceback storage_key secret/private", code: "UNKNOWN_SECRET" }); assert.doesNotMatch(error.message, /Traceback|storage_key|secret/); assert.match(error.message, /保留原请求/); assert.match(lifecycleFailure({ status: 403 }).message, /授权/); });
+test("storage paths, raw stack traces and untrusted server details never enter the error surface", () => { const error = lifecycleFailure({ status: 500, message: "Traceback storage_key secret/private", code: "UNKNOWN_SECRET" }); assert.doesNotMatch(error.message, /Traceback|storage_key|secret/); assert.match(error.message, /再试一次/); assert.match(lifecycleFailure({ status: 403 }).message, /授权/); });
