@@ -4,7 +4,6 @@ from alembic import op
 
 from migrations.versions.s0_0778_native_pilot import ordinary_owner
 from pdos_next.domain.projects.work.g0_storage import NATIVE_GUARD
-from pdos_next.domain.projects.work.models import source_constraint
 
 revision = "s0_0892"
 down_revision = "s0_0891"
@@ -31,6 +30,8 @@ def _replace_g0(expected, new):
 
 
 def _checks(npi):
+    from pdos_next.domain.projects.work.models import source_constraint
+
     for table, name in (
         ("work_task_versions", "work_task_g0_sources"),
         ("work_commitment_versions", "work_commitment_versions_check1"),
