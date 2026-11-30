@@ -15,8 +15,13 @@ def configured_ports(runtime, *, provider_io=False):
     ):
         return EmbeddingPorts(None, None, None)
     secrets = HostEmbeddingSecrets(host)
+    egress_for = getattr(runtime, "egress_for", None)
+    if egress_for is None and callable(getattr(host, "egress_for", None)):
+        egress_for = host.egress_for
     return EmbeddingPorts(
-        secrets, secrets.pricing_for, OpenAIEmbeddingClient() if provider_io else None
+        secrets,
+        secrets.pricing_for,
+        OpenAIEmbeddingClient(egress_for=egress_for) if provider_io else None,
     )
 
 

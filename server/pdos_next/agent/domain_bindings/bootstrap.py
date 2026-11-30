@@ -27,6 +27,7 @@ class RuntimePorts:
     subtask_model_for: object | None = None
     read_tools: dict = field(default_factory=dict)
     embedding_query: object | None = None
+    reranker: object | None = None
     # Episode vectors' query port (D300). None derives it from the trusted secrets
     # host; a test may pass its own EmbeddingPorts here.
     memory_embedding: object | None = None
@@ -36,6 +37,7 @@ class RuntimePorts:
     mcp_resolve_secret: object | None = None
     mcp_transport: object | None = None
     mcp_artifacts: object | None = None
+    routing_configuration: object | None = None
 
 
 class Bootstrap(ModelBindings, SessionBindings, CommandBindings):
@@ -96,4 +98,5 @@ class Bootstrap(ModelBindings, SessionBindings, CommandBindings):
             signal_workflow=temporal.signal,
             cancel_workflow=temporal.cancel,
             recover_call=self.recover_call,
+            routing_configuration=self.ports.routing_configuration,
         )

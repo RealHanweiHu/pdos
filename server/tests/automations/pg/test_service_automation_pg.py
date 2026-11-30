@@ -13,9 +13,11 @@ from uuid import UUID, uuid4
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from pdos_next.agent.domain_bindings.bootstrap import RuntimePorts
+from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.model_configuration.host import HostConfiguration
 from pdos_next.agent.session.models import AgentEvent, AgentRun, AgentToolCall
 from pdos_next.agent.session.run_store import KernelStore
-from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
 from pdos_next.core.dispatch.outbox import acknowledge, claim_events
 from pdos_next.core.models import Confirmation, Grant, now
 from pdos_next.core.safety import verify_test_target
@@ -177,7 +179,12 @@ def test_actual_t1_schedule_grant_single_tick_and_pause_keep_original_ai_run(set
     wallet = _ready(setup)
     spec = _spec(setup, wallet)
     rule_id, ref = _activate(setup, spec)
-    result = service_runtime.tick(setup.engine, ref)
+    config = HostConfiguration(
+        format_version=1, kms={"region": "local", "endpoint": "local-keychain"},
+        models=[], secrets=[],
+    )
+    result = service_runtime.tick(setup.engine, ref, ports=RuntimePorts(
+        routing_configuration=lambda: config))
     assert result["state"] == "active"
     assert datetime.fromisoformat(result["wake_at"]).utcoffset() is not None
     with Session(setup.admin) as session:
@@ -196,6 +203,7 @@ def test_actual_t1_schedule_grant_single_tick_and_pause_keep_original_ai_run(set
         run_id = attempt.run_id
         run = session.get(AgentRun, run_id)
         assert run.trigger == service_runtime.TRIGGER
+        assert run.versions["task_routing"]["tier"] == "standard"
         assert run.writer_id == setup.agent and run.requester_id == setup.human
         assert run.writer_id != run.requester_id
         assert run.product_id == setup.product and run.category_id == setup.category

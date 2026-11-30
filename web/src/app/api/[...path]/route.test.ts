@@ -638,7 +638,12 @@ test("要我决定 · 小Pai 运行：个人只读读取，整包确认只作为
   assert.equal(h.calls[2].url, `http://synthetic-api.invalid/v1/categories/${category}/agent-runs/${run}/candidates/confirm`);
   assert.equal(h.calls[2].init.method, "POST"); assert.equal(h.calls[2].init.body, body);
   assert.equal(h.timeouts.at(-1), 180000);
+  // D794/D796: the three boards' numbers are one more personal read, GET only and without a query.
+  assert.equal((await h.send("v1/personal/boards", { unscoped: true })).response.status, 200);
+  assert.equal(h.calls[3].url, "http://synthetic-api.invalid/v1/personal/boards");
   for (const input of [
+    { path: "v1/personal/boards", method: "POST" as const, body: "{}", unscoped: true, status: 405 },
+    { path: "v1/personal/boards", query: "page_size=1", unscoped: true, status: 422 },
     { path: "v1/personal/run-decisions", method: "POST" as const, body: "{}", unscoped: true, status: 405 },
     { path: "v1/personal/run-decisions", query: "page_size=1", unscoped: true, status: 422 },
     { path: `v1/agent-runs/${run}/candidates/confirm`, status: 405 },
@@ -1129,4 +1134,37 @@ test("model provider credentials require same-origin POST and stay out of URLs",
   assert.equal((await denied.send("v1/model-connections", { query: "api_key=synthetic-private-key" })).response.status, 422);
   assert.equal((await denied.send("v1/model-connections", { method: "POST", body: "x".repeat(32769) })).response.status, 413);
   assert.equal(denied.calls.length, 0);
+});
+
+test("开模进度只按路径中的项目读取", async () => {
+  const path = `${base}/projects/${issue}/tooling-progress`, h = harness();
+  assert.equal((await h.send(path)).response.status, 200);
+  assert.match(h.calls.at(-1)!.url, /\/projects\/[a-f0-9-]{36}\/tooling-progress$/);
+  for (const [scope, options] of [
+    [path, { query: `project_id=${change}` }],
+    [path, { method: "POST" as const, body: "{}" }],
+    [`${base}/projects/${"-".repeat(36)}/tooling-progress`, {}],
+    [`${base}/projects/${issue}/tooling-progress/extra`, {}],
+  ] as const) {
+    const isolated = harness();
+    assert.notEqual((await isolated.send(scope, options)).response.status, 200);
+    assert.equal(isolated.calls.length, 0);
+  }
+});
+
+test("概念阶段问题和成本只按当前品类、型号与项目读写", async () => {
+  const path = `${base}/projects/${issue}/tracking`, h = harness();
+  assert.equal((await h.send(path)).response.status, 200);
+  const body = JSON.stringify({ kind: "issue", source: "review", description: "泵头配合间隙待复核", request_key: run });
+  assert.equal((await h.send(path, { method: "POST", body })).response.status, 200);
+  assert.equal(h.calls.at(-1)?.init.body, body);
+  for (const [scope, options] of [
+    [path, { query: `project_id=${change}` }],
+    [path, { method: "POST" as const, body, origin: "http://untrusted.invalid" }],
+    [`${base}/projects/${"-".repeat(36)}/tracking`, {}],
+  ] as const) {
+    const isolated = harness();
+    assert.notEqual((await isolated.send(scope, options)).response.status, 200);
+    assert.equal(isolated.calls.length, 0);
+  }
 });

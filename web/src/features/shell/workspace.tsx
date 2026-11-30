@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { CapaEffectiveness } from "@/features/d47/capa-effectiveness";
 import { SourceWithdraw } from "@/features/d47/source-withdraw";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -283,7 +284,7 @@ export function Workspace({ categoryId, projectId = "", fixedProductId, embedded
             </div>
           </div>
           </WorkspacePanel>
-          <WorkspacePanel key={`activity:${session?.principal_id}:${productId}`} name="activity">{projectId && session ? <ProjectActivity api={api} scope={{categoryId, productId, projectId, principalId: session.principal_id}}/> : <section className="product-panel-section" aria-label="活动"><header className="product-panel-head"><div><h2>活动<span className="product-panel-count">{data.receipts.length}</span></h2></div></header>{data.receipts.length === 0 && <p className="product-panel-empty">还没有活动。</p>}<ol className="product-activity">{data.receipts.map((r) => { const who = r.operation === "evidence.original.parse" ? "资料处理" : r.operation === "ai.work.state.update" ? "系统" : r.writer_id === r.requester_id ? "人员" : "小Pai"; return <li key={r.id} data-ai={who === "小Pai" || undefined}><span>{operationNames[r.operation] ?? "记录已更新"}</span><small>{who} · <time dateTime={r.created_at}>{new Date(r.created_at).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}</time></small></li>; })}</ol></section>}</WorkspacePanel>
+          <WorkspacePanel key={`activity:${session?.principal_id}:${productId}`} name="activity">{projectId && session ? <ProjectActivity api={api} scope={{categoryId, productId, projectId, principalId: session.principal_id}}/> : <section className="product-panel-section" aria-label="活动"><header className="product-panel-head"><div><h2>活动<span className="product-panel-count">{data.receipts.length}</span></h2></div></header>{data.receipts.length === 0 && <p className="product-panel-empty">还没有活动。</p>}<ol className="product-activity">{data.receipts.map((r) => { const who = r.operation === "evidence.original.parse" ? "资料处理" : r.operation === "ai.work.state.update" ? "系统" : r.writer_id === r.requester_id ? "人员" : "小Pai"; return <li key={r.id} data-ai={who === "小Pai" || undefined}><span>{operationNames[r.operation] ?? "记录已更新"}</span><small>{who} · <time dateTime={r.created_at}>{formatMoment(r.created_at)}</time></small></li>; })}</ol></section>}</WorkspacePanel>
         </>}
       </>}
     </WorkspaceExperience>

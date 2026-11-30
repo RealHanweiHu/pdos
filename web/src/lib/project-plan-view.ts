@@ -1,4 +1,5 @@
 import type { DefinitionRevision } from "@/lib/product-view";
+import { formatMoment } from "@/lib/format-time";
 
 export type ProjectApi = <T>(path: string, body?: unknown) => Promise<T>;
 export type SourceRead = { artifact_id: string; expected_revision: number };
@@ -18,7 +19,10 @@ export type ScheduleInput = { activate_work?:boolean;
 export type CalendarRef = { key: string; version: string; timezone: string; timezone_rules_sha256?: string | null };
 export type TaskForecast = PlanTaskInput & {
   role?: string; deliverable?: string; outcome_keys?: string[];
-  stage_keys?: string[]; resolved_assignee_id?: string | null;
+  /** Every stage whose exit depends on this task, in alphabetical order; not where the task is done. */
+  stage_keys?: string[];
+  /** The stage the task itself belongs to (PJ6). */
+  primary_stage?: string | null; resolved_assignee_id?: string | null;
   earliest_start: string | null; earliest_finish: string | null; latest_start: string | null; latest_finish: string | null;
   calendar_ref: CalendarRef; unknown_reasons: string[]; blocked_by: string[];
 };
@@ -216,11 +220,15 @@ export function buildSchedule(draft: ProjectDraft): ScheduleInput {
   }
   return { start, calendar: { key: "manual", version: draft.calendarVersion.trim(), timezone: draft.timezone.trim(), working_weekdays: [...draft.weekdays].sort(), intervals, holidays }, tasks };
 }
+/**
+ * A plan, stage or record instant for display. D799: shown in the viewer's own time zone in
+ * the shared long form; it used to print "2026-11-22 12:09 UTC". The name is kept for its
+ * callers until the remaining ad-hoc formats are swept.
+ */
 export function utcText(value: string | null): string {
   if (value === null) return "未知 / 暂不可预测";
-  const instant = new Date(value);
-  if (!Number.isFinite(instant.getTime())) return "时间需要重核";
-  return `${instant.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  if (!Number.isFinite(new Date(value).getTime())) return "时间需要重核";
+  return formatMoment(value, { form: "long" });
 }
 export function durationText(minimum: number | null, maximum: number | null): string {
   return `${minimum === null ? "未知" : minimum} ～ ${maximum === null ? "未知" : maximum} 分钟`;
@@ -259,4 +267,9 @@ export function draftFromPlan(draft: ProjectDraft, project: Project): ProjectDra
   if (!value) return { ...draft, basePlanId: project.plan?.id ?? null };
   const clock = (minute: number) => `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
   return { ...draft, projectId: project.id, activateWork: value.activate_work === true, basePlanId: project.plan!.id, reason: "", npiBasis: value.npi ? JSON.stringify(value.npi.basis, null, 2) : undefined, startUtc: value.start.slice(0, 16), timezone: value.calendar.timezone, calendarVersion: value.calendar.version, weekdays: value.calendar.working_weekdays, intervals: value.calendar.intervals.map(v => `${clock(v.start_minute)}-${clock(v.end_minute)}`).join("\n"), holidays: value.calendar.holidays.join("\n"), resources: project.plan?.resource_demands ?? [], tasks: value.tasks.map(t => ({ key: t.key, title: t.title, discipline: t.discipline, depends_on: t.depends_on, minimum: t.duration_min_minutes?.toString() ?? "", maximum: t.duration_max_minutes?.toString() ?? "", basis: t.estimate_source ?? "", notBefore: t.not_before?.slice(0, 16) ?? "" })) };
+}
+
+/** The stage a plan task is done in: its own stage, never the first of the stages that depend on it (PJ6). */
+export function planTaskStage(task: { primary_stage?: string | null; stage_keys?: string[] }): string {
+  return task.primary_stage || task.stage_keys?.[0] || "";
 }

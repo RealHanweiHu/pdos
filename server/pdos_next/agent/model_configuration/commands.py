@@ -139,14 +139,30 @@ def reading(session, ctx):
     from .ports import ManagementContext
 
     actual = owner(session, ctx).reading(ManagementContext(ctx.tenant_id, ctx.actor_id))
-    if ctx.category_id is None:
-        return {
-            "configuration": actual.model_dump(mode="json") if actual else None,
-            "can_edit": True,
-        }
-    category = session.get(Category, ctx.category_id)
-    return {
-        "configuration": actual.model_dump(mode="json") if actual else None,
-        "category_revision": category.revision,
-        "can_edit": True,
-    }
+    result = {"configuration": actual.model_dump(mode="json") if actual else None, "can_edit": True}
+    if ctx.category_id is not None:
+        result["category_revision"] = session.get(Category, ctx.category_id).revision
+    if actual and actual.enabled:
+        from .host import TenantRuntime
+
+        host = session.info.get("model_configuration_secrets")
+        if isinstance(host, TenantRuntime):
+            result["task_models"] = task_models_reading(session, ctx.tenant_id, actual, host)
+    return result
+
+
+def task_models_reading(session, tenant_id, actual, host):
+    from pdos_next.agent.governance.task_routing import candidates
+
+    from .persistence import ModelConfigurationVersion, evaluated_version
+
+    try:
+        config = host.configuration()
+    except DomainError:
+        return None
+    baseline = session.get(ModelConfigurationVersion, actual.version_id)
+    names = {}
+    for candidate in candidates(config.task_models, tenant_id, baseline.binding_digest):
+        version = evaluated_version(session, tenant_id, candidate)
+        names[candidate.tier] = version.metadata.model if version else None
+    return names

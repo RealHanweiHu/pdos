@@ -95,6 +95,7 @@ class ApiPorts:
     signal_workflow: object
     cancel_workflow: object
     recover_call: object | None = None
+    routing_configuration: object | None = None
 
 
 def reference(row, ctx):
@@ -362,6 +363,9 @@ def router(engine, *, context_dependency, ports: ApiPorts):
                     from .context_restart import install
 
                     install(s, row, restart)
+                from pdos_next.agent.governance.task_routing import freeze_at_start
+
+                freeze_at_start(s, row, ports)
             ref = reference(row, ctx)
             value = {
                 "run_id": str(row.id),

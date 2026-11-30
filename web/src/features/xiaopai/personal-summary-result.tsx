@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useEffect, useRef, useState } from "react";
 import { ArrowClockwise, ArrowRight } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -28,12 +29,12 @@ function Entry({ item }: { item: SummaryItem }) {
       {typeof item.facts.baseline_latest_finish_as_recorded === "string" && <><div><dt>已批准基线预计</dt><dd>{item.facts.baseline_latest_finish_as_recorded}</dd></div><div><dt>日期含义</dt><dd>预计日期不代表承诺、实际完成或门禁通过。</dd></div></>}
       {typeof item.facts.due_at_as_recorded === "string" && <div><dt>{item.facts.date_kind === "internal_check" ? "内部检查时间（不是对方承诺）" : "原登记时间"}</dt><dd>{item.facts.due_at_as_recorded}</dd></div>}
     </dl>
-    <p className="text-xs text-muted-foreground">可能影响：{item.possible_impact} · 记录时点 <time dateTime={item.recorded_at}>{new Date(item.recorded_at).toLocaleString("zh-CN")}</time></p>
+    <p className="text-xs text-muted-foreground">可能影响：{item.possible_impact} · 记录时点 <time dateTime={item.recorded_at}>{formatMoment(item.recorded_at)}</time></p>
     <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">原来源与版本</summary><p className="mt-2 break-all">{item.kind} · {item.object.id}{item.object.version_id && <> · 固定事实 {item.object.version_id}</>}{item.object.revision && <> · v{item.object.revision}</>}</p><p>摘要生成时点 {item.as_of}；历史不替代当前业务事实。</p></details>
   </article>;
 }
 export function PersonalSummaryResult({ summary }: { summary: PersonalSummary }) {
-  return <section className="min-w-0 space-y-4" aria-label="本人结构摘要"><header><h3 className="font-semibold">我的工作摘要</h3><p className="mt-1 text-sm text-muted-foreground">生成于 <time dateTime={summary.as_of}>{new Date(summary.as_of).toLocaleString("zh-CN")}</time> · 按本人当时可读范围整理，当前办理请继续到原事项。</p></header>
+  return <section className="min-w-0 space-y-4" aria-label="本人结构摘要"><header><h3 className="font-semibold">我的工作摘要</h3><p className="mt-1 text-sm text-muted-foreground">生成于 <time dateTime={summary.as_of}>{formatMoment(summary.as_of)}</time> · 按本人当时可读范围整理，当前办理请继续到原事项。</p></header>
     {!summary.complete && <p role="status" className="rounded-lg border border-border bg-muted/30 p-3 text-sm">本次覆盖不完整{summary.omitted_current_items ? `，还有 ${summary.omitted_current_items} 条当前事项未列入` : ""}。未读取到的来源不按没有变化处理。</p>}
     {summary.groups.map(group => <section key={group.id} className="space-y-3" aria-label={group.title}><h4 className="text-sm font-semibold">{group.title}</h4>{group.items.map(item => <Entry key={item.id} item={item}/>)}{group.unchanged_items.length > 0 && <details className="rounded-lg border border-border p-3"><summary className="cursor-pointer text-sm text-muted-foreground">持续未变的事项（{group.unchanged_items.length}）</summary><div className="mt-3 space-y-3">{group.unchanged_items.map(item => <Entry key={item.id} item={item}/>)}</div></details>}{!group.items.length && !group.unchanged_items.length && <p className="text-sm text-muted-foreground">本次可读范围内暂无此组条目。</p>}</section>)}
     <details className="text-sm text-muted-foreground"><summary className="cursor-pointer">本次覆盖</summary><ul className="mt-2 space-y-1">{summary.coverage.map(c => <li key={c.source} className="break-words">{c.source}：已读 {c.returned}{c.available === null ? "" : ` / ${c.available}`}{c.has_more ? "，后续尚未全部读取" : ""}{c.unavailable ? `，${c.unavailable} 项当前不可读` : ""}</li>)}</ul><p className="mt-2">未再列入的事项不代表已完成。健康度和风险等级以原业务记录为准。</p></details>

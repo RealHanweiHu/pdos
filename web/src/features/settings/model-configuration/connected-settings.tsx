@@ -8,7 +8,7 @@ import type { ConfigurationReading, ModelConnection, ModelMetadata, SaveConfigur
 import { ConnectionEditor } from "./connection-editor";
 import { ModelConfigurationSettings } from "./settings";
 
-type Reading = { configuration: ConfigurationReading | null; category_revision?: number; can_edit: boolean };
+type Reading = { configuration: ConfigurationReading | null; category_revision?: number; task_models?: Partial<Record<"fast" | "reasoning", string | null>> | null; can_edit: boolean };
 type Preview = { command: Record<string, unknown>; expires_at: string; review: { next_revision: number; enabled: boolean; credential_status: string; metadata: ModelMetadata } };
 
 export function ConnectedModelSettings({ api, tenantWide = false }: { api: WorkspaceTransport; tenantWide?: boolean }) {
@@ -88,7 +88,7 @@ export function ConnectedModelSettings({ api, tenantWide = false }: { api: Works
     {notice && <p role="status" className="text-sm">{notice}</p>}
     <Button variant="outline" disabled={busy} onClick={() => { setError(""); void load().catch(failure => setError((failure as Error).message)); }}>读取当前模型设置</Button>
     <section className="space-y-3 rounded-lg border border-border bg-card p-4" aria-label="已保存的模型服务商">
-      <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-base font-semibold">选择小Pai模型</h2><p className="mt-1 text-sm text-muted-foreground">选择后确认切换，对当前租户生效。</p></div><Button variant="outline" disabled={!reading?.can_edit || busy || !!pending || !!preview || adding} onClick={() => setAdding(true)}>添加服务商</Button></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-base font-semibold">选择小Pai默认模型</h2><p className="mt-1 text-sm text-muted-foreground">常规任务和未配置专用档位的任务使用此模型。</p></div><Button variant="outline" disabled={!reading?.can_edit || busy || !!pending || !!preview || adding} onClick={() => setAdding(true)}>添加服务商</Button></div>
       {connectionError && <p role="status" className="text-sm text-muted-foreground">{connectionError}</p>}
       {!reading && !error && <p role="status" className="text-sm text-muted-foreground">正在读取模型…</p>}
       {reading && !connectionError && connections.length === 0 && <p className="text-sm text-muted-foreground">还没有可选模型。点击「添加服务商」保存第一个模型连接。</p>}
@@ -99,7 +99,7 @@ export function ConnectedModelSettings({ api, tenantWide = false }: { api: Works
       })}</ul>
     </section>
     {adding && <ConnectionEditor api={api} onSaved={() => { setAdding(false); setNotice("服务商已保存，请在列表中选择并确认切换。"); void load().catch(() => setError("已保存，列表读取失败，请刷新核对。")); }} onCancel={() => { setAdding(false); void load().catch(() => {}); }}/>}
-    {reading && <div hidden={adding || !!preview || !!pending}><ModelConfigurationSettings reading={reading.configuration} canEdit={reading.can_edit}
+    {reading && <div hidden={adding || !!preview || !!pending}><ModelConfigurationSettings reading={reading.configuration} canEdit={reading.can_edit} taskModels={reading.task_models}
       readiness={{ state: "unavailable", code: !reading.configuration ? "MODEL_NOT_CONFIGURED" : !reading.configuration.enabled ? "MODEL_DISABLED" : "RUN_CHECK_REQUIRED" }}
       onPreview={prepare} pending={busy || !!pending || !!preview || adding} /></div>}
     {preview && !pending && <section className="rounded-lg border p-4 space-y-3" aria-label="确认模型设置">
@@ -107,7 +107,7 @@ export function ConnectedModelSettings({ api, tenantWide = false }: { api: Works
       <p className="break-all text-sm">{preview.review.metadata.model} · {preview.review.metadata.base_url}</p>
       <p className="text-sm text-muted-foreground">凭据绑定：{preview.review.credential_status === "bound" ? "已绑定" : "尚不可用"}。</p>
       <ul className="space-y-1.5 text-sm" aria-label="切换后的影响">
-        <li>整个工作区的小Pai 都改用这个配置，记为第 {preview.review.next_revision} 版。</li>
+        <li>该配置将成为工作区的租户模型配置，记为第 {preview.review.next_revision} 版。</li>
         <li className="text-primary">资格要按新配置重新核对：每个技能都要重新通过 golden-case，通过前小Pai 不能用它办这些事。</li>
         <li className="text-primary">正在进行的小Pai 任务会停下，不会中途换模型；需要时重新发起。</li>
         <li>预算按成员计算，不会因为换模型重置。</li>

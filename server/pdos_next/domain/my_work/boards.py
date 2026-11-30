@@ -1,0 +1,292 @@
+"""我的工作 · 三块看板的服务端汇总（D794、D796）。
+
+One definition of 要我拍板 / 要我干活 / 等别人 for the page headline, the sidebar badge and
+小Pai's ``my_work.read``: before this the page added the numbers up in the browser from
+ten reads while the tool counted something else, so the two could not agree.
+
+It only composes the existing personal reads in the caller's own read snapshot. Nothing
+here decides, previews or writes.
+"""
+
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
+from datetime import UTC, datetime
+
+from sqlalchemy import func, select
+
+from pdos_next.core.database import tenant_session
+from pdos_next.domain.my_work import attention, project_work, run_decisions, test_start_promises
+from pdos_next.domain.my_work.views import _personal, projects, run_activity
+
+VERSION = "personal-boards/v1"
+QUEUE_PAGE = 100
+ATTENTION_QUEUES = ("decide", "receive", "verify", "external")
+CLOSED_ITEM_STATUSES = frozenset({"done", "closed", "cancelled"})
+# Which board each kind of row sits on; the page lays its rows out by the same table.
+BOARD_OF = {
+    "decide": "decide", "receive": "decide", "pai": "decide",
+    "task": "do", "verify": "do", "risk": "do", "commitment": "do", "test": "do",
+    "external": "wait", "received": "wait",
+    # P236: work I handed in is with its recipient now, so it waits on them, not on me.
+    "submitted": "wait",
+}
+BOARDS = ("decide", "do", "wait")
+# The sidebar reminder (D341): what waits on me; my own tasks and waiting on others do not.
+REMINDER_KINDS = ("decide", "receive", "verify", "pai")
+
+
+def _late(due, as_of):
+    """A calendar date is late from the next day on; an instant is late once it has passed."""
+    if not isinstance(due, str) or len(due) < 10:
+        return False
+    if len(due) == 10:
+        return due < as_of.date().isoformat()
+    try:
+        moment = datetime.fromisoformat(due)
+    except ValueError:
+        return False
+    return (moment if moment.tzinfo else moment.replace(tzinfo=UTC)) < as_of
+
+
+def _row(
+    kind, identity, title, *, project=None, category=None, due=None, state=None, late=None,
+    key=None,
+):
+    return {
+        "id": f"{kind}:{identity}",
+        # The id the page gives the same row; it places its rows by this list (P236).
+        "key": key or f"{kind}:{identity}",
+        "kind": kind,
+        "title": title,
+        "project": project,
+        "category": category,
+        "due": due,
+        "late": late,
+        "state": state,
+    }
+
+
+def _attention_rows(pages):
+    rows, tasks, reviewing = [], set(), set()
+    for queue, page in pages.items():
+        for item in page["items"]:
+            details = item.get("details") or {}
+            if item["kind"] == "task" or isinstance(details.get("task_id"), str):
+                task_id = str(details.get("task_id") or item["source"]["id"])
+                tasks.add(task_id)
+                if queue == "verify":
+                    reviewing.add(task_id)
+            # A proposal item opens its proposal; every other item needs its project.
+            if item.get("target") != "proposal" and not item.get("project"):
+                continue
+            rows.append(_row(
+                queue, item["id"], item["title"],
+                project=(item.get("project") or {}).get("name"),
+                category=(item.get("category") or {}).get("name"),
+                due=item.get("due_at"), state=item.get("state"),
+                key=f"attention:{item['id']}",
+            ))
+    return rows, tasks, reviewing
+
+
+def _promise_rows(kind, page, covered=()):
+    """One row per promise, except those whose task is already a row of the same person."""
+    rows = []
+    for item in page["items"]:
+        commitment = item.get("commitment")
+        if not commitment or item["task"]["id"] in covered:
+            continue
+        rows.append(_row(
+            kind, commitment["id"], item["task"]["title"],
+            project=item["project"]["name"], category=item["category"]["name"],
+            due=commitment.get("promised_at"), state=item.get("timing"),
+            late=item.get("timing") == "overdue",
+        ))
+    return rows
+
+
+def _project_view(entry):
+    project = entry["project"]
+    governance = project.get("governance") or {}
+    stage, health = governance.get("current_stage") or {}, governance.get("health") or {}
+    plan, update = project.get("plan") or {}, project.get("latest_status_update") or {}
+    return {
+        "id": project["id"],
+        "name": project["name"],
+        "category": entry["category"]["name"],
+        "product": entry["product"]["name"],
+        "owner": project.get("owner_name"),
+        "status": project["status"],
+        "private": project.get("visibility") != "category",
+        # None means the project has not adopted a stage framework yet, not an early stage.
+        "stage": stage.get("name"),
+        "health": health.get("label"),
+        "health_reason": health.get("reason"),
+        "next_gate": governance.get("next_gate_name"),
+        "plan_state": project.get("plan_state"),
+        "forecast_finish": (plan.get("forecast") or {}).get("latest_finish"),
+        "last_status_update_at": update.get("created_at"),
+        "status_update_missing": bool(project.get("status_update_missing")),
+        "open_items": sum(
+            1 for item in entry.get("openItems", ())
+            if item["status"] not in CLOSED_ITEM_STATUSES
+        ),
+    }
+
+
+def read(engine, ctx, *, with_projects=False):
+    """Counts and rows for the three boards, as of one personal read snapshot.
+
+    ``truncated`` names what may be undercounted: a queue beyond QUEUE_PAGE rows or the
+    run list beyond its own limit. Callers show that instead of presenting a total.
+    """
+    # 小Pai's runs are read per category in their own snapshots (run_decisions.read), so
+    # that read starts now and runs beside the personal queues below (D796).
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pending_decisions = pool.submit(copy_context().run, run_decisions.read, engine, ctx)
+        try:
+            queues = _personal_queues(engine, ctx, with_projects)
+        finally:
+            # Never leave the worker running past this call, whichever side failed.
+            decisions_error = pending_decisions.exception()
+    if decisions_error is not None:
+        raise decisions_error
+    decisions = pending_decisions.result()
+    as_of, pages, work, starts, waiting, portfolio = queues
+    return _compose(ctx, as_of, pages, work, starts, waiting, portfolio, decisions, with_projects)
+
+
+def _personal_queues(engine, ctx, with_projects):
+    with tenant_session(
+        engine, ctx.tenant_id, actor_id=ctx.actor_id, requester_id=ctx.requester_id,
+        read_snapshot=True,
+    ) as session:
+        _personal(session, ctx)
+        as_of = session.scalar(select(func.transaction_timestamp()))
+        pages = {
+            queue: attention.read(session, ctx, queue, page_size=QUEUE_PAGE)
+            for queue in ATTENTION_QUEUES
+        }
+        work = {
+            queue: project_work.read(session, ctx, queue, page_size=QUEUE_PAGE)
+            for queue in ("tasks", "commitments", "received")
+        }
+        starts = test_start_promises.read(session, ctx, page_size=QUEUE_PAGE)
+        waiting = run_activity(session, ctx, page_size=QUEUE_PAGE, waiting=True)
+        portfolio = projects(
+            session, ctx, page_size=QUEUE_PAGE, view="full" if with_projects else "work"
+        )
+    return as_of, pages, work, starts, waiting, portfolio
+
+
+def _compose(ctx, as_of, pages, work, starts, waiting, portfolio, decisions, with_projects):
+    rows, attention_tasks, reviewing = _attention_rows(pages)
+    # P236: a task and my promise on it are one responsibility. The task is the row; it
+    # carries the promised date, and the promise is not listed a second time.
+    promised = {
+        item["task"]["id"]: item
+        for item in work["commitments"]["items"] if item.get("commitment")
+    }
+    task_ids, listed_tasks = set(), set()
+    for item in work["tasks"]["items"]:
+        task_ids.add(item["task"]["id"])
+        # A task waiting on my acceptance is one responsibility, already an attention row.
+        if item["task"]["state"] == "completed" or item["task"]["id"] in attention_tasks:
+            continue
+        listed_tasks.add(item["task"]["id"])
+        promise = promised.get(item["task"]["id"]) or {}
+        rows.append(_row(
+            "submitted" if item["task"]["state"] == "submitted" else "task",
+            item["id"], item["task"]["title"], project=item["project"]["name"],
+            category=item["category"]["name"], state=item["task"]["state"],
+            due=(promise.get("commitment") or {}).get("promised_at"),
+            # Handed in: whether the date was kept is the recipient's review, not lateness.
+            late=False if item["task"]["state"] == "submitted"
+            else True if promise.get("timing") == "overdue" else None,
+            key=f"task:{item['id']}",
+        ))
+    for entry in portfolio["items"]:
+        for item in entry.get("openItems", ()):
+            if (
+                item["owner_id"] != str(ctx.requester_id)
+                or item["status"] in CLOSED_ITEM_STATUSES
+                or item["id"] in task_ids
+                or item["id"] in attention_tasks
+            ):
+                continue
+            rows.append(_row(
+                "task" if item["kind"] == "task" else "risk", item["id"], item["title"],
+                project=entry["project"]["name"], category=entry["category"]["name"],
+                due=item.get("due_date"), state=item["status"], key=f"plan:{item['id']}",
+            ))
+    rows += _promise_rows("commitment", work["commitments"], listed_tasks)
+    # What someone promised me is not "waiting on them" once their submission is mine to review.
+    rows += _promise_rows("received", work["received"], reviewing)
+    for item in starts["items"]:
+        rows.append(_row(
+            "test", item["id"], f"{item['build']['name']} · 开始测试",
+            project=item["project"]["name"], due=item["promise"].get("occurred_at"),
+            state=item.get("timing"), late=item.get("timing") == "past_due_no_start_record",
+        ))
+    runs = {}
+    aside = {item["run_id"] for item in decisions.get("set_aside_runs", ())}
+    for run in decisions["runs"]:
+        # D798: an aged package and an earlier package on the same proposal are folded
+        # away on the page and are not counted as waiting on me.
+        if run.get("aged") or run.get("superseded_by"):
+            aside.add(run["run_id"])
+            continue
+        subject, waiting_count = run.get("subject"), len(run["candidates"]) + len(run["questions"])
+        runs.setdefault(run["run_id"], _row(
+            "pai", run["run_id"],
+            # D797: name the proposal or project the candidates belong to, not the prompt.
+            f"{subject['title']} · {waiting_count} 项待确认" if subject and waiting_count
+            else run["goal"],
+            category=(run.get("category") or {}).get("name"), state="waiting_decision",
+        ))
+    for run in waiting["items"]:
+        if run["run_id"] in aside:
+            continue
+        runs.setdefault(run["run_id"], _row(
+            "pai", run["run_id"], run["goal"], category=run.get("categoryName"),
+            state="waiting_reply",
+        ))
+    rows += runs.values()
+
+    for row in rows:
+        if row["late"] is None:
+            row["late"] = _late(row["due"], as_of)
+    kinds = {kind: 0 for kind in BOARD_OF}
+    boards = {board: [] for board in BOARDS}
+    for row in rows:
+        kinds[row["kind"]] += 1
+        boards[BOARD_OF[row["kind"]]].append(row)
+    for items in boards.values():
+        items.sort(key=lambda row: (row["due"] is None, row["due"] or "", row["id"]))
+    truncated = sorted(
+        [queue for queue, page in {**pages, **work}.items() if page["next_cursor"]]
+        + (["test"] if starts["next_cursor"] else [])
+        + (["pai"] if decisions["truncated"] or waiting["next_cursor"] else [])
+        + (["projects"] if portfolio["next_cursor"] else [])
+    )
+    result = {
+        "version": VERSION,
+        "principal_id": str(ctx.requester_id),
+        "as_of": as_of.isoformat(),
+        "counts": {
+            **{board: len(items) for board, items in boards.items()},
+            "reminder": sum(kinds[kind] for kind in REMINDER_KINDS),
+            "late": sum(1 for row in rows if row["late"]),
+        },
+        "kinds": kinds,
+        "boards": boards,
+        "truncated": truncated,
+        "unavailable_runs": decisions["unavailable_runs"],
+        # The page lists these runs' candidates; carrying them here saves it a second
+        # run of the same per-category read.
+        "run_decisions": decisions,
+    }
+    if with_projects:
+        result["projects"] = [_project_view(entry) for entry in portfolio["items"]]
+        result["unavailable_projects"] = portfolio["unavailable_count"]
+    return result

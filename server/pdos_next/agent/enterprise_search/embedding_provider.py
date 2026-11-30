@@ -80,14 +80,46 @@ def usage_from(body):
     return measured
 
 
+def _proxy_transport(proxy):
+    import httpx
+
+    return httpx.HTTPTransport(retries=0, proxy=proxy)
+
+
 class OpenAIEmbeddingClient:
-    def __init__(self, *, transport=None):
+    def __init__(self, *, transport=None, egress_for=None, proxy_transport=_proxy_transport):
         import httpx
 
-        self.http = httpx.Client(transport=transport, trust_env=False, follow_redirects=False)
+        self.http = httpx.Client(
+            transport=transport or httpx.HTTPTransport(retries=0),
+            trust_env=False,
+            follow_redirects=False,
+        )
+        # D614: server-configured proxy per exact provider host; environment proxies
+        # remain ignored (trust_env=False).
+        self.egress_for, self.proxy_transport, self._proxied = egress_for, proxy_transport, {}
+
+    def _client_for(self, target):
+        import httpx
+
+        proxy = self.egress_for(target) if self.egress_for is not None else None
+        if proxy is None:
+            return self.http
+        client = self._proxied.get(proxy)
+        if client is None:
+            client = httpx.Client(
+                transport=self.proxy_transport(proxy),
+                trust_env=False,
+                follow_redirects=False,
+            )
+            self._proxied[proxy] = client
+        return client
 
     def close(self):
         self.http.close()
+        for client in self._proxied.values():
+            client.close()
+        self._proxied.clear()
 
     def embed(self, metadata, texts, credential, *, timeout):
         from pdos_agent_runtime.graph import in_registered_agent_graph
@@ -104,10 +136,12 @@ class OpenAIEmbeddingClient:
         ):
             raise DomainError("FORBIDDEN_SCOPE", "Embedding 凭据或超时边界无效。")
         usage, request_id = None, None
+        target = metadata.base_url + "/embeddings"
+        client = self._client_for(target)
         try:
-            with self.http.stream(
+            with client.stream(
                 "POST",
-                metadata.base_url + "/embeddings",
+                target,
                 headers={
                     "Authorization": "Bearer " + credential.credential.get_secret_value(),
                     "Content-Type": "application/json",

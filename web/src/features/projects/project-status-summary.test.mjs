@@ -10,7 +10,9 @@ const dependency = createRequire(path.resolve(directory, "../../../package.json"
 const ts = dependency("typescript"), React = dependency("react");
 const { renderToStaticMarkup } = dependency("react-dom/server");
 const filename = path.join(directory, "project-status-summary.tsx"), loadedModule = new Module(filename);
-loadedModule.require = name => name.endsWith(".css") ? { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) } : dependency(name);
+// The shared time formatter (D799) is loaded for real, so the page's dates are the ones people see.
+const formatTime = (file => { const loaded = new Module(file); loaded._compile(ts.transpileModule(readFileSync(file, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, file); return loaded.exports; })(path.resolve(directory, "../../lib/format-time.ts"));
+loadedModule.require = name => name.endsWith(".css") ? { __esModule: true, default: new Proxy({}, { get: (_, key) => String(key) }) } : name === "@/lib/format-time" ? formatTime : dependency(name);
 loadedModule._compile(ts.transpileModule(readFileSync(filename, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText, filename);
 const { ProjectStatusSummary } = loadedModule.exports;
 const render = update => renderToStaticMarkup(React.createElement(ProjectStatusSummary, { update }));

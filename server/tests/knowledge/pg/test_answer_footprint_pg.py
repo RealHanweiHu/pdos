@@ -85,7 +85,17 @@ class UncitedClient:
             return self.output(body, "已核对真实原文。")
         if not values:
             if self.material_id:
+                if "workspace.inspect" in names:
+                    return self.call(
+                        "workspace.inspect",
+                        {
+                            "kind": "assistant_materials",
+                            "params": {"artifact_ids": [self.material_id]},
+                        },
+                    )
                 return self.call("assistant.materials.read", {"artifact_ids": [self.material_id]})
+            if "workspace.search" in names:
+                return self.call("workspace.search", {"kind": "enterprise", "query": self.query})
             return self.call("assistant.search", {"query": self.query})
         if "items" in values[-1]:
             self.sources = {item["source_id"]: item["citation_id"] for item in values[-1]["items"]}

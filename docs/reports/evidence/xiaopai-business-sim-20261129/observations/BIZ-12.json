@@ -1,0 +1,64 @@
+{
+  "id": "BIZ-12",
+  "area": "测试验证与断网沙箱 CPK 定量计算 (verification + analysis.cpk.compute)",
+  "model": "MiniMax-M3",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "completed",
+  "seconds": 49.78,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "ff96cfca-38e0-497f-9584-5c4cbdf62ca0",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 54216,
+  "held_tokens": 0,
+  "cost_micro_usd": 9598,
+  "answer": "CPK 已算出：**1.86，大于 1.33**。\n\n- 样本数量：6 个读数（149、150、151、150、149、151 PSI）\n- 均值：150.00 PSI（样本标准差约 0.894 PSI）\n- 规格：下限 145 PSI / 上限 155 PSI\n- CPK = 1.8634，CP = 1.8634，无超差点，全部落在规格内\n\n由于均值正好居中，上下两侧余量相同，CPK 与 CP 相等。提醒一句：n=6 属于小样本，CPK 的置信区间很宽，这个结果只能说明本轮读数一致性很好，是否达到量产放行口径还需要专业本人按样本量要求判定。",
+  "unfinished": [],
+  "assistant_sources": 5,
+  "context_proposals": null,
+  "loaded_skills": [],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "VALIDATION_FAILED"
+    },
+    {
+      "tool": "assistant.extract",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "assistant.passage.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "VALIDATION_FAILED",
+      "detail": null
+    }
+  ],
+  "candidates": [],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 4
+}

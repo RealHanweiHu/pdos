@@ -7,10 +7,13 @@ from uuid import UUID
 from sqlalchemy import select, text
 
 from pdos_next.agent.kernel.context_budget import OUTPUT_BUDGET, output_budget
-from pdos_next.agent.model_configuration.persistence import SessionConfigurationStore
+from pdos_next.agent.model_configuration.persistence import (
+    SessionConfigurationStore,
+    evaluated_version,
+)
 from pdos_next.agent.model_configuration.ports import SecretMaterial
 from pdos_next.agent.model_configuration.service import current_secret, secret_digest
-from pdos_next.agent.session.model_binding import model_facts, separate_model
+from pdos_next.agent.session.model_binding import model_facts, separate_model, task_routing
 from pdos_next.agent.session.models import AgentRun, ValidationBudget
 from pdos_next.core.category_scope import active_xiaopai_id
 from pdos_next.core.clock import now
@@ -43,6 +46,27 @@ class ModelBindings:
             source_guard=assistant_adapter.guard, snapshot=MEMORY_SNAPSHOT,
         )
 
+    def enterprise_query_embedding(self, assistant_adapter):
+        """assistant.search's default query port (P224).
+
+        Wired whenever the trusted host can bind an independent embedding
+        connection. Nothing goes out unless an administrator explicitly enabled
+        an enterprise EmbeddingProfile via T1 confirmation and P26 permits the
+        Run's carried categories; otherwise retrieval stays keyword-only.
+        """
+        from pdos_next.agent.enterprise_search.embedding_composition import configured_ports
+        from pdos_next.agent.enterprise_search.embedding_profiles import select_enterprise_profile
+        from pdos_next.agent.enterprise_search.embedding_query import QueryEmbedding, QueryPorts
+
+        backend = configured_ports(self.ports, provider_io=True)
+        if backend.secrets is None or backend.client is None:
+            return None
+        return QueryEmbedding(
+            self.store,
+            QueryPorts(backend, select_enterprise_profile, run_selector=True),
+            source_guard=assistant_adapter.guard,
+        )
+
     def route(self, session, scope):
         # Lock the actual head without giving an Agent identity configuration write access.
         revision = session.scalar(
@@ -60,24 +84,31 @@ class ModelBindings:
         run = session.get(AgentRun, scope.run_id) if getattr(scope, "run_id", None) else None
         versions = run.versions if run is not None and run.tenant_id == scope.tenant_id else {}
         isolation = getattr(scope, "isolation", "main")
-        choice = None
-        if (separate_model(versions, isolation)
-                and versions.get("main_configuration_digest", version.binding_digest)
-                != version.binding_digest):
-            raise DomainError("VERSION_CONFLICT", "父运行绑定的租户模型配置已变化。")
-        if separate_model(versions, isolation) and self.ports.subtask_model_for:
-            choice = self.ports.subtask_model_for(scope, version.binding_digest)
-            if choice is not None:
-                from pdos_next.agent.model_configuration.persistence import (
-                    ModelConfigurationVersion,
-                    decode,
-                )
+        decision = task_routing(versions)
+        choice = child = None
+        if decision is not None:
+            if decision.baseline_digest != version.binding_digest:
+                raise DomainError("VERSION_CONFLICT", "运行创建后租户默认模型配置已变化。")
+            if "main" in decision.registrations or isolation in decision.registrations:
+                from .task_routing import resolve_choices
 
-                row = session.get(ModelConfigurationVersion, choice.configuration_id)
-                if (row is None or row.tenant_id != scope.tenant_id or not row.enabled
-                        or row.binding_digest != choice.candidate_digest):
-                    raise DomainError("VERSION_CONFLICT", "子任务模型与同题回归绑定不一致。")
-                version = decode(row)
+                if self.ports.routing_configuration is None:
+                    raise DomainError("VERSION_CONFLICT", "本次运行的模型路由登记不可用。")
+                main, child = resolve_choices(
+                    self.ports.routing_configuration(), scope.tenant_id, version,
+                    decision, isolation,
+                )
+                choice = child or main
+        elif separate_model(versions, isolation):
+            baseline = versions.get("main_configuration_digest", version.binding_digest)
+            if baseline != version.binding_digest:
+                raise DomainError("VERSION_CONFLICT", "父运行绑定的租户模型配置已变化。")
+            if self.ports.subtask_model_for:
+                choice = child = self.ports.subtask_model_for(scope, version.binding_digest)
+        if choice is not None:
+            version = evaluated_version(session, scope.tenant_id, choice)
+            if version is None:
+                raise DomainError("VERSION_CONFLICT", "候选模型与登记的评测版本不一致。")
         secret = current_secret(
             self.ports.secrets, scope.tenant_id, version.metadata.protocol, version.metadata)
         if (
@@ -97,9 +128,9 @@ class ModelBindings:
         if secret_digest(latest) != secret_digest(secret):
             raise DomainError("VERSION_CONFLICT", "模型凭据已轮换。")
         route = version.metadata.route(material.credential, version.metadata.model_version)
-        if choice is not None:
+        if child is not None:
             route = replace(route, evaluated_contract=(
-                choice.prompt_digest, choice.tool_definitions_digest, choice.output_schema_digest,
+                child.prompt_digest, child.tool_definitions_digest, child.output_schema_digest,
             ))
         if self.ports.output_limit_for is not None:
             route = replace(route, max_output_tokens=self.ports.output_limit_for(scope, route))

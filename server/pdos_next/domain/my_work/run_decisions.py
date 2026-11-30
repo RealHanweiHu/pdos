@@ -6,9 +6,13 @@ comes from the same projection as the category candidate read (`project_rows`). 
 module never previews, writes, resumes or answers anything.
 """
 
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from contextvars import copy_context
 from dataclasses import replace
+from uuid import UUID
 
-from sqlalchemy import String, cast, func, or_, select
+from sqlalchemy import String, cast, event, func, or_, select
 
 from pdos_next.agent.session.models import AgentEvent, AgentRun
 from pdos_next.core.database import tenant_session
@@ -19,6 +23,10 @@ from pdos_next.errors import DomainError
 
 VERSION = "personal-run-decisions/v1"
 RUN_LIMIT = 30
+CATEGORY_WORKERS = 4
+# D798: a package nobody acted on for this long is folded away, not counted as waiting.
+AGED_DAYS = 14
+SET_ASIDE_LIMIT = 50
 EVENT_LIMIT = 200
 CANDIDATE_TYPES = ("domain_candidate", "snapshot_candidate", "verification_candidate")
 # waiting_input without a question: reconciliation or an unavailable model, not a question.
@@ -28,15 +36,23 @@ SEPARATE_KINDS = frozenset({"work_followup", "verification_preparation"})
 PACKAGE_TIERS = frozenset({"T0", "T1"})
 
 
+@contextmanager
 def _open(engine, ctx, category_id=None):
-    return tenant_session(
+    with tenant_session(
         engine,
         ctx.tenant_id,
         actor_id=ctx.actor_id,
         requester_id=ctx.requester_id,
         category_id=category_id,
         read_snapshot=True,
-    )
+    ) as session:
+        # The identity map holds rows weakly. Every candidate check let go of its
+        # category, proposal and source rows, so the next candidate selected them
+        # again: 1,645 statements for 47 runs (D796). One read snapshot cannot see a
+        # newer row anyway, so keeping them for this read changes no result.
+        held = []
+        event.listen(session, "loaded_as_persistent", lambda _session, row: held.append(row))
+        yield session
 
 
 def _mine(ctx):
@@ -74,14 +90,23 @@ def _undecided(ctx):
 
 
 def _visible(session, ctx, run):
-    """The same checks as reading the run itself; an unreadable run is left out."""
+    """The same checks as reading the run itself; an unreadable run is left out.
+
+    Returns what the run works on, for the card title (D797): thirty runs started from
+    one prompt all read as that prompt, and only the proposal or project tells them apart.
+    """
+    subject = None
     if run.proposal_id is not None:
         from pdos_next.domain.categories.preproject.access import proposal
 
-        proposal(session, ctx, run.proposal_id)
+        row = proposal(session, ctx, run.proposal_id)
+        subject = {"kind": "proposal", "id": str(row.id), "title": row.title}
     from pdos_next.agent.domain_bindings.project_scope import require_project
 
-    require_project(session, ctx, run.project_id, run.product_id)
+    project = require_project(session, ctx, run.project_id, run.product_id)
+    if subject is None and project is not None and run.project_id is not None:
+        subject = {"kind": "project", "id": str(project.id), "title": project.name}
+    return subject
 
 
 def _questions(session, run):
@@ -145,25 +170,47 @@ def _candidate(item):
     return entry
 
 
-def _group(session, ctx, run, category):
+def _candidate_events(session, ctx, runs):
+    """Every listed run's candidate events in one statement, and their saved receipts in
+    three: one round trip per run and three per candidate was most of this read (D796)."""
+    from pdos_next.domain.categories.preproject.material_candidate_edits import (
+        preload_saved_receipts,
+    )
+
+    by_run = {run.id: [] for run in runs}
+    if not by_run:
+        return by_run
+    for row in session.scalars(
+        select(AgentEvent)
+        .where(
+            AgentEvent.tenant_id == ctx.tenant_id,
+            AgentEvent.run_id.in_(by_run),
+            AgentEvent.body["type"].astext.in_(CANDIDATE_TYPES),
+        )
+        .order_by(AgentEvent.run_id, AgentEvent.sequence)
+    ):
+        if len(by_run[row.run_id]) <= EVENT_LIMIT:
+            by_run[row.run_id].append(row)
+    identities = []
+    for rows in by_run.values():
+        for row in rows:
+            try:
+                identities.append(UUID(row.body["candidate_id"]))
+            except (KeyError, TypeError, ValueError):
+                continue
+    preload_saved_receipts(session, identities)
+    return by_run
+
+
+def _group(session, ctx, run, category, events=None):
     from pdos_next.agent.domain_bindings.domain_candidates import project_rows
 
-    _visible(session, ctx, run)
+    subject = _visible(session, ctx, run)
     candidates = []
     more = False
     if run.category_id is not None:
-        events = list(
-            session.scalars(
-                select(AgentEvent)
-                .where(
-                    AgentEvent.tenant_id == ctx.tenant_id,
-                    AgentEvent.run_id == run.id,
-                    AgentEvent.body["type"].astext.in_(CANDIDATE_TYPES),
-                )
-                .order_by(AgentEvent.sequence)
-                .limit(EVENT_LIMIT + 1)
-            )
-        )
+        if events is None:
+            events = _candidate_events(session, ctx, [run])[run.id]
         more = len(events) > EVENT_LIMIT
         candidates = [
             _candidate(item)
@@ -176,6 +223,7 @@ def _group(session, ctx, run, category):
     return {
         "run_id": str(run.id),
         "goal": run.goal,
+        "subject": subject,
         "status": run.state,
         "error_code": run.error_code,
         "reading_token": f"{run.state}:{run.cancel_epoch}",
@@ -193,6 +241,135 @@ def _group(session, ctx, run, category):
     }
 
 
+def _inbox_states(session, ctx):
+    """The caller's latest inbox state per own run: what 忽略 here and 归档 in the inbox
+    both write (D798). No new store and no new operation."""
+    from pdos_next.domain.my_work.inbox.models import InboxState
+
+    return {
+        row.target_id: row
+        for row in session.execute(
+            select(
+                InboxState.target_id,
+                InboxState.revision,
+                InboxState.archived,
+                InboxState.read_through,
+                InboxState.followed,
+            )
+            .where(
+                InboxState.tenant_id == ctx.tenant_id,
+                InboxState.owner_id == ctx.requester_id,
+                InboxState.kind == "run",
+            )
+            .distinct(InboxState.target_id)
+            .order_by(InboxState.target_id, InboxState.revision.desc())
+        )
+    }
+
+
+def _set_aside(session, ctx, states, categories):
+    """Runs the person set aside and that have not changed since, newest first.
+
+    As in the inbox, the state names the run as it was then (`state:cancel_epoch`); once
+    the run moves on it counts as waiting again.
+    """
+    archived = [identity for identity, row in states.items() if row.archived]
+    if not archived:
+        return []
+    rows = session.execute(
+        select(
+            AgentRun.id, AgentRun.goal, AgentRun.state, AgentRun.cancel_epoch,
+            AgentRun.created_at, AgentRun.category_id, AgentRun.proposal_id,
+        )
+        .where(*_mine(ctx), AgentRun.id.in_(archived))
+        .order_by(AgentRun.created_at.desc(), AgentRun.id.desc())
+    ).all()
+    # Named like the cards (D797); only proposals this person can read now have a title.
+    proposals = _heads(
+        session, ctx, Proposal, {row.proposal_id for row in rows} - {None}, ("title",)
+    )
+    return [
+        {
+            "run_id": str(row.id),
+            "goal": row.goal,
+            "subject": {
+                "kind": "proposal",
+                "id": str(row.proposal_id),
+                "title": proposals[row.proposal_id].title,
+            }
+            if row.proposal_id in proposals
+            else None,
+            "created_at": row.created_at.isoformat(),
+            "category": categories.get(row.category_id),
+            "reading_token": f"{row.state}:{row.cancel_epoch}",
+            "inbox": {"revision": states[row.id].revision, "followed": states[row.id].followed},
+        }
+        for row in rows
+        if states[row.id].read_through == f"{row.state}:{row.cancel_epoch}"
+        # An unreadable category is never named, so its run is not listed either.
+        and (row.category_id is None or row.category_id in categories)
+    ]
+
+
+def _fold(groups, as_of):
+    """Mark what is folded away rather than counted (D798); returns the count that is not.
+
+    Folded packages stay in the read with their candidates: this changes how many cards
+    ask for attention, never what can be confirmed.
+    """
+    from datetime import datetime, timedelta
+
+    cutoff, newest, listed = as_of - timedelta(days=AGED_DAYS), {}, 0
+    for group in groups:  # newest first
+        waiting = group["status"] == "waiting_input"
+        group["aged"] = not waiting and datetime.fromisoformat(group["created_at"]) < cutoff
+        group["superseded_by"] = None
+        subject = group.get("subject")
+        if not group["aged"] and subject and subject["kind"] == "proposal":
+            # Several runs on one proposal: the newest package leads, earlier ones fold
+            # under it. A run still asking a question is never folded.
+            if subject["id"] in newest and not waiting:
+                group["superseded_by"] = newest[subject["id"]]
+            else:
+                newest.setdefault(subject["id"], group["run_id"])
+        listed += not group["aged"] and group["superseded_by"] is None
+    return listed
+
+
+def _category_groups(engine, scoped, category, set_aside=()):
+    """One category's runs in that category's own read snapshot."""
+    groups, unavailable, truncated = [], 0, False
+    try:
+        with _open(engine, scoped, scoped.category_id) as s:
+            runs = list(
+                s.scalars(
+                    select(AgentRun)
+                    .where(
+                        *_mine(scoped),
+                        AgentRun.category_id == scoped.category_id,
+                        AgentRun.id.notin_(set_aside),
+                        or_(AgentRun.state == "waiting_input", _undecided(scoped)),
+                    )
+                    .order_by(AgentRun.created_at.desc(), AgentRun.id.desc())
+                    .limit(RUN_LIMIT + 1)
+                )
+            )
+            truncated = len(runs) > RUN_LIMIT
+            runs = runs[:RUN_LIMIT]
+            events = _candidate_events(s, scoped, runs)
+            for run in runs:
+                try:
+                    group = _group(s, scoped, run, category, events[run.id])
+                except DomainError:
+                    unavailable += 1
+                    continue
+                if group:
+                    groups.append(group)
+    except DomainError:
+        return [], 0, False
+    return groups, unavailable, truncated
+
+
 def read(engine, ctx):
     """Newest runs first; at most RUN_LIMIT runs, with `truncated` when more may exist."""
     with _open(engine, ctx) as s:
@@ -206,6 +383,9 @@ def read(engine, ctx):
             key: {"id": str(key), "name": row.name}
             for key, row in _heads(s, ctx, Category, category_ids, ("name",)).items()
         }
+        states = _inbox_states(s, ctx)
+        set_aside = _set_aside(s, ctx, states, categories)
+        aside_ids = [UUID(item["run_id"]) for item in set_aside]
         personal = list(
             s.scalars(
                 select(AgentRun)
@@ -213,6 +393,7 @@ def read(engine, ctx):
                     *_mine(ctx),
                     AgentRun.category_id.is_(None),
                     AgentRun.state == "waiting_input",
+                    AgentRun.id.notin_(aside_ids),
                 )
                 .order_by(AgentRun.created_at.desc(), AgentRun.id.desc())
                 .limit(RUN_LIMIT + 1)
@@ -229,42 +410,55 @@ def read(engine, ctx):
             if group:
                 groups.append(group)
     # Unreadable categories never appear: their runs are not counted or named.
-    for category_id in sorted(categories, key=str):
-        scoped = replace(ctx, category_id=category_id)
-        try:
-            with _open(engine, scoped, category_id) as s:
-                runs = list(
-                    s.scalars(
-                        select(AgentRun)
-                        .where(
-                            *_mine(scoped),
-                            AgentRun.category_id == category_id,
-                            or_(AgentRun.state == "waiting_input", _undecided(scoped)),
-                        )
-                        .order_by(AgentRun.created_at.desc(), AgentRun.id.desc())
-                        .limit(RUN_LIMIT + 1)
-                    )
+    # Each category already has its own snapshot and session, so they are read side by
+    # side; the wait is the database's, not this process's (D796).
+    ordered = sorted(categories, key=str)
+    if len(ordered) > 1:
+        with ThreadPoolExecutor(max_workers=min(CATEGORY_WORKERS, len(ordered))) as pool:
+            # One copy of the caller's context per task: tracing and request state follow
+            # the read, and a context cannot be entered by two threads at once.
+            tasks = [
+                pool.submit(
+                    copy_context().run,
+                    _category_groups,
+                    engine,
+                    replace(ctx, category_id=key),
+                    categories[key],
+                    aside_ids,
                 )
-                truncated = truncated or len(runs) > RUN_LIMIT
-                for run in runs[:RUN_LIMIT]:
-                    try:
-                        group = _group(s, scoped, run, categories[category_id])
-                    except DomainError:
-                        unavailable += 1
-                        continue
-                    if group:
-                        groups.append(group)
-        except DomainError:
-            continue
+                for key in ordered
+            ]
+            parts = [task.result() for task in tasks]
+    else:
+        parts = [
+            _category_groups(engine, replace(ctx, category_id=key), categories[key], aside_ids)
+            for key in ordered
+        ]
+    for found, missing, cut in parts:
+        groups.extend(found)
+        unavailable += missing
+        truncated = truncated or cut
     groups.sort(key=lambda group: (group["created_at"], group["run_id"]), reverse=True)
     truncated = truncated or len(groups) > RUN_LIMIT
     groups = groups[:RUN_LIMIT]
+    for group in groups:
+        state = states.get(UUID(group["run_id"]))
+        group["inbox"] = {
+            "revision": state.revision if state else 0,
+            "followed": bool(state and state.followed),
+        }
+    listed = _fold(groups, as_of)
     return {
         "version": VERSION,
         "principal_id": str(ctx.requester_id),
         "as_of": as_of.isoformat(),
         "runs": groups,
         "total_runs": len(groups),
+        # What asks for attention now: not set aside, not aged, not an earlier package.
+        "listed_runs": listed,
+        "set_aside_runs": set_aside[:SET_ASIDE_LIMIT],
+        "set_aside_count": len(set_aside),
+        "aged_days": AGED_DAYS,
         "candidate_count": sum(len(group["candidates"]) for group in groups),
         "question_count": sum(len(group["questions"]) for group in groups),
         "truncated": truncated,

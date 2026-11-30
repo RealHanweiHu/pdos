@@ -107,6 +107,124 @@ class DomainCommands:
             )
             return recovered[1] if recovered else None
 
+    def _project_artifact_positions(self, session, scope, run, payload: dict) -> dict:
+        """D785/P219: Fill exact line quote_sha256 on admitted artifact SourceRefs.
+
+        Models cannot compute UTF-8 SHA-256 digests in weights; when a domain command cites
+        an artifact already admitted in this Run by line number or char offset, resolve the
+        canonical ``line:N;quote_sha256:<hex>`` position from the verified Artifact row.
+        """
+        if not isinstance(payload, dict):
+            return payload
+        top = payload.get("sources")
+        nested = payload.get("results")
+        if not isinstance(top, list) and not isinstance(nested, list):
+            return payload
+        import re
+        from copy import deepcopy
+        from hashlib import sha256
+
+        from pdos_next.core.service import source_for
+
+        from .domain_candidates import _admitted_artifact_reads
+
+        try:
+            admitted = _admitted_artifact_reads(session, run)
+        except Exception:
+            return payload
+        if not admitted:
+            return payload
+        out = deepcopy(payload)
+        groups: list[list] = []
+        if isinstance(out.get("sources"), list):
+            groups.append(out["sources"])
+        if isinstance(out.get("results"), list):
+            for res in out["results"]:
+                if isinstance(res, dict) and isinstance(res.get("sources"), list):
+                    groups.append(res["sources"])
+        ctx = self.context(scope)
+        cache: dict[tuple[str, int], str | None] = {}
+        for srcs in groups:
+            for src in srcs:
+                if not isinstance(src, dict) or src.get("kind", "artifact") != "artifact":
+                    continue
+                raw_id = src.get("id")
+                rev = src.get("revision")
+                if not raw_id or type(rev) is not int:
+                    continue
+                key = (str(raw_id), rev)
+                if key not in admitted:
+                    continue
+                if key not in cache:
+                    try:
+                        row = source_for(session, ctx, run.product_id, UUID(str(raw_id)), rev)
+                        cache[key] = row.content if row and row.content else None
+                    except Exception:
+                        cache[key] = None
+                content = cache[key]
+                if not content:
+                    continue
+                lines = content.splitlines()
+                if not lines:
+                    continue
+                pos = str(src.get("position") or "").strip()
+                line_no: int | None = None
+                m_line = re.match(r"^lines?:([1-9][0-9]*)(?:[-:;].*)?$", pos)
+                m_num = re.fullmatch(r"([1-9][0-9]*)", pos)
+                m_char = re.match(r"^chars?:(\d+)[:-]\d+$", pos)
+                if m_line:
+                    line_no = int(m_line[1])
+                elif m_num:
+                    line_no = int(m_num[1])
+                elif m_char:
+                    line_no = content[: int(m_char[1])].count("\n") + 1
+                elif not pos and len(lines) == 1:
+                    line_no = 1
+                if line_no is not None and 1 <= line_no <= len(lines):
+                    digest_hex = sha256(lines[line_no - 1].encode()).hexdigest()
+                    src["position"] = f"line:{line_no};quote_sha256:{digest_hex}"
+        return out
+
+    @staticmethod
+    def _project_work_task_refs(session, run, payload: dict) -> dict:
+        """Map project_current_context task version UUIDs to canonical task_id in work.* refs."""
+        if not isinstance(payload, dict) or run.project_id is None:
+            return payload
+        has_task = isinstance(payload.get("task"), dict)
+        has_refs = isinstance(payload.get("task_refs"), list) and bool(payload["task_refs"])
+        if not has_task and not has_refs:
+            return payload
+        from copy import deepcopy
+
+        from pdos_next.domain.projects.work.models import WorkTaskVersion
+
+        out = deepcopy(payload)
+        targets: list[dict] = []
+        if isinstance(out.get("task"), dict):
+            targets.append(out["task"])
+        if isinstance(out.get("task_refs"), list):
+            targets.extend(r for r in out["task_refs"] if isinstance(r, dict))
+        for ref in targets:
+            raw_id = ref.get("id")
+            rev = ref.get("revision")
+            if not raw_id or type(rev) is not int:
+                continue
+            try:
+                vid = UUID(str(raw_id))
+                row = session.get(WorkTaskVersion, vid)
+            except Exception:
+                row = None
+            if (
+                row is not None
+                and row.tenant_id == run.tenant_id
+                and row.category_id == run.category_id
+                and row.product_id == run.product_id
+                and row.project_id == run.project_id
+                and row.revision == rev
+            ):
+                ref["id"] = str(row.task_id)
+        return out
+
     def command(self, session, scope, operation, arguments, intent_key):
         if operation not in PAYLOADS or not isinstance(arguments, dict):
             raise DomainError("SOURCE_UNAVAILABLE", "此领域命令尚未接入。")
@@ -142,6 +260,9 @@ class DomainCommands:
 
             # P198: a mapped spec item is completed from its parameter version after P190.
             payload = fill_spec_parameters(session, run, operation, payload)
+        payload = self._project_artifact_positions(session, scope, run, payload)
+        if operation.startswith("work."):
+            payload = self._project_work_task_refs(session, run, payload)
         # Arguments the model got wrong go back to it as a tool error (D245, D479).
         normalized = tool_arguments(PAYLOADS[operation], payload)
         if operation == "evidence.claim.record" and normalized.extraction_row is not None:
@@ -152,6 +273,8 @@ class DomainCommands:
         current = require_access(session, self.context(scope), run.product_id)
         reads = self._artifact_reads(run)
         pinned = {read.artifact_id: read.expected_revision for read in reads}
+        from pdos_next.core.models import Principal
+
         from .m3_object_reads import _references
         from .proposal_context import KEY, reference_key, stored_references
 
@@ -160,6 +283,22 @@ class DomainCommands:
         for ref in refs:
             if ref.type in {"artifact", "original"}:
                 self._require_artifact_read(pinned, ref.id, ref.version)
+            elif ref.type == "human":
+                person = session.get(Principal, ref.id)
+                if (
+                    not person
+                    or person.tenant_id != run.tenant_id
+                    or not person.active
+                    or person.kind != "human"
+                    or not ref.statement
+                    or not ref.statement.strip()
+                ):
+                    fail(
+                        "VALIDATION_FAILED",
+                        "human_source_invalid",
+                        "source_refs 中 type='human' 须填真实可读人员 UUID 与非空 statement；"
+                        "无真实人员 ID 时请设 source_refs=[]。",
+                    )
         if KEY in getattr(run, "versions", {}):
             allowed = {reference_key(ref) for ref in stored_references(run)[1]} | {
                 ("original", str(read.artifact_id), read.expected_revision) for read in reads

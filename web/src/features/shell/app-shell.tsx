@@ -16,6 +16,7 @@ import type { PaiContext } from "@/features/xiaopai/pai-rail";
 import { ObjectSearch } from "@/features/shell/object-search";
 import { bareEntry, countText, defaultHomeArea, homeWaitMs, readPendingCount, shellPreferences, type ShellPreferences } from "@/features/shell/lib/shell-preferences";
 import { preferencesSavedEvent } from "@/lib/personal-preferences";
+import { boardsReadEvent, type PersonalBoards } from "@/features/my-work/lib/personal-boards";
 import styles from "./app-shell.module.css";
 
 type Session = { name: string; principal_id: string; login_name?: string | null; administrator?: boolean };
@@ -29,6 +30,8 @@ type PaiEntry = {
 type NavigationProject = { category: { id: string }; project: { id: string; name: string; status: string } };
 type NavigationProjectPage = { items: NavigationProject[]; next_cursor: string | null };
 
+/** The width below which the 小Pai rail is a full-screen layer (same breakpoint as the stylesheet). */
+const phoneWidth = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width: 767px)").matches;
 const areaIcons: Record<GlobalArea, Icon> = {
   work: ListChecks, inbox: Tray, pai: Sparkle, cockpit: Kanban, projects: FolderSimple, programs: Stack,
   category: Cube, knowledge: BookOpen, settings: GearSix,
@@ -140,6 +143,8 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
       const destination = resolveGlobalLocation(next.search);
       if (lastArea.current !== destination.area && (destination.area === "work" || destination.area === "pai")) setPaiEntry(null);
       lastArea.current = destination.area;
+      // U21: on a phone the 小Pai rail covers the page, so going to another page puts the rail away. The saved choice is kept.
+      if (phoneWidth()) setPaiOpen(false);
       setLocation(destination);
     };
     read();
@@ -154,7 +159,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
       if (!active) return;
       try {
         setCollapsed(localStorage.getItem(`pdos-next:sidebar:${session.principal_id}`) === "collapsed");
-        setPaiOpen(localStorage.getItem(`pdos-next:pai-rail:${session.principal_id}`) === "open");
+        setPaiOpen(localStorage.getItem(`pdos-next:pai-rail:${session.principal_id}`) === "open" && !phoneWidth());
       } catch { /* Appearance is optional. */ }
     });
     return () => { active = false; };
@@ -201,7 +206,13 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
     };
     read();
     window.addEventListener("focus", read);
-    return () => { active = false; window.removeEventListener("focus", read); };
+    // D798: after the person refreshes 我的工作 or sets a package aside, the badge follows that read.
+    const refreshed = (event: Event) => {
+      const detail = (event as CustomEvent<{ principalId: string; page: PersonalBoards }>).detail;
+      if (active && detail?.principalId === principalId) setPendingCount(detail.page.counts.reminder);
+    };
+    window.addEventListener(boardsReadEvent, refreshed);
+    return () => { active = false; window.removeEventListener("focus", read); window.removeEventListener(boardsReadEvent, refreshed); };
   }, [reminders, principalId]);
 
   useEffect(() => {
@@ -362,7 +373,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   else if (location.area === "category" && !projectWorkbench && categoryReader !== session!.principal_id) content = <p role="status" className="workspace-empty">正在读取品类…</p>;
   else if (location.area === "category" && !projectWorkbench && managementError && !managedCategories.some(item => item.id === location.categoryId)) content = <section className="workspace-empty"><p role="status">{managementError}</p><Button variant="outline" onClick={() => void load()}><ArrowClockwise/>重新读取权限</Button></section>;
   else if (location.area === "category" && !projectWorkbench && !previewCategoryDirectory && (!managedCategories.length || Boolean(location.categoryId) && !managedCategories.some(item => item.id === location.categoryId))) content = <section className="workspace-empty"><p>当前范围没有产品管理权限。你可以从我的工作和项目办理岗位工作，小Pai 仍可使用。</p><Button variant="outline" onClick={() => navigate("projects")}>打开项目</Button></section>;
-  else if (location.area === "category" || location.area === "knowledge") content = <CategoryArea key={session!.principal_id} principalId={session!.principal_id} area={location.area} projectId={location.projectId} categories={location.area === "category" && !projectWorkbench ? managedCategories : categories} categoryId={location.categoryId} onSelectCategory={selectCategory} onStartCategoryGuide={() => pushAndApply(categoryGuideHref)} onPaiContext={updateMaterialContext} onOpenPai={openPai} />;
+  else if (location.area === "category" || location.area === "knowledge") content = <CategoryArea key={session!.principal_id} principalId={session!.principal_id} area={location.area} projectId={location.projectId} categories={location.area === "category" && !projectWorkbench ? managedCategories : categories} readableCategories={categories} categoryId={location.categoryId} onSelectCategory={selectCategory} onStartCategoryGuide={() => pushAndApply(categoryGuideHref)} onPaiContext={updateMaterialContext} onOpenPai={openPai} />;
   else content = <PlatformSettings administrator={Boolean(session?.administrator)} categories={categories} initialCategoryId={location.categoryId} principalId={session!.principal_id} onOpenRun={openRun} preferences={<section className="workspace-preferences"><h2>界面外观</h2><div className="workspace-preference-row"><div><p>主题</p><p className="subtle">选择适合当前工作环境的显示方式</p></div><ThemeOptions /></div><div className="workspace-preference-row"><div><p>侧栏</p><p className="subtle">按当前用户记住展开或收起状态</p></div><Button variant="outline" onClick={toggleSidebar}><SidebarSimple/>{collapsed ? "展开侧栏" : "收起侧栏"}</Button></div><div className="workspace-preference-row"><div><p>小Pai 工作栏</p><p className="subtle">按当前用户记住右侧工作栏开关</p></div><Button variant="outline" aria-pressed={paiOpen} onClick={togglePai}><Sparkle/>{paiOpen ? "关闭小Pai 工作栏" : "打开小Pai 工作栏"}</Button></div></section>}/>;
 
   return <SimilarHistoryPaiContext.Provider value={selection => {

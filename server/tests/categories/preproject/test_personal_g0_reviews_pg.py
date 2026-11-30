@@ -96,6 +96,7 @@ def pending(work, title, *, reviewer=None):
                     "proposal_id": identity,
                     "expected_revision": row["revision"],
                     "reviewer_id": str(reviewer),
+                    "missing_inputs_reason": "合成概念阶段评审，规格与依据在首轮设计评审补齐。",
                 },
                 revision=row["revision"],
             ),

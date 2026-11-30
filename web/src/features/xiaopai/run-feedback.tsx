@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { feedbackReasons, restoreFeedback, sameFeedback } from "@/features/xiaopai/lib/run-feedback";
@@ -12,7 +13,7 @@ export function FeedbackHistory({ items }: {items:FeedbackRecord[]}) {
   return <div className="space-y-3">{items.map(item=><article key={item.id} className="rounded-lg border p-3 space-y-2 text-sm">
     <p className="font-medium">{item.request.categories.map(key=>feedbackReasons[key]).join("、")}</p>
     {item.request.comment && <p className="whitespace-pre-wrap break-words">{item.request.comment}</p>}
-    <p className="subtle">{new Date(item.recorded_at).toLocaleString("zh-CN")} · {item.versions.model_version ? `模型版本 ${item.versions.model_version}` : "本次尚无模型执行版本"}</p>
+    <p className="subtle">{formatMoment(item.recorded_at)} · {item.versions.model_version ? `模型版本 ${item.versions.model_version}` : "本次尚无模型执行版本"}</p>
     <details><summary className="cursor-pointer">所针对的方法与记录</summary><div className="mt-2 space-y-1 break-all subtle"><p>反馈记录 {item.id}</p>{item.versions.skills.length ? item.versions.skills.map(skill=><p key={skill.load_event_id}>{usedSkillName(skill.key)} · {skill.version} · {skill.isolation}</p>) : <p>本次尚无实际加载的方法。</p>}</div></details>
   </article>)}</div>;
 }

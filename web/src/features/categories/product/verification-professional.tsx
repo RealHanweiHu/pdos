@@ -1,4 +1,5 @@
 "use client";
+import { formatMoment } from "@/lib/format-time";
 import { useProfessionalSelection } from "@/features/projects/professional-target";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -13,7 +14,7 @@ import { blankProfessionalMethods, blankProfessionalSchedule, emptyProfessional,
 type Props = { projectId?: string; product: { id: string; name: string; purpose: string; revision: number }; principalId: string; api: ProfessionalApi; onSaved: () => void | Promise<void> };
 type Drafts = ProfessionalDrafts;
 function blankDrafts(): Drafts { return { preparationId: "", createId: "", createReason: "", requestId: "", versionId: "", methodVersion: "", methods: [], methodReason: "", scheduleVersion: "", schedule: blankProfessionalSchedule(), references: [] }; }
-const currentTime = (value: unknown): string => typeof value === "string" && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString("zh-CN", { hour12: false }) : "尚未记录";
+const currentTime = (value: unknown): string => typeof value === "string" && Number.isFinite(Date.parse(value)) ? formatMoment(value) : "尚未记录";
 const roleNames: Record<string, string> = { engineering: "工程职责", quality: "品质职责" };
 const reasonNames: Record<string, string> = { ROLE_MISSING: "你在当前项目里没有这项用途所需的职责。", PROFESSIONAL_DUTY_REQUIRED: "你在当前项目里没有这项操作所需的职责。", DUTY_WITHDRAWN: "你的这项职责已被撤回。", PROFESSIONAL_QUALIFICATION_REQUIRED: "缺少当前用途的专业资格事实。", PROFESSIONAL_FACT_NOT_EFFECTIVE: "专业事实尚未到生效时点。", PROFESSIONAL_FACT_EXPIRED: "专业事实已过期。", PROFESSIONAL_ACCESS_EXPIRED: "当前专业事实的访问或授权已过期。", TRUSTED_ISSUER_UNAVAILABLE: "当前可信事实来源尚不可用。", PROFESSIONAL_AUTHORITY_CHANGED: "职责、资格或事实版本已变化，历史记录需重核。", QUALIFICATION_MISSING: "专业资格事实尚缺。", QUALIFICATION_UNKNOWN: "专业资格尚未知。", QUALIFICATION_EXPIRED: "专业资格事实已过期。", QUALIFICATION_REVOKED: "专业资格事实已撤销。", SYNTHETIC_FACT_DISALLOWED: "合成事实不能授予当前真实操作资格。", SYNTHETIC_AUTHORITY_NOT_ALLOWED: "合成事实不能授予当前真实操作资格。", PROFESSIONAL_AUTHORITY_UNAVAILABLE: "专业职责与资格端口尚未取得有效事实。" };
 function Refs({ refs, sources }: { refs: DefinitionReference[]; sources: DefinitionSource[] }) { return <div className="space-y-2">{refs.map(ref => { const source = sources.find(value => value.id === ref.artifact_id); return <blockquote key={professionalReferenceKey(ref)} className="border-l-2 border-primary pl-3 text-sm [overflow-wrap:anywhere]"><p className="font-medium">{source?.title ?? "固定资料，当前名称待核对"} · v{ref.expected_revision} · 第 {ref.line} 行{originalLocation(source, ref.line) && ` · ${originalLocation(source, ref.line)}`}</p><p className="mt-1 whitespace-pre-wrap">{ref.quote}</p></blockquote>; })}</div>; }

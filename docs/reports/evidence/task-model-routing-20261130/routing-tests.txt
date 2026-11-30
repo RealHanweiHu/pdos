@@ -1,0 +1,4 @@
+Verified 61117 pdos_test s0_0960
+................                                                         [100%]
+D51 停 LLM tripwire: 0 blocked provider/network calls
+16 passed in 9.66s

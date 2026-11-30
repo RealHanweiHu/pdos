@@ -1123,6 +1123,38 @@
       "source": "设计确认稿 P78 第 2 项（用户 2026-11-04）；欠债总表 D214、D86、D192"
     },
     {
+      "operation": "account.workspace_invite.create",
+      "write_tier": "T2",
+      "executor": "named_human",
+      "event": null,
+      "record": "workspace_invites",
+      "purpose": "租户管理员生成可共享、限次、限时（最长 168 小时、1–200 人）的工作区团队邀请链接，并预设本人负责的启用品类授权与成员角色。",
+      "api_bindings": [
+        {
+          "method": "POST",
+          "path": "/v1/accounts/workspace-invites"
+        }
+      ],
+      "implementation": "implemented_local_endpoint",
+      "source": "设计确认稿 P228（用户 2026-11-29）；细化 D214、D86、D192"
+    },
+    {
+      "operation": "account.workspace_invite.revoke",
+      "write_tier": "T2",
+      "executor": "named_human",
+      "event": null,
+      "record": "workspace_invites",
+      "purpose": "租户管理员撤销尚未过期的团队邀请链接，撤销后不可再用于自助加入。",
+      "api_bindings": [
+        {
+          "method": "POST",
+          "path": "/v1/accounts/workspace-invites/{invite_id}/revoke"
+        }
+      ],
+      "implementation": "implemented_local_endpoint",
+      "source": "设计确认稿 P228（用户 2026-11-29）；细化 D214、D86、D192"
+    },
+    {
       "operation": "project.member.set",
       "write_tier": "T1",
       "executor": "named_human",
@@ -1725,8 +1757,29 @@
       "name": "auth.invitation.accept",
       "method": "POST",
       "path": "/v1/auth/invitations/accept",
-      "purpose": "持链接者设置密码并登录；链接只能使用一次，72 小时内有效。",
-      "source": "设计确认稿 P78 第 2 项（用户 2026-11-04）；欠债总表 D214、D86、D192"
+      "purpose": "持链接者设置密码并登录；链接只能使用一次，72 小时内有效，若尚无个人预算则自动补发默认小Pai 预算。",
+      "source": "设计确认稿 P78 第 2 项、P228；欠债总表 D214、D86、D192"
+    },
+    {
+      "name": "auth.register",
+      "method": "POST",
+      "path": "/v1/auth/register",
+      "purpose": "开放多租户云端自助注册：按来源限流，原子创建全新独立租户、首个管理员、首个品类及默认小Pai 个人预算，并签发带空闲超时的会话。",
+      "source": "设计确认稿 P228（用户 2026-11-29）"
+    },
+    {
+      "name": "auth.workspace_invite.inspect",
+      "method": "POST",
+      "path": "/v1/auth/workspace-invites/inspect",
+      "purpose": "持团队邀请链接者只读核对邀请是否有效及将开通的品类与角色。",
+      "source": "设计确认稿 P228（用户 2026-11-29）"
+    },
+    {
+      "name": "auth.workspace_invite.register",
+      "method": "POST",
+      "path": "/v1/auth/workspace-invites/register",
+      "purpose": "持团队邀请链接者自助填姓名、登录名与密码加入已有工作区，自动按预设授予品类权限与默认小Pai 个人预算，并签发会话。",
+      "source": "设计确认稿 P228（用户 2026-11-29）"
     }
   ]
 }

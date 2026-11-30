@@ -1,3 +1,4 @@
+import { formatMoment } from "@/lib/format-time";
 import {
   personalAttentionHref,
   type PersonalAttentionItem,
@@ -123,10 +124,10 @@ export function responsibilityRows(
                 ? [["当前限制", item.blocked.message] as [string, string]]
                 : []),
               ...(item.due_at
-                ? [["期限", new Date(item.due_at).toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" })] as [string, string]]
+                ? [["期限", formatMoment(item.due_at, { form: "long" })] as [string, string]]
                 : []),
               ...(item.valid_until
-                ? [["授权有效至", new Date(item.valid_until).toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" })] as [string, string]]
+                ? [["授权有效至", formatMoment(item.valid_until, { form: "long" })] as [string, string]]
                 : []),
             ],
             target: { href },

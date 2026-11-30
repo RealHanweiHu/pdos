@@ -151,6 +151,42 @@ class AccountInvitation(Row, Base):
     )
 
 
+class WorkspaceInvite(Row, Base):
+    """Shareable, bounded workspace invite code carrying preset categories and role (P227)."""
+
+    __tablename__ = "workspace_invites"
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    label: Mapped[str] = mapped_column(String(120))
+    role: Mapped[str] = mapped_column(String(24))
+    category_ids: Mapped[list] = mapped_column(JSONB, default=list)
+    max_uses: Mapped[int] = mapped_column(Integer)
+    used_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_by: Mapped[UUID]
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id"),
+        ForeignKeyConstraint(
+            ["tenant_id", "created_by"], ["principals.tenant_id", "principals.id"]
+        ),
+        Index("ix_workspace_invites_created_by", "tenant_id", "created_by"),
+        CheckConstraint("token_hash ~ '^[0-9a-f]{64}$'", name="workspace_invite_token_hash"),
+        CheckConstraint(
+            "role IN ('member_read','member_write','product_manager')",
+            name="workspace_invite_role",
+        ),
+        CheckConstraint("jsonb_typeof(category_ids) = 'array'", name="workspace_invite_categories"),
+        CheckConstraint(
+            "max_uses >= 1 AND max_uses <= 200 AND used_count >= 0 AND used_count <= max_uses",
+            name="workspace_invite_uses",
+        ),
+        CheckConstraint(
+            "expires_at > created_at AND expires_at <= created_at + interval '168 hours'",
+            name="workspace_invite_lifetime",
+        ),
+    )
+
+
 class AccountEvent(Row, Base):
     """Append-only account lifecycle record. Never holds a password, hash or token."""
 
@@ -167,9 +203,11 @@ class AccountEvent(Row, Base):
         ForeignKeyConstraint(["tenant_id", "actor_id"], ["principals.tenant_id", "principals.id"]),
         Index("ix_account_events_subject", "tenant_id", "subject_id"),
         CheckConstraint(
-            "kind IN ('account.create','invitation.issue','invitation.accept','password.reset',"
-            "'password.set','account.deactivate','account.reactivate','sessions.revoke',"
-            "'administrator.grant','administrator.revoke','sign_in','sign_out')",
+            "kind IN ('account.create','account.self_register','account.invite_register',"
+            "'invitation.issue','invitation.accept','workspace_invite.issue',"
+            "'workspace_invite.revoke','password.reset','password.set','account.deactivate',"
+            "'account.reactivate','sessions.revoke','administrator.grant','administrator.revoke',"
+            "'sign_in','sign_out')",
             name="account_event_kind",
         ),
         CheckConstraint("jsonb_typeof(detail) = 'object'", name="account_event_detail"),
@@ -1357,6 +1395,7 @@ import pdos_next.domain.projects.sets.models  # noqa: E402,F401
 from pdos_next.domain.projects.governance import models as _governance_models  # noqa: F401, E402
 
 import pdos_next.domain.my_work.preference_models  # noqa: E402,F401
+import pdos_next.domain.my_work.onboarding_models  # noqa: E402,F401
 
 import pdos_next.agent.enterprise_search.similar_history_models  # noqa: E402,F401
 

@@ -359,7 +359,10 @@ def validate(s, ctx, command, scope, payload):
                 and op.kind == "spec"
                 and op.content.get("item_status") == "confirmed"
             ):
-                fail("CONFIRMATION_REQUIRED", "human_value_protected", "规格确认须由人办理。", allow_prepare_fallback=True)
+                fail(
+                    "CONFIRMATION_REQUIRED", "human_value_protected", "规格确认须由人办理。",
+                    allow_prepare_fallback=True,
+                )
             if op.kind == "question" and not item:
                 fail(
                     "CONFIRMATION_REQUIRED",
@@ -442,7 +445,8 @@ def validate(s, ctx, command, scope, payload):
         baseline = validate_baseline(s, ctx, row, doc)
         _lock_baseline(s, ctx, baseline)
         _check_document_references(s, ctx, doc)
-        checks = maturity(doc)["submission_checks"]
+        assessment = maturity(doc)
+        checks = assessment["submission_checks"]
         if not checks["worth_it_present"]:
             fail("VALIDATION_FAILED", "narrative_missing", "请先写明为什么值得做。")
         if checks["alternative_or_reason_required"] and not payload.no_alternative_reason:
@@ -450,6 +454,13 @@ def validate(s, ctx, command, scope, payload):
                 "VALIDATION_FAILED",
                 "options_insufficient",
                 "少于两个方案时请说明没有替代方案的理由。",
+            )
+        missing = assessment["missing_submission_inputs"]
+        if row.status != "in_review" and missing and not payload.missing_inputs_reason:
+            fail(
+                "VALIDATION_FAILED",
+                "missing_submission_inputs",
+                f"尚缺{'、'.join(missing)}，请补充或写明继续立项的理由。",
             )
     elif isinstance(payload, G0Decide):
         sub = _submission(s, ctx, row, payload)
@@ -922,6 +933,11 @@ def apply_validated(s, ctx, command, scope, payload, validated):
                 context_refs=doc["context_refs"],
                 option_count=sum(item["kind"] == "option" for item in doc["items"]),
                 no_alternative_reason=payload.no_alternative_reason,
+                missing_inputs_reason=(
+                    s.get(ProposalSubmission, row.current_submission_id).missing_inputs_reason
+                    if row.status == "in_review"
+                    else payload.missing_inputs_reason
+                ),
                 receipt_id=receipt_id,
             )
             s.add(sub)

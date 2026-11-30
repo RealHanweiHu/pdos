@@ -1,8 +1,10 @@
 """Claim reads and source roots under the caller's actual tenant/category audience."""
 
+from sqlalchemy import select, text
+
 from pdos_next.agent.session.models import PublicWebSnapshot
 from pdos_next.core.models import Artifact, Claim, ObjectAudience, Product, UploadedOriginal
-from sqlalchemy import select, text
+from pdos_next.errors import DomainError
 
 from .access import fail, proposal
 from .schemas import Reference
@@ -106,6 +108,15 @@ def _historical_reader(s, ctx, row):
     )
 
 
+def _g0_reader(s, ctx, claim_id):
+    return bool(
+        s.scalar(
+            text("SELECT g0_claim_reader(:tenant,:category,:claim)"),
+            {"tenant": ctx.tenant_id, "category": ctx.category_id, "claim": claim_id},
+        )
+    )
+
+
 def lock_references(s, ctx, identities):
     """Lock readable facts without granting the caller Claim UPDATE permission."""
     if not identities:
@@ -194,7 +205,13 @@ def resolve(
     if row.status != "active":
         return row
     if getattr(row, "privacy", None) == "private" and row.proposal_id:
-        proposal(s, ctx, row.proposal_id, lock=lock)
+        try:
+            proposal(s, ctx, row.proposal_id, lock=lock)
+        except DomainError as error:
+            # P234: someone given the G0 definition that cites this fact reads the fact
+            # without reading the proposal it was recorded for. That proposal is decided.
+            if error.code != "NOT_FOUND" or not _g0_reader(s, ctx, row.id):
+                raise
     if approved:
         load_source(
             s, ctx, source_reference(row), product_id=row.product_id, lock=lock or source_lock

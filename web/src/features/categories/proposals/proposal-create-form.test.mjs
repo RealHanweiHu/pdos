@@ -39,6 +39,8 @@ function mount(props, storage) {
     react,
     "@/components/ui/button": { Button: "button" },
     "@/lib/category-transport": compile("../../../lib/category-transport.ts", {}),
+    "./commercial-goals": compile("./commercial-goals.tsx", { react, "@/components/ui/button": { Button: "button" } }),
+    "@/lib/format-time": compile("../../../lib/format-time.ts", {}),
   }, storage);
   const render = () => { index = 0; return ProposalCreateForm(props); };
   return { render, unmount: () => cleanup?.() };
@@ -53,7 +55,23 @@ function button(view, label) {
   return nodes(view.render()).find(node => node.type === "button" && node.props.children === label);
 }
 
-test("a lost creation receipt survives refresh and retries the same sealed command", async () => {
+test("commercial fields create typed goals and an independent launch date, preserving zero sales", () => {
+  const { emptyGoals, goalItems } = compile("./commercial-goals.tsx", {
+    "@/components/ui/button": { Button: "button" },
+  });
+  assert.deepEqual(goalItems(emptyGoals), []);
+  const draft = { ...emptyGoals, cost: "39.50", target_price: "99", tooling: "35000", volume: "0", launch: "2027-06-01" };
+  assert.deepEqual(goalItems(draft), [
+    { kind: "commercial_target", content: {
+      target_price: { amount: "99", currency: "CNY" }, cost: { amount: "39.50", currency: "CNY" },
+      tooling: { amount: "35000", currency: "CNY" }, volume: { amount: "0" },
+    } },
+    { kind: "section", content: { key: "launch_window", text: "2027-06-01" } },
+  ]);
+  assert.throws(() => goalItems({ ...draft, volume: "0.5" }), /整数/);
+});
+
+test("PM6: one click creates; a lost receipt survives refresh and retries the same sealed command", async () => {
   const stored = new Map();
   const storage = {
     getItem: key => stored.get(key) ?? null,
@@ -82,18 +100,19 @@ test("a lost creation receipt survives refresh and retries the same sealed comma
   nodes(before.render()).find(node => node.type === "input").props.onChange({
     target: { value: "合成提案" },
   });
-  button(before, "查看创建预览").props.onClick();
-  await tick();
-  button(before, "本人确认并创建提案").props.onClick();
-  await tick();
+  assert.equal(button(before, "查看创建预览"), undefined);
+  button(before, "创建提案").props.onClick();
+  await tick(); await tick();
+  assert.equal(submitted.length, 1, "the one click previews and then commits");
+  assert.equal(submitted[0].payload.confirmation_token, "server-proof");
   assert.equal(stored.size, 1);
   before.unmount();
 
   const after = mount(props, storage);
   after.render();
   await tick();
-  assert.equal(button(after, "查看创建预览"), undefined);
-  button(after, "使用原请求核对").props.onClick();
+  assert.equal(button(after, "创建提案"), undefined);
+  button(after, "再试一次").props.onClick();
   await tick();
   assert.equal(submitted.length, 2);
   assert.deepEqual(submitted[1], submitted[0]);

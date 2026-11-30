@@ -1,16 +1,11 @@
 """Immutable model ledger facts for the registered main and isolated execution profiles.
 
-P206: each execution profile runs on a capability tier. ``standard`` is the
-tenant's configured main model; ``fast`` and ``reasoning`` are routed to a model of
-their own, recorded under ``subtask_models[isolation]`` exactly like the small-model
-profiles before. A run freezes its tenant's tier policy into ``versions`` when it is
-created, so a later change of policy never reroutes a run already under way. A run
-without a frozen policy keeps the earlier fixed mapping: under ``subtask_routing`` 1
-the three small profiles are ``fast`` and everything else ``standard``; without it,
-every profile is ``standard``.
+P206 stores the isolation policy. P235 also freezes the chosen main tier and
+the registrations of independently evaluated children. An inheriting child uses
+the actual root model and its ledger. Older runs retain their previous mapping.
 """
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import ConfigDict, Field, ValidationError, model_validator
 
@@ -26,6 +21,35 @@ SMALL_MODEL_PROFILES = frozenset({"extract", "assistant_extract", "assistant_com
 LEGACY_TIERS: dict[str, CapabilityTier] = dict.fromkeys(SMALL_MODEL_PROFILES, "fast")
 # Where a run keeps its frozen tenant tier policy.
 TIER_POLICY_KEY = "capability_tiers"
+TASK_ROUTING_KEY = "task_routing"
+Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+
+
+class FrozenTaskRouting(StrictModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    format_version: Literal[1] = 1
+    requested: CapabilityTier
+    tier: CapabilityTier
+    reason: str = Field(min_length=1)
+    baseline_digest: Digest | None
+    registrations: dict[Isolation, Digest]
+
+    @model_validator(mode="after")
+    def bound_tier(self):
+        if (("main" in self.registrations) != (self.tier != "standard")
+                or self.tier != "standard" and self.tier != self.requested
+                or self.registrations and self.baseline_digest is None):
+            raise ValueError("Invalid frozen model registration")
+        return self
+
+
+def task_routing(versions):
+    if TASK_ROUTING_KEY not in versions:
+        return None
+    try:
+        return FrozenTaskRouting.model_validate(versions[TASK_ROUTING_KEY])
+    except ValidationError:
+        raise DomainError("VERSION_CONFLICT", "运行登记的自动模型路由无法核对。") from None
 
 
 class TierPolicy(StrictModel):
@@ -37,10 +61,9 @@ class TierPolicy(StrictModel):
 
     @model_validator(mode="after")
     def main_is_standard(self):
-        # The run's root binding is the tenant's configured main model: it is the
-        # standard tier by definition. A tenant chooses its main model, not a tier for it.
+        # This map controls child overrides. The task decision selects the root.
         if self.tiers.get("main", "standard") != "standard":
-            raise ValueError("The main profile always runs on the standard tier")
+            raise ValueError("A static profile policy cannot override the task-selected main tier")
         return self
 
     def tier(self, isolation) -> CapabilityTier:
@@ -69,6 +92,9 @@ def tier_policy(versions) -> TierPolicy | None:
 def capability_tier(versions, isolation) -> CapabilityTier:
     if versions.get("subtask_routing") != 1:
         return "standard"
+    decision = task_routing(versions)
+    if decision and (isolation == "main" or isolation not in decision.registrations):
+        return decision.tier
     policy = tier_policy(versions)
     if policy is None:
         return LEGACY_TIERS.get(isolation, "standard")
@@ -76,6 +102,9 @@ def capability_tier(versions, isolation) -> CapabilityTier:
 
 
 def separate_model(versions, isolation):
+    decision = task_routing(versions)
+    if decision:
+        return isolation != "main" and isolation in decision.registrations
     return capability_tier(versions, isolation) != "standard"
 
 

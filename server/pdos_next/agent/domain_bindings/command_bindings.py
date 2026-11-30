@@ -90,6 +90,12 @@ class CommandBindings:
                 event_id = record_status_update(
                     self, session, scope, command, arguments, intent_key,
                 )
+            elif spec.name == "work.task.create":
+                from .domain_candidates import record_task_create
+
+                event_id = record_task_create(
+                    self, session, scope, command, arguments, intent_key,
+                )
             elif spec.name in CONTENT_OPERATIONS:
                 from .domain_candidates import record
 
@@ -178,9 +184,11 @@ class CommandBindings:
             )
         else:
             verified = attach_assistant(attach(result, tool_results), tool_results)
+        from .category_candidate import report_source_block
         from .project_current_context import attach as attach_project_basis
         from .proposal_tool_results import attach_actions
 
+        verified = report_source_block(verified, tool_results)
         return attach_project_basis(self.store, scope, attach_actions(verified, tool_results))
 
     def research_messages(self, scope):
@@ -195,16 +203,30 @@ class CommandBindings:
 
     def research_observed_urls(self, scope):
         from pdos_next.agent.session.models import AgentToolCall
+        from pdos_next.errors import DomainError
+
+        from .primitive_facades import FACADE_TARGETS, facade_tools_for, resolve_call_target
 
         urls = []
+        queried = ("research.search", *facade_tools_for(("research.search",)))
         with self.store.transaction(scope) as (session, run):
-            results = session.scalars(
-                select(AgentToolCall.result).where(
+            calls = session.scalars(
+                select(AgentToolCall).where(
                     AgentToolCall.run_id == run.id,
-                    AgentToolCall.tool == "research.search",
+                    AgentToolCall.tool.in_(queried),
                     AgentToolCall.state == "completed",
                 )
             ).all()
+            results = []
+            for call in calls:
+                tool = call.tool
+                if tool in FACADE_TARGETS:
+                    try:
+                        tool, _ = resolve_call_target(session, call)
+                    except DomainError:
+                        continue
+                if tool == "research.search":
+                    results.append(call.result)
         for value in results:
             hits = value.get("hits") if isinstance(value, dict) else None
             if not isinstance(hits, list):

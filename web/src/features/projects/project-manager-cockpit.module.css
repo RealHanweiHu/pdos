@@ -78,9 +78,11 @@
 .slip[data-state="late"] { background: color-mix(in srgb, var(--destructive) 12%, transparent); color: var(--destructive); }
 .slip[data-state="on_track"] { background: color-mix(in srgb, #16a34a 12%, transparent); color: #15803d; }
 :global(.dark) .slip[data-state="on_track"] { color: #4ade80; }
-.times { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 0; }
+/* Two per row: four across left about 60px each, so "2.70 CNY" was cut to "2.70 C…" and
+   every label wrapped (W12 batch 2 acceptance). */
+.times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 0; }
 .times > div { min-width: 0; padding: 4px 6px; border-radius: 4px; background: color-mix(in srgb, var(--muted) 55%, transparent); }
-.times dt { color: var(--text-tertiary); font-size: 10.5px; }
+.times dt { overflow: hidden; color: var(--text-tertiary); font-size: 10.5px; text-overflow: ellipsis; white-space: nowrap; }
 .times dd { margin: 0; overflow: hidden; font-size: 11.5px; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .exit > summary { display: flex; align-items: center; gap: 8px; list-style: none; color: var(--text-subtle); font-size: 12px; cursor: pointer; }
 .exit > summary::-webkit-details-marker { display: none; }

@@ -21,21 +21,21 @@
       "produces": null,
       "limit": "限封存原件，由断网沙箱执行并由服务端独立复算。",
       "tier": "READ",
-      "source": "D790 P214 计算沙箱扩展"
+      "source": "工具规格原有描述"
     },
     "analysis.tolerance.stackup": {
       "when": "计算运行绑定的公差链原件最坏情况与 RSS 累积公差时调用，原件须含 unit 与整数尺寸链 dimensions",
       "produces": null,
       "limit": "限封存原件，由断网沙箱执行并由服务端独立复算。",
       "tier": "READ",
-      "source": "D790 P214 计算沙箱扩展"
+      "source": "工具规格原有描述"
     },
     "analysis.what_if.simulate": {
       "when": "对运行绑定的成本与交期基线原件做多方案 What-If 模拟时调用，原件须含 unit、items 与 scenarios",
       "produces": null,
       "limit": "限封存原件，由断网沙箱执行并由服务端独立复算。",
       "tier": "READ",
-      "source": "D790 P214 计算沙箱扩展"
+      "source": "工具规格原有描述"
     },
     "ai.automation.activate": {
       "when": null,
@@ -549,28 +549,28 @@
       "source": "DC-11 档位政策"
     },
     "field.feedback.action.record": {
-      "when": null,
+      "when": "基于已定位的现场反馈登记围堵（containment）或改进（improvement）动作时调用，须带真实发生时间与原件引用",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "field.feedback.create": {
-      "when": null,
+      "when": "按已登记的客户或现场原件新建现场反馈档案时调用，默认 private 并区分反馈性质，不以口头转述建档",
       "produces": null,
       "limit": "需当前资格与授权；可按运行撤回。",
       "tier": "T0",
       "source": "DC-11 档位政策"
     },
     "field.feedback.followup.link": {
-      "when": null,
+      "when": "将已固定的外部、验证或变更结果回执关联回已有现场反馈时调用，回执不可重复关联",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
       "source": "DC-11 档位政策"
     },
     "field.feedback.locate": {
-      "when": null,
+      "when": "把已有现场反馈显式定位到已核对的精确工程配置（及可选制造配置或批次）时调用",
       "produces": null,
       "limit": "预填候选，须一次实质确认后才生效。",
       "tier": "T1",
@@ -663,7 +663,7 @@
     "my_work.read": {
       "when": "提问人询问自己跨项目有哪些未完成任务、待承接/待验收事项、本人或他人的时间承诺、待评审/决策/到期提醒或外部等待时调用；queue 缺省 all 一次返回各分组汇总与前20条，也可按 tasks/receive/verify/commitments/received/decide/external 单组翻页，并在个人运行中按 category_id 或 project_id 收窄",
       "produces": null,
-      "limit": "只读，恒按服务器绑定的提问人本人身份和当前权限快照查询，不含来源原件正文；非私密运行不包含私密项目或私密提案中的事项。",
+      "limit": "只读，恒按服务器绑定的提问人本人身份和当前权限快照查询，不含来源原件正文；个人对话包含本人私密项目与私密提案中的事项，并附“我的工作”页同源的三块数字和本人项目的阶段与健康度，读到私密事项后同一段对话不能再写入或联网检索（P222）；绑定品类或项目的非私密运行不包含私密事项。",
       "tier": "READ",
       "source": "v1.1 附录 A"
     },
@@ -1485,6 +1485,13 @@
       "limit": "仅结构化等待标识、状态与时间，外部对口原文通过来源端口读取。",
       "tier": "READ",
       "source": "确认稿 P143"
+    },
+    "project.status.read": {
+      "when": "询问当前项目在哪个阶段、阶段门与健康度、下一节点的基线/预测/实际日期和延期天数、单件目标成本与估算差额、未关问题时调用；一次读全，数字由服务器按规则算出，与项目概览页同源",
+      "produces": null,
+      "limit": "只读当前绑定项目；延期天数、成本差额和问题数原样引用，不自行推算；读不到的分区会写明原因，不等于没有。",
+      "tier": "READ",
+      "source": "确认稿 P226"
     },
     "project.team.read": {
       "when": "核对当前项目的在岗成员、专业角色与负责人归属、空缺专业角色及待交接计数",

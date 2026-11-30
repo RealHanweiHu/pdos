@@ -77,7 +77,8 @@ test("overview reads one scoped model and shows missing parts as text, never as 
   assert.match(markup(component.render()), /正在读取项目概览/);
   component.mount(); await tick(); const tree = component.render(); const html = markup(tree);
   assert.deepEqual(calls, [`v1/categories/${scope.categoryId}/products/${scope.productId}/projects/${scope.projectId}/overview`]);
-  for (const text of ["待批准", "阶段节点未建", "品质问题暂不可读", "还没有状态更新", "空缺 1 个角色", "近 7 天没有改动", "合成承接人", "合成负责人（本人）"]) assert.ok(html.includes(text), text);
+  assert.doesNotMatch(html, /空缺 \d+ 个角色/);
+  for (const text of ["待批准", "阶段节点未建", "品质问题暂不可读", "还没有状态更新", "近 7 天没有改动", "合成承接人", "合成负责人（本人）"]) assert.ok(html.includes(text), text);
   assert.doesNotMatch(html, /状态更新周期尚未接入|只读，不计入待办|P0\/P1 分级未建|计算规则/);
   assert.doesNotMatch(html, /%|完成率|任务完成/);
   // 直接办理入口 locate the original record; the owner's own item says 去办理.
@@ -106,6 +107,17 @@ function row(n, health, changes = {}) {
     latest_update: { first_sentence: "样机已装配。", actor: person(10, "合成负责人"), created_at: "2026-11-08T00:00:00Z" }, risk_count: 2, review_pending: false, my_decision: false, ...changes };
 }
 const tiers = [["blocked", "有阻塞"], ["unknown", "待核对"], ["risk", "有风险"], ["pending_approval", "待批准"], ["normal", "正常"]];
+test("the weekly view uses the viewer's Monday and the cockpit snapshot time", () => {
+  const project = row(3, "normal");
+  const asOf = new Date(2026, 10, 11, 14).toISOString();
+  project.project.created_at = new Date(2026, 10, 9).toISOString();
+  project.latest_update.created_at = asOf;
+  assert.deepEqual(lib.weeklyProjectChanges([project], asOf).map(change => change.label),
+    ["最新状态更新", "立项"]);
+  project.project.created_at = new Date(2026, 10, 8, 23, 59).toISOString();
+  project.latest_update.created_at = new Date(2026, 10, 11, 14, 1).toISOString();
+  assert.deepEqual(lib.weeklyProjectChanges([project], asOf), []);
+});
 function cockpit(rows) {
   return { version: "project-cockpit/v1", as_of: "2026-11-09T08:00:00Z", rules: [{ id: "cockpit.exit_conditions", version: 1, text: "出口条件规则" }],
     summary: { active: rows.length, health: tiers.map(([state, label]) => ({ state, label, count: rows.filter(r => r.health.state === state).length })), slipped_nodes: 1, my_stage_decisions: 1,

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDay } from "@/lib/format-time";
 import { useEffect, useRef, useState } from "react";
 import type { browserApi } from "@/lib/browser-api";
 import { projectWorkspaceHref } from "@/lib/project-workspace-navigation";
@@ -24,12 +25,12 @@ export function reminderDeadline(row: Reminder) {
   return new Date(row.due_at).toLocaleString("zh-CN", { timeZone: row.zone, dateStyle: "medium", timeStyle: "short" }) + " · " + row.zone;
 }
 
-/** Short date for the row's right edge: "已逾期", "11/24 截止", "11/24 跟进". */
+/** Short date for the row's right edge: "已逾期", "11月24日 截止", "11月24日 跟进". */
 export function reminderWhen(row: Reminder) {
   if (row.phase === "overdue") return "已逾期";
-  const day = row.due_date
-    ? row.due_date.slice(5).replace("-", "/").replace(/^0/, "").replace("/0", "/")
-    : new Date(row.due_at).toLocaleDateString("zh-CN", { timeZone: row.zone, month: "numeric", day: "numeric" });
+  // D799: the shared short form. A calendar date keeps its day; an instant is the day in the
+  // reminder's own zone, as the full line of this row states.
+  const day = row.due_date ? formatDay(row.due_date) : formatDay(row.due_at, { timeZone: row.zone });
   return `${day} ${row.kind === "external_check" ? "跟进" : "截止"}`;
 }
 

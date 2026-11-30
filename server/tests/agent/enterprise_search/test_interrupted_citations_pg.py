@@ -8,13 +8,18 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from pdos_next.agent.domain_bindings.deterministic_proofs import (
+    _historical_read,
+    archived_citation_read,
+)
+from pdos_next.agent.domain_bindings.execution import scope_for_run
+from pdos_next.agent.domain_bindings.primitive_facades import resolve_call_target
 from pdos_next.agent.enterprise_search import assistant_ledger as ledger
 from pdos_next.agent.enterprise_search.assistant_sources import human_snapshot
-from pdos_next.agent.domain_bindings.deterministic_proofs import _historical_read, archived_citation_read
-from pdos_next.agent.domain_bindings.execution import scope_for_run
+from pdos_next.agent.governance.run_reconciliation import finalize
+from pdos_next.agent.kernel.types import ToolCall
 from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.agent.session.run_store import cancel_run
-from pdos_next.agent.governance.run_reconciliation import finalize
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Artifact
 from pdos_next.errors import DomainError
@@ -33,7 +38,13 @@ class StopAfterMetadata(FollowupClient):
         if values and "items" in values[-1]:
             self.delivered = values[-1]["items"][0]
             self.on_interrupt()
-        return super().turn(route, **kwargs)
+        turn = super().turn(route, **kwargs)
+        if not values and turn.calls and turn.calls[0].name == "workspace.inspect":
+            # A device category listing uses the same facade as the citation selector.
+            listing = ToolCall(id="list-categories", name="workspace.inspect",
+                               arguments={"kind": "categories", "params": {}})
+            return replace(turn, calls=(listing, *turn.calls))
+        return turn
 
 
 @pytest.mark.parametrize("terminal", ["failed", "cancelled", "reconciled"])
@@ -97,11 +108,15 @@ def test_metadata_outside_preview_survives_interruption_without_reviving_old_run
         run = session.get(AgentRun, middle.run_id)
         assert run.state == status
         canonical = scope_for_run(run)
-        call = session.scalar(
-            select(AgentToolCall).where(
-                AgentToolCall.run_id == run.id, AgentToolCall.tool == "assistant.citations.read"
-            )
-        )
+        reads = session.scalars(select(AgentToolCall).where(
+            AgentToolCall.run_id == run.id, AgentToolCall.state == "completed",
+        )).all()
+        by_tool = {resolve_call_target(session, row)[0]: row for row in reads}
+        call = by_tool["assistant.citations.read"]
+        listing = by_tool["category.list"]
+        with pytest.raises(DomainError) as refused:
+            archived_citation_read(session, canonical, listing.id, deny=ledger.deny)
+        assert refused.value.detail["reason_key"] == "assistant_archive_tool_invalid"
         assert call.state == "completed"
         archived_citation_read(session, canonical, call.id, deny=ledger.deny)
         with pytest.raises(DomainError):
@@ -122,11 +137,8 @@ def test_metadata_outside_preview_survives_interruption_without_reviving_old_run
     )
     assert answer["citation_ids"][0] not in {alias, root_cid}
     with child_owner.store.transaction(child) as (session, _run):
-        assert not session.scalar(
-            select(AgentToolCall.id).where(
-                AgentToolCall.run_id == child.run_id, AgentToolCall.tool == "assistant.search"
-            )
-        )
+        reads = session.scalars(select(AgentToolCall).where(AgentToolCall.run_id == child.run_id))
+        assert all(resolve_call_target(session, row)[0] != "assistant.search" for row in reads)
         selected = ledger.issued(session, child)[answer["citation_ids"][0]]
         assert selected["origin_run_id"] == str(root.run_id)
     assert child_client.calls == 5

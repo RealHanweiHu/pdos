@@ -1,0 +1,534 @@
+{
+  "timestamp": "2026-11-29T17:01:47.718577+00:00",
+  "endpoint_embed": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "endpoint_rerank": "https://dashscope.aliyuncs.com/compatible-api/v1/reranks",
+  "direct_cn_no_proxy": true,
+  "batch_limit_findings": {
+    "qwen3.7-text-embedding": "supports batch=16 (compatible with PDOS MAX_BATCH=16)",
+    "text-embedding-v4": "max batch=10 (400 InvalidParameter at batch=16; requires per-provider batch cap if adopted)",
+    "qwen3.7-text-embedding-flash": "returns fixed 1024d even when dimensions=1536 requested"
+  },
+  "qwen3_7_text_embedding": {
+    "indexing_full_pipeline": {
+      "batches": 2,
+      "chunk_vectors_stored": 24,
+      "elapsed_ms": 3185.8,
+      "replay_idempotent": true,
+      "input_tokens": 5081,
+      "spent_micro_usd": 382,
+      "held_micro_usd": 0,
+      "calls": [
+        {
+          "request_id": "fbee8513-c867-9fa3-b0a4-8a0534efebd0",
+          "sources": 16,
+          "tokens": 3278,
+          "charged_micro_usd": 246
+        },
+        {
+          "request_id": "da918be9-9c2f-969d-b369-30b72d323517",
+          "sources": 8,
+          "tokens": 1803,
+          "charged_micro_usd": 136
+        }
+      ]
+    },
+    "eval": {
+      "model": "qwen3.7-text-embedding",
+      "dimensions": 1536,
+      "hybrid_28q": {
+        "retrieval": {
+          "positive_cases": 24,
+          "observed_positive_cases": 24,
+          "expected_source_count": 28,
+          "missing_positive_case_ids": [],
+          "hits_at_5": 28,
+          "macro_recall_at_5": 1.0,
+          "micro_recall_at_5": 1.0,
+          "hits_at_10": 28,
+          "macro_recall_at_10": 1.0,
+          "micro_recall_at_10": 1.0,
+          "mrr": 1.0
+        },
+        "forbidden_check": {
+          "cases": 4,
+          "passed": 4,
+          "failed": 0,
+          "missing": 0,
+          "status": "passed",
+          "failed_case_ids": []
+        },
+        "qua04_ranks": {
+          "qua_issue_record": 1,
+          "qua_lab_report": 5
+        }
+      },
+      "rerank_28q": {
+        "qwen3.7-text-rerank": {
+          "retrieval": {
+            "positive_cases": 24,
+            "observed_positive_cases": 24,
+            "expected_source_count": 28,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 28,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 28,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "forbidden_check": {
+            "cases": 4,
+            "passed": 4,
+            "failed": 0,
+            "missing": 0,
+            "status": "passed",
+            "failed_case_ids": []
+          },
+          "qua04_ranks": {
+            "qua_issue_record": 2,
+            "qua_lab_report": 1
+          }
+        },
+        "qwen3-rerank": {
+          "retrieval": {
+            "positive_cases": 24,
+            "observed_positive_cases": 24,
+            "expected_source_count": 28,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 28,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 28,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "forbidden_check": {
+            "cases": 4,
+            "passed": 4,
+            "failed": 0,
+            "missing": 0,
+            "status": "passed",
+            "failed_case_ids": []
+          },
+          "qua04_ranks": {
+            "qua_issue_record": 1,
+            "qua_lab_report": 2
+          }
+        }
+      },
+      "exact_id_preserved": true,
+      "ann_checks": [
+        {
+          "case_id": "ENG-07",
+          "same_top5": true,
+          "forbidden_leaked": 0
+        },
+        {
+          "case_id": "QUA-04",
+          "same_top5": true,
+          "forbidden_leaked": 0
+        },
+        {
+          "case_id": "QUA-07",
+          "same_top5": true,
+          "forbidden_leaked": 0
+        },
+        {
+          "case_id": "PRD-07",
+          "same_top5": true,
+          "forbidden_leaked": 0
+        },
+        {
+          "case_id": "PUR-07",
+          "same_top5": true,
+          "forbidden_leaked": 0
+        }
+      ],
+      "latency_ms": {
+        "query_embed": {
+          "p50": 166.3,
+          "p95": 267.4
+        },
+        "hybrid_sql": {
+          "p50": 120.3,
+          "p95": 259.1
+        },
+        "rerank": {
+          "qwen3.7-text-rerank": {
+            "p50": 165.0,
+            "p95": 319.2
+          },
+          "qwen3-rerank": {
+            "p50": 200.5,
+            "p95": 270.7
+          }
+        }
+      },
+      "paraphrase_probes": [
+        {
+          "id": "SEM-01",
+          "expected_alias": "qua_lab_report",
+          "hybrid_rank": 3,
+          "hybrid_top3": [
+            "qua_failure_archive",
+            "pur_substitution",
+            "qua_lab_report"
+          ],
+          "qwen3.7-text-rerank_rank": 1,
+          "qwen3.7-text-rerank_top3": [
+            "qua_lab_report",
+            "qua_issue_record",
+            "qua_line_review"
+          ],
+          "qwen3.7-text-rerank_top1_score": 0.74857,
+          "qwen3-rerank_rank": 1,
+          "qwen3-rerank_top3": [
+            "qua_lab_report",
+            "qua_issue_record",
+            "qua_line_review"
+          ],
+          "qwen3-rerank_top1_score": 0.57649
+        },
+        {
+          "id": "SEM-02",
+          "expected_alias": "eng_pilot_archive",
+          "hybrid_rank": 3,
+          "hybrid_top3": [
+            "qua_failure_archive",
+            "eng_seal_design",
+            "eng_pilot_archive"
+          ],
+          "qwen3.7-text-rerank_rank": 1,
+          "qwen3.7-text-rerank_top3": [
+            "eng_pilot_archive",
+            "qua_failure_archive",
+            "eng_seal_design"
+          ],
+          "qwen3.7-text-rerank_top1_score": 0.83845,
+          "qwen3-rerank_rank": 1,
+          "qwen3-rerank_top3": [
+            "eng_pilot_archive",
+            "eng_seal_design",
+            "eng_gate_minutes"
+          ],
+          "qwen3-rerank_top1_score": 0.48954
+        },
+        {
+          "id": "SEM-03",
+          "expected_alias": "eng_thermal_report",
+          "hybrid_rank": 3,
+          "hybrid_top3": [
+            "prd_downtime",
+            "prd_pilot_archive",
+            "eng_thermal_report"
+          ],
+          "qwen3.7-text-rerank_rank": 1,
+          "qwen3.7-text-rerank_top3": [
+            "eng_thermal_report",
+            "eng_gate_minutes",
+            "prd_downtime"
+          ],
+          "qwen3.7-text-rerank_top1_score": 0.9521,
+          "qwen3-rerank_rank": 1,
+          "qwen3-rerank_top3": [
+            "eng_thermal_report",
+            "prd_downtime",
+            "eng_shield_trial"
+          ],
+          "qwen3-rerank_top1_score": 0.50552
+        },
+        {
+          "id": "SEM-04",
+          "expected_alias": "eng_shield_trial",
+          "hybrid_rank": 1,
+          "hybrid_top3": [
+            "eng_shield_trial",
+            "eng_gate_minutes",
+            "qua_lab_report"
+          ],
+          "qwen3.7-text-rerank_rank": 1,
+          "qwen3.7-text-rerank_top3": [
+            "eng_shield_trial",
+            "eng_gate_minutes",
+            "eng_thermal_report"
+          ],
+          "qwen3.7-text-rerank_top1_score": 0.40024,
+          "qwen3-rerank_rank": 1,
+          "qwen3-rerank_top3": [
+            "eng_shield_trial",
+            "qua_lab_report",
+            "qua_issue_record"
+          ],
+          "qwen3-rerank_top1_score": 0.35454
+        }
+      ],
+      "tokens": {
+        "query_embed": 1376,
+        "rerank": {
+          "qwen3.7-text-rerank": 70820,
+          "qwen3-rerank": 74192
+        }
+      }
+    },
+    "d550_memory_vectors": {
+      "normal_episode_embedded": true,
+      "private_episode_excluded": true,
+      "call_state": "completed",
+      "call_input_tokens": 25,
+      "vector_stored": true,
+      "keyword_only_hits": 0,
+      "hybrid_fusion_hits": 1,
+      "hybrid_matched_target": true
+    }
+  },
+  "text_embedding_v4": {
+    "indexing_batch_10": {
+      "batches": 3,
+      "chunk_vectors_stored": 24,
+      "elapsed_ms": 1419.3,
+      "input_tokens": 4924
+    },
+    "eval": {
+      "model": "text-embedding-v4",
+      "dimensions": 1536,
+      "hybrid_28q": {
+        "retrieval": {
+          "positive_cases": 24,
+          "observed_positive_cases": 24,
+          "expected_source_count": 28,
+          "missing_positive_case_ids": [],
+          "hits_at_5": 28,
+          "macro_recall_at_5": 1.0,
+          "micro_recall_at_5": 1.0,
+          "hits_at_10": 28,
+          "macro_recall_at_10": 1.0,
+          "micro_recall_at_10": 1.0,
+          "mrr": 1.0
+        },
+        "forbidden_check": {
+          "cases": 4,
+          "passed": 4,
+          "failed": 0,
+          "missing": 0,
+          "status": "passed",
+          "failed_case_ids": []
+        },
+        "qua04_ranks": {
+          "qua_issue_record": 1,
+          "qua_lab_report": 4
+        }
+      },
+      "rerank_28q": {
+        "qwen3.7-text-rerank": {
+          "retrieval": {
+            "positive_cases": 24,
+            "observed_positive_cases": 24,
+            "expected_source_count": 28,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 28,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 28,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "forbidden_check": {
+            "cases": 4,
+            "passed": 4,
+            "failed": 0,
+            "missing": 0,
+            "status": "passed",
+            "failed_case_ids": []
+          },
+          "qua04_ranks": {
+            "qua_issue_record": 2,
+            "qua_lab_report": 1
+          }
+        },
+        "qwen3-rerank": {
+          "retrieval": {
+            "positive_cases": 24,
+            "observed_positive_cases": 24,
+            "expected_source_count": 28,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 28,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 28,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "forbidden_check": {
+            "cases": 4,
+            "passed": 4,
+            "failed": 0,
+            "missing": 0,
+            "status": "passed",
+            "failed_case_ids": []
+          },
+          "qua04_ranks": {
+            "qua_issue_record": 1,
+            "qua_lab_report": 2
+          }
+        }
+      },
+      "exact_id_preserved": true,
+      "ann_checks": [
+        {
+          "case_id": "ENG-07",
+          "same_top5": true,
+          "forbidden_leaked": 0
+        },
+        {
+          "case_id": "QUA-04",
+          "same_top5": true,
+          "forbidden_leaked": 0
+        },
+        {
+          "case_id": "QUA-07",
+          "same_top5": true,
+          "forbidden_leaked": 0
+        },
+        {
+          "case_id": "PRD-07",
+          "same_top5": true,
+          "forbidden_leaked": 0
+        },
+        {
+          "case_id": "PUR-07",
+          "same_top5": true,
+          "forbidden_leaked": 0
+        }
+      ],
+      "latency_ms": {
+        "query_embed": {
+          "p50": 164.5,
+          "p95": 356.1
+        },
+        "hybrid_sql": {
+          "p50": 95.8,
+          "p95": 152.0
+        },
+        "rerank": {
+          "qwen3.7-text-rerank": {
+            "p50": 162.9,
+            "p95": 241.3
+          },
+          "qwen3-rerank": {
+            "p50": 192.7,
+            "p95": 326.3
+          }
+        }
+      },
+      "paraphrase_probes": [
+        {
+          "id": "SEM-01",
+          "expected_alias": "qua_lab_report",
+          "hybrid_rank": 3,
+          "hybrid_top3": [
+            "qua_failure_archive",
+            "pur_substitution",
+            "qua_lab_report"
+          ],
+          "qwen3.7-text-rerank_rank": 1,
+          "qwen3.7-text-rerank_top3": [
+            "qua_lab_report",
+            "qua_issue_record",
+            "qua_line_review"
+          ],
+          "qwen3.7-text-rerank_top1_score": 0.74857,
+          "qwen3-rerank_rank": 1,
+          "qwen3-rerank_top3": [
+            "qua_lab_report",
+            "qua_issue_record",
+            "qua_line_review"
+          ],
+          "qwen3-rerank_top1_score": 0.57649
+        },
+        {
+          "id": "SEM-02",
+          "expected_alias": "eng_pilot_archive",
+          "hybrid_rank": 3,
+          "hybrid_top3": [
+            "eng_seal_design",
+            "qua_failure_archive",
+            "eng_pilot_archive"
+          ],
+          "qwen3.7-text-rerank_rank": 1,
+          "qwen3.7-text-rerank_top3": [
+            "eng_pilot_archive",
+            "qua_failure_archive",
+            "eng_seal_design"
+          ],
+          "qwen3.7-text-rerank_top1_score": 0.83845,
+          "qwen3-rerank_rank": 1,
+          "qwen3-rerank_top3": [
+            "eng_pilot_archive",
+            "eng_seal_design",
+            "eng_gate_minutes"
+          ],
+          "qwen3-rerank_top1_score": 0.48954
+        },
+        {
+          "id": "SEM-03",
+          "expected_alias": "eng_thermal_report",
+          "hybrid_rank": 1,
+          "hybrid_top3": [
+            "eng_thermal_report",
+            "prd_pilot_archive",
+            "prd_downtime"
+          ],
+          "qwen3.7-text-rerank_rank": 1,
+          "qwen3.7-text-rerank_top3": [
+            "eng_thermal_report",
+            "eng_gate_minutes",
+            "prd_downtime"
+          ],
+          "qwen3.7-text-rerank_top1_score": 0.9521,
+          "qwen3-rerank_rank": 1,
+          "qwen3-rerank_top3": [
+            "eng_thermal_report",
+            "prd_downtime",
+            "eng_shield_trial"
+          ],
+          "qwen3-rerank_top1_score": 0.50552
+        },
+        {
+          "id": "SEM-04",
+          "expected_alias": "eng_shield_trial",
+          "hybrid_rank": 1,
+          "hybrid_top3": [
+            "eng_shield_trial",
+            "eng_gate_minutes",
+            "qua_lab_report"
+          ],
+          "qwen3.7-text-rerank_rank": 1,
+          "qwen3.7-text-rerank_top3": [
+            "eng_shield_trial",
+            "eng_gate_minutes",
+            "eng_thermal_report"
+          ],
+          "qwen3.7-text-rerank_top1_score": 0.40024,
+          "qwen3-rerank_rank": 1,
+          "qwen3-rerank_top3": [
+            "eng_shield_trial",
+            "qua_lab_report",
+            "qua_issue_record"
+          ],
+          "qwen3-rerank_top1_score": 0.35454
+        }
+      ],
+      "tokens": {
+        "query_embed": 951,
+        "rerank": {
+          "qwen3.7-text-rerank": 70665,
+          "qwen3-rerank": 74091
+        }
+      }
+    }
+  }
+}

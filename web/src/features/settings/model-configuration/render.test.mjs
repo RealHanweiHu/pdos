@@ -119,3 +119,12 @@ test("optional context window renders and validates configured and empty values"
   const editor = renderToStaticMarkup(React.createElement(ConnectionEditor, { api: async () => {}, onSaved() {}, onCancel() {} }));
   assert.ok(editor.includes("上下文窗口（tokens）"));
 });
+
+test("task routing shows the actual configured model, fallback and invalid binding", () => {
+  const props = { reading, canEdit: true, readiness: null };
+  const html = render({ ...props, taskModels: { fast: "quick-model" } });
+  assert.match(html, /简单问答与状态查询<\/dt><dd>quick-model/);
+  assert.match(html, /深入分析与复杂计划<\/dt><dd>synthetic-model（沿用默认）/);
+  assert.match(render({ ...props, taskModels: { fast: null } }), /候选模型配置失效/);
+  assert.match(render({ ...props, taskModels: null }), /暂时无法读取路由配置/);
+});

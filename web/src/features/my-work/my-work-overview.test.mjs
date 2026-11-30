@@ -38,6 +38,19 @@ test("every work kind lands on exactly one of 要我拍板 / 要我干活 / 等�
   assert.deepEqual(grouped.wait.map(item => item.title), ["等外部", "答应我的"]);
 });
 
+test("P236: one row per responsibility — the server's list decides which rows show and on which board", () => {
+  const rows = [row("task:t1", "task", "结构 3D 设计"), row("commitment:c1", "commitment", "结构 3D 设计", "2026-12-03"), row("task:t2", "task", "模具 T1 样品"), row("attention:v1", "verify", "验收滤网仓"), row("received:r1", "received", "验收滤网仓")];
+  const placed = new Map([["task:t1", { board: "do", due: "2026-12-03T09:00:00Z", late: false }], ["task:t2", { board: "wait", due: null, late: false }], ["attention:v1", { board: "do", due: null, late: false }]]);
+  const grouped = boardRows(rows, placed);
+  // The task keeps the promised day; the promise on it is not listed again.
+  assert.deepEqual(grouped.do.map(item => [item.id, item.due]), [["task:t1", "2026-12-03"], ["attention:v1", null]]);
+  // Handed-in work waits on its recipient; what is mine to review is not also "waiting on others".
+  assert.deepEqual(grouped.wait.map(item => item.id), ["task:t2"]);
+  assert.deepEqual(grouped.decide, []);
+  // Without a server list the page places every row by its own table, as before.
+  assert.equal(boardRows(rows, null).do.length, 4);
+});
+
 test("the first screen shows the three boards and folds the earlier counts, week and promises", () => {
   const html = renderToStaticMarkup(React.createElement(MyWorkOverview, {
     name: "合成成员", now: new Date("2026-11-26T09:00:00"), onOpen() {}, onPick() {},
@@ -50,14 +63,34 @@ test("the first screen shows the three boards and folds the earlier counts, week
   assert.match(html, /<details[^>]*><summary>更多：分类计数、本周安排、继续提案与承诺<\/summary>/);
   assert.doesNotMatch(html, /<details[^>]*open/);
   // Everything the earlier overview had is still there, inside the fold.
-  for (const text of ["要我处理", "小Pai 等我", "本周", "继续提案"]) assert.ok(html.indexOf(text) > more, text);
+  for (const text of ["要我决定", "要我接收", "要我验证", "我的任务", "等外部回复", "本周", "继续提案"]) assert.ok(html.indexOf(text, more) > more, text);
+  // U8: the fold uses the list page's group names, not a second set of its own.
+  assert.doesNotMatch(html, /要我处理|小Pai 等我/);
   assert.match(html, /data-board="decide"[\s\S]*定样件方案[\s\S]*小Pai 候选/);
-  assert.match(html, /data-board="do"[\s\S]*改底座图纸[\s\S]*逾期 11-20[\s\S]*我答应的图纸/);
+  assert.match(html, /data-board="do"[\s\S]*改底座图纸[\s\S]*逾期 11月20日[\s\S]*我答应的图纸/);
   assert.match(html, /data-board="wait"[\s\S]*等供方回图[\s\S]*别人答应我的报告/);
 });
 
 test("while reads run an empty board says so instead of claiming nothing waits", () => {
   const html = renderToStaticMarkup(React.createElement(MyWorkOverview, { name: "合成成员", pending: true, rows: [], promises: [], onOpen() {} }));
-  assert.doesNotMatch(html, /没有等你拍板的事/);
+  assert.doesNotMatch(html, /需要你确认或决定的事/);
   assert.match(html, /正在读取…/);
+});
+
+test("D796: headline numbers come from the server's counts and no number shows before they arrive", () => {
+  const rows = [row("p1", "pai", "第一包候选")], props = { name: "合成", rows, promises: [], onOpen() {}, now: new Date("2026-11-29T09:00:00") };
+  const count = (html, title) => html.match(new RegExp(`<h2>${title}</h2><span class="boardCount"[^>]*>([^<]*)<`))[1];
+  // One row has arrived but the count is not known yet: a dash, not "1".
+  const reading = renderToStaticMarkup(React.createElement(MyWorkOverview, { ...props, pending: true, totals: null }));
+  assert.equal(count(reading, "要我拍板"), "—");
+  assert.match(reading, /正在读取…/);
+  assert.doesNotMatch(reading, /数字可能还会变/);
+  const kinds = { decide: 0, receive: 0, pai: 30, task: 0, verify: 1, risk: 0, commitment: 0, test: 0, external: 0, received: 1 };
+  const ready = renderToStaticMarkup(React.createElement(MyWorkOverview, { ...props, pending: true, totals: { counts: { decide: 30, do: 1, wait: 1, reminder: 31, late: 1 }, kinds } }));
+  assert.equal(count(ready, "要我拍板"), "30");
+  assert.equal(count(ready, "要我干活"), "1");
+  assert.match(ready, /还有 29 项/);
+  assert.doesNotMatch(ready, /正在读取，/);
+  // Without a server read (the read failed) the page counts the rows it has, as before.
+  assert.equal(count(renderToStaticMarkup(React.createElement(MyWorkOverview, props)), "要我拍板"), "1");
 });

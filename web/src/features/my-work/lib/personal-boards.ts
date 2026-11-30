@@ -1,0 +1,104 @@
+import { useEffect, useState } from "react";
+
+/**
+ * 我的工作三块看板的数字 (D794/D796): counted once on the server (GET v1/personal/boards),
+ * the same read 小Pai's my_work.read returns. The page headline and the sidebar badge both
+ * take their numbers from here, so they cannot disagree with each other or with 小Pai.
+ */
+export type BoardKey = "decide" | "do" | "wait";
+export type BoardKind = "decide" | "receive" | "pai" | "task" | "verify" | "risk" | "commitment" | "test" | "external" | "received";
+export type PersonalBoards = {
+  version: "personal-boards/v1"; principal_id: string; as_of: string;
+  counts: Record<BoardKey | "reminder" | "late", number>;
+  kinds: Record<BoardKind, number>;
+  truncated: string[]; unavailable_runs: number;
+  /** Which rows sit on which board (P236); `key` is the page's own row id. Absent from an older server. */
+  boards?: Record<BoardKey, BoardRow[]>;
+  /** The 小Pai runs behind `kinds.pai`, as GET v1/personal/run-decisions returns them; absent from an older server. */
+  run_decisions?: unknown;
+};
+export type BoardRow = { key: string; kind: string; due: string | null; late: boolean | null; state: string | null };
+export type BoardPlace = { board: BoardKey; due: string | null; late: boolean };
+type Api = <T>(path: string) => Promise<T>;
+
+/**
+ * Where the server put each row (P236): one row per responsibility, so a task and my promise on
+ * it are not listed twice and work I handed in waits on its recipient. `null` when the server
+ * sent no usable list or cut a queue short; the page then places rows by its own table.
+ */
+export function boardPlacement(page: Pick<PersonalBoards, "boards" | "truncated"> | null | undefined): Map<string, BoardPlace> | null {
+  const listed = page?.boards;
+  if (!page || !record(listed) || page.truncated.length) return null;
+  const placed = new Map<string, BoardPlace>();
+  for (const board of ["decide", "do", "wait"] as const) {
+    const rows = listed[board];
+    if (!Array.isArray(rows)) return null;
+    for (const row of rows) {
+      if (!record(row) || typeof row.key !== "string") return null;
+      placed.set(row.key, { board, due: typeof row.due === "string" ? row.due : null, late: row.late === true });
+    }
+  }
+  return placed;
+}
+
+export const personalBoardsPath = "v1/personal/boards";
+const countKeys = ["decide", "do", "wait", "reminder", "late"] as const;
+const kindKeys: BoardKind[] = ["decide", "receive", "pai", "task", "verify", "risk", "commitment", "test", "external", "received"];
+const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
+const count = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
+
+/** A foreign, partial or malformed read never shows as a number. */
+export function parsePersonalBoards(value: unknown, principalId: string): PersonalBoards {
+  if (!record(value) || value.version !== "personal-boards/v1" || value.principal_id !== principalId || typeof value.as_of !== "string"
+    || !record(value.counts) || !record(value.kinds) || !Array.isArray(value.truncated) || !count(value.unavailable_runs)) throw new Error("我的工作的数字未完整取得，不能显示。");
+  const counts = value.counts, kinds = value.kinds;
+  if (!countKeys.every(key => count(counts[key])) || !kindKeys.every(key => count(kinds[key]))
+    || !value.truncated.every(item => typeof item === "string")) throw new Error("我的工作的数字未完整取得，不能显示。");
+  return value as PersonalBoards;
+}
+
+/**
+ * One read in flight and one recent value per person, shared by the shell and the page.
+ * `key` names a deliberate re-read (the person pressed refresh, or saved something): callers
+ * passing the same key share that one read, and a different key never gets an older value.
+ */
+const recent = new WeakMap<Api, Map<string, { at: number; key?: string; read: Promise<PersonalBoards> }>>();
+export const boardsMaxAgeMs = 60000;
+export const boardsReadEvent = "pdos:personal-boards-read";
+export function readPersonalBoards(api: Api, principalId: string, options: { key?: string; now?: number } = {}): Promise<PersonalBoards> {
+  const now = options.now ?? Date.now();
+  let people = recent.get(api);
+  if (!people) recent.set(api, people = new Map());
+  const held = people.get(principalId);
+  if (held && now - held.at < boardsMaxAgeMs && (options.key === undefined || options.key === held.key)) return held.read;
+  const read = api<unknown>(personalBoardsPath).then(value => parsePersonalBoards(value, principalId));
+  // A deliberate re-read may have changed the numbers; anything already on screen that shows
+  // them (the sidebar badge) hears about it instead of waiting for its own next read.
+  if (options.key !== undefined) read.then(page => {
+    if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(boardsReadEvent, { detail: { principalId, page } }));
+  }, () => undefined);
+  const entry = { at: now, key: options.key, read };
+  people.set(principalId, entry);
+  // A failed read is not kept: the next caller asks again.
+  read.catch(() => { if (people.get(principalId) === entry) people.delete(principalId); });
+  return read;
+}
+
+export type PersonalBoardsState = { status: "loading" | "ready" | "failed"; page: PersonalBoards | null; error: string };
+/** The key a page read uses: none on first load (any recent value will do), then one per refresh. */
+export const boardsReadKey = (reload: number, attempt = 0) => reload > 0 || attempt > 0 ? `${reload}:${attempt}` : undefined;
+/** `reload` above zero is the person pressing refresh: that read is never served from an earlier value. */
+export function usePersonalBoards(api: Api, principalId: string, reload: number): PersonalBoardsState {
+  const key = `${principalId}:${reload}`;
+  const [stored, setStored] = useState<{ key: string; api: Api; page: PersonalBoards | null; error: string } | null>(null);
+  useEffect(() => {
+    let live = true;
+    readPersonalBoards(api, principalId, { key: boardsReadKey(reload) }).then(
+      page => { if (live) setStored({ key, api, page, error: "" }); },
+      failure => { if (live) setStored({ key, api, page: null, error: failure instanceof Error ? failure.message : "我的工作的数字暂不可读。" }); },
+    );
+    return () => { live = false; };
+  }, [api, principalId, reload, key]);
+  const current = stored?.key === key && stored.api === api ? stored : null;
+  return current ? { status: current.page ? "ready" : "failed", page: current.page, error: current.error } : { status: "loading", page: null, error: "" };
+}

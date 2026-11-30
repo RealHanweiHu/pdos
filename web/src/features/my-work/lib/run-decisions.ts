@@ -6,9 +6,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { candidateLabels, sameCandidateCommand, type DomainCommand } from "@/lib/domain-candidate";
 import { parseRunDecisions, runDecisionsPath, type RunCandidate, type RunDecision, type RunDecisionsApi, type RunDecisionsPage } from "./run-decisions-read";
+import { boardsReadKey, readPersonalBoards } from "./personal-boards";
 
 export type { RunDecisionsApi, RunQuestion, RunCandidate, RunDecision, RunDecisionsPage } from "./run-decisions-read";
-export { parseRunDecisions, runDecisionsPath, runTitle, decideHref, decideTarget, initialSelection } from "./run-decisions-read";
+export { parseRunDecisions, runDecisionsPath, runTitle, decisionTitle, decideHref, decideTarget, initialSelection, listedRun, setAsideBody, inboxStatesPath } from "./run-decisions-read";
+export type { SetAsideRun } from "./run-decisions-read";
 const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
 export const candidateName = (item: RunCandidate) => candidateLabels[item.operation ?? ""] ?? "小Pai 候选";
 
@@ -68,11 +70,15 @@ export function useRunDecisions(api: RunDecisionsApi, principalId: string, reloa
   const [stored, setStored] = useState<{ scope: string; api: RunDecisionsApi; page: RunDecisionsPage | null; error: string } | null>(null);
   useEffect(() => {
     let live = true;
-    api<unknown>(runDecisionsPath).then(value => {
-      if (live) setStored({ scope, api, page: parseRunDecisions(value, principalId), error: "" });
-    }).catch(failure => { if (live) setStored({ scope, api, page: null, error: message(failure) }); });
+    // D796: the boards read already carries these runs, so the page asks the server once.
+    // An older server without them is asked directly, as before.
+    readPersonalBoards(api, principalId, { key: boardsReadKey(reload, attempt) })
+      .then(boards => boards.run_decisions ?? api<unknown>(runDecisionsPath), () => api<unknown>(runDecisionsPath))
+      .then(value => {
+        if (live) setStored({ scope, api, page: parseRunDecisions(value, principalId), error: "" });
+      }).catch(failure => { if (live) setStored({ scope, api, page: null, error: message(failure) }); });
     return () => { live = false; };
-  }, [api, principalId, scope]);
+  }, [api, principalId, scope, reload, attempt]);
   const retry = useCallback(() => setAttempt(value => value + 1), []);
   const current = stored?.scope === scope && stored.api === api ? stored : null;
   return { status: !current ? "loading" : current.error ? "error" : "ready", page: current?.page ?? null, error: current?.error ?? "", retry };

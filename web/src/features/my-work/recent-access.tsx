@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDay } from "@/lib/format-time";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { X } from "@phosphor-icons/react";
@@ -17,7 +18,7 @@ function dismissed(): string[] { try { return JSON.parse(localStorage.getItem(di
 /** One line about what this person can now do there, from the grant itself. */
 export function accessText(item: RecentAccessItem) {
   const who = item.granted_by ?? "品类负责人";
-  const when = new Date(item.granted_at).toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" });
+  const when = formatDay(item.granted_at);
   const can = item.product_manager
     ? "可以进入品类页、发起立项提案，也能担任他人提案的 G0 评审人"
     : item.can_write

@@ -60,6 +60,11 @@ BY_CATEGORY = {
 # Reasons whose category points the model the wrong way, keyed by ``detail.reason_key``
 # or ``detail.reason``. Each comes from failures seen in the real-model runs.
 BY_REASON = {
+    "assistant_source_carry_required": (
+        "needs_person",
+        "本轮的资料与办理目标在发起时绑定，重试或再次检索无法补上确认。保留已有正文，"
+        "说明哪一步尚未办成。若需要使用已登记资料，请本人在下一轮选择相关资料并一同发送办理目标。",
+    ),
     # The search depth budget of this turn; a provider rate limit stays ``retry_once``.
     "MODEL_BUDGET_EXCEEDED": ("deliver_partial", None),
     "tool_not_registered": (

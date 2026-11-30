@@ -29,9 +29,11 @@ function ProductTabs({ current, proposalCategoryId }: { current: "categories" | 
   </nav>;
 }
 
-export function CategoryArea({ area, categories, categoryId, principalId, projectId, onSelectCategory, onStartCategoryGuide, onPaiContext, onOpenPai }: {
+export function CategoryArea({ area, categories, readableCategories = categories, categoryId, principalId, projectId, onSelectCategory, onStartCategoryGuide, onPaiContext, onOpenPai }: {
   area: "category" | "knowledge";
   categories: Category[];
+  /** Every category this person can read; 产品 lists only the ones they manage and says so (U17). */
+  readableCategories?: { id: string; name: string }[];
   categoryId: string;
   principalId: string;
   projectId: string;
@@ -71,6 +73,7 @@ export function CategoryArea({ area, categories, categoryId, principalId, projec
   }
 
   if (!categoryId) {
+    const viewOnly = readableCategories.filter(item => !categories.some(managed => managed.id === item.id));
     const visible = categories.filter(item => `${item.name} ${item.purpose}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
     return <>
       <div className="workspace-page-heading"><div><h1>产品</h1></div><Button size="sm" onClick={onStartCategoryGuide}><Sparkle aria-hidden="true"/>创建品类</Button></div>
@@ -82,7 +85,8 @@ export function CategoryArea({ area, categories, categoryId, principalId, projec
         <span className={styles.cardPurpose}>{item.purpose || "未填写主要场景"}</span>
         <span className={styles.cardFoot}><span>{item.readable_product_count ?? "—"} 个型号</span>{!!item.my_draft_count && <span>我的草稿 {item.my_draft_count}</span>}<Person name={item.owner_name}/></span>
       </button></li>)}</ul>
-      {visible.length === 0 && <p className={styles.empty}>{query ? "没有匹配的品类" : "还没有可管理的品类。"}</p>}
+      {visible.length === 0 && <p className={styles.empty}>{query ? "没有匹配的品类" : "这里列出你能管理的品类，目前还没有。可以用「创建品类」让小Pai 帮你建一个；要管理已有品类，请品类负责人为你开通产品管理权限。"}</p>}
+      {area === "category" && !query.trim() && viewOnly.length > 0 && <p className={styles.empty} role="note">这里只列你有产品管理权限的品类。另有 {viewOnly.length} 个品类你可以查看但不能管理：{viewOnly.map(item => item.name).join("、")}；它们的资料在“知识”里，需要管理请联系品类负责人。</p>}
     </>;
   }
 

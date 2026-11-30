@@ -3,12 +3,13 @@
 from datetime import timedelta
 from uuid import UUID, uuid4
 
+from sqlalchemy import select, text
+
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Outbox, Receipt, now
 from pdos_next.core.service import Context, digest, require_access
 from pdos_next.errors import DomainError
-from sqlalchemy import select, text
 
 from .models import AutomationRuleCurrent as Current
 from .models import AutomationRuleVersion as Version
@@ -329,7 +330,7 @@ def stopped_reason(s, grant_id):
     )
 
 
-def tick(engine, ref):
+def tick(engine, ref, *, ports=None):
     """A Temporal Activity owns each durable wake. Failures never invoke an LLM."""
     ctx, point = context(ref), now()
     wake_at = point + timedelta(seconds=30)
@@ -462,9 +463,16 @@ def tick(engine, ref):
                 # This SQL command rechecks current publication, identity, wallet,
                 # counts, cooldown, causal depth and exact immutable attempt.
                 s.flush()
-                s.execute(
+                admission = s.execute(
                     text("SELECT automation_service_start(:attempt)"), {"attempt": attempt.id}
                 )
+                if getattr(ports, "routing_configuration", None) and spec.validation_budget_id:
+                    from pdos_next.agent.governance.task_routing import freeze_at_start
+                    from pdos_next.agent.session.models import AgentRun
+
+                    run_id = admission.scalar_one_or_none()
+                    if run_id is not None:
+                        freeze_at_start(s, s.get(AgentRun, run_id), ports)
                 s.expire(pointer)
                 s.expire(attempt)
             reason = stopped_reason(s, grant.id)

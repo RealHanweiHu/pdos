@@ -20,6 +20,8 @@ G0_SUBMIT = "proposal.g0.submit"
 G0_KIND = "g0_submit"
 STATUS_OP = "work.status_update.create"
 STATUS_KIND = "status_update"
+TASK_CREATE_OP = "work.task.create"
+TASK_CREATE_KIND = "project_task_create"
 INTAKE_KIND = "progress_intake"
 GENERIC_KIND = "generic"
 
@@ -76,6 +78,8 @@ def record_g0_submission(owner, session, scope, command, arguments, intent_key):
 def _admitted_artifact_reads(session, run):
     from pdos_next.agent.session.models import AgentToolCall
 
+    from .primitive_facades import FACADE_TARGETS, facade_tools_for, resolve_call_target
+
     admitted = {
         (str(raw["artifact_id"]), int(raw["expected_revision"]))
         for raw in [
@@ -84,15 +88,24 @@ def _admitted_artifact_reads(session, run):
         ]
         if isinstance(raw, dict) and "artifact_id" in raw and "expected_revision" in raw
     }
-    for tool, result in session.execute(
-        select(AgentToolCall.tool, AgentToolCall.result).where(
+    target_reads = ("assistant.search", "assistant.materials.read", "evidence.search")
+    queried = (*target_reads, *facade_tools_for(target_reads))
+    for call in session.scalars(
+        select(AgentToolCall).where(
             AgentToolCall.run_id == run.id,
             AgentToolCall.state == "completed",
-            AgentToolCall.tool.in_(
-                ("assistant.search", "assistant.materials.read", "evidence.search")
-            ),
+            AgentToolCall.tool.in_(queried),
         )
     ):
+        tool = call.tool
+        if tool in FACADE_TARGETS:
+            try:
+                tool, _ = resolve_call_target(session, call)
+            except DomainError:
+                continue
+        if tool not in target_reads:
+            continue
+        result = call.result
         for item in (result or {}).get("items", []):
             if not isinstance(item, dict):
                 continue
@@ -107,9 +120,9 @@ def _admitted_artifact_reads(session, run):
     return admitted
 
 
-def record_status_update(owner, session, scope, command, arguments, intent_key):
-    from pdos_next.agent.enterprise_search.assistant_sources import human_snapshot
+def _record_work_candidate(owner, session, scope, command, arguments, intent_key, *, op, kind):
     from pdos_next.core.contracts import SourceRead
+    from pdos_next.core.database import tenant_session
     from pdos_next.core.service import Context
     from pdos_next.domain.categories.preproject.provenance import source_from_intent
     from pdos_next.domain.projects.work import service as work_service
@@ -123,31 +136,68 @@ def record_status_update(owner, session, scope, command, arguments, intent_key):
         or run.product_id is None
         or str(command.payload.get("project_id")) != str(run.project_id)
     ):
-        fail("FORBIDDEN_SCOPE", "project_run_mismatch", "周报候选须属于本次运行的绑定项目。", 403)
-    source = source_from_intent(session, scope, STATUS_OP, intent_key, catalog=owner.catalog)
+        fail(
+            "FORBIDDEN_SCOPE",
+            "project_run_mismatch",
+            "项目工作候选须属于本次运行的绑定项目。",
+            403,
+        )
+    source = source_from_intent(session, scope, op, intent_key, catalog=owner.catalog)
     verify_source(
-        session, scope, run, owner.registry.get(STATUS_OP), arguments, source,
+        session, scope, run, owner.registry.get(op), arguments, source,
         catalog=owner.catalog, registry=owner.registry, route=owner.route(session, scope),
         prepare_only=True,
     )
     admitted = _admitted_artifact_reads(session, run)
-    with human_snapshot(owner.engine, scope) as human_session:
-        human_ctx = Context(
-            run.tenant_id, run.requester_id, run.requester_id, category_id=run.category_id
-        )
-        checked = work_service.inputs(human_session, human_ctx, run.product_id, command)
+    # work_service.inputs takes SELECT FOR KEY SHARE (lock=True), which PostgreSQL forbids
+    # inside a READ ONLY snapshot; run it in a rolled-back savepoint like generic_candidates.
+    human_ctx = Context(
+        run.tenant_id, run.requester_id, run.requester_id, category_id=run.category_id
+    )
+    with tenant_session(
+        owner.engine,
+        run.tenant_id,
+        actor_id=run.requester_id,
+        requester_id=run.requester_id,
+        category_id=run.category_id,
+    ) as human_session:
+        nested = human_session.begin_nested()
+        try:
+            checked = work_service.inputs(human_session, human_ctx, run.product_id, command)
+        finally:
+            nested.rollback()
+            human_session.rollback()
     required_reads = [SourceRead.model_validate(r) for r in checked["required_source_read_set"]]
     if any((str(r.artifact_id), r.expected_revision) not in admitted for r in required_reads):
         fail(
             "MISSING_REQUIRED_EVIDENCE",
             "source_read_not_bound",
-            "周报候选引用的资料尚未绑定在本次运行中。",
+            "项目工作候选引用的资料尚未绑定在本次运行中。",
         )
     command.source_read_set = required_reads
     command.payload = checked["payload"]
     return _record(
-        session, scope, run, command, intent_key, uuid5(command.command_id, STATUS_OP),
-        kind=STATUS_KIND,
+        session, scope, run, command, intent_key, uuid5(command.command_id, op),
+        kind=kind,
+    )
+
+
+def record_status_update(owner, session, scope, command, arguments, intent_key):
+    return _record_work_candidate(
+        owner, session, scope, command, arguments, intent_key, op=STATUS_OP, kind=STATUS_KIND
+    )
+
+
+def record_task_create(owner, session, scope, command, arguments, intent_key):
+    return _record_work_candidate(
+        owner,
+        session,
+        scope,
+        command,
+        arguments,
+        intent_key,
+        op=TASK_CREATE_OP,
+        kind=TASK_CREATE_KIND,
     )
 
 
@@ -218,6 +268,26 @@ def _status_bound(event, run):
             and command.product_id == run.product_id
             and payload.confirmation_token is None
             and event.id == uuid5(command.command_id, STATUS_OP)
+            and event.body["intent_key"] == command.idempotency_key
+        ):
+            return command
+    except (KeyError, TypeError, ValueError, ValidationError):
+        pass
+    return None
+
+
+def _task_create_bound(event, run):
+    try:
+        command = Command.model_validate(event.body["command"])
+        payload = PAYLOADS[TASK_CREATE_OP].model_validate(command.payload)
+        if (
+            command.operation == TASK_CREATE_OP
+            and run.project_id is not None
+            and run.product_id is not None
+            and payload.project_id == run.project_id
+            and command.category_id == run.category_id
+            and command.product_id == run.product_id
+            and event.id == uuid5(command.command_id, TASK_CREATE_OP)
             and event.body["intent_key"] == command.idempotency_key
         ):
             return command
@@ -346,6 +416,11 @@ def _pending_visible(session, ctx, run, command, event):
                 403,
             )
         return {"title": command.payload["fact_summary"][:80]}
+    elif command.operation == TASK_CREATE_OP:
+        from .project_scope import require_project
+
+        require_project(session, ctx, run.project_id, run.product_id)
+        return {"title": command.payload["title"][:80]}
 
 
 def read(session, ctx, run, *, after=0, page_size=50):
@@ -391,7 +466,14 @@ def project_rows(session, ctx, run, page):
         for event in page
         if event.body["type"] == "domain_candidate"
         and event.body.get("kind")
-        not in {"work_followup", G0_KIND, STATUS_KIND, INTAKE_KIND, GENERIC_KIND}
+        not in {
+            "work_followup",
+            G0_KIND,
+            STATUS_KIND,
+            TASK_CREATE_KIND,
+            INTAKE_KIND,
+            GENERIC_KIND,
+        }
     ]
     candidates = {
         row.id: row
@@ -411,6 +493,8 @@ def project_rows(session, ctx, run, page):
             if event.body.get("kind") == G0_KIND
             else _status_bound(event, run)
             if event.body.get("kind") == STATUS_KIND
+            else _task_create_bound(event, run)
+            if event.body.get("kind") == TASK_CREATE_KIND
             else _bound(event, candidates.get(UUID(event.body["candidate_id"])), run)
         )
         for event in page if event.body["type"] != "verification_candidate"
@@ -469,7 +553,11 @@ def project_rows(session, ctx, run, page):
             continue
         command = commands[event.id]
         item = {
-            **({"kind": STATUS_KIND} if event.body.get("kind") == STATUS_KIND else {}),
+            **(
+                {"kind": event.body["kind"]}
+                if event.body.get("kind") in {STATUS_KIND, TASK_CREATE_KIND}
+                else {}
+            ),
             "event_id": str(event.id),
             "sequence": event.sequence,
             "operation": command.operation if command else None,
@@ -507,6 +595,8 @@ def project_rows(session, ctx, run, page):
                     else receipt.subject_type == "project_status_update"
                     and receipt.result.get("project_id") == command.payload["project_id"]
                     if command.operation == STATUS_OP
+                    else receipt.subject_type == "work_task"
+                    if command.operation == TASK_CREATE_OP
                     else receipt.agent_run_id == run.id
                 )
                 and (

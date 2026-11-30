@@ -6,6 +6,7 @@
    prefilled from a closed quality issue (P160) enters the knowledge store only when I submit
    it myself as a knowledge candidate. My own corrections can add a personal card, propose a
    team note, or go to the object's owner. */
+import { formatMoment } from "@/lib/format-time";
 import { useState } from "react";
 import { ArrowBendUpRight, ClockCounterClockwise, Lightbulb, NotePencil, UsersThree, WarningCircle } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -92,7 +93,7 @@ function ReviewCard({ api, item, onChanged }: { api: MemoryReviewApi; item: Revi
     <article className={styles.card} aria-label={item.label}>
       <div className={styles.heading}>
         <Icon size={15} aria-hidden/>
-        <div><h3>{item.label}</h3><p>{new Date(item.recorded_at).toLocaleString("zh-CN")}</p></div>
+        <div><h3>{item.label}</h3><p>{formatMoment(item.recorded_at)}</p></div>
       </div>
       {item.text && <p className={styles.note}>{item.proposed_kind ? `${proposedKindLabels[item.proposed_kind] ?? ""}：` : ""}{item.text}</p>}
       {detail(item) && <p className={styles.note}>{detail(item)}</p>}
@@ -172,7 +173,7 @@ export function MemoryReview({ api, items, raised, onChanged }: { api: MemoryRev
         <article key={item.item_id} className={styles.card} aria-label={`我的纠正：${item.label}`}>
           <div className={styles.heading}>
             <NotePencil size={15} aria-hidden/>
-            <div><h3>我的纠正 · {item.label}</h3><p>{decisionLabels[item.status] ?? "待处理"} · {new Date(item.recorded_at).toLocaleString("zh-CN")}</p></div>
+            <div><h3>我的纠正 · {item.label}</h3><p>{decisionLabels[item.status] ?? "待处理"} · {formatMoment(item.recorded_at)}</p></div>
           </div>
           <RouteForm api={api} item={item} onChanged={onChanged}/>
         </article>

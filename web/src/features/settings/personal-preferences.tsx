@@ -46,7 +46,7 @@ function FavoriteOptions({ kind, selected, candidates, onChange, api, disabled }
 
 /** A reading from a server without the interface settings keeps their defaults. */
 const withDefaults = (value: Values): Values => ({ ...newPersonalPreferences(), ...value });
-const homes = [["work", "我的工作"], ["inbox", "收件箱"], ["projects", "项目"]] as const;
+const homes = [["work", "我的工作"], ["inbox", "收件箱"], ["projects", "项目"], ["cockpit", "管理者首页"]] as const;
 
 export function PersonalPreferences({ api = browserApi }: { api?: Api }) {
   const [reading, setReading] = useState<PreferenceView | null>(null);

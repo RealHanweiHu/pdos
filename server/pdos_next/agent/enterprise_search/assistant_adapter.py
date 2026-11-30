@@ -46,10 +46,11 @@ def structured_quote(source):
 
 
 class AssistantReadAdapter:
-    def __init__(self, store, commands, *, graph=None, query_embedding=None):
+    def __init__(self, store, commands, *, graph=None, query_embedding=None, reranker=None):
         self.store, self.commands, self.graph = store, commands, graph
         self.comparison_graph = None
         self.query_embedding = query_embedding
+        self.reranker = reranker
 
     def handlers(self):
         return {
@@ -81,6 +82,11 @@ class AssistantReadAdapter:
         from .assistant_materials import read
 
         call_id = self._started(scope, "assistant.materials.read", arguments, intent_key)
+        if not arguments.get("artifact_ids") and getattr(scope, "artifact_ids", ()):
+            arguments = {
+                **arguments,
+                "artifact_ids": [str(a) for a in sorted(scope.artifact_ids, key=str)[:8]],
+            }
         data = tool_arguments(MaterialsInput, arguments)
         with human_snapshot(self.store.engine, scope) as session:
             return read(session, scope, data, call_id)
@@ -191,17 +197,38 @@ class AssistantReadAdapter:
         # P86 第 5 项 / design §6.7: the requester's own confirmed aliases expand
         # only this requester's keyword query; the model's arguments stay as sent.
         with self.store.transaction(scope) as (session, run):
+            from pdos_next.agent.domain_bindings.primitive_facades import resolve_call_target
             from pdos_next.agent.memory.assemble import frozen_aliases
             from pdos_next.agent.memory.notes import alias_expansions
 
             extra, aliases = alias_expansions(session, run, data.query,
                                               frozen_aliases(session, run))
+            prior_calls = session.scalars(
+                select(AgentToolCall).where(
+                    AgentToolCall.run_id == scope.run_id,
+                    AgentToolCall.tool.in_(("assistant.search", "workspace.search")),
+                    AgentToolCall.state.in_(("started", "completed")),
+                )
+            ).all()
+            search_round = 0
+            for prior in prior_calls:
+                if prior.tool == "assistant.search":
+                    search_round += 1
+                else:
+                    try:
+                        target_name, _ = resolve_call_target(session, prior)
+                    except DomainError:
+                        continue
+                    if target_name == "assistant.search":
+                        search_round += 1
         if extra:
             data = data.model_copy(update={"query": f"{data.query} {extra}"[:2000]})
         query = (
             self.query_embedding.prepare(scope, call_id, arguments)
             if self.query_embedding else None
         )
+        from . import evidence_gate
+
         with human_snapshot(self.store.engine, scope) as session:
             result = retrieve(
                 session,
@@ -213,9 +240,19 @@ class AssistantReadAdapter:
                 ),
                 scope, data, searcher=query.search if query is not None else None,
             )
+            if self.reranker is not None:
+                result = self.reranker.apply(
+                    session,
+                    self.store,
+                    scope,
+                    data.query,
+                    result,
+                    source_guard=self.guard,
+                )
             items = [{**item, "citation_id": ledger.citation_id(scope.run_id, call_id, item)}
                      for item in result["items"]]
         result["items"], result["returned"] = items, len(items)
+        result["evidence_gate"] = evidence_gate.evaluate(result, search_round=max(1, search_round))
         if aliases:
             result["personal_alias_expansion"] = {
                 "applied": aliases,
@@ -471,5 +508,7 @@ class AssistantReadAdapter:
                 "FORBIDDEN_SCOPE",
                 "请先将所用资料与处理目标一并确认，再继续办理。",
                 403,
-                detail={"reason_key": "assistant_source_carry_required", "tool": tool},
+                detail={"reason_key": "assistant_source_carry_required", "tool": tool,
+                        "artifacts_only": all(item["source_type"] == "artifact"
+                                              for item in selected.values())},
             )

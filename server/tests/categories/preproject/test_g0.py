@@ -148,6 +148,7 @@ def submit(work, proposal_id):
                 "proposal_id": proposal_id,
                 "expected_revision": row["revision"],
                 "reviewer_id": str(work.peer),
+                "missing_inputs_reason": "合成概念阶段评审，规格与依据在首轮设计评审补齐。",
             },
             revision=row["revision"],
         ),
@@ -750,6 +751,7 @@ def test_returned_proposal_writer_can_edit_but_only_owner_can_submit(work):
             "proposal_id": proposal_id,
             "expected_revision": row["revision"],
             "reviewer_id": str(work.human),
+            "missing_inputs_reason": "合成概念阶段评审，规格与依据在首轮设计评审补齐。",
         },
         revision=row["revision"],
     )
@@ -782,6 +784,7 @@ def test_owner_reassigns_undecided_review_and_the_earlier_reviewer_is_superseded
                     "proposal_id": proposal_id,
                     "expected_revision": row["revision"],
                     "reviewer_id": str(reviewer),
+                    "missing_inputs_reason": "合成概念阶段评审，规格与依据在首轮设计评审补齐。",
                 },
                 revision=row["revision"],
             ),
@@ -814,6 +817,7 @@ def test_owner_reassigns_undecided_review_and_the_earlier_reviewer_is_superseded
                 "proposal_id": proposal_id,
                 "expected_revision": row["revision"],
                 "reviewer_id": str(work.peer),
+                "missing_inputs_reason": "合成概念阶段评审，规格与依据在首轮设计评审补齐。",
             },
             revision=row["revision"],
         ),
@@ -821,3 +825,27 @@ def test_owner_reassigns_undecided_review_and_the_earlier_reviewer_is_superseded
         preview=True,
     )
     assert by_peer.status_code == 403, by_peer.text
+
+
+def test_empty_concept_needs_named_explanation_visible_in_frozen_review(work):
+    data = payload(work)
+    data["groups"] = {"items": [data["groups"]["items"][0]]}
+    proposal_id, _ = create(work, data)
+    row = read(work, proposal_id).json()
+    fields = {
+        "proposal_id": proposal_id,
+        "expected_revision": row["revision"],
+        "reviewer_id": str(work.peer),
+        "no_alternative_reason": "客户指定现有工装",
+    }
+    original = request(work, "proposal.g0.submit", fields, revision=row["revision"])
+    rejected = post(work, original, preview=True)
+    assert (
+        rejected.status_code == 409
+        and rejected.json()["detail"]["reason"] == "missing_submission_inputs"
+    )
+    fields["missing_inputs_reason"] = "概念立项后安排样件测量补齐规格依据"
+    save(work, request(work, "proposal.g0.submit", fields, revision=row["revision"]))
+    frozen = read(work, proposal_id, work.peer).json()["submission"]
+    assert frozen["missing_inputs_reason"] == fields["missing_inputs_reason"]
+    assert frozen["no_alternative_reason"] == fields["no_alternative_reason"]

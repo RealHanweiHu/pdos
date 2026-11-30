@@ -2,7 +2,6 @@
 
 from uuid import UUID
 
-from pdos_next.core.models import Base, Row
 from sqlalchemy import (
     CheckConstraint,
     ForeignKeyConstraint,
@@ -14,6 +13,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
+
+from pdos_next.core.models import Base, Row
 
 
 def product_fk():
@@ -57,7 +58,10 @@ class Project(Row, Base):
     __table_args__ = (
         ForeignKeyConstraint(
             ["tenant_id", "category_id", "framework_id"],
-            ["npi_framework_revisions.tenant_id", "npi_framework_revisions.category_id", "npi_framework_revisions.id"],
+            [
+                "npi_framework_revisions.tenant_id", "npi_framework_revisions.category_id",
+                "npi_framework_revisions.id",
+            ],
             name="project_npi_framework_fk",
         ),
         ForeignKeyConstraint(
@@ -260,4 +264,39 @@ class TaskDependency(Row, Base):
             for column in ("task_id", "predecessor_id")
         ],
         CheckConstraint("task_id <> predecessor_id"),
+    )
+
+
+class ProjectTrackingEntry(Row, Base):
+    """Append-only early issue, resolution, or unit-cost snapshot before a Build."""
+
+    __tablename__ = "project_tracking_entries"
+    product_id: Mapped[UUID]
+    project_id: Mapped[UUID]
+    actor_id: Mapped[UUID]
+    request_key: Mapped[UUID]
+    kind: Mapped[str] = mapped_column(Text)
+    issue_id: Mapped[UUID | None]
+    cost_revision: Mapped[int | None] = mapped_column(Integer)
+    body: Mapped[dict] = mapped_column(JSONB)
+    __table_args__ = (
+        project_fk(),
+        ForeignKeyConstraint(
+            ["tenant_id", "category_id", "product_id"],
+            ["products.tenant_id", "products.category_id", "products.id"],
+        ),
+        ForeignKeyConstraint(["tenant_id", "actor_id"], ["principals.tenant_id", "principals.id"]),
+        UniqueConstraint("project_id", "id"),
+        ForeignKeyConstraint(
+            ["project_id", "issue_id"],
+            ["project_tracking_entries.project_id", "project_tracking_entries.id"],
+        ),
+        UniqueConstraint("project_id", "actor_id", "request_key"),
+        UniqueConstraint("project_id", "issue_id"),
+        UniqueConstraint("project_id", "cost_revision"),
+        CheckConstraint(
+            "kind IN ('issue','close','cost') AND (kind='close')=(issue_id IS NOT NULL) "
+            "AND (kind='cost')=(cost_revision IS NOT NULL) AND cost_revision>0"
+        ),
+        Index("ix_project_tracking_kind", "tenant_id", "project_id", "kind"),
     )

@@ -1,12 +1,67 @@
 """One read snapshot of real waiting facts and the calendars actually available."""
 
+from sqlalchemy import select
+
 from pdos_next.core.models import Grant, Principal, now
 from pdos_next.core.service import require_access
 from pdos_next.errors import DomainError
-from sqlalchemy import select
 
 from . import calendar_owner, owner, rules
 from .models import ExternalWaitCurrent, ExternalWaitVersion
+
+TARGET_SUGGESTIONS = 12
+TARGET_SCAN = 200
+TARGET_MAX = 80
+
+
+def target_suggestions(s, ctx):
+    """P232: waiting targets this category already named, newest first, then the supplier
+    references of its registered tooling. Suggestions only; the target stays free text and
+    no supplier directory is kept here.
+    """
+    from pdos_next.domain.manufacturing.tool_trials.models import ToolingCurrent, ToolingVersion
+
+    found = []
+
+    def take(values):
+        for value in values:
+            value = (value or "").strip()
+            if value and len(value) <= TARGET_MAX and value not in found:
+                found.append(value)
+
+    take(
+        s.scalars(
+            select(ExternalWaitVersion.body["target"].astext)
+            .join(
+                ExternalWaitCurrent,
+                (ExternalWaitCurrent.tenant_id == ExternalWaitVersion.tenant_id)
+                & (ExternalWaitCurrent.version_id == ExternalWaitVersion.id),
+            )
+            .where(
+                ExternalWaitCurrent.tenant_id == ctx.tenant_id,
+                ExternalWaitCurrent.category_id == ctx.category_id,
+            )
+            .order_by(ExternalWaitCurrent.created_at.desc(), ExternalWaitCurrent.id)
+            .limit(TARGET_SCAN)
+        )
+    )
+    take(
+        s.scalars(
+            select(ToolingVersion.body["supplier_ref"].astext)
+            .join(
+                ToolingCurrent,
+                (ToolingCurrent.tenant_id == ToolingVersion.tenant_id)
+                & (ToolingCurrent.version_id == ToolingVersion.id),
+            )
+            .where(
+                ToolingVersion.tenant_id == ctx.tenant_id,
+                ToolingVersion.category_id == ctx.category_id,
+            )
+            .order_by(ToolingVersion.created_at.desc(), ToolingVersion.id)
+            .limit(TARGET_SCAN)
+        )
+    )
+    return found[:TARGET_SUGGESTIONS]
 
 
 def workspace(s, ctx, pid, project_id):
@@ -110,5 +165,6 @@ def workspace(s, ctx, pid, project_id):
         "members": members,
         "waits": waits,
         "available_calendars": calendar_owner.available(s, ctx, pid, project_id),
+        "target_suggestions": target_suggestions(s, ctx),
         "as_of": at.isoformat(),
     }

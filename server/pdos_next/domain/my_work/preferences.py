@@ -20,13 +20,15 @@ from pdos_next.domain.projects.models import Project
 from pdos_next.errors import DomainError
 
 ROLE_DEFAULTS = {
-    "product": ["梳理产品需求中的待确认项", "整理品类资料并列出下一步"],
-    "engineering": ["整理当前项目的技术待办", "比较资料版本并列出差异"],
-    "quality": ["查找类似质量问题的处理记录", "整理待复验事项与负责人"],
-    "manufacturing": ["查看试制准备与待办", "整理制造问题及下一步"],
-    "supply": ["整理供应承诺与外部等待", "查看物料交付的待跟进项"],
-    "management": ["汇总项目变化与待决定事项", "整理需要协调的工作"],
-    "other": ["整理我的待办与下一步", "帮我解释或改写一段文字"],
+    "product": ["帮我调研这个品类的公开竞品", "起草一份立项提案", "列出提案里还没确认的规格"],
+    "engineering": ["我手上有哪些任务、哪天到期", "把这段进展整理成任务更新", "比较两版资料的差异"],
+    "quality": [
+        "有哪些等我接收或验证的样件", "查找类似质量问题的处理记录", "整理待复验事项与负责人",
+    ],
+    "manufacturing": ["下一轮试制还缺什么", "整理制造问题及下一步", "试模到哪一轮了"],
+    "supply": ["哪些供方承诺快到期", "整理外部等待与待跟进项", "物料交期有没有风险"],
+    "management": ["本周哪些项目延期", "有哪些等我拍板的事", "给我一页项目周报"],
+    "other": ["我有哪些待办与下一步", "帮我改写一段文字", "这个系统能帮我做什么"],
 }
 
 
@@ -246,7 +248,7 @@ CONTEXT_SCHEMA = {
                           "required": ["welcome_examples", "summary_sections"],
                           "properties": {
                               "welcome_examples": {"type": "array", "items": {"type": "string"},
-                                                   "maxItems": 2},
+                                                   "maxItems": 3},
                               "summary_sections": {"type": "array", "items": {"type": "string"},
                                                    "maxItems": 4},
                           }},

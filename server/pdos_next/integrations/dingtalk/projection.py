@@ -101,15 +101,28 @@ def owner_answer(session, run):
         }
         for cid, row in actual.items()
     }
-    output = stored_answer(session, run)
-    calls = list(
-        session.scalars(
-            select(AgentToolCall.tool).where(
-                AgentToolCall.run_id == run.id,
-                AgentToolCall.state == "completed",
-            )
-        )
+    from pdos_next.agent.domain_bindings.primitive_facades import (
+        FACADE_TARGETS,
+        resolve_call_target,
     )
+
+    output = stored_answer(session, run)
+    raw_calls = session.scalars(
+        select(AgentToolCall).where(
+            AgentToolCall.run_id == run.id,
+            AgentToolCall.state == "completed",
+        )
+    ).all()
+    calls = []
+    for row in raw_calls:
+        if row.tool in FACADE_TARGETS:
+            try:
+                canon_tool, _ = resolve_call_target(session, row)
+                calls.append(canon_tool)
+            except DomainError:
+                calls.append(row.tool)
+        else:
+            calls.append(row.tool)
     return whole_answer(
         output=output,
         footprint=footprint,

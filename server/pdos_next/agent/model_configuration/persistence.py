@@ -90,6 +90,14 @@ def decode(row: ModelConfigurationVersion) -> ConfigurationVersion:
     return version
 
 
+def evaluated_version(session, tenant_id, choice):
+    row = session.get(ModelConfigurationVersion, choice.configuration_id)
+    if (row is None or not row.enabled or row.tenant_id != tenant_id
+            or row.binding_digest != choice.candidate_digest):
+        return None
+    return decode(row)
+
+
 class SessionConfigurationStore:
     def __init__(self, session: Session):
         self.session = session

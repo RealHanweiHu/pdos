@@ -20,7 +20,8 @@ function compile(relative, require) {
   return loaded.exports;
 }
 const data = compile("../../lib/personal-preferences.ts", dependency);
-const require = name => name === "react" ? shim : name.endsWith(".css") ? {} : name === "../../components/ui/button" ? { Button: "button" } : name === "@/lib/browser-api" ? { browserApi: async () => { throw Error("provide explicit test API"); } } : name === "@/lib/personal-preferences" ? data : name === "../xiaopai/pai-conversation" ? { PaiWelcome: "default-welcome" } : name === "@phosphor-icons/react" ? { ArrowUpRight: "i", Sparkle: "i" } : dependency(name);
+const guideData = compile("../../lib/getting-started.ts", dependency);
+const require = name => name === "react" ? shim : name.endsWith(".css") ? {} : name === "../../components/ui/button" ? { Button: "button" } : name === "@/lib/browser-api" ? { browserApi: async () => { throw Error("provide explicit test API"); } } : name === "@/lib/personal-preferences" ? data : name === "@/lib/getting-started" ? guideData : name === "../xiaopai/pai-conversation" ? { PaiWelcome: "default-welcome", welcomeExamples: [] } : name === "@phosphor-icons/react" ? { ArrowUpRight: "i", Sparkle: "i" } : dependency(name);
 const { PersonalPreferences } = compile("personal-preferences.tsx", require);
 const { PersonalPreferenceWelcome } = compile("personal-preference-welcome.tsx", require);
 const text = tree => typeof tree === "string" || typeof tree === "number" ? String(tree) : Array.isArray(tree) ? tree.map(text).join("") : tree && typeof tree === "object" ? text(tree.props?.children) : "";

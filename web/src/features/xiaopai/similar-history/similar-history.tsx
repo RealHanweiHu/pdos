@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowSquareOut, Sparkle } from "@phosphor-icons/react";
 import { Button } from "../../../components/ui/button";
@@ -65,7 +66,7 @@ function SimilarHistoryReading({ api, productId, issueId, changeId, versionId, o
         mergeAvailable={!change && onMerge ? mergeAvailable : undefined}
         onAction={(card, action, element) => { void record(card, action).then(saved => { if (saved && action === "merge_prepared" && element) void onMerge?.(card, element); }); }}
         onPai={openPai ? card => openPai({ anchor: reading.anchor, candidate: card }) : undefined}/>
-      <p className={styles.meta}>查找于 {new Date(reading.as_of).toLocaleString("zh-CN")}</p>
+      <p className={styles.meta}>查找于 {formatMoment(reading.as_of)}</p>
     </>}
     {notice && <p role="alert">{notice}{pending ? " 原反馈请求已保留，可重试。" : ""}</p>}
     {pending && !busy && reading && <Button type="button" size="sm" variant="outline" onClick={event => {

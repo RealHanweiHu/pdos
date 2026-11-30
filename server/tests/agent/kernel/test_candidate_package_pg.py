@@ -225,3 +225,121 @@ def test_package_refuses_named_foreign_changed_and_unconfirmed_items_without_wri
     assert saved.json()["items"][0]["status"] == "adopted"
     again = package(setup, f, [{"event_id": first["event_id"], "command": command}])
     assert again.json()["items"][0]["error"]["reason"] == "candidate_not_pending"
+
+
+def boards(setup, actor=None):
+    response = setup.client.get("/v1/personal/boards", headers=headers(setup, actor))
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def set_aside(setup, item, archived=True):
+    response = setup.client.post(
+        "/v1/personal/inbox/states",
+        headers=headers(setup),
+        json={
+            "kind": "run",
+            "target_id": item["run_id"],
+            "expected_revision": item["inbox"]["revision"],
+            "observed_token": item["reading_token"],
+            "mark_read": True,
+            "archived": archived,
+            "followed": item["inbox"]["followed"],
+            "request_key": str(uuid4()),
+        },
+    )
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_set_aside_and_aged_packages_stop_counting_but_stay_confirmable(setup):
+    """D798: 忽略 reuses the inbox's archive state; nothing about the candidates changes."""
+    from datetime import timedelta
+
+    from pdos_next.domain.my_work.run_decisions import AGED_DAYS
+
+    f = fixture(setup)
+    first = prepare(f)
+    value = decisions(setup)
+    item = group(value, f.scope.run_id)
+    assert item["inbox"] == {"revision": 0, "followed": False}
+    assert item["aged"] is False and item["superseded_by"] is None
+    assert value["listed_runs"] == len(value["runs"]) and value["set_aside_runs"] == []
+    waiting = boards(setup)["kinds"]["pai"]
+    assert waiting == value["listed_runs"]
+
+    # Set aside: gone from the cards and the count, listed where it can be brought back.
+    set_aside(setup, item)
+    value = decisions(setup)
+    assert group(value, f.scope.run_id) is None
+    aside = next(row for row in value["set_aside_runs"] if row["run_id"] == str(f.scope.run_id))
+    assert aside["inbox"]["revision"] == 1 and value["set_aside_count"] >= 1
+    assert boards(setup)["kinds"]["pai"] == waiting - 1
+    # The candidate itself is untouched and still confirms from its run.
+    response = package(
+        setup, f, [{"event_id": first["event_id"], "command": previewed(setup, first["command"])}]
+    )
+    assert response.status_code == 200, response.text
+
+    # A second package on the same run state: bring the run back, then let it age.
+    another(setup, f, code="THIRD")
+    set_aside(setup, aside, archived=False)
+    value = decisions(setup)
+    item = group(value, f.scope.run_id)
+    assert item is not None and item["inbox"]["revision"] == 2 and item["aged"] is False
+    with Session(setup.admin) as s, s.begin():
+        s.get(AgentRun, f.scope.run_id).created_at -= timedelta(days=AGED_DAYS + 1)
+    value = decisions(setup)
+    item = group(value, f.scope.run_id)
+    assert item["aged"] is True and len(item["candidates"]) == 1
+    assert value["listed_runs"] == len([row for row in value["runs"] if not row["aged"]])
+    assert boards(setup)["kinds"]["pai"] == value["listed_runs"]
+
+    # Set aside again, then the run changes: it asks a question, so it is waiting once more.
+    set_aside(setup, item)
+    assert group(decisions(setup), f.scope.run_id) is None
+    ask(setup, f)
+    item = group(decisions(setup), f.scope.run_id)
+    assert item is not None and item["aged"] is False and item["questions"]
+    # Nobody else sees the run in either list.
+    other = decisions(setup, setup.peer)
+    assert group(other, f.scope.run_id) is None
+    assert all(row["run_id"] != str(f.scope.run_id) for row in other["set_aside_runs"])
+
+
+def test_fold_keeps_the_newest_package_per_proposal_and_never_folds_a_question():
+    from datetime import UTC, datetime, timedelta
+
+    from pdos_next.domain.my_work.run_decisions import AGED_DAYS, _fold
+
+    now = datetime(2026, 11, 29, 12, tzinfo=UTC)
+
+    def run(name, proposal, *, days=0, status="completed"):
+        subject = {"kind": "proposal", "id": proposal, "title": proposal}
+        return {
+            "run_id": name,
+            "status": status,
+            "created_at": (now - timedelta(days=days, minutes=len(name))).isoformat(),
+            "subject": subject if proposal else None,
+        }
+
+    groups = [
+        run("newest", "RFQ-A"),
+        run("question", "RFQ-A", status="waiting_input"),
+        run("older", "RFQ-A", days=1),
+        run("other", "RFQ-B", days=2),
+        run("personal", None, days=3),
+        run("stale", "RFQ-C", days=AGED_DAYS + 1),
+        run("stale-question", "RFQ-C", days=AGED_DAYS + 2, status="waiting_input"),
+    ]
+    assert _fold(groups, now) == 5
+    state = {group["run_id"]: (group["aged"], group["superseded_by"]) for group in groups}
+    assert state == {
+        "newest": (False, None),
+        "question": (False, None),
+        "older": (False, "newest"),
+        "other": (False, None),
+        "personal": (False, None),
+        "stale": (True, None),
+        "stale-question": (False, None),
+    }

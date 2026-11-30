@@ -153,3 +153,89 @@ def test_gateway_records_proxy_host_without_credentials_and_nothing_when_direct(
     assert AgentGateway(SimpleNamespace(), route_for=None)._egress_via("https://x.invalid") == {}
     assert json.dumps(gateway._egress_via("https://api.openai.com/v1/chat/completions"))
     gateway.close()
+
+
+def test_embedding_client_uses_configured_proxy_and_keeps_others_direct():
+    from pdos_agent_runtime.graph import registered_graph_context
+    from pydantic import SecretStr
+
+    from pdos_next.agent.enterprise_search.embedding_composition import configured_ports
+    from pdos_next.agent.enterprise_search.embedding_provider import OpenAIEmbeddingClient
+    from pdos_next.agent.enterprise_search.embedding_schemas import EmbeddingMetadata
+    from pdos_next.agent.model_configuration.ports import SecretBinding, SecretMaterial
+
+    direct, proxied = [], []
+
+    def make_transport(sink):
+        def handle(request):
+            sink.append(str(request.url))
+            body = json.loads(request.content)
+            return httpx.Response(
+                200,
+                headers={"x-request-id": "req_embed_proxy_1"},
+                json={
+                    "model": body["model"],
+                    "data": [{"index": 0, "embedding": [0.6, 0.8]}],
+                    "usage": {"prompt_tokens": 5, "total_tokens": 5},
+                },
+            )
+
+        return httpx.MockTransport(handle)
+
+    def proxy_transport(proxy):
+        sink = []
+        proxied.append((proxy, sink))
+        return make_transport(sink)
+
+    proxies = {"api.openai.com": "http://127.0.0.1:7897"}
+    client = OpenAIEmbeddingClient(
+        transport=make_transport(direct),
+        egress_for=lambda target: proxies.get(httpx.URL(target).host),
+        proxy_transport=proxy_transport,
+    )
+    tenant = uuid4()
+    credential = SecretMaterial(
+        SecretBinding(tenant, uuid4(), uuid4(), "openai-compatible", True),
+        SecretStr("synthetic-embed-key"),
+    )
+    openai_meta = EmbeddingMetadata(
+        base_url="https://api.openai.com/v1",
+        model="text-embedding-3-large",
+        model_version="text-embedding-3-large",
+        dimensions=2,
+        connection_id=uuid4(),
+        data_categories=["internal"],
+    )
+    other_meta = EmbeddingMetadata(
+        base_url="https://embedding.invalid/v1",
+        model="embed-other",
+        model_version="embed-other",
+        dimensions=2,
+        connection_id=uuid4(),
+        data_categories=["internal"],
+    )
+    with registered_graph_context("xiaopai"):
+        first = client.embed(openai_meta, ("hello",), credential, timeout=10)
+        second = client.embed(openai_meta, ("world",), credential, timeout=10)
+        third = client.embed(other_meta, ("direct",), credential, timeout=10)
+    assert first.input_tokens == 5 and second.request_id == "req_embed_proxy_1"
+    assert third.vectors == ((0.6, 0.8),)
+    assert [proxy for proxy, _ in proxied] == ["http://127.0.0.1:7897"]
+    assert proxied[0][1] == ["https://api.openai.com/v1/embeddings"] * 2
+    assert direct == ["https://embedding.invalid/v1/embeddings"]
+    assert client.http._trust_env is False
+    client.close()
+    assert client._proxied == {}
+
+    host = SimpleNamespace(
+        current_for=lambda *_args: None,
+        resolve=lambda *_args: None,
+        rate_card_for=lambda *_args: None,
+        provider_for=lambda *_args: "openai",
+        egress_for=lambda target: proxies.get(httpx.URL(target).host),
+    )
+    ports = configured_ports(
+        SimpleNamespace(secrets=host, egress_for=host.egress_for), provider_io=True
+    )
+    assert ports.client.egress_for is host.egress_for
+    ports.client.close()

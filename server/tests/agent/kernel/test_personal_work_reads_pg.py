@@ -1,4 +1,4 @@
-"""Isolated PG integration & security tests for D675 my_work.read."""
+"""Isolated PG integration & security tests for D675 my_work.read and its P222 rules."""
 
 # ruff: noqa: F811 - imported fixtures intentionally register their dependency tree
 
@@ -15,8 +15,10 @@ from projects.work_pg.test_workflow import (
 )
 from sqlalchemy.orm import Session
 
+from pdos_next.agent.domain_bindings import personal_work_reads as module
 from pdos_next.agent.domain_bindings.personal_work_reads import PersonalWorkReads
 from pdos_next.agent.kernel.types import RunScope
+from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.agent.session.run_store import KernelStore, create_run
 from pdos_next.core.database import tenant_session
 from pdos_next.core.models import Grant, Principal
@@ -208,14 +210,23 @@ def test_personal_work_read_aggregates_tasks_promises_attention_and_isolates_pee
             "proposal_id": prop_id,
             "expected_revision": before["revision"],
             "reviewer_id": str(work.setup.peer),
+            "missing_inputs_reason": "合成概念阶段评审，规格与依据在首轮设计评审补齐。",
         },
         revision=before["revision"],
     )
 
-    # Proposal starts private: non-private personal run excludes it and flags exclusion.
+    # Proposal starts private. P222: the reviewer's own personal conversation shows it,
+    # as the page does, and marks the read; a category conversation still leaves it out.
     peer_scope, peer_port = _open_run(work, requester_id=work.setup.peer)
     before_share = peer_port.call(peer_scope, {"queue": "decide"})
-    assert before_share["total_records"] == 0 and before_share["private_items_excluded"] is True
+    assert before_share["total_records"] == 1 and before_share["private_items_excluded"] is False
+    assert before_share[module.PRIVATE_MARK] is True
+    bound_scope, bound_port = _open_run(
+        work, requester_id=work.setup.peer, category_id=work.setup.category
+    )
+    bound = bound_port.call(bound_scope, {"queue": "decide"})
+    assert bound["total_records"] == 0 and bound["private_items_excluded"] is True
+    assert bound[module.PRIVATE_MARK] is False
 
     # Share the proposal to the category so non-private runs can inspect the pending G0 review.
     submitted_prop = read_proposal(work.setup, prop_id)
@@ -261,6 +272,29 @@ def test_personal_work_read_aggregates_tasks_promises_attention_and_isolates_pee
     assert human_all["summary"]["verify"] == 1
     assert human_all["buckets"]["verify"]["items"][0]["source"]["id"] == str(t3_id)
     assert human_all["summary"]["decide"] == 0
+    # D794: the numbers 小Pai reads are the page's own (GET /v1/personal/boards).
+    from pdos_next.domain.my_work import boards
+
+    page = boards.read(
+        work.setup.engine,
+        Context(work.setup.tenant, work.setup.human, work.setup.human),
+        with_projects=True,
+    )
+    assert human_all["overview"]["counts"] == {
+        key: value for key, value in page["counts"].items() if key != "reminder"
+    }
+    assert set(human_all["overview"]["counts"]) == {"decide", "do", "wait", "late"}
+    assert human_all["overview"]["kinds"] == page["kinds"]
+    assert page["kinds"]["verify"] == 1 and page["kinds"]["received"] == 1
+    assert page["counts"]["do"] == 1 and page["counts"]["wait"] == 1
+    assert page["counts"]["reminder"] == 1
+    assert [item["id"] for item in human_all["projects"]["items"]] == [
+        item["id"] for item in page["projects"]
+    ]
+    assert human_all["projects"]["total_records"] == len(page["projects"]) >= 1
+    listed = human_port.call(human_scope, {"queue": "projects"})
+    assert listed["projects"] == human_all["projects"] and "overview" not in listed
+    assert all("private" not in item for item in listed["projects"]["items"])
 
     # Pagination works cleanly on single queue ("tasks" has 2 items for peer).
     page1 = peer_port.call(peer_scope, {"queue": "tasks", "page_size": 1})
@@ -319,14 +353,43 @@ def test_personal_work_read_respects_private_context_and_category_scope_bounds(p
     )
     step(ACCEPT, task=fulfillment._task_ref(assigned), actor=private_work.setup.human)
 
-    # Non-private personal run excludes private tasks and flags private_items_excluded=True.
+    # P222: a non-private personal run shows the owner's private task and marks the read.
     public_scope, public_port = _open_run(
         private_work, requester_id=private_work.setup.human, private_context=False
     )
     public_result = public_port.call(public_scope, {"queue": "tasks"})
-    assert public_result["total_records"] == 0
-    assert public_result["items"] == []
-    assert public_result["private_items_excluded"] is True
+    assert public_result["total_records"] == 1
+    assert public_result["items"][0]["task"]["id"] == str(task_id)
+    assert public_result["private_items_excluded"] is False
+    assert public_result[module.PRIVATE_MARK] is True
+    overview = public_port.call(public_scope, {})
+    assert overview[module.PRIVATE_MARK] is True
+    assert overview["overview"]["kinds"]["task"] == 1
+    assert any(item["name"] for item in overview["projects"]["items"])
+
+    # Before the ledger records that read, the conversation may still write or search.
+    store = public_port.store
+    module.guard_private_read(store, public_scope, "category.create")
+    with Session(private_work.setup.admin) as s, s.begin():
+        s.add(
+            AgentToolCall(
+                id=uuid4(),
+                tenant_id=public_scope.tenant_id,
+                run_id=public_scope.run_id,
+                call_key=f"p222:{uuid4()}",
+                tool="workspace.inspect",
+                input_digest="0" * 64,
+                state="completed",
+                result=public_result,
+            )
+        )
+    # Afterwards neither this run nor a later run of the same conversation may.
+    for tool in ("category.create", "research.search"):
+        with pytest.raises(DomainError) as refused:
+            module.guard_private_read(store, public_scope, tool)
+        assert refused.value.code == "FORBIDDEN_SCOPE"
+        assert refused.value.detail["reason_key"] == "personal_private_work_read"
+    # A private-context run is already held to the private rules everywhere else.
 
     # Private personal run includes the owner's private task cleanly.
     private_scope, private_port = _open_run(
@@ -336,6 +399,8 @@ def test_personal_work_read_respects_private_context_and_category_scope_bounds(p
     assert private_result["total_records"] == 1
     assert private_result["items"][0]["task"]["id"] == str(task_id)
     assert private_result["private_items_excluded"] is False
+    assert private_result[module.PRIVATE_MARK] is False
+    module.guard_private_read(store, private_scope, "category.create")
 
     # Category-bound run refuses widening to another category.
     cat_scope, cat_port = _open_run(

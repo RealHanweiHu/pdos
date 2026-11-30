@@ -12,13 +12,24 @@ export type RunCandidate = {
 };
 export type RunDecision = {
   run_id: string; goal: string; status: string; error_code: string | null; reading_token: string; created_at: string;
+  /** What the run works on (D797); absent from an older server and for a personal run. */
+  subject?: { kind: "proposal" | "project"; id: string; title: string } | null;
   scope: "category" | "personal"; category: { id: string; name: string } | null;
   product_id: string | null; proposal_id: string | null; project_id: string | null;
   questions: RunQuestion[]; question_sequence: number | null; needs_review: boolean;
   candidates: RunCandidate[]; more_candidates: boolean;
+  /** D798, absent from an older server: this run's inbox state, which 忽略 writes. */
+  inbox?: { revision: number; followed: boolean };
+  /** Not acted on for `aged_days`: folded away and not counted. */
+  aged?: boolean;
+  /** A newer package on the same proposal leads; this one folds under that run. */
+  superseded_by?: string | null;
 };
+/** A run the person set aside and that has not changed since. */
+export type SetAsideRun = { run_id: string; goal: string; subject?: RunDecision["subject"]; created_at: string; category: { id: string; name: string } | null; reading_token: string; inbox: { revision: number; followed: boolean } };
 export type RunDecisionsPage = {
   version: "personal-run-decisions/v1"; principal_id: string; as_of: string; runs: RunDecision[];
+  listed_runs?: number; set_aside_runs?: SetAsideRun[]; set_aside_count?: number; aged_days?: number;
   total_runs: number; candidate_count: number; question_count: number; truncated: boolean; unavailable_runs: number;
 };
 
@@ -65,6 +76,25 @@ export function parseRunDecisions(value: unknown, principalId: string): RunDecis
 }
 export const runDecisionsPath = "v1/personal/run-decisions";
 export const runTitle = (goal: string) => goalTitle(goal, "小Pai 运行");
+/** What still asks for attention: not aged, and not an earlier package on the same proposal (D798). */
+export const listedRun = (item: Pick<RunDecision, "aged" | "superseded_by">) => !item.aged && !item.superseded_by;
+/**
+ * 忽略 / 恢复 one run (D798): the same personal state the inbox's 归档 writes, so the two pages
+ * agree. It names the run as it is now; when the run changes it counts as waiting again.
+ * Nothing about the run or its candidates is written.
+ */
+export function setAsideBody(item: Pick<RunDecision, "run_id" | "reading_token" | "inbox">, archived: boolean, requestKey: string) {
+  return { kind: "run", target_id: item.run_id, expected_revision: item.inbox?.revision ?? 0, observed_token: item.reading_token, mark_read: true, archived, followed: item.inbox?.followed ?? false, request_key: requestKey };
+}
+export const inboxStatesPath = "v1/personal/inbox/states";
+/**
+ * The card's title (D797): the proposal or project and how much waits there. Thirty runs
+ * started from one prompt used to show thirty identical, cut-off prompts.
+ */
+export function decisionTitle(item: Pick<RunDecision, "goal" | "subject" | "candidates" | "questions">): string {
+  const waiting = item.candidates.length + item.questions.length, title = item.subject?.title?.trim();
+  return title && waiting ? `${title} · ${waiting} 项待确认` : runTitle(item.goal);
+}
 
 /** Deep link into 要我决定 with one candidate version preselected (B8). */
 export function decideHref(runId: string, eventId?: string) {

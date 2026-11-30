@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { ArrowClockwise, ArrowUpRight, FloppyDisk, X } from "@phosphor-icons/react";
 import { BarList, Donut, Swimlanes, type Lane, type LaneItem, type VizTone } from "@/components/ui/viz";
-import { available, dateText, emptyView, filterOptions, filterRows, groupRows, healthTone, readProjectCockpit, readSavedViews, saveView, UNSET, writeSavedViews, type CockpitApi, type CockpitFocus, type CockpitRow, type CockpitView, type ProjectCockpit, type SavedView } from "@/lib/project-cockpit";
+import { available, dateText, emptyView, filterOptions, filterRows, groupRows, healthTone, readProjectCockpit, readSavedViews, saveView, UNSET, weeklyProjectChanges, writeSavedViews, type CockpitApi, type CockpitFocus, type CockpitRow, type CockpitView, type ProjectCockpit, type SavedView } from "@/lib/project-cockpit";
 import s from "./project-manager-cockpit.module.css";
+import { projectWorkspaceHref } from "@/lib/project-workspace-navigation";
+import { formatMoment } from "@/lib/format-time";
 
 type Props = { api: CockpitApi; principalId: string; onOpenProject: (categoryId: string, projectId: string) => void };
 
@@ -31,6 +33,7 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
   const data = current.data;
   const options = filterOptions(data.items);
   const shown = filterRows(data.items, view);
+  const weekly = weeklyProjectChanges(shown, data.as_of);
   const groups = groupRows(shown, data.summary.health);
   const focus = (next: CockpitFocus) => setView(old => ({ ...old, focus: old.focus === next ? "" : next }));
   const persist = (next: SavedView[]) => { setSaved({ owner: principalId, views: next }); if (!writeSavedViews(storage(), principalId, next)) setNotice("本浏览器不能保存视图；筛选仍可用。"); };
@@ -109,10 +112,18 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
     </div>
     {notice && <p role="status" className={s.muted}>{notice}</p>}
     {data.unavailable_count > 0 && <p role="status" className={s.muted}>另有 {data.unavailable_count} 个项目的资料暂时读不到，未列入。</p>}
+    <section aria-label="本周项目变化" className={s.panel}>
+      <h3>本周新立项与最新进展</h3>
+      {weekly.length ? <ul>{weekly.map(({ row, at, label, summary }) =>
+        <li key={row.project.id + label}><time dateTime={at}>{formatMoment(at)}</time>{" · "}
+          <button type="button" className={s.chip} onClick={() => onOpenProject(row.project.category.id, row.project.id)}>{row.project.name}</button>
+          {" · "}{label}{summary && ` · ${summary}`}</li>
+      )}</ul> : <p className={s.muted}>当前可见项目本周没有新立项或已发布的状态更新。</p>}
+    </section>
 
     {dated && <section className={s.timeline} aria-label="节点时间线"><h2 className={s.sectionHead}>节点时间线<small>基线 · 预测 · 承诺 · 实际</small></h2><Swimlanes lanes={lanes} label="各项目下一节点时间" laneHeading="项目"/></section>}
 
-    {!groups.length && <p className={s.empty}>{data.items.length ? "没有符合筛选的项目。" : "暂无可见项目。"}</p>}
+    {!groups.length && <p className={s.empty}>{data.items.length ? "没有符合筛选的项目。" : "暂无可见项目。项目在立项提案通过 G0 评审后建立；如果团队已有项目但这里看不到，请联系管理员或品类负责人为你开通品类权限。"}</p>}
     {groups.map(group => <section key={group.state} className={s.group} aria-label={`${group.label}项目`}>
       <h2 className={s.groupHead}><span className={s.dot} data-tone={toneOf(group.state)} aria-hidden="true"/>{group.label}<small>{group.rows.length}</small></h2>
       <ul>{group.rows.map(row => <Row key={row.project.id} row={row} principalId={principalId} onOpenProject={onOpenProject}/>)}</ul>
@@ -144,7 +155,16 @@ function Row({ row, principalId, onOpenProject }: { row: CockpitRow; principalId
     </div>
     <div className={s.node}>
       <span className={s.nodeName}>{row.next_node.name ?? "下一节点未知"}<span className={s.slip} data-state={slip} title={row.next_node.slip.reason}>{slip === "late" ? "已滑期" : slip === "on_track" ? "未滑期" : slip === "done" ? "已决定" : "滑期未知"}</span></span>
-      <dl className={s.times}><div><dt>基线</dt><dd>{dateText(times.baseline)}</dd></div><div><dt>预测</dt><dd>{dateText(times.forecast)}</dd></div><div><dt>承诺</dt><dd>{promised}</dd></div><div><dt>实际</dt><dd>{dateText(times.actual)}</dd></div></dl>
+      <dl className={s.times}>
+        <div><dt>下一节点日期</dt><dd>{dateText(times.forecast ?? times.baseline)}</dd></div>
+        <div><dt>较基线延期</dt><dd>{row.next_node.delay_days == null ? "待排期" : `${row.next_node.delay_days} 天`}</dd></div>
+        <div><dt>单件成本差额</dt><dd>{row.metrics?.cost_delta == null ? "待核对" : `${row.metrics.cost_delta} ${row.metrics.currency}`}</dd></div>
+        <div><dt>未关问题</dt><dd>{row.metrics?.open_issues ?? "待核对"}</dd></div>
+      </dl>
+      {times.baseline || times.forecast || times.actual || times.commitments.some(c => c.promised_at) ?
+      <details><summary>节点日期明细</summary><dl className={s.times}><div><dt>基线</dt><dd>{dateText(times.baseline)}</dd></div><div><dt>预测</dt><dd>{dateText(times.forecast)}</dd></div><div><dt>承诺</dt><dd>{promised}</dd></div><div><dt>实际</dt><dd>{dateText(times.actual)}</dd></div></dl></details>
+        : <a className={s.chip} href={projectWorkspaceHref(row.project.category.id, row.project.product.id, row.project.id, "plan")}>查看项目计划</a>}
+
     </div>
     <details className={s.exit}>
       <summary><span>出口条件</span>{checks.length ? <><span className={s.exitBar}><i style={{ transform: `scaleX(${met / checks.length})` }}/></span><b>{met}/{checks.length}</b></> : <span className={s.muted}>无</span>}</summary>

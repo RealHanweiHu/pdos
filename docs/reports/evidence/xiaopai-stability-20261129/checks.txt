@@ -1,0 +1,101 @@
+小Pai 稳定性定向检查 · 2026-11-29
+
+基线 0050b007，使用当前工作树和脚本模型。
+PostgreSQL 目标为独立测试容器 pdos-next-test-20261002-95f260bf，127.0.0.1:50519/pdos_test，s0_0952。
+每个测试进程显式绑定 TEST_DATABASE_URL，并核对容器标记、端口、environment_guard 与实际库名。
+Temporal 插件用例在本机启动测试服务、执行工作流并核对历史。前端使用组件事件流测试。
+以下各组有重叠用例，按组列出实际输出。
+
+个人预览只读观察
+事务为 READ ONLY，已核对预览容器与库标记。取 D741 原运行同一租户、同一发起人的 conversation 运行，按发起时间统计。
+截至 2026-11-29 10:01:18 UTC，最近 40 小时共 0 次，无新样本。此观察不足以估算修复后的实际中止率。
+本轮没有部署预览或执行付费模型批次。接近 7 万主循环 token 的真实 RFQ 仍待复验。
+
+模型中断、重发、工具额度及 Temporal 回放
+python -m pytest -q --tb=short tests/agent/kernel/test_gateway.py tests/agent/kernel/test_graph_skill_tool_allowance.py tests/agent/kernel/test_p0_business_streaming.py tests/agent/kernel/test_xiaopai_graph_plugin_pg.py -k "not xiaopai_graph_plugin_pg or cut_off or worker_lost or completed_request_is_replayed"
+Verified isolated target pdos_test 50519 s0_0952
+.................................................................        [100%]
+65 passed, 16 deselected in 78.13s (0:01:18)
+
+会话恢复、引用继承、来源撤回及已读补充
+python -m pytest -q --tb=short tests/agent/enterprise_search/test_interrupted_citations_pg.py tests/agent/enterprise_search/test_citation_inheritance_pg.py tests/agent/memory/test_history_clarifications_pg.py tests/agent/memory/test_reconciled_run_memory_pg.py
+Verified isolated target pdos_test 50519 s0_0952
+..................                                                       [100%]
+=============================== warnings summary ===============================
+tests/agent/enterprise_search/test_citation_inheritance_pg.py::test_real_new_knowledge_version_preserves_old_fixed_citation_and_labels_history
+tests/agent/enterprise_search/test_citation_inheritance_pg.py::test_real_new_knowledge_version_preserves_old_fixed_citation_and_labels_history
+  /Users/huhanwei/Developer/ai-native-R&D-platform/server/pdos_next/domain/categories/preproject/category_service.py:610: SADeprecationWarning: The `objects` parameter of `Session.flush` is deprecated
+    s.flush([row])
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+18 passed, 2 warnings in 318.03s (0:05:18)
+
+四个并发锁、引用核对与登记读取
+python -m pytest -q --tb=short tests/agent/kernel/test_research_checkpoint_pg.py::test_four_overlapping_compositions_can_read_with_one_business_connection tests/agent/enterprise_search/test_unread_citations.py tests/agent/kernel/test_registered_snapshot_reads.py
+Verified isolated target pdos_test 50519 s0_0952
+...................................                                      [100%]
+35 passed in 17.58s
+
+早期历史翻页、引用及检索覆盖
+python -m pytest -q --tb=short tests/agent/enterprise_search/test_assistant_pg.py::test_history_page_outside_frozen_recent_turns_retains_source_revocation_guard tests/agent/enterprise_search/test_unread_citations.py tests/agent/kernel/test_search_coverage.py
+Verified isolated target pdos_test 50519 s0_0952
+................                                                         [100%]
+16 passed in 31.18s
+
+前端
+node --test src/features/xiaopai/xiaopai.test.mjs
+✔ project hidden GET stops all event, candidate and result operations while retaining a new-conversation entry (24.398166ms)
+✔ personal hidden GET stops all event, candidate and result operations while retaining a new-conversation entry (2.97625ms)
+✔ project case action delegates to the existing start journal and opens its same-session continuation (3.378125ms)
+✔ 公司引用只展示服务器来源且渲染时不读原文，历史更新有明确提示 (6.192208ms)
+✔ 更新后的引用仅在服务器明确核对原正文仍可读时提供原固定片段入口 (7.358083ms)
+✔ 固定资料差异表保留两侧原文、表格定位、公式与未知影响，渲染时不读取原件 (1.498458ms)
+✔ 比较来源续读保留服务器签发的差异定位，不接受额外查询字段 (25.87625ms)
+✔ 手动续读引用使用有界同源页，撤权清正文，卸载后的迟到响应不再显示 (0.905125ms)
+✔ 小Pai初次呈现不调用API，实际技能记录才生成chips (8.315791ms)
+✔ 转后台只收起同一运行，从历史返回只读原记录 (7.982ms)
+✔ 会话入口携带真实范围，失败刷新清除旧正文和技能，携带区保留来源语义 (12.399833ms)
+✔ 提案页恢复同一绑定链的空提案祖先并拒绝其他运行 (10.762458ms)
+✔ 会话与Run不匹配拒绝结果，身份和API切换同步清除原线程 (11.230834ms)
+✔ 展开与缩回工作区保留同一小Pai组件、范围、运行和挂载key (1.001917ms)
+✔ 明确续接仍打开同Session的具体Run，更新会话列表不会清除已读child结果 (10.468042ms)
+✔ 搜索或切换清理线程后，旧Run迟到详情不能恢复结果、候选或技能 (4.591208ms)
+✔ new Run submits exactly pinned Artifact versions; next prop revision cannot silently update them (11.956833ms)
+✔ definite 409 start rejection clears pinned sources and catalog, while 503 retains exact original request (21.382334ms)
+✔ restored unknown start shows original fixed product and sources without posting or borrowing the composer selection (9.362458ms)
+✔ accepted new Run followed by GET403 keeps acceptance truthful and never exposes or resends the old request (8.269041ms)
+✔ file upload stays scoped to the new-work composer and does not add files to Run start or continuation payloads (9.795417ms)
+✔ manual methods stay pinned across an unknown start and exact original retry (12.129708ms)
+✔ personal rail explicitly selects a project without inference, then resets on identity/page change (1.106458ms)
+✔ material editor survives folding and continuation; denied reads clear it and fresh authorized reads recover (54.242791ms)
+✔ 实际回复与失败保持真实，消息和材料使用同一简洁对话表面 (3.054417ms)
+✔ 输入区停止只取消当前运行，不发送新消息，终态恢复普通输入 (13.836792ms)
+✔ ordinary replies show just the answer and keep the server lookup label in the run record (1.688334ms)
+✔ 关联引用保留固定版本并只打开服务器当前对象路径，不接受任意链接或混合目标 (2.260625ms)
+✔ 撤回预览与实际结果分别显示逐项保留原因和回执 (0.766791ms)
+✔ 撤回后主答复引导核对实际与保留结果，原摘要保持历史 (0.149791ms)
+✔ an incomplete search receipt is displayed once when it is the answer (0.39675ms)
+✔ partial searches lead with the verified scope and preserve the full answer and unfinished work (1.328292ms)
+✔ reply Markdown preserves semantic blocks without activating model-provided HTML, links or media (3.264291ms)
+✔ historic context diagnostics are not counted as user tasks (0.874ms)
+✔ daily reply renders native chunks before completion and discards a withdrawn stream (0.471541ms)
+✔ live reply streams answer_text_delta with dedup, turn reset and clean clear on end or unavailable (0.515875ms)
+✔ Xiaopai and PersonalXiaopai mount live stream for active business runs and daily stream for daily runs (19.406125ms)
+✔ D747: a fresh category panel brings back the conversation this tab had open in the category, and 新对话 forgets it (8.81325ms)
+✔ D747: a remembered category conversation of another project or proposal stays stored but does not open on this page (3.520167ms)
+✔ D747: a stored category conversation the server no longer returns is forgotten without an error (4.00875ms)
+✔ D648: the answers the person gave stay in the thread as their own message, with the question each answers (5.542292ms)
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1854.554625
+
+静态检查
+改动 Python 文件 Ruff 通过。前端改动文件 ESLint 与 tsc --noEmit --incremental false 退出码均为 0。
+
+补充记录
+企业引用与工具门面整组初跑 28 通过、1 失败。失败的历史翻页脚本请求了已收起的旧工具名，改为调用当前公开的 workspace.inspect 后，通过上面的翻页复验。

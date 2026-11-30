@@ -156,10 +156,16 @@ class CommercialValue(StrictModel):
     source: Reference | None = None
 
 
+class ToolingInvestment(StrictModel):
+    amount: Decimal = Field(ge=0, max_digits=16, decimal_places=4)
+    currency: str = Field(pattern=r"^[A-Z]{3}$")
+
+
 class CommercialTarget(StrictModel):
     target_price: CommercialValue | None = None
     cost: CommercialValue | None = None
     volume: CommercialValue | None = None
+    tooling: ToolingInvestment | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class Groups(StrictModel):
@@ -259,6 +265,9 @@ class G0Submit(StrictModel):
     expected_revision: int = Field(gt=0)
     reviewer_id: UUID
     no_alternative_reason: str | None = None
+    missing_inputs_reason: str | None = Field(
+        default=None, min_length=1, max_length=2000, exclude_if=lambda v: v is None
+    )
     confirmation_token: str | None = None
 
 

@@ -1297,6 +1297,20 @@
           "default": null,
           "title": "No Alternative Reason"
         },
+        "missing_inputs_reason": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Missing Inputs Reason"
+        },
         "confirmation_token": {
           "anyOf": [
             {
@@ -3118,6 +3132,32 @@
           "maxItems": 20,
           "title": "Case Refs",
           "type": "array"
+        },
+        "category_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Category Id"
+        },
+        "overlay_digest": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Overlay Digest"
         },
         "approval_token": {
           "anyOf": [

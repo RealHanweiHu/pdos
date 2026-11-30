@@ -483,6 +483,12 @@ def create_app(
     from pdos_next.domain.my_work.preferences_api import register_routes as register_preferences
 
     register_preferences(app, engine, auth_dependency)
+    # D90/P230 role cold-start guide: self-owned UI state plus fact-computed steps.
+    from pdos_next.domain.my_work.getting_started_api import (
+        register_routes as register_getting_started,
+    )
+
+    register_getting_started(app, engine, auth_dependency)
     # D221 tenant working calendars (administrator-maintained tenant configuration).
     from pdos_next.domain.work_calendar.api import register_routes as register_work_calendar
 

@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ReplyText } from "./reply-text";
+
+// P7: text is formatted while it arrives, the same way as the finished answer, so no raw Markdown marks show.
 
 export type ReplyStreamMode = "daily" | "live";
 
@@ -29,13 +32,14 @@ export function DailyReplyStream({
         return;
       }
       cursor = sequence;
-      let event: { type?: unknown; text?: unknown };
+      let event: { type?: unknown; text?: unknown; isolation?: unknown };
       try {
         event = JSON.parse(frame.data);
       } catch {
         return;
       }
-      if (mode === "live" && (event.type === "model_started" || event.type === "model_resent")) {
+      if ((event.type === "model_started" && mode === "live") ||
+          (event.type === "model_resent" && (!event.isolation || event.isolation === "main"))) {
         received = "";
         setText("");
         return;
@@ -66,14 +70,14 @@ export function DailyReplyStream({
   if (mode === "live") {
     return (
       <div className="space-y-1.5" data-live-reply="streaming">
-        <p className="whitespace-pre-wrap">{text}</p>
+        <ReplyText>{text}</ReplyText>
         <p className="text-xs text-muted-foreground" role="status">
           生成中，完成后核对引用与结果…
         </p>
       </div>
     );
   }
-  return <p className="whitespace-pre-wrap">{text}</p>;
+  return <ReplyText>{text}</ReplyText>;
 }
 
 export function LiveReplyStream({ runId, categoryId }: { runId: string; categoryId: string | null }) {

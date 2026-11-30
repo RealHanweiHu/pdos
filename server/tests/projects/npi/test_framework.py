@@ -313,10 +313,11 @@ def test_p152_category_presets_custom_attributes_and_blueprint_pruning():
         "iot_connected",
         "structural_accessory",
         "regulated_safety",
+        "portable_inflator",
     }
     for kind in ("new_product", "derivative"):
         entries = presets(kind)
-        assert len(entries) == 4
+        assert len(entries) == 5
         for entry in entries:
             fw = Framework.model_validate(entry["framework"])
             assert fw.activation_mode == "stage_gated"
@@ -620,7 +621,15 @@ def test_p171_category_freeze_points_omit_when_empty_and_remap_on_light_path():
 
         light_fps = applicable_freeze_points(fw, dict.fromkeys(PATH_FIELDS, False), "light")
         assert all(fp.stage not in {"evt", "dvt"} for fp in light_fps)
-        assert any(fp.stage == "prototype_validation" for fp in light_fps)
+        if any(stage.key == "evt" for stage in fw.stages):
+            assert any(fp.stage == "prototype_validation" for fp in light_fps)
+        else:
+            # P227: a flow with its own 开模/试模 stages has no EVT/DVT to merge, so the
+            # light path keeps every unconditional freeze point on the stage it names.
+            assert {fp.stage for fp in light_fps} <= {stage.key for stage in fw.stages}
+            assert {fp.key for fp in light_fps} == {
+                fp.key for fp in fw.freeze_points if not fp.when_any
+            }
 
     smart_deriv = next(
         entry["framework"]
@@ -641,3 +650,89 @@ def test_p171_category_freeze_points_omit_when_empty_and_remap_on_light_path():
         "light",
     )
     assert "deriv_change_freeze" in {fp.key for fp in pcba_fps}
+
+
+def test_p227_portable_inflator_preset_puts_tooling_and_trial_on_the_stage_path():
+    from pdos_next.domain.projects.npi.rules import applicable, applicable_blueprints, path_for
+    from pdos_next.domain.projects.npi.starter import presets
+
+    entry = next(item for item in presets("new_product") if item["key"] == "portable_inflator")
+    fw = Framework.model_validate(entry["framework"])
+    assert [stage.name for stage in fw.stages] == [
+        "立项规划", "设计", "开模", "试模", "认证", "试产", "量产",
+    ]
+    by_key = {outcome.key: outcome for outcome in fw.outcomes}
+    # The T1 outcome keeps the key the tool-trial acceptance fact satisfies, now on 试模.
+    assert by_key["mold_t1_samples"].stage == "tool_trial"
+    assert by_key["mold_t0_samples"].stage == "tooling"
+    assert by_key["certification_report"].stage == "certification"
+
+    facts = dict.fromkeys(fw.known_attribute_keys, False)
+    # A new mould keeps the whole tooling chain in order...
+    with_mold = {**facts, "needs_new_mold": True}
+    path = path_for(with_mold, extra_path_fields=fw.extra_path_fields)
+    kept = {bp.key: bp for bp in applicable_blueprints(fw, with_mold, path)}
+    for later, earlier in (
+        ("inf_tool_design_review", "inf_tool_release"),
+        ("inf_tool_build_t0", "inf_tool_design_review"),
+        ("inf_trial_t1", "inf_tool_build_t0"),
+        ("inf_trial_inspection", "inf_trial_t1"),
+    ):
+        assert earlier in kept[later].depends_on
+    # ...and a model reusing an existing mould drops it, while sign-off still happens.
+    reused = {bp.key for bp in applicable_blueprints(fw, facts, path_for(facts))}
+    assert not {key for key in reused if key.startswith("inf_tool_")}
+    assert "inf_trial_t1" not in reused and "inf_trial_signoff" in reused
+    stages = applicable(fw, facts, path_for(facts))[0]
+    assert [stage.key for stage in stages] == [stage.key for stage in fw.stages]
+
+
+
+def test_p227_project_stage_path_names_tooling_and_trial_with_their_outcomes():
+    """The stage bar is built from the adopted plan's checked framework (governance)."""
+    from types import SimpleNamespace as NS
+    from uuid import uuid4
+
+    from pdos_next.domain.projects.governance.service import _framework_template
+    from pdos_next.domain.projects.models import PlanProposal, PlanRevision
+    from pdos_next.domain.projects.npi.rules import applicable, path_for
+    from pdos_next.domain.projects.npi.starter import starter
+
+    fw = Framework.model_validate(starter("new_product", "portable_inflator"))
+    facts = {**dict.fromkeys(fw.known_attribute_keys, False), "needs_new_mold": True}
+    path = path_for(facts, extra_path_fields=fw.extra_path_fields)
+    stages, outcomes, metrics = applicable(fw, facts, path)
+    checked = {
+        "path": path,
+        "framework": {"id": str(uuid4()), "revision": 1},
+        "stages": [stage.model_dump(mode="json") for stage in stages],
+        "outcomes": [outcome.model_dump(mode="json") for outcome in outcomes],
+        "metrics": [metric.model_dump(mode="json") for metric in metrics],
+    }
+    plan = NS(id=uuid4(), proposal_id=uuid4())
+    proposal = NS(
+        base_plan_id=None,
+        input_snapshot={
+            "npi": {
+                "checked": checked,
+                "basis": {"milestones": {stage.key: f"gate-{stage.key}" for stage in stages}},
+            }
+        },
+    )
+    rows = {PlanRevision: plan, PlanProposal: proposal}
+    session = NS(get=lambda model, _identity: rows[model])
+    template = _framework_template(session, NS(current_plan_id=plan.id))
+
+    assert [stage["name"] for stage in template["stages"]] == [
+        "立项规划", "设计", "开模", "试模", "认证", "试产", "量产",
+    ]
+    by_key = {stage["key"]: stage for stage in template["stages"]}
+    assert by_key["tooling"]["node"] == "T0 首样评审"
+    assert {o["key"] for o in by_key["tooling"]["outcomes"]} == {
+        "tooling_release", "mold_design_review", "mold_t0_samples",
+    }
+    assert "mold_t1_samples" in {o["key"] for o in by_key["tool_trial"]["outcomes"]}
+    # Stages the gate table does not name take the engineering rule; the known ones keep theirs.
+    assert by_key["tooling"]["rules"] == by_key["tool_trial"]["rules"] == ["engineering"]
+    assert by_key["pvt"]["rules"] == ["engineering", "manufacturing", "delivery"]
+    assert by_key["tool_trial"]["task_key"] == "gate-tool_trial"

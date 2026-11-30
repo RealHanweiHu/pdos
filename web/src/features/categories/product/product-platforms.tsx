@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowsClockwise } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -183,7 +184,7 @@ function PlatformsPanel({ product, categoryId, principalId, api, onSaved }: Prop
       return <article key={platform.id} className="min-w-0 rounded-lg border border-border p-4 break-words">
         <div className="mb-2 flex flex-wrap items-center gap-2"><span className="font-medium">{platform.code} · {platform.name}</span><span className="subtle">{latest.attached ? "已关联" : "已解除"} · v{latest.version}</span></div>
         <p>兼容范围：{latest.compatibility ?? "待确认"}</p><p>平台版本：{latest.platform_version ?? "待确认"}</p><p className="subtle mt-2">{latest.reason}</p>
-        <details key={historyGeneration} className="mt-3" onToggle={event => { if (event.currentTarget.open) void loadHistory(platform); }}><summary className="cursor-pointer">查看版本记录{historyState[platform.id] === "loaded" && ` · ${platform.links.length} 条`}</summary>{historyState[platform.id] === "loaded" ? <ol className="mt-3 space-y-3">{platform.links.map(link => <li key={link.id} className="border-l border-border pl-3"><p>v{link.version} · {link.action === "attach" ? "关联" : "解除"} · {new Date(link.provenance.created_at).toLocaleString("zh-CN")}</p><p>兼容范围：{link.compatibility ?? "待确认"} · 平台版本：{link.platform_version ?? "待确认"}</p><p className="subtle">{link.reason} · {link.provenance.origin === "ai_draft" ? "小Pai起草，经本人确认" : "人工确认"}</p></li>)}</ol> : <p role="status" className="subtle mt-3">正在读取版本记录…</p>}</details>
+        <details key={historyGeneration} className="mt-3" onToggle={event => { if (event.currentTarget.open) void loadHistory(platform); }}><summary className="cursor-pointer">查看版本记录{historyState[platform.id] === "loaded" && ` · ${platform.links.length} 条`}</summary>{historyState[platform.id] === "loaded" ? <ol className="mt-3 space-y-3">{platform.links.map(link => <li key={link.id} className="border-l border-border pl-3"><p>v{link.version} · {link.action === "attach" ? "关联" : "解除"} · {formatMoment(link.provenance.created_at)}</p><p>兼容范围：{link.compatibility ?? "待确认"} · 平台版本：{link.platform_version ?? "待确认"}</p><p className="subtle">{link.reason} · {link.provenance.origin === "ai_draft" ? "小Pai起草，经本人确认" : "人工确认"}</p></li>)}</ol> : <p role="status" className="subtle mt-3">正在读取版本记录…</p>}</details>
       </article>;
     })}</div>}
     {linkCursor && <Button variant="outline" className="mt-4" disabled={!editable} onClick={() => void more("links")}>加载更多关联</Button>}

@@ -12,3 +12,12 @@ export function searchHref(item: SearchItem): string | null {
   if (item.kind === "product" && item.product_id === item.id) return `?${new URLSearchParams({ area: "category", category: item.category_id, bench: "products", view: "overview", product: item.id })}`;
   return null;
 }
+
+/** U13: with 全部对象 each kind is searched on its own and shown in this order, so one project is not buried under thirty proposals. */
+export const groupedKinds = ["project", "product", "category", "proposal"] as const satisfies readonly Exclude<SearchKind, "all">[];
+export const groupSize = 5;
+/** Typing searches by itself once the text can name something: two characters, or one that is not plain ASCII (一个汉字). */
+export function searchReady(query: string): boolean {
+  const q = query.trim();
+  return q.length >= 2 || /[^\x00-\x7f]/.test(q);
+}

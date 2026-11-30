@@ -65,7 +65,9 @@ def other_session(store, scope, payload, readers):
         access = manifests(session, sendable, consumer=run) if sendable else {}
         states = classify(session, access, consumer=run) if sendable else {}
         consumer = scope_for_run(run)
-        clarified = clarifications(session, sendable)
+        clarified = clarifications(session, [
+            row for row in sendable if states[str(row.id)] != "hidden"
+        ])
         turns = []
         for row in selected:
             if row not in sendable:

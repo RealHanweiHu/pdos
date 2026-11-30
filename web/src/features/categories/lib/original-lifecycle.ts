@@ -1,3 +1,4 @@
+import { formatMoment } from "@/lib/format-time";
 export type LifecycleAction = "quarantine" | "restore";
 export type LifecycleIntent = {
   id: string; action: string; state: string; revision: number; recovery_required: boolean;
@@ -58,7 +59,7 @@ const booleanOrNull = (value: unknown) => typeof value === "boolean" ? value : n
 const positiveInteger = (value: unknown): value is number => typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 const stringList = (value: unknown) => Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
 export function lifecycleReason(value: string): string { return reasonNames[value] ?? "当前保护事实或操作依据仍需核对。"; }
-export function lifecycleTime(value: string | null | undefined): string { return value && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString("zh-CN", { hour12: false }) : "尚未核实"; }
+export function lifecycleTime(value: string | null | undefined): string { return value && Number.isFinite(Date.parse(value)) ? formatMoment(value) : "尚未核实"; }
 export function awareTimestamp(value: string): boolean { return /T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/i.test(value) && Number.isFinite(Date.parse(value)); }
 export function canonicalLifecycleTime(value: unknown): string | null {
   if (typeof value !== "string" || !awareTimestamp(value)) return null;

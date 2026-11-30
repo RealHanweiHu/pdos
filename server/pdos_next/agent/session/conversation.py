@@ -1,6 +1,7 @@
 """Private task memory rebuilt from actual linked Runs, never from browser transcripts."""
 
 import re
+from collections import defaultdict, deque
 from heapq import nlargest
 from types import SimpleNamespace
 from uuid import UUID, uuid5
@@ -290,25 +291,29 @@ def _answer_text(question, value):
 
 
 def clarifications(session, runs):
-    """D742, P187: what each turn asked the owner mid-run, and the owner's own answer.
+    """D742: answered questions and applied mid-run corrections in human input order."""
+    from .steering import applied_inputs
 
-    A later turn otherwise sees only the goal and the final summary, so a question
-    already answered gets asked again. An answer row is paired with the exact question
-    event it answered (``record_answers`` keys it ``uuid5(event.id, "answer")``); steers,
-    adoption receipts and unpaired rows are left out. Returned as outcome notes, so a
-    hidden turn shows none of it and the context schema stays unchanged.
-    """
-    notes = {}
-    for entry, event in _answered_events(session, [row.id for row in runs]):
+    ids = [row.id for row in runs]
+    if not ids:
+        return {}
+    questions = defaultdict(lambda: deque(maxlen=CLARIFICATIONS_PER_TURN))
+    steers = defaultdict(lambda: deque(maxlen=CLARIFICATIONS_PER_TURN))
+    for entry, event in _answered_events(session, ids):
         for question in event.body.get("questions") or []:
             if not isinstance(question, dict) or question.get("id") not in entry.answers:
                 continue
             answer = _answer_text(question, entry.answers[question["id"]])
             if answer and question.get("question"):
-                notes.setdefault(entry.run_id, []).append(
-                    f"本轮问过你：{_clip(question['question'])} 你的回答：{_clip(answer)}"
-                )
-    return {key: value[-CLARIFICATIONS_PER_TURN:] for key, value in notes.items()}
+                note = f"本轮问过你：{_clip(question['question'])} 你的回答：{_clip(answer)}"
+                questions[entry.run_id].append((entry.created_at, entry.id, note))
+    for entry in applied_inputs(session, ids):
+        note = f"你在本轮处理中补充：{_clip(entry.answers['text'])}"
+        steers[entry.run_id].append((entry.created_at, entry.id, note))
+    return {
+        key: [row[2] for row in sorted([*questions[key], *steers[key]], key=lambda row: row[:2])]
+        for key in questions.keys() | steers.keys()
+    }
 
 
 def _answered_events(session, ids):
@@ -335,7 +340,7 @@ def _answered_events(session, ids):
             select(AgentInput).where(AgentInput.run_id.in_(ids), AgentInput.id.in_(list(asked)))
             .order_by(AgentInput.created_at, AgentInput.id)
         )
-        if isinstance(entry.answers, dict)
+        if isinstance(entry.answers, dict) and entry.run_id == asked[entry.id].run_id
     ]
 
 
@@ -452,7 +457,8 @@ def memory(
     # Directory lines stay one line; their questions are read through conversation.history.
     clarified = clarifications(session, [
         row for index, row in enumerate(selected)
-        if row.id not in quotes and not (layered and index >= RECENT_TURNS)
+        if row.id not in quotes and states[str(row.id)] != "hidden"
+        and not (layered and index >= RECENT_TURNS)
     ])
     turns = []
     for index, row in enumerate(selected):

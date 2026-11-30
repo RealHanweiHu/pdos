@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDay, formatMoment } from "@/lib/format-time";
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowClockwise, ArrowsLeftRight, CalendarBlank, CalendarCheck, CaretDown, CaretRight, CaretUp, CheckCircle, Circle, CircleHalf, ClipboardText, Columns, DotsThree, List, ListChecks, MagnifyingGlass, Notebook, PencilSimpleLine, Plus, ShieldWarning, Sparkle, X, XCircle } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,7 @@ import { Person } from "@/components/ui/list-rows";
 import { OverflowMenu } from "@/components/ui/overflow-menu";
 import { useCreateIntent } from "@/features/shell/use-create-intent";
 import { blankWorkLocal, mergeWorkOutcomes, newWorkCommand, parseWorkPayload, parseWorkSources, readProjectWork, restoreWorkLocal, runProjectWorkRequest, taskActions, workOperationNames, workPreviewCurrent, workStorageKey, workG0Ref, type ProjectWorkApi, type ProjectWorkView, type WorkCheck, type WorkDraft, type WorkG0OpenItem, type WorkLocal, type WorkOperation, type WorkOutcome, type WorkPayload, type WorkPending, type WorkPrepared, type WorkResult, type WorkScope, type WorkTask, type WorkSource } from "@/lib/project-work";
-import type { Project, ProjectList } from "@/lib/project-plan-view";
+import { planTaskStage, type Project, type ProjectList } from "@/lib/project-plan-view";
 import { ProjectCommitments } from "./project-commitments";
 import { ProjectCoordination } from "./project-coordination";
 import { WorkSourcePicker } from "./work-source-picker";
@@ -21,6 +22,7 @@ import { ProjectRisks } from "./project-risks";
 import { ExportButton } from "@/features/exports/export-button";
 import type { browserApi } from "@/lib/browser-api";
 import { ObjectComments, type ActivityEvent } from "./discussion-thread";
+import { projectWorkspaceHref } from "@/lib/project-workspace-navigation";
 import { exportHref } from "@/features/exports/lib/export-download";
 import { DisplayMenu, FilterChip, FilterMenu, SaveViewMenu, ViewMenu } from "./task-view/controls";
 import { ToolbarMenu } from "./task-view/toolbar-menu";
@@ -42,8 +44,9 @@ function localNow() { return localDateTimeInput(new Date()); }
 function toLocalDateTimeInput(value: string) { if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return `${value}T00:00`; const d = new Date(value); return Number.isFinite(d.getTime()) ? localDateTimeInput(d) : ""; }
 function localInstant(value: string | undefined) { return value && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(value) ? new Date(value).toISOString() : value; }
 // Dates read in words: "10月20日" this year, with the year otherwise; instants as "10/20 14:30".
-const dayLabel = (value: string | null | undefined, withYear = false) => { if (!value) return ""; const at = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00`) : new Date(value); if (!Number.isFinite(at.getTime())) return value.slice(0, 10); return at.toLocaleDateString("zh-CN", withYear || at.getFullYear() !== new Date().getFullYear() ? { year: "numeric", month: "long", day: "numeric" } : { month: "long", day: "numeric" }); };
-const shortTime = (value: string) => { const at = new Date(value); return Number.isFinite(at.getTime()) ? at.toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }) : value; };
+// D799: every date and time on this page goes through the shared formatter (viewer's zone).
+const dayLabel = (value: string | null | undefined, withYear = false) => value ? formatDay(value, { form: withYear ? "long" : "short", empty: value.slice(0, 10) }) : "";
+const shortTime = (value: string) => formatMoment(value, { empty: value });
 // A date is overdue once its whole day has passed and the work is still open.
 const overdue = (value: string | null | undefined, state: string) => { if (!value || ["completed", "cancelled"].includes(state)) return false; const at = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T23:59:59`).getTime() : Date.parse(value); return Number.isFinite(at) && at < Date.now(); };
 const resultWords: Record<string, string> = { present: "已提供", partial: "部分提供", missing: "尚缺" };
@@ -51,19 +54,19 @@ const checkWords: Record<string, string> = { accepted: "验收通过", rejected:
 const commitmentWords: Record<string, string> = { superseded: "已被新承诺替代", released_by_reassignment: "因改派解除", released_by_cancellation: "因任务取消失效" };
 type SidePanel = "changes" | "risks" | "fulfillment" | "updates";
 const panelTitles: Record<SidePanel, string> = { changes: "改派与合并", risks: "风险跟进", fulfillment: "核对承诺履行", updates: "周报记录" };
-const timeLabel = (value: string, timeZone?: string) => { const at = new Date(value); if (!Number.isFinite(at.getTime())) return value; try { return at.toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short", timeZone }); } catch { return at.toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" }); } };
+const timeLabel = (value: string) => formatMoment(value, { form: "long", empty: value });
 // After a return the earlier submission is the starting point, so only the gaps need filling.
 function draftFor(task?: WorkTask): WorkDraft { return { mergeFrom:"[]", splitInto:"[]", action:"edit", title: task?.title ?? "", goal: task?.goal ?? "", outcomes: json(task?.outcomes ?? [{ key: "outcome-1", text: "", required: true }]), sources: json(task?.sources ?? []), reason: "", assignee: task?.assignee_id ?? "", recipient: task?.recipient_id ?? "", outcomeKeys: json(task?.outcomes.map(row => row.key) ?? []), promisedAt: "", timezone: zone(), actualAt: localNow(), replaces: "", decision: "", results: json(task?.outcomes.map(row => { const earlier = task.submission?.results.find(value => value.key === row.key); return earlier ? { key: row.key, text: earlier.text, status: earlier.status, sources: earlier.sources ?? [] } : { key: row.key, text: "", status: "missing", sources: [] }; }) ?? []), checks: json(task?.outcomes.map(row => ({ key: row.key, decision: "unknown", reason: "" })) ?? []), factSummary: "", nextSteps: "", taskRefs: "[]", planTask: "", g0OpenItem: task?.g0_open_item ? json(task.g0_open_item) : "" }; }
 function draftPayload(local: WorkLocal, task: WorkTask | undefined, scope: WorkScope): WorkPayload {
   const d = local.draft, g0 = d.g0OpenItem ? JSON.parse(d.g0OpenItem) : null;
   const nativeTask = !!task && ((workG0Ref(task.g0_open_item) && local.operation.startsWith("work.task."))
     || !!task.checked_plan_source && local.operation !== "work.status_update.create");
-  const base = { project_id: scope.projectId, sources: parseWorkSources(d.sources ?? "[]", !(local.operation === "work.task.create" && (workG0Ref(g0) || !!d.planTask)) && !nativeTask), reason: d.reason ?? "" }, target = task ? { id: task.id, revision: task.revision } : null;
+  const base = { project_id: scope.projectId, sources: parseWorkSources(d.sources ?? "[]", !(local.operation === "work.task.create" && (workG0Ref(g0) || !!d.planTask)) && !nativeTask), reason: (d.reason ?? "").trim() || (local.operation === "work.task.assign" ? "项目负责人分派任务" : "") }, target = task ? { id: task.id, revision: task.revision } : null;
   let payload: Record<string, unknown>;
   switch (local.operation) {
     case "work.task.create": payload = { ...base, title: d.title, goal: d.goal, outcomes: JSON.parse(d.outcomes ?? "[]"), plan_task: d.planTask ? JSON.parse(d.planTask) : null, ...(d.npiTemplate ? { npi_template: JSON.parse(d.npiTemplate) } : {}), g0_open_item: g0 }; break;
     case "work.task.revise": payload = {...base, task:target, action:d.action ?? "edit", ...(d.action === "merge" ? {merge_from:JSON.parse(d.mergeFrom ?? "[]"),...(array<unknown>(d.outcomeLinks,[]).length?{outcome_links:JSON.parse(d.outcomeLinks!)}:{})} : {}), ...(d.action === "split" ? {split_into:JSON.parse(d.splitInto ?? "[]")} : {}), ...(["cancel","split"].includes(d.action ?? "edit") ? {} : {title:d.title,goal:d.goal,outcomes:JSON.parse(d.outcomes ?? "[]")})}; break;
-    case "work.task.assign": payload = { ...base, task: target, assignee_id: d.assignee, recipient_id: d.recipient }; break;
+    case "work.task.assign": payload = { ...base, task: target, assignee_id: d.assignee, recipient_id: d.recipient || scope.principalId }; break;
     case "work.task.accept":
       if (d.datePending !== "yes" && !d.promisedAt) throw new Error("请选择承诺日期或日期待定。");
       payload = { ...base, task: target, ...(d.datePending === "yes" ? {} : {
@@ -109,6 +112,10 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
   // D671: the acceptance also confirms my matching commitments, each saved as its own review.
   const [syncFulfillment, setSyncFulfillment] = useState(true);
   const syncPlan = useRef<{ commandId: string; taskId: string; ids: string[]; payload: ReviewForSync } | null>(null);
+  // U14 (D808): an executor chosen while creating the task. Creating and assigning stay two
+  // named commands; this only carries the choice across so the person is not sent to find the
+  // new task and pick 分派 again.
+  const assignNext = useRef<{ commandId: string; assignee: string; recipient: string } | null>(null);
   const [hydrated, setHydrated] = useState(false), [storageOk, setStorageOk] = useState(false), [busy, setBusy] = useState(false), [denied, setDenied] = useState(false);
   const [attempt, setAttempt] = useState(0), [notice, setNotice] = useState(""), [error, setError] = useState(""), [prepared, setPrepared] = useState<WorkPrepared | null>(null);
   const [reading, setReading] = useState<{ api: ProjectWorkApi; attempt: number; version: number; data: ProjectWorkView | null; error: string } | null>(null);
@@ -157,11 +164,14 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
   async function run(pending: WorkPending, autoConfirm = false) {
     if (lock.current || !alive.current || !storageOk || denied) return;
     lock.current = true; setBusy(true); setError(""); const generation = epoch.current, active = () => alive.current && generation === epoch.current;
+    let follow: { taskId: string; assignee: string; recipient: string } | null = null;
     try {
       const result = await runProjectWorkRequest(api, pending, scope, step => { if (!active()) return; persist({ ...localRef.current, pending: step, receipt: null, completed: null }); }, active, autoConfirm);
       if (!active() || !result) return;
       if (result.stage === "preview") { setPrepared(result.prepared); setNotice("请确认后保存。"); }
       else { persist({ ...localRef.current, pending: null, receipt: result.receipt, completed: result.command }); setPrepared(null); setNotice("已保存。"); setFlash(`${result.receipt.operation}:${result.receipt.id}`);
+        const chosen = assignNext.current; assignNext.current = null;
+        if (chosen && chosen.commandId === result.command.command_id && result.receipt.operation === "work.task.create") follow = { taskId: result.receipt.subject_id, assignee: chosen.assignee, recipient: chosen.recipient };
         const plan = syncPlan.current; syncPlan.current = null;
         if (plan && plan.commandId === result.command.command_id && result.receipt.operation === "work.task.review") {
           try { const outcome = await syncCommitmentFulfillment(api, scope, plan.taskId, plan.ids, plan.payload, active); if (active()) setNotice(syncNotice(outcome)); }
@@ -170,6 +180,20 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
         setAttempt(value => value + 1); try { await onRefresh?.(); } catch { if (active()) setNotice("已保存，列表稍后刷新，请勿重复提交。"); } }
     } catch (failure) { if (active()) { const e = failure as Error & { status?: number }; if ([401, 403].includes(e.status ?? 0)) clearPrivate(e.message); else { setError(e.message); setNotice(pending.stage === "execute" || localRef.current.pending?.stage === "execute" ? "还不确定是否保存成功，请重试这次提交。" : "还没有完成确认，填写内容已保留。"); } } }
     finally { if (active()) { lock.current = false; setBusy(false); } }
+    if (follow && active()) await assignCreated(follow, active);
+  }
+  /** Prepare 分派 for the task just created; the person still confirms it in the usual preview. */
+  async function assignCreated(follow: { taskId: string; assignee: string; recipient: string }, active: () => boolean) {
+    try {
+      const fresh = await readProjectWork(api, { categoryId, productId, projectId, principalId });
+      if (!active()) return;
+      const created = fresh.tasks.find(row => row.id === follow.taskId);
+      if (!created) throw new Error("刚创建的任务还没有读回");
+      const nextLocal: WorkLocal = { ...localRef.current, operation: "work.task.assign", taskId: created.id, draft: { ...draftFor(created), assignee: follow.assignee, recipient: follow.recipient, reason: "创建任务时一并分派" }, receipt: null, completed: null };
+      const command = newWorkCommand(scope, fresh.product_revision ?? productRevision, "work.task.assign", draftPayload(nextLocal, created, scope), created);
+      const pending: WorkPending = { stage: "inputs", command };
+      if (saveEvent({ ...nextLocal, pending })) await run(pending);
+    } catch (failure) { if (active()) setNotice(`任务已创建，分派还没有准备好：${(failure as Error).message}。可以在这条任务上选“分派”继续。`); }
   }
   function quickAct(operation: "work.task.start" | "work.task.accept", selected: WorkTask) {
     if (!editable || !taskActions(selected, principalId, data?.project.owner_id ?? "").includes(operation)) return;
@@ -200,7 +224,7 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
       setError((failure as Error).message);
     }
   }
-  function start() { if (!editable || !mayAct) return; if (local.operation === "work.task.review" && !["accepted", "returned"].includes(local.draft.decision ?? "")) { setError("请先选择本次决定：验收通过或退回修改。"); return; } try { const command = newWorkCommand(scope, data?.product_revision ?? productRevision, local.operation, draftPayload(local, task, scope), task), pending: WorkPending = { stage: "inputs", command }; if (saveEvent({ ...localRef.current, pending, receipt: null, completed: null })) void run(pending); } catch (failure) { setError((failure as Error).message); } }
+  function start() { if (!editable || !mayAct) return; if (local.operation === "work.task.review" && !["accepted", "returned"].includes(local.draft.decision ?? "")) { setError("请先选择本次决定：验收通过或退回修改。"); return; } try { const command = newWorkCommand(scope, data?.product_revision ?? productRevision, local.operation, draftPayload(local, task, scope), task), pending: WorkPending = { stage: "inputs", command }; assignNext.current = local.operation === "work.task.create" && local.draft.assignee ? { commandId: command.command_id, assignee: local.draft.assignee, recipient: local.draft.recipient || principalId } : null; if (saveEvent({ ...localRef.current, pending, receipt: null, completed: null })) void run(pending); } catch (failure) { setError((failure as Error).message); } }
   function confirm() { if (!prepared || busy || !workPreviewCurrent(prepared)) { setError("确认已过期，请重新确认。"); return; } const pending: WorkPending = { stage: "execute", command: prepared.command };
     const syncable = prepared.command.operation === "work.task.review" ? syncableCommitments(data?.commitments ?? [], task, principalId, prepared.command.payload) : [];
     syncPlan.current = syncFulfillment && syncable.length && task ? { commandId: prepared.command.command_id, taskId: task.id, ids: syncable.map(row => row.id), payload: structuredClone(prepared.command.payload) } : null; if (saveEvent({ ...localRef.current, pending, receipt: null, completed: null })) { setPrepared(null); void run(pending); } }
@@ -225,6 +249,11 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
   // ⌘K 的“新建任务”只打开这里同一个新建表单；保存仍由本人在表单中操作。办理中或无写入资格时丢弃该意图。
   useCreateIntent("task", view !== "tasks" ? "pending" : editable ? "ready" : !hydrated || (!data && !readError && !denied) ? "pending" : "unavailable", () => select("work.task.create"));
   const members = data?.members ?? [], name = (identity: string | null) => identity ? members.find(row => row.id === identity)?.name ?? identity : "尚未指定";
+  // 分派时只让选服务器会接受的人：计划任务由某个角色负责时，执行人须在团队里担任该角色（走查 PJ1、PJ2）。
+  const assignRole = task ? data?.task_roles?.[task.id] : undefined;
+  const assignees = members.filter(v => v.can_write).map(v => ({ ...v, blocked: !assignRole || v.team_roles === undefined ? "" : v.team_roles === null ? "未加入团队" : v.team_roles.includes(assignRole.key) ? "" : `未担任${assignRole.name}` })).sort((a, b) => Number(!!a.blocked) - Number(!!b.blocked));
+  // 计划任务和立项固定事项自带来源，分派时不用再登记依据。
+  const assignHasBasis = local.operation === "work.task.assign" && !!task && (!!task.checked_plan_source || !!task.g0_open_item);
   const d = local.draft, itemOutcomes = array<WorkOutcome>(d.outcomes, []), resultRows = array<WorkResult>(d.results, []), checkRows = array<WorkCheck>(d.checks, []), taskRefs = array<{ id: string; revision: number }>(d.taskRefs, []);
   const updateResult = (index: number, changes: Partial<WorkResult>) => change("results", json(resultRows.map((row, i) => i === index ? { ...row, ...changes } : row)));
   const updateCheck = (index: number, changes: Partial<WorkCheck>) => change("checks", json(checkRows.map((row, i) => i === index ? { ...row, ...changes } : row)));
@@ -257,7 +286,9 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
       const item = remaining.pop()!;
       if (inspected.has(item.id)) continue;
       inspected.add(item.id);
-      for (const key of linkedPlan(item)?.forecast.stage_keys ?? []) keys.add(key);
+      // PJ6: the task's own stage. `stage_keys` also lists every later stage that depends on it.
+      const linked = linkedPlan(item);
+      if (linked && planTaskStage(linked.forecast)) keys.add(planTaskStage(linked.forecast));
       for (const ref of item.merged_from ?? []) {
         const source = data?.tasks.find(task => task.id === ref.id);
         if (source) remaining.push(source);
@@ -267,7 +298,7 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
   };
   const matchesStage = (keys: string[]) => !phaseFilter || keys.includes(phaseFilter);
   const visibleTasks = (data?.tasks ?? []).filter(row => matchesStage([row.npi_template?.phase_id ?? "", ...linkedPlanStages(row)]) && matches(row.title) && (!ownerFilter || (ownerFilter === "unassigned" ? !row.assignee_id : row.assignee_id === ownerFilter)) && (!stateFilter || row.state === stateFilter) && (!sourceFilter || taskSource(row) === sourceFilter));
-  const planTasks = currentPlanTasks.filter(row => matchesStage(row.forecast.stage_keys ?? []) && !data?.tasks.some(task => task.plan_task && (row.lineage_ids ?? [row.id]).includes(task.plan_task.id)) && matches(row.forecast.title) && (!ownerFilter || ownerFilter === "unassigned") && (!stateFilter || stateFilter === "planned") && (!sourceFilter || "plan" === sourceFilter));
+  const planTasks = currentPlanTasks.filter(row => matchesStage([planTaskStage(row.forecast)]) && !data?.tasks.some(task => task.plan_task && (row.lineage_ids ?? [row.id]).includes(task.plan_task.id)) && matches(row.forecast.title) && (!ownerFilter || ownerFilter === "unassigned") && (!stateFilter || stateFilter === "planned") && (!sourceFilter || "plan" === sourceFilter));
   const taskDates = (row: WorkTask) => {
     const commitments = data?.commitments.filter(value => value.task_id === row.id && value.status === "current" && value.promised_at).map(value => value.promised_at!).sort() ?? [];
     const g0 = data?.g0_open_items?.find(item => item.id === row.g0_open_item?.id);
@@ -390,10 +421,12 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
         <div><dt>成果接收人</dt><dd>{person(row.recipient_id)}</dd></div>
         <div><dt>来源</dt><dd title={row.authorship ? (row.authorship.confirmed_by ? "小Pai 起草，项目负责人已确认" : "小Pai 创建") : undefined}>{sourceLabel(row)}{row.authorship && <span className={styles.unset}>{row.authorship.confirmed_by ? " · 小Pai 起草" : " · 小Pai 创建"}</span>}</dd></div>
         <div><dt>阶段</dt><dd>{phase || <span className={styles.unset}>未关联</span>}</dd></div>
+        {row.time_basis?.baseline_finish || row.time_basis?.forecast_finish || dated.length > 0 || row.actual_start ? <>
         <div><dt>基线</dt><dd>{row.time_basis?.baseline_finish ? dayLabel(row.time_basis.baseline_finish, true) : <span className={styles.unset}>{row.time_basis ? "无" : "未知"}</span>}</dd></div>
         <div><dt>预测</dt><dd title={calendar || undefined}>{row.time_basis?.forecast_finish ? dayLabel(row.time_basis.forecast_finish, true) : <span className={styles.unset}>未知</span>}</dd></div>
         <div><dt>承诺</dt><dd>{dated[0] ? <span data-overdue={overdue(dated[0], row.state) || undefined} className={styles.dateValue}>{dayLabel(dated[0], true)}</span> : <span className={styles.unset}>{promises.length ? "未知" : "未承诺"}</span>}{promiseLate && <span className={styles.warn}>预测更晚</span>}</dd></div>
         <div><dt>实际开始</dt><dd>{row.actual_start ? <span title={`${timeLabel(row.actual_start.at)}（${row.actual_start.original_timezone}）`}>{dayLabel(row.actual_start.at, true)}</span> : <span className={styles.unset}>未登记</span>}</dd></div>
+        </> : <div className={styles.wide}><dt>排期</dt><dd>{promises.length ? "承诺日期待定" : "暂无可见日期"} · <a href={projectWorkspaceHref(categoryId, productId, projectId, "plan")}>查看项目计划</a></dd></div>}
         <div className={styles.wide}><dt>关联计划任务</dt><dd>{row.plan_task ? linkedPlan(row)?.forecast.title ?? "已关联" : <span className={styles.unset}>未关联</span>}</dd></div>
         {related.length > 0 && <div className={styles.wide}><dt>关联任务</dt><dd className={styles.related}>{related}</dd></div>}
       </dl>
@@ -419,13 +452,13 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
   </div>;
   const taskRowContent = (row: WorkTask) => <><TaskStateIcon state={row.state} label={states[row.state]}/><span className={styles.taskTitle}>{row.title}</span><span className={styles.rowMeta}><span className={styles.propSource}>{sourceLabel(row)}</span><span className={styles.propPhase} title={phaseText(row) || undefined}>{phaseText(row)}</span><span className={styles.propOwner}><Person name={row.assignee_id ? name(row.assignee_id) : null}/></span>{dateCell(taskDates(row)?.value, `${taskDates(row)?.kind ?? ""}日期`, row.state)}</span></>;
   const rowNodes = data ? [
-          ...planTasks.map(row => <details className={styles.taskRow} key={row.id}><summary className={styles.taskSummary}><TaskStateIcon state="planned" label="已排入计划"/><span className={styles.taskTitle}>{row.forecast.title}</span><span className={styles.rowMeta}><span className={styles.propSource}>计划任务</span><span className={styles.propPhase}>{planTaskStageNames(row.forecast.stage_keys).replace(/^—$/, "")}</span><span className={styles.propOwner} title={row.forecast.resolved_assignee_id ? `建议 ${name(row.forecast.resolved_assignee_id)}` : "待指定"}><Person name={row.forecast.resolved_assignee_id ? name(row.forecast.resolved_assignee_id) : null}/></span>{dateCell(row.forecast.latest_finish, "预测完成", "planned")}</span></summary>{planRowDetail(row)}</details>),
+          ...planTasks.map(row => <details className={styles.taskRow} key={row.id}><summary className={styles.taskSummary}><TaskStateIcon state="planned" label="已排入计划"/><span className={styles.taskTitle}>{row.forecast.title}</span><span className={styles.rowMeta}><span className={styles.propSource}>计划任务</span><span className={styles.propPhase}>{planTaskStageNames(planTaskStage(row.forecast) ? [planTaskStage(row.forecast)] : []).replace(/^—$/, "")}</span><span className={styles.propOwner} title={row.forecast.resolved_assignee_id ? `建议 ${name(row.forecast.resolved_assignee_id)}` : "待指定"}><Person name={row.forecast.resolved_assignee_id ? name(row.forecast.resolved_assignee_id) : null}/></span>{dateCell(row.forecast.latest_finish, "预测完成", "planned")}</span></summary>{planRowDetail(row)}</details>),
           ...visibleTasks.map(row => view === "tasks" ? <button type="button" className={`${styles.taskRow} ${styles.taskSummary} ${styles.taskButton}`} key={row.id} onClick={() => setInspectedId(row.id)} aria-label={`查看任务：${row.title}，${states[row.state]}`} aria-current={row.id === inspectedId || undefined}>{taskRowContent(row)}</button> : <details className={styles.taskRow} key={row.id}><summary className={styles.taskSummary}>{taskRowContent(row)}</summary>{taskDetail(row)}</details>)
   ] : [];
   // Display options: order every layout the same way; only the list is grouped. Default keeps the read order.
   const stateOrder = ["planned", ...Object.keys(states)];
   const entries = [
-    ...(data ? planTasks : []).map(row => ({ key: row.id, title: row.forecast.title, date: row.forecast.latest_finish ?? null, state: "planned", owner: "unassigned", source: "plan", phase: row.forecast.stage_keys?.[0] ?? "", actual: false })),
+    ...(data ? planTasks : []).map(row => ({ key: row.id, title: row.forecast.title, date: row.forecast.latest_finish ?? null, state: "planned", owner: "unassigned", source: "plan", phase: planTaskStage(row.forecast), actual: false })),
     ...visibleTasks.map(row => ({ key: row.id, title: row.title, date: taskDates(row)?.value ?? null, state: row.state as string, owner: row.assignee_id ?? "unassigned", source: taskSource(row), phase: row.npi_template?.phase_id ?? linkedPlanStages(row)[0] ?? "", actual: true })),
   ].map((entry, index) => ({ ...entry, node: rowNodes[index] }));
   const { groupBy, sortBy, hidden } = taskView.display;
@@ -496,9 +529,15 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
  const selected=array<{id:string;revision:number}>(d.splitInto,[]).filter(ref=>ref.id!==row.id);
  change("splitInto",json(event.target.checked?[...selected,{id:row.id,revision:row.revision}]:selected));
  }}/>{row.title}</label>)}</fieldset>}{d.action === "merge" && <fieldset><legend>合并来源任务</legend>{data.tasks.filter(row=>row.id!==task?.id && ["proposed","assigned"].includes(row.state)).map(row=><label className={styles.inline} key={row.id}><input type="checkbox" checked={array<{id:string}>(d.mergeFrom,[]).some(ref=>ref.id===row.id)} onChange={event=>selectMergeTask(row.id,event.target.checked)}/>{row.title}</label>)}<p>当前任务接续合并后的成果，所选来源任务保留取消状态及指向本任务的关联。确认前请核对双方成果和来源。</p></fieldset>}</>}
-        {(local.operation === "work.task.create" || local.operation === "work.task.revise" && !["cancel","split"].includes(d.action ?? "edit")) && <>{local.draft.g0OpenItem && <p className={styles.note}>{currentG0 ? `接续原 G0 ${currentG0.kind === "risk" ? "风险" : "待办"}：${currentG0.title} · 固定决定 ${currentG0.decision_id}` : "原 G0 事项尚未读回或已变化，请刷新核对。"}{existingG0Task && "；本事项已有关联任务，请从原事项选中同一任务。"}</p>}<label>任务标题<input value={d.title ?? ""} onChange={e => change("title", e.target.value)}/></label><label>任务目标<textarea value={d.goal ?? ""} onChange={e => change("goal", e.target.value)}/></label><div><h4>成果定义</h4>{itemOutcomes.map((row, index) => <div className={styles.outcome} key={index}><input aria-label={`成果 ${index + 1} 标识`} value={row.key} onChange={e => change("outcomes", json(itemOutcomes.map((v, i) => i === index ? { ...v, key: e.target.value } : v)))}/><input aria-label={`成果 ${index + 1} 说明`} value={row.text} onChange={e => change("outcomes", json(itemOutcomes.map((v, i) => i === index ? { ...v, text: e.target.value } : v)))}/><label className={styles.inline}><input type="checkbox" checked={row.required} onChange={e => change("outcomes", json(itemOutcomes.map((v, i) => i === index ? { ...v, required: e.target.checked } : v)))}/>必需</label></div>)}<Button size="sm" variant="outline" type="button" onClick={() => change("outcomes", json([...itemOutcomes, { key: `outcome-${itemOutcomes.length + 1}`, text: "", required: true }]))}>添加成果定义</Button></div></>}
-        {local.operation === "work.task.assign" && <label>任务执行人<select value={d.assignee ?? ""} onChange={e => change("assignee", e.target.value)}><option value="">请选择执行人</option>{members.filter(v => v.can_write).map(v => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>}
-        {["work.task.assign", "work.commitment.accept"].includes(local.operation) && <label>成果 / 承诺接收人<select value={d.recipient ?? ""} onChange={e => change("recipient", e.target.value)}><option value="">请选择接收人</option>{members.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>}
+        {(local.operation === "work.task.create" || local.operation === "work.task.revise" && !["cancel","split"].includes(d.action ?? "edit")) && <>{local.draft.g0OpenItem && <p className={styles.note}>{currentG0 ? `接续原 G0 ${currentG0.kind === "risk" ? "风险" : "待办"}：${currentG0.title} · 固定决定 ${currentG0.decision_id}` : "原 G0 事项尚未读回或已变化，请刷新核对。"}{existingG0Task && "；本事项已有关联任务，请从原事项选中同一任务。"}</p>}<label>任务标题<input value={d.title ?? ""} onChange={e => change("title", e.target.value)}/></label><label>任务目标<textarea value={d.goal ?? ""} onChange={e => change("goal", e.target.value)}/></label><div><h4>成果定义</h4>{itemOutcomes.map((row, index) => <div className={styles.outcome} key={index}><span className={styles.outcomeIndex}>成果 {index + 1}</span><input aria-label={`成果 ${index + 1} 说明`} placeholder="交付什么，例如：结构方案评审记录" value={row.text} onChange={e => change("outcomes", json(itemOutcomes.map((v, i) => i === index ? { ...v, text: e.target.value } : v)))}/><label className={styles.inline}><input type="checkbox" checked={row.required} onChange={e => change("outcomes", json(itemOutcomes.map((v, i) => i === index ? { ...v, required: e.target.checked } : v)))}/>必需</label></div>)}<Button size="sm" variant="outline" type="button" onClick={() => change("outcomes", json([...itemOutcomes, { key: `outcome-${itemOutcomes.length + 1}`, text: "", required: true }]))}>添加成果定义</Button></div></>}
+        {local.operation === "work.task.create" && <>
+          <label>任务执行人（可选）<select value={d.assignee ?? ""} onChange={e => change("assignee", e.target.value)}><option value="">暂不分派</option>{members.filter(v => v.can_write).map(v => <option key={v.id} value={v.id}>{v.name}{v.id === principalId ? "（本人）" : ""}</option>)}</select></label>
+          {d.assignee && <label>成果接收人<select value={d.recipient || principalId} onChange={e => change("recipient", e.target.value)}>{members.map(v => <option key={v.id} value={v.id}>{v.name}{v.id === principalId ? "（本人）" : ""}</option>)}</select></label>}
+          <p className={styles.note}>{d.assignee ? "创建后直接进入分派确认，确认一次即可。完成期限由执行人承接时自己承诺。" : "不选执行人就只创建任务，之后可以在任务上分派。"}</p>
+        </>}
+        {local.operation === "work.task.assign" && <label>任务执行人<select value={d.assignee ?? ""} onChange={e => change("assignee", e.target.value)}><option value="">请选择执行人</option>{assignees.map(v => <option key={v.id} value={v.id} disabled={!!v.blocked}>{v.name}{v.blocked ? `（${v.blocked}）` : ""}</option>)}</select></label>}
+        {local.operation === "work.task.assign" && assignRole && <p className={styles.note}>{assignees.some(v => !v.blocked) ? `这项任务由“${assignRole.name}”角色负责，只能分派给团队里担任该角色的成员。` : `这项任务由“${assignRole.name}”角色负责，团队里还没有人担任。请先到“团队”加人并设为该角色。`}</p>}
+        {["work.task.assign", "work.commitment.accept"].includes(local.operation) && <label>成果 / 承诺接收人<select value={d.recipient || (local.operation === "work.task.assign" ? principalId : "")} onChange={e => change("recipient", e.target.value)}><option value="">请选择接收人</option>{members.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>}
         {local.operation === "work.task.accept" && <>
           <label>承诺日期（按本机时间）<input type="datetime-local" value={d.promisedAt ?? ""} disabled={d.datePending === "yes"} onChange={event => change("promisedAt", event.target.value)} /></label>
           <label className={styles.inline}><input type="checkbox" checked={d.datePending === "yes"} onChange={event => change("datePending", event.target.checked ? "yes" : "no")} />日期待定</label>
@@ -510,16 +549,23 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
         {local.operation === "work.task.submit" && resultRows.map((row, index) => <div className={styles.result} key={row.key}><h4>{task?.outcomes.find(v => v.key === row.key)?.text ?? row.key}</h4><label>成果内容<textarea value={row.text} onChange={e => updateResult(index, { text: e.target.value })}/></label><label>提供情况<select value={row.status} onChange={e => updateResult(index, { status: e.target.value as WorkResult["status"] })}><option value="present">已提供</option><option value="partial">部分提供</option><option value="missing">尚缺</option></select></label><p className={styles.note}>成果来源默认使用下方“任务依据”中选择的资料；请把成果文件先登记到项目文件，再在任务依据里选上。</p><details><summary>单独指定成果来源（高级）</summary><textarea aria-label={`${task?.outcomes.find(v => v.key === row.key)?.text ?? row.key} 成果来源 JSON`} value={json(row.sources)} onChange={e => { try { updateResult(index, { sources: JSON.parse(e.target.value) }); } catch { setError("成果来源 JSON 尚未完整，请粘贴完整引用。"); } }}/></details></div>)}
         {local.operation === "work.task.review" && <><label>本次决定<select value={d.decision ?? ""} onChange={e => change("decision", e.target.value)}><option value="" disabled>请选择（不设默认）</option><option value="accepted">验收通过</option><option value="returned">退回修改</option></select></label>{checkRows.map((row, index) => <div className={styles.result} key={row.key}><h4>{task?.outcomes.find(v => v.key === row.key)?.text ?? row.key}</h4><label>逐项核对<select value={row.decision} onChange={e => updateCheck(index, { decision: e.target.value as WorkCheck["decision"] })}><option value="unknown">未知 / 待核实</option><option value="accepted">满足并接收</option><option value="rejected">不满足</option></select></label><label>核对依据与原因<textarea value={row.reason} onChange={e => updateCheck(index, { reason: e.target.value })}/></label></div>)}</>}
         {local.operation === "work.status_update.create" && <><label>本期进展<textarea value={d.factSummary ?? ""} onChange={e => change("factSummary", e.target.value)}/></label><label>下一步<textarea value={d.nextSteps ?? ""} onChange={e => change("nextSteps", e.target.value)}/></label><div>引用任务当前版本{data.tasks.map(row => <label key={row.id} className={styles.inline}><input type="checkbox" checked={taskRefs.some(v => v.id === row.id)} onChange={e => change("taskRefs", json(e.target.checked ? [...taskRefs.filter(v => v.id !== row.id), { id: row.id, revision: row.revision }] : taskRefs.filter(v => v.id !== row.id)))}/>{row.title}</label>)}</div></>}
-        <label>说明<textarea value={d.reason ?? ""} onChange={e => change("reason", e.target.value)}/></label><WorkSourcePicker api={api} scope={scope} projectVisibility={data.project.visibility} disabled={!editable || !mayAct} value={array<WorkSource>(d.sources, [])} onChange={sources => change("sources", json(sources))}/>
-        <Button type="button" disabled={!editable || !mayAct} onClick={start}>{local.operation === "work.task.create" ? "保存任务草稿" : "下一步"}</Button>
+        <label>{local.operation === "work.task.assign" ? "说明（可选）" : "说明"}<textarea value={d.reason ?? ""} onChange={e => change("reason", e.target.value)}/></label>{!assignHasBasis && <WorkSourcePicker api={api} scope={scope} projectVisibility={data.project.visibility} disabled={!editable || !mayAct} value={array<WorkSource>(d.sources, [])} onChange={sources => change("sources", json(sources))}/>}
+        <Button type="button" disabled={!editable || !mayAct} onClick={start}>{local.operation === "work.task.create" ? (d.assignee ? "创建并分派" : "创建任务") : "下一步"}</Button>
       </fieldset>{!canWrite && <p className={styles.note}>你在本项目只能查看。</p>}{!mayAct && canWrite && <p className={styles.note}>{local.operation === "work.task.create" && !createG0Ready ? "原 G0 事项已关联任务、已变化或尚未读回，请从原事项选择同一任务或刷新核对。" : "这个任务现在不能执行这个操作。"}</p>}</section> : null;
+  // What an unfinished operation was about, so the person can tell it from the task they are looking at now.
+  const pendingSubject = (pending: WorkPending) => {
+    const ref = (pending.command.payload as { task?: { id?: string } }).task?.id;
+    const title = ref ? data?.tasks.find(row => row.id === ref)?.title : undefined;
+    return `${workOperationNames[pending.command.operation]}${title ? `「${title}」` : ""}还没有办完，`;
+  };
+  const messages = <>{error && <p className={styles.error} role="alert">{error}</p>}{notice && <p className={styles.notice} role="status">{notice}</p>}</>;
   const actionState = <>
-{local.pending && !denied && <section className={styles.pending} aria-label="已保留的原请求"><h3>{local.pending.stage === "execute" ? "还不确定是否已保存" : "还没有确认"}</h3><p>填写的内容已保留。</p><Button variant={prepared && local.pending.stage !== "execute" ? "outline" : "default"} disabled={busy || !storageOk} onClick={() => void run(local.pending!)}>{local.pending.stage === "execute" ? "重试提交" : "继续确认"}</Button>{local.pending.stage !== "execute" && !prepared && <Button variant="outline" disabled={busy || !storageOk} onClick={() => saveEvent({ ...localRef.current, pending: null })}>返回编辑</Button>}</section>}
+{local.pending && !denied && <section className={styles.pending} aria-label="还没有办完的操作"><h3>{local.pending.stage === "execute" ? "还不确定是否已保存" : "还没有确认"}</h3><p>{pendingSubject(local.pending)}填写的内容已保留。{local.pending.stage !== "execute" && "先继续确认或返回编辑，才能办理别的任务。"}</p><Button variant={prepared && local.pending.stage !== "execute" ? "outline" : "default"} disabled={busy || !storageOk} onClick={() => void run(local.pending!)}>{local.pending.stage === "execute" ? "重试提交" : "继续确认"}</Button>{local.pending.stage !== "execute" && !prepared && <Button variant="outline" disabled={busy || !storageOk} onClick={() => saveEvent({ ...localRef.current, pending: null })}>返回编辑</Button>}</section>}
     {prepared && !denied && <section className={styles.preview} role="dialog" aria-modal="false" aria-label="确认本次任务办理"><h3>确认{workOperationNames[prepared.command.operation]}</h3><dl><dt>任务</dt><dd>{task ? task.title : "周报"}</dd>{previewFacts(prepared.command.payload).map(([label, value]) => <Fragment key={label}><dt>{label}</dt><dd>{value}</dd></Fragment>)}</dl>{(() => { const syncable = prepared.command.operation === "work.task.review" ? syncableCommitments(data?.commitments ?? [], task, principalId, prepared.command.payload) : []; return syncable.length > 0 && <label className={styles.inline}><input type="checkbox" checked={syncFulfillment} disabled={busy} onChange={event => setSyncFulfillment(event.target.checked)}/>同时确认对我的 {syncable.length} 项承诺已履行（承诺履行另存一条回执）</label>; })()}<div className={styles.actions}><Button disabled={busy || !storageOk} onClick={confirm}><CheckCircle aria-hidden="true"/>确认保存</Button><Button variant="outline" disabled={busy || !storageOk} onClick={() => { if (saveEvent({ ...localRef.current, pending: null })) setPrepared(null); }}>返回编辑</Button></div></section>}
     {local.receipt && !denied && view === "all" && <p className={styles.success} role="status">已{workOperationNames[local.receipt.operation]}</p>}
   </>;
   return <div className={styles.root}>
-    {detailOpen && inspected && <DetailSheet title="任务详情" size="wide" onClose={() => setInspectedId(null)}>{taskDetail(inspected, "sheet", detailNav)}<ObjectComments key={inspected.id} api={api as typeof browserApi} scope={{ categoryId, productId, projectId }} subjectType="work_task" subjectId={inspected.id} onOpenRun={onOpenRun} events={activityEvents(inspected)} delegation={{ task: inspected, principalId, onDelegated: () => setAttempt(value => value + 1) }}/></DetailSheet>}
+    {detailOpen && inspected && <DetailSheet title="任务详情" size="wide" onClose={() => setInspectedId(null)}>{messages}{actionState}{taskDetail(inspected, "sheet", detailNav)}<ObjectComments key={inspected.id} api={api as typeof browserApi} scope={{ categoryId, productId, projectId }} subjectType="work_task" subjectId={inspected.id} onOpenRun={onOpenRun} events={activityEvents(inspected)} delegation={{ task: inspected, principalId, onDelegated: () => setAttempt(value => value + 1) }}/></DetailSheet>}
     {panel && data && !denied && <DetailSheet title={panelTitles[panel]} size={panel === "changes" || panel === "fulfillment" ? "wide" : "default"} onClose={() => setPanel(null)}>
       {panel === "changes" && <TaskChanges api={api} scope={scope} data={data} disabled={!editable} onSaved={refreshAll}/>}
       {panel === "risks" && <ProjectRisks api={api} scope={scope} readVersion={readVersion + attempt} onRefresh={refreshAll}/>}
@@ -583,7 +629,7 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
             const planned = lane.key === "pending" ? planTasks : [], actual = visibleTasks.filter(row => lane.states.includes(row.state));
             return <section className={styles.lane} key={lane.key} aria-label={lane.label}><header><h4>{lane.label}</h4><span>{planned.length + actual.length}</span></header>{taskRows.filter(row => [...planned, ...actual].some(task => task.id === row.key))}{!planned.length && !actual.length && <p className={styles.laneEmpty}>暂无任务</p>}</section>;
           })}</div>}
-        {layout !== "board" && visibleTasks.length === 0 && planTasks.length === 0 && plan && !plan.error && <p className={styles.empty}>暂无匹配任务</p>}
+        {layout !== "board" && visibleTasks.length === 0 && planTasks.length === 0 && plan && !plan.error && <p className={styles.empty}>{narrowed ? "暂无匹配任务" : "还没有任务。项目负责人采用计划或新建并分派后，任务会出现在这里。"}</p>}
         </div>
       </section>}
       {view === "all" && hasChanges ? <details className={styles.details}><summary>已承接任务的改派与合并</summary><TaskChanges api={api} scope={scope} data={data} disabled={!editable} onSaved={refreshAll}/></details> : null}
@@ -596,10 +642,9 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
       {view === "all" && <details className={styles.details}><summary>周报记录</summary>{updatesList}</details>}
     </>}
     {view !== "all" && showEditor && !denied ? <DetailSheet title={workOperationNames[local.operation]} onClose={() => { if (!busy) { setEditorOpen(false); onCloseEditor?.(); } }}>
-      {error && <p className={styles.error} role="alert">{error}</p>}{notice && <p className={styles.notice} role="status">{notice}</p>}
       {readError ? <div className={styles.error} role="alert"><p>项目任务读取失败：{readError}</p><Button size="sm" variant="outline" disabled={busy} onClick={() => setAttempt(value => value + 1)}>重新读取当前任务</Button></div> : !data && !local.pending && <p role="status">正在读取当前任务资料…</p>}
       {!storageOk && hydrated && <Button type="button" variant="outline" onClick={() => saveEvent(localRef.current)}>重试本机保存</Button>}
-      {editor}{actionState}
-    </DetailSheet> : actionState}
+      {editor}{messages}{actionState}
+    </DetailSheet> : !detailOpen && actionState}
   </div>;
 }

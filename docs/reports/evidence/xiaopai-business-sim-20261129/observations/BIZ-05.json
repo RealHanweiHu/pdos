@@ -1,0 +1,75 @@
+{
+  "id": "BIZ-05",
+  "area": "立项提案起草与人工确认落库 (proposal_drafting)",
+  "model": "MiniMax-M3",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "partial",
+  "seconds": 190.87,
+  "clarifications": [],
+  "confirmation": {
+    "confirmed": true,
+    "receipt_id": "2e312f61-bc72-4767-a89e-d8493ab6f6bd",
+    "subject_id": "c281c8f4-73d8-49ea-b765-ea225da34090"
+  },
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "1bbaedb4-8d16-4144-9df7-f99c841cc67f",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 287535,
+  "held_tokens": 0,
+  "cost_micro_usd": 61009,
+  "answer": "已按品类规格字典与边界生成《车载数显快充气泵 Pro》私有立项提案候选（待你确认保存）：含 5 个章节、3 条方案、6 条假设、5 条风险、5 个待确认问题；规格条目与商务目标待保存后按字典分批写入。\n\n（系统说明：这份回答的格式没有通过核对，其中的内容和引用未经系统核对。）",
+  "unfinished": [
+    "最终结构或引用尚未核对"
+  ],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "proposal_drafting",
+      "version": "0.2.5-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [],
+  "candidates": [
+    {
+      "type": "domain_candidate",
+      "kind": null,
+      "operation": "proposal.create",
+      "event_id": "3a10762b-e486-48c6-87a0-3edd09311478"
+    }
+  ],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 8
+}

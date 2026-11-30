@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDay, formatMoment } from "@/lib/format-time";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowClockwise, FileText, Plus, Trash } from "@phosphor-icons/react";
 import { originalLocation } from "@/lib/original-location";
@@ -17,6 +18,9 @@ type Props = { compact?: boolean; product: Product; principalId: string; sources
 type Pending = { command_id: string; idempotency_key: string; operation: "product.definition.draft"; product_id: string; expected_revision: number; source_read_set: { artifact_id: string; expected_revision: number }[]; payload: DefinitionPayload };
 type LocalDraft = { payload: DefinitionPayload; pending: Pending | null };
 const listFields = [ ["use_cases", "使用场景"], ["requirements", "要求"], ["constraints", "成本 / 市场 / 专业约束"], ["unknowns", "仍待确认的事项"], ["exclusions", "本轮排除范围"] ] as const;
+// 一个版本只显示一个状态；立项时固定的版本虽然不公开给整个品类，但评审人和项目团队能读（P229），不能写成“仅本人”（走查 PM11）。
+const definitionState = (item: { status: string; sealed: boolean }) => item.status === "published" ? "已发布" : item.sealed ? "立项定版" : "草稿";
+const definitionAudience = (item: { visibility: string; sealed: boolean }) => item.visibility === "category" ? "品类成员可读" : item.visibility === "audience" ? "指定评审人可读" : item.sealed ? "本人、评审人与项目团队可读" : "仅本人";
 const emptyPayload = (product: Product): DefinitionPayload => ({ title: `${product.name} · 定义草稿`, purpose: product.purpose, visibility: "private", parent_definition_id: null, expected_parent_revision: null, use_cases: [], requirements: [], constraints: [], unknowns: [], exclusions: [], sources: [], specs: [], change_reason: "" });
 const nullable = (value: string) => value.trim() || null;
 const lines = (value: string) => value.split("\n");
@@ -239,13 +243,13 @@ function DefinitionPanel({ product, principalId, sources, api, onSaved, onAccess
     </RetainedSheet>
     <div className="min-w-0">
       {loading ? <p role="status" className="subtle">正在读取定义版本…</p> : items.length === 0 ? <p className="product-panel-empty">还没有可见的定义版本。先核对原文，再保存首版草稿。</p> : <ul className="workspace-rows" aria-label="已保存定义">{items.map(item => <li key={item.id}><button type="button" className="workspace-row" aria-haspopup="dialog" onClick={() => setViewing({ id: item.id, open: true })}>
-        <span className="workspace-row-main"><span className="workspace-row-title">{item.title} · v{item.revision}</span><span className="workspace-row-sub">{item.specs.length} 项规格 · {item.visibility === "private" ? "仅本人" : item.visibility === "audience" ? "指定评审人" : "品类成员"} · {item.source_status === "current" ? `${item.sources.length} 条原文依据` : "原文需要重新核对"}</span></span>
-        <span className="workspace-row-meta">{isLatestDefinition(item, items) && <StatusChip tone="primary">当前</StatusChip>}<StatusChip tone={item.status === "published" ? "success" : "neutral"}>{item.status === "published" ? "已发布" : "草稿"}</StatusChip><time className="workspace-row-date" dateTime={item.created_at}>{new Date(item.created_at).toLocaleDateString("zh-CN")}</time></span>
+        <span className="workspace-row-main"><span className="workspace-row-title">{item.title} · v{item.revision}</span><span className="workspace-row-sub">{item.specs.length} 项规格 · {definitionAudience(item)} · {item.source_status === "current" ? `${item.sources.length} 条原文依据` : "原文需要重新核对"}</span></span>
+        <span className="workspace-row-meta">{isLatestDefinition(item, items) && <StatusChip tone="primary">当前</StatusChip>}<StatusChip tone={item.status === "published" ? "success" : "neutral"}>{definitionState(item)}</StatusChip><time className="workspace-row-date" dateTime={item.created_at}>{formatDay(item.created_at, { form: "long" })}</time></span>
       </button></li>)}</ul>}
       {hasMore && <p className="subtle mt-4">显示最近 100 个可见版本，更早的版本仍保留。</p>}
     </div>
     {viewing && <RetainedSheet size="default" open={viewing.open && !!viewed} title="定义详情" onClose={() => setViewing(current => current && { ...current, open: false })}>
-      {viewed && (item => <div className="min-w-0 space-y-4"><h2 className="break-words">{item.title} · v{item.revision}</h2><p className="subtle"><time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString("zh-CN")}</time> · 草稿 · {item.visibility === "private" ? "仅本人" : item.visibility === "audience" ? "指定评审人" : "品类授权成员"}{item.source_status !== "current" && " · 来源待重核"}</p>
+      {viewed && (item => <div className="min-w-0 space-y-4"><h2 className="break-words">{item.title} · v{item.revision}</h2><p className="subtle"><time dateTime={item.created_at}>{formatMoment(item.created_at)}</time> · {definitionState(item)} · {definitionAudience(item)}{item.source_status !== "current" && " · 来源待重核"}</p>
           <p className="break-words">{item.purpose}</p>{listFields.map(([key, label]) => item[key].length > 0 && <section key={key}><h4 className="subtle mb-1">{label}</h4><ul className="list-disc space-y-1 pl-5">{item[key].map((value, position) => <li className="break-words" key={position}>{value}</li>)}</ul></section>)}
           {item.specs.length > 0 && <section className="space-y-3"><h4 className="font-medium">规格与核对条件</h4>{item.specs.map(spec => <article key={spec.key} className="min-w-0 border-t border-border pt-3"><p className="break-words font-medium">{spec.parameter}</p><p className="my-2 break-words font-mono">{specificationValue(spec)}</p><p className="subtle">{natureLabels[spec.nature]} · 待专业确认 · {spec.owner_id === principalId ? "我负责" : spec.owner_id ? "有原负责人" : "负责人待定"}</p><p className="mt-2 break-words text-sm">依据：{spec.reason}</p><p className="subtle mt-1 break-words">条件：{spec.test_conditions.join("；") || "尚未明确"}</p><p className="subtle break-words">方法：{spec.method ?? "尚未明确"} · 判据：{spec.acceptance_criterion ?? "尚未明确"}</p></article>)}</section>}
           <details><summary className="cursor-pointer text-sm font-medium"><FileText className="mr-1 inline-block size-4"/>原文依据与版本</summary><ul className="mt-3 space-y-3">{item.sources.map(ref => <li key={referenceKey(ref)} className="min-w-0 border-l-2 border-border pl-3"><p className="subtle">{ref.title} · v{ref.expected_revision} · 第{ref.line}行 · {ref.status === "active" ? "当前来源有效" : "来源待重核"}</p><blockquote className="mt-1 break-words text-sm">{ref.quote}</blockquote></li>)}</ul></details>

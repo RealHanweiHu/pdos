@@ -337,6 +337,13 @@ def finish_batch(run, state, calls, answers, bindings):
     from .context_runtime import idle_progress, retrieval_progress
     from .working_state import build_working_state
 
+    previously_loaded = {skill["key"] for skill in state["loaded"]}
+    for key, hook in registry.skill_hooks.items():
+        if key in bindings and key not in previously_loaded:
+            for instruction in hook.on_prepare_messages(scope, state["goal"]):
+                messages.append(run.server_message("server_instruction", "runtime_state",
+                                                   {"instruction": instruction}, legacy=instruction))
+
     retrieval = {}
     # Counted for every main run, so the stall stop does not depend on the prompt
     # version; only the native prompts are also given D602's hint below.
@@ -363,7 +370,8 @@ def finish_batch(run, state, calls, answers, bindings):
         turn=state["turns"],
         tools_used=state["tools_used"] + len(calls),
         model_limit=budget.model_turns,
-        tool_limit=run.tool_allowance(state["model_skills"]),
+        # Progress describes the next turn, including any skill just loaded in this batch.
+        tool_limit=run.tool_allowance(bindings.values()),
         zero_gain_rounds=zero_gain,
         token_remaining=tokens(scope) if state["turns"] >= 4 and callable(tokens) else None,
         tool_results=history,

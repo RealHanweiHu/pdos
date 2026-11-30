@@ -5,7 +5,7 @@ It then supplies Context.agent_call_id to the common command and finishes in tha
 same UOW. Public Context/check_run/qualification integration remains a B7 owner task.
 """
 
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from pydantic import ValidationError
 from sqlalchemy import select
@@ -31,6 +31,26 @@ from pdos_next.errors import DomainError
 from . import private_drafts
 
 
+def run_artifact_ids(run) -> frozenset[UUID]:
+    from sqlalchemy import inspect as sa_inspect
+    from sqlalchemy.exc import NoInspectionAvailable
+
+    try:
+        if "read_sources" in sa_inspect(run).unloaded:
+            return frozenset()
+    except NoInspectionAvailable:
+        pass
+    sources = getattr(run, "read_sources", None) or ()
+    result = set()
+    for item in sources:
+        if isinstance(item, dict) and item.get("artifact_id"):
+            try:
+                result.add(UUID(str(item["artifact_id"])))
+            except (TypeError, ValueError):
+                continue
+    return frozenset(result)
+
+
 def scope_for_run(run):
     return RunScope(
         run.tenant_id,
@@ -45,6 +65,7 @@ def scope_for_run(run):
         run.private_context,
         frozenset(run.data_categories),
         tuple(run.customer_identities),
+        artifact_ids=run_artifact_ids(run),
         daily_reply=(run.versions or {}).get("reply_profile") == "daily-text/v1",
         trigger=run.trigger,
         project_id=getattr(run, "project_id", None),

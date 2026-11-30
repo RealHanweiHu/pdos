@@ -36,7 +36,9 @@ test("a finished answer shows how many memory records it used, read-only", async
   const calls = [];
   const v = view(async (path, body) => { calls.push({ path, body }); return usage; });
   const value = text(await v.settle());
-  assert.match(value, /用到了 2 条记忆/);
+  // P8: past work records and other sessions are not called "记忆"; that word is the settings page's own notes.
+  assert.match(value, /参考了 1 条以往工作记录、1 个其他会话的记录/);
+  assert.doesNotMatch(value, /条我的记忆|用到了/);
   assert.match(value, /2026-10-31 · 汽车充气泵 · 比较三家气泵供应商/);
   assert.match(value, /另外 1 个会话/); assert.match(value, /另有 1 条当前不可读/);
   assert.match(value, /不是回答依据/);
@@ -58,7 +60,7 @@ test("used notes are listed by zone and a purged note shows no text", async () =
     { note_id: "n2", zone: "aliases", kind_label: "叫法", text: "我说“气嘴”指气门嘴", changed_since: true },
     { note_id: "n3", zone: "background", deleted: true },
   ] })).settle());
-  assert.match(value, /用到了 4 条记忆/);
+  assert.match(value, /参考了 3 条我的记忆、1 条以往工作记录、1 个其他会话的记录/);
   assert.match(value, /口径 · 回答先给结论/);
   assert.match(value, /叫法 · 我说“气嘴”指气门嘴（之后已修改）/);
   assert.match(value, /已删除，正文已清除/);
@@ -70,7 +72,7 @@ test("team notes a run used are listed apart from the owner's own memory", async
     { note_id: "t2", revision: 1, zone: "background", kind_label: "关注点", statement: "评审必问跌落测试", anchor: { kind_label: "品类", title: null }, state: "withdrawn", changed_since: true },
   ] };
   const value = text(await view(async () => team).settle());
-  assert.match(value, /用到了 4 条记忆/);
+  assert.match(value, /参考了 1 条以往工作记录、1 个其他会话的记录、2 条团队备忘/);
   assert.match(value, /团队备忘 · 约定 · 给该客户的报告一律英文（项目 便携气泵）/);
   assert.match(value, /团队备忘 · 关注点 · 评审必问跌落测试（之后已停用或撤回）/);
 });

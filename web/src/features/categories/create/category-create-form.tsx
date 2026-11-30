@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { PencilSimple } from "@phosphor-icons/react";
@@ -215,7 +216,7 @@ export function CategoryCreateForm({ candidate, runId, disabled = false, api = p
       <p>你的权限：创建后你是品类负责人，可管理本品类的型号与立项提案，并为同事授权。</p>
       <p>小Pai权限：{preview.allow_xiaopai ? "随创建一并授予（可随时收回）" : "不授予"}</p>
       {preview.candidate && preview.candidate.sources.length > 0 && <><h4>随草案保存的来源</h4><SourceList sources={preview.candidate.sources}/></>}
-      <p className={styles.muted}>请在 {new Date(preview.expires_at).toLocaleString("zh-CN", { hour12: false })} 前确认。</p>
+      <p className={styles.muted}>请在 {formatMoment(preview.expires_at)} 前确认。</p>
     </section>}
     {!archived && <div className={styles.actions}>{preview
       ? <Button type="button" disabled={busy || disabled} onClick={() => void create()}>{busy ? "正在提交…" : attempted ? "再试一次" : "本人确认并创建品类"}</Button>

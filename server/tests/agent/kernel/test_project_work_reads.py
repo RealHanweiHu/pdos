@@ -242,6 +242,53 @@ def test_plan_and_team_reads_and_conversation_acl_dependencies(harness, monkeypa
     assert acl.dependency("project", harness.scope.project_id) in tdeps
 
 
+def test_project_status_read_passes_private_admission_and_closes_over_the_project(
+    harness, monkeypatch
+):
+    from pdos_next.domain.projects.cockpit import status as status_module
+
+    seen = []
+
+    def fake(session, ctx, product, project, *, include_private):
+        seen.append((product.id, project.id, include_private, ctx.requester_id))
+        return {
+            "version": "project-status/v1",
+            "project_id": str(project.id),
+            "project_revision": project.revision,
+            "product_id": str(product.id),
+            "next_node": {"delay_days": 9},
+        }
+
+    monkeypatch.setattr(status_module, "status", fake)
+    result = harness.port.call(harness.scope, {}, name="project.status.read")
+    assert result["next_node"]["delay_days"] == 9
+    assert seen == [
+        (harness.scope.product_id, harness.scope.project_id, False, harness.scope.requester_id)
+    ]
+    deps, _, unverified = acl.collect_call("project.status.read", {}, result, NS(id=uuid4()))
+    assert unverified is True
+    assert acl.dependency("project", harness.scope.project_id) in deps
+    with pytest.raises(DomainError):
+        harness.port.call(harness.scope, {"project_id": str(uuid4())}, name="project.status.read")
+
+
+def test_project_status_is_reachable_through_the_inspect_facade():
+    from pdos_next.agent.domain_bindings.primitive_facades import (
+        available_kinds,
+        unwrap_facade_request,
+    )
+
+    registry = default_registry()
+    project = NS(category_id=1, product_id=2, project_id=3, proposal_id=None, isolation="main",
+                 private_context=False, artifact_ids=())
+    category = NS(**{**vars(project), "product_id": None, "project_id": None})
+    assert "project_status" in available_kinds(registry, "workspace.inspect", project)
+    assert "project_status" not in available_kinds(registry, "workspace.inspect", category)
+    assert unwrap_facade_request("workspace.inspect", {"kind": "project_status"}) == (
+        "project.status.read", {}
+    )
+
+
 def test_active_first_task_context_query_orders_active_states_before_completed():
     ctx = NS(tenant_id=uuid4(), category_id=uuid4())
     project = NS(id=uuid4(), product_id=uuid4())

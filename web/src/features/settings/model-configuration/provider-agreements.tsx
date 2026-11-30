@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { agreementCategories, agreementPendingKey, matchAgreementReceipt, parseAgreementPending, validateAgreement, type Agreement, type AgreementCategory, type AgreementReading, type AgreementReceipt, type AgreementRequest } from "@/features/settings/lib/provider-agreements";
@@ -13,7 +14,7 @@ function localDate(value: string) {
   const date = new Date(value);
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 }
-function dateText(value: string) { return new Date(value).toLocaleString("zh-CN"); }
+function dateText(value: string) { return formatMoment(value); }
 function cacheText(value: boolean | null | undefined) { return value === true ? "允许" : value === false ? "关闭" : "未声明（按允许）"; }
 
 function Review({ request }: { request: AgreementRequest }) {

@@ -10,6 +10,7 @@ from uuid import UUID, uuid5
 
 from pydantic import Field, model_validator
 
+from pdos_next.agent.enterprise_search.embedding_rerank import RerankConfiguration
 from pdos_next.agent.governance.pricing import RateCard
 from pdos_next.agent.model_configuration.host_vault import (
     HOST_VAULT_ENDPOINT,
@@ -19,6 +20,12 @@ from pdos_next.agent.model_configuration.kms import AliyunKms
 from pdos_next.agent.model_configuration.local_kms import LOCAL_ENDPOINT, LOCAL_REGION
 from pdos_next.agent.model_configuration.ports import SecretBinding, SecretMaterial
 from pdos_next.agent.research.runtime import ResearchConfiguration
+from pdos_next.agent.session.model_binding import (
+    DEFAULT_TIER_POLICY,
+    CapabilityTier,
+    Isolation,
+    TierPolicy,
+)
 from pdos_next.agent.subtasks.mcp_runtime import McpConfiguration
 from pdos_next.errors import DomainError
 from pdos_next.integrations.dingtalk.host import DingTalkConfiguration
@@ -184,16 +191,11 @@ class EgressProxy(ClosedDTO):
         return self
 
 
-class SubtaskModel(ClosedDTO):
+class EvaluatedModel(ClosedDTO):
     tenant_id: UUID
-    isolation: Literal["research", "extract", "assistant_extract", "assistant_compare"]
-    tier: Literal["fast", "standard", "reasoning"] = "fast"
     main_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
     configuration_id: UUID
     candidate_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
-    prompt_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
-    tool_definitions_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
-    output_schema_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
     evaluation_ref: str = Field(min_length=1, max_length=500)
     # Same-case rubric scores (baseline, candidate), supplied by the host administrator.
     scores: dict[str, tuple[float, float]] = Field(min_length=1)
@@ -204,8 +206,20 @@ class SubtaskModel(ClosedDTO):
             case.strip() and 0 <= before <= after <= 1 and after > 0
             for case, (before, after) in self.scores.items()
         ):
-            raise ValueError("Subtask configuration requires matched, non-regressing cases")
+            raise ValueError("Model configuration requires matched, non-regressing cases")
         return self
+
+
+class TaskModel(EvaluatedModel):
+    tier: Literal["fast", "reasoning"]
+
+
+class SubtaskModel(EvaluatedModel):
+    isolation: Literal["research", "extract", "assistant_extract", "assistant_compare"]
+    tier: Literal["fast", "standard", "reasoning"] = "fast"
+    prompt_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    tool_definitions_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
+    output_schema_digest: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 
 class FailoverRoute(ClosedDTO):
@@ -230,14 +244,19 @@ class HostConfiguration(ClosedDTO):
     kms: KmsLocation
     secrets: list[SecretSlot]
     models: list[ModelHost]
+    task_models: list[TaskModel] = Field(default_factory=list)
     subtask_models: list[SubtaskModel] = Field(default_factory=list)
     failover_routes: list[FailoverRoute] = Field(default_factory=list)
-    tier_policy: dict[str, Literal["fast", "standard", "reasoning"]] = Field(default_factory=dict)
+    tier_policy: dict[Isolation, CapabilityTier] = Field(default_factory=dict)
     connections: list[ManagedConnection] = Field(default_factory=list)
     research: ResearchConfiguration | None = None
+    rerank: RerankConfiguration | None = None
     mcp: McpConfiguration | None = None
     dingtalk: DingTalkConfiguration | None = None
     egress: list[EgressProxy] = Field(default_factory=list)
+
+    def profile_tiers(self):
+        return TierPolicy(tiers=self.tier_policy) if self.tier_policy else DEFAULT_TIER_POLICY
 
     @model_validator(mode="after")
     def unique_bindings(self):
@@ -249,6 +268,9 @@ class HostConfiguration(ClosedDTO):
         }
         if len(failover_keys) != len(self.failover_routes):
             raise ValueError("Duplicate failover route")
+        task_keys = {(row.tenant_id, row.main_digest, row.tier) for row in self.task_models}
+        if len(task_keys) != len(self.task_models):
+            raise ValueError("Duplicate task model for the same capability tier")
         child_keys = {(row.tenant_id, row.main_digest, row.isolation)
                       for row in self.subtask_models}
         if len(child_keys) != len(self.subtask_models):
@@ -274,6 +296,10 @@ class HostConfiguration(ClosedDTO):
             arn.split(":")[2] != self.kms.region for arn in self.research.secret_arns()
         ):
             raise ValueError("Research KMS secret and endpoint regions must match")
+        if self.rerank and any(
+            arn.split(":")[2] != self.kms.region for arn in self.rerank.secret_arns()
+        ):
+            raise ValueError("Rerank KMS secret and endpoint regions must match")
         return self
 
 
@@ -398,10 +424,7 @@ class TenantRuntime:
                      == (scope.tenant_id, scope.isolation, main_digest)), None)
 
     def tier_policy_for(self):
-        from pdos_next.agent.session.model_binding import DEFAULT_TIER_POLICY, TierPolicy
-
-        raw = self.configuration().tier_policy
-        return TierPolicy(tiers=raw) if raw else DEFAULT_TIER_POLICY
+        return self.configuration().profile_tiers()
 
     def failover_routes_for(self, scope, primary_digest: str, tier: str):
         return tuple(
@@ -455,6 +478,15 @@ def runtime_ports(engine=None):
     host = TenantRuntime(path, kms_factory=factory_for)
     research = {}
     mcp = {}
+    reranker = None
+    try:
+        rerank_config = host.configuration().rerank
+    except DomainError:
+        rerank_config = None
+    if rerank_config is not None:
+        from pdos_next.agent.enterprise_search.embedding_rerank import configured_reranker
+
+        reranker = configured_reranker(rerank_config, host)
     if engine is not None:
         try:
             config = host.configuration().research
@@ -480,11 +512,13 @@ def runtime_ports(engine=None):
     return RuntimePorts(
         secrets=host,
         subtask_model_for=host.subtask_model_for,
+        routing_configuration=host.configuration,
         provider_for=host.provider_for,
         rate_card_for=host.rate_card_for,
         output_limit_for=host.output_limit_for,
         development_budget_for=host.development_budget_for,
         egress_for=host.egress_for,
+        reranker=reranker,
         **research,
         **mcp,
     )

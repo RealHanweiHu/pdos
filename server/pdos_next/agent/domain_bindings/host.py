@@ -166,11 +166,30 @@ class BoundHost:
             depth = depth_context(run)
             if depth is not None:
                 raw["assistant_depth"] = depth
+            recorded_prompt = (
+                run.versions.get("prompt_identities", {}).get("main", {}).get("version")
+            )
         value, omitted, issues = project(raw, schema)
         reference = snapshot(self.store, scope, value=value, schema=schema, bindings=bindings,
                              omitted=omitted, issues=issues)
+        extra = {}
+        if scope.isolation == "main" and skills:
+            from pdos_next.agent.kernel.prompts import capabilities
+
+            from .primitive_facades import facade_hint_for
+
+            active_ver = recorded_prompt or getattr(self.catalog, "prompt_version", None)
+            if capabilities(active_ver).facade_primitives:
+                mapped = {
+                    op: hint
+                    for skill in skills
+                    for op in sorted(skill.operations)
+                    if (hint := facade_hint_for(op)) is not None
+                }
+                if mapped:
+                    extra["facade_reads"] = mapped
         return {"context": value, "context_ref": reference,
-                "omitted_fields": [entry["field"] for entry in omitted]}
+                "omitted_fields": [entry["field"] for entry in omitted], **extra}
 
     def enabled(self, scope, skill):
         from pdos_next.domain.automations.runtime import permitted_skill

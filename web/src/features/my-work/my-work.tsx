@@ -17,7 +17,7 @@ import type { PaiContext } from "@/features/xiaopai/pai-rail";
 import type { browserApi } from "@/lib/browser-api";
 import { useMyWorkPromises } from "./my-work-promises";
 import { usePersonalProjectWork } from "@/features/my-work/lib/personal-project-work";
-import { MyWorkList, type WorkGroup, type WorkReading } from "./my-work-list";
+import { MyWorkList, type WorkGroup, type WorkListWording, type WorkReading } from "./my-work-list";
 import { usePersonalAttention } from "@/features/my-work/lib/personal-attention";
 import {
   responsibilityRows,
@@ -28,7 +28,7 @@ import {
   workKindNames,
   type WorkRow,
 } from "@/features/my-work/lib/my-work-items";
-import { decideTarget, runTitle, useRunDecisions } from "@/features/my-work/lib/run-decisions";
+import { decideTarget, decisionTitle, listedRun, useRunDecisions } from "@/features/my-work/lib/run-decisions";
 import { useMemoryReview } from "@/features/my-work/lib/memory-review";
 import { MemoryReview } from "@/features/my-work/memory-review";
 import { RunDecisions } from "./run-decisions";
@@ -36,10 +36,30 @@ import { RecentAccess } from "./recent-access";
 import { MyWorkContinue } from "./my-work-continue";
 import styles from "./my-work.module.css";
 import { HandoverItems } from "./handover-items";
+import { GettingStarted } from "./getting-started";
 import { MyWorkOverviewPanel } from "./my-work-overview";
 
 type Api = typeof browserApi;
 type TaskPeriod = "today" | "week" | "later";
+type View = "overview" | "active" | "commitments" | "completed";
+
+/** U12: the open tab is in the address (?area=work&tab=…), so a refresh or a shared link lands on it. 总览 is the bare address. */
+export function workTab(search: string): View {
+  const tab = new URLSearchParams(search).get("tab");
+  return tab === "active" || tab === "commitments" || tab === "completed" ? tab : "overview";
+}
+export function workTabSearch(search: string, view: View): string {
+  const params = new URLSearchParams(search);
+  if (view === "overview") params.delete("tab"); else params.set("tab", view);
+  // A link to one candidate belongs to 待我处理 only.
+  if (view !== "active") { params.delete("decide"); params.delete("candidate"); }
+  const text = params.toString();
+  return text ? `?${text}` : "";
+}
+const wordings: Partial<Record<View, WorkListWording>> = {
+  commitments: { unit: "承诺", reading: "正在读取承诺", emptyTitle: "没有在途的承诺", emptyHint: "你答应别人的交付、别人答应你的交付，都会出现在这里。" },
+  completed: { unit: "已完成", reading: "正在读取已完成的任务", emptyTitle: "还没有已完成的任务", emptyHint: "你名下的任务完成后会列在这里。" },
+};
 
 function localDay(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -75,11 +95,13 @@ export function MyWork({
     scope: string;
     api: Api;
   } | null>(null);
-  const [view, setView] = useState<"overview" | "active" | "commitments" | "completed">(
-    "overview",
-  );
-  // P35: 承诺 shows 我承诺的 or 别人承诺给我的.
-  const [direction, setDirection] = useState<"mine" | "theirs">("mine");
+  const [view, setViewState] = useState<View>(() => typeof window === "undefined" ? "overview" : workTab(window.location.search));
+  const setView = (next: View) => {
+    setViewState(next);
+    if (typeof window === "undefined") return;
+    const search = workTabSearch(window.location.search, next);
+    if (search !== window.location.search) window.history.replaceState(null, "", search || window.location.pathname);
+  };
   // 列表 / 日历 / 泳道 over the same rows; the choice is per browser, not shared state.
   const [layout, setLayoutState] = useState<"list" | "calendar" | "lanes">(() => {
     try { const saved = typeof window === "undefined" ? null : window.localStorage.getItem("pdos:my-work-layout"); return saved === "calendar" || saved === "lanes" ? saved : "list"; } catch { return "list"; }
@@ -89,13 +111,18 @@ export function MyWork({
   const [focus, setFocus] = useState<{ runId: string; eventId: string | null } | null>(null);
   useEffect(() => {
     const target = typeof window === "undefined" ? null : decideTarget(window.location.search);
-    if (target) void Promise.resolve().then(() => { setFocus(target); setView("active"); });
+    if (target) void Promise.resolve().then(() => { setFocus(target); setViewState("active"); });
+    if (typeof window === "undefined") return;
+    // Back and forward between two tabs of this page.
+    const read = () => setViewState(decideTarget(window.location.search) ? "active" : workTab(window.location.search));
+    window.addEventListener("popstate", read);
+    return () => window.removeEventListener("popstate", read);
   }, []);
   const scope = JSON.stringify([session.principal_id, reload]);
   const current = readIdentity?.scope === scope && readIdentity.api === api;
   const portfolio = current ? portfolioResult : null;
   const error = current ? readError : "";
-  const promises = useMyWorkPromises(api, session.principal_id, reload, view === "commitments" && direction === "mine");
+  const promises = useMyWorkPromises(api, session.principal_id, reload, view === "commitments");
   const taskWork = usePersonalProjectWork(
     api,
     session.principal_id,
@@ -107,14 +134,14 @@ export function MyWork({
     session.principal_id,
     reload,
     "commitments",
-    view === "commitments" && direction === "mine",
+    view === "commitments",
   );
   const receivedWork = usePersonalProjectWork(
     api,
     session.principal_id,
     reload,
     "received",
-    view === "commitments" && direction === "theirs",
+    view === "commitments",
   );
   const runDecisions = useRunDecisions(api, session.principal_id, reload);
   // 记忆 M3 (P88; D508): review items assigned to me and routes of my own corrections.
@@ -194,9 +221,8 @@ export function MyWork({
     view === "active"
       ? responsibilityRows(attention, taskWork.items, items)
       : view === "commitments"
-        ? direction === "mine"
-          ? commitmentRows(commitmentWork.items, promises.items)
-          : receivedRows(receivedWork.items)
+        // U9: both directions on one page, so the tab is never empty while the overview counts a promise.
+        ? [...commitmentRows(commitmentWork.items, promises.items), ...receivedRows(receivedWork.items)]
         : sortWorkRows(
             taskWork.items
               .filter((item) => item.task.state === "completed")
@@ -235,10 +261,9 @@ export function MyWork({
             retry: () => setReload((value) => value + 1),
           },
         ]
-      : view === "commitments" && direction === "theirs"
-        ? [read("给我的承诺", receivedWork)]
       : view === "commitments"
         ? [
+            read("给我的承诺", receivedWork),
             read("交付承诺", commitmentWork),
             {
               name: "开测承诺",
@@ -262,17 +287,22 @@ export function MyWork({
             kinds: ["decide"],
             extra: (query) => {
               const shown = decisionRuns.filter((item) =>
-                `${runTitle(item.goal)} ${item.category?.name ?? "个人对话"}`
+                `${decisionTitle(item)} ${item.goal} ${item.category?.name ?? "个人对话"}`
                   .toLocaleLowerCase()
                   .includes(query),
               );
-              return shown.length
+              // D798: set-aside runs stay reachable here even when nothing else waits.
+              const setAside = query ? [] : runDecisions.page?.set_aside_runs ?? [];
+              return shown.length || setAside.length
                 ? {
-                    count: shown.length,
+                    count: shown.filter(listedRun).length,
                     node: (
                       <RunDecisions
                         api={api}
                         runs={shown}
+                        setAside={setAside}
+                        setAsideCount={runDecisions.page?.set_aside_count}
+                        agedDays={runDecisions.page?.aged_days}
                         focus={focus}
                         truncated={runDecisions.page?.truncated}
                         unavailable={runDecisions.page?.unavailable_runs}
@@ -307,7 +337,12 @@ export function MyWork({
           { key: "external", label: "等外部回复", kinds: ["external"] },
           { key: "mine", label: "我的任务", kinds: ["task", "risk"] },
         ]
-      : undefined;
+      : view === "commitments"
+        ? [
+            { key: "promised", label: "我答应别人的", kinds: ["commitment", "test"] },
+            { key: "received", label: "别人答应我的", kinds: ["received"] },
+          ]
+        : undefined;
 
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const workTone = (row: WorkRow): VizTone => {
@@ -338,6 +373,7 @@ export function MyWork({
           <h1>我的工作</h1>
         </div><div className="workspace-page-actions"><Button size="icon-xs" variant="ghost" aria-label="刷新我的工作" title="刷新我的工作" onClick={() => { setPortfolio(null); setError(""); setReload(value => value + 1); }}><ArrowClockwise/></Button><OverflowMenu><ExportButton exportUrl={exportHref("my-work")} label="导出 Excel"/></OverflowMenu></div>
       </div>
+      <GettingStarted api={api} principalId={session.principal_id} onAskPai={onAskPai}/>
       <HandoverItems api={api} principalId={session.principal_id}/>
       <RecentAccess api={api}/>
       <div className="workspace-toolbar"><nav className="workspace-view-tabs" aria-label="我的工作视图">
@@ -376,35 +412,17 @@ export function MyWork({
           {item.message}
         </p>
       ))}
-      {view === "commitments" && (
-        <div className={styles.direction} role="group" aria-label="承诺方向">
-          {(
-            [
-              { id: "mine", label: "我承诺的" },
-              { id: "theirs", label: "别人承诺给我的" },
-            ] as const
-          ).map((item) => (
-            <button
-              type="button"
-              key={item.id}
-              aria-pressed={direction === item.id}
-              onClick={() => setDirection(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-          <span>对谁 · 交付什么 · 何时兑现</span>
-        </div>
-      )}
-      {view === "overview" ? <MyWorkOverviewPanel api={api} session={session} reload={reload} rows={responsibilityRows(attention, taskWork.items, items)} decisionRuns={decisionRuns} pending={[decide, receive, verify, external, taskWork].some(state => state.status === "loading") || runDecisions.status === "loading"} problems={[decide, receive, verify, external, taskWork].flatMap(state => state.error ? [state.error] : [])} onOpen={openRow} onPick={group => setView(group === "promise" ? "commitments" : "active")} onCalendar={() => { setView("active"); setLayout("calendar"); }}/>
+      {view === "commitments" && <p className={styles.queueNote}>对谁 · 交付什么 · 何时兑现</p>}
+      {view === "overview" ? <MyWorkOverviewPanel api={api} session={session} reload={reload} rows={responsibilityRows(attention, taskWork.items, items)} decisionRuns={decisionRuns.filter(listedRun)} pending={[decide, receive, verify, external, taskWork].some(state => state.status === "loading") || runDecisions.status === "loading"} problems={[decide, receive, verify, external, taskWork].flatMap(state => state.error ? [state.error] : [])} onOpen={openRow} onPick={group => setView(group === "promise" ? "commitments" : "active")} onCalendar={() => { setView("active"); setLayout("calendar"); }}/>
         : layout !== "list" && view !== "completed" ? (layout === "calendar"
         ? <MonthCalendar label="我的工作日历" events={rows.map((row): CalendarEvent => ({ id: row.id, date: row.due, title: row.title, tone: workTone(row), meta: `${workKindNames[row.kind]} · ${row.project}`, onOpen: () => openRow(row) }))}/>
-        : rows.length ? <Swimlanes label="按项目的泳道" laneHeading="项目" lanes={lanesFor(rows)}/> : <p className={styles.queueNote}>当前没有需要处理的工作。</p>) : <MyWorkList
-        key={`${session.principal_id}:${view}:${direction}`}
+        : rows.length ? <Swimlanes label="按项目的泳道" laneHeading="项目" lanes={lanesFor(rows)}/> : <p className={styles.queueNote}>{view === "commitments" ? "没有在途的承诺。" : "当前没有需要处理的工作。"}</p>) : <MyWorkList
+        key={`${session.principal_id}:${view}`}
         api={api}
         rows={rows}
         readings={readings}
         groups={groups}
+        wording={wordings[view]}
         onOpenProject={openProject}
         onOpenRun={onOpenRun}
         askAbout={row => {

@@ -43,3 +43,9 @@
 .success { padding: .8rem; border: 1px solid var(--border); border-radius: 8px; font-size: .8rem; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 540px) { .card, .formPanel { padding: 12px; } .formPanel { box-shadow: none; } .reference { grid-template-columns: 1fr; } .heading { align-items: flex-start; } }
+.targets { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -2px 0 0; font-size: .78rem; }
+.targets span { color: var(--muted-foreground); }
+.targets button { max-width: 100%; padding: 2px 9px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer; overflow-wrap: anywhere; text-align: left; }
+.targets button:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+.targets button:disabled { opacity: .55; cursor: default; }
+@media (pointer: coarse) { .targets button { min-height: 32px; } }

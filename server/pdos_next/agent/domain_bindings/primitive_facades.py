@@ -39,6 +39,7 @@ INSPECT_KINDS: dict[str, str] = {
     "analysis_tolerance_stackup": "analysis.tolerance.stackup",
     "analysis_what_if_simulate": "analysis.what_if.simulate",
     # Project-bound reads (scope_requires = ("category_id", "product_id", "project_id"))
+    "project_status": "project.status.read",
     "project_team": "project.team.read",
     "work_plan": "work.plan.read",
     "work_specification": "work.specification.read",
@@ -96,39 +97,73 @@ class SearchFacadeInput(StrictModel):
     )
 
 
-# D792 v2: Concise per-kind params hint so the model never guesses invalid keys.
+# D792 v2: Concise per-kind params hint matching each target StrictModel so the model
+# never guesses invalid keys (pagination uses cursor/page_size, stated once in description).
 INSPECT_PARAM_HINTS: dict[str, str] = {
-    "my_work": "{}",
-    "categories": "{}",
-    "conversation_history": "{before?,limit?}",
-    "assistant_citations": "{cursor?,limit?}",
-    "assistant_materials": "{}",
+    "my_work": "{queue?}",
+    "categories": "{name_query?,status?}",
+    "conversation_history": "{before?,page_size?}",
+    "assistant_citations": "{reference_id?}",
+    "assistant_materials": "{artifact_ids?}",
     "category": "{}",
-    "category_knowledge": "{kind?,query?,limit?,cursor?}",
-    "category_parameters": "{cursor?,limit?}",
-    "category_competitors": "{query?,limit?,cursor?}",
-    "proposal": "{proposal_id}",
-    "proposal_items": "{proposal_id}",
-    "product_baseline": "{product_id}",
-    "platform": "{platform_id}",
+    "category_knowledge": "{kind?,region?}",
+    "category_parameters": "{parameter_ids?}",
+    "category_competitors": "{brand?,nature?}",
+    "proposal": "{proposal_id?}",
+    "proposal_items": "{proposal_id?,kinds?,question_status?}",
+    "product_baseline": "{product_id?,areas?}",
+    "platform": "{platform_id?,product_id?,name_query?}",
     "analysis_bom_compare": "{left_artifact_id,right_artifact_id}",
-    "analysis_readings_stats": "{artifact_id}",
-    "analysis_cpk_compute": "{artifact_id}",
-    "analysis_tolerance_stackup": "{artifact_id}",
-    "analysis_what_if_simulate": "{artifact_id}",
+    "analysis_readings_stats": "{artifact_id?}",
+    "analysis_cpk_compute": "{artifact_id?}",
+    "analysis_tolerance_stackup": "{artifact_id?}",
+    "analysis_what_if_simulate": "{artifact_id?}",
+    "project_status": "{}",
     "project_team": "{}",
-    "work_plan": "{}",
+    "work_plan": "{plan_id?,task_key?}",
     "work_specification": "{}",
-    "work_task": "{status?,cursor?,limit?}",
-    "work_commitment": "{cursor?,limit?}",
-    "work_external_wait": "{cursor?,limit?}",
-    "supply_commitment": "{cursor?,limit?}",
+    "work_task": "{task_id?,state?}",
+    "work_commitment": "{series_id?,task_id?}",
+    "work_external_wait": "{wait_id?,state?,blocking?}",
+    "supply_commitment": "{build_id?}",
     "build": "{build_id?}",
-    "build_lot": "{build_id?}",
-    "build_sample": "{build_id?,cursor?,limit?}",
-    "test_run": "{build_id?,cursor?,limit?}",
-    "quality_issue": "{status?,cursor?,limit?}",
+    "build_lot": "{build_id?,lot_id?}",
+    "build_sample": "{build_id?,sample_id?}",
+    "test_run": "{build_id?,test_run_id?}",
+    "quality_issue": "{issue_id?}",
 }
+
+_PAGE_SIZE_INSPECT_KINDS: frozenset[str] = frozenset(
+    {
+        "my_work",
+        "conversation_history",
+        "assistant_citations",
+        "category_knowledge",
+        "category_parameters",
+        "category_competitors",
+        "platform",
+        "work_plan",
+        "work_task",
+        "work_commitment",
+        "work_external_wait",
+        "build",
+        "build_lot",
+        "build_sample",
+        "test_run",
+        "quality_issue",
+    }
+)
+
+
+def facade_hint_for(tool_name: str) -> str | None:
+    """Return a concise facade call pattern for a superseded read/search tool name."""
+    for kind, target in INSPECT_KINDS.items():
+        if target == tool_name:
+            return f"workspace.inspect(kind='{kind}')"
+    for kind, target in SEARCH_KINDS.items():
+        if target == tool_name:
+            return f"workspace.search(kind='{kind}')"
+    return None
 
 
 def _kind_context_available(kind: str, scope) -> bool:
@@ -147,7 +182,10 @@ def _kind_context_available(kind: str, scope) -> bool:
     if kind in {"proposal", "proposal_items"}:
         return getattr(scope, "proposal_id", None) is not None
     if kind == "product_baseline":
-        return getattr(scope, "product_id", None) is not None
+        return (
+            getattr(scope, "product_id", None) is not None
+            or getattr(scope, "proposal_id", None) is not None
+        )
     return True
 
 
@@ -164,31 +202,29 @@ def available_kinds(registry, facade_name: str, scope=None) -> tuple[str, ...]:
 
 def _inspect_definition(registry, scope=None) -> dict:
     kinds = list(available_kinds(registry, "workspace.inspect", scope))
-    hints = "; ".join(
+    single_artifact = [k for k in kinds if INSPECT_PARAM_HINTS.get(k) == "{artifact_id?}"]
+    other_hints = [
         f"{k}:{INSPECT_PARAM_HINTS[k]}"
         for k in kinds
-        if INSPECT_PARAM_HINTS.get(k, "{}") != "{}"
-    )
+        if INSPECT_PARAM_HINTS.get(k, "{}") not in {"{}", "{artifact_id?}"}
+    ]
+    if single_artifact:
+        other_hints.append(f"{'/'.join(single_artifact)}:{{artifact_id?}}")
+    hints = "; ".join(other_hints)
     return {
         "name": "workspace.inspect",
         "description": (
-            "按类别只读查看当前权限范围内的工作区对象、列表或历史。"
-            "category_id/tenant_id 由服务器自动绑定，绝勿放入 params；"
-            "通用问答、越权审批或检索未命中时禁止逐个枚举试探。"
-            f"各 kind 允许的 params：{hints}"
+            "只读查看对象/历史或执行原件沙箱计算(analysis_*:CPK/读数/公差/BOM/敏感性；"
+            "分页加cursor/page_size)。勿传category_id/tenant_id；越权或未命中禁枚举试探。"
+            f"params：{hints}"
         ),
         "parameters": {
             "type": "object",
             "additionalProperties": False,
             "required": ["kind"],
             "properties": {
-                "kind": {"type": "string", "enum": kinds, "description": "要读取的对象类别"},
-                "params": {
-                    "type": "object",
-                    "description": (
-                        "对应类别的查询/分页/定位参数（无参数留空 {}，勿传 category_id）"
-                    ),
-                },
+                "kind": {"type": "string", "enum": kinds},
+                "params": {"type": "object", "description": "查询参数（无则 {}）"},
             },
         },
     }
@@ -199,34 +235,24 @@ def _search_definition(registry, scope=None) -> dict:
     return {
         "name": "workspace.search",
         "description": (
-            "按来源检索企业资料(enterprise)、已登记证据(evidence)、"
-            "历史记忆(memory)或公开网页线索(web)。"
-            "通用常识问答或越权审批绝不调用；limit(整数)/source_types/cursor 直接放顶层，"
-            "勿传 category_id。"
+            "检索 enterprise(企业资料)/evidence(证据)/memory(记忆)/web(公开网页)。"
+            "通用问答或越权绝不调用；limit(整数)/source_types/cursor 放顶层，勿传 category_id。"
         ),
         "parameters": {
             "type": "object",
             "additionalProperties": False,
             "required": ["kind", "query"],
             "properties": {
-                "kind": {"type": "string", "enum": kinds, "description": "检索来源类别"},
-                "query": {"type": "string", "minLength": 1, "description": "检索词"},
-                "limit": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 50,
-                    "description": "返回条数上限（整数）",
-                },
+                "kind": {"type": "string", "enum": kinds},
+                "query": {"type": "string", "minLength": 1},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 20},
                 "source_types": {
                     "type": "array",
                     "items": {"type": "string"},
-                    "description": "可选来源类型筛选（enterprise 检索使用）",
+                    "description": "enterprise 来源筛选",
                 },
-                "cursor": {"type": "string", "description": "可选分页游标"},
-                "params": {
-                    "type": "object",
-                    "description": "其他可选过滤参数（勿传 category_id/tenant_id）",
-                },
+                "cursor": {"type": "string"},
+                "params": {"type": "object"},
             },
         },
     }
@@ -275,6 +301,23 @@ def unwrap_facade_request(name: str, arguments: Mapping) -> tuple[str, dict]:
         parsed = tool_arguments(InspectFacadeInput, arguments)
         kind = parsed.kind
         inner = dict(parsed.params)
+        if (
+            kind in _PAGE_SIZE_INSPECT_KINDS
+            and "limit" in inner
+            and "page_size" not in inner
+            and type(inner["limit"]) is int
+        ):
+            inner["page_size"] = inner.pop("limit")
+        elif kind == "supply_commitment" and "limit" in inner and type(inner["limit"]) is int:
+            inner.pop("limit")
+        if (
+            kind in {"work_task", "work_external_wait"}
+            and "status" in inner
+            and "state" not in inner
+        ):
+            inner["state"] = inner.pop("status")
+        if kind == "categories" and "query" in inner and "name_query" not in inner:
+            inner["name_query"] = inner.pop("query")
     else:
         parsed = tool_arguments(SearchFacadeInput, arguments)
         kind = parsed.kind
@@ -282,15 +325,36 @@ def unwrap_facade_request(name: str, arguments: Mapping) -> tuple[str, dict]:
         if "query" in inner and inner["query"] != parsed.query:
             raise DomainError("VALIDATION_FAILED", "params.query 与顶层 query 冲突。")
         inner["query"] = parsed.query
-        for field_name in ("limit", "source_types", "cursor"):
-            val = getattr(parsed, field_name)
-            if val is not None:
-                if field_name in inner and inner[field_name] != val:
-                    raise DomainError(
-                        "VALIDATION_FAILED",
-                        f"params.{field_name} 与顶层 {field_name} 冲突。",
-                    )
-                inner[field_name] = val
+        raw_limit = parsed.limit
+        if raw_limit is None and "limit" in inner and type(inner["limit"]) is int:
+            raw_limit = inner.pop("limit")
+        elif raw_limit is not None and "limit" in inner and inner["limit"] != raw_limit:
+            raise DomainError("VALIDATION_FAILED", "params.limit 与顶层 limit 冲突。")
+        else:
+            inner.pop("limit", None)
+        if raw_limit is not None:
+            if kind == "enterprise":
+                inner["limit"] = min(raw_limit, 20)
+            elif kind == "memory":
+                inner.setdefault("page_size", min(raw_limit, 10))
+            elif kind == "web":
+                inner.setdefault("max_results", min(raw_limit, 20))
+            # kind == "evidence" scans the bounded run read_sources; no limit field exists.
+        if parsed.source_types is not None:
+            if "source_types" in inner and inner["source_types"] != parsed.source_types:
+                raise DomainError(
+                    "VALIDATION_FAILED", "params.source_types 与顶层 source_types 冲突。"
+                )
+            if kind != "enterprise":
+                raise DomainError("VALIDATION_FAILED", "source_types 仅用于 enterprise 检索。")
+            inner["source_types"] = parsed.source_types
+        if parsed.cursor is not None:
+            if "cursor" in inner and inner["cursor"] != parsed.cursor:
+                raise DomainError("VALIDATION_FAILED", "params.cursor 与顶层 cursor 冲突。")
+            if kind == "memory" and parsed.cursor.isdigit():
+                inner.setdefault("offset", int(parsed.cursor))
+            elif kind != "evidence":
+                raise DomainError("VALIDATION_FAILED", f"{kind} 检索不支持 cursor 分页。")
 
     target_name = FACADE_TARGETS[name].get(kind)
     if target_name is None:

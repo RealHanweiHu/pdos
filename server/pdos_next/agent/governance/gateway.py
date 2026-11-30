@@ -451,8 +451,9 @@ class AgentGateway:
                 # This request already has a row without a result. If an earlier attempt
                 # of this node closed it under P185, follow the resends to the row that
                 # holds the outcome; a row left open by a lost worker is not followed.
-                closed, followed = self._closed(
+                closed, followed = self._resend_state(
                     scope, call_key, "model:" + digest({**original, "resend": resend + 1}),
+                    failed_call_id=error.detail["call_id"], next_attempt=resend + 2,
                 )
                 if closed and followed and resend < MODEL_RESENDS:
                     resend += 1
@@ -744,11 +745,11 @@ class AgentGateway:
                 })
             return replace(result, ledger_call_id=call_id)
 
-    def _closed(self, scope, call_key, next_key):
-        """Whether this request was closed without a result, and whether its resend exists."""
+    def _resend_state(self, scope, call_key, next_key, *, failed_call_id, next_attempt):
+        """Recover a closed attempt's successor, including an authorized but unclaimed one."""
         from sqlalchemy import select
 
-        from pdos_next.agent.session.models import AgentToolCall
+        from pdos_next.agent.session.models import AgentEvent, AgentToolCall
 
         with self.store.transaction(scope) as (session, _):
             states = dict(session.execute(
@@ -757,7 +758,17 @@ class AgentGateway:
                     AgentToolCall.call_key.in_([call_key, next_key]),
                 )
             ).all())
-        return states.get(call_key) == "failed", next_key in states
+            closed = states.get(call_key) == "failed"
+            if not closed or next_key in states or next_attempt > MODEL_RESENDS + 1:
+                return closed, next_key in states
+            # A worker can exit during the backoff, after the decision was committed.
+            # A failed ledger row alone is insufficient (e.g. provider refusal).
+            decided = session.scalar(select(AgentEvent.id).where(
+                AgentEvent.run_id == scope.run_id,
+                AgentEvent.body.contains({"type": "model_resent", "call_id": failed_call_id,
+                                          "attempt": next_attempt}),
+            ).limit(1))
+            return closed, decided is not None
 
     def _resend(self, scope, call_id, resend, *, unknown, reason, cause):
         """Close a model call that gave no usable reply; return the next resend number.
@@ -778,7 +789,8 @@ class AgentGateway:
                 detail={**detail, "attempts": resend + 1},
             ) from None
         self.store.emit(scope, {
-            "type": "model_resent", "attempt": resend + 2, "reason": reason,
+            "type": "model_resent", "call_id": str(call_id), "attempt": resend + 2,
+            "reason": reason, "isolation": scope.isolation,
             **({"cause": cause} if cause else {}),
         })
         sleep(RESEND_PAUSE_SECONDS * (resend + 1))

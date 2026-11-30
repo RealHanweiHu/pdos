@@ -5,6 +5,7 @@ import { FileText, LockKey, MagnifyingGlass } from "@phosphor-icons/react";
 import { StatusChip } from "@/components/ui/list-rows";
 import { Button } from "@/components/ui/button";
 import type { browserApi } from "@/lib/browser-api";
+import { formatDay, formatMoment } from "@/lib/format-time";
 import styles from "./proposal-list.module.css";
 
 type Proposal = {
@@ -15,7 +16,14 @@ type Proposal = {
   owner_id: string;
   visibility: string;
   categoryId: string;
+  /** When the proposal last changed; absent from an older server. */
+  updated_at?: string;
 };
+/** F7: newest change first by default, or by name; a row without a date goes last. The order covers the rows already loaded. */
+export function sortProposals<T extends { title: string; updated_at?: string }>(items: T[], order: "recent" | "title"): T[] {
+  const time = (item: T) => { const at = Date.parse(item.updated_at ?? ""); return Number.isFinite(at) ? at : -Infinity; };
+  return [...items].sort((a, b) => order === "title" ? a.title.localeCompare(b.title, "zh-CN") : time(b) - time(a) || a.title.localeCompare(b.title, "zh-CN"));
+}
 type Page = { items: Proposal[]; next_cursor: string | null };
 const statusLabels: Record<string, string> = {
   draft: "草稿",
@@ -43,6 +51,7 @@ export function ProposalList(props: Props) {
 function List({ categoryId, api, categories, compact = false }: Props) {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
+  const [order, setOrder] = useState<"recent" | "title">("recent");
   const [scope, setScope] = useState(categories?.length ? "" : categoryId);
   const [retry, setRetry] = useState(0);
   const [reading, setReading] = useState<{
@@ -125,11 +134,13 @@ function List({ categoryId, api, categories, compact = false }: Props) {
     window.addEventListener("pdos:proposal-saved", refresh);
     return () => window.removeEventListener("pdos:proposal-saved", refresh);
   }, []);
+  const shown = sortProposals(current?.items ?? [], order);
   return (
     <div>
       <div className={styles.toolbar}>
         <nav className={styles.tabs} aria-label="提案状态">{[{ id: "", label: "全部" }, { id: "draft", label: "草稿" }, { id: "in_review", label: "评审中" }, { id: "approved", label: "已批准" }].map(item => <button type="button" key={item.id} aria-pressed={status === item.id} onClick={() => setStatus(item.id)}>{item.label}</button>)}<select aria-label="其他提案状态" value={["", "draft", "in_review", "approved"].includes(status) ? "" : status} onChange={event => setStatus(event.target.value)}><option value="">更多</option>{Object.entries(statusLabels).filter(([value]) => !["draft", "in_review", "approved"].includes(value)).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></nav>
         {categories && <select aria-label="筛选提案品类" value={scope} onChange={event => setScope(event.target.value)}><option value="">全部品类</option>{categories.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select>}
+        <select aria-label="提案排序" value={order} onChange={event => setOrder(event.target.value as "recent" | "title")}><option value="recent">最近更新在前</option><option value="title">按名称</option></select>
         <label className={styles.search}>
           <MagnifyingGlass size={14} aria-hidden="true" />
           <input
@@ -161,16 +172,16 @@ function List({ categoryId, api, categories, compact = false }: Props) {
           正在读取提案…
         </p>
       )}
-      {compact ? <div className={styles.finder}>{current?.items.map(item => <a className={styles.finderRow} key={item.id} href={`/categories/${item.categoryId}/proposals/${item.id}`}><span>{item.title}<small>{visibilityLabels[item.visibility] ?? item.visibility} · v{item.revision}</small></span><span>{statusLabels[item.status] ?? item.status}</span></a>)}</div> : <ul className="workspace-rows" aria-label="提案列表">{current?.items.map(item => <li key={item.id}><a className="workspace-row" href={`/categories/${item.categoryId}/proposals/${item.id}`} title={item.title}>
+      {compact ? <div className={styles.finder}>{shown.map(item => <a className={styles.finderRow} key={item.id} href={`/categories/${item.categoryId}/proposals/${item.id}`}><span>{item.title}<small>{visibilityLabels[item.visibility] ?? item.visibility} · v{item.revision}{item.updated_at ? ` · 更新于 ${formatMoment(item.updated_at)}` : ""}</small></span><span>{statusLabels[item.status] ?? item.status}</span></a>)}</div> : <ul className="workspace-rows" aria-label="提案列表">{shown.map(item => <li key={item.id}><a className="workspace-row" href={`/categories/${item.categoryId}/proposals/${item.id}`} title={item.title}>
           <span className="workspace-row-lead"><FileText size={15} aria-hidden="true"/></span>
           <span className="workspace-row-main"><span className="workspace-row-title">{item.title}{item.visibility === "private" && <LockKey size={12} className="ml-1.5 inline-block align-[-1px] text-muted-foreground" aria-label="私有提案"/>}</span></span>
-          <span className="workspace-row-meta"><span>{categories?.find(category => category.id === item.categoryId)?.name ?? "当前品类"}</span><StatusChip tone={item.status === "approved" ? "success" : item.status === "in_review" ? "primary" : item.status === "draft" ? "hollow" : "neutral"}>{statusLabels[item.status] ?? item.status}</StatusChip></span>
+          <span className="workspace-row-meta"><span>{categories?.find(category => category.id === item.categoryId)?.name ?? "当前品类"}</span><StatusChip tone={item.status === "approved" ? "success" : item.status === "in_review" ? "primary" : item.status === "draft" ? "hollow" : "neutral"}>{statusLabels[item.status] ?? item.status}</StatusChip>{item.updated_at && <time className="workspace-row-date" dateTime={item.updated_at} title={`最近更新 ${formatMoment(item.updated_at)}`}>{formatDay(item.updated_at)}</time>}</span>
         </a></li>)}</ul>}
       {current && !current.items.length && !current.errors.length && (
         <p className="workspace-list-empty">
           {q || status
             ? "没有符合条件的提案。"
-            : "尚无立项提案。让小Pai结合品类资料起草第一份提案。"}
+            : "立项提案回答值不值得做、做成什么样，通过 G0 评审后才会建项目。还没有提案：用「新建提案」开始，可以让小Pai 结合品类资料起草，也可以先手动建一份私有草稿。"}
         </p>
       )}
       {current && Object.values(current.cursors).some(Boolean) && (

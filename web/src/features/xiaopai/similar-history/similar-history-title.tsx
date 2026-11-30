@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useEffect, useState } from "react";
 import { Button } from "../../../components/ui/button";
 import { SimilarHistoryCards } from "./similar-history";
@@ -47,7 +48,7 @@ export function SimilarHistoryTitle({ api, productId, projectId, kind, title }: 
             {current.reading.items.length ? <details><summary>找到 {Math.min(current.reading.items.length, 5)} 条可读相似历史</summary>
               <SimilarHistoryCards items={current.reading.items} anchorLabel="当前标题"/>
             </details> : <p className={styles.note}>当前标题没有找到可读的相似历史，不能据此判断没有重复记录。</p>}
-            <p className={styles.meta}>查找于 {new Date(current.reading.as_of).toLocaleString("zh-CN")}</p>
+            <p className={styles.meta}>查找于 {formatMoment(current.reading.as_of)}</p>
           </>}
   </aside>;
 }

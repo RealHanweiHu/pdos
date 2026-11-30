@@ -14,6 +14,7 @@ from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 from pdos_next.agent.session import conversation
 from pdos_next.agent.session.models import AgentRun
 from pdos_next.agent.session.run_store import KernelStore, record_answers
+from pdos_next.agent.session.steering import record_steer
 from pdos_next.core.database import tenant_session
 from tests.agent.memory.support import finish, scope, start
 
@@ -80,6 +81,39 @@ def test_a_turn_without_questions_adds_no_notes(setup):
     finish(setup, first)
     with KernelStore(setup.engine).transaction(scope(setup, first)) as (session, _run):
         assert conversation.clarifications(session, [_run]) == {}
+
+
+def test_follow_up_preserves_applied_corrections_in_order_and_excludes_pending_ones(setup):
+    first, started = start(setup)
+    store = KernelStore(setup.engine)
+    bound = scope(setup, first)
+
+    def send(text):
+        with tenant_session(setup.engine, setup.tenant, actor_id=setup.human,
+                            requester_id=setup.human, category_id=setup.category) as session:
+            entry = record_steer(session, setup.ctx, first, text=text, idempotency_key=str(uuid4()))
+            return str(entry.id)
+
+    early = send("先按便携场景")
+    store.emit(bound, {"type": "steer_applied", "input_ids": [early]})
+    ask_and_answer(setup, first, {"use-scenario": "portable", "region": "先按欧洲市场"})
+    late = send("市场改为北美")
+    # A retried node may emit another applied event for the same inputs.
+    store.emit(bound, {"type": "steer_applied", "input_ids": [early, late]})
+    send("尚未读到的消息")
+    finish(setup, first, status="partial")
+
+    following, _ = start(setup, continue_from_run_id=str(first))
+    with store.transaction(scope(setup, following)) as (session, run):
+        page = conversation.memory(session, run, readers={})
+    reader, _ = start(setup)
+    history = Bootstrap(setup.engine).conversation_history(
+        scope(setup, reader), {"session_id": started["session_id"]})
+    for turns in (page["turns"], history["turns"]):
+        prior = next(row for row in turns if row["run_id"] == str(first))
+        assert prior["historical_outcome"]["notes"] == [
+            "你在本轮处理中补充：先按便携场景", *EXPECTED, "你在本轮处理中补充：市场改为北美",
+        ]
 
 
 def test_the_run_read_gives_the_owner_their_answers_with_the_clicked_labels(setup):

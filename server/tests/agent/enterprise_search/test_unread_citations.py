@@ -10,7 +10,8 @@ ANSWER = "不用新建品类：锂电池自行车泵并入已有的「城市骑�
 FALLBACK = "部分引用已变化、不可用或尚未核对，请重新查询后继续。"
 
 
-def attach_with(monkeypatch, requested, *, issued, current, missing=None):
+def attach_with(monkeypatch, requested, *, issued, current, missing=None, searched=True,
+                business_ids=None):
     from pdos_next.agent.enterprise_search import assistant_ledger, assistant_sources, navigation
 
     search = SimpleNamespace(tool="assistant.search", result={
@@ -31,7 +32,8 @@ def attach_with(monkeypatch, requested, *, issued, current, missing=None):
     def snapshot(*_args):
         yield None
 
-    monkeypatch.setattr(assistant_ledger, "completed", lambda *_a, **_k: [(search, {})])
+    monkeypatch.setattr(assistant_ledger, "completed",
+                        lambda *_a, **_k: [(search, {})] if searched else [])
     monkeypatch.setattr(assistant_ledger, "issued", lambda *_a, **_k: {
         cid: {"source_type": "artifact", "source_id": cid} for cid in issued})
     monkeypatch.setattr(assistant_answer, "extraction_rows", lambda *_a: [])
@@ -46,6 +48,8 @@ def attach_with(monkeypatch, requested, *, issued, current, missing=None):
                             project_id=None, proposal_id=None, product_id=None)
     output = {"status": "completed", "summary": ANSWER,
               "result": {"assistant": {"citation_ids": requested}}}
+    if business_ids is not None:
+        output["result"]["citation_ids"] = business_ids
     return assistant_answer.attach(adapter, scope, output, [])
 
 
@@ -72,6 +76,14 @@ def test_an_issued_id_that_is_no_longer_current_still_discards_the_answer(monkey
     out = attach_with(monkeypatch, [kept, gone], issued=[kept, gone], current=[kept],
                       missing={gone: "source_changed"})
     assert out["summary"] == FALLBACK and out["status"] == "partial"
+
+
+def test_selectors_are_checked_even_without_a_search_or_with_an_empty_nested_list(monkeypatch):
+    for searched in (False, True):
+        out = attach_with(monkeypatch, [], issued=[], current=[], searched=searched,
+                          business_ids=[str(uuid4())])
+        assert out["summary"] == FALLBACK and out["status"] == "partial"
+        assert out["result"]["assistant"]["sources"] == []
 
 
 def test_text_first_native_reply_attaches_only_verified_extracted_citations(monkeypatch):

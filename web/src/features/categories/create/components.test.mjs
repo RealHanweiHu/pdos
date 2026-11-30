@@ -363,7 +363,7 @@ function capturePoll(component) {
 }
 test("clarification exposes actual recommendation reasons and dependencies without selecting an answer", () => {
   const html = renderToStaticMarkup(React.createElement(QuestionCard, { questions, answers: {}, open: true, disabled: false, onAnswer() {}, onSubmit() {}, onClose() {} }));
-  for (const text of ["推荐理由", "欧盟", "已知用途集中在欧洲", "目标市场？", "用于核对法规", "others", "1 / 2"]) assert.ok(html.includes(text), text);
+  for (const text of ["推荐理由", "欧盟", "已知用途集中在欧洲", "目标市场？", "用于核对法规", "直接输入你的答复", "1 / 2"]) assert.ok(html.includes(text), text);
   assert.doesNotMatch(html, /aria-modal|type="radio"|提交答复/);
   assert.match(html, /role="dialog"/);
 });
@@ -376,7 +376,7 @@ test("category guide sends a clicked option immediately without a second submit"
   const option = questions[0].options[0];
   const choice = elements(tree, e => e.key === option.value)[0];
   assert.equal(elements(tree, e => e.type === "form").length, 0);
-  assert.equal(elements(tree, e => e.props?.["aria-label"] === "others").length, 1);
+  assert.equal(elements(tree, e => e.props?.["aria-label"] === "直接输入答复").length, 1);
   choice.props.onClick();
   assert.deepEqual(sent, [{ [questions[0].id]: option.value }]);
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowClockwise, CheckCircle, ShieldCheck, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,7 @@ import { qualityRecord, qualitySource, qualitySourceKey, qualityStable, validQua
 import { sourceLines, type DefinitionSource } from "@/lib/product-view";
 
 type Props = { projectId?: string; changeId: string; product: { id: string; revision: number }; principalId: string; api: OrderApi; onSaved: () => void | Promise<void>; blocked?: boolean; onLockChange?: (locked: boolean) => void };
-const time = (value: string | null) => value === null ? "不设期限" : value === "server_on_save" ? "保存时记录" : Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString("zh-CN", { hour12: false }) : "未提供";
+const time = (value: string | null) => value === null ? "不设期限" : value === "server_on_save" ? "保存时记录" : Number.isFinite(Date.parse(value)) ? formatMoment(value) : "未提供";
 
 function Evidence({ reference, sources }: { reference: OrderReadSource; sources: DefinitionSource[] }) {
   if (!validQualitySource(reference)) return <p className="subtle">{reference.kind === "command" ? "保存记录" : "系统记录"} · v{reference.revision}</p>;

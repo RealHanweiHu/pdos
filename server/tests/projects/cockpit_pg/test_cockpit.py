@@ -271,3 +271,84 @@ def test_npi_exit_outcomes_use_the_same_current_gate_in_overview_and_cockpit(set
     assert cockpit["exit_outcomes"] == output
     assert cockpit["health"] == governance["health"]
     assert any(item["type"] == "specification_freeze" for item in view["actions"]["items"])
+
+
+def test_concept_stage_issue_and_cost_follow_the_reader_and_survive_retries(setup):
+    created = create_g0_project(
+        setup,
+        extra_items=[
+            {
+                "kind": "commercial_target",
+                "content": {
+                    "cost": {"amount": "39.50", "currency": "CNY"},
+                    "target_price": {"amount": "99", "currency": "CNY"},
+                    "tooling": {"amount": "35000", "currency": "CNY"},
+                    "volume": {"amount": "10000"},
+                },
+            },
+            {"kind": "section", "content": {"key": "launch_window", "text": "2027-06-01"}},
+        ],
+    )
+    root = overview_path(setup, created.product_id, created.project_id).removesuffix("/overview")
+    headers = auth(setup, setup.human)
+    before = read_overview(setup, created.product_id, created.project_id, setup.human)
+    initial = before["concept_cost"]
+    assert initial["target"] == {"amount": "39.50", "currency": "CNY"}
+    assert initial["estimate"] is None and initial["delta"] is None
+    assert initial["goals"]["tooling"]["amount"] == "35000"
+    assert initial["goals"]["launch_window"] == "2027-06-01"
+
+    def post(body, status, person=None):
+        response = setup.client.post(
+            root + "/tracking", json=body, headers=auth(setup, person or setup.human)
+        )
+        assert response.status_code == status, response.text
+        return response.json()
+
+    issue = {
+        "kind": "issue",
+        "source": "tool_trial",
+        "description": "T1 泵筒合模线需复核",
+        "request_key": str(uuid4()),
+    }
+    saved = post(issue, 201)
+    assert post(issue, 201)["id"] == saved["id"]
+    post(issue | {"description": "其他问题"}, 409)
+    assert [
+        r["description"]
+        for r in setup.client.get(root + "/tracking", headers=headers).json()["items"]
+    ] == [issue["description"]]
+    cost = {
+        "kind": "cost",
+        "expected_revision": 0,
+        "currency": "CNY",
+        "estimate": "42.20",
+        "basis": "预估电芯、机芯与装配",
+        "request_key": str(uuid4()),
+    }
+    post(cost, 403, setup.peer)
+    post(cost, 201)
+    post(cost, 201)
+    post(cost | {"request_key": str(uuid4()), "estimate": "41.00"}, 409)
+    view = read_overview(setup, created.product_id, created.project_id, setup.human)
+    row = row_for(read_cockpit(setup, setup.human), created.project_id)
+    assert row["metrics"]["open_issues"] == len(view["risks"]["issues"]) == 1
+    assert row["metrics"]["cost_delta"] == view["concept_cost"]["delta"] == "2.70"
+    close = {
+        "kind": "close",
+        "issue_id": saved["id"],
+        "resolution": "样件已复核",
+        "request_key": str(uuid4()),
+    }
+    post(close, 201)
+    post(close, 201)
+    assert (
+        row_for(read_cockpit(setup, setup.human), created.project_id)["metrics"]["open_issues"] == 0
+    )
+    # P225: the list is where a closed issue is read, so it names who reported and who closed.
+    (listed,) = setup.client.get(root + "/tracking", headers=headers).json()["items"]
+    assert listed["resolution"] == "样件已复核" and listed["closed_at"] >= listed["created_at"]
+    assert listed["reporter"]["id"] == listed["closed_by"]["id"] == str(setup.human)
+    assert listed["reporter"]["name"] and listed["closed_by"]["name"]
+    outsider = add_category_human(setup, name="未加入私有项目的成员")
+    assert setup.client.get(root + "/tracking", headers=auth(setup, outsider)).status_code == 403

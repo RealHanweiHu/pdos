@@ -39,6 +39,7 @@
     "redirect_uri": "https://pdos.example.com/?area=settings&dingtalk_callback=1",
     "timeout_seconds": 8.0
   },
+  "task_models": [],
   "models": [
     {
       "tenant_id": "00000000-0000-4000-8000-000000000001",

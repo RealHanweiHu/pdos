@@ -42,7 +42,7 @@ function load(filename) {
   loaded._compile(ts.transpileModule(readFileSync(filename, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2017, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText, filename);
   return loaded.exports;
 }
-const { MyWork, taskPeriod } = load(path.join(directory, "my-work.tsx"));
+const { MyWork, taskPeriod, workTab, workTabSearch } = load(path.join(directory, "my-work.tsx"));
 function elements(tree, predicate) {
   if (!tree || typeof tree !== "object") return [];
   if (Array.isArray(tree)) return tree.flatMap(item => elements(item, predicate));
@@ -169,4 +169,29 @@ test("deterministic due-prompt attention rows expose one-sentence progress intak
     onOpenProject() {}, onOpenRun() {},
   }));
   assert.match(html, /一句话回复进展/);
+});
+
+test("U12: the open tab is read from and written to the address; 总览 is the bare address", () => {
+  assert.equal(workTab("?area=work"), "overview");
+  assert.equal(workTab("?area=work&tab=commitments"), "commitments");
+  assert.equal(workTab("?area=work&tab=else"), "overview");
+  assert.equal(workTabSearch("?area=work", "completed"), "?area=work&tab=completed");
+  assert.equal(workTabSearch("?area=work&tab=completed", "overview"), "?area=work");
+  // A candidate link belongs to 待我处理: it stays there and is dropped on any other tab.
+  assert.equal(workTabSearch("?area=work&decide=r1&candidate=e1", "active"), "?area=work&decide=r1&candidate=e1&tab=active");
+  assert.equal(workTabSearch("?area=work&decide=r1&candidate=e1&tab=active", "commitments"), "?area=work&tab=commitments");
+});
+
+test("U9: 承诺 lists both directions on one page and words its count and empty state as promises", async () => {
+  const fixture = apiFixture({ promiseItems: [promiseItem] }), component = driver(defaultProps(fixture.api));
+  component.render(); component.mount(); await tick();
+  elements(section(component.render(), "我的工作视图"), item => item.type === "button" && item.props.children === "承诺")[0].props.onClick();
+  component.render(); component.mount(); await tick();
+  const tree = component.render(), props = list(tree).props;
+  assert.deepEqual(props.groups.map(group => [group.label, group.kinds]), [["我答应别人的", ["commitment", "test"]], ["别人答应我的", ["received"]]]);
+  assert.equal(props.wording.unit, "承诺");
+  assert.equal(elements(tree, item => item.props?.["aria-label"] === "承诺方向").length, 0);
+  assert.ok(props.readings.some(item => item.name === "给我的承诺") && props.readings.some(item => item.name === "交付承诺"));
+  const empty = renderToStaticMarkup(React.createElement(MyWorkList, { rows: [], readings: [], wording: props.wording, onOpenProject() {}, onOpenRun() {} }));
+  assert.match(empty, /0 项承诺/); assert.match(empty, /没有在途的承诺/); assert.doesNotMatch(empty, /需要关注/);
 });

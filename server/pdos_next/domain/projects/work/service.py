@@ -160,7 +160,10 @@ def validate(s, ctx, command, product, payload):
             for identity in {payload.assignee_id, payload.recipient_id}:
                 grant = _assignment_member(s, ctx, command, identity)
                 rules.require(
-                    grant.can_write, "办理人须有当前品类写入权限。", "FORBIDDEN_SCOPE", 403
+                    grant.can_write,
+                    "所选办理人在这个品类只有只读权限，不能承接任务。",
+                    "VALIDATION_FAILED",
+                    422,
                 )
         return cached
     rules.require(
@@ -296,15 +299,49 @@ def validate(s, ctx, command, product, payload):
                     from pdos_next.domain.projects.npi.automatic import needs_confirmation
 
                     needs_confirmation("自动分派须有唯一负责角色成员和已经具名指定的成果接收人。")
-                rules.require(
-                    str(payload.assignee_id) in candidates,
-                    "请将任务分派给担任计划负责角色的当前项目成员。",
-                    "FORBIDDEN_SCOPE",
-                    403,
-                )
+                if str(payload.assignee_id) not in candidates:
+                    from pdos_next.domain.projects.team import roles as role_catalog
+
+                    name = role_catalog.names(s, ctx.tenant_id).get(role, role)
+                    # The requester may assign; the chosen person does not fit. Reporting
+                    # it as a scope denial made the page drop the draft (walkthrough PJ2).
+                    rules.require(
+                        False,
+                        f"这项任务由“{name}”角色负责，所选执行人还不是担任该角色的项目成员。"
+                        "请先在“团队”里把他加入并设为该角色，或改选已担任该角色的成员。",
+                        "VALIDATION_FAILED",
+                        422,
+                    )
         for identity in {payload.assignee_id, payload.recipient_id}:
             grant = _assignment_member(s, ctx, command, identity)
-            rules.require(grant.can_write, "办理人须有当前品类写入权限。", "FORBIDDEN_SCOPE", 403)
+            rules.require(
+                grant.can_write,
+                "所选办理人在这个品类只有只读权限，不能承接任务。",
+                "VALIDATION_FAILED",
+                422,
+            )
+        if project.visibility != "category":
+            # Only its team can open a private project, so a task given to anyone else
+            # could never be accepted (walkthrough PJ9).
+            from pdos_next.domain.projects.team.models import ProjectMember
+
+            people = {payload.assignee_id, payload.recipient_id} - {project.owner_id}
+            on_team = set(
+                s.scalars(
+                    select(ProjectMember.principal_id).where(
+                        ProjectMember.tenant_id == ctx.tenant_id,
+                        ProjectMember.project_id == project.id,
+                        ProjectMember.left_at.is_(None),
+                        ProjectMember.principal_id.in_(people),
+                    )
+                )
+            )
+            rules.require(
+                people <= on_team,
+                "这个项目只对团队成员开放，所选的人还不在项目团队里。请先在“团队”里把他加入，再分派。",
+                "VALIDATION_FAILED",
+                422,
+            )
     refs = _sources(payload)
     native_basis = None
     if command.operation == CREATE and payload.g0_open_item is not None:
@@ -752,6 +789,10 @@ def finalize_receipt(s, ctx, command, product, payload, subject, receipt):
     owner.sources_current(s, ctx, product.id, value.source_basis)
     del subject._work_phase
     owner.after_fact(s, ctx, command.operation, subject)
+    if command.operation in TASK_OPERATIONS:
+        from pdos_next.domain.projects.team.service import claim_shared
+
+        claim_shared(s, ctx, subject.project_id)
     if value.merges:
         from .merge import finish
 

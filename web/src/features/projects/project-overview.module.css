@@ -143,7 +143,6 @@
 .avatars > i:first-child { margin-left:0; }
 .avatars > span { margin-left:8px; font-size:12px; }
 .more { display:grid; place-items:center; flex:none; border-radius:50%; background:var(--muted); color:var(--text-subtle); border:1px solid var(--border); }
-.vacant { width:fit-content; font-size:11.5px; color:var(--warn); cursor:help; text-decoration:underline dotted; text-underline-offset:3px; }
 .mini { list-style:none; margin:2px 0 0; padding:0; display:flex; flex-direction:column; gap:6px; }
 .mini li { min-width:0; }
 .mini span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--foreground); }
@@ -172,5 +171,3 @@
   .propLink { min-height:36px; margin-block:-9px; }
 }
 
-.plannedLink { padding: 0; color: var(--text-tertiary); font-size: 12.5px; text-align: left; cursor: pointer; }
-.plannedLink:hover { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }

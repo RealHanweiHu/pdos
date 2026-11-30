@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useEffect, useRef, useState } from "react";
 import { browserApi } from "@/lib/browser-api";
 import { bindingCallback, bindingStorageKey, parseBindStart, parseDingPreview, parseDingSettings, prepareBindStart, removeCallback, validDingBody, type DingApi, type DingBinding, type DingCalendarEvent, type DingDirectoryView, type DingPreview, type DingSettings, type DingTodoItem, type DingTodoPreview } from "@/lib/dingtalk";
@@ -154,7 +155,7 @@ export function DingTalkSettings({ principalId, api = browserApi }: { principalI
           <p className="text-sm font-medium">我的钉钉待办 · {todos.length} 条</p>
           {!todos.length && <p className="subtle">当前没有未完成的钉钉待办。</p>}
           <ul className="space-y-2">{todos.map(item => <li key={item.task_id} className="rounded-lg border p-3 text-sm flex flex-wrap items-center justify-between gap-2">
-            <div><p className="font-medium">{item.subject}</p><p className="subtle text-xs">{item.done ? "已完成" : "待完成"}{item.due_time_ms ? ` · 截止 ${new Date(item.due_time_ms).toLocaleString("zh-CN")}` : ""}</p></div>
+            <div><p className="font-medium">{item.subject}</p><p className="subtle text-xs">{item.done ? "已完成" : "待完成"}{item.due_time_ms ? ` · 截止 ${formatMoment(item.due_time_ms)}` : ""}</p></div>
             {!item.done && <Button size="sm" variant="outline" disabled={disabled} onClick={() => void work(async () => {
               const req = { action: "update", task_id: item.task_id, done: true };
               const res = await api<DingTodoPreview>("v1/personal/dingtalk/todos/preview", req);

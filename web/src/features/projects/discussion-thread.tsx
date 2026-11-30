@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Sparkle } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -216,7 +217,7 @@ export function DiscussionThread({ api, scope, target, title, live = true, onCha
         {fromAgent && <Sparkle size={13} weight="fill" className={styles.agentMark} aria-hidden="true"/>}
         <strong>{message.author_name}</strong>
         {fromAgent && message.agent && <span className={styles.agentBy}>应 {message.agent.requested_by} 请求{message.agent.kind === "share" ? (message.agent.share_mode === "link" ? " · 发起人分享的链接" : " · 发起人分享") : ""}</span>}
-        <time className={styles.meta} dateTime={message.created_at}>{new Date(message.created_at).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}</time>
+        <time className={styles.meta} dateTime={message.created_at}>{formatMoment(message.created_at)}</time>
         {message.edited && <span className={styles.meta}>已编辑</span>}
         {/* In a time-ordered feed the position already says which version a comment followed. */}
         {!inFeed && view && anchorLabel(message, view.subject) && <span className={styles.anchor}>{anchorLabel(message, view.subject)}</span>}

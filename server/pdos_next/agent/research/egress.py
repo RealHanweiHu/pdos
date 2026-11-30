@@ -78,10 +78,15 @@ def projected_categories(session, scope, run, text):
     for product in session.scalars(select(Product).where(Product.id.in_(products))):
         if compact(product.name) and compact(product.name) in query:
             found.add("internal")
+    from pdos_next.agent.domain_bindings.primitive_facades import (
+        FACADE_TARGETS,
+        resolve_call_target,
+    )
+
     # Include actual domain facts already returned in this Run, not other tenants' content.
     # Research rows remain public; their source quotes do not become private merely by being read.
-    for value in session.scalars(
-        select(AgentToolCall.result).where(
+    for call in session.scalars(
+        select(AgentToolCall).where(
             AgentToolCall.run_id == run.id,
             AgentToolCall.execution_binding["kind"].astext == "read",
             AgentToolCall.execution_binding["isolation"].astext == "main",
@@ -89,6 +94,14 @@ def projected_categories(session, scope, run, text):
             ~AgentToolCall.tool.like("research.%"),
         )
     ):
+        if call.tool in FACADE_TARGETS:
+            try:
+                canon_tool, _ = resolve_call_target(session, call)
+            except DomainError:
+                canon_tool = call.tool
+            if canon_tool.startswith("research."):
+                continue
+        value = call.result
         if overlaps(query, "\n".join(strings(value, include_keys=False))):
             found.update(set(run.data_categories) - policy.PUBLIC or {"internal"})
     return tuple(sorted(found or {"public"}))

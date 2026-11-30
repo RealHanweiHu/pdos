@@ -7,6 +7,8 @@ import { fileURLToPath } from "node:url";
 
 const directory = path.dirname(fileURLToPath(import.meta.url)), dependency = createRequire(path.join(directory, "../../package.json")), ts = dependency("typescript");
 const filename = path.join(directory, "notifications.ts"), loaded = new Module(filename);
+const formatTime = (file => { const mod = new Module(file); mod._compile(ts.transpileModule(readFileSync(file, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, file); return mod.exports; })(path.join(directory, "format-time.ts"));
+loaded.require = name => name === "@/lib/format-time" ? formatTime : dependency(name);
 loaded._compile(ts.transpileModule(readFileSync(filename, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, filename);
 const { headline, snoozeOptions, notificationsPath, unreadTotal, liveDelivery, POLL_MS } = loaded.exports;
 

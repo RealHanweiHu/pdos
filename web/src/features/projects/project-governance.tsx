@@ -28,12 +28,12 @@ function GatePreflight({data,onAskPai,onPrefillReady}:{data:Governance;onAskPai?
  if (!preflight) return null;
  return <section className={styles.history} aria-label="门禁评审预检">
   <div className={styles.titleRow}>
-   <h3>门禁前置确定性预检 · {preflight.stageName}</h3>
+   <h3>评审前检查 · {preflight.stageName}</h3>
    <span>{`出口项 ${preflight.readyCount}/${preflight.totalChecks} 就绪${preflight.metricsTotal ? ` · 指标 ${preflight.metricsMet}/${preflight.metricsTotal} 达标` : ""}`}</span>
   </div>
   <p className={styles.muted}>
    {preflight.readyForSubmit
-    ? "本阶段硬性出口条件已齐备，可生成评审摘要并提交阶段评审（具名决定仍由负责人本人 T2 签批）。"
+    ? "本阶段硬性出口条件已齐备，可生成评审摘要并提交阶段评审（评审决定仍须负责人本人签批）。"
     : `尚有 ${preflight.blockedChecks.length} 项阻塞、${preflight.unknownChecks.length} 项待补齐证据${preflight.pendingMetrics.length ? `、${preflight.pendingMetrics.length} 项指标未达标` : ""}${preflight.specUnfrozen ? "（规格尚未冻结）" : ""}${preflight.baselineUnapproved ? "（计划基线待批准）" : ""}。`}
   </p>
   {!!preflight.freezePoints.length && <ul>

@@ -143,6 +143,20 @@ def exit_outcomes(governance):
     }
 
 
+def delay_days(timeline):
+    """Whole days the node's actual (else forecast) finish is past baseline; None if unknown.
+
+    The manager cockpit row computes the same number; a test keeps the two equal.
+    """
+    baseline = aware(((timeline or {}).get("baseline") or {}).get("latest_finish"))
+    finish = aware((timeline or {}).get("actual")) or aware(
+        ((timeline or {}).get("forecast") or {}).get("latest_finish")
+    )
+    if finish is None or baseline is None:
+        return None
+    return max(0, (finish.date() - baseline.date()).days)
+
+
 def slip(timeline):
     """Compare the bound gate milestone's forecast with baseline and open commitments."""
     if not timeline:

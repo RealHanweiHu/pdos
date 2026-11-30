@@ -124,9 +124,18 @@ def public_context_metrics(value, kind):
         "field": _metric_value(item.get("field"), "path"),
         # This is display metadata, never permission or a tool dispatch.
         "recoverable": isinstance(item.get("read_more"), dict)
-        and item["read_more"].get("tool") in {
-            "result.read", "conversation.history", "proposal.items.read",
-        },
+        and (
+            item["read_more"].get("tool") in {
+                "result.read", "conversation.history", "proposal.items.read",
+            }
+            or (
+                item["read_more"].get("tool") == "workspace.inspect"
+                and isinstance(item["read_more"].get("arguments"), dict)
+                and item["read_more"]["arguments"].get("kind") in {
+                    "conversation_history", "proposal_items",
+                }
+            )
+        ),
     } for item in reductions[:100] if isinstance(item, dict)] \
         if isinstance(reductions, list) else []
     missing = value.get("missing")

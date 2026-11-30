@@ -1,0 +1,79 @@
+{
+  "id": "BIZ-04",
+  "area": "公开联网市场研究与网页核对 (public_research)",
+  "model": "MiniMax-M3",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "partial",
+  "seconds": 167.35,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "4c77b253-9736-41b2-8b24-99bc30730263",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 166097,
+  "held_tokens": 0,
+  "cost_micro_usd": 37867,
+  "answer": "已按要求只派发了一条网页核对任务（同一型号 T2522 的压力与售价合并在一题内），结果如下。\n\n**结论：T2522 官网标称最大压力 150 PSI，美国零售价 59.99 USD；两项均为厂家宣传值，非实测。**\n\n| 项目 | 核实值 | 原文 | 性质与缺口 |\n|---|---|---|---|\n| 最大充气压力 | 150 PSI（auto-stop ±1 PSI） | \"Max Pressure: 150 PSI (auto-stop +-1 PSI).\" | 宣传值；页面未写轮胎尺寸与起止压力，工况未知 |\n| 公开售价 | 59.99 USD | \"US Retail Price: 59.99 USD.\" | 宣传值；渠道为美国零售，是否促销、标注日期均未写明 |\n\n补充两点：\n- 型号归属为 Anker，来源页为 Anker T2522 官网规格页，采集时间 2026-11-29。\n- 检索另有一条型号线索「米家充气宝 2（MJCQB06QW，标称 3–150 psi）」，目前只来自搜索摘要、未逐页核对，不作为已核实结论使用。\n\n该来源快照已提交为待你确认的登记候选，尚未完成确认；如需我把这两条事实登记为证据条目或写入「汽车充气泵」品类的竞品知识，说一声即可。",
+  "unfinished": [
+    "研究仍有未读取来源或失败，请核对研究来源与覆盖。",
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "public_research",
+      "version": "0.2.4-draft"
+    },
+    {
+      "key": "public_research",
+      "version": "0.2.4-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.search",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.fanout",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.fanout",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "research.read",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [],
+  "candidates": [],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 8
+}

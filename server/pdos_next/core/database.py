@@ -26,7 +26,21 @@ def engine_for(url: str):
         raise RuntimeError("Explicit PostgreSQL psycopg URL required; no environment fallback")
     engine = create_engine(url, pool_pre_ping=True, hide_parameters=True)
     event.listen(engine, "do_execute", _semantic_custom_plan)
+    event.listen(engine, "connect", _oltp_session)
     return engine
+
+
+def _oltp_session(connection, _record):
+    """Short RLS reads only: the planner's cost estimate for row-security subplans is far
+    above jit_above_cost, so JIT compiled every such query for seconds to save
+    milliseconds (D796: 3.0 s with JIT, 0.76 s without, same plan). Session-level, so it
+    holds whatever the server default is."""
+    previous = connection.autocommit
+    connection.autocommit = True
+    try:
+        connection.execute("SET jit = off")
+    finally:
+        connection.autocommit = previous
 
 
 def configured_engines():

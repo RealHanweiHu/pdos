@@ -22,10 +22,10 @@ def test_registered_generic_search_accepts_native_field_without_an_extra_tool():
     value = SearchInput(query="D16-01", source_types=["field_feedback"])
     assert value.source_types == ["field_feedback"] and len(SOURCE_TYPES) == 13
     registry = default_registry()
-    # P76 item 4b + P202 + D675 + P1-4: without a loaded skill only core reads/research
-    # and the two isolated analysis reads are disclosed; calc.* and checklist require skills.
+    # P76 + P202 + D675 + P1-4 + D790 + P226: without a loaded skill only core reads/research,
+    # 5 analysis reads and project.status.read are disclosed; calc.* and checklist require skills.
     names = {tool["name"] for tool in disclosure(registry)}
-    assert len(names) == 39
+    assert len(names) == 43
     assert {"assistant.search", "memory.search", "my_work.read", "work.specification.read"} <= names
     assert "work.reference.checklist.read" not in names
     assert not any(spec.tier == "READ" and name.startswith("field.")

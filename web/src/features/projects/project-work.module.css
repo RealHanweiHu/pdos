@@ -23,7 +23,7 @@
 .form input:focus-visible, .form select:focus-visible, .form textarea:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .form:disabled { opacity: .6; }
 .form .inline { display: flex; align-items: center; gap: .45rem; margin-top: .45rem; }
-.outcome { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(100px, 2fr) auto; gap: .5rem; margin: .6rem 0; }
+.outcome { display: grid; grid-template-columns: auto minmax(100px, 1fr) auto; align-items: center; gap: .5rem; margin: .6rem 0; }
 .result { border: 1px solid var(--border); border-radius: 8px; padding: .8rem; display: grid; gap: .7rem; }
 .details { font-size: .8rem; overflow-wrap: anywhere; }
 .details summary, .form summary, .preview summary { cursor: pointer; font-weight: 500; }
@@ -394,3 +394,4 @@
 /* 2026-11-25 design: in the task sheet the actions sit in a footer bar under the facts, with one line on what acceptance means. */
 .detail[data-mode="sheet"] > .detailActions { order: 99; position: sticky; bottom: 0; z-index: 1; justify-content: flex-end; margin: 0; padding: 12px 0 4px; border-top: 1px solid var(--border-soft); background: var(--surface); }
 .actionNote { order: 2; flex-basis: 100%; margin: 2px 0 0; color: var(--text-subtle); font-size: 12px; text-align: right; }
+.outcomeIndex { flex:none; color:var(--text-subtle); font-size:12px; white-space:nowrap; }

@@ -128,7 +128,7 @@ test("read failure and mismatched envelopes hide old success, and retry rereads 
 
 test("empty readable sets and unknown observations stay distinct", async t => {
   const env = environment(t), data = response(); data.groups = []; data.limitations.push("competitor_segments_missing");
-  env.calls[0].resolve(data); await env.flush(); assert.match(env.html(), /没有同时具备可读细分与价格依据/); assert.match(env.html(), /未登记明确的细分关联/); assert.match(env.html(), /未取得可读的固定立项价格来源/); assert.match(env.html(), /部分竞品尚未关联固定细分/);
+  env.calls[0].resolve(data); await env.flush(); assert.match(env.html(), /还没有同时登记了细分和价格依据的型号或竞品/); assert.match(env.html(), /未登记明确的细分关联/); assert.match(env.html(), /未取得可读的固定立项价格来源/); assert.match(env.html(), /部分竞品尚未关联固定细分/);
   const empty = environment(t), blank = response(); blank.groups = []; blank.unplaced = []; Object.keys(blank.coverage).forEach(key => { if (key !== "reason_counts") blank.coverage[key] = 0; }); blank.coverage.reason_counts = {};
-  empty.calls[0].resolve(blank); await empty.flush(); assert.match(empty.html(), /可见范围内尚无型号或竞品记录/); assert.doesNotMatch(empty.html(), /未落格记录/);
+  empty.calls[0].resolve(blank); await empty.flush(); assert.match(empty.html(), /可见范围内尚无型号或竞品记录/); assert.doesNotMatch(empty.html(), /未放入矩阵的记录/);
 });

@@ -1,0 +1,42 @@
+{
+  "id": "BIZ-11",
+  "area": "样机构建与供方交期承诺核查 (builds + supply_commitment)",
+  "model": "MiniMax-M3",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "completed",
+  "seconds": 27.78,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "af9ef8b4-2e17-487a-9f7a-4d6a8d1dfd81",
+  "state": "completed",
+  "error_code": null,
+  "used_tokens": 24736,
+  "held_tokens": 0,
+  "cost_micro_usd": 6156,
+  "answer": "当前项目只有 1 个 Build 轮次，供方承诺共 3 条，全部来自同一供方且都还是\"进行中（open）\"状态。\n\n**Build 轮次**\n- 名称：Synthetic first prototype（首个样机），类型 prototype，状态 planned，负责人 Synthetic owner，建于 2026-11-29；它带有工程配置和制造配置各一套，是当前唯一轮次。\n\n**供方承诺（供方：SYN-SUPPLIER）**\n\n| 物料 | 承诺数量 | 承诺日期 | 原文 | 状态 |\n|---|---|---|---|---|\n| 外壳料 | 500 ea | 11 月 25 日（2026-11-25） | \"外壳料 11 月 25 日交 500 套\" | open，需核查到期 |\n| 电池盖 | 500 ea | 11 月 24 日（2026-11-24） | \"电池盖 11 月 24 日交 500 套\" | open，需核查到期 |\n| 泵头 | 200 ea | 3 月 5 日（2027-03-05） | \"泵头 3 月 5 日到\" | open |\n\n**几点提醒**\n- 本轮需求量为：外壳料/电池盖/泵头各 10 ea（密封圈 20 ea，其余电机、PCBA、气缸管、气嘴铜件各 10 ea 且暂无承诺）。三家的承诺量都远高于本轮需求量，属批量承诺，不是为这 10 台样机备的。\n- 外壳料和电池盖的承诺日期（11 月 25 日、11 月 24 日）已经过去，但状态仍是\"进行中\"，记录里标了\"需核查到期\"，建议确认是否已到货。\n- 泵头的数量 200 只存在于记录字段，原文只写了\"泵头 3 月 5 日到\"没写数量，两者对不上，需要向供方核实实际交付数量；另外该日期是 2027 年 3 月，远晚于另外两项，会成为本轮齐套的关键制约。\n- 提醒一句：承诺不计入库存，齐套只按供给快照的库存行算，所以这三条承诺不能用来判断本轮能不能配齐。\n\n需要的话我可以再去看这两个到期货是否已实际入库、或把本轮齐套缺口按物料算一遍。",
+  "unfinished": [],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [],
+  "candidates": [],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 2
+}

@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from pdos_next.agent.domain_bindings.bootstrap import Bootstrap, RuntimePorts
 from pdos_next.agent.domain_bindings.host import BoundHost
+from pdos_next.agent.domain_bindings.primitive_facades import resolve_call_target
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.agent.session.run_store import create_run
@@ -70,14 +71,11 @@ class SyntheticClient:
             assert "assistant.passage.read" not in names and "evidence.artifact.read" not in names
             assert "RAW_ONLY_CHILD_MARKER" not in str(messages)
             if not values:
+                name, arguments = "assistant.search", {"query": "漏气"}
+                if "workspace.search" in names:
+                    name, arguments = "workspace.search", {"kind": "enterprise", **arguments}
                 return ModelTurn(
-                    calls=(
-                        ToolCall(
-                            id="synthetic-search",
-                            name="assistant.search",
-                            arguments={"query": "漏气"},
-                        ),
-                    ),
+                    calls=(ToolCall(id="synthetic-search", name=name, arguments=arguments),),
                     usage=ProviderUsage(10, 2),
                 )
             if "items" in values[-1]:
@@ -236,7 +234,8 @@ def test_actual_search_citation_isolated_extract_and_server_answer_are_replayabl
                 AgentToolCall.state == "completed",
             )
         ).all()
-        search = next(row for row in calls if row.tool == "assistant.search")
+        search = next(row for row in calls
+                      if resolve_call_target(session, row)[0] == "assistant.search")
         extraction = next(row for row in calls if row.tool == "assistant.extract")
         saved_search, saved_extract = deepcopy(search.result), deepcopy(extraction.result)
         assert all(row.execution_binding["kind"] in {"read", "model"} for row in calls)
@@ -277,6 +276,28 @@ def test_actual_search_citation_isolated_extract_and_server_answer_are_replayabl
     with pytest.raises(DomainError) as failure:
         adapter.guard_action(scope, "category.knowledge.add")
     assert failure.value.detail["reason_key"] == "assistant_source_carry_required"
+    with pytest.raises(DomainError) as denied:
+        adapter.guard_action(scope, "category.create")
+    refused = {"tool": "category.create", "tier": "T1", "value": {"error": denied.value.payload()}}
+    verified = owner.verify_result(scope, output, [refused, refused])
+    assert verified["status"] == "partial"
+    assert verified["result"]["category_draft_needs_sources"] is True
+    assert "当前对话选择" in verified["unfinished"][-1]
+    assert verified["summary"].startswith("尚未生成可确认的品类草稿")
+    from tests.agent.memory import support
+
+    continued, _ = support.start(
+        setup, personal=True, goal="按所选资料继续起草", continue_from_run_id=str(scope.run_id),
+        sources=[{"artifact_id": str(identity), "expected_revision": 1}],
+    )
+    continued_scope = support.scope(setup, continued, personal=True)
+    with owner.store.transaction(continued_scope) as (_, child):
+        assert child.session_id == scope.session_id and child.continued_from_id == scope.run_id
+        assert any(ref["artifact_id"] == str(identity) for ref in child.read_sources)
+    owner.project_context(continued_scope, "按所选资料继续起草")
+    carried, _ = adapter._carried(continued_scope)
+    assert any(item["source_id"] == str(identity) for item in carried.values())
+    adapter.guard_action(continued_scope, "category.create")
 
 
 def test_structured_knowledge_extract_uses_no_child_model_and_no_match_has_real_state(
@@ -601,14 +622,14 @@ def test_history_page_outside_frozen_recent_turns_retains_source_revocation_guar
         def turn(self, _route, **kwargs):
             values = [row for row in kwargs["messages"] if row["role"] == "tool"]
             if not values:
+                name = "conversation.history"
+                arguments = {"before": self.before, "page_size": 10}
+                if "workspace.inspect" in {tool["name"] for tool in kwargs["tools"]}:
+                    name, arguments = "workspace.inspect", {
+                        "kind": "conversation_history", "params": arguments,
+                    }
                 return ModelTurn(
-                    calls=(
-                        ToolCall(
-                            id="synthetic-history",
-                            name="conversation.history",
-                            arguments={"before": self.before, "page_size": 10},
-                        ),
-                    ),
+                    calls=(ToolCall(id="synthetic-history", name=name, arguments=arguments),),
                     usage=ProviderUsage(10, 2),
                 )
             assert str(first.run_id) in values[-1]["content"]

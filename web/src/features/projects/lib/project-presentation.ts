@@ -1,3 +1,4 @@
+import { formatDay } from "@/lib/format-time";
 import type { PortfolioProject } from "@/lib/portfolio-reads";
 
 export type ProjectGrouping = "stage" | "owner" | "category";
@@ -41,8 +42,7 @@ function validDate(value: string | null | undefined): string | null {
 }
 
 export function formatProjectDate(value: string | null): string {
-  if (!value) return "未知";
-  return new Intl.DateTimeFormat("zh-CN", { month: "2-digit", day: "2-digit", timeZone: "UTC" }).format(new Date(value));
+  return formatDay(value, { empty: "未知" });
 }
 
 /** Finish bounds, never a stage duration or a gate date. */

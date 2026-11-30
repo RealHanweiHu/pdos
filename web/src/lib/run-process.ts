@@ -37,9 +37,18 @@ export function actionLabel(tool: string | null): string {
   if (tool.startsWith("calc.")) return "按固定口径计算或比较";
   if (tool === "evidence.extract") return "提取所选原件中的事实";
   if (tool.startsWith("category.")) return "核对品类资料";
-  if (tool.includes("read") || tool.includes("list") || tool.includes("search")) return "读取当前授权范围内的依据";
-  return "准备或办理领域动作";
+  // P7: name what is being read or prepared in the person's words; a tool this table does not know still reads plainly.
+  const subject = toolSubjects[tool.split(".")[0]];
+  if (tool.includes("read") || tool.includes("list") || tool.includes("search")) return subject ? `读取${subject}` : "读取相关资料";
+  return subject ? `准备${subject}的修改，等你确认` : "准备修改，等你确认";
 }
+const toolSubjects: Record<string, string> = {
+  work: "项目计划与任务", project: "项目信息", my_work: "我的工作", build: "试制轮次", quality: "问题记录", change: "变更记录",
+  proposal: "提案", product: "产品定义", verification: "验证资料", test: "测试记录", supply: "物料与供方资料", cost: "成本资料",
+  field: "现场反馈", release: "发布资料", knowledge: "知识库", npi: "NPI 资料", engineering: "工程配置", customer: "客户资料",
+  evidence: "已绑定的资料", assistant: "公司资料", memory: "个人记忆", dingtalk: "钉钉里的信息", platform: "工作区设置", workspace: "工作区资料",
+  analysis: "分析数据", scope_note: "范围备注", result: "已有结果",
+};
 export function processStepLabel(step: ProcessStep): string {
   switch (step.kind) {
     case "accepted": return "工作已保存，等待执行";
@@ -95,6 +104,12 @@ const conversationActions: Record<string, string> = {
   "evidence.artifact.read": "读取选定资料", "research.search": "搜索公开资料",
   "category.create": "起草品类草案", "conversation.history": "回看之前的对话",
   "research.fanout": "分项调研公开资料", "research.read": "阅读公开页面", "skill.load": "加载技能",
+  "workspace.inspect": "查看工作区里的资料", "workspace.search": "查找资料",
+  "my_work.read": "读取我的工作", "project.status.read": "读取项目状态", "project.team.read": "读取项目团队",
+  "work.plan.read": "读取项目计划", "work.task.read": "读取任务", "work.commitment.read": "读取承诺",
+  "work.external_wait.read": "读取在等的外部回复", "work.specification.read": "读取规格", "build.read": "读取试制轮次",
+  "quality.issue.read": "读取问题记录", "dingtalk.todos.read": "读取钉钉待办", "dingtalk.calendar.read": "读取钉钉日程",
+  "dingtalk.directory.read": "读取钉钉通讯录",
 };
 
 /** Preserve action order and pair each return with an observed start, even for interleaved tools. */

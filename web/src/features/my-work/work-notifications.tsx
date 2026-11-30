@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as KeyEvent, type ReactNode } from "react";
 import { Archive, ArrowLeft, ArrowSquareOut, At, Bell, CaretRight, Check, CheckCircle, Clock, EnvelopeSimple, Eye, FunnelSimple, Lightning, MagnifyingGlass, SealCheck, Sparkle, Tray, UserPlus } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -70,7 +71,7 @@ function sourceOf(item: NotificationItem, channel: NotificationChannel): { label
   const icon = item.category === "mention" ? <At /> : item.category === "assigned" ? <UserPlus /> : item.category === "decide" ? <SealCheck /> : item.category === "agent" ? <Sparkle /> : item.category === "follow" ? <Eye /> : <Bell />;
   return { label: shortLabels[item.category] ?? item.category_label, icon };
 }
-const fullTime = (value: string) => new Date(value).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const fullTime = (value: string) => formatMoment(value);
 const typing = "input, textarea, select, [contenteditable=''], [contenteditable='true'], [role='menu']";
 const sortTime = (row: StreamRow) => row.sortAt ?? Date.parse(row.at);
 /** 今天 / 昨天 / 11 月 22 日 — the list reads as a day-by-day log. */
@@ -257,7 +258,11 @@ export function WorkNotifications({ api, onOpenTarget, onUnread, channel = "work
     : view === "snoozed" ? { icon: <Clock />, title: "没有稍后提醒的通知", hint: "按 H 或点时钟，把通知推迟到合适的时间。" }
     : view === "archived" ? { icon: <Archive />, title: "没有已归档的通知" }
     : view === "digest" ? { icon: <Tray />, title: "每日摘要里没有未读的关注变化" }
-    : empty ?? { icon: channel === "work" ? <CheckCircle /> : <Tray />, title: channel === "work" ? "没有需要你处理的事。" : channel === "automation" ? "暂时没有其他通知。" : "目前没有关注事项的变化。" };
+    : empty ?? (channel === "work"
+      ? { icon: <CheckCircle />, title: "没有需要你处理的事。", hint: "提及你、分派给你、要你确认或验收的消息会出现在这里。" }
+      : channel === "automation"
+        ? { icon: <Tray />, title: "暂时没有其他通知。", hint: "任务到期、承诺提醒和外部等待通知会出现在这里。" }
+        : { icon: <Tray />, title: "目前没有关注事项的变化。", hint: "你参与或关注的项目和事项有新进展时会出现在这里。" });
   const unreadRows = rows.filter(row => row.unread);
   const readAll = () => {
     const notices = unreadRows.flatMap(row => row.notification ? [row.notification.id] : []);

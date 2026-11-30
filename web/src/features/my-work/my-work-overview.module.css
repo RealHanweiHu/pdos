@@ -12,11 +12,14 @@
 .board[data-board="decide"] .boardCount { color:var(--primary); }
 .boardCount[data-unknown] { color:var(--text-tertiary) !important; }
 .boardNote { margin:-4px 0 0; color:var(--text-tertiary); font-size:11.5px; }
-.boardList { display:grid; gap:6px; margin:0; padding:0; list-style:none; }
+/* The single column must be allowed to shrink: with the default track a nowrap title pushed
+   every card past the board's edge (D797). */
+.boardList { display:grid; grid-template-columns:minmax(0, 1fr); gap:6px; margin:0; padding:0; list-style:none; }
+.boardList > li { min-width:0; }
 .boardRow { display:flex; flex-direction:column; gap:2px; width:100%; min-width:0; padding:8px 10px; border-radius:8px; box-shadow:inset 0 0 0 1px var(--border-soft); color:var(--foreground); text-align:left; cursor:pointer; transition:box-shadow 120ms ease-out; }
 .boardRow:hover { box-shadow:inset 0 0 0 1px var(--border); }
 .boardRow:focus-visible { outline:2px solid var(--ring); outline-offset:1px; }
-.boardTitle { overflow:hidden; font-size:12.5px; font-weight:550; text-overflow:ellipsis; white-space:nowrap; }
+.boardTitle { display:-webkit-box; overflow:hidden; font-size:12.5px; font-weight:550; line-height:1.4; overflow-wrap:anywhere; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
 .boardMeta { overflow:hidden; color:var(--text-subtle); font-size:11.5px; text-overflow:ellipsis; white-space:nowrap; }
 .boardMeta [data-late] { color:var(--destructive); }
 .boardRest { margin:0; color:var(--text-tertiary); font-size:11.5px; }
@@ -25,7 +28,7 @@
 .advancedBody { display:flex; flex-direction:column; gap:28px; margin-top:16px; }
 
 /* ---- Four counts */
-.stats { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:12px; }
+.stats { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; }
 .stat { display:flex; flex-direction:column; gap:6px; min-width:0; padding:16px; border-radius:12px; background:var(--surface); box-shadow:inset 0 0 0 1px var(--border-soft); color:var(--foreground); text-align:left; transition:box-shadow 120ms ease-out; }
 button.stat { cursor:pointer; }
 button.stat:hover { box-shadow:inset 0 0 0 1px var(--border); }

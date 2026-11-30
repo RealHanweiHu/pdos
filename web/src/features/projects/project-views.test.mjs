@@ -35,7 +35,7 @@ function load(filename) {
 }
 const presentation = load(path.join(webRoot, "src/features/projects/lib/project-presentation.ts"));
 const { ProjectList } = load(path.join(directory, "project-list.tsx"));
-const { ProjectDirectoryView } = load(path.join(directory, "project-directory-view.tsx"));
+const { ProjectDirectoryView, healthSegments, directoryView, directoryViewSearch } = load(path.join(directory, "project-directory-view.tsx"));
 const { ProjectWorkspace } = load(path.join(directory, "project-workspace.tsx"));
 const { ProjectCockpit } = load(path.join(directory, "project-cockpit.tsx"));
 const { ProjectProfessional } = load(path.join(directory, "project-professional.tsx"));
@@ -117,7 +117,13 @@ test("the timeline keeps the four times apart and never draws a reversed or miss
   assert.deepEqual(lanes[1].items, []); assert.match(lanes[1].sub, /日期未知/);
   // Health summary counts an unread health as 未知, not 正常.
   const health = elements(tree, e => e.type?.name === "StackedBar")[0].props.segments;
-  assert.deepEqual(health.map(item => [item.label, item.value]), [["正常", 1], ["需关注", 0], ["阻塞", 0], ["未知", 1]]);
+  assert.deepEqual(health.map(item => [item.label, item.value]), [["正常", 1], ["未知", 1]]);
+  // U7: the bar and the rows use the project's own health wording, worst first; no second set of names.
+  assert.deepEqual(healthSegments([{ health: "正常" }, { health: "有风险" }, { health: "有阻塞" }, { health: "有风险" }, { health: "待核对" }, { health: null }]).map(item => [item.label, item.value, item.tone]),
+    [["有阻塞", 1, "danger"], ["有风险", 2, "warning"], ["正常", 1, "success"], ["待核对", 1, "hollow"], ["未知", 1, "hollow"]]);
+  // U12: the open view is named in the address; 列表 is the bare address.
+  assert.equal(directoryView("?area=projects&tab=board"), "看板"); assert.equal(directoryView("?area=projects"), undefined);
+  assert.equal(directoryViewSearch("?area=projects", "驾驶舱"), "?area=projects&tab=cockpit"); assert.equal(directoryViewSearch("?area=projects&tab=cockpit", "列表"), "?area=projects");
   const empty = driver(ProjectDirectoryView, { initialView: "时间轴", onOpenProject() {}, onOpenPlan() {}, entries: [{ ...base, id: "c", name: "丙", health: null, dates }] });
   assert.match(markup(empty.render()), /还没有带日期的里程碑/);
 });
@@ -153,12 +159,14 @@ test("directory identity changes hide prior entries before the next read complet
   component.setProps({ principalId: "other" });
   const html = markup(component.render()); assert.match(html, /正在读取/); assert.doesNotMatch(html, /合成项目 one/);
 });
-test("会议 is a labeled placeholder in 更多: it explains the plan, links to what works, and reads nothing", () => {
+test("会议 is not built: an old link still explains the plan and reads nothing, and no menu or overview row offers it (U22)", () => {
   const calls = [];
   const props = { entry: entries[0], api: async path => { calls.push(path); return {}; }, session: { name: "合成人员", principal_id: "me" }, today: "2026-10-17", readVersion: 3, initialView: "meetings", onBack() {}, onOpenWorkbench() {} };
   const component = driver(ProjectWorkspace, props); const tree = component.render(); const html = markup(tree);
   assert.match(html, /规划中/); assert.match(html, /目前不能创建或记录会议/); assert.match(html, /现在可以先用/);
   assert.equal(calls.length, 0);
+  const elsewhere = markup(driver(ProjectWorkspace, { ...props, initialView: "now" }).render());
+  assert.doesNotMatch(elsewhere, /会议/);
 });
 test("workspace retains Build and commitments, separates maturity, and all execution links keep project scope", () => {
   const props = { entry: entries[0], api: async () => {}, session: { name: "合成人员", principal_id: "me" }, today: "2026-10-17", readVersion: 3, initialView: "now", onBack() {}, onOpenWorkbench() {} };
@@ -232,6 +240,33 @@ test("the main project view delegates professional work without losing scope acr
   elements(tree, e => e.props?.id === "project-tab-now")[0].props.onClick(); tree = component.render();
   const retained = elements(tree, e => e.props?.className === "professionalSlot")[0];
   assert.equal(retained.props.hidden, true); assert.equal(elements(retained, e => e.type === ProjectProfessional).length, 1);
+});
+test("a project issue is one tab away and starting a trial retains the owner's project", () => {
+  const api = async () => {};
+  const workspace = driver(ProjectWorkspace, {
+    entry: entries[0], api, session: { principal_id: "me" }, readVersion: 0,
+    today: "2026-11-29", onBack() {}, onOpenWorkbench() {},
+  });
+  const issuesTab = elements(workspace.render(), e => e.props?.id === "project-tab-issues")[0];
+  assert.equal(issuesTab.props.role, "tab");
+  issuesTab.props.onClick();
+  const professional = elements(workspace.render(), e => e.type === ProjectProfessional)[0];
+  const projectIssues = elements(driver(ProjectProfessional, professional.props).render(),
+    e => e.type?.name === "ProjectIssues")[0];
+  assert.equal(projectIssues.props.path, "v1/products/model/projects/one/tracking");
+
+  for (const owner of [true, false]) {
+    const view = driver(ProjectProfessional, { ...professional.props, view: "builds", canCreateBuild: owner });
+    const summary = elements(view.render(), e => e.type?.name === "ProjectBuildSummary")[0];
+    if (owner) {
+      summary.props.onCreate();
+      const editor = elements(view.render(), e => e.props?.embeddedPanel === "build")[0];
+      assert.deepEqual([editor.props.categoryId, editor.props.fixedProductId, editor.props.projectId],
+        ["cat", "model", "one"]);
+    } else {
+      assert.equal(summary.props.onCreate, undefined);
+    }
+  }
 });
 test("without a project the cockpit area opens the 项目 page's 驾驶舱 view instead of count cards", async () => {
   const component = driver(ProjectCockpit, { api: async () => ({ items: [entries[0]], next_cursor: null, unavailable_count: 0 }), session: { name: "本人", principal_id: "me" }, location: { area: "cockpit", categoryId: "", projectId: "" }, onOpenProject() {}, onOpenOverview() {}, onOpenWorkbench() {} });

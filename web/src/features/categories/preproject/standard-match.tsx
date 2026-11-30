@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { browserApi } from "@/lib/browser-api";
@@ -172,7 +173,7 @@ export function StandardMatch({ categoryId, products, api, onOpenProduct }: {
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         </form>}
       {result && <div className="mt-5 space-y-4" aria-live="polite">
-        <p className="subtle">核对时间：{new Date(result.as_of).toLocaleString("zh-CN")}。结果来自当时可读的定义版本，刷新核对可读取最新事实。</p>
+        <p className="subtle">核对时间：{formatMoment(result.as_of)}。结果来自当时可读的定义版本，刷新核对可读取最新事实。</p>
         {result.products.map(product => <article className="rounded-md border border-border p-4" key={product.product_id}>
           <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="font-medium">{product.name} · {productLabels[product.status]}</h3><p className="subtle">{product.definition_revision ? `定义 v${product.definition_revision}` : "暂无定义"} · 满足 {product.counts.meets} · 差异 {product.counts.differs} · 待核对 {product.counts.unknown}</p></div><Button type="button" variant="outline" size="sm" onClick={() => onOpenProduct(product.product_id)}>查看型号与来源</Button></div>
           <ol className="mt-3 space-y-3">{product.checks.map(check => <li key={check.requirement_index} className="border-t border-border pt-3 text-sm"><p className="font-medium">{result.requirements[check.requirement_index].parameter} · {statusLabels[check.status]}</p><p className="mt-1">型号：{observed(check)}</p>{check.reasons.length > 0 && <p className="subtle mt-1">{check.reasons.map(reason => reasonLabels[reason] ?? "需要核对规格及来源").join("；")}</p>}</li>)}</ol>

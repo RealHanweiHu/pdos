@@ -386,6 +386,7 @@ class _MemoryStore:
             goal=goal,
             state="running",
             cancel_epoch=0,
+            data_categories=("public",),
         )
         self.emitted = []
         self.settled = []

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useState } from "react";
 import { avatarStyle } from "@/components/ui/list-rows";
 import { ArrowRight, ArrowClockwise, Clock, Sparkle } from "@phosphor-icons/react";
@@ -10,7 +11,7 @@ import { activityRunStates, projectActivityHref, useProjectActivity, type Projec
 import type { ProjectWorkApi, WorkScope } from "@/lib/project-work";
 import styles from "./project-activity.module.css";
 
-const when = (value: string) => new Date(value).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const when = (value: string) => formatMoment(value);
 function Moment({ value }: { value: string }) { return <time dateTime={value}>{when(value)}</time>; }
 function Activity({ item, scope, onOpenRun, compact = false }: { item: ProjectActivityItem; scope: WorkScope; onOpenRun?: (id: string) => void; compact?: boolean }) {
   const runEvent = item.record_kind === "run_event";

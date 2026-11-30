@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowClockwise, CheckCircle, ClipboardText, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,7 @@ import { ChangeSourceMaterial } from "./change-source-material";
 import { blankFieldOccurrenceDraft, fieldImplementationSelection, fieldOccurrenceRequest, readFieldImplementationOutputs, type FieldOccurrenceDraft, type FieldOutputOption } from "@/features/builds/lib/build-change-implementations-view";
 
 type Props = { projectId?: string; changeId: string; product: { id: string; revision: number }; principalId: string; api: OrderApi; onSaved: () => void | Promise<void>; blocked?: boolean; onLockChange?: (locked: boolean) => void };
-const time = (value: string | null) => value === null ? "不设期限" : Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString("zh-CN", { hour12: false }) : "未知";
+const time = (value: string | null) => value === null ? "不设期限" : Number.isFinite(Date.parse(value)) ? formatMoment(value) : "未知";
 function Evidence({ reference, sources }: { reference: OrderReadSource; sources: DefinitionSource[] }) {
   if (!validQualitySource(reference)) return <p className="subtle">{reference.kind === "command" ? "保存记录" : "系统记录"} · v{reference.revision}</p>;
   const row = sources.find(source => source.id === reference.id && source.revision === reference.revision), line = Number(reference.position.split(";")[0].slice(5));

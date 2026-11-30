@@ -49,14 +49,31 @@ API Key 只在专用密码字段中提交，页面不读取原值，也不写入
 
 按用户批准的[本地开发 MiniMax 策略](../design/2026-10-23-local-development-minimax-policy.md)，指定模型记录可显式设置 `development_unlimited_budget: true`。仅已核对的独立本地 `pdos_test` 接受；新旧预算的额度数字和历史保留，实际费用、尝试次数及 token 继续记账，当前 MiniMax 开发调用不应用这些额度，停用活动记录仍停止后续调用。此配置默认关闭，不适用于其他模型或生产，也不授予资格。升级至 `s0_0814` 后才能记录超出旧额度的开发用量；已有开发使用记录时迁移拒绝回退。
 
+### 按任务难度选择模型（P235）
+
+管理员可在「设置 → 小Pai与模型 → 模型配置」查看三档对应的模型。标准档使用当前确认的默认模型。快速档用于独立问答、单位换算和单项状态查询，推理档用于深入查、根因分析、复杂计划与多份资料综合。普通请求和未识别的任务使用标准档。
+
+在 API 与 Worker 共用的 `PDOS_TENANT_RUNTIME_CONFIG` 中，`task_models` 数组的每一项登记一个租户的一个候选。先取得候选配置的具名 T1 回执和对应任务的同题评测，再登记下表字段。仅保存了 API Key 的连接还需要确认配置版本。登记时使用实际回执与评测数据。
+
+| 字段 | 值 |
+| --- | --- |
+| `tenant_id`、`tier` | 实际租户 UUID 和 `fast` 或 `reasoning` |
+| `main_digest` | 当前默认模型版本的 `binding_digest`，可从该版保存预览或确认快照核对 |
+| `configuration_id`、`candidate_digest` | 候选版本的 `version_id` 与 `binding_digest`。管理员读取的 `provider_version` 格式为 `mc:<version_id>:<revision>:<binding_digest>` |
+| `evaluation_ref`、`scores` | 该档位的可复核评测记录，以及各项的 `[默认模型得分, 候选得分]`。分值为 0–1，候选各项大于零且达到基准 |
+
+同一租户、默认版本和档位只登记一个候选。未登记的档位使用默认模型。替换登记后，新任务按新配置选择。在途任务会核对创建时冻结的绑定；撤回或更换已用候选后，需重新发起任务。每次调用按实际服务商和模型核对出站许可、价卡、预算与适用资格。迁移 `s0_0960` 同步了隔离读取账本的核对规则，应先升级数据库再发布 API 与 Worker。
+
+运行记录的 `versions.task_routing` 包含判定依据（`reason`）、请求档位（`requested`）、实际主档位（`tier`）和登记摘要。两档不同表示创建时缺少该档候选。实际使用的模型版本在首笔调用后可从 `versions.model_version` 和模型调用账本核对。
+
 ### 只读子任务选择模型（D124）
 
-`PDOS_TENANT_RUNTIME_CONFIG` 的可选数组 `subtask_models` 为每个租户和主模型分别选取较小的模型。可配置的隔离类型为 `assistant_extract`（固定引用摘录）、`assistant_compare`（固定资料比较）和 `extract`（技能包来源抽取）。未登记的类型继续使用租户主模型。
+`PDOS_TENANT_RUNTIME_CONFIG` 的可选数组 `subtask_models` 为每个租户和主模型分别选取较小的模型。可配置的隔离类型为 `research`（隔离研究）、`assistant_extract`（固定引用摘录）、`assistant_compare`（固定资料比较）和 `extract`（技能包来源抽取）。未登记的类型继承本次运行选定的主模型。新运行按宿主 `tier_policy` 中对应类型的能力档位匹配 `subtask_models[].tier`，例如 `{"research":"reasoning","extract":"fast"}`。显式策略省略的类型继承主模型；未设置策略时，三种固定抽取与比较类型优先匹配快速档。
 
 | 配置字段 | 从何取得 |
 | --- | --- |
 | `tenant_id`、`isolation` | 实际租户与已评测的隔离类型，每种类型独立登记 |
-| `main_digest` | 当前启用的租户主配置的 `binding_digest` |
+| `main_digest` | 本次选定的主模型的 `binding_digest`。给推理档的子任务单独选模时，填推理候选的摘要 |
 | `configuration_id`、`candidate_digest` | 同租户已登记且启用的候选配置版本 ID 及其 `binding_digest`。同一协议的不同凭据使用各自的托管连接 |
 | `prompt_digest`、`tool_definitions_digest` | 同题评测运行中该隔离类型的 `versions.prompt_prefixes`、`versions.tool_definitions` |
 | `output_schema_digest` | 对该次实际发送的模型输出合同按服务端 `digest(schema)` 取摘要 |

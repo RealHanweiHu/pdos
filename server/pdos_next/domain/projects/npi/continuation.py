@@ -204,6 +204,9 @@ def _admit(s, ctx, project, decision, intent):
         validation_budget_id=binding.validation_budget_id,
     )
     run.versions = {**run.versions, "npi_g0": True}
+    from pdos_next.agent.governance.task_routing import freeze_at_start
+
+    freeze_at_start(s, run, bootstrap.ports)
     s.add(
         AgentEvent(
             tenant_id=ctx.tenant_id,

@@ -196,15 +196,23 @@ def recalled_memory(run, tool_results):
     """D733, P181: memory this Run actually received, by the server's usage list.
 
     Personal notes and team scope notes that went into the envelope, or anything
-    ``memory.search`` returned. The recent-work catalog alone does not count: it
-    holds only a line of each goal, no answer.
+    ``memory.search`` (including via ``workspace.search``) returned. The recent-work
+    catalog alone does not count: it holds only a line of each goal, no answer.
     """
     usage = ((getattr(run, "versions", None) or {}).get("memory_usage") or {})
     if usage.get("notes") or usage.get("scope_notes"):
         return True
-    return any(item.get("tool") == "memory.search" and isinstance(item.get("value"), dict)
-               and any(item["value"].get(key) for key in ("items", "notes", "scope_notes"))
-               for item in tool_results)
+    for item in tool_results:
+        val = item.get("value")
+        if not isinstance(val, dict):
+            continue
+        is_mem = item.get("tool") == "memory.search" or (
+            item.get("tool") == "workspace.search"
+            and ("notes" in val or "scope_notes" in val)
+        )
+        if is_mem and any(val.get(key) for key in ("items", "notes", "scope_notes")):
+            return True
+    return False
 
 
 def apply_search_coverage(result, coverage, scope_text, *, keep_answer):
@@ -228,13 +236,46 @@ def apply_search_coverage(result, coverage, scope_text, *, keep_answer):
     result["status"] = "partial"
 
 
+def _attempted_search(session, run_id):
+    from pdos_next.agent.domain_bindings.primitive_facades import (
+        facade_tools_for,
+        resolve_call_target,
+    )
+
+    for call in session.scalars(select(AgentToolCall).where(
+        AgentToolCall.run_id == run_id,
+        AgentToolCall.tool.in_(ledger.TOOLS | facade_tools_for(ledger.TOOLS)),
+    )):
+        try:
+            if resolve_call_target(session, call)[0] in ledger.TOOLS:
+                return True
+        except DomainError:
+            continue
+    return False
+
+
+def _requested_citations(business):
+    """Both supported selector locations share one validation and size limit."""
+    requested, invalid = [], False
+    proposed = business.get("assistant")
+    nested = proposed.get("citation_ids", []) if isinstance(proposed, dict) else []
+    for raw_ids in (business.get("citation_ids", []), nested):
+        if not isinstance(raw_ids, list) or len(raw_ids) > 20:
+            invalid = True
+            continue
+        for raw in raw_ids:
+            try:
+                requested.append(str(UUID(str(raw))))
+            except ValueError:
+                invalid = True
+    requested = list(dict.fromkeys(requested))
+    return (requested, invalid) if len(requested) <= 20 else ([], True)
+
+
 def attach(adapter, scope, output, tool_results):
+    requested, invalid = _requested_citations(output.get("result") or {})
     with adapter.store.transaction(scope) as (session, run):
-        from pdos_next.agent.domain_bindings.primitive_facades import (
-            FACADE_TARGETS,
-            facade_tools_for,
-            resolve_call_target,
-        )
+        from pdos_next.agent.domain_bindings.primitive_facades import resolve_call_target
 
         identities = (getattr(run, "versions", None) or {}).get("prompt_identities", {})
         main_version = identities.get("main", {}).get("version")
@@ -262,44 +303,13 @@ def attach(adapter, scope, output, tool_results):
         calls = ledger.completed(session, scope)
         citations = ledger.issued(session, scope)
         extracted_rows = extraction_rows(session, scope)
-        raw_attempted = session.scalars(
-            select(AgentToolCall)
-            .where(
-                AgentToolCall.run_id == scope.run_id,
-                AgentToolCall.tool.in_(ledger.TOOLS | facade_tools_for(ledger.TOOLS)),
-            )
-        ).all()
-        attempted = False
-        for row in raw_attempted:
-            if row.tool in ledger.TOOLS:
-                attempted = True
-                break
-            if row.tool in FACADE_TARGETS:
-                try:
-                    if resolve_call_target(session, row)[0] in ledger.TOOLS:
-                        attempted = True
-                        break
-                except DomainError:
-                    pass
-    if not attempted:
-        return ordinary_answer(output, tool_results)
+        if not calls and not requested and not invalid and not _attempted_search(session, run.id):
+            return ordinary_answer(output, tool_results)
     result = deepcopy(output)
     body = result.setdefault("result", {})
     proposed = body.pop("assistant", {})
     proposed = proposed if isinstance(proposed, dict) else {}
-    requested, invalid = [], False
-    # Some answers put their selectors directly in the business result. Both
-    # shapes must go through the same issued-source, quote and current ACL checks.
-    business_ids = body.pop("citation_ids", [])
-    raw_ids = proposed.get("citation_ids", business_ids)
-    if not isinstance(raw_ids, list) or len(raw_ids) > 20:
-        invalid, raw_ids = True, []
-    for raw in raw_ids:
-        try:
-            requested.append(str(UUID(str(raw))))
-        except ValueError:
-            invalid = True
-    requested = list(dict.fromkeys(requested))
+    body.pop("citation_ids", None)
     inherited = {cid for cid, item in citations.items() if "origin_run_id" in item}
     actual, missing = adapter._current(scope, citations, body=True, allow_updated=inherited)
     from .assistant_sources import human_snapshot
@@ -557,10 +567,18 @@ def attach(adapter, scope, output, tool_results):
         # records memory gave this Run (D733, P181) can still answer the question when
         # one enterprise query fails. Preserve that answer; the notice still says the
         # lookup is incomplete.
-        history = any(item.get("tool") == "conversation.history"
-                      and isinstance(item.get("value"), dict) and item["value"].get("turns")
-                      for item in tool_results)
-        independent = bool(cited or found or comparison or task_result or history or recalled)
+        history = any(
+            item.get("tool") in {"conversation.history", "workspace.inspect"}
+            and isinstance(item.get("value"), dict)
+            and item["value"].get("turns")
+            for item in tool_results
+        )
+        deliverable = bool(extracted_rows) or any(
+            item.get("tier") in {"T0", "T1"} for item in tool_results
+        )
+        independent = bool(
+            cited or found or comparison or task_result or history or recalled or deliverable
+        )
         apply_search_coverage(result, coverage, scope_text, keep_answer=independent)
     if partial:
         result["status"] = "partial"

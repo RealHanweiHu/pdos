@@ -6,7 +6,7 @@ export type PersonalPreferences = {
   favorite_category_ids: string[];
   favorite_project_ids: string[];
   /** Interface only (D40): where the app opens and whether navigation counts items needing me. */
-  default_home: "work" | "inbox" | "projects";
+  default_home: "work" | "inbox" | "projects" | "cockpit";
   pending_reminders: boolean;
 };
 export type PreferenceCandidate = { kind: "category" | "project"; id: string; label: string; category_id: string; product_id: string | null; href: string };
@@ -25,7 +25,7 @@ export function validPreferenceSave(value: unknown): boolean {
     && typeof p.response_detail === "string" && ["brief", "balanced", "detailed"].includes(p.response_detail)
     && (p.role === null || typeof p.role === "string" && ["product", "engineering", "quality", "manufacturing", "supply", "management", "other"].includes(p.role))
     && (p.department === null || typeof p.department === "string" && [...p.department].length <= 80 && !/[\u0000-\u001f]/.test(p.department))
-    && typeof p.default_home === "string" && ["work", "inbox", "projects"].includes(p.default_home)
+    && typeof p.default_home === "string" && ["work", "inbox", "projects", "cockpit"].includes(p.default_home)
     && typeof p.pending_reminders === "boolean"
     && [p.favorite_category_ids, p.favorite_project_ids].every(ids => Array.isArray(ids) && ids.length <= 10 && ids.every(id => typeof id === "string" && uuid.test(id)) && new Set(ids.map(id => id.toLowerCase())).size === ids.length);
 }

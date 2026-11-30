@@ -7,7 +7,7 @@ import { Dot } from "@/components/ui/list-rows";
 import { readPortfolio, readProjectIndex, type ProjectIndexEntry, type Portfolio } from "@/lib/portfolio-reads";
 import { projectForecast, projectOwner } from "@/features/projects/lib/project-presentation";
 import type { browserApi } from "@/lib/browser-api";
-import { ProjectDirectoryView, type ProjectDirectoryEntry } from "./project-directory-view";
+import { ProjectDirectoryView, directoryView, type ProjectDirectoryEntry } from "./project-directory-view";
 import { ProjectManagerCockpit } from "./project-manager-cockpit";
 import { ProjectTimeline } from "./project-timeline";
 
@@ -17,12 +17,14 @@ function dateLabel(value: string | null): string {
   return `${String(date.getUTCMonth() + 1).padStart(2, "0")}月${String(date.getUTCDate()).padStart(2, "0")}日`;
 }
 
-export function ProjectList({ api, principalId = "", onOpenProject, onOpenPlan = onOpenProject, onStartProposal, initialView }: {
+export function ProjectList({ api, principalId = "", onOpenProject, onOpenPlan = onOpenProject, onStartProposal, initialView: givenView }: {
   api: typeof browserApi; principalId?: string; initialView?: string;
   onOpenProject: (categoryId: string, projectId: string) => void;
   onOpenPlan?: (categoryId: string, projectId: string) => void;
   onStartProposal?: () => void;
 }) {
+  // U12: a refresh or a shared link reopens the view named in the address.
+  const [initialView] = useState(() => givenView ?? (typeof window === "undefined" ? undefined : directoryView(window.location.search)));
   const [needsDirectory, setNeedsDirectory] = useState(initialView !== "驾驶舱");
   const [reading, setReading] = useState<{ api: typeof browserApi; scope: string; portfolio: Portfolio | null; index: ProjectIndexEntry[] | null; error: string } | null>(null);
   const [reload, setReload] = useState(0);

@@ -52,6 +52,8 @@ export function globalHref(location: GlobalLocation, search = ""): string {
   const params = new URLSearchParams(search);
   if (location.area === "pai" && location.guide === "category") return categoryGuideHref;
   params.delete("guide");
+  // tab 是各页自己的标签位置（U12），换到别的页时不带走。
+  if (params.get("area") !== location.area) params.delete("tab");
   params.set("area", location.area);
   params.delete("projectView"); params.delete("panel");
   // create 是 ⌘K 留给目标页的一次性新建意图，换页时不能带走。

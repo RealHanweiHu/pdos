@@ -35,7 +35,12 @@ export type ExternalWaitSnapshot = WorkRef & Schedule & {
   history: { id: string; revision: number; action: ExternalWaitAction; state: "open" | "closed"; actor_id: string; created_at: string; receipt_id: string }[];
   clock: { status: "closed" | "delivery_unknown" | "delivery_conflict" | "calendar_unknown" | "calendar_unavailable" | "running"; response_started_at: string | null; working_minutes: number | null; calendar_label: string | null; check_due: boolean | null; claimed_commitment_due: boolean | null; escalation: "closed" | "claimed_commitment_due" | "check_due" | "none" | "unknown"; reasons: string[] };
 };
-export type ExternalWaitView = { project: { id: string; revision: number; name: string; owner_id: string; visibility: string }; product_revision: number; members: { id: string; name: string; can_write: boolean }[]; waits: ExternalWaitSnapshot[]; available_calendars: { ref: ExternalCalendarRef; label: string; calendar: Record<string, unknown> }[]; as_of: string };
+export type ExternalWaitView = { project: { id: string; revision: number; name: string; owner_id: string; visibility: string }; product_revision: number; members: { id: string; name: string; can_write: boolean }[]; waits: ExternalWaitSnapshot[]; available_calendars: { ref: ExternalCalendarRef; label: string; calendar: Record<string, unknown> }[]; target_suggestions?: string[]; as_of: string };
+/** P232: waiting targets this category already named; suggestions only, the target stays free text. */
+export function externalWaitTargets(view: Pick<ExternalWaitView, "target_suggestions">, typed = ""): string[] {
+  const values = Array.isArray(view.target_suggestions) ? view.target_suggestions.filter((value): value is string => typeof value === "string" && !!value.trim()) : [];
+  return [...new Set(values)].filter(value => value !== typed.trim()).slice(0, 12);
+}
 export type ExternalWaitLocal = { schema_version: 1; scope: WorkScope; action: ExternalWaitAction; selectedId: string; draft: Record<string, string>; pending: ExternalWaitPending | null; receipt: ExternalWaitReceipt | null; completed: ExternalWaitCommand | null };
 const text = (v: unknown): v is string => typeof v === "string" && !!v.trim();
 const rev = (v: unknown): v is number => Number.isSafeInteger(v) && Number(v) > 0;

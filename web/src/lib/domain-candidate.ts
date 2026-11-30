@@ -33,6 +33,17 @@ export const genericCandidateLabels: Record<string, string> = {
   // D712 第二批：页面上要先过 inputs() 的高频写操作，服务器在记候选时已按同一 inputs() 补齐读集。
   "work.task.accept": "承接任务", "work.task.review": "验收任务成果", "work.task.assign": "分派任务", "work.task.revise": "修订任务",
   "work.commitment.accept": "确认承诺", "work.commitment.review": "核对承诺履行", "quality.issue.triage": "分拣品质问题",
+  // D787 / D712 第三批：剩余 26 项 T1 写操作全量收口（与 generic_candidates.OPERATION_LABELS 一致）。
+  "field.feedback.action.record": "登记现场反馈措施", "field.feedback.followup.link": "关联现场反馈后续", "field.feedback.locate": "定位现场反馈",
+  "work.risk.followup.record": "登记风险跟进",
+  "quality.capa.actions.complete": "完成 CAPA 措施", "quality.capa.followup.link": "关联 CAPA 后续", "quality.capa.observation.record": "登记 CAPA 观察记录",
+  "quality.capa.verification.candidate.record": "登记 CAPA 验证候选", "quality.issue.containment.record": "登记品质问题围堵", "quality.issue.merge": "合并品质问题",
+  "test.results.import": "导入测试结果", "test.run.plan": "编制测试运行计划", "test.run.start": "启动测试运行",
+  "verification.schedule.promise": "承诺验证排期", "verification.actual_method.prepare": "准备实际验证方法",
+  "verification.handoff.accept": "接收验证样件交接", "verification.handoff.offer": "发起验证样件交接", "verification.handoff.return": "归还验证样件",
+  "change.effectivity.record": "登记变更生效", "change.implementation.record": "登记变更实施", "change.order.prepare": "准备变更单",
+  "npi.control_plan.record": "登记控制计划", "npi.manufacturing_baseline.record": "登记制造基线", "npi.pilot.create": "新建试产 Pilot",
+  "npi.pilot.result.record": "登记试产结果", "npi.work_instruction.record": "登记作业指导书",
 };
 export const candidateLabels: Record<string, string> = { ...genericCandidateLabels, ...dedicatedCandidateLabels };
 export type CandidateKind = "verification_preparation" | "work_followup" | "status_update" | "generic";
@@ -100,7 +111,7 @@ export function boundCandidateCommand(value: unknown, category: string, run: str
     && typeof value.payload.proposal_id === "string" && uuid.test(value.payload.proposal_id)
     && typeof value.payload.reviewer_id === "string" && uuid.test(value.payload.reviewer_id)
     && value.payload.expected_revision === value.expected_revision
-    && Object.keys(value.payload).every(key => ["proposal_id", "reviewer_id", "expected_revision", "no_alternative_reason", "confirmation_token"].includes(key));
+    && Object.keys(value.payload).every(key => ["proposal_id", "reviewer_id", "expected_revision", "no_alternative_reason", "missing_inputs_reason", "confirmation_token"].includes(key));
   if (value.operation === "verification.preparation.record") return kind === "verification_preparation"
     && typeof eventId === "string" && uuid.test(eventId) && typeof value.product_id === "string"
     && typeof value.payload.request_id === "string" && uuid.test(value.payload.request_id)

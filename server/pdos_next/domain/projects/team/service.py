@@ -34,6 +34,9 @@ UPSTREAM_LABELS = {
     "definition_revisions": "立项定义",
     "product_variants": "变体",
     "variant_revisions": "变体定义",
+    "artifact_versions": "任务依据",
+    "uploaded_originals": "任务依据的原件",
+    "action_receipts": "任务依据的登记记录",
 }
 
 
@@ -166,7 +169,11 @@ def _upstream(s, ctx, project, person):
 
 
 def _claim_upstream(s, ctx, project, member):
-    """Joining a private project brings its model and definition audiences the owner owns."""
+    """Joining a private project brings its G0 model and definition, whoever owns them (P229).
+
+    `project_upstream` reports them as addable; anything linked later that the
+    project owner does not own stays blocked and is listed as a gap.
+    """
     if project.visibility == "category":
         return
     for object_type, subject_id, owner_id, state in _upstream(s, ctx, project, member.principal_id):
@@ -198,6 +205,77 @@ def _claim_upstream(s, ctx, project, member):
                 inserted=state == "addable",
             )
         )
+    s.flush()
+
+
+def claim_shared(s, ctx, project_id):
+    """After the project owner's own task command, members get what its tasks now cite (P229).
+
+    Joining covers what existed then; this covers a basis put on a task afterwards.
+    Only the owner in person can write these rows, so a member's own command leaves
+    them for the owner's next one (assigning the task is one).
+    """
+    if ctx.actor_id != ctx.requester_id:
+        return
+    project = s.scalar(
+        select(Project).where(Project.tenant_id == ctx.tenant_id, Project.id == project_id)
+    )
+    if project is None or project.visibility == "category" or project.owner_id != ctx.actor_id:
+        return
+    s.flush()
+    members = list(
+        s.scalars(
+            select(ProjectMember).where(
+                ProjectMember.tenant_id == ctx.tenant_id,
+                ProjectMember.project_id == project.id,
+                ProjectMember.left_at.is_(None),
+                ProjectMember.principal_id != project.owner_id,
+            )
+        )
+    )
+    if not members:
+        return
+    claimed = {
+        tuple(row)
+        for row in s.execute(
+            select(
+                MemberAudience.member_id, MemberAudience.object_type, MemberAudience.subject_id
+            ).where(
+                MemberAudience.tenant_id == ctx.tenant_id, MemberAudience.project_id == project.id
+            )
+        )
+    }
+    for member in members:
+        for object_type, subject_id, owner_id, state in _upstream(
+            s, ctx, project, member.principal_id
+        ):
+            if state != "addable" or (member.id, object_type, subject_id) in claimed:
+                continue
+            s.execute(
+                insert(ObjectAudience)
+                .values(
+                    id=uuid4(),
+                    tenant_id=ctx.tenant_id,
+                    category_id=project.category_id,
+                    object_type=object_type,
+                    subject_id=subject_id,
+                    owner_id=owner_id,
+                    principal_id=member.principal_id,
+                )
+                .on_conflict_do_nothing()
+            )
+            s.add(
+                MemberAudience(
+                    tenant_id=ctx.tenant_id,
+                    project_id=project.id,
+                    member_id=member.id,
+                    object_type=object_type,
+                    subject_id=subject_id,
+                    owner_id=owner_id,
+                    principal_id=member.principal_id,
+                    inserted=True,
+                )
+            )
     s.flush()
 
 

@@ -159,6 +159,7 @@ def create_g0_variant(
             "proposal_id": proposal_id,
             "expected_revision": row["revision"],
             "reviewer_id": str(reviewer),
+            "missing_inputs_reason": "合成概念阶段评审，规格与依据在首轮设计评审补齐。",
         },
         revision=row["revision"],
     )
@@ -216,6 +217,7 @@ def create_g0_project(
     purpose="Build and verify a synthetic design",
     source=None,
     reviewer=None,
+    extra_items=(),
 ):
     """Create through public commands; optional source is a real Reference DTO.
 
@@ -245,6 +247,7 @@ def create_g0_project(
             "groups": {
                 "items": [
                     section,
+                    *extra_items,
                     {"kind": "option", "content": {"name": "Develop", "kind": "new"}},
                     {
                         "kind": "option",
@@ -275,6 +278,7 @@ def create_g0_project(
             "proposal_id": proposal_id,
             "expected_revision": row["revision"],
             "reviewer_id": str(reviewer),
+            "missing_inputs_reason": "合成概念阶段评审，规格与依据在首轮设计评审补齐。",
         },
         revision=row["revision"],
     )

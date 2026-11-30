@@ -16,11 +16,22 @@ def register_agent_bindings(registrar):
             owner.ports.embedding_query,
             source_guard=assistant_adapter.guard,
         )
+    else:
+        assistant_adapter.query_embedding = owner.enterprise_query_embedding(assistant_adapter)
+    assistant_adapter.reranker = owner.ports.reranker
     owner._assistant_adapter = assistant_adapter
+
+    def guard_action(scope, tool):
+        # P222: private work read into a non-private personal run stays in its reply.
+        from .personal_work_reads import guard_private_read
+
+        guard_private_read(owner.store, scope, tool)
+        assistant_adapter.guard_action(scope, tool)
+
     adapters = replace(
         adapters,
         citation_guard=assistant_adapter.guard,
-        source_action_guard=assistant_adapter.guard_action,
+        source_action_guard=guard_action,
     )
     adapters.read_tools["conversation.history"] = owner.conversation_history
     from pdos_next.agent.memory.tool import memory_search

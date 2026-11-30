@@ -339,6 +339,11 @@ def test_other_provider_failures_are_not_resent(setup, no_pause):
     with pytest.raises(DomainError) as e:
         turn(gateway, scope)
     assert e.value.reason == "SOURCE_UNAVAILABLE" and client.calls == 1
+    # A resend decision for a different call in the same run cannot authorize this one.
+    store.emit(scope, {"type": "model_resent", "attempt": 2, "call_id": str(uuid4())})
+    with pytest.raises(DomainError) as replay:
+        turn(gateway, scope)
+    assert replay.value.code == "EXTERNAL_OUTCOME_UNKNOWN" and client.calls == 1
 
 
 def test_a_local_failure_after_dispatch_is_asked_again_and_names_its_cause(setup, no_pause):

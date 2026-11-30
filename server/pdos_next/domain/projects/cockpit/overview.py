@@ -9,7 +9,7 @@ model. Sections that cannot be read say so instead of looking empty.
 from datetime import timedelta
 from uuid import UUID
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import func, select
 
 from pdos_next.core.models import Principal
 from pdos_next.core.service import require_access
@@ -155,32 +155,12 @@ def _next_node(gov, people):
 
 
 def _quality(s, ctx, product_id, project_id, people):
-    from pdos_next.domain.quality.execution.models import QualityIssueCurrent, QualityIssueVersion
+    from pdos_next.domain.projects.tracking import open_issue_summaries, open_quality_query
 
-    rows = s.execute(
-        select(QualityIssueVersion)
-        .join(
-            QualityIssueCurrent,
-            (QualityIssueCurrent.tenant_id == QualityIssueVersion.tenant_id)
-            & (QualityIssueCurrent.product_id == QualityIssueVersion.product_id)
-            & (QualityIssueCurrent.issue_version_id == QualityIssueVersion.id),
-        )
-        .where(
-            QualityIssueVersion.tenant_id == ctx.tenant_id,
-            QualityIssueVersion.product_id == product_id,
-            QualityIssueVersion.project_id == project_id,
-            # Private issues stay with their owner, as in the quality reader itself.
-            or_(
-                QualityIssueVersion.visibility != "private",
-                QualityIssueVersion.owner_id == ctx.requester_id,
-            ),
-        )
-    ).scalars()
-    issues = []
+    rows = s.scalars(open_quality_query(ctx, [project_id]))
+    issues = open_issue_summaries(s, ctx, project_id, people)
     for row in rows:
         snapshot = row.issue_snapshot or {}
-        if snapshot.get("merged_into") or snapshot.get("status") == "closed":
-            continue
         issues.append(
             {
                 "id": str(row.issue_id),
@@ -626,6 +606,8 @@ def overview(s, ctx, product_id, project_id):
                 )
     due.sort(key=lambda value: str(value["due_at"]))
 
+    from pdos_next.domain.projects import tracking
+
     issues = _section(lambda: _quality(s, ctx, product_id, project_id, people))
 
     # Team, vacant roles and a simple load hint (open tasks here; hours are not summed).
@@ -712,6 +694,7 @@ def overview(s, ctx, product_id, project_id):
             "owner": owner,
             "product": {"id": str(product.id), "name": product.name},
         },
+        "concept_cost": tracking.project_cost(s, ctx, project),
         "stage": stage,
         "health": health,
         "next_node": next_node,

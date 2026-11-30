@@ -169,6 +169,12 @@ def queries(ctx, queue=None):
             promise.tenant_id == ctx.tenant_id,
             promise.recipient_id == ctx.requester_id,
             task.body["assignee_id"].astext == cast(promise.promisor_id, String),
+            # P236: while the same person still has the submitted task itself to review, that
+            # is the one thing waiting on them; the promise follows once the task is decided.
+            ~and_(
+                task.state == "submitted",
+                task.body["recipient_id"].astext == str(ctx.requester_id),
+            ),
             ~select(newer.id)
             .where(
                 _same(newer, task, (*BINDING, "task_id")),

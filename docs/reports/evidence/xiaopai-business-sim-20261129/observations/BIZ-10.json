@@ -1,0 +1,105 @@
+{
+  "id": "BIZ-10",
+  "area": "消息进展自动摄取与候选分送 (progress_intake D687)",
+  "model": "MiniMax-M3",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "partial",
+  "seconds": 117.58,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "690ab036-1d09-4578-befd-151640f0bdd4",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 120714,
+  "held_tokens": 0,
+  "cost_micro_usd": 26123,
+  "answer": "这段晨会摘录共抽出 2 条事实，都能在本项目里对上对象，已各备 1 条待你确认的候选，没有对不上的项需要记为观察。\n\n1. **底座图纸修改**（你名下任务）：性质是**实际开工**，起始时间记为 2026-11-26 上午 10:00（Asia/Shanghai）。原文只写“我”，未写经办人姓名，我按该任务当前受派人登记。\n2. **外壳料供方承诺**：性质是**供方声称改期**，交期由 11 月 25 日 09:00 改为 2026-12-02 09:00（Asia/Shanghai），数量仍为 500 套。原文未写供应商名称，沿用原供方；原文单位是“套”，系统原记录为“ea”，请核对是否统一。\n\n**待核对时间**：一是 11 月 26 日 10:00 这个实际开工时点，二是 12 月 2 日 09:00 这个新交期。两条候选都要你确认后才生效。\n\n另核对了项目里已接受、进行中的任务、开启中的外部等待和全部供方承诺，没有读不到的范围；本次摘录除既有等待外没有新的等待事项。",
+  "unfinished": [
+    "企业资料的引用或覆盖尚未完整核对。"
+  ],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "progress_intake",
+      "version": "0.2.0-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "assistant.extract",
+      "state": "failed",
+      "error_code": "FORBIDDEN_SCOPE"
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.extract",
+      "state": "failed",
+      "error_code": "VALIDATION_FAILED"
+    },
+    {
+      "tool": "evidence.extract",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.artifact.read",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [
+    {
+      "tool": "assistant.extract",
+      "state": "failed",
+      "error_code": "FORBIDDEN_SCOPE",
+      "detail": null
+    },
+    {
+      "tool": "evidence.extract",
+      "state": "failed",
+      "error_code": "VALIDATION_FAILED",
+      "detail": null
+    }
+  ],
+  "candidates": [
+    {
+      "type": "domain_candidate",
+      "kind": "progress_intake",
+      "operation": "work.task.start",
+      "event_id": "1b7bc815-2344-56f6-8697-d2e4b2f1f4f4"
+    },
+    {
+      "type": "domain_candidate",
+      "kind": "progress_intake",
+      "operation": "supply.commitment.record",
+      "event_id": "3fae5eb2-d86c-58bf-ba69-b0aa3746ede2"
+    }
+  ],
+  "t0_receipts": [],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 5
+}

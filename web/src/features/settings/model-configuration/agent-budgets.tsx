@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { budgetIntegerMax, budgetPendingKey, dollars, matchBudgetReceipt, microDollars, parseBudgetPending, validLimits, type AgentBudget, type BudgetCommand, type BudgetLimits, type BudgetPreview, type BudgetReading, type BudgetReceipt, type MemberBudgetList, type MemberBudgetRow } from "@/features/settings/lib/agent-budgets";
@@ -136,7 +137,7 @@ export function ConnectedAgentBudgets({ api, principalId, categoryId, member, on
       if (result.receipt) { accept(pending, result.receipt, current); await load(current); }
       else { const value = await load(current); if (!value.can_edit) throw new Error("你现在没有预算变更权限，只能查看上一次操作的结果。"); await save(pending, current); }
     })}>核对并重试原预算请求</Button></section>}
-    {reading && <details className="space-y-3"><summary className="cursor-pointer text-sm">查看{whose}预算历史</summary><div className="mt-3 space-y-3">{reading.items.map(row => <article key={row.id} className="space-y-2 rounded-lg border border-border p-3 text-sm"><p>{row.active ? "活动" : "已停用"} · {new Date(row.created_at).toLocaleString("zh-CN")} · 第 {row.revision} 版</p><Usage row={row} /><p className="break-all text-xs text-muted-foreground">预算 {row.id}<br />变更记录编号：{row.receipt_id ?? "尚无管理记录"}</p></article>)}{reading.next_cursor && <Button variant="outline" disabled={busy} onClick={() => void run(async current => { await load(current, reading.next_cursor!); })}>读取更多预算历史</Button>}</div></details>}
+    {reading && <details className="space-y-3"><summary className="cursor-pointer text-sm">查看{whose}预算历史</summary><div className="mt-3 space-y-3">{reading.items.map(row => <article key={row.id} className="space-y-2 rounded-lg border border-border p-3 text-sm"><p>{row.active ? "活动" : "已停用"} · {formatMoment(row.created_at)} · 第 {row.revision} 版</p><Usage row={row} /><p className="break-all text-xs text-muted-foreground">预算 {row.id}<br />变更记录编号：{row.receipt_id ?? "尚无管理记录"}</p></article>)}{reading.next_cursor && <Button variant="outline" disabled={busy} onClick={() => void run(async current => { await load(current, reading.next_cursor!); })}>读取更多预算历史</Button>}</div></details>}
     {broken && <Button variant="outline" className="h-auto whitespace-normal" disabled={busy || !reading} onClick={() => { try { localStorage.removeItem(key); setBroken(false); setError(""); } catch { setError("本地恢复记录暂时无法移除。"); } }}>已核对当前预算，移除损坏的恢复记录</Button>}
   </section>;
 }

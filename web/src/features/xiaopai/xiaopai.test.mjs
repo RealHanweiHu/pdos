@@ -692,6 +692,10 @@ test("daily reply renders native chunks before completion and discards a withdra
     chunk(1, "duplicate");
     chunk(2, "54 厘米");
     assert.equal(component.render().props.children, "2.54 厘米");
+    listeners.get("process")({ lastEventId: "3", data: '{"type":"model_resent"}' });
+    assert.equal(component.render(), null);
+    chunk(4, "重新生成的答案");
+    assert.equal(component.render().props.children, "重新生成的答案");
     listeners.get("unavailable")();
     assert.equal(component.render(), null);
     assert.equal(closed, 1);
@@ -745,11 +749,17 @@ test("live reply streams answer_text_delta with dedup, turn reset and clean clea
     push(4, { type: "answer_text_delta", text: "第二项已完成。" });
     html = renderToStaticMarkup(component.render());
     assert.match(html, /已完成第一项核对。第二项已完成。/);
+    push(5, { type: "model_resent", isolation: "research" });
+    assert.match(renderToStaticMarkup(component.render()), /已完成第一项核对。第二项已完成。/);
+    push(6, { type: "model_resent", isolation: "main" });
+    assert.equal(component.render(), null);
+    push(7, { type: "answer_text_delta", text: "重发后的正文。" });
+    assert.match(renderToStaticMarkup(component.render()), /重发后的正文。/);
 
     // A new model turn resets earlier preamble cleanly.
-    push(5, { type: "model_started", turn: 2 });
+    push(8, { type: "model_started", turn: 2 });
     assert.equal(component.render(), null);
-    push(6, { type: "answer_text_delta", text: "最终答复草稿。" });
+    push(9, { type: "answer_text_delta", text: "最终答复草稿。" });
     assert.match(renderToStaticMarkup(component.render()), /最终答复草稿。/);
 
     // On end (even completed), live draft clears and closes so settled PaiResponse has zero duplicate text.
@@ -768,6 +778,26 @@ test("live reply streams answer_text_delta with dedup, turn reset and clean clea
     if (original) globalThis.EventSource = original;
     else delete globalThis.EventSource;
   }
+});
+
+test("a source-blocked category draft opens the current conversation's attachment picker", async () => {
+  const blocked = { ...run, status: "partial", result: { summary: "尚未生成可确认的品类草稿",
+    result: { category_draft_needs_sources: true } } };
+  const writes = [];
+  const api = async (path, body) => {
+    if (body !== undefined) writes.push(path);
+    if (path === `v1/personal/agent-runs/${run.run_id}`) return blocked;
+    return { items: [], next_cursor: null };
+  };
+  const component = session({ ...props, api, onCreated() {} }, PersonalXiaopai);
+  elements(component.render(), e => e.type === SessionHistory)[0].props.onSelectRun(run.run_id, run.session_id);
+  await settled();
+  elements(component.render(), e => e.props?.children === "选择起草所用资料")[0].props.onClick();
+  const continuation = elements(component.render(), e => e.type?.name === "RunContinuation")[0];
+  const picker = elements(continuation.props.sourceTools, e => e.type?.name === "PersonalAttachments")[0];
+  assert.equal(picker.props.open, true);
+  assert.equal(continuation.props.run.session_id, run.session_id);
+  assert.deepEqual(writes, []);
 });
 
 test("Xiaopai and PersonalXiaopai mount live stream for active business runs and daily stream for daily runs", async () => {
@@ -795,6 +825,8 @@ test("Xiaopai and PersonalXiaopai mount live stream for active business runs and
     const dailyStreams = elements(component.render(), e => e.type === DailyReplyStream);
     assert.equal(dailyStreams.length, 1);
     assert.equal(dailyStreams[0].props.mode, undefined);
+    const reconciliation = elements(component.render(), e => e.type?.name === "RunReconciliation")[0];
+    assert.notEqual(dailyStreams[0].key, reconciliation.key);
 
     elements(component.render(), e => e.type === SessionHistory)[0].props.onSelectRun(completedRun.run_id, completedRun.session_id);
     await settled();

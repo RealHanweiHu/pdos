@@ -53,6 +53,7 @@ NON_CONSUMING = frozenset(
         # Human sign-in identity, invitations, throttling and lifecycle events.
         "human_credentials",
         "account_invitations",
+        "workspace_invites",
         "account_events",
         "sign_in_attempts",
         "grants",
@@ -109,6 +110,7 @@ NON_CONSUMING = frozenset(
         "agent_work_states",
         # Personal settings and private page feedback never adopt source material.
         "personal_preferences",
+        "personal_onboarding",
         "similar_history_feedback",
         # Attribution holds only its shared submission identity and reason.
         "knowledge_gap_attributions",

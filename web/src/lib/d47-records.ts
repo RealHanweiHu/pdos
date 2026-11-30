@@ -1,3 +1,4 @@
+import { formatMoment } from "@/lib/format-time";
 // D47 (P95–P97, P120) shared view helpers for the named-person record chains.
 export type VersionRef = { id: string; revision: number };
 export type HistoryRow = { id: string; record_id: string; revision: number; action: string; state: string; actor_id: string; recorded_at: string; body: Record<string, unknown> };
@@ -42,8 +43,7 @@ export function isoFromLocal(local: string): string | null {
 
 export function timeText(value: string | null | undefined): string {
   if (!value) return "未设";
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("zh-CN", { hour12: false });
+  return formatMoment(value, { empty: value });
 }
 
 export function splitLines(text: string): string[] { return text.split(/\n/).map(item => item.trim()).filter(Boolean); }

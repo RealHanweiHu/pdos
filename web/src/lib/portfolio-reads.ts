@@ -40,7 +40,8 @@ type ProjectCollection<T extends ProjectIndexEntry> = {
 export type MyOpenItem = OpenItem & { projectId: string; projectName: string; categoryId: string; productId: string };
 export type DueState = "overdue" | "soon" | "scheduled" | "none";
 
-type ProjectPage<T> = { items: T[]; next_cursor: string | null; unavailable_count: number; as_of: string };
+type ProjectPage<T> = { items: T[]; next_cursor: string | null; unavailable_count: number; unavailable?: Withheld[]; as_of: string };
+type Withheld = { name: string; owner_name: string | null; mine?: boolean };
 export type ActivityRun = { reading_token?: string; run_id: string; goal: string; status: string; created_at: string; product_id: string | null; scope: "personal" | "category"; categoryId: string; categoryName: string };
 type ActivityPage = { items: ActivityRun[]; next_cursor: string | null; as_of: string };
 
@@ -57,6 +58,19 @@ export function readWorkPortfolio(api: PortfolioApi) {
   return readProjects<WorkProject>(api, "work");
 }
 
+/** 读得到项目名、读不到型号或立项资料时，写明是哪个项目、找谁（走查 EN2）。 */
+function withheldMessage(count: number, withheld: Withheld[]): string {
+  if (!withheld.length) return `${count} 个项目的关联资料当前不可读，请核对权限后刷新。`;
+  const mine = withheld.filter(row => row.mine), others = withheld.filter(row => !row.mine);
+  // 自己负责的项目读不到，只会是立项引用了别人没有开放的原件（确认稿 P231），加入团队解决不了。
+  const own = mine.length
+    ? `你负责的项目${mine.slice(0, 3).map(row => `“${row.name}”`).join("、")}引用了没有向你开放的原件，暂时打不开，请联系提出这次立项的人。`
+    : "";
+  if (!others.length) return own;
+  const named = others.slice(0, 3).map(row => `“${row.name}”（负责人 ${row.owner_name ?? "未知"}）`).join("、");
+  return `${count - mine.length} 个项目你能看到名字，但还读不到型号或立项资料：${named}${others.length > 3 ? " 等" : ""}。请联系项目负责人在“团队”里把你加入。${own}`;
+}
+
 async function readProjects<T extends ProjectIndexEntry>(
   api: PortfolioApi, view: "full" | "navigation" | "work" | "pai", projectId?: string,
 ): Promise<ProjectCollection<T>> {
@@ -64,6 +78,7 @@ async function readProjects<T extends ProjectIndexEntry>(
   const categories = new Map<string, T["category"]>();
   const seen = new Set<string>();
   let cursor: string | null = null, unavailable = 0, asOf: string | undefined;
+  const withheld: Withheld[] = [];
   do {
     const path: string = projectId ? `v1/personal/projects/${projectId}`
       : `v1/personal/projects?page_size=100${view === "full" ? "" : `&view=${view}`}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`;
@@ -74,13 +89,14 @@ async function readProjects<T extends ProjectIndexEntry>(
       categories.set(entry.category.id, entry.category);
     }
     unavailable += page.unavailable_count;
+    withheld.push(...(page.unavailable ?? []));
     cursor = projectId ? null : page.next_cursor;
     if (cursor && seen.has(cursor)) throw new Error("项目分页位置未推进，请刷新重试。");
     if (cursor) seen.add(cursor);
   } while (cursor);
   return {
     projects: [...projects.values()], categories: [...categories.values()], asOf,
-    readErrors: unavailable ? [{ path: "v1/personal/projects", message: `${unavailable} 个项目的关联资料当前不可读，请核对权限后刷新。` }] : [],
+    readErrors: unavailable ? [{ path: "v1/personal/projects", message: withheldMessage(unavailable, withheld) }] : [],
   };
 }
 

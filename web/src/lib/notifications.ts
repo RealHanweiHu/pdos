@@ -1,3 +1,4 @@
+import { formatDay } from "@/lib/format-time";
 /**
  * Personal notifications (P34 §8), 稍后提醒 (D73) and live delivery (D74).
  * The server decides who is told about what; the page only shows and asks.
@@ -72,7 +73,7 @@ export function relativeTime(value: string, now: Date) {
   if (minutes < 1) return "刚刚";
   if (minutes < 60) return `${minutes} 分钟前`;
   if (minutes < 24 * 60) return `${Math.round(minutes / 60)} 小时前`;
-  return new Date(value).toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" });
+  return formatDay(value);
 }
 
 // Live delivery ------------------------------------------------------------------

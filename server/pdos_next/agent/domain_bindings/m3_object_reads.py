@@ -286,6 +286,13 @@ class M3ObjectReads:
         self.store, self.commands = store, commands
 
     def call(self, scope, args, *, name):
+        if (
+            name in {"proposal.read", "proposal.items.read"}
+            and isinstance(args, dict)
+            and "proposal_id" not in args
+            and getattr(scope, "proposal_id", None) is not None
+        ):
+            args = {**args, "proposal_id": str(scope.proposal_id)}
         payload = tool_arguments(
             SCHEMAS[name], args, message="读取参数不符合要求，请按工具定义修正。",
         )

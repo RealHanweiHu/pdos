@@ -6,6 +6,7 @@ Scripted host; no provider, no database.
 """
 
 from types import SimpleNamespace
+from uuid import uuid4
 
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
@@ -18,6 +19,7 @@ from pdos_next.agent.kernel.graph import (
     skill_tool_allowance,
 )
 from pdos_next.agent.kernel.skills import SkillCatalog
+from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from tests.agent.kernel import pure_graph
 from tests.agent.kernel.test_graph import Host, final, scope
 from tests.agent.kernel.test_graph_final_turn import read
@@ -49,6 +51,22 @@ def test_isolated_children_keep_their_own_allowance():
     host = Host([read("a"), read("b"), final()])
     result = run(host, Budget(model_turns=5, tool_calls=1), preload=(RFQ,), isolation="research")
     assert result["output"]["summary"].startswith("运行预算已用完") and len(host.prefixes) == 1
+
+
+def test_dynamic_rfq_load_reports_the_new_allowance_and_prepares_48_row_claims():
+    extract_id = str(uuid4())
+    load = ToolCall(id="load", name="skill.load", arguments={"name": RFQ})
+    claims = tuple(ToolCall(id=f"claim-{i}", name="evidence.claim.record", arguments={
+        "extraction_ref": {"call_id": extract_id, "row_index": i},
+    }) for i in range(48))
+    host = Host([ModelTurn(calls=(load,)), ModelTurn(calls=claims), final()])
+    result = run(host, Budget())
+    progress = [e for e in host.events if e["type"] == "working_state_updated"]
+    assert [e["remaining_budget"]["tool_calls"] for e in progress] == [95, 47]
+    assert result["output"]["status"] == "completed" and result["turns"] == 3
+    assert [row["value"]["candidate"] for row in result["tool_results"][1:]] == [
+        call.arguments for call in claims
+    ]
 
 
 def skill(budget):

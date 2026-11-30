@@ -1,0 +1,126 @@
+{
+  "id": "BIZ-06",
+  "area": "客户 RFQ 原件抽取与提案条目写入 (rfq_extraction)",
+  "model": "MiniMax-M3",
+  "passed": true,
+  "failures": [],
+  "workflow_status": "partial",
+  "seconds": 194.04,
+  "clarifications": [],
+  "confirmation": null,
+  "run_decisions": null,
+  "followup_turns": [],
+  "run_id": "48bcec98-70e8-4bed-85d1-d42e6d6ed20d",
+  "state": "partial",
+  "error_code": null,
+  "used_tokens": 262541,
+  "held_tokens": 0,
+  "cost_micro_usd": 54076,
+  "answer": "抽取 5 条需求（原件 4 行全读，覆盖完整）：2 条规格已映射到品类字典并写成规格条目，1 条合规已写成认证地区要点并关联，2 条商务（目标离岸价、预估采购量）已登记为证据。缺口：2 条规格缺工况/方法/判据，商务两条因条目写入字段校验连续失败未能写成商务目标条目，已登记证据待人确认后补写；提案未绑定基线型号、品类平台清单为空，故未做与标准品的同口径差距比较。5 条证据登记、2 条专家问题、1 条关联均为待你确认的候选；客户澄清问题只起草未发送，由你经 CRM 发出。",
+  "unfinished": [
+    "目标离岸价与预估采购量两条商务条款未写成商务目标条目：写入时字段校验连续失败并被限制再次调用，目前只保留为已登记证据，请确认后由人补写或录入。",
+    "5 条证据登记、2 条专家问题、1 条认证要点关联均为待本人确认的候选状态，未生效。",
+    "未做与标准品的同口径差距比较：提案未绑定基线型号，品类平台清单返回为空，无法指定比较对象。",
+    "客户澄清问题仅起草在报告中，未发送，需由你经 CRM 发出。"
+  ],
+  "assistant_sources": 0,
+  "context_proposals": null,
+  "loaded_skills": [
+    {
+      "key": "rfq_extraction",
+      "version": "0.4.10-draft"
+    }
+  ],
+  "tools": [
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.extract",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "evidence.artifact.read",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "proposal.item.patch",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "proposal.item.patch",
+      "state": "completed",
+      "error_code": null
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "MISSING_REQUIRED_EVIDENCE"
+    },
+    {
+      "tool": "workspace.inspect",
+      "state": "completed",
+      "error_code": null
+    }
+  ],
+  "refused": [
+    {
+      "tool": "workspace.inspect",
+      "state": "failed",
+      "error_code": "MISSING_REQUIRED_EVIDENCE",
+      "detail": null
+    }
+  ],
+  "candidates": [
+    {
+      "type": "domain_candidate",
+      "kind": null,
+      "operation": "proposal.question.create",
+      "event_id": "b52c5cb8-6024-4f88-a8c3-c274b6a8e896"
+    },
+    {
+      "type": "domain_candidate",
+      "kind": null,
+      "operation": "proposal.question.create",
+      "event_id": "2bfeb9ac-7794-456b-886f-bed28b324e12"
+    }
+  ],
+  "t0_receipts": [
+    {
+      "tool": "proposal.item.patch",
+      "receipt_id": "3a014701-cb71-4133-9e02-d1068fbe5f8d"
+    },
+    {
+      "tool": "proposal.item.patch",
+      "receipt_id": "d746ce7b-2bc0-4240-a828-0defed60a1c8"
+    }
+  ],
+  "dingtalk_withheld_reason": "dependency_unverified",
+  "dingtalk_citations": 0,
+  "main_turns": 8
+}

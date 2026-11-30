@@ -13,7 +13,15 @@ from sqlalchemy.orm import Session
 
 from pdos_next.agent.session.models import TenantAdministrator
 from pdos_next.core.database import tenant_session
-from pdos_next.core.models import Grant, ObjectAudience, Principal, Product, now
+from pdos_next.core.models import (
+    Artifact,
+    Grant,
+    ObjectAudience,
+    Principal,
+    Product,
+    UploadedOriginal,
+    now,
+)
 from pdos_next.core.service import Context
 from pdos_next.domain.categories.products.models import DefinitionRevision
 from pdos_next.domain.projects.models import Project
@@ -611,7 +619,8 @@ def test_rejoining_during_handover_keeps_the_added_model_access(setup, monkeypat
     }
 
 
-def test_model_owned_by_someone_else_is_not_extended(setup, monkeypatch):
+def lead_project(setup, monkeypatch, *, visibility="private", source=None):
+    """A G0 project whose owner is neither the proposal owner nor the reviewer."""
     import g0_fixture
 
     lead = add_category_human(setup, name="合成项目负责人")
@@ -623,17 +632,457 @@ def test_model_owned_by_someone_else_is_not_extended(setup, monkeypatch):
         return run(target, operation, payload, **options)
 
     monkeypatch.setattr(g0_fixture, "run_command", decide_with_lead)
-    project = create_g0_project(setup, visibility="private")
+    return lead, create_g0_project(setup, visibility=visibility, source=source)
+
+
+def customer_original(setup):
+    """A customer input only its registrant can read, cited by line and quote."""
+    registered = setup.client.post(
+        f"/v1/categories/{setup.category}/commands",
+        headers=headers(setup, setup.human),
+        json={
+            "category_id": str(setup.category),
+            "command_id": str(uuid4()),
+            "idempotency_key": str(uuid4()),
+            "operation": "evidence.artifact.register",
+            "product_id": None,
+            "expected_revision": 1,
+            "source_read_set": [],
+            "payload": {
+                "title": "合成客户询价原件",
+                "source_label": "合成",
+                "content": "要求便携\n噪声工况未知",
+                "visibility": "private",
+            },
+        },
+    )
+    assert registered.status_code == 200, registered.text
+    receipt = registered.json()
+    return {
+        "type": "artifact",
+        "id": receipt["subject_id"],
+        "version": 1,
+        "line": 1,
+        "quote": "要求便携",
+    }
+
+
+def listed_project(setup, project, person):
+    return setup.client.get(
+        f"/v1/personal/projects/{project.project_id}", headers=headers(setup, person)
+    )
+
+
+def baseline(setup, project, person):
+    return setup.client.get(
+        f"/v1/categories/{setup.category}/products/{project.product_id}/baseline",
+        headers=headers(setup, person),
+    )
+
+
+def test_g0_sources_reach_the_named_project_owner_and_the_team(setup, monkeypatch):
+    # P231: a proposal drafted from a customer original only its author can read.
+    # The project manager G0 names did not review it, yet must open and run the project.
+
+    ref = customer_original(setup)
+    source = UUID(ref["id"])
+    outsider = add_category_human(setup, name="合成团队外成员")
+    lead, project = lead_project(setup, monkeypatch, source=ref)
+    with Session(setup.admin) as s:
+        cited = s.scalars(
+            text("SELECT artifact_id FROM definition_sources WHERE definition_id=:id"),
+            {"id": project.definition_id},
+        ).all()
+    assert cited == [source]
+    assert visible(setup, lead, Artifact, source)
+    assert not visible(setup, outsider, Artifact, source)
+    opened = listed_project(setup, project, lead)
+    assert opened.status_code == 200, opened.text
+    assert opened.json()["unavailable_count"] == 0
+    read = baseline(setup, project, lead)
+    assert read.status_code == 200, read.text
+    assert read.json()["baseline_kind"] == "g0"
+
     newcomer = add_category_human(setup, name="合成待授权成员")
     added, _ = change(
         setup, project, [{"action": "add", "principal_id": str(newcomer)}], person=lead
     )
     assert added.status_code == 200, added.text
-    gaps = members(added.json())[str(newcomer)]["needs_model_access"]
-    assert {gap["object"] for gap in gaps} == {"型号", "立项定义"}
-    assert {gap["owner_name"] for gap in gaps} == {"Synthetic owner"}
-    assert visible(setup, newcomer, Project, project.project_id)
+    assert members(added.json())[str(newcomer)]["needs_model_access"] == []
+    assert upstream_rows(setup, newcomer) == {
+        ("products", True, False),
+        ("definition_revisions", True, False),
+        ("artifact_versions", True, False),
+    }
+    assert visible(setup, newcomer, Artifact, source)
+    assert listed_project(setup, project, newcomer).status_code == 200
+    assert baseline(setup, project, newcomer).json()["baseline_kind"] == "g0"
+    removed, _ = change(
+        setup, project, [{"action": "remove", "principal_id": str(newcomer)}], person=lead
+    )
+    assert removed.status_code == 200, removed.text
+    assert not visible(setup, newcomer, Artifact, source)
+    assert not visible(setup, outsider, Artifact, source)
+
+
+def test_an_uploaded_customer_file_cited_at_g0_reaches_the_team(
+    original_security_work, monkeypatch
+):
+    # P231, the pilot's ordinary path: the product manager uploads the customer's RFQ
+    # before any model exists, drafts the proposal from it, and a project manager runs it.
+    from originals.test_durable_evidence import upload_input
+    from originals.test_original_security import reference
+
+    from pdos_next.originals.access import parse_uploaded
+    from pdos_next.originals.security import scan_requested
+
+    security = original_security_work
+    setup = security.setup
+    prior, setup.client = setup.client, security.client
+    try:
+        base = f"/v1/categories/{setup.category}/originals"
+        sent = security.client.post(
+            base,
+            headers=setup.headers,
+            json=upload_input(
+                "合成客户询价\n要求便携\n".encode(), visibility="private"
+            ).model_dump(mode="json"),
+        )
+        assert sent.status_code == 200, sent.text
+        original = UUID(sent.json()["subject_id"])
+        scanned = security.client.post(
+            f"{base}/{original}/scan",
+            headers=setup.headers,
+            json={"expected_epoch": 1, "idempotency_key": str(uuid4())},
+        )
+        assert scanned.status_code == 200, scanned.text
+        envelope = {**reference(security, original), "product_id": None}
+        assert (
+            scan_requested(setup.engine, {**envelope, "subject_id": scanned.json()["subject_id"]})[
+                "status"
+            ]
+            == "clean"
+        )
+        assert parse_uploaded(setup.engine, envelope, security.store)["status"] == "parsed"
+        with Session(setup.admin) as s:
+            source = s.scalar(select(Artifact.id).where(Artifact.original_id == original))
+        ref = {
+            "type": "artifact",
+            "id": str(source),
+            "version": 1,
+            "line": 2,
+            "quote": "要求便携",
+        }
+        lead, project = lead_project(setup, monkeypatch, source=ref)
+        for model, identity in ((Artifact, source), (UploadedOriginal, original)):
+            assert visible(setup, lead, model, identity)
+        assert listed_project(setup, project, lead).status_code == 200
+        assert baseline(setup, project, lead).json()["baseline_kind"] == "g0"
+        newcomer = add_category_human(setup, name="合成待授权成员")
+        added, _ = change(
+            setup, project, [{"action": "add", "principal_id": str(newcomer)}], person=lead
+        )
+        assert added.status_code == 200, added.text
+        assert {kind for kind, _, _ in upstream_rows(setup, newcomer)} == {
+            "products",
+            "definition_revisions",
+            "artifact_versions",
+            "uploaded_originals",
+        }
+        assert listed_project(setup, project, newcomer).status_code == 200
+        assert baseline(setup, project, newcomer).json()["baseline_kind"] == "g0"
+        removed, _ = change(
+            setup, project, [{"action": "remove", "principal_id": str(newcomer)}], person=lead
+        )
+        assert removed.status_code == 200, removed.text
+        for model, identity in ((Artifact, source), (UploadedOriginal, original)):
+            assert not visible(setup, newcomer, model, identity)
+    finally:
+        setup.client = prior
+
+
+def test_a_private_fact_cited_at_g0_reaches_the_named_owner_and_the_team(setup):
+    # P234: 小Pai or the product manager records a fact from the customer original for
+    # this proposal only, and a specification row cites the fact, not the original.
+    from types import SimpleNamespace
+
+    from g0_fixture import _product_manager
+
+    from pdos_next.core.models import Claim
+    from tests.categories.preproject.test_evidence_commands_pg import artifact, evidence_request
+    from tests.categories.preproject.test_g0 import (
+        create,
+        decide_request,
+        post,
+        read,
+        save,
+        submit,
+    )
+
+    source = artifact(setup, body="要求便携", visibility="private")
+    proposal, _ = create(setup)
+    record = evidence_request(
+        setup,
+        "evidence.claim.record",
+        {
+            "artifact_id": str(source),
+            "line": 1,
+            "quote": "要求便携",
+            "statement": "客户要求便携",
+            "visibility": "private",
+            "proposal_id": proposal,
+            "content": {"text": "客户要求便携"},
+        },
+    )
+    record["source_read_set"] = [{"artifact_id": str(source), "expected_revision": 1}]
+    recorded = post(setup, record)
+    assert recorded.status_code == 200, recorded.text
+    fact = UUID(recorded.json()["subject_id"])
+    item = next(
+        row
+        for row in read(setup, proposal).json()["items"]
+        if row["kind"] == "spec" and row["content"]["key"] == "display"
+    )
+    cited = post(
+        setup,
+        evidence_request(
+            setup,
+            "proposal.item.patch",
+            {
+                "proposal_id": proposal,
+                "ops": [
+                    {
+                        "kind": "spec",
+                        "item_id": item["item_id"],
+                        "base_version": item["version"],
+                        "content": item["content"],
+                        "source_refs": [{"type": "claim", "id": str(fact), "version": 1}],
+                    }
+                ],
+            },
+        ),
+    )
+    assert cited.status_code == 200, cited.text
+    outsider = add_category_human(setup, name="合成团队外成员")
+    lead = add_category_human(setup, name="合成项目负责人")
+    setup.expert = lead  # the helper names this person project owner and item owner
+    _product_manager(setup, setup.peer)
+    submit(setup, proposal)
+    approved, _ = save(setup, decide_request(setup, proposal), actor=setup.peer)
+    result = approved["result"]
+    setup.product = UUID(result["product_id"])
+    project = SimpleNamespace(
+        project_id=result["project_id"],
+        product_id=result["product_id"],
+        definition_id=result["definition_id"],
+    )
+    with Session(setup.admin) as s:
+        assert s.scalar(
+            text("SELECT count(*) FROM definition_sources WHERE definition_id=:id"),
+            {"id": project.definition_id},
+        ) == 0  # the original is reached only through the fact
+
+    def reads(person):
+        return visible(setup, person, Claim, fact), visible(setup, person, Artifact, source)
+
+    assert reads(lead) == (True, True)
+    assert reads(outsider) == (False, False)
+    assert listed_project(setup, project, lead).status_code == 200
+    assert baseline(setup, project, lead).json()["baseline_kind"] == "g0"
+    newcomer = add_category_human(setup, name="合成待授权成员")
+    assert reads(newcomer) == (False, False)
+    added, _ = change(
+        setup, project, [{"action": "add", "principal_id": str(newcomer)}], person=lead
+    )
+    assert added.status_code == 200, added.text
+    assert reads(newcomer) == (True, True)
+    assert listed_project(setup, project, newcomer).status_code == 200
+    assert baseline(setup, project, newcomer).json()["baseline_kind"] == "g0"
+    removed, _ = change(
+        setup, project, [{"action": "remove", "principal_id": str(newcomer)}], person=lead
+    )
+    assert removed.status_code == 200, removed.text
+    assert reads(newcomer) == (False, False)
+
+
+def test_g0_does_not_pass_on_a_source_the_proposal_owner_does_not_own(setup, monkeypatch):
+    # P231 boundary: material someone else registered and the proposal owner can only
+    # read stays where its owner put it. The project is then closed to the named owner,
+    # which is the state before P231, not a new one.
+
+    holder = add_category_human(setup, name="合成原件持有人")
+    prior, setup.human = setup.human, holder
+    try:
+        ref = customer_original(setup)
+    finally:
+        setup.human = prior
+    source = UUID(ref["id"])
+    # Synthetic: no command shares one original with one person, so the fixture
+    # writes the row a review or team grant would have left.
+    with Session(setup.admin) as s, s.begin():
+        s.add(
+            ObjectAudience(
+                tenant_id=setup.tenant,
+                category_id=setup.category,
+                object_type="artifact_versions",
+                subject_id=source,
+                owner_id=holder,
+                principal_id=setup.human,
+            )
+        )
+    lead, project = lead_project(setup, monkeypatch, source=ref)
+    assert not visible(setup, lead, Artifact, source)
+    closed = listed_project(setup, project, lead)
+    assert closed.status_code == 404
+    # The owner is told what is wrong, not to ask themself for a team seat.
+    assert "没有向你开放的原件" in closed.json()["message"]
+    listing = setup.client.get("/v1/personal/projects", headers=headers(setup, lead)).json()
+    assert [(row["id"], row["mine"]) for row in listing["unavailable"]] == [
+        (str(project.project_id), True)
+    ]
+
+
+def test_members_read_the_g0_root_someone_else_owns(setup, monkeypatch):
+    # P229: the product manager owns the model and definition, the project manager
+    # owns the project. Whoever the project manager adds can open all three.
+    lead, project = lead_project(setup, monkeypatch)
+    root = (
+        (Project, project.project_id),
+        (Product, UUID(project.product_id)),
+        (DefinitionRevision, UUID(project.definition_id)),
+    )
+    newcomer = add_category_human(setup, name="合成待授权成员")
     assert not visible(setup, newcomer, Product, UUID(project.product_id))
+    added, _ = change(
+        setup, project, [{"action": "add", "principal_id": str(newcomer)}], person=lead
+    )
+    assert added.status_code == 200, added.text
+    assert members(added.json())[str(newcomer)]["needs_model_access"] == []
+    for model, identity in root:
+        assert visible(setup, newcomer, model, identity)
+    assert upstream_rows(setup, newcomer) == {
+        ("products", True, False),
+        ("definition_revisions", True, False),
+    }
+    # The personal project list is what "我的工作" and the project page read.
+    listed = setup.client.get(
+        f"/v1/personal/projects/{project.project_id}", headers=headers(setup, newcomer)
+    )
+    assert listed.status_code == 200, listed.text
+    assert listed.json()["unavailable_count"] == 0
+    assert [item["project"]["id"] for item in listed.json()["items"]] == [str(project.project_id)]
+    removed, _ = change(
+        setup, project, [{"action": "remove", "principal_id": str(newcomer)}], person=lead
+    )
+    assert removed.status_code == 200, removed.text
+    for model, identity in root:
+        assert not visible(setup, newcomer, model, identity)
+    assert upstream_rows(setup, newcomer) == {
+        ("products", True, True),
+        ("definition_revisions", True, True),
+    }
+
+
+def test_only_the_project_owner_extends_only_the_g0_root_to_current_members(setup, monkeypatch):
+    lead, project = lead_project(setup, monkeypatch)
+    member = add_category_human(setup, name="合成成员")
+    outsider = add_category_human(setup, name="合成非成员")
+    added, _ = change(setup, project, [{"action": "add", "principal_id": str(member)}], person=lead)
+    assert added.status_code == 200, added.text
+    with Session(setup.admin) as s:
+        model_owner = s.get(Product, UUID(project.product_id)).owner_id
+        other = s.scalar(
+            select(Product).where(
+                Product.tenant_id == setup.tenant,
+                Product.category_id == setup.category,
+                Product.id != UUID(project.product_id),
+            )
+        )
+        other_model, other_owner = other.id, other.owner_id
+    assert model_owner not in {lead, member, outsider}
+
+    def grant(actor, subject, owner, person):
+        with tenant_session(
+            setup.engine, setup.tenant, actor_id=actor, category_id=setup.category
+        ) as s:
+            s.add(
+                ObjectAudience(
+                    tenant_id=setup.tenant,
+                    category_id=setup.category,
+                    object_type="products",
+                    subject_id=subject,
+                    owner_id=owner,
+                    principal_id=person,
+                )
+            )
+            s.flush()
+
+    root = UUID(project.product_id)
+    for actor, subject, owner, person in (
+        (lead, root, model_owner, outsider),  # not on the team
+        (member, root, model_owner, outsider),  # a member is not the project owner
+        (lead, other_model, other_owner, member),  # not this project's model
+    ):
+        with pytest.raises(DBAPIError):
+            grant(actor, subject, owner, person)
+    assert not visible(setup, outsider, Product, root)
+
+
+def test_migration_backfill_gives_existing_members_the_g0_root(setup, monkeypatch):
+    from migrations.schema_s0_0956 import BACKFILL_SQL
+
+    lead, project = lead_project(setup, monkeypatch)
+    earlier = add_category_human(setup, name="合成早先成员")
+    # Before s0_0956 joining brought nothing the project owner did not own.
+    monkeypatch.setattr(service, "_upstream", lambda *_args: [])
+    added, _ = change(
+        setup, project, [{"action": "add", "principal_id": str(earlier)}], person=lead
+    )
+    assert added.status_code == 200, added.text
+    monkeypatch.undo()
+    assert not visible(setup, earlier, Product, UUID(project.product_id))
+    for _ in range(2):  # running it again adds nothing
+        with setup.admin.begin() as connection:
+            connection.exec_driver_sql(BACKFILL_SQL, execution_options={"no_parameters": True})
+    assert visible(setup, earlier, Product, UUID(project.product_id))
+    assert visible(setup, earlier, DefinitionRevision, UUID(project.definition_id))
+    assert upstream_rows(setup, earlier) == {
+        ("products", True, False),
+        ("definition_revisions", True, False),
+    }
+    removed, _ = change(
+        setup, project, [{"action": "remove", "principal_id": str(earlier)}], person=lead
+    )
+    assert removed.status_code == 200, removed.text
+    assert not visible(setup, earlier, Product, UUID(project.product_id))
+
+
+def test_migration_backfill_opens_a_project_approved_before_p231(setup, monkeypatch):
+    from migrations.schema_s0_0958 import UP_SQL
+    from pdos_next.domain.categories.preproject import materialize
+
+    ref = customer_original(setup)
+    # Before s0_0958 G0 left the cited original with its owner and the reviewer.
+    monkeypatch.setattr(materialize, "grant_definition_sources", lambda *_args: None)
+    lead, project = lead_project(setup, monkeypatch, source=ref)
+    monkeypatch.undo()
+    assert listed_project(setup, project, lead).status_code == 404
+    for _ in range(2):  # running it again adds nothing
+        with setup.admin.begin() as connection:
+            connection.exec_driver_sql(UP_SQL[-1], execution_options={"no_parameters": True})
+    assert visible(setup, lead, Artifact, UUID(ref["id"]))
+    assert listed_project(setup, project, lead).status_code == 200
+    assert upstream_rows(setup, lead) == {("artifact_versions", True, False)}
+
+
+def test_category_shared_project_adds_no_model_audience(setup, monkeypatch):
+    lead, project = lead_project(setup, monkeypatch, visibility="category")
+    newcomer = add_category_human(setup, name="合成品类成员")
+    added, _ = change(
+        setup, project, [{"action": "add", "principal_id": str(newcomer)}], person=lead
+    )
+    assert added.status_code == 200, added.text
+    assert visible(setup, newcomer, Product, UUID(project.product_id))
     assert upstream_rows(setup, newcomer) == set()
 
 
@@ -718,3 +1167,98 @@ def test_joining_a_team_or_a_category_reaches_the_person_who_joined(setup):
     assert found[0]["can_write"] is False and found[0]["granted_by"]
     # The owner granted it themself, so it is not news to them.
     assert setup.client.get(recent, headers=setup.headers).json()["items"] == []
+
+
+def test_g0_approval_reaches_the_proposal_owner_and_the_named_project_owner(setup, monkeypatch):
+    """Walkthrough PM9: approval is news to the two people who must act on it next."""
+    lead, project = lead_project(setup, monkeypatch)
+
+    def reasons(person):
+        response = setup.client.get("/v1/personal/notifications", headers=headers(setup, person))
+        assert response.status_code == 200, response.text
+        return [(n["category"], n["reason"]) for n in response.json()["items"]]
+
+    assert reasons(setup.human) == [("assigned", "proposal.approved")]
+    assert reasons(lead) == [("assigned", "project.owner_named")]
+    # The reviewer made the decision and is not told about it.
+    assert reasons(setup.peer) == []
+
+
+def test_a_private_task_basis_reaches_the_team_and_tasks_go_only_to_members(
+    original_security_work,
+):
+    """P229, walkthrough PJ9: what the owner puts on a task, its assignee can read and act on."""
+    from hashlib import sha256
+    from types import SimpleNamespace
+
+    from pdos_next.domain.projects.work.constants import ACCEPT, ASSIGN, CREATE
+    from projects.work_pg import test_workflow as flow
+
+    security = original_security_work
+    setup = security.setup
+    prior, setup.client = setup.client, security.client
+    try:
+        project = create_g0_project(setup, visibility="private")
+        original_id = flow.uploaded(
+            security, content=(flow.SOURCE_LINE + "\n").encode(), visibility="private"
+        )
+        artifact_id = flow.parsed(security, original_id)
+        work = SimpleNamespace(
+            setup=setup,
+            project_id=UUID(project.project_id),
+            original_id=original_id,
+            source={
+                "kind": "artifact",
+                "id": str(artifact_id),
+                "revision": 1,
+                "position": "line:1;quote_sha256:" + sha256(flow.SOURCE_LINE.encode()).hexdigest(),
+            },
+            security=security,
+            task_id=None,
+        )
+        engineer = add_category_human(setup, name="合成执行人")
+        _, created = flow.execute(
+            work,
+            CREATE,
+            flow.payload(
+                work,
+                title="合成私有依据任务",
+                goal="执行人能读到负责人登记的依据",
+                outcomes=[{"key": "drawing", "text": "图纸", "required": True}],
+                plan_task=None,
+            ),
+        )
+        work.task_id = UUID(created["result"]["task_id"])
+
+        def assignment():
+            return flow.payload(
+                work,
+                task=flow.task(work, "proposed"),
+                assignee_id=str(engineer),
+                recipient_id=str(setup.human),
+            )
+
+        # Nobody outside the team can open a private project, so the task cannot go there.
+        flow.refused(work, ASSIGN, assignment(), actor=setup.human, expected=(422,))
+        joined, _ = change(setup, project, [{"action": "add", "principal_id": str(engineer)}])
+        assert joined.status_code == 200, joined.text
+        # Joining already brings what current tasks cite, uploaded file included.
+        assert visible(setup, engineer, Artifact, artifact_id)
+        assert {kind for kind, _, _ in upstream_rows(setup, engineer)} == {
+            "products",
+            "definition_revisions",
+            "artifact_versions",
+            "uploaded_originals",
+        }
+        flow.execute(work, ASSIGN, assignment())
+        flow.execute(
+            work, ACCEPT, flow.payload(work, task=flow.task(work, "assigned")), actor=engineer
+        )
+        assert flow.task(work, "accepted")
+        removed, _ = change(setup, project, [{"action": "remove", "principal_id": str(engineer)}])
+        assert removed.status_code == 200, removed.text
+        assert removed.json()["departed"][0]["handover_pending"] is True
+        # Until the handover settles the person keeps only what their own open task needs.
+        assert not visible(setup, engineer, Project, project.project_id)
+    finally:
+        setup.client = prior

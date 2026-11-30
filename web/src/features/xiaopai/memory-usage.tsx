@@ -21,7 +21,20 @@ function localDateLabel(value: string) {
     : value.slice(0, 10);
 }
 
-/** "用到了 N 条记忆" under one finished answer (P85). Background only, never a source. */
+/**
+ * What the count is made of (P8): "记忆" means only the person's own memory notes, the ones
+ * 设置 → 我的记忆 counts. An answer used to say "用到了 3 条记忆" for three past work records
+ * while that page showed 0/50.
+ */
+export function usageSummary(usage: Pick<MemoryUsageValue, "items" | "sessions" | "notes" | "scope_notes">) {
+  const parts = [
+    [usage.notes?.length ?? 0, "条我的记忆"], [usage.items.length, "条以往工作记录"],
+    [usage.sessions.length, "个其他会话的记录"], [usage.scope_notes?.length ?? 0, "条团队备忘"],
+  ].filter(([count]) => count).map(([count, name]) => `${count} ${name}`);
+  return parts.length ? `参考了 ${parts.join("、")}` : "";
+}
+
+/** What background one finished answer drew on (P85). Background only, never a source. */
 export function MemoryUsage({ api, root, runId, status }: { api: Api; root: string; runId: string; status: string }) {
   const finished = status === "completed" || status === "partial";
   const [value, setValue] = useState<{ runId: string; usage: MemoryUsageValue | null } | null>(null);
@@ -36,7 +49,7 @@ export function MemoryUsage({ api, root, runId, status }: { api: Api; root: stri
   const usage = value?.runId === runId ? value.usage : null;
   if (!finished || !usage || usage.count < 1) return null;
   return <details className={styles.runDetails}>
-    <summary>用到了 {usage.count} 条记忆</summary>
+    <summary>{usageSummary(usage) || `参考了 ${usage.count} 条以往记录`}</summary>
     <ul className="space-y-1 text-xs">
       {usage.items.map(item => <li key={item.run_id}><time dateTime={item.as_of}>{localDateLabel(item.as_of)}</time> · {item.scope.title} · {item.goal}</li>)}
       {(usage.notes ?? []).map(item => <li key={item.note_id}>{item.deleted ? "一条记忆条目（已删除，正文已清除）" : <>{ZONES[item.zone] ?? item.kind_label} · {item.text}{item.changed_since ? "（之后已修改）" : ""}</>}</li>)}

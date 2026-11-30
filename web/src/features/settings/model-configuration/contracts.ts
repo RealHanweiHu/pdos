@@ -61,6 +61,7 @@ export interface ModelConfigurationProps {
   canEdit: boolean;
   readiness: ReadinessReading | null;
   tierPolicy?: TierPolicySummary | null;
+  taskModels?: Partial<Record<"fast" | "reasoning", string | null>> | null;
   // Parent uses the existing controlled-command preview/confirmation/receipt shell.
   // This component neither confirms nor saves, and never consumes a confirmation token.
   onPreview?: (request: SaveConfiguration) => Promise<void>;

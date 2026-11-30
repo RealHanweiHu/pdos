@@ -279,6 +279,9 @@ def admit(s, ctx, rule_id, data, ports):
         token_limit=spec.token_limit,
         request_digest=fingerprint,
     )
+    from pdos_next.agent.governance.task_routing import freeze_at_start
+
+    freeze_at_start(s, run, ports)
     at = now()
     occurrence = Occurrence(
         id=uuid4(),

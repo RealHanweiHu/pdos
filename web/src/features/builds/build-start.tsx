@@ -1,4 +1,5 @@
 "use client";
+import { formatMoment } from "@/lib/format-time";
 import { useProfessionalSelection } from "@/features/projects/professional-target";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -14,7 +15,7 @@ import type { ProfessionalAuthority } from "@/lib/verification-professional";
 import { projectBuildsPath } from "@/lib/project-build-scope";
 
 type Props = { projectId?: string; product: { id: string; name: string; purpose: string; revision: number }; principalId: string; api: BuildStartApi; onSaved: () => void | Promise<void> };
-const time = (value: unknown): string => typeof value === "string" && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString("zh-CN", { hour12: false }) : "尚未记录";
+const time = (value: unknown): string => typeof value === "string" && Number.isFinite(Date.parse(value)) ? formatMoment(value) : "尚未记录";
 const states: Record<string, string> = { UNKNOWN: "未知 · 尚不能据此开工", BLOCKED: "存在硬阻塞 · 仍保留其他未知", READY: "该固定用途的必需检查已满足", READY_WITH_CONDITIONS: "仅在列明条件内满足准备要求", known: "已明确", unknown: "未知", blocked: "硬阻塞", ready: "满足", satisfied: "满足", applicable: "本用途明确适用", unmet: "不满足", conflicted: "冲突", expired: "已过期", not_applicable: "不适用", waived: "有效限定例外", pass: "满足", fail: "不满足", current: "当前依据有效", needs_recheck: "当前依据需重核", active: "当前有效", available: "当前事实为可用", unavailable: "当前事实为不可用", released: "已放行", frozen: "冻结不可投入", accepted: "已接受", rejected: "已拒绝", revoked: "已撤回", approve: "批准", revoke: "撤回", engineering: "工程职责", manufacturing: "制造职责", production: "生产职责", quality: "品质职责", synthetic: "合成事实，仅供本地验证", real: "真实导入事实", executing: "已有本轮实际开工记录", assessed: "已固定评估", authorized: "仅在本用途范围获批", atomic_on_save: "尚未占用，将与开工记录同次保存", staged_in_caller_uow: "随本次开工事务保存的占用历史", formal: "固定资源占用记录", tentative: "资源意向，未正式占用" };
 const syntheticWarning = "本地合成演练：开工记录和占用用于验证流程，不代表真实生产开工。";
 const authorityReasons: Record<string, string> = { PROFESSIONAL_DUTY_REQUIRED: "没有找到你对此操作的职责。", PROFESSIONAL_QUALIFICATION_REQUIRED: "缺少本用途的有效专业资格。", QUALIFICATION_REVOKED: "专业资格已经撤销。", DUTY_WITHDRAWN: "这项职责已被撤回。", PROFESSIONAL_FACT_NOT_EFFECTIVE: "专业事实尚未生效。", PROFESSIONAL_FACT_EXPIRED: "专业事实已过期。", PROFESSIONAL_ACCESS_EXPIRED: "专业事实的访问或授权已过期。", TRUSTED_ISSUER_UNAVAILABLE: "可信事实来源暂不可用。", PROFESSIONAL_AUTHORITY_CHANGED: "专业事实版本或有效性已变化，需要重核。", SYNTHETIC_AUTHORITY_NOT_ALLOWED: "当前真实模式不接受合成专业事实。" };

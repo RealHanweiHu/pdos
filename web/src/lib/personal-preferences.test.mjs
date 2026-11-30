@@ -18,6 +18,7 @@ const uuid = "11111111-1111-4111-8111-111111111111";
 test("finite explicit DTO rejects identities, inferred authority, coercions and oversized favorites", () => {
   const body = { expected_revision: 0, preferences: values.newPersonalPreferences() };
   assert.equal(values.validPreferenceSave(body), true);
+  assert.equal(values.validPreferenceSave({ ...body, preferences: { ...body.preferences, default_home: "cockpit" } }), true);
   assert.equal(values.validPreferenceSave({ ...body, preferences: { ...body.preferences, default_home: "inbox", pending_reminders: false } }), true);
   for (const preferences of [
     { ...body.preferences, requester_id: uuid }, { ...body.preferences, role: "administrator" },

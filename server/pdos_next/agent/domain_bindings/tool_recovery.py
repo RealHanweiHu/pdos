@@ -19,6 +19,17 @@ BY_REASON = {
         "parameter_id 填 category.parameters.list 每项的 parameter_id（不是该项的 id），"
         "parameter_version 填它的 version；字典里没有对应参数就留待映射。",
     ),
+    "read_tool_isolation_mismatch": (
+        "change_approach",
+        "当前门面模式下底层只读工具已收敛：对象查询请改调 "
+        "workspace.inspect(kind=..., params={...})，检索请改调 "
+        "workspace.search(kind=..., query=...)。",
+    ),
+    "human_source_invalid": (
+        "fix_arguments",
+        "source_refs 中 type='human' 须填真实可读人员 UUID 与非空 statement；"
+        "无已读人员 ID 时不要伪造 human 引用，请直接传 source_refs=[]。",
+    ),
 }
 # The enterprise-search ledger refuses citations that this run never read.
 CITATION_PREFIX = "assistant_"

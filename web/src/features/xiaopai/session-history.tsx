@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { readSessionRuns } from "@/lib/pai-sessions";
 import { readConversations, writePresentation, recoverPresentation } from "@/features/xiaopai/lib/pai-session-presentation";
 import type { PaiConversationList, PaiConversation, PresentationAction, PresentationRequest } from "@/features/xiaopai/lib/pai-session-presentation";
-import type { PaiSessionApi, PaiSessionRuns, PaiSessionScope } from "@/lib/pai-sessions";
+import type { PaiRunHead, PaiSessionApi, PaiSessionRuns, PaiSessionScope } from "@/lib/pai-sessions";
 import { SessionDeleteConfirm } from "./session-delete";
 import styles from "./session-history.module.css";
 import { goalTitle } from "@/lib/goal-title";
@@ -15,6 +15,7 @@ import { relativeTime } from "@/lib/notifications";
 type Props = {
   api: PaiSessionApi; scope: { categoryId: string | null; proposalId?: string | null; projectId?: string | null }; principalId?: string;
   currentSessionId?: string | null; currentRunId?: string | null; refreshVersion?: number; disabled?: boolean;
+  observedRun?: Pick<PaiRunHead, "run_id" | "status"> | null;
   onSelectRun: (runId: string, sessionId: string) => void; onClearSelection: () => void; onPermissionDenied?: () => void;
 };
 const labels: Record<string, string> = { queued: "等待执行", running: "执行中", waiting_input: "待答复", completed: "已完成", partial: "部分结果", failed: "未完成", cancelled: "已取消" };
@@ -58,7 +59,7 @@ function HistoryIdentity(props: Props) {
   return <HistoryPages {...props} principalId={principalId} />;
 }
 
-function HistoryPages({ api, scope, principalId, currentSessionId, currentRunId, refreshVersion = 0, disabled, onSelectRun, onClearSelection, onPermissionDenied }: Props & { principalId: string }) {
+function HistoryPages({ api, scope, principalId, currentSessionId, currentRunId, observedRun, refreshVersion = 0, disabled, onSelectRun, onClearSelection, onPermissionDenied }: Props & { principalId: string }) {
   const [q, setQ] = useState("");
   const [refresh, setRefresh] = useState(0);
   const [view, setView] = useState<"active" | "archived">("active");
@@ -155,6 +156,13 @@ function HistoryPages({ api, scope, principalId, currentSessionId, currentRunId,
     const body = { expected_revision: item.presentation.revision, request_key: crypto.randomUUID(), action, ...(action === "rename" ? { title: title ?? null } : {}) };
     void manage({ sessionId: item.session_id, body });
   }
+  const items = (listCurrent.value?.items ?? []).map(item => {
+    const head = item.latest_run;
+    if (!observedRun || head.run_id !== observedRun.run_id || observedRun.status === "hidden"
+        || (head.status !== "queued" && head.status !== "running" && head.status !== "waiting_input")
+        || head.status === observedRun.status) return item;
+    return { ...item, latest_run: { ...head, status: observedRun.status } };
+  });
   const tooLong = [...q].length > 160;
   return <div className={styles.history} aria-label="持久会话记录">
     <label className={styles.search}><MagnifyingGlass size={13} aria-hidden="true" /><span className="sr-only">搜索会话名称、原目标或完整标识</span><input type="search" value={q} disabled={disabled} aria-invalid={tooLong} onChange={event => { clear(); setQ(event.target.value); }} placeholder="搜索会话" /></label>
@@ -171,7 +179,7 @@ function HistoryPages({ api, scope, principalId, currentSessionId, currentRunId,
     {tooLong && <p role="alert">搜索词最多 160 个字符。</p>}
     {listCurrent.loading && <p role="status">正在读取会话…</p>}
     {listCurrent.error && <p role="alert">{listCurrent.error}</p>}
-    {!tooLong && groupsOf(listCurrent.value?.items ?? [], new Date()).map(group => <section key={group.label} className={styles.group} aria-label={group.label}><p className={styles.groupLabel} aria-hidden="true">{group.label}</p>{group.items.map(item => <div className={styles.sessionRecord} key={item.session_id} data-waiting={item.latest_run.status === "waiting_input" || undefined}><button className={styles.session} type="button" title={conversationTitle(item)} disabled={disabled} aria-pressed={sessionId === item.session_id || currentSessionId === item.session_id} onClick={() => { clear(true); setSelectedSession(item.session_id); void loadRuns(item.session_id, undefined, true); }}>
+    {!tooLong && groupsOf(items, new Date()).map(group => <section key={group.label} className={styles.group} aria-label={group.label}><p className={styles.groupLabel} aria-hidden="true">{group.label}</p>{group.items.map(item => <div className={styles.sessionRecord} key={item.session_id} data-waiting={item.latest_run.status === "waiting_input" || undefined}><button className={styles.session} type="button" title={conversationTitle(item)} disabled={disabled} aria-pressed={sessionId === item.session_id || currentSessionId === item.session_id} onClick={() => { clear(true); setSelectedSession(item.session_id); void loadRuns(item.session_id, undefined, true); }}>
       <strong>{item.presentation.pinned ? "· " : ""}{conversationTitle(item)}</strong>
       {item.latest_run.status === "hidden" && <span className={styles.meta}>原回答已隐藏</span>}
 

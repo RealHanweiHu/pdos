@@ -31,6 +31,7 @@ def self_submit(work, proposal_id):
             "proposal_id": proposal_id,
             "expected_revision": row["revision"],
             "reviewer_id": str(work.human),
+            "missing_inputs_reason": "合成概念阶段评审，规格与依据在首轮设计评审补齐。",
         },
         revision=row["revision"],
     )

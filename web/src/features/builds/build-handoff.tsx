@@ -1,4 +1,5 @@
 "use client";
+import { formatMoment } from "@/lib/format-time";
 import { useProfessionalSelection } from "@/features/projects/professional-target";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -18,7 +19,7 @@ import { prefillHandoffFromSource } from "@/features/builds/lib/smart-prefill";
 import { localZone } from "@/lib/supply-commitments";
 
 type Props = { projectId?: string; product: { id: string; name: string; purpose: string; revision: number }; principalId: string; api: HandoffApi; onSaved: () => void | Promise<void>; onAskPai?: (prompt?: string) => void };
-const time = (value: unknown): string => typeof value === "string" && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString("zh-CN", { hour12: false }) : "尚未记录";
+const time = (value: unknown): string => typeof value === "string" && Number.isFinite(Date.parse(value)) ? formatMoment(value) : "尚未记录";
 const namesOfState: Record<string, string> = { draft: "正式请求草稿", offered: "已提出明确交样范围", accepted: "已有品质明确接收范围", ready: "本用途当前实物就绪", hold: "实物暂缓，不能作为可接收", unknown: "未知，待核对", applicable: "此实际样件与测试项的方法适用", not_applicable: "此实际范围的方法不适用", current: "当前依据有效", needs_recheck: "当前依据需重核", real: "真实观察事实", synthetic: "本地合成演练", prepared: "逐对方法核对已保存", engineering: "工程", manufacturing: "制造", quality: "品质", reserved: "已预约，不可另用", consumed: "已消耗，不可重用", scheduled: "已承诺开测，未开测", executing: "已有实际执行事实" };
 namesOfState.server_on_save = "提交时记录";
 const syntheticWarning = "本地合成演练：样件、方法及交接记录用于验证流程，不代表真实生产交样、品质接收或测试资格。";

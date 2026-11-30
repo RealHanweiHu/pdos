@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { Swimlanes, type Lane, type LaneItem } from "@/components/ui/viz";
-import { disciplineNames, type PlanForecast, type Project } from "@/lib/project-plan-view";
+import { disciplineNames, planTaskStage, type PlanForecast, type Project } from "@/lib/project-plan-view";
 import { lateTasks, scheduleIncomplete, timelineWidth, validTime as valid, zoomMinDays, type PlanZoom } from "./plan-schedule";
 import styles from "../project-plan-compact.module.css";
 
@@ -14,7 +14,7 @@ import styles from "../project-plan-compact.module.css";
 export function PlanTimeline({ value, governance, zoom = "month" }: { value: PlanForecast; governance?: Project["governance"]; zoom?: PlanZoom }) {
   const stageNames = new Map((governance?.stages ?? []).map(stage => [stage.key, stage.name]));
   const byStage = value.tasks.some(task => task.stage_keys?.length), byRole = !byStage && value.tasks.some(task => task.role);
-  const groupOf = (task: PlanForecast["tasks"][number]) => byStage ? (task.stage_keys?.length ? stageNames.get(task.stage_keys[0]) ?? "其他阶段" : "未分阶段")
+  const groupOf = (task: PlanForecast["tasks"][number]) => byStage ? (planTaskStage(task) ? stageNames.get(planTaskStage(task)) ?? "其他阶段" : "未分阶段")
     : byRole ? task.role || "未指定角色" : disciplineNames[task.discipline];
   const order = byStage ? [...(governance?.stages ?? []).map(stage => stage.name), "其他阶段", "未分阶段"] : [];
   const late = lateTasks(value, governance), gateTask = governance?.timeline?.task_key;

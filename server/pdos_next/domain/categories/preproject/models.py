@@ -225,6 +225,7 @@ class ProposalSubmission(Row, Base):
     context_refs: Mapped[list] = mapped_column(JSONB)
     option_count: Mapped[int] = mapped_column(Integer)
     no_alternative_reason: Mapped[str | None] = mapped_column(Text)
+    missing_inputs_reason: Mapped[str | None] = mapped_column(Text)
     receipt_id: Mapped[UUID | None]
     __table_args__ = (
         proposal_fk(),

@@ -8,6 +8,7 @@ import type { ProjectWorkApi, ProjectWorkView, WorkCommitment, WorkScope } from 
 import { readFulfillment } from "@/features/projects/lib/commitment-fulfillment";
 import type { FulfillmentCommitment, FulfillmentReview, FulfillmentView } from "@/features/projects/lib/commitment-fulfillment";
 import styles from "./project-commitments.module.css";
+import { formatMoment } from "@/lib/format-time";
 
 type Props = WorkScope & { api: ProjectWorkApi; readVersion: number };
 type FixedCommitment = WorkCommitment & { task_revision: number; recorded_at: string };
@@ -89,7 +90,7 @@ function CommitmentRow({ value, projection, view }: { value: FixedCommitment; pr
       <p className={styles.people}><strong>{member(value.promisor_id)}</strong><span>承诺给</span><strong>{member(value.recipient_id)}</strong></p>
       <details className={styles.details}><summary>承诺成果（{value.outcome_keys.length}）</summary><ul>{value.outcome_keys.map(key => <li key={key}>{task?.outcomes.find(outcome => outcome.key === key)?.text ?? key}</li>)}</ul></details>
     </div>
-    <div className={styles.time}><span>承诺完成</span>{value.promised_at ? <time dateTime={value.promised_at} title={value.promised_at}>{new Date(value.promised_at).toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" })}</time> : <strong>未定</strong>}</div>
+    <div className={styles.time}><span>承诺完成</span>{value.promised_at ? <time dateTime={value.promised_at} title={value.promised_at}>{formatMoment(value.promised_at, { form: "long" })}</time> : <strong>未定</strong>}</div>
     <FulfillmentReading value={projection} members={view.members} />
   </article>;
 }
@@ -100,7 +101,7 @@ function FulfillmentReading({ value, members }: { value: FulfillmentCommitment; 
   const label = state.state === "fulfilled" ? "已确认履行" : review ? "已退回补充" : "待核对";
   return <div className={styles.fulfillment}>
     <p className={styles.fulfillmentState} data-state={state.state}>{label}</p>
-    {review && <p className={styles.meta}>核对人：{member(review.actor_id)}<span><time dateTime={review.recorded_at} title={review.recorded_at}>{new Date(review.recorded_at).toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" })}</time></span></p>}
+    {review && <p className={styles.meta}>核对人：{member(review.actor_id)}<span><time dateTime={review.recorded_at} title={review.recorded_at}>{formatMoment(review.recorded_at, { form: "long" })}</time></span></p>}
     {review && <details className={styles.reviewHistory}><summary>核对历史（{state.history.length}）</summary>
       {state.history.map(record => <ReviewRecord key={record.id} value={record} current={record.id === review.id && record.revision === review.revision} actor={member(record.actor_id)} />)}
     </details>}
@@ -110,7 +111,7 @@ function ReviewRecord({ value, current, actor }: { value: FulfillmentReview; cur
   const checkLabels = { accepted: "满足", rejected: "不满足", unknown: "待确认" };
   return <section className={styles.review} aria-label={`${actor}的核对记录`}>
     <h4>{value.decision === "accepted" ? "确认履行" : "退回补充"}{current ? " · 最新" : ""}</h4>
-    <p>{actor} · <time dateTime={value.recorded_at} title={value.recorded_at}>{new Date(value.recorded_at).toLocaleString("zh-CN", { dateStyle: "medium", timeStyle: "short" })}</time></p>
+    <p>{actor} · <time dateTime={value.recorded_at} title={value.recorded_at}>{formatMoment(value.recorded_at, { form: "long" })}</time></p>
     <ul>{value.checks.map(check => <li key={check.key}><code>{check.key}</code> · {checkLabels[check.decision]}：{check.reason}</li>)}</ul>
   </section>;
 }

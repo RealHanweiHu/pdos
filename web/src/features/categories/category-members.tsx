@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDay } from "@/lib/format-time";
 import { useEffect, useRef, useState } from "react";
 import { UsersThree, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -121,7 +122,7 @@ export function CategoryMembersRow({ categoryId, api }: { categoryId: string; ap
             {member.owner && <span>负责人</span>}
             {member.product_manager && <span>产品管理</span>}
             <span>{member.can_write ? "可编辑" : "只读"}</span>
-            {member.expires_at && <span title="到期后自动失效">有效至 {new Date(member.expires_at).toLocaleDateString("zh-CN")}</span>}
+            {member.expires_at && <span title="到期后自动失效">有效至 {formatDay(member.expires_at, { form: "long" })}</span>}
           </span>
           {reading.can_manage && !member.owner && <span className={styles.memberActions}>
             <Button size="sm" variant="ghost" disabled={busy} onClick={() => setDecision({ kind: "role", member, productManager: !member.product_manager })}>{member.product_manager ? "取消产品管理" : "设为产品管理"}</Button>

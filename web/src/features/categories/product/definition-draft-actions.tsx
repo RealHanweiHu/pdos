@@ -236,7 +236,7 @@ function DraftActions(props: Props) {
       {journal?.state === "unknown" ? <Button disabled={busy || !ready} onClick={() => void submit(journal.command)}>按原请求核对结果</Button> : <Button disabled={busy || !ready} onClick={() => void reload(true)}>重新读取后准备新操作</Button>}
     </section>}
     {!definition ? <p className="text-sm text-muted-foreground">当前定义内容已隐藏。恢复权限后可明确重新读取；待核对原请求保留。</p> : <>
-      <p className="text-sm">固定定义 v{definition.revision} · {definition.status === "published" ? "已发布" : definition.sealed ? "已封存" : "草稿"}。续版保留完整内容与原来源，新版为独立草稿。</p>
+      <p className="text-sm">固定定义 v{definition.revision} · {definition.status === "published" ? "已发布" : definition.sealed ? "立项定版" : "草稿"}。续版保留完整内容与原来源，新版为独立草稿。</p>
       {!latest && <p className="text-sm text-muted-foreground">请在当前最新的同类定义版本办理续版或条目修订。</p>}
       <fieldset disabled={disabled || !latest} className="min-w-0 space-y-3"><label>续版原因<textarea aria-label="续版原因" value={reason} maxLength={2000} onChange={event => setReason(event.target.value)}/></label><Button type="button" disabled={disabled || !latest} onClick={continueDraft}>保留完整内容，创建新草稿</Button></fieldset>
       {patchable && <section className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-3"><h4 className="font-medium">当前条目</h4><Button disabled={disabled} variant="outline" onClick={() => editItem()}>新增规格条目</Button></div>

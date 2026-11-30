@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDay } from "@/lib/format-time";
 import { useState } from "react";
 import { disciplineNames, forecastWarningNames, type PlanForecast, type Project } from "@/lib/project-plan-view";
 import { GateMilestones } from "./gate-milestones";
@@ -12,7 +13,7 @@ export function PlanBoard({ value, governance }: { value: PlanForecast; governan
   const [layout, setLayout] = useState<"list" | "timeline">("timeline");
   const [zoom, setZoom] = useState<PlanZoom>("month");
   const zone = value.calendar_ref?.timezone;
-  const date = (text: string | null) => { if (!text) return "未知"; try { return new Date(text).toLocaleDateString("zh-CN", { month: "numeric", day: "numeric", timeZone: zone }); } catch { return new Date(text).toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" }); } };
+  const date = (text: string | null) => { if (!text) return "未知"; try { return new Date(text).toLocaleDateString("zh-CN", { month: "numeric", day: "numeric", timeZone: zone }); } catch { return formatDay(text); } };
   const late = lateTasks(value, governance);
   const incomplete = value.tasks.filter(scheduleIncomplete).length;
   return <div className={styles.page}>

@@ -1,0 +1,160 @@
+"""P226 project status read: overview numbers, rule-computed, private issues held back."""
+
+from datetime import UTC, datetime
+from types import SimpleNamespace as NS
+from uuid import UUID
+
+import pytest
+from sqlalchemy.dialects import postgresql
+
+from pdos_next.domain.projects.cockpit import portfolio, rules
+from pdos_next.domain.projects.cockpit import status as module
+from pdos_next.errors import DomainError
+
+AT = datetime(2026, 11, 29, 8, 0, tzinfo=UTC)
+CTX = NS(tenant_id=UUID(int=1), category_id=UUID(int=2), requester_id=UUID(int=3))
+PRODUCT = NS(id=UUID(int=4), name="D16")
+PROJECT = NS(
+    id=UUID(int=5), revision=7, name="D16-01", status="active", owner_id=UUID(int=3),
+    g0_decision_id=None,
+)
+
+
+def timeline(forecast=None, baseline=None, actual=None):
+    return {
+        "task_key": "gate",
+        "forecast": {"latest_finish": forecast} if forecast else None,
+        "baseline": {"latest_finish": baseline} if baseline else None,
+        "commitments": [],
+        "actual": actual,
+    }
+
+
+def governance(line):
+    return {
+        "template": {"key": "npi", "revision": 1},
+        "stages": [{"key": "concept", "name": "概念", "status": "current"}],
+        "current_stage": {"key": "concept", "name": "概念"},
+        "completed": False,
+        "health": {"state": "risk", "label": "有风险", "reason": "下一阶段节点预测晚于基线"},
+        "gate": {"state": "UNKNOWN", "checks": []},
+        "commitments": [
+            {"id": "c1", "task_id": "t1", "promisor_id": UUID(int=8), "recipient_id": UUID(int=3),
+             "promised_at": "2026-11-20T10:00:00+00:00", "fulfilled": False},
+            {"id": "c2", "task_id": "t2", "promisor_id": UUID(int=8), "recipient_id": UUID(int=3),
+             "promised_at": "2026-11-20T10:00:00+00:00", "fulfilled": True},
+            {"id": "c3", "task_id": "t3", "promisor_id": UUID(int=8), "recipient_id": UUID(int=3),
+             "promised_at": "2027-01-20T10:00:00+00:00", "fulfilled": False},
+        ],
+        "timeline": line,
+        "exit_outcomes": [],
+        "next_gate_name": "概念出口",
+    }
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        None,
+        timeline(),
+        timeline("2026-12-10", "2026-12-01"),
+        timeline("2026-11-20", "2026-12-01"),
+        timeline("2026-12-10", "2026-12-01", actual="2026-12-04T09:00:00+00:00"),
+        timeline("2026-12-10T23:30:00+08:00", "2026-12-01"),
+        timeline("2026-12-10", None),
+    ],
+)
+def test_delay_days_equals_the_manager_cockpit_row(line):
+    gov = governance(line) | {"exit_conditions": []}
+    entry = {
+        "project": {
+            "id": str(PROJECT.id), "name": "D16-01", "status": "active", "visibility": "category",
+            "owner_id": str(PROJECT.owner_id), "governance": gov,
+        },
+        "category": {"id": "c", "name": "充气泵"},
+        "product": {"id": "p", "name": "D16"},
+    }
+    row = portfolio._row(entry, risk_count=0, project_set=None, principal_id=PROJECT.owner_id)
+    assert rules.delay_days(line) == row["next_node"]["delay_days"]
+
+
+def test_delay_days_counts_whole_days_and_never_goes_negative():
+    assert rules.delay_days(timeline("2026-12-10", "2026-12-01")) == 9
+    assert rules.delay_days(timeline("2026-11-20", "2026-12-01")) == 0
+    assert rules.delay_days(timeline("2026-12-10", None)) is None
+
+
+@pytest.fixture
+def reads(monkeypatch):
+    state = NS(gov=governance(timeline("2026-12-10", "2026-12-01")), quality=[], queries=[])
+
+    def scalars(query):
+        state.queries.append(query)
+        return state.quality
+
+    session = NS(scalar=lambda _q: AT, scalars=scalars)
+    monkeypatch.setattr(module, "_governance", lambda *_: state.gov)
+    monkeypatch.setattr(
+        module, "_People", lambda *_: lambda identity: {"id": str(identity), "name": "张工"}
+    )
+    monkeypatch.setattr(
+        module.tracking, "project_cost",
+        lambda *_: {"target": {"amount": "39.50", "currency": "CNY"}, "estimate": "42.20",
+                    "currency": "CNY", "delta": "2.70", "can_edit": True},
+    )
+    monkeypatch.setattr(
+        module.tracking, "open_issue_summaries",
+        lambda *_: [{"id": "i1", "title": "卡扣断裂", "status": "open", "risk": None,
+                     "recorded_at": "2026-11-28T00:00:00+00:00"}],
+    )
+    state.session = session
+    return state
+
+
+def test_status_carries_the_overview_numbers_and_drops_page_affordances(reads):
+    result = module.status(reads.session, CTX, PRODUCT, PROJECT)
+    assert result["version"] == "project-status/v1" and result["as_of"] == AT.isoformat()
+    assert result["project_id"] == str(PROJECT.id) and result["project_revision"] == 7
+    assert result["stage"]["current"] == {"key": "concept", "name": "概念"}
+    assert result["health"]["label"] == "有风险"
+    assert result["next_node"]["delay_days"] == 9
+    assert result["next_node"]["slip"]["state"] == "late"
+    assert result["concept_cost"]["delta"] == "2.70" and "can_edit" not in result["concept_cost"]
+    assert result["open_issues"]["total"] == 1 and not result["open_issues"]["truncated"]
+    # Only the unfulfilled promise already past its time, named, so no second read is needed.
+    assert result["health"]["basis"]["overdue_commitments"] == ["c1"]
+    assert [item["id"] for item in result["overdue_commitments"]["items"]] == ["c1"]
+    assert result["overdue_commitments"]["items"][0]["promisor"]["name"] == "张工"
+    assert "不必再读" in result["guidance"]
+
+
+def test_private_quality_issues_leave_only_with_private_context(reads):
+    module.status(reads.session, CTX, PRODUCT, PROJECT)
+    module.status(reads.session, CTX, PRODUCT, PROJECT, include_private=True)
+    held, carried = (
+        str(query.compile(dialect=postgresql.dialect())) for query in reads.queries
+    )
+    assert held.count("visibility !=") == carried.count("visibility !=") + 1
+
+
+def test_unreadable_governance_is_stated_not_shown_as_empty(reads, monkeypatch):
+    def refuse(*_):
+        raise DomainError("SOURCE_UNAVAILABLE", "阶段依据暂不可读。")
+
+    monkeypatch.setattr(module, "_governance", refuse)
+    result = module.status(reads.session, CTX, PRODUCT, PROJECT)
+    for key in ("stage", "health", "next_node", "overdue_commitments"):
+        assert result[key]["available"] is False and result[key]["reason"] == "阶段依据暂不可读。"
+    assert result["open_issues"]["available"] is True
+
+
+def test_open_issues_are_capped_with_the_true_total(reads, monkeypatch):
+    many = [
+        {"id": f"i{n}", "title": "问题", "status": "open", "risk": None,
+         "recorded_at": f"2026-11-{n % 28 + 1:02d}T00:00:00+00:00"}
+        for n in range(module.ISSUE_LIMIT + 5)
+    ]
+    monkeypatch.setattr(module.tracking, "open_issue_summaries", lambda *_: many)
+    issues = module.status(reads.session, CTX, PRODUCT, PROJECT)["open_issues"]
+    assert issues["total"] == module.ISSUE_LIMIT + 5 and issues["truncated"] is True
+    assert len(issues["items"]) == module.ISSUE_LIMIT

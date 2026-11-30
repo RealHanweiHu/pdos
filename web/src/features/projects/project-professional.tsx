@@ -9,6 +9,9 @@ import { professionalViews, type ProfessionalView } from "@/lib/project-workspac
 import type { browserApi } from "@/lib/browser-api";
 import { ProjectFiles } from "./project-files";
 import { projectWorkspaceHref } from "@/lib/project-workspace-navigation";
+import { ProjectIssues } from "./project-tracking";
+import { ToolingProgress } from "./tooling-progress";
+import { toolingProgressPath } from "./lib/tooling-progress";
 import { ProjectBuildSummary } from "./project-build-summary";
 import { ProjectBuildEngineering } from "./project-build-engineering";
 import { ProjectManufacturingPreparation } from "./project-manufacturing-preparation";
@@ -23,9 +26,9 @@ import styles from "./project-professional.module.css";
 
 const summaries: Partial<Record<string, typeof ProjectBuildEngineering>> = { build: ProjectBuildEngineering, manufacturing: ProjectManufacturingPreparation, pilots: ProjectPilots, packages: ProjectReleasePackages, external: ProjectExternalHandoffs, exceptions: ProjectReleasePackages };
 
-export function ProjectProfessional({ view, categoryId, productId, projectId, principalId, api, readVersion, productName = "当前型号", initialPanel = "", onSaved, onAskPai }: {
+export function ProjectProfessional({ view, categoryId, productId, projectId, principalId, api, readVersion, productName = "当前型号", canCreateBuild = false, initialPanel = "", onSaved, onAskPai }: {
   view: ProfessionalView; categoryId: string; productId: string; projectId: string;
-  principalId: string; api: typeof browserApi; readVersion: number; productName?: string; initialPanel?: string; onSaved?: () => void; onAskPai?: (prompt?: string) => void;
+  principalId: string; api: typeof browserApi; readVersion: number; productName?: string; canCreateBuild?: boolean; initialPanel?: string; onSaved?: () => void; onAskPai?: (prompt?: string) => void;
 }) {
   const [selected, setSelected] = useState<Record<string, string>>({ [view]: initialPanel });
   const [routePanel, setRoutePanel] = useState(`${view}:${initialPanel}`);
@@ -55,7 +58,7 @@ export function ProjectProfessional({ view, categoryId, productId, projectId, pr
   // Panels with a compact summary or record list keep their long professional
   // forms in the shared right-side drawer, opened only on demand (D40).
   const listed = !!Summary || recordPanels.has(panel);
-  const inline = panel !== "summary" && panel !== "files" && !listed;
+  const inline = panel !== "project-issues" && panel !== "summary" && panel !== "tooling" && panel !== "files" && !listed;
   const [drawer, setDrawer] = useState<{ open: boolean; panel: string }>(() => ({ open: !!initialPanel && Object.keys(intent.target).length > 0 && (!!summaries[initialPanel as keyof typeof summaries] || recordPanels.has(initialPanel)), panel: initialPanel }));
   const [drawerVisited, setDrawerVisited] = useState(drawer.open);
   if (drawer.open && !drawerVisited) setDrawerVisited(true);
@@ -71,6 +74,7 @@ export function ProjectProfessional({ view, categoryId, productId, projectId, pr
     params.set("projectView", view); params.set("panel", value);
     window.history.replaceState(null, "", `?${params}`);
   }
+  function createBuild() { setDrawer({ open: true, panel: "build" }); }
   function openDrawer() { setDrawer({ open: true, panel }); }
   function editRecord(target:ProfessionalTarget) {
     setIntent(previous=>({target,serial:previous.serial+1})); setDrawer({ open: true, panel });
@@ -81,14 +85,16 @@ export function ProjectProfessional({ view, categoryId, productId, projectId, pr
   return <ProfessionalTargetContext.Provider value={intent}><section className={styles.surface} aria-label={definition.title}>
     <header className={`${styles.heading} ${styles.headingRow}`} data-empty={!listed || undefined}><div><h2 className="sr-only">{definition.title}</h2></div>{listed && <Button size="sm" variant="outline" aria-haspopup="dialog" aria-label={`办理${panelLabel}`} onClick={openDrawer}>办理<ArrowRight size={13}/></Button>}</header>
     {definition.panels.length > 1 && <nav className={styles.tabs} aria-label={`${definition.title}视图`}>{definition.panels.map(([id, label]) => <button type="button" key={id} aria-pressed={panel === id} onClick={() => choose(id)}>{label}</button>)}</nav>}
+    {panel === "project-issues" && <ProjectIssues key={JSON.stringify([principalId, categoryId, productId, projectId])} api={scoped} path={`v1/products/${productId}/projects/${projectId}/tracking`} readVersion={scope.readVersion}/>}
+    {panel === "tooling" && <ToolingProgress key={JSON.stringify([principalId, categoryId, productId, projectId])} api={scoped} path={toolingProgressPath(productId, projectId)} readVersion={scope.readVersion} tasksHref={projectWorkspaceHref(categoryId, productId, projectId, "tasks")} waitsHref={projectWorkspaceHref(categoryId, productId, projectId, "plan")} buildsHref={projectWorkspaceHref(categoryId, productId, projectId, "builds", "summary")}/>}
     {panel === "files" && <ProjectFiles api={api} categoryId={categoryId} productId={productId} productName={productName} manageHref={projectWorkspaceHref(categoryId, productId, projectId, "docs", "originals")} onUpload={() => { const params = new URLSearchParams(window.location.search); params.set("upload", "1"); window.history.replaceState(null, "", `?${params}`); choose("originals"); }}/>}
-    {panel === "summary" && <ProjectBuildSummary {...scope} initialBuild={intent.target.build}/>}
-    {recordPanels.has(panel) && <ProjectProfessionalRecords key={`${projectId}:${panel}`} api={scoped} productId={productId} projectId={projectId} panel={panel} readVersion={readVersion + savedVersion} initialBuild={intent.target.build} onEdit={editRecord}/>}
+    {panel === "summary" && <ProjectBuildSummary {...scope} onCreate={canCreateBuild ? createBuild : undefined} initialBuild={intent.target.build}/>}
+    {recordPanels.has(panel) && <ProjectProfessionalRecords key={`${projectId}:${panel}`} api={scoped} productId={productId} projectId={projectId} panel={panel} readVersion={readVersion + savedVersion} initialBuild={intent.target.build} onCreateBuild={canCreateBuild ? createBuild : undefined} onEdit={editRecord}/>}
     {Summary && <Summary {...scope}/>}
     {(inlineVisited || inline) && <div className={styles.body} hidden={!inline}>
       <Workspace key={`inline:${principalId}:${categoryId}:${productId}:${projectId}`} categoryId={categoryId} projectId={projectId} fixedProductId={productId} onSaved={saved} onAskPai={onAskPai} embeddedPanel={inline ? panel : ""}/>
     </div>}
-    {(drawerVisited || drawer.open) && <RetainedSheet open={drawer.open} title={drawerLabel} onClose={() => setDrawer(current => ({ ...current, open: false }))}>
+    {(drawerVisited || drawer.open) && <RetainedSheet open={drawer.open} title={drawer.panel === "build" ? "工程配置与试制轮次" : drawerLabel} onClose={() => setDrawer(current => ({ ...current, open: false }))}>
       <div id="project-professional-editor" className={styles.body}>
         <Workspace key={`drawer:${principalId}:${categoryId}:${productId}:${projectId}`} categoryId={categoryId} projectId={projectId} fixedProductId={productId} onSaved={saved} onAskPai={onAskPai} embeddedPanel={drawer.open ? drawer.panel : ""}/>
       </div>

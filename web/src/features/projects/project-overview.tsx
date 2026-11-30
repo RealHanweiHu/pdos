@@ -4,6 +4,7 @@ import { Children, isValidElement, useEffect, useState, type ReactElement, type 
 import { ArrowRight, Check, CheckCircle, CircleDashed, ClipboardText, Flag, PencilSimpleLine, Warning, XCircle } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { Person, avatarStyle } from "@/components/ui/list-rows";
+import { ConceptCost } from "./project-tracking";
 import { actionTarget, available, dateText, healthTone, readProjectOverview, slipText, type CockpitApi, type ExitCondition, type OverviewAction, type ProjectOverview } from "@/lib/project-cockpit";
 import own from "./project-overview.module.css";
 
@@ -97,6 +98,9 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
   const checkRow = (item: ExitCondition & { detail?: string }) => <li key={item.key} data-state={item.state} title={item.detail}><StateIcon state={item.state}/><span>{item.label}</span><b>{item.state_label}</b></li>;
 
   return <div className={own.overview}>
+    {data.concept_cost && <ConceptCost key={`${projectId}:${data.concept_cost.revision}`} api={api}
+      path={`v1/categories/${categoryId}/products/${productId}/projects/${projectId}/tracking`}
+      value={data.concept_cost} owner={data.project.owner.id === principalId} onSaved={() => setAttempt(n => n + 1)}/>}
     <section className={own.statusCard} aria-label="项目状态">
       <div className={own.statusTop}>
         <span className={own.status} data-tone={health ? healthTone(health.state) : "neutral"}><i aria-hidden="true"/>{health?.label ?? "健康度暂不可读"}</span>
@@ -145,7 +149,6 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
               {team.members.length > 6 && <i className={own.more}>+{team.members.length - 6}</i>}
               <span className={own.muted}>{team.members.length} 人</span>
             </span> : <span className={own.muted}>还没有成员</span>}
-            {!!team.vacant_roles.length && <span className={own.vacant} title={team.vacant_roles.join("、")}>空缺 {team.vacant_roles.length} 个角色</span>}
           </>}
         </Prop>
         <Prop label="下一轮试制" link={build?.build ? <button type="button" className={own.propLink} onClick={() => onOpen("builds", "summary")}>打开<ArrowRight size={11} aria-hidden="true"/></button> : undefined}>
@@ -179,7 +182,6 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
               </li>)}</ul>
             </> : <span className={own.muted} title={ruleExceptions.source}>没有按规则触发的例外</span>}
         </Prop>
-        <Prop label="会议"><button type="button" className={own.plannedLink} onClick={() => onOpen("meetings")}>规划中，暂不能安排会议</button></Prop>
         {notifications && <Prop label="通知" wide>{notifications}</Prop>}
       </aside>
 
@@ -199,12 +201,14 @@ export function ProjectOverviewView({ api, scope, principalId, readVersion = 0, 
 
         <Block title="下一节点" className={own.nodeBlock} tail={node?.name ? <span className={own.nodeName}>{node.name}</span> : undefined}>
           {!node ? <Quiet>{available(data.next_node) ? "" : data.next_node.reason}</Quiet> : <div className={own.nodeCard}>
+            {node.times.baseline || node.times.forecast?.earliest || node.times.forecast?.latest || node.times.actual || node.times.commitments.some(c => c.promised_at) ?
             <dl className={own.times}>
               <div data-unknown={!node.times.baseline || undefined}><dt>基线</dt><dd>{dateText(node.times.baseline)}</dd></div>
               <div data-unknown={!node.times.forecast || undefined}><dt>预测</dt><dd>{node.times.forecast ? node.times.forecast.earliest === node.times.forecast.latest ? dateText(node.times.forecast.earliest) : `${dateText(node.times.forecast.earliest)} — ${dateText(node.times.forecast.latest)}` : "未知"}</dd></div>
               <div data-unknown={!node.times.commitments.length || undefined}><dt>承诺</dt><dd>{node.times.commitments.length ? node.times.commitments.map(c => `${dateText(c.promised_at)}${c.fulfilled ? "（已履行）" : ""}`).join("、") : "未知"}</dd></div>
               <div data-unknown={!node.times.actual || undefined}><dt>实际</dt><dd>{dateText(node.times.actual)}</dd></div>
             </dl>
+            : <p>暂无可见排期 · <button type="button" className={own.propLink} onClick={() => onOpen("plan")}>查看项目计划</button></p>}
             {node.slip.state !== "unknown" && <p className={own.slip} data-state={node.slip.state}>{slipText(node.slip)}</p>}
             {checklist.length > 0 && <>
               <h3 className={own.checkHead}>出口条件<span>{metCount}/{checklist.length}</span></h3>

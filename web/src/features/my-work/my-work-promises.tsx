@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -78,13 +79,13 @@ export function MyWorkPromises({ queue }: { queue: ReturnType<typeof useMyWorkPr
           <p className={styles.promiseRecipient}>接收方尚未记录</p>
           <p className={styles.promiseCoverage}>样件 {item.coverage.sample_count} · 测试项 {item.coverage.item_count} · 配对 {item.coverage.pair_count}</p>
           <p className={styles.promiseIds}>Build {shortId(item.build.id)} · 请求 {shortId(item.request.id)} · Run {shortId(item.run.id)} v{item.run.revision} · {runLabels[item.run.status]}</p>
-          <p className={styles.promiseRecorded}>记录于 <time dateTime={item.recorded_at}>{new Date(item.recorded_at).toLocaleString("zh-CN")}</time></p>
+          <p className={styles.promiseRecorded}>记录于 <time dateTime={item.recorded_at}>{formatMoment(item.recorded_at)}</time></p>
           <details className={styles.promiseDetails}><summary>固定范围与时间原值</summary><dl><div><dt>承诺记录</dt><dd>{item.id}</dd></div>{[["品类", item.category], ["型号", item.product], ["项目", item.project], ["Build", item.build], ["请求", item.request], ["Run", item.run]].map(([label, value]) => <div key={String(label)}><dt>{String(label)}</dt><dd>{(value as { id: string }).id}</dd></div>)}<div><dt>承诺时点原值</dt><dd>{item.promise.occurred_at}</dd></div><div><dt>承诺生效时点</dt><dd>{item.promise.effective_at ?? "未单独登记"}</dd></div>{item.actual_start && <><div><dt>实际开测原值</dt><dd>{item.actual_start.occurred_at}</dd></div><div><dt>实际生效时点</dt><dd>{item.actual_start.effective_at ?? "未单独登记"}</dd></div><div><dt>开测事实接收时点</dt><dd>{item.actual_start.received_at}</dd></div></>}</dl></details>
           <a className={styles.promiseLink} href={testStartWorkbenchHref(item)}>进入测试工作台<ArrowRight size={11} aria-hidden="true"/></a><p className={styles.promiseSelection}>进入后仍需选择上述轮次、请求与测试。</p>
         </article>)}
         {queue.totalRecords === 0 && <p className={styles.promiseNotice}>当前可读范围内没有本人作出的测试开测承诺记录。</p>}
         {queue.nextCursor && <Button type="button" size="xs" variant="outline" disabled={queue.loadingMore} onClick={() => { void queue.loadMore(); }}>{queue.loadingMore ? "正在加载记录…" : "加载更多开测承诺记录"}</Button>}
-        {queue.asOf && <p className={styles.promiseAsOf}>读取于 <time dateTime={queue.asOf}>{new Date(queue.asOf).toLocaleString("zh-CN")}</time></p>}
+        {queue.asOf && <p className={styles.promiseAsOf}>读取于 <time dateTime={queue.asOf}>{formatMoment(queue.asOf)}</time></p>}
       </>}
     <p className={styles.promiseLimitations}>仅展示本人作出的测试开测承诺记录，接收方尚未记录。外部等待与其他通用承诺仍未接入。</p>
   </div>;

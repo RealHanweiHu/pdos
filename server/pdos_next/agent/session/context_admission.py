@@ -88,12 +88,25 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
         freed = before["admission_tokens"] - current["admission_tokens"]
         return "minimum" if freed < minimum else None
 
+    use_facades = any(
+        isinstance(item, dict) and item.get("name") == "workspace.inspect"
+        for item in (tools or ())
+    )
+
+    def _memory_read_more(extra_args: dict | None = None) -> dict:
+        if use_facades:
+            return {
+                "tool": "workspace.search",
+                "arguments": {"kind": "memory", **({"params": extra_args} if extra_args else {})},
+            }
+        return {"tool": "memory.search", "arguments": extra_args or {}}
+
     context = envelope.get("context", {})
     if isinstance(context, dict) and isinstance(context.get("memory"), dict) and owed():
         # Memory design §8: the background zone (episode catalog) is cut first.
         context.pop("memory")
         reductions.append({"kind": "memory_background", "field": "memory",
-                           "read_more": {"tool": "memory.search", "arguments": {}}})
+                           "read_more": _memory_read_more()})
         commit_envelope()
     notes = context.get("personal_memory") if isinstance(context, dict) else None
     if isinstance(notes, dict) and notes.get("background") and owed():
@@ -101,23 +114,20 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
         notes["omitted"] = notes.get("omitted", 0) + len(notes["background"])
         notes["background"] = []
         reductions.append({"kind": "memory_background", "field": "personal_memory.background",
-                           "read_more": {"tool": "memory.search",
-                                         "arguments": {"kinds": ["note"]}}})
+                           "read_more": _memory_read_more({"kinds": ["note"]})})
         commit_envelope()
     if isinstance(context, dict) and isinstance(context.get("scope_recent"), dict) and owed():
         # §8 第 1 步: 范围近况 goes with the episode catalog (background zone first).
         context.pop("scope_recent")
         reductions.append({"kind": "memory_background", "field": "scope_recent",
-                           "read_more": {"tool": "memory.search",
-                                         "arguments": {"kinds": ["scope_note"]}}})
+                           "read_more": _memory_read_more({"kinds": ["scope_note"]})})
         commit_envelope()
     team = context.get("team_memory") if isinstance(context, dict) else None
     if isinstance(team, dict) and team.get("background") and owed():
         team["omitted"] = team.get("omitted", 0) + len(team["background"])
         team["background"] = []
         reductions.append({"kind": "memory_background", "field": "team_memory.background",
-                           "read_more": {"tool": "memory.search",
-                                         "arguments": {"kinds": ["scope_note"]}}})
+                           "read_more": _memory_read_more({"kinds": ["scope_note"]})})
         commit_envelope()
     conversation = envelope.get("context", {}).get("conversation", {})
     for phase, indices, limit in (
@@ -135,11 +145,21 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
             untouched, tokens = dict(outcome), measured()["admission_tokens"]
             outcome["summary"] = outcome["summary"][:limit]
             outcome["truncated"] = True
+            history_read_more = (
+                {
+                    "tool": "workspace.inspect",
+                    "arguments": {"kind": "conversation_history", "params": {"page_size": 25}},
+                    "locate_run_id": turn["run_id"],
+                }
+                if use_facades
+                else {
+                    "tool": "conversation.history",
+                    "arguments": {"page_size": 25},
+                    "locate_run_id": turn["run_id"],
+                }
+            )
             reduction = {"kind": phase, "field": f"conversation.turns[{index}].historical_outcome",
-                         "run_id": turn["run_id"], "read_more": {
-                             "tool": "conversation.history", "arguments": {"page_size": 25},
-                             "locate_run_id": turn["run_id"],
-                         }}
+                         "run_id": turn["run_id"], "read_more": history_read_more}
             reductions.append(reduction)
             commit_envelope()
             if need == "minimum" and measured()["admission_tokens"] >= tokens:
@@ -202,8 +222,7 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
                 notes[zone] = kept
                 reductions.append({"kind": "memory_constraint_scope_only",
                                    "field": f"personal_memory.{zone}",
-                                   "read_more": {"tool": "memory.search",
-                                                 "arguments": {"kinds": ["note"]}}})
+                                   "read_more": _memory_read_more({"kinds": ["note"]})})
                 commit_envelope()
     if over():
         proposal = envelope.get("context", {}).get("proposal", {})
@@ -212,9 +231,17 @@ def fit_messages(route, system, tools, messages, output_schema=None, *, compact_
                 break
             if not isinstance(item, dict) or estimate_tokens(_text(item.get("content", {}))) <= 256:
                 continue
-            read_more = {"tool": "proposal.items.read", "arguments": {
+            item_params = {
                 "proposal_id": proposal["id"], "item_ids": [item["item_id"]],
-            }}
+            }
+            read_more = (
+                {
+                    "tool": "workspace.inspect",
+                    "arguments": {"kind": "proposal_items", "params": item_params},
+                }
+                if use_facades
+                else {"tool": "proposal.items.read", "arguments": item_params}
+            )
             item["content"] = {"omitted": True, "read_more": read_more}
             reductions.append({"kind": "object_detail_directory",
                                "field": f"proposal.items[{index}].content",

@@ -53,6 +53,61 @@ def grant_review_sources(s, ctx, row, sub):
             )
 
 
+def grant_definition_sources(s, ctx, row, sub, definition, people, specs):
+    """P231, P234: what the G0 definition stands on goes with it to the people G0 names.
+
+    A definition is unreadable to anyone who cannot read its sources, so the named
+    project owner would otherwise be unable to open the project they were given.
+    That covers the sources it cites directly and those behind the facts its
+    specification rows cite. Only the proposal owner's own material; the owner and
+    the reviewer already read it.
+    """
+    from pdos_next.core.models import Claim
+    from pdos_next.domain.categories.products.models import DefinitionSource
+
+    named = set(people) - {row.owner_id, sub.reviewer_id}
+    if not named:
+        return
+    facts = {
+        UUID(ref["id"]) for spec in specs for ref in spec["source_refs"] if ref["type"] == "claim"
+    }
+    cited = set(
+        s.scalars(
+            select(DefinitionSource.artifact_id).where(
+                DefinitionSource.tenant_id == ctx.tenant_id,
+                DefinitionSource.definition_id == definition.id,
+            )
+        )
+    )
+    if facts:
+        cited |= set(
+            s.scalars(
+                select(Claim.artifact_id).where(
+                    Claim.tenant_id == ctx.tenant_id,
+                    Claim.id.in_(facts),
+                    Claim.status == "active",
+                    Claim.human_owner_id == row.owner_id,
+                    Claim.artifact_id.is_not(None),
+                )
+            )
+        )
+    if not cited:
+        return
+    for source in s.scalars(
+        select(Artifact).where(
+            Artifact.tenant_id == ctx.tenant_id,
+            Artifact.id.in_(cited),
+            Artifact.owner_id == row.owner_id,
+            Artifact.visibility != "category",
+        )
+    ):
+        if source.original_id:
+            original = s.get(Original, source.original_id)
+            if original.owner_id == source.owner_id and original.visibility != "category":
+                audience(s, ctx, "uploaded_originals", original.id, original.owner_id, named)
+        audience(s, ctx, "artifact_versions", source.id, source.owner_id, named)
+
+
 def approve(s, ctx, row, sub, decision, *, provenance, baseline=None):
     from .schemas import ItemInput, Reference
     from .service import _version
@@ -203,6 +258,7 @@ def approve(s, ctx, row, sub, decision, *, provenance, baseline=None):
             for ref in references.values()
         ],
     )
+    grant_definition_sources(s, ctx, row, sub, definition, people, specs)
     audience(s, ctx, "definition_revisions", definition.id, row.owner_id, people)
     # Children are assembled while unsealed. The parent lock in the INSERT guards
     # makes sealing and concurrent additions mutually exclusive.
@@ -248,6 +304,26 @@ def approve(s, ctx, row, sub, decision, *, provenance, baseline=None):
 
     # P55: the people this decision adds to the project audience become its team.
     team = register_g0(s, ctx, project, people, decision)
+    # Walkthrough PM9: the proposal owner and the named project owner each learn that
+    # the project exists and what is theirs to do next. The reviewer deciding now is
+    # the operator and never hears about their own action (SQL rule).
+    from pdos_next.domain.my_work.notifications import service as notifications
+
+    for person, reason in {
+        project.owner_id: "project.owner_named",
+        row.owner_id: "proposal.approved",
+    }.items():
+        notifications.emit(
+            s,
+            ctx,
+            person,
+            "assigned",
+            reason,
+            project_id=project.id,
+            kind="project",
+            subject_id=project.id,
+            latest={"g0_decision_id": str(decision.id)},
+        )
     by_id = {i["item_id"]: i for i in doc["items"]}
     for disp in decision.dispositions:
         item = by_id[disp["subject_id"]]

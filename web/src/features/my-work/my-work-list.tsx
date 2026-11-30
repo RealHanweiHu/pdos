@@ -29,11 +29,18 @@ export type WorkGroup = {
   kinds: WorkKind[];
   extra?: (query: string) => { node: ReactNode; count: number } | null;
 };
+/** What this list counts and what it says when empty; the default is the to-do wording (U9). */
+export type WorkListWording = { unit: string; reading: string; emptyTitle: string; emptyHint: string };
+const todoWording: WorkListWording = {
+  unit: "需要关注", reading: "正在汇总待办", emptyTitle: "当前没有符合条件的工作",
+  emptyHint: "新的任务、决定和验证分到你名下时会出现在这里。",
+};
 export function MyWorkList({
   api,
   rows,
   readings,
   groups,
+  wording = todoWording,
   onOpenProject,
   onOpenRun,
   askAbout,
@@ -43,6 +50,7 @@ export function MyWorkList({
   askAbout?: (row: WorkRow) => (() => void) | undefined;
   readings: WorkReading[];
   groups?: WorkGroup[];
+  wording?: WorkListWording;
   onOpenProject: (categoryId: string, projectId: string) => void;
   onOpenRun: (runId: string, categoryId: string) => void;
 }) {
@@ -162,8 +170,8 @@ export function MyWorkList({
     : filtered;
   const shown = filtered.length + extraCount;
   const countText = incomplete
-    ? shown ? `已读到 ${shown} 项需要关注` : loading ? "正在汇总待办" : "待办数量待确认"
-    : `${shown} 项需要关注`;
+    ? shown ? `已读到 ${shown} 项${wording.unit}` : loading ? wording.reading : "数量待确认"
+    : `${shown} 项${wording.unit}`;
   return (
     <section className={styles.list} aria-label="责任与期限清单">
       <div className={styles.toolbar}><span>{countText}</span><details className={styles.filters}><summary aria-label="搜索与筛选我的工作" title="搜索与筛选"><SlidersHorizontal size={15}/></summary><div>
@@ -228,7 +236,7 @@ export function MyWorkList({
         ? <ListSkeleton label="正在读取…" rows={3}/>
         : incomplete
           ? <p className={styles.notice} role="status">已加载记录中暂无匹配项；部分资料尚未取得。</p>
-          : <EmptyState compact icon={<CheckCircle/>} title="当前没有符合条件的工作" hint="新的任务、决定和验证分到你名下时会出现在这里。"/>)}
+          : <EmptyState compact icon={<CheckCircle/>} title={query.trim() || kind !== "all" || period !== "all" ? "没有符合筛选条件的记录" : wording.emptyTitle} hint={query.trim() || kind !== "all" || period !== "all" ? "换一个关键词，或把类型和期限改回全部。" : wording.emptyHint}/>)}
       {readings.some((item) => item.more) && (
         <div className={styles.notice}>
           <Button

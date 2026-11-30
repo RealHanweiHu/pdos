@@ -305,6 +305,9 @@ def _root_read(session, run, cid, item):
     if item.get("origin_run_id"):
         origins = [session.get(AgentRun, UUID(item["origin_run_id"]))]
     else:
+        from pdos_next.agent.domain_bindings.primitive_facades import facade_tools_for
+
+        queried_roots = (*ledger.ROOT_TOOLS, *facade_tools_for(ledger.ROOT_TOOLS))
         origins = (
             session.scalars(
                 select(AgentRun)
@@ -312,7 +315,7 @@ def _root_read(session, run, cid, item):
                 .where(
                     AgentRun.session_id == run.session_id,
                     AgentRun.requester_id == run.requester_id,
-                    AgentToolCall.tool.in_(ledger.ROOT_TOOLS),
+                    AgentToolCall.tool.in_(queried_roots),
                     AgentToolCall.result["items"].contains([{"citation_id": origin_cid}]),
                 )
             )

@@ -7,7 +7,8 @@ from pdos_next.agent.enterprise_search.assistant_answer import (
 
 
 def read(key, count=None, *, partial=False):
-    return SimpleNamespace(input_digest=key, state="failed" if count is None else "completed",
+    return SimpleNamespace(tool="assistant.search", input_digest=key,
+                           state="failed" if count is None else "completed",
                            error_code="SOURCE_UNAVAILABLE" if count is None else None,
                            result={"returned": count,
                                    "coverage": {"status": "partial" if partial else "current"}})

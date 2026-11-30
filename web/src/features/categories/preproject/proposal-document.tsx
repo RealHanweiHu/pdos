@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Dialog } from "radix-ui";
@@ -21,6 +22,7 @@ import type { ProposalPatch, ProposalRowDraft, ProposalDrafts } from "@/lib/prop
 import styles from "./proposal-document.module.css";
 import type { G0Decision } from "@/features/categories/lib/proposal-handoff";
 import type { ProposalShareReceipt } from "@/features/categories/preproject/proposal-share";
+import { AddCommercialGoals, CommercialSummary, EditCommercialGoals } from "../proposals/commercial-goals";
 import { isProposalViewResponse, matchesProposalDocument } from "@/features/categories/preproject/proposal-view-contracts";
 import type { ProposalViewDocument, ProposalViewName, ProposalViewResponse } from "@/features/categories/preproject/proposal-view-contracts";
 
@@ -32,8 +34,8 @@ type Proposal = {
   visibility: string; private_source_count: number; items: Item[];
   document_identity: ProposalViewDocument;
   display_document: { title: string; brief: string; items: Item[]; entry_kind: "customer_request" | "new_product" | "derivative"; target_kind: "new_product" | "new_variant"; baseline_product_id?: string | null; baseline_definition_revision?: number | null };
-  maturity: { spec_count: number; option_count: number; required_dispositions: Disposition[]; freeze_blockers: Item[] };
-  submission: { id: string; reviewer_id: string; frozen_document: { items: Item[] } | null } | null;
+  maturity: { missing_submission_inputs?: string[]; spec_count: number; option_count: number; required_dispositions: Disposition[]; freeze_blockers: Item[] };
+  submission: { id: string; reviewer_id: string; missing_inputs_reason?: string | null; no_alternative_reason?: string | null; frozen_document: { items: Item[] } | null } | null;
   decision: G0Decision | null;
 };
 type Command = { command_id: string; idempotency_key: string; category_id: string; product_id: null; operation: string; expected_revision: number; source_read_set: unknown[]; payload: Record<string, unknown> };
@@ -129,6 +131,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
   const onDraft = (id: string, value: ProposalRowDraft | null) => setDrafts(old => { const next = { ...old }; if (value) next[id] = value; else delete next[id]; return next; });
   const [prepared, setPrepared] = useState<Prepared | null>(null);
   const [reviewer, setReviewer] = useState("");
+  const [missingReason, setMissingReason] = useState("");
   const [alternativeReason, setAlternativeReason] = useState("");
   const [outcome, setOutcome] = useState("approved");
   const [rationale, setRationale] = useState("");
@@ -313,6 +316,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
   const owner = proposal?.owner_id === me;
   const editable = documentReady && !patchRequest && people.some(person => person.id === me && person.can_write) && ["draft", "returned"].includes(proposal?.status ?? "");
   const deciding = proposal?.status === "in_review" && proposal.submission?.reviewer_id === me;
+  const missingInputs = proposal?.maturity.missing_submission_inputs ?? [];
   const frozenAvailable = !!proposal?.submission?.frozen_document;
   const docItems = proposal?.display_document.items ?? [];
   const worthItSavingBlocked = busy || refreshing || !!prepared;
@@ -325,19 +329,19 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
   const ownerName = people.find(person => person.id === proposal?.owner_id)?.name;
   const reviewerName = people.find(person => person.id === (proposal?.decision?.decided_by ?? proposal?.submission?.reviewer_id))?.name;
   const kindLabel = proposal ? `${entryNames[proposal.display_document.entry_kind]} · ${variantTarget ? "新变体" : "新型号"}` : "";
-  const scopeLabel = proposal?.visibility === "private" ? "仅提案受众" : "已共享";
+  const scopeLabel = proposal?.visibility !== "private" ? "已共享" : proposal.owner_id === me ? "只有你可见" : "未共享";
   const sourceCount = docItems.reduce((total, item) => total + item.source_refs.length, 0);
   const hasWorthIt = docItems.some(isWorthIt);
   // 证据: group references by source and line, so one original cited by twelve items reads as one document.
   const sourceGroups = (() => {
-    const groups = new Map<string, { key: string; label: string; version: string; lead: string; unavailable: boolean; identity: Record<string, unknown>[]; lines: Map<string, { key: string; line: number | null; quote: string; items: string[] }> }>();
+    const groups = new Map<string, { key: string; label: string; version: string; lead: string; unavailable: boolean; refs: number; identity: Record<string, unknown>[]; lines: Map<string, { key: string; line: number | null; quote: string; items: string[] }> }>();
     for (const item of docItems) {
       const name = item.kind === "section" ? sectionNames[String(item.content.key)] ?? "提案内容" : String(item.content.parameter ?? item.content.name ?? itemNames[item.kind] ?? "提案条目");
       for (const source of readableSources(item)) {
         const type = String(source.type ?? source.kind ?? "source"), version = String(source.version ?? "?");
         const key = `${type}:${String(source.id ?? "")}:${version}`;
-        const group = groups.get(key) ?? { key, label: sourceTypeNames[type] ?? type, version, lead: "", unavailable: false, identity: [source], lines: new Map() };
-        groups.set(key, group);
+        const group = groups.get(key) ?? { key, label: sourceTypeNames[type] ?? type, version, lead: "", unavailable: false, refs: 0, identity: [source], lines: new Map() };
+        groups.set(key, group); group.refs++;
         const line = typeof source.line === "number" ? source.line : null, quote = typeof source.quote === "string" ? source.quote : "";
         if (line === 1 && quote) group.lead = quote;
         if (source.status === "unavailable") group.unavailable = true;
@@ -349,6 +353,8 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
     }
     return [...groups.values()].map(group => ({ ...group, lines: [...group.lines.values()].sort((a, b) => (a.line ?? Infinity) - (b.line ?? Infinity)) }));
   })();
+  // U16: one wording for the count wherever it shows: how many sources, and how many places cite them.
+  const sourceSummary = `${sourceGroups.length} 份来源 · ${sourceGroups.reduce((total, group) => total + group.refs, 0)} 处引用`;
   // What G0 submission still needs; the reason for a single option can also be given in the dialog.
   const readiness = editable && owner ? [
     { key: "worth", label: "写“为什么值得做”", done: hasWorthIt },
@@ -418,7 +424,12 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
         {deciding && <p className="panel text-sm">{frozenAvailable ? "当前评审的是提交时的那一版。未知规格可带入立项，须逐条明确后续处置。" : "提交副本的来源不在当前可读范围，请核对权限后刷新。"}</p>}
         {documentTab === "narrative" && editable && !embedded && !docItems.length && !worthOpen && <section className={styles.starter}>
           <span aria-hidden="true"><Sparkle size={18}/></span>
-          <div><h2>从客户原件开始</h2><p>把询价单或规格表交给小Pai，它会逐条抽出需求和规格并标出缺口；你确认后才写进提案。</p></div>
+          {/* PM5: the opening hint follows where the proposal came from. */}
+          {proposal.display_document.entry_kind === "customer_request"
+            ? <div><h2>从客户原件开始</h2><p>把询价单或规格表交给小Pai，它会逐条抽出需求和规格并标出缺口；你确认后才写进提案。</p></div>
+            : proposal.display_document.entry_kind === "derivative"
+              ? <div><h2>从原型号的差异开始</h2><p>让小Pai 对照原型号的产品定义，列出这次要改的规格和原因；你确认后才写进提案。</p></div>
+              : <div><h2>从品类资料开始</h2><p>让小Pai 读本品类的竞品、用户声音和规格字典，起草为什么值得做、关键规格和方案；你确认后才写进提案。</p></div>}
           <div className={styles.starterActions}><Button type="button" size="sm" onClick={() => { setPaiOpen(true); setMobileView("pai"); }}>让小Pai 起草</Button><Button type="button" size="sm" variant="outline" onClick={() => setWorthOpen(true)}>自己写</Button></div>
         </section>}
         {documentTab === "narrative" && editable && !hasWorthIt && <section className={styles.narrative}>
@@ -432,6 +443,15 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
             <div className={styles.editorActions}><Button type="button" size="sm" variant="ghost" disabled={worthItSavingBlocked} onClick={() => { setWorthOpen(false); setWorthItDraft(""); }}>取消</Button><Button size="sm" disabled={worthItSavingBlocked || !worthItDraft.trim()}>保存立项理由</Button></div>
           </form> : <button type="button" className={styles.addLine} aria-label="写为什么值得做" onClick={() => setWorthOpen(true)}><Plus size={13} aria-hidden/>写一段：要解决的问题、机会和依据</button>}
         </section>}
+        {documentTab === "narrative" && editable && !docItems.some(item => item.kind === "commercial_target") &&
+          <AddCommercialGoals hasLaunch={docItems.some(item => item.kind === "section" && item.content.key === "launch_window")} save={mutate} busy={worthItSavingBlocked}/>}
+        {documentTab === "narrative" && editable && docItems.some(item => item.kind === "commercial_target") &&
+          !docItems.some(item => item.kind === "section" && item.content.key === "launch_window") &&
+          <form className={styles.narrative} onSubmit={event => {
+            event.preventDefault();
+            const text = String(new FormData(event.currentTarget).get("date") ?? "");
+            if (text) void mutate([{ op: "upsert", kind: "section", content: { key: "launch_window", text }, source_refs: [] }]);
+          }}><label>计划上市日期<input required name="date" type="date"/></label><Button size="sm" disabled={worthItSavingBlocked}>保存上市日期</Button></form>}
         {documentTab === "narrative" && narrativeItems.map(item => {
           const canEdit = editable && ["section", "option"].includes(item.kind);
           const editing = canEdit && (editingItem === item.item_id || !!drafts[item.item_id]);
@@ -440,10 +460,11 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
           return <section key={`${item.item_id}:${item.version}`} className={styles.narrative}>
             <header className={styles.itemHeading}>
               <h2>{item.kind === "section" ? sectionNames[String(item.content.key)] ?? "提案内容" : itemNames[item.kind] ?? "提案内容"}</h2>
-              <span className={styles.itemMeta}>{[item.origin === "ai_draft" ? "AI 起草" : "", item.source_refs.length ? `${item.source_refs.length} 个来源` : ""].filter(Boolean).join(" · ")}</span>
+              <span className={styles.itemMeta}>{[item.origin === "ai_draft" ? "AI 起草" : "", item.source_refs.length ? `${item.source_refs.length} 处引用` : ""].filter(Boolean).join(" · ")}</span>
               {canEdit && !editing && <Button type="button" size="xs" variant="ghost" className={styles.itemEdit} disabled={busy || !!prepared || !!patchRequest} onClick={() => setEditingItem(item.item_id)}><PencilSimple/>编辑</Button>}
             </header>
-            {editing
+            {item.kind === "commercial_target" ? <><CommercialSummary content={item.content}/>
+              {editable && !item.source_refs.length && <EditCommercialGoals item={item} save={mutate}/>}</> : editing
               ? <ItemEditor item={item} drafts={drafts} onDraft={onDraft} busy={busy || !!prepared || !!patchRequest} save={patch} onClose={() => setEditingItem("")}/>
               : <><p className={styles.itemText} data-clamp={long && !open ? (isWorthIt(item) ? "4" : "3") : undefined}>{text}</p>{long && <button type="button" className={styles.more} aria-expanded={open} onClick={() => setExpanded(old => ({ ...old, [item.item_id]: !open }))}>{open ? "收起" : "展开全文"}</button>}</>}
           </section>;
@@ -457,19 +478,19 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
         {documentTab === "voice" && <ProposalVoices categoryId={categoryId} proposalId={proposalId} document={proposal.document_identity} readVersion={readVersion}/>}
         {documentTab === "evidence" && <section className={styles.decision} data-outcome={proposal.decision?.outcome ?? "none"} aria-label="G0 决定">
           {proposal.decision ? <>
-            <header><span className={styles.status} data-state={proposal.decision.outcome === "approved" ? "approved" : proposal.decision.outcome === "rejected" ? "rejected" : "returned"}>{decisionNames[proposal.decision.outcome] ?? proposal.decision.outcome}</span><small>{people.find(person => person.id === proposal.decision?.decided_by)?.name ?? "原签发人"}{proposal.decision.decided_at && <> · <time dateTime={proposal.decision.decided_at}>{new Date(proposal.decision.decided_at).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}</time></>}</small></header>
+            <header><span className={styles.status} data-state={proposal.decision.outcome === "approved" ? "approved" : proposal.decision.outcome === "rejected" ? "rejected" : "returned"}>{decisionNames[proposal.decision.outcome] ?? proposal.decision.outcome}</span><small>{people.find(person => person.id === proposal.decision?.decided_by)?.name ?? "原签发人"}{proposal.decision.decided_at && <> · <time dateTime={proposal.decision.decided_at}>{formatMoment(proposal.decision.decided_at)}</time></>}</small></header>
             <p className={styles.decisionText}>{proposal.decision.rationale}</p>
             {proposal.decision.project_id && <p className={styles.decisionLink}><span>项目</span><Link href={`/?area=cockpit&category=${categoryId}&project=${proposal.decision.project_id}`}>进入项目<ArrowUpRight size={12}/></Link></p>}
           </> : <p className={styles.decisionNone}><span className={styles.status} data-state="draft">还没有 G0 决定</span><small>{proposal.status === "in_review" ? `评审中，等待${reviewerName ?? "评审人"}作出决定。` : "提交评审后，评审人的决定和理由会显示在这里。"}</small></p>}
         </section>}
         {documentTab === "evidence" && decisionNotes.length > 0 && <section className={styles.panel}><header className={styles.panelHeading}><h2>取舍记录</h2><span>{decisionNotes.length}</span></header>{decisionNotes.map(item => <p key={`${item.item_id}:${item.version}`} className={styles.noteRow}>{String(item.content.text ?? item.content.statement ?? item.content.summary ?? "")}</p>)}</section>}
         {documentTab === "evidence" && <section className={styles.panel} aria-label="依据">
-          <header className={styles.panelHeading}><h2>依据</h2><span>{sourceGroups.length ? `${sourceGroups.length} 份来源 · ${sourceCount} 处引用` : "0"}</span></header>
+          <header className={styles.panelHeading}><h2>依据</h2><span>{sourceGroups.length ? sourceSummary : "0"}</span></header>
           {sourceGroups.map(group => <article key={group.key} className={styles.sourceGroup}>
             <header>
               <span className={styles.sourceIcon} aria-hidden="true"><FileText size={16}/></span>
               <div><strong>{group.label} · v{group.version}</strong>{group.lead && <small>第 1 行：{group.lead}</small>}</div>
-              <span>{group.unavailable ? <em>来源当前不可用</em> : `${group.lines.length} 处被引用`}</span>
+              <span>{group.unavailable ? <em>来源当前不可用</em> : `${group.refs} 处引用${group.lines.length !== group.refs ? `，出自 ${group.lines.length} 段原文` : ""}`}</span>
             </header>
             <ol>{group.lines.map(line => <li key={line.key}><span>{line.line === null ? "—" : `第 ${line.line} 行`}</span><code title={line.quote}>{line.quote || "未提供原文片段"}</code><span className={styles.sourceItems}>{line.items.map(name => <i key={name}>{name}</i>)}</span></li>)}</ol>
             <ProposalSourceInspector sources={group.identity} label="来源身份"/>
@@ -487,7 +508,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
           <dt>评审人</dt><dd>{reviewerName ? <Person name={reviewerName}/> : <span className={styles.unset}>{editable && owner ? "提交时指定" : "未指定"}</span>}</dd>
           <dt>范围</dt><dd>{owner ? <button type="button" className={styles.propLink} onClick={() => setShareOpen(true)}>{scopeLabel}</button> : scopeLabel}{proposal.private_source_count > 0 && <small>含 {proposal.private_source_count} 个私有来源</small>}</dd>
           <dt>类型</dt><dd>{kindLabel}</dd>
-          <dt>依据</dt><dd>{sourceCount ? <button type="button" className={styles.propLink} onClick={() => changeTab("evidence")}>{sourceCount} 个来源<ArrowUpRight size={12}/></button> : <span className={styles.unset}>还没有来源</span>}</dd>
+          <dt>依据</dt><dd>{sourceCount ? <button type="button" className={styles.propLink} onClick={() => changeTab("evidence")}>{sourceGroups.length ? sourceSummary : `${sourceCount} 处引用`}<ArrowUpRight size={12}/></button> : <span className={styles.unset}>还没有来源</span>}</dd>
         </dl>
         {readiness.length > 0 && <section className={styles.readiness} aria-label="提交评审前">
           <header><h2>提交评审前</h2><span>{missing ? `还差 ${missing} 项` : "可以提交"}</span></header>
@@ -497,19 +518,22 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
       </aside>}
     </div>
     {!embedded && paiOpen !== null && proposal && me && <aside className={styles.assistant} hidden={!paiOpen}><ProposalPai key={`${me}:${categoryId}:${proposalId}`} categoryId={categoryId} proposalId={proposalId} principalId={me} proposalTitle={proposal.display_document.title} onClose={() => { setPaiOpen(false); setMobileView("document"); }} materialContext={{ kind: "proposal", id: proposalId, title: proposal.display_document.title, version: proposal.revision, draft: { unsaved_items: drafts, document: proposal.display_document } }}/></aside>}
-    {shareReceipt && !owner && <p role="status" className="panel text-sm">{shareReceipt.operation === "proposal.share" ? "共享成功" : "事实已撤回，引用条目值保留"} · 记录：{shareReceipt.id}</p>}
+    {shareReceipt && !owner && <p role="status" className="panel text-sm">{shareReceipt.operation === "proposal.share" ? "共享成功" : "已撤回，提案里引用它的条目内容保留"} · 记录编号 {shareReceipt.id}</p>}
     {proposal && documentReady && <Dialog.Root open={reviewOpen || g0Prepared} onOpenChange={open => { if (!open && !busy) { setReviewOpen(false); setPrepared(null); } }}><Dialog.Portal><Dialog.Overlay className={styles.overlay} /><Dialog.Content onCloseAutoFocus={event => { event.preventDefault(); reviewTrigger.current?.focus(); }} onEscapeKeyDown={event => { if (busy) event.preventDefault(); }} onPointerDownOutside={event => { if (busy) event.preventDefault(); }} className={styles.dialog}>
       {g0Form && <ol className={styles.steps} aria-label="办理步骤"><li aria-current={!g0Prepared ? "step" : undefined}><span>1</span>填写</li><li aria-current={g0Prepared ? "step" : undefined}><span>2</span>核对并确认</li></ol>}
       {g0Prepared ? <div className={styles.dialogBody}>{confirmBody}</div> : <div className={styles.dialogBody}>
         <Dialog.Title className={styles.dialogTitle}>{g0Title}</Dialog.Title>
-        <Dialog.Description className={styles.dialogLead}>{g0Form === "submit" ? `提交后这一版（v${proposal.revision}）会固定下来，评审人可以读这份提案。` : g0Form === "decide" ? "你评审的是提交时的那一版。批准会建立项目；未知规格要逐条安排后续处置。" : g0Form === "reassign" ? "评审人作决定前可以改交给另一位；提交内容不变。" : "这份提案的评审记录。"}</Dialog.Description>
+        <Dialog.Description className={styles.dialogLead}>{g0Form === "submit" ? `提交后这一版（v${proposal.revision}）会固定下来，评审人可以读这份提案。${proposal.private_source_count > 0 ? `你引用的 ${proposal.private_source_count} 项只有你能看的来源会对评审人开放；批准后，其中由你登记或上传的，也对项目负责人和项目团队开放。` : ""}` : g0Form === "decide" ? "你评审的是提交时的那一版。批准会建立项目；未知规格要逐条安排后续处置。" : g0Form === "reassign" ? "评审人作决定前可以改交给另一位；提交内容不变。" : "这份提案的评审记录。"}</Dialog.Description>
         {g0Form === "submit" && <div className={styles.checkGrid}>
           <div data-warn={!hasWorthIt || undefined}><span>为什么值得做</span>{hasWorthIt ? <strong>已写</strong> : <button type="button" onClick={openWorthIt}>还没写 · 去写</button>}</div>
           <div data-warn={options.length < 2 || undefined}><span>方案</span><strong>{options.length} 个{options.length < 2 ? " · 下面写理由" : ""}</strong></div>
           <div><span>关键规格</span><strong>{docItems.filter(item => item.kind === "spec").length} 项</strong></div>
         </div>}
         <div className={styles.reviewBody}>
-        {editable && owner && <form className="panel space-y-3" onSubmit={event => { event.preventDefault(); preview("proposal.g0.submit", { proposal_id: proposalId, expected_revision: proposal.revision, reviewer_id: reviewer, no_alternative_reason: alternativeReason || null }); }}>
+        {proposal.submission?.no_alternative_reason && <p>没有替代方案的理由 · {proposal.submission.no_alternative_reason}</p>}
+        {proposal.submission?.missing_inputs_reason && <p>资料待补仍提交的理由 · {proposal.submission.missing_inputs_reason}</p>}
+        {editable && owner && <form className="panel space-y-3" onSubmit={event => { event.preventDefault(); preview("proposal.g0.submit", { proposal_id: proposalId, expected_revision: proposal.revision, reviewer_id: reviewer, no_alternative_reason: alternativeReason || null, ...(missingInputs.length ? { missing_inputs_reason: missingReason.trim() } : {}) }); }}>
+          {missingInputs.length > 0 && <label className="block text-sm">尚缺{missingInputs.join("、")}，继续提交的理由<textarea required maxLength={2000} value={missingReason} onChange={event => setMissingReason(event.target.value)}/></label>}
           <h2 className="font-semibold">提交 G0 立项评审</h2><label className="block text-sm">评审人<select required value={reviewer} onChange={event => setReviewer(event.target.value)}><option value="">选择产品经理</option>{people.filter(person => person.reviewer_eligible).map(person => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label>
           {options.length < 2 && <label className="block text-sm">没有替代方案的理由<textarea required value={alternativeReason} onChange={event => setAlternativeReason(event.target.value)} /></label>}
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
@@ -548,7 +572,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <Button disabled={busy || !!prepared}>核对评审决定</Button>
         </form>}
-        {proposal.decision && <section className="panel space-y-2"><h2 className="flex items-center gap-2 font-semibold"><CheckCircle />决定记录</h2><p className="text-sm">{proposal.decision.rationale}</p><p className="subtle">评审人：{people.find(person => person.id === proposal.decision?.decided_by)?.name ?? "原签发人"}{proposal.decision.decided_at && <> · <time dateTime={proposal.decision.decided_at}>{new Date(proposal.decision.decided_at).toLocaleString("zh-CN")}</time></>}</p></section>}
+        {proposal.decision && <section className="panel space-y-2"><h2 className="flex items-center gap-2 font-semibold"><CheckCircle />决定记录</h2><p className="text-sm">{proposal.decision.rationale}</p><p className="subtle">评审人：{people.find(person => person.id === proposal.decision?.decided_by)?.name ?? "原签发人"}{proposal.decision.decided_at && <> · <time dateTime={proposal.decision.decided_at}>{formatMoment(proposal.decision.decided_at)}</time></>}</p></section>}
         {proposal.decision?.outcome === "approved" && <ProposalHandoff categoryId={categoryId} proposalId={proposalId} decision={proposal.decision} />}
         {/* P138: while undecided, the owner can hand the same frozen document to another reviewer. */}
         {owner && proposal.status === "in_review" && !proposal.decision && <form className="panel space-y-3" aria-label="更换评审人" onSubmit={event => { event.preventDefault(); preview("proposal.g0.submit", { proposal_id: proposalId, expected_revision: proposal.revision, reviewer_id: reviewer, no_alternative_reason: alternativeReason || null }); }}>

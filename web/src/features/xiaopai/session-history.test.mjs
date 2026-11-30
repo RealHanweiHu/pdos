@@ -153,6 +153,15 @@ test("project history carries actual project through list and Run reads and clea
   assert.ok(calls.every(call => call.body === undefined)); c.unmount();
 });
 
+test("the open run updates its sidebar status without resetting the history selection", async () => {
+  const c = component({ api: async () => list([item(sid, { ...head(), status: "running" })]) });
+  await c.flush();
+  assert.match(text(c.render()), /执行中/);
+  assert.match(text(c.render({ observedRun: { run_id: runId, status: "waiting_input" } })), /等你回复/);
+  assert.doesNotMatch(text(c.render({ observedRun: { run_id: runId, status: "completed" } })), /执行中|等你回复/);
+  assert.match(text(c.render({ observedRun: { run_id: uuid(59), status: "completed" } })), /执行中/);
+});
+
 test("server search includes historic matched_run; Unicode limit counts characters and old search replies stay hidden", async () => {
   const calls = []; let late;
   const c = component({ api: async path => {

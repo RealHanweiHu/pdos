@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -57,7 +58,7 @@ export function ModelAccounting({ product, principalId, api, onSaved }: { produc
         <label>已核对凭证编号<input required minLength={3} maxLength={200} pattern="[A-Za-z0-9][A-Za-z0-9:_.-]+" value={evidence} placeholder="例如 provider-statement-001" disabled={busy || !!pending} onChange={(e) => setEvidence(e.target.value)} /></label><p className="subtle mb-3">使用凭证编号定位已核对记录；这里无需粘贴业务资料或密钥。</p>
         <Button disabled={busy || !!pending}>查看对账变更</Button>
       </form>
-      {!!call.history.length && <details className="mt-4"><summary>已登记的核对历史</summary>{call.history.map((item, index) => <p className="subtle mt-2 break-all" key={index}>{new Date(item.occurred_at).toLocaleString("zh-CN")} · {item.resolution === "known" ? "已知费用" : "仍未知"} · {item.evidence_ref}</p>)}</details>}
+      {!!call.history.length && <details className="mt-4"><summary>已登记的核对历史</summary>{call.history.map((item, index) => <p className="subtle mt-2 break-all" key={index}>{formatMoment(item.occurred_at)} · {item.resolution === "known" ? "已知费用" : "仍未知"} · {item.evidence_ref}</p>)}</details>}
     </>}
     <dialog ref={dialog} className="w-[min(40rem,calc(100vw-2rem))] rounded-lg border border-border bg-background p-5 text-foreground backdrop:bg-black/40" onCancel={(event) => { if (busy || pending) event.preventDefault(); else setReview(null); }}>
       {review && <><h3 className="text-lg font-semibold">确认原调用的费用变更</h3><p className="subtle mt-3">{review.review.effect}</p><dl className="my-4 grid grid-cols-2 gap-2"><dt>预留用量</dt><dd>{review.review.before.held_tokens} → {review.review.after.held_tokens}</dd><dt>已登记用量</dt><dd>{review.review.before.charged_tokens ?? "未知"} → {review.review.after.charged_tokens ?? "未知"}</dd><dt>凭证</dt><dd className="break-all">{review.review.after.evidence_ref}</dd></dl>{review.review.after.usage && <p className="subtle mb-4">输入 {review.review.after.usage.input_tokens}；输出 {review.review.after.usage.output_tokens}；缓存读取 {review.review.after.usage.cache_read_tokens}；缓存创建 {review.review.after.usage.cache_creation_tokens}。</p>}<div className="flex flex-wrap gap-2"><Button disabled={busy || !!pending} onClick={() => void submit(review.command)}>确认并记录对账</Button><Button variant="outline" disabled={busy || !!pending} onClick={() => { dialog.current?.close(); setReview(null); }}>返回修改</Button>{pending && <Button disabled={busy} onClick={() => void submit(pending)}>再试一次</Button>}</div></>}

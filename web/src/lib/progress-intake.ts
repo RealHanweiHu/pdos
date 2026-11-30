@@ -1,5 +1,6 @@
 // P149 progress intake: the person's pasted text becomes a project source, 小Pai routes each fact
 // to a registered command, and every routed fact waits here for the person's own confirmation.
+import { formatDay } from "@/lib/format-time";
 import type { DomainCandidate, DomainCommand } from "./domain-candidate";
 import type { RequestedSkill, RunStartIntent } from "./run-start-intent";
 import type { WorkspaceTransport } from "./workspace-api";
@@ -148,7 +149,7 @@ export function intakeSummary(command: DomainCommand): string {
   const text = (value: unknown) => typeof value === "string" && value.trim() ? value.trim() : "";
   switch (command.operation) {
     case "work.external_wait.record": return `${action === "create" ? "新建等待" : "更新等待"}：${text(record.title) || text(record.text) || text(payload.reason)}`;
-    case "supply.commitment.record": return `${action === "create" ? "登记供方承诺" : "更新供方承诺"}：${text(record.text) || text(payload.statement)}${typeof record.promised_at === "string" ? ` · 承诺 ${new Date(record.promised_at).toLocaleDateString("zh-CN")}` : record.promised_at === null ? " · 日期未定" : ""}`;
+    case "supply.commitment.record": return `${action === "create" ? "登记供方承诺" : "更新供方承诺"}：${text(record.text) || text(payload.statement)}${typeof record.promised_at === "string" ? ` · 承诺 ${formatDay(record.promised_at, { form: "long" })}` : record.promised_at === null ? " · 日期未定" : ""}`;
     case "scope_note.observation.record": return text(payload.statement);
     default: return text(payload.reason) || intakeLabels[command.operation] || "领域候选";
   }

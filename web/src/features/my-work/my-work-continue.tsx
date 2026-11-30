@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDay } from "@/lib/format-time";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { StatusChip } from "@/components/ui/list-rows";
@@ -10,7 +11,7 @@ import styles from "./my-work.module.css";
 type Proposal = { id: string; title: string; status: string; owner_id: string; visibility?: string; entry_kind?: string; updated_at?: string; categoryId: string; categoryName: string };
 const entries: Record<string, string> = { new_product: "自主新品", derivative: "派生迭代", customer_request: "客户需求" };
 /** Short calendar date for 更新; an older server without the field shows a dash. */
-const updated = (value?: string) => value && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" }) : "—";
+const updated = (value?: string) => value && Number.isFinite(Date.parse(value)) ? formatDay(value) : "—";
 export function MyWorkContinue({ api, principalId, reload }: { api: typeof browserApi; principalId: string; reload: number }) {
   const [reading, setReading] = useState<{ api: typeof browserApi; principalId: string; reload: number; items: Proposal[]; error: string } | null>(null);
   const current = reading?.api === api && reading.principalId === principalId && reading.reload === reload ? reading : null;

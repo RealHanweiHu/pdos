@@ -102,6 +102,23 @@ def maturity(doc):
         for item in doc["items"]
     )
     return {
+        "missing_submission_inputs": [
+            label
+            for label, present in (
+                ("关键规格", bool(specs)),
+                (
+                    "依据",
+                    bool(
+                        doc.get("source_refs")
+                        or doc.get("context_refs")
+                        or any(
+                            i.get("source_refs") or i.get("evidence_links") for i in doc["items"]
+                        )
+                    ),
+                ),
+            )
+            if not present
+        ],
         "spec_count": len(specs),
         "option_count": len(options),
         "item_status_counts": dict(Counter(item["content"]["item_status"] for item in specs)),
@@ -280,6 +297,8 @@ def read(s, ctx, proposal_id):
                 {key: ref[key] for key in ("type", "id", "version") if key in ref}
                 for ref in submission.context_refs
             ],
+            "no_alternative_reason": submission.no_alternative_reason if frozen_document else None,
+            "missing_inputs_reason": submission.missing_inputs_reason if frozen_document else None,
             "frozen_document": frozen_document,
             "frozen_document_available": frozen_document is not None,
         }

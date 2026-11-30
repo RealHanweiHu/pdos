@@ -336,6 +336,9 @@ def invoke(s, ctx, project, thread, message, *, private_only, ports, full_projec
     }
     configure_start(s, ctx, run, None)
     configure_context_start(s, ctx, run, effective, effective, parent)
+    from pdos_next.agent.governance.task_routing import freeze_at_start
+
+    freeze_at_start(s, run, ports)
     # A shared thread never reads or records personal memory (P34 §9, P85 第 5 项).
     configure_memory(s, ctx, run, True if parent is None else None, new_session=parent is None)
     if s.scalar(select(AgentEvent.id).where(AgentEvent.run_id == run.id)) is None:

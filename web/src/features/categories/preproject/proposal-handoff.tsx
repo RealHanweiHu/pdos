@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -41,7 +42,7 @@ function Handoff({ categoryId, proposalId, decision }: { categoryId: string; pro
           {data.open_items.length === 0 && <p className="subtle">本次没有需要带入的待决事项。</p>}
           {data.open_items.map(item => <div key={item.id} className="space-y-1 text-sm"><p className="break-words">{item.kind === "risk" ? "风险" : "任务"} · {item.title}</p><p className="subtle">{item.owner.name ?? "负责人"} · {item.due_date} · {itemStatuses[item.status] ?? item.status}</p></div>)}
         </div>
-        <details className="text-sm"><summary className="cursor-pointer">决定人与记录编号</summary><p className="mt-2">{data.decision.signer.name ?? "评审人"} · <time dateTime={data.decision.decided_at}>{new Date(data.decision.decided_at).toLocaleString("zh-CN")}</time></p><p className="mt-2 break-all text-xs text-muted-foreground">{data.decision.receipt_id}</p></details>
+        <details className="text-sm"><summary className="cursor-pointer">决定人与记录编号</summary><p className="mt-2">{data.decision.signer.name ?? "评审人"} · <time dateTime={data.decision.decided_at}>{formatMoment(data.decision.decided_at)}</time></p><p className="mt-2 break-all text-xs text-muted-foreground">{data.decision.receipt_id}</p></details>
       </>}
   </section>;
 }

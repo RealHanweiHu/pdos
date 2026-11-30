@@ -161,7 +161,7 @@ def test_d792_facade_primitives_shrink_fixed_admission_below_9000_and_keep_legac
     base_tools = disclosure(registry, "main", (), facade_primitives=False)
     base_names = {item["name"] for item in base_tools}
     assert "workspace.inspect" not in base_names and "workspace.search" not in base_names
-    assert len(base_tools) == 42  # 39 baseline + 3 D790 Compute Sandbox tools
+    assert len(base_tools) == 43  # 39 baseline + 3 D790 sandbox + 1 P226 project.status.read
     base_measure = measure(
         route, base_kernel.system, base_tools, empty, base_kernel.output_schema("main")
     )
@@ -247,6 +247,12 @@ def test_d792_facade_narrows_kinds_by_scope_and_preserves_authorize_and_acl_clos
     assert unknown_err.value.code == "VALIDATION_FAILED"
     assert unknown_err.value.detail["reason_key"] == "unknown_facade_kind"
 
+    from pdos_next.agent.domain_bindings.domain_reads import SCHEMAS as DOMAIN_READ_SCHEMAS
+    from pdos_next.agent.domain_bindings.m3_object_reads import SCHEMAS as M3_READ_SCHEMAS
+    from pdos_next.agent.domain_bindings.project_work_reads import SCHEMAS as PROJECT_WORK_SCHEMAS
+    from pdos_next.agent.memory.recall import MemorySearchInput
+    from pdos_next.agent.research.tools import SearchInput as ResearchSearchInput
+
     target_spec, inner = resolve_facade_call(
         registry,
         project,
@@ -254,7 +260,57 @@ def test_d792_facade_narrows_kinds_by_scope_and_preserves_authorize_and_acl_clos
         {"kind": "evidence", "query": "噪声", "limit": 5},
     )
     assert target_spec.name == "evidence.search"
-    assert inner == {"query": "噪声", "limit": 5}
+    assert inner == {"query": "噪声"}
+    assert DOMAIN_READ_SCHEMAS["evidence.search"].model_validate(inner).query == "噪声"
+
+    # Memory and web search normalize top-level limit to their actual StrictModel fields.
+    _, mem_inner = resolve_facade_call(
+        registry, project, "workspace.search", {"kind": "memory", "query": "气密", "limit": 8}
+    )
+    assert MemorySearchInput.model_validate(mem_inner).page_size == 8
+
+    _, web_inner = resolve_facade_call(
+        registry, project, "workspace.search", {"kind": "web", "query": "SUP pump", "limit": 6}
+    )
+    assert ResearchSearchInput.model_validate(web_inner).max_results == 6
+
+    # Inspect aliases (limit -> page_size, status -> state, query -> name_query) pass StrictModel.
+    _, task_inner = resolve_facade_call(
+        registry,
+        project,
+        "workspace.inspect",
+        {"kind": "work_task", "params": {"status": "in_progress", "limit": 5}},
+    )
+    parsed_task = PROJECT_WORK_SCHEMAS["work.task.read"].model_validate(task_inner)
+    assert parsed_task.state == "in_progress" and parsed_task.page_size == 5
+
+    _, sup_inner = resolve_facade_call(
+        registry,
+        project,
+        "workspace.inspect",
+        {"kind": "supply_commitment", "params": {"limit": 5}},
+    )
+    assert PROJECT_WORK_SCHEMAS["supply.commitment.read"].model_validate(sup_inner).build_id is None
+
+    _, cat_inner = resolve_facade_call(
+        registry,
+        personal,
+        "workspace.inspect",
+        {"kind": "categories", "params": {"query": "充气泵"}},
+    )
+    assert M3_READ_SCHEMAS["category.list"].model_validate(cat_inner).name_query == "充气泵"
+
+    # Derivative proposal runs (proposal_id bound, product_id None) can inspect product_baseline.
+    proposal_scope = RunScope(
+        tenant_id=uuid4(),
+        requester_id=uuid4(),
+        writer_id=uuid4(),
+        run_id=uuid4(),
+        session_id=uuid4(),
+        category_id=uuid4(),
+        proposal_id=uuid4(),
+    )
+    assert "product_baseline" in available_kinds(registry, "workspace.inspect", proposal_scope)
 
     # conversation_acl parity: facade calls produce the EXACT SAME dependencies as direct tools.
     fake_run = SimpleNamespace(id=uuid4(), read_sources=[])

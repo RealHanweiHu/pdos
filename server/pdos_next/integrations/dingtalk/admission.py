@@ -151,6 +151,9 @@ def admit(session, ctx, event, bootstrap):
     from pdos_next.agent.session.context_corrections import configure_start as configure_context
 
     configure_context(session, ctx, row, data, data, None)
+    from pdos_next.agent.governance.task_routing import freeze_at_start
+
+    freeze_at_start(session, row, bootstrap.ports)
     session.add(
         AgentEvent(
             tenant_id=ctx.tenant_id,

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useEffect, useRef, useState } from "react";
 import { ArrowClockwise, ArrowRight } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -17,10 +18,10 @@ const reasonLabels: Record<string, string> = {
   g0_price_source_unavailable: "未取得可读的固定立项价格来源", target_price_g0_mismatch: "目标价格与固定立项口径不一致",
 };
 const limitationLabels: Record<string, string> = {
-  competitor_segment_link_unavailable: "未登记明确细分关联的竞品保留在未落格列表。",
+  competitor_segment_link_unavailable: "没有关联细分的竞品列在“未放入矩阵”里。",
   competitor_segments_missing: "部分竞品尚未关联固定细分。",
-  empty_cells_are_not_market_gaps: "空单元格仅说明当前读集暂无可读记录。",
-  target_price_requires_readable_matching_g0_source: "我方目标价格按可读、口径一致的固定立项来源落格。",
+  empty_cells_are_not_market_gaps: "空白格只表示你现在能看到的资料里没有记录，不代表市场上没有这类产品。",
+  target_price_requires_readable_matching_g0_source: "我方目标价格取自已批准的立项资料，价格口径一致时才放入矩阵。",
   unknown_basis_dimensions_are_separate_null_groups: "未知价格维度单独保留，完整口径分别展示。",
 };
 const print = (value: unknown) => value === null || value === undefined || value === "" ? "未知" : typeof value === "boolean" ? value ? "是" : "否" : typeof value === "object" ? JSON.stringify(value) : String(value);
@@ -87,7 +88,7 @@ function ScopedCategoryMatrix({ categoryId, api, onOpenProduct }: Props) {
     {inputError && <p className={styles.inputError} role="alert">{inputError}</p>}
     {error ? <div className={styles.notice} role="alert"><p>品类矩阵暂不可读：{error}</p><Button type="button" size="xs" variant="outline" onClick={() => load(request.breaks)}>重新读取矩阵</Button></div> : !data ? <p className={styles.notice} role="status">正在读取当前品类的细分与价格分布…</p> : <>
       <p className={styles.scopeNote}>当前分界：{data.display.breaks.join("、")}。<span className={styles.ownLegend}>我方型号</span><span className={styles.competitorLegend}>竞品</span>；价格口径分别呈现。</p>
-      <div className={styles.coverage} aria-label="矩阵可见范围"><span>可见型号 <b>{data.coverage.visible_products}</b></span><span>可见竞品 <b>{data.coverage.visible_competitors}</b></span><span>已落格对象 <b>{data.coverage.placed_subjects}</b></span><span>未落格对象 <b>{data.coverage.unplaced_subjects}</b></span>{data.coverage.partially_placed_subjects > 0 && <span>部分价格已落格 <b>{data.coverage.partially_placed_subjects}</b></span>}<span>落格记录 <b>{data.coverage.placements}</b></span></div>
+      <div className={styles.coverage} aria-label="矩阵可见范围"><span>可见型号 <b>{data.coverage.visible_products}</b></span><span>可见竞品 <b>{data.coverage.visible_competitors}</b></span><span>已放入矩阵 <b>{data.coverage.placed_subjects}</b></span><span>未放入矩阵 <b>{data.coverage.unplaced_subjects}</b></span>{data.coverage.partially_placed_subjects > 0 && <span>部分价格已放入 <b>{data.coverage.partially_placed_subjects}</b></span>}<span>矩阵内记录 <b>{data.coverage.placements}</b></span></div>
       {data.groups.map((group, index) => <section className={styles.group} key={group.id} aria-label={`价格口径 ${index + 1}`}>
         <header className={styles.groupHeading}><h3>价格口径 {index + 1}</h3><PriceBasis value={group.basis}/></header>
         <div className={styles.matrixScroll}><table className={styles.matrix} style={{ minWidth: 120 + data.display.bands.length * 180 }}><caption className="sr-only">{group.basis.currency ?? "币种未知"}价格带与固定细分分布</caption><thead><tr><th scope="col">细分 \ 价格带</th>{data.display.bands.map(band => <th key={band.id} scope="col">{bandLabel(band)}<span>{group.basis.currency ?? "币种未知"}</span></th>)}</tr></thead><tbody>{group.rows.map(row => <tr key={`${row.segment.lineage_id}:${row.segment.version}`}><th scope="row"><Segment value={row.segment}/></th>{data.display.bands.map(band => {
@@ -95,10 +96,10 @@ function ScopedCategoryMatrix({ categoryId, api, onOpenProduct }: Props) {
           return <td key={band.id} data-own={cell.products.length > 0}>{cell.status === "no_readable_observations" ? <p className={styles.emptyCell}>暂无可读记录</p> : <><p className={styles.cellCount}><span>我方 <b>{cell.counts.products}</b></span><span>竞品 <b>{cell.counts.competitors}</b></span></p>{[...cell.products, ...cell.competitors].map((item, itemIndex) => <Placement key={`${item.subject.type}:${item.subject.id}:${itemIndex}`} item={item} onOpenProduct={onOpenProduct}/>)}</>}</td>;
         })}</tr>)}</tbody></table></div>
       </section>)}
-      {data.groups.length === 0 && <p className={styles.notice}>{data.coverage.visible_products + data.coverage.visible_competitors === 0 ? "当前品类的可见范围内尚无型号或竞品记录。" : "当前没有同时具备可读细分与价格依据的落格记录。"}</p>}
-      {data.unplaced.length > 0 && <section className={styles.unplaced} aria-label="未落格记录"><header><h3>未落格记录</h3><p>保留原价格与缺失原因，补齐依据后可重新读取。</p></header>{data.unplaced.map((item, index) => <div className={styles.unplacedRow} key={`${item.subject.type}:${item.subject.id}:${index}`}><Placement item={item} onOpenProduct={onOpenProduct}/><div className={styles.unplacedReasons}><p>细分：{item.fixed_segment ? `${item.fixed_segment.label ?? "名称不可读"} · 固定 v${item.fixed_segment.version}` : "未登记关联"}</p><ul>{item.reasons.map(reason => <li key={reason}>{reasonLabels[reason] ?? reason}</li>)}</ul>{item.fixed_segment && <div className={styles.segmentSource}><ProposalSourceInspector sources={item.fixed_segment.source_refs} label="细分来源"/></div>}</div></div>)}</section>}
+      {data.groups.length === 0 && <p className={styles.notice}>{data.coverage.visible_products + data.coverage.visible_competitors === 0 ? "当前品类的可见范围内尚无型号或竞品记录。" : "还没有同时登记了细分和价格依据的型号或竞品，矩阵暂时是空的。"}</p>}
+      {data.unplaced.length > 0 && <section className={styles.unplaced} aria-label="未放入矩阵的记录"><header><h3>未放入矩阵的记录</h3><p>保留原价格与缺失原因，补齐依据后可重新读取。</p></header>{data.unplaced.map((item, index) => <div className={styles.unplacedRow} key={`${item.subject.type}:${item.subject.id}:${index}`}><Placement item={item} onOpenProduct={onOpenProduct}/><div className={styles.unplacedReasons}><p>细分：{item.fixed_segment ? `${item.fixed_segment.label ?? "名称不可读"} · 固定 v${item.fixed_segment.version}` : "未登记关联"}</p><ul>{item.reasons.map(reason => <li key={reason}>{reasonLabels[reason] ?? reason}</li>)}</ul>{item.fixed_segment && <div className={styles.segmentSource}><ProposalSourceInspector sources={item.fixed_segment.source_refs} label="细分来源"/></div>}</div></div>)}</section>}
       {data.limitations.length > 0 && <ul className={styles.limitations}>{data.limitations.map(item => <li key={item}>{limitationLabels[item] ?? item}</li>)}</ul>}
-      <p className={styles.asOf}>资料读取于 {data.as_of ? <time dateTime={data.as_of}>{new Date(data.as_of).toLocaleString("zh-CN")}</time> : "时间未提供"}</p>
+      <p className={styles.asOf}>资料读取于 {data.as_of ? <time dateTime={data.as_of}>{formatMoment(data.as_of)}</time> : "时间未提供"}</p>
     </>}
   </div>;
 }

@@ -1,13 +1,12 @@
-import { parsePersonalAttention, type AttentionQueue } from "@/features/my-work/lib/personal-attention";
+import { readPersonalBoards } from "@/features/my-work/lib/personal-boards";
 import type { GlobalArea } from "@/lib/global-navigation";
-import { parseRunDecisions, runDecisionsPath } from "@/features/my-work/lib/run-decisions-read";
 
 /** The two interface settings the shell uses (D40); everything else stays in settings. */
-export type ShellPreferences = { default_home: "work" | "inbox" | "projects"; pending_reminders: boolean };
+export type ShellPreferences = { default_home: "work" | "inbox" | "projects" | "cockpit"; pending_reminders: boolean };
 export const defaultShellPreferences: ShellPreferences = { default_home: "work", pending_reminders: true };
 type Api = <T>(path: string) => Promise<T>;
 
-const homes = new Set(["work", "inbox", "projects"]);
+const homes = new Set(["work", "inbox", "projects", "cockpit"]);
 /** A missing or unexpected value falls back to the app default instead of failing the shell. */
 export function shellPreferences(value: unknown): ShellPreferences {
   const preferences = value && typeof value === "object" ? (value as { preferences?: Record<string, unknown> }).preferences ?? value : null;
@@ -33,16 +32,12 @@ export const homeWaitMs = 1500;
 /**
  * Items that need me (D341): 要我决定 (named reviews and, per D78, each 小Pai run waiting on
  * my confirmation or answer, counted once per run) + 要我接收 + 要我验证. Waiting on
- * others and my own in-progress tasks are not reminders.
+ * others and my own in-progress tasks are not reminders. Counted on the server together
+ * with the 我的工作 boards (D796), so the badge and the page show the same number and a
+ * page change reuses the recent read instead of starting four new ones.
  */
-export const reminderQueues: AttentionQueue[] = ["decide", "receive", "verify"];
 export async function readPendingCount(api: Api, principalId: string): Promise<number> {
-  const [pages, runs] = await Promise.all([
-    Promise.all(reminderQueues.map(queue =>
-      api<unknown>(`v1/personal/attention?${new URLSearchParams({ queue, page_size: "1" })}`).then(value => parsePersonalAttention(value, principalId, queue)))),
-    api<unknown>(runDecisionsPath).then(value => parseRunDecisions(value, principalId)),
-  ]);
-  return pages.reduce((total, page) => total + page.total_records, runs.total_runs);
+  return (await readPersonalBoards(api, principalId)).counts.reminder;
 }
 
 export const countText = (count: number) => count > 99 ? "99+" : String(count);

@@ -8,6 +8,10 @@ from sqlalchemy.orm import Session
 
 from pdos_next.domain.my_work.notifications.models import Notification
 
+# Approving the proposal tells its owner and the named project owner (walkthrough PM9;
+# covered in team_pg). These tests are about what discussions and tasks send afterwards.
+G0_NOTICES = ("proposal.approved", "project.owner_named")
+
 
 def headers(setup, person):
     return {"Authorization": f"Bearer {setup.tokens[person]}"}
@@ -78,7 +82,9 @@ def notes(setup, person, **query):
         "/v1/personal/notifications", headers=headers(setup, person), params=query
     )
     assert response.status_code == 200, response.text
-    return response.json()
+    page = response.json()
+    page["items"] = [item for item in page["items"] if item["reason"] not in G0_NOTICES]
+    return page
 
 
 def note_state(setup, person, action, ids=(), **extra):
@@ -114,7 +120,11 @@ def all_notifications(setup, person):
         return list(
             s.scalars(
                 select(Notification)
-                .where(Notification.tenant_id == setup.tenant, Notification.recipient_id == person)
+                .where(
+                    Notification.tenant_id == setup.tenant,
+                    Notification.recipient_id == person,
+                    Notification.reason.not_in(G0_NOTICES),
+                )
                 .order_by(Notification.change_seq)
             )
         )

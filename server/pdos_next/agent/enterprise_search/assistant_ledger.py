@@ -51,6 +51,7 @@ def completed(session, scope, tools=TOOLS, *, archive=False):
     from pdos_next.agent.domain_bindings.primitive_facades import (
         FACADE_TARGETS,
         facade_tools_for,
+        resolve_call_target,
         unwrap_facade_request,
     )
 
@@ -74,6 +75,10 @@ def completed(session, scope, tools=TOOLS, *, archive=False):
     result = []
     for call in calls:
         if archive:
+            # One facade can also list categories or read memory. Such reads carry
+            # no citation metadata and cannot supply an archived citation proof.
+            if call.tool in FACADE_TARGETS and resolve_call_target(session, call)[0] not in tools:
+                continue
             _run, actual, binding, arguments = archived_citation_read(
                 session, scope, call.id, deny=deny
             )

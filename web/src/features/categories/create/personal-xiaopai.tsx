@@ -66,7 +66,7 @@ const root = "v1/personal/agent-runs";
 const labels: Record<string, string> = { queued: "已保存，等待执行", running: "正在执行", waiting_input: "等待你的答复", completed: "已完成", partial: "已有部分结果", cancelled: "已取消", failed: "执行未完成" };
 
 /** Opening or refreshing this panel only reads durable runs and events. */
-type Props = { categoryGuide?: boolean; fullPage?: boolean; contextControl?: ReactNode; headerActions?: ReactNode; api?: Api; principalId?: string; onCreated: (category: CreatedCategory) => void; initialRunId?: string; onBackground?: () => void };
+type Props = { categoryGuide?: boolean; fullPage?: boolean; contextControl?: ReactNode; headerActions?: ReactNode; api?: Api; principalId?: string; onCreated: (category: CreatedCategory) => void; initialRunId?: string; initialPrompt?: { id: string; prompt: string }; onBackground?: () => void };
 export function PersonalXiaopai(props: Props) {
   const api = props.api ?? personalApi;
   const [binding, setBinding] = useState({ api, revision: 0 });
@@ -90,7 +90,7 @@ function PersonalIdentity(props: Props & { api: Api }) {
   if (!principalId) return <section className={styles.workspace} aria-label="个人小 Pai"><p role={identity.error ? "alert" : "status"}>{identity.error || "正在核对当前身份…"}</p><p>执行需要已配置的模型和运行授权。</p>{identity.error && <Button variant="outline" onClick={() => { setIdentity({}); setAttempt(value => value + 1); }}>重新核对身份</Button>}</section>;
   return <ScopedPersonalXiaopai key={principalId} {...props} principalId={principalId} />;
 }
-function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBackground, categoryGuide, fullPage = false, contextControl, headerActions }: Props & { api: Api; principalId: string }) {
+function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, initialPrompt, onBackground, categoryGuide, fullPage = false, contextControl, headerActions }: Props & { api: Api; principalId: string }) {
   const [answerExclusions, setAnswerExclusions] = useState<AnswerExclusions | null>(null);
   const materialDialog = useRef<HTMLDialogElement>(null);
   const [draftChatTarget, setDraftChatTarget] = useState<HTMLDivElement | null>(null);
@@ -115,6 +115,13 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [guiding, setGuiding] = useState(Boolean(categoryGuide && !initialRunId));
   const [goal, setGoal] = useSessionDraft(principalId, guiding ? "category-guide" : "personal", sessionId);
+  const prefilled = useRef("");
+  useEffect(() => {
+    if (!initialPrompt || initialPrompt.id === prefilled.current) return;
+    prefilled.current = initialPrompt.id;
+    // Prefill only; no model call starts until the user explicitly clicks Send.
+    setGoal(initialPrompt.prompt);
+  }, [initialPrompt, setGoal]);
   const [run, setRun] = useState<Run | null>(null);
   const [skills, setSkills] = useState<LoadedSkill[]>([]);
   const [guideSkill, setGuideSkill] = useState<RequestedSkill | null>(null);
@@ -473,7 +480,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
       <aside className={styles.history} aria-label="小Pai会话列表">
         <div className={styles.historyHeading}><strong>会话</strong><button type="button" className={styles.historyBack} onClick={() => setHistoryOpen(false)}>返回对话</button></div>
         <Button variant="ghost" className={styles.newWork} disabled={busy || !!pending} onClick={() => { forgetOpen(principalId); setGuiding(false); clearSelection(); resetAttachments(); resetHistory(); composer.current?.focus(); }}><Plus size={14} aria-hidden="true" />新对话</Button>
-        <SessionHistory api={api} scope={{ categoryId: null }} principalId={principalId} currentSessionId={sessionId} currentRunId={selectedRunId} refreshVersion={historyVersion} disabled={busy || !!pending} onClearSelection={clearSelection} onPermissionDenied={sourceUnavailable} onSelectRun={(id, sid) => { setGuiding(false); clearSelection(); resetAttachments(); selectedSession.current = sid; setSessionId(sid); resetHistory(); void read(() => readRun(id, "restore", sid)); }} />
+        <SessionHistory api={api} scope={{ categoryId: null }} principalId={principalId} currentSessionId={sessionId} currentRunId={selectedRunId} observedRun={run} refreshVersion={historyVersion} disabled={busy || !!pending} onClearSelection={clearSelection} onPermissionDenied={sourceUnavailable} onSelectRun={(id, sid) => { setGuiding(false); clearSelection(); resetAttachments(); selectedSession.current = sid; setSessionId(sid); resetHistory(); void read(() => readRun(id, "restore", sid)); }} />
       </aside>
       <div className={styles.conversation}>
     <PaiScope context={<PaiContextBar scope={guiding || guideRun ? "创建品类" : "日常聊天"}/>} onViewRecord={run && run.status !== "hidden" && backgroundRun !== run.run_id ? () => recordDialog.current?.showModal() : undefined} onBackground={active ? () => { if (onBackground) onBackground(); else { background.current = run.run_id; setBackgroundRun(run.run_id); } setQuestionDialog(false); setNotice("已在后台继续，可从会话记录返回。"); } : undefined} onDeleteSession={run && run.status !== "hidden" ? () => setDeletingSession(run.session_id) : undefined} actions={headerActions} scope="个人工作" skills={skills} hasRun={!!run && run.status !== "hidden"} title={runGoal} disabled={busy || !!pending} onNewConversation={() => { forgetOpen(principalId); setGuiding(false); clearSelection(); resetAttachments(); setGoal(""); resetHistory(); composer.current?.focus(); }} historyOpen={historyOpen} onHistoryToggle={() => setHistoryOpen(value => !value)}>
@@ -502,9 +509,9 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
       <PaiAnswers answers={run.answers}/>
       <PaiSteers steers={run.steers} working={!run.reverted && ["queued", "running"].includes(run.status)}/>
       <PaiMessage from="pai">
-      {active && !run.reconciliation && run.versions?.reply_profile === "daily-text/v1" && <DailyReplyStream key={run.run_id} runId={run.run_id} categoryId={null} />}
+      {active && !run.result?.summary && !run.reconciliation && run.versions?.reply_profile === "daily-text/v1" && <DailyReplyStream key={`${run.run_id}:daily`} runId={run.run_id} categoryId={null} />}
       <RunProcess key={`progress:${run.run_id}`} value={run.process} api={api} root={root} presentation="conversation" waitingLabel={waitingLabel} onUnavailable={sourceUnavailable} />
-      {active && !run.reconciliation && run.versions?.reply_profile !== "daily-text/v1" && <DailyReplyStream key={`${run.run_id}:live`} runId={run.run_id} categoryId={null} mode="live" />}
+      {active && !run.result?.summary && !run.reconciliation && run.versions?.reply_profile !== "daily-text/v1" && <DailyReplyStream key={`${run.run_id}:live`} runId={run.run_id} categoryId={null} mode="live" />}
       {!waitingLabel && (!active || !run.process || run.result?.summary) && <PaiResponse run={run} collapsedCitationIds={collapsedAnswerCitations(run.result?.result?.assistant, answerExclusions, run.run_id)} onRetry={runGoal ? () => setRetry({ text: runGoal, nonce: Date.now(), runId: run.run_id }) : undefined} />}
       {!run.reverted && <MemoryUsage api={api} root={root} runId={run.run_id} status={run.status} />}
       {!run.reverted && <MemoryCandidates api={api} root={root} runId={run.run_id} status={run.status} />}
@@ -512,6 +519,10 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, onBa
       <RunReconciliation key={run.run_id} api={api} root={root} run={run} onSettled={async () => { await readRun(run.run_id); }} />
 
       <ResearchResult value={run.result?.result?.research ?? run.retained_research} />
+      {run.status === "partial" && !run.reverted && !run.conversation?.next_run_id
+        && run.result?.result?.category_draft_needs_sources === true
+        && <Button type="button" variant="outline" disabled={busy || !!pending}
+          onClick={() => setAttachOpen(true)}>选择起草所用资料</Button>}
       {questions.length > 0 && !resumingRunId && <div ref={answerAnchor} hidden={questionDialog}>
         <Button type="button" variant="outline" aria-haspopup="dialog" disabled={answerProps.disabled} onClick={() => setQuestionDialog(true)}>回答问题</Button>
       </div>}

@@ -33,8 +33,8 @@ from pdos_next.workflows.transport import TemporalSender
 
 
 class Activities:
-    def __init__(self, engine, store):
-        self.engine, self.store = engine, store
+    def __init__(self, engine, store, *, agent_ports=None):
+        self.engine, self.store, self.agent_ports = engine, store, agent_ports
 
     @activity.defn(name="project_enterprise_source")
     def enterprise_projection(self, reference: dict):
@@ -105,7 +105,7 @@ class Activities:
     def automation_rule_tick(self, reference: dict):
         from pdos_next.domain.automations.service_runtime import tick
 
-        return tick(self.engine, reference)
+        return tick(self.engine, reference, ports=self.agent_ports)
 
     @activity.defn(name="parse_uploaded_original")
     def parse(self, reference: dict):
@@ -304,7 +304,9 @@ async def main(
     else:
         from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
 
-        configure_agent_kernel(engine, Bootstrap(engine, ports=agent_runtime_ports).adapters())
+        bootstrap = Bootstrap(engine, ports=agent_runtime_ports)
+        agent_runtime_ports = bootstrap.ports
+        configure_agent_kernel(engine, bootstrap.adapters())
     kernel_activities = KernelActivities(engine, technical_engine=dispatch_engine)
     store = OriginalStore(os.environ["PDOS_OBJECT_ROOT"])
     from pdos_next.originals.lifecycle.worker import configure_lifecycle
@@ -317,7 +319,7 @@ async def main(
     client = await Client.connect(
         os.environ["PDOS_TEMPORAL_ADDRESS"], namespace=os.environ["PDOS_TEMPORAL_NAMESPACE"]
     )
-    activities = Activities(engine, store)
+    activities = Activities(engine, store, agent_ports=agent_runtime_ports)
     from pdos_next.agent.enterprise_search.embedding_activities import EmbeddingActivities
     from pdos_next.agent.enterprise_search.embedding_composition import configured_ports
 

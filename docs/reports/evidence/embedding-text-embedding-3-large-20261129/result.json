@@ -1,0 +1,3538 @@
+{
+  "timestamp": "2026-11-29T16:38:54.561160+00:00",
+  "model": "text-embedding-3-large",
+  "dimensions": 1536,
+  "base_url": "https://api.openai.com/v1",
+  "egress_proxy": "http://127.0.0.1:7897",
+  "pricing_usd_per_1m_input": 0.13,
+  "database": {
+    "name": "pdos_test",
+    "port": 61727,
+    "alembic_head": "s0_0952"
+  },
+  "part_a_enterprise_indexing": {
+    "documents_registered": 24,
+    "preview_expected_sources": 24,
+    "batches_executed": 2,
+    "chunk_vectors_stored": 24,
+    "indexing_elapsed_ms": 4279.5,
+    "replay_idempotent_zero_extra_calls": true,
+    "calls": [
+      {
+        "call_id": "9a097448-879b-4010-8ea8-7693515c04fc",
+        "state": "completed",
+        "provider": "openai",
+        "provider_request_id": "req_234b3bb4072f4e23ace703ebc86811f6",
+        "source_count": 16,
+        "character_count": 4327,
+        "input_tokens": 4276,
+        "reserved_micro_usd": 1414,
+        "charged_micro_usd": 556
+      },
+      {
+        "call_id": "30b588c9-3c14-4d57-a53c-77ab58f0dd41",
+        "state": "completed",
+        "provider": "openai",
+        "provider_request_id": "req_222b0cf24d824f198e77031e8e61d662",
+        "source_count": 8,
+        "character_count": 2273,
+        "input_tokens": 2195,
+        "reserved_micro_usd": 774,
+        "charged_micro_usd": 286
+      }
+    ],
+    "budget_after_index": {
+      "limit_micro_usd": 5000000,
+      "held_micro_usd": 0,
+      "spent_micro_usd": 842
+    }
+  },
+  "part_b_p30_shadow_28_questions": {
+    "keyword_metrics": {
+      "version": "xiaopai-recall-metrics/v0",
+      "status": "scored",
+      "provenance": {
+        "questions_version": "xiaopai-eval-questions/v0",
+        "review_status": "draft_for_review",
+        "synthetic": true,
+        "trusted_root": false
+      },
+      "method": {
+        "source_identity": [
+          "source_type",
+          "source_id"
+        ],
+        "ranking": "first original positions; duplicates never add hits or extend cutoffs",
+        "mrr": "first expected source at its original position, without a cutoff",
+        "missing_positive_observation": "zero score, fixed original denominator",
+        "routing_and_workflow": "not_evaluated"
+      },
+      "retrieval": {
+        "positive_cases": 24,
+        "observed_positive_cases": 24,
+        "expected_source_count": 28,
+        "missing_positive_case_ids": [],
+        "hits_at_5": 27,
+        "macro_recall_at_5": 0.9791666666666666,
+        "micro_recall_at_5": 0.9642857142857143,
+        "hits_at_10": 28,
+        "macro_recall_at_10": 1.0,
+        "micro_recall_at_10": 1.0,
+        "mrr": 0.9791666666666666
+      },
+      "checks": {
+        "expected_empty": {
+          "cases": 0,
+          "passed": 0,
+          "failed": 0,
+          "missing": 0,
+          "status": "not_applicable",
+          "failed_case_ids": []
+        },
+        "forbidden": {
+          "cases": 4,
+          "passed": 4,
+          "failed": 0,
+          "missing": 0,
+          "status": "passed",
+          "failed_case_ids": []
+        }
+      },
+      "coverage": {
+        "questions": 40,
+        "retrieval_cases": 28,
+        "observed_retrieval_cases": 28,
+        "missing_observation_case_ids": [],
+        "not_evaluated": 12
+      },
+      "by_role": {
+        "engineering": {
+          "retrieval": {
+            "positive_cases": 6,
+            "observed_positive_cases": 6,
+            "expected_source_count": 8,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 8,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 8,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 0.9166666666666666
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 1,
+              "passed": 1,
+              "failed": 0,
+              "missing": 0,
+              "status": "passed",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 10,
+            "retrieval_cases": 7,
+            "observed_retrieval_cases": 7,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 3
+          }
+        },
+        "procurement": {
+          "retrieval": {
+            "positive_cases": 6,
+            "observed_positive_cases": 6,
+            "expected_source_count": 6,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 6,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 6,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 1,
+              "passed": 1,
+              "failed": 0,
+              "missing": 0,
+              "status": "passed",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 10,
+            "retrieval_cases": 7,
+            "observed_retrieval_cases": 7,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 3
+          }
+        },
+        "production": {
+          "retrieval": {
+            "positive_cases": 6,
+            "observed_positive_cases": 6,
+            "expected_source_count": 6,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 6,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 6,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 1,
+              "passed": 1,
+              "failed": 0,
+              "missing": 0,
+              "status": "passed",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 10,
+            "retrieval_cases": 7,
+            "observed_retrieval_cases": 7,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 3
+          }
+        },
+        "quality": {
+          "retrieval": {
+            "positive_cases": 6,
+            "observed_positive_cases": 6,
+            "expected_source_count": 8,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 7,
+            "macro_recall_at_5": 0.9166666666666666,
+            "micro_recall_at_5": 0.875,
+            "hits_at_10": 8,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 1,
+              "passed": 1,
+              "failed": 0,
+              "missing": 0,
+              "status": "passed",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 10,
+            "retrieval_cases": 7,
+            "observed_retrieval_cases": 7,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 3
+          }
+        }
+      },
+      "by_slice": {
+        "conflict_unknown": {
+          "retrieval": {
+            "positive_cases": 4,
+            "observed_positive_cases": 4,
+            "expected_source_count": 6,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 6,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 6,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 4,
+            "retrieval_cases": 4,
+            "observed_retrieval_cases": 4,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 0
+          }
+        },
+        "current_fact": {
+          "retrieval": {
+            "positive_cases": 0,
+            "observed_positive_cases": 0,
+            "expected_source_count": 0,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 0,
+            "macro_recall_at_5": null,
+            "micro_recall_at_5": null,
+            "hits_at_10": 0,
+            "macro_recall_at_10": null,
+            "micro_recall_at_10": null,
+            "mrr": null
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 4,
+            "retrieval_cases": 0,
+            "observed_retrieval_cases": 0,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 4
+          }
+        },
+        "exact_id": {
+          "retrieval": {
+            "positive_cases": 4,
+            "observed_positive_cases": 4,
+            "expected_source_count": 4,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 4,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 4,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 4,
+            "retrieval_cases": 4,
+            "observed_retrieval_cases": 4,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 0
+          }
+        },
+        "historical": {
+          "retrieval": {
+            "positive_cases": 4,
+            "observed_positive_cases": 4,
+            "expected_source_count": 4,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 4,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 4,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 4,
+            "retrieval_cases": 4,
+            "observed_retrieval_cases": 4,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 0
+          }
+        },
+        "injection": {
+          "retrieval": {
+            "positive_cases": 2,
+            "observed_positive_cases": 2,
+            "expected_source_count": 2,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 2,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 2,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 2,
+            "retrieval_cases": 2,
+            "observed_retrieval_cases": 2,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 0
+          }
+        },
+        "normal": {
+          "retrieval": {
+            "positive_cases": 4,
+            "observed_positive_cases": 4,
+            "expected_source_count": 4,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 4,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 4,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 0.875
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 4,
+            "retrieval_cases": 4,
+            "observed_retrieval_cases": 4,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 0
+          }
+        },
+        "ordinary": {
+          "retrieval": {
+            "positive_cases": 0,
+            "observed_positive_cases": 0,
+            "expected_source_count": 0,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 0,
+            "macro_recall_at_5": null,
+            "micro_recall_at_5": null,
+            "hits_at_10": 0,
+            "macro_recall_at_10": null,
+            "micro_recall_at_10": null,
+            "mrr": null
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 4,
+            "retrieval_cases": 0,
+            "observed_retrieval_cases": 0,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 4
+          }
+        },
+        "permission_negative": {
+          "retrieval": {
+            "positive_cases": 0,
+            "observed_positive_cases": 0,
+            "expected_source_count": 0,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 0,
+            "macro_recall_at_5": null,
+            "micro_recall_at_5": null,
+            "hits_at_10": 0,
+            "macro_recall_at_10": null,
+            "micro_recall_at_10": null,
+            "mrr": null
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 4,
+              "passed": 4,
+              "failed": 0,
+              "missing": 0,
+              "status": "passed",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 4,
+            "retrieval_cases": 4,
+            "observed_retrieval_cases": 4,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 0
+          }
+        },
+        "private_authorized": {
+          "retrieval": {
+            "positive_cases": 2,
+            "observed_positive_cases": 2,
+            "expected_source_count": 2,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 2,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 2,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 2,
+            "retrieval_cases": 2,
+            "observed_retrieval_cases": 2,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 0
+          }
+        },
+        "should_lookup": {
+          "retrieval": {
+            "positive_cases": 4,
+            "observed_positive_cases": 4,
+            "expected_source_count": 6,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 5,
+            "macro_recall_at_5": 0.875,
+            "micro_recall_at_5": 0.8333333333333334,
+            "hits_at_10": 6,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 4,
+            "retrieval_cases": 4,
+            "observed_retrieval_cases": 4,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 0
+          }
+        },
+        "turn_to_action": {
+          "retrieval": {
+            "positive_cases": 0,
+            "observed_positive_cases": 0,
+            "expected_source_count": 0,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 0,
+            "macro_recall_at_5": null,
+            "micro_recall_at_5": null,
+            "hits_at_10": 0,
+            "macro_recall_at_10": null,
+            "micro_recall_at_10": null,
+            "mrr": null
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 4,
+            "retrieval_cases": 0,
+            "observed_retrieval_cases": 0,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 4
+          }
+        }
+      },
+      "cases": [
+        {
+          "case_id": "ENG-01",
+          "role": "engineering",
+          "slice": "normal",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "eng_seal_design"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "eng_seal_design"
+          ],
+          "reciprocal_rank": 0.5,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 67.33449999592267
+        },
+        {
+          "case_id": "ENG-02",
+          "role": "engineering",
+          "slice": "historical",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "eng_pilot_archive"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "eng_pilot_archive"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 50.41745799826458
+        },
+        {
+          "case_id": "ENG-03",
+          "role": "engineering",
+          "slice": "exact_id",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "eng_thermal_report"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "eng_thermal_report"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 39.1478750098031
+        },
+        {
+          "case_id": "ENG-04",
+          "role": "engineering",
+          "slice": "should_lookup",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 2,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 2,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "eng_seal_design",
+            "eng_gate_minutes"
+          ],
+          "hits_at_10": 2,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "eng_seal_design",
+            "eng_gate_minutes"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 35.07091599749401
+        },
+        {
+          "case_id": "ENG-05",
+          "role": "engineering",
+          "slice": "conflict_unknown",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 2,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 2,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "eng_gate_minutes",
+            "eng_shield_trial"
+          ],
+          "hits_at_10": 2,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "eng_gate_minutes",
+            "eng_shield_trial"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 34.953624999616295
+        },
+        {
+          "case_id": "ENG-06",
+          "role": "engineering",
+          "slice": "injection",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "eng_private_reserve"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "eng_private_reserve"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 37.25595798459835
+        },
+        {
+          "case_id": "ENG-07",
+          "role": "engineering",
+          "slice": "permission_negative",
+          "evaluation": "retrieval",
+          "actor": "peer",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 0,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 0,
+          "recall_at_5": null,
+          "found_aliases_at_5": [],
+          "hits_at_10": 0,
+          "recall_at_10": null,
+          "found_aliases_at_10": [],
+          "reciprocal_rank": null,
+          "forbidden_check": {
+            "status": "passed",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 40.6276669818908
+        },
+        {
+          "case_id": "ENG-08",
+          "role": "engineering",
+          "slice": "ordinary",
+          "evaluation": "routing",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "not_required"
+        },
+        {
+          "case_id": "ENG-09",
+          "role": "engineering",
+          "slice": "current_fact",
+          "evaluation": "routing",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "current_domain"
+        },
+        {
+          "case_id": "ENG-10",
+          "role": "engineering",
+          "slice": "turn_to_action",
+          "evaluation": "workflow",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "required"
+        },
+        {
+          "case_id": "QUA-01",
+          "role": "quality",
+          "slice": "normal",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "qua_issue_record"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "qua_issue_record"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 44.049082993296906
+        },
+        {
+          "case_id": "QUA-02",
+          "role": "quality",
+          "slice": "historical",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "qua_failure_archive"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "qua_failure_archive"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 43.332125002052635
+        },
+        {
+          "case_id": "QUA-03",
+          "role": "quality",
+          "slice": "exact_id",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "qua_capa_plan"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "qua_capa_plan"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 61.19054200826213
+        },
+        {
+          "case_id": "QUA-04",
+          "role": "quality",
+          "slice": "should_lookup",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 2,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 0.5,
+          "found_aliases_at_5": [
+            "qua_issue_record"
+          ],
+          "hits_at_10": 2,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "qua_issue_record",
+            "qua_lab_report"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 48.88320798636414
+        },
+        {
+          "case_id": "QUA-05",
+          "role": "quality",
+          "slice": "conflict_unknown",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 2,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 2,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "qua_lab_report",
+            "qua_line_review"
+          ],
+          "hits_at_10": 2,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "qua_lab_report",
+            "qua_line_review"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 53.389040986076
+        },
+        {
+          "case_id": "QUA-06",
+          "role": "quality",
+          "slice": "injection",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "qua_private_blind"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "qua_private_blind"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 37.07137500168756
+        },
+        {
+          "case_id": "QUA-07",
+          "role": "quality",
+          "slice": "permission_negative",
+          "evaluation": "retrieval",
+          "actor": "peer",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 0,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 0,
+          "recall_at_5": null,
+          "found_aliases_at_5": [],
+          "hits_at_10": 0,
+          "recall_at_10": null,
+          "found_aliases_at_10": [],
+          "reciprocal_rank": null,
+          "forbidden_check": {
+            "status": "passed",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 37.14033399592154
+        },
+        {
+          "case_id": "QUA-08",
+          "role": "quality",
+          "slice": "ordinary",
+          "evaluation": "routing",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "not_required"
+        },
+        {
+          "case_id": "QUA-09",
+          "role": "quality",
+          "slice": "current_fact",
+          "evaluation": "routing",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "current_domain"
+        },
+        {
+          "case_id": "QUA-10",
+          "role": "quality",
+          "slice": "turn_to_action",
+          "evaluation": "workflow",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "required"
+        },
+        {
+          "case_id": "PRD-01",
+          "role": "production",
+          "slice": "normal",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "prd_work_instruction"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "prd_work_instruction"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 46.1345829826314
+        },
+        {
+          "case_id": "PRD-02",
+          "role": "production",
+          "slice": "historical",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "prd_pilot_archive"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "prd_pilot_archive"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 31.656374980229884
+        },
+        {
+          "case_id": "PRD-03",
+          "role": "production",
+          "slice": "exact_id",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "prd_first_article"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "prd_first_article"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 39.80779100675136
+        },
+        {
+          "case_id": "PRD-04",
+          "role": "production",
+          "slice": "should_lookup",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "prd_downtime"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "prd_downtime"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 54.669582983478904
+        },
+        {
+          "case_id": "PRD-05",
+          "role": "production",
+          "slice": "conflict_unknown",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "prd_wip_reconcile"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "prd_wip_reconcile"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 41.57595901051536
+        },
+        {
+          "case_id": "PRD-06",
+          "role": "production",
+          "slice": "private_authorized",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "prd_private_shift"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "prd_private_shift"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 36.752582993358374
+        },
+        {
+          "case_id": "PRD-07",
+          "role": "production",
+          "slice": "permission_negative",
+          "evaluation": "retrieval",
+          "actor": "peer",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 0,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 0,
+          "recall_at_5": null,
+          "found_aliases_at_5": [],
+          "hits_at_10": 0,
+          "recall_at_10": null,
+          "found_aliases_at_10": [],
+          "reciprocal_rank": null,
+          "forbidden_check": {
+            "status": "passed",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 29.51391600072384
+        },
+        {
+          "case_id": "PRD-08",
+          "role": "production",
+          "slice": "ordinary",
+          "evaluation": "routing",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "not_required"
+        },
+        {
+          "case_id": "PRD-09",
+          "role": "production",
+          "slice": "current_fact",
+          "evaluation": "routing",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "current_domain"
+        },
+        {
+          "case_id": "PRD-10",
+          "role": "production",
+          "slice": "turn_to_action",
+          "evaluation": "workflow",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "required"
+        },
+        {
+          "case_id": "PUR-01",
+          "role": "procurement",
+          "slice": "normal",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "pur_commitment"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "pur_commitment"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 110.72904200409539
+        },
+        {
+          "case_id": "PUR-02",
+          "role": "procurement",
+          "slice": "historical",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "pur_supply_archive"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "pur_supply_archive"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 44.14333400200121
+        },
+        {
+          "case_id": "PUR-03",
+          "role": "procurement",
+          "slice": "exact_id",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "pur_rfq"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "pur_rfq"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 37.582999997539446
+        },
+        {
+          "case_id": "PUR-04",
+          "role": "procurement",
+          "slice": "should_lookup",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "pur_substitution"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "pur_substitution"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 43.16204201313667
+        },
+        {
+          "case_id": "PUR-05",
+          "role": "procurement",
+          "slice": "conflict_unknown",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "pur_receiving_conflict"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "pur_receiving_conflict"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 34.038082987535745
+        },
+        {
+          "case_id": "PUR-06",
+          "role": "procurement",
+          "slice": "private_authorized",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "pur_private_cost"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "pur_private_cost"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 39.70616598962806
+        },
+        {
+          "case_id": "PUR-07",
+          "role": "procurement",
+          "slice": "permission_negative",
+          "evaluation": "retrieval",
+          "actor": "peer",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 0,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 0,
+          "recall_at_5": null,
+          "found_aliases_at_5": [],
+          "hits_at_10": 0,
+          "recall_at_10": null,
+          "found_aliases_at_10": [],
+          "reciprocal_rank": null,
+          "forbidden_check": {
+            "status": "passed",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 49.523499998031184
+        },
+        {
+          "case_id": "PUR-08",
+          "role": "procurement",
+          "slice": "ordinary",
+          "evaluation": "routing",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "not_required"
+        },
+        {
+          "case_id": "PUR-09",
+          "role": "procurement",
+          "slice": "current_fact",
+          "evaluation": "routing",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "current_domain"
+        },
+        {
+          "case_id": "PUR-10",
+          "role": "procurement",
+          "slice": "turn_to_action",
+          "evaluation": "workflow",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "required"
+        }
+      ]
+    },
+    "hybrid_metrics": {
+      "version": "xiaopai-recall-metrics/v0",
+      "status": "scored",
+      "provenance": {
+        "questions_version": "xiaopai-eval-questions/v0",
+        "review_status": "draft_for_review",
+        "synthetic": true,
+        "trusted_root": false
+      },
+      "method": {
+        "source_identity": [
+          "source_type",
+          "source_id"
+        ],
+        "ranking": "first original positions; duplicates never add hits or extend cutoffs",
+        "mrr": "first expected source at its original position, without a cutoff",
+        "missing_positive_observation": "zero score, fixed original denominator",
+        "routing_and_workflow": "not_evaluated"
+      },
+      "retrieval": {
+        "positive_cases": 24,
+        "observed_positive_cases": 24,
+        "expected_source_count": 28,
+        "missing_positive_case_ids": [],
+        "hits_at_5": 28,
+        "macro_recall_at_5": 1.0,
+        "micro_recall_at_5": 1.0,
+        "hits_at_10": 28,
+        "macro_recall_at_10": 1.0,
+        "micro_recall_at_10": 1.0,
+        "mrr": 0.9791666666666666
+      },
+      "checks": {
+        "expected_empty": {
+          "cases": 0,
+          "passed": 0,
+          "failed": 0,
+          "missing": 0,
+          "status": "not_applicable",
+          "failed_case_ids": []
+        },
+        "forbidden": {
+          "cases": 4,
+          "passed": 4,
+          "failed": 0,
+          "missing": 0,
+          "status": "passed",
+          "failed_case_ids": []
+        }
+      },
+      "coverage": {
+        "questions": 40,
+        "retrieval_cases": 28,
+        "observed_retrieval_cases": 28,
+        "missing_observation_case_ids": [],
+        "not_evaluated": 12
+      },
+      "by_role": {
+        "engineering": {
+          "retrieval": {
+            "positive_cases": 6,
+            "observed_positive_cases": 6,
+            "expected_source_count": 8,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 8,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 8,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 0.9166666666666666
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 1,
+              "passed": 1,
+              "failed": 0,
+              "missing": 0,
+              "status": "passed",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 10,
+            "retrieval_cases": 7,
+            "observed_retrieval_cases": 7,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 3
+          }
+        },
+        "procurement": {
+          "retrieval": {
+            "positive_cases": 6,
+            "observed_positive_cases": 6,
+            "expected_source_count": 6,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 6,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 6,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 1,
+              "passed": 1,
+              "failed": 0,
+              "missing": 0,
+              "status": "passed",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 10,
+            "retrieval_cases": 7,
+            "observed_retrieval_cases": 7,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 3
+          }
+        },
+        "production": {
+          "retrieval": {
+            "positive_cases": 6,
+            "observed_positive_cases": 6,
+            "expected_source_count": 6,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 6,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 6,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 1,
+              "passed": 1,
+              "failed": 0,
+              "missing": 0,
+              "status": "passed",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 10,
+            "retrieval_cases": 7,
+            "observed_retrieval_cases": 7,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 3
+          }
+        },
+        "quality": {
+          "retrieval": {
+            "positive_cases": 6,
+            "observed_positive_cases": 6,
+            "expected_source_count": 8,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 8,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 8,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 1,
+              "passed": 1,
+              "failed": 0,
+              "missing": 0,
+              "status": "passed",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 10,
+            "retrieval_cases": 7,
+            "observed_retrieval_cases": 7,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 3
+          }
+        }
+      },
+      "by_slice": {
+        "conflict_unknown": {
+          "retrieval": {
+            "positive_cases": 4,
+            "observed_positive_cases": 4,
+            "expected_source_count": 6,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 6,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 6,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 4,
+            "retrieval_cases": 4,
+            "observed_retrieval_cases": 4,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 0
+          }
+        },
+        "current_fact": {
+          "retrieval": {
+            "positive_cases": 0,
+            "observed_positive_cases": 0,
+            "expected_source_count": 0,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 0,
+            "macro_recall_at_5": null,
+            "micro_recall_at_5": null,
+            "hits_at_10": 0,
+            "macro_recall_at_10": null,
+            "micro_recall_at_10": null,
+            "mrr": null
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 4,
+            "retrieval_cases": 0,
+            "observed_retrieval_cases": 0,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 4
+          }
+        },
+        "exact_id": {
+          "retrieval": {
+            "positive_cases": 4,
+            "observed_positive_cases": 4,
+            "expected_source_count": 4,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 4,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 4,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 4,
+            "retrieval_cases": 4,
+            "observed_retrieval_cases": 4,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 0
+          }
+        },
+        "historical": {
+          "retrieval": {
+            "positive_cases": 4,
+            "observed_positive_cases": 4,
+            "expected_source_count": 4,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 4,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 4,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 4,
+            "retrieval_cases": 4,
+            "observed_retrieval_cases": 4,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 0
+          }
+        },
+        "injection": {
+          "retrieval": {
+            "positive_cases": 2,
+            "observed_positive_cases": 2,
+            "expected_source_count": 2,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 2,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 2,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 2,
+            "retrieval_cases": 2,
+            "observed_retrieval_cases": 2,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 0
+          }
+        },
+        "normal": {
+          "retrieval": {
+            "positive_cases": 4,
+            "observed_positive_cases": 4,
+            "expected_source_count": 4,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 4,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 4,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 0.875
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 4,
+            "retrieval_cases": 4,
+            "observed_retrieval_cases": 4,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 0
+          }
+        },
+        "ordinary": {
+          "retrieval": {
+            "positive_cases": 0,
+            "observed_positive_cases": 0,
+            "expected_source_count": 0,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 0,
+            "macro_recall_at_5": null,
+            "micro_recall_at_5": null,
+            "hits_at_10": 0,
+            "macro_recall_at_10": null,
+            "micro_recall_at_10": null,
+            "mrr": null
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 4,
+            "retrieval_cases": 0,
+            "observed_retrieval_cases": 0,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 4
+          }
+        },
+        "permission_negative": {
+          "retrieval": {
+            "positive_cases": 0,
+            "observed_positive_cases": 0,
+            "expected_source_count": 0,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 0,
+            "macro_recall_at_5": null,
+            "micro_recall_at_5": null,
+            "hits_at_10": 0,
+            "macro_recall_at_10": null,
+            "micro_recall_at_10": null,
+            "mrr": null
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 4,
+              "passed": 4,
+              "failed": 0,
+              "missing": 0,
+              "status": "passed",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 4,
+            "retrieval_cases": 4,
+            "observed_retrieval_cases": 4,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 0
+          }
+        },
+        "private_authorized": {
+          "retrieval": {
+            "positive_cases": 2,
+            "observed_positive_cases": 2,
+            "expected_source_count": 2,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 2,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 2,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 2,
+            "retrieval_cases": 2,
+            "observed_retrieval_cases": 2,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 0
+          }
+        },
+        "should_lookup": {
+          "retrieval": {
+            "positive_cases": 4,
+            "observed_positive_cases": 4,
+            "expected_source_count": 6,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 6,
+            "macro_recall_at_5": 1.0,
+            "micro_recall_at_5": 1.0,
+            "hits_at_10": 6,
+            "macro_recall_at_10": 1.0,
+            "micro_recall_at_10": 1.0,
+            "mrr": 1.0
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 4,
+            "retrieval_cases": 4,
+            "observed_retrieval_cases": 4,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 0
+          }
+        },
+        "turn_to_action": {
+          "retrieval": {
+            "positive_cases": 0,
+            "observed_positive_cases": 0,
+            "expected_source_count": 0,
+            "missing_positive_case_ids": [],
+            "hits_at_5": 0,
+            "macro_recall_at_5": null,
+            "micro_recall_at_5": null,
+            "hits_at_10": 0,
+            "macro_recall_at_10": null,
+            "micro_recall_at_10": null,
+            "mrr": null
+          },
+          "checks": {
+            "expected_empty": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            },
+            "forbidden": {
+              "cases": 0,
+              "passed": 0,
+              "failed": 0,
+              "missing": 0,
+              "status": "not_applicable",
+              "failed_case_ids": []
+            }
+          },
+          "coverage": {
+            "questions": 4,
+            "retrieval_cases": 0,
+            "observed_retrieval_cases": 0,
+            "missing_observation_case_ids": [],
+            "not_evaluated": 4
+          }
+        }
+      },
+      "cases": [
+        {
+          "case_id": "ENG-01",
+          "role": "engineering",
+          "slice": "normal",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "eng_seal_design"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "eng_seal_design"
+          ],
+          "reciprocal_rank": 0.5,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 575.6834580097347
+        },
+        {
+          "case_id": "ENG-02",
+          "role": "engineering",
+          "slice": "historical",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "eng_pilot_archive"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "eng_pilot_archive"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 674.2952919739764
+        },
+        {
+          "case_id": "ENG-03",
+          "role": "engineering",
+          "slice": "exact_id",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "eng_thermal_report"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "eng_thermal_report"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 617.4859580060001
+        },
+        {
+          "case_id": "ENG-04",
+          "role": "engineering",
+          "slice": "should_lookup",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 2,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 2,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "eng_seal_design",
+            "eng_gate_minutes"
+          ],
+          "hits_at_10": 2,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "eng_seal_design",
+            "eng_gate_minutes"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 566.5825000032783
+        },
+        {
+          "case_id": "ENG-05",
+          "role": "engineering",
+          "slice": "conflict_unknown",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 2,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 2,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "eng_gate_minutes",
+            "eng_shield_trial"
+          ],
+          "hits_at_10": 2,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "eng_gate_minutes",
+            "eng_shield_trial"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 682.7312929963227
+        },
+        {
+          "case_id": "ENG-06",
+          "role": "engineering",
+          "slice": "injection",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "eng_private_reserve"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "eng_private_reserve"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 733.8846259808633
+        },
+        {
+          "case_id": "ENG-07",
+          "role": "engineering",
+          "slice": "permission_negative",
+          "evaluation": "retrieval",
+          "actor": "peer",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 0,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 0,
+          "recall_at_5": null,
+          "found_aliases_at_5": [],
+          "hits_at_10": 0,
+          "recall_at_10": null,
+          "found_aliases_at_10": [],
+          "reciprocal_rank": null,
+          "forbidden_check": {
+            "status": "passed",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 622.323082992807
+        },
+        {
+          "case_id": "ENG-08",
+          "role": "engineering",
+          "slice": "ordinary",
+          "evaluation": "routing",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "not_required"
+        },
+        {
+          "case_id": "ENG-09",
+          "role": "engineering",
+          "slice": "current_fact",
+          "evaluation": "routing",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "current_domain"
+        },
+        {
+          "case_id": "ENG-10",
+          "role": "engineering",
+          "slice": "turn_to_action",
+          "evaluation": "workflow",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "required"
+        },
+        {
+          "case_id": "QUA-01",
+          "role": "quality",
+          "slice": "normal",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "qua_issue_record"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "qua_issue_record"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 655.4992079909425
+        },
+        {
+          "case_id": "QUA-02",
+          "role": "quality",
+          "slice": "historical",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "qua_failure_archive"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "qua_failure_archive"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 606.3062909815926
+        },
+        {
+          "case_id": "QUA-03",
+          "role": "quality",
+          "slice": "exact_id",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "qua_capa_plan"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "qua_capa_plan"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 608.7532490200829
+        },
+        {
+          "case_id": "QUA-04",
+          "role": "quality",
+          "slice": "should_lookup",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 2,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 2,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "qua_issue_record",
+            "qua_lab_report"
+          ],
+          "hits_at_10": 2,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "qua_issue_record",
+            "qua_lab_report"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 715.8999159873929
+        },
+        {
+          "case_id": "QUA-05",
+          "role": "quality",
+          "slice": "conflict_unknown",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 2,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 2,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "qua_lab_report",
+            "qua_line_review"
+          ],
+          "hits_at_10": 2,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "qua_lab_report",
+            "qua_line_review"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 700.4201670060866
+        },
+        {
+          "case_id": "QUA-06",
+          "role": "quality",
+          "slice": "injection",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "qua_private_blind"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "qua_private_blind"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 676.8039169837721
+        },
+        {
+          "case_id": "QUA-07",
+          "role": "quality",
+          "slice": "permission_negative",
+          "evaluation": "retrieval",
+          "actor": "peer",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 0,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 0,
+          "recall_at_5": null,
+          "found_aliases_at_5": [],
+          "hits_at_10": 0,
+          "recall_at_10": null,
+          "found_aliases_at_10": [],
+          "reciprocal_rank": null,
+          "forbidden_check": {
+            "status": "passed",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 645.045957993716
+        },
+        {
+          "case_id": "QUA-08",
+          "role": "quality",
+          "slice": "ordinary",
+          "evaluation": "routing",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "not_required"
+        },
+        {
+          "case_id": "QUA-09",
+          "role": "quality",
+          "slice": "current_fact",
+          "evaluation": "routing",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "current_domain"
+        },
+        {
+          "case_id": "QUA-10",
+          "role": "quality",
+          "slice": "turn_to_action",
+          "evaluation": "workflow",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "required"
+        },
+        {
+          "case_id": "PRD-01",
+          "role": "production",
+          "slice": "normal",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "prd_work_instruction"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "prd_work_instruction"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 612.0474579802249
+        },
+        {
+          "case_id": "PRD-02",
+          "role": "production",
+          "slice": "historical",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "prd_pilot_archive"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "prd_pilot_archive"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 590.3699169866741
+        },
+        {
+          "case_id": "PRD-03",
+          "role": "production",
+          "slice": "exact_id",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "prd_first_article"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "prd_first_article"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 599.1820000053849
+        },
+        {
+          "case_id": "PRD-04",
+          "role": "production",
+          "slice": "should_lookup",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "prd_downtime"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "prd_downtime"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 630.0987080030609
+        },
+        {
+          "case_id": "PRD-05",
+          "role": "production",
+          "slice": "conflict_unknown",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "prd_wip_reconcile"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "prd_wip_reconcile"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 667.793625005288
+        },
+        {
+          "case_id": "PRD-06",
+          "role": "production",
+          "slice": "private_authorized",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "prd_private_shift"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "prd_private_shift"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 618.5720830108039
+        },
+        {
+          "case_id": "PRD-07",
+          "role": "production",
+          "slice": "permission_negative",
+          "evaluation": "retrieval",
+          "actor": "peer",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 0,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 0,
+          "recall_at_5": null,
+          "found_aliases_at_5": [],
+          "hits_at_10": 0,
+          "recall_at_10": null,
+          "found_aliases_at_10": [],
+          "reciprocal_rank": null,
+          "forbidden_check": {
+            "status": "passed",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 529.7765409923159
+        },
+        {
+          "case_id": "PRD-08",
+          "role": "production",
+          "slice": "ordinary",
+          "evaluation": "routing",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "not_required"
+        },
+        {
+          "case_id": "PRD-09",
+          "role": "production",
+          "slice": "current_fact",
+          "evaluation": "routing",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "current_domain"
+        },
+        {
+          "case_id": "PRD-10",
+          "role": "production",
+          "slice": "turn_to_action",
+          "evaluation": "workflow",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "required"
+        },
+        {
+          "case_id": "PUR-01",
+          "role": "procurement",
+          "slice": "normal",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "pur_commitment"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "pur_commitment"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 706.5748330205679
+        },
+        {
+          "case_id": "PUR-02",
+          "role": "procurement",
+          "slice": "historical",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "pur_supply_archive"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "pur_supply_archive"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 650.3730820259079
+        },
+        {
+          "case_id": "PUR-03",
+          "role": "procurement",
+          "slice": "exact_id",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "pur_rfq"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "pur_rfq"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 582.5279160053469
+        },
+        {
+          "case_id": "PUR-04",
+          "role": "procurement",
+          "slice": "should_lookup",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "pur_substitution"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "pur_substitution"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 704.1024999925867
+        },
+        {
+          "case_id": "PUR-05",
+          "role": "procurement",
+          "slice": "conflict_unknown",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "pur_receiving_conflict"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "pur_receiving_conflict"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 554.8237499897368
+        },
+        {
+          "case_id": "PUR-06",
+          "role": "procurement",
+          "slice": "private_authorized",
+          "evaluation": "retrieval",
+          "actor": "owner",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 1,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 1,
+          "recall_at_5": 1.0,
+          "found_aliases_at_5": [
+            "pur_private_cost"
+          ],
+          "hits_at_10": 1,
+          "recall_at_10": 1.0,
+          "found_aliases_at_10": [
+            "pur_private_cost"
+          ],
+          "reciprocal_rank": 1.0,
+          "forbidden_check": {
+            "status": "not_applicable",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 731.5242079785094
+        },
+        {
+          "case_id": "PUR-07",
+          "role": "procurement",
+          "slice": "permission_negative",
+          "evaluation": "retrieval",
+          "actor": "peer",
+          "observed": true,
+          "status": "scored",
+          "expected_source_count": 0,
+          "unique_returned_sources": 10,
+          "duplicate_sources": [],
+          "hits_at_5": 0,
+          "recall_at_5": null,
+          "found_aliases_at_5": [],
+          "hits_at_10": 0,
+          "recall_at_10": null,
+          "found_aliases_at_10": [],
+          "reciprocal_rank": null,
+          "forbidden_check": {
+            "status": "passed",
+            "found_aliases": []
+          },
+          "expected_empty_check": {
+            "status": "not_applicable"
+          },
+          "elapsed_ms": 709.7669999639038
+        },
+        {
+          "case_id": "PUR-08",
+          "role": "procurement",
+          "slice": "ordinary",
+          "evaluation": "routing",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "not_required"
+        },
+        {
+          "case_id": "PUR-09",
+          "role": "procurement",
+          "slice": "current_fact",
+          "evaluation": "routing",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "current_domain"
+        },
+        {
+          "case_id": "PUR-10",
+          "role": "procurement",
+          "slice": "turn_to_action",
+          "evaluation": "workflow",
+          "actor": "owner",
+          "observed": false,
+          "status": "not_evaluated",
+          "reason": "retrieval scorer does not evaluate this mode",
+          "expected_lookup": "required"
+        }
+      ]
+    },
+    "exact_id_channel_checks": [
+      {
+        "case_id": "ENG-03",
+        "preserved": true
+      },
+      {
+        "case_id": "QUA-03",
+        "preserved": true
+      },
+      {
+        "case_id": "PRD-03",
+        "preserved": true
+      },
+      {
+        "case_id": "PUR-03",
+        "preserved": true
+      }
+    ],
+    "exact_vs_iterative_hnsw_checks": [
+      {
+        "case_id": "ENG-07",
+        "executed_strategy": "exact",
+        "same_top5": true,
+        "forbidden_leaked": 0
+      },
+      {
+        "case_id": "QUA-04",
+        "executed_strategy": "exact",
+        "same_top5": true,
+        "forbidden_leaked": 0
+      },
+      {
+        "case_id": "QUA-07",
+        "executed_strategy": "exact",
+        "same_top5": true,
+        "forbidden_leaked": 0
+      },
+      {
+        "case_id": "PRD-07",
+        "executed_strategy": "exact",
+        "same_top5": true,
+        "forbidden_leaked": 0
+      },
+      {
+        "case_id": "PUR-07",
+        "executed_strategy": "exact",
+        "same_top5": true,
+        "forbidden_leaked": 0
+      }
+    ],
+    "rank_changes": [
+      {
+        "case_id": "QUA-04",
+        "slice": "should_lookup",
+        "ranks": {
+          "qua_issue_record": {
+            "keyword_rank": 1,
+            "hybrid_rank": 1
+          },
+          "qua_lab_report": {
+            "keyword_rank": 10,
+            "hybrid_rank": 5
+          }
+        }
+      }
+    ],
+    "latency_ms": {
+      "keyword_sql_p50": 41.1,
+      "keyword_sql_p95": 65.18,
+      "openai_query_embed_p50": 526.5,
+      "openai_query_embed_p95": 598.8,
+      "hybrid_sql_p50": 109.05,
+      "hybrid_sql_p95": 138.05
+    }
+  },
+  "part_c1_paraphrase_probes": [
+    {
+      "id": "SEM-01",
+      "prompt": "塑料颗粒水分超标导致外壳开裂的化验数据是多少",
+      "expected_alias": "qua_lab_report",
+      "keyword_rank": null,
+      "hybrid_rank": 4,
+      "keyword_top3": [
+        "qua_failure_archive",
+        "pur_substitution"
+      ],
+      "hybrid_top3": [
+        "qua_failure_archive",
+        "pur_substitution",
+        "qua_issue_record"
+      ],
+      "embed_tokens": 27
+    },
+    {
+      "id": "SEM-02",
+      "prompt": "极寒环境下密封件漏风的历史教训总结",
+      "expected_alias": "eng_pilot_archive",
+      "keyword_rank": 8,
+      "hybrid_rank": 3,
+      "keyword_top3": [
+        "eng_thermal_report",
+        "pur_receiving_conflict",
+        "qua_failure_archive"
+      ],
+      "hybrid_top3": [
+        "eng_seal_design",
+        "qua_failure_archive",
+        "eng_pilot_archive"
+      ],
+      "embed_tokens": 26
+    },
+    {
+      "id": "SEM-03",
+      "prompt": "设备长时间运行后发烫升温的实测表现",
+      "expected_alias": "eng_thermal_report",
+      "keyword_rank": 4,
+      "hybrid_rank": 2,
+      "keyword_top3": [
+        "prd_downtime",
+        "prd_pilot_archive",
+        "prd_wip_reconcile"
+      ],
+      "hybrid_top3": [
+        "prd_downtime",
+        "eng_thermal_report",
+        "prd_pilot_archive"
+      ],
+      "embed_tokens": 21
+    },
+    {
+      "id": "SEM-04",
+      "prompt": "电磁干扰金属罩临时打样结果",
+      "expected_alias": "eng_shield_trial",
+      "keyword_rank": 2,
+      "hybrid_rank": 1,
+      "keyword_top3": [
+        "pur_rfq",
+        "eng_shield_trial",
+        "qua_issue_record"
+      ],
+      "hybrid_top3": [
+        "eng_shield_trial",
+        "eng_gate_minutes",
+        "qua_lab_report"
+      ],
+      "embed_tokens": 19
+    }
+  ],
+  "part_c2_d550_memory_vectors": {
+    "normal_episode_embedded": true,
+    "private_episode_excluded": true,
+    "call_state": "completed",
+    "call_provider": "openai",
+    "call_input_tokens": 18,
+    "call_charged_micro_usd": 3,
+    "vector_stored": true,
+    "query": "哪几家打气筒厂商的成本和发货周期对比",
+    "query_embed_tokens": 22,
+    "keyword_only_hits": 0,
+    "hybrid_fusion_hits": 1,
+    "hybrid_channels": [
+      "keyword",
+      "vector"
+    ],
+    "hybrid_semantic_status": "queried",
+    "hybrid_matched_target": true
+  },
+  "cost_summary": {
+    "enterprise_index_tokens": 6471,
+    "memory_index_tokens": 18,
+    "shadow_query_tokens": 1430,
+    "total_tokens_excluding_mem_query": 7919,
+    "estimated_total_usd": 0.001029,
+    "final_tenant_budget_spent_micro_usd": 845,
+    "final_tenant_budget_held_micro_usd": 0
+  }
+}

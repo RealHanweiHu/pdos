@@ -35,6 +35,7 @@ ATTENTION_QUEUES = ("decide", "receive", "verify", "external")
 ALL_QUEUES = (*PROJECT_WORK_QUEUES, *ATTENTION_QUEUES)
 PersonalWorkQueue = Literal[
     "all",
+    "projects",
     "tasks",
     "receive",
     "verify",
@@ -44,13 +45,19 @@ PersonalWorkQueue = Literal[
     "external",
 ]
 OVERVIEW_BUCKET_LIMIT = 20
+BOARD_ROW_LIMIT = 10
+# P222: a completed read that returned the requester's private work to a run that is
+# not a private-context run. The write and public-egress guard looks for this mark.
+PRIVATE_MARK = "private_items_included"
 
 
 class PersonalWorkReadInput(StrictModel):
     queue: PersonalWorkQueue = Field(
         default="all",
         description=(
-            "读取分组：all（默认，跨项目汇总本人全部进行中任务、待承接/待验收、承诺与注意项）、"
+            "读取分组：all（默认，跨项目汇总本人全部进行中任务、待承接/待验收、承诺与注意项；"
+            "个人对话中同时返回与“我的工作”页一致的三块看板数字和本人可读项目的阶段与健康度）、"
+            "projects（仅个人对话：本人可读项目的阶段、健康度、下一门禁与计划状态）、"
             "tasks（承接中/进行中/已提交任务）、receive（待承接任务与接收注意项）、"
             "verify（待本人验收与履约核对）、commitments（本人向他人的时间承诺）、"
             "received（他人向本人的时间承诺）、decide（待本人评审/决策/到期提醒）、"
@@ -77,6 +84,121 @@ class PersonalWorkReadInput(StrictModel):
 SCHEMAS = {
     "my_work.read": PersonalWorkReadInput,
 }
+
+
+# P7 (W12): the reply used to carry `active`, `tasks`, `received` and `in_progress` as read.
+# The names the pages use go with the result; they are fixed text, appended with the result
+# and never part of the prompt prefix.
+WORDING = {
+    "note": (
+        "对用户说明时使用这里的中文叫法，不要写出 tasks、received、in_progress 这类内部名称；"
+        "时间写成“11月29日 10:00”这样的形式。"
+    ),
+    "queues": {
+        "decide": "要我决定", "receive": "要我接收", "verify": "要我验证", "tasks": "我的任务",
+        "commitments": "我答应的", "received": "别人答应我的", "external": "等外部回复",
+        "projects": "我的项目",
+    },
+    "boards": {"decide": "要我拍板", "do": "要我干活", "wait": "等别人"},
+    "kinds": {
+        "decide": "待决定", "receive": "待接收", "pai": "小Pai 的候选或提问", "task": "任务",
+        "submitted": "已提交、等对方验收的任务", "verify": "待验证", "risk": "风险",
+        "commitment": "我答应的", "test": "开测承诺", "external": "等外部回复",
+        "received": "别人答应我的",
+    },
+    "states": {
+        "proposed": "待分派", "assigned": "待接受", "accepted": "已承接", "in_progress": "进行中",
+        "submitted": "待验收", "completed": "已验收", "cancelled": "已取消",
+        "waiting_decision": "等你决定", "waiting_reply": "等你回复", "open": "未办",
+        "overdue": "已逾期", "pending": "未到期",
+    },
+}
+
+
+def _is_personal(run):
+    """A personal conversation: bound to no category, model, proposal or project."""
+    return all(
+        getattr(run, key, None) is None
+        for key in ("category_id", "product_id", "proposal_id", "project_id")
+    )
+
+
+def _overview(engine, ctx):
+    """The page's own three boards and project list (domain/my_work/boards.py)."""
+    from pdos_next.domain.my_work import boards
+
+    page = boards.read(engine, ctx, with_projects=True)
+    return {
+        # `reminder` is the sidebar badge (a sum over these same rows). Given to the model
+        # it was reported as 31 further items on top of the 30 it had already listed.
+        "counts": {key: value for key, value in page["counts"].items() if key != "reminder"},
+        "kinds": page["kinds"],
+        "boards": {
+            name: [
+                {key: row[key] for key in ("kind", "title", "project", "due", "late", "state")}
+                for row in rows[:BOARD_ROW_LIMIT]
+            ]
+            for name, rows in page["boards"].items()
+        },
+        "truncated": page["truncated"],
+        "unavailable_runs": page["unavailable_runs"],
+    }, {
+        "items": page["projects"],
+        "total_records": len(page["projects"]),
+        "unavailable_count": page["unavailable_projects"],
+    }
+
+
+def _getting_started(session, ctx):
+    """Same cold-start steps as the page card (D90, OB-8); omitted once done or dismissed."""
+    from pdos_next.domain.my_work import getting_started
+
+    return getting_started.assistant_summary(session, ctx)
+
+
+def private_read(session, run):
+    """Whether this conversation's ledger holds a personal read that returned private work.
+
+    The reply of that run stays in the conversation's history, so every later run of the
+    same conversation carries it too (P222).
+    """
+    from pdos_next.agent.session.models import AgentToolCall
+
+    return session.scalar(
+        select(
+            exists().where(
+                AgentRun.tenant_id == run.tenant_id,
+                AgentRun.session_id == run.session_id,
+                AgentToolCall.tenant_id == AgentRun.tenant_id,
+                AgentToolCall.run_id == AgentRun.id,
+                AgentToolCall.state == "completed",
+                AgentToolCall.result["projection"].astext == PROJECTION,
+                AgentToolCall.result[PRIVATE_MARK].astext == "true",
+            )
+        )
+    )
+
+
+def guard_private_read(store, scope, tool):
+    """P222: private work read into a non-private personal conversation stays in its replies.
+
+    The conversation may answer with it, but may not prepare or perform a write or send a
+    public search afterwards: nothing downstream of a non-private run is checked for
+    private content. That work is done in the project, whose runs are private, or in a
+    new conversation.
+    """
+    if scope.private_context:
+        return
+    with store.transaction(scope) as (session, run):
+        tainted = private_read(session, run)
+    if tainted:
+        raise DomainError(
+            "FORBIDDEN_SCOPE",
+            "这段对话读取过你的私有项目事项，不能在这里写入或联网检索；"
+            "请进入对应项目办理，或新开一段对话。",
+            403,
+            detail={"reason_key": "personal_private_work_read", "tool": tool},
+        )
 
 
 def _effective_scope(scope, payload: PersonalWorkReadInput):
@@ -134,6 +256,7 @@ def _read_project_work(
     cursor,
     page_size,
     as_of,
+    mark_private=False,
 ):
     committed = queue in personal_project_work.COMMITMENT_QUEUES
     base = personal_project_work._records(ctx, queue)
@@ -144,8 +267,10 @@ def _read_project_work(
     if project_id is not None:
         base = base.where(WorkTaskVersion.project_id == project_id)
 
+    # Whether private rows exist in this queue: left out of a filtered read (D675), or
+    # returned and marked in a personal one (P222).
     private_excluded = False
-    if not allow_private:
+    if not allow_private or mark_private:
         public_filter = and_(
             WorkTaskVersion.visibility == "category",
             Product.visibility == "category",
@@ -153,7 +278,8 @@ def _read_project_work(
         private_excluded = bool(
             session.scalar(select(exists(base.where(~public_filter).subquery())))
         )
-        base = base.where(public_filter)
+        if not allow_private:
+            base = base.where(public_filter)
 
     identity, created = (
         (WorkCommitmentVersion.id, WorkCommitmentVersion.created_at)
@@ -207,6 +333,7 @@ def _read_attention(
     allow_private,
     cursor,
     page_size,
+    mark_private=False,
 ):
     if cursor is None and (
         session.scalar(select(Category.id).where(Category.tenant_id == ctx.tenant_id).limit(1))
@@ -224,12 +351,13 @@ def _read_attention(
         base = base.where(page.c.project_id == project_id)
 
     private_excluded = False
-    if not allow_private:
+    if not allow_private or mark_private:
         public_filter = _public_attention_filter(ctx, page)
         private_excluded = bool(
             session.scalar(select(exists(base.where(~public_filter).subquery())))
         )
-        base = base.where(public_filter)
+        if not allow_private:
+            base = base.where(public_filter)
 
     query = base
     if cursor is not None:
@@ -272,7 +400,7 @@ class PersonalWorkReads:
         payload = tool_arguments(SCHEMAS[name], arguments)
         if scope.isolation != "main":
             raise DomainError("FORBIDDEN_SCOPE", "个人工作读取仅在主对话运行中可用。", 403)
-        if payload.queue == "all" and payload.cursor is not None:
+        if payload.queue in {"all", "projects"} and payload.cursor is not None:
             raise DomainError(
                 "VALIDATION_FAILED",
                 "汇总模式不支持分页游标，请指定具体 queue 后翻页。",
@@ -302,7 +430,16 @@ class PersonalWorkReads:
             if actor is None or not actor.active or actor.kind != "human":
                 raise DomainError("FORBIDDEN_SCOPE", "个人工作读取请求者已不可用。", 403)
             ctx = Context(run.tenant_id, run.requester_id, run.requester_id, category_id=None)
-            allow_private = bool(run.private_context)
+            # P222: a personal conversation is read by its requester only, so it shows
+            # the requester's own work in private projects too, exactly as the page does.
+            # A category or project conversation keeps the filter (D675).
+            personal = _is_personal(run)
+            if payload.queue == "projects" and not personal:
+                raise DomainError(
+                    "FORBIDDEN_SCOPE", "项目列表只在个人对话中可读；项目对话请读取当前项目。", 403
+                )
+            allow_private = bool(run.private_context) or personal
+            mark_private = personal and not run.private_context
             as_of = personal_project_work._aware(
                 session.scalar(select(func.transaction_timestamp()))
             )
@@ -311,7 +448,16 @@ class PersonalWorkReads:
                 "product_id": str(product_id) if product_id is not None else None,
                 "project_id": str(project_id) if project_id is not None else None,
             }
-            if payload.queue == "all":
+            if payload.queue == "projects":
+                result = {
+                    "projection": PROJECTION,
+                    "principal_id": str(ctx.requester_id),
+                    "as_of": as_of.isoformat(),
+                    "queue": "projects",
+                    "scope": scope_view,
+                    "private_items_excluded": False,
+                }
+            elif payload.queue == "all":
                 limit = min(payload.page_size, OVERVIEW_BUCKET_LIMIT)
                 buckets, summary = {}, {}
                 private_excluded = False
@@ -324,6 +470,7 @@ class PersonalWorkReads:
                         product_id=product_id,
                         project_id=project_id,
                         allow_private=allow_private,
+                        mark_private=mark_private,
                         cursor=None,
                         page_size=limit,
                         as_of=as_of,
@@ -340,6 +487,7 @@ class PersonalWorkReads:
                         product_id=product_id,
                         project_id=project_id,
                         allow_private=allow_private,
+                        mark_private=mark_private,
                         cursor=None,
                         page_size=limit,
                     )
@@ -354,7 +502,8 @@ class PersonalWorkReads:
                     "scope": scope_view,
                     "summary": summary,
                     "buckets": buckets,
-                    "private_items_excluded": private_excluded,
+                    "private_items_excluded": private_excluded and not allow_private,
+                    "_private_seen": private_excluded and allow_private,
                 }
             elif payload.queue in PROJECT_WORK_QUEUES:
                 bucket, private_excluded = _read_project_work(
@@ -365,6 +514,7 @@ class PersonalWorkReads:
                     product_id=product_id,
                     project_id=project_id,
                     allow_private=allow_private,
+                    mark_private=mark_private,
                     cursor=payload.cursor,
                     page_size=payload.page_size,
                     as_of=as_of,
@@ -376,7 +526,8 @@ class PersonalWorkReads:
                     "queue": payload.queue,
                     "scope": scope_view,
                     **bucket,
-                    "private_items_excluded": private_excluded,
+                    "private_items_excluded": private_excluded and not allow_private,
+                    "_private_seen": private_excluded and allow_private,
                 }
             else:
                 bucket, private_excluded = _read_attention(
@@ -387,6 +538,7 @@ class PersonalWorkReads:
                     product_id=product_id,
                     project_id=project_id,
                     allow_private=allow_private,
+                    mark_private=mark_private,
                     cursor=payload.cursor,
                     page_size=payload.page_size,
                 )
@@ -397,8 +549,40 @@ class PersonalWorkReads:
                     "queue": payload.queue,
                     "scope": scope_view,
                     **bucket,
-                    "private_items_excluded": private_excluded,
+                    "private_items_excluded": private_excluded and not allow_private,
+                    "_private_seen": private_excluded and allow_private,
                 }
+
+            included = mark_private and bool(result.pop("_private_seen", False))
+            if (
+                personal
+                and payload.queue == "all"
+                and all(value is None for value in scope_view.values())
+            ):
+                guide = _getting_started(session, ctx)
+                if guide is not None:
+                    result["getting_started"] = guide
+        if personal and payload.queue in {"all", "projects"}:
+            overview, project_list = _overview(self.store.engine, ctx)
+            if payload.queue == "all" and all(value is None for value in scope_view.values()):
+                result["overview"] = overview
+            result["projects"] = project_list
+            included = included or (
+                mark_private and any(item.pop("private") for item in project_list["items"])
+            )
+            for item in project_list["items"]:
+                item.pop("private", None)
+                # Every listed project is in progress; the stored value is always "active".
+                item.pop("status", None)
+        result["wording"] = WORDING
+        result[PRIVATE_MARK] = bool(included)
+        if included:
+            # Said in the result so the reply does not offer what this conversation's
+            # guard will refuse (guard_private_read).
+            result["handling_note"] = (
+                "结果含本人私有项目的事项：本对话可以据此回答和给出建议；"
+                "登记、确认等办理动作须由本人进入对应项目进行，本对话不能代为准备或联网检索。"
+            )
 
         with self.store.transaction(scope) as (writer_session, current_run):
             self.store.authority(writer_session, scope)

@@ -68,6 +68,27 @@ def start(scope, kernel, saver):
                           preload=("category_framing",))
 
 
+def test_loading_framing_in_chat_explains_directory_lookup_before_preparing_the_candidate():
+    from pdos_next.agent.domain_bindings.tools import default_registry
+
+    scope, host, _, saver = fixture()
+    host.turns = iter([
+        ModelTurn(calls=(ToolCall(id="load", name="skill.load",
+                                  arguments={"name": "category_framing"}),), ledger_call_id=uuid4()),
+        ModelTurn(calls=(ToolCall(id="directory", name="workspace.inspect",
+                                  arguments={"kind": "categories"}),)),
+        ModelTurn(calls=(ToolCall(id="draft", name="category.create", arguments={
+            "key": "commuter-pump", "name": "便携自行车打气泵", "purpose": "国内通勤骑手随车补气",
+        }),), ledger_call_id=uuid4()),
+    ])
+    state = pure_graph.execute(AgentKernel(host, default_registry()), scope,
+                               goal="请按我说的起草随车电动打气泵品类，先不要正式创建。",
+                               checkpointer=saver)
+    assert "品类查重读取品类目录" in str(host.captured_model_messages[1])
+    assert state["__interrupt__"][0].value["type"] == "category_adoption"
+    assert len(host.prepared) == 1 and not host.writes
+
+
 @pytest.mark.parametrize(("entry", "brief", "asked"), [
     ("引导创建品类", "我想开发 sup pump", True),
     ("创建品类", "SUP 充气泵", True),

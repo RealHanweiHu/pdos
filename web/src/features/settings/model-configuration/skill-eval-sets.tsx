@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { parseEvalCases, type EvalSet } from "@/features/settings/lib/skill-qualification";
@@ -26,7 +27,7 @@ export function SkillEvalSets({ api, skill, categoryId, categoryRevision, sets, 
     <p className="text-muted-foreground">按“租户 × 技能包”登记版本，审阅时引用其中的案例，并按当前模型版本统计已审阅的覆盖。登记不授予任何资格；评测集定版与参考要点由你本人负责，小Pai 不能写入。</p>
     {error && <p role="alert" className="break-words text-destructive">{error}</p>}{notice && <p role="status" className="break-all">{notice}</p>}
     {!sets.length && <p className="text-muted-foreground">尚未登记评测集。</p>}
-    {sets.length > 0 && <ul className="space-y-2">{sets.map(set => <li key={set.id} className="space-y-1 rounded-lg bg-muted/40 p-2"><p className="font-medium">第 {set.version} 版 · {set.title}</p><p className="break-all text-xs text-muted-foreground">{set.case_count} 个案例 · sha256 {set.cases_sha256.slice(0, 12)}… · {set.registered_by_name} · {new Date(set.created_at).toLocaleString("zh-CN")}</p><p>当前技能与模型已审阅 {set.reviewed_case_ids.length} / {set.case_count} 个案例</p></li>)}</ul>}
+    {sets.length > 0 && <ul className="space-y-2">{sets.map(set => <li key={set.id} className="space-y-1 rounded-lg bg-muted/40 p-2"><p className="font-medium">第 {set.version} 版 · {set.title}</p><p className="break-all text-xs text-muted-foreground">{set.case_count} 个案例 · sha256 {set.cases_sha256.slice(0, 12)}… · {set.registered_by_name} · {formatMoment(set.created_at)}</p><p>当前技能与模型已审阅 {set.reviewed_case_ids.length} / {set.case_count} 个案例</p></li>)}</ul>}
     {canEdit && <details className="space-y-3"><summary className="cursor-pointer font-medium">登记新版本评测集</summary>
       <fieldset disabled={busy || !!preview} className="mt-3 space-y-3">
         <label className="block space-y-1"><span>评测集名称</span><input className={fieldClass} maxLength={200} value={title} onChange={event => setTitle(event.target.value)} /></label>

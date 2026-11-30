@@ -257,7 +257,7 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, view="
     by_project = defaultdict(list)
     for link in links:
         by_project[link.project_id].append(link)
-    visible, unavailable = [], 0
+    visible, unavailable, blocked = [], 0, []
     for row in rows:
         product, category = products.get(row.product_id), categories.get(row.category_id)
         # The G0 root remains the project's fixed definition even if later links
@@ -271,6 +271,7 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, view="
         ]
         if not product or not category or product.category_id != row.category_id or len(fixed) != 1:
             unavailable += 1
+            blocked.append(row)
             continue
         link, definition = fixed[0]
         refs = by_definition[definition.id]
@@ -281,6 +282,7 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, view="
             or any(source.artifact_id not in artifacts for source in refs)
         ):
             unavailable += 1
+            blocked.append(row)
             continue
         visible.append((row, product, category, definition, refs))
     rows = [row for row, *_ in visible]
@@ -403,12 +405,41 @@ def projects(session, ctx, *, cursor=None, page_size=50, project_id=None, view="
                 "openItemsError": "",
             }
         )
+    # The project row is readable here but its model or definition is not. Say which
+    # project and whom to ask: the reader cannot work that out alone (walkthrough EN2).
+    owners = _heads(session, ctx, Principal, {row.owner_id for row in blocked}, ("name",))
+    withheld = [
+        {
+            "id": str(row.id),
+            "name": row.name,
+            "owner_name": owners[row.owner_id].name if row.owner_id in owners else None,
+            "mine": row.owner_id == ctx.requester_id,
+        }
+        for row in blocked
+    ]
     if project_id is not None and not entries:
+        if withheld and withheld[0]["mine"]:
+            # P231: only a source the proposal owner does not own is left closed at G0.
+            raise DomainError(
+                "NOT_FOUND",
+                f"你是项目“{withheld[0]['name']}”的负责人，但它的立项资料引用了没有向你开放的原件，"
+                "暂时打不开。请联系提出这次立项的人。",
+                404,
+            )
+        if withheld:
+            lead = withheld[0]["owner_name"] or "项目负责人"
+            raise DomainError(
+                "NOT_FOUND",
+                f"你能看到项目“{withheld[0]['name']}”，但还读不到它的型号或立项资料。"
+                f"请联系{lead}在项目“团队”里把你加入或重新保存成员。",
+                404,
+            )
         raise DomainError("NOT_FOUND", "此项目当前不可见或来源权限需要重核。", 404)
     return {
         "items": entries,
         "next_cursor": next_cursor,
         "unavailable_count": unavailable,
+        "unavailable": withheld,
         "as_of": session.scalar(select(func.transaction_timestamp())).isoformat(),
     }
 
@@ -548,6 +579,13 @@ def register_routes(app, engine, auth_dependency):
     def run_decisions(ctx: Context = auth_dependency):
         """要我决定 · 小Pai 运行分组 (D78): one category read snapshot per category."""
         from pdos_next.domain.my_work.run_decisions import read
+
+        return read(engine, ctx)
+
+    @app.get("/v1/personal/boards")
+    def boards(ctx: Context = auth_dependency):
+        """我的工作三块看板的数字与行 (D794/D796): the same read 小Pai's my_work.read uses."""
+        from pdos_next.domain.my_work.boards import read
 
         return read(engine, ctx)
 

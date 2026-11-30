@@ -17,12 +17,12 @@ export const professionalViews = {
     ["manufacturing", "制造准备"], ["publication", "制造发布"], ["supply", "物料齐套"], ["cost", "成本"],
   ] },
   builds: { title: "试制与验证", description: "从试制轮次到实物、交接与验证，逐项记录实际进展。", panels: [
-    ["summary", "试制轮次"], ["start", "开工条件"], ["execution", "实际产出"],
+    ["summary", "试制轮次"], ["tooling", "开模进度"], ["start", "开工条件"], ["execution", "实际产出"],
     ["verification", "验证准备"], ["professional", "验证请求与方法"], ["handoff", "交样与接收"],
     ["launch", "承诺与开测"], ["results", "结果与处置"], ["pilots", "试产"],
   ] },
   issues: { title: "问题与变更", description: "从现象和原始依据出发，追踪原因、措施、专业决定与复验。", panels: [
-    ["quality", "问题与分诊"], ["followup", "原因与措施"], ["changes", "变更与实施"],
+    ["project-issues", "项目问题"], ["quality", "验证问题与分诊"], ["followup", "原因与措施"], ["changes", "变更与实施"],
   ] },
   review: { title: "评审与交付", description: "核对版本、用途、例外与专业结论，完成办理。", panels: [
     ["packages", "发布与交付包"], ["exceptions", "例外与决定"], ["external", "外部移交"],

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDay } from "@/lib/format-time";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HandArrowDown } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -77,7 +78,7 @@ export function HandoverItems({ api, principalId }: { api: typeof browserApi; pr
     <p className={styles.note}>{view.scope_note}</p>
     {view.items.map(entry => <div key={entry.project.id} className={styles.project}>
       <h3>{entry.project.name}</h3>
-      <p className={styles.note}>你已于 {entry.project.left_at ? new Date(entry.project.left_at).toLocaleDateString("zh-CN") : "近期"} 移出本项目；交接完成后此项目对你不再可见。负责人：{entry.project.owner_name}。</p>
+      <p className={styles.note}>你已于 {entry.project.left_at ? formatDay(entry.project.left_at, { form: "long" }) : "近期"} 移出本项目；交接完成后此项目对你不再可见。负责人：{entry.project.owner_name}。</p>
       <ul className={styles.items}>{entry.items.map(item => <li key={`${item.kind}:${item.subject_id}`}>
         <button type="button" aria-expanded={open === item.subject_id} disabled={!item.task_id} onClick={() => setOpen(value => value === item.subject_id ? null : item.subject_id)}>
           <span className={styles.kind}>{item.kind_label}</span><span className={styles.label}>{item.label}</span><span className={styles.state}>{STATES[item.state] ?? item.state}</span>

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { CalendarBlank, Plus, Trash } from "@phosphor-icons/react";
 import { browserApi } from "@/lib/browser-api";
@@ -13,7 +14,7 @@ import styles from "./work-calendar.module.css";
 type Api = <T>(path: string, body?: unknown) => Promise<T>;
 type Editing = { calendarId: string | null; kind: "factory" | "supplier"; name: string; draft: Draft; reason: string; requestKey: string };
 const blankEntry = (): CalendarEntry => ({ kind: "shutdown", start: "", end: "", label: "" });
-const when = (iso: string) => new Date(iso).toLocaleString("zh-CN", { year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const when = (iso: string) => formatMoment(iso, { form: "long" });
 
 /** Settings → 工作日历 (D221). Every member reads; only a tenant administrator saves, never 小Pai. */
 export function WorkCalendarSettings({ api = browserApi }: { api?: Api }) {

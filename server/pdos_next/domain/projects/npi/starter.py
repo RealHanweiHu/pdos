@@ -1,7 +1,8 @@
 """Category-adaptive NPI framework presets & deterministic WBS blueprints (P137, P142, P152).
 
-Provides 4 distinct hardware category presets (`smart_appliance`, `iot_connected`,
-`structural_accessory`, `regulated_safety`) for both `new_product` and `derivative`,
+Provides 5 hardware category presets (`smart_appliance`, `iot_connected`,
+`structural_accessory`, `regulated_safety`, `portable_inflator`) for both `new_product`
+and `derivative`,
 each complete with stages, review roles, custom category attributes, conditional redlines,
 metrics, and deterministic `task_blueprints` DAGs.
 """
@@ -1802,6 +1803,338 @@ _REGULATED_SAFETY_NEW = {
     ],
 }
 
+# 5. 便携充气泵 / 开模件流程 (P227, D806)
+# Stage names follow how a pump factory talks about a new model: the mould is sent out,
+# so 开模 and 试模 are stages of their own rather than items inside EVT/DVT. Outcome keys
+# shared with the standard flow keep their keys, so the same domain facts satisfy them
+# (BOM, tool-trial acceptance, test reports, work instructions). Day ranges are starting
+# estimates for a category owner to adjust, not measured lead times.
+_PORTABLE_INFLATOR_NEW = {
+    "activation_mode": "stage_gated",
+    "definition_review_roles": _DEFAULT_REVIEW_ROLES,
+    "stages": [
+        {"key": "planning", "name": "立项规划", "node": "计划基线（G1）"},
+        {"key": "design", "name": "设计", "node": "设计冻结评审"},
+        {"key": "tooling", "name": "开模", "node": "T0 首样评审"},
+        {"key": "tool_trial", "name": "试模", "node": "T1 签样评审"},
+        {"key": "certification", "name": "认证", "node": "认证取证评审"},
+        {"key": "pvt", "name": "试产", "node": "试产评审"},
+        {"key": "mp", "name": "量产", "node": "项目关闭评审"},
+    ],
+    "freeze_points": [
+        _STANDARD_FREEZE_POINTS[0],
+        _STANDARD_FREEZE_POINTS[1],
+        {
+            "key": "golden_sample_freeze",
+            "stage": "tool_trial",
+            "name": "签样与外观限度冻结",
+            "scope": "锁定 T1 签样件、外观限度样与关键配合尺寸；之后修模须走 ECN",
+            "when_any": ["needs_new_mold"],
+        },
+        {
+            "key": "cert_sample_freeze",
+            "stage": "tool_trial",
+            "name": "法规认证送样配置冻结",
+            "scope": "锁定送检样机的电芯、保护板、电机与关键安全元器件",
+            "when_any": ["needs_new_certification"],
+        },
+        _STANDARD_FREEZE_POINTS[4],
+    ],
+    "outcomes": [
+        {
+            "key": "specification_freeze",
+            "stage": "planning",
+            "name": "完整规格冻结（气压、流量、噪声、续航）",
+            "role": "product_manager",
+        },
+        {
+            "key": "initial_bom_suppliers",
+            "stage": "planning",
+            "name": "初版 BOM 与关键供应商明确",
+            "role": "procurement_supply",
+        },
+        {
+            "key": "cell_supplier_review",
+            "stage": "planning",
+            "name": "电芯厂审核或复用确认",
+            "role": "battery_safety",
+            "when_any": ["has_lithium_battery", "has_pressurized_chamber"],
+            "redline": True,
+        },
+        {
+            "key": "industrial_design",
+            "stage": "design",
+            "name": "ID 外观设计",
+            "role": "industrial_design",
+        },
+        {
+            "key": "mechanical_design",
+            "stage": "design",
+            "name": "结构 3D 设计（气缸、机芯与壳体）",
+            "role": "mechanical",
+        },
+        {
+            "key": "electronics_design",
+            "stage": "design",
+            "name": "电子原理图与 Layout",
+            "role": "electronics",
+        },
+        {
+            "key": "performance_report",
+            "stage": "design",
+            "name": "手板功能与性能测试报告（气压、充气速度、温升、噪声）",
+            "role": "test_engineering",
+        },
+        {
+            "key": "bom_v1",
+            "stage": "design",
+            "name": "BOM v1.0 与目标成本对比",
+            "role": "procurement_supply",
+        },
+        {
+            "key": "dfm_review",
+            "stage": "design",
+            "name": "DFM/DFA 检查闭环",
+            "role": "process_factory",
+        },
+        {
+            "key": "safety_fmea",
+            "stage": "design",
+            "name": "安全 FMEA 与保护电路评审",
+            "role": "battery_safety",
+            "when_any": ["has_lithium_battery", "has_pressurized_chamber"],
+            "redline": True,
+        },
+        {
+            "key": "mold_supplier_award",
+            "stage": "design",
+            "name": "模具厂报价对比与定点",
+            "role": "procurement_supply",
+            "when_any": ["needs_new_mold"],
+        },
+        {
+            "key": "tooling_release",
+            "stage": "tooling",
+            "name": "开模 3D 与图纸放行",
+            "role": "mechanical",
+            "when_any": ["needs_new_mold"],
+        },
+        {
+            "key": "mold_design_review",
+            "stage": "tooling",
+            "name": "模具结构与模流评审（模具厂 DFM 回签）",
+            "role": "mechanical",
+            "when_any": ["needs_new_mold"],
+        },
+        {
+            "key": "mold_t0_samples",
+            "stage": "tooling",
+            "name": "模具 T0 首样到样",
+            "role": "mechanical",
+            "when_any": ["needs_new_mold"],
+        },
+        {
+            "key": "mold_t1_samples",
+            "stage": "tool_trial",
+            "name": "模具 T1 样品",
+            "role": "mechanical",
+            "when_any": ["needs_new_mold"],
+        },
+        {
+            "key": "tool_trial_inspection",
+            "stage": "tool_trial",
+            "name": "试模尺寸与外观检验报告",
+            "role": "quality",
+            "when_any": ["needs_new_mold"],
+        },
+        {
+            "key": "golden_sample_signoff",
+            "stage": "tool_trial",
+            "name": "签样与外观限度样",
+            "role": "quality",
+        },
+        {
+            "key": "reliability_report",
+            "stage": "certification",
+            "name": "可靠性测试报告（寿命、跌落、高低温）",
+            "role": "test_engineering",
+        },
+        {
+            "key": "certification_report",
+            "stage": "certification",
+            "name": "目标市场认证报告",
+            "role": "certification",
+            "when_any": ["needs_new_certification"],
+            "redline": True,
+        },
+        {
+            "key": "battery_transport_certification",
+            "stage": "certification",
+            "name": "UN38.3、MSDS 与电池安全认证报告",
+            "role": "certification",
+            "when_any": ["has_lithium_battery"],
+            "redline": True,
+        },
+        {
+            "key": "work_instructions",
+            "stage": "pvt",
+            "name": "作业指导书",
+            "role": "process_factory",
+        },
+        {"key": "yield_report", "stage": "pvt", "name": "试产良率报告", "role": "quality"},
+        {
+            "key": "packaging_logistics",
+            "stage": "pvt",
+            "name": "包装与物流验证报告",
+            "role": "quality",
+        },
+        *_PERMANENT,
+    ],
+    "metrics": [
+        {"key": "first_pass_yield", "stage": "pvt", "name": "整机直通率", "minimum_percent": 95},
+    ],
+    "task_blueprints": [
+        _bp(
+            "inf_plan_bom_sourcing", "planning", "初版核心物料清单与供方寻源",
+            "输出初版 BOM，电机、电芯、气缸等长交期件完成供方定点",
+            "procurement_supply", ["initial_bom_suppliers"], [], 3, 5,
+        ),
+        _bp(
+            "inf_plan_cell_audit", "planning", "锂电芯供方安全体系审核",
+            "完成电芯厂审厂或合格复用确认", "battery_safety",
+            ["cell_supplier_review"], [], 3, 6,
+            when_any=["has_lithium_battery", "has_pressurized_chamber"],
+        ),
+        _bp(
+            "inf_plan_spec_freeze", "planning", "多专业规格协审与完整规格冻结",
+            "汇总结构、电子、品质、工艺意见并签署规格冻结",
+            "product_manager", ["specification_freeze"], ["inf_plan_bom_sourcing"], 2, 4,
+        ),
+        _bp(
+            "inf_des_id", "design", "ID 外观与 CMF 设计", "输出外观 3D 与 CMF 定义",
+            "industrial_design", ["industrial_design"], ["inf_plan_spec_freeze"], 5, 10,
+            discipline="engineering",
+        ),
+        _bp(
+            "inf_des_structure", "design", "机芯、气缸与壳体结构设计",
+            "输出结构 3D、关键配合公差与散热方案",
+            "mechanical", ["mechanical_design"], ["inf_des_id"], 8, 15,
+            discipline="engineering",
+        ),
+        _bp(
+            "inf_des_electronics", "design", "控制板原理图与 Layout",
+            "输出原理图、Layout 与保护电路设计",
+            "electronics", ["electronics_design"], ["inf_plan_spec_freeze"], 8, 15,
+            discipline="engineering",
+        ),
+        _bp(
+            "inf_des_safety_fmea", "design", "安全 FMEA 与保护电路评审",
+            "完成过充、过温、堵转与过压保护的失效分析评审",
+            "battery_safety", ["safety_fmea"], ["inf_des_electronics"], 2, 4,
+            when_any=["has_lithium_battery", "has_pressurized_chamber"],
+        ),
+        _bp(
+            "inf_des_prototype_test", "design", "手板装机与功能性能测试",
+            "手板样机完成气压、充气速度、温升与噪声测试",
+            "test_engineering", ["performance_report"],
+            ["inf_des_structure", "inf_des_electronics"], 5, 10,
+        ),
+        _bp(
+            "inf_des_bom_cost", "design", "BOM v1.0 与目标成本对比",
+            "输出 BOM v1.0 并对照目标成本列出差额与降本项",
+            "procurement_supply", ["bom_v1"], ["inf_des_structure", "inf_des_electronics"], 2, 4,
+        ),
+        _bp(
+            "inf_des_dfm", "design", "DFM/DFA 检查与问题闭环",
+            "完成可制造性、可装配性检查并关闭问题",
+            "process_factory", ["dfm_review"], ["inf_des_structure"], 3, 5,
+        ),
+        _bp(
+            "inf_des_mold_award", "design", "模具厂报价对比与定点",
+            "完成至少两家模具厂报价、交期对比并定点",
+            "procurement_supply", ["mold_supplier_award"], ["inf_des_structure"], 3, 7,
+            when_any=["needs_new_mold"],
+        ),
+        _bp(
+            "inf_tool_release", "tooling", "开模 3D 与图纸放行",
+            "冻结开模 3D、2D 图纸与外观要求并发给模具厂",
+            "mechanical", ["tooling_release"], ["inf_des_dfm", "inf_des_mold_award"], 1, 3,
+            when_any=["needs_new_mold"],
+        ),
+        _bp(
+            "inf_tool_design_review", "tooling", "模具结构与模流评审",
+            "评审模具厂的模具结构、浇口、顶出与模流分析并回签 DFM",
+            "mechanical", ["mold_design_review"], ["inf_tool_release"], 3, 5,
+            when_any=["needs_new_mold"],
+        ),
+        _bp(
+            "inf_tool_build_t0", "tooling", "模具加工与 T0 首样",
+            "模具厂完成加工并寄出 T0 首样，到样后记录初检结果",
+            "mechanical", ["mold_t0_samples"], ["inf_tool_design_review"], 25, 35,
+            when_any=["needs_new_mold"],
+        ),
+        _bp(
+            "inf_trial_t1", "tool_trial", "T1 试模与修模",
+            "按 T0 问题清单修模并完成 T1 试模，样品装机验证",
+            "mechanical", ["mold_t1_samples"], ["inf_tool_build_t0"], 7, 14,
+            when_any=["needs_new_mold"],
+        ),
+        _bp(
+            "inf_trial_inspection", "tool_trial", "试模件尺寸与外观检验",
+            "完成关键尺寸全检、外观判定并出具检验报告",
+            "quality", ["tool_trial_inspection"], ["inf_trial_t1"], 2, 4,
+            when_any=["needs_new_mold"],
+        ),
+        _bp(
+            "inf_trial_signoff", "tool_trial", "签样与外观限度样",
+            "签署样品承认并封存外观限度样",
+            "quality", ["golden_sample_signoff"], ["inf_trial_inspection"], 1, 3,
+        ),
+        _bp(
+            "inf_cert_reliability", "certification", "整机可靠性测试",
+            "完成寿命、跌落、高低温与连续工作测试",
+            "test_engineering", ["reliability_report"], ["inf_trial_t1"], 10, 20,
+        ),
+        _bp(
+            "inf_cert_submit", "certification", "目标市场认证送检与取证",
+            "按送样冻结配置送检并取得目标市场认证报告",
+            "certification", ["certification_report"], ["inf_trial_signoff"], 20, 40,
+            when_any=["needs_new_certification"],
+        ),
+        _bp(
+            "inf_cert_battery", "certification", "电池运输与安全认证",
+            "取得 UN38.3、MSDS 与电池安全认证报告",
+            "certification", ["battery_transport_certification"], ["inf_trial_signoff"], 15, 25,
+            when_any=["has_lithium_battery"],
+        ),
+        _bp(
+            "inf_pvt_work_instructions", "pvt", "作业指导书与工位布置",
+            "输出装配、测试与包装作业指导书",
+            "process_factory", ["work_instructions"], ["inf_trial_signoff"], 3, 6,
+        ),
+        _bp(
+            "inf_pvt_eol", "pvt", "EOL 100% 测试能力验收",
+            "气压、电流与气密终检工位验收，覆盖 100% 出货",
+            "quality", ["eol_test_capability"], ["inf_pvt_work_instructions"], 2, 5,
+        ),
+        _bp(
+            "inf_pvt_run", "pvt", "小批试产与良率统计",
+            "完成小批试产并统计直通率与不良分布",
+            "quality", ["yield_report"], ["inf_pvt_eol"], 3, 6,
+        ),
+        _bp(
+            "inf_pvt_packaging", "pvt", "包装与物流验证",
+            "完成包装跌落、堆码与运输验证",
+            "quality", ["packaging_logistics"], ["inf_trial_signoff"], 3, 5,
+        ),
+        _bp(
+            "inf_mp_release", "mp", "首批量产放行",
+            "核对认证、签样与试产结论后签署首批量产放行",
+            "quality", ["first_production_release"], ["inf_pvt_run"], 2, 3,
+        ),
+    ],
+}
+
 PRESET_CATALOG = (
     {
         "key": "smart_appliance",
@@ -1840,6 +2173,16 @@ PRESET_CATALOG = (
             "安规预扫与 100% 耐压/气密联网终检（直通率 ≥ 98%）。"
         ),
         "new_product": _REGULATED_SAFETY_NEW,
+        "derivative": _SMART_APPLIANCE_DERIVATIVE,
+    },
+    {
+        "key": "portable_inflator",
+        "name": "便携充气泵 / 开模件流程",
+        "description": (
+            "按立项规划、设计、开模、试模、认证、试产、量产推进，模具外发，"
+            "T0 首样与 T1 签样各是一个节点；工期是起步估算，请按本厂实际调整。"
+        ),
+        "new_product": _PORTABLE_INFLATOR_NEW,
         "derivative": _SMART_APPLIANCE_DERIVATIVE,
     },
 )

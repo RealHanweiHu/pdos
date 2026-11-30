@@ -50,6 +50,12 @@ _COURTESY = re.compile(
     re.I,
 )
 _LENGTH = r"[一二两三四五六七八九十\d]+(?:到[一二两三四五六七八九十\d]+)?"
+_NEW_TOPIC = re.compile(
+    r"(?:(?:什么是|解释(?:一下)?|介绍一下)\s*[A-Z][A-Z0-9-]{1,12}"
+    r"|[A-Z][A-Z0-9-]{1,12}\s*(?:是什么意思|是什么|什么意思|的全称)"
+    r"|(?:算一下)?\s*\d+(?:\.\d+)?\s*[+×÷*/减乘加除-]\s*\d+(?:\.\d+)?"
+    r"\s*(?:等于多少|是多少|=)?)[？?。.!！ ]*"
+)
 _EXPLANATION = re.compile(
     rf"(?:用{_LENGTH}句话?|简单|简要|通俗地?|用通俗的?话)\s*(?:解释|说明|介绍|说说|讲讲)"
     r"(?:一下)?\s*(?:什么是|[A-Z]{2,12}(?![A-Z0-9-])|[\u4e00-\u9fff]{1,16}的(?:含义|定义|原理))|"
@@ -92,10 +98,16 @@ def eligible(data, run, *, parent=None):
     # An unrecognized request or an attached context always takes the full path.
     daily_parent = (parent is not None and parent.state == "completed"
                     and parent.versions.get("reply_profile") == PROFILE)
+    if data.continue_from_run_id:
+        # A request to explain or revise something may refer to the preceding reply
+        # even without a pronoun. Only unambiguous new topics may omit the history.
+        request = _COURTESY.sub("", run.goal.strip(), count=1).strip()
+        if not daily_parent or not (_GREETING.fullmatch(request)
+                                    or _NEW_TOPIC.fullmatch(request)):
+            return False
     return (standalone(run.goal) and run.trigger == "conversation"
             and not any((run.private_context, run.read_sources, run.customer_identities,
                          run.product_id, run.proposal_id, run.project_id, data.session_id,
-                         data.continue_from_run_id and not daily_parent,
                          data.restart_from_run_id, data.context_revision,
                          data.category_revision, data.requested_skills, data.verification_action,
                          data.work_followup_action, data.sources, data.lookup_depth,

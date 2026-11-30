@@ -3,7 +3,7 @@
 from types import SimpleNamespace
 from uuid import NAMESPACE_URL, uuid5
 
-from sqlalchemy import select
+from sqlalchemy import and_, exists, select
 from sqlalchemy.dialects.postgresql import insert
 
 from pdos_next.agent.model_configuration.commands import CurrentAdministrator
@@ -16,6 +16,7 @@ from pdos_next.errors import DomainError
 
 from .embedding_identity import canonical_provider
 from .embedding_models import (
+    ChunkEmbedding,
     EmbeddingBudget,
     EmbeddingProfile,
     EmbeddingProfileHead,
@@ -55,6 +56,51 @@ def active(session, tenant_id, version_id, *, lock=False):
     if not head or not head.enabled or not profile.enabled or head.revision != profile.revision:
         raise DomainError("SOURCE_UNAVAILABLE", "Embedding profile 已停用或换版。")
     return profile, EmbeddingMetadata.model_validate(profile.metadata_json)
+
+
+def select_enterprise_profile(scope, session, _run=None):
+    """Select the tenant's active enterprise EmbeddingProfile version (P224).
+
+    Returns None when no enterprise profile (covering at least one non-owner_session
+    category) is enabled, keeping keyword-only retrieval with zero outbound calls.
+    When multiple active profiles exist during model replacement, prefers the newest
+    profile that already holds chunk vectors in this tenant.
+    """
+    rows = list(
+        session.scalars(
+            select(EmbeddingProfile)
+            .join(
+                EmbeddingProfileHead,
+                and_(
+                    EmbeddingProfileHead.tenant_id == EmbeddingProfile.tenant_id,
+                    EmbeddingProfileHead.profile_id == EmbeddingProfile.profile_id,
+                    EmbeddingProfileHead.revision == EmbeddingProfile.revision,
+                    EmbeddingProfileHead.enabled.is_(True),
+                    EmbeddingProfile.enabled.is_(True),
+                ),
+            )
+            .where(EmbeddingProfile.tenant_id == scope.tenant_id)
+            .order_by(EmbeddingProfile.created_at.desc(), EmbeddingProfile.id.desc())
+        )
+    )
+    enterprise = [
+        row
+        for row in rows
+        if set((row.metadata_json or {}).get("data_categories") or ()) - {"owner_session"}
+    ]
+    if not enterprise:
+        return None
+    for row in enterprise:
+        if session.scalar(
+            select(
+                exists().where(
+                    ChunkEmbedding.tenant_id == scope.tenant_id,
+                    ChunkEmbedding.profile_version_id == row.id,
+                )
+            )
+        ):
+            return row.id
+    return enterprise[0].id
 
 
 def bound_secret(port, tenant_id, metadata, *, required):

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { EmbeddingConnectionPicker } from "./embedding-connection-picker";
@@ -67,7 +68,7 @@ export function EmbeddingUsage({ reading, disabled, onPreview, onMore }: { readi
   return <div className="min-w-0 space-y-3">
     <div className="space-y-1 text-sm"><h3 className="font-medium">索引预算与批次</h3>{reading.budget ? <p>租户索引预算：{embeddingDollars(reading.budget.limit_micro_usd)} USD · 已计费 {embeddingDollars(reading.budget.spent_micro_usd)} · 占用 {embeddingDollars(reading.budget.held_micro_usd)} · 第 {reading.budget.revision} 版</p> : <p>尚未建立租户索引预算。</p>}<p className="text-muted-foreground">批次与调用记录显示当前品类；预算在租户内累计。</p>{Object.keys(reading.batch_counts).length ? <ul className="flex flex-wrap gap-x-4 gap-y-1">{Object.entries(reading.batch_counts).map(([state, count]) => <li key={state}>{embeddingStateName(state)} {count}</li>)}</ul> : <p className="text-muted-foreground">当前品类尚无后台索引批次。</p>}</div>
     <details><summary className="cursor-pointer text-sm font-medium">查看后台调用与费用记录（{reading.calls.length} 条已读取）</summary><div className="mt-3 space-y-3">{reading.calls.map(call => <article key={call.call_id} className="min-w-0 space-y-2 rounded-lg border border-border p-3 text-sm">
-      <p>{embeddingStateName(call.state)} · {new Date(call.created_at).toLocaleString("zh-CN")}</p><p className="break-all">服务商：{call.provider ?? "待核对"} · {call.data_categories.map(embeddingCategoryName).join("、")}</p><p>{call.source_count} 个来源 · {call.character_count} 字符 · 第 {call.attempt} 次尝试</p><p>已计 {embeddingDollars(call.charged_micro_usd)} USD · 原预留 {embeddingDollars(call.reserved_micro_usd)} USD · {call.usage_known ? `输入 ${call.input_tokens} tokens` : "用量未知，保守占账"}</p><p className="break-all text-xs text-muted-foreground">调用 {call.call_id} · 版本 {call.revision}<br/>批次 {call.batch_id} · {embeddingStateName(call.batch_state)}</p>
+      <p>{embeddingStateName(call.state)} · {formatMoment(call.created_at)}</p><p className="break-all">服务商：{call.provider ?? "待核对"} · {call.data_categories.map(embeddingCategoryName).join("、")}</p><p>{call.source_count} 个来源 · {call.character_count} 字符 · 第 {call.attempt} 次尝试</p><p>已计 {embeddingDollars(call.charged_micro_usd)} USD · 原预留 {embeddingDollars(call.reserved_micro_usd)} USD · {call.usage_known ? `输入 ${call.input_tokens} tokens` : "用量未知，保守占账"}</p><p className="break-all text-xs text-muted-foreground">调用 {call.call_id} · 版本 {call.revision}<br/>批次 {call.batch_id} · {embeddingStateName(call.batch_state)}</p>
       {canReconcileEmbeddingCall(call) && <details><summary className="cursor-pointer">核对这次原调用费用</summary><div className="mt-3"><ReconciliationEditor call={call} disabled={disabled} onPreview={onPreview}/></div></details>}
     </article>)}{!reading.calls.length && <p className="text-sm text-muted-foreground">当前没有后台 Embedding 调用记录。</p>}{reading.next_cursor && <Button variant="outline" disabled={disabled} onClick={onMore}>读取更多调用记录</Button>}</div></details>
   </div>;
@@ -86,7 +87,7 @@ export function EmbeddingReview({ preview }: { preview: EmbeddingPreview }) {
       <p>预计费用：{typeof review.estimated_cost_micro_usd === "number" ? `${embeddingDollars(review.estimated_cost_micro_usd)} USD` : "停用保存不估算"} · 租户索引预算 {embeddingDollars(payload.index_budget_micro_usd)} USD</p>
       <p className="text-muted-foreground">估算限当前本人可读来源，实际批次分别核对和计费。默认检索仍为关键词；混合检索须按同题集实测收益决定。</p>
     </> : <><h3 className="text-base font-semibold">一次确认：核对原 Embedding 费用</h3><p className="break-all">原调用 {payload.call_id} · 第 {payload.expected_revision} 版</p><p>原计费 {embeddingDollars(Number(review.charged_micro_usd))} → 实际 {embeddingDollars(payload.actual_micro_usd)} USD · 输入 {payload.input_tokens} tokens</p><p className="break-all">凭证：{payload.evidence_ref}</p><p>仅对账原费用；不重新调用、不恢复索引、不改变原结果未知事实。</p></>}
-    <p className="text-xs text-muted-foreground">本次确认有效至 {new Date(preview.expires_at).toLocaleString("zh-CN")}。</p>
+    <p className="text-xs text-muted-foreground">本次确认有效至 {formatMoment(preview.expires_at)}。</p>
   </div>;
 }
 

@@ -13,7 +13,7 @@ Role = Literal[
     "product", "engineering", "quality", "manufacturing", "supply", "management", "other"
 ]
 # Where the app opens when no page is named (D40). Navigation only; never authority.
-DefaultHome = Literal["work", "inbox", "projects"]
+DefaultHome = Literal["work", "inbox", "projects", "cockpit"]
 
 
 class Preferences(StrictModel):

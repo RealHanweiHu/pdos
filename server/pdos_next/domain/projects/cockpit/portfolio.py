@@ -104,10 +104,16 @@ def _row(entry, *, risk_count, project_set, principal_id, resource_conflict=Fals
     project, governance = entry["project"], entry["project"]["governance"]
     timeline = governance["timeline"] if governance["stages"] else None
     update = project.get("latest_status_update")
+    baseline = rules.aware(((timeline or {}).get("baseline") or {}).get("latest_finish"))
+    forecast = rules.aware(((timeline or {}).get("forecast") or {}).get("latest_finish"))
+    actual = rules.aware((timeline or {}).get("actual"))
+    finish = actual or forecast
+    delay = max(0, (finish.date() - baseline.date()).days) if finish and baseline else None
     return {
         "project": {
             "id": project["id"],
             "name": project["name"],
+            "created_at": project.get("created_at"),
             "status": project["status"],
             "visibility": project["visibility"],
             "owner": {"id": project["owner_id"], "name": project.get("owner_name")},
@@ -126,6 +132,7 @@ def _row(entry, *, risk_count, project_set, principal_id, resource_conflict=Fals
         "health": governance["health"],
         "next_node": {
             "name": governance["next_gate_name"],
+            "delay_days": delay,
             "times": {
                 "baseline": ((timeline or {}).get("baseline") or {}).get("latest_finish"),
                 "forecast": ((timeline or {}).get("forecast") or {}).get("latest_finish"),
@@ -198,6 +205,9 @@ def cockpit(s, ctx):
     risks = _open_risks(s, ctx, keys)
     sets = _sets(s, ctx, keys)
     resource_summary, conflict_projects = _resource_conflicts(s, ctx, entries)
+    from pdos_next.domain.projects.tracking import cockpit_metrics
+
+    metrics = cockpit_metrics(s, ctx, keys)
     exceptions = _agent_exceptions(s, ctx, keys)
     rows = [
         _row(
@@ -207,7 +217,10 @@ def cockpit(s, ctx):
             principal_id=ctx.requester_id,
             resource_conflict=entry["project"]["id"] in conflict_projects,
         )
-        | {"agent_exceptions": exceptions.get(entry["project"]["id"], 0)}
+        | {
+            "agent_exceptions": exceptions.get(entry["project"]["id"], 0),
+            "metrics": metrics[UUID(entry["project"]["id"])],
+        }
         for entry in entries
     ]
     order = {rule["state"]: index for index, rule in enumerate(rules.HEALTH_RULES)}

@@ -67,18 +67,33 @@ def _matches(result, operation, args):
 
 def _observed_target(session, run, operation, args, before):
     """Never silently rebase onto a newer business revision while preparing a candidate."""
+    from pdos_next.agent.domain_bindings.primitive_facades import (
+        FACADE_TARGETS,
+        facade_tools_for,
+        resolve_call_target,
+    )
+
     if operation == WAIT and args["action"] == "create":
         if "target_id" in args:
             invalid("新建等待不传 target_id。")
         return {}
     if not isinstance(args.get("target_id"), str):
         invalid("target_id 须取本次读取的目标编号。")
+    expected_read = READS[operation]
+    allowed_tools = (expected_read, *facade_tools_for((expected_read,)))
     calls = session.scalars(select(AgentToolCall).where(
         AgentToolCall.run_id == run.id, AgentToolCall.tenant_id == run.tenant_id,
-        AgentToolCall.tool == READS[operation], AgentToolCall.state == "completed",
+        AgentToolCall.tool.in_(allowed_tools), AgentToolCall.state == "completed",
         AgentToolCall.error_code.is_(None), AgentToolCall.created_at <= before,
     ).order_by(AgentToolCall.created_at.desc(), AgentToolCall.id.desc()))
     for call in calls:
+        if call.tool in FACADE_TARGETS:
+            try:
+                canon_tool, _ = resolve_call_target(session, call)
+            except DomainError:
+                continue
+            if canon_tool != expected_read:
+                continue
         result = call.result or {}
         if (result.get("project_id") != str(run.project_id)
                 or result.get("product_id") != str(run.product_id)):

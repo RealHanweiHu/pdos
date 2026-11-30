@@ -120,8 +120,6 @@ function Team({ api, categoryId, productId, projectId, principalId }: Props) {
 
     <div className={t.summary}>
       <span><strong>{view.members.length}</strong> 名成员</span>
-      <span>空缺角色：{view.vacant_roles.length ? names(view.vacant_roles) : "无"}</span>
-      {view.roles_without_lead.length > 0 && <span>未定主责：{names(view.roles_without_lead)}</span>}
     </div>
     <ul className="workspace-rows" aria-label="团队成员">{view.members.map(member => <li key={member.member_id} className="workspace-row" data-static="">
       <span className="workspace-person" aria-hidden="true"><i style={avatarStyle(member.name)}>{member.name.slice(0, 1)}</i></span>

@@ -45,7 +45,7 @@ export type WorkTaskChange = WorkRef & {
  required_actors:string[]; reads:WorkRead[]; receipt_id:string;applied_receipt_id:string|null;
  history:{actor_id:string;revision:number;decision:string;reason:string;receipt_id:string}[];
 };
-export type ProjectWorkView = { change_requests?:WorkTaskChange[]; project: { framework_bound?: boolean; id: string; revision: number; name: string; owner_id: string; visibility: string }; product_revision: number; members: { id: string; name: string; can_write: boolean }[]; tasks: WorkTask[]; commitments: WorkCommitment[]; updates: WorkStatus[]; g0_open_items?: WorkG0OpenItem[]; as_of: string };
+export type ProjectWorkView = { change_requests?:WorkTaskChange[]; project: { framework_bound?: boolean; id: string; revision: number; name: string; owner_id: string; visibility: string }; product_revision: number; members: { id: string; name: string; can_write: boolean; team_roles?: string[] | null }[]; task_roles?: Record<string, { key: string; name: string }>; tasks: WorkTask[]; commitments: WorkCommitment[]; updates: WorkStatus[]; g0_open_items?: WorkG0OpenItem[]; as_of: string };
 export const workOperations = ["work.task.create", "work.task.assign", "work.task.revise", "work.task.accept", "work.commitment.accept", "work.task.start", "work.task.submit", "work.task.review", "work.status_update.create"] as const;
 export type WorkOperation = typeof workOperations[number];
 export const workOperationNames: Record<WorkOperation, string> = { "work.task.create": "新建任务", "work.task.assign": "分派任务", "work.task.revise": "修改或取消任务", "work.task.accept": "接受任务", "work.commitment.accept": "承诺完成日期", "work.task.start": "开始任务", "work.task.submit": "提交成果", "work.task.review": "验收成果", "work.status_update.create": "发布周报" };

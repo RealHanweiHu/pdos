@@ -6,7 +6,7 @@ Run never reached stays ``pending`` on the closed Run, and the page offers it as
 next message of the conversation.
 """
 
-from sqlalchemy import select
+from sqlalchemy import Text, cast, select
 
 from pdos_next.core.service import digest
 from pdos_next.errors import DomainError
@@ -90,6 +90,20 @@ def unread(session, run_id, seen):
         and isinstance(row.answers.get("text"), str)
         and digest(row.answers) == row.payload_digest
     ]
+
+
+def applied_inputs(session, run_ids):
+    """Read committed human messages that this same run actually consumed, once per input."""
+    applied = select(AgentEvent.id).where(
+        AgentEvent.run_id == AgentInput.run_id,
+        AgentEvent.body["type"].astext == APPLIED,
+        AgentEvent.body["input_ids"].bool_op("?")(cast(AgentInput.id, Text)),
+    ).exists()
+    rows = session.scalars(select(AgentInput).where(
+        AgentInput.run_id.in_(run_ids), AgentInput.answers["type"].astext == KIND, applied,
+    ).order_by(AgentInput.created_at, AgentInput.id))
+    return [row for row in rows if isinstance(row.answers.get("text"), str)
+            and digest(row.answers) == row.payload_digest]
 
 
 def view(session, run):

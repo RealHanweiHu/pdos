@@ -3,6 +3,7 @@
 /* D648: what the person answered to 小Pai's questions, as the server recorded it (run.answers).
    A clicked option used to leave no trace in the thread; it now stays as the person's own message,
    with the question it answers. The server gives the clicked option's label or the typed text. */
+import { formatMoment } from "@/lib/format-time";
 import { PaiMessage } from "./pai-conversation";
 import styles from "./pai-conversation.module.css";
 
@@ -15,6 +16,6 @@ export function PaiAnswers({ answers }: { answers?: RunAnswer[] | null }) {
         {item.question && <dt className={styles.steerNote}>{item.question}</dt>}
         <dd className="m-0 whitespace-pre-wrap break-words">{item.answer}</dd>
       </div>)}</dl>
-      <p className={styles.steerNote}>答复小Pai 的提问 · <time dateTime={set.answered_at}>{new Date(set.answered_at).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}</time></p>
+      <p className={styles.steerNote}>答复小Pai 的提问 · <time dateTime={set.answered_at}>{formatMoment(set.answered_at)}</time></p>
     </PaiMessage>)}</>;
 }

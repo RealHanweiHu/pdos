@@ -54,6 +54,7 @@ git show archive/pre-restructure-2026-11-01:docs/design/<文件名>
 | [v1.1 UI 重设计稿](2026-10-13-pdos-v1.1-ui-mockup.html) | 多轮迭代至 v4.1，演示数据 |
 | [UI 契约补遗](2026-10-17-pdos-v1.1-ui-contract-addendum.md) | A/B/C 三类界面决定，B/C 已并入 v1.1 |
 | [完整体验候选](2026-10-23-pdos-full-product-ui-candidate.md) | 供预览选择的本地合成原型 |
+| [角色冷启动与首次使用指引](2026-11-30-role-cold-start-onboarding-design.md) | v0.1，Claude 按决策权定稿（[P230](2026-10-08-pdos-next-design-confirmation.md#p230)，恢复 D90）；第一期已完成本地闭环（`s0_0957`），第二期待试点反馈 |
 
 ## 五、待用户裁决
 

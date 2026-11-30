@@ -1,4 +1,5 @@
 "use client";
+import { formatMoment } from "@/lib/format-time";
 import { useProfessionalSelection } from "@/features/projects/professional-target";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -11,7 +12,7 @@ import type { ProfessionalAuthority } from "@/lib/verification-professional";
 import { blankLaunchWork, blankLaunchRunWork, blankLocalLaunch, emptyLaunch, launchAuthority, launchCapability, launchCapabilityKeys, launchError, launchEvent, launchFactMatches, launchNames, launchPlanPayload, launchReads, launchRecord, launchReference, launchRefKey, launchRunPayload, launchRunDraftKey, launchStable, launchSyntheticAuthority, makeLaunchCommand, readLaunchBuild, restoreLaunch, validLaunchInputs, validLaunchPreview, validLaunchReceipt, type LaunchApi, type LaunchEventDraft, type LaunchList, type LaunchOperation, type LaunchPreview, type LaunchWork, type LaunchRunWork, type LocalLaunch, type PendingLaunch } from "@/features/builds/lib/build-launch-view";
 
 const syntheticWarning = "演练数据，不代表真实测试或资质。";
-const time = (value: unknown): string => typeof value === "string" && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleString("zh-CN", { hour12: false }) : "未记录";
+const time = (value: unknown): string => typeof value === "string" && Number.isFinite(Date.parse(value)) ? formatMoment(value) : "未记录";
 const stateNames: Record<string, string> = { reported: "结果已全部返回", results_pending: "待复核", reviewed: "已复核", disposed: "已处置", available: "可分配", none: "不占用资源、不消耗样件", stage_formal_and_sample_use_in_caller_uow: "开测时一并保存资源占用和样件使用", staged_in_caller_uow: "随本次操作一并保存", accepted: "已接收", scheduled: "已承诺，未开测", executing: "已开测", planned: "已计划，未开测", running: "已开测", ready: "已就绪", hold: "实物暂缓", unknown: "未知", reserved: "已预约或占用", consumed: "已使用或已消耗", current: "依据有效", needs_recheck: "依据需重新确认", synthetic: "演练数据", real: "真实数据", server_on_save: "提交时记录", tentative: "意向，未正式占用", formal: "已正式占用", released: "已释放", cancelled: "已取消", UNKNOWN: "未知，不能开测", BLOCKED: "有阻塞，不能开测", READY: "条件已满足", PASS: "通过", FAIL: "未通过" };
 const kindNames: Record<string, string> = { equipment: "设备", fixture: "治具", person: "人员", line: "线体", tooling: "工装", quality: "品质", test: "测试执行", manufacturing: "制造", engineering: "工程" };
 function Refs({ refs, sources }: { refs: DefinitionReference[]; sources: DefinitionSource[] }) { return <div className="space-y-3">{refs.map(ref => <blockquote key={launchRefKey(ref)} className="border-l-2 border-primary pl-3 text-sm [overflow-wrap:anywhere]"><p className="font-medium">{sources.find(row => row.id === ref.artifact_id)?.title ?? "资料（名称未知）"} · v{ref.expected_revision} · 第 {ref.line} 行{originalLocation(sources.find(row => row.id === ref.artifact_id), ref.line) && ` · ${originalLocation(sources.find(row => row.id === ref.artifact_id), ref.line)}`}</p><p className="mt-1 whitespace-pre-wrap">{ref.quote}</p></blockquote>)}</div>; }

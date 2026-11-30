@@ -70,8 +70,8 @@ async function select(env, name = "合成轮次 5") { const found = elements(env
 
 test("list loading, partial reads and a genuinely empty list stay distinct; no Build is selected automatically", async t => {
   const env = environment(t); assert.match(env.html(), /正在读取…/); assert.equal(env.calls.length, 1); await ready(env, list([], 2, true));
-  assert.match(env.html(), /另有 2 条记录你无权查看/); assert.match(env.html(), /部分记录未显示/); assert.doesNotMatch(env.html(), /还没有 Build/); assert.equal(env.calls.length, 1);
-  await click(env, "刷新"); await ready(env, list([])); assert.match(env.html(), /还没有 Build/); assert.ok(env.calls.every(call => call.body === undefined));
+  assert.match(env.html(), /另有 2 条记录你无权查看/); assert.match(env.html(), /部分记录未显示/); assert.doesNotMatch(env.html(), /还没有试制轮次/); assert.equal(env.calls.length, 1);
+  await click(env, "刷新"); await ready(env, list([])); assert.match(env.html(), /还没有试制轮次/); assert.ok(env.calls.every(call => call.body === undefined));
 });
 test("Builds retain precise planned quantities, fixed configurations and purpose; tests are read only after an explicit selection", async t => {
   const env = environment(t); await ready(env); assert.equal(env.calls.length, 1);
@@ -104,7 +104,7 @@ test("principal/category/product/project/refresh identity changes hide old priva
 });
 test("refresh hides old detail immediately and ignores a late test response, while list failures remain retryable unknown", async t => {
   const env = environment(t); await ready(env); await select(env); const late = env.pending("verification-results"); await click(env, "刷新"); assert.doesNotMatch(env.html(), /工程配置|试制轮次摘要/);
-  env.respond(late, tests()); env.reject(env.pending("/builds?"), new Error("合成列表读取失败")); await env.flush(); assert.match(env.html(), /合成列表读取失败/); assert.doesNotMatch(env.html(), /还没有 Build|合成固定测试请求/);
+  env.respond(late, tests()); env.reject(env.pending("/builds?"), new Error("合成列表读取失败")); await env.flush(); assert.match(env.html(), /合成列表读取失败/); assert.doesNotMatch(env.html(), /还没有试制轮次|合成固定测试请求/);
   await click(env, "重试"); await ready(env); assert.match(env.html(), /合成轮次 5/); assert.equal(env.calls.filter(call => call.route.includes("verification-results")).length, 1);
 });
 

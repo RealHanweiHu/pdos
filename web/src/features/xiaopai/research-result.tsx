@@ -1,3 +1,4 @@
+import { formatMoment } from "@/lib/format-time";
 type Row = { row_id: string; snapshot_id: string; brand?: string; model?: string; value?: unknown; unit?: string; condition?: string; quote: string; locator: string; status: string };
 type Source = { id: string; title: string; final_url: string; retrieved_at: string; status: string };
 type Coverage = { task_key: string; searches: unknown[]; reads: { error?: unknown }[]; unread_urls: string[]; unread_locations: unknown[]; accepted_rows: number; rejected_rows: number };
@@ -31,7 +32,7 @@ export function ResearchResult({ value }: { value: unknown }) {
     {sources.length === 0 && <p className="text-sm">尚未读到可引用来源，请查看下方未完成说明。</p>}
     <ul className="space-y-2">{sources.map(source => <li key={source.id} className="min-w-0 break-words text-sm">
       {href(source.final_url) ? <a href={href(source.final_url)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{source.title || source.final_url}</a> : <span>{source.title || "来源地址暂不可核对"}</span>}
-      <p className="subtle">{labels[source.status] ?? "状态待核对"} · 读取于 <time dateTime={source.retrieved_at}>{source.retrieved_at.replace("T", " ").replace("+00:00", " UTC")}</time></p>
+      <p className="subtle">{labels[source.status] ?? "状态待核对"} · 读取于 <time dateTime={source.retrieved_at}>{formatMoment(source.retrieved_at, { form: "long", empty: source.retrieved_at })}</time></p>
     </li>)}</ul>
     {rows.length > 0 && <details><summary className="cursor-pointer text-sm">查看逐字核对片段</summary><ul className="mt-3 space-y-3">{rows.map(row => <li key={row.row_id} className="min-w-0 text-sm">
       <p className="break-words font-medium">{[row.brand, row.model].filter(Boolean).join(" · ") || "未确定品牌 / 型号"}{row.value != null && ` · ${String(row.value)} ${row.unit ?? ""}`}</p>

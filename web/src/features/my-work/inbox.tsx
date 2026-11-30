@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Archive,
@@ -65,12 +66,7 @@ type Segment = "mine" | "other";
 type FollowFeed = "projects" | "changes" | "summaries" | "digest";
 const followFeeds: [FollowFeed, string][] = [["projects", "项目进展"], ["changes", "关注事项"], ["summaries", "工作摘要"], ["digest", "关注摘要"]];
 const time = (value: string) =>
-  new Date(value).toLocaleString("zh-CN", {
-    month: "numeric",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  formatMoment(value);
 export function Inbox(props: Props) {
   return <ScopedInbox key={props.principalId} {...props} />;
 }

@@ -310,6 +310,29 @@ class WorkerDied(BaseException):
     """Leaves the attempt as a killed worker would: no settlement, no error handling."""
 
 
+def test_worker_lost_during_resend_backoff_continues_the_decided_attempt(setup, monkeypatch):
+    def die_during_backoff(_seconds):
+        raise WorkerDied()
+
+    monkeypatch.setattr("pdos_next.agent.governance.gateway.sleep", die_during_backoff)
+    stack = prepare(setup, monkeypatch, [_cut_off, final()])
+
+    async def body(context):
+        run_id = await context.start()
+        result = await context.result(run_id)
+        history, = await context.histories(run_id)
+        await context.replay(history)
+        return run_id, result, history
+
+    run_id, result, history = serve(stack, body)
+    saved = harness.row(setup, run_id)
+    assert result["status"] == saved.state == "completed"
+    assert stack.client.calls == 2 and saved.held_tokens == 0
+    assert saved.calls.count(("model", "failed")) == saved.calls.count(("model", "completed")) == 1
+    assert saved.events.count("model_resent") == 1
+    assert "reconcile_xiaopai_run" not in harness.scheduled(history)
+
+
 def test_worker_lost_after_the_request_was_sent_is_reconciled_not_resent(setup, monkeypatch):
     def die(_client):
         raise WorkerDied()

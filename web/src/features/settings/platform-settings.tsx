@@ -13,6 +13,7 @@ import { ConnectedProviderAgreements } from "./model-configuration/provider-agre
 import { ConnectedAutomationRules } from "./automation-rules";
 import { DingTalkSettings } from "./dingtalk-settings";
 import { PersonalPreferences } from "./personal-preferences";
+import { GettingStartedRestore } from "@/features/my-work/getting-started";
 import { PersonalMemory } from "./personal-memory";
 import { MemoryPolicySettings } from "./memory-policy-settings";
 import { SkillRevisions } from "./skill-revisions";
@@ -35,7 +36,7 @@ function Retained({ active, children }: { active: boolean; children: ReactNode }
 }
 function Members({ categoryId }: { categoryId: string }) {
   const [attempt, setAttempt] = useState(0);
-  const [reading, setReading] = useState<{ rows: MemberRow[]; projects: number; unavailable: number; error: string } | null>(null);
+  const [reading, setReading] = useState<{ rows: MemberRow[]; projects: number; elsewhere: number; unavailable: number; error: string } | null>(null);
   useEffect(() => {
     let active = true;
     void (async () => {
@@ -49,9 +50,9 @@ function Members({ categoryId }: { categoryId: string }) {
         const projects: ProjectRef[] = (portfolio?.projects ?? []).filter(entry => entry.category.id === categoryId)
           .map(entry => ({ id: entry.project.id, name: entry.project.name, categoryId, productId: entry.product.id }));
         const { teams, unavailable } = await readTeams(browserApi, projects);
-        if (active) setReading({ rows: memberRows(participants.items, teams), projects: projects.length, unavailable: unavailable + (portfolio ? portfolio.readErrors.length : 1), error: "" });
+        if (active) setReading({ rows: memberRows(participants.items, teams), projects: projects.length, elsewhere: (portfolio?.projects.length ?? 0) - projects.length, unavailable: unavailable + (portfolio ? portfolio.readErrors.length : 1), error: "" });
       } catch (error) {
-        if (active) setReading({ rows: [], projects: 0, unavailable: 0, error: error instanceof Error ? error.message : "成员暂不可读。" });
+        if (active) setReading({ rows: [], projects: 0, elsewhere: 0, unavailable: 0, error: error instanceof Error ? error.message : "成员暂不可读。" });
       }
     })();
     return () => { active = false; };
@@ -66,7 +67,8 @@ function Members({ categoryId }: { categoryId: string }) {
     </tr>)}</tbody></table></div>
     {!reading.rows.length && <p className={styles.note}>当前没有可展示的成员。</p>}
     {reading.unavailable > 0 && <p className={styles.note} role="status">有 {reading.unavailable} 处项目团队暂不可读，以上责任可能不完整。<Button size="xs" variant="ghost" onClick={() => setAttempt(n => n + 1)}>重新读取</Button></p>}
-    <p className={styles.note}>责任来自你当前可读的 {reading.projects} 个项目的团队与角色目录；角色名称不授予权限，具体办理按当前授权。成员与角色在项目“更多 → 团队”中调整。</p>
+    {/* U18: say whose list this is, and where the projects are when this category has none. */}
+    <p className={styles.note}>这里只列上方所选品类的成员，不是工作区的全部账户。责任取自这个品类下你能看到的 {reading.projects} 个项目的团队{reading.projects === 0 && reading.elsewhere > 0 ? `；你能看到的 ${reading.elsewhere} 个项目都在别的品类，请在上方切换品类查看` : ""}。角色名称不授予权限，成员与角色在项目“更多 → 团队”里调整。</p>
   </>;
 }
 
@@ -107,7 +109,7 @@ export function PlatformSettings({ categories, initialCategoryId, principalId, p
   return <section className={styles.page} aria-label="设置">
     <div className="workspace-page-heading"><div><h1>{settingsSections(administrator).flatMap(section => section.items).find(([id]) => id === tab)?.[1] ?? "设置"}</h1></div></div>
     <nav className={styles.tabs} aria-label="设置视图">{settingsSections(administrator).flatMap(section => section.items).map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => chooseSettingsSection(id)}>{label}</button>)}</nav>
-    <div hidden={tab !== "preferences"} className={styles.retained}>{preferences}<PersonalPreferences key={principalId}/><PersonalMemory key={`memory:${principalId}`}/><DingTalkSettings key={`dingtalk:${principalId}`} principalId={principalId}/></div>
+    <div hidden={tab !== "preferences"} className={styles.retained}>{preferences}<PersonalPreferences key={principalId}/><GettingStartedRestore key={`guide:${principalId}`} api={browserApi}/><PersonalMemory key={`memory:${principalId}`}/><DingTalkSettings key={`dingtalk:${principalId}`} principalId={principalId}/></div>
     {administrator && <Retained active={tab === "accounts"}><AccountManagement key={`accounts:${principalId}`}/></Retained>}
     <Retained active={tab === "calendar"}><WorkCalendarSettings key={`calendar:${principalId}`}/></Retained>
     <Retained active={tab === "roles"}><RoleCatalogSettings key={`roles:${principalId}`}/></Retained>

@@ -8,12 +8,13 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from pdos_next.agent.domain_bindings.primitive_facades import resolve_call_target
 from pdos_next.agent.enterprise_search import assistant_ledger as ledger
 from pdos_next.agent.enterprise_search.assistant_inheritance import page
 from pdos_next.agent.enterprise_search.assistant_schemas import CitationsInput
 from pdos_next.agent.enterprise_search.assistant_sources import human_snapshot
-from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.agent.kernel.types import ModelTurn, ToolCall
+from pdos_next.agent.session.models import AgentRun, AgentToolCall
 from pdos_next.core.models import Artifact
 from pdos_next.errors import DomainError
 from pdos_next.providers.types import ProviderUsage
@@ -38,6 +39,9 @@ class FollowupClient(SyntheticClient):
         if not values:
             name = "assistant.extract" if self.citation else "assistant.citations.read"
             arguments = {"citation_ids": [self.citation]} if self.citation else self.selector or {}
+            if name == "assistant.citations.read" and "workspace.inspect" in names:
+                name = "workspace.inspect"
+                arguments = {"kind": "assistant_citations", "params": arguments}
         else:
             assert values[-1]["items"], values[-1]
             name, arguments = (
@@ -91,7 +95,7 @@ def test_frozen_child_citation_extracts_without_search_and_replays_without_infer
         calls = session.scalars(
             select(AgentToolCall).where(AgentToolCall.run_id == child.run_id)
         ).all()
-        assert not any(call.tool == "assistant.search" for call in calls)
+        assert all(resolve_call_target(session, call)[0] != "assistant.search" for call in calls)
         extracted = next(call for call in calls if call.tool == "assistant.extract")
         previous = deepcopy(extracted.result)
         fixed = ledger.issued(session, child)[ref["citation_id"]]

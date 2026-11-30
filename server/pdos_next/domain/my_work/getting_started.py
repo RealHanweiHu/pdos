@@ -1,0 +1,754 @@
+"""Role cold-start guide (D90, P230): steps computed from current facts on every read.
+
+Nothing here is a business fact or authority. A step is "done" only while its fact holds
+under the reader's own RLS; the only stored data is the person's own UI state (welcome
+seen, dismissed tracks). Every action opens an existing formal entry, whose tier and
+permission checks are unchanged. No model call happens on any path.
+
+All five Phase-1 tracks live here in design §3.6 order:
+admin -> product -> project_owner -> member -> management.
+"""
+
+from typing import Literal
+from urllib.parse import urlencode
+
+from pydantic import Field, model_validator
+from sqlalchemy import exists, func, select, text
+
+from pdos_next.agent.model_configuration.persistence import (
+    ModelConfigurationHead,
+    ModelConfigurationVersion,
+)
+from pdos_next.agent.session.models import AgentRun, ValidationBudget
+from pdos_next.core.clock import now
+from pdos_next.core.database import require_context
+from pdos_next.core.models import (
+    AccountInvitation,
+    Category,
+    Grant,
+    Principal,
+    WorkspaceInvite,
+)
+from pdos_next.core.request_proof import authority_current
+from pdos_next.core.schema_base import StrictModel
+from pdos_next.core.service import digest
+from pdos_next.domain.automations.models import AutomationRuleCurrent, AutomationRuleVersion
+from pdos_next.domain.categories.preproject.category_models import (
+    KnowledgeCurrent,
+    ParameterCurrent,
+)
+from pdos_next.domain.categories.preproject.models import Proposal, ProposalSubmission
+from pdos_next.domain.my_work.onboarding_models import PersonalOnboarding
+from pdos_next.domain.my_work.preference_models import PersonalPreference
+from pdos_next.domain.my_work.preference_schemas import Preferences
+from pdos_next.domain.projects.models import PlanRevision, Project
+from pdos_next.domain.projects.npi.models import FrameworkRevision
+from pdos_next.domain.projects.team.models import ProjectMember
+from pdos_next.domain.projects.work.models import WorkTaskCurrent, WorkTaskVersion
+from pdos_next.domain.projects.work.status_cadence import batch_cadence_states
+from pdos_next.errors import DomainError
+
+TRACKS = ("admin", "product", "project_owner", "member", "management")
+TRACK_TITLES = {
+    "admin": "工作区管理员起步",
+    "product": "产品经理起步",
+    "project_owner": "项目负责起步",
+    "member": "项目成员起步",
+    "management": "管理者起步",
+}
+Track = Literal["admin", "product", "project_owner", "member", "management"]
+LEVELS = {"product_management": "产品管理", "edit": "可编辑", "read": "只读"}
+
+
+class OnboardingAction(StrictModel):
+    expected_revision: int = Field(ge=0, le=2147483646, strict=True)
+    action: Literal["welcome_seen", "dismiss_track", "restore"]
+    track: Track | None = None
+
+    @model_validator(mode="after")
+    def track_only_for_dismiss(self):
+        if (self.action == "dismiss_track") != (self.track is not None):
+            raise ValueError("Only dismiss_track names a track")
+        return self
+
+
+def _identity(session, ctx):
+    require_context(session, ctx)
+    if (ctx.actor_id != ctx.requester_id or ctx.category_id is not None
+            or ctx.run_id is not None or ctx.agent_run_id is not None):
+        raise DomainError("FORBIDDEN_SCOPE", "起步指引只对本人账户显示。", 403)
+    person = session.scalar(select(Principal).where(
+        Principal.tenant_id == ctx.tenant_id, Principal.id == ctx.requester_id,
+        Principal.active.is_(True), Principal.kind == "human",
+    ))
+    if person is None:
+        raise DomainError("FORBIDDEN_SCOPE", "当前本人账户不可用。", 403)
+    return person
+
+
+def _row(session, ctx):
+    return session.scalar(select(PersonalOnboarding).where(
+        PersonalOnboarding.tenant_id == ctx.tenant_id,
+        PersonalOnboarding.owner_id == ctx.requester_id,
+    ))
+
+
+def _preferences(session, ctx):
+    row = session.scalar(select(PersonalPreference).where(
+        PersonalPreference.tenant_id == ctx.tenant_id,
+        PersonalPreference.owner_id == ctx.requester_id,
+    ))
+    return Preferences.model_validate(row.body) if row else Preferences()
+
+
+def _access(session, ctx, person):
+    """Current own grants on active categories, oldest category first."""
+    rows = session.execute(
+        select(Category, Grant)
+        .join(Grant, (Grant.tenant_id == Category.tenant_id) & (Grant.category_id == Category.id))
+        .where(Grant.tenant_id == ctx.tenant_id, Grant.principal_id == person.id,
+               Category.status == "active")
+        .order_by(Category.created_at, Category.id)
+    ).all()
+    at = now()
+    return [(category, grant) for category, grant in rows
+            if authority_current([(person, grant)], at)]
+
+
+def _pai_status(session, ctx, person, *, administrator=False):
+    """Read-only model + personal budget check under caller RLS; zero LLM calls (OB-2)."""
+    version = session.scalar(
+        select(ModelConfigurationVersion)
+        .join(ModelConfigurationHead,
+              (ModelConfigurationHead.tenant_id == ModelConfigurationVersion.tenant_id)
+              & (ModelConfigurationHead.revision == ModelConfigurationVersion.revision))
+        .where(ModelConfigurationVersion.tenant_id == ctx.tenant_id)
+    )
+    if version is None or not version.enabled:
+        return {
+            "ready": False,
+            "state": "model_disabled",
+            "label": "小Pai 暂未开通",
+            "reason": (
+                "当前工作区还没有启用默认模型，请先在「设置 → 小Pai与模型」配置并启用。"
+                if administrator
+                else "当前工作区还没有启用默认模型，请联系管理员开通；其他工作可以先手动办理。"
+            ),
+        }
+    budget = session.scalar(
+        select(ValidationBudget)
+        .where(ValidationBudget.tenant_id == ctx.tenant_id,
+               ValidationBudget.requester_id == person.id,
+               ValidationBudget.active.is_(True))
+        .order_by(ValidationBudget.created_at.desc(), ValidationBudget.id)
+        .limit(1)
+    )
+    if budget is None:
+        return {
+            "ready": False,
+            "state": "budget_missing",
+            "label": "小Pai 暂未开通",
+            "reason": (
+                "你还没有可用的个人模型预算，请在「设置 → 小Pai与模型 → 预算与用量」开通。"
+                if administrator
+                else "你还没有可用的个人模型预算，请联系管理员开通；其他工作可以先手动办理。"
+            ),
+        }
+    exhausted = not budget.development_unlimited and (
+        budget.calls >= budget.call_limit
+        or budget.held_micro_usd + budget.spent_micro_usd >= budget.limit_micro_usd
+        or budget.held_input_tokens + budget.used_input_tokens >= budget.input_token_limit
+        or budget.held_output_tokens + budget.used_output_tokens >= budget.output_token_limit
+    )
+    if exhausted:
+        return {
+            "ready": False,
+            "state": "budget_exhausted",
+            "label": "小Pai 额度已用完",
+            "reason": (
+                "你的个人模型预算已用完，请在「设置 → 小Pai与模型 → 预算与用量」调整额度。"
+                if administrator
+                else "你的个人模型预算已用完，请联系管理员调整额度；其他工作可以先手动办理。"
+            ),
+        }
+    return {"ready": True, "state": "ready", "label": "小Pai 已就绪", "reason": None}
+
+
+def _level(grant):
+    return "product_management" if grant.product_manager else "edit" if grant.can_write else "read"
+
+
+def _href(**params):
+    return "?" + urlencode(params)
+
+
+def _project_href(project_id, category_id, product_id, view):
+    return _href(
+        area="cockpit",
+        category=str(category_id),
+        product=str(product_id),
+        project=str(project_id),
+        projectView=view,
+    )
+
+
+def _step(key, title, why, state, *, reason=None, action=None, pai=None, pai_ready=True):
+    return {"key": key, "title": title, "why": why, "state": state, "reason": reason,
+            "action": action, "pai": pai if state != "done" and pai_ready else None}
+
+
+def _reviewer_available(session, ctx, proposal):
+    """Mirror of the G0 participants rule (P27): another product manager, or pilot self-review."""
+    from pdos_next.agent.governance.skill_qualification import is_pilot
+
+    if is_pilot(session, ctx.tenant_id):
+        return True
+    at = now()
+    rows = session.execute(
+        select(Principal, Grant)
+        .join(Grant, (Grant.tenant_id == Principal.tenant_id)
+              & (Grant.principal_id == Principal.id))
+        .where(Grant.tenant_id == ctx.tenant_id, Grant.category_id == proposal.category_id,
+               Grant.product_manager.is_(True), Principal.kind == "human",
+               Principal.id != proposal.owner_id)
+    ).all()
+    return any(authority_current([(person, grant)], at) for person, grant in rows)
+
+
+def _has_category_peer(session, ctx, category_id, person_id):
+    at = now()
+    rows = session.execute(
+        select(Principal, Grant)
+        .join(Grant, (Grant.tenant_id == Principal.tenant_id)
+              & (Grant.principal_id == Principal.id))
+        .where(Grant.tenant_id == ctx.tenant_id, Grant.category_id == category_id,
+               Principal.kind == "human", Principal.id != person_id)
+    ).all()
+    return any(authority_current([(person, grant)], at) for person, grant in rows)
+
+
+def admin_track(session, ctx, person, access, *, administrator, pai_status):
+    if not administrator:
+        return None
+    at = now()
+    has_framework = bool(session.scalar(select(exists().where(
+        FrameworkRevision.tenant_id == ctx.tenant_id,
+        FrameworkRevision.state == "published",
+    ))))
+    human_count = session.scalar(
+        select(func.count()).select_from(Principal).where(
+            Principal.tenant_id == ctx.tenant_id,
+            Principal.kind == "human",
+            Principal.active.is_(True),
+        )
+    ) or 0
+    pending_invite = False
+    if human_count < 2:
+        # Column-level grants forbid reading token_hash on invite tables (P228); select id only.
+        pending_invite = bool(session.scalar(select(
+            exists(select(WorkspaceInvite.id).where(
+                WorkspaceInvite.tenant_id == ctx.tenant_id,
+                WorkspaceInvite.revoked_at.is_(None),
+                WorkspaceInvite.expires_at > at,
+                WorkspaceInvite.used_count < WorkspaceInvite.max_uses,
+            )) | exists(select(AccountInvitation.id).where(
+                AccountInvitation.tenant_id == ctx.tenant_id,
+                AccountInvitation.purpose == "invite",
+                AccountInvitation.used_at.is_(None),
+                AccountInvitation.revoked_at.is_(None),
+                AccountInvitation.expires_at > at,
+            ))
+        )))
+
+    focus = access[0][0] if access else None
+    pm_count = 0
+    if focus is not None:
+        pm_rows = session.execute(
+            select(Principal, Grant)
+            .join(Grant, (Grant.tenant_id == Principal.tenant_id)
+                  & (Grant.principal_id == Principal.id))
+            .where(Grant.tenant_id == ctx.tenant_id, Grant.category_id == focus.id,
+                   Grant.product_manager.is_(True), Principal.kind == "human")
+        ).all()
+        pm_count = sum(1 for p, g in pm_rows if authority_current([(p, g)], at))
+
+    steps = [
+        _step(
+            "pai_ready", "确认小Pai 可用",
+            "启用默认模型并开通个人预算后，同事才能让小Pai 调研、起草和整理进展。",
+            "done" if pai_status["ready"] else "ready",
+            reason=None if pai_status["ready"] else pai_status["reason"],
+            action={"href": _href(area="settings", settings="pai"), "label": "配置小Pai"},
+        ),
+        _step(
+            "publish_framework", "选定 NPI 流程",
+            "发布品类 NPI 框架后，新项目可一键采用标准计划（发布是你的具名决定）。",
+            "done" if has_framework else "ready",
+            action={"href": _href(area="settings", settings="frameworks"),
+                    "label": "打开 NPI 框架"},
+        ),
+    ]
+    if human_count >= 2:
+        steps.append(_step("invite_colleague", "邀请同事",
+                           "生成团队邀请链接或单人邀请，同事加入后即可按品类权限协作。", "done"))
+    elif pending_invite:
+        steps.append(_step(
+            "invite_colleague", "邀请同事",
+            "生成团队邀请链接或单人邀请，同事加入后即可按品类权限协作。", "waiting",
+            reason="邀请链接已发出，同事完成注册后即可一起协作。",
+            action={"href": _href(area="settings", settings="accounts"), "label": "查看邀请"},
+        ))
+    else:
+        steps.append(_step(
+            "invite_colleague", "邀请同事",
+            "生成团队邀请链接或单人邀请，同事加入后即可按品类权限协作。", "ready",
+            action={"href": _href(area="settings", settings="accounts"), "label": "去邀请同事"},
+        ))
+
+    if pm_count >= 2:
+        steps.append(_step("g0_reviewer", "安排立项评审人",
+                           "G0 立项评审需要由另一位有产品管理权限的同事具名批准（P27）。", "done"))
+    elif human_count < 2:
+        steps.append(_step(
+            "g0_reviewer", "安排立项评审人",
+            "G0 立项评审需要由另一位有产品管理权限的同事具名批准（P27）。",
+            "waiting", reason="先邀请至少一位同事加入工作区，再为其授予产品管理权限。",
+        ))
+    elif focus is not None:
+        steps.append(_step(
+            "g0_reviewer", "安排立项评审人",
+            "G0 立项评审需要由另一位有产品管理权限的同事具名批准（P27）。", "ready",
+            action={"href": _href(area="category", category=str(focus.id)),
+                    "label": "打开品类成员"},
+        ))
+    else:
+        steps.append(_step("g0_reviewer", "安排立项评审人",
+                           "G0 立项评审需要由另一位有产品管理权限的同事具名批准（P27）。",
+                           "waiting", reason="先创建或加入一个品类，再安排评审人。"))
+    return {"key": "admin", "title": TRACK_TITLES["admin"], "steps": steps}
+
+
+def product_track(session, ctx, person, access, *, pai_ready=True):
+    managed = [category for category, grant in access if grant.product_manager]
+    if not managed:
+        return None
+    ids = [category.id for category in managed]
+    focus = next((c for c in managed if c.owner_id == person.id), managed[0])
+    materials = session.scalar(select(
+        exists().where(KnowledgeCurrent.tenant_id == ctx.tenant_id,
+                       KnowledgeCurrent.category_id.in_(ids),
+                       KnowledgeCurrent.kind.in_(("competitor", "voice")),
+                       KnowledgeCurrent.status == "active")
+        | exists().where(ParameterCurrent.tenant_id == ctx.tenant_id,
+                         ParameterCurrent.category_id.in_(ids))
+    ))
+    proposals = session.execute(
+        select(Proposal.id, Proposal.category_id, Proposal.title, Proposal.status,
+               Proposal.owner_id)
+        .where(Proposal.tenant_id == ctx.tenant_id, Proposal.owner_id == person.id)
+        .order_by(Proposal.created_at.desc(), Proposal.id)
+    ).all()
+    submitted = session.scalar(select(exists().where(
+        ProposalSubmission.tenant_id == ctx.tenant_id, ProposalSubmission.owner_id == person.id,
+    )))
+    category_href = _href(area="category", category=str(focus.id))
+    steps = [
+        _step(
+            "category_materials", "给品类补第一批资料",
+            "竞品、用户声音和规格字典是起草提案的底稿。",
+            "done" if materials else "ready",
+            action={"href": category_href, "label": "打开品类"},
+            pai={"kind": "category", "category_id": str(focus.id), "category_name": focus.name,
+                 "prompt": f"请帮我调研{focus.name}的公开竞品，整理成可核对的竞品记录；"
+                           "不确定的信息保留待补充。"},
+            pai_ready=pai_ready,
+        ),
+        _step(
+            "first_proposal", "起草第一份立项提案",
+            "提案回答值不值得做、做成什么样；先私有保存，随时可改。",
+            "done" if proposals else "ready",
+            action={"href": _href(area="category", category=str(focus.id), focus="proposals"),
+                    "label": "新建提案"},
+            pai={"kind": "proposal", "category_id": str(focus.id), "category_name": focus.name,
+                 "prompt": "请先读取当前品类的竞品、用户声音和规格字典，结合主要场景起草一份"
+                           "私有立项提案。缺失信息先问我，提供可编辑候选，确认后保存。"},
+            pai_ready=pai_ready,
+        ),
+    ]
+    if submitted:
+        steps.append(_step("first_g0_submit", "提交 G0 立项评审",
+                           "评审人具名批准后才会建项目。", "done"))
+    else:
+        pending = next((row for row in proposals if row.status in {"draft", "returned"}), None)
+        if pending is None:
+            steps.append(_step("first_g0_submit", "提交 G0 立项评审",
+                               "评审人具名批准后才会建项目。", "waiting",
+                               reason="先起草一份立项提案。"))
+        elif not _reviewer_available(session, ctx, pending):
+            category = next((c for c, _ in access if c.id == pending.category_id), None)
+            owner_is_me = category is not None and category.owner_id == person.id
+            steps.append(_step(
+                "first_g0_submit", "提交 G0 立项评审", "评审人具名批准后才会建项目。", "waiting",
+                reason=("立项评审要由本品类另一位有产品管理权限的同事做。"
+                        + ("你是品类负责人，可以在品类成员里为同事授权。" if owner_is_me
+                           else "请品类负责人在品类成员里为同事授权。")),
+                action={"href": _href(area="category", category=str(pending.category_id)),
+                        "label": "打开品类成员"} if owner_is_me else None,
+            ))
+        else:
+            steps.append(_step(
+                "first_g0_submit", "提交 G0 立项评审", "评审人具名批准后才会建项目。", "ready",
+                action={"href": f"/categories/{pending.category_id}/proposals/{pending.id}",
+                        "label": "打开提案"},
+            ))
+    return {"key": "product", "title": TRACK_TITLES["product"], "steps": steps}
+
+
+def project_owner_track(session, ctx, person, access, *, administrator=False):
+    focus = session.scalar(
+        select(Project)
+        .where(Project.tenant_id == ctx.tenant_id, Project.owner_id == person.id,
+               Project.status == "active")
+        .order_by(Project.created_at.desc(), Project.id)
+        .limit(1)
+    )
+    if focus is None:
+        return None
+    plan_href = _project_href(focus.id, focus.category_id, focus.product_id, "plan")
+    team_href = _project_href(focus.id, focus.category_id, focus.product_id, "team")
+    tasks_href = _project_href(focus.id, focus.category_id, focus.product_id, "tasks")
+    now_href = _project_href(focus.id, focus.category_id, focus.product_id, "now")
+
+    has_plan = bool(session.scalar(select(exists().where(
+        PlanRevision.tenant_id == ctx.tenant_id,
+        PlanRevision.project_id == focus.id,
+        PlanRevision.status == "applied",
+    ))))
+    has_framework = focus.framework_id is not None or bool(session.scalar(select(exists().where(
+        FrameworkRevision.tenant_id == ctx.tenant_id,
+        FrameworkRevision.category_id == focus.category_id,
+        FrameworkRevision.state == "published",
+    ))))
+    team_count = session.scalar(
+        select(func.count()).select_from(ProjectMember).where(
+            ProjectMember.tenant_id == ctx.tenant_id,
+            ProjectMember.project_id == focus.id,
+            ProjectMember.left_at.is_(None),
+        )
+    ) or 0
+    assigned_other = bool(session.scalar(select(exists().where(
+        WorkTaskCurrent.tenant_id == ctx.tenant_id,
+        WorkTaskCurrent.project_id == focus.id,
+        WorkTaskCurrent.state.in_(
+            ("assigned", "accepted", "in_progress", "submitted", "completed")
+        ),
+        WorkTaskVersion.id == WorkTaskCurrent.version_id,
+        WorkTaskVersion.body["assignee_id"].astext.is_not(None),
+        WorkTaskVersion.body["assignee_id"].astext != str(person.id),
+    ))))
+    has_cadence = focus.id in batch_cadence_states(session, ctx.tenant_id, [focus.id], {})
+    team_why = "把参与本项目的同事加入团队并标出角色，他们才能看到项目资料和任务。"
+    plan_why = "计划定下阶段、交付物和预估工期，后面才能按阶段分派任务。"
+
+    steps = []
+    if has_plan:
+        steps.append(_step("project_plan", "采用首版计划", plan_why, "done"))
+    elif has_framework:
+        steps.append(_step("project_plan", "采用首版计划", plan_why, "ready",
+                           action={"href": plan_href, "label": "打开计划"}))
+    else:
+        steps.append(_step(
+            "project_plan", "采用首版计划", plan_why, "waiting",
+            reason=("本品类还没有已发布的 NPI 流程。可以先在「设置 → NPI 框架」发布，"
+                    "或在计划页手动编制。"
+                    if administrator
+                    else "本品类还没有已发布的 NPI 流程，请管理员先发布后再一键采用，"
+                         "或先在计划页手动编制。"),
+            action=({"href": _href(area="settings", settings="frameworks"), "label": "去发布框架"}
+                    if administrator else {"href": plan_href, "label": "打开计划"}),
+        ))
+
+    if team_count >= 2:
+        steps.append(_step("project_team", "组建团队", team_why, "done"))
+    elif _has_category_peer(session, ctx, focus.category_id, person.id):
+        steps.append(_step("project_team", "组建团队", team_why, "ready",
+                           action={"href": team_href, "label": "打开团队"}))
+    else:
+        category = next((c for c, _ in access if c.id == focus.category_id), None)
+        owner_is_me = category is not None and category.owner_id == person.id
+        steps.append(_step(
+            "project_team", "组建团队", team_why, "waiting",
+            reason=("想加的同事还没有本品类权限。"
+                    + ("你是品类负责人，可以在品类成员里为同事授权。" if owner_is_me
+                       else "请品类负责人先在品类成员里为同事授权。")),
+            action={"href": _href(area="category", category=str(focus.category_id)),
+                    "label": "打开品类成员"} if owner_is_me else None,
+        ))
+
+    if assigned_other:
+        steps.append(_step("first_task_assign", "分派第一项任务",
+                           "分派给同事后，对方在「我的工作」承接并给出承诺日期。", "done"))
+    elif team_count < 2:
+        steps.append(_step("first_task_assign", "分派第一项任务",
+                           "分派给同事后，对方在「我的工作」承接并给出承诺日期。", "waiting",
+                           reason="先把至少一位同事加入团队，再分派任务。"))
+    else:
+        steps.append(_step("first_task_assign", "分派第一项任务",
+                           "分派给同事后，对方在「我的工作」承接并给出承诺日期。", "ready",
+                           action={"href": tasks_href, "label": "打开任务"}))
+
+    steps.append(_step(
+        "project_cadence", "设状态更新周期",
+        "定好周报周期后，到期前小Pai 可起草进展，负责人一次确认发布。",
+        "done" if has_cadence else "ready",
+        action={"href": now_href, "label": "打开概览"},
+    ))
+    return {"key": "project_owner", "title": f"{TRACK_TITLES['project_owner']} · {focus.name}",
+            "steps": steps}
+
+
+def member_track(session, ctx, person, access, *,
+                 administrator=False, has_managed=False, pai_ready=True):
+    if not access or administrator:
+        return None
+    memberships = session.execute(
+        select(Project, Principal.name)
+        .join(ProjectMember, (ProjectMember.tenant_id == Project.tenant_id)
+              & (ProjectMember.project_id == Project.id))
+        .join(Principal, (Principal.tenant_id == Project.tenant_id)
+              & (Principal.id == Project.owner_id))
+        .where(ProjectMember.tenant_id == ctx.tenant_id,
+               ProjectMember.principal_id == person.id,
+               ProjectMember.left_at.is_(None),
+               Project.status == "active")
+        .order_by(ProjectMember.joined_at.desc(), Project.id)
+    ).all()
+    my_tasks = session.execute(
+        select(WorkTaskCurrent.state, Project.id, Project.category_id,
+               Project.product_id, Project.name)
+        .join(WorkTaskVersion, WorkTaskVersion.id == WorkTaskCurrent.version_id)
+        .join(Project, (Project.tenant_id == WorkTaskCurrent.tenant_id)
+              & (Project.id == WorkTaskCurrent.project_id))
+        .where(WorkTaskCurrent.tenant_id == ctx.tenant_id,
+               WorkTaskVersion.body["assignee_id"].astext == str(person.id),
+               WorkTaskCurrent.state != "cancelled")
+        .order_by(WorkTaskCurrent.created_at.desc(), WorkTaskCurrent.id)
+    ).all()
+    non_owner_member = any(proj.owner_id != person.id for proj, _ in memberships)
+    if has_managed and not non_owner_member and not my_tasks:
+        return None
+
+    accepted_any = any(
+        row.state in {"accepted", "in_progress", "submitted", "completed"} for row in my_tasks
+    )
+    progressed_any = any(
+        row.state in {"in_progress", "submitted", "completed"} for row in my_tasks
+    )
+
+    steps = []
+    if accepted_any:
+        steps.append(_step("accept_first_task", "承接第一项任务",
+                           "承接表示你确认接下任务并给出预计完成日期。", "done"))
+    else:
+        assigned = next((row for row in my_tasks if row.state == "assigned"), None)
+        if assigned is not None:
+            steps.append(_step(
+                "accept_first_task", "承接第一项任务",
+                "承接表示你确认接下任务并给出预计完成日期。", "ready",
+                action={"href": _project_href(assigned.id, assigned.category_id,
+                                              assigned.product_id, "tasks"),
+                        "label": "去承接任务"},
+            ))
+        elif memberships:
+            proj, owner_name = memberships[0]
+            steps.append(_step(
+                "accept_first_task", "承接第一项任务",
+                "承接表示你确认接下任务并给出预计完成日期。", "waiting",
+                reason=f"你已加入「{proj.name}」，负责人是 {owner_name}；分派任务后会出现在这里。",
+            ))
+        else:
+            cats = "、".join(f"「{c.name}」（{LEVELS[_level(g)]}）" for c, g in access[:3])
+            steps.append(_step(
+                "accept_first_task", "承接第一项任务",
+                "承接表示你确认接下任务并给出预计完成日期。", "waiting",
+                reason=f"你已加入{cats}。项目负责人把你加入团队并分派任务后，任务会出现在这里。",
+            ))
+
+    if progressed_any:
+        steps.append(_step("first_progress_update", "第一次报进展",
+                           "开工或提交成果后，项目负责人就能看到真实进展。", "done"))
+    else:
+        accepted = next((row for row in my_tasks if row.state == "accepted"), None)
+        if accepted is not None:
+            cat_name = next((c.name for c, _ in access if c.id == accepted.category_id), "")
+            steps.append(_step(
+                "first_progress_update", "第一次报进展",
+                "开工或提交成果后，项目负责人就能看到真实进展。", "ready",
+                action={"href": _project_href(accepted.id, accepted.category_id,
+                                              accepted.product_id, "tasks"),
+                        "label": "打开任务"},
+                pai={"kind": "work_item", "category_id": str(accepted.category_id),
+                     "category_name": cat_name, "product_id": str(accepted.product_id),
+                     "project_id": str(accepted.id), "project_name": accepted.name,
+                     "prompt": f"帮我把「{accepted.name}」这段任务进展整理成任务更新："},
+                pai_ready=pai_ready,
+            ))
+        else:
+            steps.append(_step("first_progress_update", "第一次报进展",
+                               "开工或提交成果后，项目负责人就能看到真实进展。", "waiting",
+                               reason="先承接一项任务，再开工或提交成果。"))
+
+    if pai_ready:
+        has_run = bool(session.scalar(select(exists().where(
+            AgentRun.tenant_id == ctx.tenant_id,
+            AgentRun.requester_id == person.id,
+            AgentRun.state.in_(("completed", "partial")),
+        ))))
+        steps.append(_step(
+            "first_pai_question", "问小Pai 一个工作问题",
+            "小Pai 按你的权限帮你查待办、整理进展或对比资料差异。",
+            "done" if has_run else "ready",
+            pai={"kind": "personal", "prompt": "我手上有哪些任务和待办？"},
+            pai_ready=True,
+        ))
+    return {"key": "member", "title": TRACK_TITLES["member"], "steps": steps}
+
+
+def management_track(session, ctx, person, *, preferences):
+    if preferences.role != "management" and preferences.default_home != "cockpit":
+        return None
+    has_summary = bool(session.scalar(select(exists().where(
+        AutomationRuleCurrent.tenant_id == ctx.tenant_id,
+        AutomationRuleCurrent.owner_id == person.id,
+        AutomationRuleCurrent.state == "active",
+        AutomationRuleVersion.id == AutomationRuleCurrent.version_id,
+        func.jsonb_typeof(AutomationRuleVersion.spec["personal_summary"]) == "object",
+    ))))
+    steps = [
+        _step(
+            "default_cockpit", "打开时直接进驾驶舱",
+            "把默认首页设为管理者首页，打开就能看到项目健康度、延期和本周变化。",
+            "done" if preferences.default_home == "cockpit" else "ready",
+            action={"href": _href(area="settings", settings="preferences"),
+                    "label": "设为默认首页"},
+        ),
+        _step(
+            "weekly_summary", "开每周摘要",
+            "启用本人结构摘要规则，定期汇总关注项目的进展与风险（不调用模型）。",
+            "done" if has_summary else "ready",
+            action={"href": _href(area="settings", settings="pai"), "label": "配置我的摘要"},
+        ),
+    ]
+    return {"key": "management", "title": TRACK_TITLES["management"], "steps": steps}
+
+
+def _view(session, ctx, person, row):
+    access = _access(session, ctx, person)
+    dismissed = set(row.dismissed_tracks if row else [])
+    administrator = bool(session.scalar(text("SELECT public.account_administrator()")))
+    preferences = _preferences(session, ctx)
+    pai_status = _pai_status(session, ctx, person, administrator=administrator)
+    has_managed = any(grant.product_manager for _, grant in access)
+    tracks = []
+    for track in (
+        admin_track(session, ctx, person, access,
+                    administrator=administrator, pai_status=pai_status),
+        product_track(session, ctx, person, access, pai_ready=pai_status["ready"]),
+        project_owner_track(session, ctx, person, access, administrator=administrator),
+        member_track(session, ctx, person, access, administrator=administrator,
+                     has_managed=has_managed, pai_ready=pai_status["ready"]),
+        management_track(session, ctx, person, preferences=preferences),
+    ):
+        if track is None:
+            continue
+        track["dismissed"] = track["key"] in dismissed
+        track["completed"] = all(step["state"] == "done" for step in track["steps"])
+        tracks.append(track)
+    open_tracks = [t for t in tracks if not t["dismissed"] and not t["completed"]]
+    return {
+        "revision": row.revision if row else 0,
+        "welcome": {
+            "seen": bool(row and row.welcomed_at),
+            "name": person.name,
+            "administrator": administrator,
+            "role": preferences.role,
+            "default_home": preferences.default_home,
+            "pai_status": pai_status,
+            "access": [{
+                "category_id": str(category.id), "name": category.name,
+                "level": _level(grant), "level_label": LEVELS[_level(grant)],
+                "owner": category.owner_id == person.id,
+            } for category, grant in access],
+        },
+        "tracks": tracks,
+        "show_card": bool(open_tracks),
+        "updated_at": row.updated_at.isoformat() if row else None,
+    }
+
+
+def read(session, ctx):
+    person = _identity(session, ctx)
+    return _view(session, ctx, person, _row(session, ctx))
+
+
+def assistant_summary(session, ctx):
+    """Same server facts as the card for my_work.read (OB-8); omitted once done or dismissed."""
+    view = read(session, ctx)
+    if not view["show_card"]:
+        return None
+    open_tracks = [t for t in view["tracks"] if not t["dismissed"] and not t["completed"]]
+    rank = {"ready": 0, "waiting": 1, "done": 2}
+    steps = sorted(
+        [
+            {
+                "key": step["key"],
+                "track": track["title"],
+                "title": step["title"],
+                "state": step["state"],
+                "why": step["reason"] or step["why"],
+                "action": step["action"]["label"] if step["action"] else None,
+            }
+            for track in open_tracks
+            for step in track["steps"]
+            if step["state"] != "done"
+        ],
+        key=lambda item: rank[item["state"]],
+    )[:5]
+    if not steps:
+        return None
+    return {"tracks": [track["title"] for track in open_tracks], "steps": steps}
+
+
+def save(session, ctx, data: OnboardingAction):
+    person = _identity(session, ctx)
+    key = int(digest(["personal-onboarding", ctx.tenant_id, ctx.requester_id])[:16], 16)
+    if key >= 2**63:
+        key -= 2**64
+    session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": key})
+    row = _row(session, ctx)
+    welcomed = row.welcomed_at if row else None
+    dismissed = list(row.dismissed_tracks) if row else []
+    if data.action == "welcome_seen":
+        welcomed = welcomed or now()
+    elif data.action == "dismiss_track":
+        dismissed = dismissed if data.track in dismissed else [*dismissed, data.track]
+    else:
+        dismissed = []
+    if row and (welcomed, dismissed) == (row.welcomed_at, list(row.dismissed_tracks)) or (
+        row is None and welcomed is None and not dismissed
+    ):
+        return _view(session, ctx, person, row)  # replay of a value already in place
+    revision = row.revision if row else 0
+    if data.expected_revision != revision:
+        raise DomainError("VERSION_CONFLICT", "起步指引已在别处更新，请重新读取。", 409)
+    at = now()
+    if row is None:
+        row = PersonalOnboarding(tenant_id=ctx.tenant_id, owner_id=ctx.requester_id,
+                                 revision=1, welcomed_at=welcomed, dismissed_tracks=dismissed,
+                                 seen_hints=[], updated_at=at)
+        session.add(row)
+    else:
+        row.revision += 1
+        row.welcomed_at, row.dismissed_tracks, row.updated_at = welcomed, dismissed, at
+    session.flush()
+    return _view(session, ctx, person, row)

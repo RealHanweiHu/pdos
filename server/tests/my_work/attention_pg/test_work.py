@@ -24,6 +24,16 @@ from pdos_next.domain.projects.work.constants import (
 )
 
 
+def board(work, person):
+    from pdos_next.core.service import Context
+    from pdos_next.domain.my_work import boards
+
+    before = fulfillment.snapshots(work)
+    value = boards.read(work.setup.engine, Context(work.setup.tenant, person, person))
+    assert fulfillment.snapshots(work) == before
+    return value
+
+
 def page(work, queue, *, actor=None, cursor=None, size=20, status=200):
     before, statements = fulfillment.snapshots(work), []
 
@@ -94,6 +104,41 @@ def test_actual_task_receipt_and_promise_fulfillment_disappear_independently(wor
     started = step(
         START, task=fulfillment._task_ref(accepted), actor=work.setup.peer, **flow.clock_fields()
     )
+    # P236: a task and my promise on it are one row of 要我干活, not two.
+    doing = board(work, work.setup.peer)
+    assert doing["counts"]["do"] == 1 and doing["kinds"]["commitment"] == 0
+    assert [row["kind"] for row in doing["boards"]["do"]] == ["task"]
+    assert doing["boards"]["do"][0]["key"].startswith("task:")
+    waiting = board(work, work.setup.human)
+    assert waiting["kinds"]["received"] == 1 and waiting["counts"]["wait"] == 1
+    # A second submitted task keeps two things in the recipient's queue for the cursor checks.
+    other = step(
+        CREATE,
+        title="Synthetic second attention work",
+        goal="Deliver a second traceable drawing",
+        outcomes=[{"key": "drawing", "text": "Second drawing", "required": True}],
+        plan_task=None,
+    )
+    other = step(
+        ASSIGN,
+        task=fulfillment._task_ref(other),
+        assignee_id=str(work.setup.peer),
+        recipient_id=str(work.setup.human),
+    )
+    other = step(ACCEPT, task=fulfillment._task_ref(other), actor=work.setup.peer)
+    other = step(
+        START, task=fulfillment._task_ref(other), actor=work.setup.peer, **flow.clock_fields()
+    )
+    step(
+        SUBMIT,
+        task=fulfillment._task_ref(other),
+        actor=work.setup.peer,
+        **flow.clock_fields(),
+        results=[
+            {"key": "drawing", "text": "Second drawing", "status": "present",
+             "sources": [work.source]}
+        ],
+    )
     submitted = step(
         SUBMIT,
         task=fulfillment._task_ref(started),
@@ -108,6 +153,17 @@ def test_actual_task_receipt_and_promise_fulfillment_disappear_independently(wor
             }
         ],
     )
+    # P236: the submitted task is the one thing waiting on its recipient; the promise on the
+    # same task is not a second item while the task itself is still to be reviewed.
+    both = page(work, "verify")
+    assert [item["kind"] for item in both["items"]] == ["task", "task"]
+    handed_in = board(work, work.setup.peer)
+    assert handed_in["counts"]["do"] == 0 and handed_in["counts"]["wait"] == 2
+    assert {row["kind"] for row in handed_in["boards"]["wait"]} == {"submitted"}
+    assert handed_in["counts"]["late"] == 0
+    reviewing = board(work, work.setup.human)
+    assert reviewing["kinds"]["verify"] == 2 and reviewing["kinds"]["received"] == 0
+    assert reviewing["counts"]["do"] == 2 and reviewing["counts"]["wait"] == 0
     current = page(work, "verify", size=1)
     assert current["total_records"] == 2 and current["next_cursor"]
     rest = page(work, "verify", cursor=current["next_cursor"], size=1)
@@ -121,11 +177,14 @@ def test_actual_task_receipt_and_promise_fulfillment_disappear_independently(wor
         **flow.clock_fields(),
         checks=fulfillment._checks("drawing"),
     )
+    # Once the task is decided, the promise on it is what remains to be reviewed.
     pending = page(work, "verify")
-    assert pending["total_records"] == 1
-    assert pending["items"][0]["kind"] == "promise_review"
-    assert pending["items"][0]["source"]["version_id"] == promised["subject_id"]
-    assert pending["items"][0]["due_at"] is None
+    assert pending["total_records"] == 2
+    (review,) = [item for item in pending["items"] if item["kind"] == "promise_review"]
+    assert review["source"]["version_id"] == promised["subject_id"]
+    assert review["due_at"] is None
+    # The promise is mine to review, so it is not also something I wait on.
+    assert board(work, work.setup.human)["kinds"]["received"] == 0
     fulfillment._save(
         work,
         fulfillment._declaration(
@@ -136,7 +195,7 @@ def test_actual_task_receipt_and_promise_fulfillment_disappear_independently(wor
             checks=fulfillment._checks("drawing"),
         ),
     )
-    assert page(work, "verify")["total_records"] == 0
+    assert [item["kind"] for item in page(work, "verify")["items"]] == ["task"]
     page(work, "verify", cursor=current["next_cursor"], status=403)
 
 
@@ -167,6 +226,7 @@ def test_named_current_g0_review_joins_and_leaves_with_original_decision(work):
             "proposal_id": identity,
             "expected_revision": before["revision"],
             "reviewer_id": str(setup.peer),
+            "missing_inputs_reason": "合成概念阶段评审，规格与依据在首轮设计评审补齐。",
         },
         revision=before["revision"],
     )

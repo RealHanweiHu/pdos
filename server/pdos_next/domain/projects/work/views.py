@@ -137,6 +137,49 @@ def update_view(row):
     }
 
 
+def _assignment_roles(s, ctx, project_id, members, tasks):
+    """Who may take which plan task, so the page offers only people the server accepts.
+
+    Each member gets `team_roles`: the roles held in this project, or None when the
+    person is not on the team. The result maps a task to its responsible role.
+    """
+    from pdos_next.domain.projects.models import ProjectTask
+    from pdos_next.domain.projects.team import roles as role_catalog
+    from pdos_next.domain.projects.team.models import MemberRole, ProjectMember
+
+    held = {}
+    for person, role in s.execute(
+        select(ProjectMember.principal_id, MemberRole.role_key)
+        .outerjoin(
+            MemberRole,
+            (MemberRole.tenant_id == ProjectMember.tenant_id)
+            & (MemberRole.member_id == ProjectMember.id),
+        )
+        .where(
+            ProjectMember.tenant_id == ctx.tenant_id,
+            ProjectMember.project_id == project_id,
+            ProjectMember.left_at.is_(None),
+        )
+    ):
+        held.setdefault(str(person), set()).update({role} if role else ())
+    for member in members:
+        member["team_roles"] = sorted(held[member["id"]]) if member["id"] in held else None
+    planned = {task["plan_task"]["id"]: task["id"] for task in tasks if task["plan_task"]}
+    if not planned:
+        return {}
+    names = role_catalog.names(s, ctx.tenant_id)
+    return {
+        planned[str(identity)]: {"key": role, "name": names.get(role, role)}
+        for identity, role in s.execute(
+            select(ProjectTask.id, ProjectTask.forecast["role"].astext).where(
+                ProjectTask.tenant_id == ctx.tenant_id,
+                ProjectTask.id.in_([UUID(value) for value in planned]),
+            )
+        )
+        if role
+    }
+
+
 def workspace(s, ctx, pid, project_id):
     from .g0_sources import workspace_items
 
@@ -276,6 +319,7 @@ def workspace(s, ctx, pid, project_id):
             .order_by(Principal.name, Principal.id)
         )
     ]
+    task_roles = _assignment_roles(s, ctx, project_id, members, tasks)
     from pdos_next.domain.projects.risk.views import projection as risk_projection
 
     native_items = workspace_items(s, ctx, pid, project_id)
@@ -290,6 +334,7 @@ def workspace(s, ctx, pid, project_id):
         "project": project_view(project),
         "product_revision": product.revision,
         "members": members,
+        "task_roles": task_roles,
         "tasks": tasks,
         "g0_open_items": native_items,
         "commitments": commitments,

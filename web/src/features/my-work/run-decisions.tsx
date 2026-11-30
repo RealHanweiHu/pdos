@@ -10,10 +10,11 @@ import { Button } from "@/components/ui/button";
 import { proofClockCurrent } from "@/lib/proof-clock";
 import { CandidateReviewBody } from "@/features/xiaopai/candidate-review";
 import {
-  candidateName, confirmPackage, initialSelection, previewPackage, runTitle, statusNames,
-  type PackageFailure, type PackagePreview, type PackageResult, type RunDecision, type RunDecisionsApi,
+  candidateName, confirmPackage, decisionTitle, inboxStatesPath, initialSelection, listedRun, previewPackage, runTitle, setAsideBody, statusNames,
+  type PackageFailure, type PackagePreview, type PackageResult, type RunDecision, type RunDecisionsApi, type SetAsideRun,
 } from "@/features/my-work/lib/run-decisions";
 import styles from "./run-decisions.module.css";
+import { formatMoment } from "@/lib/format-time";
 
 const reviewCodes: Record<string, string> = {
   EXTERNAL_OUTCOME_UNKNOWN: "上次外部操作的结果需要核对",
@@ -36,7 +37,7 @@ type Stage =
   | { kind: "saving"; previews: PackagePreview[] }
   | { kind: "result"; result: PackageResult | null; error: string; previews: PackagePreview[] };
 
-function RunCard({ api, item, focusEvent, onOpenRun, onChanged }: { api: RunDecisionsApi; item: RunDecision; focusEvent: string | null | undefined; onOpenRun: (runId: string, categoryId: string) => void; onChanged: () => void }) {
+function RunCard({ api, item, focusEvent, asideDisabled, onAside, onOpenRun, onChanged }: { api: RunDecisionsApi; item: RunDecision; focusEvent: string | null | undefined; asideDisabled?: boolean; onAside?: () => void; onOpenRun: (runId: string, categoryId: string) => void; onChanged: () => void }) {
   const [selected, setSelected] = useState(() => initialSelection(item, focusEvent ?? null));
   const [stage, setStage] = useState<Stage | null>(null);
   const [error, setError] = useState("");
@@ -80,10 +81,11 @@ function RunCard({ api, item, focusEvent, onOpenRun, onChanged }: { api: RunDeci
     if (done) onChanged();
   }
   const busy = stage?.kind === "previewing" || stage?.kind === "saving";
-  return <article ref={card} tabIndex={-1} className={styles.card} data-focused={focusEvent !== undefined || undefined} aria-label={`小Pai 运行：${runTitle(item.goal)}`}>
+  return <article ref={card} tabIndex={-1} className={styles.card} data-focused={focusEvent !== undefined || undefined} aria-label={`小Pai 运行：${decisionTitle(item)}`}>
     <header className={styles.heading}>
       <Sparkle size={15} aria-hidden="true"/>
-      <div><h3 title={item.goal}>{runTitle(item.goal)}</h3><p>{item.category?.name ?? "个人对话"} · <time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString("zh-CN")}</time></p></div>
+      <div><h3 title={item.goal}>{decisionTitle(item)}</h3><p>{item.category?.name ?? "个人对话"} · <time dateTime={item.created_at}>{formatMoment(item.created_at)}</time></p></div>
+      {onAside && <Button size="xs" variant="ghost" disabled={busy || asideDisabled} title="先收起这一包；候选不会删除，运行有新进展时会重新出现" onClick={onAside}>忽略</Button>}
       <Button size="xs" variant="ghost" onClick={() => onOpenRun(item.run_id, categoryId)}>在对话中查看<ArrowUpRight size={12}/></Button>
     </header>
     {item.questions.length > 0 && <section className={styles.block} aria-label="待答问题">
@@ -113,7 +115,7 @@ function RunCard({ api, item, focusEvent, onOpenRun, onChanged }: { api: RunDeci
     <dialog ref={dialog} className={styles.dialog} aria-label="核对整包确认" onCancel={event => { event.preventDefault(); if (!busy) close(); }}>
       {stage && <div className={styles.dialogBody}>
         <header><h3>{stage.kind === "result" ? "整包确认结果" : "核对整包确认"}</h3><Button size="icon-xs" variant="ghost" aria-label="关闭" disabled={busy} onClick={close}><X/></Button></header>
-        <p className={styles.dialogScope}>{runTitle(item.goal)} · {item.category?.name}</p>
+        <p className={styles.dialogScope}>{decisionTitle(item)} · {item.category?.name}</p>
         {stage.kind === "previewing" && <p role="status">正在逐条生成预览…</p>}
         {stage.kind === "review" && <>
           {stage.previews.length > 0 && <ol className={styles.previewList}>{stage.previews.map((preview, index) => <li key={preview.eventId}><strong>{label(preview.eventId, preview.operation)}</strong><p>{effect(preview.review)}</p><details className={styles.review} open={stage.previews.length === 1 || undefined}><summary>核对第 {index + 1} 项的原值、新值、来源与未定项</summary><CandidateReviewBody preview={{ command: preview.command, review: preview.review, expires_at: preview.expiresAt ?? "" }}/></details></li>)}</ol>}
@@ -134,10 +136,52 @@ function RunCard({ api, item, focusEvent, onOpenRun, onChanged }: { api: RunDeci
   </article>;
 }
 
-export function RunDecisions({ api, runs, focus, truncated = false, unavailable = 0, onOpenRun, onChanged }: { api: RunDecisionsApi; runs: RunDecision[]; focus: { runId: string; eventId: string | null } | null; truncated?: boolean; unavailable?: number; onOpenRun: (runId: string, categoryId: string) => void; onChanged: () => void }) {
-  if (!runs.length) return null;
+export function RunDecisions({ api, runs, setAside = [], setAsideCount, agedDays = 14, focus, truncated = false, unavailable = 0, onOpenRun, onChanged }: { api: RunDecisionsApi; runs: RunDecision[]; setAside?: SetAsideRun[]; setAsideCount?: number; agedDays?: number; focus: { runId: string; eventId: string | null } | null; truncated?: boolean; unavailable?: number; onOpenRun: (runId: string, categoryId: string) => void; onChanged: () => void }) {
+  // D798: 忽略 writes only the person's own inbox state for the run (what 归档 in the inbox
+  // writes). The run and its candidates are not touched and can still be confirmed there.
+  const [busy, setBusy] = useState(false), [error, setError] = useState(""), [confirmAll, setConfirmAll] = useState(false);
+  if (!runs.length && !setAside.length) return null;
+  const listed = runs.filter(listedRun), aged = runs.filter(item => item.aged);
+  const earlier = (runId: string) => runs.filter(item => item.superseded_by === runId);
+  async function change(items: Pick<RunDecision, "run_id" | "reading_token" | "inbox">[], archived: boolean) {
+    if (busy || !items.length) return;
+    setBusy(true); setError("");
+    let failed = 0;
+    // One at a time: each run has its own state revision, and a failure names how many are left.
+    for (const item of items) {
+      try { await api<unknown>(inboxStatesPath, setAsideBody(item, archived, crypto.randomUUID())); } catch { failed += 1; }
+    }
+    setBusy(false); setConfirmAll(false);
+    if (failed) setError(`有 ${failed} 包没有${archived ? "忽略" : "恢复"}成功，可能刚有新进展，请刷新后再试。`);
+    onChanged();
+  }
+  const card = (item: RunDecision) => <RunCard key={`${item.run_id}:${item.reading_token}:${item.candidates.map(entry => entry.sequence).join(".")}:${focus?.runId === item.run_id ? focus.eventId ?? "" : "-"}`} api={api} item={item} focusEvent={focus?.runId === item.run_id ? focus.eventId : undefined} asideDisabled={busy} onAside={item.inbox ? () => void change([item], true) : undefined} onOpenRun={onOpenRun} onChanged={onChanged}/>;
+  const holdsFocus = (items: RunDecision[]) => items.some(item => item.run_id === focus?.runId);
+  const canSetAside = listed.filter(item => item.inbox);
   return <div className={styles.list} aria-label="小Pai 运行的待决定事项">
     {(truncated || unavailable > 0) && <p className={styles.note} role="status">{truncated ? "只列出最近 30 个需要你决定的运行，更早的请在小Pai历史中查看。" : ""}{unavailable > 0 ? `另有 ${unavailable} 个运行的资料当前不可读，未列出。` : ""}</p>}
-    {runs.map(item => <RunCard key={`${item.run_id}:${item.reading_token}:${item.candidates.map(entry => entry.sequence).join(".")}:${focus?.runId === item.run_id ? focus.eventId ?? "" : "-"}`} api={api} item={item} focusEvent={focus?.runId === item.run_id ? focus.eventId : undefined} onOpenRun={onOpenRun} onChanged={onChanged}/>)}
+    {canSetAside.length > 1 && <div className={styles.toolbar}>
+      {confirmAll
+        ? <><span>把这 {canSetAside.length} 包都收起？候选不会删除，仍可在各自的对话里确认；运行有新进展时会重新出现。</span><Button size="xs" disabled={busy} onClick={() => void change(canSetAside, true)}>{busy ? "正在忽略…" : `确认忽略 ${canSetAside.length} 包`}</Button><Button size="xs" variant="outline" disabled={busy} onClick={() => setConfirmAll(false)}>取消</Button></>
+        : <Button size="xs" variant="ghost" disabled={busy} onClick={() => setConfirmAll(true)}>全部忽略</Button>}
+    </div>}
+    {error && <p role="alert" className={styles.error}>{error}</p>}
+    {listed.map(item => {
+      const older = earlier(item.run_id);
+      return <div key={item.run_id} className={styles.group}>
+        {card(item)}
+        {older.length > 0 && <details className={styles.fold} open={holdsFocus(older) || undefined}><summary>同一提案还有 {older.length} 包较早的候选</summary>{older.map(card)}</details>}
+      </div>;
+    })}
+    {aged.length > 0 && <details className={styles.fold} open={holdsFocus(aged) || undefined}><summary>超过 {agedDays} 天未处理的候选（{aged.length} 包，不计入待决定）</summary>{aged.map(card)}</details>}
+    {setAside.length > 0 && <details className={styles.fold}><summary>已忽略（{setAsideCount ?? setAside.length} 包）</summary>
+      <ul className={styles.asideList}>{setAside.map(item => <li key={item.run_id}>
+        <span title={item.goal}>{item.subject?.title?.trim() || runTitle(item.goal)}</span>
+        <small>{item.category?.name ?? "个人对话"} · <time dateTime={item.created_at}>{formatMoment(item.created_at)}</time></small>
+        <Button size="xs" variant="ghost" onClick={() => onOpenRun(item.run_id, item.category?.id ?? "")}>在对话中查看</Button>
+        <Button size="xs" variant="outline" disabled={busy} onClick={() => void change([item], false)}>恢复</Button>
+      </li>)}</ul>
+      {(setAsideCount ?? 0) > setAside.length && <p className={styles.note}>只列出最近 {setAside.length} 包，其余可在收件箱的“已归档”里找到。</p>}
+    </details>}
   </div>;
 }

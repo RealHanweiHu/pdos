@@ -74,7 +74,7 @@ export function QuestionCard({ questions, answers, open, disabled, onAnswer, onS
         {!!question.depends_on?.length && <p>相关问题：{question.depends_on.map(id => questions.find(q => q.id === id)?.question ?? id).join("、")}</p>}
       </details>}
       {question.allow_free_text && <label className={styles.custom}><PencilSimple size={17} aria-hidden="true"/>
-        <input type="text" aria-label="others" placeholder="others · 输入答复，按回车发送" enterKeyHint="send" value={text} disabled={disabled}
+        <input type="text" aria-label="直接输入答复" placeholder="都不合适？直接输入你的答复，按回车发送" enterKeyHint="send" value={text} disabled={disabled}
           onChange={event => setText(event.target.value)} onKeyDown={event => {
             if (event.key !== "Enter" || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
             event.preventDefault(); if (!event.repeat) confirm(text);

@@ -174,7 +174,7 @@ def test_two_turn_intake_on_registered_worker(setup, tmp_path, monkeypatch, all_
     def prepare_card(client):
         read = {msg["tool_call_id"]: json.loads(msg["content"]) for msg in client.requests[-1]
                 if msg.get("role") == "tool"}
-        block, = read["supply_commitment_read"]["builds"]
+        block, = read["workspace_inspect"]["builds"]
         target = next(c["commitment_id"] for c in block["commitments"]
                       if c["material_name"] == "外壳料")
         return calls((SUPPLY, {
@@ -186,7 +186,8 @@ def test_two_turn_intake_on_registered_worker(setup, tmp_path, monkeypatch, all_
 
     stack.client.steps = [
         calls(("evidence.extract", {"row_schema": {"kind": "progress_fact", "version": "1"}}),
-              ("supply.commitment.read", {}), ("skill.load", {"name": "progress_intake/supply"})),
+              ("workspace.inspect", {"kind": "supply_commitment"}),
+              ("skill.load", {"name": "progress_intake/supply"})),
         calls(("evidence.artifact.read", {"artifact_version_id": artifact})),
         ModelTurn(structured={"status": "completed", "summary": "一条供方声称", "questions": [],
                               "unfinished": [], "result": {"rows": [{
@@ -199,12 +200,27 @@ def test_two_turn_intake_on_registered_worker(setup, tmp_path, monkeypatch, all_
     if all_groups:
         first = stack.client.steps[0]
         extra = (
-            ToolCall(id="accepted", name="work.task.read", arguments={"state": "accepted",
-                                                                       "page_size": 10}),
-            ToolCall(id="started", name="work.task.read", arguments={"state": "in_progress",
-                                                                      "page_size": 10}),
-            ToolCall(id="open", name="work.external_wait.read", arguments={"state": "open",
-                                                                          "page_size": 10}),
+            ToolCall(
+                id="accepted",
+                name="workspace.inspect",
+                arguments={"kind": "work_task", "params": {"state": "accepted", "page_size": 10}},
+            ),
+            ToolCall(
+                id="started",
+                name="workspace.inspect",
+                arguments={
+                    "kind": "work_task",
+                    "params": {"state": "in_progress", "page_size": 10},
+                },
+            ),
+            ToolCall(
+                id="open",
+                name="workspace.inspect",
+                arguments={
+                    "kind": "work_external_wait",
+                    "params": {"state": "open", "page_size": 10},
+                },
+            ),
             ToolCall(id="task", name="skill.load", arguments={"name": "progress_intake/task"}),
             ToolCall(id="wait", name="skill.load", arguments={"name": "progress_intake/wait"}),
         )

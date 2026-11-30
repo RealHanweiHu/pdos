@@ -5036,6 +5036,10 @@ COVERED_COLUMNS['enterprise_search_terms'] = (
 COVERED_COLUMNS["personal_preferences"] = (
     "owner_id", "revision", "body", "updated_at", "id", "tenant_id", "created_at",
 )
+COVERED_COLUMNS["personal_onboarding"] = (
+    "owner_id", "revision", "welcomed_at", "dismissed_tracks", "seen_hints", "updated_at",
+    "id", "tenant_id", "created_at",
+)
 COVERED_COLUMNS["similar_history_feedback"] = (
     "category_id", "product_id", "project_id", "owner_id", "issue_id",
     "issue_version_id", "issue_revision", "change_id", "change_version_id", "change_revision",
@@ -5561,6 +5565,20 @@ COVERED_COLUMNS.update(
             "tenant_id",
             "created_at",
         ),
+        "workspace_invites": (
+            "token_hash",
+            "label",
+            "role",
+            "category_ids",
+            "max_uses",
+            "used_count",
+            "expires_at",
+            "revoked_at",
+            "created_by",
+            "id",
+            "tenant_id",
+            "created_at",
+        ),
         "account_events": (
             "subject_id",
             "actor_id",
@@ -5868,6 +5886,21 @@ if "waiting_turn_id" not in COVERED_COLUMNS["agent_run_inputs"]:
         "waiting_turn_id",
     )
 COVERED_COLUMNS["agent_answer_outbox"] = ("input_id", "tenant_id", "next_attempt_at")
+
+# P225 (s0_0953): early project issues and concept unit costs are named free text and
+# amounts; they cite no artifact, original or source, so they consume nothing. The G0
+# submission's reason for going ahead with inputs missing is free text as well.
+# Without these two entries the catalog no longer matches the schema and every
+# original-lifecycle check fails closed (reference counts unknown, no quarantine).
+COVERED_COLUMNS["project_tracking_entries"] = (
+    "product_id", "project_id", "actor_id", "request_key", "kind", "issue_id",
+    "cost_revision", "body", "id", "tenant_id", "created_at", "category_id",
+)
+if "missing_inputs_reason" not in COVERED_COLUMNS["proposal_submissions"]:
+    COVERED_COLUMNS["proposal_submissions"] = (
+        *COVERED_COLUMNS["proposal_submissions"],
+        "missing_inputs_reason",
+    )
 
 # Reviewed read-only security-invoker views (relkind='v'): not ORM tables and
 # store no rows of their own; underlying tables stay separately covered/guarded.

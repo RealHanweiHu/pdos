@@ -77,6 +77,10 @@ class ProjectTeamReadInput(StrictModel):
     role_key: str | None = Field(default=None, min_length=1, max_length=64)
 
 
+class ProjectStatusReadInput(StrictModel):
+    """No parameters: the project is the one bound to this run."""
+
+
 class SupplyCommitmentReadInput(StrictModel):
     build_id: UUID | None = Field(
         default=None,
@@ -94,6 +98,8 @@ SCHEMAS = {
     "work.commitment.read": CommitmentReadInput,
     "work.external_wait.read": ExternalWaitReadInput,
     "project.team.read": ProjectTeamReadInput,
+    # Retrieval fast path: where the project stands, same source as the overview page.
+    "project.status.read": ProjectStatusReadInput,
     # P149: progress intake revises an existing supplier commitment instead of a duplicate.
     "supply.commitment.read": SupplyCommitmentReadInput,
 }
@@ -272,6 +278,10 @@ class ProjectWorkReads:
                 ],
                 "handover_pending_count": sum(1 for d in raw["departed"] if d["handover_pending"]),
             }
+        if name == "project.status.read":
+            from pdos_next.domain.projects.cockpit.status import status
+
+            return status(session, ctx, product, project, include_private=bool(allow_private))
         if name == "work.plan.read":
             return self._read_plan(session, ctx, project, product, payload, allow_private)
         if name == "work.task.read":

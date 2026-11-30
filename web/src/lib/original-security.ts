@@ -1,3 +1,4 @@
+import { formatMoment } from "@/lib/format-time";
 export type OriginalApi = <T>(path: string, body?: unknown) => Promise<T>;
 export type ScanFact = { id: string; status: string; scanner: string; engine_version: string; rules_version: string; policy_version: string; requested_at: string; completed_at: string | null; error_code: string | null };
 export type OriginalSecurity = {
@@ -42,7 +43,7 @@ export function originalActions(original: OriginalFile): OriginalSecurity["capab
   const security = securityFor(original), active = security.source_state === "active", accessible = security.lifecycle.disposition === "active";
   return { scan: security.capabilities.scan && active && accessible && security.state !== "scanning", download: security.capabilities.download && active && accessible && security.state === "clean", withdraw: security.capabilities.withdraw && active };
 }
-export function originalTime(value: string | null | undefined): string { if (!value || !Number.isFinite(Date.parse(value))) return "尚未记录"; return new Date(value).toLocaleString("zh-CN", { hour12: false }); }
+export function originalTime(value: string | null | undefined): string { if (!value || !Number.isFinite(Date.parse(value))) return "尚未记录"; return formatMoment(value); }
 export function originalScope(product: { id: string; revision: number }, original: OriginalFile): string { const security = securityFor(original); return JSON.stringify([product.id, product.revision, original.id, security.epoch, security.source_state, security.capabilities.withdraw]); }
 export function withdrawCommand(product: { id: string; revision: number }, original: OriginalFile, reason: string, commandId: string, requestKey: string): WithdrawCommand { const cleaned = reason.trim(); if (!originalActions(original).withdraw) throw new Error("当前原件不允许撤回，请先刷新核对权限与来源状态。"); if (cleaned.length < 3 || cleaned.length > 2000) throw new Error("撤回原因须为 3–2000 字的明确说明。"); return { command_id: commandId, idempotency_key: requestKey, operation: "evidence.original.withdraw", product_id: product.id, expected_revision: product.revision, source_read_set: [], payload: { original_id: original.id, expected_epoch: securityFor(original).epoch, reason: cleaned } }; }
 function stable(value: unknown): unknown { return Array.isArray(value) ? value.map(stable) : record(value) ? Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])])) : value; }

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatDay, formatMoment } from "@/lib/format-time";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowClockwise, CheckCircle, Notebook, Plus } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,7 @@ const configurationKind = { engineering_configuration: "工程配置", process_r
 const targetKey = (target: { kind: string; id: string; revision: number } | null) => target ? `${target.kind}:${target.id}:${target.revision}` : "";
 function Sources({ values }: { values: WorkSource[] }) { return <details className={styles.sources}><summary>实际来源 · {values.length} 条</summary>{values.map((value, index) => <p key={`${value.id}:${value.revision}:${index}`}>{value.id} · v{value.revision}<br/>{value.position}</p>)}</details>; }
 
-const dayText = (value: string, withTime = false) => { const at = new Date(value); return Number.isNaN(at.getTime()) ? value : withTime ? at.toLocaleString("zh-CN") : at.toLocaleDateString("zh-CN"); };
+const dayText = (value: string, withTime = false) => withTime ? formatMoment(value, { form: "long", empty: value }) : formatDay(value, { form: "long", empty: value });
 export function KnowledgeExperience(props: Props) { return <ScopedKnowledgeExperience key={json([props.principalId, props.categoryId, props.product?.id ?? null, props.projectId || ""])} {...props}/>; }
 
 function ScopedKnowledgeExperience({ api, categoryId, product, categoryRevision, principalId, projectId = "", onSaved }: Props) {

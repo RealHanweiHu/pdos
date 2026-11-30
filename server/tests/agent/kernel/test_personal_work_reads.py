@@ -172,6 +172,25 @@ def test_handler_guards_isolation_cursor_data_category_and_restore(monkeypatch):
     monkeypatch.setattr(module, "tenant_session", personal_tx)
     monkeypatch.setattr(module, "_read_project_work", fake_project_work)
     monkeypatch.setattr(module, "_read_attention", fake_attention)
+    overview = {"counts": {"decide": 2, "do": 1, "wait": 0, "reminder": 2, "late": 0}}
+
+    def fake_overview(engine, ctx):
+        assert engine == "synthetic" and ctx.requester_id == scope.requester_id
+        return dict(overview), {
+            "items": [{"name": "A2", "stage": "概念", "private": True}],
+            "total_records": 1,
+            "unavailable_count": 0,
+        }
+
+    monkeypatch.setattr(module, "_overview", fake_overview)
+    guide = {
+        "tracks": ["产品经理起步"],
+        "steps": [{
+            "key": "category_materials", "track": "产品经理起步", "title": "给品类补第一批资料",
+            "state": "ready", "why": "底稿", "action": "打开品类",
+        }],
+    }
+    monkeypatch.setattr(module, "_getting_started", lambda _session, _ctx: guide)
 
     def authority(*_):
         state.authority_calls += 1
@@ -204,6 +223,29 @@ def test_handler_guards_isolation_cursor_data_category_and_restore(monkeypatch):
     assert first["principal_id"] == str(scope.requester_id)
     assert first["summary"]["tasks"] == 1
     assert first["buckets"]["tasks"]["items"] == state.items
+    # P222: a personal conversation also gets the page's boards and the project list,
+    # and a private project in it marks the read for the write guard.
+    assert first["overview"] == overview
+    assert first["getting_started"] == guide
+    assert first["projects"]["items"] == [{"name": "A2", "stage": "概念"}]
+    assert first[module.PRIVATE_MARK] is True
+    only_projects = port.call(scope, {"queue": "projects"})
+    assert only_projects["queue"] == "projects" and "overview" not in only_projects
+    assert "getting_started" not in only_projects
+    assert only_projects["projects"]["total_records"] == 1
+    # A project conversation keeps to its project: no overview, no project list.
+    state.scope = replace(scope, category_id=UUID(int=2), product_id=UUID(int=3),
+                          project_id=UUID(int=8))
+    for key in ("category_id", "product_id", "project_id"):
+        setattr(state.run, key, getattr(state.scope, key))
+    bound = port.call(state.scope, {})
+    assert "overview" not in bound and "projects" not in bound and "getting_started" not in bound
+    assert bound[module.PRIVATE_MARK] is False
+    with pytest.raises(DomainError, match="只在个人对话中可读"):
+        port.call(state.scope, {"queue": "projects"})
+    state.scope = scope
+    for key in ("category_id", "product_id", "project_id"):
+        setattr(state.run, key, None)
 
     # Restore tolerates only a newer as_of timestamp and rejects changed items.
     state.as_of = datetime(2026, 11, 24, 12, 5, tzinfo=UTC)
@@ -214,3 +256,19 @@ def test_handler_guards_isolation_cursor_data_category_and_restore(monkeypatch):
     with pytest.raises(DomainError, match="当前版本或权限已变化") as stale:
         port.restore(scope, {}, first)
     assert stale.value.code == "SOURCE_STALE"
+
+
+def test_wording_names_every_kind_board_and_queue_the_read_can_return():
+    """P7 (W12): the reply uses the pages' names, so each value the read returns needs one."""
+    from typing import get_args
+
+    from pdos_next.agent.domain_bindings import personal_work_reads as reads
+    from pdos_next.domain.my_work import boards
+    from pdos_next.domain.projects.work.schemas import State
+
+    assert set(reads.WORDING["kinds"]) == set(boards.BOARD_OF)
+    assert set(reads.WORDING["boards"]) == set(boards.BOARDS)
+    assert set(get_args(State)) <= set(reads.WORDING["states"])
+    assert {"tasks", "commitments", "received", "projects"} <= set(reads.WORDING["queues"])
+    assert all(isinstance(text, str) and text for group in ("queues", "boards", "kinds", "states")
+               for text in reads.WORDING[group].values())

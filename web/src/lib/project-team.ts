@@ -1,3 +1,4 @@
+import { formatDay } from "@/lib/format-time";
 /** Project team read model and owner change sets (P34-1). The server decides every permission. */
 
 export type TeamRole = { key: string; name: string; lead: boolean };
@@ -80,6 +81,5 @@ export function teamRequest(view: TeamView, changes: MemberChange[], requestKey:
 }
 
 export function formatJoined(value: string) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "日期未知" : date.toLocaleDateString("zh-CN", { year: "numeric", month: "2-digit", day: "2-digit" });
+  return formatDay(value, { form: "long", empty: "日期未知" });
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { skillTitle } from "@/lib/agent-skills";
@@ -30,7 +31,7 @@ export function SkillQualityHoldsBanner({ holds }: { holds: QualityHold[] | null
   if (!holds?.length) return null;
   return <section role="alert" aria-label="待复审的技能资格" className="space-y-2 rounded-lg border border-destructive/50 bg-destructive/5 p-3 text-sm">
     <h3 className="font-medium text-destructive">待复审 · {holds.length} 项自动执行资格已降回一次确认</h3>
-    <ul className="space-y-1">{holds.map(hold => <li key={hold.id} className="break-words"><span className="font-medium">{skillTitle(hold.skill_key)}</span> · {hold.skill_version} / {hold.model_version}<span className="block">{holdSummary(hold)} · {new Date(hold.created_at).toLocaleString("zh-CN")}</span>{hold.basis_run_ids.length > 0 && <span className="block break-all text-muted-foreground">依据运行：{hold.basis_run_ids.join("、")}</span>}</li>)}</ul>
+    <ul className="space-y-1">{holds.map(hold => <li key={hold.id} className="break-words"><span className="font-medium">{skillTitle(hold.skill_key)}</span> · {hold.skill_version} / {hold.model_version}<span className="block">{holdSummary(hold)} · {formatMoment(hold.created_at)}</span>{hold.basis_run_ids.length > 0 && <span className="block break-all text-muted-foreground">依据运行：{hold.basis_run_ids.join("、")}</span>}</li>)}</ul>
     <p className="text-muted-foreground">恢复须在降级之后重新登记本人审阅，再由资格负责人或租户管理员批准；时间流逝不会自动恢复。</p>
   </section>;
 }
@@ -77,7 +78,7 @@ function SpotCheckQueue({ api, view, categoryId, categoryRevision, onRecorded }:
     {error && <p role="alert" className="break-words text-destructive">{error}</p>}{notice && <p role="status" className="break-all">{notice}</p>}
     {current.spot_checks.length > 0 && <details><summary className="cursor-pointer">已标注 {current.spot_checks.length} 次</summary><ul className="mt-2 space-y-1">{current.spot_checks.map(mark => <li key={mark.id} className="break-words"><span className="break-all">{mark.run_id}</span> · {spotOutcomes[mark.outcome]} · {mark.reviewed_by_name}{mark.critical_kinds.length > 0 && <span className="block">{mark.critical_kinds.map(kind => criticalKinds[kind]).join("；")}</span>}{mark.note && <span className="block text-muted-foreground">{mark.note}</span>}</li>)}</ul></details>}
     {queue.length > 0 && <fieldset disabled={busy || !!preview} className="space-y-3">
-      <label className="block space-y-1"><span>抽中的运行</span><select className={fieldClass} value={run} onChange={event => setRun(event.target.value)}><option value="">请选择运行</option>{queue.map(item => <option key={item.run_id} value={item.run_id}>{new Date(item.first_at).toLocaleString("zh-CN")} · {sampleReasons[item.reason]} · {item.run_id.slice(0, 8)}</option>)}</select></label>
+      <label className="block space-y-1"><span>抽中的运行</span><select className={fieldClass} value={run} onChange={event => setRun(event.target.value)}><option value="">请选择运行</option>{queue.map(item => <option key={item.run_id} value={item.run_id}>{formatMoment(item.first_at)} · {sampleReasons[item.reason]} · {item.run_id.slice(0, 8)}</option>)}</select></label>
       <label className="block space-y-1"><span>抽检结论</span><select className={fieldClass} value={outcome} onChange={event => { setOutcome(event.target.value as SpotOutcome); setKinds([]); }}>{Object.entries(spotOutcomes).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
       {outcome === "critical_error" && <fieldset className="space-y-1"><legend>关键错误类别（至少一类）</legend>{(Object.keys(criticalKinds) as CriticalKind[]).map(kind => <label key={kind} className="flex items-start gap-2"><input type="checkbox" className="mt-1" checked={kinds.includes(kind)} onChange={event => setKinds(old => event.target.checked ? [...old, kind] : old.filter(value => value !== kind))} /><span>{criticalKinds[kind]}</span></label>)}</fieldset>}
       {outcome !== "correct" && <label className="block space-y-1"><span>具体问题</span><textarea className={fieldClass} rows={2} maxLength={2000} value={note} onChange={event => setNote(event.target.value)} /></label>}
@@ -107,7 +108,7 @@ export function SkillQualityBody({ view }: { view: QualityView }) {
   return <>
     {!current && <p className="text-muted-foreground">当前没有有效资格，下面只列历史版本的价值指标。</p>}
     {current && <div className="space-y-2 rounded-lg bg-muted/40 p-3">
-      <p className="break-all">当前资格：技能 {current.skill_version} · 模型 {current.model_version} · 自 {new Date(current.since).toLocaleString("zh-CN")} 起计</p>
+      <p className="break-all">当前资格：技能 {current.skill_version} · 模型 {current.model_version} · 自 {formatMoment(current.since)} 起计</p>
       {current.breach ? <p role="alert" className="font-medium text-destructive">{breachLabels[current.breach] ?? current.breach}，自动写入已降回一次确认，待重新审阅。</p> : <p>未触发自动降级。</p>}
       <ul className="space-y-1">{current.rules.map(rule => <li key={rule.key} className="break-words">{ruleSummary(rule)}{rule.reason && <span className="block text-muted-foreground">{rule.reason}</span>}</li>)}</ul>
       {(current.basis.withdrawal.length > 0 || current.basis.modification.length > 0) && <details><summary className="cursor-pointer">依据运行</summary>
@@ -118,7 +119,7 @@ export function SkillQualityBody({ view }: { view: QualityView }) {
         <p className="mt-2 text-muted-foreground">{current.spot_check.rule}</p>
         {shortfall.length > 0 && <p role="alert" className="text-destructive">以下周抽样不足：{shortfall.join("、")}</p>}
         <ul className="mt-2 space-y-1">{current.spot_check.weeks.map(week => <li key={week.week_start}>{week.week_start} 起一周：自动写入的运行 {week.runs} 次，抽中 {week.sampled} 次（至少 {week.required} 次）</li>)}</ul>
-        <ul className="mt-2 space-y-1">{current.spot_check.runs.map(run => <li key={run.run_id} className="break-all">{run.run_id} · {new Date(run.first_at).toLocaleString("zh-CN")} · {sampleReasons[run.reason]}</li>)}</ul>
+        <ul className="mt-2 space-y-1">{current.spot_check.runs.map(run => <li key={run.run_id} className="break-all">{run.run_id} · {formatMoment(run.first_at)} · {sampleReasons[run.reason]}</li>)}</ul>
       </details>
     </div>}
     <PrivateDraftExemptionStatus value={(view as QualityView & { private_draft_exemption?: unknown }).private_draft_exemption} />

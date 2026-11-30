@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMoment } from "@/lib/format-time";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowClockwise, CheckCircle, ShieldCheck, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
@@ -17,7 +18,7 @@ const states: Record<string, string> = { implementing: "实施中", verifying: "
 const hidden = new Set(["id", "tenant_id", "product_id", "project_id", "change_id", "item_id", "intent_id", "assessment_id", "command_id", "decision_id", "fact_id", "scope", "history", "source_basis", "read_set", "required_source_read_set", "source_read_set", "confirmation_token", "approval_token", "content_digest", "conditions_digest", "assessment_digest", "requirement_sha256", "payload_semantic", "proof_tier", "external_id"]);
 Object.assign(labels, { unit: "原报告单位", equipment_label: "原报告设备说明", environment: "原报告环境", observed_at: "原报告实测发生时间", observed_timezone: "原报告时区", metadata_mismatches: "信息不一致", value_state: "原值状态", source: "原报告位置" });
 Object.assign(states, { "pdos-native-build-adoption": "本轮采用", known: "有原值", non_numeric: "原文非数值", non_finite: "原值非有限数" });
-const time = (value: string | null) => value === null ? "不设期限" : new Date(value).toLocaleString("zh-CN", { hour12: false });
+const time = (value: string | null) => value === null ? "不设期限" : formatMoment(value);
 function Facts({ value, names }: { value: unknown; names: Map<string, string> }) {
   if (value == null) return <span className="subtle">未记录</span>;
   if (typeof value === "boolean") return <span>{value ? "是" : "否"}</span>;

@@ -7,6 +7,7 @@ live network calls during restore.
 
 from pdos_next.agent.kernel.tool_arguments import tool_arguments
 from pdos_next.agent.session.models import AgentRun
+from pdos_next.core.database import tenant_session
 from pdos_next.core.service import Context
 from pdos_next.errors import DomainError
 from pdos_next.integrations.dingtalk.schemas import (
@@ -44,7 +45,17 @@ class DingTalkReads:
         if scope.isolation != "main":
             raise DomainError("FORBIDDEN_SCOPE", "钉钉工作区读取仅限主图运行。", 403)
         service = self._service()
-        with self.commands.transaction(scope, read_snapshot=True) as session:
+        # The run's own identities in a read-only snapshot. `commands.transaction`
+        # takes no snapshot argument: passing one raised TypeError and closed the whole
+        # run as INTERNAL_ERROR whenever a DingTalk binding was configured (D794).
+        with tenant_session(
+            self.commands.engine,
+            scope.tenant_id,
+            actor_id=scope.writer_id,
+            requester_id=scope.requester_id,
+            category_id=scope.category_id,
+            read_snapshot=True,
+        ) as session:
             run = session.get(AgentRun, scope.run_id)
             check_run_binding(run, scope, for_write=False)
             self.store.authority(session, scope)

@@ -150,7 +150,14 @@ class AnalysisReads:
         raise ValueError(f"Unknown analysis tool: {name}")
 
     def call(self, scope, arguments, *, name):
-        payload = tool_arguments(SCHEMAS[name], arguments)
+        schema_cls = SCHEMAS[name]
+        if (
+            schema_cls is ArtifactSource
+            and not arguments.get("artifact_id")
+            and len(getattr(scope, "artifact_ids", ())) == 1
+        ):
+            arguments = {**arguments, "artifact_id": str(next(iter(scope.artifact_ids)))}
+        payload = tool_arguments(schema_cls, arguments)
         bom = isinstance(payload, BomSources)
         identities = (
             (payload.left_artifact_id, payload.right_artifact_id) if bom else (payload.artifact_id,)

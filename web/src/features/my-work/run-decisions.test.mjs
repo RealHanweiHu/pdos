@@ -113,3 +113,44 @@ test("status update candidate (D480 / P144) validates bound command and carries 
   assert.equal(boundCandidateCommand(statusCmd, category, runId, event(6), "status_update"), true);
   assert.equal(boundCandidateCommand({ ...statusCmd, idempotency_key: "manual-key-1234" }, category, runId, event(6), "status_update"), false);
 });
+
+test("D797: a card is titled by its proposal or project and how much waits there, not by the shared prompt", () => {
+  const goal = "请抽取这份客户原件里的全部需求，并写入提案的需求清单。";
+  const run = (subject, candidates = 3, questions = 0) => ({ goal, subject, candidates: Array(candidates).fill({}), questions: Array(questions).fill({}) });
+  assert.equal(lib.decisionTitle(run({ kind: "proposal", id: "p", title: "[资格评测] RFQ-A2" })), "[资格评测] RFQ-A2 · 3 项待确认");
+  assert.equal(lib.decisionTitle(run({ kind: "project", id: "p", title: "A3" }, 1, 2)), "A3 · 3 项待确认");
+  // A personal run, an older server, or a run that only needs review keeps the goal.
+  for (const item of [run(null), run(undefined), run({ kind: "proposal", id: "p", title: "  " }), run({ kind: "proposal", id: "p", title: "RFQ" }, 0, 0)])
+    assert.equal(lib.decisionTitle(item), lib.runTitle(goal));
+});
+
+test("D798: 忽略 writes the inbox's own run state, and folded packages are listed but not counted", () => {
+  const item = { run_id: "33333333-3333-4333-8333-333333333333", reading_token: "completed:0", inbox: { revision: 2, followed: true } };
+  assert.deepEqual(lib.setAsideBody(item, true, "key"), { kind: "run", target_id: item.run_id, expected_revision: 2, observed_token: "completed:0", mark_read: true, archived: true, followed: true, request_key: "key" });
+  // 恢复 keeps 关注 as it was; a run that never had a state starts from revision 0.
+  assert.equal(lib.setAsideBody(item, false, "key").archived, false);
+  assert.deepEqual(lib.setAsideBody({ run_id: item.run_id, reading_token: "waiting_input:1" }, true, "k"), { kind: "run", target_id: item.run_id, expected_revision: 0, observed_token: "waiting_input:1", mark_read: true, archived: true, followed: false, request_key: "k" });
+  assert.equal(lib.inboxStatesPath, "v1/personal/inbox/states");
+  assert.deepEqual([{}, { aged: false, superseded_by: null }, { aged: true }, { superseded_by: item.run_id }].map(lib.listedRun), [true, true, false, false]);
+
+  const React = dependency("react"), { renderToStaticMarkup } = dependency("react-dom/server");
+  const { RunDecisions } = load(path.join(directory, "run-decisions.tsx"));
+  const run = (id, title, extra = {}) => ({ run_id: id, goal: "请抽取这份客户原件里的全部需求", subject: { kind: "proposal", id: "p-" + title, title }, status: "completed", error_code: null, reading_token: "completed:0", created_at: "2026-11-28T08:00:00Z", scope: "category", category: { id: "c", name: "合成品类" }, product_id: null, proposal_id: null, project_id: null, questions: [{ id: "q", question: "合成问题", why: "", options: [], allow_free_text: true }], question_sequence: 1, needs_review: false, candidates: [], more_candidates: false, inbox: { revision: 0, followed: false }, aged: false, superseded_by: null, ...extra });
+  const html = renderToStaticMarkup(React.createElement(RunDecisions, { api: async () => ({}), focus: null, onOpenRun() {}, onChanged() {}, agedDays: 14, setAsideCount: 3,
+    runs: [run("a", "RFQ-A"), run("b", "RFQ-B"), run("a-old", "RFQ-A 旧包", { superseded_by: "a" }), run("z", "RFQ-Z 很早", { aged: true })],
+    setAside: [{ run_id: "s", goal: "已收起的那一包", created_at: "2026-11-27T08:00:00Z", category: null, reading_token: "completed:0", inbox: { revision: 1, followed: false } }] }));
+  assert.match(html, /全部忽略/);
+  assert.match(html, /同一提案还有 1 包较早的候选/);
+  assert.match(html, /超过 14 天未处理的候选（1 包，不计入待决定）/);
+  assert.match(html, /已忽略（3 包）/);
+  assert.match(html, /只列出最近 1 包，其余可在收件箱的“已归档”里找到。/);
+  assert.match(html, /恢复/);
+  // The earlier package sits inside the fold right after its lead card, not among the cards.
+  assert.ok(html.indexOf("RFQ-A 旧包") > html.indexOf("同一提案还有 1 包较早的候选"));
+  assert.ok(html.indexOf("RFQ-B ·") > html.indexOf("RFQ-A 旧包"));
+  // Nothing waiting but something set aside: the section still shows so it can be restored.
+  const onlyAside = renderToStaticMarkup(React.createElement(RunDecisions, { api: async () => ({}), focus: null, onOpenRun() {}, onChanged() {}, runs: [],
+    setAside: [{ run_id: "s", goal: "已收起的那一包", created_at: "2026-11-27T08:00:00Z", category: null, reading_token: "completed:0", inbox: { revision: 1, followed: false } }] }));
+  assert.match(onlyAside, /已忽略（1 包）/);
+  assert.doesNotMatch(onlyAside, /全部忽略/);
+});

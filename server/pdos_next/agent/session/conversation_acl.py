@@ -89,6 +89,8 @@ OTHER = frozenset({"conversation.history", "result.read", "skill.load", "memory.
 
 CURRENT_ONLY = frozenset({
     "work.specification.read", "work.reference.checklist.read", "project.team.read",
+    # P226: stage, health, slip and open issues move daily; a later turn reads them again.
+    "project.status.read",
     # P149: supplier commitments change often; a later turn reads them again.
     "supply.commitment.read",
     # D675: personal cross-project attention changes continuously; a later turn reads live state.
@@ -281,18 +283,14 @@ def _object_dependencies(name, args, value):
 def collect_call(name, args, value, run):
     """Return exact known dependencies; unknown tools are explicitly unverified."""
     if name in FACADES:
-        from pdos_next.agent.domain_bindings.primitive_facades import FACADE_TARGETS
+        from pdos_next.agent.domain_bindings.primitive_facades import unwrap_facade_request
 
-        kind = args.get("kind") if isinstance(args, dict) else None
-        target = FACADE_TARGETS[name].get(kind) if isinstance(kind, str) else None
-        if target is None:
+        if not isinstance(args, dict):
             return [], [], True
-        raw_params = args.get("params") if isinstance(args, dict) else None
-        if raw_params is not None and not isinstance(raw_params, dict):
+        try:
+            target, inner_args = unwrap_facade_request(name, args)
+        except DomainError:
             return [], [], True
-        inner_args = dict(raw_params or {})
-        if name == "workspace.search" and isinstance(args, dict) and "query" in args:
-            inner_args["query"] = args["query"]
         return collect_call(target, inner_args, value, run)
     deps, citations, unverified = [], [], name not in READ_TOOLS or name in CURRENT_ONLY
     if not isinstance(value, dict):
@@ -337,7 +335,7 @@ def collect_call(name, args, value, run):
         for item in value.get("items", []):
             if item.get("id"):
                 deps.append(dependency("plan_task", item["id"]))
-    elif name == "project.team.read":
+    elif name in {"project.team.read", "project.status.read"}:
         if value.get("project_id"):
             deps.append(dependency("project", value["project_id"]))
         if value.get("product_id"):

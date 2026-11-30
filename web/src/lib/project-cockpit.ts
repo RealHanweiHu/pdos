@@ -23,7 +23,15 @@ export type OverviewAction = {
   responsible: Person | null; due_at: string | null; target: { view: string; panel: string | null };
   source: { type: string; id: string | null; revision: number | null };
 };
+export type CostAmount = { amount: string; currency: string | null };
+export type ConceptCostView = {
+  goals_readable: boolean; can_edit: boolean;
+  goals: Partial<Record<"target_price" | "cost" | "volume" | "tooling", CostAmount>> & { launch_window?: string };
+  target: CostAmount | null; estimate: string | null; currency: string | null;
+  target_override: string | null; basis: string | null; revision: number; delta: string | null;
+};
 export type ProjectOverview = {
+  concept_cost?: ConceptCostView;
   version: "project-overview/v1"; as_of: string; rules: Rule[];
   project: { id: string; revision: number; name: string; status: string; visibility: string; owner: Person; product: { id: string; name: string } };
   stage: { available: boolean; reason: string | null; template?: { id: string; name: string } | null; stages: { key?: string; name: string; status: "passed" | "current" | "upcoming" }[]; current?: { key: string; name: string } | null; completed?: boolean };
@@ -61,10 +69,11 @@ export type ProjectOverview = {
 export type AgentException = { key: string; rule: "commitment_due" | "external_wait_overdue"; rule_label: string | null; phase: string | null; source_id: string; title: string; at: string | null; rule_owner_id: string | null };
 
 export type CockpitRow = {
-  project: { id: string; name: string; status: string; visibility: string; owner: Person; category: { id: string; name: string }; product: { id: string; name: string }; set: { id: string; name: string | null } | null };
+  project: { id: string; name: string; created_at?: string | null; status: string; visibility: string; owner: Person; category: { id: string; name: string }; product: { id: string; name: string }; set: { id: string; name: string | null } | null };
   stage: { adopted: boolean; stages: { name: string; status: "passed" | "current" | "upcoming" }[]; current: string | null; completed: boolean };
   health: Health;
-  next_node: { name: string | null; times: { baseline: string | null; forecast: string | null; commitments: { promised_at: string | null; fulfilled: boolean }[]; actual: string | null }; slip: Slip };
+  metrics?: { open_issues: number; cost_delta: string | null; currency: string | null };
+  next_node: { name: string | null; delay_days?: number | null; times: { baseline: string | null; forecast: string | null; commitments: { promised_at: string | null; fulfilled: boolean }[]; actual: string | null }; slip: Slip };
   exit_conditions: ExitCondition[];
   exit_outcomes: ExitOutcomes;
   latest_update: { first_sentence: string | null; actor: Person; created_at: string } | null;
@@ -74,6 +83,21 @@ export type CockpitRow = {
   risk_count: number; review_pending: boolean; my_decision: boolean;
 };
 export type CockpitCountMetric = { available: true; count: number; project_count?: number; configured_count?: number; source?: string } | Unavailable;
+
+export function weeklyProjectChanges(rows: CockpitRow[], asOf: string) {
+  const end = new Date(asOf), start = new Date(end);
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - (start.getDay() + 6) % 7);
+  const changes: { row: CockpitRow; at: string; label: string; summary?: string | null }[] = [];
+  for (const row of rows) {
+    if (row.project.created_at) changes.push({ row, at: row.project.created_at, label: "立项" });
+    if (row.latest_update) changes.push({
+      row, at: row.latest_update.created_at, label: "最新状态更新", summary: row.latest_update.first_sentence,
+    });
+  }
+  return changes.filter(({ at }) => Date.parse(at) >= start.getTime() && Date.parse(at) <= end.getTime())
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+}
 export type ProjectCockpit = {
   version: "project-cockpit/v1"; as_of: string; rules: Rule[];
   summary: {

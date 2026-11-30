@@ -35,6 +35,38 @@ OPERATION = "category.create"
 CANDIDATE = "category_candidate"
 
 
+def report_source_block(output, tool_results):
+    body = dict(output.get("result") or {})
+    if "category_draft_needs_sources" in body:
+        del body["category_draft_needs_sources"]
+        output = {**output, "result": body}
+    if output.get("status") not in {"completed", "partial"}:
+        return output
+    for call in reversed(tool_results):
+        if call.get("tool") != OPERATION:
+            continue
+        value = call.get("value")
+        if not isinstance(value, dict):
+            continue
+        if value.get("requires_human") or value.get("state") == "adopted":
+            break
+        detail = (value.get("error") or {}).get("detail") or {}
+        if detail.get("reason_key") == "assistant_source_carry_required":
+            note = "尚未生成可确认的品类草稿。"
+            if detail.get("artifacts_only") is True:
+                body["category_draft_needs_sources"] = True
+                note += "可在当前对话选择所用的已登记资料，与起草要求一起发送。"
+            note += "仅按自己的描述起草时，可在新对话说明只用所填信息。"
+            missing = output.get("unfinished", [])
+            if note in missing and output.get("status") == "partial":
+                return {**output, "result": body}
+            return {
+                **output, "status": "partial", "result": body, "unfinished": [*missing, note],
+                "summary": note + "\n\n" + output.get("summary", ""),
+            }
+    return output
+
+
 class CategoryCandidateInput(StrictModel):
     key: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
     name: str = Field(min_length=1, max_length=160)

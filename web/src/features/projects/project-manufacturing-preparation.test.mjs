@@ -109,7 +109,7 @@ test("independent series of the same kind, process and title are not merged, and
   const env = environment(t), value = reading(), current = value.versions[0], parallel = version(11), old = version(12);
   current.revision = 2; current.previous_id = old.id; current.previous_revision = 1; current.body.input.previous_id = old.id; current.body.input.expected_previous_revision = 1;
   old.series_id = current.series_id; old.is_current = false; old.body.input.steps[0].text = "历史原步骤不可替换"; old.body.process_snapshot.name = "历史固定制造名";
-  value.versions.push(parallel, old); await ready(env, value); assert.equal(count(env), 5); assert.match(env.html(), /本次返回的历史版本（1 条）/);
+  value.versions.push(parallel, old); await ready(env, value); assert.equal(count(env), 5); assert.match(env.html(), /历史版本（本页 1 条）/);
   assert.ok(recordHtml(env, parallel.id).includes("本系列当前版本")); assert.ok(recordHtml(env, current.id).includes("本系列当前版本")); assert.ok(recordHtml(env, old.id).includes("固定历史版本")); assert.ok(recordHtml(env, old.id).includes("历史原步骤不可替换")); assert.ok(recordHtml(env, old.id).includes("历史固定制造名")); assert.ok(!recordHtml(env, current.id).includes("历史原步骤不可替换"));
 });
 
@@ -156,19 +156,19 @@ test("refresh generations, scope remounts and layout teardown ignore stale pendi
 
 test("all actions only read pages or explicit fixed documents and tables have their own scroll region", async t => {
   const env = environment(t); await ready(env); const html = env.html(); assert.match(html, /合成保存依据原句/); assert.ok(html.includes(id(4))); assert.match(html, /行 2/); assert.match(html, /role="region" aria-label="固定参数原值" tabindex="0"/); assert.match(html, /role="region" aria-label="基线固定文档引用" tabindex="0"/);
-  const actions = elements(env.tree(), node => typeof node.props?.onClick === "function"); assert.deepEqual(actions.map(action => action.props.children), ["刷新制造资料", "展开固定正文", "回历史首页", "下一页历史"]); assert.ok(env.calls.every(call => call.body === undefined));
+  const actions = elements(env.tree(), node => typeof node.props?.onClick === "function"); assert.deepEqual(actions.map(action => action.props.children), ["刷新制造资料", "展开固定正文", "回到最新一页", "更早的版本"]); assert.ok(env.calls.every(call => call.body === undefined));
 });
 
 test("historical pages replace current snapshots and history without accumulating unavailable counts", async t => {
   const env = environment(t), first = reading(), old = version(40); old.is_current = false; old.title = "历史第一页专属正文"; old.body.input.title = old.title; first.versions.push(old); first.has_more = true; first.history_page.next_cursor = "opaque+history/&=1"; first.unavailable_count = 2; await ready(env, first);
-  await click(env, "下一页历史"); assert.equal(count(env), 0); assert.match(env.html(), /正在读取所选历史页/); assert.equal(env.pending().route, `v1/categories/${scope.categoryId}/products/${scope.productId}/manufacturing-preparations?project_id=${scope.projectId}&history_cursor=opaque%2Bhistory%2F%26%3D1`);
+  await click(env, "更早的版本"); assert.equal(count(env), 0); assert.match(env.html(), /正在读取所选历史页/); assert.equal(env.pending().route, `v1/categories/${scope.categoryId}/products/${scope.productId}/manufacturing-preparations?project_id=${scope.projectId}&history_cursor=opaque%2Bhistory%2F%26%3D1`);
   const second = reading(), older = version(41); older.is_current = false; older.title = "历史第二页专属正文"; older.body.input.title = older.title; second.versions.push(older); second.versions[0].title = "第二页重新取得当前头"; second.versions[0].body.input.title = second.versions[0].title; second.unavailable_count = 1; await ready(env, second);
-  assert.equal(count(env), 4); assert.match(env.html(), /本次返回的历史版本/); assert.match(env.html(), /第二页重新取得当前头|历史第二页专属正文/); assert.match(env.html(), /1 条资料暂不可读/); assert.doesNotMatch(env.html(), /历史第一页专属正文|2 条资料暂不可读|3 条资料暂不可读/);
-  await refresh(env); assert.equal(count(env), 0); assert.match(env.pending().route, /history_cursor=opaque%2Bhistory/); await ready(env, second); await click(env, "回历史首页"); assert.equal(count(env), 0); assert.equal(env.pending().route, env.calls[0].route); await ready(env); assert.match(env.html(), /历史首页/); assert.doesNotMatch(env.html(), /历史第二页专属正文/);
+  assert.equal(count(env), 4); assert.match(env.html(), /历史版本（本页/); assert.match(env.html(), /第二页重新取得当前头|历史第二页专属正文/); assert.match(env.html(), /1 条资料暂不可读/); assert.doesNotMatch(env.html(), /历史第一页专属正文|2 条资料暂不可读|3 条资料暂不可读/);
+  await refresh(env); assert.equal(count(env), 0); assert.match(env.pending().route, /history_cursor=opaque%2Bhistory/); await ready(env, second); await click(env, "回到最新一页"); assert.equal(count(env), 0); assert.equal(env.pending().route, env.calls[0].route); await ready(env); assert.match(env.html(), /回到最新一页/); assert.doesNotMatch(env.html(), /历史第二页专属正文/);
 });
 
 test("an inaccessible historical page hides old facts and still offers server first-page recovery", async t => {
-  const env = environment(t), first = reading(); first.has_more = true; first.history_page.next_cursor = "next-page"; await ready(env, first); await click(env, "下一页历史"); env.reject(env.pending(), Object.assign(Error("历史游标已不可用"), { status: 403 })); await env.flush(); assert.equal(count(env), 0); assert.match(env.html(), /历史游标已不可用/); assert.doesNotMatch(env.html(), /本次没有可展示|合成work_instruction资料/); await click(env, "回历史首页"); await ready(env); assert.equal(count(env), 3);
+  const env = environment(t), first = reading(); first.has_more = true; first.history_page.next_cursor = "next-page"; await ready(env, first); await click(env, "更早的版本"); env.reject(env.pending(), Object.assign(Error("历史游标已不可用"), { status: 403 })); await env.flush(); assert.equal(count(env), 0); assert.match(env.html(), /历史游标已不可用/); assert.doesNotMatch(env.html(), /本次没有可展示|合成work_instruction资料/); await click(env, "回到最新一页"); await ready(env); assert.equal(count(env), 3);
 });
 
 test("explicit fixed WI and CP GETs preserve old versions, body, gaps, sources and unverified saved hashes", async t => {
@@ -197,7 +197,7 @@ test("fixed read retry clears prior body and a permission or fixed-scope failure
 test("collapse, page, refresh, API, scope and layout teardown suppress stale fixed bodies", async t => {
   const env = environment(t), value = reading(), baseline = value.versions[2]; value.has_more = true; value.history_page.next_cursor = "page-2"; await ready(env, value);
   await click(env, readLabel(baseline)); const collapse = env.pending(); await click(env, "收起固定正文"); env.respond(collapse, child(baseline)); await env.flush(); assert.doesNotMatch(env.html(), /基线固定旧版原标题|已选基线固定正文/);
-  await click(env, readLabel(baseline)); const oldPage = env.pending(); await click(env, "下一页历史"); env.respond(oldPage, child(baseline)); await env.flush(); assert.equal(count(env), 0); await ready(env);
+  await click(env, readLabel(baseline)); const oldPage = env.pending(); await click(env, "更早的版本"); env.respond(oldPage, child(baseline)); await env.flush(); assert.equal(count(env), 0); await ready(env);
   const current = reading().versions[2]; await click(env, readLabel(current)); const oldRefresh = env.pending(); await refresh(env); env.respond(oldRefresh, child(current)); await env.flush(); assert.equal(count(env), 0); await ready(env);
   await click(env, readLabel(current)); const oldApi = env.pending(); env.replaceApi(false); env.respond(oldApi, child(current)); await env.flush(); assert.equal(count(env), 0); await refresh(env); await ready(env);
   await click(env, readLabel(current)); const oldScope = env.pending(); env.setProps({ readVersion: 1 }, false); env.reject(oldScope, Object.assign(Error("旧固定正文迟到403"), { status: 403 })); await env.flush(); assert.equal(count(env), 0); assert.doesNotMatch(env.html(), /旧固定正文迟到403/); await refresh(env); await ready(env);

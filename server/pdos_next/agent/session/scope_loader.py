@@ -162,6 +162,8 @@ class ScopeLoader:
                 raise DomainError("FORBIDDEN_SCOPE", "运行不可用。")
             if run.reverted_at:
                 raise DomainError("CANCELLED_RUN", "整次运行已撤回；不能恢复执行。")
+            from pdos_next.agent.domain_bindings.execution import run_artifact_ids
+
             scope = RunScope(
                 tenant_id,
                 requester_id,
@@ -175,6 +177,7 @@ class ScopeLoader:
                 run.private_context,
                 frozenset(run.data_categories),
                 tuple(run.customer_identities),
+                artifact_ids=run_artifact_ids(run),
                 daily_reply=(run.versions or {}).get("reply_profile") == "daily-text/v1",
                 trigger=run.trigger,
                 project_id=getattr(run, "project_id", None),

@@ -7,6 +7,10 @@ import { fileURLToPath } from "node:url";
 
 const directory = path.dirname(fileURLToPath(import.meta.url)), dependency = createRequire(path.join(directory, "../../package.json")), ts = dependency("typescript");
 const filename = path.join(directory, "project-team.ts"), loaded = new Module(filename);
+// The shared time formatter (D799) is loaded for real; everything else resolves as before.
+const formatTime = (file => { const mod = new Module(file); mod._compile(ts.transpileModule(readFileSync(file, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, file); return mod.exports; })(path.join(directory, "format-time.ts"));
+const resolveOther = loaded.require.bind(loaded);
+loaded.require = request => request === "@/lib/format-time" ? formatTime : resolveOther(request);
 loaded._compile(ts.transpileModule(readFileSync(filename, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, filename);
 const { roleChanges, selectableRoles, needsGrant, grantLabel, leadHolder, teamRequest, teamPath, pendingText } = loaded.exports;
 

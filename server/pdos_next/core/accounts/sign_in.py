@@ -1,10 +1,11 @@
-"""Steps before a tenant is known, on the auth role only (database functions of s0_0856).
+"""Steps before a tenant is known, on the auth role only (database functions of s0_0856/s0_0955).
 
 The lifetime, idle timeout and throttle limits are enforced inside those functions;
 the constants here mirror them for messages and checks, and are never sent to the
 database as policy.
 """
 
+import os
 import re
 import secrets
 from datetime import timedelta
@@ -22,14 +23,40 @@ from . import passwords
 SESSION_LIFETIME = timedelta(days=7)
 IDLE_TIMEOUT = timedelta(hours=12)
 THROTTLE_MINUTES = 15
+REGISTER_THROTTLE_MINUTES = 60
 TOUCH_AFTER = timedelta(seconds=60)
 TOKEN = re.compile(r"^[A-Za-z0-9_-]{32,128}$")
+
+# Default personal Xiaopai model budget provisioned on cloud onboarding (P227).
+# Mirrors schema_s0_0955; administrators may adjust or stop it anytime.
+DEFAULT_ONBOARDING_BUDGET = {
+    "limit_micro_usd": 5_000_000,
+    "input_token_limit": 2_000_000,
+    "output_token_limit": 500_000,
+    "call_limit": 500,
+}
+
+
+def self_registration_enabled() -> bool:
+    raw = os.environ.get("PDOS_SELF_REGISTRATION_ENABLED", "true").strip().lower()
+    return raw not in {"0", "false", "off", "no"}
+
+
+def registration_config() -> dict:
+    return {
+        "self_registration_enabled": self_registration_enabled(),
+        "min_password_length": passwords.MIN_LENGTH,
+    }
 
 
 def _keys(name: str, source: str | None) -> tuple[str, str]:
     # Typed values are hashed before storage, so a password typed into the name
     # field never lands in the throttle ledger.
     return digest("login:" + name), digest("source:" + (source or "unknown"))
+
+
+def _register_keys(name: str, source: str | None) -> tuple[str, str]:
+    return digest("register-login:" + name), digest("register-source:" + (source or "unknown"))
 
 
 def _issued(token: str, row) -> dict:
@@ -142,12 +169,40 @@ def _token(value: str) -> str:
     return value
 
 
+def _workspace_token(value: str) -> str:
+    if not TOKEN.fullmatch(value or ""):
+        raise DomainError(
+            "WORKSPACE_INVITE_INVALID", "团队邀请码无效，请向管理员索取最新的邀请链接。", 404
+        )
+    return value
+
+
 STATES = {
     "missing": ("INVITATION_INVALID", "邀请链接无效，请向管理员索取新的链接。", 404),
     "used": ("INVITATION_USED", "此链接已经用过。如需重新设置密码，请联系管理员。", 409),
     "expired": ("INVITATION_EXPIRED", "此链接已过期（72 小时有效），请联系管理员重新发送。", 409),
     "revoked": ("INVITATION_REVOKED", "此链接已被更新的链接取代，请使用最新收到的链接。", 409),
     "inactive": ("INVITATION_INACTIVE", "此账户已停用，请联系管理员。", 409),
+}
+
+WORKSPACE_INVITE_STATES = {
+    "missing": (
+        "WORKSPACE_INVITE_INVALID",
+        "团队邀请码无效，请向管理员索取最新的邀请链接。",
+        404,
+    ),
+    "revoked": ("WORKSPACE_INVITE_REVOKED", "此团队邀请链接已撤销，请联系管理员重新生成。", 409),
+    "expired": ("WORKSPACE_INVITE_EXPIRED", "此团队邀请链接已过期，请联系管理员重新生成。", 409),
+    "exhausted": (
+        "WORKSPACE_INVITE_EXHAUSTED",
+        "此团队邀请链接的使用名额已满，请联系管理员重新生成。",
+        409,
+    ),
+    "inactive": (
+        "WORKSPACE_INVITE_INACTIVE",
+        "此团队邀请链接的签发管理员已失效，请联系当前管理员重新生成。",
+        409,
+    ),
 }
 
 
@@ -190,4 +245,139 @@ def accept_invitation(auth_engine, token: str, password: str) -> dict:
         )
     if row["invitation_state"] != "accepted":
         raise DomainError(*STATES[row["invitation_state"]])
+    return _issued(session_token, row)
+
+
+def _clean_display_name(value: str) -> str:
+    cleaned = value.strip()
+    if not cleaned or len(cleaned) > 160:
+        raise DomainError("VALIDATION_FAILED", "请填写 1–160 字的姓名。", 422)
+    return cleaned
+
+
+def register_workspace(
+    auth_engine,
+    display_name: str,
+    login_name: str,
+    password: str,
+    workspace_name: str | None,
+    source: str | None,
+) -> dict:
+    if not self_registration_enabled():
+        raise DomainError(
+            "SELF_REGISTRATION_DISABLED",
+            "当前环境未开放自助创建工作区，请使用管理员发送的邀请链接。",
+            403,
+        )
+    person_name = _clean_display_name(display_name)
+    name = passwords.login_name(login_name)
+    checked_password = passwords.check_password(password, name)
+    category_name = (workspace_name or "").strip()[:160] or "默认品类"
+    login_key, source_key = _register_keys(name, source)
+    password_hash = passwords.hash_password(checked_password)
+    session_token = secrets.token_urlsafe(32)
+    with auth_engine.begin() as connection:
+        row = (
+            connection.execute(
+                text(
+                    "SELECT * FROM auth_register_workspace(:login_key, :source_key, "
+                    ":display_name, :login_name, :password_hash, :workspace_name, :session_hash)"
+                ),
+                {
+                    "login_key": login_key,
+                    "source_key": source_key,
+                    "display_name": person_name,
+                    "login_name": name,
+                    "password_hash": password_hash,
+                    "workspace_name": category_name,
+                    "session_hash": digest(session_token),
+                },
+            )
+            .mappings()
+            .one()
+        )
+    state = row["reg_state"]
+    if state == "throttled":
+        raise DomainError(
+            "REGISTRATION_THROTTLED",
+            f"注册尝试过于频繁，请 {REGISTER_THROTTLE_MINUTES} 分钟后再试。",
+            429,
+        )
+    if state == "login_taken":
+        raise DomainError("LOGIN_NAME_TAKEN", "这个登录名已被使用，请换一个。", 409)
+    if state != "registered":
+        raise DomainError("VALIDATION_FAILED", "注册未完成，请重试。", 400)
+    return _issued(session_token, row)
+
+
+def inspect_workspace_invite(auth_engine, token: str) -> dict:
+    with auth_engine.begin() as connection:
+        row = (
+            connection.execute(
+                text("SELECT * FROM auth_workspace_invite_view(:h)"),
+                {"h": digest(_workspace_token(token))},
+            )
+            .mappings()
+            .one_or_none()
+        )
+    state = row["invite_state"] if row else "missing"
+    if state != "valid":
+        raise DomainError(*WORKSPACE_INVITE_STATES[state])
+    return {
+        "label": row["invite_label"],
+        "role": row["invite_role"],
+        "category_names": list(row["category_names"] or []),
+        "expires_at": row["invite_expires"].isoformat(),
+        "remaining_uses": int(row["remaining_uses"] or 0),
+    }
+
+
+def register_with_workspace_invite(
+    auth_engine,
+    token: str,
+    display_name: str,
+    login_name: str,
+    password: str,
+    source: str | None,
+) -> dict:
+    raw_token = _workspace_token(token)
+    person_name = _clean_display_name(display_name)
+    name = passwords.login_name(login_name)
+    checked_password = passwords.check_password(password, name)
+    login_key, source_key = _register_keys(name, source)
+    password_hash = passwords.hash_password(checked_password)
+    session_token = secrets.token_urlsafe(32)
+    with auth_engine.begin() as connection:
+        row = (
+            connection.execute(
+                text(
+                    "SELECT * FROM auth_workspace_invite_register(:login_key, :source_key, "
+                    ":token_hash, :display_name, :login_name, :password_hash, :session_hash)"
+                ),
+                {
+                    "login_key": login_key,
+                    "source_key": source_key,
+                    "token_hash": digest(raw_token),
+                    "display_name": person_name,
+                    "login_name": name,
+                    "password_hash": password_hash,
+                    "session_hash": digest(session_token),
+                },
+            )
+            .mappings()
+            .one()
+        )
+    state = row["reg_state"]
+    if state == "throttled":
+        raise DomainError(
+            "REGISTRATION_THROTTLED",
+            f"注册尝试过于频繁，请 {REGISTER_THROTTLE_MINUTES} 分钟后再试。",
+            429,
+        )
+    if state == "login_taken":
+        raise DomainError("LOGIN_NAME_TAKEN", "这个登录名已被使用，请换一个。", 409)
+    if state in WORKSPACE_INVITE_STATES:
+        raise DomainError(*WORKSPACE_INVITE_STATES[state])
+    if state != "registered":
+        raise DomainError("VALIDATION_FAILED", "注册未完成，请重试。", 400)
     return _issued(session_token, row)

@@ -41,7 +41,7 @@ def test_explicit_values_are_normalized_and_clearable_without_inferred_role():
     values = Preferences(answer_language="en", response_detail="brief", role="quality",
                          department="  质量部  ", favorite_category_ids=[uuid4()])
     assert values.department == "质量部"
-    assert len(role_defaults(values)["welcome_examples"]) == 2
+    assert len(role_defaults(values)["welcome_examples"]) == 3
     assert "permission" not in role_defaults(values)
     cleared = Preferences()
     assert cleared.role is None and cleared.department is None
@@ -77,7 +77,7 @@ def test_context_keeps_explicit_values_and_only_current_authorized_navigation():
     assert str(revoked) not in str(value)
     assert "favorite_category_ids" not in value and "favorite_project_ids" not in value
     assert "default_home" not in value and "pending_reminders" not in value
-    assert len(value["role_defaults"]["welcome_examples"]) == 2
+    assert len(value["role_defaults"]["welcome_examples"]) == 3
 
 
 def test_personal_api_service_rejects_agent_run_or_borrowed_scope_before_reading():
@@ -124,3 +124,4 @@ def test_interface_settings_default_to_my_work_with_reminders_and_stay_out_of_ru
     chosen = Preferences(default_home="inbox", pending_reminders=False)
     assert chosen.model_dump(mode="json")["default_home"] == "inbox"
     assert chosen.model_dump(mode="json")["pending_reminders"] is False
+    assert Preferences(default_home="cockpit").model_dump(mode="json")["default_home"] == "cockpit"

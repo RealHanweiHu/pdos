@@ -1,0 +1,112 @@
+"""Where one project stands, for 小Pai: the overview page's own stage, health, next node,
+concept cost and open issues.
+
+It runs the overview's readers and rules, so an answer agrees with the page. It leaves
+out the page's actions, team, build and duty sections; those have their own reads.
+Every number here is computed by these rules. A section that cannot be read says so.
+"""
+
+from sqlalchemy import func, select
+
+from pdos_next.domain.projects import tracking
+
+from . import rules
+from .overview import _governance, _health, _next_node, _People, _section, _stage
+
+VERSION = "project-status/v1"
+ISSUE_LIMIT = 20
+# The first real-model ask (2026-11-29) read this, then went on to read commitments,
+# tasks, the plan and the specification for a question this result already answered.
+GUIDANCE = (
+    "阶段、健康度及依据、逾期承诺、下一节点与延期天数、概念成本、未关问题都已在本结果内。"
+    "只问这些时直接据此回答，不必再读计划、任务、承诺、规格或产品基线。"
+    "值为空或状态为未知，表示尚未登记或无法比较，如实说明，不代表读取失败。"
+)
+
+
+def _overdue(gov, health, people):
+    late = set(health["basis"]["overdue_commitments"])
+    return [
+        {
+            "id": c["id"],
+            "task_id": c["task_id"],
+            "promised_at": c["promised_at"],
+            "promisor": people(c["promisor_id"]),
+            "recipient": people(c["recipient_id"]),
+        }
+        for c in gov["commitments"]
+        if c["id"] in late
+    ]
+
+
+def _open_issues(s, ctx, project_id, people, *, include_private):
+    from pdos_next.domain.quality.execution.models import QualityIssueVersion
+
+    query = tracking.open_quality_query(ctx, [project_id])
+    if not include_private:
+        # RLS lets the requester read their own private issues. A run that is not bound
+        # to private project context must not carry them out.
+        query = query.where(QualityIssueVersion.visibility != "private")
+    issues = tracking.open_issue_summaries(s, ctx, project_id, people)
+    for row in s.scalars(query):
+        snapshot = row.issue_snapshot or {}
+        issues.append(
+            {
+                "id": str(row.issue_id),
+                "revision": row.revision,
+                "title": snapshot.get("title") or "未命名问题",
+                "status": row.status,
+                "risk": snapshot.get("risk"),
+                "risk_label": rules.ISSUE_RISK_NAMES.get(snapshot.get("risk"), "未分级"),
+                "owner": people(row.owner_id),
+                "recorded_at": row.created_at.isoformat(),
+            }
+        )
+    issues.sort(key=rules.issue_key)
+    return {
+        "available": True,
+        "total": len(issues),
+        "items": issues[:ISSUE_LIMIT],
+        "truncated": len(issues) > ISSUE_LIMIT,
+    }
+
+
+def status(s, ctx, product, project, *, include_private=False):
+    at = s.scalar(select(func.transaction_timestamp()))
+    people = _People(s, ctx)
+    gov = _section(lambda: _governance(s, ctx, product.id, project.id))
+    if gov.get("available") is False:
+        missing = {"available": False, "reason": gov["reason"]}
+        stage, health, next_node = {**missing, "stages": []}, dict(missing), dict(missing)
+        overdue = dict(missing)
+    else:
+        stage, health = _stage(gov), _health(gov, at)
+        next_node = _next_node(gov, people)
+        next_node["delay_days"] = rules.delay_days(gov["timeline"] if gov["stages"] else None)
+        overdue = {"available": True, "items": _overdue(gov, health, people)}
+    cost = _section(lambda: tracking.project_cost(s, ctx, project))
+    # Whether this reader may edit the estimate is a page affordance, not a project fact.
+    cost.pop("can_edit", None)
+    return {
+        "version": VERSION,
+        "as_of": at.isoformat(),
+        "project_id": str(project.id),
+        "project_revision": project.revision,
+        "product_id": str(product.id),
+        "project": {
+            "name": project.name,
+            "status": project.status,
+            "owner": people(project.owner_id),
+            "product": {"id": str(product.id), "name": product.name},
+        },
+        "stage": stage,
+        "health": health,
+        "overdue_commitments": overdue,
+        "next_node": next_node,
+        "concept_cost": cost,
+        "open_issues": _section(
+            lambda: _open_issues(s, ctx, project.id, people, include_private=include_private)
+        ),
+        "same_source_as": "project_overview",
+        "guidance": GUIDANCE,
+    }
