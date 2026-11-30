@@ -3145,6 +3145,24 @@ availability=not_applicable（须写理由）只豁免值未知/冲突条件；i
 - 影响：`server/pdos_next/agent/model_configuration/{host_vault,host,local_kms}.py`、`infra/{compose.pilot.yaml,pilot.env.example}`、`tools/{check_integrations_config,pilot_compose_ops}.py` 及对应测试。
 - 判据：离线单测覆盖 AES-256-GCM 加解密、AAD 篡改拒绝、`current_version` 零解密、版本错配拒绝、原子创建与幂等复核、`preflight` 与 `check_integrations_config` 识别 `host-vault`，Ruff 与 `validate_contracts.py` 通过。
 
+<a id="p226"></a>
+
+### P226 检索快速通道：项目内状态读取 `project.status.read`（2026-11-29 定，依 11-17 授权；细化 P143、P224）
+
+- 起因：[检索架构实施说明](PDOS%20检索架构实施说明（V1）.md)的快速通道要求精确问题走预定义的只读接口。盘点现有读取工具后，个人对话里“我的项目在哪个阶段、有没有延期”已由 `my_work.read` 覆盖（P222）；项目内对话问“这个项目现在在哪个阶段、延期几天、成本差多少、还有几个问题没关”没有一次读全的接口，小Pai 只能分别读计划、任务和问题再自己拼，走查时这类问题用了 1 分 52 秒且只部分完成（D794 余项 ①）。
+- 决定：
+  1. 新增只读工具 `project.status.read`，经 `workspace.inspect` 的 `project_status` 类别调用，只在绑定了项目的运行里出现，不带参数。
+  2. 返回当前阶段与阶段列表、健康度及依据、下一节点的基线/预测/实际日期和延期天数、概念成本的目标/估算/差额、未关问题（最多 20 条，另给总数）。
+  3. 数字与项目概览页同源：复用概览的读取函数和规则（`domain/projects/cockpit/status.py`），延期天数与管理者驾驶舱同一算法。模型不做算术。
+  4. 按提问人本人的权限快照读取。运行没有绑定私有项目上下文时，不带出提问人本人的私有质量问题。
+  5. 结果不冻结进会话：阶段、健康度和问题数每天在变，下一轮重新读（与 `project.team.read` 同样处理）。
+  6. 读不到的分区写明原因，不显示成空。
+  7. （11-30 补，依据[真实模型首问](../reports/evidence/retrieval-fast-path-20261129/README.md)）结果里带一段固定提示，说明这几项已读全、只问这些时不必再读计划、任务、承诺、规格或产品基线；并列出逾期承诺的承诺时间、承诺人和接收人。提示是代码里的固定文字，随读取结果追加在上下文末尾，不进提示词前缀（不可协商项 4）。
+- 不改变：不可协商项 1–7；只读，不新增写入、迁移或合同里的操作；`my_work.read` 的个人范围规则（P222）不变。
+- 不做：跨项目的列表与统计仍由 `my_work.read` 承担，本条不新开工具；变更记录和正式 Build 成本的结构化读取未做，见清单 D814。
+- 影响：`server/pdos_next/domain/projects/cockpit/{status,rules}.py`、`server/pdos_next/agent/domain_bindings/{project_work_reads,tools,primitive_facades,command_usage.json}`、`server/pdos_next/agent/session/conversation_acl.py`。
+- 判据：无库用例覆盖延期天数与驾驶舱行逐例相等、私有问题只在私有上下文带出、阶段依据不可读时写明原因、问题截断给真实总数、门面只在项目运行里列出该类别；隔离 PG 用例对同一项目逐分区比对读取结果与概览页、驾驶舱行一致。
+
 <a id="p233"></a>
 
 ### P233 续期扫描不算原件安全状态变化：固定依据里的原件版本号落后时，按当前是否干净判断（Claude 2026-11-30 定，依 11-17 授权；欠债总表 D814 ⑧；细化 D215 的每日续期与 S2 任务依据的固定原件核对）

@@ -40,6 +40,7 @@ git show archive/pre-restructure-2026-11-01:docs/design/<文件名>
 |---|---|
 | [小Pai Agent OS 与技能包体系规划](2026-11-26-xiaopai-harness-v2-plan.md) | [P218](2026-10-08-pdos-next-design-confirmation.md#p218) 定稿（取代 P215），[P219](2026-10-08-pdos-next-design-confirmation.md#p219) 逐项评估修订并重排为 H1–H3；拆解见[清单 D780–D793](../../tasks/ai-native-integrated-todo.md#harness-v2-roadmap) |
 | [日常问答与企业检索](2026-10-27-xiaopai-daily-assistant-enterprise-rag-design.md) | 实施设计 v0.4；P30–P32 已确认；切片 A–G 已实施（10-28/10-30），余项见[清单 W1](../../tasks/ai-native-integrated-todo.md#debt-board) |
+| [检索架构实施说明（V1）](PDOS%20检索架构实施说明（V1）.md) | 实施规格，细化上一行的检索链路；11-29 已按 [P224](2026-10-08-pdos-next-design-confirmation.md#p224) 与现有代码修订（不设独立 Planner / Gate 模型节点，个人记忆独立一路，第 12 节写明与外部搜索的边界）；与 P224 不一致处以 P224 为准；第 11 节待确认事项未逐条回填 |
 | [上下文设计](2026-10-28-xiaopai-context-design.md) | v0.2；§13 已确认为 P32；X1–X3 已实施（10-28/10-30），余项见[清单 W1](../../tasks/ai-native-integrated-todo.md#debt-board) |
 | [切片 A / X1 实施交接](2026-10-28-slice-a-x1-implementation-handoff.md) | 已实施（10-28）；代码路径已按 2026-11-01 新目录更新 |
 | [M2 工具面决定](2026-10-17-m2-tool-surface-decision.md) | 方案 C 已实施；T2 门禁与方案 B 待定 |
