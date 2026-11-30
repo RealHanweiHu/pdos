@@ -248,16 +248,13 @@ def test_category_run_records_adopts_reads_and_replays_product_source(work, huma
         assert claim.privacy == "private" and claim.proposal_id == f.scope.proposal_id
     # A real new Claim cannot be represented by the predecessor guard.
     if not human:
-        from migrations.schema_s0_0762 import DOWNGRADE_SQL, SCHEMA_SQL
+        from hashlib import sha256
 
-        # s0_0947 wraps the original SELECT for plan reuse. Pin the entire
-        # predecessor predicate, security-definer header and fixed search path.
-        header, body = SCHEMA_SQL[0].removesuffix("$function$\n").split("AS $function$")
-        expected = (
-            header.replace(" LANGUAGE sql\n", " LANGUAGE plpgsql\n")
-            + "AS $function$#variable_conflict use_column\nBEGIN\n RETURN ("
-            + body + ");\nEND;$function$\n"
-        )
+        from migrations.schema_s0_0762 import DOWNGRADE_SQL
+
+        # Pin the full current definition, including the fixed search path,
+        # definer, and the three source identity lookups installed by s0_0964.
+        expected_digest = "61214e087ee8f1e75b1b3499b9e94e04742b905609ed975d73cdc2fd1f55bed2"
 
         with pytest.raises(DBAPIError, match="history requires s0_0762"):
             with work.admin.begin() as connection:
@@ -270,16 +267,11 @@ def test_category_run_records_adopts_reads_and_replays_product_source(work, huma
                     text("SELECT relforcerowsecurity FROM pg_class WHERE oid=to_regclass(:name)"),
                     {"name": table},
                 )
-            assert (
-                connection.scalar(
-                    text(
-                        "SELECT pg_get_functiondef('direct_source_set_visible"
-                        "(uuid,uuid,uuid,jsonb)'"
-                        "::regprocedure)"
-                    )
-                )
-                == expected
-            )
+            definition = connection.scalar(text(
+                "SELECT pg_get_functiondef("
+                "'direct_source_set_visible(uuid,uuid,uuid,jsonb)'::regprocedure)"
+            ))
+            assert sha256(definition.encode()).hexdigest() == expected_digest
 
 
 @pytest.mark.parametrize("human", [False, True])
@@ -461,7 +453,10 @@ def test_registered_graph_records_product_source_adopts_reads_and_completes(work
             tool, args = "proposal.item.patch", patch_args(f, claim_id)
         elif step == 3:
             assert "error" not in tool_result(kwargs)
-            tool, args = "proposal.items.read", {"proposal_id": str(f.scope.proposal_id)}
+            tool, args = "workspace.inspect", {
+                "kind": "proposal_items",
+                "params": {"proposal_id": str(f.scope.proposal_id)},
+            }
         else:
             value = tool_result(kwargs)
             assert any(
