@@ -64261,6 +64261,7 @@
             "enum": [
               "welcome_seen",
               "dismiss_track",
+              "hint_seen",
               "restore"
             ],
             "title": "Action"
@@ -64282,6 +64283,23 @@
               }
             ],
             "title": "Track"
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "proposal_editor",
+                  "project_tasks",
+                  "run_decisions",
+                  "settings_admin"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hint"
           }
         },
         "additionalProperties": false,

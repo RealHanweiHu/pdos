@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowUpRight, CheckCircle, Circle, HourglassMedium, Sparkle } from "@phosphor-icons/react";
+import { ArrowUpRight, BookOpen, CheckCircle, Circle, HourglassMedium, Info, Sparkle } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
-import type { browserApi } from "@/lib/browser-api";
-import { safeGuideHref, type GuideAction, type GuideStep, type GuideTrack, type GuideView } from "@/lib/getting-started";
+import { browserApi } from "@/lib/browser-api";
+import { saveGuideHint, safeGuideHref, type GuideAction, type GuideHintKey, type GuideStep, type GuideTrack, type GuideTrackKey, type GuideView } from "@/lib/getting-started";
+import { coreOperatingGuides, pageHints, roleOperatingManuals } from "@/lib/getting-started-manual";
 import { newPersonalPreferences, preferencesSavedEvent, type PersonalPreferences, type PreferenceView } from "@/lib/personal-preferences";
 import type { PaiContext } from "@/features/xiaopai/pai-rail";
 import styles from "./getting-started.module.css";
@@ -70,15 +71,45 @@ export function stepPaiContext(step: GuideStep): PaiContext | null {
   };
 }
 
+export function SystemManual({ trackKeys, onClose }: { trackKeys: GuideTrackKey[]; onClose?: () => void }) {
+  const keys = trackKeys.length ? trackKeys : (["member"] as GuideTrackKey[]);
+  const manuals = keys.map(key => roleOperatingManuals[key]).filter(Boolean);
+  return <section className={styles.manual} aria-label="系统操作指南">
+    <header className={styles.cardHeading}>
+      <BookOpen size={14} aria-hidden="true"/>
+      <h2>系统操作指南</h2>
+      {onClose && <button type="button" className={styles.dismiss} onClick={onClose}>收起指南</button>}
+    </header>
+    <div className={styles.manualBody}>
+      <div className={styles.manualGrid}>
+        {coreOperatingGuides.map(topic => <article key={topic.title} className={styles.manualItem}>
+          <h3>{topic.title}</h3>
+          <p>{topic.body}</p>
+        </article>)}
+      </div>
+      {manuals.map(manual => <article key={manual.key} className={styles.manualRole}>
+        <h3>{manual.title}</h3>
+        <p className={styles.stepWhy}>{manual.summary}</p>
+        <ol className={styles.manualSteps}>{manual.steps.map(line => <li key={line}>{line}</li>)}</ol>
+      </article>)}
+    </div>
+  </section>;
+}
+
 export function StepRow({ step, onAskPai }: { step: GuideStep; onAskPai: (context: PaiContext) => void }) {
   const href = step.action ? safeGuideHref(step.action.href) : null;
   const pai = stepPaiContext(step);
+  const how = step.state !== "done" && Array.isArray(step.how) ? step.how : [];
   const Icon = step.state === "done" ? CheckCircle : step.state === "waiting" ? HourglassMedium : Circle;
   return <li className={styles.step} data-state={step.state}>
     <Icon size={16} weight={step.state === "done" ? "fill" : "regular"} className={styles.stepIcon} aria-hidden="true"/>
     <div className={styles.stepBody}>
       <p className={styles.stepTitle}>{step.title}<span className={styles.stepState}>{stateText[step.state]}</span></p>
       {step.state !== "done" && <p className={styles.stepWhy}>{step.reason ?? step.why}</p>}
+      {!!how.length && <details className={styles.how}>
+        <summary>查看操作步骤</summary>
+        <ol>{how.map(line => <li key={line}>{line}</li>)}</ol>
+      </details>}
     </div>
     {step.state !== "done" && <div className={styles.stepActions}>
       {pai && <button type="button" className={styles.askPai} onClick={() => onAskPai(pai)}><Sparkle size={12} aria-hidden="true"/>问小Pai</button>}
@@ -87,13 +118,19 @@ export function StepRow({ step, onAskPai }: { step: GuideStep; onAskPai: (contex
   </li>;
 }
 
-export function TrackCard({ track, busy, onDismiss, onAskPai }: { track: GuideTrack; busy: boolean; onDismiss: () => void; onAskPai: (context: PaiContext) => void }) {
+export function TrackCard({ track, busy, onDismiss, onAskPai, onToggleManual, manualOpen = false }: {
+  track: GuideTrack; busy: boolean; onDismiss: () => void; onAskPai: (context: PaiContext) => void;
+  onToggleManual?: () => void; manualOpen?: boolean;
+}) {
   const done = track.steps.filter(step => step.state === "done").length;
   return <section className={styles.card} aria-labelledby={`guide-${track.key}`}>
     <header className={styles.cardHeading}>
       <h2 id={`guide-${track.key}`}>{track.title}</h2>
       <span className={styles.progress}>{done} / {track.steps.length}</span>
-      <button type="button" className={styles.dismiss} disabled={busy} onClick={onDismiss}>收起</button>
+      <div className={styles.headActions}>
+        {onToggleManual && <button type="button" className={styles.dismiss} aria-expanded={manualOpen} onClick={onToggleManual}>{manualOpen ? "收起指南" : "操作指南"}</button>}
+        <button type="button" className={styles.dismiss} disabled={busy} onClick={onDismiss}>收起</button>
+      </div>
     </header>
     <ol className={styles.steps}>{track.steps.map(step => <StepRow key={step.key} step={step} onAskPai={onAskPai}/>)}</ol>
     {track.key === "admin" && <footer className={styles.cardFoot}><span>以后再说：</span>{adminLater.map(([label, href]) => <a key={label} href={href}>{label}</a>)}</footer>}
@@ -105,6 +142,7 @@ export function GettingStarted({ api, principalId, onAskPai }: { api: Api; princ
   const [state, setState] = useState<{ owner: string; view: GuideView } | null>(null);
   const [busy, setBusy] = useState(false);
   const [savingPref, setSavingPref] = useState(false);
+  const [manualOpen, setManualOpen] = useState(false);
   const [error, setError] = useState("");
   const read = useCallback(() => api<GuideView>("v1/personal/getting-started")
     .then(view => { if (view && Array.isArray(view.tracks)) setState({ owner: principalId, view }); })
@@ -138,8 +176,9 @@ export function GettingStarted({ api, principalId, onAskPai }: { api: Api; princ
     } finally { setSavingPref(false); }
   }
   const open = view.tracks.filter(track => !track.dismissed && !track.completed);
-  if (view.welcome.seen && !open.length) return null;
+  if (view.welcome.seen && !open.length && !manualOpen) return null;
   const paiStatus = view.welcome.pai_status;
+  const trackKeys = view.tracks.map(track => track.key);
   return <div className={styles.guide}>
     {!view.welcome.seen && <section className={styles.welcome} aria-labelledby="guide-welcome">
       <h2 id="guide-welcome">欢迎，{view.welcome.name}。</h2>
@@ -156,49 +195,106 @@ export function GettingStarted({ api, principalId, onAskPai }: { api: Api; princ
       {paiStatus && <p className={styles.paiStatus} data-ready={paiStatus.ready || undefined}><Sparkle size={12} aria-hidden="true"/><strong>{paiStatus.label}</strong>{paiStatus.reason ? `：${paiStatus.reason}` : ""}</p>}
       <div className={styles.welcomeActions}>
         <Button size="sm" disabled={busy} onClick={() => void act({ expected_revision: view.revision, action: "welcome_seen" })}>开始使用</Button>
+        <Button size="sm" variant="outline" aria-expanded={manualOpen} onClick={() => setManualOpen(value => !value)}><BookOpen/>{manualOpen ? "收起操作指南" : "系统操作指南"}</Button>
         <Button size="sm" variant="ghost" disabled={busy} onClick={() => void act({ expected_revision: view.revision, action: "welcome_seen" })}>跳过</Button>
       </div>
     </section>}
-    {open.map(track => <TrackCard key={track.key} track={track} busy={busy} onAskPai={onAskPai}
+    {manualOpen && <SystemManual trackKeys={trackKeys} onClose={() => setManualOpen(false)}/>}
+    {open.map((track, index) => <TrackCard key={track.key} track={track} busy={busy} onAskPai={onAskPai}
+      onToggleManual={index === 0 ? () => setManualOpen(value => !value) : undefined} manualOpen={manualOpen}
       onDismiss={() => void act({ expected_revision: view.revision, action: "dismiss_track", track: track.key })}/>)}
     {error && <p role="alert" className={styles.error}>{error}</p>}
   </div>;
 }
 
-/** Settings entry (design §3.6): brings back dismissed tracks without altering facts. */
+/** One-time contextual operating hint inside a workspace page (design §6.3); silent on error. */
+export function OnboardingHint({ api = browserApi, hintKey }: { api?: (path: string, body?: unknown) => Promise<unknown>; hintKey: GuideHintKey }) {
+  const [view, setView] = useState<GuideView | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    if (api === browserApi && typeof window === "undefined") return;
+    let active = true;
+    function read() {
+      void api("v1/personal/getting-started").then(raw => {
+        const value = raw as GuideView | null;
+        if (active && Array.isArray(value?.seen_hints)) setView(value);
+      }).catch(() => { /* An optional hint never blocks the host page. */ });
+    }
+    read();
+    window.addEventListener("pdos-guide-restored", read);
+    return () => { active = false; window.removeEventListener("pdos-guide-restored", read); };
+  }, [api]);
+  if (!view || !Array.isArray(view.seen_hints) || view.seen_hints.includes(hintKey)) return null;
+  const copy = pageHints[hintKey];
+  async function acknowledge() {
+    if (!view || busy) return;
+    setBusy(true); setError("");
+    try {
+      const next = await saveGuideHint(api, view, hintKey);
+      setView(next);
+      window.dispatchEvent(new Event("pdos-guide-hint-saved"));
+    } catch {
+      setError("操作提示未能保存，请再试一次。");
+    } finally { setBusy(false); }
+  }
+  return <aside className={styles.hintBar} aria-label={copy.label}>
+    <Info size={15} className={styles.hintIcon} aria-hidden="true"/>
+    <p><strong>{copy.label}：</strong>{copy.text}</p>
+    {error && <span role="alert">{error}</span>}
+    <button type="button" className={styles.hintClose} disabled={busy} onClick={() => void acknowledge()}>知道了</button>
+  </aside>;
+}
+
+/** Settings entry (design §3.6): always offers the operating guide and restores dismissed cards/hints. */
 export function GettingStartedRestore({ api }: { api: Api }) {
   const [view, setView] = useState<GuideView | null>(null);
+  const [manualOpen, setManualOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   useEffect(() => {
     let active = true;
-    void api<GuideView>("v1/personal/getting-started").then(next => {
-      if (active && next && Array.isArray(next.tracks)) setView(next);
-    }).catch(() => { /* Optional control must not block preferences. */ });
-    return () => { active = false; };
+    function read() {
+      void api<GuideView>("v1/personal/getting-started").then(next => {
+        if (active && next && Array.isArray(next.tracks)) setView(next);
+      }).catch(() => { /* Optional control must not block preferences. */ });
+    }
+    read();
+    window.addEventListener("pdos-guide-hint-saved", read);
+    return () => { active = false; window.removeEventListener("pdos-guide-hint-saved", read); };
   }, [api]);
-  const dismissed = view?.tracks.filter(track => track.dismissed && !track.completed) ?? [];
-  if (!view || (!dismissed.length && !notice)) return null;
+  if (!view) return null;
+  const dismissed = view.tracks.filter(track => track.dismissed && !track.completed);
+  const hasSeenHints = (view.seen_hints?.length ?? 0) > 0;
   async function restore() {
     if (!view || busy) return;
     setBusy(true); setError(""); setNotice("");
     try {
       const next = await api<GuideView>("v1/personal/getting-started", { expected_revision: view.revision, action: "restore" });
-      setView(next); setNotice("已重新显示，回到「我的工作」即可查看。");
+      window.dispatchEvent(new Event("pdos-guide-restored"));
+      setView(next); setNotice("已重新显示起步指引与页面操作提示，回到「我的工作」即可查看。");
     } catch (failure) {
       setError((failure as Error).message);
       void api<GuideView>("v1/personal/getting-started").then(setView).catch(() => {});
     } finally { setBusy(false); }
   }
-  return <section className={styles.card} aria-label="起步指引">
-    <div className={styles.cardHeading}><h2>起步指引</h2></div>
+  return <section className={styles.card} aria-label="起步指引与操作指南">
+    <div className={styles.cardHeading}><h2>起步指引与操作指南</h2></div>
     <div className={styles.step}>
       <div className={styles.stepBody}>
-        <p className={styles.stepWhy}>{dismissed.length ? `已收起：${dismissed.map(track => track.title).join("、")}。` : notice}</p>
+        <p className={styles.stepWhy}>
+          {notice || (dismissed.length
+            ? `已收起：${dismissed.map(track => track.title).join("、")}。可以随时恢复显示，或直接展开系统操作指南。`
+            : "可以随时查看按角色整理的系统操作指南，或恢复已关闭的页面操作提示。")}
+        </p>
         {error && <p role="alert" className={styles.error}>{error}</p>}
       </div>
-      {!!dismissed.length && <Button size="sm" variant="outline" disabled={busy} onClick={() => void restore()}>重新显示起步指引</Button>}
+      <div className={styles.stepActions}>
+        <Button size="sm" variant="outline" aria-expanded={manualOpen} onClick={() => setManualOpen(value => !value)}><BookOpen/>{manualOpen ? "收起指南" : "查看操作指南"}</Button>
+        {(dismissed.length > 0 || hasSeenHints) && <Button size="sm" variant="outline" disabled={busy} onClick={() => void restore()}>重新显示起步指引</Button>}
+      </div>
     </div>
+    {manualOpen && <SystemManual trackKeys={view.tracks.map(track => track.key)}/>}
   </section>;
 }

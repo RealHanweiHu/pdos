@@ -13,7 +13,7 @@ import { ConnectedProviderAgreements } from "./model-configuration/provider-agre
 import { ConnectedAutomationRules } from "./automation-rules";
 import { DingTalkSettings } from "./dingtalk-settings";
 import { PersonalPreferences } from "./personal-preferences";
-import { GettingStartedRestore } from "@/features/my-work/getting-started";
+import { GettingStartedRestore, OnboardingHint } from "@/features/my-work/getting-started";
 import { PersonalMemory } from "./personal-memory";
 import { MemoryPolicySettings } from "./memory-policy-settings";
 import { SkillRevisions } from "./skill-revisions";
@@ -109,6 +109,7 @@ export function PlatformSettings({ categories, initialCategoryId, principalId, p
   return <section className={styles.page} aria-label="设置">
     <div className="workspace-page-heading"><div><h1>{settingsSections(administrator).flatMap(section => section.items).find(([id]) => id === tab)?.[1] ?? "设置"}</h1></div></div>
     <nav className={styles.tabs} aria-label="设置视图">{settingsSections(administrator).flatMap(section => section.items).map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => chooseSettingsSection(id)}>{label}</button>)}</nav>
+    {administrator && ["accounts", "frameworks", "pai"].includes(tab) && <OnboardingHint hintKey="settings_admin"/>}
     <div hidden={tab !== "preferences"} className={styles.retained}>{preferences}<PersonalPreferences key={principalId}/><GettingStartedRestore key={`guide:${principalId}`} api={browserApi}/><PersonalMemory key={`memory:${principalId}`}/><DingTalkSettings key={`dingtalk:${principalId}`} principalId={principalId}/></div>
     {administrator && <Retained active={tab === "accounts"}><AccountManagement key={`accounts:${principalId}`}/></Retained>}
     <Retained active={tab === "calendar"}><WorkCalendarSettings key={`calendar:${principalId}`}/></Retained>

@@ -173,6 +173,9 @@ def test_product_track_follows_facts_and_reviewer_rule(setup):
     assert first["first_g0_submit"]["reason"] == "先起草一份立项提案。"
     assert first["first_g0_submit"]["action"] is None
     assert first["category_materials"]["pai"]["category_id"] == str(setup.category)
+    assert len(first["category_materials"]["how"]) >= 2
+    assert all("T0" not in line and "T1" not in line and "T2" not in line
+               for s in first.values() for line in s["how"])
     category_href = f"?area=category&category={setup.category}"
     assert first["category_materials"]["action"]["href"] == category_href
 
@@ -182,7 +185,7 @@ def test_product_track_follows_facts_and_reviewer_rule(setup):
     assert steps(get(setup))["category_materials"]["state"] == "ready"
     run_command(setup, "category.parameter.publish", parameter())
     materials = steps(get(setup))["category_materials"]
-    assert materials["state"] == "done" and materials["pai"] is None
+    assert materials["state"] == "done" and materials["pai"] is None and materials["how"] == []
 
     proposal_id = proposal(setup)
     after = steps(get(setup))
@@ -283,8 +286,11 @@ def test_admin_and_management_tracks_follow_workspace_facts(setup):
 
 def test_self_state_welcome_dismiss_restore_conflict_and_isolation(setup):
     _product_manager(setup, setup.human)
+    receipt_count = select(func.count()).select_from(Receipt).where(
+        Receipt.tenant_id == setup.tenant
+    )
     with Session(setup.admin) as session:
-        receipts = session.scalar(select(func.count()).select_from(Receipt))
+        receipts = session.scalar(receipt_count)
     seen = post(setup, {"expected_revision": 0, "action": "welcome_seen"})
     assert seen.status_code == 200, seen.text
     assert seen.json()["revision"] == 1 and seen.json()["welcome"]["seen"] is True
@@ -296,20 +302,28 @@ def test_self_state_welcome_dismiss_restore_conflict_and_isolation(setup):
     assert dismissed.status_code == 200, dismissed.text
     assert dismissed.json()["tracks"][0]["dismissed"] is True
     assert dismissed.json()["show_card"] is False
-    restored = post(setup, {"expected_revision": 2, "action": "restore"})
-    assert restored.json()["show_card"] is True and restored.json()["revision"] == 3
-    for bad in ({"expected_revision": 3, "action": "dismiss_track"},
-                {"expected_revision": 3, "action": "welcome_seen", "track": "product"},
-                {"expected_revision": 3, "action": "dismiss_track", "track": "owner"}):
+    hint = post(setup, {"expected_revision": 2, "action": "hint_seen", "hint": "proposal_editor"})
+    assert hint.status_code == 200 and hint.json()["seen_hints"] == ["proposal_editor"]
+    assert post(setup, {"expected_revision": 2, "action": "hint_seen",
+                        "hint": "proposal_editor"}).json()["revision"] == 3
+    restored = post(setup, {"expected_revision": 3, "action": "restore"})
+    assert restored.json()["show_card"] is True and restored.json()["revision"] == 4
+    assert restored.json()["seen_hints"] == []
+    for bad in ({"expected_revision": 4, "action": "dismiss_track"},
+                {"expected_revision": 4, "action": "hint_seen"},
+                {"expected_revision": 4, "action": "hint_seen", "hint": "unknown_hint"},
+                {"expected_revision": 4, "action": "welcome_seen", "track": "product"},
+                {"expected_revision": 4, "action": "welcome_seen", "hint": "proposal_editor"},
+                {"expected_revision": 4, "action": "dismiss_track", "track": "owner"}):
         assert post(setup, bad).status_code == 422
     assert get(setup, setup.peer)["welcome"]["seen"] is False
     assert setup.client.get(ROOT, headers={
         "Authorization": f"Bearer {setup.tokens[setup.other_human]}"}).status_code in {200, 403}
     with Session(setup.admin) as session:
-        assert session.scalar(select(func.count()).select_from(Receipt)) == receipts
+        assert session.scalar(receipt_count) == receipts
         rows = session.scalars(select(PersonalOnboarding).where(
             PersonalOnboarding.tenant_id == setup.tenant)).all()
-        assert [(r.owner_id, r.revision) for r in rows] == [(setup.human, 3)]
+        assert [(r.owner_id, r.revision) for r in rows] == [(setup.human, 4)]
 
 
 def test_expired_grant_hides_access(setup):

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FileText, LockKey, MagnifyingGlass } from "@phosphor-icons/react";
 import { StatusChip } from "@/components/ui/list-rows";
 import { Button } from "@/components/ui/button";
+import { OnboardingHint } from "@/features/my-work/getting-started";
 import type { browserApi } from "@/lib/browser-api";
 import { formatDay, formatMoment } from "@/lib/format-time";
 import styles from "./proposal-list.module.css";
@@ -153,6 +154,7 @@ function List({ categoryId, api, categories, compact = false }: Props) {
           />
         </label>
       </div>
+      {!compact && <OnboardingHint hintKey="proposal_editor" />}
       {current?.errors.map((error) => (
         <p key={error} role="alert" className="workspace-read-error">
           {error}

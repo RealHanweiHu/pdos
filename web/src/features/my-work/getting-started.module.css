@@ -13,17 +13,18 @@
 .paiStatus { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 12px !important; }
 .paiStatus[data-ready="true"] svg { color: var(--primary); }
 .paiStatus strong { color: var(--foreground); font-weight: 600; }
-.welcomeActions { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.welcomeActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
 .card { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
 .cardHeading { display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: var(--muted); border-bottom: 1px solid var(--border); font-size: 12px; }
 .cardHeading h2 { font-size: 12.5px; font-weight: 650; }
 .progress { color: var(--text-subtle); font-family: var(--font-geist-mono), monospace; font-size: 11px; }
-.dismiss { margin-left: auto; padding: 2px 10px; border-radius: 999px; color: var(--text-subtle); font-size: 11.5px; cursor: pointer; }
+.headActions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.dismiss { padding: 2px 10px; border-radius: 999px; color: var(--text-subtle); font-size: 11.5px; cursor: pointer; }
 .dismiss:hover:not(:disabled) { background: var(--surface); color: var(--foreground); }
 .steps { display: flex; flex-direction: column; }
-.step { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent); }
+.step { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent); }
 .step:last-child { border-bottom: 0; }
-.stepIcon { flex-shrink: 0; color: var(--text-subtle); }
+.stepIcon { flex-shrink: 0; margin-top: 2px; color: var(--text-subtle); }
 .step[data-state="ready"] .stepIcon { color: var(--primary); }
 .step[data-state="done"] .stepIcon { color: var(--text-tertiary); }
 .stepBody { flex: 1; min-width: 0; }
@@ -31,13 +32,32 @@
 .step[data-state="done"] .stepTitle { color: var(--text-subtle); font-weight: 500; }
 .stepState { color: var(--text-subtle); font-size: 11px; font-weight: 400; }
 .stepWhy { margin-top: 2px; color: var(--text-subtle); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.how { margin-top: 6px; font-size: 12px; color: var(--text-subtle); }
+.how summary { display: inline-block; color: var(--primary); font-size: 11.5px; cursor: pointer; list-style: none; }
+.how summary::-webkit-details-marker { display: none; }
+.how summary:hover { text-decoration: underline; }
+.how ol { margin: 6px 0 2px; padding-left: 18px; list-style: decimal; display: flex; flex-direction: column; gap: 3px; line-height: 1.6; }
 .stepActions { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
 .askPai { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; color: var(--primary); font-size: 11.5px; cursor: pointer; }
 .askPai:hover { background: color-mix(in srgb, var(--primary) 8%, var(--surface)); }
 .cardFoot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 14px; border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent); background: var(--muted); color: var(--text-subtle); font-size: 11.5px; }
 .cardFoot a { color: var(--text-subtle); text-decoration: none; }
 .cardFoot a:hover { color: var(--primary); }
-.guide button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.manual { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.manualBody { display: flex; flex-direction: column; gap: 14px; padding: 14px; }
+.manualGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.manualItem { padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--border) 75%, transparent); border-radius: 6px; background: var(--muted); }
+.manualItem h3, .manualRole h3 { font-size: 12.5px; font-weight: 650; color: var(--foreground); }
+.manualItem p { margin-top: 4px; color: var(--text-subtle); font-size: 12px; line-height: 1.6; }
+.manualRole { padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent); }
+.manualSteps { margin-top: 6px; padding-left: 18px; list-style: decimal; display: flex; flex-direction: column; gap: 4px; color: var(--foreground); font-size: 12px; line-height: 1.6; }
+.hintBar { display: flex; align-items: flex-start; gap: 8px; padding: 9px 12px; margin-bottom: 12px; border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border)); border-radius: 8px; background: color-mix(in srgb, var(--primary) 5%, var(--surface)); font-size: 12px; line-height: 1.6; color: var(--text-subtle); }
+.hintBar p { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.hintBar strong { color: var(--foreground); font-weight: 600; }
+.hintIcon { flex-shrink: 0; margin-top: 2px; color: var(--primary); }
+.hintClose { flex-shrink: 0; padding: 2px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--foreground); font-size: 11.5px; cursor: pointer; }
+.hintClose:hover:not(:disabled) { background: var(--muted); }
+.guide button:focus-visible, .hintBar button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .error { color: var(--destructive); font-size: 12px; }
 @media (max-width: 640px) {
   .step { flex-wrap: wrap; }

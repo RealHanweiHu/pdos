@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, CheckCircle, Sparkle, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { OnboardingHint } from "./getting-started";
 import { proofClockCurrent } from "@/lib/proof-clock";
 import { CandidateReviewBody } from "@/features/xiaopai/candidate-review";
 import {
@@ -159,6 +160,7 @@ export function RunDecisions({ api, runs, setAside = [], setAsideCount, agedDays
   const holdsFocus = (items: RunDecision[]) => items.some(item => item.run_id === focus?.runId);
   const canSetAside = listed.filter(item => item.inbox);
   return <div className={styles.list} aria-label="小Pai 运行的待决定事项">
+    <OnboardingHint hintKey="run_decisions" />
     {(truncated || unavailable > 0) && <p className={styles.note} role="status">{truncated ? "只列出最近 30 个需要你决定的运行，更早的请在小Pai历史中查看。" : ""}{unavailable > 0 ? `另有 ${unavailable} 个运行的资料当前不可读，未列出。` : ""}</p>}
     {canSetAside.length > 1 && <div className={styles.toolbar}>
       {confirmAll

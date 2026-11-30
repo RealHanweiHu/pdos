@@ -4,6 +4,7 @@ import { formatDay, formatMoment } from "@/lib/format-time";
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowClockwise, ArrowsLeftRight, CalendarBlank, CalendarCheck, CaretDown, CaretRight, CaretUp, CheckCircle, Circle, CircleHalf, ClipboardText, Columns, DotsThree, List, ListChecks, MagnifyingGlass, Notebook, PencilSimpleLine, Plus, ShieldWarning, Sparkle, X, XCircle } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
+import { OnboardingHint } from "@/features/my-work/getting-started";
 import { MonthCalendar, type CalendarEvent, type VizTone } from "@/components/ui/viz";
 import { DetailSheet } from "@/components/ui/detail-sheet";
 import { Person } from "@/components/ui/list-rows";
@@ -606,6 +607,7 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
         return <article className={styles.g0Item} key={item.id} id={"openItem-" + item.id} tabIndex={-1}><header className={styles.heading}><h4>{item.title}</h4><span className={styles.badge}>{item.kind === "risk" ? "风险" : "待办"}</span></header>{item.note && <p>{item.note}</p>}<p className={styles.note}>原安排负责人 {name(item.owner_id)} · 原安排期限 <time dateTime={item.due_date}>{item.due_date}</time></p><p className={styles.note}>固定决定 {item.decision_id}</p>{linked ? <><p>已接续任务 · v{linked.revision} · {states[linked.state]}</p><Button type="button" size="sm" variant="outline" disabled={!editable || !readable} onClick={() => chooseG0Task(item)}>选中关联任务</Button>{!readable && <p className={styles.note}>关联任务当前不可读，请刷新或核对项目可见范围。</p>}</> : <Button type="button" size="sm" variant="outline" disabled={!editable} onClick={() => continueG0(item)}>接续任务草稿</Button>}{item.kind === "risk" && <p className={styles.risk}>{item.risk_followup?.state === "closed" ? "内部风险跟进已关闭" : item.risk_followup?.state === "open" ? "内部风险跟进中" : "风险跟进状态待核对"}；关联任务成果验收与内部跟进均不代表规格满足、专业批准或放行。</p>}<details className={styles.details}><summary>固定事项与原始来源</summary><p>事项 {item.id} · 决定 {item.decision_id}</p><p>{item.source.kind === "question" ? "原问题" : "原规格"} {item.source.id}</p>{linked && <p>关联任务 {linked.id}</p>}</details></article>;
       })}</div>}</section></details>}
       {(view === "tasks" || view === "all") && <section className={styles.taskPanel} aria-label="当前项目任务"><h3 className="sr-only">当前任务</h3>
+        <OnboardingHint hintKey="project_tasks"/>
         {frameworkStages.length > 0 && <ol className={styles.stageStrip} aria-label="NPI 阶段">{frameworkStages.map(key => { const count = entries.filter(entry => entry.phase === key).length, current = key === currentStage?.key; return <li key={key}><button type="button" aria-pressed={phaseFilter === key} data-current={current || undefined} title={phaseFilter === key ? "显示全部阶段" : "只看这个阶段"} onClick={() => setFilter("phase", phaseFilter === key ? "" : key)}><strong>{phases.get(key) ?? key}</strong><span>{current ? `当前 · ${count} 项` : `${count} 项`}</span></button></li>; })}</ol>}
         <div className={styles.taskToolbar}>
           <div className={styles.viewTabs} role="group" aria-label="任务视图">

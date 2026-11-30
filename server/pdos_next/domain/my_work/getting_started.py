@@ -57,18 +57,23 @@ TRACK_TITLES = {
     "management": "管理者起步",
 }
 Track = Literal["admin", "product", "project_owner", "member", "management"]
+HINTS = ("proposal_editor", "project_tasks", "run_decisions", "settings_admin")
+Hint = Literal["proposal_editor", "project_tasks", "run_decisions", "settings_admin"]
 LEVELS = {"product_management": "产品管理", "edit": "可编辑", "read": "只读"}
 
 
 class OnboardingAction(StrictModel):
     expected_revision: int = Field(ge=0, le=2147483646, strict=True)
-    action: Literal["welcome_seen", "dismiss_track", "restore"]
+    action: Literal["welcome_seen", "dismiss_track", "hint_seen", "restore"]
     track: Track | None = None
+    hint: Hint | None = None
 
     @model_validator(mode="after")
-    def track_only_for_dismiss(self):
+    def target_matches_action(self):
         if (self.action == "dismiss_track") != (self.track is not None):
             raise ValueError("Only dismiss_track names a track")
+        if (self.action == "hint_seen") != (self.hint is not None):
+            raise ValueError("Only hint_seen names a hint")
         return self
 
 
@@ -192,9 +197,96 @@ def _project_href(project_id, category_id, product_id, view):
     )
 
 
+STEP_HOW: dict[str, tuple[str, ...]] = {
+    "pai_ready": (
+        "进入「设置 → 小Pai与模型」，选择并启用工作区默认模型。",
+        "切到「预算与用量」，确认本人的个人模型预算已开通。",
+        "之后凭邀请加入的新同事会自动获得默认个人预算。",
+    ),
+    "publish_framework": (
+        "进入「设置 → NPI 框架」，载入一套贴近产品的预设（如便携充气泵或标准新品）。",
+        "按需调整阶段、出口成果和默认负责角色。",
+        "由你本人「具名决定」发布后，新项目即可一键采用标准计划。",
+    ),
+    "invite_colleague": (
+        "进入「设置 → 账户与邀请」，点「生成团队邀请链接」或「新建账户」。",
+        "勾选同事要加入的品类和权限等级（只读 / 可编辑 / 产品管理）。",
+        "把链接发给同事，对方自助注册后即可进入对应品类并获得默认预算。",
+    ),
+    "g0_reviewer": (
+        "打开目标品类，进入「成员」面板。",
+        "为另一位负责立项把关的同事勾选「产品管理」并具名保存。",
+        "之后产品经理提交 G0 评审时，即可选择该同事具名拍板。",
+    ),
+    "category_materials": (
+        "点「问小Pai」或打开品类页的竞品库、用户声音与规格字典。",
+        "让小Pai 调研公开竞品并核对原文来源，或手动录入已有资料。",
+        "确认不含客户身份信息后「一次确认」保存为品类共享底稿。",
+    ),
+    "first_proposal": (
+        "点「新建提案」，选「与小Pai 一起起草」或直接手动新建。",
+        "新提案默认仅自己可见；核对来源、待定规格和方案取舍后一次确认保存。",
+        "需要同事评审或协作时再点「共享」，定稿后提交 G0。",
+    ),
+    "first_g0_submit": (
+        "打开草稿提案，确认已有至少两种方案（或写明理由）及关键规格说明。",
+        "点「提交 G0 立项评审」，选择另一位有产品管理权限的评审人。",
+        "评审人「具名决定」批准后，系统会自动创建项目与首版立项定义。",
+    ),
+    "project_plan": (
+        "打开本项目的「计划」页，点「一键采用品类标准计划」或载入骨架微调。",
+        "核对阶段、交付物、依赖和预估工期（无依据工期可保留“未知”）。",
+        "确认采用后，各阶段任务与门禁检查会自动就位。",
+    ),
+    "project_team": (
+        "打开本项目的「团队」页，添加同事并勾选负责角色（一人可兼多角色）。",
+        "加入后同事会自动获得本项目立项定义和任务依据的阅读权限。",
+        "若列表里找不到某位同事，先请品类负责人为其开通本品类权限。",
+    ),
+    "first_task_assign": (
+        "打开本项目的「任务」页，在计划任务或「新建任务」中选定执行人与成果接收人。",
+        "确认分派后，任务会立刻进入执行人的「我的工作」。",
+        "执行人点「承接」并给出预计日期后，才形成正式承诺。",
+    ),
+    "project_cadence": (
+        "打开本项目的「概览」页，在状态更新区设定每周几、时刻与时区。",
+        "在周报表单可按当前事实起草；启用周期起草规则后，小Pai 会按期准备候选。",
+        "负责人核对后「一次确认」发布，驾驶舱即可同步本周变化。",
+    ),
+    "accept_first_task": (
+        "在「我的工作 → 要我干活」或本项目的「任务」页点开分派给你的任务。",
+        "核对任务目标、交付成果和关联依据原文，确认可行后点「承接」。",
+        "填写预计完成日期，承接后即形成对接收人的承诺。",
+    ),
+    "first_progress_update": (
+        "在任务行或详情里点「现在开工」，过程中随时记录进展或登记问题。",
+        "也可点「问小Pai」或粘贴聊天/文件进展，让小Pai 整理成待确认更新。",
+        "完成后点「提交成果」，由接收人验收并同步确认承诺履行。",
+    ),
+    "first_pai_question": (
+        "点右下角或侧栏「小Pai」打开个人对话（仅自己可见），或点本步的「问小Pai」。",
+        "直接问待办、到期任务或资料差异；在项目讨论串里 @小Pai 才会发给团队。",
+        "涉及写入时小Pai 会给出候选卡，你核对后「一次确认」才生效。",
+    ),
+    "default_cockpit": (
+        "进入「设置 → 偏好」（或在上方欢迎面板选“管理与协调”后直接勾选）。",
+        "把「默认首页」改为「管理者首页」并保存。",
+        "之后打开系统会直接看到项目健康度、延期天数、成本差额与本周变化。",
+    ),
+    "weekly_summary": (
+        "进入「设置 → 小Pai与模型 → 自动化规则」，新建「本人结构摘要（不调用模型）」。",
+        "选择关注的项目与推送周期（如每周一），预览后一次确认启用。",
+        "每期摘要会自动送进「收件箱 → 我的摘要」，只汇总你有权查看的事实。",
+    ),
+}
+
+
 def _step(key, title, why, state, *, reason=None, action=None, pai=None, pai_ready=True):
-    return {"key": key, "title": title, "why": why, "state": state, "reason": reason,
-            "action": action, "pai": pai if state != "done" and pai_ready else None}
+    return {
+        "key": key, "title": title, "why": why, "state": state, "reason": reason,
+        "how": [] if state == "done" else list(STEP_HOW.get(key, ())),
+        "action": action, "pai": pai if state != "done" and pai_ready else None,
+    }
 
 
 def _reviewer_available(session, ctx, proposal):
@@ -681,6 +773,7 @@ def _view(session, ctx, person, row):
             } for category, grant in access],
         },
         "tracks": tracks,
+        "seen_hints": list(row.seen_hints) if row else [],
         "show_card": bool(open_tracks),
         "updated_at": row.updated_at.isoformat() if row else None,
     }
@@ -728,15 +821,18 @@ def save(session, ctx, data: OnboardingAction):
     row = _row(session, ctx)
     welcomed = row.welcomed_at if row else None
     dismissed = list(row.dismissed_tracks) if row else []
+    seen_hints = list(row.seen_hints) if row else []
     if data.action == "welcome_seen":
         welcomed = welcomed or now()
     elif data.action == "dismiss_track":
         dismissed = dismissed if data.track in dismissed else [*dismissed, data.track]
+    elif data.action == "hint_seen":
+        seen_hints = seen_hints if data.hint in seen_hints else [*seen_hints, data.hint]
     else:
-        dismissed = []
-    if row and (welcomed, dismissed) == (row.welcomed_at, list(row.dismissed_tracks)) or (
-        row is None and welcomed is None and not dismissed
-    ):
+        dismissed, seen_hints = [], []
+    if row and (welcomed, dismissed, seen_hints) == (
+        row.welcomed_at, list(row.dismissed_tracks), list(row.seen_hints)
+    ) or (row is None and welcomed is None and not dismissed and not seen_hints):
         return _view(session, ctx, person, row)  # replay of a value already in place
     revision = row.revision if row else 0
     if data.expected_revision != revision:
@@ -745,10 +841,13 @@ def save(session, ctx, data: OnboardingAction):
     if row is None:
         row = PersonalOnboarding(tenant_id=ctx.tenant_id, owner_id=ctx.requester_id,
                                  revision=1, welcomed_at=welcomed, dismissed_tracks=dismissed,
-                                 seen_hints=[], updated_at=at)
+                                 seen_hints=seen_hints, updated_at=at)
         session.add(row)
     else:
         row.revision += 1
-        row.welcomed_at, row.dismissed_tracks, row.updated_at = welcomed, dismissed, at
+        row.welcomed_at = welcomed
+        row.dismissed_tracks = dismissed
+        row.seen_hints = seen_hints
+        row.updated_at = at
     session.flush()
     return _view(session, ctx, person, row)
