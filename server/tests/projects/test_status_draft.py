@@ -115,4 +115,3 @@ def test_dates_follow_the_reader_s_zone_and_an_unknown_zone_falls_back():
         "本期（11月23日 至 11月30日）"
     )
     assert draft._zone(None).key == "Asia/Shanghai"
-

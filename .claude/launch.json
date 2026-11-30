@@ -1,0 +1,129 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "comprehensive-api",
+      "runtimeExecutable": "server/.venv/bin/python",
+      "runtimeArgs": [
+        "tools/dev_reload.py",
+        "--watch",
+        "server/pdos_next",
+        "--watch",
+        "packages/pdos-agent-runtime/src",
+        "--",
+        "server/.venv/bin/python",
+        "tools/comprehensive_preview.py",
+        "api",
+        "--runtime",
+        ".local/comprehensive-runtime-20261022.json",
+        "--catalog",
+        ".local/comprehensive-preview-20261022.json",
+        "--model-runtime",
+        ".local/comprehensive-minimax-20261023.json"
+      ],
+      "port": 57858
+    },
+    {
+      "name": "comprehensive-web",
+      "runtimeExecutable": "server/.venv/bin/python",
+      "runtimeArgs": [
+        "tools/comprehensive_preview.py",
+        "web",
+        "--runtime",
+        ".local/comprehensive-runtime-20261022.json",
+        "--catalog",
+        ".local/comprehensive-preview-20261022.json"
+      ],
+      "port": 57859
+    },
+    {
+      "name": "local-temporal",
+      "runtimeExecutable": "server/.venv/bin/python",
+      "runtimeArgs": [
+        "tools/workflow_environment.py",
+        "serve-native"
+      ],
+      "port": 58708
+    },
+    {
+      "name": "local-api",
+      "runtimeExecutable": "server/.venv/bin/python",
+      "runtimeArgs": [
+        "tools/local_environment.py",
+        "serve-api"
+      ],
+      "port": 8898
+    },
+    {
+      "name": "local-web",
+      "runtimeExecutable": "server/.venv/bin/python",
+      "runtimeArgs": [
+        "tools/local_environment.py",
+        "serve-web",
+        "acceptance"
+      ],
+      "port": 3028
+    },
+    {
+      "name": "local-dev",
+      "runtimeExecutable": "server/.venv/bin/python",
+      "runtimeArgs": [
+        "tools/local_environment.py",
+        "serve-dev",
+        "hanwei"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "personal-dev",
+      "runtimeExecutable": "server/.venv/bin/python",
+      "runtimeArgs": [
+        "tools/personal_preview_web.py",
+        "--dev",
+        "--port",
+        "3040"
+      ],
+      "port": 3040
+    },
+    {
+      "name": "personal-sign-in",
+      "runtimeExecutable": "server/.venv/bin/python",
+      "runtimeArgs": [
+        "tools/personal_preview_web.py",
+        "--dev",
+        "--sign-in",
+        "--port",
+        "3041"
+      ],
+      "port": 3041
+    },
+    {
+      "name": "personal-sign-in-3042",
+      "runtimeExecutable": "server/.venv/bin/python",
+      "runtimeArgs": [
+        "tools/personal_preview_web.py",
+        "--dev",
+        "--sign-in",
+        "--port",
+        "3042"
+      ],
+      "port": 3042
+    },
+    {
+      "name": "w12-temp-api",
+      "runtimeExecutable": "server/.venv/bin/python",
+      "runtimeArgs": [
+        ".local/walkthrough-20261129/temp_api.py"
+      ],
+      "port": 8911
+    },
+    {
+      "name": "w12-temp-web",
+      "runtimeExecutable": "server/.venv/bin/python",
+      "runtimeArgs": [
+        ".local/walkthrough-20261129/temp_web.py"
+      ],
+      "port": 3043
+    }
+  ]
+}

@@ -154,7 +154,9 @@ def setup(engines, request, tmp_path):
             ]
         )
         s.flush()
-        s.add(TenantPilotAdmission(tenant_id=tenant, active=True, approval_reference="isolated synthetic test only"))
+        s.add(TenantPilotAdmission(
+            tenant_id=tenant, active=True, approval_reference="isolated synthetic test only",
+        ))
         s.add(
             Category(
                 id=category,

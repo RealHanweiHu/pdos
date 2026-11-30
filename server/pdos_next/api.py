@@ -498,7 +498,9 @@ def create_app(
     )
 
     register_similar_history(app, engine, auth_dependency)
-    from pdos_next.agent.governance.management_api import register_routes as register_governance_routes
+    from pdos_next.agent.governance.management_api import (
+        register_routes as register_governance_routes,
+    )
 
     register_governance_routes(app, engine, auth_dependency)
     from pdos_next.domain.quality.followup_api import register_routes as register_followup_routes
@@ -635,13 +637,13 @@ def create_app(
                 for c in visible
             ]
 
+    from pdos_next.core.category_members import MemberRevoke
     from pdos_next.core.category_scope import (
         CategoryCreate,
         MemberGrant,
         create_category,
         grant_member,
     )
-    from pdos_next.core.category_members import MemberRevoke
 
     @app.post("/v1/categories", status_code=201)
     async def category_create(data: CategoryCreate, ctx: Context = auth_dependency):
