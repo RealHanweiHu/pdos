@@ -52,6 +52,24 @@ def register_routes(app, engine, auth_dependency):
         with session(ctx, reading=True) as s:
             return cadence_view(s, ctx, product_id, project_id)
 
+    @app.get("/v1/categories/{category_id}/products/{product_id}/project-work/status-draft")
+    def status_draft(
+        request: Request,
+        product_id: UUID,
+        project_id: UUID,
+        timezone: str | None = None,
+        ctx: Context = auth_dependency,
+    ):
+        """D812 / P239: a status update drafted by rules from the period's recorded facts.
+
+        ``timezone`` is the reader's own zone, so the dates in the text match their pages.
+        """
+        from .status_draft import read
+
+        _query(request, {"project_id", "timezone"})
+        with session(ctx, reading=True) as s:
+            return read(s, ctx, product_id, project_id, timezone)
+
     @app.get("/v1/categories/{category_id}/products/{product_id}/project-work/templates")
     def work_templates(
         request: Request, product_id: UUID, project_id: UUID, ctx: Context = auth_dependency

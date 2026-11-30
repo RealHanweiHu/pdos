@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowClockwise, ArrowUpRight, FloppyDisk, X } from "@phosphor-icons/react";
+import { ArrowClockwise, ArrowUpRight, FloppyDisk, Newspaper, X } from "@phosphor-icons/react";
+import { DetailSheet } from "@/components/ui/detail-sheet";
+import { WeeklyBrief } from "./weekly-brief";
 import { BarList, Donut, Swimlanes, type Lane, type LaneItem, type VizTone } from "@/components/ui/viz";
 import { available, dateText, emptyView, filterOptions, filterRows, groupRows, healthTone, readProjectCockpit, readSavedViews, saveView, UNSET, weeklyProjectChanges, writeSavedViews, type CockpitApi, type CockpitFocus, type CockpitRow, type CockpitView, type ProjectCockpit, type SavedView } from "@/lib/project-cockpit";
 import s from "./project-manager-cockpit.module.css";
@@ -20,6 +22,7 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
   const [view, setView] = useState<CockpitView>(emptyView);
   const [saved, setSaved] = useState<{ owner: string; views: SavedView[] } | null>(null);
   const [naming, setNaming] = useState(""), [notice, setNotice] = useState(""), [adding, setAdding] = useState(false);
+  const [brief, setBrief] = useState(false);
   useEffect(() => {
     let active = true;
     void readProjectCockpit(api).then(data => { if (active) setReading({ key, api, data, error: "" }); })
@@ -58,6 +61,7 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
   const toneOf = (state: string): VizTone => { const tone = healthTone(state); return tone === "neutral" ? "neutral" : tone; };
 
   return <section className={s.cockpit} aria-label="管理者驾驶舱">
+    {brief && <DetailSheet title="本周一页" size="wide" onClose={() => setBrief(false)}><WeeklyBrief api={api} onOpenProject={line => { const row = data.items.find(item => item.project.id === line.id); if (row) { setBrief(false); onOpenProject(row.project.category.id, row.project.id); } }}/></DetailSheet>}
     <section className={s.overall} aria-label="整体状态">
       <div className={s.panel}>
         <h3>健康度</h3>
@@ -107,6 +111,7 @@ export function ProjectManagerCockpit({ api, principalId, onOpenProject }: Props
           <button type="submit" className={s.chip} disabled={!naming.trim()}>保存</button>
         </form>}
         {filtered && <button type="button" className={s.chip} onClick={() => setView(emptyView)}><X size={13} aria-hidden="true"/>清除</button>}
+        <button type="button" className={s.chip} aria-haspopup="dialog" onClick={() => setBrief(true)}><Newspaper size={13} aria-hidden="true"/>本周一页</button>
         <button type="button" className={s.iconButton} aria-label="刷新驾驶舱" title="刷新" onClick={() => setReload(value => value + 1)}><ArrowClockwise size={14} aria-hidden="true"/></button>
       </div>
     </div>

@@ -7,7 +7,7 @@ import type { browserApi } from "@/lib/browser-api";
 import { readRunActivity, type ActivityRun } from "@/lib/portfolio-reads";
 import { commitmentRows, receivedRows, workKindNames, type WorkKind, type WorkRow } from "@/features/my-work/lib/my-work-items";
 import { usePersonalProjectWork } from "@/features/my-work/lib/personal-project-work";
-import { boardPlacement, usePersonalBoards, type BoardPlace, type PersonalBoards } from "@/features/my-work/lib/personal-boards";
+import { boardPlacement, usePersonalBoards, type BoardPlacement, type PersonalBoards } from "@/features/my-work/lib/personal-boards";
 import { decisionTitle, runTitle, type RunDecision } from "@/features/my-work/lib/run-decisions";
 import { useMyWorkPromises } from "./my-work-promises";
 import { MyWorkContinue } from "./my-work-continue";
@@ -39,13 +39,15 @@ const boards: { key: Board; title: string; note: string; empty: string; group: O
   { key: "wait", title: "等别人", note: "等外部回复、别人答应我的", empty: "你在等别人回复或交付的事会出现在这里，目前没有。", group: "promise" },
 ];
 /** Rows per board, overdue and soonest first; rows without a date keep their order after them. */
-export function boardRows(rows: WorkRow[], placed?: Map<string, BoardPlace> | null) {
+export function boardRows(rows: WorkRow[], placement?: BoardPlacement | null) {
   const grouped: Record<Board, WorkRow[]> = { decide: [], do: [], wait: [] };
   for (const row of rows) {
-    if (!placed) { grouped[boardOf[row.kind]].push(row); continue; }
-    // P236: the server lists one row per responsibility; a row it left out is covered by another.
-    const place = placed.get(row.id);
+    if (!placement) { grouped[boardOf[row.kind]].push(row); continue; }
+    // P236: the server lists one row per responsibility; a row it left out is covered by another,
+    // unless its queue was cut short on the server, where the page's own placement stands.
+    const place = placement.placed.get(row.id);
     if (place) grouped[place.board].push(row.due || !place.due ? row : { ...row, due: place.due.length === 10 ? place.due : localDay(new Date(place.due)) });
+    else if (placement.unsure.has(row.kind)) grouped[boardOf[row.kind]].push(row);
   }
   for (const list of Object.values(grouped)) list.sort((a, b) => a.due && b.due ? a.due.localeCompare(b.due) : a.due ? -1 : b.due ? 1 : 0);
   return grouped;

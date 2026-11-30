@@ -69,6 +69,20 @@ def register_routes(app, engine, auth_dependency):
             engine, ctx, lambda s: tracking.record(s, ctx, product_id, project_id, data)
         )
 
+    @app.get("/v1/personal/project-cockpit/weekly")
+    def project_cockpit_weekly(timezone: str | None = None, ctx: Context = auth_dependency):
+        """D812 / P240: the cockpit's rows as one page for the week, with plain text."""
+        from .weekly import brief
+
+        with tenant_session(
+            engine,
+            ctx.tenant_id,
+            actor_id=ctx.actor_id,
+            requester_id=ctx.requester_id,
+            read_snapshot=True,
+        ) as s:
+            return brief(s, ctx, timezone)
+
     @app.get("/v1/personal/project-cockpit")
     def project_cockpit(ctx: Context = auth_dependency):
         with tenant_session(

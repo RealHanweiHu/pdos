@@ -41,12 +41,15 @@ test("every work kind lands on exactly one of 要我拍板 / 要我干活 / 等�
 test("P236: one row per responsibility — the server's list decides which rows show and on which board", () => {
   const rows = [row("task:t1", "task", "结构 3D 设计"), row("commitment:c1", "commitment", "结构 3D 设计", "2026-12-03"), row("task:t2", "task", "模具 T1 样品"), row("attention:v1", "verify", "验收滤网仓"), row("received:r1", "received", "验收滤网仓")];
   const placed = new Map([["task:t1", { board: "do", due: "2026-12-03T09:00:00Z", late: false }], ["task:t2", { board: "wait", due: null, late: false }], ["attention:v1", { board: "do", due: null, late: false }]]);
-  const grouped = boardRows(rows, placed);
+  const grouped = boardRows(rows, { placed, unsure: new Set() });
   // The task keeps the promised day; the promise on it is not listed again.
   assert.deepEqual(grouped.do.map(item => [item.id, item.due]), [["task:t1", "2026-12-03"], ["attention:v1", null]]);
   // Handed-in work waits on its recipient; what is mine to review is not also "waiting on others".
   assert.deepEqual(grouped.wait.map(item => item.id), ["task:t2"]);
   assert.deepEqual(grouped.decide, []);
+  // A queue the server cut short: its unnamed rows keep the page's placement, other kinds stay exact.
+  const cut = boardRows([...rows, row("pai:r9", "pai", "第 31 包候选")], { placed, unsure: new Set(["pai"]) });
+  assert.deepEqual(cut.decide.map(item => item.id), ["pai:r9"]); assert.deepEqual(cut.wait.map(item => item.id), ["task:t2"]);
   // Without a server list the page places every row by its own table, as before.
   assert.equal(boardRows(rows, null).do.length, 4);
 });

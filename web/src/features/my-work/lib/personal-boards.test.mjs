@@ -40,16 +40,20 @@ test("a partial or foreign read is refused rather than shown as numbers", () => 
     assert.throws(() => parsePersonalBoards(broken, me));
 });
 
-test("P236: the page places its rows by the server's list, and falls back when there is none or it was cut short", () => {
+test("P236: the page places its rows by the server's list; a cut-short queue keeps the page's own placement for its kinds only", () => {
   const boards = { decide: [{ key: "attention:a", kind: "decide", due: null, late: null, state: null }], do: [{ key: "task:t1", kind: "task", due: "2026-12-03T09:00:00+00:00", late: true, state: "in_progress" }], wait: [{ key: "task:t2", kind: "submitted", due: null, late: false, state: "submitted" }] };
-  const placed = boardPlacement({ boards, truncated: [] });
+  const { placed, unsure } = boardPlacement({ boards, truncated: [] });
   assert.deepEqual([...placed.keys()], ["attention:a", "task:t1", "task:t2"]);
   assert.deepEqual(placed.get("task:t1"), { board: "do", due: "2026-12-03T09:00:00+00:00", late: true });
   // Work handed in sits with what I wait on, though the page still knows it as a task row.
   assert.equal(placed.get("task:t2").board, "wait");
-  // An older server, a cut-short queue or a malformed row: the page keeps its own placement.
+  assert.equal(unsure.size, 0);
+  // 30 小Pai packages cut short: only 小Pai rows may be missing from the list, promises are still exact.
+  assert.deepEqual([...boardPlacement({ boards, truncated: ["pai"] }).unsure], ["pai"]);
+  assert.deepEqual([...boardPlacement({ boards, truncated: ["tasks"] }).unsure].sort(), ["commitment", "task"]);
+  assert.ok(boardPlacement({ boards, truncated: ["something-new"] }).unsure.has("received"));
+  // An older server or a malformed row: the page keeps its own placement.
   assert.equal(boardPlacement({ truncated: [] }), null);
-  assert.equal(boardPlacement({ boards, truncated: ["tasks"] }), null);
   assert.equal(boardPlacement({ boards: { ...boards, do: [{ kind: "task" }] }, truncated: [] }), null);
   assert.equal(boardPlacement({ boards: { decide: [], do: [] }, truncated: [] }), null);
   assert.equal(boardPlacement(null), null);

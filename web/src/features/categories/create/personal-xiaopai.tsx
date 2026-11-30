@@ -498,7 +498,7 @@ function ScopedPersonalXiaopai({ api, principalId, onCreated, initialRunId, init
             {guiding && !guideSkill && !guideError && <p role="status" className="mt-2 text-xs text-muted-foreground">正在准备品类引导…</p>}
             {guiding && guideError && <div className="mt-3 space-y-2"><p role="status">{guideError}</p><Button size="sm" variant="outline" onClick={() => { setGuideError(""); setGuideAttempt(value => value + 1); }}>重试品类引导</Button></div>}
           </PaiMessage>}
-          {!guiding && !run && <PersonalPreferenceWelcome api={api} onSuggest={value => { setGoal(value); composer.current?.focus(); }}/>}
+          {!guiding && !run && <PersonalPreferenceWelcome api={api} principalId={principalId} onSuggest={value => { setGoal(value); composer.current?.focus(); }}/>}
           {run && backgroundRun === run.run_id && <div className="rounded-lg border p-3 text-sm"><p>工作已保留 · {waitingLabel ?? labels[run.status] ?? "状态待核对"}</p><p className={styles.runId}>运行 {run.run_id}</p><Button className="mt-2" size="sm" variant="outline" onClick={() => { background.current = null; setBackgroundRun(null); }}>返回当前工作</Button></div>}
     {run?.status === "hidden" && <><PaiMessage from="user"><PaiGoal value={run.goal}/></PaiMessage><PaiMessage from="pai"><PaiHiddenResponse run={run}/></PaiMessage></>}
     {run && run.status !== "hidden" && backgroundRun !== run.run_id && <>

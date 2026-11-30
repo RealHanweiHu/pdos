@@ -9,7 +9,7 @@ import { DetailSheet } from "@/components/ui/detail-sheet";
 import { Person } from "@/components/ui/list-rows";
 import { OverflowMenu } from "@/components/ui/overflow-menu";
 import { useCreateIntent } from "@/features/shell/use-create-intent";
-import { blankWorkLocal, mergeWorkOutcomes, newWorkCommand, parseWorkPayload, parseWorkSources, readProjectWork, restoreWorkLocal, runProjectWorkRequest, taskActions, workOperationNames, workPreviewCurrent, workStorageKey, workG0Ref, type ProjectWorkApi, type ProjectWorkView, type WorkCheck, type WorkDraft, type WorkG0OpenItem, type WorkLocal, type WorkOperation, type WorkOutcome, type WorkPayload, type WorkPending, type WorkPrepared, type WorkResult, type WorkScope, type WorkTask, type WorkSource } from "@/lib/project-work";
+import { blankWorkLocal, mergeWorkOutcomes, newWorkCommand, readStatusDraft, statusDraftPrompt, parseWorkPayload, parseWorkSources, readProjectWork, restoreWorkLocal, runProjectWorkRequest, taskActions, workOperationNames, workPreviewCurrent, workStorageKey, workG0Ref, type ProjectWorkApi, type ProjectWorkView, type WorkCheck, type WorkDraft, type WorkG0OpenItem, type WorkLocal, type WorkOperation, type WorkOutcome, type WorkPayload, type WorkPending, type WorkPrepared, type WorkResult, type WorkScope, type WorkTask, type WorkSource } from "@/lib/project-work";
 import { planTaskStage, type Project, type ProjectList } from "@/lib/project-plan-view";
 import { ProjectCommitments } from "./project-commitments";
 import { ProjectCoordination } from "./project-coordination";
@@ -141,6 +141,24 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
 
   function persist(next: WorkLocal) { localStorage.setItem(storageKey, JSON.stringify(next)); localRef.current = next; setLocal(next); setStorageOk(true); }
   function saveEvent(next: WorkLocal) { try { persist(next); return true; } catch { setStorageOk(false); setNotice("草稿没能保存在本机，已暂停提交。请检查浏览器存储后重试。"); return false; } }
+  const [drafting, setDrafting] = useState(false), [draftAsk, setDraftAsk] = useState(false), [draftNote, setDraftNote] = useState("");
+  // D812 (P239): fill the weekly update from recorded facts. Nothing is saved; the owner edits and confirms as before.
+  async function draftStatus(replace: boolean) {
+    const current = localRef.current.draft;
+    if (!replace && ((current.factSummary ?? "").trim() || (current.nextSteps ?? "").trim())) { setDraftAsk(true); return; }
+    setDraftAsk(false); setDrafting(true); setError("");
+    try {
+      const value = await readStatusDraft(api, scope);
+      if (!alive.current || localRef.current.operation !== "work.status_update.create") return;
+      // Reference each named task at the revision this page holds, so the confirmation reads the same version.
+      const held = new Map((data?.tasks ?? []).map(row => [row.id, row.revision]));
+      const refs = value.task_refs.filter(ref => held.has(ref.id)).map(ref => ({ id: ref.id, revision: held.get(ref.id)! }));
+      const draft = localRef.current.draft, keepSources = (() => { try { return (JSON.parse(draft.sources ?? "[]") as unknown[]).length > 0; } catch { return false; } })();
+      saveEvent({ ...localRef.current, receipt: null, completed: null, draft: { ...draft, factSummary: value.fact_summary, nextSteps: value.next_steps, taskRefs: JSON.stringify(refs), ...(keepSources || !value.sources.length ? {} : { sources: JSON.stringify(value.sources) }) } });
+      setDraftNote(`已按${formatDay(value.since)}以来登记的事实起草，引用 ${refs.length} 项任务。${value.basis}`);
+    } catch (failure) { if (alive.current) setError(failure instanceof Error ? failure.message : "没能按当前事实起草，请稍后再试或手写。"); }
+    finally { if (alive.current) setDrafting(false); }
+  }
   function change(field: string, value: string) { saveEvent({ ...localRef.current, receipt: null, completed: null, draft: { ...localRef.current.draft, [field]: value } }); }
   const clearPrivate = useCallback((message: string) => { let removed = true; try { localStorage.removeItem(storageKey); } catch { removed = false; } const empty = { ...blankWorkLocal({ categoryId, productId, projectId, principalId }), draft: draftFor() }; localRef.current = empty; setLocal(empty); setPrepared(null); setDenied(true); setNotice(removed ? "你已无权访问这个项目，本机草稿已清除。" : "你已无权访问这个项目，本机草稿已隐藏。"); setError(message); }, [storageKey, categoryId, productId, projectId, principalId]);
   useEffect(() => {
@@ -548,7 +566,13 @@ function ScopedProjectWork({ api, categoryId, productId, projectId, principalId,
         {["work.commitment.accept", "work.task.start", "work.task.submit", "work.task.review"].includes(local.operation) && <label>发生地时区<input value={d.timezone ?? ""} onChange={e => change("timezone", e.target.value)}/></label>}
         {local.operation === "work.task.submit" && resultRows.map((row, index) => <div className={styles.result} key={row.key}><h4>{task?.outcomes.find(v => v.key === row.key)?.text ?? row.key}</h4><label>成果内容<textarea value={row.text} onChange={e => updateResult(index, { text: e.target.value })}/></label><label>提供情况<select value={row.status} onChange={e => updateResult(index, { status: e.target.value as WorkResult["status"] })}><option value="present">已提供</option><option value="partial">部分提供</option><option value="missing">尚缺</option></select></label><p className={styles.note}>成果来源默认使用下方“任务依据”中选择的资料；请把成果文件先登记到项目文件，再在任务依据里选上。</p><details><summary>单独指定成果来源（高级）</summary><textarea aria-label={`${task?.outcomes.find(v => v.key === row.key)?.text ?? row.key} 成果来源 JSON`} value={json(row.sources)} onChange={e => { try { updateResult(index, { sources: JSON.parse(e.target.value) }); } catch { setError("成果来源 JSON 尚未完整，请粘贴完整引用。"); } }}/></details></div>)}
         {local.operation === "work.task.review" && <><label>本次决定<select value={d.decision ?? ""} onChange={e => change("decision", e.target.value)}><option value="" disabled>请选择（不设默认）</option><option value="accepted">验收通过</option><option value="returned">退回修改</option></select></label>{checkRows.map((row, index) => <div className={styles.result} key={row.key}><h4>{task?.outcomes.find(v => v.key === row.key)?.text ?? row.key}</h4><label>逐项核对<select value={row.decision} onChange={e => updateCheck(index, { decision: e.target.value as WorkCheck["decision"] })}><option value="unknown">未知 / 待核实</option><option value="accepted">满足并接收</option><option value="rejected">不满足</option></select></label><label>核对依据与原因<textarea value={row.reason} onChange={e => updateCheck(index, { reason: e.target.value })}/></label></div>)}</>}
-        {local.operation === "work.status_update.create" && <><label>本期进展<textarea value={d.factSummary ?? ""} onChange={e => change("factSummary", e.target.value)}/></label><label>下一步<textarea value={d.nextSteps ?? ""} onChange={e => change("nextSteps", e.target.value)}/></label><div>引用任务当前版本{data.tasks.map(row => <label key={row.id} className={styles.inline}><input type="checkbox" checked={taskRefs.some(v => v.id === row.id)} onChange={e => change("taskRefs", json(e.target.checked ? [...taskRefs.filter(v => v.id !== row.id), { id: row.id, revision: row.revision }] : taskRefs.filter(v => v.id !== row.id)))}/>{row.title}</label>)}</div></>}
+        {local.operation === "work.status_update.create" && <><div className={styles.statusDraft} role="group" aria-label="周报起草">
+          <Button type="button" size="sm" variant="outline" disabled={!editable || drafting} onClick={() => void draftStatus(false)}>{drafting ? "正在起草…" : "按当前事实起草"}</Button>
+          {onAskPai && <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={() => onAskPai(statusDraftPrompt)}><Sparkle aria-hidden="true"/>让小Pai 起草</Button>}
+          {draftAsk && <p role="status">已填的本期进展和下一步会被替换。<Button type="button" size="sm" variant="outline" disabled={drafting} onClick={() => void draftStatus(true)}>替换</Button><Button type="button" size="sm" variant="ghost" onClick={() => setDraftAsk(false)}>不替换</Button></p>}
+          {draftNote && <p role="status">{draftNote}</p>}
+          <p>“按当前事实起草”由规则把上次周报以来登记的任务、阶段、成本和问题写成文字，不经过模型；“让小Pai 起草”会准备一条待你确认的候选。要每周自动起草，到 <a href={`/?area=settings&category=${categoryId}`}>设置 → 自动化规则</a> 设定状态更新周期。</p>
+        </div><label>本期进展<textarea value={d.factSummary ?? ""} onChange={e => change("factSummary", e.target.value)}/></label><label>下一步<textarea value={d.nextSteps ?? ""} onChange={e => change("nextSteps", e.target.value)}/></label><div>引用任务当前版本{data.tasks.map(row => <label key={row.id} className={styles.inline}><input type="checkbox" checked={taskRefs.some(v => v.id === row.id)} onChange={e => change("taskRefs", json(e.target.checked ? [...taskRefs.filter(v => v.id !== row.id), { id: row.id, revision: row.revision }] : taskRefs.filter(v => v.id !== row.id)))}/>{row.title}</label>)}</div></>}
         <label>{local.operation === "work.task.assign" ? "说明（可选）" : "说明"}<textarea value={d.reason ?? ""} onChange={e => change("reason", e.target.value)}/></label>{!assignHasBasis && <WorkSourcePicker api={api} scope={scope} projectVisibility={data.project.visibility} disabled={!editable || !mayAct} value={array<WorkSource>(d.sources, [])} onChange={sources => change("sources", json(sources))}/>}
         <Button type="button" disabled={!editable || !mayAct} onClick={start}>{local.operation === "work.task.create" ? (d.assignee ? "创建并分派" : "创建任务") : "下一步"}</Button>
       </fieldset>{!canWrite && <p className={styles.note}>你在本项目只能查看。</p>}{!mayAct && canWrite && <p className={styles.note}>{local.operation === "work.task.create" && !createG0Ready ? "原 G0 事项已关联任务、已变化或尚未读回，请从原事项选择同一任务或刷新核对。" : "这个任务现在不能执行这个操作。"}</p>}</section> : null;

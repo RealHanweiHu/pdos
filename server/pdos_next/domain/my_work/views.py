@@ -583,11 +583,15 @@ def register_routes(app, engine, auth_dependency):
         return read(engine, ctx)
 
     @app.get("/v1/personal/boards")
-    def boards(ctx: Context = auth_dependency):
-        """我的工作三块看板的数字与行 (D794/D796): the same read 小Pai's my_work.read uses."""
+    def boards(projects: bool = False, ctx: Context = auth_dependency):
+        """我的工作三块看板的数字与行 (D794/D796): the same read 小Pai's my_work.read uses.
+
+        ``projects=true`` adds the person's projects with stage and health (D795, P237): the
+        status card in 小Pai's welcome answers the two fixed questions from it, without a model.
+        """
         from pdos_next.domain.my_work.boards import read
 
-        return read(engine, ctx)
+        return read(engine, ctx, with_projects=projects)
 
     @app.get("/v1/personal/run-activity")
     def activity(page: Annotated[ActivityPage, Query()], ctx: Context = auth_dependency):

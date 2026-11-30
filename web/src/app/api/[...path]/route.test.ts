@@ -641,9 +641,15 @@ test("要我决定 · 小Pai 运行：个人只读读取，整包确认只作为
   // D794/D796: the three boards' numbers are one more personal read, GET only and without a query.
   assert.equal((await h.send("v1/personal/boards", { unscoped: true })).response.status, 200);
   assert.equal(h.calls[3].url, "http://synthetic-api.invalid/v1/personal/boards");
+  // D795 (P237): the welcome status card asks for the person's projects in the same read.
+  const withProjects = harness();
+  assert.equal((await withProjects.send("v1/personal/boards", { query: "projects=true", unscoped: true })).response.status, 200);
+  assert.equal(withProjects.calls.at(-1)?.url, "http://synthetic-api.invalid/v1/personal/boards?projects=true");
   for (const input of [
     { path: "v1/personal/boards", method: "POST" as const, body: "{}", unscoped: true, status: 405 },
     { path: "v1/personal/boards", query: "page_size=1", unscoped: true, status: 422 },
+    { path: "v1/personal/boards", query: "projects=yes", unscoped: true, status: 422 },
+    { path: "v1/personal/projects", query: "projects=true", unscoped: true, status: 422 },
     { path: "v1/personal/run-decisions", method: "POST" as const, body: "{}", unscoped: true, status: 405 },
     { path: "v1/personal/run-decisions", query: "page_size=1", unscoped: true, status: 422 },
     { path: `v1/agent-runs/${run}/candidates/confirm`, status: 405 },
@@ -1134,6 +1140,38 @@ test("model provider credentials require same-origin POST and stay out of URLs",
   assert.equal((await denied.send("v1/model-connections", { query: "api_key=synthetic-private-key" })).response.status, 422);
   assert.equal((await denied.send("v1/model-connections", { method: "POST", body: "x".repeat(32769) })).response.status, 413);
   assert.equal(denied.calls.length, 0);
+});
+
+test("本周一页只读，只接受查看者的时区", async () => {
+  const path = "v1/personal/project-cockpit/weekly", h = harness();
+  assert.equal((await h.send(path, { unscoped: true })).response.status, 200);
+  assert.equal(h.calls.at(-1)?.url, "http://synthetic-api.invalid/v1/personal/project-cockpit/weekly");
+  assert.equal((await h.send(path, { unscoped: true, query: "timezone=Asia%2FShanghai" })).response.status, 200);
+  for (const options of [{ query: "timezone=..%2Fetc" }, { query: "page_size=5" }, { method: "POST" as const, body: "{}" }]) {
+    const isolated = harness();
+    assert.notEqual((await isolated.send(path, { unscoped: true, ...options })).response.status, 200);
+    assert.equal(isolated.calls.length, 0);
+  }
+  // The zone belongs to this page only.
+  const cockpit = harness();
+  assert.notEqual((await cockpit.send("v1/personal/project-cockpit", { unscoped: true, query: "timezone=Asia%2FShanghai" })).response.status, 200);
+});
+
+test("周报草稿只读，并且须指明一个实际项目", async () => {
+  const path = `${base}/project-work/status-draft`, h = harness();
+  assert.equal((await h.send(path, { query: `project_id=${issue}` })).response.status, 200);
+  assert.match(h.calls.at(-1)!.url, /\/project-work\/status-draft\?project_id=[a-f0-9-]{36}$/);
+  const zoned = harness();
+  assert.equal((await zoned.send(path, { query: `project_id=${issue}&timezone=America%2FLos_Angeles` })).response.status, 200);
+  assert.match(zoned.calls.at(-1)!.url, /timezone=America%2FLos_Angeles/);
+  // The zone goes only with the draft, and only as a zone name.
+  const elsewhere = harness();
+  assert.notEqual((await elsewhere.send(`${base}/project-work/status-cadence`, { query: `project_id=${issue}&timezone=Asia%2FShanghai` })).response.status, 200);
+  for (const options of [{}, { query: "project_id=not-a-project" }, { query: `project_id=${issue}&page_size=5` }, { query: `project_id=${issue}&timezone=..%2Fetc` }, { method: "POST" as const, body: "{}", query: `project_id=${issue}` }]) {
+    const isolated = harness();
+    assert.notEqual((await isolated.send(path, options)).response.status, 200);
+    assert.equal(isolated.calls.length, 0);
+  }
 });
 
 test("开模进度只按路径中的项目读取", async () => {

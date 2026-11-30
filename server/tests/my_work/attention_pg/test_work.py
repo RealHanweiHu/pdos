@@ -253,3 +253,21 @@ def test_named_current_g0_review_joins_and_leaves_with_original_decision(work):
         revision=source["revision"],
     )
     assert page(work, "decide", actor=setup.peer)["total_records"] == 0
+
+
+def test_boards_route_adds_projects_only_when_asked(work):
+    """D795 (P237): the welcome status card reads the boards and the person's projects at once."""
+    plain = work.setup.client.get("/v1/personal/boards", headers=flow.headers(work))
+    assert plain.status_code == 200, plain.text
+    assert "projects" not in plain.json()
+    asked = work.setup.client.get(
+        "/v1/personal/boards", params={"projects": "true"}, headers=flow.headers(work)
+    )
+    assert asked.status_code == 200, asked.text
+    value = asked.json()
+    assert value["counts"] == plain.json()["counts"]
+    assert [item["id"] for item in value["projects"]] == [str(work.project_id)]
+    assert {"name", "stage", "health", "health_reason", "next_gate", "forecast_finish"} <= set(
+        value["projects"][0]
+    )
+    assert value["unavailable_projects"] == 0

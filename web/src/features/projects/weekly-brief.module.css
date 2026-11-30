@@ -1,0 +1,26 @@
+.brief { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.head { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; }
+.head h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.head p { margin: 2px 0 0; color: var(--text-subtle); font-size: 11.5px; line-height: 1.6; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.notice { margin: 0; color: var(--text-subtle); font-size: 12px; }
+.notice[role="alert"] { color: var(--primary); }
+.tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.tiles > div { min-width: 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.tiles dt { color: var(--text-subtle); font-size: 11px; }
+.tiles dd { margin: 2px 0 0; font-size: 18px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.tiles dd[data-alert="true"] { color: var(--primary); }
+.tiles small { display: block; color: var(--text-subtle); font-size: 10.5px; }
+.points { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); list-style: none; font-size: 12.5px; line-height: 1.6; }
+.scroll { width: 100%; max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 12px; }
+.table th { padding: 7px 10px; border-bottom: 1px solid var(--border); color: var(--text-subtle); font-size: 10.5px; font-weight: 600; text-align: left; white-space: nowrap; }
+.table td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft); vertical-align: top; overflow-wrap: anywhere; }
+.table tr:last-child td { border-bottom: 0; }
+.table small { display: block; margin-top: 2px; color: var(--text-subtle); font-size: 10.5px; }
+.name { padding: 0; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.name:hover { text-decoration: underline; }
+.late { color: var(--primary); }
+.foot { margin: 0; color: var(--text-subtle); font-size: 10.5px; line-height: 1.7; }
+@media (max-width: 900px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -223,6 +223,6 @@ export function PaiContextBar({ scope, control }: { scope: string; control?: Rea
 
 /** P9: questions 小Pai can answer from the person's own work, instead of generic prompts. */
 export const welcomeExamples = ["我今天有哪些事要处理？", "我的项目现在到哪个阶段，有没有延期？", "帮我起草一份立项提案"];
-export function PaiWelcome({ scope, onSuggest }: { scope?: string; onSuggest: (text: string) => void }) {
-  return <div className={styles.empty}><Sparkle size={25} aria-hidden="true"/><h1>{scope ? "一起完善当前工作" : "有什么想一起解决的？"}</h1><p>{scope ? `已带入${scope}，从一个问题或一份资料开始。` : "从一个问题、一个想法，或一份资料开始。"}</p><div className={styles.suggestions}>{(scope ? ["帮我梳理当前资料", "有哪些需要补充的内容", "帮我准备下一步工作"] : welcomeExamples).map(text => <button key={text} type="button" onClick={() => onSuggest(text)}>{text}<ArrowUpRight size={12}/></button>)}</div></div>;
+export function PaiWelcome({ scope, onSuggest, extra }: { scope?: string; onSuggest: (text: string) => void; extra?: ReactNode }) {
+  return <div className={styles.empty}><Sparkle size={25} aria-hidden="true"/><h1>{scope ? "一起完善当前工作" : "有什么想一起解决的？"}</h1><p>{scope ? `已带入${scope}，从一个问题或一份资料开始。` : "从一个问题、一个想法，或一份资料开始。"}</p><div className={styles.suggestions}>{(scope ? ["帮我梳理当前资料", "有哪些需要补充的内容", "帮我准备下一步工作"] : welcomeExamples).map(text => <button key={text} type="button" onClick={() => onSuggest(text)}>{text}<ArrowUpRight size={12}/></button>)}</div>{extra}</div>;
 }

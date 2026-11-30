@@ -114,6 +114,34 @@ test("list and board share filtered actual tasks, and linked plan tasks never ap
  env.respond(env.pending("/project-work?"),data);env.respond(env.pending("/projects/"),{items:[{id:scope.projectId,tasks:[{id:id(80),forecast:{discipline:"npi",title:"已关联的原计划标题",depends_on:[]}},{id:id(82),forecast:{discipline:"npi",title:"尚未具名的 NPI 计划",depends_on:[]}}]}]});await env.flush();
  assert.doesNotMatch(env.html(),/class="taskTitle">已关联的原计划标题/);await filterTask(env,"任务来源","npi");assert.match(env.html(),/合成报告任务/);assert.doesNotMatch(env.html(),/尚未具名的 NPI 计划/);assert.doesNotMatch(env.html(),/额外任务示例/);await click(env,"看板");assert.match(env.html(),/aria-label="任务看板"/);assert.match(env.html(),/合成报告任务/);await filterTask(env,"任务负责人","unassigned");assert.doesNotMatch(env.html(),/合成报告任务/);assert.doesNotMatch(env.html(),/尚未具名的 NPI 计划/);await click(env,"清除");assert.match(env.html(),/额外任务示例/);assert.ok(env.calls.every(call=>call.body===undefined));
 });
+test("D812: the weekly update is drafted from recorded facts on request, and never overwrites typed text unasked", async t => {
+  const env = environment(t); await ready(env); await click(env, "写周报");
+  assert.match(env.html(), /按当前事实起草/); assert.match(env.html(), /不经过模型/);
+  await click(env, "按当前事实起草");
+  const call = env.pending("/project-work/status-draft?"); assert.ok(call);
+  // The reader's own zone goes with the read, so the dates in the text match their pages.
+  assert.ok(call.route.startsWith(`v1/categories/${scope.categoryId}/products/${scope.productId}/project-work/status-draft?project_id=${scope.projectId}`));
+  assert.match(call.route, /&timezone=[A-Za-z_]+(%2F[A-Za-z0-9_+-]+)*$/);
+  assert.equal(call.body, undefined);
+  const drafted = { version: "status-draft/v1", project_id: scope.projectId, as_of: at, since: "2026-11-23T02:00:00+00:00", first: false, can_publish: true,
+    fact_summary: "本期（11月23日 至 11月30日）\n已提交、等验收 1 项：合成报告任务（等 接收人 验收）。", next_steps: "待验收：合成报告任务（等 接收人 验收）。",
+    // The server read an older revision and a task this page does not hold; the page references what it holds.
+    task_refs: [{ id: id(6), revision: 1 }, { id: id(99), revision: 4 }], sources: [source], basis: "按已登记的任务、阶段、成本和问题由规则生成，没有经过模型；发布前请核对并补充判断。" };
+  env.respond(call, drafted); await env.flush();
+  const page = env.html();
+  assert.match(page, /已提交、等验收 1 项：合成报告任务（等 接收人 验收）。<\/textarea>/);
+  assert.match(page, /待验收：合成报告任务（等 接收人 验收）。<\/textarea>/);
+  assert.match(page, /以来登记的事实起草，引用 1 项任务。按已登记的任务、阶段、成本和问题由规则生成，没有经过模型/);
+  const checked = nodes(env.tree(), node => node.type === "input" && node.props?.type === "checkbox" && node.props.checked === true);
+  assert.equal(checked.length, 1);
+  // Text is on the form now: drafting again asks first and reads nothing until the person agrees.
+  await click(env, "按当前事实起草");
+  assert.match(env.html(), /已填的本期进展和下一步会被替换/); assert.equal(env.pending("/project-work/status-draft?"), undefined);
+  await click(env, "不替换"); assert.doesNotMatch(env.html(), /会被替换/);
+  // Nothing was sent as a command: the owner still confirms the update the ordinary way.
+  assert.ok(env.calls.every(entry => entry.body === undefined));
+});
+
 test("PJ6: a task shows the stage it is done in, not every later stage that depends on it", async t => {
   const env = environment(t); const data = view("in_progress"); data.tasks[0].plan_task = { id: id(80), revision: 1 };
   env.respond(env.pending("/project-work?"), data);

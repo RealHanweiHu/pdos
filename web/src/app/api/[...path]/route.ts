@@ -7,7 +7,7 @@ const paths = /^(?:v1\/(?:session|products|commands(?:\/preview)?)|v1\/products\
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const agentPaths = /^v1\/agent-runs(?:\/[a-f0-9-]{36}(?:\/(?:events|candidates(?:\/confirm)?|answers|steer|cancel|reconciliation|process|feedback|continuation|calls\/[a-f0-9-]{36}\/recover))?)?$/i;
 const personalAgentPaths = /^v1\/personal\/agent-runs(?:\/[a-f0-9-]{36}(?:\/(?:events|category-draft-edits|answers|steer|cancel|reconciliation|process|feedback|continuation|calls\/[a-f0-9-]{36}\/recover))?)?$/i;
-const personalViewPaths = /^v1\/personal\/(?:projects(?:\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?|run-activity|run-decisions|boards|search|project-work|project-cockpit|agent-skills|agent-input-sources|recent-access)$/i;
+const personalViewPaths = /^v1\/personal\/(?:projects(?:\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?|run-activity|run-decisions|boards|search|project-work|project-cockpit(?:\/weekly)?|agent-skills|agent-input-sources|recent-access)$/i;
 const preprojectPaths = /^v1\/(?:proposals(?:\/[a-f0-9-]{36}(?:\/(?:items|participants|handoff))?)?|g0-definitions\/[a-f0-9-]{36}|projects\/[a-f0-9-]{36}\/open-items)$/i;
 const proposalViewPaths = /^v1\/views\/(?:positioning|spec-benchmark|feature-config|definition-maturity)$/;
 const categoryKnowledgePaths = /^v1\/(?:knowledge|parameters)$/;
@@ -29,7 +29,7 @@ const manufacturingPublicationCommands = new Set(["npi.manufacturing_baseline.pu
 const nativePilotPaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/pilots(?:\/inputs|\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?$/i;
 const nativePilotCommands = new Set(["npi.pilot.create", "npi.pilot.result.record"]);
 const releasePaths = /^v1\/products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/(?:release\/inputs|release-packages(?:\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})?)$/i;
-const projectWorkPaths = /^v1\/products\/[a-f0-9-]{36}\/project-work(?:\/templates|\/status-cadence|\/activity|\/fulfillment(?:\/inputs)?|\/external-waits(?:\/inputs)?|\/risks(?:\/inputs)?|\/inputs)?$/i;
+const projectWorkPaths = /^v1\/products\/[a-f0-9-]{36}\/project-work(?:\/templates|\/status-cadence|\/status-draft|\/activity|\/fulfillment(?:\/inputs)?|\/external-waits(?:\/inputs)?|\/risks(?:\/inputs)?|\/inputs)?$/i;
 const projectWorkCommands = new Set(["work.task.change.propose", "work.task.change.decide", "work.risk.followup.record", "work.external_wait.record", "work.task.create", "work.task.assign", "work.task.revise", "work.task.accept", "work.commitment.accept", "work.commitment.review", "work.task.start", "work.task.submit", "work.task.review", "work.status_update.create"]);
 const knowledgeExperiencePaths = /^v1\/(?:products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/)?experience(?:\/inputs)?$/i;
 const fieldFeedbackPaths = /^v1\/(?:products\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/)?field-feedback(?:\/inputs)?$/i;
@@ -507,6 +507,10 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
         : key === "kind" ? ["all", "category", "project", "product", "proposal"].includes(value)
         : key === "page_size" ? /^[1-9]\d*$/.test(value) && Number(value) <= 100
         : key === "cursor" && /^(?:category|project|product|proposal):[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}:[a-f0-9]{16}$/.test(value))
+        // D795 (P237): the status card in 小Pai's welcome asks for the person's projects with the boards.
+        : pathname === "v1/personal/boards" ? key === "projects" && value === "true"
+        // D812 (P240): the weekly page writes its dates in the reader's own zone.
+        : pathname === "v1/personal/project-cockpit/weekly" ? key === "timezone" && /^[A-Za-z_]{1,32}(?:\/[A-Za-z0-9_+-]{1,32}){0,2}$/.test(value)
         : collection && (key === "page_size" ? /^[1-9]\d*$/.test(value) && Number(value) <= 200
         : key === "cursor" ? uuid.test(value)
         : key === "view" ? pathname === "v1/personal/projects" && ["full", "navigation", "work", "pai"].includes(value)
@@ -637,7 +641,8 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     const input = pathname.endsWith("/inputs"), activity = pathname.endsWith("/activity"), method = input ? "POST" : "GET";
     if (request.method !== method) return Response.json({code:"VALIDATION_FAILED",message:"请使用项目工作读取或材料核对入口。"},{status:405,headers:{Allow:method}});
     for (const [key,value] of request.nextUrl.searchParams) {
-      const valid = key === "project_id" ? uuid.test(value) : activity && (key === "page_size" ? /^[1-9]\d*$/.test(value) && Number(value) <= 100 : key === "cursor" && /^[A-Za-z0-9_-]{1,2048}$/.test(value));
+      // D812 (P239): the weekly draft writes its dates in the reader's own zone.
+      const valid = key === "project_id" ? uuid.test(value) : key === "timezone" ? pathname.endsWith("/status-draft") && /^[A-Za-z_]{1,32}(?:\/[A-Za-z0-9_+-]{1,32}){0,2}$/.test(value) : activity && (key === "page_size" ? /^[1-9]\d*$/.test(value) && Number(value) <= 100 : key === "cursor" && /^[A-Za-z0-9_-]{1,2048}$/.test(value));
       if (input || !valid || query.has(key)) return Response.json({code:"VALIDATION_FAILED",message:"请选择唯一实际项目及有效分页位置。"},{status:422});
       query.set(key,value);
     }

@@ -17,18 +17,26 @@ export type PersonalBoards = {
   /** The 小Pai runs behind `kinds.pai`, as GET v1/personal/run-decisions returns them; absent from an older server. */
   run_decisions?: unknown;
 };
-export type BoardRow = { key: string; kind: string; due: string | null; late: boolean | null; state: string | null };
+export type BoardRow = { key: string; kind: string; title?: string; project?: string | null; due: string | null; late: boolean | null; state: string | null };
 export type BoardPlace = { board: BoardKey; due: string | null; late: boolean };
 type Api = <T>(path: string) => Promise<T>;
 
 /**
  * Where the server put each row (P236): one row per responsibility, so a task and my promise on
  * it are not listed twice and work I handed in waits on its recipient. `null` when the server
- * sent no usable list or cut a queue short; the page then places rows by its own table.
+ * sent no usable list; the page then places rows by its own table. A queue the server cut short
+ * leaves its kinds `unsure`: a row of such a kind that the list does not name keeps the page's
+ * own placement instead of being hidden.
  */
-export function boardPlacement(page: Pick<PersonalBoards, "boards" | "truncated"> | null | undefined): Map<string, BoardPlace> | null {
+export type BoardPlacement = { placed: Map<string, BoardPlace>; unsure: Set<string> };
+const cutKinds: Record<string, string[]> = {
+  decide: ["decide"], receive: ["receive"], verify: ["verify", "received"], external: ["external"],
+  tasks: ["task", "commitment"], commitments: ["commitment"], received: ["received"], test: ["test"],
+  pai: ["pai"], projects: ["task", "risk"],
+};
+export function boardPlacement(page: Pick<PersonalBoards, "boards" | "truncated"> | null | undefined): BoardPlacement | null {
   const listed = page?.boards;
-  if (!page || !record(listed) || page.truncated.length) return null;
+  if (!page || !record(listed)) return null;
   const placed = new Map<string, BoardPlace>();
   for (const board of ["decide", "do", "wait"] as const) {
     const rows = listed[board];
@@ -38,7 +46,9 @@ export function boardPlacement(page: Pick<PersonalBoards, "boards" | "truncated"
       placed.set(row.key, { board, due: typeof row.due === "string" ? row.due : null, late: row.late === true });
     }
   }
-  return placed;
+  const unsure = new Set<string>();
+  for (const queue of page.truncated) for (const kind of cutKinds[queue] ?? Object.values(cutKinds).flat()) unsure.add(kind);
+  return { placed, unsure };
 }
 
 export const personalBoardsPath = "v1/personal/boards";
