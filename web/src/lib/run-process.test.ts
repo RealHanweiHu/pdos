@@ -4,7 +4,14 @@ import { actionLabel, contextIssueLabel, mergeProcessSteps, processAge, processS
 import type { ProcessStep, RunProcessData } from "./run-process";
 
 const step = (sequence:number, kind="model_started"):ProcessStep => ({ id:`event-${sequence}`, sequence, kind, at:"2026-10-16T00:01:00Z", tool:null, skill:null, version:null, status:null });
-const reading = { status:"running", started_at:"2026-10-16T00:00:00Z", observed_at:"2026-10-16T00:01:00Z", elapsed_seconds:null } as RunProcessData;
+const reading: RunProcessData = {
+  run_id: "run", status: "running", reverted: false, error_code: null,
+  started_at: "2026-10-16T00:00:00Z", observed_at: "2026-10-16T00:01:00Z",
+  last_recorded_at: null, ended_at: null, elapsed_seconds: null,
+  call_counts: { total: 0, completed: 0, pending: 0, failed: 0 },
+  source_count: 0, business_receipt_count: 0, sources: [], receipts: [], steps: [],
+  next_source_cursor: null, next_receipt_cursor: null, next_before: null,
+};
 test("资料合同步骤区分已投影和拒绝，省略原因不用原字段值",()=>{
   assert.match(processStepLabel({...step(1,"context_projected"),status:"projected",context_omitted:[{field:"/proposal/extra",reason:"outside_skill_context_schema"}]}),/省略 1 个字段/);
   assert.match(processStepLabel({...step(1,"context_projected"),status:"rejected"}),/不匹配/);

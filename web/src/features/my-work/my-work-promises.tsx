@@ -22,7 +22,8 @@ export function useMyWorkPromises(api: typeof browserApi, principalId: string, r
   const queue: Queue = enabled && result.scope === scope && result.api === api ? result : empty();
   useEffect(() => {
     let active = true;
-    const own = ++generation.current;
+    const own = generation.current + 1;
+    generation.current = own;
     if (!enabled) {
       void Promise.resolve().then(() => {
         if (generation.current === own) setResult({ ...empty(), scope, api });

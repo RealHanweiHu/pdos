@@ -400,4 +400,3 @@
 .statusDraft p[role="status"] { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--foreground); }
 .statusDraft a { color: var(--primary); text-decoration: none; }
 .statusDraft a:hover { text-decoration: underline; }
-

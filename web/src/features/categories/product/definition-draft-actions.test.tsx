@@ -192,8 +192,8 @@ test("new confirmed item requires user's explicit statement; no source is invent
   const env = environment(t); await env.flush(); await click(env, "新增规格条目");
   await input(env, "条目标识", "flag"); await input(env, "参数名称", "显示开关");
   await input(env, "值类型", "boolean"); await input(env, "信息状态", "known"); await input(env, "实际值", "false"); await input(env, "确认状态", "confirmed");
-  await submitForm(env); assert.equal(env.calls.length, 0); assert.match(env.html(), /明确选择来源/);
-  await input(env, "本人本人说明", "  我选择不配显示功能  "); await click(env, "加入本人陈述"); await submitForm(env);
+  await submitForm(env); assert.equal(env.calls.length, 0); assert.match(env.html(), /请选择来源或填写你本人的说明/);
+  await input(env, "本人说明", "  我选择不配显示功能  "); await click(env, "加入本人陈述"); await submitForm(env);
   const op = env.calls[0].body.payload.ops[0]; assert.equal(op.item_id, undefined); assert.equal(op.base_version, undefined);
   assert.equal(op.source_refs[0].id, human); assert.equal(op.source_refs[0].statement, "我选择不配显示功能"); assert.equal(op.content.text_value, "false");
 });

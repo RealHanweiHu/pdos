@@ -127,7 +127,10 @@ test("T0 and UNKNOWN reuse existing full Command/recovery shape with no new proo
 test("complete inherited sources plus fixed hypothesis stay exact and overflow is never cropped", () => {
   const row = issue(), payload = capaDraftTextPayload(row, changed(row));
   const inherited = Array.from({ length: 20 }, (_, i) => ({ artifact_id: `source-${i}`, expected_revision: 1 }));
-  assert.throws(() => qualityReads(inherited, qualityPayloadReads(payload)), /20/);
+  const combined = qualityReads(inherited, qualityPayloadReads(payload));
+  assert.equal(combined.length, 21);
+  assert.deepEqual(new Set(combined.map(ref => ref.artifact_id)),
+    new Set([...inherited, ...row.required_source_read_set].map(ref => ref.artifact_id)));
   assert.deepEqual(qualityReads(row.required_source_read_set, qualityPayloadReads(payload)), row.required_source_read_set);
 });
 
