@@ -11,6 +11,8 @@ from uuid import uuid4
 import httpx
 import pytest
 from pdos_agent_runtime.graph import registered_graph_context
+from pydantic import SecretStr
+
 from pdos_next.agent.governance import gateway as gateway_module
 from pdos_next.agent.governance.gateway import AgentGateway
 from pdos_next.agent.kernel.types import ModelTurn, RunScope
@@ -22,7 +24,6 @@ from pdos_next.providers.agent_client import (
     request_body,
 )
 from pdos_next.providers.types import ProviderError, ProviderRoute, ProviderUsage
-from pydantic import SecretStr
 
 SYSTEM = "a" * 3000
 MESSAGES = [{"role": "user", "content": "q" * 200}]
@@ -51,7 +52,7 @@ class Store:
     """Durable-call port double, not evidence of real PG/ACL or domain READs."""
 
     def __init__(self):
-        self.run = SimpleNamespace(versions={})
+        self.run = SimpleNamespace(versions={}, data_categories=["synthetic"])
         self.calls, self.events, self.released = {}, [], []
         self.cancelled = False
         self.on_claim = lambda _: None

@@ -63,11 +63,11 @@ def restore_reads(adapter, scope):
         calls = session.scalars(
             select(AgentToolCall).where(
                 AgentToolCall.run_id == scope.run_id,
-                AgentToolCall.tool.in_(["assistant.search", "assistant.extract"]),
+                AgentToolCall.tool.in_(["workspace.search", "assistant.extract"]),
             )
         ).all()
         saved = {call.tool: call.result for call in calls}
-    assert adapter.restore_search(scope, {}, saved["assistant.search"]) == saved["assistant.search"]
+    assert adapter.restore_search(scope, {}, saved["workspace.search"]) == saved["workspace.search"]
     extraction = saved["assistant.extract"]
     assert (
         adapter.restore_extract(

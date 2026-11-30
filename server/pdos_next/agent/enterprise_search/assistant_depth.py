@@ -83,7 +83,7 @@ def admit_read(mode, tool, arguments, *, other_search_calls=0):
             _exhausted()
 
 
-def _arguments(session, scope, run, call):
+def bound_read_arguments(session, scope, run, call):
     """Read parameters from an actual completed model response, never a counter JSON."""
     try:
         binding = ReadBinding.model_validate(call.execution_binding)
@@ -154,7 +154,7 @@ def admit_call(session, scope, run, call_id, tool, arguments):
         ids = set(arguments["citation_ids"])
         for call in calls:
             if call.tool == "assistant.extract":
-                ids.update(_arguments(session, scope, run, call)["citation_ids"])
+                ids.update(bound_read_arguments(session, scope, run, call)["citation_ids"])
         selected = select_issued(session, scope, [UUID(str(value)) for value in ids])
         fixed = {(row["source_type"], row["source_id"], row["source_revision"], row["content_hash"])
                  for row in selected.values()}

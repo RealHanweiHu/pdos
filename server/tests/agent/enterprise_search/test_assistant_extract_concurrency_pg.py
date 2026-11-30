@@ -92,7 +92,8 @@ class Client:
             self.main += 1
         if not values:
             return ModelTurn(calls=(ToolCall(
-                id="main-search", name="assistant.search", arguments={"query": "漏气"},
+                id="main-search", name="workspace.search",
+                arguments={"kind": "enterprise", "query": "漏气"},
             ),), usage=ProviderUsage(10, 2))
         if "items" in values[-1]:
             self.extracted = [item["citation_id"] for item in values[-1]["items"]]
@@ -216,7 +217,7 @@ def test_children_overlap_merge_in_citation_order_and_keep_their_own_ledger_and_
         run, calls, purse = ledger(setup, scope, budget)
         saved = extraction(calls).result
         assert [row["citation_id"] for row in saved["rows"]] == client.extracted
-        search = next(row for row in calls if row.tool == "assistant.search")
+        search = next(row for row in calls if row.tool == "workspace.search")
         source_of = {item["citation_id"]: item["source_id"] for item in search.result["items"]}
         assert [row["quote"] for row in saved["rows"]] == [
             quotes[source_of[cid]] for cid in client.extracted]

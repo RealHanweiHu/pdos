@@ -53,14 +53,17 @@ class RelatedClient:
         if not values and self.continuation:
             call = ToolCall(
                 id="inherited",
-                name="assistant.citations.read",
-                arguments={"reference_id": self.continuation},
+                name="workspace.inspect",
+                arguments={
+                    "kind": "assistant_citations", "params": {"reference_id": self.continuation},
+                },
             )
         elif not values:
             call = ToolCall(
                 id="search",
-                name="assistant.search",
+                name="workspace.search",
                 arguments={
+                    "kind": "enterprise",
                     "query": self.query,
                     "source_types": ["issue", "capa", "change"],
                     "limit": 1,
@@ -143,8 +146,11 @@ def test_registered_change_expands_only_one_hop_and_origin_revocation_hides_rela
     client = RelatedClient("RELALPHA-9801")
     owner, scope, host, adapter = fixture(person, client)
     output = execute(owner, scope, host)
-    assert output["status"] == "partial", output  # Related Issue is readable but unindexed.
+    assert output["status"] == "completed", output
     answer = output["result"]["assistant"]
+    assert answer["coverage"]["search"]["limited_queries"] == 1
+    assert answer["coverage"]["search"]["incomplete_queries"] == 0
+    assert "索引" in answer["notice"]
     assert client.calls == 3 and answer["sources"][0]["relation"]["type"] == "change_issue"
     from urllib.parse import parse_qs, urlsplit
 

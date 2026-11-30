@@ -8,9 +8,9 @@ from projects.external_wait_pg.test_workflow import execute as wait_execute
 from sqlalchemy import select
 
 from pdos_next.agent.kernel.context_budget import estimate_tokens
+from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.agent.session.models import AgentToolCall
 from pdos_next.agent.subtasks.result_continuation import serialized
-from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.core.service import digest
 from pdos_next.domain.projects.external_wait.schemas import Create
 from pdos_next.providers.types import ProviderUsage
@@ -65,14 +65,14 @@ class LongStructuredClient:
 
         assert in_registered_agent_graph()
         names = {tool["name"] for tool in kwargs["tools"]}
-        assert {"assistant.search", "assistant.extract", "result.read"} <= names
+        assert {"workspace.search", "assistant.extract", "result.read"} <= names
         assert "assistant.passage.read" not in names
         self.calls += 1
         values = [json.loads(message["content"]) for message in kwargs["messages"]
                   if message["role"] == "tool"]
         if not values:
-            call = ToolCall(id="long-search", name="assistant.search", arguments={
-                "query": self.wait_id, "source_types": ["external_wait"],
+            call = ToolCall(id="long-search", name="workspace.search", arguments={
+                "kind": "enterprise", "query": self.wait_id, "source_types": ["external_wait"],
             })
         elif "items" in values[-1]:
             assert len(values[-1]["items"]) == 1

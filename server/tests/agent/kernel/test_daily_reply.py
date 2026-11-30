@@ -92,12 +92,18 @@ def test_daily_selection_requires_an_independent_goal_and_empty_business_context
     assert not daily_reply.eligible(continued, run)
     parent = SimpleNamespace(state="completed", versions={"reply_profile": daily_reply.PROFILE})
     assert daily_reply.eligible(continued, run, parent=parent)
-    for goal in ("用一句话解释它的意思。", "解释一下为什么要留两台。", "Explain the second sentence."):
+    for goal in (
+        "用一句话解释它的意思。", "解释一下为什么要留两台。", "Explain the second sentence.",
+    ):
         followup = SimpleNamespace(**{**vars(run), "goal": goal})
-        assert not daily_reply.eligible(continued.model_copy(update={"goal": goal}), followup, parent=parent)
+        assert not daily_reply.eligible(
+            continued.model_copy(update={"goal": goal}), followup, parent=parent,
+        )
     for goal in ("BOM 是什么意思？", "12 × 8 等于多少？"):
         independent = SimpleNamespace(**{**vars(run), "goal": goal})
-        assert daily_reply.eligible(continued.model_copy(update={"goal": goal}), independent, parent=parent)
+        assert daily_reply.eligible(
+            continued.model_copy(update={"goal": goal}), independent, parent=parent,
+        )
     assert not daily_reply.eligible(continued.model_copy(update={"context_revision": 1}),
                                     run, parent=parent)
 

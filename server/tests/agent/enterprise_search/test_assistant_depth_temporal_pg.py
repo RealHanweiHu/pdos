@@ -48,7 +48,7 @@ class DepthClient(SyntheticClient):
                              usage=ProviderUsage(10, 2))
 
         if not values:
-            return call("assistant.search", {"query": "漏气"})
+            return call("workspace.search", {"kind": "enterprise", "query": "漏气"})
         found = values[0]["items"]
         assert len(found) >= 4
         if len(values) == 1:
@@ -61,7 +61,7 @@ class DepthClient(SyntheticClient):
                 item["citation_id"] for item in found[:4]
             ]})
         if len(values) == (3 if mode == "quick" else 2):
-            return call("assistant.search", {"query": "密封 漏气"})
+            return call("workspace.search", {"kind": "enterprise", "query": "密封 漏气"})
         ids = list(dict.fromkeys(row["citation_id"] for row in values[1]["rows"]))
         return ModelTurn(structured={
             "status": "completed", "summary": "已核对本轮允许范围内的密封措施。",
@@ -76,7 +76,7 @@ def completed_claims(person, identity):
                         category_id=person.category) as session:
         return [(row.tool, row.state) for row in session.scalars(select(AgentToolCall).where(
             AgentToolCall.run_id == identity,
-            AgentToolCall.tool.in_(["assistant.search", "assistant.extract"]),
+            AgentToolCall.tool.in_(["workspace.search", "assistant.extract"]),
         ))]
 
 
@@ -109,8 +109,8 @@ def test_public_fast_then_deep_same_session_uses_actual_claim_limits_and_idempot
             assert fast["versions"]["assistant_depth"]["mode"] == "quick"
             assert len(fast["result"]["result"]["assistant"]["citation_ids"]) == 3
             claims = completed_claims(setup, quick_id)
-            assert claims.count(("assistant.search", "completed")) == 1
-            assert claims.count(("assistant.search", "failed")) == 1
+            assert claims.count(("workspace.search", "completed")) == 1
+            assert claims.count(("workspace.search", "failed")) == 1
             assert claims.count(("assistant.extract", "completed")) == 1
             assert claims.count(("assistant.extract", "failed")) == 1
             coverage = fast["result"]["result"]["assistant"]["coverage"]["search"]
@@ -133,7 +133,7 @@ def test_public_fast_then_deep_same_session_uses_actual_claim_limits_and_idempot
             }
             assert value["conversation"]["previous_run_id"] == str(quick_id)
             assert len(value["result"]["result"]["assistant"]["citation_ids"]) == 4
-            assert completed_claims(setup, deep_id).count(("assistant.search", "completed")) == 2
+            assert completed_claims(setup, deep_id).count(("workspace.search", "completed")) == 2
             assert len(source_calls[deep_id, "assistant.search"]) == 2
             assert len(set(source_calls[deep_id, "assistant.extract"])) == 1
             before = provider.calls

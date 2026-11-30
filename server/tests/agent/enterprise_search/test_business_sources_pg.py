@@ -86,10 +86,10 @@ class NativeClient:
         if not values:
             call = ToolCall(
                 id="native-search",
-                name="assistant.search",
+                name="workspace.search",
                 arguments={
-                    "query": self.query,
-                    "source_types": self.kinds,
+                    "kind": "enterprise", "query": self.query,
+                    "params": {"source_types": self.kinds},
                 },
             )
         elif "items" in values[-1]:

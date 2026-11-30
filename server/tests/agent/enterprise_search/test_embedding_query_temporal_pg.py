@@ -17,7 +17,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from temporalio.client import Client
 
-from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
+from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
+from pdos_next.agent.domain_bindings.host import BoundHost
 from pdos_next.agent.enterprise_search.embedding_activities import (
     EmbeddingActivities,
     EmbeddingPorts,
@@ -25,10 +26,10 @@ from pdos_next.agent.enterprise_search.embedding_activities import (
 from pdos_next.agent.enterprise_search.embedding_query import QueryPorts
 from pdos_next.agent.enterprise_search.embedding_query_binding import TOOL
 from pdos_next.agent.session.activities import configure_agent_kernel
-from pdos_next.agent.domain_bindings.bootstrap import Bootstrap
-from pdos_next.agent.domain_bindings.host import BoundHost
 from pdos_next.agent.session.models import AgentToolCall, ValidationBudget
 from pdos_next.agent.session.temporal_port import TemporalPort, workflow_id
+from pdos_next.agent.subtasks.assistant_extract_profile import AssistantExtractProfile
+from pdos_next.agent.subtasks.research_adapter import ResearchArtifacts
 from pdos_next.api import create_app
 from tests.agent.enterprise_search.embedding_harness import (
     SyntheticEmbedding,
@@ -61,10 +62,10 @@ class SemanticClient(SyntheticClient):
     def turn(self, route, **kwargs):
         assert "PRIVATE_EMBEDDING_VECTOR" not in str(kwargs)
         result = super().turn(route, **kwargs)
-        if result.calls and result.calls[0].name == "assistant.search":
-            return replace(
-                result, calls=(result.calls[0].model_copy(update={"arguments": {"query": QUERY}}),)
-            )
+        if result.calls and result.calls[0].name in {"workspace.search", "assistant.search"}:
+            call = result.calls[0]
+            arguments = {**call.arguments, "query": QUERY}
+            return replace(result, calls=(call.model_copy(update={"arguments": arguments}),))
         return result
 
 
@@ -114,12 +115,12 @@ def test_actual_run_query_embedding_is_read_derived_accounted_once_and_not_page_
     adapters = replace(
         bootstrap.adapters(),
         cost_required=False,
+        subtask_artifacts=ResearchArtifacts(setup.tmp_path, current=bootstrap.store.current),
         provider_for=lambda *_: "synthetic-assistant-no-egress",
     )
     bootstrap._assistant_adapter.graph = AssistantExtractProfile(
         BoundHost(bootstrap.store, adapters),
         bootstrap._assistant_adapter,
-
     )
     monkeypatch.setattr(setup.engine, "_pdos_agent_kernel_adapters", None, raising=False)
     configure_agent_kernel(setup.engine, adapters)
@@ -189,7 +190,7 @@ def test_actual_run_query_embedding_is_read_derived_accounted_once_and_not_page_
                         row for row in calls if str(row.id) == proof["parent_read_call_id"]
                     )
                     assert (
-                        parent.tool == "assistant.search"
+                        parent.tool == "workspace.search"
                         and parent.execution_binding["kind"] == "read"
                     )
                     assert proof["profile_version_id"] == str(profile_id)

@@ -31,10 +31,10 @@ from tests.originals.test_original_security import security_work as security_wor
 class KnowledgeClient(SyntheticClient):
     def turn(self, route, **kwargs):
         turn = super().turn(route, **kwargs)
-        if turn.calls and turn.calls[0].name == "assistant.search":
-            return replace(turn, calls=(turn.calls[0].model_copy(update={"arguments": {
-                "query": "漏气", "source_types": ["knowledge"],
-            }}),))
+        if turn.calls and turn.calls[0].name in {"assistant.search", "workspace.search"}:
+            call = turn.calls[0]
+            arguments = {**call.arguments, "source_types": ["knowledge"]}
+            return replace(turn, calls=(call.model_copy(update={"arguments": arguments}),))
         return turn
 
 
@@ -100,7 +100,7 @@ def test_artifact_dependency_update_keeps_answer_but_never_extracts_a_new_body(s
         assert current(session, legacy, allow_updated=set(legacy))[1]
     with owner.store.transaction(scope) as (session, _run):
         call = session.scalar(select(AgentToolCall).where(
-            AgentToolCall.run_id == scope.run_id, AgentToolCall.tool == "assistant.search"))
+            AgentToolCall.run_id == scope.run_id, AgentToolCall.tool == "workspace.search"))
         original = deepcopy(call.result)
     with pytest.raises(DomainError) as failure:
         adapter.restore_search(scope, {"query": "漏气", "source_types": ["knowledge"]}, original)

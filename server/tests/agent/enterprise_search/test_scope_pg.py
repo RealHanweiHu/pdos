@@ -10,7 +10,6 @@ import pytest
 from sqlalchemy import event
 
 from pdos_next.agent.session.search_preferences import SearchPreferences, configure_start
-from pdos_next.agent.kernel.types import ModelTurn, ToolCall
 from pdos_next.errors import DomainError
 from pdos_next.originals.security import configure
 from tests.agent.enterprise_search.test_assistant_pg import SyntheticClient, execute, fixture
@@ -27,9 +26,10 @@ class ScopeClient(SyntheticClient):
 
     def turn(self, route, **kwargs):
         turn = super().turn(route, **kwargs)
-        if turn.calls and turn.calls[0].name == "assistant.search":
-            return ModelTurn(calls=(ToolCall(id=turn.calls[0].id, name="assistant.search",
-                                            arguments={"query": self.query}),), usage=turn.usage)
+        if turn.calls and turn.calls[0].name in {"assistant.search", "workspace.search"}:
+            call = turn.calls[0]
+            arguments = {**call.arguments, "query": self.query}
+            return replace(turn, calls=(call.model_copy(update={"arguments": arguments}),))
         return turn
 
 

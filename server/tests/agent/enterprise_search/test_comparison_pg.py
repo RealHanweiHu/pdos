@@ -81,8 +81,10 @@ class CompareClient:
                     calls=(
                         ToolCall(
                             id="pinned-materials",
-                            name="assistant.materials.read",
-                            arguments={"artifact_ids": self.ids},
+                            name="workspace.inspect",
+                            arguments={
+                                "kind": "assistant_materials", "params": {"artifact_ids": self.ids},
+                            },
                         ),
                     ),
                     usage=ProviderUsage(10, 2),

@@ -137,7 +137,7 @@ def test_native_unlocated_intake_outbox_and_isolated_raw_text_keep_unknown_ident
     assert "object_url" not in source  # No invented actual project destination.
     with owner.store.transaction(scope) as (session, _run):
         reads = list(session.scalars(select(AgentToolCall).where(
-            AgentToolCall.run_id == scope.run_id, AgentToolCall.tool == "assistant.search",
+            AgentToolCall.run_id == scope.run_id, AgentToolCall.tool == "workspace.search",
         )))
         assert len(reads) == 1 and reads[0].execution_binding["read_kind"] == "ordinary/v1"
         assert RAW not in str(reads[0].result)  # Search remains metadata-only.

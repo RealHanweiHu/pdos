@@ -341,8 +341,10 @@ def finish_batch(run, state, calls, answers, bindings):
     for key, hook in registry.skill_hooks.items():
         if key in bindings and key not in previously_loaded:
             for instruction in hook.on_prepare_messages(scope, state["goal"]):
-                messages.append(run.server_message("server_instruction", "runtime_state",
-                                                   {"instruction": instruction}, legacy=instruction))
+                messages.append(run.server_message(
+                    "server_instruction", "runtime_state", {"instruction": instruction},
+                    legacy=instruction,
+                ))
 
     retrieval = {}
     # Counted for every main run, so the stall stop does not depend on the prompt

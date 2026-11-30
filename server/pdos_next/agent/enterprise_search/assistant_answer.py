@@ -172,24 +172,80 @@ def stored_answer(session, run, actual=None):
     return value
 
 
-def search_coverage(rows):
-    """One observation per exact request. A later retry supersedes that request only."""
+# P238: why a search did not complete, in the reader's words.
+FAILED_REASONS = {
+    "RATE_LIMITED": "请求过于频繁",
+    "TIMEOUT": "超时",
+    "DEADLINE_EXCEEDED": "超时",
+    "SOURCE_UNAVAILABLE": "资料或检索服务暂时不可用",
+    "FORBIDDEN_SCOPE": "无权读取这个范围",
+    "VALIDATION_FAILED": "查询参数无效",
+    "INVALID_PAYLOAD": "查询参数无效",
+}
+FAILED_LISTED = 3
+QUERY_SHOWN = 40
+LIMITED_NOTE = "检索时有部分可读资料尚未完成索引或安全复核"
+
+
+def search_coverage(rows, query_of=None):
+    """One observation per exact request. A later retry supersedes that request only.
+
+    P238 keeps two outcomes apart. ``incomplete``: the last attempt failed or returned
+    no count. ``limited``: it completed and returned a count while part of the readable
+    material was not indexed or safety-checked yet.
+    """
     last = {}
     attempts = []
     for row in rows:
         raw = row.result or {}
         returned = raw.get("returned")
-        complete = (row.state == "completed" and not row.error_code and type(returned) is int
-                    and returned >= 0 and (raw.get("coverage") or {}).get("status") == "current")
-        item = {"state": "read", "returned": returned} if complete else {"state": "incomplete"}
-        last[row.input_digest] = item
+        ran = (row.state == "completed" and not row.error_code and type(returned) is int
+               and returned >= 0)
+        if ran and (raw.get("coverage") or {}).get("status") == "current":
+            item = {"state": "read", "returned": returned}
+        elif ran and (raw.get("coverage") or {}).get("status") == "partial":
+            item = {"state": "limited", "returned": returned}
+        else:
+            item = {"state": "incomplete"}
+        last[row.input_digest] = (item, row)
         attempts.append(item)
-    incomplete = sum(item["state"] == "incomplete" for item in last.values())
-    if not incomplete:
+    states = [item["state"] for item, _row in last.values()]
+    if "incomplete" not in states and "limited" not in states:
         return None
-    return {"attempts": attempts, "incomplete_queries": incomplete,
-            "empty_queries": sum(item.get("returned") == 0 for item in last.values()),
-            "matched_queries": sum(item.get("returned", 0) > 0 for item in last.values())}
+    failed = []
+    for item, row in last.values():
+        if len(failed) == FAILED_LISTED:
+            break
+        if item["state"] != "incomplete":
+            continue
+        query = query_of(row) if query_of else None
+        failed.append({
+            "reason": FAILED_REASONS.get(row.error_code or "", "没有返回结果"),
+            **({"query": query} if query else {}),
+        })
+    return {"attempts": attempts, "incomplete_queries": states.count("incomplete"),
+            "limited_queries": states.count("limited"), "failed": failed,
+            "empty_queries": sum(item["state"] == "read" and item["returned"] == 0
+                                 for item, _row in last.values()),
+            "matched_queries": sum(item.get("returned", 0) > 0 for item, _row in last.values())}
+
+
+def search_query(session, scope, run, call):
+    """Show only query words proven by this run's own main-graph model and read ledgers."""
+    from pdos_next.agent.domain_bindings.primitive_facades import unwrap_facade_request
+
+    from .assistant_depth import bound_read_arguments
+
+    try:
+        arguments = bound_read_arguments(session, scope, run, call)
+        tool, params = unwrap_facade_request(call.tool, arguments)
+    except DomainError:
+        return None
+    query = params.get("query") if tool == "assistant.search" else None
+    if not isinstance(query, str) or not query.strip():
+        return None
+    words = " ".join(query.split())
+    return words if len(words) <= QUERY_SHOWN else words[:QUERY_SHOWN] + "…"
 
 
 def recalled_memory(run, tool_results):
@@ -215,14 +271,46 @@ def recalled_memory(run, tool_results):
     return False
 
 
-def apply_search_coverage(result, coverage, scope_text, *, keep_answer):
+def _failed_notice(coverage):
+    count = coverage["incomplete_queries"]
+    listed = coverage.get("failed", [])[:FAILED_LISTED]
+    named = [f"「{item['query']}」{item['reason']}" for item in listed if item.get("query")]
+    if named:
+        detail = "：" + "；".join(named) + ("；其余略" if count > len(named) else "")
+    else:
+        reasons = list(dict.fromkeys(item["reason"] for item in listed))
+        detail = "（" + "、".join(reasons) + "）" if reasons else ""
+    return f"有 {count} 项查询未能完成{detail}。这部分结果尚不能确认，可以让我重查。"
+
+
+def apply_search_coverage(result, coverage, scope_text, *, keep_answer, matched=True):
+    """Write what the lookup could not confirm, and mark the Run partial only when that
+    can change the answer (P238).
+
+    A query that did not complete always does. Material that was not all searchable
+    does only when nothing was found: with records found the answer stands and the
+    notice says the result may not be complete.
+    """
     assistant = result["result"]["assistant"]
     assistant["coverage"]["search"] = coverage
-    partial = coverage["incomplete_queries"]
+    failed = coverage["incomplete_queries"]
+    limited = coverage.get("limited_queries", 0)
     empty = coverage["empty_queries"]
-    notice = f"有 {partial} 项查询未能完成，尚不能确认这些查询的结果。"
+    if not failed and limited and matched and assistant.get("lookup") != "no_match":
+        note = LIMITED_NOTE + "，结果可能不全；需要完整结果时可稍后让我重查。"
+        assistant["notice"] = " ".join(x for x in (assistant.get("notice"), note) if x)
+        return
+    parts = []
     if empty:
-        notice = f"在{scope_text}中，有 {empty} 项已完成的查询没有找到匹配记录。" + notice
+        parts.append(f"在{scope_text}中，有 {empty} 项已完成的查询没有找到匹配记录。")
+    if failed:
+        parts.append(_failed_notice(coverage))
+    if limited and failed:
+        parts.append(LIMITED_NOTE + "，结果可能不全。")
+    elif limited:
+        lead = "另外，" if empty else f"在{scope_text}中没有找到匹配记录，但"
+        parts.append(lead + LIMITED_NOTE + "，所以不能确认没有；可稍后让我重查。")
+    notice = "".join(parts)
     if not keep_answer:
         assistant["lookup"] = "incomplete"
         assistant["unknowns"] = []
@@ -299,7 +387,9 @@ def attach(adapter, scope, output, tool_results):
                             attempts.append(attempt)
                     except DomainError:
                         pass
-            coverage = search_coverage(attempts)
+            coverage = search_coverage(
+                attempts, lambda call: search_query(session, scope, run, call)
+            )
         calls = ledger.completed(session, scope)
         citations = ledger.issued(session, scope)
         extracted_rows = extraction_rows(session, scope)
@@ -322,7 +412,10 @@ def attach(adapter, scope, output, tool_results):
     partial = bool(missing)
     for call, _arguments in calls:
         if call.tool in ledger.ROOT_TOOLS | {"assistant.citations.read"}:
-            partial |= call.result.get("coverage", {}).get("status") == "partial"
+            # P238: under a grounded reply, a search whose material was not all
+            # searchable is judged with the other queries below, not here.
+            if not (grounded and call.tool == "assistant.search"):
+                partial |= call.result.get("coverage", {}).get("status") == "partial"
             continue
         if call.tool == "assistant.compare":
             continue  # Its batches are assembled together below.
@@ -562,7 +655,7 @@ def attach(adapter, scope, output, tool_results):
         partial = True
     body["assistant"] = assistant
     result["result"] = body
-    if coverage and not invalid:
+    if coverage and not (missing or invalid):
         # A separate deliverable, a readable prior conversation, or the notes and
         # records memory gave this Run (D733, P181) can still answer the question when
         # one enterprise query fails. Preserve that answer; the notice still says the
@@ -579,7 +672,9 @@ def attach(adapter, scope, output, tool_results):
         independent = bool(
             cited or found or comparison or task_result or history or recalled or deliverable
         )
-        apply_search_coverage(result, coverage, scope_text, keep_answer=independent)
+        apply_search_coverage(
+            result, coverage, scope_text, keep_answer=independent, matched=bool(cited or found)
+        )
     if partial:
         result["status"] = "partial"
         result["unfinished"] = [*result.get("unfinished", []), "企业资料的引用或覆盖尚未完整核对。"]

@@ -39,8 +39,10 @@ class MaterialsProvider:
         self.calls += 1
         if self.calls == 1:
             return ModelTurn(calls=(ToolCall(
-                id="selected-materials", name="assistant.materials.read",
-                arguments={"artifact_ids": [str(item) for item in self.identities]}),),
+                id="selected-materials", name="workspace.inspect",
+                arguments={"kind": "assistant_materials", "params": {
+                    "artifact_ids": [str(item) for item in self.identities],
+                }}),),
                 usage=ProviderUsage(10, 2))
         import json
 
