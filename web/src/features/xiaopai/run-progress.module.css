@@ -9,7 +9,9 @@
 .activity[open] > summary > svg:last-child, .history[open] > summary > svg { transform: rotate(90deg); }
 .detail { margin: 0 0 6px 7px; padding: 2px 0 3px 16px; border-inline-start: 1px solid var(--border); color: var(--text-subtle); font-size: 12px; overflow-wrap: anywhere; }
 .detail time { margin-right: 9px; font-variant-numeric: tabular-nums; }
-.status { display: flex; align-items: baseline; gap: 10px; margin-top: 7px; }
+.status { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+.pulseDot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--primary); animation: statusPulse 1.4s ease-in-out infinite; }
+@keyframes statusPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.8); } }
 .status span { font-weight: 500; color: var(--foreground); }
 .status small,.history > summary,.more { font-size: 12px; color: var(--text-subtle); }
 .more { padding: 4px 0; text-decoration: underline; cursor: pointer; }

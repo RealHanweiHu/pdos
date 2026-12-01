@@ -433,16 +433,28 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
       onArchive: token ? () => changeState(kind, id, token, "archive") : undefined,
     };
   }
-  const runRows: StreamRow[] = waitingRuns.map(run => ({
-    ...lend("run", run.run_id, run.reading_token ?? ""),
-    category: "agent", source: "小Pai", icon: <Sparkle />,
-    title: run.goal.split("\n")[0], line: "等你回复", project: run.categoryName || "个人工作", at: run.created_at, search: run.goal,
-    detail: <>
-      <p className={styles.prose}>{run.goal.split("\n\n当前页面资料（")[0]}</p>
-      <dl className={styles.facts}><dt>状态</dt><dd>{labels[run.status] ?? run.status}</dd><dt>范围</dt><dd>{run.categoryName || "个人工作"}</dd><dt>发起</dt><dd>{time(run.created_at)}</dd></dl>
-    </>,
-    openLabel: "打开小Pai对话", onOpen: () => onOpenRun(run.run_id, run.categoryId),
-  }));
+  function dismissPending() {
+    if (busy) return;
+    try { localStorage.removeItem(storageKey); } catch { /* local storage may be unavailable */ }
+    setPending(null);
+    setError("");
+    setNotice("已取消未确认操作的重试，收件箱已恢复可用。");
+    void load();
+  }
+  const runRows: StreamRow[] = waitingRuns.map(run => {
+    const cleanGoal = run.goal.split("\n\n当前页面资料（")[0].replace(/^(?:引导创建品类|创建品类并调研竞品|创建品类)\n/, "");
+    return {
+      ...lend("run", run.run_id, run.reading_token ?? ""),
+      category: "agent", source: "小Pai", icon: <Sparkle />,
+      title: run.goal.split("\n")[0], line: "等你回复或确认草案", project: run.categoryName || "个人工作", at: run.created_at, search: run.goal,
+      detail: <>
+        <p className={styles.prose}>{cleanGoal || run.goal.split("\n")[0]}</p>
+        <p className={styles.caption}>小Pai 正在等待你的答复或确认草案；点击下方按钮可直接打开对应对话继续处理。</p>
+        <dl className={styles.facts}><dt>状态</dt><dd>{labels[run.status] ?? run.status}</dd><dt>范围</dt><dd>{run.categoryName || "个人工作"}</dd><dt>发起</dt><dd>{time(run.created_at)}</dd></dl>
+      </>,
+      openLabel: "打开小Pai对话", onOpen: () => onOpenRun(run.run_id, run.categoryId),
+    };
+  });
   const [now] = useState(() => Date.now());
   const reminderRow = (row: Reminder): StreamRow => {
     const external = row.kind === "external_check";
@@ -548,6 +560,14 @@ function ScopedInbox({ api, principalId, onOpenRun, onOpenProject, onOpenTarget 
             onClick={() => void execute(pending)}
           >
             再试一次
+          </Button>
+          <Button
+            size="xs"
+            variant="ghost"
+            disabled={busy}
+            onClick={dismissPending}
+          >
+            放弃重试
           </Button>
         </div>
       )}

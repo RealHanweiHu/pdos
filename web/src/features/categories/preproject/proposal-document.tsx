@@ -22,7 +22,7 @@ import type { ProposalPatch, ProposalRowDraft, ProposalDrafts } from "@/lib/prop
 import styles from "./proposal-document.module.css";
 import type { G0Decision } from "@/features/categories/lib/proposal-handoff";
 import type { ProposalShareReceipt } from "@/features/categories/preproject/proposal-share";
-import { AddCommercialGoals, CommercialSummary, EditCommercialGoals } from "../proposals/commercial-goals";
+import { AddCommercialGoals, CommercialSummary, EditCommercialGoals, IsoDateInput } from "../proposals/commercial-goals";
 import { isProposalViewResponse, matchesProposalDocument } from "@/features/categories/preproject/proposal-view-contracts";
 import type { ProposalViewDocument, ProposalViewName, ProposalViewResponse } from "@/features/categories/preproject/proposal-view-contracts";
 
@@ -451,7 +451,7 @@ function ScopedProposalDocument({ categoryId, proposalId, embedded = false, onCo
             event.preventDefault();
             const text = String(new FormData(event.currentTarget).get("date") ?? "");
             if (text) void mutate([{ op: "upsert", kind: "section", content: { key: "launch_window", text }, source_refs: [] }]);
-          }}><label>计划上市日期<input required name="date" type="date"/></label><Button size="sm" disabled={worthItSavingBlocked}>保存上市日期</Button></form>}
+          }}><label>计划上市日期<IsoDateInput required name="date"/></label><Button size="sm" disabled={worthItSavingBlocked}>保存上市日期</Button></form>}
         {documentTab === "narrative" && narrativeItems.map(item => {
           const canEdit = editable && ["section", "option"].includes(item.kind);
           const editing = canEdit && (editingItem === item.item_id || !!drafts[item.item_id]);

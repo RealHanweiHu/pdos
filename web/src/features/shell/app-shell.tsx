@@ -57,6 +57,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   const [entryError, setEntryError] = useState("");
   const [location, setLocation] = useState<GlobalLocation>(runPageId ? { area: "pai", categoryId: runPage?.categoryId ?? "", projectId: "" } : defaultGlobalLocation);
   const [collapsed, setCollapsed] = useState(false);
+  const [shortcutKey, setShortcutKey] = useState("⌘ K");
   const [paiOpen, setPaiOpen] = useState(false);
   const [paiEntry, setPaiEntry] = useState<PaiEntry | null>(null);
   const [guideVisit, setGuideVisit] = useState(0);
@@ -153,20 +154,25 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   }, [documentCategoryId, runPageId]);
 
   useEffect(() => {
-    if (!session) return;
+    if (typeof navigator === "undefined") return;
+    const platform = (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform || navigator.platform || navigator.userAgent || "";
+    if (!/mac|iphone|ipad|ipod/i.test(platform)) void Promise.resolve().then(() => setShortcutKey("Ctrl K"));
+  }, []);
+  const principalId = session?.principal_id ?? "";
+  useEffect(() => {
+    if (!principalId) return;
     let active = true;
     void Promise.resolve().then(() => {
       if (!active) return;
       try {
-        setCollapsed(localStorage.getItem(`pdos-next:sidebar:${session.principal_id}`) === "collapsed");
-        setPaiOpen(localStorage.getItem(`pdos-next:pai-rail:${session.principal_id}`) === "open" && !phoneWidth());
+        setCollapsed(localStorage.getItem(`pdos-next:sidebar:${principalId}`) === "collapsed");
+        setPaiOpen(localStorage.getItem(`pdos-next:pai-rail:${principalId}`) === "open" && !phoneWidth());
       } catch { /* Appearance is optional. */ }
     });
     return () => { active = false; };
-  }, [session]);
+  }, [principalId]);
 
   // Interface settings (D40): read once per session; a failure keeps the app defaults.
-  const principalId = session?.principal_id ?? "";
   useEffect(() => {
     if (!principalId) return;
     let active = true;
@@ -332,7 +338,7 @@ export function AppShell({ children, documentPage, runPage, localPreview = false
   function navigation(mobile = false) {
     return <>
       <div className="workspace-brand"><span className={styles.brandMark} aria-hidden="true">P</span><span className="workspace-nav-label font-bold">PDOS</span><Button size="icon" variant="ghost" className="workspace-brand-toggle" aria-label={mobile ? "关闭导航" : collapsed ? "展开侧栏" : "收起侧栏"} onClick={mobile ? closeMobile : toggleSidebar}>{mobile ? <X/> : <SidebarSimple/>}</Button></div>
-      <button type="button" className="workspace-search" aria-label="搜索或跳转" title="搜索或跳转（⌘K / Ctrl K）" onClick={() => openSearch(mobile)}><MagnifyingGlass size={15} aria-hidden="true"/><span className="workspace-nav-label">搜索或跳转</span><kbd className="workspace-nav-label">⌘ K</kbd></button>
+      <button type="button" className="workspace-search" aria-label="搜索或跳转" title={`搜索或跳转（${shortcutKey}）`} onClick={() => openSearch(mobile)}><MagnifyingGlass size={15} aria-hidden="true"/><span className="workspace-nav-label">搜索或跳转</span><kbd className="workspace-nav-label">{shortcutKey}</kbd></button>
       <nav aria-label={mobile ? "移动工作区导航" : "工作区导航"} className="workspace-navigation">
         {location.area === "settings" ? <SettingsSidebar administrator={Boolean(session?.administrator)} onBack={() => { navigate("work"); if (mobile) closeMobile(); }} onChoose={() => { if (mobile) closeMobile(); }}/> : <>
         {globalAreas.filter(item => item.group === "main").map(item => {

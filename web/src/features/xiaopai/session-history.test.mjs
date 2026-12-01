@@ -206,7 +206,7 @@ test("switching Session discards late work heads; accepted continuation refresh 
   assert.match(text(runButton(c)), /另一次真实目标/);
   resolveOld(runs()); await tick(); assert.match(text(runButton(c)), /另一次真实目标/);
   const prior = cleared; c.render({ refreshVersion: 1, currentSessionId: secondId, currentRunId: secondRun });
-  assert.equal(sessionButton(c), undefined); assert.equal(runButton(c), undefined);
+  assert.ok(sessionButton(c)); assert.equal(runButton(c), undefined);
   await c.flush(); assert.equal(cleared, prior); assert.equal(runButton(c), undefined); // never auto-select the first or latest Run.
 });
 

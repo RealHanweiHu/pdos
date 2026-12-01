@@ -16,7 +16,7 @@ type Props = {
   api: PaiSessionApi; scope: { categoryId: string | null; proposalId?: string | null; projectId?: string | null }; principalId?: string;
   currentSessionId?: string | null; currentRunId?: string | null; refreshVersion?: number; disabled?: boolean;
   observedRun?: Pick<PaiRunHead, "run_id" | "status"> | null;
-  onSelectRun: (runId: string, sessionId: string) => void; onClearSelection: () => void; onPermissionDenied?: () => void;
+  onSelectRun: (runId: string, sessionId: string) => void; onClearSelection: (opening?: boolean) => void; onPermissionDenied?: () => void;
 };
 const labels: Record<string, string> = { queued: "等待执行", running: "执行中", waiting_input: "待答复", completed: "已完成", partial: "部分结果", failed: "未完成", cancelled: "已取消" };
 const friendlyTime = (value: string) => new Date(value).toLocaleString("zh-CN", { year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -69,32 +69,34 @@ function HistoryPages({ api, scope, principalId, currentSessionId, currentRunId,
   const [deleting, setDeleting] = useState<{ key: string; item: PaiConversation } | null>(null);
   const [deleted, setDeleted] = useState(false);
   const operationGeneration = useRef(0);
-  const [list, setList] = useState<{ key: string; value: PaiConversationList | null; error: string; loading: boolean }>({ key: "", value: null, error: "", loading: true });
+  const [list, setList] = useState<{ key: string; scopeKey: string; value: PaiConversationList | null; error: string; loading: boolean }>({ key: "", scopeKey: "", value: null, error: "", loading: true });
   const [selectedSession, setSelectedSession] = useState<string | null>(null);
   const [runs, setRuns] = useState<{ key: string; value: PaiSessionRuns | null; error: string; loading: boolean }>({ key: "", value: null, error: "", loading: false });
   const generation = useRef(0), runGeneration = useRef(0);
   const readScope: PaiSessionScope = { principalId, categoryId: scope.categoryId, proposalId: scope.proposalId, projectId: scope.projectId };
+  const scopeKey = JSON.stringify([principalId, scope.categoryId, scope.proposalId ?? null, scope.projectId ?? null, q, view]);
   const listKey = JSON.stringify([principalId, scope.categoryId, scope.proposalId ?? null, scope.projectId ?? null, q, view, refreshVersion, refresh]);
-  const listCurrent = list.key === listKey ? list : { value: null, error: "", loading: true };
+  const sameScope = list.scopeKey === scopeKey;
+  const listCurrent = list.key === listKey ? list : sameScope ? { ...list, loading: !list.value } : { value: null, error: "", loading: true };
   const sessionId = list.key === listKey ? selectedSession : null;
   const runKey = `${listKey}:${sessionId ?? ""}`;
   const runsCurrent = runs.key === runKey ? runs : { value: null, error: "", loading: !!sessionId };
   const scopeRef = useRef({ api, listKey });
   useEffect(() => { scopeRef.current = { api, listKey }; });
   const loadList = useCallback(async (cursor?: string) => {
-    const own = ++generation.current, key = listKey;
+    const own = ++generation.current, key = listKey, skey = scopeKey;
     if (!cursor) { setEditor(null); setSelectedSession(null); runGeneration.current++; setRuns({ key: "", value: null, loading: false, error: "" }); }
-    setList(old => ({ key, value: cursor && old.key === key ? old.value : null, loading: true, error: "" }));
+    setList(old => ({ key, scopeKey: skey, value: (cursor && old.key === key) || (!cursor && old.scopeKey === skey) ? old.value : null, loading: true, error: "" }));
     try {
       const page = await readConversations(api, { principalId, categoryId: scope.categoryId, proposalId: scope.proposalId, projectId: scope.projectId }, { q, cursor, view });
       if (generation.current !== own || scopeRef.current.listKey !== key || scopeRef.current.api !== api) return;
       setList(old => {
         const prior = cursor && old.key === key ? old.value : null;
-        if (prior && (prior.next_cursor !== cursor || page.next_cursor === cursor)) return { key, value: null, loading: false, error: "分页位置已变化，请重新读取会话。" };
-        return { key, loading: false, error: "", value: prior ? { ...page, items: [...prior.items, ...page.items.filter(item => !prior.items.some(previous => previous.session_id === item.session_id))] } : page };
+        if (prior && (prior.next_cursor !== cursor || page.next_cursor === cursor)) return { key, scopeKey: skey, value: null, loading: false, error: "分页位置已变化，请重新读取会话。" };
+        return { key, scopeKey: skey, loading: false, error: "", value: prior ? { ...page, items: [...prior.items, ...page.items.filter(item => !prior.items.some(previous => previous.session_id === item.session_id))] } : page };
       });
-    } catch (failure) { if (generation.current === own && scopeRef.current.listKey === key) { setList({ key, value: null, loading: false, error: message(failure) }); setSelectedSession(null); setRuns({ key: "", value: null, loading: false, error: "" }); runGeneration.current++; if ([401, 403].includes((failure as { status?: number }).status ?? 0) && onPermissionDenied) onPermissionDenied(); else onClearSelection(); } }
-  }, [api, principalId, scope.categoryId, scope.proposalId, scope.projectId, q, view, listKey, onClearSelection, onPermissionDenied]);
+    } catch (failure) { if (generation.current === own && scopeRef.current.listKey === key) { setList({ key, scopeKey: skey, value: null, loading: false, error: message(failure) }); setSelectedSession(null); setRuns({ key: "", value: null, loading: false, error: "" }); runGeneration.current++; if ([401, 403].includes((failure as { status?: number }).status ?? 0) && onPermissionDenied) onPermissionDenied(); else onClearSelection(); } }
+  }, [api, principalId, scope.categoryId, scope.proposalId, scope.projectId, q, view, listKey, scopeKey, onClearSelection, onPermissionDenied]);
   useEffect(() => {
     let active = true;
     const listCounter = generation, runCounter = runGeneration, operationCounter = operationGeneration;
@@ -116,13 +118,13 @@ function HistoryPages({ api, scope, principalId, currentSessionId, currentRunId,
     } catch (failure) { if (runGeneration.current === own && scopeRef.current.listKey === listKey) {
       setRuns({ key, value: null, loading: false, error: message(failure) });
       if ((failure as { status?: number }).status !== 503) {
-        setList({ key: listKey, value: null, loading: false, error: `${message(failure)} 请刷新会话以重新核对可读范围。` });
+        setList({ key: listKey, scopeKey, value: null, loading: false, error: `${message(failure)} 请刷新会话以重新核对可读范围。` });
         setSelectedSession(null);
       }
       if ([401, 403].includes((failure as { status?: number }).status ?? 0) && onPermissionDenied) onPermissionDenied(); else onClearSelection();
     } }
   };
-  function clear(parent = false) { setDeleted(false); setEditor(null); setDeleting(null); runGeneration.current++; setSelectedSession(null); setRuns({ key: "", value: null, loading: false, error: "" }); if (parent) onClearSelection(); }
+  function clear(parent = false, opening = false) { setDeleted(false); setEditor(null); setDeleting(null); runGeneration.current++; setSelectedSession(null); setRuns({ key: "", value: null, loading: false, error: "" }); if (parent) onClearSelection(opening); }
   const visibleEditor = editor?.key === listKey ? editor : null;
   const visibleDeleting = deleting?.key === listKey ? deleting : null;
   function finishDeletion(item: PaiConversation) {
@@ -144,7 +146,7 @@ function HistoryPages({ api, scope, principalId, currentSessionId, currentRunId,
       const status = (failure as { status?: number }).status;
       if (recovery || status === undefined || status >= 500) {
         setOperation({ request, key, state: "unknown", error: recovery && status === 404 ? "还没有查到保存结果；可以再查一次，或者点“再试一次”。" : message(failure) });
-        if (status === 401 || status === 403) { clear(); setList({ key, value: null, loading: false, error: "当前会话范围须重新核对。" }); }
+        if (status === 401 || status === 403) { clear(); setList({ key, scopeKey, value: null, loading: false, error: "当前会话范围须重新核对。" }); }
       } else {
         setOperation(null); clear(); setRefresh(value => value + 1);
         setOperationError(status === 409 ? "会话已发生变化，已重新读取；请核对后再操作。" : message(failure));
@@ -158,10 +160,13 @@ function HistoryPages({ api, scope, principalId, currentSessionId, currentRunId,
   }
   const items = (listCurrent.value?.items ?? []).map(item => {
     const head = item.latest_run;
-    if (!observedRun || head.run_id !== observedRun.run_id || observedRun.status === "hidden"
-        || (head.status !== "queued" && head.status !== "running" && head.status !== "waiting_input")
+    if (!observedRun || observedRun.status === "hidden") return item;
+    const matchesRun = head.run_id === observedRun.run_id;
+    const matchesCurrentSession = Boolean(currentSessionId && item.session_id === currentSessionId && currentRunId === observedRun.run_id);
+    if (!matchesRun && !matchesCurrentSession) return item;
+    if ((head.status !== "queued" && head.status !== "running" && head.status !== "waiting_input")
         || head.status === observedRun.status) return item;
-    return { ...item, latest_run: { ...head, status: observedRun.status } };
+    return { ...item, latest_run: { ...head, run_id: observedRun.run_id, status: observedRun.status } };
   });
   const tooLong = [...q].length > 160;
   return <div className={styles.history} aria-label="持久会话记录">
@@ -179,7 +184,7 @@ function HistoryPages({ api, scope, principalId, currentSessionId, currentRunId,
     {tooLong && <p role="alert">搜索词最多 160 个字符。</p>}
     {listCurrent.loading && <p role="status">正在读取会话…</p>}
     {listCurrent.error && <p role="alert">{listCurrent.error}</p>}
-    {!tooLong && groupsOf(items, new Date()).map(group => <section key={group.label} className={styles.group} aria-label={group.label}><p className={styles.groupLabel} aria-hidden="true">{group.label}</p>{group.items.map(item => <div className={styles.sessionRecord} key={item.session_id} data-waiting={item.latest_run.status === "waiting_input" || undefined}><button className={styles.session} type="button" title={conversationTitle(item)} disabled={disabled} aria-pressed={sessionId === item.session_id || currentSessionId === item.session_id} onClick={() => { clear(true); setSelectedSession(item.session_id); void loadRuns(item.session_id, undefined, true); }}>
+    {!tooLong && groupsOf(items, new Date()).map(group => <section key={group.label} className={styles.group} aria-label={group.label}><p className={styles.groupLabel} aria-hidden="true">{group.label}</p>{group.items.map(item => <div className={styles.sessionRecord} key={item.session_id} data-waiting={item.latest_run.status === "waiting_input" || undefined}><button className={styles.session} type="button" title={conversationTitle(item)} disabled={disabled} aria-pressed={sessionId === item.session_id || currentSessionId === item.session_id} onClick={() => { clear(true, true); setSelectedSession(item.session_id); void loadRuns(item.session_id, undefined, true); }}>
       <strong>{item.presentation.pinned ? "· " : ""}{conversationTitle(item)}</strong>
       {item.latest_run.status === "hidden" && <span className={styles.meta}>原回答已隐藏</span>}
 

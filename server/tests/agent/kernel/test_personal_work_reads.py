@@ -191,6 +191,8 @@ def test_handler_guards_isolation_cursor_data_category_and_restore(monkeypatch):
         }],
     }
     monkeypatch.setattr(module, "_getting_started", lambda _session, _ctx: guide)
+    readiness = {"published_framework_count": 0, "gaps": ["尚未发布 NPI 框架"]}
+    monkeypatch.setattr(module, "_readiness", lambda _session, _ctx: readiness)
 
     def authority(*_):
         state.authority_calls += 1
@@ -233,6 +235,12 @@ def test_handler_guards_isolation_cursor_data_category_and_restore(monkeypatch):
     assert only_projects["queue"] == "projects" and "overview" not in only_projects
     assert "getting_started" not in only_projects
     assert only_projects["projects"]["total_records"] == 1
+    readiness_result = port.call(scope, {"queue": "readiness"})
+    assert readiness_result["queue"] == "readiness"
+    assert readiness_result["readiness"] == readiness
+    assert "overview" not in readiness_result and "projects" not in readiness_result
+    with pytest.raises(DomainError, match="汇总模式不支持分页游标"):
+        port.call(scope, {"queue": "readiness", "cursor": "abc"})
     # A project conversation keeps to its project: no overview, no project list.
     state.scope = replace(scope, category_id=UUID(int=2), product_id=UUID(int=3),
                           project_id=UUID(int=8))
@@ -243,6 +251,8 @@ def test_handler_guards_isolation_cursor_data_category_and_restore(monkeypatch):
     assert bound[module.PRIVATE_MARK] is False
     with pytest.raises(DomainError, match="只在个人对话中可读"):
         port.call(state.scope, {"queue": "projects"})
+    with pytest.raises(DomainError, match="只在个人对话中可读"):
+        port.call(state.scope, {"queue": "readiness"})
     state.scope = scope
     for key in ("category_id", "product_id", "project_id"):
         setattr(state.run, key, None)

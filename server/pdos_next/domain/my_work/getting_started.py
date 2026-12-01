@@ -420,12 +420,39 @@ def admin_track(session, ctx, person, access, *, administrator, pai_status):
     return {"key": "admin", "title": TRACK_TITLES["admin"], "steps": steps}
 
 
+def _xiaopai_authorized_categories(session, ctx, category_ids):
+    """Active categories where the tenant's single 小Pai identity currently holds a live grant."""
+    if not category_ids:
+        return set()
+    from pdos_next.core.category_scope import active_xiaopai_id
+
+    agent_id = active_xiaopai_id(session, ctx.tenant_id)
+    if agent_id is None:
+        return set()
+    at = now()
+    rows = session.execute(
+        select(Grant.category_id, Grant.expires_at)
+        .where(
+            Grant.tenant_id == ctx.tenant_id,
+            Grant.principal_id == agent_id,
+            Grant.category_id.in_(category_ids),
+        )
+    ).all()
+    return {
+        category_id
+        for category_id, expires_at in rows
+        if expires_at is None or expires_at > at
+    }
+
+
 def product_track(session, ctx, person, access, *, pai_ready=True):
     managed = [category for category, grant in access if grant.product_manager]
     if not managed:
         return None
     ids = [category.id for category in managed]
     focus = next((c for c in managed if c.owner_id == person.id), managed[0])
+    authorized_for_pai = _xiaopai_authorized_categories(session, ctx, [focus.id])
+    focus_pai_authorized = focus.id in authorized_for_pai
     materials = session.scalar(select(
         exists().where(KnowledgeCurrent.tenant_id == ctx.tenant_id,
                        KnowledgeCurrent.category_id.in_(ids),
@@ -444,16 +471,25 @@ def product_track(session, ctx, person, access, *, pai_ready=True):
         ProposalSubmission.tenant_id == ctx.tenant_id, ProposalSubmission.owner_id == person.id,
     )))
     category_href = _href(area="category", category=str(focus.id))
+    material_reason = (
+        None
+        if materials or focus_pai_authorized
+        else (
+            f"小Pai 在「{focus.name}」尚未授权；请先在品类右侧栏开启「授权小Pai」，"
+            "或手动新增/导入表格。"
+        )
+    )
     steps = [
         _step(
             "category_materials", "给品类补第一批资料",
             "竞品、用户声音和规格字典是起草提案的底稿。",
             "done" if materials else "ready",
+            reason=material_reason,
             action={"href": category_href, "label": "打开品类"},
             pai={"kind": "category", "category_id": str(focus.id), "category_name": focus.name,
                  "prompt": f"请帮我调研{focus.name}的公开竞品，整理成可核对的竞品记录；"
                            "不确定的信息保留待补充。"},
-            pai_ready=pai_ready,
+            pai_ready=pai_ready and focus_pai_authorized,
         ),
         _step(
             "first_proposal", "起草第一份立项提案",
@@ -782,6 +818,199 @@ def _view(session, ctx, person, row):
 def read(session, ctx):
     person = _identity(session, ctx)
     return _view(session, ctx, person, _row(session, ctx))
+
+
+def readiness_diagnostics(session, ctx):
+    """Deterministic workspace & NPI readiness facts under the requester's own RLS (S5)."""
+    from pdos_next.agent.governance.skill_qualification import is_pilot
+    from pdos_next.agent.session.models import TenantSkillEnablement
+    from pdos_next.agent.skill_packages import SkillCatalog
+
+    person = _identity(session, ctx)
+    access = _access(session, ctx, person)
+    view = _view(session, ctx, person, _row(session, ctx))
+    administrator = bool(view["welcome"]["administrator"])
+    pai_status = view["welcome"]["pai_status"]
+    at = now()
+    pilot = is_pilot(session, ctx.tenant_id)
+    cat_ids = [category.id for category, _ in access[:20]]
+    authorized_ids = _xiaopai_authorized_categories(session, ctx, cat_ids)
+    published_fw_cats = set(
+        session.scalars(
+            select(FrameworkRevision.category_id).where(
+                FrameworkRevision.tenant_id == ctx.tenant_id,
+                FrameworkRevision.state == "published",
+            )
+        ).all()
+    )
+    human_count = (
+        session.scalar(
+            select(func.count())
+            .select_from(Principal)
+            .where(
+                Principal.tenant_id == ctx.tenant_id,
+                Principal.kind == "human",
+                Principal.active.is_(True),
+            )
+        )
+        or 0
+    )
+    active_projects = (
+        session.scalar(
+            select(func.count())
+            .select_from(Project)
+            .where(
+                Project.tenant_id == ctx.tenant_id,
+                Project.category_id.in_(cat_ids) if cat_ids else False,
+                Project.status == "active",
+            )
+        )
+        or 0
+    )
+
+    knowledge_counts = {}
+    parameter_counts = {}
+    reviewer_counts = {}
+    if cat_ids:
+        for cid, kind, cnt in session.execute(
+            select(KnowledgeCurrent.category_id, KnowledgeCurrent.kind, func.count())
+            .where(
+                KnowledgeCurrent.tenant_id == ctx.tenant_id,
+                KnowledgeCurrent.category_id.in_(cat_ids),
+                KnowledgeCurrent.status == "active",
+                KnowledgeCurrent.kind.in_(("competitor", "voice", "regulation")),
+            )
+            .group_by(KnowledgeCurrent.category_id, KnowledgeCurrent.kind)
+        ).all():
+            knowledge_counts.setdefault(cid, {})[kind] = cnt
+        for cid, cnt in session.execute(
+            select(ParameterCurrent.category_id, func.count())
+            .where(
+                ParameterCurrent.tenant_id == ctx.tenant_id,
+                ParameterCurrent.category_id.in_(cat_ids),
+            )
+            .group_by(ParameterCurrent.category_id)
+        ).all():
+            parameter_counts[cid] = cnt
+        for cid, peer, grant in session.execute(
+            select(Grant.category_id, Principal, Grant)
+            .join(
+                Grant,
+                (Grant.tenant_id == Principal.tenant_id) & (Grant.principal_id == Principal.id),
+            )
+            .where(
+                Grant.tenant_id == ctx.tenant_id,
+                Grant.category_id.in_(cat_ids),
+                Grant.product_manager.is_(True),
+                Principal.kind == "human",
+            )
+        ).all():
+            if not authority_current([(peer, grant)], at):
+                continue
+            if peer.id != person.id or pilot:
+                reviewer_counts[cid] = reviewer_counts.get(cid, 0) + 1
+
+    catalog = SkillCatalog()
+    enablements = {
+        row.skill_key: bool(row.enabled)
+        for row in session.scalars(
+            select(TenantSkillEnablement).where(TenantSkillEnablement.tenant_id == ctx.tenant_id)
+        )
+    }
+    all_skill_keys = sorted(item["key"] for item in catalog.index)
+    enabled_skills = [key for key in all_skill_keys if enablements.get(key, False)]
+    disabled_skills = [key for key in all_skill_keys if not enablements.get(key, False)]
+
+    categories = []
+    gaps = []
+    if not pai_status["ready"]:
+        gaps.append(pai_status["reason"] or "小Pai 默认模型或个人预算尚未就绪。")
+    if not published_fw_cats:
+        gaps.append("尚未发布 NPI 框架（有预设但未具名发布，可在「设置 → NPI 框架」发布）。")
+    if human_count < 2 and not pilot:
+        gaps.append(
+            "工作区当前只有 1 位成员，G0 评审需要另一位具备本品类产品管理权限的同事"
+            "（可在「设置 → 账户与邀请」邀请同事）。"
+        )
+    if not cat_ids:
+        gaps.append("当前还没有可访问的产品品类，请先创建品类或由管理员授权。")
+
+    for category, grant in access[:20]:
+        kc = knowledge_counts.get(category.id, {})
+        competitors = kc.get("competitor", 0)
+        voices = kc.get("voice", 0)
+        regulations = kc.get("regulation", 0)
+        parameters = parameter_counts.get(category.id, 0)
+        has_fw = category.id in published_fw_cats
+        pai_auth = category.id in authorized_ids
+        reviewers = reviewer_counts.get(category.id, 0)
+        categories.append(
+            {
+                "category_id": str(category.id),
+                "name": category.name,
+                "product_manager": bool(grant.product_manager),
+                "xiaopai_authorized": pai_auth,
+                "has_published_framework": has_fw,
+                "eligible_g0_reviewers": reviewers,
+                "materials": {
+                    "competitors": competitors,
+                    "voices": voices,
+                    "parameters": parameters,
+                    "regulations": regulations,
+                },
+            }
+        )
+        if not pai_auth:
+            gaps.append(f"品类「{category.name}」尚未授权小Pai（请在品类页右侧栏开启「授权小Pai」）。")
+        if competitors + voices + parameters + regulations == 0:
+            gaps.append(f"品类「{category.name}」的竞品、用户声音、规格字典与法规认证资料目前全为空。")
+        if grant.product_manager and reviewers == 0 and human_count >= 2:
+            gaps.append(
+                f"品类「{category.name}」还没有其他具备产品管理权限的同事可担任 G0 评审人。"
+            )
+
+    if disabled_skills:
+        gaps.append(
+            f"小Pai 技能已启用 {len(enabled_skills)} 项，仍有 {len(disabled_skills)} 项处于关闭状态"
+            f"（可在「设置 → 小Pai 与模型 → 技能」按需开启）。"
+        )
+    if active_projects == 0:
+        gaps.append(
+            "当前还没有在办项目（完成 G0 立项批准后会自动建项目，"
+            "之后才能开展 EVT/DVT/PVT、试模与验证）。"
+        )
+
+    open_steps = [
+        {
+            "key": step["key"],
+            "track": track["title"],
+            "title": step["title"],
+            "state": step["state"],
+            "why": step["reason"] or step["why"],
+            "action": step["action"]["label"] if step["action"] else None,
+        }
+        for track in view["tracks"]
+        if not track["dismissed"] and not track["completed"]
+        for step in track["steps"]
+        if step["state"] != "done"
+    ]
+    return {
+        "administrator": administrator,
+        "pilot_self_review_enabled": pilot,
+        "pai_status": pai_status,
+        "human_members": human_count,
+        "published_framework_count": len(published_fw_cats),
+        "active_projects": active_projects,
+        "categories": categories,
+        "skills": {
+            "enabled_count": len(enabled_skills),
+            "disabled_count": len(disabled_skills),
+            "enabled": enabled_skills,
+            "disabled": disabled_skills,
+        },
+        "open_steps": open_steps,
+        "gaps": gaps,
+    }
 
 
 def assistant_summary(session, ctx):

@@ -96,7 +96,7 @@ export function RunProcess({ value, api, root, presentation = "record", waitingL
     }
     return <section className={styles.feed} aria-label="小Pai处理进展">
       {feed}
-      <p className={styles.status}><span>{waitingLabel ?? progressTitle(value, steps)}</span><small>{processAge(value, clock.snapshot === value.observed_at ? clock.seconds : 0)}</small></p>
+      <p className={styles.status} data-active={active || undefined}>{active && <i className={styles.pulseDot} aria-hidden="true" />}<span>{waitingLabel ?? progressTitle(value, steps)}</span><small>{processAge(value, clock.snapshot === value.observed_at ? clock.seconds : 0)}</small></p>
     </section>;
   }
   const title = value.reverted ? "撤回已办理，请核对实际结果" : value.status === "failed" ? "执行未完成，记录已保留" : value.status === "cancelled" ? "后续执行已停止" : value.status === "waiting_input" ? value.error_code === "EXTERNAL_OUTCOME_UNKNOWN" ? "原调用结果待核对" : value.error_code ? "等待执行条件恢复" : "等待你的答复或确认" : latest ? processStepLabel(latest) : "已保存，等待执行服务";

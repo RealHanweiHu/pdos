@@ -15,6 +15,12 @@ export function PromptAssetView({ prompt }: { prompt: PromptReading }) {
   </section>;
 }
 
+const PILOT_RECOMMENDED_SKILLS = new Set([
+  "category_framing", "competitor_comparison", "proposal_drafting", "public_research",
+  "option_comparison", "gap_check", "price_band", "work_management", "progress_intake",
+  "test_verification", "quality_issue", "change_control", "build_execution", "release_handover",
+]);
+
 export function ConnectedAgentSkills({ api, principalId, categoryId }: { api: WorkspaceTransport; principalId: string; categoryId: string }) {
   const epoch = useRef(0), locked = useRef(false), key = skillPendingKey(principalId, categoryId);
   const reviewFocus = useRef<HTMLElement>(null);
@@ -74,18 +80,18 @@ export function ConnectedAgentSkills({ api, principalId, categoryId }: { api: Wo
     catch (failure) { if (epoch.current === current) setError((failure as Error).message); }
     finally { if (epoch.current === current) { locked.current = false; setBusy(false); } }
   }
-  function prepare(item: AgentSkill, enabled: boolean) {
+  function toggle(item: AgentSkill, enabled: boolean) {
     void run(async current => {
       const value = await load(current), actual = value.items.find(row => row.skill_key === item.skill_key);
       if (!value.can_edit || !actual) throw new Error("当前身份或技能配置已变化，请刷新核对。");
       if (actual.enabled === enabled) { if (epoch.current === current) setNotice("当前已是所选状态，无需重复办理。"); return; }
-      const result = await api<SkillPreview>("v1/commands/preview", {
+      const command: SkillCommand = {
         command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(), category_id: categoryId,
         product_id: null, operation: "ai.skill.enable", expected_revision: value.category_revision,
         source_read_set: [], payload: { skill_key: actual.skill_key, expected_revision: actual.revision,
           enabled, skill_version: actual.skill_version, skill_digest: actual.skill_digest },
-      });
-      if (epoch.current === current) { setPreview(result); setNotice(""); }
+      };
+      await save(command, current);
     });
   }
   async function save(original: SkillCommand, current: number) {
@@ -105,8 +111,34 @@ export function ConnectedAgentSkills({ api, principalId, categoryId }: { api: Wo
     catch { if (epoch.current === current) setError("技能变更已保存；列表没有读出来，请刷新。"); }
   }
   const disabled = busy || !reading?.can_edit || !!preview || !!pending || broken;
+  const pendingPilotSkills = reading?.items.filter(item => PILOT_RECOMMENDED_SKILLS.has(item.skill_key) && item.available && !item.enabled) ?? [];
+  function enablePilotRecommended() {
+    if (!pendingPilotSkills.length) return;
+    void run(async current => {
+      let enabledCount = 0;
+      const snapshot = await load(current);
+      if (!snapshot.can_edit) throw new Error("当前身份已无技能管理权限，请刷新核对。");
+      const targets = snapshot.items.filter(row => PILOT_RECOMMENDED_SKILLS.has(row.skill_key) && row.available && !row.enabled);
+      for (const actual of targets) {
+        if (epoch.current !== current) return;
+        const command: SkillCommand = {
+          command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(), category_id: categoryId,
+          product_id: null, operation: "ai.skill.enable", expected_revision: snapshot.category_revision,
+          source_read_set: [], payload: { skill_key: actual.skill_key, expected_revision: actual.revision,
+            enabled: true, skill_version: actual.skill_version, skill_digest: actual.skill_digest },
+        };
+        const receipt = await api<SkillReceipt>("v1/commands", command);
+        if (!matchSkillReceipt(receipt, command, principalId, categoryId)) {
+          throw new Error(`「${skillTitle(actual.skill_key)}」的启用回执与请求不一致，已停止后续操作。`);
+        }
+        enabledCount += 1;
+      }
+      await load(current);
+      if (epoch.current === current) setNotice(`已批量启用 ${enabledCount} 项试点推荐技能。`);
+    });
+  }
   return <>{reading?.prompt && <PromptAssetView prompt={reading.prompt} />}<section aria-label="租户技能包" className="space-y-4 rounded-lg border border-border p-4 sm:p-5">
-    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">租户技能包</h2><Button variant="outline" disabled={busy} onClick={() => void run(async current => { await load(current); })}>刷新技能状态</Button></div>
+    <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-semibold">租户技能包</h2><div className="flex flex-wrap items-center gap-2">{pendingPilotSkills.length > 0 && reading?.can_edit && <Button size="sm" disabled={disabled} onClick={enablePilotRecommended}>一键启用试点推荐技能（{pendingPilotSkills.length} 项）</Button>}<Button variant="outline" disabled={busy} onClick={() => void run(async current => { await load(current); })}>刷新技能状态</Button></div></div>
     <p className="text-sm text-muted-foreground">技能启用状态在当前租户所有品类共用，由管理员核对后一次确认。启用只开放该能力，不授予自动写入资格；实际调用仍核对当前权限、协议、资格和预算。</p>
     {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
     {notice && <p ref={noticeFocus} tabIndex={-1} role="status" className="break-all text-sm">{notice}</p>}
@@ -118,7 +150,7 @@ export function ConnectedAgentSkills({ api, principalId, categoryId }: { api: Wo
       <p className="text-muted-foreground">{item.qualification_record === "recorded" ? "已有审阅记录，能否自动写入在每次运行时核对。" : item.qualification_record === "revoked" ? "自动写入资格已撤销。" : "还没有自动写入的审阅记录。"}</p>
       <details><summary className="cursor-pointer">查看允许的操作与变更记录</summary><div className="mt-2 space-y-1 break-all text-xs"><p>技能标识：{item.skill_key}</p>{item.operations.map(operation => <p key={operation}>{operation}</p>)}<p>最近记录编号：{item.receipt_id ?? "尚无变更记录"}</p></div></details>
       {item.content && <details><summary className="cursor-pointer">查看技能提示词正文</summary><pre tabIndex={0} role="region" aria-label={`${skillTitle(item.skill_key)}技能提示词正文，可滚动`} className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-xs">{item.content}</pre></details>}
-      <Button variant={item.enabled ? "outline" : "default"} disabled={disabled || !item.available && !item.enabled} aria-label={`${item.enabled ? "停用" : "启用"}${skillTitle(item.skill_key)}`} onClick={() => prepare(item, !item.enabled)}>{item.enabled ? "停用" : "启用"}</Button>
+      <Button variant={item.enabled ? "outline" : "default"} disabled={disabled || !item.available && !item.enabled} aria-label={`${item.enabled ? "停用" : "启用"}${skillTitle(item.skill_key)}`} onClick={() => toggle(item, !item.enabled)}>{item.enabled ? "停用" : "启用"}</Button>
     </li>)}</ul>}
     {preview && <section ref={reviewFocus} tabIndex={-1} aria-label="确认技能状态变更" className="space-y-3 rounded-lg border border-primary/40 p-3 text-sm">
       <h3 className="font-medium">确认{preview.review.enabled ? "启用" : "停用"}{skillTitle(preview.review.skill_key)}</h3>

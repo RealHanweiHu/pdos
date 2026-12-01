@@ -37,6 +37,7 @@ ALL_QUEUES = (*PROJECT_WORK_QUEUES, *ATTENTION_QUEUES)
 PersonalWorkQueue = Literal[
     "all",
     "projects",
+    "readiness",
     "tasks",
     "receive",
     "verify",
@@ -59,6 +60,8 @@ class PersonalWorkReadInput(StrictModel):
             "读取分组：all（默认，跨项目汇总本人全部进行中任务、待承接/待验收、承诺与注意项；"
             "个人对话中同时返回与“我的工作”页一致的三块看板数字和本人可读项目的阶段与健康度）、"
             "projects（仅个人对话：本人可读项目的阶段、健康度、下一门禁与计划状态）、"
+            "readiness（仅个人对话：诊断工作区与首次立项/NPI 缺口——"
+            "NPI 框架发布、同事与 G0 评审人、品类及小Pai 授权、资料库计数、技能开关与起步项）、"
             "tasks（承接中/进行中/已提交任务）、receive（待承接任务与接收注意项）、"
             "verify（待本人验收与履约核对）、commitments（本人向他人的时间承诺）、"
             "received（他人向本人的时间承诺）、decide（待本人评审/决策/到期提醒）、"
@@ -72,6 +75,12 @@ class PersonalWorkReadInput(StrictModel):
     project_id: UUID | None = Field(
         default=None,
         description="可选，按项目收窄结果；项目运行不可扩大范围。",
+    )
+    project_query: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=120,
+        description="可选，仅个人对话：按项目名称或代号关键词收窄到本人当前可读的匹配项目。",
     )
     cursor: str | None = Field(
         default=None,
@@ -98,7 +107,7 @@ WORDING = {
     "queues": {
         "decide": "要我决定", "receive": "要我接收", "verify": "要我验证", "tasks": "我的任务",
         "commitments": "我答应的", "received": "别人答应我的", "external": "等外部回复",
-        "projects": "我的项目",
+        "projects": "我的项目", "readiness": "工作区与立项就绪度",
     },
     "boards": {"decide": "要我拍板", "do": "要我干活", "wait": "等别人"},
     "kinds": {
@@ -177,6 +186,13 @@ def _getting_started(session, ctx):
     from pdos_next.domain.my_work import getting_started
 
     return getting_started.assistant_summary(session, ctx)
+
+
+def _readiness(session, ctx):
+    """Deterministic workspace & NPI readiness diagnostics under requester RLS (S5)."""
+    from pdos_next.domain.my_work import getting_started
+
+    return getting_started.readiness_diagnostics(session, ctx)
 
 
 def private_read(session, run):
@@ -423,7 +439,7 @@ class PersonalWorkReads:
         payload = tool_arguments(SCHEMAS[name], arguments)
         if scope.isolation != "main":
             raise DomainError("FORBIDDEN_SCOPE", "个人工作读取仅在主对话运行中可用。", 403)
-        if payload.queue in {"all", "projects"} and payload.cursor is not None:
+        if payload.queue in {"all", "projects", "readiness"} and payload.cursor is not None:
             raise DomainError(
                 "VALIDATION_FAILED",
                 "汇总模式不支持分页游标，请指定具体 queue 后翻页。",
@@ -461,6 +477,40 @@ class PersonalWorkReads:
                 raise DomainError(
                     "FORBIDDEN_SCOPE", "项目列表只在个人对话中可读；项目对话请读取当前项目。", 403
                 )
+            if payload.queue == "readiness" and not personal:
+                raise DomainError(
+                    "FORBIDDEN_SCOPE", "工作区与立项就绪度诊断只在个人对话中可读。", 403
+                )
+            if payload.project_query is not None and not personal:
+                raise DomainError(
+                    "FORBIDDEN_SCOPE",
+                    "按项目名称筛选只在个人对话中可用；当前对话已绑定具体范围。",
+                    403,
+                )
+            matched_projects = None
+            query_not_found = False
+            if personal and payload.project_query and project_id is None:
+                from pdos_next.domain.my_work import boards
+                from pdos_next.domain.my_work.views import projects as read_projects
+
+                needle = payload.project_query.strip().lower()
+                page = read_projects(
+                    session, ctx, category_id=category_id, page_size=boards.QUEUE_PAGE
+                )
+                hits = [
+                    row for row in page["items"]
+                    if needle in str(row.get("name", "")).lower()
+                    or needle in str(row.get("code", "")).lower()
+                    or needle in str(row.get("category_name", "")).lower()
+                ]
+                matched_projects = [
+                    {"project_id": str(row["project_id"]), "name": row.get("name")}
+                    for row in hits[:10]
+                ]
+                if len(hits) == 1:
+                    project_id = UUID(str(hits[0]["project_id"]))
+                elif not hits:
+                    query_not_found = True
             allow_private = bool(run.private_context) or personal
             mark_private = personal and not run.private_context
             as_of = personal_project_work._aware(
@@ -471,7 +521,17 @@ class PersonalWorkReads:
                 "product_id": str(product_id) if product_id is not None else None,
                 "project_id": str(project_id) if project_id is not None else None,
             }
-            if payload.queue == "projects":
+            if payload.queue == "readiness":
+                result = {
+                    "projection": PROJECTION,
+                    "principal_id": str(ctx.requester_id),
+                    "as_of": as_of.isoformat(),
+                    "queue": "readiness",
+                    "scope": scope_view,
+                    "readiness": _readiness(session, ctx),
+                    "private_items_excluded": False,
+                }
+            elif payload.queue == "projects":
                 result = {
                     "projection": PROJECTION,
                     "principal_id": str(ctx.requester_id),
@@ -592,6 +652,22 @@ class PersonalWorkReads:
             )
             if overview is not None:
                 result["overview"] = overview
+            if matched_projects is not None:
+                result["matched_projects"] = matched_projects
+                if query_not_found:
+                    project_list = _project_counts([], project_list["unavailable_count"], False)
+                    result["project_query_note"] = (
+                        f"在本人当前可读项目中未找到名称包含「{payload.project_query}」的项目。"
+                    )
+                elif len(matched_projects) > 1:
+                    hit_ids = {item["project_id"] for item in matched_projects}
+                    filtered = [
+                        item for item in project_list["items"]
+                        if str(item.get("project_id")) in hit_ids
+                    ]
+                    project_list = _project_counts(
+                        filtered, project_list["unavailable_count"], False
+                    )
             result["projects"] = project_list
             included = included or (
                 mark_private and any(item.pop("private") for item in project_list["items"])

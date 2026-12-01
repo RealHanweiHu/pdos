@@ -1,8 +1,59 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ProposalPatch } from "@/lib/proposal-spec-editor";
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Locale-stable YYYY-MM-DD input with native calendar picker fallback (avoids browser en-US mm/dd/yyyy). */
+export function IsoDateInput({ value, onChange, name, required }: { value?: string; onChange?: (value: string) => void; name?: string; required?: boolean }) {
+  const [inner, setInner] = useState(value ?? "");
+  const current = value !== undefined ? value : inner;
+  const picker = useRef<HTMLInputElement>(null);
+  const update = (next: string) => {
+    if (value === undefined) setInner(next);
+    onChange?.(next);
+  };
+  return <span className="relative flex items-center">
+    <input
+      type="text"
+      name={name}
+      required={required}
+      inputMode="numeric"
+      maxLength={10}
+      pattern="\d{4}-\d{2}-\d{2}"
+      placeholder="YYYY-MM-DD（如 2026-12-31）"
+      title="请使用 YYYY-MM-DD 格式，例如 2026-12-31"
+      value={current}
+      onChange={event => update(event.target.value)}
+      className="w-full pr-8"
+    />
+    <input
+      ref={picker}
+      type="date"
+      tabIndex={-1}
+      aria-hidden="true"
+      value={ISO_DATE.test(current) ? current : ""}
+      onChange={event => update(event.target.value)}
+      className="pointer-events-none absolute right-2 h-0 w-0 opacity-0"
+    />
+    <button
+      type="button"
+      aria-label="选择日期"
+      title="打开日历选择"
+      className="absolute right-2 inline-flex items-center justify-center text-muted-foreground hover:text-foreground"
+      onClick={() => {
+        const el = picker.current as (HTMLInputElement & { showPicker?: () => void }) | null;
+        if (!el) return;
+        if (typeof el.showPicker === "function") el.showPicker();
+        else el.focus();
+      }}
+    >
+      <svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></svg>
+    </button>
+  </span>;
+}
 
 const labels = { target_price: "目标售价", cost: "单件目标成本", tooling: "模具投入", volume: "预计销量" };
 type Key = keyof typeof labels;
@@ -21,7 +72,11 @@ export function goalItems(draft: Draft) {
   }
   const items = [];
   if (Object.keys(content).length) items.push({ kind: "commercial_target", content });
-  if (draft.launch) items.push({ kind: "section", content: { key: "launch_window", text: draft.launch } });
+  if (draft.launch) {
+    const trimmed = draft.launch.trim();
+    if (!ISO_DATE.test(trimmed)) throw new Error("计划上市日期请使用 YYYY-MM-DD 格式（如 2026-12-31）。");
+    items.push({ kind: "section", content: { key: "launch_window", text: trimmed } });
+  }
   return items;
 }
 
@@ -33,7 +88,7 @@ export function CommercialFields({ draft, change, showLaunch = true }: { draft: 
     </select></label>
     {keys.map(key => <label key={key}>{labels[key]}<input type="number" min="0" step={key === "volume" ? "1" : "0.0001"}
       value={draft[key]} onChange={event => change({ ...draft, [key]: event.target.value })}/></label>)}
-    {showLaunch && <label>计划上市日期<input type="date" value={draft.launch} onChange={event => change({ ...draft, launch: event.target.value })}/></label>}
+    {showLaunch && <label>计划上市日期<IsoDateInput value={draft.launch} onChange={next => change({ ...draft, launch: next })}/></label>}
   </fieldset>;
 }
 

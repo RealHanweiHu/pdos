@@ -792,3 +792,64 @@ test("opening a pending draft moves discussion to the chat and keeps the draft a
   assert.equal(sends[1].continue_from_run_id, second);
   assert.equal(sends.length, 2);
 });
+
+test("follow-up, guide start, and D747 restore keep the conversation open without flashing welcome", async t => {
+  const priorDocument = globalThis.document;
+  globalThis.document = { visibilityState: "visible", addEventListener() {}, removeEventListener() {} };
+  t.after(() => { globalThis.document = priorDocument; });
+  const second = "99999999-9999-4999-8999-999999999999";
+  const welcomeOf = tree => elements(tree, e => e.type?.name === "PersonalPreferenceWelcome");
+  let releaseSecond;
+  const component = session(PersonalXiaopai, { onCreated() {}, api: async (path, body) => {
+    if (body) return { run_id: runId, session_id: sessionId };
+    if (path === `v1/personal/agent-runs/${second}`) return new Promise(resolve => { releaseSecond = resolve; });
+    if (path.includes("/events")) return { items: [], next_cursor: 0 };
+    return { run_id: runId, session_id: sessionId, status: "completed", cancel_epoch: 0, reverted: false, goal: "第一轮问题" };
+  } });
+  await startPersonal(component);
+  const continuation = elements(component.render(), e => e.type === RunContinuation)[0];
+  const opening = continuation.props.onOpen(second);
+  await tick();
+  // While the follow-up run is still fetching, stay on the current conversation and never mount welcome.
+  assert.equal(welcomeOf(component.render()).length, 0);
+  assert.equal(elements(component.render(), e => e.type === RunContinuation)[0]?.props.run.run_id, runId);
+  releaseSecond({ run_id: second, session_id: sessionId, status: "running", cancel_epoch: 0, reverted: false, goal: "第二轮问题" });
+  await opening;
+  assert.equal(welcomeOf(component.render()).length, 0);
+  assert.equal(elements(component.render(), e => e.type === RunContinuation)[0]?.props.run.run_id, second);
+
+  // Category guide start never flashes welcome between POST acceptance and initial run load.
+  let releaseGuideRun;
+  const guide = session(PersonalXiaopai, { categoryGuide: true, onCreated() {}, api: async (path, body) => {
+    if (path === "v1/personal/agent-skills") return { items: [{ skill_key: "category_framing", skill_version: "v1", skill_digest: "d".repeat(64), enabled: true, available: true }] };
+    if (body) return { run_id: second, session_id: sessionId };
+    if (path === `v1/personal/agent-runs/${second}`) return new Promise(resolve => { releaseGuideRun = resolve; });
+    if (path.includes("/events")) return { items: [], next_cursor: 0 };
+    return { items: [], next_cursor: null };
+  } });
+  guide.render(); guide.mountEffects(); await tick();
+  check(guide, 0, false);
+  elements(guide.render(), e => e.type === "textarea")[0].props.onChange({ target: { value: "车载充气泵" } });
+  elements(guide.render(), e => e.type === "form")[0].props.onSubmit({ preventDefault() {} });
+  await tick();
+  assert.equal(welcomeOf(guide.render()).length, 0);
+  releaseGuideRun({ run_id: second, session_id: sessionId, status: "running", cancel_epoch: 0, reverted: false, goal: "创建品类\n车载充气泵" });
+  await tick();
+  assert.equal(welcomeOf(guide.render()).length, 0);
+  assert.equal(elements(guide.render(), e => e.type === RunContinuation)[0]?.props.run.run_id, second);
+
+  // D747 auto-restore holds off mounting welcome while verifying the remembered run.
+  tabStorage(t, { [openKey]: JSON.stringify({ runId, sessionId }) });
+  let rejectRestore;
+  const restored = session(PersonalXiaopai, { onCreated() {}, api: async path => {
+    if (path === `v1/personal/agent-runs/${runId}`) return new Promise((_resolve, reject) => { rejectRestore = reject; });
+    return { items: [], next_cursor: null };
+  } });
+  assert.equal(welcomeOf(restored.render()).length, 0);
+  restored.mountEffects(); await tick();
+  assert.equal(welcomeOf(restored.render()).length, 0);
+  rejectRestore(Object.assign(Error("not found"), { status: 404 }));
+  await settle();
+  assert.equal(welcomeOf(restored.render()).length, 1);
+  restored.unmount();
+});

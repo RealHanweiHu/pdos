@@ -71,6 +71,18 @@ test("操作失败和资料拒绝保留，常规准备与重复的模型调用�
  const rows=conversationProgress([event(1,"context_projected"),event(2,"context_projected",{status:"rejected"}),event(3,"model_started"),event(4,"model_unavailable"),event(5,"reconciliation_required"),event(6,"unknown_event",{tool:"SECRET TOOL"})]);
  assert.deepEqual(rows.map(r=>r.text),["所需资料未能载入","模型暂不可用","调用结果待核对"]);
 });
+test("门面工具按 facade_kind 展示具体可读步骤名称", () => {
+ const rows = conversationProgress([
+   event(1, "tool_started", { tool: "workspace.search", facade_kind: "web" }),
+   event(2, "tool_finished", { tool: "workspace.search", facade_kind: "web" }),
+   event(3, "tool_started", { tool: "workspace.inspect", facade_kind: "project_status" }),
+   event(4, "tool_finished", { tool: "workspace.inspect", facade_kind: "project_status" }),
+ ]);
+ assert.deepEqual(rows.map(r => [r.text, r.returned, r.pending]), [
+   ["搜索公开资料", 1, 0],
+   ["读取项目状态", 1, 0],
+ ]);
+});
 
 function metric(overrides={}) {
  return {version:1,window:32000,window_configured:false,reserve:6000,focus:26000,

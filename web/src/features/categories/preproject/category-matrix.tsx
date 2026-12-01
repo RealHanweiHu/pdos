@@ -83,11 +83,11 @@ function ScopedCategoryMatrix({ categoryId, api, onOpenProduct }: Props) {
       <label>价格分界<input type="text" inputMode="decimal" value={input} onChange={event => setInput(event.target.value)} aria-describedby="category-matrix-break-help" placeholder="150, 300"/></label>
       <Button size="xs" variant="outline">查看分布</Button>
       <Button type="button" size="xs" variant="ghost" onClick={() => load(request.breaks)}><ArrowClockwise size={12} aria-hidden="true"/>刷新</Button>
-      <p id="category-matrix-break-help">分界仅调整展示；每格下界含、上界不含，按各组原币种读取。</p>
+      <p id="category-matrix-break-help">分界仅调整展示（默认 150、300 按各组原币种读取，如 CNY）；每格下界含、上界不含。</p>
     </form>
     {inputError && <p className={styles.inputError} role="alert">{inputError}</p>}
     {error ? <div className={styles.notice} role="alert"><p>品类矩阵暂不可读：{error}</p><Button type="button" size="xs" variant="outline" onClick={() => load(request.breaks)}>重新读取矩阵</Button></div> : !data ? <p className={styles.notice} role="status">正在读取当前品类的细分与价格分布…</p> : <>
-      <p className={styles.scopeNote}>当前分界：{data.display.breaks.join("、")}。<span className={styles.ownLegend}>我方型号</span><span className={styles.competitorLegend}>竞品</span>；价格口径分别呈现。</p>
+      <p className={styles.scopeNote}>当前分界：{data.display.breaks.join("、")}（按各组原币种）。<span className={styles.ownLegend}>我方型号</span><span className={styles.competitorLegend}>竞品</span><span className="ml-1">不同价格口径分别呈现。</span></p>
       <div className={styles.coverage} aria-label="矩阵可见范围"><span>可见型号 <b>{data.coverage.visible_products}</b></span><span>可见竞品 <b>{data.coverage.visible_competitors}</b></span><span>已放入矩阵 <b>{data.coverage.placed_subjects}</b></span><span>未放入矩阵 <b>{data.coverage.unplaced_subjects}</b></span>{data.coverage.partially_placed_subjects > 0 && <span>部分价格已放入 <b>{data.coverage.partially_placed_subjects}</b></span>}<span>矩阵内记录 <b>{data.coverage.placements}</b></span></div>
       {data.groups.map((group, index) => <section className={styles.group} key={group.id} aria-label={`价格口径 ${index + 1}`}>
         <header className={styles.groupHeading}><h3>价格口径 {index + 1}</h3><PriceBasis value={group.basis}/></header>

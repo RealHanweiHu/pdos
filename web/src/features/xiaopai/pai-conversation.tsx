@@ -1,6 +1,6 @@
 import { formatMoment } from "@/lib/format-time";
-import { useEffect, useRef, type ReactNode, type RefObject } from "react";
-import { ArrowUpRight, Check, DotsThree, FileText, Folder, Minus, SidebarSimple, Plus, Sparkle, Trash, X } from "@phosphor-icons/react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { ArrowClockwise, ArrowDown, ArrowUpRight, Check, Copy, DotsThree, FileText, Folder, Info, Minus, SidebarSimple, Plus, Sparkle, Trash, X } from "@phosphor-icons/react";
 import { Button } from "@/components/ui/button";
 import { usedSkillName, type RunFailureView } from "@/lib/run-process";
 import { ReplyText } from "./reply-text";
@@ -13,12 +13,25 @@ export type LoadedSkill = { key: string; version?: string };
 /** Follow new replies, while leaving someone reading earlier messages in place. */
 export function usePaiScroll(panel: RefObject<HTMLElement | null>, turnKey?: string) {
   const follow = useRef(true);
+  const lastHeight = useRef(0);
+  const [showJump, setShowJump] = useState(false);
   useEffect(() => {
     if (typeof MutationObserver === "undefined") return;
     const thread = panel.current?.querySelector<HTMLDivElement>('[aria-label="小Pai 对话线程"]');
     if (!thread) return;
-    const scroll = () => { follow.current = thread.scrollHeight - thread.clientHeight - thread.scrollTop < 64; };
-    const observer = new MutationObserver(() => { if (follow.current) thread.scrollTop = thread.scrollHeight; });
+    lastHeight.current = thread.scrollHeight;
+    const scroll = () => {
+      const distance = thread.scrollHeight - thread.clientHeight - thread.scrollTop;
+      follow.current = distance < 64;
+      setShowJump(distance > 120);
+    };
+    const observer = new MutationObserver(() => {
+      const nextHeight = thread.scrollHeight;
+      if (follow.current && nextHeight !== lastHeight.current) {
+        thread.scrollTop = nextHeight;
+      }
+      lastHeight.current = nextHeight;
+    });
     observer.observe(thread, { childList: true, subtree: true, characterData: true });
     thread.addEventListener("scroll", scroll, { passive: true });
     return () => { observer.disconnect(); thread.removeEventListener("scroll", scroll); };
@@ -27,8 +40,24 @@ export function usePaiScroll(panel: RefObject<HTMLElement | null>, turnKey?: str
     follow.current = true;
     if (typeof MutationObserver === "undefined") return;
     const thread = panel.current?.querySelector<HTMLDivElement>('[aria-label="小Pai 对话线程"]');
-    if (thread) thread.scrollTop = thread.scrollHeight;
+    if (thread) {
+      thread.scrollTop = thread.scrollHeight;
+      lastHeight.current = thread.scrollHeight;
+    }
+    void Promise.resolve().then(() => setShowJump(false));
   }, [panel, turnKey]);
+  const jumpToBottom = useCallback(() => {
+    const thread = panel.current?.querySelector<HTMLDivElement>('[aria-label="小Pai 对话线程"]');
+    follow.current = true;
+    setShowJump(false);
+    if (thread) thread.scrollTo({ top: thread.scrollHeight, behavior: "smooth" });
+  }, [panel]);
+  return { showJump, jumpToBottom };
+}
+
+export function PaiScrollToBottom({ visible, onClick }: { visible: boolean; onClick: () => void }) {
+  if (!visible) return null;
+  return <button type="button" className={styles.scrollBottomBtn} onClick={onClick} aria-label="回到底部" title="回到底部"><ArrowDown size={14} aria-hidden="true" /><span>回到底部</span></button>;
 }
 
 /** Skill chips describe persisted load events, never a client-side capability grant. */
@@ -37,10 +66,12 @@ export function loadedSkillFacts(events: { event: { type: string; key?: string; 
     ? [[`${event.key}:${event.version ?? ""}`, { key: event.key, version: event.version }] as const] : [])).values()];
 }
 
-export function PaiScope({ scope, skills, hasRun, title, historyOpen, onHistoryToggle, onNewConversation, onBackground, onDeleteSession, onViewRecord, disabled, actions, context, children }: {
+export function PaiScope({ scope, skills, hasRun, title, historyOpen, onHistoryToggle, asideOpen, onAsideToggle, onNewConversation, onBackground, onDeleteSession, onViewRecord, disabled, actions, context, children }: {
   actions?: ReactNode; children?: ReactNode;
   /** Design A: the conversation's scope sits beside its title instead of on a row of its own. */
   context?: ReactNode;
+  asideOpen?: boolean;
+  onAsideToggle?: () => void;
   onBackground?: () => void;
   onViewRecord?: () => void;
   /** P121 第 8 项: opens the delete confirmation for the conversation on screen. */
@@ -53,6 +84,7 @@ export function PaiScope({ scope, skills, hasRun, title, historyOpen, onHistoryT
     {context}
     {hasRun && skills.length > 0 && <span className={styles.skillPill} title={skills.map(skill => `${usedSkillName(skill.key)}${skill.version ? ` · ${skill.version}` : ""}`).join("、")}>技能 · {usedSkillName(skills[skills.length - 1].key)}{skills.length > 1 ? ` 等 ${skills.length} 个` : ""}</span>}
     <span className={styles.scopeSpacer} />
+    {onAsideToggle && hasRun && <Button size="sm" variant="ghost" className={styles.toolbarButton} aria-label={asideOpen ? "收起运行详情" : "查看运行详情"} title={asideOpen ? "收起运行详情" : "运行详情"} aria-pressed={!!asideOpen} onClick={onAsideToggle}><Info size={16} aria-hidden="true" /></Button>}
     {onNewConversation && <Button size="sm" variant="ghost" className={styles.toolbarButton} aria-label="新建对话" title="新建对话" disabled={disabled} onClick={onNewConversation}><Plus size={16} aria-hidden="true" /></Button>}
     <details className={styles.conversationInfo} onKeyDown={event => { if (event.key === "Escape") { event.currentTarget.open = false; event.currentTarget.querySelector("summary")?.focus(); } }}><summary aria-label="会话信息" title="更多"><DotsThree size={18} aria-hidden="true"/></summary><div>
       {onBackground && <button type="button" className={styles.backgroundAction} aria-label="后台继续" disabled={disabled} title="收起对话，继续在后台处理" onClick={event => { event.currentTarget.closest("details")?.removeAttribute("open"); onBackground(); }}><Minus size={15} aria-hidden="true"/>后台继续</button>}
@@ -115,6 +147,25 @@ export function PaiRunFailure({ failure, onRetry }: { failure: RunFailureView; o
   </div>;
 }
 
+function ReplyActions({ text, onRetry }: { text: string; onRetry?: () => void }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    if (typeof navigator === "undefined" || !navigator.clipboard) return;
+    void navigator.clipboard.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    }).catch(() => {});
+  };
+  return <div className={styles.replyActions} aria-label="消息操作">
+    <button type="button" className={styles.replyActionBtn} onClick={copy} aria-label={copied ? "已复制" : "复制回复"} title={copied ? "已复制" : "复制回复"}>
+      {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+    </button>
+    {onRetry && <button type="button" className={styles.replyActionBtn} onClick={onRetry} aria-label="重新提问" title="放回输入框重试">
+      <ArrowClockwise size={14} aria-hidden="true" />
+    </button>}
+  </div>;
+}
+
 /** The conversation shows the answer; execution diagnostics stay in its disclosure. */
 export function PaiResponse({ run, collapsedCitationIds, onRetry }: { run: ResponseRun; collapsedCitationIds?: string[]; onRetry?: () => void }) {
   const payload = run.result?.result;
@@ -150,11 +201,12 @@ export function PaiResponse({ run, collapsedCitationIds, onRetry }: { run: Respo
     </details>
   </>;
   return <>
-    {summary ? <ReplyText compact={run.status === "completed" && !run.error_code}>{summary}</ReplyText>
+    {summary ? <ReplyText>{summary}</ReplyText>
       : <p className={styles.response} role={run.error_code || run.status === "failed" ? "status" : undefined}>{fallback}</p>}
     {showEvidence && <AnswerSources answer={answer} collapsedCitationIds={collapsedCitationIds}
       showNotice={answer?.lookup !== "incomplete" || answer.notice !== summary} />}
     {unfinished.length > 0 && <details className={styles.runDetails}><summary>待完成 · {unfinished.length} 项</summary><ul className="list-disc space-y-1 pl-4">{unfinished.map(item => <li key={item}>{item}</li>)}</ul></details>}
+    {showEvidence && summary && <ReplyActions text={summary} onRetry={onRetry} />}
   </>;
 }
 

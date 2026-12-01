@@ -174,6 +174,7 @@ def stored_answer(session, run, actual=None):
 
 # P238: why a search did not complete, in the reader's words.
 FAILED_REASONS = {
+    "MODEL_BUDGET_EXCEEDED": "本轮查找次数已达上限",
     "RATE_LIMITED": "请求过于频繁",
     "TIMEOUT": "超时",
     "DEADLINE_EXCEEDED": "超时",
@@ -219,8 +220,14 @@ def search_coverage(rows, query_of=None):
         if item["state"] != "incomplete":
             continue
         query = query_of(row) if query_of else None
+        raw = row.result if isinstance(row.result, dict) else {}
+        reason_code = raw.get("reason") if isinstance(raw.get("reason"), str) else ""
+        if reason_code in FAILED_REASONS:
+            reason_text = FAILED_REASONS[reason_code]
+        else:
+            reason_text = FAILED_REASONS.get(row.error_code or "", "没有返回结果")
         failed.append({
-            "reason": FAILED_REASONS.get(row.error_code or "", "没有返回结果"),
+            "reason": reason_text,
             **({"query": query} if query else {}),
         })
     return {"attempts": attempts, "incomplete_queries": states.count("incomplete"),

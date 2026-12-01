@@ -137,6 +137,19 @@ def test_failed_and_limited_queries_are_counted_apart_and_failures_are_named():
     assert "结果可能不全" in notice
 
 
+def test_search_depth_budget_exhaustion_is_not_mislabeled_as_rate_limit():
+    budget_hit = read("depth-limit")
+    budget_hit.error_code = "RATE_LIMITED"
+    budget_hit.result = {"reason": "MODEL_BUDGET_EXCEEDED"}
+    direct_budget = read("depth-limit-2")
+    direct_budget.error_code = "MODEL_BUDGET_EXCEEDED"
+    coverage = search_coverage([budget_hit, direct_budget])
+    assert coverage["failed"] == [
+        {"reason": "本轮查找次数已达上限"},
+        {"reason": "本轮查找次数已达上限"},
+    ]
+
+
 def test_a_failure_whose_words_cannot_be_recovered_still_says_why():
     out = {"status": "completed", "summary": "原回答",
            "result": {"assistant": {"lookup": "cited", "coverage": {}}}}

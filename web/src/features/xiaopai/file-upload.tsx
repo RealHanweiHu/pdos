@@ -97,6 +97,32 @@ function ScopedFileUpload({ api, uploadApi, scope, disabled, dropped, onSourceRe
     onSourceReady({ artifact_id: ready.artifact_id, expected_revision: ready.artifact_revision, title: ready.title, filename: reading?.original?.filename ?? "" });
   }, [ready, onSourceReady, confirmedHere, reading?.original?.filename]);
 
+  // Auto-poll scan & parse status after a user-confirmed upload commits so ready files attach automatically.
+  const waitingParse = Boolean(
+    confirmedHere && pointer && reading?.state === "committed" && !ready && !hidden
+    && reading.original?.parse_status !== "failed"
+    && !["rejected", "quarantined", "blocked"].includes(reading.original?.security.state ?? ""),
+  );
+  useEffect(() => {
+    if (!waitingParse || !pointer) return;
+    let active = true;
+    let attempts = 0;
+    const own = lifecycle.current;
+    const timer = setInterval(() => {
+      if (!active || lock.current || globalThis.document?.visibilityState === "hidden") return;
+      if (++attempts > 15) { clearInterval(timer); return; }
+      void readUploadReceipt(api, { principalId, categoryId, productId, proposalId }, pointer)
+        .then(value => {
+          if (active && lifecycle.current === own) {
+            setReading(value);
+            if (value.source?.availability.available) clearInterval(timer);
+          }
+        })
+        .catch(() => { /* Manual inspect button remains available on transient errors. */ });
+    }, 2000);
+    return () => { active = false; clearInterval(timer); };
+  }, [waitingParse, pointer, api, principalId, categoryId, productId, proposalId]);
+
   function remember(value: PaiUploadPointer) {
     setPointer(value);
     try { localStorage.setItem(storageKey, JSON.stringify(value)); }

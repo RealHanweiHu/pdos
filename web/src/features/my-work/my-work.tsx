@@ -37,7 +37,7 @@ import { MyWorkContinue } from "./my-work-continue";
 import styles from "./my-work.module.css";
 import { HandoverItems } from "./handover-items";
 import { GettingStarted } from "./getting-started";
-import { MyWorkOverviewPanel } from "./my-work-overview";
+import { MyWorkOverviewPanel, paiRows } from "./my-work-overview";
 
 type Api = typeof browserApi;
 type TaskPeriod = "today" | "week" | "later";
@@ -349,6 +349,8 @@ export function MyWork({
     if (row.due && Date.parse(row.due) < today.getTime() && !["已验收", "已完成", "已履行"].includes(row.state)) return "danger";
     return row.kind === "decide" || row.kind === "pai" ? "primary" : row.kind === "external" ? "warning" : row.kind === "risk" ? "danger" : row.kind === "verify" || row.kind === "receive" || row.kind === "test" ? "info" : row.kind === "received" ? "success" : "neutral";
   };
+  const listedDecisionRuns = decisionRuns.filter(listedRun);
+  const visualRows = view === "active" ? [...rows, ...paiRows(listedDecisionRuns)] : rows;
   const openRow = (row: WorkRow) => {
     const target = row.target;
     if ("href" in target) window.location.assign(target.href);
@@ -413,10 +415,10 @@ export function MyWork({
         </p>
       ))}
       {view === "commitments" && <p className={styles.queueNote}>对谁 · 交付什么 · 何时兑现</p>}
-      {view === "overview" ? <MyWorkOverviewPanel api={api} session={session} reload={reload} rows={responsibilityRows(attention, taskWork.items, items)} decisionRuns={decisionRuns.filter(listedRun)} pending={[decide, receive, verify, external, taskWork].some(state => state.status === "loading") || runDecisions.status === "loading"} problems={[decide, receive, verify, external, taskWork].flatMap(state => state.error ? [state.error] : [])} onOpen={openRow} onPick={group => setView(group === "promise" ? "commitments" : "active")} onCalendar={() => { setView("active"); setLayout("calendar"); }}/>
+      {view === "overview" ? <MyWorkOverviewPanel api={api} session={session} reload={reload} rows={responsibilityRows(attention, taskWork.items, items)} decisionRuns={listedDecisionRuns} pending={[decide, receive, verify, external, taskWork].some(state => state.status === "loading") || runDecisions.status === "loading"} problems={[decide, receive, verify, external, taskWork].flatMap(state => state.error ? [state.error] : [])} onOpen={openRow} onPick={group => setView(group === "promise" ? "commitments" : "active")} onCalendar={() => { setView("active"); setLayout("calendar"); }}/>
         : layout !== "list" && view !== "completed" ? (layout === "calendar"
-        ? <MonthCalendar label="我的工作日历" events={rows.map((row): CalendarEvent => ({ id: row.id, date: row.due, title: row.title, tone: workTone(row), meta: `${workKindNames[row.kind]} · ${row.project}`, onOpen: () => openRow(row) }))}/>
-        : rows.length ? <Swimlanes label="按项目的泳道" laneHeading="项目" lanes={lanesFor(rows)}/> : <p className={styles.queueNote}>{view === "commitments" ? "没有在途的承诺。" : "当前没有需要处理的工作。"}</p>) : <MyWorkList
+        ? <MonthCalendar label="我的工作日历" events={visualRows.map((row): CalendarEvent => ({ id: row.id, date: row.due, title: row.title, tone: workTone(row), meta: `${workKindNames[row.kind]} · ${row.project}`, onOpen: () => openRow(row) }))}/>
+        : visualRows.length ? <Swimlanes label="按项目的泳道" laneHeading="项目" lanes={lanesFor(visualRows)}/> : <p className={styles.queueNote}>{view === "commitments" ? "没有在途的承诺。" : "当前没有需要处理的工作。"}</p>) : <MyWorkList
         key={`${session.principal_id}:${view}`}
         api={api}
         rows={rows}

@@ -894,3 +894,37 @@ test("D648: the answers the person gave stay in the thread as their own message,
   elements(component.render(), e => e.type === SessionHistory)[0].props.onSelectRun(run.run_id, run.session_id); await settled();
   assert.deepEqual(elements(component.render(), e => e.type === PaiAnswers)[0]?.props.answers, answers);
 });
+
+test("same-session continuation and D747 restore keep category Xiaopai out of welcome screen", async () => {
+  const second = "server-run-2";
+  const welcomeOf = tree => elements(tree, e => e.type?.name === "PaiWelcome");
+  let releaseSecond;
+  const api = async path => {
+    if (path === `v1/agent-runs/${second}`) return new Promise(resolve => { releaseSecond = resolve; });
+    if (path.includes("/events")) return { items: [], next_cursor: 0 };
+    return { ...run, status: "completed" };
+  };
+  const component = session({ ...props, api });
+  elements(component.render(), e => e.type === SessionHistory)[0].props.onSelectRun(run.run_id, run.session_id);
+  await settled();
+  const continuation = elements(component.render(), e => e.type === RunContinuation)[0];
+  const opening = continuation.props.onOpen(second);
+  await tick();
+  assert.equal(welcomeOf(component.render()).length, 0);
+  assert.equal(elements(component.render(), e => e.type === RunContinuation)[0]?.props.run.run_id, run.run_id);
+  releaseSecond({ ...run, run_id: second, status: "running" });
+  await opening;
+  assert.equal(welcomeOf(component.render()).length, 0);
+  assert.equal(elements(component.render(), e => e.type === RunContinuation)[0]?.props.run.run_id, second);
+
+  // D747 restore holds off mounting PaiWelcome until server check finishes.
+  sessionStorage.setItem(categoryOpenKey, JSON.stringify({ runId: run.run_id, sessionId: run.session_id }));
+  let rejectRestore;
+  const restored = session({ ...props, api: async () => new Promise((_resolve, reject) => { rejectRestore = reject; }) });
+  assert.equal(welcomeOf(restored.render()).length, 0);
+  restored.mountEffects(); await tick();
+  assert.equal(welcomeOf(restored.render()).length, 0);
+  rejectRestore(Object.assign(new Error("not found"), { status: 404 }));
+  await settled();
+  assert.equal(welcomeOf(restored.render()).length, 1);
+});

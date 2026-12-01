@@ -194,3 +194,22 @@ test("U9: 承诺 lists both directions on one page and words its count and empty
   const empty = renderToStaticMarkup(React.createElement(MyWorkList, { rows: [], readings: [], wording: props.wording, onOpenProject() {}, onOpenRun() {} }));
   assert.match(empty, /0 项承诺/); assert.match(empty, /没有在途的承诺/); assert.doesNotMatch(empty, /需要关注/);
 });
+
+test("swimlanes on 待我处理 include waiting Xiaopai decision runs instead of showing an empty state", async () => {
+  const onlyRunApi = async (url) => {
+    if (url.startsWith("v1/personal/run-decisions")) return decisionsPage([{ ...waitingRun, category: null, scope: "personal" }]);
+    if (url.startsWith("v1/personal/projects")) return { items: [], next_cursor: null, unavailable_count: 0, as_of: "2026-10-17T09:00:00Z" };
+    return { items: [], next_cursor: null };
+  };
+  const opened = [], component = driver({ ...defaultProps(onlyRunApi), onOpenRun: (...args) => opened.push(args) });
+  component.render(); component.mount(); await tick();
+  const lanesBtn = elements(section(component.render(), "显示方式"), item => item.type === "button" && Array.isArray(item.props.children) && item.props.children.includes("泳道"))[0];
+  lanesBtn.props.onClick();
+  const tree = component.render();
+  const swimlanes = elements(tree, item => item.type?.name === "Swimlanes")[0];
+  assert.ok(swimlanes, "swimlanes should render when a waiting Xiaopai run exists");
+  assert.equal(swimlanes.props.lanes.length, 1);
+  assert.equal(swimlanes.props.lanes[0].items.length, 1);
+  swimlanes.props.lanes[0].items[0].onOpen();
+  assert.deepEqual(opened, [[waitingRun.run_id, ""]]);
+});

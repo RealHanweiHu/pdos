@@ -44,7 +44,7 @@ type Props = {
 export function ConversationHistory(props: Props) {
   return (
     <History
-      key={`${props.root}:${props.sessionId}:${props.previousRunId}`}
+      key={`${props.root}:${props.sessionId}`}
       {...props}
     />
   );
@@ -64,21 +64,38 @@ function History({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const generation = useRef(0);
+  const loadedRef = useRef<Message[]>([]);
+  const cursorRef = useRef<string | null>(previousRunId);
   const callbacks = useRef({ onUnavailable });
   useEffect(() => {
     callbacks.current = { onUnavailable };
   }, [onUnavailable]);
+
   const load = useCallback(
-    async (start: string | null, previous: Message[] = []) => {
-      if (!start) return;
+    async (start: string | null, previous: Message[] = [], incremental = false) => {
+      if (!start) {
+        if (!incremental) {
+          loadedRef.current = [];
+          cursorRef.current = null;
+          setMessages([]);
+          setCursor(null);
+        }
+        return;
+      }
       const own = ++generation.current;
       setLoading(true);
       setError("");
       try {
-        const page: Message[] = [],
-          seen = new Set(previous.map((item) => item.run_id));
+        const existingIndex = incremental ? new Map(previous.map((item, idx) => [item.run_id, idx])) : new Map<string, number>();
+        const page: Message[] = [];
+        const seen = new Set(incremental ? [] : previous.map((item) => item.run_id));
         let next: string | null = start;
+        let spliced: Message[] | null = null;
         while (next && page.length < 10) {
+          if (incremental && existingIndex.has(next)) {
+            spliced = [...page, ...previous.slice(existingIndex.get(next)!)];
+            break;
+          }
           if (seen.has(next))
             throw new Error("会话记录衔接异常，请重新打开会话。");
           const value: Message = await api(`${root}/${next}`);
@@ -94,8 +111,13 @@ function History({
           page.push(value);
           next = value.conversation.previous_run_id;
         }
-        setMessages([...previous, ...page]);
-        setCursor(next);
+        if (generation.current !== own) return;
+        const combined = spliced ?? (incremental ? page : [...previous, ...page]);
+        const nextCursor = spliced ? cursorRef.current : next;
+        loadedRef.current = combined;
+        cursorRef.current = nextCursor;
+        setMessages(combined);
+        setCursor(nextCursor);
       } catch (failure) {
         if (generation.current !== own) return;
         setError(
@@ -106,6 +128,8 @@ function History({
         if (
           [401, 403, 404].includes((failure as { status?: number }).status ?? 0)
         ) {
+          loadedRef.current = [];
+          cursorRef.current = null;
           setMessages([]);
           setCursor(null);
           callbacks.current.onUnavailable();
@@ -120,7 +144,7 @@ function History({
     let live = true;
     const counter = generation;
     void Promise.resolve().then(() => {
-      if (live) return load(previousRunId);
+      if (live) return load(previousRunId, loadedRef.current, loadedRef.current.length > 0);
     });
     return () => {
       live = false;
@@ -134,7 +158,7 @@ function History({
           size="sm"
           variant="ghost"
           disabled={loading}
-          onClick={() => void load(cursor, messages)}
+          onClick={() => void load(cursor, messages, false)}
         >
           {loading ? "正在读取历史消息…" : "查看更早消息"}
         </Button>

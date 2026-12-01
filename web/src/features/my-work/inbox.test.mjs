@@ -128,3 +128,20 @@ test("switching conversations preserves independent unsent drafts",async()=>{
  const api=async(path,body)=>{if(body)return {};if(path==="v1/categories")return [];if(path.endsWith("conversations"))return {items:[conversation,second].map((id,i)=>({id,title:`会话${i+1}`,category_name:"合成品类",members:[],created_at:"2026-10-25T00:00:00Z",latest:null})),next_cursor:null};if(path.endsWith("messages"))return {conversation_id:path.includes(second)?second:conversation,items:[],next_before:null};return {items:[],next_cursor:null};};
  const app=driver({api,principalId:me,onOpenRun(){}});app.render();app.mount();await tick();let tree=app.render();button(tree,"聊天").props.onClick();tree=app.render();button(tree,"会话1").props.onClick();await tick();tree=app.render();let reply=elements(tree,node=>node.type==="textarea"&&node.props.value==="")[0];assert.ok(reply);reply.props.onChange({target:{value:"尚未发送的第一份草稿"}});tree=app.render();button(tree,"会话2").props.onClick();await tick();tree=app.render();assert.equal(elements(tree,node=>node.type==="textarea")[0].props.value,"");button(tree,"会话1").props.onClick();await tick();tree=app.render();assert.equal(elements(tree,node=>node.type==="textarea")[0].props.value,"尚未发送的第一份草稿");app.unmount();
 });
+test("stale pending inbox action can be dismissed to unlock the inbox", async t => {
+  const store = storage();
+  const key = `pdos:inbox:${me}:pending:v1`;
+  store.set(key, JSON.stringify({ kind: "state", path: "v1/personal/inbox/states", body: { kind: "run", target_id: "r1", expected_revision: 0, observed_token: "waiting_input:0", mark_read: true, archived: false, followed: false, request_key: "req-1" } }));
+  const api = async path => path === "v1/categories" ? [] : { items: [], next_cursor: null };
+  const app = driver({ api, principalId: me, onOpenRun(){} }); t.after(() => app.unmount());
+  app.render(); app.mount(); await tick();
+  let tree = app.render();
+  assert.ok(button(tree, "再试一次"));
+  const dismiss = button(tree, "放弃重试");
+  assert.ok(dismiss);
+  dismiss.props.onClick();
+  await tick();
+  tree = app.render();
+  assert.equal(store.has(key), false);
+  assert.equal(button(tree, "再试一次"), undefined);
+});
