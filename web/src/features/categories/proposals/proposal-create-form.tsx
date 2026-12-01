@@ -13,7 +13,6 @@ type Command = {
   command_id: string; idempotency_key: string; operation: "proposal.create"; product_id: null;
   expected_revision: number; source_read_set: []; payload: Record<string, unknown>; category_id: string;
 };
-type Preview = { command: Command; confirmation_token: string; expires_at: string | null };
 type Receipt = { id: string; category_id: string; operation: string; subject_type: string; subject_id: string };
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -22,7 +21,7 @@ function sealedCommand(command: Command | null, categoryId: string): command is 
     && command.product_id === null && uuid.test(command.command_id) && uuid.test(command.idempotency_key)
     && Number.isSafeInteger(command.expected_revision) && command.expected_revision > 0
     && Array.isArray(command.source_read_set) && command.source_read_set.length === 0
-    && typeof command.payload?.confirmation_token === "string" && !!command.payload.confirmation_token;
+    && !!command.payload && typeof command.payload === "object";
 }
 
 export function ProposalCreateForm({ categoryId, principalId, api, onCreated }: {
@@ -58,8 +57,7 @@ export function ProposalCreateForm({ categoryId, principalId, api, onCreated }: 
   const scoped = categoryTransport(categoryId, api);
 
   /**
-   * PM6: one click. The person typed this form themselves and the draft is private to them, so there is
-   * nothing to review on a second screen; the server still checks the request and issues its token first.
+   * PM6 / P241: one click direct submission — skips the redundant preview round-trip.
    */
   async function submit() {
     if (!ready || pending || lock.current || !title.trim()) return;
@@ -69,17 +67,11 @@ export function ProposalCreateForm({ categoryId, principalId, api, onCreated }: 
       const category = (await api<{ id: string; revision: number }[]>("v1/categories")).find(item => item.id === categoryId);
       if (!category || !Number.isInteger(category.revision)) throw new Error("当前品类不可见或版本未知，请刷新后重试。");
       const items = goalItems(goals);
-      const command: Command = {
+      sealed = {
         command_id: crypto.randomUUID(), idempotency_key: crypto.randomUUID(), operation: "proposal.create",
         category_id: categoryId, product_id: null, expected_revision: category.revision, source_read_set: [],
         payload: { title: title.trim(), entry_kind: kind, brief: brief.trim(), ...(items.length ? { groups: { items } } : {}) },
       };
-      const result = await scoped<Preview>("v1/commands/preview", command);
-      if (!sealedCommand(result.command, categoryId) || result.command.command_id !== command.command_id
-        || result.command.idempotency_key !== command.idempotency_key) {
-        throw new Error("服务器没有确认这次创建，提案尚未创建，请重试。");
-      }
-      sealed = result.command;
     } catch (failure) {
       lock.current = false;
       if (alive.current) { setError(failure instanceof Error ? failure.message : "暂时无法创建，请重试。"); setBusy(false); }

@@ -4,6 +4,8 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+from pydantic import ValidationError
+
 from pdos_next.agent.enterprise_search.assistant_depth import (
     DeepenInput,
     admit_read,
@@ -13,7 +15,6 @@ from pdos_next.agent.enterprise_search.assistant_depth import (
 from pdos_next.core.models import Principal
 from pdos_next.core.service import Context
 from pdos_next.errors import DomainError
-from pydantic import ValidationError
 
 
 def case(*, existing_child=None, other_owner=False):
@@ -85,10 +86,11 @@ def test_legacy_depth_is_unprofiled_and_deep_is_bound_to_actual_parent():
         mode_for(run)
 
 
-def test_quick_allows_one_search_and_three_extract_sources_deep_allows_more():
+def test_quick_allows_two_searches_and_three_extract_sources_deep_allows_more():
     admit_read("quick", "assistant.search", {}, other_search_calls=0)
+    admit_read("quick", "assistant.search", {}, other_search_calls=1)
     with pytest.raises(DomainError):
-        admit_read("quick", "assistant.search", {}, other_search_calls=1)
+        admit_read("quick", "assistant.search", {}, other_search_calls=2)
     admit_read("quick", "assistant.extract", {"citation_ids": [str(uuid4()) for _ in range(3)]})
     with pytest.raises(DomainError):
         admit_read("quick", "assistant.extract", {"citation_ids": [str(uuid4()) for _ in range(4)]})

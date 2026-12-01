@@ -8,7 +8,9 @@ decrypt the value, matching the AliyunKms contract.
 """
 
 import subprocess
+import threading
 from hmac import compare_digest
+from time import monotonic
 
 from pydantic import SecretStr
 
@@ -48,18 +50,41 @@ def _security(service):
 
 
 class LocalKeychainKms:
+    _CACHE_TTL_SECONDS = 5.0
+
     def __init__(self, region, endpoint, *, client=None, writer=None):
         if (region, endpoint) != (LOCAL_REGION, LOCAL_ENDPOINT):
             raise ValueError("LocalKeychainKms requires the exact local markers")
-        self._read = client or _security
+        self._raw_read = client or _security
+        self._cache_enabled = client is None
+        self._cache: dict[str, tuple[float, str | None]] = {}
+        self._cache_lock = threading.Lock()
         self._write = writer or _add
+
+    def _read(self, service):
+        if not self._cache_enabled:
+            return self._raw_read(service)
+        now = monotonic()
+        with self._cache_lock:
+            entry = self._cache.get(service)
+            if entry is not None and now - entry[0] < self._CACHE_TTL_SECONDS:
+                return entry[1]
+        value = self._raw_read(service)
+        with self._cache_lock:
+            self._cache[service] = (monotonic(), value)
+        return value
 
     def create(self, name, version, credential):
         try:
             self._write(name, credential.get_secret_value())
+            with self._cache_lock:
+                self._cache.pop(name, None)
+                self._cache.pop(name + ".version", None)
             if not compare_digest(self._read(name) or "", credential.get_secret_value()):
                 raise ValueError("Secret request changed")
             self._write(name + ".version", version)
+            with self._cache_lock:
+                self._cache.pop(name + ".version", None)
             if self._read(name + ".version") != version:
                 raise ValueError("Secret version changed")
             return _ARN_PREFIX + name

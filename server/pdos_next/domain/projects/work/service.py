@@ -818,6 +818,44 @@ def finalize_receipt(s, ctx, command, product, payload, subject, receipt):
         execute(s, ctx, Command.model_validate(prepared["command"]))
 
 
+def auto_accept_if_assigned(s, ctx, product, command, payload):
+    """P241: when the assignee directly starts an assigned task, accept it in the same UOW."""
+    from pdos_next.core.contracts import Command
+    from pdos_next.core.service import execute
+
+    try:
+        _, snapshot, _ = owner.task(
+            s, ctx, product.id, payload.task.id, revision=payload.task.revision, lock=True
+        )
+    except Exception:
+        return command, payload
+    if snapshot.state != "assigned" or snapshot.assignee_id != ctx.requester_id:
+        return command, payload
+    accept_id = uuid5(command.command_id, ACCEPT)
+    accept_cmd = Command(
+        command_id=accept_id,
+        idempotency_key=str(accept_id),
+        operation=ACCEPT,
+        category_id=command.category_id,
+        product_id=command.product_id,
+        expected_revision=command.expected_revision,
+        source_read_set=command.source_read_set,
+        payload={
+            "project_id": str(payload.project_id),
+            "sources": [ref.model_dump(mode="json") for ref in payload.sources],
+            "reason": payload.reason,
+            "task": payload.task.model_dump(mode="json"),
+        },
+    )
+    execute(s, ctx, accept_cmd)
+    updated_payload = {
+        **payload.model_dump(mode="json", exclude={"confirmation_token"}),
+        "task": {"id": str(payload.task.id), "revision": payload.task.revision + 1},
+    }
+    updated_command = command.model_copy(update={"payload": updated_payload})
+    return updated_command, PAYLOADS[command.operation].model_validate(updated_payload)
+
+
 def workspace(s, ctx, pid, project_id):
     from .views import workspace as read_workspace
 

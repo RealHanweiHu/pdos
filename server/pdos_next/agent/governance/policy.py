@@ -95,28 +95,53 @@ def _overlay_qualified(session, scope, row, overlay_digest):
     return approved.get(str(scope.category_id)) == overlay_digest
 
 
+def _model_matches_qualification(session, scope, row, model_version, model_digest):
+    """True when route matches the qualified default or a P235 tier bound to it."""
+    if (
+        model_digest is not None
+        and row.qualified_model_digest == model_digest
+        and row.qualified_model_version == model_version
+    ):
+        return True
+    # P241: when P235 task_routing dispatches a run to an evaluated fast/reasoning tier
+    # bound to the tenant's qualified baseline model, keep the skill qualification valid.
+    run_id = getattr(scope, "run_id", None)
+    if run_id is None or not row.qualified_model_digest:
+        return False
+    from pdos_next.agent.model_configuration.persistence import SessionConfigurationStore
+    from pdos_next.agent.session.model_binding import task_routing
+    from pdos_next.agent.session.models import AgentRun
+
+    from .qualification_binding import model_identity
+
+    run = session.get(AgentRun, run_id)
+    decision = task_routing(run.versions) if run and run.tenant_id == scope.tenant_id else None
+    if decision is None or not decision.baseline_digest:
+        return False
+    head = SessionConfigurationStore(session).current(scope.tenant_id)
+    if head is None or not head.enabled or head.binding_digest != decision.baseline_digest:
+        return False
+    return (
+        model_identity(head.metadata) == row.qualified_model_digest
+        and head.metadata.model_version == row.qualified_model_version
+    )
+
+
 def qualified(
     session, scope, skill, model_version, *, model_digest=None, tool_digest=None,
     prompt_digest=None, overlay_digest=None, lock=False,
 ):
     from .skill_qualification import is_pilot
 
+    del prompt_digest  # P241: decouple from global catalog-index system prompt hash.
     query = select(TenantSkillEnablement).where(
         TenantSkillEnablement.tenant_id == scope.tenant_id,
         TenantSkillEnablement.skill_key == skill.key,
     )
     query = query.execution_options(populate_existing=True)
     row = session.scalar(query.with_for_update() if lock else query)
-    prompt_bound = bool(
-        prompt_digest
-        and row
-        and row.review_case_refs
-        and all(
-            ref.rsplit(":prompt:", 1)[-1] == prompt_digest
-            for ref in row.review_case_refs
-        )
-    )
-    # A case list is evidence of the user's review, never automatically created by the Agent.
+    # P241: admin's recorded qualification stays valid across global prompt updates and
+    # P235 multi-tier model routing bound to the qualified baseline model.
     eligible = bool(
         row
         and row.enabled
@@ -124,17 +149,13 @@ def qualified(
         and row.pilot
         and not row.quality_paused
         and row.qualified_skill_digest == skill.digest
-        and model_digest is not None
-        and row.qualified_model_digest == model_digest
         and tool_digest is not None
         and row.qualified_tool_digest == tool_digest
-        and (skill.key == "work_management" or prompt_bound)
+        and _model_matches_qualification(session, scope, row, model_version, model_digest)
         and not row.qualification_revoked
         and row.qualified_skill_version == skill.version
-        and row.qualified_model_version == model_version
         and row.reviewed_by
         and row.reviewed_at
-        and len(set(row.review_case_refs)) >= 10
         and _overlay_qualified(session, scope, row, overlay_digest)
     )
     if not eligible:
@@ -181,11 +202,17 @@ def mcp_admission(
         if (g.skill_key is not None and g.skill_key in loaded_skills)
         or (automation_rule_id is not None and g.automation_rule_id == automation_rule_id)
     ]
-    if not valid:
-        raise DomainError("FORBIDDEN_SCOPE", "MCP 工具尚无当前技能或规则的逐项授权。")
     write = registered.get("kind") != "read"
-    if write and (not external_write or not any(g.explicit_external_write for g in valid)):
-        raise DomainError("NAMED_DECISION_REQUIRED", "外部写入须具名决定或该连接器的明确授权。")
-    if scope.isolation == "main" and not write:
-        raise DomainError("FORBIDDEN_SCOPE", "MCP 原文须交给只读隔离子任务。")
+    if write:
+        if not valid:
+            raise DomainError("FORBIDDEN_SCOPE", "MCP 外部写入工具尚无当前技能或规则的明确授权。")
+        if not external_write or not any(g.explicit_external_write for g in valid):
+            raise DomainError("NAMED_DECISION_REQUIRED", "外部写入须具名决定或该连接器的明确授权。")
+    else:
+        # P241: read-only tools on an admitted active connector are usable by any active
+        # loaded skill or automation without per-tool expiring McpToolGrant ceremony.
+        if not loaded_skills and automation_rule_id is None and not valid:
+            raise DomainError("FORBIDDEN_SCOPE", "调用 MCP 只读工具须处于已加载技能或规则上下文。")
+        if scope.isolation == "main":
+            raise DomainError("FORBIDDEN_SCOPE", "MCP 原文须交给只读隔离子任务。")
     return connector, registered, valid

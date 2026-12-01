@@ -63,9 +63,8 @@ RULES = (WITHDRAWAL, MODIFICATION, FRAMEWORK)
 # v1.1's wording (P109); modification and framework-check rates gate plans only.
 GATING = {"work_management": (WITHDRAWAL, MODIFICATION, FRAMEWORK)}
 DEFAULT_GATING = (WITHDRAWAL,)
-# D725: unqualified P165 private-draft writes have no prior human case-review
-# qualification, so both withdrawal (>5%/20) and modification (>30%/50) gate them.
-EXEMPT_GATING = (WITHDRAWAL, MODIFICATION)
+# P241: drafts are meant to be edited by humans; gate exempt T0 writes on withdrawal rate only.
+EXEMPT_GATING = (WITHDRAWAL,)
 
 
 def gating(skill_key):

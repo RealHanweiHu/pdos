@@ -7,8 +7,8 @@ from uuid import uuid4
 
 from sqlalchemy import select
 
-from pdos_next.agent.session.models import TenantSkillEnablement, ValidationBudget
 from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
+from pdos_next.agent.session.models import TenantSkillEnablement, ValidationBudget
 from pdos_next.core.models import now
 from pdos_next.core.request_proof import command_inputs_once
 from pdos_next.core.service import EVENTS, command_digest, digest, require_access
@@ -89,8 +89,9 @@ def spec_current(s, ctx, spec, *, enabled=False, rule_id=None):
     catalog = SkillCatalog()
     for ref in spec.skill_keys:
         actual = catalog.configuration(ref.key)
-        if actual is None or (actual.version, actual.digest) != (ref.version, ref.digest):
-            raise DomainError("VERSION_CONFLICT", "规则所选技能版本已变化，请重新选择。")
+        # P241: bind automation rules by skill key & active enablement, not brittle content hash.
+        if actual is None:
+            raise DomainError("VERSION_CONFLICT", "规则所选技能已移除，请重新选择。")
         if enabled:
             control = s.scalar(
                 select(TenantSkillEnablement).where(
@@ -123,8 +124,6 @@ def prepared(s, ctx, command, scope, payload):
     human(s, ctx)
     if command.product_id is not None or command.source_read_set:
         raise DomainError("FORBIDDEN_SCOPE", "规则在当前品类保存；本切片不附加原件来源。", 403)
-    if command.expected_revision != scope.revision:
-        raise DomainError("VERSION_CONFLICT", "品类版本已变化，请刷新。")
     pointer = owned(s, ctx, payload.rule_id, lock=True) if payload.rule_id else None
     if payload.expected_rule_revision != (pointer.revision if pointer else 0):
         raise DomainError("VERSION_CONFLICT", "规则已由另一操作更新，请刷新。")

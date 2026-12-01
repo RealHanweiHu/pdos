@@ -307,6 +307,7 @@ class TenantRuntime:
     def __init__(self, path, *, kms_factory=AliyunKms):
         self.path, self.kms_factory = Path(path), kms_factory
         self._kms_instance = None
+        self._config_cache = None
 
     def kms(self, config):
         key = config.kms.region, config.kms.endpoint
@@ -320,9 +321,16 @@ class TenantRuntime:
         try:
             if not self.path.is_absolute():
                 raise ValueError("API and Worker require the same absolute metadata path")
-            if self.path.stat().st_size > 2_097_152:
+            st = self.path.stat()
+            if st.st_size > 2_097_152:
                 raise ValueError("Runtime metadata exceeds its transport bound")
-            return HostConfiguration.model_validate_json(self.path.read_bytes())
+            stamp = (st.st_mtime_ns, st.st_size)
+            cached = self._config_cache
+            if cached is not None and cached[0] == stamp:
+                return cached[1]
+            parsed = HostConfiguration.model_validate_json(self.path.read_bytes())
+            self._config_cache = (stamp, parsed)
+            return parsed
         except Exception:
             raise DomainError("SOURCE_UNAVAILABLE", "租户模型宿主配置暂不可用。") from None
 

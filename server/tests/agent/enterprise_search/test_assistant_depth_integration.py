@@ -117,20 +117,21 @@ def read(f, prepared):
     return f.host.read(f.scope, spec, arguments, intent, source=source)
 
 
-def test_real_host_fast_search_is_single_and_completed_restore_does_not_consume_more():
+def test_real_host_fast_search_allows_two_and_completed_restore_does_not_consume_more():
     f = host_case()
     original = request_read(f)
     assert read(f, original)["items"] == []
     assert read(f, original)["items"] == []
+    assert read(f, request_read(f))["items"] == []
     with pytest.raises(DomainError) as failure:
         read(f, request_read(f))
     assert failure.value.reason == "MODEL_BUDGET_EXCEEDED"
-    assert f.callbacks == f.restores == 1
+    assert f.callbacks == 2 and f.restores == 1
     assert ("assistant-depth/v1", True) in f.locks
     completed = [row for (kind, _id), row in f.store.session.rows.items()
                  if kind is AgentToolCall and row.tool == "assistant.search"
                  and row.state == "completed"]
-    assert len(completed) == 1
+    assert len(completed) == 2
 
 
 def test_interrupted_same_actual_read_claim_resumes_and_settles_one_row():
@@ -245,13 +246,13 @@ def test_deep_without_actual_parent_is_rejected_and_legacy_context_remains_absen
     f.run.versions[depth.KEY] = depth.starting_profile(None, None)
     value = depth.context_value(f.run)
     Draft202012Validator(depth.CONTEXT_SCHEMA).validate(value)
-    assert value["mode"] == "quick" and value["max_search_calls"] == 1
+    assert value["mode"] == "quick" and value["max_search_calls"] == 2
     assert isinstance(f.scope, RunScope)
 
 
-def test_concurrent_search_claims_share_one_fence_and_only_one_reaches_source_io():
+def test_concurrent_search_claims_share_one_fence_and_only_quota_reaches_source_io():
     f = host_case()
-    requests = [request_read(f), request_read(f)]
+    requests = [request_read(f), request_read(f), request_read(f)]
 
     def attempt(prepared):
         try:
@@ -259,11 +260,11 @@ def test_concurrent_search_claims_share_one_fence_and_only_one_reaches_source_io
         except DomainError as error:
             return error
 
-    with ThreadPoolExecutor(max_workers=2) as executor:
+    with ThreadPoolExecutor(max_workers=3) as executor:
         values = list(executor.map(attempt, requests))
-    assert sum(isinstance(value, dict) for value in values) == 1
+    assert sum(isinstance(value, dict) for value in values) == 2
     assert sum(isinstance(value, DomainError) for value in values) == 1
-    assert f.callbacks == 1
+    assert f.callbacks == 2
 
 
 def test_real_host_projects_frozen_depth_into_closed_dynamic_context_only(monkeypatch):

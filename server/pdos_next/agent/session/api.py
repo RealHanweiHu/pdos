@@ -783,13 +783,17 @@ def router(engine, *, context_dependency, ports: ApiPorts):
     @result.post("/v1/categories/{category_id}/agent-runs/{run_id}/answers", status_code=202)
     @result.post("/v1/personal/agent-runs/{run_id}/answers", status_code=202)
     async def answer(run_id: UUID, data: AnswerInput, ctx=run_dependency):
-        with transaction(ctx) as s:
-            entry, created = submit_answers(
-                s, ctx, run_id, answers=data.answers, idempotency_key=data.idempotency_key,
-                question_sequence=data.question_sequence,
-            )
-            identity = str(entry.id)
-            visible_run(s, ctx, s.get(AgentRun, run_id))
+        def _commit():
+            with transaction(ctx) as s:
+                entry, was_created = submit_answers(
+                    s, ctx, run_id, answers=data.answers, idempotency_key=data.idempotency_key,
+                    question_sequence=data.question_sequence,
+                )
+                entry_id = str(entry.id)
+                visible_run(s, ctx, s.get(AgentRun, run_id))
+                return entry_id, was_created
+
+        identity, created = await asyncio.to_thread(_commit)
         if created:
             # Low-latency first attempt. The same transaction as the input already
             # enqueued the reference, even if this process dies before the signal.
@@ -819,8 +823,11 @@ def router(engine, *, context_dependency, ports: ApiPorts):
     @result.post("/v1/categories/{category_id}/agent-runs/{run_id}/cancel")
     @result.post("/v1/personal/agent-runs/{run_id}/cancel")
     async def cancel(run_id: UUID, ctx=run_dependency):
-        with transaction(ctx) as s:
-            value = cancel_run(s, ctx, run_id)
+        def _commit():
+            with transaction(ctx) as s:
+                return cancel_run(s, ctx, run_id)
+
+        value = await asyncio.to_thread(_commit)
         try:
             await ports.cancel_workflow(ctx.tenant_id, run_id)
         except Exception:

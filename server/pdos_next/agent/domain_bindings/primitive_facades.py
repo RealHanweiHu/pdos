@@ -100,7 +100,7 @@ class SearchFacadeInput(StrictModel):
 # D792 v2: Concise per-kind params hint matching each target StrictModel so the model
 # never guesses invalid keys (pagination uses cursor/page_size, stated once in description).
 INSPECT_PARAM_HINTS: dict[str, str] = {
-    "my_work": "{queue?}",
+    "my_work": "{queue?,project_query?,project_id?}",
     "categories": "{name_query?,status?}",
     "conversation_history": "{before?,page_size?}",
     "assistant_citations": "{reference_id?}",
@@ -268,7 +268,7 @@ def facade_specs(registry) -> tuple[ToolSpec, ToolSpec]:
         "read",
         "READ",
         taint="external",
-        parallel_safe=False,
+        parallel_safe=True,
         exposure="always",
         facade_only=True,
         scope_definition=lambda scope, reg=registry: _inspect_definition(reg, scope),
@@ -281,7 +281,7 @@ def facade_specs(registry) -> tuple[ToolSpec, ToolSpec]:
         "read",
         "READ",
         taint="external",
-        parallel_safe=False,
+        parallel_safe=True,
         exposure="always",
         facade_only=True,
         scope_definition=lambda scope, reg=registry: _search_definition(reg, scope),

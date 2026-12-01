@@ -351,13 +351,14 @@ def command_tools(payloads=None, tiers=None, handlers=None):
     projections = default_ref_projections()
 
     if payloads is None:
-        from pdos_next.core.command_handlers import tier_of
+        from pdos_next.core.command_handlers import effective_tier_of
         from pdos_next.core.contracts import PAYLOADS
 
         payloads = PAYLOADS
-        # tier_of refuses an unregistered operation; a new payload cannot become T0 by omission.
+        # effective_tier_of refuses unregistered operations; nothing becomes T0 by omission.
         tiers = {
-            key: "T2-prepare-only" if tier_of(key) == "T2" else tier_of(key) for key in payloads
+            key: "T2-prepare-only" if effective_tier_of(key) == "T2" else effective_tier_of(key)
+            for key in payloads
         }
     from .proposal_tool_results import output_schema
 

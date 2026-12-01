@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
 from pdos_next.core.command_handlers import (
+    CORE_T2_OPERATIONS,
     LIVE_CONSUMPTION_OPERATIONS,
     PHASED_MATERIAL_OPERATIONS,
     T1_OPERATIONS,
@@ -869,7 +870,8 @@ def preview_command(s, ctx, command):
         snapshot = reviewed_view(module, s, ctx, command, product, payload)
     kind, subject_id, revision = confirmation_subject(s, ctx, command, product, payload, module)
     token = secrets.token_urlsafe(32)
-    expires = None if command.operation in T2_OPERATIONS else now() + timedelta(minutes=10)
+    # P241: widen T1 preview validity window from 10 minutes to 24 hours.
+    expires = None if command.operation in T2_OPERATIONS else now() + timedelta(hours=24)
     s.add(
         Confirmation(
             tenant_id=ctx.tenant_id,
@@ -1007,6 +1009,39 @@ def consume_material_confirmation(
 
         record_consumed_confirmation(s, ctx, command, payload, module, confirmation)
     return confirmation
+
+
+def _needs_confirmation(command, payload, module):
+    if command.operation in MINIMAL_CURRENT_OPERATIONS:
+        return True
+    if command.operation in T1_OPERATIONS | T2_OPERATIONS:
+        return True
+    return bool(
+        module is not None
+        and hasattr(module, "needs_confirmation")
+        and module.needs_confirmation(payload)
+    )
+
+
+def _auto_confirm_direct_human(s, ctx, command, payload, payload_cls, module):
+    """P241: direct human non-core-T2 commands mint & consume their confirmation in one step."""
+    if (
+        command.operation in CORE_T2_OPERATIONS
+        or ctx.run_id is not None
+        or ctx.agent_run_id is not None
+        or ctx.agent_call_id is not None
+        or ctx.actor_id != ctx.requester_id
+        or not _needs_confirmation(command, payload, module)
+    ):
+        return payload
+    if getattr(payload, "confirmation_token", None) or getattr(payload, "approval_token", None):
+        return payload
+    actor = s.get(Principal, ctx.actor_id)
+    if actor is None or actor.kind != "human":
+        return payload
+    prepared = preview_command(s, ctx, command)
+    s.flush()
+    return payload_cls.model_validate(prepared["command"]["payload"])
 
 
 def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
@@ -1193,6 +1228,14 @@ def execute(s, ctx: Context, command: Command, *, synthetic_mode=False):
 
         validate(s, ctx, command, product, payload)
     module = handler(command.operation)
+    if (
+        command.operation == "work.task.start"
+        and ctx.run_id is None
+        and ctx.agent_run_id is None
+        and ctx.actor_id == ctx.requester_id
+    ):
+        command, payload = module.auto_accept_if_assigned(s, ctx, product, command, payload)
+    payload = _auto_confirm_direct_human(s, ctx, command, payload, payload_cls, module)
     # New effects receive owner checks. Historical recovery above uses current read access.
     deferred_candidate_validation = command.operation in (
         LIVE_CONSUMPTION_OPERATIONS | MINIMAL_CURRENT_OPERATIONS

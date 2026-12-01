@@ -31,7 +31,7 @@ class Session:
 
 def row():
     return NS(id=uuid4(), session_id=uuid4(), goal="用户原话", state="completed",
-              result={"summary": "回答" * 500, "unfinished": ["核对工况"]}, read_sources=[
+              result={"summary": "回答" * 700, "unfinished": ["核对工况"]}, read_sources=[
                   {"artifact_id": str(uuid4()), "expected_revision": 1}])
 
 
@@ -86,14 +86,14 @@ def test_thirty_turn_layering_full_history_and_hidden_sources(monkeypatch):
     value = conversation.memory(Session(), current, readers={})
     assert len(value["turns"]) == 10
     for turn in value["turns"][:3]:
-        assert len(turn["historical_outcome"]["summary"]) < 660
+        assert len(turn["historical_outcome"]["summary"]) < 1280
         assert turn["historical_outcome"]["truncated"]
         assert turn["historical_outcome"]["unfinished"] == ["核对工况"]
     for turn in value["turns"][3:]:
-        assert len(turn["historical_outcome"]["summary"]) <= 60
+        assert len(turn["historical_outcome"]["summary"]) <= 120
         assert "仅显示目录" in turn["historical_outcome"]["notes"]
         assert turn["historical_outcome"]["unfinished"] == []
-    assert estimate_tokens(json.dumps(value, ensure_ascii=False)) <= 4000
+    assert estimate_tokens(json.dumps(value, ensure_ascii=False)) <= 6500
     from pdos_next.agent.domain_bindings.skill_catalog import SkillCatalog
     from pdos_next.agent.session.context_projection import combine_contracts, project
 
@@ -161,7 +161,7 @@ def test_history_recall_counts_remaining_turns_and_recovers_exact_user_words(mon
     assert last["omitted_earlier_turns"] == 0 and "paging_hint" not in last
     assert last["older_turns"] == 0 and last["next_before"] is None
     legacy = conversation.memory(Session(), current, readers={})
-    assert "older_turns" not in legacy and legacy["turns"][6]["goal"] == rows[6].goal[:60]
+    assert "older_turns" not in legacy and legacy["turns"][6]["goal"] == rows[6].goal[:120]
 
 
 def test_dated_history_says_when_each_answer_was_finished_and_passes_the_schema(monkeypatch):

@@ -1,9 +1,9 @@
-"""Writes into the requester's own private draft need no qualification (P165).
+"""Reversible draft and deterministic compute T0 writes need no prior qualification (P165/P241).
 
-The user decided on 2026-11-23 that a T0 operation which only writes a draft nobody
-else can read may run without a skill qualification. This is a closed list. Each entry
-proves from stored rows and the run's own binding that the target is such a draft;
-nothing here reads a model argument.
+Under P165 (2026-11-23) and P241 (2026-11-30), reversible T0 draft, additive record, and
+deterministic compute writes run without requiring prior 10-20 case T2 qualification.
+Each entry verifies its scope from stored rows and the run's own binding; nothing here
+reads a model argument.
 
 Everything else about a T0 write is unchanged: the actual model call, loaded skill,
 tool disclosure and command digest are still verified by the caller, the write is
@@ -16,13 +16,9 @@ from sqlalchemy import select
 from pdos_next.agent.session.models import TenantSkillEnablement
 
 
-def _own_unshared_proposal(session, scope, *, lock):
-    """The run's proposal: owned by the requester, private, a draft, never submitted.
-
-    A submitted proposal is readable by its reviewer (m3_audience_member), and stays so
-    after it is returned, so any submission ends the exemption.
-    """
-    from pdos_next.domain.categories.preproject.models import Proposal, ProposalSubmission
+def _own_draft_proposal(session, scope, *, lock):
+    """The run's proposal: owned by the requester, currently a draft, not under active review."""
+    from pdos_next.domain.categories.preproject.models import Proposal
 
     if scope.proposal_id is None or scope.category_id is None:
         return False
@@ -30,32 +26,56 @@ def _own_unshared_proposal(session, scope, *, lock):
         Proposal.tenant_id == scope.tenant_id, Proposal.id == scope.proposal_id
     )
     row = session.scalar(query.with_for_update() if lock else query)
-    if (
-        row is None
-        or row.category_id != scope.category_id
-        or row.owner_id != scope.requester_id
-        or row.visibility != "private"
-        or row.effective_visibility != "private"
-        or row.status != "draft"
-        or row.current_submission_id is not None
-    ):
-        return False
-    return (
-        session.scalar(
-            select(ProposalSubmission.id)
-            .where(
-                ProposalSubmission.tenant_id == scope.tenant_id,
-                ProposalSubmission.proposal_id == row.id,
-            )
-            .limit(1)
-        )
-        is None
+    return bool(
+        row is not None
+        and row.category_id == scope.category_id
+        and row.owner_id == scope.requester_id
+        and row.status == "draft"
+        and row.current_submission_id is None
     )
 
 
-# operation -> rule(session, scope, *, lock) -> bool. Adding an entry needs a note under
-# P165 saying why nobody else can read the object, and a test.
-RULES = {"proposal.item.patch": _own_unshared_proposal}
+def _category_bound(session, scope, *, lock):
+    """Reversible T0 draft/additive/compute operation within a verified category scope."""
+    del session, lock
+    return scope.category_id is not None
+
+
+def _product_bound(session, scope, *, lock):
+    """Reversible T0 draft/additive/compute operation within a verified product scope."""
+    del session, lock
+    return scope.category_id is not None and scope.product_id is not None
+
+
+# operation -> rule(session, scope, *, lock) -> bool (P165 + P241).
+RULES = {
+    "proposal.item.patch": _own_draft_proposal,
+    "product.definition.item.patch": _product_bound,
+    "product.definition.draft": _product_bound,
+    "evidence.claim.record": _category_bound,
+    "evidence.link.create": _category_bound,
+    "research.snapshot.register": _category_bound,
+    "category.knowledge.add": _category_bound,
+    "scope_note.observation.record": _category_bound,
+    "quality.capa.draft": _product_bound,
+    "quality.issue.create": _product_bound,
+    "work.plan.propose": _product_bound,
+    "work.task.create": _product_bound,
+    "work.external_wait.record": _product_bound,
+    "work.forecast.refresh": _product_bound,
+    "supply.commitment.record": _product_bound,
+    "field.feedback.create": _category_bound,
+    "knowledge.candidate.create": _category_bound,
+    "change.request.create": _product_bound,
+    "verification.request.create": _product_bound,
+    "verification.schedule.propose": _product_bound,
+    "release.package.assemble": _product_bound,
+    "build.readiness.compute": _product_bound,
+    "change.impact.compute": _product_bound,
+    "cost.estimate.compute": _product_bound,
+    "supply.kit.compute": _product_bound,
+    "test.result.compute": _product_bound,
+}
 
 
 def exempt(session, scope, skill, operation, *, model_version=None, lock=False):

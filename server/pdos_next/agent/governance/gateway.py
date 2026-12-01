@@ -3,7 +3,7 @@
 import logging
 import traceback
 from dataclasses import asdict, dataclass, replace
-from time import sleep
+from time import monotonic, sleep
 
 from pdos_agent_runtime.graph import in_registered_agent_graph
 
@@ -30,6 +30,61 @@ from pdos_next.providers.types import ProviderError, ProviderTokenCount, Provide
 
 from .policy import egress
 from .pricing import CostUsage
+
+_DAILY_FLUSH_MARKERS = ("\n", "。", "！", "？", ". ", "! ", "? ")
+_CANCEL_CHECK_INTERVAL_SECONDS = 1.0
+
+
+class _DailyDeltaCoalescer:
+    """Batch rapid daily_text_delta tokens to avoid a DB transaction per token."""
+
+    def __init__(self, emit):
+        self._emit = emit
+        self._buf: list[str] = []
+        self._length = 0
+        self._last_flush = monotonic()
+
+    def flush(self):
+        if self._buf and self._emit:
+            text = "".join(self._buf)
+            self._buf.clear()
+            self._length = 0
+            self._last_flush = monotonic()
+            self._emit({"type": "daily_text_delta", "text": text})
+
+    def __call__(self, event):
+        if event.get("type") != "daily_text_delta":
+            self.flush()
+            return self._emit(event)
+        chunk = event.get("text")
+        if not chunk:
+            return None
+        self._buf.append(chunk)
+        self._length += len(chunk)
+        now = monotonic()
+        if (
+            self._length >= 24
+            or now - self._last_flush >= 0.08
+            or any(marker in chunk for marker in _DAILY_FLUSH_MARKERS)
+        ):
+            self.flush()
+        return None
+
+
+class _ThrottledCancel:
+    """Check persisted cancellation immediately on first chunk, then at most once per interval."""
+
+    def __init__(self, check):
+        self._check = check
+        self._last: float | None = None
+
+    def __call__(self) -> bool:
+        now = monotonic()
+        if self._last is not None and now - self._last < _CANCEL_CHECK_INTERVAL_SECONDS:
+            return False
+        self._last = now
+        return bool(self._check())
+
 
 # P185: how often one model request is asked again after it was cut off or came back
 # unusable, the provider outcomes that qualify, and the pause before each resend.
@@ -536,6 +591,8 @@ class AgentGateway:
                     self._recheck_dispatch(scope, route, provider_key, decision, pricing,
                                            cache_sensitive=cache_sensitive)
                 dispatch_started = True
+                daily_coalescer = _DailyDeltaCoalescer(emit) if emit and scope.daily_reply else None
+
                 def forward_event(event):
                     kind = event.get("type")
                     if kind == "text_delta":
@@ -544,16 +601,27 @@ class AgentGateway:
                         return None
                     return emit(event)
 
-                with prompt_cache_policy(cache_allowed):
-                    result = self.client.turn(
-                        route,
-                        system=system,
-                        messages=wire_messages,
-                        tools=tools,
-                        output_schema=output_schema,
-                        emit=forward_event if emit and not scope.daily_reply else emit,
-                        cancelled=lambda: self._cancelled(scope),
+                effective_emit = (
+                    daily_coalescer if daily_coalescer is not None else (
+                        forward_event if emit else None
                     )
+                )
+                cancelled_probe = _ThrottledCancel(lambda: self._cancelled(scope))
+
+                with prompt_cache_policy(cache_allowed):
+                    try:
+                        result = self.client.turn(
+                            route,
+                            system=system,
+                            messages=wire_messages,
+                            tools=tools,
+                            output_schema=output_schema,
+                            emit=effective_emit,
+                            cancelled=cancelled_probe,
+                        )
+                    finally:
+                        if daily_coalescer is not None:
+                            daily_coalescer.flush()
             except ProviderError as error:
                 usage = error.usage
                 unknown = error.unknown or bool(

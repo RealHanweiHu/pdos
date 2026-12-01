@@ -12,7 +12,7 @@ export type SkillCommand = {
   category_id: string; product_id: null; command_id: string; idempotency_key: string;
   operation: "ai.skill.enable"; expected_revision: number; source_read_set: [];
   payload: { skill_key: string; expected_revision: number; enabled: boolean;
-    skill_version: string | null; skill_digest: string | null; confirmation_token: string };
+    skill_version: string | null; skill_digest: string | null; confirmation_token?: string };
 };
 export type SkillPreview = { command: SkillCommand; expires_at: string; review: {
   skill_key: string; previous_enabled: boolean; enabled: boolean; next_revision: number;
@@ -29,19 +29,20 @@ export function skillPendingKey(principalId: string, categoryId: string) { retur
 export function parseSkillPending(raw: string, categoryId: string): SkillCommand {
   const value = JSON.parse(raw) as SkillCommand;
   const keys = ["category_id", "product_id", "command_id", "idempotency_key", "operation", "expected_revision", "source_read_set", "payload"];
-  const payloadKeys = ["skill_key", "expected_revision", "enabled", "skill_version", "skill_digest", "confirmation_token"];
+  const requiredPayloadKeys = ["skill_key", "expected_revision", "enabled", "skill_version", "skill_digest"];
+  const allowedPayloadKeys = [...requiredPayloadKeys, "confirmation_token"];
   const revision = (number: unknown) => Number.isSafeInteger(number) && (number as number) >= 0;
   if (!value || typeof value !== "object" || Object.keys(value).length !== keys.length || Object.keys(value).some(key => !keys.includes(key))
     || value.category_id !== categoryId || value.product_id !== null || value.operation !== "ai.skill.enable"
     || typeof value.command_id !== "string" || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(value.command_id) || typeof value.idempotency_key !== "string" || value.idempotency_key.length < 8 || value.idempotency_key.length > 160
     || !revision(value.expected_revision) || value.expected_revision < 1 || !Array.isArray(value.source_read_set) || value.source_read_set.length
-    || !value.payload || Object.keys(value.payload).length !== payloadKeys.length || Object.keys(value.payload).some(key => !payloadKeys.includes(key))
+    || !value.payload || requiredPayloadKeys.some(key => !(key in value.payload)) || Object.keys(value.payload).some(key => !allowedPayloadKeys.includes(key))
     || typeof value.payload.skill_key !== "string" || !value.payload.skill_key || value.payload.skill_key.length > 160
     || !revision(value.payload.expected_revision) || typeof value.payload.enabled !== "boolean"
     || !(value.payload.skill_version === null || typeof value.payload.skill_version === "string" && !!value.payload.skill_version && value.payload.skill_version.length <= 160)
     || !(value.payload.skill_digest === null || typeof value.payload.skill_digest === "string" && /^[a-f0-9]{64}$/.test(value.payload.skill_digest))
     || (value.payload.skill_version === null) !== (value.payload.skill_digest === null)
-    || typeof value.payload.confirmation_token !== "string" || value.payload.confirmation_token.length < 20 || value.payload.confirmation_token.length > 128) throw new Error("本地原技能请求无法读取，请核对当前状态后处理恢复记录。");
+    || value.payload.confirmation_token !== undefined && (typeof value.payload.confirmation_token !== "string" || value.payload.confirmation_token.length < 20 || value.payload.confirmation_token.length > 128)) throw new Error("本地原技能请求无法读取，请核对当前状态后处理恢复记录。");
   return value;
 }
 

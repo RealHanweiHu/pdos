@@ -6,24 +6,25 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { browserApi } from "@/lib/browser-api";
 import type { DiscussionScope } from "@/lib/discussions";
-import type { DomainCommand } from "@/lib/domain-candidate";
-import { cardFor, confirmCard, delegateTask, mayDelegate, parseThreadCards, previewCard, revertCommand, threadCardsPath, type ThreadCard, type ThreadCards as Cards } from "./lib/thread-cards";
+import { cardFor, confirmCard, delegateTask, mayDelegate, parseThreadCards, revertCommand, threadCardsPath, type ThreadCard, type ThreadCards as Cards } from "./lib/thread-cards";
 import styles from "./discussion.module.css";
 
 type Api = typeof browserApi;
 const failureText = (failure: unknown) => failure instanceof Error && failure.message && !/^(Failed to fetch|Load failed)$/.test(failure.message) ? failure.message : "连接中断，请稍后重试。";
 
 function CardRow({ api, scope, card, onDone }: { api: Api; scope: DiscussionScope; card: ThreadCard; onDone: () => void }) {
-  const [previewed, setPreviewed] = useState<DomainCommand | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState("");
-  const check = async () => { setBusy(true); setError(""); try { setPreviewed((await previewCard(api, scope, card)).command); } catch (failure) { setError(failureText(failure)); } finally { setBusy(false); } };
-  const confirm = async () => { if (!previewed) return; setBusy(true); setError(""); try { await confirmCard(api, scope, card, previewed); setPreviewed(null); onDone(); } catch (failure) { setError(failureText(failure)); } finally { setBusy(false); } };
+  const [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const confirm = async () => {
+    if (!card.command) return;
+    setBusy(true); setError("");
+    try { await confirmCard(api, scope, card, card.command); onDone(); }
+    catch (failure) { setError(failureText(failure)); } finally { setBusy(false); }
+  };
   return <li className={styles.agentNote} data-state={card.state}>
     <span><b>{card.label}</b>{card.title && card.title !== card.label ? ` · ${card.title}` : ""}</span>
     <span className={styles.meta}> · {cardFor(card)}</span>
     {card.can_confirm && <span className={styles.row}>
-      {previewed
-        ? <><Button size="xs" disabled={busy} onClick={() => void confirm()}>确认办理</Button><Button size="xs" variant="ghost" disabled={busy} onClick={() => setPreviewed(null)}>取消</Button><span className={styles.meta}>按你本人的当前权限办理，记录里会同时写明发起人和你。</span></>
-        : <Button size="xs" variant="outline" disabled={busy} onClick={() => void check()}>核对后确认…</Button>}
+      <Button size="xs" variant="outline" disabled={busy} onClick={() => void confirm()}>{busy ? "正在办理…" : "确认办理"}</Button>
     </span>}
     {error && <p role="alert" className={styles.error}>{error}</p>}
   </li>;
@@ -32,7 +33,7 @@ function CardRow({ api, scope, card, onDone }: { api: Api; scope: DiscussionScop
 /** The cards of one thread request, read when its run has ended (and re-read after each action). */
 export function ThreadCards({ api, scope, threadId, requestId }: { api: Api; scope: DiscussionScope; threadId: string; requestId: string }) {
   const [cards, setCards] = useState<Cards | null>(null), [error, setError] = useState(""), [attempt, setAttempt] = useState(0);
-  const [revert, setRevert] = useState<DomainCommand | null>(null), [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
     let live = true;
     api<unknown>(threadCardsPath(scope, threadId, requestId)).then(value => { if (live) { setCards(parseThreadCards(value, requestId)); setError(""); } })
@@ -40,14 +41,9 @@ export function ThreadCards({ api, scope, threadId, requestId }: { api: Api; sco
     return () => { live = false; };
   }, [api, scope, threadId, requestId, attempt]);
   const reload = useCallback(() => setAttempt(value => value + 1), []);
-  const previewRevert = async () => {
+  const revertNow = async () => {
     if (!cards) return; setBusy(true); setError("");
-    try { const result = await api<{ command: DomainCommand }>(`v1/categories/${scope.categoryId}/commands/preview`, revertCommand(cards, scope.categoryId)); if (!result?.command?.payload?.confirmation_token) throw new Error("撤回预览未完整取得，请重试。"); setRevert(result.command); }
-    catch (failure) { setError(failureText(failure)); } finally { setBusy(false); }
-  };
-  const confirmRevert = async () => {
-    if (!revert) return; setBusy(true); setError("");
-    try { await api(`v1/categories/${scope.categoryId}/commands`, revert); setRevert(null); reload(); }
+    try { await api(`v1/categories/${scope.categoryId}/commands`, revertCommand(cards, scope.categoryId)); reload(); }
     catch (failure) { setError(failureText(failure)); } finally { setBusy(false); }
   };
   if (error && !cards) return <p role="alert" className={styles.error}>{error}</p>;
@@ -58,9 +54,7 @@ export function ThreadCards({ api, scope, threadId, requestId }: { api: Api; sco
     {!!cards.hidden_count && cards.covered && <p className={styles.meta}>另有 {cards.hidden_count} 张卡引用了你看不到的来源，不向你显示。</p>}
     {!!cards.t0_receipts.length && <p className={styles.meta}>小Pai 已自动办理：{cards.t0_receipts.map(item => item.label).join("、")}{cards.t0_more ? " 等" : ""}{cards.reverted ? "（已撤回）" : ""}</p>}
     {cards.can_revert && <div className={styles.row}>
-      {revert
-        ? <><Button size="xs" variant="outline" disabled={busy} onClick={() => void confirmRevert()}>确认撤回</Button><Button size="xs" variant="ghost" disabled={busy} onClick={() => setRevert(null)}>取消</Button><span className={styles.meta}>撤回这次运行的自动写入，原来的记录保留为历史。</span></>
-        : <Button size="xs" variant="ghost" disabled={busy} onClick={() => void previewRevert()}>撤回自动办理…</Button>}
+      <Button size="xs" variant="ghost" disabled={busy} onClick={() => void revertNow()}>{busy ? "正在撤回…" : "撤回自动办理"}</Button>
     </div>}
     {cards.items.some(card => card.state === "pending") && <p className={styles.meta}>{cards.note}</p>}
     {error && <p role="alert" className={styles.error}>{error}</p>}

@@ -117,8 +117,6 @@ def cases_digest(cases):
 def _admin(session, ctx, command, scope):
     if command.product_id is not None or command.source_read_set:
         raise DomainError("FORBIDDEN_SCOPE", "资格记录只接受当前租户的技能配置。", 403)
-    if command.expected_revision != scope.revision:
-        raise DomainError("VERSION_CONFLICT", "当前品类范围已变化，请刷新。")
     if not CurrentAdministrator(session, ctx).is_current_human_admin(
         ManagementContext(ctx.tenant_id, ctx.actor_id)
     ):

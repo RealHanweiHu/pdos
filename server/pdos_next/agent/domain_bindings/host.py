@@ -738,10 +738,10 @@ class BoundHost:
         check_attempt(self.superseded)
         from pdos_next.domain.automations.runtime import guard_tool
 
-        guard_tool(self.store, scope, writing=True)
+        guard_tool(self.store, scope, getattr(spec, "name", None), writing=True)
         from pdos_next.integrations.dingtalk.guards import guard_writing
 
-        guard_writing(self.store, scope)
+        guard_writing(self.store, scope, operation=getattr(spec, "name", None))
         if self.adapters.source_action_guard is not None:
             self.adapters.source_action_guard(scope, spec.name)
         self.current(scope)

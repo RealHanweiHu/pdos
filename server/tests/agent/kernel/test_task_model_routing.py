@@ -15,6 +15,10 @@ from pdos_next.agent.model_configuration.host import HostConfiguration, TaskMode
 @pytest.mark.parametrize(("goal", "versions", "sources", "tier"), [
     ("7+5 等于多少？", {"reply_profile": PROFILE}, [], "fast"),
     ("查看当前项目进度", {}, [], "fast"),
+    ("我今天有哪些事要处理？", {}, [], "fast"),
+    ("我现在负责的项目各自在哪个阶段？有没有延期或需要我处理的事？", {}, [], "fast"),
+    ("我还有什么事没处理？哪些项目有风险？", {}, [], "fast"),
+    ("这个项目现在卡在哪？", {}, [], "fast"),
     ("List my tasks", {}, [], "fast"),
     ("什么是根因分析？", {"reply_profile": PROFILE}, [], "fast"),
     ("翻译成英文：开展可行性分析", {"reply_profile": PROFILE}, [], "fast"),

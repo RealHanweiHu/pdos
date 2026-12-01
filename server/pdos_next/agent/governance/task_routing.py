@@ -25,13 +25,33 @@ _ANALYSIS = re.compile(
     r"(?:design|develop|create) (?:a |an )?(?:validation|implementation|project) plan)\b",
     re.IGNORECASE,
 )
-_LOOKUP = re.compile(
-    r"(?:请)?(?:查一下|看一下|查看|列出|告诉我)?(?:我的待办(?:事项)?|"
-    r"(?:这个|当前|本)?项目(?:现在|目前)?的?(?:进度|状态|负责人))"
-    r"(?:是什么|怎么样了?|如何|是谁|有哪些)?[？?。!！ ]*|"
-    r"(?:list my (?:tasks|todos)|(?:what is|show me) (?:the |this )?project(?:[’']s)? status)"
-    r"[?.! ]*", re.IGNORECASE,
+_LOOKUP_CLAUSE = re.compile(
+    r"(?:请(?:帮我)?|帮我)?(?:查一下|看一下|查看|列出|告诉我|看下)?(?:"
+    r"我的待办(?:事项)?|"
+    r"(?:这个|当前|本)?项目(?:现在|目前)?(?:的?(?:进度|状态|阶段|负责人|风险)|卡在哪(?:里)?|有没有(?:延期|风险|逾期))|"
+    r"(?:我(?:今天|本周|现在|目前)?(?:有哪些|有什么|还有什么|有没有)(?:事(?:情)?|待办|任务|承诺|需要我(?:处理|决定|确认|验证)的事)(?:没处理|要处理|要做)?)|"
+    r"(?:我(?:现在|目前)?负责的项目(?:各自)?在哪个阶段)|"
+    r"(?:有没有(?:延期|逾期|风险|阻塞)(?:[或和及]需要我(?:处理|确认|验证)的事)?)|"
+    r"(?:(?:哪些|有什么)项目有(?:风险|延期|阻塞))|"
+    r"(?:下一步(?:该谁做什么|做什么))"
+    r")(?:是什么|怎么样了?|如何|是谁|有哪些|没处理|要处理|要做)?|"
+    r"(?:list my (?:tasks|todos)|(?:what is|show me) (?:the |this )?project(?:[’']s)? status)",
+    re.IGNORECASE,
 )
+_WRITE_VERB = re.compile(
+    r"更新|修改|创建|新建|起草|生成|删除|提交|批准|发布|分派|指派|发给|转发|写入|登记|记录|"
+    r"\b(?:update|create|draft|delete|submit|approve|publish|assign|send|write)\b",
+    re.IGNORECASE,
+)
+
+
+def _is_status_lookup(goal: str) -> bool:
+    if not goal or _WRITE_VERB.search(goal):
+        return False
+    clauses = [part.strip() for part in re.split(r"[，,？?；;。!！]+", goal) if part.strip()]
+    return bool(clauses) and len(clauses) <= 3 and all(
+        _LOOKUP_CLAUSE.fullmatch(clause) for clause in clauses
+    )
 
 
 def requested_tier(run):
@@ -54,7 +74,7 @@ def requested_tier(run):
         return "reasoning", "analytical_goal"
     if daily:
         return "fast", "standalone_question"
-    if not run.read_sources and _LOOKUP.fullmatch(goal):
+    if not run.read_sources and _is_status_lookup(goal):
         return "fast", "status_lookup"
     return "standard", "ordinary_task"
 

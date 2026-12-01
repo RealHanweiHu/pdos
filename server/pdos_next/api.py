@@ -899,6 +899,12 @@ def create_app(
             return execute(s, ctx, data, synthetic_mode=synthetic_mode)
 
         result = category_transaction(engine, ctx, apply_command)
+        if data.operation == "work.task.change.decide":
+            from pdos_next.domain.projects.work.changes import auto_apply_ready
+
+            applied_receipt = auto_apply_ready(engine, ctx, data, result)
+            if applied_receipt is not None and isinstance(result.get("result"), dict):
+                result["result"]["auto_applied_receipt_id"] = applied_receipt["id"]
         if data.operation == "evidence.lifecycle.upload.abandon" and object_store is not None:
             from pdos_next.originals.upload_lifecycle import reconcile_terminal
 

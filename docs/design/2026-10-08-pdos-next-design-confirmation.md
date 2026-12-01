@@ -3459,3 +3459,26 @@ P206 将主循环固定在标准档，日常问答和跨资料分析因而争用
 - 取舍：不叫“AI 周报”，它不是模型写的；不做“本周新增延期”，没有逐周快照，硬算会错；不接自动推送，外发要另行授权。
 - 影响：新增 `server/pdos_next/domain/projects/cockpit/weekly.py`，`cockpit/api.py` 加一条读取路由；`web/src/app/api/[...path]/route.ts` 放行；新增 `web/src/features/projects/weekly-brief.tsx`，`project-manager-cockpit.tsx` 加入口。
 - 判据：无库用例逐行核对文字与各项计数；隔离 PG 用例核对这一页的项目与驾驶舱逐个相同、登记并关闭一个问题后本周新开与关闭各加一；组件用例与预览各看一遍。
+
+<a id="p241"></a>
+
+### P241 减少过度防御与冗余审批：单步人操作、可撤回 T0 自治、T2 收敛与协作减负（2026-11-30 定，按用户本次明确要求）
+
+- 起因：系统在多处把针对 AI 自动写入和 T2 不可逆签核的防线泛化到了人类日常操作、可撤回草稿与内部协作：① 93 项 T1 操作连人类本人直接提交表单和“一键撤回”都强制走两步 `preview → confirmation_token` 且 10 分钟过期；② AI 写可撤回草稿被 10–20 案例 + T2 审批、5 重全量哈希（含全局技能目录 `prompt_digest`）与 P235 多档模型路由冲突卡死，且草稿被人工修改超 30% 会触发熔断；③ T2 膨胀至 34 项，超出 DC-11 §7 最小集；④ 租户级配置强绑 `category.revision`、MCP 只读工具逐项按技能授权且过期、任务改派承接人同意后仍须负责人第三次手动应用、已分派任务须先承接再点开始、自动化规则与钉钉本人私聊一刀切只读。
+- 决定（三批合并落地）：
+  1. **人本人直接操作的非核心 T2 命令单步直达、一键撤回**：
+     - 将 `T2_OPERATIONS` 细分为核心不可让渡的 `CORE_T2_OPERATIONS`（19 项：立项 G0、产品/制造基线发布、项目基线/阶段/豁免、ECN 批准、工程/制造放行与例外、CAPA 有效性、客户样品外发/外部移交/客户承认、关键料替代、测试处置、试制工程/制造授权）与可降级内部项 `SIMPLIFIED_T2_OPERATIONS`（12 项：`change.selection.decide`、`change.verification.record`、`change.close`、`quality.issue.root_cause.decide`、`quality.capa.verification.review`、`test.run.review`、`npi.fixture.accept`、`evidence.source.withdraw`、`ai.skill.qualify`、`mcp.connector.allow`、`knowledge.rule.publish`、`work.framework.publish`）。
+     - 在 `core/service.py` `execute()` 中，当具名人类本人直接提交（非 AI 身份、非 `CORE_T2_OPERATIONS`）且未传入 token 时，服务器在同一事务内自动生成并消费对应的 `Confirmation` 证明后直接执行；保留所有数据库 `confirmation_id` / `xmin` / 审计回执不变量，并完全兼容继续先调 `/commands/preview` 的调用方。T1 预览有效窗口由 10 分钟放宽至 24 小时。
+     - 前端高频入口（`candidate-undo.tsx`、`thread-cards.tsx`、`proposal-create-form.tsx`、`agent-skills.tsx`）取消冗余二次确认或三段式预览往返。
+  2. **扩大免资格可撤回 T0 自治，解除脆性哈希耦合与多档模型冲突**：
+     - `private_drafts.py` 扩展免资格 T0 清单至全部可撤回草稿、只新增业务初稿与确定性计算类 T0（含提案退回草稿后恢复免资格）；仍严格要求技能启用、未暂停、未撤销、AI 署名、不覆盖人工值、可整 run 撤回、隔离子任务不可写。
+     - `skill_quality.py` 取消免资格草稿的“30% 人工修改率熔断”（保留撤回率 >5% 熔断）。
+     - `policy.py` 与 `skill_qualification.py` 解除对全局 `prompt_digest`（含全目录索引）的硬绑定，允许 P235 同租户白名单内绑定同一基准模型的多档路由（`fast / standard / reasoning`）共享技能资格，并使 `ai.skill.qualify` 的审阅案例列表改为可选（不再硬卡 10–20 条）。
+     - 租户级管理命令（技能启用/资格/抽检/评测集、预算配置、MCP 管理）不再强校验无关的 `category.revision`；自动化规则（`automations/service.py`、`runtime.py`）改为按 `skill.key` 与当前启用状态匹配，不再因技能正文微调触发 `skill.digest` 冲突。
+  3. **简化 MCP 只读授权、日常任务交接，放开自动化与钉钉本人私聊的 T0 草稿写入**：
+     - `policy.py` `mcp_admission`：已准入启用的连接器下，`kind == "read"` 的只读工具对当前已加载技能或活动规则直接放行，不再强制逐工具×逐技能×带过期时间的 `McpToolGrant`；外部写入工具仍强制显式授权与确认。
+     - `domain/projects/work/changes.py`：当受影响承接人全部接受 `work.task.change.decide`（状态达到 `ready`）时，在同一事务内按原固定提议与提议负责人身份自动应用变更，取消第 3 步手工二次应用；`work/rules.py` 允许受派人直接对 `assigned` 任务执行 `work.task.start`（隐式承接并开工）。
+     - `agent/domain_bindings/execution.py`、`host.py`、`domain/automations/runtime.py` 允许自动化规则执行可撤回 T0 写入（T1/T2 与外部写入继续禁止）；`integrations/dingtalk/guards.py` 允许钉钉本人一对一私聊（`conversation_kind == "direct"`）执行可撤回 T0 写入，群聊继续只读。
+- 不改变：不可协商项 1–7 中的核心红线（`CORE_T2_OPERATIONS` 仍须具名预览审批、AI 身份对业务表零直写且永不获 T2 执行权、RBAC 与品类/型号/私有受众隔离、AI 署名与整 run 撤回、不覆盖人工值、数据库审计与回执不变量）。
+- 影响：`server/pdos_next/core/{command_handlers.py,service.py,clock.py}`，`server/pdos_next/agent/domain_bindings/{private_drafts.py,execution.py,host.py,tools.py}`，`server/pdos_next/agent/governance/{policy.py,skill_qualification.py,skill_quality.py,skill_management.py,budget_management.py,skill_quality_records.py}`，`server/pdos_next/agent/subtasks/mcp_management.py`，`server/pdos_next/domain/automations/{service.py,runtime.py}`，`server/pdos_next/domain/projects/work/{changes.py,rules.py,service.py}`，`server/pdos_next/integrations/dingtalk/guards.py`，以及 `web/src/features/{xiaopai/candidate-undo.tsx,projects/thread-cards.tsx,categories/proposals/proposal-create-form.tsx,settings/model-configuration/agent-skills.tsx}`。
+- 判据：无库单测与隔离 PG 集成用例覆盖单步人操作自动消费证明、核心 T2 仍拒无 token、免资格草稿 T0 扩面与 P235 多档路由共享资格、MCP 只读连接器直通与写入强拦、任务改派自动应用与 `assigned` 直接开工、自动化与钉钉私聊 T0 放行/群聊拦写，以及对应前端单测通过。

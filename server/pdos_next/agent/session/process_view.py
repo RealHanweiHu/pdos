@@ -240,6 +240,7 @@ def read_process(
         AgentEvent.created_at,
         kind.label("kind"),
         AgentEvent.body["tool"].astext.label("tool"),
+        AgentEvent.body["facade_kind"].astext.label("facade_kind"),
         AgentEvent.body["key"].astext.label("skill"),
         AgentEvent.body["version"].astext.label("version"),
         AgentEvent.body["status"].astext.label("status"),
@@ -367,6 +368,13 @@ def read_process(
                 "at": row.created_at.isoformat(),
                 "kind": row.kind,
                 "tool": row.tool if row.kind in {"tool_started", "tool_finished"} else None,
+                **(
+                    {"facade_kind": row.facade_kind}
+                    if row.kind in {"tool_started", "tool_finished"}
+                    and isinstance(row.facade_kind, str)
+                    and WORKING_STEP_ID.fullmatch(row.facade_kind)
+                    else {}
+                ),
                 "skill": row.skill if row.kind == "skill_loaded" else None,
                 "version": row.version if row.kind == "skill_loaded" else None,
                 "status": row.status

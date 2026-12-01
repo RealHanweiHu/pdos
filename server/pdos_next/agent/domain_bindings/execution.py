@@ -97,9 +97,7 @@ def command_run(session, ctx, product_id):
     check_run_binding(run, scope_for_run(run))
     from pdos_next.integrations.dingtalk.guards import read_only
 
-    read_only(session, run)
-    if run.trigger in {"automation_manual", "automation_service"}:
-        raise DomainError("FORBIDDEN_SCOPE", "当前只读规则没有业务写入权限。", 403)
+    read_only(session, run, operation=None)
     if run.used_tokens > run.token_limit:
         raise DomainError("MODEL_BUDGET_EXCEEDED", "原运行用量已超出预算。")
     return run
@@ -131,6 +129,15 @@ def command_call(session, ctx, operation):
 
 
 def qualify_command(session, ctx, operation, run):
+    from pdos_next.core.command_handlers import T0_OPERATIONS
+    from pdos_next.integrations.dingtalk.guards import read_only
+
+    read_only(session, run, operation=operation)
+    if (
+        run.trigger in {"automation_manual", "automation_service"}
+        and operation not in T0_OPERATIONS
+    ):
+        raise DomainError("FORBIDDEN_SCOPE", "自动化规则仅允许执行可撤回 T0 写入。", 403)
     call, binding = command_call(session, ctx, operation)
     owner = session.info.get("domain_command_owner")
     if owner is None:

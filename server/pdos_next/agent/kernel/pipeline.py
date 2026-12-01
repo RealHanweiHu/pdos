@@ -227,10 +227,21 @@ def build_default_pipeline(
         return ctx
 
     def _tool_telemetry(ctx: AroundToolContext, invoke: Callable[[AroundToolContext], Any]) -> Any:
+        facade_kind = None
+        if getattr(ctx.spec, "facade_only", False) and isinstance(ctx.call.arguments, dict):
+            raw_kind = ctx.call.arguments.get("kind")
+            if (
+                isinstance(raw_kind, str)
+                and 1 <= len(raw_kind) <= 40
+                and all(ch.isascii() and (ch.islower() or ch.isdigit() or ch == "_")
+                        for ch in raw_kind)
+            ):
+                facade_kind = raw_kind
+        extra = {"facade_kind": facade_kind} if facade_kind else {}
         if ports is not None:
             ports.emit(
                 ctx.scope,
-                {"type": "tool_started", "tool": ctx.spec.name, "call_id": ctx.call.id},
+                {"type": "tool_started", "tool": ctx.spec.name, "call_id": ctx.call.id, **extra},
             )
         result = invoke(ctx)
         if ports is not None:
@@ -238,7 +249,12 @@ def build_default_pipeline(
             if not isinstance(result, DeferredRead):
                 ports.emit(
                     ctx.scope,
-                    {"type": "tool_finished", "tool": ctx.spec.name, "call_id": ctx.call.id},
+                    {
+                        "type": "tool_finished",
+                        "tool": ctx.spec.name,
+                        "call_id": ctx.call.id,
+                        **extra,
+                    },
                 )
         return result
 

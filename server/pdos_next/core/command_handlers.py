@@ -88,6 +88,28 @@ T2_OPERATIONS = frozenset(
     }
 )
 
+# P241: internal/redundant operations retained in T2_OPERATIONS for confirmation
+# schema/trigger compatibility, but downgraded to single-step human execution and
+# effective T1 handling so only the DC-11 §7 minimum set remains a mandatory T2 signoff.
+SIMPLIFIED_T2_OPERATIONS = frozenset(
+    {
+        "change.selection.decide",
+        "change.verification.record",
+        "change.close",
+        "quality.issue.root_cause.decide",
+        "quality.capa.verification.review",
+        "test.run.review",
+        "npi.fixture.accept",
+        "evidence.source.withdraw",
+        "ai.skill.qualify",
+        "mcp.connector.allow",
+        "knowledge.rule.publish",
+        "work.framework.publish",
+    }
+)
+
+CORE_T2_OPERATIONS = T2_OPERATIONS - SIMPLIFIED_T2_OPERATIONS
+
 T1_OPERATIONS = frozenset(
     {
         "work.task.change.propose",
@@ -240,6 +262,14 @@ def tier_of(operation):
         403,
         detail={"operation": operation},
     )
+
+
+def effective_tier_of(operation):
+    """P241 effective governance tier: only CORE_T2_OPERATIONS require formal T2 signoff."""
+    tier = tier_of(operation)
+    if tier == "T2" and operation in SIMPLIFIED_T2_OPERATIONS:
+        return "T1"
+    return tier
 
 
 # These adapters prepare once in each call and bind the actual common proof.

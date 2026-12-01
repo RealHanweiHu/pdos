@@ -30,7 +30,7 @@ class ReadLimits:
     extract_sources: int
 
 
-LIMITS = {"quick": ReadLimits(1, 3), "deep": ReadLimits(4, 8)}
+LIMITS = {"quick": ReadLimits(2, 3), "deep": ReadLimits(4, 8)}
 
 
 def starting_profile(requested, parent):

@@ -112,11 +112,10 @@ class QualifySkill(StrictModel):
             raise ValueError("请填写本人决定理由。")
         if (self.category_id is None) != (self.overlay_digest is None):
             raise ValueError("品类叠加层资格绑定须同时提供 category_id 与 overlay_digest。")
-        if self.decision == "批准" and (
-            len(self.case_refs) < 10
-            or not all((self.skill_digest, self.tool_digest, self.model_digest, self.prompt_digest))
+        if self.decision == "批准" and not all(
+            (self.skill_digest, self.tool_digest, self.model_digest)
         ):
-            raise ValueError("批准须选择 10–20 个本人已审阅案例并绑定当前技能及模型。")
+            raise ValueError("批准须绑定当前技能、工具及模型版本。")
         if self.decision == "撤销" and self.case_refs:
             raise ValueError("撤销沿用原资格记录，无需重新选择案例。")
         return self
@@ -200,8 +199,6 @@ def is_pilot(session, tenant, *, lock=False):
 def prepared(session, ctx, command, scope, payload):
     if command.product_id is not None or command.source_read_set:
         raise DomainError("FORBIDDEN_SCOPE", "资格审阅只接受当前租户的技能配置。", 403)
-    if command.expected_revision != scope.revision:
-        raise DomainError("VERSION_CONFLICT", "当前品类范围已变化，请刷新。")
     if not CurrentAdministrator(session, ctx).is_current_human_admin(
         ManagementContext(ctx.tenant_id, ctx.actor_id)
     ):
@@ -233,7 +230,11 @@ def prepared(session, ctx, command, scope, payload):
     skill, model, binding, writes = current_binding(
         session, ctx.tenant_id, payload.skill_key, lock=True
     )
-    if any(getattr(payload, field) != actual for field, actual in binding.items()):
+    if any(
+        getattr(payload, field) != actual
+        for field, actual in binding.items()
+        if not (field == "prompt_digest" and getattr(payload, field) is None)
+    ):
         raise DomainError(
             "VERSION_CONFLICT", "技能、领域工具、主提示词或实际模型已变化，请重新审阅当前版本。"
         )
@@ -561,14 +562,7 @@ def reading(session, ctx, key, cursor=None):
         row
         and model
         and skill
-        and row.review_case_refs
-        and (
-            key == "work_management"
-            or all(
-                ref.rsplit(":prompt:", 1)[-1] == binding["prompt_digest"]
-                for ref in row.review_case_refs
-            )
-        )
+        and row.reviewed_by
         and row.qualified_skill_digest == binding["skill_digest"]
         and row.qualified_tool_digest == binding["tool_digest"]
         and row.qualified_model_digest == binding["model_digest"]

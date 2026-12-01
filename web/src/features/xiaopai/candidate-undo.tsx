@@ -10,8 +10,7 @@
      covers a run's own writes, not one confirmed item. Those say so instead of offering a button. */
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { proofClockCurrent } from "@/lib/proof-clock";
-import type { CandidatePreview, CandidateReceipt, DomainCommand } from "@/lib/domain-candidate";
+import type { CandidateReceipt, DomainCommand } from "@/lib/domain-candidate";
 import type { WorkspaceTransport } from "@/lib/workspace-api";
 
 export const UNDO_REASON = "保存后本人就地撤回";
@@ -45,44 +44,23 @@ type Props = { api: WorkspaceTransport; categoryId: string; operation: string; r
 
 export function CandidateUndo({ api, categoryId, operation, receipt, disabled, onUndone }: Props) {
   const [command] = useState(() => undoCommand(operation, receipt, categoryId, receipt.product_id ?? null));
-  const [preview, setPreview] = useState<CandidatePreview | null>(null);
   const [done, setDone] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState("");
   const lock = useRef(false);
   if (!command) return <p className="subtle text-xs" data-candidate-undo="unsupported">{undoNote(operation)}</p>;
   const inverse = command;
-  async function attempt(action: () => Promise<void>) {
+  const undoNow = async () => {
     if (lock.current || disabled) return;
     lock.current = true; setBusy(true); setError("");
-    try { await action(); } catch (failure) { setError(failureText(failure)); } finally { lock.current = false; setBusy(false); }
-  }
-  const check = () => attempt(async () => {
-    setPreview(await previewInverse());
-  });
-  async function previewInverse() {
-    const value = await api<CandidatePreview>("v1/commands/preview", inverse);
-    if (value?.command?.command_id !== inverse.command_id || value.command.operation !== inverse.operation || !value.command.payload?.confirmation_token || !value.review)
-      throw new Error("撤回预览与这一项不一致，请刷新后再试。");
-    return value;
-  }
-  const confirm = () => attempt(async () => {
-    if (!preview) return;
-    // An expired undo preview is checked again rather than asking the person to start over.
-    const current = proofClockCurrent("T1", preview.expires_at) ? preview : await previewInverse();
-    const result = await api<CandidateReceipt>("v1/commands", current.command);
-    if (!result?.id || result.operation !== "scope_note.retire") throw new Error("撤回结果尚未核对，请刷新后查看。");
-    setDone(true); setPreview(null); onUndone?.();
-  });
+    try {
+      // P241: one-click direct undo without redundant preview step.
+      const result = await api<CandidateReceipt>("v1/commands", inverse);
+      if (!result?.id || result.operation !== "scope_note.retire") throw new Error("撤回结果尚未核对，请刷新后查看。");
+      setDone(true); onUndone?.();
+    } catch (failure) { setError(failureText(failure)); } finally { lock.current = false; setBusy(false); }
+  };
   if (done) return <p role="status" className="text-sm" data-candidate-undo="done">已撤回这一项：标为不成立，不再带入小Pai 上下文，记录和原因保留。</p>;
-  return <div className="space-y-2" data-candidate-undo={preview ? "preview" : "idle"}>
-    {!preview && <Button size="sm" variant="ghost" disabled={disabled || busy} onClick={() => void check()}>撤回这一项</Button>}
-    {preview && <div className="space-y-2 rounded-md border p-2 text-sm">
-      <p>{typeof preview.review.effect === "string" ? preview.review.effect : "撤回这一项，记录和原因保留。"}</p>
-      {typeof preview.review.statement === "string" && <blockquote className="break-words border-l-2 pl-2 text-muted-foreground">{preview.review.statement}</blockquote>}
-      <div className="flex flex-wrap gap-2">
-        <Button size="sm" variant="destructive" disabled={disabled || busy} onClick={() => void confirm()}>确认撤回</Button>
-        <Button size="sm" variant="ghost" disabled={busy} onClick={() => setPreview(null)}>先不撤回</Button>
-      </div>
-    </div>}
+  return <div className="space-y-2" data-candidate-undo="idle">
+    <Button size="sm" variant="ghost" disabled={disabled || busy} onClick={() => void undoNow()}>{busy ? "正在撤回…" : "撤回这一项"}</Button>
     {error && <p role="alert" className="break-words text-sm">{error}</p>}
   </div>;
 }

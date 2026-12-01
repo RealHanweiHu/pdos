@@ -103,8 +103,8 @@ test("PM6: one click creates; a lost receipt survives refresh and retries the sa
   assert.equal(button(before, "查看创建预览"), undefined);
   button(before, "创建提案").props.onClick();
   await tick(); await tick();
-  assert.equal(submitted.length, 1, "the one click previews and then commits");
-  assert.equal(submitted[0].payload.confirmation_token, "server-proof");
+  assert.equal(submitted.length, 1, "the one click commits directly without preview");
+  assert.equal(submitted[0].payload.confirmation_token, undefined);
   assert.equal(stored.size, 1);
   before.unmount();
 

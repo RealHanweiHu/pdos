@@ -18,8 +18,8 @@ from .models import AgentEvent, AgentRun, AgentSession
 from .session_bindings import current_proposal_id
 
 RECENT_TURNS = 3
-RECENT_ANSWER_CHARS = 600
-DIRECTORY_CHARS = 60
+RECENT_ANSWER_CHARS = 1200
+DIRECTORY_CHARS = 120
 HISTORY_ANSWER_CHARS = 8000
 REVOKED_CODES = frozenset({"FORBIDDEN_SCOPE", "NOT_FOUND", "SOURCE_UNAVAILABLE"})
 UPDATED_CODES = frozenset({"SOURCE_STALE", "VERSION_CONFLICT"})
@@ -477,7 +477,10 @@ def memory(
             truncated = len(outcome["summary"]) > limit
             outcome["summary"] = outcome["summary"][:limit]
             if truncated and layered and not directory:
-                outcome["summary"] += "…（已截断，完整内容可用 conversation.history 读取）"
+                outcome["summary"] += (
+                    "…（已截断，完整内容可用 "
+                    "workspace.inspect(kind='conversation_history') 读取）"
+                )
             outcome["truncated"] = truncated or directory
             if directory:
                 outcome["unfinished"], outcome["research"] = [], []
@@ -511,7 +514,8 @@ def memory(
                   "omitted_earlier_turns": omitted}
         if omitted:
             counts["paging_hint"] = (
-                "更早的轮次尚未全部展示。请用 next_before 翻阅 conversation.history。"
+                "更早的轮次尚未全部展示。请用 next_before 翻阅 "
+                "workspace.inspect(kind='conversation_history')。"
             )
     return {
         **counts,
@@ -526,7 +530,8 @@ def memory(
         'outcome_state "updated" means sources changed after that answer; '
         're-read exact objects before relying on its facts. "hidden" means the answer '
         'was withheld because its sources are no longer readable. '
-        'Use conversation.history for full earlier answers; never infer missing constraints.',
+        'Use workspace.inspect(kind="conversation_history") for full earlier answers; '
+        'never infer missing constraints.',
     }
 
 

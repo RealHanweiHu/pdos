@@ -65,13 +65,28 @@ def run_guard(session, run):
     return message
 
 
-def read_only(session, run):
+def read_only(session, run, *, operation=None):
     if not getattr(run, "versions", {}).get("dingtalk"):
         return
-    if session.scalar(select(Message.id).where(Message.run_id == run.id)):
-        raise DomainError("FORBIDDEN_SCOPE", "钉钉入口只读；业务动作请回 PDOS 本人确认。", 403)
+    message = session.scalar(select(Message).where(Message.run_id == run.id))
+    if message is None:
+        return
+    # P241: allow 1-on-1 direct DM with verified binding to perform reversible T0 writes;
+    # group chats stay read-only and non-T0 writes remain blocked.
+    if message.conversation_kind == "direct":
+        if operation is None:
+            return
+        from pdos_next.core.command_handlers import T0_OPERATIONS
+
+        if operation in T0_OPERATIONS:
+            return
+    raise DomainError(
+        "FORBIDDEN_SCOPE",
+        "钉钉群聊保持只读，非草稿类正式操作请回 PDOS 本人确认。",
+        403,
+    )
 
 
-def guard_writing(store, scope):
+def guard_writing(store, scope, *, operation=None):
     with store.transaction(scope) as (session, run):
-        read_only(session, run)
+        read_only(session, run, operation=operation)

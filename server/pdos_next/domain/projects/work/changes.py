@@ -380,6 +380,70 @@ def applied(s, row):
     )
 
 
+def auto_apply_ready(engine, ctx, data, result):
+    """P241: when all assignees accept a task change, auto-apply it as the owner."""
+    from uuid import uuid5
+
+    from pdos_next.core.contracts import Command, SourceRead
+    from pdos_next.core.database import category_transaction, tenant_session
+    from pdos_next.core.models import Product
+    from pdos_next.core.service import Context, execute
+
+    request_id_raw = (result.get("result") or {}).get("request_id")
+    if not request_id_raw or data.product_id is None:
+        return None
+    request_id = UUID(str(request_id_raw))
+    with tenant_session(
+        engine,
+        ctx.tenant_id,
+        actor_id=ctx.actor_id,
+        requester_id=ctx.requester_id,
+        category_id=ctx.category_id,
+    ) as s:
+        root = s.get(WorkChange, request_id)
+        if root is None or root.tenant_id != ctx.tenant_id:
+            return None
+        current_status, _ = state(s, root)
+        if current_status != "ready" or applied(s, root) is not None:
+            return None
+        owner_id = UUID(root.body["owner_id"])
+        operation = root.body["operation"]
+        change_body = dict(root.body["change"])
+        reads = [SourceRead.model_validate(item) for item in root.body["reads"]]
+        root_revision = root.revision
+    owner_ctx = Context(
+        tenant_id=ctx.tenant_id,
+        actor_id=owner_id,
+        requester_id=owner_id,
+        category_id=ctx.category_id,
+    )
+    apply_id = uuid5(request_id, "auto-apply-change")
+
+    def run_apply(s):
+        product = s.get(Product, data.product_id)
+        if product is None:
+            return None
+        apply_cmd = Command(
+            command_id=apply_id,
+            idempotency_key=str(apply_id),
+            operation=operation,
+            category_id=data.category_id,
+            product_id=data.product_id,
+            expected_revision=product.revision,
+            source_read_set=reads,
+            payload={
+                **change_body,
+                "change_request": {"id": str(request_id), "revision": root_revision},
+            },
+        )
+        return execute(s, owner_ctx, apply_cmd)
+
+    try:
+        return category_transaction(engine, owner_ctx, run_apply)
+    except DomainError:
+        return None
+
+
 def workspace(s, ctx, project):
     result = []
     for row in s.scalars(

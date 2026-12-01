@@ -135,10 +135,9 @@ def administrator(session, ctx):
 
 
 def scope_check(session, ctx, command, scope):
+    del scope
     if command.product_id is not None or command.source_read_set:
         raise DomainError("FORBIDDEN_SCOPE", "MCP 管理只办理当前租户的登记。", 403)
-    if command.expected_revision != scope.revision:
-        raise DomainError("VERSION_CONFLICT", "当前品类范围已变化，请刷新。")
     administrator(session, ctx)
 
 

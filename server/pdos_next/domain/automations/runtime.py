@@ -68,10 +68,8 @@ def scope_binding(store, scope):
 
 def permitted_skill(store, scope, skill):
     value = scope_binding(store, scope)
-    return value is None or any(
-        (ref.key, ref.version, ref.digest) == (skill.key, skill.version, skill.digest)
-        for ref in value[1].skill_keys
-    )
+    # P241: match by skill key so non-breaking skill prompt updates don't break saved rules.
+    return value is None or any(ref.key == skill.key for ref in value[1].skill_keys)
 
 
 def preload(store, scope, fallback=()):
@@ -80,6 +78,8 @@ def preload(store, scope, fallback=()):
 
 
 def guard_tool(store, scope, name=None, *, writing=False, preparing=False):
+    from pdos_next.core.command_handlers import T0_OPERATIONS
+
     value = scope_binding(store, scope)
     if value is not None and value[1].personal_summary is not None:
         raise DomainError(
@@ -96,6 +96,9 @@ def guard_tool(store, scope, name=None, *, writing=False, preparing=False):
         # P65: the cadence rule only prepares this one T1 candidate for the project
         # owner, who confirms and publishes it as themself. It never writes.
         return
+    # P241: allow automation rules to execute reversible T0 draft/compute writes (DC-11 §8).
+    if value is not None and writing and not preparing and name in T0_OPERATIONS:
+        return
     if value is not None and (
         writing
         or name
@@ -110,7 +113,9 @@ def guard_tool(store, scope, name=None, *, writing=False, preparing=False):
         or (name and (name.startswith("mcp.") or name.startswith("web.")))
     ):
         raise DomainError(
-            "FORBIDDEN_SCOPE", "此规则只运行已选方法的本地读取；联网、MCP 和业务写入未开放。", 403
+            "FORBIDDEN_SCOPE",
+            "此规则仅允许本地读取和可撤回 T0 草稿；联网、MCP 与 T1/T2 写入未开放。",
+            403,
         )
 
 

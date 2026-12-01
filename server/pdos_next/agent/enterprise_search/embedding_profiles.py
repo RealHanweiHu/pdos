@@ -130,8 +130,6 @@ def prepared(session, ctx, command, scope, payload):
     admin(session, ctx)
     if command.product_id is not None or command.source_read_set:
         raise DomainError("FORBIDDEN_SCOPE", "Embedding 管理仅接受租户元数据。")
-    if command.expected_revision != scope.revision:
-        raise DomainError("VERSION_CONFLICT", "当前品类范围已变化。")
     if isinstance(payload, ReconcileEmbeddingCall):
         from .embedding_runtime import reconciliation_plan
 
