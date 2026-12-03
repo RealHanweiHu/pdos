@@ -70,7 +70,7 @@ def _status_source_constraint_name() -> str | None:
         WHERE n.nspname = 'public'
           AND t.relname = 'project_status_updates'
           AND c.contype = 'c'
-          AND pg_get_constraintdef(c.oid) LIKE '%source_basis%'
+          AND strpos(pg_get_constraintdef(c.oid), 'source_basis') > 0
         LIMIT 1
         """
     ).scalar_one_or_none()
